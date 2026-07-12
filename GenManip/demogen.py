@@ -82,6 +82,10 @@ args = parse_args()
 simulation_app = SimulationApp({"headless": not args.local})
 simulation_app._carb_settings.set("/physics/cooking/ujitsoCollisionCooking", False)
 
+from genmanip.utils.isaacsim_compat import install_legacy_isaacsim_shims
+
+install_legacy_isaacsim_shims()
+
 from genmanip.demogen.workflow.demogen import DemoGenWorkflow
 
 if __name__ == "__main__":

@@ -5,93 +5,197 @@ All rights reserved.
 Licensed under the MIT License.
 """
 
+import copy
 import os
+from pathlib import Path
 
-from curobo.geom.sdf.world import CollisionCheckerType
-from curobo.geom.types import WorldConfig
-from curobo.types.base import TensorDeviceType
-from curobo.rollout.cost.pose_cost import PoseCostMetric
-from curobo.types.math import Pose
-from curobo.types.state import JointState
-from curobo.util.usd_helper import UsdHelper
-from curobo.wrap.reacher.ik_solver import IKSolver, IKSolverConfig
-from curobo.wrap.reacher.motion_gen import (
-    MotionGen,
-    MotionGenConfig,
-    MotionGenPlanConfig,
-)
 import numpy as np
 import torch
+import yaml
 
-from omni.isaac.core.utils.types import JointsState as SimJointState  # type: ignore
+from curobo._src.types.device_cfg import DeviceCfg
+from curobo._src.types.tool_pose import GoalToolPose
+from curobo._src.util.usd_scene_parser import UsdSceneParser
+from curobo.inverse_kinematics import InverseKinematics, InverseKinematicsCfg
+from curobo.motion_planner import MotionPlanner, MotionPlannerCfg
+from curobo.types import JointState, Pose
+
 from omni.isaac.core.utils.stage import get_current_stage  # type: ignore
+from omni.isaac.core.utils.types import JointsState as SimJointState  # type: ignore
+
+
+def _resolve_legacy_collision_spheres(kinematics: dict) -> None:
+    collision_spheres = kinematics.get("collision_spheres")
+    if not isinstance(collision_spheres, str):
+        return
+
+    collision_spheres_path = Path(collision_spheres)
+    if collision_spheres_path.is_file():
+        return
+
+    if collision_spheres != "spheres/franka_mesh.yml":
+        return
+
+    import curobo
+
+    builtin_franka_cfg = (
+        Path(curobo.__file__).resolve().parent / "content/configs/robot/franka.yml"
+    )
+    if not builtin_franka_cfg.is_file():
+        return
+
+    builtin_cfg = yaml.safe_load(builtin_franka_cfg.read_text())
+    builtin_kinematics = builtin_cfg.get("robot_cfg", {}).get("kinematics", {})
+    builtin_collision_spheres = builtin_kinematics.get("collision_spheres")
+    if isinstance(builtin_collision_spheres, dict):
+        kinematics["collision_spheres"] = builtin_collision_spheres
+
+
+def _sanitize_cspace_for_curobo(kinematics: dict) -> None:
+    cspace = kinematics.get("cspace")
+    if not isinstance(cspace, dict):
+        return
+
+    retract_config = cspace.pop("retract_config", None)
+    if retract_config is not None and "default_joint_position" not in cspace:
+        cspace["default_joint_position"] = retract_config
+
+
+def _sanitize_robot_cfg_for_curobo(robot_cfg: dict) -> dict:
+    """Translate legacy GenManip robot config fields to the current curobo schema."""
+
+    sanitized = copy.deepcopy(robot_cfg)
+    robot_section = sanitized.get("robot_cfg", sanitized)
+    kinematics = robot_section.get("kinematics")
+    if not isinstance(kinematics, dict):
+        return sanitized
+
+    ee_link = kinematics.get("ee_link")
+    tool_frames = kinematics.get("tool_frames")
+    if ee_link and not tool_frames:
+        kinematics["tool_frames"] = [ee_link]
+
+    _resolve_legacy_collision_spheres(kinematics)
+    _sanitize_cspace_for_curobo(kinematics)
+
+    for legacy_key in (
+        "ee_link",
+        "isaac_usd_path",
+        "link_names",
+        "use_usd_kinematics",
+        "usd_flip_joint_limits",
+        "usd_flip_joints",
+        "usd_path",
+        "usd_robot_root",
+    ):
+        kinematics.pop(legacy_key, None)
+
+    return sanitized
 
 
 class CuroboPlanner:
     def __init__(self, robot_cfg: dict, robot_prim_path: str) -> None:
         self.robot_prim_path = robot_prim_path
-        self.usd_helper = UsdHelper()
-        self.usd_helper.load_stage(get_current_stage())
-        self.robot_cfg = robot_cfg
-        self.world_cfg = WorldConfig()
-        self.tensor_args = TensorDeviceType()
-        self.pose_metric = PoseCostMetric.create_grasp_approach_metric(
-            offset_position=0.15, tstep_fraction=0.8
-        )
-        self.plan_config = MotionGenPlanConfig(
-            enable_graph=False,
-            enable_graph_attempt=7,
-            max_attempts=10,
-            pose_cost_metric=None,
-            enable_finetune_trajopt=True,
-            time_dilation_factor=1.0,
-        )
-        self.motion_gen_config = MotionGenConfig.load_from_robot_config(
+        self.robot_cfg = _sanitize_robot_cfg_for_curobo(robot_cfg)
+        self.tensor_args = DeviceCfg()
+        self.scene_parser = UsdSceneParser()
+        self.scene_parser.load_stage(get_current_stage())
+        self.ordered_js_names: list[str] = []
+        self.dof_len = 7
+        self.raw_js_names: list[str] = []
+
+        self.motion_planner_config = MotionPlannerCfg.create(
             self.robot_cfg,
-            self.world_cfg,
-            self.tensor_args,
             interpolation_dt=0.01,
-            collision_activation_distance=0.001,
-            trajopt_tsteps=32,
-            collision_checker_type=CollisionCheckerType.MESH,
-            use_cuda_graph=True,
-            self_collision_check=True,
             collision_cache={"obb": 3000, "mesh": 3000},
+            self_collision_check=True,
+            num_ik_seeds=32,
             num_trajopt_seeds=12,
-            num_graph_seeds=12,
-            optimize_dt=True,
-            trajopt_dt=None,
-            trim_steps=None,
-            project_pose_to_goal_frame=False,
+            position_tolerance=0.005,
+            orientation_tolerance=0.05,
+            use_cuda_graph=True,
+            optimizer_collision_activation_distance=0.001,
         )
-        self.motion_gen = MotionGen(self.motion_gen_config)
-        self.motion_gen.warmup(warmup_js_trajopt=False)
-        self.motion_gen.clear_world_cache()
-        self.motion_gen.reset(reset_seed=False)
-        self.ik_config = IKSolverConfig.load_from_robot_config(
+        self.motion_planner = MotionPlanner(self.motion_planner_config)
+        self.motion_planner.warmup(enable_graph=False)
+        self.motion_planner.reset_seed()
+
+        self.ik_config = InverseKinematicsCfg.create(
             self.robot_cfg,
-            None,
-            rotation_threshold=0.05,
-            position_threshold=0.005,
+            position_tolerance=0.005,
+            orientation_tolerance=0.05,
             num_seeds=128,
             self_collision_check=True,
-            self_collision_opt=False,
-            tensor_args=self.tensor_args,
             use_cuda_graph=True,
-            regularization=True,
         )
-        self.ik_solver = IKSolver(self.ik_config)
-        self.ordered_js_names = []
-        self.dof_len = 7
-        self.raw_js_names = []
+        self.ik_solver = InverseKinematics(self.ik_config)
+
+    def _goal_pose_to_curobo(self, ee_translation_goal: np.ndarray, ee_orientation_goal: np.ndarray) -> GoalToolPose:
+        tool_frame = self.motion_planner.tool_frames[0]
+        pose = Pose(
+            position=self.tensor_args.to_device(np.asarray(ee_translation_goal, dtype=np.float32)),
+            quaternion=self.tensor_args.to_device(np.asarray(ee_orientation_goal, dtype=np.float32)),
+        )
+        return GoalToolPose.from_poses({tool_frame: pose}, ordered_tool_frames=[tool_frame])
+
+    def _resolve_planner_joint_state(
+        self,
+        sim_js: SimJointState,
+        source_dof_names: list[str] | None = None,
+    ) -> tuple[list[str], np.ndarray, np.ndarray]:
+        target_joint_names = self.ordered_js_names or source_dof_names or []
+        positions = np.asarray(sim_js.positions, dtype=np.float32).reshape(-1)
+        velocities = np.asarray(sim_js.velocities, dtype=np.float32).reshape(-1)
+
+        if source_dof_names is None or target_joint_names == source_dof_names:
+            if target_joint_names and len(positions) != len(target_joint_names):
+                positions = positions[: len(target_joint_names)]
+                velocities = velocities[: len(target_joint_names)]
+            return target_joint_names, positions, velocities
+
+        name_to_index = {name: idx for idx, name in enumerate(source_dof_names)}
+        missing_joint_names = [name for name in target_joint_names if name not in name_to_index]
+        if missing_joint_names:
+            raise ValueError(
+                f"Planner joint names missing from simulator state: {missing_joint_names}"
+            )
+
+        joint_indices = [name_to_index[name] for name in target_joint_names]
+        return (
+            target_joint_names,
+            positions[joint_indices],
+            velocities[joint_indices],
+        )
+
+    def _sim_js_to_curobo(self, sim_js: SimJointState, dof_names: list[str] | None = None) -> JointState:
+        joint_names, positions, velocities = self._resolve_planner_joint_state(
+            sim_js,
+            source_dof_names=dof_names,
+        )
+        accelerations = np.zeros_like(velocities)
+        return JointState.from_numpy(
+            joint_names=joint_names,
+            position=positions.reshape(1, -1),
+            velocity=velocities.reshape(1, -1),
+            acceleration=accelerations.reshape(1, -1),
+            device_cfg=self.tensor_args,
+        )
+
+    @staticmethod
+    def _squeeze_joint_tensor(joint_tensor: torch.Tensor) -> torch.Tensor:
+        while joint_tensor.ndim > 2:
+            joint_tensor = joint_tensor[0]
+        return joint_tensor
 
     def update(self, ignore_list: list[str] = []) -> None:
-        robot_name = self.robot_prim_path.split("/")[-1]
-        obstacles = self.usd_helper.get_obstacles_from_stage(
-            ignore_substring=[robot_name, "Camera"] + ignore_list,
+        robot_name = self.robot_prim_path.split('/')[-1]
+        self.scene_parser.load_stage(get_current_stage())
+        obstacles = self.scene_parser.get_obstacles_from_stage(
+            ignore_substring=[robot_name, 'Camera'] + ignore_list,
             reference_prim_path=self.robot_prim_path,
         ).get_collision_check_world()
-        self.motion_gen.update_world(obstacles)
+        self.motion_planner.update_world(obstacles)
+        self.ik_solver.update_world(obstacles)
 
     def plan(
         self,
@@ -101,22 +205,28 @@ class CuroboPlanner:
         dof_names: list | None = None,
         grasp: bool = False,
     ) -> list[np.ndarray] | None:
-        if os.environ.get("GENMANIP_VERBOSE") == "1":
-            print("goal pos:", ee_translation_goal)
+        if os.environ.get('GENMANIP_VERBOSE') == '1':
+            planner_joint_names, planner_positions, _ = self._resolve_planner_joint_state(
+                sim_js,
+                source_dof_names=dof_names,
+            )
+            print('goal pos:', ee_translation_goal)
             print(
-                "goal quat:",
+                'goal quat:',
                 ee_orientation_goal,
-                "norm=",
+                'norm=',
                 np.linalg.norm(ee_orientation_goal),
             )
             print(
-                "js len:",
+                'sim js len:',
                 len(sim_js.positions),
-                "names len:",
-                len(self.ordered_js_names),
+                'planner js len:',
+                len(planner_positions),
+                'planner names len:',
+                len(planner_joint_names),
             )
             print(
-                "finite:",
+                'finite:',
                 np.isfinite(sim_js.positions).all(),
                 np.isfinite(ee_translation_goal).all(),
                 np.isfinite(ee_orientation_goal).all(),
@@ -124,62 +234,64 @@ class CuroboPlanner:
 
         if len(self.raw_js_names) == 0:
             self.raw_js_names = self.ordered_js_names
-        ik_goal = Pose(
-            position=self.tensor_args.to_device(ee_translation_goal),
-            quaternion=self.tensor_args.to_device(ee_orientation_goal),
-        )
-        cu_js = JointState(
-            position=self.tensor_args.to_device(sim_js.positions),
-            velocity=self.tensor_args.to_device(sim_js.velocities) * 0.0,
-            acceleration=self.tensor_args.to_device(sim_js.velocities) * 0.0,
-            jerk=self.tensor_args.to_device(sim_js.velocities) * 0.0,
-            joint_names=self.ordered_js_names if dof_names is None else dof_names,
-        )
-        cu_js = cu_js.get_ordered_joint_state(self.ordered_js_names)
-        plan_config = self.plan_config.clone()
-        if grasp:
-            plan_config.pose_cost_metric = self.pose_metric
-        else:
-            plan_config.pose_cost_metric = None
-        result = self.motion_gen.plan_single(cu_js.unsqueeze(0), ik_goal, plan_config)
 
-        if os.environ.get("GENMANIP_VERBOSE") == "1":
-            for k in ["status", "message", "error_code", "reason", "valid", "feasible"]:
+        goal_tool_poses = self._goal_pose_to_curobo(ee_translation_goal, ee_orientation_goal)
+        current_state = self._sim_js_to_curobo(sim_js, dof_names=dof_names)
+        result = self.motion_planner.plan_pose(
+            goal_tool_poses,
+            current_state,
+            max_attempts=10,
+            enable_graph_attempt=7,
+        )
+
+        if os.environ.get('GENMANIP_VERBOSE') == '1' and result is not None:
+            for k in ['status', 'message', 'error_code', 'reason', 'valid', 'feasible']:
                 if hasattr(result, k):
                     print(k, getattr(result, k))
 
-        if result.success is not None and result.success.item():
-            cmd_plan = result.get_interpolated_plan()
-            cmd_plan = cmd_plan.get_ordered_joint_state(self.raw_js_names)
-            position_list = []
-            for idx in range(len(cmd_plan.position)):
-                joint_positions = cmd_plan.position[idx].cpu().numpy()  # type: ignore
-                position_list.append(joint_positions[: self.dof_len])
-            return position_list
-        else:
+        if result is None or result.success is None or not bool(torch.any(result.success)):
             return None
+
+        cmd_plan = result.get_interpolated_plan()
+        if cmd_plan.joint_names is not None and self.raw_js_names:
+            cmd_plan = cmd_plan.reorder(self.raw_js_names)
+        joint_positions = self._squeeze_joint_tensor(cmd_plan.position).detach().cpu().numpy()
+        position_list = []
+        for idx in range(len(joint_positions)):
+            position_list.append(joint_positions[idx][: self.dof_len])
+        return position_list
 
     def ik_single(
         self, target_pose: np.ndarray, cur_joint_positions: np.ndarray
     ) -> np.ndarray | None:
-        retract_config = self.tensor_args.to_device(cur_joint_positions.reshape(1, -1))
-        seed_config = self.tensor_args.to_device(cur_joint_positions.reshape(1, 1, -1))
-        pose = Pose(
-            self.tensor_args.to_device(target_pose[:3]),
-            self.tensor_args.to_device(target_pose[3:]),
+        goal_tool_poses = self._goal_pose_to_curobo(target_pose[:3], target_pose[3:])
+        current_state = JointState.from_numpy(
+            joint_names=self.ordered_js_names,
+            position=np.asarray(cur_joint_positions, dtype=np.float32).reshape(1, -1),
+            velocity=np.zeros((1, len(cur_joint_positions)), dtype=np.float32),
+            acceleration=np.zeros((1, len(cur_joint_positions)), dtype=np.float32),
+            device_cfg=self.tensor_args,
         )
-        ik_result = self.ik_solver.solve_single(
-            pose, retract_config=retract_config, seed_config=seed_config
+        ik_result = self.ik_solver.solve_pose(
+            goal_tool_poses,
+            current_state=current_state,
+            return_seeds=1,
         )
-        if not ik_result.success.item():
+        if ik_result.success is None or not bool(torch.any(ik_result.success)):
             return None
-        return ik_result.js_solution.position.cpu().numpy().squeeze()  # type: ignore
+        result = self._squeeze_joint_tensor(ik_result.js_solution.position).detach().cpu().numpy()
+        return result.squeeze()
 
     def fk_single(self, joint_positions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        joint_positions_tensor = torch.from_numpy(
-            joint_positions.astype(np.float32)
-        ).to(self.tensor_args.device)
-        result = self.ik_solver.fk(joint_positions_tensor.unsqueeze(0))
-        position = result.ee_position.cpu().numpy().squeeze()
-        orientation = result.ee_quaternion.cpu().numpy().squeeze()
+        current_state = JointState.from_numpy(
+            joint_names=self.ordered_js_names,
+            position=np.asarray(joint_positions, dtype=np.float32).reshape(1, -1),
+            velocity=np.zeros((1, len(joint_positions)), dtype=np.float32),
+            acceleration=np.zeros((1, len(joint_positions)), dtype=np.float32),
+            device_cfg=self.tensor_args,
+        )
+        tool_frame = self.motion_planner.tool_frames[0]
+        pose = self.motion_planner.compute_kinematics(current_state).tool_poses.get_link_pose(tool_frame)
+        position = pose.position[0].detach().cpu().numpy()
+        orientation = pose.quaternion[0].detach().cpu().numpy()
         return position, orientation

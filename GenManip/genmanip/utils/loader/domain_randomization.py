@@ -823,7 +823,17 @@ def random_visuals(
     return result
 
 
+def _refresh_robot_articulation_views(scene: "Scene") -> None:
+    for robot in scene.robot_list:
+        try:
+            robot.robot.get_joint_positions()
+        except Exception:
+            scene.world.reset()
+            break
+
+
 def reset_scene(scene: "Scene") -> None:
+    _refresh_robot_articulation_views(scene)
     reset_object_xyz(scene.object_list, scene.meta_infos["world_pose_list"])
     reset_articulation_positions(scene)
     for robot, joint_positions, joint_velocities, robot_pose in zip(
@@ -832,10 +842,17 @@ def reset_scene(scene: "Scene") -> None:
         scene.meta_infos["joint_velocities"],
         scene.meta_infos["robot_pose_list"],
     ):
-        robot.robot.set_joint_positions(joint_positions)
-        robot.robot._articulation_view.set_joint_position_targets(joint_positions)
-        robot.robot.set_joint_velocities(joint_velocities)
-        robot.robot.set_world_pose(*robot_pose)
+        try:
+            robot.robot.set_joint_positions(joint_positions)
+            robot.robot._articulation_view.set_joint_position_targets(joint_positions)
+            robot.robot.set_joint_velocities(joint_velocities)
+            robot.robot.set_world_pose(*robot_pose)
+        except Exception:
+            robot.robot.initialize(scene.world.physics_sim_view)
+            robot.robot.set_joint_positions(joint_positions)
+            robot.robot._articulation_view.set_joint_position_targets(joint_positions)
+            robot.robot.set_joint_velocities(joint_velocities)
+            robot.robot.set_world_pose(*robot_pose)
     for robot in scene.robot_list:
         robot.reset()
 

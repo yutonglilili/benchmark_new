@@ -27,5 +27,9 @@ class SingleArmEmbodiment(BaseEmbodiment):
         if self.planner is None:
             return None
         return self.planner.plan(
-            goal_pose[0], goal_pose[1], joint_position, grasp=grasp
+            goal_pose[0],
+            goal_pose[1],
+            joint_position,
+            dof_name,
+            grasp=grasp,
         )

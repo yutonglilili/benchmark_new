@@ -11,7 +11,7 @@ import numpy as np
 from pydantic import Field
 from scipy.spatial.transform import Rotation as R
 
-from curobo.types.state import JointState
+from curobo.types import JointState
 from omni.isaac.core.prims import XFormPrim  # type: ignore
 
 from genmanip.core.robot.base import BaseEmbodiment, ManipRobotConfig

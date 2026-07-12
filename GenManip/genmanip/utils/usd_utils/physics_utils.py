@@ -19,6 +19,12 @@ def setup_physics_scene(physics_scene_config) -> None:
         if isinstance(value, str) and "inf" in value.lower():
             value = float(value)
 
+        # Isaac Sim 6 can corrupt the scene if GPU broadphase is requested but
+        # GPU dynamics are disabled or memory is insufficient. Prefer CPU broadphase.
+        if key == "BroadphaseType" and isinstance(value, str) and value.upper() == "GPU":
+            value = "MBP"
+            print("[INFO] BroadphaseType GPU -> MBP for Isaac Sim 6 compatibility")
+
         method_name = f"Get{key}Attr"
         if hasattr(physxSceneAPI, method_name):
             attr = getattr(physxSceneAPI, method_name)()

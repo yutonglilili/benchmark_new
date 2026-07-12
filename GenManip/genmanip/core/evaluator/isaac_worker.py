@@ -108,6 +108,10 @@ class IsaacWorker:
             "/physics/cooking/ujitsoCollisionCooking", False
         )
 
+        from genmanip.utils.isaacsim_compat import install_legacy_isaacsim_shims
+
+        install_legacy_isaacsim_shims()
+
         from genmanip.core.evaluator.env import IsaacEvalEnvRay
 
         self.env = IsaacEvalEnvRay(

@@ -4,8 +4,10 @@ export CUDA_HOME=/usr/local/cuda-12.1
 export PATH=$CUDA_HOME/bin:$PATH
 export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
 
-pip install isaacsim==4.1.0 isaacsim-extscache-physics==4.1.0 isaacsim-extscache-kit==4.1.0 isaacsim-extscache-kit-sdk==4.1.0 --extra-index-url https://pypi.nvidia.com
-pip install torch==2.4.0 --extra-index-url https://download.pytorch.org/whl/cu121
+# Isaac Sim 6 should be launched from the local installation, not installed via pip here.
+# Source Isaac Sim's environment before running GenManip, for example:
+#   source /home/sim/isaacsim/_build/linux-x86_64/release/setup_conda_env.sh
+# Then install the remaining Python dependencies in that environment.
 
 sudo apt install git-lfs
 mkdir -p saved/envs

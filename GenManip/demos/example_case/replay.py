@@ -35,6 +35,10 @@ import typing_extensions  # noqa: F401
 
 simulation_app = SimulationApp({"headless": not args.local})
 
+from genmanip.utils.isaacsim_compat import install_legacy_isaacsim_shims
+
+install_legacy_isaacsim_shims()
+
 from genmanip.utils.standalone.file_utils import load_default_config
 from genmanip.utils.standalone.utils import setup_logger
 from genmanip.core.evaluator.utils import parse_lmdb_data

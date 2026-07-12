@@ -174,13 +174,22 @@ def get_leaf_prims(prim: Usd.Prim) -> list[Usd.Prim]:
 def clean_prim_velocity(prim_path: str) -> Usd.Prim | None:
     prim = get_prim_at_path(prim_path)
     schema_list = prim.GetAppliedSchemas()
-    if "PhysicsRigidBodyAPI" in schema_list:
+    if "PhysicsRigidBodyAPI" not in schema_list:
+        return None
+    try:
         rigid_prim = RigidPrim(prim_path)
         rigid_prim.set_angular_velocity(np.array([0.0, 0.0, 0.0]))
         rigid_prim.set_linear_velocity(np.array([0.0, 0.0, 0.0]))
-        return prim
-    else:
-        return None
+    except Exception:
+        # Isaac Sim 6: if the physics tensor view was invalidated (e.g. an
+        # object was deleted earlier this frame), constructing a RigidPrim
+        # fails because its __init__ reads velocities from the dead view.
+        # Fall back to zeroing velocity directly on the USD attributes, which
+        # does not require a live physics view.
+        rb_api = UsdPhysics.RigidBodyAPI(prim)
+        rb_api.GetVelocityAttr().Set(Gf.Vec3f(0.0, 0.0, 0.0))
+        rb_api.GetAngularVelocityAttr().Set(Gf.Vec3f(0.0, 0.0, 0.0))
+    return prim
 
 
 def get_prim_info(prim: Usd.Prim) -> dict:

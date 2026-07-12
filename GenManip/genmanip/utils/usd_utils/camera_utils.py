@@ -40,26 +40,26 @@ def collect_camera_info(camera: Camera) -> dict:
     info = {}
     info["p"], info["q"] = camera.get_world_pose()
     info["rgb"] = get_src(camera, "rgb")
-    if camera._custom_annotators["distance_to_image_plane"] is not None:
+    if camera._custom_annotators.get("distance_to_image_plane") is not None:
         info["depth"] = get_src(camera, "depth")
-    if camera._custom_annotators["semantic_segmentation"] is not None:
+    if camera._custom_annotators.get("semantic_segmentation") is not None:
         seg_data = get_src(camera, "seg")
         if seg_data is not None and isinstance(seg_data, dict):
             info["obj_mask"] = seg_data["mask"]
             info["obj_mask_id2labels"] = seg_data["id2labels"]
-    if camera._custom_annotators["bounding_box_2d_tight"] is not None:
+    if camera._custom_annotators.get("bounding_box_2d_tight") is not None:
         result = get_src(camera, "bbox2d_tight")
         if result is not None:
             info["bbox2d_tight"], info["bbox2d_tight_id2labels"] = result
-    if camera._custom_annotators["bounding_box_2d_loose"] is not None:
+    if camera._custom_annotators.get("bounding_box_2d_loose") is not None:
         result = get_src(camera, "bbox2d_loose")
         if result is not None:
             info["bbox2d_loose"], info["bbox2d_loose_id2labels"] = result
-    if camera._custom_annotators["bounding_box_3d"] is not None:
+    if camera._custom_annotators.get("bounding_box_3d") is not None:
         result = get_src(camera, "bbox3d")
         if result is not None:
             info["bbox3d"], info["bbox3d_id2labels"] = result
-    if camera._custom_annotators["motion_vectors"] is not None:
+    if camera._custom_annotators.get("motion_vectors") is not None:
         info["motion_vectors"] = get_src(camera, "motion_vectors")
     info["focal_length"] = camera.get_focal_length()
     info["focus_distance"] = camera.get_focus_distance()
@@ -76,7 +76,7 @@ def collect_camera_info_eval(camera: Camera) -> dict:
     info = {}
     info["p"], info["q"] = camera.get_world_pose()
     info["rgb"] = get_src(camera, "rgb")
-    if camera._custom_annotators["distance_to_image_plane"] is not None:
+    if camera._custom_annotators.get("distance_to_image_plane") is not None:
         info["depth"] = get_src(camera, "depth")
     else:
         info["depth"] = None
@@ -101,7 +101,10 @@ def get_eval_camera_data(camera_list: dict) -> dict:
 
 
 def get_depth(camera: Camera) -> np.ndarray | None:
-    depth = camera._custom_annotators["distance_to_image_plane"].get_data()
+    annotator = camera._custom_annotators.get("distance_to_image_plane")
+    if annotator is None:
+        return None
+    depth = annotator.get_data()
     if isinstance(depth, np.ndarray) and depth.size > 0:
         return depth
     else:
@@ -109,7 +112,10 @@ def get_depth(camera: Camera) -> np.ndarray | None:
 
 
 def get_pointcloud(camera: Camera) -> np.ndarray | None:
-    cloud = camera._custom_annotators["pointcloud"].get_data()["data"]
+    annotator = camera._custom_annotators.get("pointcloud")
+    if annotator is None:
+        return None
+    cloud = annotator.get_data()["data"]
     if isinstance(cloud, np.ndarray) and cloud.size > 0:
         return cloud
     else:

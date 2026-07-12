@@ -166,6 +166,11 @@ def create_camera_list(
 ) -> dict[str, Camera]:
     camera_list = {}
     for key in camera_data:
+        # Isaac Sim 6 validates that the camera sensor frequency aligns with the
+        # render frequency. The render pipeline may use a very small rendering_dt
+        # (for replay precision), so keep the explicit camera config frequency
+        # instead of forcing an extremely large sensor frequency like 1/rendering_dt.
+        camera_frequency = camera_data[key].get("frequency", 1 / rendering_dt)
         rp = rep.create.render_product(
             rep.create.camera(),
             (
@@ -177,7 +182,7 @@ def create_camera_list(
             camera_list[key] = Camera(
                 prim_path=f'/World/{uuid}{camera_data[key]["prim_path"]}',
                 name=camera_data[key]["name"],
-                frequency=1 / rendering_dt,
+                frequency=camera_frequency,
                 resolution=(
                     camera_data[key]["resolution"][0],
                     camera_data[key]["resolution"][1],
@@ -192,7 +197,7 @@ def create_camera_list(
             camera_list[key] = Camera(
                 prim_path=f'/Camera{camera_data[key]["prim_path"]}',
                 name=camera_data[key]["name"],
-                frequency=1 / rendering_dt,
+                frequency=camera_frequency,
                 resolution=(
                     camera_data[key]["resolution"][0],
                     camera_data[key]["resolution"][1],
@@ -1082,7 +1087,7 @@ def warmup_world(
 ) -> None:
     if not without_depth:
         while any(
-            camera._custom_annotators["distance_to_image_plane"] is not None
+            camera._custom_annotators.get("distance_to_image_plane") is not None
             and get_src(camera, "depth") is None
             for camera in scene.camera_list.values()
         ):
@@ -1312,21 +1317,36 @@ def recovery_scene_render(
             return
         embodiment.robot.set_joint_positions(joint_positions_arr)
 
+    def _restore_robot_state(position, orientation, joint_positions) -> None:
+        try:
+            scene.robot_list[0].robot.set_world_pose(position, orientation)
+            _set_robot_joint_positions(joint_positions)
+        except Exception:
+            # Isaac Sim 6 may invalidate the articulation/tensor view after scene
+            # recovery. Refresh the world once and reinitialize the robot view
+            # before retrying the pose restore.
+            scene.world.reset()
+            try:
+                scene.robot_list[0].robot.initialize(scene.world.physics_sim_view)
+            except Exception:
+                pass
+            scene.robot_list[0].robot.set_world_pose(position, orientation)
+            _set_robot_joint_positions(joint_positions)
+
     if "initial_layout" not in task_data:
         return None
     layout = copy.deepcopy(task_data["initial_layout"])
-    scene.robot_list[0].robot.set_world_pose(
+    if scene.robot_list[0].robot.name in layout:
+        robot_joint_positions = layout[scene.robot_list[0].robot.name]["joint_positions"]
+    else:
+        robot_joint_positions = np.array(
+            [0.012, -0.57, 0.0, -2.81, 0.0, 3.37, 0.741, 0.04, 0.04]
+        )
+    _restore_robot_state(
         layout[scene.robot_list[0].robot.name]["position"],
         layout[scene.robot_list[0].robot.name]["orientation"],
+        robot_joint_positions,
     )
-    if scene.robot_list[0].robot.name in layout:
-        _set_robot_joint_positions(
-            layout[scene.robot_list[0].robot.name]["joint_positions"]
-        )
-    else:
-        _set_robot_joint_positions(
-            np.array([0.012, -0.57, 0.0, -2.81, 0.0, 3.37, 0.741, 0.04, 0.04])
-        )
     if scene.robot_list[0].robot.name in layout:
         layout.pop(scene.robot_list[0].robot.name)
     object_list_keys = list(scene.object_list.keys())

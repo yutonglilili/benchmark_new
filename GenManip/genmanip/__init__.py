@@ -1,0 +1,3 @@
+from genmanip.utils.isaacsim_compat import install_legacy_isaacsim_shims
+
+install_legacy_isaacsim_shims(silent=True)

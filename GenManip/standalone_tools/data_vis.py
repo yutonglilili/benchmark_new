@@ -68,6 +68,7 @@ from pathlib import Path
 import os
 import json
 import random
+import yaml
 from tqdm import tqdm
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
@@ -106,12 +107,17 @@ for i in range(256):
 progress_lock = threading.Lock()
 global_progress = {"completed": 0, "total": 0}
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+
 
 def parse_args():
     """Parse command line arguments for data visualization script.
 
     Returns:
         argparse.Namespace: Parsed command line arguments containing:
+            - config: Optional task config used to auto-resolve render input/output paths
+            - task_index: demonstration_configs index when config mode is used
             - data_path: Path to the dataset directory (or parent directory in batch mode)
             - camera_name: Name of the camera sensor
             - annotator_type: List of annotation types to apply
@@ -125,16 +131,29 @@ def parse_args():
         description="Visualize robotics dataset with various annotation overlays"
     )
     parser.add_argument(
+        "-cfg",
+        "--config",
+        type=str,
+        default=None,
+        help="Task config path. When provided, the script auto-resolves saved/demonstrations/<task_name>/render and exports MP4 files back to saved/demonstrations/<task_name>/",
+    )
+    parser.add_argument(
+        "--task-index",
+        type=int,
+        default=0,
+        help="Task index inside demonstration_configs when --config is used (default: 0)",
+    )
+    parser.add_argument(
         "--data_path",
         type=str,
-        required=True,
+        required=False,
         help="Path to the dataset directory (single mode) or parent directory containing multiple datasets (batch mode)",
     )
     parser.add_argument(
         "--camera_name",
         type=str,
-        required=True,
-        help="Name of the camera sensor (e.g., 'front_camera', 'wrist_camera')",
+        required=False,
+        help="Name of the camera sensor (e.g., 'front_camera', 'wrist_camera'). Auto-detected when --config is used.",
     )
     parser.add_argument(
         "--annotator_type",
@@ -149,7 +168,7 @@ def parse_args():
     parser.add_argument(
         "--output_path",
         type=str,
-        required=True,
+        required=False,
         help="Output path for the generated video/image file (single mode) or parent output directory (batch mode)",
     )
     parser.add_argument(
@@ -176,6 +195,162 @@ def parse_args():
         help="Skip processing if output file already exists (useful for resuming interrupted batch jobs)",
     )
     return parser.parse_args()
+
+
+def _resolve_input_path(path_str: str) -> Path:
+    candidate = Path(path_str).expanduser()
+    if candidate.is_absolute():
+        return candidate.resolve()
+
+    cwd_candidate = (Path.cwd() / candidate).resolve()
+    if cwd_candidate.exists():
+        return cwd_candidate
+
+    return (PROJECT_ROOT / candidate).resolve()
+
+
+def _load_task_config(config_path: Path) -> dict:
+    if not config_path.exists():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+
+    if config_path.suffix in {".yml", ".yaml"}:
+        with open(config_path, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f)
+    if config_path.suffix == ".json":
+        with open(config_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    raise ValueError(f"Unsupported config file type: {config_path}")
+
+
+def _extract_camera_names_from_info(info: dict) -> list[str]:
+    camera_names = set()
+    prefix = "observation/"
+    suffix = "/camera_params"
+    for key in info.keys():
+        if key.startswith(prefix) and key.endswith(suffix):
+            camera_names.add(key[len(prefix) : -len(suffix)])
+    return sorted(camera_names)
+
+
+def _extract_camera_names_from_meta(meta_info: dict) -> list[str]:
+    camera_names = set()
+    prefix = "observation/"
+    suffix = "/color_image"
+    for key in meta_info.get("keys", {}):
+        if key.startswith(prefix) and key.endswith(suffix):
+            camera_names.add(key[len(prefix) : -len(suffix)])
+    return sorted(camera_names)
+
+
+def _pick_preferred_camera(camera_names: list[str]) -> str:
+    if not camera_names:
+        raise ValueError("No camera names found in dataset metadata")
+
+    preferred_order = ["obs_camera", "overhead_camera", "front_camera", "realsense"]
+    for name in preferred_order:
+        if name in camera_names:
+            return name
+    return camera_names[0]
+
+
+def _detect_camera_name(data_path: str) -> str:
+    dataset_path = Path(data_path)
+
+    candidate_dirs = []
+    if (dataset_path / "lmdb").exists() and (dataset_path / "meta_info.pkl").exists():
+        candidate_dirs.append(dataset_path)
+    else:
+        candidate_dirs.extend(Path(p) for p in find_dataset_directories(str(dataset_path)))
+
+    if not candidate_dirs:
+        raise FileNotFoundError(
+            f"No dataset directories found under {dataset_path} to auto-detect camera_name"
+        )
+
+    for dataset_dir in candidate_dirs:
+        info_path = dataset_dir / "lmdb" / "info.json"
+        if info_path.exists():
+            with open(info_path, "r", encoding="utf-8") as f:
+                camera_names = _extract_camera_names_from_info(json.load(f))
+            if camera_names:
+                return _pick_preferred_camera(camera_names)
+
+        meta_path = dataset_dir / "meta_info.pkl"
+        if meta_path.exists():
+            with open(meta_path, "rb") as f:
+                camera_names = _extract_camera_names_from_meta(pickle.load(f))
+            if camera_names:
+                return _pick_preferred_camera(camera_names)
+
+    raise ValueError(f"Unable to auto-detect camera_name from {dataset_path}")
+
+
+def _apply_config_defaults(args):
+    if not args.config:
+        return args
+
+    config_path = _resolve_input_path(args.config)
+    config = _load_task_config(config_path)
+    demonstration_configs = config.get("demonstration_configs", [])
+    if not demonstration_configs:
+        raise ValueError(f"No demonstration_configs found in {config_path}")
+    if args.task_index < 0 or args.task_index >= len(demonstration_configs):
+        raise IndexError(
+            f"task-index {args.task_index} is out of range [0, {len(demonstration_configs) - 1}]"
+        )
+
+    task_name = demonstration_configs[args.task_index]["task_name"]
+    task_dir = PROJECT_ROOT / "saved" / "demonstrations" / task_name
+    render_dir = task_dir / "render"
+    video_dir = task_dir / "videos"
+
+    if not render_dir.exists():
+        raise FileNotFoundError(f"Render directory not found: {render_dir}")
+
+    args.config = str(config_path)
+    if args.data_path is None:
+        args.data_path = str(render_dir)
+    else:
+        args.data_path = str(_resolve_input_path(args.data_path))
+
+    if args.output_path is None:
+        args.output_path = str(video_dir)
+    else:
+        args.output_path = str(_resolve_input_path(args.output_path))
+
+    if args.camera_name is None:
+        args.camera_name = _detect_camera_name(args.data_path)
+
+    args.batch_mode = True
+
+    print(f"Resolved config: {args.config}")
+    print(f"Resolved task_name: {task_name}")
+    print(f"Resolved data_path: {args.data_path}")
+    print(f"Resolved output_path: {args.output_path}")
+    print(f"Resolved camera_name: {args.camera_name}")
+    return args
+
+
+def _validate_required_args(args):
+    missing = []
+    if not args.data_path:
+        missing.append("--data_path")
+    if not args.output_path:
+        missing.append("--output_path")
+    if not args.camera_name:
+        missing.append("--camera_name")
+
+    if missing:
+        raise SystemExit(
+            "Missing required arguments: "
+            + ", ".join(missing)
+            + ". You can either provide them manually, or pass -cfg/--config for auto-resolution."
+        )
+
+    args.data_path = str(_resolve_input_path(args.data_path))
+    args.output_path = str(_resolve_input_path(args.output_path))
+    return args
 
 
 def visualize_3d_bbox(
@@ -1627,14 +1802,14 @@ def process_batch_datasets(args):
             print(f"   ... and {len(results) - 10} more")
 
 
-if __name__ == "__main__":
-    args = parse_args()
+def main():
+    args = _validate_required_args(_apply_config_defaults(parse_args()))
 
     # Check if batch mode is enabled
     if args.batch_mode:
         print("Batch processing mode enabled")
         process_batch_datasets(args)
-        exit()
+        return
 
     # Single dataset processing mode
     print("Single dataset processing mode")
@@ -1658,7 +1833,7 @@ if __name__ == "__main__":
         if os.path.exists(check_path):
             print(f"Output file already exists: {check_path}")
             print("Skipping processing (use --skip_existing=False to force overwrite)")
-            exit()
+            return
 
     # Optimized processing pipeline with selective data loading
     print("Loading metadata...")
@@ -1697,7 +1872,7 @@ if __name__ == "__main__":
 
         cv2.imwrite(args.output_path, frame_data["color_image"])
         print(f"Single frame saved to: {args.output_path}")
-        exit()
+        return
 
     # Multi-frame processing with streaming (MP4 output)
     print(f"Processing video with {data['num_frames']} frames...")
@@ -1867,3 +2042,7 @@ if __name__ == "__main__":
             print(
                 "TIP: AVI format has wider compatibility. Use VLC or other media players if VSCode cannot play it."
             )
+
+
+if __name__ == "__main__":
+    main()

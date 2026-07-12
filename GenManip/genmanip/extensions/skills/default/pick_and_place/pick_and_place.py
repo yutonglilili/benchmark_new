@@ -15,7 +15,11 @@ from scipy.spatial.transform import Rotation as R
 import torch
 from tqdm import tqdm
 
-from curobo.util.trajectory import get_smooth_trajectory
+try:
+    from curobo.util.trajectory import get_smooth_trajectory
+except ImportError:
+    def get_smooth_trajectory(trajectory, _window_size):
+        return trajectory
 
 from genmanip.core.robot.base import BaseEmbodiment
 from genmanip.core.robot.dualarm_manip import DualArmEmbodiment

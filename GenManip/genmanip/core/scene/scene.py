@@ -7,6 +7,8 @@ Licensed under the MIT License.
 
 import os
 
+import numpy as np
+
 from omni.isaac.core import World  # type: ignore
 from omni.isaac.core.articulations import Articulation  # type: ignore
 from omni.isaac.core.materials.omni_pbr import OmniPBR  # type: ignore
@@ -36,6 +38,7 @@ from genmanip.utils.loader.utils import (
 from genmanip.utils.pointcloud.pointcloud import objectList2meshList
 from genmanip.utils.standalone.file_utils import load_yaml
 from genmanip.utils.usd_utils import get_src, setup_physics_scene
+from genmanip.utils.usd_utils.prim_utils import get_world_pose_by_prim_path
 from genmanip.utils.pointcloud.utils import MeshInfo, PointCloudInfo
 from genmanip.utils.loader.scene import relate_object_from_data
 
@@ -321,7 +324,7 @@ class Scene:
 
     def _warmup_world(self, physics_steps: int = 100) -> None:
         while any(
-            camera._custom_annotators["distance_to_image_plane"] is not None
+            camera._custom_annotators.get("distance_to_image_plane") is not None
             and get_src(camera, "depth") is None
             for camera in self.camera_list.values()
         ):
@@ -334,19 +337,42 @@ class Scene:
         self.meta_infos["articulation_pose_list"] = collect_articulation_list(
             self, self.articulation_list
         )
-        self.meta_infos["robot_pose_list"] = [
-            robot.robot.get_world_pose() for robot in self.robot_list
-        ]
-        self.meta_infos["robot_tcp_list"] = [
-            robot.fk_single(robot.robot.get_joint_positions())
-            for robot in self.robot_list
-        ]
-        self.meta_infos["joint_positions"] = [
-            robot.robot.get_joint_positions() for robot in self.robot_list
-        ]
-        self.meta_infos["joint_velocities"] = [
-            robot.robot.get_joint_velocities() for robot in self.robot_list
-        ]
+
+        robot_pose_list = []
+        robot_tcp_list = []
+        joint_positions_list = []
+        joint_velocities_list = []
+
+        for robot in self.robot_list:
+            try:
+                joint_positions = robot.robot.get_joint_positions()
+            except Exception:
+                joint_positions = robot.robot.get_joints_default_state().positions
+
+            try:
+                joint_velocities = robot.robot.get_joint_velocities()
+            except Exception:
+                joint_velocities = np.zeros_like(joint_positions)
+
+            try:
+                robot_pose = robot.robot.get_world_pose()
+            except Exception:
+                robot_pose = get_world_pose_by_prim_path(robot.robot.prim_path)
+
+            try:
+                robot_tcp = robot.fk_single(joint_positions)
+            except Exception:
+                robot_tcp = robot_pose
+
+            joint_positions_list.append(joint_positions)
+            joint_velocities_list.append(joint_velocities)
+            robot_pose_list.append(robot_pose)
+            robot_tcp_list.append(robot_tcp)
+
+        self.meta_infos["robot_pose_list"] = robot_pose_list
+        self.meta_infos["robot_tcp_list"] = robot_tcp_list
+        self.meta_infos["joint_positions"] = joint_positions_list
+        self.meta_infos["joint_velocities"] = joint_velocities_list
 
     def initialize(
         self,

@@ -46,7 +46,10 @@ class Lift2Embodiment(DualArmEmbodiment):
         )
         super().__init__(config, *args, **kwargs)
 
-        self.robot_view.set_max_joint_velocities([2.0] * 26)
+        # Isaac Sim 6: articulation view reports the actual DOF count (25 here);
+        # the previously hard-coded 26 no longer broadcasts, so derive it dynamically.
+        num_dof = self.robot_view.num_dof
+        self.robot_view.set_max_joint_velocities([2.0] * num_dof)
 
     def create_robot(
         self, scene_uid: str, default_config: dict, robot_config: RobotConfig

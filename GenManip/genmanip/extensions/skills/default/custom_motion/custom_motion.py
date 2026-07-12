@@ -9,7 +9,11 @@ import copy
 import os
 from typing import TYPE_CHECKING
 
-from curobo.util.trajectory import get_smooth_trajectory
+try:
+    from curobo.util.trajectory import get_smooth_trajectory
+except ImportError:
+    def get_smooth_trajectory(trajectory, _window_size):
+        return trajectory
 import numpy as np
 from pydantic import Field, BaseModel
 import torch
