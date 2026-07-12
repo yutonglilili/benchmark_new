@@ -1,0 +1,20 @@
+# Repository-wide excludes for local/generated/non-code content.
+**/.git
+**/assets/
+**/saved/
+**/dataset/
+**/datasets/
+**/model/
+**/models/
+**/checkpoint/
+**/checkpoints/
+**/outputs/
+**/logs/
+
+# Common weight/binary artifacts.
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
