@@ -150,7 +150,7 @@ class DualArmEmbodiment(BaseEmbodiment):
                 goal_pose[0],
                 goal_pose[1],
                 joint_position,
-                self.robot.dof_names,
+                dof_name,
                 grasp=grasp,
             )
         elif arm == "right":
@@ -158,7 +158,7 @@ class DualArmEmbodiment(BaseEmbodiment):
                 goal_pose[0],
                 goal_pose[1],
                 joint_position,
-                self.robot.dof_names,
+                dof_name,
                 grasp=grasp,
             )
         else:
@@ -167,7 +167,7 @@ class DualArmEmbodiment(BaseEmbodiment):
     def convert_curobo_result_to_action(
         self, result: list[float], grasp: bool, arm: str = "default"
     ) -> np.ndarray:
-        joint_positions = self.robot.get_joint_positions()
+        joint_positions = self.get_all_joint_positions()
         if arm == "left":
             if (
                 len(result) == self.arm_dof_num

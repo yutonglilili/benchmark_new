@@ -175,7 +175,7 @@ class MoveToSkill(BaseSkill):
             motion_list.append((x_step, y_step, yaw_step))
 
         for motion in tqdm(motion_list, desc=f"Base motion executing {idx_name}"):
-            action = embodiment.robot.get_joint_positions()
+            action = embodiment.get_all_joint_positions()
             action = action[embodiment.default_dof_indices]
 
             if self.config.arm == "default":

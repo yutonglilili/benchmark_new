@@ -1176,7 +1176,9 @@ def setup_target_scene_by_polygon(
     return IS_OK
 
 
-def verify_placement(object1: XFormPrim, world: World) -> bool:
+def verify_placement(
+    object1: XFormPrim, world: World, check_orientation: bool = True
+) -> bool:
     translation, orientation = object1.get_world_pose()
     for _ in range(50):
         world.step(render=False)
@@ -1184,7 +1186,7 @@ def verify_placement(object1: XFormPrim, world: World) -> bool:
     if np.linalg.norm(obj1_translation - translation) > 0.1:
         print(f"translation not correct, {obj1_translation} vs {translation}")
         return False
-    if np.linalg.norm(obj1_orientation - orientation) > 1:
+    if check_orientation and np.linalg.norm(obj1_orientation - orientation) > 1:
         print(f"orientation not correct, {obj1_orientation} vs {orientation}")
         return False
     return True

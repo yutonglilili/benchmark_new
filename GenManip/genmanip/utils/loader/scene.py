@@ -646,17 +646,6 @@ def preload_objects(
                         and not object_config[key].is_not_rigid,
                         "mass": object_config[key].mass,
                     }
-                    joints_default_state_list = [
-                        robot.robot.get_joints_default_state()
-                        for robot in scene.robot_list
-                    ]
-                    for robot, joints_default_state in zip(
-                        scene.robot_list, joints_default_state_list
-                    ):
-                        robot.robot.set_joint_positions(joints_default_state.positions)
-                        robot.robot.set_joint_velocities(
-                            joints_default_state.velocities
-                        )
                     scene.cache_library.preloaded_object_list[uid] = obj_xform
                     scene.cache_library.preloaded_object_path_list[uid] = os.path.join(
                         object_config[key].path,
@@ -754,17 +743,6 @@ def preload_objects(
                         "add_rigid_body": not without_planning
                         and not object_config[key].is_not_rigid,
                     }
-                    joints_default_state_list = [
-                        robot.robot.get_joints_default_state()
-                        for robot in scene.robot_list
-                    ]
-                    for robot, joints_default_state in zip(
-                        scene.robot_list, joints_default_state_list
-                    ):
-                        robot.robot.set_joint_positions(joints_default_state.positions)
-                        robot.robot.set_joint_velocities(
-                            joints_default_state.velocities
-                        )
                     scene.cache_library.preloaded_object_list[uid] = obj_xform
                     scene.cache_library.preloaded_object_path_list[uid] = obj
 

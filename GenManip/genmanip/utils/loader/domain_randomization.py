@@ -59,6 +59,7 @@ from genmanip.utils.usd_utils import (
     get_prim_bbox,
     resize_object_by_lwh,
     set_colliders,
+    set_gravity,
     set_mdl,
     set_texture,
 )
@@ -757,9 +758,12 @@ def domain_randomization(
         and "obj1_uid" in task_data["goal"][0][0]
     ):
         if task_data["goal"][0][0]["obj1_uid"] in scene.object_list.keys():
+            goal_obj1_uid = task_data["goal"][0][0]["obj1_uid"]
+            check_orientation = goal_obj1_uid in scene_config.object_config
             IS_OK = verify_placement(
-                scene.object_list[task_data["goal"][0][0]["obj1_uid"]],
+                scene.object_list[goal_obj1_uid],
                 scene.world,
+                check_orientation=check_orientation,
             )
             if not IS_OK:
                 logger.error("Verify placement failed")
@@ -1142,6 +1146,12 @@ def _load_object_from_path_projection(
             0.06,
         )
 
+    # Isaac Sim 6 is less tolerant of some legacy benchmark assets that were
+    # authored for Isaac Sim 4. Allow task configs to keep those objects stable
+    # during layout validation by disabling gravity after they are activated.
+    if "disable_gravity" in replace_object_config[key].option:
+        set_gravity(scene.object_list[replaced_uid].prim_path, False)
+
     # 5-2-4. record the meta_to_fine_projection
     scene.cache_library.meta_to_fine_projection[key] = replaced_uid
 
@@ -1176,20 +1186,27 @@ def build_up_scene(
 
     # 3. choose new object to replace for each object in the object_config
     for key in object_config_key_list:
-        while True:
-            replaced_uid = random.choice(
-                scene.cache_library.preloaded_object_uid_list[
-                    scene.cache_library.preload_hash_feature[key]
-                ]
-            )
-            if replaced_uid not in added_uid_list and satisfy_replace_existed_object(
+        candidate_uids = scene.cache_library.preloaded_object_uid_list[
+            scene.cache_library.preload_hash_feature[key]
+        ]
+        valid_candidate_uids = [
+            uid
+            for uid in candidate_uids
+            if uid not in added_uid_list
+            and satisfy_replace_existed_object(
                 replace_object_config,
                 key,
-                replaced_uid,
+                uid,
                 added_uid_list,
                 object_config_key_list,
-            ):
-                break
+            )
+        ]
+        if len(valid_candidate_uids) == 0:
+            raise RuntimeError(
+                "No valid replacement candidates for "
+                f"{key}. candidates={candidate_uids}, already_used={added_uid_list}"
+            )
+        replaced_uid = random.choice(valid_candidate_uids)
         added_uid_list.append(replaced_uid)
 
     # 4. remove the old object

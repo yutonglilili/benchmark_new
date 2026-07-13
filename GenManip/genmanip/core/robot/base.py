@@ -6,6 +6,7 @@ Licensed under the MIT License.
 """
 
 from abc import abstractmethod
+from types import SimpleNamespace
 
 from mplib.planner import Planner as MplibPlanner
 import numpy as np
@@ -76,6 +77,8 @@ class BaseEmbodiment:
             self.planner = planner_list[0]
         else:
             self.left_planner, self.right_planner = planner_list
+        self.scene = None
+        self.world = None
 
     @abstractmethod
     def create_robot(
@@ -113,19 +116,145 @@ class BaseEmbodiment:
         self._initialize(default_joint_positions)
         self._post_initialize()
 
+    def bind_scene(self, scene) -> None:
+        self.scene = scene
+        self.world = getattr(scene, "world", None)
+
+    def _cached_joint_state(self):
+        if self.scene is None:
+            return None
+        meta_infos = getattr(self.scene, "meta_infos", {})
+        joint_positions_list = meta_infos.get("joint_positions")
+        if not joint_positions_list:
+            return None
+        try:
+            robot_index = self.scene.robot_list.index(self)
+        except ValueError:
+            robot_index = 0
+        positions = np.asarray(joint_positions_list[robot_index], dtype=np.float32)
+        joint_velocities_list = meta_infos.get("joint_velocities") or []
+        if robot_index < len(joint_velocities_list):
+            velocities = np.asarray(joint_velocities_list[robot_index], dtype=np.float32)
+        else:
+            velocities = np.zeros_like(positions)
+        return SimpleNamespace(positions=positions, velocities=velocities)
+
+    def _refresh_articulation_view(self) -> None:
+        if self.world is not None:
+            try:
+                self.world.initialize_physics()
+            except Exception:
+                pass
+            if hasattr(self.world, "physics_sim_view"):
+                self.robot.initialize(self.world.physics_sim_view)
+            else:
+                self.robot.initialize()
+        else:
+            self.robot.initialize()
+        self.robot_view = self.robot._articulation_view
+
+    def get_joints_state_safe(self):
+        try:
+            return self.robot.get_joints_state()
+        except Exception:
+            self._refresh_articulation_view()
+            try:
+                return self.robot.get_joints_state()
+            except Exception:
+                cached_state = self._cached_joint_state()
+                if cached_state is not None:
+                    return cached_state
+                positions = np.asarray(self.robot.get_joint_positions(), dtype=np.float32)
+                velocities = np.zeros_like(positions)
+                return SimpleNamespace(positions=positions, velocities=velocities)
+
     def set_joint_positions(
         self, joint_positions: list[float], joint_indices: list[int] | None = None
     ) -> None:
         if joint_indices is None:
             joint_indices = self.default_dof_indices
-        self.robot.set_joint_positions(joint_positions, joint_indices=joint_indices)
+        try:
+            self.robot.set_joint_positions(joint_positions, joint_indices=joint_indices)
+        except Exception:
+            self._refresh_articulation_view()
+            self.robot.set_joint_positions(joint_positions, joint_indices=joint_indices)
 
     def get_joint_positions(
         self, joint_indices: list[int] | None = None
     ) -> list[float]:
         if joint_indices is None:
             joint_indices = self.default_dof_indices
-        return self.robot.get_joint_positions(joint_indices=joint_indices)
+        try:
+            return self.robot.get_joint_positions(joint_indices=joint_indices)
+        except Exception:
+            self._refresh_articulation_view()
+            try:
+                return self.robot.get_joint_positions(joint_indices=joint_indices)
+            except Exception:
+                cached_state = self._cached_joint_state()
+                if cached_state is None:
+                    raise
+                return cached_state.positions[joint_indices]
+
+    def get_all_joint_positions(self) -> np.ndarray:
+        try:
+            return np.asarray(self.robot.get_joint_positions(), dtype=np.float32)
+        except Exception:
+            self._refresh_articulation_view()
+            try:
+                return np.asarray(self.robot.get_joint_positions(), dtype=np.float32)
+            except Exception:
+                cached_state = self._cached_joint_state()
+                if cached_state is None:
+                    raise
+                positions = np.asarray(cached_state.positions, dtype=np.float32)
+                if len(positions) == self.joint_positions_length:
+                    return positions
+                full_positions = np.zeros(self.joint_positions_length, dtype=np.float32)
+                default_state = self.robot.get_joints_default_state()
+                if default_state is not None and len(default_state.positions) == self.joint_positions_length:
+                    full_positions[:] = np.asarray(default_state.positions, dtype=np.float32)
+                full_positions[self.default_dof_indices] = positions
+                return full_positions
+
+    def get_all_joint_velocities(self) -> np.ndarray:
+        try:
+            return np.asarray(self.robot.get_joint_velocities(), dtype=np.float32)
+        except Exception:
+            self._refresh_articulation_view()
+            try:
+                return np.asarray(self.robot.get_joint_velocities(), dtype=np.float32)
+            except Exception:
+                cached_state = self._cached_joint_state()
+                if cached_state is not None:
+                    velocities = np.asarray(cached_state.velocities, dtype=np.float32)
+                    if len(velocities) == self.joint_positions_length:
+                        return velocities
+                    full_velocities = np.zeros(self.joint_positions_length, dtype=np.float32)
+                    full_velocities[self.default_dof_indices] = velocities
+                    return full_velocities
+                return np.zeros(self.joint_positions_length, dtype=np.float32)
+
+    def set_joint_position_targets(
+        self, joint_positions: list[float], joint_indices: list[int] | None = None
+    ) -> None:
+        if joint_indices is None:
+            joint_indices = self.default_dof_indices
+        try:
+            self.robot_view.set_joint_position_targets(
+                joint_positions,
+                joint_indices=joint_indices,
+            )
+            return
+        except Exception:
+            self._refresh_articulation_view()
+        try:
+            self.robot_view.set_joint_position_targets(
+                joint_positions,
+                joint_indices=joint_indices,
+            )
+        except Exception:
+            self.set_joint_positions(joint_positions, joint_indices=joint_indices)
 
     @abstractmethod
     def _plan_pose(
@@ -190,7 +319,7 @@ class BaseEmbodiment:
     def convert_action_to_joint_state(
         self, action: list[float], arm: str = "default"
     ) -> list[float]:
-        joint_positions = self.robot.get_joint_positions()
+        joint_positions = self.get_all_joint_positions()
         joint_positions[self.default_dof_indices] = action
         return joint_positions
 

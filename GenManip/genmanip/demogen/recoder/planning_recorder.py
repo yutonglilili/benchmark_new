@@ -25,6 +25,7 @@ from omni.isaac.sensor import Camera  # type: ignore
 from genmanip.core.robot.base import BaseEmbodiment
 from genmanip.utils.usd_utils.joint_utils import create_joint_xform_list
 from genmanip.utils.usd_utils.camera_utils import get_intrinsic_matrix
+from genmanip.utils.usd_utils import get_world_pose_by_prim_path
 from genmanip.utils.standalone.transform_utils import pose_to_transform
 
 
@@ -40,21 +41,25 @@ def collect_task_data(
     task_data: dict,
     usd_path_list: dict[str, str],
     preload_object_meta_info: dict[str, dict],
+    fallback_robot_joint_positions: list[np.ndarray] | None = None,
 ) -> dict:
+    def _safe_world_pose(prim_like) -> tuple[np.ndarray, np.ndarray]:
+        try:
+            return prim_like.get_world_pose()
+        except Exception:
+            return get_world_pose_by_prim_path(prim_like.prim_path)
+
     task_data["initial_scene_graph"] = None
     task_data["initial_layout"] = {}
 
     for key in object_list:
         if not object_list[key].prim.IsActive():
             continue
+        position, orientation = _safe_world_pose(object_list[key])
         task_data["initial_layout"][key] = {}
         task_data["initial_layout"][key]["type"] = "object"
-        task_data["initial_layout"][key]["position"] = object_list[
-            key
-        ].get_world_pose()[0]
-        task_data["initial_layout"][key]["orientation"] = object_list[
-            key
-        ].get_world_pose()[1]
+        task_data["initial_layout"][key]["position"] = position
+        task_data["initial_layout"][key]["orientation"] = orientation
         task_data["initial_layout"][key]["scale"] = object_list[key].get_local_scale()
         if key in usd_path_list:
             task_data["initial_layout"][key]["path"] = usd_path_list[key]
@@ -79,28 +84,34 @@ def collect_task_data(
     for key, articulation in articulation_list.items():
         task_data["initial_layout"][key] = {}
         task_data["initial_layout"][key]["type"] = "articulation"
-        task_data["initial_layout"][key]["position"] = articulation.get_world_pose()[0]
-        task_data["initial_layout"][key]["orientation"] = articulation.get_world_pose()[
-            1
-        ]
+        position, orientation = _safe_world_pose(articulation)
+        task_data["initial_layout"][key]["position"] = position
+        task_data["initial_layout"][key]["orientation"] = orientation
         task_data["initial_layout"][key]["scale"] = articulation.get_local_scale()
         task_data["initial_layout"][key][
             "joint_positions"
         ] = articulation.get_joint_positions()
         task_data["initial_layout"][key]["prim_path"] = articulation.prim_path
 
-    for embodiment in robot_list:
+    for robot_idx, embodiment in enumerate(robot_list):
         task_data["initial_layout"][embodiment.robot.name] = {}
         task_data["initial_layout"][embodiment.robot.name]["type"] = "robot"
+        position, orientation = _safe_world_pose(embodiment.robot)
         task_data["initial_layout"][embodiment.robot.name][
             "position"
-        ] = embodiment.robot.get_world_pose()[0]
+        ] = position
         task_data["initial_layout"][embodiment.robot.name][
             "orientation"
-        ] = embodiment.robot.get_world_pose()[1]
+        ] = orientation
+        try:
+            joint_positions = embodiment.get_all_joint_positions()
+        except Exception:
+            if fallback_robot_joint_positions is None:
+                raise
+            joint_positions = fallback_robot_joint_positions[robot_idx]
         task_data["initial_layout"][embodiment.robot.name][
             "joint_positions"
-        ] = embodiment.robot.get_joint_positions()
+        ] = joint_positions
 
     task_data["camera_data"] = camera_data
     return task_data
@@ -214,13 +225,43 @@ class PlanningRecorder:
         }
         self.load_static_info()
 
+        # Isaac Sim 6 may invalidate articulation tensor views after scene
+        # randomization retries. Recorder logic falls back to cached task data
+        # when live joint state queries are temporarily unavailable.
+        def _initial_robot_joint_positions() -> np.ndarray:
+            return np.array(
+                self.task_data["initial_layout"][self.embodiment.robot.name][
+                    "joint_positions"
+                ]
+            )
+
+        self._initial_robot_joint_positions = _initial_robot_joint_positions
+
         # Initialize last action
-        self.last_action = embodiment.robot.get_joint_positions()[
+        self.last_action = self._safe_robot_joint_positions()[
             embodiment.default_dof_indices
         ]
         self.last_grasp = -1.0 if embodiment.gripper_dof_num == 1 else [-1.0, -1.0]
         self.last_arm = "default"
         self.last_base_motion = np.array([0.0, 0.0, 0.0])
+
+    def _safe_robot_joint_positions(self) -> np.ndarray:
+        try:
+            return self.embodiment.get_all_joint_positions()
+        except Exception:
+            return self._initial_robot_joint_positions()
+
+    def _safe_robot_joint_velocities(self) -> np.ndarray:
+        try:
+            return self.embodiment.get_all_joint_velocities()
+        except Exception:
+            return np.zeros_like(self._safe_robot_joint_positions())
+
+    def _safe_robot_pose(self) -> tuple[np.ndarray, np.ndarray]:
+        try:
+            return self.embodiment.robot.get_world_pose()
+        except Exception:
+            return get_world_pose_by_prim_path(self.embodiment.robot.prim_path)
 
     def load_static_info(self) -> None:
         articulation_mapping = {}
@@ -324,18 +365,18 @@ class PlanningRecorder:
                     part_xform.get_local_scale(),
                 )
         self.add_scalar_data(
-            f"observation/robot/qpos", self.embodiment.robot.get_joint_positions()
+            f"observation/robot/qpos", self._safe_robot_joint_positions()
         )
         joint_world_pose = {}
         for joint_name, joint_xform in self.joint_xform_list.items():
             joint_world_pose[joint_name] = joint_xform.get_world_pose()
         self.add_scalar_data(f"observation/robot/joint_world_pose", joint_world_pose)
         self.add_scalar_data(
-            f"observation/robot/qvel", self.embodiment.robot.get_joint_velocities()
+            f"observation/robot/qvel", self._safe_robot_joint_velocities()
         )
         self.add_scalar_data(
             f"observation/robot/robot2env_pose",
-            pose_to_transform(self.embodiment.robot.get_world_pose()),
+            pose_to_transform(self._safe_robot_pose()),
         )
         self.log_num_steps += 1
 

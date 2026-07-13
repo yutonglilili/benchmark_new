@@ -76,7 +76,7 @@ class CustomMotionSkill(BaseSkill):
 
     def _plan(self, embodiment: BaseEmbodiment, arm: str) -> list[dict]:
         action_list = []
-        sim_js = embodiment.robot.get_joints_state()
+        sim_js = embodiment.get_joints_state_safe()
         for motion in self.config.motion_list[arm]:
             if motion.type == "pending":
                 action_list.extend(
@@ -508,7 +508,7 @@ class CustomMotionSkill(BaseSkill):
         arm: str,
     ) -> None:
         for action in tqdm(data_list, desc=f"Arm action executing {idx_name}"):
-            embodiment.robot_view.set_joint_position_targets(
+            embodiment.set_joint_position_targets(
                 action["action"], joint_indices=embodiment.default_dof_indices
             )
             if isinstance(action["grasp"], list):

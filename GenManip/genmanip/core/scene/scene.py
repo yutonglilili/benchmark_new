@@ -28,6 +28,7 @@ from genmanip.utils.loader.scene import (
     load_world_xform_prim,
     preprocess_scene,
     add_articulation_to_scene,
+    preload_objects,
     setup_walls_and_materials,
 )
 from genmanip.utils.loader.utils import (
@@ -175,6 +176,7 @@ class Scene:
             for robot_config in self.scene_config.robots
         ]
         for robot in self.robot_list:
+            robot.bind_scene(self)
             self.world.scene.add(robot.robot)
 
         # Load camera information
@@ -345,12 +347,12 @@ class Scene:
 
         for robot in self.robot_list:
             try:
-                joint_positions = robot.robot.get_joint_positions()
+                joint_positions = robot.get_all_joint_positions()
             except Exception:
                 joint_positions = robot.robot.get_joints_default_state().positions
 
             try:
-                joint_velocities = robot.robot.get_joint_velocities()
+                joint_velocities = robot.get_all_joint_velocities()
             except Exception:
                 joint_velocities = np.zeros_like(joint_positions)
 
@@ -383,6 +385,7 @@ class Scene:
         save_pointcloud: bool = False,
         only_depth_rep_for_camera: bool = False,
         only_color_rep_for_camera: bool = False,
+        preload_without_planning: bool = False,
     ):
         self.default_config = default_config
         self._initialize_load_infomation()
@@ -394,6 +397,12 @@ class Scene:
             only_color_rep_for_camera=only_color_rep_for_camera,
         )
         self.world.reset()
+        preload_objects(
+            self,
+            default_config,
+            self.scene_config,
+            without_planning=preload_without_planning,
+        )
         self._initialize_after_reset(
             is_render=is_render,
             save_pointcloud=save_pointcloud,

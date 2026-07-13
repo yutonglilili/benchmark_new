@@ -143,28 +143,37 @@ class CuroboPlanner:
         sim_js: SimJointState,
         source_dof_names: list[str] | None = None,
     ) -> tuple[list[str], np.ndarray, np.ndarray]:
-        target_joint_names = self.ordered_js_names or source_dof_names or []
+        lookup_joint_names = self.ordered_js_names or self.raw_js_names or source_dof_names or []
+        output_joint_names = self.raw_js_names or lookup_joint_names
         positions = np.asarray(sim_js.positions, dtype=np.float32).reshape(-1)
         velocities = np.asarray(sim_js.velocities, dtype=np.float32).reshape(-1)
 
-        if source_dof_names is None or target_joint_names == source_dof_names:
-            if target_joint_names and len(positions) != len(target_joint_names):
-                positions = positions[: len(target_joint_names)]
-                velocities = velocities[: len(target_joint_names)]
-            return target_joint_names, positions, velocities
+        if source_dof_names is None or lookup_joint_names == source_dof_names:
+            if lookup_joint_names and len(positions) != len(lookup_joint_names):
+                positions = positions[: len(lookup_joint_names)]
+                velocities = velocities[: len(lookup_joint_names)]
+            if output_joint_names and len(positions) != len(output_joint_names):
+                positions = positions[: len(output_joint_names)]
+                velocities = velocities[: len(output_joint_names)]
+            return output_joint_names, positions, velocities
 
         name_to_index = {name: idx for idx, name in enumerate(source_dof_names)}
-        missing_joint_names = [name for name in target_joint_names if name not in name_to_index]
+        missing_joint_names = [name for name in lookup_joint_names if name not in name_to_index]
         if missing_joint_names:
             raise ValueError(
                 f"Planner joint names missing from simulator state: {missing_joint_names}"
             )
 
-        joint_indices = [name_to_index[name] for name in target_joint_names]
+        joint_indices = [name_to_index[name] for name in lookup_joint_names]
+        positions = positions[joint_indices]
+        velocities = velocities[joint_indices]
+        if output_joint_names and len(positions) != len(output_joint_names):
+            positions = positions[: len(output_joint_names)]
+            velocities = velocities[: len(output_joint_names)]
         return (
-            target_joint_names,
-            positions[joint_indices],
-            velocities[joint_indices],
+            output_joint_names,
+            positions,
+            velocities,
         )
 
     def _sim_js_to_curobo(self, sim_js: SimJointState, dof_names: list[str] | None = None) -> JointState:
@@ -265,9 +274,12 @@ class CuroboPlanner:
         self, target_pose: np.ndarray, cur_joint_positions: np.ndarray
     ) -> np.ndarray | None:
         goal_tool_poses = self._goal_pose_to_curobo(target_pose[:3], target_pose[3:])
+        joint_names = self.raw_js_names or self.ordered_js_names
+        joint_count = len(joint_names) if joint_names else len(cur_joint_positions)
+        cur_joint_positions = np.asarray(cur_joint_positions, dtype=np.float32).reshape(-1)[:joint_count]
         current_state = JointState.from_numpy(
-            joint_names=self.ordered_js_names,
-            position=np.asarray(cur_joint_positions, dtype=np.float32).reshape(1, -1),
+            joint_names=joint_names,
+            position=cur_joint_positions.reshape(1, -1),
             velocity=np.zeros((1, len(cur_joint_positions)), dtype=np.float32),
             acceleration=np.zeros((1, len(cur_joint_positions)), dtype=np.float32),
             device_cfg=self.tensor_args,
@@ -283,9 +295,12 @@ class CuroboPlanner:
         return result.squeeze()
 
     def fk_single(self, joint_positions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        joint_names = self.raw_js_names or self.ordered_js_names
+        joint_count = len(joint_names) if joint_names else len(joint_positions)
+        joint_positions = np.asarray(joint_positions, dtype=np.float32).reshape(-1)[:joint_count]
         current_state = JointState.from_numpy(
-            joint_names=self.ordered_js_names,
-            position=np.asarray(joint_positions, dtype=np.float32).reshape(1, -1),
+            joint_names=joint_names,
+            position=joint_positions.reshape(1, -1),
             velocity=np.zeros((1, len(joint_positions)), dtype=np.float32),
             acceleration=np.zeros((1, len(joint_positions)), dtype=np.float32),
             device_cfg=self.tensor_args,

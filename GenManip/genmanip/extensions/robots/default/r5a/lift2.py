@@ -91,18 +91,22 @@ class Lift2Embodiment(DualArmEmbodiment):
         return lift2
 
     def set_planner(self, current_dir: str) -> List[CuroboPlanner]:
-        lift2_cfg = load_yaml(
+        left_cfg = load_yaml(
             os.path.join(current_dir, "saved/assets/miscs/curobo/R5a/r5a_left_arm.yml")
         )
-        lift2_cfg["robot_cfg"]["kinematics"]["usd_path"] = lift2_cfg["robot_cfg"][
-            "kinematics"
-        ]["usd_path"].replace("${ASSETS_DIR}", current_dir + "/saved/assets")
-        lift2_cfg["robot_cfg"]["kinematics"]["urdf_path"] = lift2_cfg["robot_cfg"][
-            "kinematics"
-        ]["urdf_path"].replace("${ASSETS_DIR}", current_dir + "/saved/assets")
+        right_cfg = load_yaml(
+            os.path.join(current_dir, "saved/assets/miscs/curobo/R5a/r5a_right_arm.yml")
+        )
+        for cfg in (left_cfg, right_cfg):
+            cfg["robot_cfg"]["kinematics"]["usd_path"] = cfg["robot_cfg"][
+                "kinematics"
+            ]["usd_path"].replace("${ASSETS_DIR}", current_dir + "/saved/assets")
+            cfg["robot_cfg"]["kinematics"]["urdf_path"] = cfg["robot_cfg"][
+                "kinematics"
+            ]["urdf_path"].replace("${ASSETS_DIR}", current_dir + "/saved/assets")
 
-        left_planner = CuroboPlanner(lift2_cfg, self.robot.prim_path)
-        right_planner = CuroboPlanner(lift2_cfg, self.robot.prim_path)
+        left_planner = CuroboPlanner(left_cfg, self.robot.prim_path)
+        right_planner = CuroboPlanner(right_cfg, self.robot.prim_path)
 
         left_planner.ordered_js_names = [
             "fl_joint1",

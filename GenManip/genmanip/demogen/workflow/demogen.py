@@ -30,7 +30,6 @@ from genmanip.utils.loader.domain_randomization import (
 )
 from genmanip.utils.loader.scene import (
     clear_scene,
-    preload_objects,
     setup_robot_joint_positions,
     update_meta_infos,
 )
@@ -194,9 +193,22 @@ class DemoGenWorkflow:
                     counters["failed"] -= 1
                 elif episode_result == "retry":
                     counters["failed"] -= 1
-                    continue
                 elif episode_result == "failed":
                     pass  # Keep the incremented failed count
+
+                should_recreate_scene = (
+                    self.simulation_app.is_running()
+                    and counters["success"] < restart_per_success
+                    and counters["failed"] < restart_per_failed
+                )
+                if should_recreate_scene:
+                    clear_scene(scene, scene_config, self.current_dir)
+                    scene = self._initialize_scene(
+                        copy.deepcopy(demogen_config_episode_backup)
+                    )
+
+                if episode_result == "retry":
+                    continue
 
             clear_scene(scene, scene_config, self.current_dir)
 
@@ -210,10 +222,7 @@ class DemoGenWorkflow:
             physics_dt=1 / 30,
             rendering_dt=1 / 30,
             only_depth_rep_for_camera=True,
-        )
-
-        preload_objects(
-            scene, self.default_config, scene_config, without_planning=self.is_wop
+            preload_without_planning=self.is_wop,
         )
 
         if "defaultGroundPlane" in scene.object_list:
@@ -255,6 +264,20 @@ class DemoGenWorkflow:
                 return "retry"
         self.logger.info("Domain randomization finished")
 
+        # Isaac Sim 6 may invalidate articulation/tensor views after objects are
+        # activated/deactivated during randomization retries. Refresh the views
+        # before reading robot/articulation state for task recording.
+        for robot in scene.robot_list:
+            try:
+                robot.robot.get_world_pose()
+            except Exception:
+                robot.robot.initialize(scene.world.physics_sim_view)
+        for articulation in scene.articulation_list.values():
+            try:
+                articulation.get_world_pose()
+            except Exception:
+                articulation._articulation_view.initialize()
+
         update_meta_infos(scene)
 
         self.task_data = collect_task_data(
@@ -271,6 +294,7 @@ class DemoGenWorkflow:
             self.task_data,
             scene.cache_library.preloaded_object_path_list,
             scene.cache_library.preload_object_meta_info,
+            fallback_robot_joint_positions=scene.meta_infos["joint_positions"],
         )
         self.save_dir = self._get_save_dir(scene_config)
 

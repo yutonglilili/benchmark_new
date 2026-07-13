@@ -130,8 +130,8 @@ def _initialize_scene(scene_config: SceneConfig, default_config: dict) -> Scene:
         physics_dt=1 / 30,
         rendering_dt=1 / 30,
         only_depth_rep_for_camera=True,
+        preload_without_planning=True,
     )
-    preload_objects(scene, default_config, scene_config, without_planning=True)
     setup_robot_joint_positions(scene.robot_list[0], scene_config.robots[0])
     scene.post_initialize()
     return scene

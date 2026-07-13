@@ -250,7 +250,7 @@ class PickAndPlaceSkill(BaseSkill):
             azimuth=180.0,
         )
         current_pose_list = collect_world_pose_list(scene.object_list)
-        current_joint_positions = scene.robot_list[0].robot.get_joint_positions()
+        current_joint_positions = scene.robot_list[0].get_all_joint_positions()
         robot_world_pose = scene.robot_list[0].robot.get_world_pose()
         scene.robot_list[0].robot.set_world_pose(
             robot_world_pose[0] + np.array([1000.0, 0.0, 0.0]), robot_world_pose[1]
