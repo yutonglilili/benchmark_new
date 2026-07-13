@@ -84,7 +84,7 @@ class DualArmEmbodiment(BaseEmbodiment):
             + self.left_arm_dof_indices
             + self.right_arm_dof_indices,
         )
-        self.robot_view.set_joint_positions(
+        self.set_joint_positions(
             [self.default_lift_joint_position] + single_arm_joint_position * 2,
             joint_indices=self.body_dof_indices
             + self.left_arm_dof_indices
@@ -102,10 +102,9 @@ class DualArmEmbodiment(BaseEmbodiment):
             self.robot.prim_path + self.default_lift_joint_path,
             1000000,
         )
-        self.initial_base_pose = self.robot.get_joint_positions()[
-            self.base_dof_indices
-        ].copy()
-        self.target_base_pose = self.robot.get_joint_positions()[self.base_dof_indices]
+        current_joint_positions = self.get_all_joint_positions()
+        self.initial_base_pose = current_joint_positions[self.base_dof_indices].copy()
+        self.target_base_pose = current_joint_positions[self.base_dof_indices]
 
     def reset(self) -> None:
         self.target_base_pose = self.initial_base_pose.copy()
@@ -118,7 +117,7 @@ class DualArmEmbodiment(BaseEmbodiment):
         delta_yaw = np.deg2rad(delta_yaw)
         self.target_base_pose += np.array([delta_x, delta_y, delta_yaw])
 
-        self.robot_view.set_joint_position_targets(
+        self.set_joint_position_targets(
             self.target_base_pose,
             joint_indices=self.base_dof_indices,
         )

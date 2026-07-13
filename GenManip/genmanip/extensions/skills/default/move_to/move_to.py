@@ -199,7 +199,7 @@ class MoveToSkill(BaseSkill):
             else:
                 raise ValueError(f"Invalid arm: {self.config.arm}")
 
-            embodiment.robot_view.set_joint_position_targets(
+            embodiment.set_joint_position_targets(
                 action,
                 joint_indices=embodiment.default_dof_indices,
             )

@@ -396,13 +396,16 @@ class Scene:
             only_depth_rep_for_camera=only_depth_rep_for_camera,
             only_color_rep_for_camera=only_color_rep_for_camera,
         )
-        self.world.reset()
+        # Isaac Sim 6 invalidates the current physics/tensor views if rigid
+        # prims are added to the live stage after world.reset(). Preload all
+        # optional objects first, then create/reset the simulation views.
         preload_objects(
             self,
             default_config,
             self.scene_config,
             without_planning=preload_without_planning,
         )
+        self.world.reset()
         self._initialize_after_reset(
             is_render=is_render,
             save_pointcloud=save_pointcloud,

@@ -21,16 +21,34 @@ demonstration_configs:
     - - obj1_uid:
         - '0'
         obj2_uid:
-        - '1'
+        - '6'
         position:
         - top
         fixed_position: true
-        allow_fixed_grasp: true    # comment to use any grasp 
-        force_fixed_grasp: true
         arm: auto
         grasp_idx: [0, 1, 2, 3, 4]
+        force_fixed_grasp: true
+        allow_fixed_grasp: true
+        fixed_grasp_config:
+          translation: [0.0, 0.06, 0.0]
+        # gripper_rot_config:
+        #   axis: x
+        #   angle: 90
+        fixed_position: true
+        fixed_position_config:     # apply delta to the final object position to be placed
+          - translation: [0, 0.04, 0]
+            orientation: [1, 0, 0, 0]
         base_motion_list:
           0:
+            - x: null
+              y: [-0.05, 0.05]
+              yaw: null
+              type: align
+          3:
+            - x: -0.2
+              y: 0.0
+              yaw: 0.0
+              type: delta
             - x: null
               y: [-0.05, 0.05]
               yaw: null
@@ -39,129 +57,116 @@ demonstration_configs:
               y: 0.0
               yaw: 0.0
               type: delta
-          3:
-            - x: null
-              y: [-0.05, 0.05]
-              yaw: null
-              type: align
+        motion_config:
+          pre_grasp_distance: 0.08
+          post_grasp_distance: 0.30
+          pre_place_distance: 0.16
+          post_place_distance: 0.08
     mode: manual
     planner: curobo
-  instruction: Pick up the apple from the dining table and place it into the fruit bowl.    # update instruction
+  instruction: Take out one of the three bowls and stack on the plate.    # update instruction
   layout_config: &id003
     type: random_custom_tableset
     in_order: true
     custom_tableset:
       # '0':
       #   type: centric_range
+      #   skip_on_table_check: true
       #   angle_bilateral: true
-      #   angle: 15
-      #   w: 0.06
-      #   h: 0.06
-      #   buffer_size: 0.0
-      '0':
-        random_range_x: -0.4
-        random_range_y: -0.5
-        random_range_w: 0.2
-        random_range_h: 0.4
-        random_range_angle: 15
-        additional_height: 0.01
-        buffer_size: 0.01
-        type: global_range
-      # '1':
-      #   type: centric_range
-      #   angle_bilateral: true
-      #   angle: 15
-      #   w: 0.06
-      #   h: 0.06
-      #   buffer_size: 0.0
-      '1':
-        random_range_x: -0.4
-        random_range_y: -0.1
-        random_range_w: 0.4
-        random_range_h: 0.6
+      #   angle: 0
+      #   w: 0.005
+      #   h: 0.005
+      #   buffer_size: 0.005
+    - 0: &id090
+        pos_x: 2.58301
+        pos_y: -1.79701
+        pos_z: -0.115
+        additional_height: 0
         random_range_angle: 0
-        additional_height: 0.01
+        orientation: [0.70710677, 0.70710677, 0.0 , 0.0 ]
+        reset_orientation: true
+        type: fixed_global_range
+        skip_on_table_check: true
+      1: &id092
+        pos_x: 2.71502
+        pos_y: -1.88971
+        pos_z: -0.115
+        additional_height: 0
+        orientation: [0.70710677, 0.70710677, 0.0 , 0.0 ]
+        reset_orientation: true
+        random_range_angle: 0
+        type: fixed_global_range
+        skip_on_table_check: true
+      2: &id093
+        pos_x: 2.77327
+        pos_y: -1.72668
+        pos_z: -0.115
+        additional_height: 0
+        orientation: [0.70710677, 0.70710677, 0.0 , 0.0 ]
+        reset_orientation: true
+        random_range_angle: 0
+        type: fixed_global_range
+        skip_on_table_check: true
+      6:
+        type: centric_range
+        angle_bilateral: true
+        angle: 0
+        w: 0.1
+        h: 0.1
         buffer_size: 0.0
-        type: global_range
-      '2':
+    - 0: *id092
+      1: *id093
+      2: *id090
+      6:
         type: centric_range
         angle_bilateral: true
-        angle: 35
+        angle: 0
         w: 0.1
         h: 0.1
-        buffer_size: 0.01
-        skip_on_table_check: true
-      '3':
-        type: centric_range
-        angle_bilateral: true
-        angle: 35
-        w: 0.1
-        h: 0.1
-        buffer_size: 0.01
-        skip_on_table_check: true
-      '4':
-        type: centric_range
-        angle_bilateral: true
-        angle: 35
-        w: 0.1
-        h: 0.1
-        buffer_size: 0.01
-        skip_on_table_check: true
-      '5':
-        type: centric_range
-        angle_bilateral: true
-        angle: 35
-        w: 0.1
-        h: 0.1
-        buffer_size: 0.01
-        skip_on_table_check: true
+        buffer_size: 0.0
   mode: manual
-  num_episode: 5
+  num_episode: 2
   object_config: &id004
     # '0':
     #   type: existed_object
     #   uid_list:
-    #   - 5b293348
+    #   - 'a'
+    #   - 'a_01'
+    #   - 'a_02'
     '0':
       type: load_object_from_path
       filter_rule: []
       max_cached_num: 10
-      path: "regex:^object_usds/custom_usd/ebench_usds/apple/ready/.*\\.usd$"
-      relative_scale: 0.8
+      path: "regex:^object_usds/custom_usd/ebench_usds/bowl/ready/.*\\.usd$"
+      relative_scale: 0.6
       option:
       - plain_replace
       without_colliders: false
-    # '1':
-    #   type: existed_object
-    #   uid_list:
-    #   - 5bffab7e
     '1':
       type: load_object_from_path
       filter_rule: []
       max_cached_num: 10
       path: "regex:^object_usds/custom_usd/ebench_usds/bowl/ready/.*\\.usd$"
-      relative_scale: 0.8
+      relative_scale: 0.6
       option:
       - plain_replace
       without_colliders: false
     '2':
+      type: load_object_from_path
+      filter_rule: []
+      max_cached_num: 10
+      path: "regex:^object_usds/custom_usd/ebench_usds/bowl/ready/.*\\.usd$"
+      relative_scale: 0.6
+      option:
+      - plain_replace
+      without_colliders: false
+    '6':
       type: existed_object
       uid_list:
-      - 5c800314
-    '3':
-      type: existed_object
-      uid_list:
-      - 7b1211cd
-    '4':
-      type: existed_object
-      uid_list:
-      - afe4ab6d
-    '5':
-      type: existed_object
-      uid_list:
-      - 6bd45f5d
+      - '_06'    
   preprocess_config:
-  - config:
+  - &id005
+    config:
       config: default
       type: convexDecomposition
     type: collider
@@ -169,12 +174,13 @@ demonstration_configs:
   robots:
   - &id006
     type: manip/lift2/R5a
-    position: [-0.9, 0.1, -0.5]  # update to fit the scene
+    position: [2.07, -1.35, -0.60]
+    # position: [-0.88, 0.134, -0.432]  # update to fit the scene
     # orientation: [0, 0, 180]
   # update following
   table_uid: table
-  task_name: lyt_task_apple_bowl
-  usd_name: scene_usds/ebench/simple_pnp/task4/scene
+  task_name: lyt_task_bowl_plate
+  usd_name: scene_usds/ebench/simple_pnp/task10/scene
   env_vars:
     MDL_SYSTEM_PATH: "/isaac-sim/materials/:{ASSETS_DIR}/miscs/mdl/ebench/mdl:{ASSETS_DIR}/scene_usds/ebench/simple_pnp/task3/SubUSDs/materials"
 
@@ -185,7 +191,7 @@ evaluation_configs:
   robots:
   - *id006
   table_uid: table
-  task_name: lyt_task_apple_bowl
-  usd_name: scene_usds/ebench/simple_pnp/task4/scene
+  task_name: lyt_task_bowl_plate
+  usd_name: scene_usds/ebench/simple_pnp/task10/scene
   env_vars:
     MDL_SYSTEM_PATH: "/isaac-sim/materials/:{ASSETS_DIR}/miscs/mdl/ebench/mdl:{ASSETS_DIR}/scene_usds/ebench/simple_pnp/task3/SubUSDs/materials"

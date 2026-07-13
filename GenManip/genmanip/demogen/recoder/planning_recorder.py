@@ -49,6 +49,16 @@ def collect_task_data(
         except Exception:
             return get_world_pose_by_prim_path(prim_like.prim_path)
 
+    def _safe_articulation_joint_positions(articulation: Articulation) -> np.ndarray:
+        try:
+            return articulation.get_joint_positions()
+        except Exception:
+            try:
+                articulation._articulation_view.initialize()
+                return articulation.get_joint_positions()
+            except Exception:
+                return np.array([], dtype=np.float32)
+
     task_data["initial_scene_graph"] = None
     task_data["initial_layout"] = {}
 
@@ -90,7 +100,7 @@ def collect_task_data(
         task_data["initial_layout"][key]["scale"] = articulation.get_local_scale()
         task_data["initial_layout"][key][
             "joint_positions"
-        ] = articulation.get_joint_positions()
+        ] = _safe_articulation_joint_positions(articulation)
         task_data["initial_layout"][key]["prim_path"] = articulation.prim_path
 
     for robot_idx, embodiment in enumerate(robot_list):
@@ -263,6 +273,18 @@ class PlanningRecorder:
         except Exception:
             return get_world_pose_by_prim_path(self.embodiment.robot.prim_path)
 
+    def _safe_articulation_joint_positions(
+        self, articulation: Articulation
+    ) -> np.ndarray:
+        try:
+            return articulation.get_joint_positions()
+        except Exception:
+            try:
+                articulation._articulation_view.initialize()
+                return articulation.get_joint_positions()
+            except Exception:
+                return np.array([], dtype=np.float32)
+
     def load_static_info(self) -> None:
         articulation_mapping = {}
         for key in self.articulation_part_list:
@@ -348,7 +370,7 @@ class PlanningRecorder:
             )
             self.add_scalar_data(
                 f"observation/articulation_pose/{key}/qpos",
-                self.articulation_list[key].get_joint_positions(),
+                self._safe_articulation_joint_positions(self.articulation_list[key]),
             )
         for key in self.articulation_part_list:
             for part_name, part_xform in self.articulation_part_list[key].items():

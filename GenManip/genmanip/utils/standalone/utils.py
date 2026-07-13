@@ -147,9 +147,9 @@ def parse_restart_per_success(demogen_config: dict) -> int:
     if "restart_per_success" in demogen_config:
         return demogen_config["restart_per_success"]
     elif "num_episode" in demogen_config:
-        return 10**9
+        return demogen_config["num_episode"]
     elif "num_test" in demogen_config:
-        return 10**9
+        return demogen_config["num_test"]
     else:
         assert False, "demogen config is out of date, please update it."
 
@@ -157,5 +157,9 @@ def parse_restart_per_success(demogen_config: dict) -> int:
 def parse_restart_per_failed(demogen_config: dict) -> int:
     if "restart_per_failed" in demogen_config:
         return demogen_config["restart_per_failed"]
+    elif "num_episode" in demogen_config:
+        return demogen_config["num_episode"]
+    elif "num_test" in demogen_config:
+        return demogen_config["num_test"]
     else:
         return 10**9

@@ -142,9 +142,15 @@ class BaseEmbodiment:
     def _refresh_articulation_view(self) -> None:
         if self.world is not None:
             try:
-                self.world.initialize_physics()
+                # Isaac Sim 6 invalidates the old physics/tensor view after
+                # live-scene mutations. Recreate the world view first, then
+                # bind the robot articulation to the new physics_sim_view.
+                self.world.reset()
             except Exception:
-                pass
+                try:
+                    self.world.initialize_physics()
+                except Exception:
+                    pass
             if hasattr(self.world, "physics_sim_view"):
                 self.robot.initialize(self.world.physics_sim_view)
             else:
@@ -178,6 +184,17 @@ class BaseEmbodiment:
         except Exception:
             self._refresh_articulation_view()
             self.robot.set_joint_positions(joint_positions, joint_indices=joint_indices)
+
+    def set_joint_velocities(
+        self, joint_velocities: list[float], joint_indices: list[int] | None = None
+    ) -> None:
+        if joint_indices is None:
+            joint_indices = self.default_dof_indices
+        try:
+            self.robot.set_joint_velocities(joint_velocities, joint_indices=joint_indices)
+        except Exception:
+            self._refresh_articulation_view()
+            self.robot.set_joint_velocities(joint_velocities, joint_indices=joint_indices)
 
     def get_joint_positions(
         self, joint_indices: list[int] | None = None

@@ -187,8 +187,9 @@ def random_robot_eepose(embodiment: BaseEmbodiment, current_dir: str) -> int:
     planner = get_mplib_planner(
         robot, robot_type=embodiment.embodiment_name, current_dir=current_dir
     )
+    current_joint_positions = embodiment.get_all_joint_positions()
     position, orientation = joint_positions_to_position_and_orientation(
-        robot.get_joint_positions()
+        current_joint_positions
     )
     position += np.array(
         [
@@ -210,7 +211,7 @@ def random_robot_eepose(embodiment: BaseEmbodiment, current_dir: str) -> int:
     orientation = rot.as_quat()[[3, 0, 1, 2]]
     joint_positions = planner.IK(
         Pose(p=position.astype(float), q=orientation.astype(float)),
-        robot.get_joint_positions()[:9],
+        current_joint_positions[:9],
         return_closest=True,
     )
     if joint_positions[0] != "Success":
@@ -221,8 +222,12 @@ def random_robot_eepose(embodiment: BaseEmbodiment, current_dir: str) -> int:
         joint_positions = joint_positions[1]
         if joint_positions is None:
             return -1
-        robot.set_joint_positions(
-            np.concatenate([joint_positions[1][:7], embodiment.gripper_open]),
+        target_joint_positions = np.concatenate(
+            [joint_positions[1][:7], embodiment.gripper_open]
+        )
+        embodiment.set_joint_positions(
+            target_joint_positions,
+            joint_indices=list(range(len(target_joint_positions))),
         )
         return 0
 
@@ -828,12 +833,32 @@ def random_visuals(
 
 
 def _refresh_robot_articulation_views(scene: "Scene") -> None:
+    needs_refresh = False
     for robot in scene.robot_list:
         try:
             robot.robot.get_joint_positions()
+            robot.robot.get_joint_velocities()
         except Exception:
-            scene.world.reset()
+            needs_refresh = True
             break
+    if not needs_refresh:
+        for articulation_id, articulation in scene.articulation_list.items():
+            if not scene.articulation_data[articulation_id]["is_articulated"]:
+                continue
+            try:
+                articulation.get_joint_positions()
+            except Exception:
+                needs_refresh = True
+                break
+    if not needs_refresh:
+        return
+
+    scene.world.reset()
+    for robot in scene.robot_list:
+        robot._refresh_articulation_view()
+    for articulation_id, articulation in scene.articulation_list.items():
+        if scene.articulation_data[articulation_id]["is_articulated"]:
+            articulation._articulation_view.initialize()
 
 
 def reset_scene(scene: "Scene") -> None:
@@ -846,16 +871,17 @@ def reset_scene(scene: "Scene") -> None:
         scene.meta_infos["joint_velocities"],
         scene.meta_infos["robot_pose_list"],
     ):
+        full_joint_indices = list(range(len(joint_positions)))
         try:
-            robot.robot.set_joint_positions(joint_positions)
-            robot.robot._articulation_view.set_joint_position_targets(joint_positions)
-            robot.robot.set_joint_velocities(joint_velocities)
+            robot.set_joint_positions(joint_positions, joint_indices=full_joint_indices)
+            robot.set_joint_position_targets(joint_positions, joint_indices=full_joint_indices)
+            robot.set_joint_velocities(joint_velocities, joint_indices=full_joint_indices)
             robot.robot.set_world_pose(*robot_pose)
         except Exception:
-            robot.robot.initialize(scene.world.physics_sim_view)
-            robot.robot.set_joint_positions(joint_positions)
-            robot.robot._articulation_view.set_joint_position_targets(joint_positions)
-            robot.robot.set_joint_velocities(joint_velocities)
+            _refresh_robot_articulation_views(scene)
+            robot.set_joint_positions(joint_positions, joint_indices=full_joint_indices)
+            robot.set_joint_position_targets(joint_positions, joint_indices=full_joint_indices)
+            robot.set_joint_velocities(joint_velocities, joint_indices=full_joint_indices)
             robot.robot.set_world_pose(*robot_pose)
     for robot in scene.robot_list:
         robot.reset()

@@ -42,7 +42,11 @@ def collect_articulation_list(
     init_positions_list = {}
     for articulation_id, articulation in articulation_list.items():
         if scene.articulation_data[articulation_id]["is_articulated"]:
-            init_positions_list[articulation_id] = articulation.get_joint_positions()
+            try:
+                init_positions_list[articulation_id] = articulation.get_joint_positions()
+            except Exception:
+                articulation._articulation_view.initialize()
+                init_positions_list[articulation_id] = articulation.get_joint_positions()
     return init_positions_list
 
 
@@ -66,16 +70,34 @@ def reset_articulation_positions(scene: "Scene") -> None:
     for articulation_id, articulation in articulation_list.items():
         if scene.articulation_data[articulation_id]["is_articulated"]:
             articulation_joint_positions = articulation_pose_list[articulation_id]
-            articulation.set_joint_positions(articulation_joint_positions)
-            articulation.set_joint_velocities(
-                np.zeros_like(articulation_joint_positions)
-            )
+            try:
+                articulation.set_joint_positions(articulation_joint_positions)
+                articulation.set_joint_velocities(
+                    np.zeros_like(articulation_joint_positions)
+                )
+            except Exception:
+                articulation._articulation_view.initialize()
+                articulation.set_joint_positions(articulation_joint_positions)
+                articulation.set_joint_velocities(
+                    np.zeros_like(articulation_joint_positions)
+                )
+
+
+def _park_object_offstage(object_prim: XFormPrim, uid: str) -> None:
+    # Isaac Sim 6 invalidates tensor views when tracked prims are deleted or
+    # deactivated. Park unused objects far below the scene instead of removing
+    # the prim from the live stage.
+    uid_seed = sum(ord(ch) for ch in uid) % 97
+    parked_position = np.array(
+        [40.0 + (uid_seed % 10), 40.0 + ((uid_seed // 10) % 10), -20.0],
+        dtype=np.float32,
+    )
+    _, orientation = object_prim.get_world_pose()
+    object_prim.set_world_pose(parked_position, orientation)
 
 
 def remove_object_from_scene_by_preload(uid: str, scene: "Scene") -> None:
-    # Disactivate the object in object list
-    if scene.object_list[uid].prim.IsActive():
-        scene.object_list[uid].prim.SetActive(False)
+    _park_object_offstage(scene.object_list[uid], uid)
     # Remove the object from mesh cache
     scene.cache_library.mesh_dict.pop(uid)
     # Remove the object from object list
@@ -90,9 +112,6 @@ def add_object_to_scene_from_preload_list(
 ) -> None:
     # Add the object from preloaded object list to object list
     scene.object_list[uid] = scene.cache_library.preloaded_object_list[uid]
-    # Activate the object in object list
-    if not scene.object_list[uid].prim.IsActive():
-        scene.object_list[uid].prim.SetActive(True)
     # Restore object scale to the pre-scale baseline so per-episode scaling
     # (e.g., relative_scale) will not accumulate across resets.
     preload_meta = scene.cache_library.preload_object_meta_info.setdefault(uid, {})

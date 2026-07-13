@@ -283,7 +283,7 @@ class PickAndPlaceSkill(BaseSkill):
                     "Current pose list, robot world pose, or current joint positions is not provided when force fixed grasp is not set"
                 )
             reset_object_xyz(scene.object_list, current_pose_list)
-            scene.robot_list[0].robot.set_joint_positions(current_joint_positions)
+            scene.robot_list[0].set_joint_positions(current_joint_positions)
             scene.robot_list[0].robot.set_world_pose(*robot_world_pose)
             scene.world.step(render=True)
 
@@ -395,7 +395,7 @@ class PickAndPlaceSkill(BaseSkill):
         self._auto_detect_arm(action_meta_info, embodiment)
 
         data_list = []
-        sim_js = embodiment.robot.get_joints_state()
+        sim_js = embodiment.get_joints_state_safe()
 
         start_action = None
         _target = action_list[0]
@@ -582,7 +582,7 @@ class PickAndPlaceSkill(BaseSkill):
         for motion in tqdm(motion_list, desc=f"Base motion executing {idx_name}"):
             grasp_val = None
             if self.last_action is not None:
-                embodiment.robot_view.set_joint_position_targets(
+                embodiment.set_joint_position_targets(
                     self.last_action["action"],
                     joint_indices=embodiment.default_dof_indices,
                 )
@@ -696,7 +696,7 @@ class PickAndPlaceSkill(BaseSkill):
         idx_name: str,
     ) -> None:
         for action in tqdm(data_list, desc=f"Arm action executing {idx_name}"):
-            embodiment.robot_view.set_joint_position_targets(
+            embodiment.set_joint_position_targets(
                 action["action"], joint_indices=embodiment.default_dof_indices
             )
             grasp_val = 1.0 if action["grasp"] else -1.0

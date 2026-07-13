@@ -24,6 +24,7 @@ from genmanip.demogen.workflow.utils import (
     rewrite_instruction,
 )
 from genmanip.utils.loader.domain_randomization import (
+    _refresh_robot_articulation_views,
     build_up_scene,
     domain_randomization,
     reset_scene,
@@ -241,6 +242,12 @@ class DemoGenWorkflow:
         self.logger.info("Build up scene and activate/deactivate objects")
         build_up_scene(scene, scene_config, self.default_config, self.task_data)
 
+        # Isaac Sim 6 invalidates the current physics/tensor view when
+        # build_up_scene activates, deactivates, or swaps live scene objects.
+        # Refresh the world/articulation views immediately after that mutation
+        # before any robot DOF access happens later in the episode.
+        _refresh_robot_articulation_views(scene)
+
         self.task_data = refine_task_data(self.task_data, scene_config)
         scene.build_metrics_manager(
             self.task_data["goal"],
@@ -264,17 +271,17 @@ class DemoGenWorkflow:
                 return "retry"
         self.logger.info("Domain randomization finished")
 
-        # Isaac Sim 6 may invalidate articulation/tensor views after objects are
+        # Isaac Sim 6 may invalidate DOF/tensor views after objects are
         # activated/deactivated during randomization retries. Refresh the views
-        # before reading robot/articulation state for task recording.
+        # based on joint-state access, not world-pose access.
         for robot in scene.robot_list:
             try:
-                robot.robot.get_world_pose()
+                robot.get_all_joint_positions()
             except Exception:
                 robot.robot.initialize(scene.world.physics_sim_view)
         for articulation in scene.articulation_list.values():
             try:
-                articulation.get_world_pose()
+                articulation.get_joint_positions()
             except Exception:
                 articulation._articulation_view.initialize()
 

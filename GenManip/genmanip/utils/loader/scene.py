@@ -336,9 +336,10 @@ def preload_object(
     if remove_collider:
         remove_colliders(obj_xform.prim_path)
     if obj_xform is not None:
+        # Isaac Sim 6 invalidates tensor views when a tracked rigid prim is
+        # deactivated after entering the live stage. Keep preloaded objects
+        # active and parked far away instead of toggling their active state.
         world.step()
-        if obj_xform.prim.IsActive():
-            obj_xform.prim.SetActive(False)
         print(f"Object {uid} loaded")
     else:
         delete_prim(f"/World/{uuid}/obj_{uid}")
@@ -699,14 +700,13 @@ def preload_objects(
                     scene.cache_library.preload_hash_feature[key]
                 ] = []
                 for uid in object_config[key].replace_existed_object:
-                    # if not uid in scene["cacheDict"]["preloaded_object_list"]:
+                    # Isaac Sim 6 is sensitive to scene-structure edits after the
+                    # stage objects have been discovered. During preload we only
+                    # register the existing scene object as a reusable candidate;
+                    # we do not remove it from the live scene yet.
                     scene.cache_library.preloaded_object_list[uid] = scene.object_list[
                         uid
                     ]
-                    if scene.object_list[uid].prim.IsActive():
-                        scene.object_list[uid].prim.SetActive(False)
-                    scene.cache_library.mesh_dict.pop(uid)
-                    scene.object_list.pop(uid)
                 if "remove_existed_object" not in object_config[key].option:
                     scene.cache_library.preloaded_object_uid_list[
                         scene.cache_library.preload_hash_feature[key]
@@ -843,8 +843,9 @@ def setup_robot_joint_positions(
     embodiment: BaseEmbodiment, robot_config: RobotConfig
 ) -> BaseEmbodiment:
     if robot_config.default_joint_positions is not None:
-        embodiment.robot.set_joint_positions(
-            np.array(robot_config.default_joint_positions)
+        joint_positions = np.array(robot_config.default_joint_positions)
+        embodiment.set_joint_positions(
+            joint_positions, joint_indices=list(range(len(joint_positions)))
         )
     return embodiment
 
@@ -1092,7 +1093,9 @@ def recovery_scene(
         if joint_positions_arr.shape[0] == len(embodiment.default_dof_indices):
             embodiment.set_joint_positions(joint_positions_arr)
             return
-        embodiment.robot.set_joint_positions(joint_positions_arr)
+        embodiment.set_joint_positions(
+            joint_positions_arr, joint_indices=list(range(len(joint_positions_arr)))
+        )
 
     layout = copy.deepcopy(task_data["initial_layout"])
 
@@ -1293,7 +1296,9 @@ def recovery_scene_render(
         if joint_positions_arr.shape[0] == len(embodiment.default_dof_indices):
             embodiment.set_joint_positions(joint_positions_arr)
             return
-        embodiment.robot.set_joint_positions(joint_positions_arr)
+        embodiment.set_joint_positions(
+            joint_positions_arr, joint_indices=list(range(len(joint_positions_arr)))
+        )
 
     def _restore_robot_state(position, orientation, joint_positions) -> None:
         try:
