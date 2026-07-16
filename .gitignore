@@ -9,7 +9,12 @@
 **/checkpoint/
 **/checkpoints/
 **/outputs/
+**/output/
 **/logs/
+**/.cache/
+**/[Aa]rt[Vv][Ii][Pp]/
+
+/siubench/saved/
 
 # Common weight/binary artifacts.
 *.pt
