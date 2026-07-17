@@ -46,6 +46,10 @@ parser.add_argument("--task-file", type=str, default=None,
 parser.add_argument("--recorded-data-folder", '--dir', type=str, default=os.path.join(PACKAGE_DIR, 'examples', 'recorded_data'), help="Recorded data folder to run.")
 parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
 parser.add_argument("--enable-subtask", "--enable_subtask", action="store_true", help="Enable subtask progress checking.")
+parser.add_argument("--add-background", action="store_true",
+                    help="For --task-file full-scene registration, also add the default background dome.")
+parser.add_argument("--force-light", action="store_true",
+                    help="For --task-file full-scene registration, add RoboLab fallback light even if the USD has lights.")
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 
@@ -60,7 +64,8 @@ simulation_app = app_launcher.app
 
 from episodes import run_prerecorded_episode_hdf5 # noqa
 from robolab.core.environments.runtime import create_env, end_episode # noqa
-from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs # noqa
+from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs
+from robolab.registrations.example.full_scene_auto_env_registration import auto_register_full_scene_envs # noqa
 from robolab.core.environments.factory import get_envs # noqa
 from robolab.constants import get_timestamp # noqa
 from robolab.core.logging.results import dump_results_to_file, get_all_env_events, summarize_experiment_results # noqa
@@ -69,7 +74,14 @@ import robolab.constants # noqa
 
 # Run automatic factory generation before main. If a task file is provided,
 # register only that file so custom tasks do not need a task library.
-auto_register_droid_envs(task=args_cli.task_file)
+if args_cli.task_file:
+    auto_register_full_scene_envs(
+        task=args_cli.task_file,
+        add_background=args_cli.add_background,
+        force_light=args_cli.force_light,
+    )
+else:
+    auto_register_droid_envs()
 
 robolab.constants.ENABLE_SUBTASK_PROGRESS_CHECKING = args_cli.enable_subtask
 robolab.constants.VERBOSE = True

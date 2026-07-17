@@ -57,6 +57,10 @@ parser.add_argument("--tag", nargs='+', default=None,
 parser.add_argument("--num-steps", type=int, default=50, help="Number of steps to run the environment for.")
 parser.add_argument("--output-folder-name", type=str, default=None,
                     help="Folder name under output/run_empty_env; defaults to a timestamp.")
+parser.add_argument("--add-background", action="store_true",
+                    help="For --task-file full-scene registration, also add the default background dome.")
+parser.add_argument("--force-light", action="store_true",
+                    help="For --task-file full-scene registration, add RoboLab fallback light even if the USD has lights.")
 
 # parse the arguments
 args_cli, unknown_args = parser.parse_known_args()
@@ -70,7 +74,8 @@ simulation_app = app_launcher.app
 from robolab.constants import PACKAGE_DIR, set_output_dir # noqa
 from episodes import run_empty_episode # noqa
 from robolab.core.environments.runtime import create_env, end_episode # noqa
-from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs # noqa
+from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs
+from robolab.registrations.example.full_scene_auto_env_registration import auto_register_full_scene_envs # noqa
 from robolab.core.environments.factory import get_envs # noqa
 from robolab.constants import get_timestamp # noqa
 from robolab.core.logging.results import dump_results_to_file, get_all_env_events, summarize_experiment_results # noqa
@@ -79,7 +84,14 @@ import robolab.constants # noqa
 
 # Run automatic factory generation before main. If task files are provided,
 # register only those files so custom tasks do not need a task library.
-auto_register_droid_envs(task=args_cli.task_file)
+if args_cli.task_file:
+    auto_register_full_scene_envs(
+        task=args_cli.task_file,
+        add_background=args_cli.add_background,
+        force_light=args_cli.force_light,
+    )
+else:
+    auto_register_droid_envs()
 
 robolab.constants.VERBOSE = True
 robolab.constants.DEBUG = False

@@ -20,7 +20,7 @@ Usage:
     $ python examples/run_gripper_toggle.py --task RubiksCubeTask --headless
 
 Output:
-    Per-env videos saved to output/run_gripper_toggle/<task_env>/<instruction>[_envN][_viewport].mp4
+    Per-env videos saved to output/run_gripper_toggle/<timestamp>/<task_env>/<instruction>[_envN][_viewport].mp4
     fps follows env_cfg.sim render rate.
 """
 
@@ -47,6 +47,12 @@ parser.add_argument("--video-mode", "--video_mode", type=str, default="all",
                     choices=["all", "viewport", "sensor", "none"],
                     help="Which videos to save: 'all' (sensor + viewport), 'viewport' only, "
                          "'sensor' only, or 'none' (default: all)")
+parser.add_argument("--add-background", action="store_true",
+                    help="For --task-file full-scene registration, also add the default background dome.")
+parser.add_argument("--force-light", action="store_true",
+                    help="For --task-file full-scene registration, add RoboLab fallback light even if the USD has lights.")
+parser.add_argument("--output-folder-name", type=str, default=None,
+                    help="Folder name under output/run_gripper_toggle; defaults to a timestamp.")
 
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
@@ -56,17 +62,26 @@ args_cli.save_videos = args_cli.video_mode != "none"
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-from robolab.constants import PACKAGE_DIR, set_output_dir  # noqa: E402
+from robolab.constants import PACKAGE_DIR, set_output_dir, get_timestamp  # noqa: E402
 from episodes import run_gripper_toggle_episode  # noqa: E402
 from robolab.core.environments.runtime import create_env, end_episode  # noqa: E402
-from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs  # noqa: E402
+from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs
+from robolab.registrations.example.full_scene_auto_env_registration import auto_register_full_scene_envs  # noqa: E402
 from robolab.core.environments.factory import get_envs  # noqa: E402
 
-auto_register_droid_envs(task=args_cli.task_file)
+if args_cli.task_file:
+    auto_register_full_scene_envs(
+        task=args_cli.task_file,
+        add_background=args_cli.add_background,
+        force_light=args_cli.force_light,
+    )
+else:
+    auto_register_droid_envs()
 
 
 def main():
-    output_dir = os.path.join(PACKAGE_DIR, "output", "run_gripper_toggle")
+    run_folder = args_cli.output_folder_name or get_timestamp()
+    output_dir = os.path.join(PACKAGE_DIR, "output", "run_gripper_toggle", run_folder)
     os.makedirs(output_dir, exist_ok=True)
 
     if args_cli.task_file and args_cli.tag:
