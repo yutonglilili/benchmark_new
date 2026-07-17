@@ -51,6 +51,11 @@ _LIGHT_TYPES = {
     "CylinderLight",
 }
 
+# Robot installation pose relative to the detected fixture. IsaacLab uses
+# quaternions in wxyz order. This is a 180-degree yaw around the fixture's Z axis.
+_ROBOT_MOUNT_REL_POS = (0.0, 0.0, 0.0)
+_ROBOT_MOUNT_REL_ROT = (0.0, 0.0, 0.0, 1.0)
+
 
 def _task_scene_path(task_file: str) -> str:
     task_class = load_task_from_file(task_file)
@@ -146,6 +151,18 @@ def _quat_rotate_vector_wxyz(
     return (rotated[1], rotated[2], rotated[3])
 
 
+def _compose_pose(
+    base_pos: tuple[float, float, float],
+    base_rot: tuple[float, float, float, float],
+    rel_pos: tuple[float, float, float],
+    rel_rot: tuple[float, float, float, float],
+) -> tuple[tuple[float, float, float], tuple[float, float, float, float]]:
+    rotated_rel_pos = _quat_rotate_vector_wxyz(base_rot, rel_pos)
+    pos = tuple(base_pos[i] + rotated_rel_pos[i] for i in range(3))
+    rot = _quat_mul_wxyz(base_rot, rel_rot)
+    return pos, rot
+
+
 def _transform_camera_offset(
     camera_cfg: CameraCfg,
     mount_pos: tuple[float, float, float],
@@ -222,15 +239,17 @@ def auto_register_full_scene_envs(
         task_path = str(Path(task_file).expanduser().resolve())
         scene_path = _task_scene_path(task_path)
         mount_pos, mount_rot = find_robot_mount_pose(scene_path)
-        robot_cfg = make_mounted_droid_cfg(mount_pos, mount_rot)
-        mounted_scene_cameras = [make_mounted_camera_cfg(c, mount_pos, mount_rot) for c in scene_cameras]
-        mounted_viewport_camera = make_mounted_camera_cfg(EgocentricMirroredCameraCfg, mount_pos, mount_rot)
+        robot_pos, robot_rot = _compose_pose(mount_pos, mount_rot, _ROBOT_MOUNT_REL_POS, _ROBOT_MOUNT_REL_ROT)
+        robot_cfg = make_mounted_droid_cfg(robot_pos, robot_rot)
+        mounted_scene_cameras = [make_mounted_camera_cfg(c, robot_pos, robot_rot) for c in scene_cameras]
+        mounted_viewport_camera = make_mounted_camera_cfg(EgocentricMirroredCameraCfg, robot_pos, robot_rot)
         lighting_cfg = SphereLightCfg if (force_light or not scene_has_light(scene_path)) else None
         background_cfg = HomeOfficeBackgroundCfg if add_background else None
 
         print(
             f"[RoboLab] Full-scene registration: task={task_path}, "
-            f"scene={scene_path}, robot_pos={mount_pos}, robot_rot={mount_rot}, "
+            f"scene={scene_path}, mount_pos={mount_pos}, mount_rot={mount_rot}, "
+            f"robot_pos={robot_pos}, robot_rot={robot_rot}, "
             f"fixed_cameras={[c.__name__ for c in mounted_scene_cameras + [mounted_viewport_camera]]}, "
             f"lighting={'SphereLightCfg' if lighting_cfg else 'scene'}, "
             f"background={'HomeOfficeBackgroundCfg' if background_cfg else 'none'}"
