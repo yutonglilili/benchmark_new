@@ -26,7 +26,7 @@ demonstration_configs:
         - top
         fixed_position: true
         allow_fixed_grasp: true    # comment to use any grasp 
-        force_fixed_grasp: true
+        force_fixed_grasp: false
         arm: auto
         grasp_idx: [0, 1, 2, 3, 4]
         base_motion_list:
@@ -116,7 +116,7 @@ demonstration_configs:
         buffer_size: 0.01
         skip_on_table_check: true
   mode: manual
-  num_episode: 2
+  num_episode: 3
   object_config: &id004
     # '0':
     #   type: existed_object
@@ -138,12 +138,13 @@ demonstration_configs:
     '1':
       type: load_object_from_path
       filter_rule: []
-      max_cached_num: 10
-      path: "regex:^object_usds/custom_usd/ebench_usds/bowl/ready/.*\\.usd$"
+      max_cached_num: 1
+      path: "object_usds/custom_usd/siubench_basket/basket_21/resource/v_69323/link_0_0.usd"
       relative_scale: 0.8
       option:
       - plain_replace
-      without_colliders: false
+      without_colliders: true
+      is_not_rigid: true
     '2':
       type: existed_object
       uid_list:
@@ -180,7 +181,7 @@ demonstration_configs:
 
 evaluation_configs:
 - domain_randomization: *id001
-  num_test: 2
+  num_test: 5
   num_steps: 1000
   robots:
   - *id006

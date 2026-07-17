@@ -125,7 +125,14 @@ class PickAndPlaceSkill(BaseSkill):
 
     def _initialize(self, scene: "Scene"):
         set_mass(scene.object_list[self.config.obj1_uid].prim_path, 0.1)
-        set_mass(scene.object_list[self.config.obj2_uid].prim_path, 10.0)
+        obj2_config = self.scene_config.object_config.get(self.config.obj2_uid)
+        obj2_meta = scene.cache_library.preload_object_meta_info.get(
+            self.config.obj2_uid, {}
+        )
+        if (obj2_config is None or not obj2_config.is_not_rigid) and obj2_meta.get(
+            "add_rigid_body", True
+        ):
+            set_mass(scene.object_list[self.config.obj2_uid].prim_path, 10.0)
 
     def _axis_angle_from_obj1_orientation(
         self, obj1_orientation_wxyz: np.ndarray, axis: str

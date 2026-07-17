@@ -888,6 +888,19 @@ def collect_assets(assets_dir: str) -> dict:
 
 def preprocess_scene(scene: "Scene", demogen_config: SceneConfig) -> None:
     preprocess_config = demogen_config.preprocess_config
+    skip_collider_uids = set()
+    skip_rigid_body_uids = set()
+    for config_key, object_config in demogen_config.object_config.items():
+        candidate_uids = {
+            config_key,
+            scene.cache_library.meta_to_fine_projection.get(config_key, config_key),
+        }
+        if object_config.path.endswith(".usd"):
+            candidate_uids.add(_get_uid_from_usd_path(object_config.path))
+        if object_config.without_colliders:
+            skip_collider_uids.update(candidate_uids)
+        if object_config.is_not_rigid:
+            skip_rigid_body_uids.update(candidate_uids)
     for preprocess_info in preprocess_config:
         if preprocess_info["type"] == "disable_contact_offset":
             for object in scene.object_list.values():
@@ -917,6 +930,7 @@ def preprocess_scene(scene: "Scene", demogen_config: SceneConfig) -> None:
             for name, object in scene.object_list.items():
                 if (
                     name != "defaultGroundPlane"
+                    and name not in skip_collider_uids
                     and name not in scene.articulation_part_list.keys()
                     and name not in scene.articulation_list
                 ):
@@ -955,6 +969,7 @@ def preprocess_scene(scene: "Scene", demogen_config: SceneConfig) -> None:
             for name, object in scene.object_list.items():
                 if (
                     name != "defaultGroundPlane"
+                    and name not in skip_rigid_body_uids
                     and name not in scene.articulation_part_list.keys()
                     and name not in scene.articulation_list
                     and name != "00000000000000000000000000000000"

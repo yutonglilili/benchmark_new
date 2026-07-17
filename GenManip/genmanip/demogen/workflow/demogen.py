@@ -41,6 +41,7 @@ from genmanip.utils.standalone.file_utils import (
     make_dir,
     record_log,
 )
+from genmanip.utils.standalone.frame_utils import save_image
 from genmanip.utils.standalone.utils import (
     check_proxy_exist,
     check_usda_exist,
@@ -52,6 +53,7 @@ from genmanip.utils.standalone.utils import (
 )
 from genmanip.utils.standalone.version_utils import process_archived_config
 from genmanip.utils.standalone.utils import ColorFormatter
+from genmanip.utils.usd_utils.camera_utils import get_rgb
 from genmanip.utils.usd_utils import remove_colliders
 
 
@@ -342,6 +344,7 @@ class DemoGenWorkflow:
         action_success = self._execute_actions(scene, scene_config)
 
         if not action_success:
+            self._save_failure_frames(scene)
             return "failed"
 
         for _ in tqdm(range(50)):
@@ -365,6 +368,7 @@ class DemoGenWorkflow:
             return "success"
         else:
             self.logger.error("Data generation failed")
+            self._save_failure_frames(scene)
             self.recorder.release(trim=True)
             del self.recorder
             gc.collect()
@@ -393,6 +397,44 @@ class DemoGenWorkflow:
                 return False
 
         return True
+
+    def _save_failure_frames(self, scene: Scene) -> None:
+        if not getattr(self.args, "save_failure_frame", False):
+            return
+        if not hasattr(self, "recorder") or self.recorder is None:
+            return
+
+        try:
+            scene.world.step(render=True)
+        except Exception as exc:
+            self.logger.warning("Failed to render failure frame before saving: %s", exc)
+
+        output_dir = self.recorder.data_dir
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        saved_any = False
+        for camera_name, camera in self.recorder.cameras.items():
+            try:
+                frame = get_rgb(camera)
+                if frame is None:
+                    self.logger.warning(
+                        "Failure frame for camera %s is empty, skipped", camera_name
+                    )
+                    continue
+                save_image(
+                    frame,
+                    str(output_dir / f"failure_last_frame_{camera_name}.png"),
+                )
+                saved_any = True
+            except Exception as exc:
+                self.logger.warning(
+                    "Failed to save failure frame for camera %s: %s",
+                    camera_name,
+                    exc,
+                )
+
+        if saved_any:
+            self.logger.info("Saved failure last-frame images to: %s", output_dir)
 
     def _get_save_dir(self, scene_config: SceneConfig) -> str:
         if not self.is_evalgen:

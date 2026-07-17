@@ -71,6 +71,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Verbose mode for genmanip",
     )
+    parser.add_argument(
+        "--save_failure_frame",
+        default=False,
+        action="store_true",
+        help="Save the last RGB frame for each camera when an episode fails.",
+    )
     args = parser.parse_args()
     if args.genmanip_verbose:
         os.environ["GENMANIP_VERBOSE"] = "1"

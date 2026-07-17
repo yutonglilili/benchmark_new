@@ -55,7 +55,7 @@ demonstration_configs:
   - &id006
     type: manip/franka/panda_hand
   table_uid: aa49db8a801d402dac6cf1579536502c
-  task_name: lyt_mini_test
+  task_name: lyt_mini_test_new
   usd_name: scene_usds/debug_scenes/banana_plate_scenes/base
 evaluation_configs:
 - domain_randomization: *id001
@@ -70,5 +70,5 @@ evaluation_configs:
   robots:
   - *id006
   table_uid: aa49db8a801d402dac6cf1579536502c
-  task_name: lyt_mini_test
+  task_name: lyt_mini_test_new
   usd_name: scene_usds/debug_scenes/banana_plate_scenes/base
