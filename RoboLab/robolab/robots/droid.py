@@ -34,6 +34,11 @@ from robolab.constants import ROBOTS_DIR
 EEF_OFFSET_POS: tuple[float, float, float] = (0.0, 0.0, 0.0)
 EEF_OFFSET_ROT: tuple[float, float, float, float] = (0.5, -0.5, 0.5, -0.5)
 
+DROID_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_DROID_ARM_VELOCITY_SCALE", "0.35"))
+DROID_ARM_EFFORT_SCALE = float(os.environ.get("ROBOLAB_DROID_ARM_EFFORT_SCALE", "1.0"))
+DROID_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_DROID_GRIPPER_VELOCITY_SCALE", "1.0"))
+DROID_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_DROID_GRIPPER_EFFORT_SCALE", "1.0"))
+
 _frame_marker_cfg = FRAME_MARKER_CFG.replace(prim_path="/Visuals/TF")
 _frame_marker_cfg.markers["frame"].scale = (0.05, 0.05, 0.05)
 
@@ -100,8 +105,8 @@ class DroidCfg:
                 joint_names_expr=["panda_joint[1-4]"],
                 # stiffness=None,
                 # damping=None,
-                effort_limit=87.0,
-                velocity_limit=2.175,
+                effort_limit_sim=87.0 * DROID_ARM_EFFORT_SCALE,
+                velocity_limit_sim=2.175 * DROID_ARM_VELOCITY_SCALE,
                 stiffness=400.0,
                 damping=80.0,
             ),
@@ -109,8 +114,8 @@ class DroidCfg:
                 joint_names_expr=["panda_joint[5-7]"],
                 # stiffness=None,
                 # damping=None,
-                effort_limit=12.0,
-                velocity_limit=2.61,
+                effort_limit_sim=12.0 * DROID_ARM_EFFORT_SCALE,
+                velocity_limit_sim=2.61 * DROID_ARM_VELOCITY_SCALE,
                 stiffness=400.0,
                 damping=80.0,
             ),
@@ -118,10 +123,8 @@ class DroidCfg:
                 joint_names_expr=["finger_joint"],
                 stiffness=None,
                 damping=None,
-                # effort_limit=150.0,
-                velocity_limit=5.0, #2.175,
-                # stiffness=1000.0,
-                # damping=40.0,
+                velocity_limit=5.0,
+                effort_limit=150.0,
             ),
         },
     )
