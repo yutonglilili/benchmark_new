@@ -7,6 +7,8 @@ from typing import Any
 from isaaclab.managers import TerminationTermCfg as TerminationCfg
 from isaaclab.scene import InteractiveSceneCfg
 
+from robolab.core.task.robot_profile import DEFAULT_SINGLE_ARM_PROFILE, RobotProfileCfg
+
 
 @dataclass
 class Task:
@@ -26,6 +28,8 @@ class Task:
     rewards: Any = None  # Optional reward terms for RL training
     events: Any = None  # Optional event terms (e.g., randomization)
     subtasks: Any = None  # Subtasks for completion tracking
+    robot_profile: RobotProfileCfg = DEFAULT_SINGLE_ARM_PROFILE
+    skill_plan: Any = None  # Optional high-level skill sequence for scripted execution.
     contact_object_list: list[str] | None = None  # list of objects that can be in contact with the robot and will be tracked for contact sensors
 
     episode_length_s: int = 60*10 # 10 minutes

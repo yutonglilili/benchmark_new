@@ -19,6 +19,9 @@ Usage:
     Headless (no viewer, no on-screen rendering):
     $ python examples/run_gripper_toggle.py --task RubiksCubeTask --headless
 
+    Toggle the right gripper on a dual-arm task:
+    $ python examples/run_gripper_toggle.py --task-file path/to/task.py --gripper right
+
 Output:
     Per-env videos saved to output/run_gripper_toggle/<timestamp>/<task_env>/<instruction>[_envN][_viewport].mp4
     fps follows env_cfg.sim render rate.
@@ -43,6 +46,8 @@ parser.add_argument("--tag", nargs="+", default=None,
                     help="List of tags of tasks to run on.")
 parser.add_argument("--num-steps", type=int, default=100, help="Number of steps per episode.")
 parser.add_argument("--toggle-every", type=int, default=15, help="Toggle gripper every N steps.")
+parser.add_argument("--gripper", type=str, default="left", choices=["left", "right", "both", "all"],
+                    help="Which gripper action term to toggle. Single-arm tasks ignore left/right and use their only gripper.")
 parser.add_argument("--video-mode", "--video_mode", type=str, default="all",
                     choices=["all", "viewport", "sensor", "none"],
                     help="Which videos to save: 'all' (sensor + viewport), 'viewport' only, "
@@ -116,6 +121,7 @@ def main():
                 headless=args_cli.headless,
                 num_steps=args_cli.num_steps,
                 toggle_every=args_cli.toggle_every,
+                gripper=args_cli.gripper,
             )
             end_episode(env)
         finally:

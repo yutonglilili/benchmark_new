@@ -35,7 +35,8 @@ def pick_and_place(
     container: str,
     logical: Literal["all", "any", "choose"] = "all",
     K: Optional[int] = None,
-    score: float = 1.0
+    score: float = 1.0,
+    gripper_name: str = "gripper",
 ) -> Subtask:
     """
     A composite subtask that picks up object(s) and places them in a container.
@@ -53,6 +54,7 @@ def pick_and_place(
             - "choose": Success when exactly k objects complete (requires k parameter)
         k: Number of objects that must complete when logical="choose"
         score: Overall score weight for this subtask group (default: 1.0)
+        gripper_name: Contact gripper name used for grab/detached checks.
     """
     if isinstance(object, str):
         objects = [object]
@@ -62,8 +64,15 @@ def pick_and_place(
     conditions = {}
     for obj in objects:
         conditions[obj] = [
-            (partial(object_grabbed, object=obj), 0.0),
-            (partial(object_in_container, object=obj, container=container, require_contact_with=False, require_gripper_detached=True), score),
+            (partial(object_grabbed, object=obj, gripper_name=gripper_name), 0.0),
+            (partial(
+                object_in_container,
+                object=obj,
+                container=container,
+                require_contact_with=False,
+                require_gripper_detached=True,
+                gripper_name=gripper_name,
+            ), score),
         ]
 
     return Subtask(name="pick_and_place", conditions=conditions, logical=logical, score=score, K=K)

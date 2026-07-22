@@ -27,18 +27,95 @@ from robolab.core.observations.observation_utils import unpack_image_obs, unpack
 from robolab.core.utils.video_utils import VideoWriter
 
 
-def run_gripper_toggle_episode(env, env_cfg=None, *, save_videos=True, video_mode="all",
-                               headless=False, num_steps=100, toggle_every=5):
-    """Toggle the gripper open/closed every `toggle_every` steps while holding the
-    arm joints fixed.
+_CV2_DISPLAY_AVAILABLE = True
 
-    Video saving mirrors ``robolab.eval.episode.run_episode``: per-env writers,
-    fps derived from ``env_cfg.sim``, sensor + viewport streams selectable via
-    ``video_mode`` ("all" / "sensor" / "viewport" / "none"), files named after
-    the task instruction and dropped under ``get_output_dir()``.
-    """
+
+def _show_camera_frame(window_name: str, frame) -> None:
+    global _CV2_DISPLAY_AVAILABLE
+    if frame is None or not _CV2_DISPLAY_AVAILABLE:
+        return
+    try:
+        cv2.imshow(window_name, cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
+        cv2.waitKey(1)
+    except cv2.error as exc:
+        _CV2_DISPLAY_AVAILABLE = False
+        first_line = str(exc).splitlines()[0]
+        print(f"[WARN] OpenCV imshow unavailable; continuing without cv2 preview. {first_line}")
+
+
+def _action_term_slices(action_manager):
+    start = 0
+    slices = {}
+    for name, dim in zip(action_manager.active_terms, action_manager.action_term_dim):
+        slices[name] = slice(start, start + dim)
+        start += dim
+    return slices
+
+
+def _is_gripper_term(name: str) -> bool:
+    lowered = name.lower()
+    return "gripper" in lowered or "finger" in lowered
+
+
+def _select_gripper_terms(term_names: list[str], selector: str) -> list[str]:
+    gripper_terms = [name for name in term_names if _is_gripper_term(name)]
+    if not gripper_terms:
+        raise ValueError(f"No gripper/finger action terms found. Active action terms: {term_names}")
+
+    selector = selector.lower()
+    if selector in ("all", "both"):
+        return gripper_terms
+
+    selected = [name for name in gripper_terms if selector in name.lower()]
+    if selected:
+        return selected
+    if len(gripper_terms) == 1:
+        return gripper_terms
+
+    raise ValueError(
+        f"No '{selector}' gripper action term found. "
+        f"Available gripper terms: {gripper_terms}. Use --gripper left, right, or both."
+    )
+
+
+def _make_joint_hold_action(env, robot, selected_gripper_terms: list[str]) -> torch.Tensor:
+    actions = torch.zeros((env.num_envs, env.action_manager.total_action_dim), device=env.device)
+    term_slices = _action_term_slices(env.action_manager)
+    default_joint_pos = getattr(robot.data, "default_joint_pos", None)
+
+    for term_name in env.action_manager.active_terms:
+        action_slice = term_slices[term_name]
+        if _is_gripper_term(term_name):
+            actions[:, action_slice] = 0.0
+            continue
+
+        term = env.action_manager.get_term(term_name)
+        joint_ids = getattr(term, "_joint_ids", None)
+        if joint_ids is None:
+            continue
+        source_joint_pos = default_joint_pos if default_joint_pos is not None else robot.data.joint_pos
+        joint_pos = source_joint_pos[:, joint_ids]
+        if joint_pos.ndim == 1:
+            joint_pos = joint_pos.unsqueeze(-1)
+        actions[:, action_slice] = joint_pos
+
+    return actions
+
+
+def _set_selected_gripper_action(actions, action_manager, selected_gripper_terms: list[str], close_gripper: bool) -> None:
+    term_slices = _action_term_slices(action_manager)
+    for term_name in selected_gripper_terms:
+        actions[:, term_slices[term_name]] = 1.0 if close_gripper else 0.0
+
+
+def run_gripper_toggle_episode(env, env_cfg=None, *, save_videos=True, video_mode="all",
+                               headless=False, num_steps=100, toggle_every=5, gripper="left"):
+    """Toggle selected gripper action terms while holding joint-position terms fixed."""
     robot = env.scene["robot"]
     obs, _ = env.reset()
+    selected_gripper_terms = _select_gripper_terms(env.action_manager.active_terms, gripper)
+    print(f"[GripperToggle] Active action terms: {env.action_manager.active_terms}")
+    print(f"[GripperToggle] Toggling gripper terms: {selected_gripper_terms}")
 
     instruction = getattr(env_cfg, "instruction", None) or "gripper_toggle"
     if isinstance(instruction, dict):
@@ -65,19 +142,18 @@ def run_gripper_toggle_episode(env, env_cfg=None, *, save_videos=True, video_mod
                 p = os.path.join(get_output_dir(), f"{cleaned_instruction}{suffix}_viewport.mp4")
                 video_writers_viewport.append(VideoWriter(p, video_fps))
 
-    toggle_gripper = False
+    close_gripper = False
+    hold_actions = _make_joint_hold_action(env, robot, selected_gripper_terms)
+    print("[Step 0000] Gripper state: open")
     subtask_status = []
     try:
         for count in tqdm(range(num_steps)):
-            if count % toggle_every == 0:
-                toggle_gripper = not toggle_gripper
-                print(f"[Step {count:04d}] Gripper state: {'open' if toggle_gripper else 'closed'}")
+            if count > 0 and count % toggle_every == 0:
+                close_gripper = not close_gripper
+                print(f"[Step {count:04d}] Gripper state: {'closed' if close_gripper else 'open'}")
 
-            current_joint_pos = robot.data.joint_pos[0, :7]
-            gripper_width = 0.0 if toggle_gripper else 0.785398163
-            gripper_action = torch.tensor([gripper_width], device=env.device)
-            actions = torch.cat([current_joint_pos, gripper_action]).unsqueeze(0)
-
+            actions = hold_actions.clone()
+            _set_selected_gripper_action(actions, env.action_manager, selected_gripper_terms, close_gripper)
             obs, _, term, trunc, info = env.step(actions)
 
             if save_videos:
@@ -94,8 +170,7 @@ def run_gripper_toggle_episode(env, env_cfg=None, *, save_videos=True, video_mod
             if not headless:
                 viz = unpack_image_obs(obs).get("combined_image")
                 if viz is not None:
-                    cv2.imshow("camera", cv2.cvtColor(viz, cv2.COLOR_RGB2BGR))
-                    cv2.waitKey(1)
+                    _show_camera_frame("camera", viz)
     finally:
         for vw in video_writers_obs + video_writers_viewport:
             try:
@@ -129,8 +204,7 @@ def run_prerecorded_episode(env, episode, save_videos=True, headless=False):
         if save_videos:
             video_writer.write(combined_image)
         if not headless:
-            cv2.imshow("camera", cv2.cvtColor(combined_image, cv2.COLOR_RGB2BGR))
-            cv2.waitKey(1)
+            _show_camera_frame("camera", combined_image)
 
         if term or trunc:
             break
@@ -184,8 +258,7 @@ def run_prerecorded_episode_hdf5(env, hdf5_path: str, episode=0, save_videos=Tru
                 video_writers[env_id].write(combined_image)
         if not headless:
             combined_image = unpack_image_obs(obs, env_id=0).get("combined_image")
-            cv2.imshow("camera", cv2.cvtColor(combined_image, cv2.COLOR_RGB2BGR))
-            cv2.waitKey(1)
+            _show_camera_frame("camera", combined_image)
 
         # RobolabEnv freezes terminated envs and exports recordings automatically
         if env.all_terminated:
