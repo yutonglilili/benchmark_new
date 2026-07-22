@@ -10,6 +10,7 @@ sharing scene, lighting, background, camera, and EnvCfg assembly logic.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from robolab.constants import TASK_DIR
@@ -39,6 +40,7 @@ def auto_register_full_scene_envs(
     cameras=None,
     add_background: bool = False,
     force_light: bool = False,
+    action_mode: str | None = None,
 ):
     """Register complete-scene tasks.
 
@@ -57,6 +59,8 @@ def auto_register_full_scene_envs(
         task_class = load_task_from_file(task_path)
         scene_path = _task_scene_path(task_path)
         robot_profile = get_robot_profile(task_class)
+        if action_mode is not None:
+            robot_profile = replace(robot_profile, action_mode=action_mode)
         skill_plan = getattr(task_class, "skill_plan", None) or []
         validate_skill_plan(skill_plan, robot_profile)
 
@@ -99,6 +103,7 @@ def auto_register_full_scene_envs(
             decimation=8,
             seed=1,
         )
+        env_cfg.robot_action_schema = route_parts.get("action_schema")
         generated[Path(task_path).stem] = env_cfg
 
     return generated

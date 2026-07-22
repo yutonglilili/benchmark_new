@@ -4,20 +4,24 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
 import torch
 import warp as wp
 from isaaclab.actuators import ImplicitActuatorCfg
+from isaaclab.controllers.differential_ik_cfg import DifferentialIKControllerCfg
 from isaaclab.assets import ArticulationCfg
 from isaaclab.envs import ManagerBasedRLEnv
-from isaaclab.envs.mdp.actions.actions_cfg import JointPositionActionCfg
+from isaaclab.envs.mdp.actions.actions_cfg import DifferentialInverseKinematicsActionCfg, JointPositionActionCfg
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
+from isaaclab.managers.action_manager import ActionTerm, ActionTermCfg
 from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, noise
 
 from robolab.constants import ROBOTS_DIR
+from robolab.robots.action_schema import RobotActionSchema
 from robolab.robots.droid import BinaryJointPositionZeroToOneActionCfg
 
 LIFT2_USD_PATH = os.path.join(ROBOTS_DIR, "ARX-lift2", "usd", "lift2", "lift2.usda")
@@ -44,10 +48,15 @@ RIGHT_ARM_JOINT_NAMES = [
 ]
 RIGHT_GRIPPER_JOINT_NAMES = ["right_joint27", "right_joint28"]
 BASE_JOINT_NAMES = ["joint1", "joint2", "joint3"]
+LEFT_EE_BODY_NAME = "left_link16"
+RIGHT_EE_BODY_NAME = "right_link26"
 
 DEFAULT_LIFT_JOINT_POSITION = 0.46
 GRIPPER_OPEN = 0.04
 GRIPPER_CLOSE = 0.0
+LIFT2_WHEEL_RADIUS = 0.075
+LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
+LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
 
 
 def _to_torch(value):
@@ -82,12 +91,91 @@ def lift_joint_pos(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEnti
     return _joint_pos(env, LIFT_JOINT_NAMES, asset_cfg)
 
 
+def base_joint_pos(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    return _joint_pos(env, BASE_JOINT_NAMES, asset_cfg)
+
+
+class Lift2BaseXYYawAction(ActionTerm):
+    """Map base-frame x/y/yaw velocity commands to Lift2's three omni-wheel joints."""
+
+    cfg: "Lift2BaseXYYawActionCfg"
+
+    def __init__(self, cfg: "Lift2BaseXYYawActionCfg", env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        self._joint_ids, self._joint_names = self._asset.find_joints(cfg.joint_names, preserve_order=True)
+        if len(self._joint_ids) != 3:
+            raise ValueError(f"Lift2 base action expected 3 wheel joints, got {self._joint_names}")
+
+        wheel_axes = torch.tensor(cfg.wheel_axes_xy, dtype=torch.float32, device=self.device)
+        wheel_positions = torch.tensor(cfg.wheel_positions_xy, dtype=torch.float32, device=self.device)
+        rolling_dirs = torch.stack((-wheel_axes[:, 1], wheel_axes[:, 0]), dim=1)
+        self._rolling_dirs = rolling_dirs
+        self._wheel_positions = wheel_positions
+        self._scale = torch.tensor(cfg.scale, dtype=torch.float32, device=self.device).unsqueeze(0)
+        self._raw_actions = torch.zeros(self.num_envs, self.action_dim, device=self.device)
+        self._processed_actions = torch.zeros_like(self._raw_actions)
+        self._wheel_velocity_targets = torch.zeros(self.num_envs, 3, device=self.device)
+        self._wheel_position_targets = self._asset.data.joint_pos[:, self._joint_ids].clone()
+
+    @property
+    def action_dim(self) -> int:
+        return 3
+
+    @property
+    def raw_actions(self) -> torch.Tensor:
+        return self._raw_actions
+
+    @property
+    def processed_actions(self) -> torch.Tensor:
+        return self._processed_actions
+
+    def process_actions(self, actions: torch.Tensor):
+        self._raw_actions[:] = actions
+        self._processed_actions = self._raw_actions * self._scale
+
+    def apply_actions(self):
+        vx = self._processed_actions[:, 0:1]
+        vy = self._processed_actions[:, 1:2]
+        wz = self._processed_actions[:, 2:3]
+        contact_velocity_x = vx - wz * self._wheel_positions[:, 1].unsqueeze(0)
+        contact_velocity_y = vy + wz * self._wheel_positions[:, 0].unsqueeze(0)
+        self._wheel_velocity_targets = (
+            contact_velocity_x * self._rolling_dirs[:, 0].unsqueeze(0)
+            + contact_velocity_y * self._rolling_dirs[:, 1].unsqueeze(0)
+        ) / self.cfg.wheel_radius
+        self._wheel_velocity_targets = torch.clamp(
+            self._wheel_velocity_targets,
+            min=-self.cfg.max_wheel_speed,
+            max=self.cfg.max_wheel_speed,
+        )
+        dt = self._env.physics_dt
+        self._wheel_position_targets = self._wheel_position_targets + self._wheel_velocity_targets * dt
+        self._asset.set_joint_position_target(self._wheel_position_targets, joint_ids=self._joint_ids)
+        self._asset.set_joint_velocity_target(self._wheel_velocity_targets, joint_ids=self._joint_ids)
+
+    def reset(self, env_ids: Sequence[int] | None = None) -> None:
+        env_ids = slice(None) if env_ids is None else env_ids
+        self._raw_actions[env_ids] = 0.0
+        self._processed_actions[env_ids] = 0.0
+        self._wheel_velocity_targets[env_ids] = 0.0
+        self._wheel_position_targets[env_ids] = self._asset.data.joint_pos[env_ids][:, self._joint_ids]
+
+
+@configclass
+class Lift2BaseXYYawActionCfg(ActionTermCfg):
+    class_type: type[ActionTerm] = Lift2BaseXYYawAction
+    asset_name: str = "robot"
+    joint_names: list[str] = BASE_JOINT_NAMES
+    wheel_radius: float = LIFT2_WHEEL_RADIUS
+    wheel_positions_xy: tuple[tuple[float, float], ...] = LIFT2_WHEEL_POSITIONS_XY
+    wheel_axes_xy: tuple[tuple[float, float], ...] = LIFT2_WHEEL_AXES_XY
+    scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    max_wheel_speed: float = 12.0
+
+
 @configclass
 class Lift2JointPositionActionCfg:
-    """Fixed-base dual-arm action space for ARX Lift2.
-
-    The mobile base joints are intentionally not exposed in this first pass.
-    """
+    """Dual-arm joint-position action space for ARX Lift2."""
 
     lift = JointPositionActionCfg(
         asset_name="robot",
@@ -122,7 +210,106 @@ class Lift2JointPositionActionCfg:
 
 
 @configclass
+class Lift2MobileDualArmRelIKActionCfg:
+    base_xyyaw = Lift2BaseXYYawActionCfg()
+    lift = JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=LIFT_JOINT_NAMES,
+        preserve_order=True,
+        use_default_offset=False,
+    )
+    left_arm_action = DifferentialInverseKinematicsActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_ARM_JOINT_NAMES,
+        body_name=LEFT_EE_BODY_NAME,
+        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=True, ik_method="dls"),
+        scale=0.5,
+        body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
+        close_command_expr={"left_joint17": GRIPPER_CLOSE, "left_joint18": GRIPPER_CLOSE},
+    )
+    right_arm_action = DifferentialInverseKinematicsActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_ARM_JOINT_NAMES,
+        body_name=RIGHT_EE_BODY_NAME,
+        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=True, ik_method="dls"),
+        scale=0.5,
+        body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
+        close_command_expr={"right_joint27": GRIPPER_CLOSE, "right_joint28": GRIPPER_CLOSE},
+    )
+
+
+LIFT2_MOBILE_DUAL_ARM_RELIK_SCHEMA = RobotActionSchema(
+    robot_name="lift2",
+    mode="relative_ik",
+    arms=("left", "right"),
+    default_arm="left",
+    has_base=True,
+    terms={
+        "base": "base_xyyaw",
+        "lift": "lift",
+        "left_arm": "left_arm_action",
+        "left_gripper": "left_gripper",
+        "right_arm": "right_arm_action",
+        "right_gripper": "right_gripper",
+    },
+    joint_state_groups=(
+        ("base_joints", tuple(BASE_JOINT_NAMES)),
+        ("lift", tuple(LIFT_JOINT_NAMES)),
+        ("left_arm_joints", tuple(LEFT_ARM_JOINT_NAMES)),
+        ("left_gripper_joints", tuple(LEFT_GRIPPER_JOINT_NAMES)),
+        ("right_arm_joints", tuple(RIGHT_ARM_JOINT_NAMES)),
+        ("right_gripper_joints", tuple(RIGHT_GRIPPER_JOINT_NAMES)),
+    ),
+    pose_state_groups=(
+        ("base_xyzrpy", "root", ""),
+        ("left_eef_xyzrpy", "body", LEFT_EE_BODY_NAME),
+        ("right_eef_xyzrpy", "body", RIGHT_EE_BODY_NAME),
+    ),
+)
+
+
+LIFT2_JOINT_POSITION_SCHEMA = RobotActionSchema(
+    robot_name="lift2",
+    mode="joint_position",
+    arms=("left", "right"),
+    default_arm="left",
+    has_base=False,
+    terms={
+        "lift": "lift",
+        "left_arm": "left_arm",
+        "left_gripper": "left_gripper",
+        "right_arm": "right_arm",
+        "right_gripper": "right_gripper",
+    },
+    joint_state_groups=(
+        ("base_joints", tuple(BASE_JOINT_NAMES)),
+        ("lift", tuple(LIFT_JOINT_NAMES)),
+        ("left_arm_joints", tuple(LEFT_ARM_JOINT_NAMES)),
+        ("left_gripper_joints", tuple(LEFT_GRIPPER_JOINT_NAMES)),
+        ("right_arm_joints", tuple(RIGHT_ARM_JOINT_NAMES)),
+        ("right_gripper_joints", tuple(RIGHT_GRIPPER_JOINT_NAMES)),
+    ),
+    pose_state_groups=(
+        ("base_xyzrpy", "root", ""),
+        ("left_eef_xyzrpy", "body", LEFT_EE_BODY_NAME),
+        ("right_eef_xyzrpy", "body", RIGHT_EE_BODY_NAME),
+    ),
+)
+
+
+@configclass
 class Lift2ProprioceptionObservationCfg(ObsGroup):
+    base_joint_pos = ObsTerm(func=base_joint_pos)
     lift_joint_pos = ObsTerm(func=lift_joint_pos)
     left_arm_joint_pos = ObsTerm(func=left_arm_joint_pos)
     left_gripper_pos = ObsTerm(func=left_gripper_pos, noise=noise.GaussianNoiseCfg(std=0.05), clip=(0, 1))
@@ -136,8 +323,8 @@ class Lift2ProprioceptionObservationCfg(ObsGroup):
 
 def make_lift2_contact_gripper(prim_path: str = LIFT2_ROBOT_PRIM_PATH) -> dict[str, str]:
     return {
-        "left_gripper": f"{prim_path}/Geometry/base_link/body4/left_link11/left_link12/left_link13/left_link14/left_link15/left_link16/left_link18",
-        "right_gripper": f"{prim_path}/Geometry/base_link/body4/right_link21/right_link22/right_link23/right_link24/right_link25/right_link26/right_link28",
+        "left_gripper": f"{prim_path}/Geometry/left_link18",
+        "right_gripper": f"{prim_path}/Geometry/right_link28",
     }
 
 
@@ -217,12 +404,12 @@ def make_lift2_cfg(
                 stiffness=120.0,
                 damping=30.0,
             ),
-            "base_wheels_hold": ImplicitActuatorCfg(
+            "base_wheels": ImplicitActuatorCfg(
                 joint_names_expr=BASE_JOINT_NAMES,
-                effort_limit_sim=20.0,
-                velocity_limit_sim=0.01,
-                stiffness=0.0,
-                damping=20.0,
+                effort_limit_sim=17.0,
+                velocity_limit_sim=27.0,
+                stiffness=60.0,
+                damping=8.0,
             ),
         },
     )

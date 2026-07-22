@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 MOUNTED_SINGLE_ARM_ROUTE = "mounted_single_arm"
 ARX_LIFT2_DUAL_ARM_MOUNTED_ROUTE = "arx_lift2_dual_arm_mounted"
+ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE = "arx_lift2_mobile_dual_arm"
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,7 @@ class RobotProfileCfg:
     active_arms: tuple[str, ...] = ()
     active_base: bool = False
     base_command_mode: str | None = None
+    action_mode: str = "joint_position"
     camera_mode: str = "fixed"
     initial_joint_positions: dict[str, float] | None = None
 

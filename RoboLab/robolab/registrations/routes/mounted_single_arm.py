@@ -11,7 +11,10 @@ from pxr import Usd, UsdGeom
 from robolab.registrations.routes.common import compose_pose, make_mounted_camera_cfg, world_pose_from_prim
 from robolab.robots.droid import (
     DroidCfg,
+    DROID_JOINT_POSITION_SCHEMA,
+    DROID_RELIK_SCHEMA,
     DroidJointPositionActionCfg,
+    DroidRelIKActionCfg,
     ProprioceptionObservationCfg,
     WristCameraCfg,
     contact_gripper,
@@ -84,6 +87,16 @@ def build_route(scene_path: str, cameras: list[type], robot_profile=None) -> dic
     mounted_scene_cameras = [make_mounted_camera_cfg(c, robot_pos, robot_rot) for c in scene_cameras]
     mounted_viewport_camera = make_mounted_camera_cfg(EgocentricMirroredCameraCfg, robot_pos, robot_rot)
 
+    action_mode = getattr(robot_profile, "action_mode", "joint_position") if robot_profile is not None else "joint_position"
+    if action_mode == "relative_ik":
+        actions_cfg = DroidRelIKActionCfg()
+        action_schema = DROID_RELIK_SCHEMA
+    elif action_mode == "joint_position":
+        actions_cfg = DroidJointPositionActionCfg()
+        action_schema = DROID_JOINT_POSITION_SCHEMA
+    else:
+        raise ValueError(f"Unsupported mounted_single_arm action_mode: {action_mode}")
+
     return {
         "route_name": "mounted_single_arm",
         "debug": {
@@ -94,7 +107,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile=None) -> dic
             "camera_cfg": [c.__name__ for c in mounted_scene_cameras + [mounted_viewport_camera]],
         },
         "robot_cfg": robot_cfg,
-        "actions_cfg": DroidJointPositionActionCfg(),
+        "actions_cfg": actions_cfg,
+        "action_schema": action_schema,
         "proprioception_cfg": ProprioceptionObservationCfg,
         "camera_cfg": [*mounted_scene_cameras, mounted_viewport_camera],
         "image_cameras": cameras,

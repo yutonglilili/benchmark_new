@@ -7,7 +7,7 @@ from isaaclab.utils import configclass
 
 from robolab.core.scenes.utils import import_scene
 from robolab.core.task.conditionals import object_in_container, pick_and_place
-from robolab.core.task.robot_profile import ARX_LIFT2_DUAL_ARM_MOUNTED_ROUTE, RobotProfileCfg
+from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
 from robolab.core.task.skills import grasp, place
 from robolab.core.task.task import Task
 
@@ -36,14 +36,16 @@ class KitchenOrangePlateLift2Task(Task):
     scene = import_scene(os.path.join(SCENE_DIR, "kitchen_orange_plate_lift2.usda"), contact_object_list)
 
     robot_profile = RobotProfileCfg(
-        route=ARX_LIFT2_DUAL_ARM_MOUNTED_ROUTE,
+        route=ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE,
         name="lift2",
         mount_name="lift2_mount_bbox",
         default_arm="left",
         active_arms=("left", "right"),
-        active_base=False,
+        active_base=True,
+        base_command_mode="xyyaw",
+        action_mode="relative_ik",
         camera_mode="fixed",
-        initial_joint_positions={"joint4": 0.40},
+        initial_joint_positions={"joint4": 0.46},
     )
 
     skill_plan = [

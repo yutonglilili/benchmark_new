@@ -26,6 +26,7 @@ from isaaclab.sensors.frame_transformer.frame_transformer_cfg import FrameTransf
 from isaaclab.utils import configclass, noise
 
 from robolab.constants import ROBOTS_DIR
+from robolab.robots.action_schema import RobotActionSchema
 
 # Offset of the end-effector control frame relative to base_link. Used by:
 #   - DroidCfg.frames "eef_frame" (FrameTransformer publishes this pose for downstream code)
@@ -394,7 +395,36 @@ class DroidRelIKActionCfg:
 ########################################################
 # Observations
 ########################################################
-@configclass
+DROID_RELIK_SCHEMA = RobotActionSchema(
+    robot_name="droid",
+    mode="relative_ik",
+    arms=("arm",),
+    default_arm="arm",
+    has_base=False,
+    terms={"arm": "arm_action", "gripper": "finger_joint"},
+    joint_state_groups=(
+        ("arm_joints", ("panda_joint1", "panda_joint2", "panda_joint3", "panda_joint4", "panda_joint5", "panda_joint6", "panda_joint7")),
+        ("gripper_joints", ("finger_joint",)),
+    ),
+    pose_state_groups=(("eef_xyzrpy", "body", "base_link"),),
+)
+
+
+DROID_JOINT_POSITION_SCHEMA = RobotActionSchema(
+    robot_name="droid",
+    mode="joint_position",
+    arms=("arm",),
+    default_arm="arm",
+    has_base=False,
+    terms={"arm": "body", "gripper": "finger_joint"},
+    joint_state_groups=(
+        ("arm_joints", ("panda_joint1", "panda_joint2", "panda_joint3", "panda_joint4", "panda_joint5", "panda_joint6", "panda_joint7")),
+        ("gripper_joints", ("finger_joint",)),
+    ),
+    pose_state_groups=(("eef_xyzrpy", "body", "base_link"),),
+)
+
+
 class ProprioceptionObservationCfg(ObsGroup):
     arm_joint_pos = ObsTerm(func=arm_joint_pos)
     gripper_pos = ObsTerm(

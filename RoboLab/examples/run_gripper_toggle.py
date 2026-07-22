@@ -79,6 +79,7 @@ if args_cli.task_file:
         task=args_cli.task_file,
         add_background=args_cli.add_background,
         force_light=args_cli.force_light,
+        action_mode="joint_position",
     )
 else:
     auto_register_droid_envs()
