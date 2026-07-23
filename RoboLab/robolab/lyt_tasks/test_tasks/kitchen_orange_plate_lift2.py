@@ -9,6 +9,7 @@ from robolab.core.scenes.utils import import_scene
 from robolab.core.task.conditionals import object_in_container, pick_and_place
 from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
 from robolab.core.task.skills import (
+    PnPOffsets,
     base_backward,
     base_forward,
     base_left,
@@ -22,6 +23,18 @@ from robolab.core.task.skills import (
 from robolab.core.task.task import Task
 
 SCENE_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "lyt_scenes", "scenes")
+
+PNP_OFFSET_GROUPS = {
+    "orange_to_plate": PnPOffsets(
+        name="orange_to_plate",
+        pre_grasp=(-0.01, 0.0, 0.10),
+        grasp=(-0.01, 0.0, 0.02),
+        post_grasp=(0.0, 0.0, 0.10),
+        pre_place=(0.0, 0.0, 0.10),
+        place=(0.0, 0.0, 0.04),
+        post_place=(0.0, 0.0, 0.10),
+    ),
+}
 
 
 @configclass
@@ -55,14 +68,25 @@ class KitchenOrangePlateLift2Task(Task):
         base_command_mode="xyyaw",
         action_mode="relative_ik",
         camera_mode="fixed",
-        initial_joint_positions={"joint4": 0.46},
+        initial_joint_positions={"joint4": 0.4},
     )
 
     skill_plan = [
         base_left(0.3),
-        grasp(object="orange1", arm="right", grasp_hint="top"),
+        grasp(
+            object="orange1",
+            arm="right",
+            pnp_offsets=PNP_OFFSET_GROUPS["orange_to_plate"],
+            grasp_hint="top",
+        ),
         base_right(0.3),
-        place(object="orange1", target="plate_small", arm="right", place_hint="inside_or_on"),
+        place(
+            object="orange1",
+            target="plate_small",
+            arm="right",
+            pnp_offsets=PNP_OFFSET_GROUPS["orange_to_plate"],
+            place_hint="inside_or_on",
+        ),
         go_home(),
     ]
 

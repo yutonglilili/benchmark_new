@@ -13,13 +13,6 @@ from isaaclab.app import AppLauncher
 from tqdm import tqdm
 
 
-PRE_GRASP_OFFSET_W = (0.0, 0.0, 0.10)
-GRASP_OFFSET_W = (-0.01, 0.0, 0.0)
-POST_GRASP_OFFSET_W = (0.0, 0.0, 0.10)
-PRE_PLACE_OFFSET_W = (0.0, 0.0, 0.10)
-PLACE_OFFSET_W = (0.0, 0.0, 0.04)
-POST_PLACE_OFFSET_W = (0.0, 0.0, 0.10)
-
 # Controlled flange to grasp point in the flange frame.
 DEFAULT_TCP_OFFSETS = {
     "droid": (0.0, 0.0, 0.18),
@@ -76,6 +69,7 @@ from robolab.constants import PACKAGE_DIR, get_timestamp, set_output_dir  # noqa
 from robolab.core.environments.factory import get_envs  # noqa: E402
 from robolab.core.environments.runtime import create_env, end_episode  # noqa: E402
 from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa: E402
+from robolab.core.task.skills import resolve_pnp_offsets  # noqa: E402
 from robolab.core.utils.video_utils import VideoWriter  # noqa: E402
 from robolab.core.utils.vis_utils import visualize_axes  # noqa: E402
 from robolab.registrations.droid.auto_env_registrations_abs_ik import auto_register_droid_abs_ik_envs  # noqa: E402
@@ -519,7 +513,9 @@ def _pnp_tcp_quat_w(env, schema, params, context):
 def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps):
     params = step.params
     quat = context["tcp_quat_w"]
+    pnp_offsets = None
     if step.name in ("grasp", "place"):
+        pnp_offsets = resolve_pnp_offsets(step)
         quat = _pnp_tcp_quat_w(env, schema, params, context)
     grip = context["gripper"]
 
@@ -533,11 +529,11 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
             return object_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
 
         return [
-            ("pre_grasp", at(params.get("pre_grasp_offset", PRE_GRASP_OFFSET_W)), quat, 0.0, hold_steps, True),
-            ("open_gripper", at(params.get("pre_grasp_offset", PRE_GRASP_OFFSET_W)), quat, 0.0, gripper_steps, False),
-            ("grasp", at(params.get("grasp_offset", GRASP_OFFSET_W)), quat, 0.0, hold_steps, True),
-            ("close_gripper", at(params.get("grasp_offset", GRASP_OFFSET_W)), quat, 1.0, gripper_steps, False),
-            ("post_grasp", at(params.get("post_grasp_offset", POST_GRASP_OFFSET_W)), quat, 1.0, hold_steps, True),
+            ("pre_grasp", at(pnp_offsets.pre_grasp), quat, 0.0, hold_steps, True),
+            ("open_gripper", at(pnp_offsets.pre_grasp), quat, 0.0, gripper_steps, False),
+            ("grasp", at(pnp_offsets.grasp), quat, 0.0, hold_steps, True),
+            ("close_gripper", at(pnp_offsets.grasp), quat, 1.0, gripper_steps, False),
+            ("post_grasp", at(pnp_offsets.post_grasp), quat, 1.0, hold_steps, True),
         ]
 
     if step.name == "place":
@@ -550,10 +546,10 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
             return target_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
 
         return [
-            ("pre_place", at(params.get("pre_place_offset", PRE_PLACE_OFFSET_W)), quat, grip, hold_steps, True),
-            ("place", at(params.get("place_offset", PLACE_OFFSET_W)), quat, grip, hold_steps, True),
-            ("open_release", at(params.get("place_offset", PLACE_OFFSET_W)), quat, 0.0, gripper_steps, False),
-            ("post_place", at(params.get("post_place_offset", POST_PLACE_OFFSET_W)), quat, 0.0, hold_steps, True),
+            ("pre_place", at(pnp_offsets.pre_place), quat, grip, hold_steps, True),
+            ("place", at(pnp_offsets.place), quat, grip, hold_steps, True),
+            ("open_release", at(pnp_offsets.place), quat, 0.0, gripper_steps, False),
+            ("post_place", at(pnp_offsets.post_place), quat, 0.0, hold_steps, True),
         ]
 
     if step.name == "move_arm_to":
@@ -682,6 +678,9 @@ def _execute_arm_steps(
         arm: _arm_skill_phases(env, schema, step, arm, contexts[arm], hold_steps, gripper_steps)
         for arm, step in arm_steps.items()
     }
+    for arm, step in arm_steps.items():
+        if step.name in ("grasp", "place"):
+            print(f"[PnPOffsets] {label}:{arm} group={resolve_pnp_offsets(step).name}")
     phase_count = max(len(phases) for phases in phase_lists.values())
     for phase_index in range(phase_count):
         targets = {}

@@ -3,11 +3,51 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
 
 BASE_DIRECTIONS = ("forward", "backward", "left", "right", "turn_left", "turn_right")
+PNP_OFFSET_PHASES = (
+    "pre_grasp",
+    "grasp",
+    "post_grasp",
+    "pre_place",
+    "place",
+    "post_place",
+)
+
+
+@dataclass(frozen=True)
+class PnPOffsets:
+    """Named task-level TCP offsets for one complete pick-and-place operation."""
+
+    name: str
+    pre_grasp: tuple[float, float, float]
+    grasp: tuple[float, float, float]
+    post_grasp: tuple[float, float, float]
+    pre_place: tuple[float, float, float]
+    place: tuple[float, float, float]
+    post_place: tuple[float, float, float]
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise ValueError("PnPOffsets.name must not be empty.")
+        for phase in PNP_OFFSET_PHASES:
+            raw_offset = getattr(self, phase)
+            if len(raw_offset) != 3:
+                raise ValueError(
+                    f"PnPOffsets {self.name!r} phase {phase!r} must contain (x, y, z), "
+                    f"got {raw_offset!r}."
+                )
+            offset = tuple(float(value) for value in raw_offset)
+            if not all(math.isfinite(value) for value in offset):
+                raise ValueError(
+                    f"PnPOffsets {self.name!r} phase {phase!r} contains a non-finite value: "
+                    f"{raw_offset!r}."
+                )
+            object.__setattr__(self, phase, offset)
 
 
 @dataclass(frozen=True)
@@ -23,12 +63,42 @@ def _step(name: str, arm: str | None = None, base: bool = False, success: str | 
     return SkillStep(name=name, params=params, arm=arm, base=base, success=success)
 
 
-def grasp(object: str, arm: str | None = None, success: str | None = None, **params) -> SkillStep:
-    return _step("grasp", arm=arm, success=success, object=object, **params)
+def grasp(
+    object: str,
+    arm: str | None = None,
+    success: str | None = None,
+    *,
+    pnp_offsets: PnPOffsets,
+    **params,
+) -> SkillStep:
+    return _step(
+        "grasp",
+        arm=arm,
+        success=success,
+        object=object,
+        pnp_offsets=pnp_offsets,
+        **params,
+    )
 
 
-def place(object: str, target: str, arm: str | None = None, success: str | None = None, **params) -> SkillStep:
-    return _step("place", arm=arm, success=success, object=object, target=target, **params)
+def place(
+    object: str,
+    target: str,
+    arm: str | None = None,
+    success: str | None = None,
+    *,
+    pnp_offsets: PnPOffsets,
+    **params,
+) -> SkillStep:
+    return _step(
+        "place",
+        arm=arm,
+        success=success,
+        object=object,
+        target=target,
+        pnp_offsets=pnp_offsets,
+        **params,
+    )
 
 
 def open_gripper(arm: str | None = None, success: str | None = None, **params) -> SkillStep:
@@ -151,6 +221,17 @@ def resolve_skill_arm(step: SkillStep, robot_profile) -> str | None:
     return None
 
 
+def resolve_pnp_offsets(step: SkillStep) -> PnPOffsets:
+    """Return and validate the task-selected offset group for a grasp/place step."""
+    offsets = step.params.get("pnp_offsets")
+    if not isinstance(offsets, PnPOffsets):
+        raise TypeError(
+            f"{step.name} requires pnp_offsets=PnPOffsets(...); define the offset group "
+            "in the task file and select it in the skill plan."
+        )
+    return offsets
+
+
 def validate_skill_plan(skill_plan: list[SkillStep] | tuple[SkillStep, ...], robot_profile) -> None:
     manip_skills = {
         "grasp", "place", "open_gripper", "close_gripper", "move_arm_to",
@@ -179,6 +260,8 @@ def validate_skill_plan(skill_plan: list[SkillStep] | tuple[SkillStep, ...], rob
             raise ValueError(f"{label} ({step.name}) requires robot_profile.active_base=True.")
         if step.name not in manip_skills:
             return
+        if step.name in ("grasp", "place"):
+            resolve_pnp_offsets(step)
         arm = forced_arm or resolve_skill_arm(step, robot_profile)
         if arm is None:
             raise ValueError(f"{label} ({step.name}) has no arm; set step.arm or robot_profile.default_arm.")

@@ -52,7 +52,7 @@ BASE_JOINT_NAMES = ["joint1", "joint2", "joint3"]
 LEFT_EE_BODY_NAME = "left_link16"
 RIGHT_EE_BODY_NAME = "right_link26"
 
-DEFAULT_LIFT_JOINT_POSITION = 0.46
+DEFAULT_LIFT_JOINT_POSITION = 0.1
 GRIPPER_OPEN = 0.04
 GRIPPER_CLOSE = 0.0
 LIFT2_WHEEL_RADIUS = 0.075
@@ -480,8 +480,8 @@ def make_lift2_cfg(
                 joint_names_expr=LIFT_JOINT_NAMES,
                 effort_limit_sim=1200.0,
                 velocity_limit_sim=0.25,
-                stiffness=5000.0,
-                damping=600.0,
+                stiffness=18000.0,
+                damping=2200.0,
             ),
             "left_arm": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_ARM_JOINT_NAMES,
