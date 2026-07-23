@@ -73,6 +73,27 @@ def check_scene_valid(env: ManagerBasedEnv) -> bool:
     return True
 
 
+def _deferred_success_termination(env: ManagerBasedRLEnv):
+    """Keep scripted episodes alive when success should be evaluated later."""
+    import torch
+
+    return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+
+
+def _defer_success_termination(env_cfg: ManagerBasedEnvCfg) -> None:
+    terminations = getattr(env_cfg, "terminations", None)
+    success_term = getattr(terminations, "success", None)
+    if success_term is None:
+        return
+
+    import copy
+
+    env_cfg._deferred_success_termination = copy.copy(success_term)
+    success_term.func = _deferred_success_termination
+    success_term.params = {}
+    success_term.time_out = False
+
+
 def create_env(scene: str | ManagerBasedEnvCfg,
                device="cuda:0",
                seed=0,
@@ -86,6 +107,7 @@ def create_env(scene: str | ManagerBasedEnvCfg,
                policy=None,
                renderer="realtime",
                rendering_mode=None,
+               defer_success_termination=False,
     ):
     """
     Creates and initializes a gym environment for the specified scene. Supported types: str, ManagerBasedEnvCfg.
@@ -137,6 +159,9 @@ def create_env(scene: str | ManagerBasedEnvCfg,
             "pathtracing" (PathTracing). Default preserves IsaacLab behavior.
         rendering_mode: Realtime quality preset ("performance"/"balanced"/"quality")
             or None to leave IsaacLab's default ("balanced").
+        defer_success_termination: If True, replace the task's ``success``
+            termination with a no-op term before creating the environment and
+            save the original term on ``env_cfg._deferred_success_termination``.
 
     Raises:
         ValueError: If the scene type is not supported or environment creation fails
@@ -178,6 +203,9 @@ def create_env(scene: str | ManagerBasedEnvCfg,
                 if robolab.constants.VERBOSE:
                     print(f"Merged events into environment configuration: {env_cfg.events}")
 
+            if defer_success_termination:
+                _defer_success_termination(env_cfg)
+
             # Create new environment
             env = gym.make(scene, cfg=env_cfg).unwrapped
         except Exception:
@@ -210,6 +238,9 @@ def create_env(scene: str | ManagerBasedEnvCfg,
             env_cfg.events = merge_events_cfg(env_cfg.events, events)
             if robolab.constants.VERBOSE:
                 print(f"Merged events into environment configuration: {env_cfg.events}")
+
+        if defer_success_termination:
+            _defer_success_termination(env_cfg)
 
         env = RobolabEnv(env_cfg)
     else:

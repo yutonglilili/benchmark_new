@@ -60,14 +60,10 @@ class KitchenOrangePlateLift2Task(Task):
 
     skill_plan = [
         base_left(0.3),
-        # grasp(object="orange1", arm="right", grasp_hint="top"),
-        base_right(0.6),
-        base_backward(0.1),
-        base_forward(0.1),
-        base_turn_left(0.5236),
-        base_turn_right(1.0472)
-        # place(object="orange1", target="plate_small", arm="right", place_hint="inside_or_on"),
-        # go_home(),
+        grasp(object="orange1", arm="right", grasp_hint="top"),
+        base_right(0.3),
+        place(object="orange1", target="plate_small", arm="right", place_hint="inside_or_on"),
+        go_home(),
     ]
 
     terminations = KitchenOrangePlateLift2Terminations
@@ -76,7 +72,7 @@ class KitchenOrangePlateLift2Task(Task):
         "vague": "Put the fruit in the plate",
         "specific": "Use the right arm of the Lift2 robot to grasp the orange and place it inside the plate on the table",
     }
-    episode_length_s: int = 30
+    episode_length_s: int = 60
     attributes = ["pick_place", "semantics", "dual_arm"]
     subtasks = [
         pick_and_place(object=["orange1"], container="plate_small", logical="all", score=1.0, gripper_name="right_gripper")

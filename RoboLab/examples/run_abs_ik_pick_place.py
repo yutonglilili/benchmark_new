@@ -46,6 +46,11 @@ parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=25)
 parser.add_argument("--base-linear-speed", type=float, default=0.25, help="Default base translation speed in m/s.")
 parser.add_argument("--base-angular-speed", type=float, default=0.5, help="Default base turn speed in rad/s.")
 parser.add_argument(
+    "--allow-success-termination",
+    action="store_true",
+    help="Let task success terminate the episode during the skill plan. By default success is evaluated after the plan.",
+)
+parser.add_argument(
     "--video-mode", "--video_mode", choices=("all", "viewport", "sensor", "none"), default="all"
 )
 parser.add_argument("--add-background", action="store_true")
@@ -966,6 +971,24 @@ def _run_skill_plan(
                 writer.release()
             except Exception:
                 pass
+    return obs
+
+
+def _success_result_to_list(result):
+    tensor = torch.as_tensor(result).detach().cpu().bool().flatten()
+    return [bool(value) for value in tensor.tolist()]
+
+
+def _evaluate_deferred_success(env, env_cfg):
+    success_term = getattr(env_cfg, "_deferred_success_termination", None)
+    if success_term is None:
+        return None
+
+    params = getattr(success_term, "params", None) or {}
+    result = success_term.func(env, **params)
+    success = _success_result_to_list(result)
+    print(f"[AbsIKSkillPlan] Final success after full skill plan: {success}")
+    return success
 
 
 def run_abs_ik_pick_place_episode(
@@ -980,7 +1003,7 @@ def run_abs_ik_pick_place_episode(
     skill_plan = tuple(getattr(env_cfg, "skill_plan", None) or ())
     if not skill_plan:
         raise ValueError("run_abs_ik_pick_place requires a non-empty task.py skill_plan.")
-    return _run_skill_plan(
+    obs = _run_skill_plan(
         env, env_cfg, schema, obs,
         save_videos=save_videos, video_mode=video_mode, headless=headless,
         hold_steps=hold_steps, gripper_steps=gripper_steps,
@@ -991,6 +1014,8 @@ def run_abs_ik_pick_place_episode(
         base_linear_speed=base_linear_speed,
         base_angular_speed=base_angular_speed,
     )
+    _evaluate_deferred_success(env, env_cfg)
+    return obs
 
 def main():
     run_folder = args_cli.output_folder_name or get_timestamp()
@@ -1027,7 +1052,13 @@ def main():
         scene_output_dir = os.path.join(output_dir, task_env)
         os.makedirs(scene_output_dir, exist_ok=True)
         set_output_dir(scene_output_dir)
-        env, env_cfg = create_env(task_env, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=True)
+        env, env_cfg = create_env(
+            task_env,
+            device=args_cli.device,
+            num_envs=args_cli.num_envs,
+            use_fabric=True,
+            defer_success_termination=not args_cli.allow_success_termination,
+        )
         try:
             print(f"Running {task_env}: '{env_cfg.instruction}'")
             run_abs_ik_pick_place_episode(
