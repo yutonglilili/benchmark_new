@@ -1,6 +1,12 @@
 # Repository-wide excludes for local/generated/non-code content.
 **/.git
 **/assets/
+
+# Track RoboLab assets, except ArtVIP.
+!/RoboLab/assets/
+!/RoboLab/assets/**
+/RoboLab/assets/ArtVIP
+
 **/saved/
 **/dataset/
 **/datasets/
