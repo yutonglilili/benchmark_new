@@ -410,6 +410,21 @@ DROID_RELIK_SCHEMA = RobotActionSchema(
 )
 
 
+DROID_ABSIK_SCHEMA = RobotActionSchema(
+    robot_name="droid",
+    mode="absolute_ik",
+    arms=("arm",),
+    default_arm="arm",
+    has_base=False,
+    terms={"arm": "arm_action", "gripper": "finger_joint"},
+    joint_state_groups=(
+        ("arm_joints", ("panda_joint1", "panda_joint2", "panda_joint3", "panda_joint4", "panda_joint5", "panda_joint6", "panda_joint7")),
+        ("gripper_joints", ("finger_joint",)),
+    ),
+    pose_state_groups=(("eef_xyzrpy", "body", "base_link"),),
+)
+
+
 DROID_JOINT_POSITION_SCHEMA = RobotActionSchema(
     robot_name="droid",
     mode="joint_position",

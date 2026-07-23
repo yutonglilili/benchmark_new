@@ -18,6 +18,7 @@ class RobotActionSchema:
     terms: dict[str, str]
     joint_state_groups: tuple[tuple[str, tuple[str, ...]], ...] = ()
     pose_state_groups: tuple[tuple[str, str, str], ...] = ()
+    pnp_tcp_rpy_b_deg: tuple[float, float, float] | None = None
 
     def arm_term(self, arm: str) -> str:
         key = "arm" if arm in ("single", "arm") else f"{arm}_arm"

@@ -1,100 +1,61 @@
-"""
-脚本功能：
-    本脚本用于在 RoboLab / IsaacLab 环境中执行基于 Absolute IK（绝对逆运动学）的固定机械臂的抓取-放置任务。
-    脚本通过读取环境中的物体位姿信息，计算抓取目标和放置目标，将 TCP 目标位姿转换为机器人 EEF 位姿，然后通过绝对 IK 控制
-    机械臂完成：
-        1. 移动到目标物体上方(pre-grasp)
-        2. 靠近物体并执行抓取(grasp)
-        3. 抬升物体并移动到放置区域(place)
-        4. 松开夹爪并返回
-
-主要流程：
-    1. 创建 IsaacLab/RoboLab 仿真环境；
-    2. 注册任务环境；
-    3. 获取机器人、物体、相机信息；
-    4. 根据物体世界坐标生成抓取和放置 waypoint;
-    5. 使用 Absolute IK 控制机器人执行动作；
-    6. 保存执行过程中的相机视频。
-
-使用方法：
-    默认运行：
-        python examples/run_abs_ik_pick_place.py
-
-    指定任务：
-        python examples/run_abs_ik_pick_place.py \
-            --task RubiksCubeTask \
-            --pick-object rubiks_cube \
-            --place-object bowl
-
-    指定任务文件：
-        python examples/run_abs_ik_pick_place.py \
-            --task-file path/to/task.py \
-            --pick-object orange1 \
-            --place-object plate_small
-
-输入：
-    - task 或 task-file: 需要运行的 RoboLab 任务环境；
-    - pick-object: 需要抓取的物体名称；
-    - place-object: 目标放置位置/容器名称；
-    - TCP-EFF 偏移参数；
-    - IK 控制参数(保持步数、夹爪动作步数等)。
-
-输出：
-    - 控制过程中的 waypoint 信息；
-    - TCP/EFF 实际达到位姿和误差；
-    - 保存执行视频：
-      output/run_abs_ik_pick_place/<timestamp>/<task_env>/*.mp4
-
-注意：
-    本脚本使用固定 waypoint 轨迹执行抓取放置，
-    不依赖示教轨迹或策略网络。
-"""
-
+"""Scripted absolute-IK pick-and-place for Droid and schema-driven full-scene robots."""
 
 import argparse
-import cv2  # Must import before isaaclab. Do not remove.
+import csv
 import os
 import re
 import sys
 import traceback
 
+import cv2  # Must import before isaaclab. Do not remove.
 import torch
 from isaaclab.app import AppLauncher
 from tqdm import tqdm
 
-# Waypoint offsets in world coordinates, in meters. Each waypoint TCP target is
-# object_position_world + OFFSET_W. The object root height is used deliberately.
-PRE_GRASP_OFFSET_W = [0.0, 0.0, 0.1]
-GRASP_OFFSET_W = [-0.01, 0.0, 0.0]
-POST_GRASP_OFFSET_W = [0.0, 0.0, 0.1]
-PRE_PLACE_OFFSET_W = [0.0, 0.0, 0.1]
-PLACE_OFFSET_W = [0.0, 0.0, 0.04]
-POST_PLACE_OFFSET_W = [0.0, 0.0, 0.1]
 
-# TCP calibration, following the RealMan-style pose conversion:
-#   T_world_tcp = T_world_eef @ T_TCP2FRANKEEF
-#   T_world_eef = T_world_tcp @ inv(T_TCP2FRANKEEF)
-# For Franka we use no fixed TCP/EEF rotation, only the 22cm extension. The translation is expressed in the local TCP/EEF frame.
-TCP2FRANKEEF_TRANSLATION = [0.0, 0.0, 0.18]
+PRE_GRASP_OFFSET_W = (0.0, 0.0, 0.10)
+GRASP_OFFSET_W = (-0.01, 0.0, 0.0)
+POST_GRASP_OFFSET_W = (0.0, 0.0, 0.10)
+PRE_PLACE_OFFSET_W = (0.0, 0.0, 0.10)
+PLACE_OFFSET_W = (0.0, 0.0, 0.04)
+POST_PLACE_OFFSET_W = (0.0, 0.0, 0.10)
 
-parser = argparse.ArgumentParser(description="Run scripted absolute-IK pick-place on registered task(s).")
-parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+# Controlled flange to grasp point in the flange frame.
+DEFAULT_TCP_OFFSETS = {
+    "droid": (0.0, 0.0, 0.18),
+    "lift2": (0.145, 0.0, 0.0),
+}
+
+parser = argparse.ArgumentParser(description="Run scripted absolute-IK pick-place.")
+parser.add_argument("--num_envs", type=int, default=1)
 AppLauncher.add_app_launcher_args(parser)
-parser.add_argument("--task", nargs="+", default=None, help="List of tasks to run on (default: BananaInBowlTask).")
-parser.add_argument("--task-file", nargs="+", default=None, help="Path(s) to task .py file(s) to register and run directly.")
-parser.add_argument("--tag", nargs="+", default=None, help="List of tags of tasks to run on.")
-parser.add_argument("--pick-object", type=str, default="banana", help="Scene object to pick. Default matches BananaInBowlTask.")
-parser.add_argument("--place-object", type=str, default="bowl", help="Scene object/container to place over. Default matches BananaInBowlTask.")
-parser.add_argument("--hold-steps", "--hold_steps", type=int, default=180, help="Maximum steps to execute each spatial IK waypoint before moving on.")
-parser.add_argument("--arrive-hold-steps", "--arrive_hold_steps", type=int, default=10, help="Steps to keep commanding a spatial waypoint after it reaches the target tolerance.")
-parser.add_argument("--position-tolerance", "--position_tolerance", type=float, default=0.015, help="TCP position tolerance for spatial waypoints, in meters.")
-parser.add_argument("--rotation-tolerance-deg", "--rotation_tolerance_deg", type=float, default=8.0, help="TCP orientation tolerance for spatial waypoints, in degrees.")
-parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=25, help="Steps to hold gripper open/close commands.")
-parser.add_argument("--video-mode", "--video_mode", type=str, default="all",choices=["all", "viewport", "sensor", "none"], help="Which videos to save: 'all' (sensor + viewport), 'viewport' only, 'sensor' only, or 'none' (default: all)")
-parser.add_argument("--add-background", action="store_true", help="For --task-file full-scene registration, also add the default background dome.")
-parser.add_argument("--force-light", action="store_true", help="For --task-file full-scene registration, add RoboLab fallback light even if the USD has lights.")
-parser.add_argument("--output-folder-name", type=str, default=None, help="Folder name under output/run_abs_ik_pick_place; defaults to a timestamp.")
-parser.add_argument("--tcp2frankeef-translation", type=float, nargs=3, default=TCP2FRANKEEF_TRANSLATION, metavar=("X", "Y", "Z"), help="Translation part of T_TCP2FRANKEEF in the local TCP/EEF frame, in meters.")
+parser.add_argument("--task", nargs="+", default=None)
+parser.add_argument("--task-file", nargs="+", default=None)
+parser.add_argument("--tag", nargs="+", default=None)
+parser.add_argument("--pick-object", default="banana")
+parser.add_argument("--place-object", default="bowl")
+parser.add_argument(
+    "--arm", choices=("default", "left", "right"), default="default",
+    help="Pick-place arm; default uses the robot profile default arm.",
+)
+parser.add_argument("--hold-steps", "--hold_steps", type=int, default=120)
+parser.add_argument("--arrive-hold-steps", "--arrive_hold_steps", type=int, default=10)
+parser.add_argument("--position-tolerance", "--position_tolerance", type=float, default=0.015)
+parser.add_argument("--rotation-tolerance-deg", "--rotation_tolerance_deg", type=float, default=8.0)
+parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=25)
+parser.add_argument("--base-linear-speed", type=float, default=0.25, help="Default base translation speed in m/s.")
+parser.add_argument("--base-angular-speed", type=float, default=0.5, help="Default base turn speed in rad/s.")
+parser.add_argument(
+    "--video-mode", "--video_mode", choices=("all", "viewport", "sensor", "none"), default="all"
+)
+parser.add_argument("--add-background", action="store_true")
+parser.add_argument("--force-light", action="store_true")
+parser.add_argument("--output-folder-name", default=None)
+parser.add_argument(
+    "--tcp-offset", "--tcp2frankeef-translation", dest="tcp_offset",
+    type=float, nargs=3, default=None, metavar=("X", "Y", "Z"),
+    help="Flange-to-TCP translation in the flange frame; default is robot-specific.",
+)
 
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
@@ -104,228 +65,289 @@ args_cli.save_videos = args_cli.video_mode != "none"
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-import robolab.constants  # noqa
-from robolab.constants import PACKAGE_DIR, TASK_DIR, get_timestamp, set_output_dir  # noqa
-from robolab.core.environments.factory import create_env_cfg, get_envs  # noqa
-from robolab.core.environments.runtime import create_env, end_episode  # noqa
-from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa
-from robolab.core.utils.video_utils import VideoWriter  # noqa
-from robolab.core.utils.vis_utils import visualize_axes  # noqa
-from robolab.registrations.droid.auto_env_registrations_abs_ik import auto_register_droid_abs_ik_envs  # noqa
-from robolab.registrations.example.full_scene_auto_env_registration import (  # noqa
-    _ROBOT_MOUNT_REL_POS,
-    _ROBOT_MOUNT_REL_ROT,
-    _compose_pose,
-    _task_scene_path,
-    find_robot_mount_pose,
-    make_mounted_camera_cfg,
-    make_mounted_droid_cfg,
-    scene_has_light,
-)
-from robolab.core.observations.observation_utils import generate_image_obs_from_cameras, generate_obs_cfg  # noqa
-from robolab.registrations.droid.camera_presets import WRIST_LEFT  # noqa
-from robolab.robots.droid import DroidIKActionCfg, EEF_OFFSET_ROT, ProprioceptionObservationCfg, WristCameraCfg, contact_gripper  # noqa
-from robolab.variations.backgrounds import HomeOfficeBackgroundCfg  # noqa
-from robolab.variations.camera import EgocentricMirroredCameraCfg  # noqa
-from robolab.variations.lighting import SphereLightCfg  # noqa
+import isaaclab.utils.math as math_utils  # noqa: E402
+import robolab.constants  # noqa: E402
+from robolab.constants import PACKAGE_DIR, get_timestamp, set_output_dir  # noqa: E402
+from robolab.core.environments.factory import get_envs  # noqa: E402
+from robolab.core.environments.runtime import create_env, end_episode  # noqa: E402
+from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa: E402
+from robolab.core.utils.video_utils import VideoWriter  # noqa: E402
+from robolab.core.utils.vis_utils import visualize_axes  # noqa: E402
+from robolab.registrations.droid.auto_env_registrations_abs_ik import auto_register_droid_abs_ik_envs  # noqa: E402
+from robolab.registrations.example.full_scene_auto_env_registration import auto_register_full_scene_envs  # noqa: E402
+from robolab.robots.action_schema import RobotActionSchema  # noqa: E402
+from robolab.robots.droid import DROID_ABSIK_SCHEMA  # noqa: E402
 
 robolab.constants.VERBOSE = False
 robolab.constants.RECORD_IMAGE_DATA = False
 
-_EEF_OFFSET_ROT_T = torch.tensor(EEF_OFFSET_ROT, dtype=torch.float32)
+
+def _schema_from_env(env, env_cfg) -> RobotActionSchema:
+    schema = getattr(env_cfg, "robot_action_schema", None)
+    if schema is None and {"arm_action", "finger_joint"}.issubset(env.action_manager.active_terms):
+        schema = DROID_ABSIK_SCHEMA
+    if schema is None:
+        raise ValueError(
+            "No robot_action_schema found and no known fallback matches. "
+            f"Active terms: {env.action_manager.active_terms}"
+        )
+    if schema.mode != "absolute_ik":
+        raise ValueError(f"Expected absolute_ik schema, got {schema.mode!r}.")
+    return schema
 
 
-# 计算两个四元数的乘法，用于机器人姿态组合。
-def quat_mul(q1: torch.Tensor, q2: torch.Tensor) -> torch.Tensor:
-    """
-    计算输入四元数的乘积。
+def _select_arm(schema, selector):
+    arm = schema.default_arm if selector == "default" else selector
+    if arm not in schema.arms:
+        raise ValueError(f"Robot '{schema.robot_name}' has no arm '{arm}'; available: {schema.arms}")
+    return arm
 
-    输入:
-        q1: 第一个四元数张量，格式为 (..., 4)，表示旋转。
-        q2: 第二个四元数张量，格式为 (..., 4)，表示旋转。
 
-    输出:
-        返回两个四元数相乘后的四元数张量。
+def _action_term_slices(action_manager):
+    slices = {}
+    start = 0
+    for name in action_manager.active_terms:
+        dim = int(action_manager.get_term(name).action_dim)
+        slices[name] = slice(start, start + dim)
+        start += dim
+    if start != action_manager.total_action_dim:
+        raise RuntimeError(f"Action dimensions total {start}, expected {action_manager.total_action_dim}.")
+    return slices
 
-    实现:
-        按照四元数乘法公式展开 w,x,y,z 四个分量。
-    """
-    w1, x1, y1, z1 = q1.unbind(-1)
-    w2, x2, y2, z2 = q2.unbind(-1)
-    return torch.stack((
-        w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
-        w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
-        w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
-        w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
-    ), dim=-1)
 
-# 计算四元数的逆，用于坐标系旋转反变换。
-def quat_inv(q: torch.Tensor) -> torch.Tensor:
-    out = q.clone()
-    out[..., 1:] *= -1
-    return out
+def _require_term(term_slices, name, expected_dim):
+    if name not in term_slices:
+        raise KeyError(f"Missing action term '{name}'; active: {tuple(term_slices)}")
+    term_slice = term_slices[name]
+    actual_dim = term_slice.stop - term_slice.start
+    if actual_dim != expected_dim:
+        raise ValueError(f"Action term '{name}' must be {expected_dim}D, got {actual_dim}D.")
+    return term_slice
 
-# 计算两个四元数之间的最短角距离，单位为弧度。
-def quat_angle_error(q1: torch.Tensor, q2: torch.Tensor) -> torch.Tensor:
-    q1 = q1 / torch.clamp(torch.linalg.norm(q1, dim=-1, keepdim=True), min=1e-8)
-    q2 = q2 / torch.clamp(torch.linalg.norm(q2, dim=-1, keepdim=True), min=1e-8)
-    dot = torch.sum(q1 * q2, dim=-1).abs().clamp(max=1.0)
-    return 2.0 * torch.acos(dot)
 
-# 使用四元数旋转向量，用于三维坐标变换。
-def quat_rotate(q: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
-    qv = torch.cat((torch.zeros_like(v[..., :1]), v), dim=-1)
-    return quat_mul(quat_mul(q, qv), quat_inv(q))[..., 1:]
+class RobotStateCsvLogger:
+    def __init__(self, env, schema, output_dir, instruction_name):
+        self._env = env
+        self._robot = env.scene["robot"]
+        self._handles = []
+        self._writers = []
+        self._step = 0
+        self.paths = []
+        self._pose_groups = self._resolve_pose_groups(schema)
+        self._joint_groups = self._resolve_joint_groups(schema)
+        header = [
+            "step",
+            "time_s",
+            "phase",
+            *[name for name, _ in self._pose_groups],
+            *[name for name, _ in self._joint_groups],
+        ]
+        for env_id in range(env.num_envs):
+            suffix = f"_env{env_id}" if env.num_envs > 1 else ""
+            path = os.path.join(
+                output_dir, f"{instruction_name}{suffix}_robot_states.csv"
+            )
+            handle = open(path, "w", newline="", buffering=1)
+            writer = csv.writer(handle)
+            writer.writerow(header)
+            self._handles.append(handle)
+            self._writers.append(writer)
+            self.paths.append(path)
 
-# 将世界坐标系的位置转换到机器人基坐标系。
-def world_to_robot_frame(pos_w: torch.Tensor, robot_pos_w: torch.Tensor, robot_quat_w: torch.Tensor) -> torch.Tensor:
-    return quat_rotate(quat_inv(robot_quat_w), pos_w - robot_pos_w)
+    def _resolve_joint_groups(self, schema):
+        name_to_index = {
+            name: index for index, name in enumerate(self._robot.data.joint_names)
+        }
+        groups = []
+        missing = []
+        for group_name, joint_names in schema.joint_state_groups:
+            joint_ids = []
+            for joint_name in joint_names:
+                if joint_name not in name_to_index:
+                    missing.append(joint_name)
+                else:
+                    joint_ids.append(name_to_index[joint_name])
+            groups.append((group_name, joint_ids))
+        if missing:
+            raise ValueError(
+                f"Robot state logger could not find joints on "
+                f"'{schema.robot_name}': {missing}"
+            )
+        return groups
 
-# 将世界坐标系位姿转换为机器人根坐标系位姿。
-def world_pose_to_robot_root(robot, pos_w: torch.Tensor, quat_w: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    root_pos_w = robot.data.root_pos_w[:, :3].cpu()
-    root_quat_w = robot.data.root_quat_w.cpu()
-    root_quat_inv = quat_inv(root_quat_w)
-    pos_b = quat_rotate(root_quat_inv, pos_w - root_pos_w)
-    quat_b = quat_mul(root_quat_inv, quat_w)
-    return pos_b, quat_b
+    def _resolve_pose_groups(self, schema):
+        groups = []
+        body_names = list(self._robot.data.body_names)
+        for group_name, source_type, body_name in schema.pose_state_groups:
+            if source_type == "root":
+                groups.append((group_name, None))
+                continue
+            if source_type != "body":
+                raise ValueError(f"Unsupported pose source '{source_type}'.")
+            body_index = (
+                body_names.index(body_name)
+                if body_name in body_names
+                else next(
+                    (
+                        index
+                        for index, candidate in enumerate(body_names)
+                        if body_name in candidate
+                    ),
+                    None,
+                )
+            )
+            if body_index is None:
+                raise ValueError(
+                    f"Robot state logger could not find body '{body_name}' "
+                    f"on '{schema.robot_name}'."
+                )
+            groups.append((group_name, body_index))
+        return groups
 
-# 根据 TCP 与 EEF 偏移关系，将 TCP 位姿转换为末端执行器位姿。
-def tcp_pose_to_eef_pose(tcp_pos_w: torch.Tensor, tcp_quat_w: torch.Tensor, tcp2frankeef_translation: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    eef_quat_w = tcp_quat_w.clone()
-    tcp2eef_w = quat_rotate(eef_quat_w, tcp2frankeef_translation)
-    eef_pos_w = tcp_pos_w - tcp2eef_w
-    return eef_pos_w, eef_quat_w
+    @staticmethod
+    def _format(values):
+        return "(" + ", ".join(f"{float(value):.4f}" for value in values.tolist()) + ")"
 
-# 将四元数转换为欧拉角(RPY)。
-def quat_to_rpy(q: torch.Tensor) -> torch.Tensor:
-    w, x, y, z = q.unbind(-1)
-    sinr_cosp = 2.0 * (w * x + y * z)
-    cosr_cosp = 1.0 - 2.0 * (x * x + y * y)
-    roll = torch.atan2(sinr_cosp, cosr_cosp)
+    def _pose_values(self, env_id, body_index):
+        if body_index is None:
+            position = (
+                self._robot.data.root_pos_w[env_id]
+                - self._env.scene.env_origins[env_id]
+            )
+            quaternion = self._robot.data.root_quat_w[env_id]
+        else:
+            position = (
+                self._robot.data.body_pos_w[env_id, body_index]
+                - self._env.scene.env_origins[env_id]
+            )
+            quaternion = self._robot.data.body_quat_w[env_id, body_index]
+        rpy = torch.stack(
+            math_utils.euler_xyz_from_quat(quaternion.unsqueeze(0)), dim=-1
+        )[0]
+        return torch.cat((position, rpy)).detach().cpu()
 
-    sinp = 2.0 * (w * y - z * x)
-    pitch = torch.asin(torch.clamp(sinp, -1.0, 1.0))
+    def write(self, phase):
+        joint_position = self._robot.data.joint_pos.detach().cpu()
+        step_dt = getattr(self._env, "step_dt", None)
+        if step_dt is None:
+            step_dt = self._env.cfg.decimation * self._env.cfg.sim.dt
+        for env_id, writer in enumerate(self._writers):
+            poses = [
+                self._format(self._pose_values(env_id, body_index))
+                for _, body_index in self._pose_groups
+            ]
+            joints = [
+                self._format(joint_position[env_id, joint_ids])
+                for _, joint_ids in self._joint_groups
+            ]
+            writer.writerow(
+                [
+                    self._step,
+                    f"{self._step * float(step_dt):.3f}",
+                    phase,
+                    *poses,
+                    *joints,
+                ]
+            )
+        self._step += 1
 
-    siny_cosp = 2.0 * (w * z + x * y)
-    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
-    yaw = torch.atan2(siny_cosp, cosy_cosp)
-    return torch.stack((roll, pitch, yaw), dim=-1) * (180.0 / torch.pi)
+    def close(self):
+        for handle in self._handles:
+            handle.close()
 
-# 将位姿转换成便于打印显示的字符串。
-def pose_str(label: str, pos: torch.Tensor, quat: torch.Tensor) -> str:
-    rpy = quat_to_rpy(quat)[0]
+
+def _write_robot_state(env, phase):
+    logger = getattr(env, "_robolab_robot_state_logger", None)
+    if logger is not None:
+        logger.write(phase)
+
+
+def _make_hold_action(env, schema, term_slices):
+    action = torch.zeros(env.num_envs, env.action_manager.total_action_dim, device=env.device)
+    robot = env.scene["robot"]
+    for name in env.action_manager.active_terms:
+        term = env.action_manager.get_term(name)
+        if term.__class__.__name__ == "JointPositionAction":
+            joint_ids = getattr(term, "_joint_ids", None)
+            term_slice = term_slices[name]
+            if joint_ids is not None and term_slice.stop - term_slice.start == len(joint_ids):
+                action[:, term_slice] = robot.data.joint_pos[:, joint_ids]
+    for arm in schema.arms:
+        name = schema.arm_term(arm)
+        term_slice = _require_term(term_slices, name, 7)
+        pos_b, quat_b = env.action_manager.get_term(name)._compute_frame_pose()
+        action[:, term_slice] = torch.cat((pos_b, quat_b), dim=-1)
+    return action
+
+
+def _controlled_pose_w(robot, arm_term):
+    pos_b, quat_b = arm_term._compute_frame_pose()
+    return math_utils.combine_frame_transforms(
+        robot.data.root_pos_w[:, :3], robot.data.root_quat_w, pos_b, quat_b
+    )
+
+
+def _world_pose_to_root(robot, pos_w, quat_w):
+    return math_utils.subtract_frame_transforms(
+        robot.data.root_pos_w[:, :3], robot.data.root_quat_w, pos_w, quat_w
+    )
+
+
+def _tcp_to_control(tcp_pos_w, tcp_quat_w, tcp_offset):
+    return tcp_pos_w - math_utils.quat_apply(tcp_quat_w, tcp_offset), tcp_quat_w
+
+
+def _control_to_tcp(control_pos_w, control_quat_w, tcp_offset):
+    return control_pos_w + math_utils.quat_apply(control_quat_w, tcp_offset), control_quat_w
+
+
+def _pose_str(label, pos, quat):
+    rpy = torch.stack(math_utils.euler_xyz_from_quat(quat), dim=-1)[0] * (180.0 / torch.pi)
     return (
-        f"{label}=xyz({pos[0,0]:.3f},{pos[0,1]:.3f},{pos[0,2]:.3f}) "
+        f"{label}=xyz({pos[0, 0]:.3f},{pos[0, 1]:.3f},{pos[0, 2]:.3f}) "
         f"rpy({rpy[0]:+.1f},{rpy[1]:+.1f},{rpy[2]:+.1f})"
     )
 
-# 注册完整场景下的绝对 IK 环境。
-def register_full_scene_abs_ik_envs(task_files, *, add_background=False, force_light=False):
-    """
-    注册指定 task 文件对应的 RoboLab 绝对 IK 环境。
 
-    输入:
-        task_files: 任务文件路径列表。
-        add_background: 是否添加背景。
-        force_light: 是否强制添加灯光。
-
-    输出:
-        无返回值。
-
-    实现:
-        创建机器人、相机、观察配置，并调用 create_env_cfg 注册环境。
-    """
-    ImageObsCfg = generate_image_obs_from_cameras(WRIST_LEFT)
-    ViewportCameraCfg = generate_image_obs_from_cameras([EgocentricMirroredCameraCfg])
-    ObservationCfg = generate_obs_cfg({
-        "image_obs": ImageObsCfg(),
-        "proprio_obs": ProprioceptionObservationCfg(),
-        "viewport_cam": ViewportCameraCfg(),
-    })
-    scene_cameras = [c for c in WRIST_LEFT if c is not WristCameraCfg]
-
-    for task_file in task_files:
-        task_path = os.path.abspath(os.path.expanduser(task_file))
-        scene_path = _task_scene_path(task_path)
-        mount_pos, mount_rot = find_robot_mount_pose(scene_path)
-        robot_pos, robot_rot = _compose_pose(mount_pos, mount_rot, _ROBOT_MOUNT_REL_POS, _ROBOT_MOUNT_REL_ROT)
-        robot_cfg = make_mounted_droid_cfg(robot_pos, robot_rot)
-        mounted_scene_cameras = [make_mounted_camera_cfg(c, robot_pos, robot_rot) for c in scene_cameras]
-        mounted_viewport_camera = make_mounted_camera_cfg(EgocentricMirroredCameraCfg, robot_pos, robot_rot)
-        lighting_cfg = SphereLightCfg if (force_light or not scene_has_light(scene_path)) else None
-        background_cfg = HomeOfficeBackgroundCfg if add_background else None
-
-        print(
-            f"[RoboLab] Full-scene AbsIK registration: task={task_path}, "
-            f"scene={scene_path}, robot_pos={robot_pos}, robot_rot={robot_rot}, "
-            f"lighting={'SphereLightCfg' if lighting_cfg else 'scene'}, "
-            f"background={'HomeOfficeBackgroundCfg' if background_cfg else 'none'}"
-        )
-
-        create_env_cfg(
-            task_path,
-            task_dir=TASK_DIR,
-            tags="all",
-            env_prefix="",
-            env_postfix="AbsIK",
-            observations_cfg=ObservationCfg(),
-            actions_cfg=DroidIKActionCfg(),
-            robot_cfg=robot_cfg,
-            camera_cfg=[*mounted_scene_cameras, mounted_viewport_camera],
-            lighting_cfg=lighting_cfg,
-            background_cfg=background_cfg,
-            contact_gripper=contact_gripper,
-            dt=1 / (60 * 2),
-            render_interval=8,
-            decimation=8,
-            seed=1,
-        )
-
-# 创建用于记录传感器和视角视频的视频写入器。
-def make_video_writers(env, env_cfg, instruction, save_videos, video_mode):
-    cleaned_instruction = re.sub(r"[^\w\s]", "", instruction).replace(" ", "_")
-    video_fps = 1 / (env_cfg.sim.render_interval * env_cfg.sim.dt) if env_cfg is not None else 15
+def _make_video_writers(env, env_cfg, instruction, save_videos, video_mode):
+    stem = re.sub(r"[^\w\s]", "", instruction).replace(" ", "_")
+    fps = 1 / (env_cfg.sim.render_interval * env_cfg.sim.dt) if env_cfg is not None else 15
     save_sensor = save_videos and video_mode in ("all", "sensor")
     save_viewport = save_videos and video_mode in ("all", "viewport")
-    video_writers_obs = []
-    video_writers_viewport = []
+    sensor_writers, viewport_writers = [], []
+    for env_id in range(env.num_envs):
+        suffix = f"_env{env_id}" if env.num_envs > 1 else ""
+        if save_sensor:
+            sensor_writers.append(VideoWriter(os.path.join(robolab.constants.get_output_dir(), f"{stem}{suffix}.mp4"), fps))
+        if save_viewport:
+            viewport_writers.append(
+                VideoWriter(os.path.join(robolab.constants.get_output_dir(), f"{stem}{suffix}_viewport.mp4"), fps)
+            )
+    return sensor_writers, viewport_writers, save_sensor, save_viewport
 
-    if save_videos:
-        for env_id in range(env.num_envs):
-            suffix = f"_env{env_id}" if env.num_envs > 1 else ""
-            if save_sensor:
-                p = os.path.join(robolab.constants.get_output_dir(), f"{cleaned_instruction}{suffix}.mp4")
-                video_writers_obs.append(VideoWriter(p, video_fps))
-            if save_viewport:
-                p = os.path.join(robolab.constants.get_output_dir(), f"{cleaned_instruction}{suffix}_viewport.mp4")
-                video_writers_viewport.append(VideoWriter(p, video_fps))
 
-    return video_writers_obs, video_writers_viewport, save_sensor, save_viewport
-
-# 根据当前观测写入视频帧。
-def write_video_frames(obs, video_writers_obs, video_writers_viewport, save_sensor, save_viewport, num_envs):
+def _write_video_frames(obs, video_ctx, num_envs):
+    sensor_writers, viewport_writers, save_sensor, save_viewport = video_ctx
     for env_id in range(num_envs):
         if save_sensor:
             frame = unpack_image_obs(obs, scale=0.5, env_id=env_id).get("combined_image")
             if frame is not None:
-                video_writers_obs[env_id].write(frame)
+                sensor_writers[env_id].write(frame)
         if save_viewport:
-            frame_vp = unpack_viewport_cams(obs, env_id=env_id).get("combined_image")
-            if frame_vp is not None:
-                video_writers_viewport[env_id].write(frame_vp)
+            frame = unpack_viewport_cams(obs, env_id=env_id).get("combined_image")
+            if frame is not None:
+                viewport_writers[env_id].write(frame)
 
-# 在非 headless 模式下显示摄像头画面。
-def show_camera(obs, headless):
-    if headless:
-        return
-    viz = unpack_image_obs(obs).get("combined_image")
-    if viz is not None:
-        cv2.imshow("camera", cv2.cvtColor(viz, cv2.COLOR_RGB2BGR))
-        cv2.waitKey(1)
 
-# 获取当前场景中所有实体名称。
-def scene_entity_names(env):
+def _show_camera(obs, headless):
+    if not headless:
+        image = unpack_image_obs(obs).get("combined_image")
+        if image is not None:
+            cv2.imshow("camera", cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+            cv2.waitKey(1)
+
+
+def _scene_entity_names(env):
     names = set()
     for attr in ("rigid_objects", "articulations", "sensors", "extras"):
         group = getattr(env.scene, attr, None)
@@ -333,106 +355,65 @@ def scene_entity_names(env):
             names.update(group.keys())
     return sorted(names)
 
-# 读取指定场景对象的世界坐标位置。
-def read_object_pos_w(env, name):
+
+def _read_object_pos_w(env, name):
     try:
         obj = env.scene[name]
-    except KeyError as exc:
-        raise KeyError(f"Object '{name}' is not in env.scene. Available scene keys: {scene_entity_names(env)}") from exc
+    except KeyError as error:
+        raise KeyError(f"Object '{name}' not in env.scene; available: {_scene_entity_names(env)}") from error
     if not hasattr(obj, "data") or not hasattr(obj.data, "root_pos_w"):
         raise TypeError(f"Scene entity '{name}' does not expose data.root_pos_w")
-    return obj.data.root_pos_w[:, :3].clone()
+    return obj.data.root_pos_w[:, :3].detach().clone()
 
-# 设置机器人绝对 IK 控制目标。
-def set_abs_ik_action(action, robot, target_eef_pos_w, target_eef_quat_w, gripper_cmd):
-    """
-    设置绝对 IK action。
 
-    输入:
-        action: IK action 张量。
-        robot: 机器人对象。
-        target_eef_pos_w: 目标 EEF 世界位置。
-        target_eef_quat_w: 目标 EEF 世界姿态。
-        gripper_cmd: 夹爪控制值。
+def _set_target(action, robot, arm_slice, gripper_slice, pos_w, quat_w, gripper_cmd):
+    pos_b, quat_b = _world_pose_to_root(robot, pos_w, quat_w)
+    action[:, arm_slice] = torch.cat((pos_b, quat_b), dim=-1)
+    action[:, gripper_slice] = gripper_cmd
 
-    输出:
-        无返回值，直接修改 action。
 
-    实现:
-        将世界坐标目标转换到机器人 root 坐标，并写入 action。
-    """
-    action_pos, action_eef_quat = world_pose_to_robot_root(robot, target_eef_pos_w.cpu(), target_eef_quat_w.cpu())
-    action_quat = quat_mul(action_eef_quat, quat_inv(_EEF_OFFSET_ROT_T)).to(action.device)
-    action[:, :3] = action_pos.to(action.device)
-    action[:, 3:7] = action_quat
-    action[:, 7] = gripper_cmd
-
-# 获取当前机器人 EEF 世界位姿。
-def current_eef_pose_w(env):
-    frames = env.scene["frames"]
-    eef_idx = frames.data.target_frame_names.index("eef_frame")
-    return frames.data.target_pos_w[:, eef_idx, :].cpu(), frames.data.target_quat_w[:, eef_idx, :].cpu()
-
-# 执行一个绝对 IK 路径点控制阶段。
-def run_waypoint(
-    env, robot, action, obs, name, target_tcp_pos_w, target_tcp_quat_w, gripper_cmd,
-    max_steps, video_ctx, headless, tcp2frankeef_translation,
-    arrive_hold_steps=10, position_tolerance=0.015, rotation_tolerance_deg=8.0,
-    adaptive=True,
+def _run_waypoint(
+    env, robot, arm_term, arm_slice, gripper_slice, action, obs, name,
+    target_tcp_pos_w, target_tcp_quat_w, gripper_cmd, max_steps,
+    video_ctx, headless, tcp_offset, arrive_hold_steps=10,
+    position_tolerance=0.015, rotation_tolerance_deg=8.0, adaptive=True,
 ):
-    """
-    执行单个 waypoint 控制。
-
-    空间 waypoint 使用“到达阈值 + 到达后保持”的方式切换：
-    - 未进入阈值前持续执行，最多 max_steps；
-    - 首次进入位置/姿态阈值后，再继续保持 arrive_hold_steps；
-    - gripper-only 阶段可设置 adaptive=False，仍固定执行 max_steps。
-    """
-    video_writers_obs, video_writers_viewport, save_sensor, save_viewport = video_ctx
-    target_eef_pos_w, target_eef_quat_w = tcp_pose_to_eef_pose(
-        target_tcp_pos_w.cpu(), target_tcp_quat_w.cpu(), tcp2frankeef_translation
+    target_pos_w, target_quat_w = _tcp_to_control(target_tcp_pos_w, target_tcp_quat_w, tcp_offset)
+    _set_target(action, robot, arm_slice, gripper_slice, target_pos_w, target_quat_w, gripper_cmd)
+    visualize_axes(
+        target_tcp_pos_w[0].detach().cpu(), target_tcp_quat_w[0].detach().cpu(),
+        f"abs_ik_pick_place_{name}_tcp", axis_length=0.12,
     )
-    set_abs_ik_action(action, robot, target_eef_pos_w, target_eef_quat_w, gripper_cmd)
-    visualize_axes(target_tcp_pos_w[0].cpu(), target_tcp_quat_w[0].cpu(), f"abs_ik_pick_place_{name}_tcp", axis_length=0.12)
-    rot_tol_rad = torch.deg2rad(torch.tensor(rotation_tolerance_deg, dtype=torch.float32)).item()
+    rot_tolerance = torch.deg2rad(torch.tensor(rotation_tolerance_deg, device=env.device)).item()
     print(
-        f"Waypoint {name}: "
-        f"{pose_str('tcp', target_tcp_pos_w.cpu(), target_tcp_quat_w.cpu())} "
-        f"{pose_str('eef', target_eef_pos_w, target_eef_quat_w)} "
-        f"gripper={'close' if gripper_cmd > 0.5 else 'open'} "
-        f"max_steps={max_steps} "
-        f"arrive_hold={arrive_hold_steps if adaptive else 0} "
-        f"pos_tol={position_tolerance:.3f}m rot_tol={rotation_tolerance_deg:.1f}deg"
+        f"Waypoint {name}: {_pose_str('tcp', target_tcp_pos_w, target_tcp_quat_w)} "
+        f"{_pose_str('control', target_pos_w, target_quat_w)} "
+        f"gripper={'close' if gripper_cmd > 0.5 else 'open'} max_steps={max_steps}"
     )
 
-    reached_once = False
-    hold_count = 0
-    executed_steps = 0
-
+    reached_once, hold_count, executed_steps = False, 0, 0
     for step in tqdm(range(max_steps), desc=name):
-        obs, _, term, trunc, _ = env.step(action)
+        obs, _, terminated, truncated, _ = env.step(action)
+        _write_robot_state(env, locals().get("label", locals().get("name", "step")))
         executed_steps = step + 1
-        write_video_frames(obs, video_writers_obs, video_writers_viewport, save_sensor, save_viewport, env.num_envs)
-        show_camera(obs, headless)
-        if torch.as_tensor(term).any() or torch.as_tensor(trunc).any():
-            obs, _ = env.reset()
-
+        _write_video_frames(obs, video_ctx, env.num_envs)
+        _show_camera(obs, headless)
+        if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+            print(f"  WARNING {name}: environment ended at step {executed_steps}.")
+            break
         if not adaptive:
             continue
-
-        actual_eef_pos_w, actual_eef_quat_w = current_eef_pose_w(env)
-        actual_tcp_pos_w = actual_eef_pos_w + quat_rotate(actual_eef_quat_w, tcp2frankeef_translation)
-        actual_tcp_quat_w = actual_eef_quat_w
-        pos_err = torch.linalg.norm(actual_tcp_pos_w - target_tcp_pos_w.cpu(), dim=-1)
-        rot_err = quat_angle_error(actual_tcp_quat_w, target_tcp_quat_w.cpu())
-
-        arrived = (pos_err <= position_tolerance) & (rot_err <= rot_tol_rad)
+        actual_pos_w, actual_quat_w = _controlled_pose_w(robot, arm_term)
+        actual_tcp_pos_w, actual_tcp_quat_w = _control_to_tcp(actual_pos_w, actual_quat_w, tcp_offset)
+        pos_error = torch.linalg.vector_norm(actual_tcp_pos_w - target_tcp_pos_w, dim=-1)
+        rot_error = math_utils.quat_error_magnitude(actual_tcp_quat_w, target_tcp_quat_w)
+        arrived = (pos_error <= position_tolerance) & (rot_error <= rot_tolerance)
         if bool(arrived.all()):
             if not reached_once:
                 print(
-                    f"  {name}: reached tolerance at step {executed_steps} "
-                    f"pos_err_max={pos_err.max().item() * 1000:.1f}mm "
-                    f"rot_err_max={torch.rad2deg(rot_err).max().item():.2f}deg"
+                    f"  {name}: reached at step {executed_steps}, "
+                    f"pos={pos_error.max().item() * 1000:.1f}mm "
+                    f"rot={torch.rad2deg(rot_error).max().item():.2f}deg"
                 )
             reached_once = True
             hold_count += 1
@@ -441,117 +422,589 @@ def run_waypoint(
         else:
             hold_count = 0
 
-    actual_eef_pos_w, actual_eef_quat_w = current_eef_pose_w(env)
-    actual_tcp_pos_w = actual_eef_pos_w + quat_rotate(actual_eef_quat_w, tcp2frankeef_translation)
-    actual_tcp_quat_w = actual_eef_quat_w
-    err = actual_tcp_pos_w - target_tcp_pos_w.cpu()
-    pos_err = torch.linalg.norm(err, dim=-1)
-    rot_err = quat_angle_error(actual_tcp_quat_w, target_tcp_quat_w.cpu())
+    actual_pos_w, actual_quat_w = _controlled_pose_w(robot, arm_term)
+    actual_tcp_pos_w, actual_tcp_quat_w = _control_to_tcp(actual_pos_w, actual_quat_w, tcp_offset)
+    error = actual_tcp_pos_w - target_tcp_pos_w
+    pos_error = torch.linalg.vector_norm(error, dim=-1)
+    rot_error = math_utils.quat_error_magnitude(actual_tcp_quat_w, target_tcp_quat_w)
     if adaptive and not reached_once:
         print(
-            f"  WARNING {name}: target tolerance not reached within {max_steps} steps "
-            f"pos_err_max={pos_err.max().item() * 1000:.1f}mm "
-            f"rot_err_max={torch.rad2deg(rot_err).max().item():.2f}deg"
+            f"  WARNING {name}: tolerance not reached in {executed_steps} steps, "
+            f"pos={pos_error.max().item() * 1000:.1f}mm "
+            f"rot={torch.rad2deg(rot_error).max().item():.2f}deg"
         )
     print(
-        f"Reached {name}: "
-        f"{pose_str('actual_tcp', actual_tcp_pos_w, actual_tcp_quat_w)} "
-        f"{pose_str('actual_eef', actual_eef_pos_w, actual_eef_quat_w)} "
-        f"tcp_err=({err[0,0]:+.3f},{err[0,1]:+.3f},{err[0,2]:+.3f}) "
-        f"steps={executed_steps}"
+        f"Reached {name}: {_pose_str('actual_tcp', actual_tcp_pos_w, actual_tcp_quat_w)} "
+        f"tcp_err=({error[0, 0]:+.3f},{error[0, 1]:+.3f},{error[0, 2]:+.3f})"
     )
     return obs
 
 
-# 执行完整的绝对 IK 抓取放置任务流程。
-def run_abs_ik_pick_place_episode(env, env_cfg, *, pick_object, place_object, save_videos=True,
-                                  video_mode="all", headless=False, hold_steps=180,
-                                  gripper_steps=25, arrive_hold_steps=10,
-                                  position_tolerance=0.015, rotation_tolerance_deg=8.0):
-    obs, _ = env.reset()
+def _gripper_command(value, current):
+    if value is None:
+        return current
+    if isinstance(value, str):
+        normalized = value.lower()
+        if normalized == "open":
+            return 0.0
+        if normalized == "close":
+            return 1.0
+        raise ValueError(f"Unknown gripper command {value!r}; expected 'open' or 'close'.")
+    return float(value)
 
-    instruction = getattr(env_cfg, "instruction", None) or "abs_ik_pick_place"
-    if isinstance(instruction, dict):
-        instruction = instruction.get("default", "abs_ik_pick_place")
-    video_ctx = make_video_writers(env, env_cfg, instruction, save_videos, video_mode)
 
-    frames = env.scene["frames"]
-    eef_idx = frames.data.target_frame_names.index("eef_frame")
-    eef_pos_w = frames.data.target_pos_w[:, eef_idx, :].cpu().clone()
-    eef_quat_w = frames.data.target_quat_w[:, eef_idx, :].cpu().clone()
-    target_tcp_quat_w = eef_quat_w.clone()
-
-    pick_pos_w = read_object_pos_w(env, pick_object).cpu()
-    place_pos_w = read_object_pos_w(env, place_object).cpu()
+def _arm_contexts(env, schema, term_slices, tcp_offset):
     robot = env.scene["robot"]
-    robot_pos_w = robot.data.root_pos_w[:, :3].cpu().clone()
-    robot_quat_w = robot.data.root_quat_w.cpu().clone()
-    tcp2frankeef_translation = torch.tensor(args_cli.tcp2frankeef_translation, dtype=torch.float32).repeat(env.num_envs, 1)
-    print(
-        "T_TCP2FRANKEEF translation: "
-        f"({tcp2frankeef_translation[0,0]:+.4f}, {tcp2frankeef_translation[0,1]:+.4f}, {tcp2frankeef_translation[0,2]:+.4f}) m"
+    contexts = {}
+    for arm in schema.arms:
+        arm_name = schema.arm_term(arm)
+        gripper_name = schema.gripper_term(arm)
+        arm_term = env.action_manager.get_term(arm_name)
+        home_pos_b, home_quat_b = arm_term._compute_frame_pose()
+        control_pos_w, control_quat_w = math_utils.combine_frame_transforms(
+            robot.data.root_pos_w[:, :3], robot.data.root_quat_w, home_pos_b, home_quat_b
+        )
+        tcp_pos_w, tcp_quat_w = _control_to_tcp(control_pos_w, control_quat_w, tcp_offset)
+        contexts[arm] = {
+            "term": arm_term,
+            "home_pos_b": home_pos_b.detach().clone(),
+            "home_quat_b": home_quat_b.detach().clone(),
+            "arm_slice": _require_term(term_slices, arm_name, 7),
+            "gripper_slice": _require_term(term_slices, gripper_name, 1),
+            "tcp_pos_w": tcp_pos_w.detach().clone(),
+            "tcp_quat_w": tcp_quat_w.detach().clone(),
+            "gripper": 0.0,
+        }
+    return contexts
+
+
+def _target_position(env, params, default_offset=(0.0, 0.0, 0.0)):
+    position = params.get("position")
+    if position is not None:
+        base = torch.tensor(position, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+    else:
+        target = params.get("target")
+        if not target:
+            raise ValueError("Arm movement requires target=... or position=(x, y, z).")
+        base = _read_object_pos_w(env, target)
+    offset = params.get("offset", default_offset)
+    return base + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+
+
+def _pnp_tcp_quat_w(env, schema, params, context):
+    quaternion_w = params.get("quaternion")
+    if quaternion_w is not None:
+        return torch.tensor(
+            quaternion_w, dtype=torch.float32, device=env.device
+        ).repeat(env.num_envs, 1)
+
+    rpy_b_deg = params.get("tcp_rpy_b_deg", schema.pnp_tcp_rpy_b_deg)
+    if rpy_b_deg is None:
+        return context["tcp_quat_w"]
+    if len(rpy_b_deg) != 3:
+        raise ValueError("tcp_rpy_b_deg must contain (roll, pitch, yaw).")
+    rpy_b = torch.deg2rad(
+        torch.tensor(rpy_b_deg, dtype=torch.float32, device=env.device)
+    ).repeat(env.num_envs, 1)
+    quat_b = math_utils.quat_from_euler_xyz(
+        rpy_b[:, 0], rpy_b[:, 1], rpy_b[:, 2]
+    )
+    return math_utils.quat_mul(env.scene["robot"].data.root_quat_w, quat_b)
+
+def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps):
+    params = step.params
+    quat = context["tcp_quat_w"]
+    if step.name in ("grasp", "place"):
+        quat = _pnp_tcp_quat_w(env, schema, params, context)
+    grip = context["gripper"]
+
+    if step.name == "grasp":
+        object_name = params.get("object")
+        if not object_name:
+            raise ValueError("grasp requires object=...")
+        object_pos = _read_object_pos_w(env, object_name)
+
+        def at(offset):
+            return object_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+
+        return [
+            ("pre_grasp", at(params.get("pre_grasp_offset", PRE_GRASP_OFFSET_W)), quat, 0.0, hold_steps, True),
+            ("open_gripper", at(params.get("pre_grasp_offset", PRE_GRASP_OFFSET_W)), quat, 0.0, gripper_steps, False),
+            ("grasp", at(params.get("grasp_offset", GRASP_OFFSET_W)), quat, 0.0, hold_steps, True),
+            ("close_gripper", at(params.get("grasp_offset", GRASP_OFFSET_W)), quat, 1.0, gripper_steps, False),
+            ("post_grasp", at(params.get("post_grasp_offset", POST_GRASP_OFFSET_W)), quat, 1.0, hold_steps, True),
+        ]
+
+    if step.name == "place":
+        target = params.get("target")
+        if not target:
+            raise ValueError("place requires target=...")
+        target_pos = _read_object_pos_w(env, target)
+
+        def at(offset):
+            return target_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+
+        return [
+            ("pre_place", at(params.get("pre_place_offset", PRE_PLACE_OFFSET_W)), quat, grip, hold_steps, True),
+            ("place", at(params.get("place_offset", PLACE_OFFSET_W)), quat, grip, hold_steps, True),
+            ("open_release", at(params.get("place_offset", PLACE_OFFSET_W)), quat, 0.0, gripper_steps, False),
+            ("post_place", at(params.get("post_place_offset", POST_PLACE_OFFSET_W)), quat, 0.0, hold_steps, True),
+        ]
+
+    if step.name == "move_arm_to":
+        target_pos = _target_position(env, params)
+        target_quat = params.get("quaternion")
+        if target_quat is None:
+            target_quat = quat
+        else:
+            target_quat = torch.tensor(
+                target_quat, dtype=torch.float32, device=env.device
+            ).repeat(env.num_envs, 1)
+        target_grip = _gripper_command(params.get("gripper"), grip)
+        return [
+            (
+                "move_arm_to",
+                target_pos,
+                target_quat,
+                target_grip,
+                int(params.get("steps", hold_steps)),
+                bool(params.get("adaptive", True)),
+            )
+        ]
+
+    if step.name in ("open_gripper", "close_gripper"):
+        target_grip = 0.0 if step.name == "open_gripper" else 1.0
+        return [
+            (
+                step.name,
+                context["tcp_pos_w"],
+                quat,
+                target_grip,
+                int(params.get("steps", gripper_steps)),
+                False,
+            )
+        ]
+
+    raise ValueError(
+        f"Unsupported arm skill {step.name!r}. Supported: grasp, place, "
+        "move_arm_to, open_gripper, close_gripper."
     )
 
-    pick_pos_robot = world_to_robot_frame(pick_pos_w, robot_pos_w, robot_quat_w)
-    place_pos_robot = world_to_robot_frame(place_pos_w, robot_pos_w, robot_quat_w)
-    print(f"{pick_object} world: ({pick_pos_w[0,0]:.3f}, {pick_pos_w[0,1]:.3f}, {pick_pos_w[0,2]:.3f})")
-    print(f"{pick_object} robot: ({pick_pos_robot[0,0]:.3f}, {pick_pos_robot[0,1]:.3f}, {pick_pos_robot[0,2]:.3f})")
-    initial_tcp_pos_w = eef_pos_w + quat_rotate(eef_quat_w, tcp2frankeef_translation)
-    initial_tcp_quat_w = eef_quat_w.clone()
 
-    print(f"{place_object} world: ({place_pos_w[0,0]:.3f}, {place_pos_w[0,1]:.3f}, {place_pos_w[0,2]:.3f})")
-    print(f"{place_object} robot: ({place_pos_robot[0,0]:.3f}, {place_pos_robot[0,1]:.3f}, {place_pos_robot[0,2]:.3f})")
-    print(pose_str('initial_eef', eef_pos_w, eef_quat_w))
-    print(pose_str('initial_tcp', initial_tcp_pos_w, initial_tcp_quat_w))
+def _run_multi_arm_waypoint(
+    env, robot, contexts, action, obs, label, targets, video_ctx, headless,
+    tcp_offset, arrive_hold_steps, position_tolerance, rotation_tolerance_deg,
+):
+    rot_tolerance = torch.deg2rad(torch.tensor(rotation_tolerance_deg, device=env.device)).item()
+    max_steps = max(target["steps"] for target in targets.values())
+    adaptive = any(target["adaptive"] for target in targets.values())
 
-    def offset_tensor(offset):
-        return torch.tensor(offset, dtype=torch.float32).repeat(env.num_envs, 1)
+    for arm, target in targets.items():
+        control_pos_w, control_quat_w = _tcp_to_control(
+            target["pos_w"], target["quat_w"], tcp_offset
+        )
+        context = contexts[arm]
+        _set_target(
+            action, robot, context["arm_slice"], context["gripper_slice"],
+            control_pos_w, control_quat_w, target["gripper"],
+        )
+        context["gripper"] = target["gripper"]
+        visualize_axes(
+            target["pos_w"][0].detach().cpu(),
+            target["quat_w"][0].detach().cpu(),
+            "abs_ik_skill_" + re.sub(r"[^A-Za-z0-9_]", "_", f"{label}_{arm}"),
+            axis_length=0.12,
+        )
+        print(
+            f"  {arm}: {_pose_str('tcp', target['pos_w'], target['quat_w'])} "
+            f"gripper={target['gripper']:.1f}"
+        )
 
-    pre_grasp = pick_pos_w + offset_tensor(PRE_GRASP_OFFSET_W)
-    grasp = pick_pos_w + offset_tensor(GRASP_OFFSET_W)
-    post_grasp = pick_pos_w + offset_tensor(POST_GRASP_OFFSET_W)
-    pre_place = place_pos_w + offset_tensor(PRE_PLACE_OFFSET_W)
-    place = place_pos_w + offset_tensor(PLACE_OFFSET_W)
-    post_place = place_pos_w + offset_tensor(POST_PLACE_OFFSET_W)
+    hold_count = 0
+    for step_index in tqdm(range(max_steps), desc=label):
+        obs, _, terminated, truncated, _ = env.step(action)
+        _write_robot_state(env, locals().get("label", locals().get("name", "step")))
+        _write_video_frames(obs, video_ctx, env.num_envs)
+        _show_camera(obs, headless)
+        if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+            print(f"  WARNING {label}: environment ended at step {step_index + 1}.")
+            break
+        if not adaptive:
+            continue
 
-    action = torch.zeros(env.num_envs, 8, device=env.device)
-    try:
-        wp_kwargs = {
-            "arrive_hold_steps": arrive_hold_steps,
-            "position_tolerance": position_tolerance,
-            "rotation_tolerance_deg": rotation_tolerance_deg,
+        all_arrived = True
+        for arm, target in targets.items():
+            if not target["adaptive"]:
+                continue
+            actual_pos_w, actual_quat_w = _controlled_pose_w(robot, contexts[arm]["term"])
+            actual_tcp_pos_w, actual_tcp_quat_w = _control_to_tcp(
+                actual_pos_w, actual_quat_w, tcp_offset
+            )
+            pos_error = torch.linalg.vector_norm(actual_tcp_pos_w - target["pos_w"], dim=-1)
+            rot_error = math_utils.quat_error_magnitude(actual_tcp_quat_w, target["quat_w"])
+            all_arrived &= bool(
+                ((pos_error <= position_tolerance) & (rot_error <= rot_tolerance)).all()
+            )
+        if all_arrived:
+            hold_count += 1
+            if hold_count >= arrive_hold_steps:
+                break
+        else:
+            hold_count = 0
+
+    for arm, target in targets.items():
+        contexts[arm]["tcp_pos_w"] = target["pos_w"].detach().clone()
+        contexts[arm]["tcp_quat_w"] = target["quat_w"].detach().clone()
+    return obs
+
+
+def _execute_arm_steps(
+    env, schema, contexts, action, obs, arm_steps, video_ctx, headless,
+    tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
+    position_tolerance, rotation_tolerance_deg, label,
+):
+    for arm in arm_steps:
+        control_pos_w, control_quat_w = _controlled_pose_w(
+            env.scene["robot"], contexts[arm]["term"]
+        )
+        tcp_pos_w, tcp_quat_w = _control_to_tcp(
+            control_pos_w, control_quat_w, tcp_offset
+        )
+        contexts[arm]["tcp_pos_w"] = tcp_pos_w.detach().clone()
+        contexts[arm]["tcp_quat_w"] = tcp_quat_w.detach().clone()
+
+    phase_lists = {
+        arm: _arm_skill_phases(env, schema, step, arm, contexts[arm], hold_steps, gripper_steps)
+        for arm, step in arm_steps.items()
+    }
+    phase_count = max(len(phases) for phases in phase_lists.values())
+    for phase_index in range(phase_count):
+        targets = {}
+        phase_names = []
+        for arm, phases in phase_lists.items():
+            if phase_index >= len(phases):
+                continue
+            phase_name, pos_w, quat_w, grip, steps, adaptive = phases[phase_index]
+            phase_names.append(f"{arm}:{phase_name}")
+            targets[arm] = {
+                "pos_w": pos_w,
+                "quat_w": quat_w,
+                "gripper": grip,
+                "steps": steps,
+                "adaptive": adaptive,
+            }
+        phase_label = f"{label}[{', '.join(phase_names)}]"
+        print(f"[Skill] {phase_label}")
+        obs = _run_multi_arm_waypoint(
+            env, env.scene["robot"], contexts, action, obs, phase_label, targets,
+            video_ctx, headless, tcp_offset, arrive_hold_steps,
+            position_tolerance, rotation_tolerance_deg,
+        )
+    return obs
+
+
+def _execute_go_home(
+    env, schema, contexts, action, obs, step, video_ctx, headless,
+    tcp_offset, hold_steps, arrive_hold_steps, position_tolerance,
+    rotation_tolerance_deg, label,
+):
+    arms = (step.arm,) if step.arm is not None else schema.arms
+    robot = env.scene["robot"]
+    targets = {}
+    for arm in arms:
+        if arm not in contexts:
+            raise ValueError(f"go_home selected arm {arm!r}; available: {tuple(contexts)}.")
+        context = contexts[arm]
+        control_pos_w, control_quat_w = math_utils.combine_frame_transforms(
+            robot.data.root_pos_w[:, :3],
+            robot.data.root_quat_w,
+            context["home_pos_b"],
+            context["home_quat_b"],
+        )
+        tcp_pos_w, tcp_quat_w = _control_to_tcp(
+            control_pos_w, control_quat_w, tcp_offset
+        )
+        targets[arm] = {
+            "pos_w": tcp_pos_w,
+            "quat_w": tcp_quat_w,
+            "gripper": context["gripper"],
+            "steps": int(step.params.get("steps", hold_steps)),
+            "adaptive": bool(step.params.get("adaptive", True)),
         }
-        obs = run_waypoint(env, robot, action, obs, "pre_grasp", pre_grasp, target_tcp_quat_w, 0.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "open_gripper", pre_grasp, target_tcp_quat_w, 0.0, gripper_steps, video_ctx, headless, tcp2frankeef_translation, adaptive=False, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "grasp", grasp, target_tcp_quat_w, 0.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "close_gripper", grasp, target_tcp_quat_w, 1.0, gripper_steps, video_ctx, headless, tcp2frankeef_translation, adaptive=False, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "post_grasp", post_grasp, target_tcp_quat_w, 1.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "pre_place", pre_place, target_tcp_quat_w, 1.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "place", place, target_tcp_quat_w, 1.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "open_release", place, target_tcp_quat_w, 0.0, gripper_steps, video_ctx, headless, tcp2frankeef_translation, adaptive=False, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "post_place", post_place, target_tcp_quat_w, 0.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
-        obs = run_waypoint(env, robot, action, obs, "return_home", initial_tcp_pos_w, initial_tcp_quat_w, 0.0, hold_steps, video_ctx, headless, tcp2frankeef_translation, **wp_kwargs)
+
+    print(
+        f"[Skill] {label}: arms={tuple(arms)}; base and lift commands remain unchanged"
+    )
+    return _run_multi_arm_waypoint(
+        env, robot, contexts, action, obs, label, targets, video_ctx,
+        headless, tcp_offset, arrive_hold_steps, position_tolerance,
+        rotation_tolerance_deg,
+    )
+
+
+BASE_XYYAW = {
+    "forward": (1.0, 0.0, 0.0),
+    "backward": (-1.0, 0.0, 0.0),
+    "left": (0.0, 1.0, 0.0),
+    "right": (0.0, -1.0, 0.0),
+    "turn_left": (0.0, 0.0, 1.0),
+    "turn_right": (0.0, 0.0, -1.0),
+}
+
+
+def _step_dt(env):
+    value = getattr(env, "step_dt", None)
+    if value is not None:
+        return float(value)
+    return float(env.cfg.decimation * env.cfg.sim.dt)
+
+
+def _run_base_direction(
+    env, schema, term_slices, action, obs, direction, amount, speed,
+    video_ctx, headless, label,
+):
+    if schema.base_term is None:
+        raise ValueError(f"Robot '{schema.robot_name}' has no base action term.")
+    base_slice = _require_term(term_slices, schema.base_term, 3)
+    if direction not in BASE_XYYAW:
+        raise ValueError(f"Unknown base direction {direction!r}; expected one of {tuple(BASE_XYYAW)}.")
+    amount = abs(float(amount))
+    speed = abs(float(speed))
+    if speed <= 0.0:
+        raise ValueError("Base speed must be positive.")
+
+    estimated_steps = max(
+        1, int(torch.ceil(torch.tensor(amount / (speed * _step_dt(env)))).item())
+    )
+    max_steps = max(estimated_steps + 10, estimated_steps * 2)
+    direction_vector = torch.tensor(
+        BASE_XYYAW[direction], dtype=torch.float32, device=env.device
+    )
+    command = direction_vector * speed
+    commands = command.repeat(env.num_envs, 1)
+    action[:, base_slice] = commands
+
+    robot = env.scene["robot"]
+    start_position = robot.data.root_pos_w[:, :2].clone()
+    start_yaw = torch.stack(
+        math_utils.euler_xyz_from_quat(robot.data.root_quat_w), dim=-1
+    )[:, 2]
+    local_direction = torch.cat(
+        (
+            direction_vector[:2].repeat(env.num_envs, 1),
+            torch.zeros(env.num_envs, 1, device=env.device),
+        ),
+        dim=1,
+    )
+    world_direction = math_utils.quat_apply(
+        robot.data.root_quat_w, local_direction
+    )[:, :2]
+    active = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
+
+    print(
+        f"[Skill] {label}: direction={direction} amount={amount:.3f} "
+        f"xyyaw=({command[0]:+.3f},{command[1]:+.3f},{command[2]:+.3f}) "
+        f"estimated_steps={estimated_steps}"
+    )
+    with tqdm(total=estimated_steps, desc=label) as pbar:
+        for _ in range(max_steps):
+            obs, _, terminated, truncated, _ = env.step(action)
+            _write_robot_state(env, label)
+            _write_video_frames(obs, video_ctx, env.num_envs)
+            _show_camera(obs, headless)
+            if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+                print(f"  WARNING {label}: environment ended during base motion.")
+                break
+
+            if direction.startswith("turn_"):
+                current_yaw = torch.stack(
+                    math_utils.euler_xyz_from_quat(robot.data.root_quat_w), dim=-1
+                )[:, 2]
+                turn_sign = direction_vector[2]
+                progress = turn_sign * math_utils.wrap_to_pi(current_yaw - start_yaw)
+            else:
+                displacement = robot.data.root_pos_w[:, :2] - start_position
+                progress = torch.sum(displacement * world_direction, dim=1)
+            reached = progress >= amount
+            active &= ~reached
+
+            progress_fraction = torch.clamp(progress / amount, min=0.0, max=1.0)
+            displayed_steps = int(
+                torch.floor(progress_fraction.min() * estimated_steps).item()
+            )
+            if displayed_steps > pbar.n:
+                pbar.update(displayed_steps - pbar.n)
+
+            if not active.any():
+                if pbar.n < estimated_steps:
+                    pbar.update(estimated_steps - pbar.n)
+                break
+            commands[~active] = 0.0
+            action[:, base_slice] = commands
+
+    if active.any():
+        print(
+            f"  WARNING {label}: {int(active.sum())} environment(s) did not "
+            f"reach {amount:.3f} within {max_steps} steps."
+        )
+    action[:, base_slice] = 0.0
+    obs, _, _, _, _ = env.step(action)
+    _write_robot_state(env, f"{label}:stop")
+    return obs
+
+
+def _execute_base_skill(
+    env, schema, term_slices, action, obs, step, video_ctx, headless,
+    linear_speed, angular_speed, label,
+):
+    if step.name == "move_base_to":
+        raise ValueError(
+            "move_base_to needs a navigation planner and is not supported by this "
+            "open-loop xyyaw runner. Use move_base/base_* or delta_base."
+        )
+    if step.name == "move_base":
+        direction = str(step.params["direction"]).lower()
+        default_speed = angular_speed if direction.startswith("turn_") else linear_speed
+        speed = step.params.get("speed") or default_speed
+        return _run_base_direction(
+            env, schema, term_slices, action, obs, direction,
+            step.params["amount"], speed, video_ctx, headless, label,
+        )
+    if step.name == "delta_base":
+        components = (
+            ("forward" if step.params["x"] >= 0 else "backward", abs(step.params["x"]), linear_speed),
+            ("left" if step.params["y"] >= 0 else "right", abs(step.params["y"]), linear_speed),
+            ("turn_left" if step.params["yaw"] >= 0 else "turn_right", abs(step.params["yaw"]), angular_speed),
+        )
+        for index, (direction, amount, speed) in enumerate(components):
+            if amount == 0:
+                continue
+            obs = _run_base_direction(
+                env, schema, term_slices, action, obs, direction, amount, speed,
+                video_ctx, headless, f"{label}.{index}:{direction}",
+            )
+        return obs
+    raise ValueError(f"Unsupported base skill {step.name!r}.")
+
+
+def _run_skill_plan(
+    env, env_cfg, schema, obs, *, save_videos, video_mode, headless,
+    hold_steps, gripper_steps, arrive_hold_steps, position_tolerance,
+    rotation_tolerance_deg, tcp_offset_override, base_linear_speed,
+    base_angular_speed,
+):
+    skill_plan = tuple(getattr(env_cfg, "skill_plan", None) or ())
+    if not skill_plan:
+        raise ValueError(
+            "Task must define a non-empty task.py skill_plan."
+        )
+    instruction = getattr(env_cfg, "instruction", None) or "abs_ik_skill_plan"
+    if isinstance(instruction, dict):
+        instruction = instruction.get("default", "abs_ik_skill_plan")
+    video_ctx = _make_video_writers(env, env_cfg, instruction, save_videos, video_mode)
+    term_slices = _action_term_slices(env.action_manager)
+    action = _make_hold_action(env, schema, term_slices)
+    offset_values = tcp_offset_override
+    if offset_values is None:
+        offset_values = DEFAULT_TCP_OFFSETS.get(schema.robot_name, (0.0, 0.0, 0.0))
+    tcp_offset = torch.tensor(
+        offset_values, dtype=torch.float32, device=env.device
+    ).repeat(env.num_envs, 1)
+    contexts = _arm_contexts(env, schema, term_slices, tcp_offset)
+    state_name = re.sub(r"[^\w\s]", "", instruction).replace(" ", "_")
+    state_logger = RobotStateCsvLogger(
+        env, schema, robolab.constants.get_output_dir(), state_name
+    )
+    env._robolab_robot_state_logger = state_logger
+    state_logger.write("reset")
+    print(f"[AbsIKSkillPlan] Robot states: {state_logger.paths}")
+    print(
+        f"[AbsIKSkillPlan] robot={schema.robot_name} arms={schema.arms} "
+        f"base_term={schema.base_term} steps={len(skill_plan)}"
+    )
+
+    try:
+        for index, step in enumerate(skill_plan):
+            label = f"{index}:{step.name}"
+            if step.name in ("move_base", "move_base_to", "delta_base"):
+                obs = _execute_base_skill(
+                    env, schema, term_slices, action, obs, step, video_ctx,
+                    headless, base_linear_speed, base_angular_speed, label,
+                )
+                continue
+            if step.name == "go_home":
+                obs = _execute_go_home(
+                    env, schema, contexts, action, obs, step, video_ctx,
+                    headless, tcp_offset, hold_steps, arrive_hold_steps,
+                    position_tolerance, rotation_tolerance_deg, label,
+                )
+                continue
+            if step.name == "dual_arm":
+                arm_steps = {
+                    "left": step.params["left"],
+                    "right": step.params["right"],
+                }
+            else:
+                arm = step.arm or schema.default_arm
+                if arm not in schema.arms:
+                    raise ValueError(
+                        f"Skill {label} selected arm {arm!r}; available: {schema.arms}."
+                    )
+                arm_steps = {arm: step}
+            obs = _execute_arm_steps(
+                env, schema, contexts, action, obs, arm_steps, video_ctx,
+                headless, tcp_offset, hold_steps, gripper_steps,
+                arrive_hold_steps, position_tolerance,
+                rotation_tolerance_deg, label,
+            )
     finally:
-        for vw in video_ctx[0] + video_ctx[1]:
+        state_logger.close()
+        if hasattr(env, "_robolab_robot_state_logger"):
+            delattr(env, "_robolab_robot_state_logger")
+        for writer in video_ctx[0] + video_ctx[1]:
             try:
-                vw.release()
+                writer.release()
             except Exception:
                 pass
 
+
+def run_abs_ik_pick_place_episode(
+    env, env_cfg, *, pick_object, place_object, arm_selector="default",
+    save_videos=True, video_mode="all", headless=False, hold_steps=180,
+    gripper_steps=25, arrive_hold_steps=10, position_tolerance=0.015,
+    rotation_tolerance_deg=8.0, tcp_offset_override=None,
+    base_linear_speed=0.25, base_angular_speed=0.5,
+):
+    obs, _ = env.reset()
+    schema = _schema_from_env(env, env_cfg)
+    skill_plan = tuple(getattr(env_cfg, "skill_plan", None) or ())
+    if not skill_plan:
+        raise ValueError("run_abs_ik_pick_place requires a non-empty task.py skill_plan.")
+    return _run_skill_plan(
+        env, env_cfg, schema, obs,
+        save_videos=save_videos, video_mode=video_mode, headless=headless,
+        hold_steps=hold_steps, gripper_steps=gripper_steps,
+        arrive_hold_steps=arrive_hold_steps,
+        position_tolerance=position_tolerance,
+        rotation_tolerance_deg=rotation_tolerance_deg,
+        tcp_offset_override=tcp_offset_override,
+        base_linear_speed=base_linear_speed,
+        base_angular_speed=base_angular_speed,
+    )
 
 def main():
     run_folder = args_cli.output_folder_name or get_timestamp()
     output_dir = os.path.join(PACKAGE_DIR, "output", "run_abs_ik_pick_place", run_folder)
     os.makedirs(output_dir, exist_ok=True)
-
     if args_cli.task_file and args_cli.tag:
         raise ValueError("--task-file cannot be combined with --tag.")
 
     if args_cli.task_file:
-        register_full_scene_abs_ik_envs(
-            args_cli.task_file,
+        auto_register_full_scene_envs(
+            task=args_cli.task_file,
             add_background=args_cli.add_background,
             force_light=args_cli.force_light,
+            action_mode="absolute_ik",
         )
     else:
         auto_register_droid_abs_ik_envs(task=args_cli.task)
@@ -564,32 +1017,24 @@ def main():
         task_envs = get_envs(tag=args_cli.tag)
     else:
         task_envs = get_envs(task="BananaInBowlTask")
-
     if not task_envs:
         print("No environments found. Check --task, --task-file, or --tag.")
         simulation_app.close()
         return
 
     print(f"Running absolute IK pick-place on {len(task_envs)} environments: {task_envs}")
-
     for task_env in task_envs:
         scene_output_dir = os.path.join(output_dir, task_env)
         os.makedirs(scene_output_dir, exist_ok=True)
         set_output_dir(scene_output_dir)
-
-        env, env_cfg = create_env(
-            task_env,
-            device=args_cli.device,
-            num_envs=args_cli.num_envs,
-            use_fabric=True,
-        )
+        env, env_cfg = create_env(task_env, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=True)
         try:
             print(f"Running {task_env}: '{env_cfg.instruction}'")
             run_abs_ik_pick_place_episode(
-                env,
-                env_cfg,
+                env, env_cfg,
                 pick_object=args_cli.pick_object,
                 place_object=args_cli.place_object,
+                arm_selector=args_cli.arm,
                 save_videos=args_cli.save_videos,
                 video_mode=args_cli.video_mode,
                 headless=args_cli.headless,
@@ -598,19 +1043,21 @@ def main():
                 arrive_hold_steps=args_cli.arrive_hold_steps,
                 position_tolerance=args_cli.position_tolerance,
                 rotation_tolerance_deg=args_cli.rotation_tolerance_deg,
+                tcp_offset_override=args_cli.tcp_offset,
+                base_linear_speed=args_cli.base_linear_speed,
+                base_angular_speed=args_cli.base_angular_speed,
             )
             end_episode(env)
         finally:
             env.close()
-
     simulation_app.close()
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception as e:
-        print(f"Terminated with error: {e}")
+    except Exception as error:
+        print(f"Terminated with error: {error}")
         traceback.print_exc()
         simulation_app.close()
         sys.exit(1)

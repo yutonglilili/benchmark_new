@@ -104,6 +104,8 @@ def auto_register_full_scene_envs(
             seed=1,
         )
         env_cfg.robot_action_schema = route_parts.get("action_schema")
+        env_cfg.robot_profile = robot_profile
+        env_cfg.skill_plan = tuple(skill_plan)
         generated[Path(task_path).stem] = env_cfg
 
     return generated

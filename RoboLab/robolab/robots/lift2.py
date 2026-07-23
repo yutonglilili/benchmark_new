@@ -7,6 +7,7 @@ import os
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
+import isaaclab.utils.math as math_utils
 import torch
 import warp as wp
 from isaaclab.actuators import ImplicitActuatorCfg
@@ -57,6 +58,9 @@ GRIPPER_CLOSE = 0.0
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
 LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
+# The third omni wheel in the new USD needs an opposite drive sign to produce
+# the same lateral motion as the first two wheels.
+LIFT2_WHEEL_JOINT_SIGNS = (1.0, 1.0, -1.0)
 
 
 def _to_torch(value):
@@ -111,11 +115,20 @@ class Lift2BaseXYYawAction(ActionTerm):
         rolling_dirs = torch.stack((-wheel_axes[:, 1], wheel_axes[:, 0]), dim=1)
         self._rolling_dirs = rolling_dirs
         self._wheel_positions = wheel_positions
+        self._wheel_joint_signs = torch.tensor(
+            cfg.wheel_joint_signs, dtype=torch.float32, device=self.device
+        ).unsqueeze(0)
         self._scale = torch.tensor(cfg.scale, dtype=torch.float32, device=self.device).unsqueeze(0)
         self._raw_actions = torch.zeros(self.num_envs, self.action_dim, device=self.device)
         self._processed_actions = torch.zeros_like(self._raw_actions)
         self._wheel_velocity_targets = torch.zeros(self.num_envs, 3, device=self.device)
         self._wheel_position_targets = self._asset.data.joint_pos[:, self._joint_ids].clone()
+        self._target_yaw = self._root_yaw().clone()
+
+    def _root_yaw(self) -> torch.Tensor:
+        return torch.stack(
+            math_utils.euler_xyz_from_quat(self._asset.data.root_quat_w), dim=-1
+        )[:, 2:3]
 
     @property
     def action_dim(self) -> int:
@@ -132,6 +145,10 @@ class Lift2BaseXYYawAction(ActionTerm):
     def process_actions(self, actions: torch.Tensor):
         self._raw_actions[:] = actions
         self._processed_actions = self._raw_actions * self._scale
+        self._target_yaw = math_utils.wrap_to_pi(
+            self._target_yaw
+            + self._processed_actions[:, 2:3] * self._env.step_dt
+        )
 
     def apply_actions(self):
         vx = self._processed_actions[:, 0:1]
@@ -139,10 +156,11 @@ class Lift2BaseXYYawAction(ActionTerm):
         wz = self._processed_actions[:, 2:3]
         contact_velocity_x = vx - wz * self._wheel_positions[:, 1].unsqueeze(0)
         contact_velocity_y = vy + wz * self._wheel_positions[:, 0].unsqueeze(0)
-        self._wheel_velocity_targets = (
+        self._wheel_velocity_targets = -(
             contact_velocity_x * self._rolling_dirs[:, 0].unsqueeze(0)
             + contact_velocity_y * self._rolling_dirs[:, 1].unsqueeze(0)
         ) / self.cfg.wheel_radius
+        self._wheel_velocity_targets *= self._wheel_joint_signs
         self._wheel_velocity_targets = torch.clamp(
             self._wheel_velocity_targets,
             min=-self.cfg.max_wheel_speed,
@@ -153,12 +171,28 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._asset.set_joint_position_target(self._wheel_position_targets, joint_ids=self._joint_ids)
         self._asset.set_joint_velocity_target(self._wheel_velocity_targets, joint_ids=self._joint_ids)
 
+        local_linear_velocity = torch.cat((vx, vy, torch.zeros_like(vx)), dim=1)
+        world_linear_velocity = math_utils.quat_apply(
+            self._asset.data.root_quat_w, local_linear_velocity
+        )
+        root_velocity = self._asset.data.root_com_vel_w.clone()
+        root_velocity[:, :2] = world_linear_velocity[:, :2]
+        yaw_error = math_utils.wrap_to_pi(self._target_yaw - self._root_yaw())
+        heading_correction = torch.clamp(
+            self.cfg.heading_stiffness * yaw_error,
+            min=-self.cfg.max_heading_correction,
+            max=self.cfg.max_heading_correction,
+        )
+        root_velocity[:, 5:6] = wz + heading_correction
+        self._asset.write_root_velocity_to_sim(root_velocity)
+
     def reset(self, env_ids: Sequence[int] | None = None) -> None:
         env_ids = slice(None) if env_ids is None else env_ids
         self._raw_actions[env_ids] = 0.0
         self._processed_actions[env_ids] = 0.0
         self._wheel_velocity_targets[env_ids] = 0.0
         self._wheel_position_targets[env_ids] = self._asset.data.joint_pos[env_ids][:, self._joint_ids]
+        self._target_yaw[env_ids] = self._root_yaw()[env_ids]
 
 
 @configclass
@@ -169,8 +203,11 @@ class Lift2BaseXYYawActionCfg(ActionTermCfg):
     wheel_radius: float = LIFT2_WHEEL_RADIUS
     wheel_positions_xy: tuple[tuple[float, float], ...] = LIFT2_WHEEL_POSITIONS_XY
     wheel_axes_xy: tuple[tuple[float, float], ...] = LIFT2_WHEEL_AXES_XY
+    wheel_joint_signs: tuple[float, float, float] = LIFT2_WHEEL_JOINT_SIGNS
     scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
     max_wheel_speed: float = 12.0
+    heading_stiffness: float = 12.0
+    max_heading_correction: float = 1.5
 
 
 @configclass
@@ -246,6 +283,76 @@ class Lift2MobileDualArmRelIKActionCfg:
         open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
         close_command_expr={"right_joint27": GRIPPER_CLOSE, "right_joint28": GRIPPER_CLOSE},
     )
+
+
+@configclass
+class Lift2MobileDualArmAbsIKActionCfg:
+    base_xyyaw = Lift2BaseXYYawActionCfg()
+    lift = JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=LIFT_JOINT_NAMES,
+        preserve_order=True,
+        use_default_offset=False,
+    )
+    left_arm_action = DifferentialInverseKinematicsActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_ARM_JOINT_NAMES,
+        body_name=LEFT_EE_BODY_NAME,
+        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls"),
+        scale=1.0,
+        body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
+        close_command_expr={"left_joint17": GRIPPER_CLOSE, "left_joint18": GRIPPER_CLOSE},
+    )
+    right_arm_action = DifferentialInverseKinematicsActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_ARM_JOINT_NAMES,
+        body_name=RIGHT_EE_BODY_NAME,
+        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls"),
+        scale=1.0,
+        body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
+        close_command_expr={"right_joint27": GRIPPER_CLOSE, "right_joint28": GRIPPER_CLOSE},
+    )
+
+
+LIFT2_MOBILE_DUAL_ARM_ABSIK_SCHEMA = RobotActionSchema(
+    robot_name="lift2",
+    mode="absolute_ik",
+    arms=("left", "right"),
+    default_arm="left",
+    has_base=True,
+    terms={
+        "base": "base_xyyaw",
+        "lift": "lift",
+        "left_arm": "left_arm_action",
+        "left_gripper": "left_gripper",
+        "right_arm": "right_arm_action",
+        "right_gripper": "right_gripper",
+    },
+    joint_state_groups=(
+        ("base_joints", tuple(BASE_JOINT_NAMES)),
+        ("lift", tuple(LIFT_JOINT_NAMES)),
+        ("left_arm_joints", tuple(LEFT_ARM_JOINT_NAMES)),
+        ("left_gripper_joints", tuple(LEFT_GRIPPER_JOINT_NAMES)),
+        ("right_arm_joints", tuple(RIGHT_ARM_JOINT_NAMES)),
+        ("right_gripper_joints", tuple(RIGHT_GRIPPER_JOINT_NAMES)),
+    ),
+    pose_state_groups=(
+        ("base_xyzrpy", "root", ""),
+        ("left_eef_xyzrpy", "body", LEFT_EE_BODY_NAME),
+        ("right_eef_xyzrpy", "body", RIGHT_EE_BODY_NAME),
+    ),
+    pnp_tcp_rpy_b_deg=(0.0, 45.0, 0.0),
+)
 
 
 LIFT2_MOBILE_DUAL_ARM_RELIK_SCHEMA = RobotActionSchema(
@@ -408,7 +515,7 @@ def make_lift2_cfg(
                 joint_names_expr=BASE_JOINT_NAMES,
                 effort_limit_sim=17.0,
                 velocity_limit_sim=27.0,
-                stiffness=60.0,
+                stiffness=0.0,
                 damping=8.0,
             ),
         },

@@ -11,8 +11,10 @@ from pxr import Usd, UsdGeom
 from robolab.registrations.routes.common import compose_pose, make_mounted_camera_cfg, world_pose_from_prim
 from robolab.robots.droid import (
     DroidCfg,
+    DROID_ABSIK_SCHEMA,
     DROID_JOINT_POSITION_SCHEMA,
     DROID_RELIK_SCHEMA,
+    DroidIKActionCfg,
     DroidJointPositionActionCfg,
     DroidRelIKActionCfg,
     ProprioceptionObservationCfg,
@@ -91,6 +93,9 @@ def build_route(scene_path: str, cameras: list[type], robot_profile=None) -> dic
     if action_mode == "relative_ik":
         actions_cfg = DroidRelIKActionCfg()
         action_schema = DROID_RELIK_SCHEMA
+    elif action_mode == "absolute_ik":
+        actions_cfg = DroidIKActionCfg()
+        action_schema = DROID_ABSIK_SCHEMA
     elif action_mode == "joint_position":
         actions_cfg = DroidJointPositionActionCfg()
         action_schema = DROID_JOINT_POSITION_SCHEMA

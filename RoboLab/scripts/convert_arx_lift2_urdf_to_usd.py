@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from isaacsim import SimulationApp
 
@@ -61,6 +62,11 @@ def main() -> int:
     if not urdf_path.exists():
         raise FileNotFoundError(f"URDF not found: {urdf_path}")
 
+    package_xml = robot_dir / "package.xml"
+    package_name = ET.parse(package_xml).getroot().findtext("name") if package_xml.exists() else "lift2"
+    if not package_name:
+        raise RuntimeError(f"Package name not found in: {package_xml}")
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     simulation_app = SimulationApp({"headless": True})
@@ -78,7 +84,7 @@ def main() -> int:
         import_config.collision_from_visuals = args.collision_from_visuals
         import_config.collision_type = args.collision_type
         import_config.allow_self_collision = False
-        import_config.ros_package_paths = [{"name": "lift2", "path": str(robot_dir)}]
+        import_config.ros_package_paths = [{"name": package_name, "path": str(robot_dir)}]
 
         output_usd = URDFImporter(import_config).import_urdf()
         if not output_usd:
