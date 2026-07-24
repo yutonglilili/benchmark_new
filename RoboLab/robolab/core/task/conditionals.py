@@ -930,6 +930,11 @@ def object_groups_in_containers(
         require_contact_with = group.get("require_contact_with", False)
         require_gripper_detached = group.get("require_gripper_detached", True)
 
+        gripper_name = group.get(
+            "gripper_name",
+            "gripper"
+        )
+
         r = object_in_container(
             env,
             object=objects,
@@ -937,6 +942,7 @@ def object_groups_in_containers(
             tolerance=tolerance,
             require_contact_with=require_contact_with,
             require_gripper_detached=require_gripper_detached,
+            gripper_name=gripper_name,
             logical=logical,
             K=K,
             env_id=env_id,

@@ -32,10 +32,10 @@ parser.add_argument(
     help="Pick-place arm; default uses the robot profile default arm.",
 )
 parser.add_argument("--hold-steps", "--hold_steps", type=int, default=120)
-parser.add_argument("--arrive-hold-steps", "--arrive_hold_steps", type=int, default=10)
+parser.add_argument("--arrive-hold-steps", "--arrive_hold_steps", type=int, default=15)
 parser.add_argument("--position-tolerance", "--position_tolerance", type=float, default=0.015)
 parser.add_argument("--rotation-tolerance-deg", "--rotation_tolerance_deg", type=float, default=8.0)
-parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=25)
+parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=15)
 parser.add_argument("--base-linear-speed", type=float, default=0.25, help="Default base translation speed in m/s.")
 parser.add_argument("--base-angular-speed", type=float, default=0.5, help="Default base turn speed in rad/s.")
 parser.add_argument(

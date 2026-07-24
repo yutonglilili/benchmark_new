@@ -99,7 +99,7 @@ def auto_register_full_scene_envs(
             background_cfg=background_cfg,
             contact_gripper=route_parts["contact_gripper"],
             dt=1 / (60 * 2),
-            render_interval=8,
+            render_interval=4,
             decimation=8,
             seed=1,
         )
