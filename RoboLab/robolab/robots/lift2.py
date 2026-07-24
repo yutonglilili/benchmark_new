@@ -19,6 +19,7 @@ from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers.action_manager import ActionTerm, ActionTermCfg
 from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import SceneEntityCfg
+from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass, noise
 
 from robolab.constants import ROBOTS_DIR
@@ -51,6 +52,9 @@ RIGHT_GRIPPER_JOINT_NAMES = ["right_joint27", "right_joint28"]
 BASE_JOINT_NAMES = ["joint1", "joint2", "joint3"]
 LEFT_EE_BODY_NAME = "left_link16"
 RIGHT_EE_BODY_NAME = "right_link26"
+LEFT_WRIST_CAMERA_PARENT = "left_link16"
+RIGHT_WRIST_CAMERA_PARENT = "right_link26"
+HEAD_CAMERA_PARENT = "body4"
 
 DEFAULT_LIFT_JOINT_POSITION = 0.1
 GRIPPER_OPEN = 0.04
@@ -61,6 +65,69 @@ LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
 # The third omni wheel in the new USD needs an opposite drive sign to produce
 # the same lateral motion as the first two wheels.
 LIFT2_WHEEL_JOINT_SIGNS = (1.0, 1.0, -1.0)
+
+_LIFT2_WRIST_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
+    focal_length=2.8,
+    focus_distance=28.0,
+    horizontal_aperture=5.376,
+    vertical_aperture=3.024,
+)
+
+_LIFT2_HEAD_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
+    focal_length=2.8,
+    focus_distance=28.0,
+    horizontal_aperture=5.376,
+    vertical_aperture=3.024,
+)
+
+_LEFT_WRIST_CAMERA = TiledCameraCfg(
+    prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{LEFT_WRIST_CAMERA_PARENT}/left_wrist_camera",
+    height=720,
+    width=1280,
+    data_types=["rgb"],
+    debug_vis=False,
+    spawn=_LIFT2_WRIST_CAMERA_SPAWN,
+    offset=TiledCameraCfg.OffsetCfg(
+        # From URDF: left_link16 -> left_camera_support -> left_camera.
+        pos=(0.0835, 0.0, 0.0685),
+        # Optical frame looks at left_gripper_center, keeping robot +Z upright.
+        rot=(0.6603226128, 0.2529309134, -0.2529309134, -0.6603226128),
+        convention="opengl",
+    ),
+)
+
+_RIGHT_WRIST_CAMERA = TiledCameraCfg(
+    prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{RIGHT_WRIST_CAMERA_PARENT}/right_wrist_camera",
+    height=720,
+    width=1280,
+    data_types=["rgb"],
+    debug_vis=False,
+    spawn=_LIFT2_WRIST_CAMERA_SPAWN,
+    offset=TiledCameraCfg.OffsetCfg(
+        # From URDF: right_link26 -> right_camera_support -> right_camera.
+        pos=(0.0835, 0.0, 0.0685),
+        # Optical frame looks at right_gripper_center, keeping robot +Z upright.
+        rot=(0.6603226128, 0.2529309134, -0.2529309134, -0.6603226128),
+        convention="opengl",
+    ),
+)
+
+_HEAD_CAMERA = TiledCameraCfg(
+    prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{HEAD_CAMERA_PARENT}/head_camera",
+    height=720,
+    width=1280,
+    data_types=["rgb"],
+    debug_vis=False,
+    spawn=_LIFT2_HEAD_CAMERA_SPAWN,
+    offset=TiledCameraCfg.OffsetCfg(
+        # Current ARX-lift2 URDF/USD does not expose a named head camera frame.
+        # Body4 is the lift carriage; this heuristic view should be replaced
+        # once the head camera link/joint is authored in the robot model.
+        pos=(0.15, 0.0, 0.55),
+        rot=(0.641, 0.297, -0.297, -0.641),
+        convention="opengl",
+    ),
+)
 
 
 def _to_torch(value):
@@ -428,6 +495,34 @@ class Lift2ProprioceptionObservationCfg(ObsGroup):
         self.concatenate_terms = False
 
 
+@configclass
+class Lift2LeftWristCameraCfg:
+    """Wrapper used by generate_image_obs_from_cameras for the left wrist camera."""
+
+    left_wrist_camera = _LEFT_WRIST_CAMERA
+
+
+@configclass
+class Lift2RightWristCameraCfg:
+    """Wrapper used by generate_image_obs_from_cameras for the right wrist camera."""
+
+    right_wrist_camera = _RIGHT_WRIST_CAMERA
+
+
+@configclass
+class Lift2HeadCameraCfg:
+    """Wrapper used by generate_image_obs_from_cameras for the Lift2 head camera."""
+
+    head_camera = _HEAD_CAMERA
+
+
+LIFT2_LEFT_HEAD_RIGHT_CAMERAS = [
+    Lift2LeftWristCameraCfg,
+    Lift2HeadCameraCfg,
+    Lift2RightWristCameraCfg,
+]
+
+
 def make_lift2_contact_gripper(prim_path: str = LIFT2_ROBOT_PRIM_PATH) -> dict[str, str]:
     return {
         "left_gripper": f"{prim_path}/Geometry/left_link18",
@@ -532,6 +627,9 @@ def make_mounted_lift2_cfg(
     @configclass
     class MountedLift2Cfg:
         robot = robot_cfg
+        left_wrist_camera = _LEFT_WRIST_CAMERA
+        right_wrist_camera = _RIGHT_WRIST_CAMERA
+        head_camera = _HEAD_CAMERA
 
     return MountedLift2Cfg
 
@@ -541,3 +639,6 @@ class Lift2SpawnCfg:
     """Standalone Lift2 spawn cfg for debugging outside authored full scenes."""
 
     robot = make_lift2_cfg()
+    left_wrist_camera = _LEFT_WRIST_CAMERA
+    right_wrist_camera = _RIGHT_WRIST_CAMERA
+    head_camera = _HEAD_CAMERA

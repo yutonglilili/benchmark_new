@@ -14,6 +14,7 @@ from robolab.registrations.routes.arx_lift2_dual_arm_mounted import (
     find_lift2_mount_pose,
 )
 from robolab.robots.lift2 import (
+    LIFT2_LEFT_HEAD_RIGHT_CAMERAS,
     LIFT2_JOINT_POSITION_SCHEMA,
     LIFT2_MOBILE_DUAL_ARM_ABSIK_SCHEMA,
     LIFT2_MOBILE_DUAL_ARM_RELIK_SCHEMA,
@@ -93,6 +94,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
         focal_length=20.0,
     )
     actions_cfg, action_schema = _make_action_parts(robot_profile)
+    image_cameras = [*LIFT2_LEFT_HEAD_RIGHT_CAMERAS]
+    viewport_cameras = [*mounted_scene_cameras, mounted_viewport_camera]
 
     return {
         "route_name": "arx_lift2_mobile_dual_arm",
@@ -103,14 +106,16 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
             "robot_rot": robot_rot,
             "action_mode": action_schema.mode,
             "base_command_mode": getattr(robot_profile, "base_command_mode", None),
-            "camera_cfg": [c.__name__ for c in mounted_scene_cameras + [mounted_viewport_camera]],
+            "camera_cfg": [c.__name__ for c in viewport_cameras],
+            "image_cameras": [c.__name__ for c in image_cameras],
+            "viewport_cameras": [c.__name__ for c in viewport_cameras],
         },
         "robot_cfg": robot_cfg,
         "actions_cfg": actions_cfg,
         "action_schema": action_schema,
         "proprioception_cfg": Lift2ProprioceptionObservationCfg,
-        "camera_cfg": [*mounted_scene_cameras, mounted_viewport_camera],
-        "image_cameras": mounted_scene_cameras,
-        "viewport_cameras": [mounted_viewport_camera],
+        "camera_cfg": viewport_cameras,
+        "image_cameras": image_cameras,
+        "viewport_cameras": viewport_cameras,
         "contact_gripper": make_lift2_contact_gripper(),
     }

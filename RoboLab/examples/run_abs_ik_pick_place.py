@@ -44,6 +44,11 @@ parser.add_argument(
     help="Let task success terminate the episode during the skill plan. By default success is evaluated after the plan.",
 )
 parser.add_argument(
+    "--show-target-frames",
+    action="store_true",
+    help="Draw target TCP coordinate frames in the rendered scene for debugging.",
+)
+parser.add_argument(
     "--video-mode", "--video_mode", choices=("all", "viewport", "sensor", "none"), default="all"
 )
 parser.add_argument("--add-background", action="store_true")
@@ -376,13 +381,15 @@ def _run_waypoint(
     target_tcp_pos_w, target_tcp_quat_w, gripper_cmd, max_steps,
     video_ctx, headless, tcp_offset, arrive_hold_steps=10,
     position_tolerance=0.015, rotation_tolerance_deg=8.0, adaptive=True,
+    show_target_frames=False,
 ):
     target_pos_w, target_quat_w = _tcp_to_control(target_tcp_pos_w, target_tcp_quat_w, tcp_offset)
     _set_target(action, robot, arm_slice, gripper_slice, target_pos_w, target_quat_w, gripper_cmd)
-    visualize_axes(
-        target_tcp_pos_w[0].detach().cpu(), target_tcp_quat_w[0].detach().cpu(),
-        f"abs_ik_pick_place_{name}_tcp", axis_length=0.12,
-    )
+    if show_target_frames:
+        visualize_axes(
+            target_tcp_pos_w[0].detach().cpu(), target_tcp_quat_w[0].detach().cpu(),
+            f"abs_ik_pick_place_{name}_tcp", axis_length=0.12,
+        )
     rot_tolerance = torch.deg2rad(torch.tensor(rotation_tolerance_deg, device=env.device)).item()
     print(
         f"Waypoint {name}: {_pose_str('tcp', target_tcp_pos_w, target_tcp_quat_w)} "
@@ -595,6 +602,7 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
 def _run_multi_arm_waypoint(
     env, robot, contexts, action, obs, label, targets, video_ctx, headless,
     tcp_offset, arrive_hold_steps, position_tolerance, rotation_tolerance_deg,
+    show_target_frames=False,
 ):
     rot_tolerance = torch.deg2rad(torch.tensor(rotation_tolerance_deg, device=env.device)).item()
     max_steps = max(target["steps"] for target in targets.values())
@@ -610,12 +618,13 @@ def _run_multi_arm_waypoint(
             control_pos_w, control_quat_w, target["gripper"],
         )
         context["gripper"] = target["gripper"]
-        visualize_axes(
-            target["pos_w"][0].detach().cpu(),
-            target["quat_w"][0].detach().cpu(),
-            "abs_ik_skill_" + re.sub(r"[^A-Za-z0-9_]", "_", f"{label}_{arm}"),
-            axis_length=0.12,
-        )
+        if show_target_frames:
+            visualize_axes(
+                target["pos_w"][0].detach().cpu(),
+                target["quat_w"][0].detach().cpu(),
+                "abs_ik_skill_" + re.sub(r"[^A-Za-z0-9_]", "_", f"{label}_{arm}"),
+                axis_length=0.12,
+            )
         print(
             f"  {arm}: {_pose_str('tcp', target['pos_w'], target['quat_w'])} "
             f"gripper={target['gripper']:.1f}"
@@ -662,7 +671,7 @@ def _run_multi_arm_waypoint(
 def _execute_arm_steps(
     env, schema, contexts, action, obs, arm_steps, video_ctx, headless,
     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
-    position_tolerance, rotation_tolerance_deg, label,
+    position_tolerance, rotation_tolerance_deg, label, show_target_frames,
 ):
     for arm in arm_steps:
         control_pos_w, control_quat_w = _controlled_pose_w(
@@ -702,7 +711,7 @@ def _execute_arm_steps(
         obs = _run_multi_arm_waypoint(
             env, env.scene["robot"], contexts, action, obs, phase_label, targets,
             video_ctx, headless, tcp_offset, arrive_hold_steps,
-            position_tolerance, rotation_tolerance_deg,
+            position_tolerance, rotation_tolerance_deg, show_target_frames,
         )
     return obs
 
@@ -710,7 +719,7 @@ def _execute_arm_steps(
 def _execute_go_home(
     env, schema, contexts, action, obs, step, video_ctx, headless,
     tcp_offset, hold_steps, arrive_hold_steps, position_tolerance,
-    rotation_tolerance_deg, label,
+    rotation_tolerance_deg, label, show_target_frames,
 ):
     arms = (step.arm,) if step.arm is not None else schema.arms
     robot = env.scene["robot"]
@@ -742,7 +751,7 @@ def _execute_go_home(
     return _run_multi_arm_waypoint(
         env, robot, contexts, action, obs, label, targets, video_ctx,
         headless, tcp_offset, arrive_hold_steps, position_tolerance,
-        rotation_tolerance_deg,
+        rotation_tolerance_deg, show_target_frames,
     )
 
 
@@ -895,7 +904,7 @@ def _run_skill_plan(
     env, env_cfg, schema, obs, *, save_videos, video_mode, headless,
     hold_steps, gripper_steps, arrive_hold_steps, position_tolerance,
     rotation_tolerance_deg, tcp_offset_override, base_linear_speed,
-    base_angular_speed,
+    base_angular_speed, show_target_frames,
 ):
     skill_plan = tuple(getattr(env_cfg, "skill_plan", None) or ())
     if not skill_plan:
@@ -940,7 +949,7 @@ def _run_skill_plan(
                 obs = _execute_go_home(
                     env, schema, contexts, action, obs, step, video_ctx,
                     headless, tcp_offset, hold_steps, arrive_hold_steps,
-                    position_tolerance, rotation_tolerance_deg, label,
+                    position_tolerance, rotation_tolerance_deg, label, show_target_frames,
                 )
                 continue
             if step.name == "dual_arm":
@@ -959,7 +968,7 @@ def _run_skill_plan(
                 env, schema, contexts, action, obs, arm_steps, video_ctx,
                 headless, tcp_offset, hold_steps, gripper_steps,
                 arrive_hold_steps, position_tolerance,
-                rotation_tolerance_deg, label,
+                rotation_tolerance_deg, label, show_target_frames,
             )
     finally:
         state_logger.close()
@@ -995,7 +1004,7 @@ def run_abs_ik_pick_place_episode(
     save_videos=True, video_mode="all", headless=False, hold_steps=180,
     gripper_steps=25, arrive_hold_steps=10, position_tolerance=0.015,
     rotation_tolerance_deg=8.0, tcp_offset_override=None,
-    base_linear_speed=0.25, base_angular_speed=0.5,
+    base_linear_speed=0.25, base_angular_speed=0.5, show_target_frames=False,
 ):
     obs, _ = env.reset()
     schema = _schema_from_env(env, env_cfg)
@@ -1012,6 +1021,7 @@ def run_abs_ik_pick_place_episode(
         tcp_offset_override=tcp_offset_override,
         base_linear_speed=base_linear_speed,
         base_angular_speed=base_angular_speed,
+        show_target_frames=show_target_frames,
     )
     _evaluate_deferred_success(env, env_cfg)
     return obs
@@ -1076,6 +1086,7 @@ def main():
                 tcp_offset_override=args_cli.tcp_offset,
                 base_linear_speed=args_cli.base_linear_speed,
                 base_angular_speed=args_cli.base_angular_speed,
+                show_target_frames=args_cli.show_target_frames,
             )
             end_episode(env)
         finally:

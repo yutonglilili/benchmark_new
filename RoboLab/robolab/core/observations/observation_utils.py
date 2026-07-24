@@ -138,6 +138,32 @@ def generate_obs_cfg(obs_groups: dict[str, ObsGroup]):
 
     return DynamicObservationCfg
 
+
+def _resize_camera_tensor_to_height(tensor, target_height: int, interpolate):
+    if tensor.shape[0] == target_height:
+        return tensor
+    original_dtype = tensor.dtype
+    target_width = max(1, int(round(tensor.shape[1] * target_height / tensor.shape[0])))
+    resized = tensor.permute(2, 0, 1).unsqueeze(0).float()
+    resized = interpolate(resized, size=(target_height, target_width), mode="bilinear", align_corners=False)
+    return resized.squeeze(0).permute(1, 2, 0).to(original_dtype)
+
+
+def _combine_camera_tensors(tensors, interpolate):
+    if not tensors:
+        return None
+    target_height = min(int(tensor.shape[0]) for tensor in tensors)
+    resized = [_resize_camera_tensor_to_height(tensor, target_height, interpolate) for tensor in tensors]
+    return np.concatenate([tensor.cpu().numpy() for tensor in resized], axis=1)
+
+
+def _ordered_camera_tensors(named_tensors, preferred_order: tuple[str, ...]):
+    tensors_by_name = dict(named_tensors)
+    ordered = [(name, tensors_by_name.pop(name)) for name in preferred_order if name in tensors_by_name]
+    ordered.extend((name, tensor) for name, tensor in named_tensors if name in tensors_by_name)
+    return [tensor for _, tensor in ordered]
+
+
 def unpack_image_obs(obs, obs_group_name="image_obs", camera_suffix=["_camera", "_cam", "_img", "_image"], scale: float = 1.0, env_id: int = 0):
     """
     Unpack image observations from an observation dictionary.
@@ -154,7 +180,7 @@ def unpack_image_obs(obs, obs_group_name="image_obs", camera_suffix=["_camera", 
     """
     import torch.nn.functional as F
 
-    images = []
+    image_tensors = []
     image_dict = {}
     for key, value in obs[obs_group_name].items():
         if any(key.endswith(suffix) for suffix in camera_suffix):
@@ -171,9 +197,12 @@ def unpack_image_obs(obs, obs_group_name="image_obs", camera_suffix=["_camera", 
 
             image = tensor.cpu().numpy()
             image_dict[key] = image
-            images.append(image)
-    combined_image = np.concatenate(images, axis=1)
-    image_dict["combined_image"] = combined_image
+            image_tensors.append((key, tensor))
+    ordered_tensors = _ordered_camera_tensors(
+        image_tensors,
+        ("left_wrist_camera", "head_camera", "right_wrist_camera"),
+    )
+    image_dict["combined_image"] = _combine_camera_tensors(ordered_tensors, F.interpolate)
     return image_dict
 
 def unpack_proprio_obs(obs, obs_group_name="proprio_obs", env_id: int = 0):
@@ -210,7 +239,7 @@ def unpack_viewport_cams(obs, obs_group_name="viewport_cam", camera_suffix=["_ca
     """
     import torch.nn.functional as F
 
-    images = []
+    image_tensors = []
     viewport_dict = {}
     for key, value in obs[obs_group_name].items():
         if any(key.endswith(suffix) for suffix in camera_suffix):
@@ -227,7 +256,10 @@ def unpack_viewport_cams(obs, obs_group_name="viewport_cam", camera_suffix=["_ca
 
             image = tensor.cpu().numpy()
             viewport_dict[key] = image
-            images.append(image)
-    combined_image = np.concatenate(images, axis=1)
-    viewport_dict["combined_image"] = combined_image
+            image_tensors.append((key, tensor))
+    ordered_tensors = _ordered_camera_tensors(
+        image_tensors,
+        ("over_shoulder_left_camera", "egocentric_mirrored_camera"),
+    )
+    viewport_dict["combined_image"] = _combine_camera_tensors(ordered_tensors, F.interpolate)
     return viewport_dict

@@ -10,6 +10,7 @@ from pxr import Usd, UsdGeom
 
 from robolab.registrations.routes.common import compose_pose, quat_rotate_vector_wxyz, world_pose_from_prim
 from robolab.robots.lift2 import (
+    LIFT2_LEFT_HEAD_RIGHT_CAMERAS,
     Lift2JointPositionActionCfg,
     Lift2ProprioceptionObservationCfg,
     make_lift2_contact_gripper,
@@ -109,6 +110,7 @@ def _make_lift2_camera_cfg(
         height=height,
         width=width,
         data_types=["rgb"],
+        debug_vis=False,
         spawn=sim_utils.PinholeCameraCfg(
             focal_length=focal_length,
             focus_distance=400.0,
@@ -193,6 +195,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
         width=864,
         focal_length=20.0,
     )
+    image_cameras = [*LIFT2_LEFT_HEAD_RIGHT_CAMERAS]
+    viewport_cameras = [*mounted_scene_cameras, mounted_viewport_camera]
 
     return {
         "route_name": "arx_lift2_dual_arm_mounted",
@@ -201,13 +205,15 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
             "mount_rot": mount_rot,
             "robot_pos": robot_pos,
             "robot_rot": robot_rot,
-            "camera_cfg": [c.__name__ for c in mounted_scene_cameras + [mounted_viewport_camera]],
+            "camera_cfg": [c.__name__ for c in viewport_cameras],
+            "image_cameras": [c.__name__ for c in image_cameras],
+            "viewport_cameras": [c.__name__ for c in viewport_cameras],
         },
         "robot_cfg": robot_cfg,
         "actions_cfg": Lift2JointPositionActionCfg(),
         "proprioception_cfg": Lift2ProprioceptionObservationCfg,
-        "camera_cfg": [*mounted_scene_cameras, mounted_viewport_camera],
-        "image_cameras": mounted_scene_cameras,
-        "viewport_cameras": [mounted_viewport_camera],
+        "camera_cfg": viewport_cameras,
+        "image_cameras": image_cameras,
+        "viewport_cameras": viewport_cameras,
         "contact_gripper": make_lift2_contact_gripper(),
     }
