@@ -36,6 +36,7 @@ videos/
 misc/paper/last_frames/
 *.code-workspace
 pyrightconfig.json
+/assets/extwin/
 
 # Claude Code — local/runtime only
 .claude/settings.local.json
