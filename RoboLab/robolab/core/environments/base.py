@@ -8,6 +8,8 @@ environment configurations, including observations, actions, events,
 rewards, terminations, and the main RobolabDefaultEnvCfg.
 """
 
+import os
+
 import isaaclab.envs.mdp as mdp
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import DatasetExportMode, RecorderManagerBaseCfg
@@ -168,10 +170,11 @@ class RobolabDefaultEnvCfg(ManagerBasedRLEnvCfg):
         # below and each assignment is guarded with hasattr so a single block
         # configures whichever PhysxCfg schema is present.
         physx = getattr(self.sim, "physx", None)
+        gpu_buffer_capacity = int(os.environ.get("ROBOLAB_PHYSX_GPU_BUFFER_CAPACITY", str(2**28)))
         physx_settings = {
-            "gpu_temp_buffer_capacity": 2**30,
-            "gpu_heap_capacity": 2**30,
-            "gpu_collision_stack_size": 2**30,
+            "gpu_temp_buffer_capacity": gpu_buffer_capacity,
+            "gpu_heap_capacity": gpu_buffer_capacity,
+            "gpu_collision_stack_size": gpu_buffer_capacity,
             "enable_ccd": True,
             "contact_offset": 0.02,
             "rest_offset": 0.01,

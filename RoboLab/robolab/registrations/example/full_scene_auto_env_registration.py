@@ -41,6 +41,7 @@ def auto_register_full_scene_envs(
     add_background: bool = False,
     force_light: bool = False,
     action_mode: str | None = None,
+    decimation: int = 8,
 ):
     """Register complete-scene tasks.
 
@@ -99,8 +100,8 @@ def auto_register_full_scene_envs(
             background_cfg=background_cfg,
             contact_gripper=route_parts["contact_gripper"],
             dt=1 / (60 * 2),
-            render_interval=4,
-            decimation=8,
+            render_interval=max(1, int(decimation)),
+            decimation=max(1, int(decimation)),
             seed=1,
         )
         env_cfg.robot_action_schema = route_parts.get("action_schema")

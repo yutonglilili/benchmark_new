@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lift2 Keyboard Teleop</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; color: #e5e7eb; font-family: system-ui, sans-serif; }
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; height: 100%; padding: 16px; box-sizing: border-box; }
+  .panel { border: 1px solid #334155; background: #111827; border-radius: 8px; padding: 14px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  button { border: 0; border-radius: 6px; padding: 9px 12px; margin: 4px; background: #2563eb; color: white; font-weight: 700; }
+  button.secondary { background: #475569; }
+  button.danger { background: #dc2626; }
+  input { width: 100%; box-sizing: border-box; background: #020617; border: 1px solid #334155; color: #e5e7eb; border-radius: 6px; padding: 9px; }
+  canvas { width: 100%; height: 100%; object-fit: contain; background: #020617; border-radius: 8px; }
+  .status { margin: 10px 0; color: #cbd5e1; font-size: 14px; }
+  .keys { line-height: 1.7; color: #cbd5e1; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <section class="panel">
+    <h1>Lift2 Keyboard Teleop</h1>
+    <input id="wsUrl">
+    <div>
+      <button id="connectBtn">Connect</button>
+      <button id="startBtn" class="secondary">Start Rec</button>
+      <button id="stopBtn" class="secondary">Stop Save</button>
+      <button id="resetBtn" class="danger">Reset</button>
+    </div>
+    <div id="status" class="status">Disconnected</div>
+    <div class="keys">
+      Left: W/S A/D Q/E Z/C X<br>
+      Right: U/J H/K Y/I B/M N<br>
+      Global: Enter, Backspace, R, Esc
+    </div>
+  </section>
+  <canvas id="frame"></canvas>
+</div>
+<script>
+const wsUrl = document.getElementById('wsUrl');
+const statusEl = document.getElementById('status');
+const canvas = document.getElementById('frame');
+const ctx = canvas.getContext('2d');
+const pressed = new Set();
+let ws = null;
+let connected = false;
+let lastSend = 0;
+const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+wsUrl.value = `${scheme}://${location.hostname}:8765`;
+
+function setStatus(text) { statusEl.textContent = text; }
+function connect() {
+  if (connected) { ws.close(); return; }
+  ws = new WebSocket(wsUrl.value);
+  ws.binaryType = 'blob';
+  ws.onopen = () => { connected = true; setStatus('Connected'); };
+  ws.onclose = () => { connected = false; pressed.clear(); setStatus('Disconnected'); };
+  ws.onerror = () => { setStatus('WebSocket error'); };
+  ws.onmessage = ev => {
+    if (ev.data instanceof Blob) {
+      createImageBitmap(ev.data).then(img => {
+        canvas.width = img.width; canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+      });
+    } else {
+      const data = JSON.parse(ev.data);
+      if (data.type === 'queue') setStatus(`Queued ${data.position}/${data.total}`);
+      if (data.type === 'active') setStatus('Connected as controller');
+      if (data.type === 'viewer') setStatus('Connected as viewer');
+    }
+  };
+}
+function send(type, extra = {}) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({type, timestamp: Date.now(), ...extra}));
+}
+function tick() {
+  const now = performance.now();
+  if (connected && now - lastSend > 33) {
+    send('keys', {keys: Array.from(pressed)});
+    lastSend = now;
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener('keydown', ev => { pressed.add(ev.key.toLowerCase()); ev.preventDefault(); });
+window.addEventListener('keyup', ev => { pressed.delete(ev.key.toLowerCase()); ev.preventDefault(); });
+document.getElementById('connectBtn').onclick = connect;
+document.getElementById('startBtn').onclick = () => send('record_start');
+document.getElementById('stopBtn').onclick = () => send('record_stop');
+document.getElementById('resetBtn').onclick = () => send('reset');
+tick();
+</script>
+</body>
+</html>
+

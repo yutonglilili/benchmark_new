@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lift2 Monitor</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #070a0d; color: #e8edf2; font-family: system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #26313b; background: #151b21; }
+  h1 { margin: 0 12px 0 0; font-size: 18px; white-space: nowrap; }
+  button { border: 1px solid #3a4652; border-radius: 8px; background: #242d36; color: #e8edf2; padding: 8px 12px; font-weight: 650; cursor: pointer; }
+  button.active { background: #15558f; border-color: #60a5fa; color: #fff; }
+  .status { margin-left: auto; color: #aeb9c4; font-size: 13px; white-space: nowrap; }
+  main { min-width: 0; min-height: 0; display: grid; place-items: center; background: #020407; }
+  img { width: 100%; height: 100%; object-fit: contain; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lift2 Monitor</h1>
+  <button data-view="teleop" class="active">Quest Third Views</button>
+  <button data-view="saved">Head + Wrist Cameras</button>
+  <button data-view="all">All 5 Views</button>
+  <div id="status" class="status">Waiting for frames...</div>
+</header>
+<main><img id="frame" alt="Lift2 observation"></main>
+<script>
+const img = document.getElementById('frame');
+const statusEl = document.getElementById('status');
+const buttons = Array.from(document.querySelectorAll('[data-view]'));
+let view = 'teleop';
+let frameCount = 0;
+let lastFpsTs = performance.now();
+let timer = null;
+let requestInFlight = false;
+
+function setView(next) {
+  view = next;
+  buttons.forEach(button => button.classList.toggle('active', button.dataset.view === view));
+  requestFrame();
+}
+function requestFrame() {
+  if (requestInFlight) return;
+  requestInFlight = true;
+  img.src = `/frame.jpg?view=${encodeURIComponent(view)}&t=${Date.now()}`;
+}
+img.onload = () => { requestInFlight = false; frameCount += 1; };
+img.onerror = () => { requestInFlight = false; statusEl.textContent = `No frame yet: ${view}`; };
+buttons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+timer = setInterval(requestFrame, 33);
+setInterval(() => {
+  const now = performance.now();
+  const fps = Math.round(frameCount / Math.max(0.001, (now - lastFpsTs) / 1000));
+  statusEl.textContent = `${view} | ${fps} fps`;
+  frameCount = 0;
+  lastFpsTs = now;
+}, 1000);
+requestFrame();
+</script>
+</body>
+</html>
