@@ -258,7 +258,6 @@ class Lift2TeleopMapper:
             self.quest_anchor = {"left": None, "right": None}
         left_state = quest.controllers.get("left")
         right_state = quest.controllers.get("right")
-        self._handle_quest_commands(left_state, right_state)
         self._apply_quest_base(action, left_state, right_state)
         self._apply_relative_quest_arm(action, "left", left_state, reserve_primary=True, reserve_secondary=True)
         self._apply_relative_quest_arm(action, "right", right_state, reserve_primary=True, reserve_secondary=True)
@@ -376,7 +375,6 @@ class Lift2TeleopMapper:
             self.quest_anchor = {"left": None, "right": None}
         left_state = quest.controllers.get("left")
         right_state = quest.controllers.get("right")
-        self._handle_quest_commands(left_state, right_state)
         self._apply_quest_base(action, left_state, right_state)
         self._apply_absolute_quest_arm("left", left_state, reserve_primary=True, reserve_secondary=True)
         self._apply_absolute_quest_arm("right", right_state, reserve_primary=True, reserve_secondary=True)
@@ -476,14 +474,9 @@ class Lift2TeleopMapper:
                 action[:, self.term_slices[term_name]] = 1.0 if self.gripper_closed[arm] else 0.0
 
     def _handle_quest_commands(self, left_state, right_state):
-        # Quest buttons: X = hold fine base mode, Y = reset, A = start recording, B = save recording.
-        if left_state is not None and self.edge.rising("quest_left_secondary_y_reset", left_state.secondary):
-            self.input_state.request_reset()
-        if right_state is not None:
-            if self.edge.rising("quest_right_primary_a_start", right_state.primary):
-                self.input_state.request_start_recording()
-            if self.edge.rising("quest_right_secondary_b_save", right_state.secondary):
-                self.input_state.request_stop_recording()
+        # Quest A/B/Y button commands are handled at websocket receive time so
+        # monitor status updates immediately instead of waiting for action mapping.
+        return
 
     @staticmethod
     def _deadzone(value: float) -> float:

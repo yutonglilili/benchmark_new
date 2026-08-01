@@ -122,8 +122,19 @@ class TeleopStreamServer:
         self._queue = []
         self._client_views = {}
         self._viewer_ws = set()
+        self._status_ws = set()
         self._last_activity = None
         self._last_quest_log = 0.0
+        self._quest_button_prev = {}
+        self._status_lock = threading.Lock()
+        self._status_id = 0
+        self._status = {
+            "phase": "idle",
+            "message": "Waiting for teleop events...",
+            "recording": False,
+            "samples": 0,
+            "timestamp": time.time(),
+        }
 
     def start(self):
         self._ws_thread = threading.Thread(target=self._run_ws, daemon=True)
@@ -152,6 +163,51 @@ class TeleopStreamServer:
             default_name=default_name,
             requested=requested,
         )
+
+    def set_status(self, message: str, *, phase: str = "info", **fields):
+        payload = {
+            "phase": str(phase),
+            "message": str(message),
+            "timestamp": time.time(),
+            **fields,
+        }
+        with self._status_lock:
+            self._status_id += 1
+            self._status.update(payload)
+            self._status["id"] = self._status_id
+
+    def _status_snapshot(self):
+        with self._status_lock:
+            payload = dict(self._status)
+            payload["id"] = self._status_id
+        payload["type"] = "status"
+        return payload
+
+    def status_callback(self, message: str, *, phase: str = "info", **fields):
+        self.set_status(message, phase=phase, **fields)
+
+    def _handle_quest_button_edges(self, websocket, data: dict):
+        controllers = data.get("controllers") or {}
+        left = controllers.get("left") or {}
+        right = controllers.get("right") or {}
+        current = {
+            "left_secondary": bool(left.get("secondary")),
+            "right_primary": bool(right.get("primary")),
+            "right_secondary": bool(right.get("secondary")),
+        }
+        previous = self._quest_button_prev.get(websocket, {})
+
+        if current["right_primary"] and not previous.get("right_primary", False):
+            self.input_state.request_start_recording()
+            self.set_status("A received: start recording requested", phase="recording", recording=True)
+        if current["right_secondary"] and not previous.get("right_secondary", False):
+            self.input_state.request_stop_recording()
+            self.set_status("B received: save recording requested", phase="saving", recording=False, save_progress=0.0)
+        if current["left_secondary"] and not previous.get("left_secondary", False):
+            self.input_state.request_reset()
+            self.set_status("Y received: reset requested", phase="reset", recording=False)
+
+        self._quest_button_prev[websocket] = current
 
     def _ssl_context(self):
         cert_path = os.path.join(self.web_dir, "cert.pem")
@@ -195,11 +251,24 @@ class TeleopStreamServer:
         return (query.get("role") or ["controller"])[0]
 
     async def _ws_handler(self, websocket):
+        role = self._websocket_role(websocket)
+        if role == "status":
+            self._status_ws.add(websocket)
+            try:
+                await websocket.send(json.dumps({"type": "status_connected"}))
+                await websocket.send(json.dumps(self._status_snapshot()))
+                print(f"[TeleopStream] Status monitor connected: {getattr(websocket, 'remote_address', '<unknown>')}")
+                await self._send_status(websocket)
+            finally:
+                self._status_ws.discard(websocket)
+            return
+
         self._connections.add(websocket)
         self._client_views[websocket] = "teleop"
-        if self._websocket_role(websocket) == "viewer":
+        if role == "viewer":
             self._viewer_ws.add(websocket)
             await websocket.send(json.dumps({"type": "viewer"}))
+            await websocket.send(json.dumps(self._status_snapshot()))
             print(f"[TeleopStream] Viewer connected: {getattr(websocket, 'remote_address', '<unknown>')}")
         else:
             await self._make_active(websocket)
@@ -213,6 +282,7 @@ class TeleopStreamServer:
             self._connections.discard(websocket)
             self._viewer_ws.discard(websocket)
             self._client_views.pop(websocket, None)
+            self._quest_button_prev.pop(websocket, None)
             if websocket is self._active_ws:
                 self._active_ws = None
                 self._last_activity = None
@@ -277,13 +347,16 @@ class TeleopStreamServer:
                 self.input_state.set_keys(data.get("keys", []), client_ts=data.get("timestamp"))
             elif msg_type == "quest_state":
                 self._log_quest_state(data)
+                self._handle_quest_button_edges(websocket, data)
                 self.input_state.update_quest(data, client_ts=data.get("timestamp"))
             elif msg_type == "reset":
                 self.input_state.request_reset()
             elif msg_type == "record_start":
                 self.input_state.request_start_recording()
+                self.set_status("Start recording requested from web button", phase="recording", recording=True)
             elif msg_type == "record_stop":
                 self.input_state.request_stop_recording()
+                self.set_status("Save recording requested from web button", phase="saving", recording=False, save_progress=0.0)
 
     def _log_quest_state(self, data):
         now = time.monotonic()
@@ -305,8 +378,22 @@ class TeleopStreamServer:
             )
         print(f"[TeleopStream] Quest state session={bool(data.get('session_active'))} " + " | ".join(parts))
 
+    async def _send_status(self, websocket):
+        last_status_id = -1
+        interval = 1.0 / max(1, self.target_send_fps)
+        while True:
+            status = self._status_snapshot()
+            if status.get("id", 0) != last_status_id:
+                try:
+                    await websocket.send(json.dumps(status))
+                    last_status_id = status.get("id", 0)
+                except Exception:
+                    break
+            await asyncio.sleep(interval)
+
     async def _send_frames(self, websocket):
         last_frame_ids = {}
+        last_status_id = -1
         interval = 1.0 / max(1, self.target_send_fps)
         while True:
             if (
@@ -317,12 +404,21 @@ class TeleopStreamServer:
                 await websocket.close()
                 break
 
-            view_name = self._client_views.get(websocket, "teleop")
-            frame_bytes, frame_id, selected_name = self.frame_buffer.get(view_name)
-            if frame_bytes is not None and frame_id != last_frame_ids.get(selected_name, -1):
+            if websocket not in self._viewer_ws:
+                view_name = self._client_views.get(websocket, "teleop")
+                frame_bytes, frame_id, selected_name = self.frame_buffer.get(view_name)
+                if frame_bytes is not None and frame_id != last_frame_ids.get(selected_name, -1):
+                    try:
+                        await websocket.send(frame_bytes)
+                        last_frame_ids[selected_name] = frame_id
+                    except Exception:
+                        break
+
+            status = self._status_snapshot()
+            if status.get("id", 0) != last_status_id:
                 try:
-                    await websocket.send(frame_bytes)
-                    last_frame_ids[selected_name] = frame_id
+                    await websocket.send(json.dumps(status))
+                    last_status_id = status.get("id", 0)
                 except Exception:
                     break
 
@@ -336,7 +432,12 @@ class TeleopStreamServer:
             await asyncio.sleep(interval)
 
     def _run_http(self):
-        handler = functools.partial(_SilentHTTPHandler, directory=self.web_dir, frame_buffer=self.frame_buffer)
+        handler = functools.partial(
+            _SilentHTTPHandler,
+            directory=self.web_dir,
+            frame_buffer=self.frame_buffer,
+            status_getter=self._status_snapshot,
+        )
         httpd = http.server.HTTPServer((self.host, self.http_port), handler)
         ssl_context = self._ssl_context()
         if ssl_context is not None:
@@ -349,12 +450,22 @@ class TeleopStreamServer:
 
 
 class _SilentHTTPHandler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, frame_buffer=None, **kwargs):
+    def __init__(self, *args, frame_buffer=None, status_getter=None, **kwargs):
         self.frame_buffer = frame_buffer
+        self.status_getter = status_getter
         super().__init__(*args, **kwargs)
 
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/status.json":
+            status = self.status_getter() if self.status_getter is not None else {"type": "status", "phase": "idle"}
+            data = json.dumps(status, default=str).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/frame.jpg":
             query = parse_qs(parsed.query)
             view = (query.get("view") or ["teleop"])[0]

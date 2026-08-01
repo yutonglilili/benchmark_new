@@ -18,15 +18,21 @@ class VideoWriter:
     Memory is bounded by the encoder's lookahead, not by video length.
     """
 
-    def __init__(self, video_path: str, fps: int):
+    def __init__(self, video_path: str, fps: int, *, crf: int = 23, preset: str = "ultrafast", threads: int = 1):
         """Initialize video writer.
 
         Args:
             video_path: Path to output video file
             fps: Frames per second
+            crf: H.264 constant-rate-factor quality. Lower is better/larger.
+            preset: x264 preset.
+            threads: ffmpeg encoder threads.
         """
         self.video_path = video_path
         self.fps = fps
+        self.crf = int(crf)
+        self.preset = str(preset)
+        self.threads = int(threads)
         self._writer = None
         atexit.register(self.release)
 
@@ -45,9 +51,9 @@ class VideoWriter:
                 pixelformat="yuv420p",
                 macro_block_size=2,
                 ffmpeg_params=[
-                    "-preset", "ultrafast",
-                    "-threads", "1",
-                    "-crf", "23",
+                    "-preset", self.preset,
+                    "-threads", str(self.threads),
+                    "-crf", str(self.crf),
                     "-movflags", "+faststart",
                 ],
             )

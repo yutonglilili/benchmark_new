@@ -85,8 +85,8 @@ _LIFT2_HEAD_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
 
 _LEFT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{LEFT_WRIST_CAMERA_PARENT}/left_wrist_camera",
-    height=720,
-    width=1280,
+    height=480,
+    width=640,
     data_types=["rgb"],
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
@@ -101,8 +101,8 @@ _LEFT_WRIST_CAMERA = TiledCameraCfg(
 
 _RIGHT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{RIGHT_WRIST_CAMERA_PARENT}/right_wrist_camera",
-    height=720,
-    width=1280,
+    height=480,
+    width=640,
     data_types=["rgb"],
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
@@ -117,8 +117,8 @@ _RIGHT_WRIST_CAMERA = TiledCameraCfg(
 
 _HEAD_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{HEAD_CAMERA_PARENT}/head_camera",
-    height=720,
-    width=1280,
+    height=480,
+    width=640,
     data_types=["rgb"],
     debug_vis=False,
     spawn=_LIFT2_HEAD_CAMERA_SPAWN,

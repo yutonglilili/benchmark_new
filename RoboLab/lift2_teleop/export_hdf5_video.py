@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 from pathlib import Path
 
 import h5py
 import numpy as np
+
+try:
+    import cv2
+except ModuleNotFoundError:
+    cv2 = None
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -17,6 +23,10 @@ if str(PROJECT_ROOT) not in sys.path:
 from robolab.core.utils.video_utils import VideoWriter  # noqa: E402
 
 PREFERRED_IMAGE_KEYS = (
+    "viewport_jpg",
+    "teleop_jpg",
+    "saved_jpg",
+    "all_jpg",
     "viewport_rgb",
     "teleop_rgb",
     "saved_rgb",
@@ -45,7 +55,17 @@ def _dataset_summary(group):
     return "\n".join(lines)
 
 
+def _is_jpeg_dataset(dataset: h5py.Dataset) -> bool:
+    encoding = str(dataset.attrs.get("image_encoding", "")).lower()
+    if encoding in ("jpg", "jpeg"):
+        return True
+    vlen_base = h5py.check_dtype(vlen=dataset.dtype)
+    return vlen_base == np.dtype("uint8") and len(dataset.shape) == 1
+
+
 def _looks_like_image_dataset(dataset: h5py.Dataset) -> bool:
+    if _is_jpeg_dataset(dataset):
+        return True
     shape = dataset.shape
     if dataset.dtype != np.uint8 or shape[-1] not in (3, 4):
         return False
@@ -56,6 +76,23 @@ def _looks_like_image_dataset(dataset: h5py.Dataset) -> bool:
         _, _, height, width, _ = shape
         return height >= 16 and width >= 16
     return False
+
+
+def _video_path_attrs(demo_group):
+    return sorted(key for key in demo_group.attrs.keys() if str(key).endswith("_video_path"))
+
+
+def _resolve_sidecar_video(demo_group, image_key: str):
+    attrs = _video_path_attrs(demo_group)
+    if image_key != "auto":
+        attr_name = f"{image_key}_video_path"
+        if attr_name in demo_group.attrs:
+            return attr_name, str(demo_group.attrs[attr_name])
+        return None
+    if attrs:
+        attr_name = attrs[0]
+        return attr_name, str(demo_group.attrs[attr_name])
+    return None
 
 
 def _resolve_image_key(demo_group, image_key: str) -> str:
@@ -84,6 +121,17 @@ def _resolve_image_key(demo_group, image_key: str) -> str:
 
 def _iter_frames(dataset: h5py.Dataset, env_id: int):
     shape = dataset.shape
+    if _is_jpeg_dataset(dataset):
+        if cv2 is None:
+            raise RuntimeError("OpenCV is required to decode JPEG frames from HDF5.")
+        for idx in range(shape[0]):
+            encoded = np.asarray(dataset[idx], dtype=np.uint8)
+            frame_bgr = cv2.imdecode(encoded, cv2.IMREAD_COLOR)
+            if frame_bgr is None:
+                raise RuntimeError(f"Could not decode JPEG frame {idx} from dataset {dataset.name}")
+            yield cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        return
+
     for idx in range(shape[0]):
         frame = dataset[idx]
         if frame.ndim == 4:
@@ -106,6 +154,16 @@ def _export_one(hdf5_path: str, episode: int, image_key: str, output_video: str,
         if demo_name not in data:
             raise ValueError(f"{demo_name} not found. Available demos: {_demo_names(data)}")
         demo = data[demo_name]
+        sidecar = _resolve_sidecar_video(demo, image_key)
+        if sidecar is not None:
+            attr_name, rel_path = sidecar
+            source = rel_path if os.path.isabs(rel_path) else os.path.join(os.path.dirname(os.path.abspath(hdf5_path)), rel_path)
+            os.makedirs(os.path.dirname(os.path.abspath(output_video)), exist_ok=True)
+            if os.path.abspath(source) != os.path.abspath(output_video):
+                shutil.copy2(source, output_video)
+            print(f"[HDF5Video] copied H264 sidecar {demo_name}/{attr_name} -> {output_video}")
+            return
+
         resolved_key = _resolve_image_key(demo, image_key)
         dataset = demo[resolved_key]
         os.makedirs(os.path.dirname(os.path.abspath(output_video)), exist_ok=True)

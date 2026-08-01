@@ -51,9 +51,15 @@ parser.add_argument("--quest-max-pos-step", type=float, default=0.40, help="Max 
 parser.add_argument("--quest-max-rot-step", type=float, default=2.00, help="Max Quest pose-follow rotation command per env step, in radians.")
 parser.add_argument("--quest-pos-alpha", type=float, default=1.0, help="Quest pose-follow position smoothing alpha.")
 parser.add_argument("--quest-rot-alpha", type=float, default=0.9, help="Quest pose-follow rotation smoothing alpha.")
-parser.add_argument("--record-images", action="store_true", help="Store RGB frames in teleop_data.hdf5. This increases per-step overhead.")
-parser.add_argument("--record-image-view", choices=["saved", "teleop", "all", "all_views"], default="saved", help="Image view stored when --record-images is set. saved=head+wrist cameras, teleop=third-person, all=5-view mosaic, all_views=store all three datasets.")
-parser.add_argument("--record-image-every", type=int, default=2, help="Store one image frame every N env steps when --record-images is set. Default 2 is about 30 FPS with --teleop-decimation 2.")
+parser.add_argument("--record-images", action="store_true", help="Record camera frames. Default format streams H264 MP4 sidecar videos and stores paths in teleop_data.hdf5.")
+parser.add_argument("--record-image-view", choices=["ebench", "saved", "teleop", "all", "all_views"], default="ebench", help="Image view stored when --record-images is set. ebench=separate head/left/right camera videos, saved=head+wrist mosaic, teleop=third-person, all=5-view mosaic, all_views=store all groups.")
+parser.add_argument("--record-image-every", type=int, default=2, help="Record one image frame every N env steps. Default 2 is about 30 FPS with --teleop-decimation 2.")
+parser.add_argument("--record-image-format", choices=["h264", "mp4", "jpg", "jpeg", "rgb"], default="h264", help="Image storage format for --record-images. h264 writes MP4 while recording; jpg/rgb store frames in HDF5.")
+parser.add_argument("--record-image-quality", type=int, default=80, help="JPEG quality for --record-image-format jpg/jpeg, from 1 to 100.")
+parser.add_argument("--record-video-width", type=int, default=640, help="Recorded H264 video width for --record-image-format h264/mp4.")
+parser.add_argument("--record-video-height", type=int, default=480, help="Recorded H264 video height for --record-image-format h264/mp4.")
+parser.add_argument("--record-video-fps", type=int, default=30, help="Recorded H264 video FPS.")
+parser.add_argument("--record-video-crf", type=int, default=21, help="H264 CRF quality. 18-23 is typical; lower is larger/better.")
 parser.add_argument("--monitor", dest="monitor", action="store_true", default=True, help="Open a host browser monitor for selectable teleop/camera views.")
 parser.add_argument("--no-monitor", dest="monitor", action="store_false", help="Do not open the host browser monitor.")
 parser.add_argument("--video-preview", dest="video_preview", action="store_true", default=True, help="Show local OpenCV preview window for local keyboard control.")
@@ -73,6 +79,7 @@ args_cli.enable_cameras = True
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
+import isaaclab.utils.math as math_utils  # noqa: E402
 import robolab.constants  # noqa: E402
 from input_state import TeleopInputState  # noqa: E402
 from keyboard import Cv2KeyboardPoller, cv2_highgui_status  # noqa: E402
@@ -122,8 +129,25 @@ def _make_all_view(viewport, image):
     return cv2.vconcat([pad(top), pad(bottom)])
 
 
+_EBENCH_RECORD_CAMERA_NAMES = ("head_camera", "left_wrist_camera", "right_wrist_camera")
+_VIEWPORT_RECORD_CAMERA_NAMES = ("over_shoulder_left_camera", "egocentric_mirrored_camera")
+
+
+def _expand_record_views(views):
+    expanded = set(views or ("teleop", "saved", "all"))
+    if "ebench" in expanded:
+        expanded.remove("ebench")
+        expanded.update(_EBENCH_RECORD_CAMERA_NAMES)
+    if "all_views" in expanded:
+        expanded.remove("all_views")
+        expanded.update(("saved", "teleop", "all"))
+        expanded.update(_EBENCH_RECORD_CAMERA_NAMES)
+        expanded.update(_VIEWPORT_RECORD_CAMERA_NAMES)
+    return expanded
+
+
 def _collect_stream_frames(obs, views=None):
-    requested = set(views or ("teleop", "saved", "all"))
+    requested = _expand_record_views(views)
     if not requested:
         return {}
 
@@ -143,6 +167,23 @@ def _collect_stream_frames(obs, views=None):
         return image
 
     frames = {}
+
+    image_camera_requests = requested.intersection(_EBENCH_RECORD_CAMERA_NAMES)
+    if image_camera_requests:
+        image_data = get_image()
+        for name in image_camera_requests:
+            frame = image_data.get(name)
+            if frame is not None:
+                frames[name] = frame
+
+    viewport_camera_requests = requested.intersection(_VIEWPORT_RECORD_CAMERA_NAMES)
+    if viewport_camera_requests:
+        viewport_data = get_viewport()
+        for name in viewport_camera_requests:
+            frame = viewport_data.get(name)
+            if frame is not None:
+                frames[name] = frame
+
     if "teleop" in requested:
         viewport_data = get_viewport()
         teleop_frame = viewport_data.get("combined_image")
@@ -163,6 +204,47 @@ def _collect_stream_frames(obs, views=None):
 
 def _select_frame(obs):
     return _collect_stream_frames(obs, {"teleop"}).get("teleop")
+
+
+_LIFT2_FOLLOW_VIEWPORT_CAMERA_LOCAL_POSES = {
+    "over_shoulder_left_camera": ((-1.0, 1.0, 1.0), (0.8, 0.0, 0.0)),
+    "egocentric_mirrored_camera": ((1.4, 0.0, 1.5), (0.8, 0.0, 0.0)),
+}
+
+
+def _lift2_current_lift_height(robot, fallback: float = 0.46):
+    root_pos = torch.as_tensor(robot.data.root_pos_w)
+    joint_names = list(getattr(robot.data, "joint_names", ()) or ())
+    joint_pos = getattr(robot.data, "joint_pos", None)
+    if joint_pos is None or "joint4" not in joint_names:
+        return torch.full((root_pos.shape[0],), fallback, device=root_pos.device, dtype=root_pos.dtype)
+    return torch.as_tensor(joint_pos, device=root_pos.device, dtype=root_pos.dtype)[:, joint_names.index("joint4")]
+
+
+def _sync_follow_viewport_cameras(env):
+    try:
+        robot = env.scene["robot"]
+        sensors = env.scene.sensors
+        root_pos = torch.as_tensor(robot.data.root_pos_w)
+        root_quat = torch.as_tensor(robot.data.root_quat_w)
+        lift_height = _lift2_current_lift_height(robot)
+        num_envs = root_pos.shape[0]
+
+        for camera_name, (local_eye_base, local_target_base) in _LIFT2_FOLLOW_VIEWPORT_CAMERA_LOCAL_POSES.items():
+            camera = sensors.get(camera_name)
+            if camera is None:
+                continue
+            local_eye = torch.tensor(local_eye_base, device=root_pos.device, dtype=root_pos.dtype).repeat(num_envs, 1)
+            local_target = torch.tensor(local_target_base, device=root_pos.device, dtype=root_pos.dtype).repeat(num_envs, 1)
+            local_eye[:, 2] += lift_height
+            local_target[:, 2] += lift_height
+            eyes = root_pos + math_utils.quat_apply(root_quat, local_eye)
+            targets = root_pos + math_utils.quat_apply(root_quat, local_target)
+            camera.set_world_poses_from_view(eyes, targets)
+    except Exception as exc:
+        if not getattr(env, "_lift2_follow_camera_warned", False):
+            print(f"[Lift2Teleop] Could not sync follow cameras: {exc}")
+            setattr(env, "_lift2_follow_camera_warned", True)
 
 
 def _open_monitor_page(url: str):
@@ -217,6 +299,7 @@ def _create_teleop_env(task_env: str, input_state: TeleopInputState):
     )
     _disable_builtin_recorder(env)
     obs, _ = env.reset()
+    _sync_follow_viewport_cameras(env)
     mapper = Lift2TeleopMapper(
         env,
         env_cfg,
@@ -245,6 +328,7 @@ def _reset_task_state(env, mapper=None, recorder=None, *, reason: str = "reset")
     if recorder is not None:
         recorder.discard(f"{reason} without save")
     obs, _ = env.reset()
+    _sync_follow_viewport_cameras(env)
     input_state = getattr(mapper, "input_state", None)
     if input_state is not None:
         input_state.clear()
@@ -257,6 +341,7 @@ def _reset_task_state(env, mapper=None, recorder=None, *, reason: str = "reset")
         # with the reset state instead of stale teleop commands.
         for _ in range(3):
             hold_action = mapper.make_action()
+            _sync_follow_viewport_cameras(env)
             obs, _, _, _, _ = env.step(hold_action)
     return obs
 
@@ -361,7 +446,7 @@ def run_task_env(task_env: str, output_dir: str):
         scheme = "https" if os.path.exists(os.path.join(THIS_DIR, "web", "cert.pem")) else "http"
         print(f"[Lift2Teleop] Keyboard UI: {scheme}://{host_for_user}:{args_cli.http_port}/")
         print(f"[Lift2Teleop] Quest UI:    {scheme}://{host_for_user}:{args_cli.http_port}/quest.html")
-        _open_monitor_page(f"{scheme}://127.0.0.1:{args_cli.http_port}/monitor.html")
+        _open_monitor_page(f"{scheme}://127.0.0.1:{args_cli.http_port}/monitor.html?ws_port={args_cli.ws_port}")
 
     env, env_cfg, mapper, obs = _create_teleop_env(task_env, input_state)
     recorder = TeleopEpisodeRecorder(
@@ -369,12 +454,23 @@ def run_task_env(task_env: str, output_dir: str):
         record_images=args_cli.record_images,
         record_image_views=args_cli.record_image_view,
         record_image_every=args_cli.record_image_every,
+        record_image_format=args_cli.record_image_format,
+        record_image_quality=args_cli.record_image_quality,
+        record_video_width=args_cli.record_video_width,
+        record_video_height=args_cli.record_video_height,
+        record_video_fps=args_cli.record_video_fps,
+        record_video_crf=args_cli.record_video_crf,
+        status_callback=stream.status_callback if stream is not None else None,
     )
+    if stream is not None:
+        stream.set_status("Ready: A=start recording, B=save, Y=reset, hold X=fine base mode", phase="ready", recording=False, samples=0)
     _focus_isaac_viewport()
     try:
         print("[Lift2Teleop] Quest: A=start recording, B=save recording, Y=reset scene, hold X=fine base mode")
         print("[Lift2Teleop] Quest sticks: left=base XY, right horizontal=base yaw; triggers=arm pose follow, squeeze=gripper")
         step = 0
+        last_fine_mode = None
+        last_record_sample_report = 0
         while simulation_app.is_running():
             keyboard.poll()
             if input_state.is_pressed("esc"):
@@ -385,18 +481,46 @@ def run_task_env(task_env: str, output_dir: str):
             start_record, stop_record = input_state.consume_record_commands()
             if start_record:
                 recorder.start()
+                last_record_sample_report = 0
             if stop_record:
                 recorder.stop_and_save()
+                last_record_sample_report = 0
+
+            quest_state = input_state.quest_state()
+            fine_mode = bool(quest_state.controllers.get("left") and quest_state.controllers["left"].primary)
+            if stream is not None and fine_mode != last_fine_mode:
+                if fine_mode:
+                    stream.set_status("X held: fine base mode active", phase="control", recording=recorder.active, samples=recorder.sample_count)
+                elif last_fine_mode is not None:
+                    stream.set_status("X released: normal base mode", phase="control", recording=recorder.active, samples=recorder.sample_count)
+                last_fine_mode = fine_mode
 
             if input_state.consume_reset():
+                if stream is not None:
+                    stream.set_status("Y pressed: resetting scene and discarding unsaved samples", phase="reset", recording=False, samples=recorder.sample_count)
                 recorder.discard("full scene reset without save")
                 _close_env(env)
                 input_state.clear()
                 env, env_cfg, mapper, obs = _create_teleop_env(task_env, input_state)
                 _focus_isaac_viewport()
+                if stream is not None:
+                    stream.set_status("Scene reset complete; ready for teleop", phase="ready", recording=False, samples=0)
+                last_fine_mode = None
                 continue
 
             action = mapper.make_action()
+
+            # Record commands can arrive from the websocket thread between the
+            # top-of-loop poll and this action, so consume again before stepping.
+            start_record, stop_record = input_state.consume_record_commands()
+            if start_record:
+                recorder.start()
+                last_record_sample_report = 0
+            if stop_record:
+                recorder.stop_and_save()
+                last_record_sample_report = 0
+
+            _sync_follow_viewport_cameras(env)
             obs, _, term, trunc, _ = env.step(action)
             needed_views = set()
             if stream is not None:
@@ -408,6 +532,15 @@ def run_task_env(task_env: str, output_dir: str):
             stream_frames = _collect_stream_frames(obs, needed_views) if needed_views else {}
             frame = stream_frames.get("teleop")
             recorder.record_step(env, action, obs=obs, image=stream_frames)
+            if stream is not None and recorder.active and recorder.sample_count - last_record_sample_report >= 60:
+                stream.set_status(
+                    f"Recording {recorder.current_demo_name}: {recorder.sample_count} samples",
+                    phase="recording",
+                    recording=True,
+                    demo=recorder.current_demo_name,
+                    samples=recorder.sample_count,
+                )
+                last_record_sample_report = recorder.sample_count
             if stream is not None and stream_frames:
                 stream.update_frames(stream_frames, default_name="teleop")
             if args_cli.video_preview and highgui_available and frame is not None:

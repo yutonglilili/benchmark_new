@@ -49,7 +49,7 @@ Manual recording writes:
 output/lift2_teleop/<timestamp>/<task_env>/teleop_data.hdf5
 ```
 
-Each demo contains `actions`, robot joint/root/body state, and optional `viewport_rgb` if `--record-images` is set.
+Each demo contains `actions` plus robot joint/root/body state. With `--record-images`, camera frames default to EBench-style separate H264 MP4 sidecar files for `head_camera`, `left_wrist_camera`, and `right_wrist_camera` under `videos/`; the HDF5 demo stores the relative video path metadata. Use `--record-image-format rgb` only when raw RGB arrays are explicitly needed.
 
 ## Replay
 
@@ -65,4 +65,4 @@ python lift2_teleop/replay_teleop_data.py \
   --headless
 ```
 
-`--video-view saved` records the head and wrist camera mosaic, `teleop` records the two third-person views, and `all` records all five views.
+`--record-image-view ebench` records separate head/left-wrist/right-wrist videos. `saved` records the head and wrist camera mosaic, `teleop` records the two third-person views, and `all` records all five views. The default video settings are 640x480, 30 FPS, H264 CRF 21; tune them with `--record-video-width`, `--record-video-height`, `--record-video-fps`, and `--record-video-crf`.

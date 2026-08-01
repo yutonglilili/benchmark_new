@@ -179,8 +179,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
             local_target=camera_target,
             robot_pos=robot_pos,
             robot_rot=robot_rot,
-            height=720,
-            width=1280,
+            height=360,
+            width=640,
             focal_length=18.0,
         )
     ]
@@ -191,8 +191,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
         local_target=camera_target,
         robot_pos=robot_pos,
         robot_rot=robot_rot,
-        height=480,
-        width=864,
+        height=360,
+        width=640,
         focal_length=20.0,
     )
     image_cameras = [*LIFT2_LEFT_HEAD_RIGHT_CAMERAS]
