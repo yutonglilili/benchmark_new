@@ -530,6 +530,9 @@ function connect() {
     lastRtt = null;
     latencyText.textContent = 'RTT -- ms';
     updateConnectHint('');
+    try {
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest' }));
+    } catch (_) {}
     keepPageFocused();
     setConnectionUi();
   };
@@ -625,9 +628,9 @@ function initXRRenderer(gl) {
     hasFrame: gl.getUniformLocation(xrProgram, 'uHasFrame')
   };
 
-  // Head-locked 16:9 panel in eye/view space, two meters ahead.
-  const width = 2.6;
-  const height = width * 9.0 / 16.0;
+  // Head-locked 3-camera panel in eye/view space, two meters ahead.
+  const width = 3.4;
+  const height = width / 4.0;
   const y = 0.03;
   const z = -2.0;
   const verts = new Float32Array([

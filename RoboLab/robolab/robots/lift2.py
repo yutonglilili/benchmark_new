@@ -61,7 +61,7 @@ GRIPPER_OPEN = 0.04
 GRIPPER_CLOSE = 0.0
 LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "12.0"))
 LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "40.0"))
-LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "6.0"))
+LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "10.0"))
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
 LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
@@ -275,7 +275,7 @@ class Lift2BaseXYYawActionCfg(ActionTermCfg):
     wheel_axes_xy: tuple[tuple[float, float], ...] = LIFT2_WHEEL_AXES_XY
     wheel_joint_signs: tuple[float, float, float] = LIFT2_WHEEL_JOINT_SIGNS
     scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
-    max_wheel_speed: float = 12.0
+    max_wheel_speed: float = 24.0
     heading_stiffness: float = 12.0
     max_heading_correction: float = 1.5
 
@@ -599,15 +599,15 @@ def make_lift2_cfg(
                 joint_names_expr=LEFT_GRIPPER_JOINT_NAMES,
                 effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
                 velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
-                stiffness=450.0,
-                damping=45.0,
+                stiffness=1200.0,
+                damping=120.0,
             ),
             "right_gripper": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_GRIPPER_JOINT_NAMES,
                 effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
                 velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
-                stiffness=450.0,
-                damping=45.0,
+                stiffness=1200.0,
+                damping=120.0,
             ),
             "base_wheels": ImplicitActuatorCfg(
                 joint_names_expr=BASE_JOINT_NAMES,

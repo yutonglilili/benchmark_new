@@ -52,7 +52,7 @@ parser.add_argument("--quest-max-rot-step", type=float, default=2.00, help="Max 
 parser.add_argument("--quest-pos-alpha", type=float, default=1.0, help="Quest pose-follow position smoothing alpha.")
 parser.add_argument("--quest-rot-alpha", type=float, default=0.9, help="Quest pose-follow rotation smoothing alpha.")
 parser.add_argument("--record-images", action="store_true", help="Record camera frames. Default format streams H264 MP4 sidecar videos and stores paths in teleop_data.hdf5.")
-parser.add_argument("--record-image-view", choices=["ebench", "saved", "teleop", "all", "all_views"], default="ebench", help="Image view stored when --record-images is set. ebench=separate head/left/right camera videos, saved=head+wrist mosaic, teleop=third-person, all=5-view mosaic, all_views=store all groups.")
+parser.add_argument("--record-image-view", choices=["ebench", "saved", "teleop", "quest", "all", "all_views"], default="ebench", help="Image view stored when --record-images is set. ebench=separate head/left/right camera videos plus quest mosaic, quest=left wrist/head/right wrist mosaic, saved=head+wrist mosaic, teleop=third-person, all=5-view mosaic, all_views=store all groups.")
 parser.add_argument("--record-image-every", type=int, default=2, help="Record one image frame every N env steps. Default 2 is about 30 FPS with --teleop-decimation 2.")
 parser.add_argument("--record-image-format", choices=["h264", "mp4", "jpg", "jpeg", "rgb"], default="h264", help="Image storage format for --record-images. h264 writes MP4 while recording; jpg/rgb store frames in HDF5.")
 parser.add_argument("--record-image-quality", type=int, default=80, help="JPEG quality for --record-image-format jpg/jpeg, from 1 to 100.")
@@ -129,6 +129,17 @@ def _make_all_view(viewport, image):
     return cv2.vconcat([pad(top), pad(bottom)])
 
 
+def _make_quest_view(image):
+    return _hstack_to_height(
+        [
+            image.get("left_wrist_camera"),
+            image.get("head_camera"),
+            image.get("right_wrist_camera"),
+        ],
+        480,
+    )
+
+
 _EBENCH_RECORD_CAMERA_NAMES = ("head_camera", "left_wrist_camera", "right_wrist_camera")
 _VIEWPORT_RECORD_CAMERA_NAMES = ("over_shoulder_left_camera", "egocentric_mirrored_camera")
 
@@ -140,7 +151,7 @@ def _expand_record_views(views):
         expanded.update(_EBENCH_RECORD_CAMERA_NAMES)
     if "all_views" in expanded:
         expanded.remove("all_views")
-        expanded.update(("saved", "teleop", "all"))
+        expanded.update(("saved", "teleop", "quest", "all"))
         expanded.update(_EBENCH_RECORD_CAMERA_NAMES)
         expanded.update(_VIEWPORT_RECORD_CAMERA_NAMES)
     return expanded
@@ -195,6 +206,10 @@ def _collect_stream_frames(obs, views=None):
         saved_frame = get_image().get("combined_image")
         if saved_frame is not None:
             frames["saved"] = saved_frame
+    if "quest" in requested:
+        quest_frame = _make_quest_view(get_image())
+        if quest_frame is not None:
+            frames["quest"] = quest_frame
     if "all" in requested:
         all_frame = _make_all_view(get_viewport(), get_image())
         if all_frame is not None:
@@ -522,9 +537,10 @@ def run_task_env(task_env: str, output_dir: str):
 
             _sync_follow_viewport_cameras(env)
             obs, _, term, trunc, _ = env.step(action)
+            default_stream_view = "quest" if args_cli.quest else "teleop"
             needed_views = set()
             if stream is not None:
-                needed_views.update(stream.requested_frame_names(default_name="teleop"))
+                needed_views.update(stream.requested_frame_names(default_name=default_stream_view))
             if args_cli.video_preview and highgui_available:
                 needed_views.add("teleop")
             if recorder.should_record_image_this_step():
@@ -542,7 +558,7 @@ def run_task_env(task_env: str, output_dir: str):
                 )
                 last_record_sample_report = recorder.sample_count
             if stream is not None and stream_frames:
-                stream.update_frames(stream_frames, default_name="teleop")
+                stream.update_frames(stream_frames, default_name=default_stream_view)
             if args_cli.video_preview and highgui_available and frame is not None:
                 cv2.imshow("Lift2 Teleop", cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
             if torch.as_tensor(term).any() or torch.as_tensor(trunc).any():

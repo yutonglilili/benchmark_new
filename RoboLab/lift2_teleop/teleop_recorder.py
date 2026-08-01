@@ -201,7 +201,7 @@ class TeleopEpisodeRecorder:
         rgb = np.asarray(frame, dtype=np.uint8)
         if self.record_image_format == "h264":
             writer = self._video_writer(name)
-            writer.write(self._resize_video_frame(rgb))
+            writer.write(self._resize_video_frame(name, rgb))
             return
         if self.record_image_format == "rgb":
             self._buffers[f"{name}_rgb"].append(rgb)
@@ -212,11 +212,16 @@ class TeleopEpisodeRecorder:
             raise RuntimeError(f"Failed to JPEG-encode image view {name!r}")
         self._buffers[f"{name}_jpg"].append(np.asarray(encoded, dtype=np.uint8).reshape(-1))
 
-    def _resize_video_frame(self, rgb: np.ndarray) -> np.ndarray:
-        target_size = (self.record_video_width, self.record_video_height)
-        if rgb.shape[1] == self.record_video_width and rgb.shape[0] == self.record_video_height:
+    def _video_frame_size(self, name: str) -> tuple[int, int]:
+        if name == "quest":
+            return self.record_video_width * 3, self.record_video_height
+        return self.record_video_width, self.record_video_height
+
+    def _resize_video_frame(self, name: str, rgb: np.ndarray) -> np.ndarray:
+        width, height = self._video_frame_size(name)
+        if rgb.shape[1] == width and rgb.shape[0] == height:
             return rgb
-        return cv2.resize(rgb, target_size, interpolation=cv2.INTER_AREA)
+        return cv2.resize(rgb, (width, height), interpolation=cv2.INTER_AREA)
 
     def _video_writer(self, name: str) -> VideoWriter:
         name = str(name)
@@ -311,11 +316,12 @@ class TeleopEpisodeRecorder:
 
 def _normalize_image_views(views):
     aliases = {
-        "ebench": ("head_camera", "left_wrist_camera", "right_wrist_camera"),
+        "ebench": ("head_camera", "left_wrist_camera", "right_wrist_camera", "quest"),
         "all_views": (
             "head_camera",
             "left_wrist_camera",
             "right_wrist_camera",
+            "quest",
             "over_shoulder_left_camera",
             "egocentric_mirrored_camera",
             "saved",
