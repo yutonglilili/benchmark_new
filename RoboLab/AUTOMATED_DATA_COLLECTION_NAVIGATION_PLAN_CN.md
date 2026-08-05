@@ -27,7 +27,7 @@ go_home(),
 
 目标是形成一条稳定的数据采集流水线：
 
-1. 对完整房屋场景离线生成二维可通行地图。
+1. 在每次执行导航 skill 时，基于当前仿真环境生成二维可通行地图。
 2. 在每个 episode 运行时从仿真中读取任务目标物体位置。
 3. 根据目标位置、障碍物、机器人底盘尺寸和机械臂可达空间，自动选择合适停靠位姿。
 4. 使用经典最短路径算法规划到停靠点的路径。
@@ -40,12 +40,12 @@ go_home(),
 仓库中和本方案直接相关的现有模块如下：
 
 - `robolab/core/task/skills.py`
-  - 定义 `SkillStep`、`grasp`、`place`、`move_base`、`move_base_to`、`delta_base` 等技能描述。
-  - `move_base_to` 已存在，但当前 runner 尚未支持。
+  - 定义 `SkillStep`、`grasp`、`place`、`move_base`、`delta_base`、`navigate_to_object`、`navigate_to_pose` 等技能描述。
+  - `move_base_to` 语义和 `navigate_to_object` 重合，已删除；低层调试仍保留 open-loop 的 `move_base` / `delta_base`。
 
 - `examples/run_abs_ik_pick_place.py`
   - 当前 `skill_plan` 执行入口。
-  - `_execute_base_skill(...)` 对 `move_base_to` 直接报错：它需要导航 planner，目前只支持 open-loop `move_base` 和 `delta_base`。
+  - `_execute_base_skill(...)` 已识别 `navigate_to_object` / `navigate_to_pose`。
   - `_read_object_pos_w(env, name)` 已能从 `env.scene[name].data.root_pos_w` 获取目标物体世界坐标。
   - grasp/place 的 waypoint 逻辑已经可以复用。
 
@@ -158,15 +158,15 @@ task.py
 
 Skill API
   robolab.core.task.skills
-  新增/扩展 navigate_to_object、navigate_to_pose、move_base_to
+  新增/扩展 navigate_to_object、navigate_to_pose
 
 Navigation Runtime
-  运行时读取目标 pose、当前机器人 pose、地图 cache
+  运行时读取目标 pose、当前机器人 pose，并基于当前仿真状态构建/更新地图
   选择停靠点，规划路径，执行底盘控制
 
 Navigation Map
-  离线或首次运行时从 USD 生成 occupancy grid
-  保存为 npz/json/png，按 scene usd hash 缓存
+  阶段性验收时可从 USD 离线生成 occupancy grid
+  最终 nav skill 内部应从当前仿真环境生成 runtime occupancy grid
 
 Data Collection Runner
   批量运行 task
@@ -243,11 +243,10 @@ def grid_to_world_xy(cell) -> tuple[float, float]:
 用户提出的规则是：“整个房屋里资产在 1.5 米以下有体积的就是障碍物”。建议细化为：
 
 - 对每个 mesh / rigid body / static xform 取世界或 scene-local bbox。
-- 若 bbox 与 `[floor_z + z_epsilon, floor_z + 1.5]` 有交集，且其 XY 投影面积大于阈值，则认为它贡献障碍物。
-- 对墙、柜子、桌子、沙发、茶几、岛台、电器、门框等都纳入障碍。
-- 对目标可操作物体本身需要特殊处理：
-  - 苹果、杯子、盘子这类小物体不应作为全局导航障碍物膨胀到堵路。
-  - 但它们可作为 dock target，保留其 bbox 用于停靠点采样。
+- 只要 bbox 与 `[floor_z + z_epsilon, floor_z + 1.5]` 有交集，就认为它贡献障碍物；不再因为物体小而剔除。
+- 对墙、柜子、桌子、沙发、茶几、岛台、电器、门框、苹果、盘子、杯子等都纳入障碍投影。
+- 小物体如果放在桌子上，它的 XY 投影会自然和桌子重合；这不会引入额外语义特判。
+- 真正被忽略的应主要是高度不在截断范围内的资产，例如吊灯、吊柜上方部分，此外还有地面、相机、材质、机器人自身等非场景障碍元素。
 
 推荐区分三类资产：
 
@@ -259,14 +258,10 @@ support_surfaces:
   桌子、茶几、台面、柜台；既是障碍物，也是目标可达性参考面
 
 manipulation_objects:
-  苹果、盘子、碗、杯子等任务物体；不进入全局障碍膨胀，运行时参与目标定位和碰撞余量
+  苹果、盘子、碗、杯子等任务物体；进入障碍投影，也保留 bbox 供停靠点采样
 ```
 
-第一版可以简单些：通过 bbox 尺寸和名称黑白名单过滤，例如：
-
-- XY 最大尺寸小于 `0.25m` 且高度小于 `0.35m` 的物体默认不作为导航障碍。
-- 明确把 `apple`、`banana`、`plate`、`bowl` 等任务小物体排除出全局障碍。
-- 桌子、茶几、柜子等保留为障碍。
+第一版不再按 bbox 尺寸或名称把任务小物体排除出全局障碍。`min_xy_area` 只用于跳过退化 mesh 面片，不用于把整个资产判定为非障碍。
 
 ### 6.3 Occupancy Grid 生成
 
@@ -452,7 +447,9 @@ w_stability = 0.4
 
 ### 8.3 动态障碍
 
-第一版可以假设房屋静态，目标小物体不会影响导航。后续如果有被推开的椅子、掉落物体等动态障碍，可以加入运行时局部更新：
+最终 `navigate_to_object` 每次执行时应先基于当前仿真环境重建一次全局 runtime map，因此已经被抓起、放下、随机化或移动过的物体都应反映到本次导航地图中。离线 USD 地图只用于阶段性验收，不应作为数据采集时的唯一地图来源。
+
+导航执行过程中如果又出现被推开的椅子、掉落物体、任务物体移动到新位置等动态变化，可以再加入运行时局部更新：
 
 - 每 N step 从 `WorldState.get_bbox(...)` 查询可移动大物体。
 - 在局部窗口内更新 occupancy。
@@ -461,6 +458,8 @@ w_stability = 0.4
 ## 9. 路径执行控制
 
 Lift2 底盘 action 已经是 `base_xyyaw`，输入为机器人 base frame 下的 `(vx, vy, wz)`。因此导航 controller 可以做成一个简单的 waypoint follower。
+
+这里的 waypoint follower 不是新的路径规划器，也不是新的高层 skill。它是路径执行控制器：A* 输出的是一串世界坐标 waypoint，waypoint follower 在每个仿真 step 读取机器人当前 `(x, y, yaw)`，计算“下一个 waypoint 在机器人坐标系下在哪里”，再输出一帧 `base_xyyaw=(vx, vy, wz)` 速度命令。它负责把离散路径真实执行成仿真里的底盘运动。
 
 ### 9.1 控制逻辑
 
@@ -521,7 +520,7 @@ if replan 次数 > 2:
 
 ```python
 def navigate_to_object(
-    target: str,
+    object: str,
     *,
     purpose: str,
     arm: str | None = None,
@@ -536,7 +535,7 @@ def navigate_to_object(
         base=True,
         arm=arm,
         success=success,
-        target=target,
+        object=object,
         purpose=purpose,
         distance_range=distance_range,
         preferred_distance=preferred_distance,
@@ -559,14 +558,6 @@ def navigate_to_pose(
         **params,
     )
 ```
-
-同时可以让已有 `move_base_to(target=...)` 作为兼容 alias：
-
-```python
-move_base_to("apple", purpose="pick", arm="left")
-```
-
-但从语义清晰度看，更推荐 `navigate_to_object(...)`。
 
 `validate_skill_plan(...)` 需要把 `"navigate_to_object"`、`"navigate_to_pose"` 加入 `base_skills`。
 
@@ -597,7 +588,7 @@ PNP_OFFSET_GROUPS = {
 
 skill_plan = [
     navigate_to_object(
-        target="apple",
+        "apple",
         purpose="pick",
         arm="left",
         preferred_distance=0.65,
@@ -609,7 +600,7 @@ skill_plan = [
         grasp_hint="top",
     ),
     navigate_to_object(
-        target="plate",
+        "plate",
         purpose="place",
         arm="left",
         preferred_distance=0.70,
@@ -663,9 +654,9 @@ if step.name == "navigate_to_object":
 
 ## 13. 自动化数据采集流程
 
-完整采集脚本建议分三步：
+完整采集脚本建议分两类：正式采集时直接运行 task；地图脚本只作为阶段性验收或 debug 工具。
 
-### 13.1 预处理地图
+### 13.1 地图单元验收，可选
 
 ```bash
 python scripts/build_navigation_maps.py \
@@ -683,6 +674,8 @@ assets/navigation_maps/
   my_house_<hash>.json
   my_house_<hash>_debug.png
 ```
+
+这一步用于肉眼检查 USD 初始地图是否合理。正式执行 `navigate_to_object` 时，不应该依赖这份初始地图作为唯一事实来源，而应在 skill 内根据当前仿真环境重新生成 runtime map。
 
 ### 13.2 批量执行任务
 
@@ -881,7 +874,6 @@ python scripts/inspect_navigation_map.py \
   - 原始障碍。
   - 膨胀后障碍。
   - 可通行区域。
-  - 被忽略的小型操作物体。
   - 地图原点、分辨率和边界。
 
 建议脚本：
@@ -911,7 +903,7 @@ output/navigation_debug/maps/
 1. 墙、桌子、柜子、茶几、厨房岛台等是否确实变成障碍。
 2. 房间内部、门口、走廊是否保留出可通行区域。
 3. 膨胀后的障碍是否过厚，是否把本来能通过的门全部堵住。
-4. 苹果、盘子、杯子等小型任务物体是否没有把地图堵死。
+4. 苹果、盘子、杯子等小型任务物体是否保留在 `_objects.json` 中，并在地图上自然投影到所在桌面/台面附近。
 5. 坐标范围是否和 USD 场景一致，没有整体平移或旋转错误。
 
 通过标准：
@@ -924,51 +916,93 @@ output/navigation_debug/maps/
 
 目标：只验证 dock pose 是否合理，暂时不规划路径、不移动机器人。
 
-计划新增能力：
+当前已落地能力：
 
 - 输入已有地图、目标物体名称和目标物体位姿。
-- 围绕目标物体做圆环采样，生成候选 `(x, y, yaw)`。
+- 围绕目标物体或目标 bbox 做确定性采样，生成候选 `(x, y, yaw)`。
 - 根据 inflated occupancy grid 过滤碰撞候选。
-- 根据目标到 base 的距离、左右手偏好、朝向目标、clearance 进行打分。
+- 根据目标表面到 base 的距离、障碍物 clearance、当前机器人位置进行打分。
 - 导出候选点可视化和排序结果。
 
-建议脚本：
+入口脚本：
 
 ```bash
-python scripts/inspect_navigation_docking.py \
+python scripts/compute_navigation_dock.py \
   --map output/navigation_debug/maps/goat_1_<hash>.npz \
-  --scene assets/lyt_scenes/goat_1.usda \
-  --target apple \
-  --purpose pick \
-  --arm left \
-  --output-dir output/navigation_debug/docking
+  --target-x 1.25 \
+  --target-y 2.10 \
+  --target-z 0.82 \
+  --target-label apple \
+  --image output/navigation_debug/docking/apple_dock.png \
+  --output output/navigation_debug/docking/apple_dock.json
 ```
 
 为了避免这一阶段必须启动完整仿真，脚本建议支持两种目标输入：
 
 ```bash
-# 从 USD / scene metadata 尝试读取目标位姿
---target apple
+# 方式 A：从仿真或 task.py 中已知目标位置时，直接传 scene-local 坐标。
+python scripts/compute_navigation_dock.py \
+  --map output/navigation_debug/maps/goat_1_<hash>.npz \
+  --target-x 1.25 \
+  --target-y 2.10 \
+  --target-z 0.82 \
+  --target-label apple
 
-# 或手动指定目标位置，方便快速验收
---target-xyz 1.25 2.10 0.82
+# 方式 B：从阶段 1 的 _objects.json 里按名字或路径关键词匹配目标资产。
+python scripts/compute_navigation_dock.py \
+  --map output/navigation_debug/maps/goat_1_<hash>.npz \
+  --objects output/navigation_debug/maps/goat_1_<hash>_objects.json \
+  --target-query model_closestool_1
+
+# 方式 C：如果知道目标 bbox，可以直接传 bbox。脚本会绕 bbox 外侧采样。
+python scripts/compute_navigation_dock.py \
+  --map output/navigation_debug/maps/goat_1_<hash>.npz \
+  --target-lower 2.35 -2.35 0.08 \
+  --target-upper 2.73 -1.69 0.73 \
+  --target-label toilet
 ```
 
 验收产物：
 
 ```text
-output/navigation_debug/docking/
-  apple_pick_left_candidates.png
-  apple_pick_left_candidates.json
-  apple_pick_left_selected.json
+<map_stem>_dock.png
+<map_stem>_dock.json
 ```
 
-可视化图中建议标注：
+如果没有显式指定 `--image` 和 `--output`，产物会默认写在地图文件旁边。
+
+主要参数含义：
+
+- `--stand-off-min` / `--stand-off-max`
+  - base 到目标表面允许的最近/最远距离，单位米。
+  - 默认 `0.45m ~ 0.95m`，表示机械臂大致能操作且底盘不会贴到目标。
+
+- `--preferred-stand-off`
+  - 最偏好的目标表面距离，默认 `0.70m`。
+  - 评分会优先选择接近该距离的候选点。
+
+- `--angular-samples`
+  - 围绕目标采样多少个方向，默认 `72`，约每 5 度一个方向。
+
+- `--radial-samples`
+  - 每个方向在 `stand-off-min/max` 之间采样多少个距离，默认 `6`。
+
+- `--min-clearance`
+  - 候选点在 inflated map 上额外要求的最小 clearance，默认 `0.0`。
+  - 因为阶段 1 已经按机器人半径和安全边距膨胀障碍，所以这里默认不再强行加额外距离。
+
+- `--start-x` / `--start-y`
+  - 当前机器人 scene-local 位置。提供后，评分会在合理候选中稍微偏向离机器人更近的点。
+
+- `--target-radius`
+  - 目标没有 bbox 时可指定一个圆形半径，脚本会把停靠距离理解为“离目标圆表面”的距离。
+
+可视化图中标注：
 
 - 红点：目标物体。
 - 灰/黑：障碍和膨胀障碍。
 - 绿色：有效候选停靠点。
-- 橙色：被拒绝候选点。
+- 橙色框：目标 bbox，如果提供了 bbox 或从 `_objects.json` 匹配到了 bbox。
 - 蓝色箭头：最终选择的停靠位姿与朝向。
 
 你需要检查：
@@ -982,45 +1016,157 @@ output/navigation_debug/docking/
 通过标准：
 
 - 对 pick 目标和 place 目标分别抽查，最终 dock pose 看起来可操作。
-- 候选点拒绝原因可解释，例如 `occupied`、`too_far`、`wrong_arm_side`、`low_clearance`。
+- `_dock.json` 中能看到 `best.xy`、`best.yaw`、`best.stand_off`、`best.clearance` 和候选点排序。
 - 没有有效 dock pose 时能输出清楚的失败原因，而不是静默失败。
 
 ### 阶段 3：根据地图、起点和停靠点规划路径
 
 目标：只验证全局路径是否合理，暂时不执行底盘控制、不接 skill。
 
-计划新增能力：
+当前已新增能力：
 
 - 输入地图、机器人起点和阶段 2 选出的 dock pose。
+- 如果不显式输入机器人起点，默认从 scene USD 中的透明 `lift2_mount_bbox` / `lift2_mount` 等 mount 标记读取起点。
 - 使用 A* 在 inflated grid 上规划最短路径。
 - 对路径做 shortcut / waypoint 压缩。
 - 导出路径可视化和路径 JSON。
+- 如果起点或终点落在 inflated obstacle 上，默认会在指定距离内吸附到最近可通行格；如果关闭吸附，则直接失败。
+- 无法连通时明确报 `NO_PATH_TO_DOCK` 或 `NO_PATH_TO_GOAL`。
 
-建议脚本：
+当前脚本：
 
 ```bash
-python scripts/inspect_navigation_path.py \
-  --map output/navigation_debug/maps/goat_1_<hash>.npz \
-  --start-xyyaw 0.0 0.0 0.0 \
-  --goal-json output/navigation_debug/docking/apple_pick_left_selected.json \
-  --output-dir output/navigation_debug/paths
+python -B scripts/compute_navigation_path.py \
+  --map output/navigation_debug/maps/goat_1_5f8ea2462e.npz \
+  --dock output/navigation_debug/maps/goat_1_5f8ea2462e_apple_dock.json \
+  --output output/navigation_debug/maps/goat_1_5f8ea2462e_mount_to_apple_path.json \
+  --image output/navigation_debug/maps/goat_1_5f8ea2462e_mount_to_apple_path.png
+```
+
+也可以不经过 dock JSON，直接指定目标点：
+
+```bash
+python -B scripts/compute_navigation_path.py \
+  --map output/navigation_debug/maps/goat_1_5f8ea2462e.npz \
+  --goal-x 4.6359 \
+  --goal-y 3.9079 \
+  --goal-yaw -1.4835
+```
+
+如果想覆盖默认起点，也可以手动输入当前机器人位姿：
+
+```bash
+python -B scripts/compute_navigation_path.py \
+  --map output/navigation_debug/maps/goat_1_5f8ea2462e.npz \
+  --dock output/navigation_debug/maps/goat_1_5f8ea2462e_apple_dock.json \
+  --start-x 0.0 \
+  --start-y 0.0 \
+  --start-yaw 0.0
+```
+
+注意：文件名里的 `5f8ea2462e` 是当前默认建图配置生成的实际 hash；如果你改了建图参数，应该用 `output/navigation_debug/maps/` 下新生成的真实文件名，不要把 `<hash>` 这种占位符原样复制到 bash。
+
+脚本输入：
+
+```text
+--map:
+  阶段 1 生成的 .npz occupancy grid。
+
+--dock:
+  阶段 2 生成的 _dock.json，脚本读取其中 best.xy 作为路径终点，读取 best.yaw 作为最终朝向。
+
+--scene:
+  可选。用于读取默认 mount 起点的 scene USD。默认从 .npz 的 metadata.scene 读取，所以通常不用传。
+
+--mount-name:
+  可选。指定透明 mount prim 名字。默认按 `lift2_mount`、`lift2_mount_bbox`、`arx_lift2_mount`、`mobile_dual_arm_mount`、`robot_mount` 的优先级查找。
+
+--start-x / --start-y:
+  当前机器人底盘在 scene-local 坐标系下的位置。可选；如果不传，默认使用 scene USD 中透明 mount 标记的位置。
+
+--start-yaw:
+  可选。手动输入时写入 JSON；默认 mount 起点时，如果不传，则使用 mount 朝向叠加 Lift2 注册里同样的 +90 度 yaw 修正。A* 本身暂时只规划平面位置。
+
+--goal-x / --goal-y / --goal-yaw:
+  不使用 --dock 时的直接目标位姿输入。
+
+--no-diagonal:
+  使用 4 邻接规划。默认是 8 邻接，更短也更自然。
+
+--allow-corner-cutting:
+  允许对角线从两个障碍角之间穿过。默认不允许，这样更保守。
+
+--no-snap:
+  起点或终点不在可通行 inflated grid 上时直接失败。默认会尝试吸附到最近可通行格。
+
+--max-snap-distance:
+  起点/终点最大吸附距离，默认 1.0 m。
+
+--no-simplify:
+  不做 waypoint 压缩，直接输出完整 grid path。
 ```
 
 验收产物：
 
 ```text
-output/navigation_debug/paths/
-  apple_pick_left_path.png
-  apple_pick_left_path.json
+output/navigation_debug/maps/goat_1_5f8ea2462e_mount_to_apple_path.png
+output/navigation_debug/maps/goat_1_5f8ea2462e_mount_to_apple_path.json
 ```
 
-可视化图中建议标注：
+可视化图中标注：
 
-- 蓝色：起点。
-- 黄色：目标 dock pose。
-- 青色：原始 A* cell path。
-- 紫色：压缩后的 waypoint path。
+- 绿色：起点。
+- 红色：目标 dock pose。
+- 橙色：原始 A* cell path。
+- 蓝色：压缩后的 waypoint path。
 - 灰/黑：障碍和膨胀障碍。
+
+path JSON 中关键字段：
+
+```text
+path.start_xy:
+  原始输入起点。
+
+path.goal_xy:
+  dock best.xy 或直接输入的 goal。
+
+path.start_cell / path.goal_cell:
+  A* 实际使用的 grid cell。如果发生 snap，这两个 cell 可能对应吸附后的可通行格。
+
+path.snapped_start / path.snapped_goal:
+  起点或终点是否发生过吸附。
+
+path.cells:
+  原始 A* grid cell path。
+
+path.path_xy:
+  原始 A* path 对应的世界坐标点。
+
+path.waypoints_xy:
+  line-of-sight 压缩后的 waypoint，后续阶段 4 的 waypoint follower 会优先使用它。
+
+path.length / path.cost:
+  路径长度和 A* 代价，目前二者都以米为单位。
+
+path.planning_time_s:
+  本次路径规划耗时。
+```
+
+实测示例：
+
+```text
+目标：/root/kitchen/apple_01/mesh
+dock：best_xy=(4.636, 3.908), yaw=-85.0 deg
+默认起点：从 /root/lift2_mount_bbox 读取，start=(-0.236, 0.435), yaw=90.0 deg
+路径：cells=131, waypoints=5, length=7.266 m
+```
+
+与上下阶段的衔接：
+
+1. 阶段 1 输出 `goat_1_5f8ea2462e.npz` 和 `goat_1_5f8ea2462e_objects.json`。
+2. 阶段 2 读取同一个 `.npz` 和 `_objects.json`，按 `--target-query apple` 生成 `goat_1_5f8ea2462e_apple_dock.json`。
+3. 阶段 3 读取同一个 `.npz` 和 `_apple_dock.json`，默认从 scene mount 读取起点，生成 `_mount_to_apple_path.json` 和 `_mount_to_apple_path.png`。
+4. 阶段 4 会读取 `_mount_to_apple_path.json` 中的 `waypoints_xy`，用底盘控制器逐点跟踪，最后用 dock 的 `goal_yaw` 对齐目标。
 
 你需要检查：
 
@@ -1033,51 +1179,115 @@ output/navigation_debug/paths/
 通过标准：
 
 - 至少在一个跨房间任务中，路径从起点连到 dock pose 且不穿障碍。
-- path JSON 中包含原始 cell path、压缩 waypoint、长度、规划耗时和失败原因。
+- path JSON 中包含原始 cell path、压缩 waypoint、长度和规划耗时。
+- 失败时 CLI 能在终端输出 `NO_PATH_TO_DOCK` / `NO_PATH_TO_GOAL` 和具体原因。
 - debug PNG 可以直接看出路径好坏。
 
 ### 阶段 4：添加导航 skill
 
 目标：前三阶段都验收通过后，才把能力接入 `task.py` 的 `skill_plan`。
 
-计划新增能力：
+当前已新增能力：
 
 - 在 `robolab/core/task/skills.py` 中新增 `navigate_to_object(...)` / `navigate_to_pose(...)`。
 - 在 skill plan validator 中允许这些 base skill。
-- 在 runner 中识别导航 skill。
-- 运行时读取目标位置，复用阶段 1-3 的地图、停靠点和路径规划能力。
+- 在 `examples/run_abs_ik_pick_place.py` runner 中识别导航 skill。
+- 运行时读取目标位置，复用阶段 1-3 已验收过的地图构建、停靠点和路径规划能力。
 - 用 waypoint follower 把 path 转成 Lift2 `base_xyyaw` 命令。
 - 导航结束后继续执行已有 `grasp(...)` / `place(...)`。
+- 每个导航 skill 会保存 dock、path、trace 三类 debug 文件。
 
-建议 task 写法：
+最终 nav skill 应该包含的完整流程：
+
+1. 基于当前仿真环境构建 runtime occupancy grid，而不是只读取最原始 USD 转出来的静态地图。
+2. 根据 nav skill 中给出的目标资产名，从当前仿真环境读取目标物体的实时位置/AABB。
+3. 用 runtime map 和目标位置计算停靠位姿。
+4. 用 runtime map、当前机器人 pose 和停靠位姿计算移动轨迹。
+5. 用 waypoint follower 在仿真里发送 `base_xyyaw`，让机器人真实移动到停靠位姿。
+6. 保存本次 skill 的 map、dock、path、trace，方便失败后检查。
+
+当前原型限制：
+
+- 当前先接入 scripted `examples/run_abs_ik_pick_place.py` runner；如果后面新增专门的数据采集 runner，可以复用同一套 helper。
+- `navigate_to_object` 默认使用 runtime map builder：每次执行 skill 时从当前 live USD stage 和 `WorldState` scene entities 构建 occupancy grid，并保存本次 map snapshot。
+- `navigate_to_object` 优先从 `env.scene[name]` / `WorldState` 读取目标实时 bbox；如果目标只是 USD 内部 prim 而不是 scene entity，则从本次 runtime records 中按同一个资产名解析，不要求 task.py 额外传 `query`。
+- 阶段 1 的 USD 离线地图仍保留为单元验收和 debug fallback；显式传 `map_source="offline"` 或 `map_path=...` 时才使用。
+- 当前是一次性全局规划和 waypoint 跟踪，暂时没有动态重规划和局部避障。
+
+task 写法：
+
+```python
+from robolab.core.task.skills import grasp, go_home, navigate_to_object, place
+
+skill_plan = [
+    navigate_to_object(
+        "apple",
+        purpose="pick",
+        arm="left",
+    ),
+    grasp(object="apple", arm="left", pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"]),
+    navigate_to_object("plate_large", purpose="place", arm="left"),
+    place(object="apple", target="plate_large", arm="left", pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"]),
+    go_home(),
+]
+```
+
+如果你已经直接知道一个 dock pose，也可以绕过停靠点采样，只做路径规划和跟踪：
 
 ```python
 skill_plan = [
-    navigate_to_object("apple", purpose="pick", arm="left"),
-    grasp(object="apple", arm="left", pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"]),
-    navigate_to_object("plate", purpose="place", arm="left"),
-    place(object="apple", target="plate", arm="left", pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"]),
-    go_home(),
+    navigate_to_pose((4.636, 3.908, -1.484)),
 ]
+```
+
+导航 skill 常用参数：
+
+```text
+object:
+  `navigate_to_object("apple", ...)` 的第一个参数就是目标资产名，语义应和 `grasp(object="apple")` / `place(target="plate")` 保持一致。
+
+map_source:
+  默认是 "runtime"，即每次执行 nav skill 时从当前仿真环境构建地图。离线 .npz 只作为 debug fallback 或阶段性验收输入。
+
+stand_off_min / stand_off_max / preferred_stand_off:
+  阶段 2 停靠点采样距离。
+
+linear_speed / angular_speed:
+  waypoint follower 的底盘速度上限。默认沿用 runner 的 --base-linear-speed 和 --base-angular-speed。
+
+waypoint_tolerance:
+  中间 waypoint 到达半径，默认 0.12 m。
+
+final_xy_tolerance / final_yaw_tolerance_deg:
+  终点位置和朝向容差，默认 0.08 m / 8 deg。
+
+max_steps:
+  可选。覆盖根据路径长度自动估算的导航步数上限。
 ```
 
 验收产物：
 
 ```text
-output/run_mobile_manipulation/<timestamp>/<task>/
-  run_0.hdf5
+output/<当前 runner 输出目录>/
   *_robot_states.csv
-  navigation_trace_run0_env0.json
   navigation_debug/
-    skill0_map_path.png
-    skill0_docking.json
-    skill0_path.json
+    0_navigate_to_object_apple_map.npz
+    0_navigate_to_object_apple_map.json
+    0_navigate_to_object_apple_map.png
+    0_navigate_to_object_apple_objects.json
+    0_navigate_to_object_apple_dock.json
+    0_navigate_to_object_apple_dock.png
+    0_navigate_to_object_apple_path.json
+    0_navigate_to_object_apple_path.png
+    0_navigate_to_object_apple_trace.json
 ```
+
+如果 `num_envs > 1`，文件名会在目标名前加 env 前缀，例如 `0_navigate_to_object_env0_apple_map.png`、`0_navigate_to_object_env1_apple_path.json`。
 
 通过标准：
 
 - `navigate_to_object` 能把机器人移动到阶段 2 选出的 dock pose 附近。
-- 导航 trace 中记录目标、dock pose、path、最终误差、replan 次数和失败原因。
+- 导航 trace 中记录目标、dock pose/path 文件、执行步数、最终位置误差和朝向误差。
 - pick/place 仍走现有 skill，不在导航阶段改动 manipulator skill 逻辑。
 - 如果导航失败，episode 能以结构化原因结束，不污染成功轨迹数据。
 
@@ -1127,11 +1337,17 @@ robolab/core/navigation/docking.py
 robolab/core/navigation/planner.py
   A* 和路径后处理
 
+robolab/core/navigation/start_pose.py
+  从 scene USD 里的透明 Lift2 mount 标记读取默认机器人起点
+
 robolab/core/navigation/controller.py
   waypoint follower，输出 base_xyyaw
 
+robolab/core/navigation/runtime_map.py
+  从当前仿真环境构建 runtime occupancy grid，并解析 USD 内部目标资产
+
 robolab/core/navigation/runtime.py
-  对 runner 暴露 run_to_object / run_to_pose
+  后续可选：把 runner 内部的 run_to_object / run_to_pose helper 抽成独立 runtime API
 
 scripts/build_navigation_maps.py
   离线建图 CLI
@@ -1139,10 +1355,10 @@ scripts/build_navigation_maps.py
 scripts/inspect_navigation_map.py
   地图检查 CLI，读取 npz/json 并重新导出带图例的可视化图
 
-scripts/inspect_navigation_docking.py
+scripts/compute_navigation_dock.py
   停靠点检查 CLI，输入地图和目标物体/目标坐标，输出候选点与最终 dock pose
 
-scripts/inspect_navigation_path.py
+scripts/compute_navigation_path.py
   路径检查 CLI，输入地图、起点和 dock pose，输出 A* path 与压缩 waypoint
 
 examples/run_mobile_manipulation_skill_plan.py

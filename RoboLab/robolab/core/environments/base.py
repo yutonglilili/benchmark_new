@@ -176,8 +176,8 @@ class RobolabDefaultEnvCfg(ManagerBasedRLEnvCfg):
             "gpu_heap_capacity": gpu_buffer_capacity,
             "gpu_collision_stack_size": gpu_buffer_capacity,
             "enable_ccd": True,
-            "contact_offset": 0.02,
-            "rest_offset": 0.01,
+            "contact_offset": 0.005,
+            "rest_offset": 0.0,
             "num_position_iterations": 32,        # IsaacLab 2.2
             "num_velocity_iterations": 1,         # IsaacLab 2.2
             "max_position_iteration_count": 32,   # IsaacLab 2.3

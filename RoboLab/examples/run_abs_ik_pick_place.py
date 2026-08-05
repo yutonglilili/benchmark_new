@@ -2,10 +2,13 @@
 
 import argparse
 import csv
+import json
+import math
 import os
 import re
 import sys
 import traceback
+from pathlib import Path
 
 import cv2  # Must import before isaaclab. Do not remove.
 import torch
@@ -31,13 +34,13 @@ parser.add_argument(
     "--arm", choices=("default", "left", "right"), default="default",
     help="Pick-place arm; default uses the robot profile default arm.",
 )
-parser.add_argument("--hold-steps", "--hold_steps", type=int, default=120)
+parser.add_argument("--hold-steps", "--hold_steps", type=int, default=60)
 parser.add_argument("--arrive-hold-steps", "--arrive_hold_steps", type=int, default=15)
 parser.add_argument("--position-tolerance", "--position_tolerance", type=float, default=0.015)
 parser.add_argument("--rotation-tolerance-deg", "--rotation_tolerance_deg", type=float, default=8.0)
 parser.add_argument("--gripper-steps", "--gripper_steps", type=int, default=15)
-parser.add_argument("--base-linear-speed", type=float, default=0.25, help="Default base translation speed in m/s.")
-parser.add_argument("--base-angular-speed", type=float, default=0.5, help="Default base turn speed in rad/s.")
+parser.add_argument("--base-linear-speed", type=float, default=2.0, help="Default base translation speed in m/s.")
+parser.add_argument("--base-angular-speed", type=float, default=2.0, help="Default base turn speed in rad/s.")
 parser.add_argument(
     "--allow-success-termination",
     action="store_true",
@@ -73,6 +76,35 @@ import robolab.constants  # noqa: E402
 from robolab.constants import PACKAGE_DIR, get_timestamp, set_output_dir  # noqa: E402
 from robolab.core.environments.factory import get_envs  # noqa: E402
 from robolab.core.environments.runtime import create_env, end_episode  # noqa: E402
+from robolab.core.navigation.controller import (  # noqa: E402
+    WaypointFollowerConfig,
+    WaypointFollowerState,
+    compute_waypoint_command,
+    estimate_navigation_steps,
+)
+from robolab.core.navigation.docking import (  # noqa: E402
+    DockingConfig,
+    DockingTarget,
+    find_docking_pose,
+    render_docking_debug,
+    target_from_object_records,
+    target_from_xy,
+    write_docking_result,
+)
+from robolab.core.navigation.map_builder import save_records  # noqa: E402
+from robolab.core.navigation.occupancy_grid import OccupancyGrid  # noqa: E402
+from robolab.core.navigation.planner import (  # noqa: E402
+    PathPlanningConfig,
+    plan_grid_path,
+    render_path_debug,
+    write_path_result,
+)
+from robolab.core.navigation.runtime_map import (  # noqa: E402
+    build_runtime_navigation_map,
+    record_to_json,
+    runtime_config_from_step,
+    target_record_from_runtime_records,
+)
 from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa: E402
 from robolab.core.task.skills import resolve_pnp_offsets  # noqa: E402
 from robolab.core.utils.video_utils import VideoWriter  # noqa: E402
@@ -313,6 +345,51 @@ def _pose_str(label, pos, quat):
     )
 
 
+FOLLOW_VIEWPORT_CAMERA_OFFSETS = {
+    "over_shoulder_left_camera": {
+        "pos": (-1.0, 1.0, 1.4),
+        "rot": (-0.4298415398789776, -0.2690999535584375, 0.45733926228740435, 0.7305219125801284),
+    },
+    "egocentric_mirrored_camera": {
+        "pos": (1.4, 0.0, 1.9),
+        "rot": (0.6943480198872284, 0.1337192105820445, 0.1337192105820445, 0.6943480198872284),
+    },
+}
+
+
+def _log_start(kind, label, detail=""):
+    suffix = f" | {detail}" if detail else ""
+    print(f"\n=== START {kind}: {label}{suffix} ===")
+
+
+def _log_done(kind, label, ok, detail=""):
+    status = "SKIP" if ok is None else ("OK" if ok else "FAIL")
+    suffix = f" | {detail}" if detail else ""
+    print(f"=== {status} {kind}: {label}{suffix} ===")
+
+
+def _update_follow_viewport_cameras(env):
+    sensors = getattr(env.scene, "sensors", {})
+    if not sensors:
+        return
+    robot = env.scene["robot"]
+    env_ids = torch.arange(env.num_envs, dtype=torch.long, device=env.device)
+    for camera_name, offset in FOLLOW_VIEWPORT_CAMERA_OFFSETS.items():
+        camera = sensors.get(camera_name) if hasattr(sensors, "get") else None
+        if camera is None or not hasattr(camera, "set_world_poses"):
+            continue
+        pos_b = torch.tensor(offset["pos"], dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+        quat_b = torch.tensor(offset["rot"], dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+        pos_w = robot.data.root_pos_w[:, :3] + math_utils.quat_apply(robot.data.root_quat_w, pos_b)
+        quat_w = math_utils.quat_mul(robot.data.root_quat_w, quat_b)
+        camera.set_world_poses(positions=pos_w, orientations=quat_w, env_ids=env_ids, convention="opengl")
+
+
+def _step_env(env, action):
+    _update_follow_viewport_cameras(env)
+    return env.step(action)
+
+
 def _make_video_writers(env, env_cfg, instruction, save_videos, video_mode):
     stem = re.sub(r"[^\w\s]", "", instruction).replace(" ", "_")
     fps = 1 / (env_cfg.sim.render_interval * env_cfg.sim.dt) if env_cfg is not None else 15
@@ -364,10 +441,114 @@ def _read_object_pos_w(env, name):
     try:
         obj = env.scene[name]
     except KeyError as error:
-        raise KeyError(f"Object '{name}' not in env.scene; available: {_scene_entity_names(env)}") from error
+        prim_path = _object_prim_path(env, name)
+        if prim_path is None:
+            raise KeyError(
+                f"Object '{name}' not in env.scene and no object_prim_paths entry was provided; "
+                f"available scene entities: {_scene_entity_names(env)}"
+            ) from error
+        return _read_live_prim_centroid_w(env, name, prim_path)
     if not hasattr(obj, "data") or not hasattr(obj.data, "root_pos_w"):
-        raise TypeError(f"Scene entity '{name}' does not expose data.root_pos_w")
+        prim_path = _object_prim_path(env, name)
+        if prim_path is None:
+            raise TypeError(
+                f"Scene entity '{name}' does not expose data.root_pos_w and no object_prim_paths entry was provided"
+            )
+        return _read_live_prim_centroid_w(env, name, prim_path)
     return obj.data.root_pos_w[:, :3].detach().clone()
+
+
+def _object_prim_path(env, name):
+    mapping = getattr(getattr(env, "cfg", None), "object_prim_paths", {}) or {}
+    return mapping.get(name)
+
+
+def _read_live_prim_centroid_w(env, object_name, prim_path):
+    ranges = _read_live_prim_aligned_ranges_w(env, object_name, prim_path)
+    positions = []
+    for range3d in ranges:
+        if range3d.IsEmpty():
+            raise KeyError(f"Live USD prim for {object_name!r} has an empty bound: {prim_path}")
+        lower = range3d.GetMin()
+        upper = range3d.GetMax()
+        positions.append(
+            (
+                (float(lower[0]) + float(upper[0])) * 0.5,
+                (float(lower[1]) + float(upper[1])) * 0.5,
+                (float(lower[2]) + float(upper[2])) * 0.5,
+            )
+        )
+    return torch.tensor(positions, dtype=torch.float32, device=env.device)
+
+
+def _read_live_prim_aligned_ranges_w(env, object_name, prim_path):
+    try:
+        import omni.usd
+        from pxr import Usd, UsdGeom
+    except ModuleNotFoundError as error:
+        raise KeyError(f"pxr/omni unavailable while resolving live USD prim for {object_name!r}") from error
+
+    stage = omni.usd.get_context().get_stage()
+    if stage is None:
+        raise KeyError("No live USD stage.")
+    cache = UsdGeom.BBoxCache(
+        Usd.TimeCode.Default(),
+        includedPurposes=[UsdGeom.Tokens.default_, UsdGeom.Tokens.render, UsdGeom.Tokens.proxy],
+    )
+    ranges = []
+    for env_id in range(env.num_envs):
+        prim = _find_live_prim_by_path(stage, prim_path, env_id)
+        if prim is None:
+            raise KeyError(f"No live USD prim for {object_name!r} at {prim_path!r} for env_id={env_id}")
+        bound = cache.ComputeWorldBound(prim)
+        ranges.append(bound.ComputeAlignedRange())
+    return ranges
+
+
+def _find_live_prim_by_path(stage, prim_path, env_id):
+    for candidate in _live_prim_path_candidates(stage, prim_path, env_id):
+        prim = stage.GetPrimAtPath(candidate)
+        if prim.IsValid() and prim.IsActive():
+            return prim
+    return None
+
+
+def _live_prim_path_candidates(stage, prim_path, env_id):
+    raw = str(prim_path)
+    yield raw
+    env_prefix = _find_live_env_prefix(stage, env_id)
+    if env_prefix is None:
+        return
+    suffix = raw
+    if suffix.startswith("{ENV_REGEX_NS}"):
+        suffix = suffix[len("{ENV_REGEX_NS}"):]
+    if suffix.startswith("/World/envs/env_"):
+        parts = suffix.split("/scene", 1)
+        if len(parts) == 2:
+            suffix = "/scene" + parts[1]
+    if suffix.startswith("/root/") or suffix == "/root":
+        yield env_prefix + "/scene" + suffix
+    if suffix.startswith("/root/"):
+        suffix = suffix[len("/root"):]
+    if suffix == "/root":
+        suffix = ""
+    if suffix.startswith("/scene/") or suffix == "/scene":
+        yield env_prefix + suffix
+    else:
+        yield env_prefix + "/scene" + suffix
+        yield env_prefix + suffix
+
+
+def _find_live_env_prefix(stage, env_id):
+    expected = f"/World/envs/env_{int(env_id)}"
+    if stage.GetPrimAtPath(expected).IsValid():
+        return expected
+    token = f"/env_{int(env_id)}"
+    for prim in stage.Traverse():
+        path = str(prim.GetPath())
+        if token in path:
+            return path[: path.index(token) + len(token)]
+    return None
 
 
 def _set_target(action, robot, arm_slice, gripper_slice, pos_w, quat_w, gripper_cmd):
@@ -399,7 +580,7 @@ def _run_waypoint(
 
     reached_once, hold_count, executed_steps = False, 0, 0
     for step in tqdm(range(max_steps), desc=name):
-        obs, _, terminated, truncated, _ = env.step(action)
+        obs, _, terminated, truncated, _ = _step_env(env, action)
         _write_robot_state(env, locals().get("label", locals().get("name", "step")))
         executed_steps = step + 1
         _write_video_frames(obs, video_ctx, env.num_envs)
@@ -484,6 +665,17 @@ def _arm_contexts(env, schema, term_slices, tcp_offset):
     return contexts
 
 
+def _home_tcp_pose_w(env, context, tcp_offset):
+    robot = env.scene["robot"]
+    control_pos_w, control_quat_w = math_utils.combine_frame_transforms(
+        robot.data.root_pos_w[:, :3],
+        robot.data.root_quat_w,
+        context["home_pos_b"],
+        context["home_quat_b"],
+    )
+    return _control_to_tcp(control_pos_w, control_quat_w, tcp_offset)
+
+
 def _target_position(env, params, default_offset=(0.0, 0.0, 0.0)):
     position = params.get("position")
     if position is not None:
@@ -517,7 +709,7 @@ def _pnp_tcp_quat_w(env, schema, params, context):
     )
     return math_utils.quat_mul(env.scene["robot"].data.root_quat_w, quat_b)
 
-def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps):
+def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps, tcp_offset):
     params = step.params
     quat = context["tcp_quat_w"]
     pnp_offsets = None
@@ -534,6 +726,7 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
 
         def at(offset):
             return object_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+        home_pos, home_quat = _home_tcp_pose_w(env, context, tcp_offset)
 
         return [
             ("pre_grasp", at(pnp_offsets.pre_grasp), quat, 0.0, hold_steps, True),
@@ -541,6 +734,7 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
             ("grasp", at(pnp_offsets.grasp), quat, 0.0, hold_steps, True),
             ("close_gripper", at(pnp_offsets.grasp), quat, 1.0, gripper_steps, False),
             ("post_grasp", at(pnp_offsets.post_grasp), quat, 1.0, hold_steps, True),
+            ("return_home", home_pos, home_quat, 1.0, hold_steps, True),
         ]
 
     if step.name == "place":
@@ -551,12 +745,14 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
 
         def at(offset):
             return target_pos + torch.tensor(offset, dtype=torch.float32, device=env.device).repeat(env.num_envs, 1)
+        home_pos, home_quat = _home_tcp_pose_w(env, context, tcp_offset)
 
         return [
             ("pre_place", at(pnp_offsets.pre_place), quat, grip, hold_steps, True),
             ("place", at(pnp_offsets.place), quat, grip, hold_steps, True),
             ("open_release", at(pnp_offsets.place), quat, 0.0, gripper_steps, False),
             ("post_place", at(pnp_offsets.post_place), quat, 0.0, hold_steps, True),
+            ("return_home", home_pos, home_quat, 0.0, hold_steps, True),
         ]
 
     if step.name == "move_arm_to":
@@ -631,13 +827,18 @@ def _run_multi_arm_waypoint(
         )
 
     hold_count = 0
+    reached_once = False
+    executed_steps = 0
+    ended_early = False
     for step_index in tqdm(range(max_steps), desc=label):
-        obs, _, terminated, truncated, _ = env.step(action)
+        obs, _, terminated, truncated, _ = _step_env(env, action)
         _write_robot_state(env, locals().get("label", locals().get("name", "step")))
         _write_video_frames(obs, video_ctx, env.num_envs)
         _show_camera(obs, headless)
+        executed_steps = step_index + 1
         if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
-            print(f"  WARNING {label}: environment ended at step {step_index + 1}.")
+            print(f"  WARNING {label}: environment ended at step {executed_steps}.")
+            ended_early = True
             break
         if not adaptive:
             continue
@@ -656,15 +857,36 @@ def _run_multi_arm_waypoint(
                 ((pos_error <= position_tolerance) & (rot_error <= rot_tolerance)).all()
             )
         if all_arrived:
+            if not reached_once:
+                print(f"  reached TCP target at step {executed_steps}")
+            reached_once = True
             hold_count += 1
             if hold_count >= arrive_hold_steps:
                 break
         else:
             hold_count = 0
 
+    phase_ok = (not adaptive or reached_once) and not ended_early
+    error_parts = []
     for arm, target in targets.items():
+        actual_pos_w, actual_quat_w = _controlled_pose_w(robot, contexts[arm]["term"])
+        actual_tcp_pos_w, actual_tcp_quat_w = _control_to_tcp(
+            actual_pos_w, actual_quat_w, tcp_offset
+        )
+        pos_error = torch.linalg.vector_norm(actual_tcp_pos_w - target["pos_w"], dim=-1)
+        rot_error = math_utils.quat_error_magnitude(actual_tcp_quat_w, target["quat_w"])
+        if target["adaptive"]:
+            arm_ok = bool(((pos_error <= position_tolerance) & (rot_error <= rot_tolerance)).all())
+            phase_ok &= arm_ok
+            error_parts.append(
+                f"{arm}:pos={pos_error.max().item() * 1000:.1f}mm "
+                f"rot={torch.rad2deg(rot_error).max().item():.2f}deg"
+            )
+        else:
+            error_parts.append(f"{arm}:gripper={target['gripper']:.1f}")
         contexts[arm]["tcp_pos_w"] = target["pos_w"].detach().clone()
         contexts[arm]["tcp_quat_w"] = target["quat_w"].detach().clone()
+    _log_done("TCP", label, phase_ok, f"steps={executed_steps}/{max_steps}; " + "; ".join(error_parts))
     return obs
 
 
@@ -684,7 +906,7 @@ def _execute_arm_steps(
         contexts[arm]["tcp_quat_w"] = tcp_quat_w.detach().clone()
 
     phase_lists = {
-        arm: _arm_skill_phases(env, schema, step, arm, contexts[arm], hold_steps, gripper_steps)
+        arm: _arm_skill_phases(env, schema, step, arm, contexts[arm], hold_steps, gripper_steps, tcp_offset)
         for arm, step in arm_steps.items()
     }
     for arm, step in arm_steps.items():
@@ -707,7 +929,7 @@ def _execute_arm_steps(
                 "adaptive": adaptive,
             }
         phase_label = f"{label}[{', '.join(phase_names)}]"
-        print(f"[Skill] {phase_label}")
+        _log_start("TCP", phase_label)
         obs = _run_multi_arm_waypoint(
             env, env.scene["robot"], contexts, action, obs, phase_label, targets,
             video_ctx, headless, tcp_offset, arrive_hold_steps,
@@ -745,9 +967,7 @@ def _execute_go_home(
             "adaptive": bool(step.params.get("adaptive", True)),
         }
 
-    print(
-        f"[Skill] {label}: arms={tuple(arms)}; base and lift commands remain unchanged"
-    )
+    _log_start("TCP", label, f"return arms={tuple(arms)} to home pose; base/lift unchanged")
     return _run_multi_arm_waypoint(
         env, robot, contexts, action, obs, label, targets, video_ctx,
         headless, tcp_offset, arrive_hold_steps, position_tolerance,
@@ -814,19 +1034,24 @@ def _run_base_direction(
     )[:, :2]
     active = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
 
-    print(
-        f"[Skill] {label}: direction={direction} amount={amount:.3f} "
+    _log_start(
+        "BASE",
+        label,
+        f"direction={direction} amount={amount:.3f}m/rad "
         f"xyyaw=({command[0]:+.3f},{command[1]:+.3f},{command[2]:+.3f}) "
-        f"estimated_steps={estimated_steps}"
+        f"estimated_steps={estimated_steps}",
     )
+    ended_early = False
+    progress = torch.zeros(env.num_envs, dtype=torch.float32, device=env.device)
     with tqdm(total=estimated_steps, desc=label) as pbar:
         for _ in range(max_steps):
-            obs, _, terminated, truncated, _ = env.step(action)
+            obs, _, terminated, truncated, _ = _step_env(env, action)
             _write_robot_state(env, label)
             _write_video_frames(obs, video_ctx, env.num_envs)
             _show_camera(obs, headless)
             if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
                 print(f"  WARNING {label}: environment ended during base motion.")
+                ended_early = True
                 break
 
             if direction.startswith("turn_"):
@@ -861,19 +1086,507 @@ def _run_base_direction(
             f"reach {amount:.3f} within {max_steps} steps."
         )
     action[:, base_slice] = 0.0
-    obs, _, _, _, _ = env.step(action)
+    obs, _, _, _, _ = _step_env(env, action)
     _write_robot_state(env, f"{label}:stop")
+    _log_done(
+        "BASE",
+        label,
+        (not active.any()) and not ended_early,
+        f"progress={progress.min().item():.3f}/{amount:.3f}",
+    )
+    return obs
+
+
+def _scene_usd_path_from_env_cfg(env_cfg):
+    scene_asset = getattr(getattr(env_cfg.scene, "scene", None), "spawn", None)
+    usd_path = getattr(scene_asset, "usd_path", None)
+    if usd_path is None:
+        return None
+    return str(usd_path)
+
+
+def _resolve_navigation_map_paths(env_cfg, step):
+    map_path = step.params.get("map_path") or step.params.get("map")
+    objects_path = step.params.get("objects_path") or step.params.get("objects")
+    if map_path is None:
+        scene_path = step.params.get("scene") or _scene_usd_path_from_env_cfg(env_cfg)
+        if scene_path is None:
+            raise ValueError("Navigation requires map_path=... when the env cfg has no scene USD path.")
+        map_path = _latest_navigation_map_for_scene(
+            scene_path,
+            step.params.get("map_dir", "output/navigation_debug/maps"),
+        )
+    map_path = Path(map_path)
+    if objects_path is None:
+        candidate = map_path.with_name(f"{map_path.stem}_objects.json")
+        objects_path = candidate if candidate.exists() else None
+    return map_path, Path(objects_path) if objects_path is not None else None
+
+
+def _build_or_load_navigation_map(env, env_cfg, step, debug_paths, env_id):
+    map_source = str(step.params.get("map_source") or ("offline" if step.params.get("map_path") or step.params.get("map") else "runtime")).lower()
+    if map_source in {"offline", "file", "npz"}:
+        map_path, objects_path = _resolve_navigation_map_paths(env_cfg, step)
+        return OccupancyGrid.load(map_path), [], map_path, objects_path, map_source
+    if map_source != "runtime":
+        raise ValueError(f"Unknown navigation map_source={map_source!r}; expected 'runtime' or 'offline'.")
+
+    scene_path = step.params.get("scene") or _scene_usd_path_from_env_cfg(env_cfg)
+    grid, records = build_runtime_navigation_map(
+        env,
+        env_id=int(env_id),
+        config=runtime_config_from_step(step),
+        scene=str(scene_path) if scene_path is not None else None,
+    )
+    map_path = debug_paths["map_npz"]
+    objects_path = debug_paths["objects_json"]
+    grid.save(map_path)
+    grid.save_metadata(debug_paths["map_json"])
+    grid.render_debug(debug_paths["map_png"], max_pixels=int(step.params.get("max_pixels", 2200)))
+    save_records(records, objects_path)
+    return grid, records, map_path, objects_path, map_source
+
+
+def _latest_navigation_map_for_scene(scene_path, map_dir):
+    scene_path = Path(scene_path).resolve()
+    candidates = sorted(
+        Path(map_dir).glob(f"{scene_path.stem}_*.npz"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    for candidate in candidates:
+        try:
+            grid = OccupancyGrid.load(candidate)
+        except Exception:
+            continue
+        recorded_scene = grid.metadata.get("scene")
+        if recorded_scene is None or Path(recorded_scene).resolve() == scene_path:
+            return candidate
+    raise FileNotFoundError(
+        f"No navigation map for scene {scene_path} under {map_dir}. "
+        "Run scripts/build_navigation_maps.py first, or pass map_path=... in the skill."
+    )
+
+
+def _navigation_debug_stem(label, target_label):
+    clean = re.sub(r"[^A-Za-z0-9_]+", "_", f"{label}_{target_label}").strip("_")
+    return clean or "navigation"
+
+
+def _navigation_debug_paths(label, target_label):
+    root = Path(robolab.constants.get_output_dir()) / "navigation_debug"
+    stem = _navigation_debug_stem(label, target_label)
+    root.mkdir(parents=True, exist_ok=True)
+    return {
+        "map_npz": root / f"{stem}_map.npz",
+        "map_json": root / f"{stem}_map.json",
+        "map_png": root / f"{stem}_map.png",
+        "objects_json": root / f"{stem}_objects.json",
+        "dock_json": root / f"{stem}_dock.json",
+        "dock_png": root / f"{stem}_dock.png",
+        "path_json": root / f"{stem}_path.json",
+        "path_png": root / f"{stem}_path.png",
+        "trace_json": root / f"{stem}_trace.json",
+    }
+
+
+def _robot_local_xy_yaw(env):
+    robot = env.scene["robot"]
+    xy = robot.data.root_pos_w[:, :2] - env.scene.env_origins[:, :2]
+    yaw = torch.stack(math_utils.euler_xyz_from_quat(robot.data.root_quat_w), dim=-1)[:, 2]
+    return xy, yaw
+
+
+def _navigation_target_from_step(env, step, records, objects_path, env_id):
+    if step.name == "navigate_to_pose":
+        x = float(step.params["x"])
+        y = float(step.params["y"])
+        yaw = step.params.get("yaw")
+        target = target_from_xy(x, y, label=step.params.get("label", "pose"))
+        return target, float(yaw) if yaw is not None else None, []
+
+    object_name = step.params.get("object") or step.params.get("target")
+    if not object_name:
+        raise ValueError(f"{step.name} requires object=... or target=....")
+    target_radius = float(step.params.get("target_radius", 0.08))
+    prim_path = _object_prim_path(env, str(object_name))
+    if prim_path is not None:
+        return _navigation_target_from_prim_path(env, str(object_name), prim_path, target_radius, env_id), None, [{"source": "object_prim_paths", "name": str(object_name), "prim_path": prim_path}]
+    try:
+        target = _navigation_target_from_scene_entity(env, str(object_name), target_radius, env_id)
+    except (KeyError, TypeError, ValueError):
+        if records:
+            record, matches = target_record_from_runtime_records(
+                records,
+                str(object_name),
+                include_rejected=not bool(step.params.get("exclude_rejected_targets", False)),
+            )
+            return _navigation_target_from_record(record, str(object_name), "runtime_records"), None, [record_to_json(record) for record in matches[:25]]
+        if objects_path is None:
+            raise ValueError(
+                f"Navigation target {object_name!r} is not an env.scene entity, "
+                "and no runtime/offline object records were available."
+            )
+        target, matches = target_from_object_records(
+            objects_path,
+            str(object_name),
+            include_rejected=not bool(step.params.get("exclude_rejected_targets", False)),
+        )
+        return target, None, matches
+    return target, None, [target.source]
+
+
+def _navigation_target_from_prim_path(env, object_name, prim_path, target_radius, env_id):
+    ranges = _read_live_prim_aligned_ranges_w(env, object_name, prim_path)
+    range3d = ranges[int(env_id)]
+    if range3d.IsEmpty():
+        raise KeyError(f"Live USD prim for navigation target {object_name!r} has an empty bound: {prim_path}")
+    lower_w = range3d.GetMin()
+    upper_w = range3d.GetMax()
+    origin = env.scene.env_origins[int(env_id), :3].detach().cpu().tolist()
+    lower = tuple(float(lower_w[i]) - float(origin[i]) for i in range(3))
+    upper = tuple(float(upper_w[i]) - float(origin[i]) for i in range(3))
+    center = tuple((lower[i] + upper[i]) * 0.5 for i in range(3))
+    target = target_from_xy(
+        center[0],
+        center[1],
+        z=center[2],
+        label=str(object_name),
+        radius=target_radius,
+        lower=lower,
+        upper=upper,
+    )
+    return DockingTarget(
+        label=target.label,
+        xy=target.xy,
+        z=target.z,
+        lower=target.lower,
+        upper=target.upper,
+        radius=target.radius,
+        source={"source": "object_prim_paths", "env_id": int(env_id), "name": str(object_name), "prim_path": str(prim_path)},
+    )
+
+
+def _navigation_target_from_scene_entity(env, object_name, target_radius, env_id):
+    try:
+        from robolab.core.world.world_state import get_world
+    except ModuleNotFoundError as error:
+        raise TypeError("WorldState is unavailable") from error
+
+    world = get_world(env)
+    corners, centroid = world.get_bbox(object_name, env_id=env_id)
+    points = torch.tensor([[float(point[0]), float(point[1]), float(point[2])] for point in corners], dtype=torch.float32)
+    lower = tuple(float(v) for v in points.amin(dim=0).tolist())
+    upper = tuple(float(v) for v in points.amax(dim=0).tolist())
+    centroid_xyz = [float(v) for v in centroid.tolist()]
+    target = target_from_xy(
+        centroid_xyz[0],
+        centroid_xyz[1],
+        z=centroid_xyz[2],
+        label=str(object_name),
+        radius=target_radius,
+        lower=lower,
+        upper=upper,
+    )
+    return DockingTarget(
+        label=target.label,
+        xy=target.xy,
+        z=target.z,
+        lower=target.lower,
+        upper=target.upper,
+        radius=target.radius,
+        source={"source": "env.scene", "env_id": int(env_id), "name": str(object_name), "lower": list(lower), "upper": list(upper), "centroid": centroid_xyz},
+    )
+
+
+def _navigation_target_from_record(record, object_name, source):
+    lower = tuple(float(v) for v in record.lower)
+    upper = tuple(float(v) for v in record.upper)
+    target = target_from_xy(
+        (lower[0] + upper[0]) * 0.5,
+        (lower[1] + upper[1]) * 0.5,
+        z=(lower[2] + upper[2]) * 0.5,
+        label=str(object_name),
+        lower=lower,
+        upper=upper,
+    )
+    return DockingTarget(
+        label=target.label,
+        xy=target.xy,
+        z=target.z,
+        lower=target.lower,
+        upper=target.upper,
+        radius=target.radius,
+        source={"source": source, "query": str(object_name), "selected_record": record_to_json(record)},
+    )
+
+
+def _dock_config_from_step(step):
+    return DockingConfig(
+        stand_off_min=float(step.params.get("stand_off_min", 0.1)),
+        stand_off_max=float(step.params.get("stand_off_max", 0.5)),
+        preferred_stand_off=float(step.params.get("preferred_stand_off", 0.70)),
+        angular_samples=int(step.params.get("angular_samples", 72)),
+        radial_samples=int(step.params.get("radial_samples", 6)),
+        min_clearance=float(step.params.get("min_clearance", 0.0)),
+        clearance_score_cap=float(step.params.get("clearance_score_cap", 0.60)),
+        distance_weight=float(step.params.get("distance_weight", 1.0)),
+        clearance_weight=float(step.params.get("clearance_weight", 0.35)),
+        start_distance_weight=float(step.params.get("start_distance_weight", 0.05)),
+    )
+
+
+def _path_config_from_step(step):
+    return PathPlanningConfig(
+        allow_diagonal=not bool(step.params.get("no_diagonal", False)),
+        prevent_corner_cutting=not bool(step.params.get("allow_corner_cutting", False)),
+        snap_start_goal=not bool(step.params.get("no_snap", False)),
+        max_snap_distance=float(step.params.get("max_snap_distance", 1.0)),
+        simplify=not bool(step.params.get("no_simplify", False)),
+    )
+
+
+def _follower_config_from_step(env, step, linear_speed, angular_speed):
+    return WaypointFollowerConfig(
+        linear_speed=float(step.params.get("linear_speed", linear_speed)),
+        angular_speed=float(step.params.get("angular_speed", angular_speed)),
+        max_linear_acceleration=float(step.params.get("max_linear_acceleration", 2.0)),
+        max_angular_acceleration=float(step.params.get("max_angular_acceleration", 3.0)),
+        step_dt=_step_dt(env),
+        waypoint_tolerance=float(step.params.get("waypoint_tolerance", 0.12)),
+        final_xy_tolerance=float(step.params.get("final_xy_tolerance", 0.08)),
+        final_yaw_tolerance=math.radians(float(step.params.get("final_yaw_tolerance_deg", 8.0))),
+        linear_gain=float(step.params.get("linear_gain", 1.5)),
+        angular_gain=float(step.params.get("angular_gain", 2.0)),
+        orient_to_path=not bool(step.params.get("no_orient_to_path", False)),
+    )
+
+
+def _write_navigation_trace(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+
+
+def _execute_navigation_skill(
+    env, env_cfg, schema, term_slices, action, obs, step, video_ctx, headless,
+    linear_speed, angular_speed, label,
+):
+    if schema.base_term is None:
+        raise ValueError(f"Robot '{schema.robot_name}' has no base action term.")
+    base_slice = _require_term(term_slices, schema.base_term, 3)
+    debug_label = step.params.get("label") or step.params.get("object") or step.params.get("target") or "pose"
+    start_xy_tensor, start_yaw_tensor = _robot_local_xy_yaw(env)
+    path_config = _path_config_from_step(step)
+    plans = []
+    for env_id in range(env.num_envs):
+        env_debug_label = f"env{env_id}_{debug_label}" if env.num_envs > 1 else str(debug_label)
+        debug_paths = _navigation_debug_paths(label, env_debug_label)
+        grid, map_records, map_path, objects_path, map_source = _build_or_load_navigation_map(env, env_cfg, step, debug_paths, env_id)
+        start_xy = tuple(float(v) for v in start_xy_tensor[env_id].detach().cpu().tolist())
+        start_yaw = float(start_yaw_tensor[env_id].detach().cpu().item())
+        target, direct_goal_yaw, matches = _navigation_target_from_step(env, step, map_records, objects_path, env_id)
+
+        if step.name == "navigate_to_pose":
+            dock_best = None
+            candidates = []
+            goal_xy = target.xy
+            goal_yaw = direct_goal_yaw
+        else:
+            dock_config = _dock_config_from_step(step)
+            dock_best, candidates = find_docking_pose(grid, target, dock_config, start_xy=start_xy)
+            write_docking_result(
+                debug_paths["dock_json"],
+                map_path=map_path,
+                target=target,
+                config=dock_config,
+                best=dock_best,
+                candidates=candidates,
+                max_candidates=int(step.params.get("top_k", 50)),
+            )
+            render_docking_debug(
+                grid,
+                debug_paths["dock_png"],
+                target=target,
+                best=dock_best,
+                candidates=candidates,
+                max_candidates=int(step.params.get("draw_candidates", 80)),
+                max_pixels=int(step.params.get("max_pixels", 2200)),
+            )
+            if dock_best is None:
+                raise ValueError(f"NO_DOCK_POSE: env_id={env_id} target={target.label!r} candidates=0")
+            goal_xy = dock_best.xy
+            goal_yaw = dock_best.yaw
+
+        planned = plan_grid_path(
+            grid,
+            start_xy,
+            goal_xy,
+            path_config,
+            start_yaw=start_yaw,
+            goal_yaw=goal_yaw,
+        )
+        write_path_result(
+            debug_paths["path_json"],
+            map_path=map_path,
+            dock_path=debug_paths["dock_json"] if step.name != "navigate_to_pose" else None,
+            config=path_config,
+            result=planned,
+        )
+        render_path_debug(
+            grid,
+            debug_paths["path_png"],
+            result=planned,
+            max_pixels=int(step.params.get("max_pixels", 2200)),
+        )
+        plans.append(
+            {
+                "env_id": env_id,
+                "debug_paths": debug_paths,
+                "map_path": map_path,
+                "objects_path": objects_path,
+                "map_source": map_source,
+                "target": target,
+                "matches": matches,
+                "goal_xy": goal_xy,
+                "goal_yaw": goal_yaw,
+                "planned": planned,
+                "waypoints": [tuple(float(v) for v in xy) for xy in planned.waypoints_xy],
+            }
+        )
+
+    follower_config = _follower_config_from_step(env, step, linear_speed, angular_speed)
+    max_steps = int(
+        step.params.get(
+            "max_steps",
+            estimate_navigation_steps(
+                path_length=max(plan["planned"].length for plan in plans),
+                linear_speed=follower_config.linear_speed,
+                step_dt=_step_dt(env),
+                safety_factor=float(step.params.get("step_safety_factor", 2.5)),
+                min_steps=int(step.params.get("min_steps", 60)),
+            ),
+        )
+    )
+    arrive_hold_steps = int(step.params.get("arrive_hold_steps", 5))
+    follower_states = [WaypointFollowerState() for _ in range(env.num_envs)]
+
+    max_length = max(plan["planned"].length for plan in plans)
+    _log_start(
+        "NAV",
+        label,
+        f"target={debug_label} envs={env.num_envs} "
+        f"path={max_length:.3f}m max_steps={max_steps} "
+        f"speed=({follower_config.linear_speed:.2f}m/s,{follower_config.angular_speed:.2f}rad/s)",
+    )
+    executed_steps = 0
+    reached = [False for _ in range(env.num_envs)]
+    ended_early = False
+    for step_index in tqdm(range(max_steps), desc=label):
+        local_xy, local_yaw = _robot_local_xy_yaw(env)
+        commands = []
+        for env_id in range(env.num_envs):
+            command = compute_waypoint_command(
+                tuple(float(v) for v in local_xy[env_id].detach().cpu().tolist()),
+                float(local_yaw[env_id].detach().cpu().item()),
+                plans[env_id]["waypoints"],
+                plans[env_id]["goal_yaw"],
+                follower_states[env_id],
+                follower_config,
+                arrive_hold_steps=arrive_hold_steps,
+            )
+            reached[env_id] = command.done
+            commands.append(command.xyyaw if not command.done else (0.0, 0.0, 0.0))
+        action[:, base_slice] = torch.tensor(commands, dtype=torch.float32, device=env.device)
+        obs, _, terminated, truncated, _ = _step_env(env, action)
+        executed_steps = step_index + 1
+        _write_robot_state(env, label)
+        _write_video_frames(obs, video_ctx, env.num_envs)
+        _show_camera(obs, headless)
+        if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+            print(f"  WARNING {label}: environment ended during navigation.")
+            ended_early = True
+            break
+        if all(reached):
+            break
+
+    action[:, base_slice] = 0.0
+    obs, _, _, _, _ = _step_env(env, action)
+    _write_robot_state(env, f"{label}:stop")
+    final_xy, final_yaw = _robot_local_xy_yaw(env)
+    final_xy_cpu = final_xy.detach().cpu().tolist()
+    final_yaw_cpu = final_yaw.detach().cpu().tolist()
+    final_errors = []
+    for plan in plans:
+        env_id = plan["env_id"]
+        goal_xy = plan["goal_xy"]
+        goal_yaw = plan["goal_yaw"]
+        final_error = {
+            "env_id": env_id,
+            "xy": final_xy_cpu[env_id],
+            "yaw": final_yaw_cpu[env_id],
+            "distance_to_goal": math.hypot(final_xy_cpu[env_id][0] - goal_xy[0], final_xy_cpu[env_id][1] - goal_xy[1]),
+            "yaw_error": math.atan2(math.sin(goal_yaw - final_yaw_cpu[env_id]), math.cos(goal_yaw - final_yaw_cpu[env_id])) if goal_yaw is not None else None,
+            "reached": reached[env_id],
+        }
+        final_errors.append(final_error)
+        debug_paths = plan["debug_paths"]
+        target = plan["target"]
+        _write_navigation_trace(
+            debug_paths["trace_json"],
+            {
+                "skill": label,
+                "step_name": step.name,
+                "env_id": env_id,
+                "map": str(plan["map_path"]),
+                "map_source": plan["map_source"],
+                "map_png": str(debug_paths["map_png"]) if debug_paths["map_png"].exists() else None,
+                "objects": str(plan["objects_path"]) if plan["objects_path"] is not None else None,
+                "target": {
+                    "label": target.label,
+                    "xy": list(target.xy),
+                    "z": target.z,
+                    "source": target.source,
+                    "matches": plan["matches"][:10],
+                },
+                "dock_json": str(debug_paths["dock_json"]) if step.name != "navigate_to_pose" else None,
+                "path_json": str(debug_paths["path_json"]),
+                "path_png": str(debug_paths["path_png"]),
+                "executed_steps": executed_steps,
+                "max_steps": max_steps,
+                "final": final_error,
+            },
+        )
+    if not all(reached):
+        print(
+            f"  WARNING {label}: {reached.count(False)} environment(s) did not "
+            f"reach navigation goal within {max_steps} steps."
+        )
+    nav_details = []
+    for final_error in final_errors:
+        yaw_error = final_error["yaw_error"]
+        yaw_detail = "none" if yaw_error is None else f"{math.degrees(abs(yaw_error)):.1f}deg"
+        nav_details.append(
+            f"env{final_error['env_id']}:dist={final_error['distance_to_goal']:.3f}m "
+            f"yaw={yaw_detail}"
+        )
+    _log_done(
+        "NAV",
+        label,
+        all(reached) and not ended_early,
+        f"steps={executed_steps}/{max_steps}; " + "; ".join(nav_details),
+    )
+    print(f"[Navigation] debug: {plans[0]['debug_paths']['trace_json']}")
     return obs
 
 
 def _execute_base_skill(
-    env, schema, term_slices, action, obs, step, video_ctx, headless,
+    env, env_cfg, schema, term_slices, action, obs, step, video_ctx, headless,
     linear_speed, angular_speed, label,
 ):
-    if step.name == "move_base_to":
-        raise ValueError(
-            "move_base_to needs a navigation planner and is not supported by this "
-            "open-loop xyyaw runner. Use move_base/base_* or delta_base."
+    if step.name in ("navigate_to_object", "navigate_to_pose"):
+        return _execute_navigation_skill(
+            env, env_cfg, schema, term_slices, action, obs, step, video_ctx,
+            headless, linear_speed, angular_speed, label,
         )
     if step.name == "move_base":
         direction = str(step.params["direction"]).lower()
@@ -939,9 +1652,9 @@ def _run_skill_plan(
     try:
         for index, step in enumerate(skill_plan):
             label = f"{index}:{step.name}"
-            if step.name in ("move_base", "move_base_to", "delta_base"):
+            if step.name in ("move_base", "delta_base", "navigate_to_object", "navigate_to_pose"):
                 obs = _execute_base_skill(
-                    env, schema, term_slices, action, obs, step, video_ctx,
+                    env, env_cfg, schema, term_slices, action, obs, step, video_ctx,
                     headless, base_linear_speed, base_angular_speed, label,
                 )
                 continue
@@ -990,12 +1703,13 @@ def _success_result_to_list(result):
 def _evaluate_deferred_success(env, env_cfg):
     success_term = getattr(env_cfg, "_deferred_success_termination", None)
     if success_term is None:
+        _log_done("TASK", "final_success", None, "no deferred success term configured")
         return None
 
     params = getattr(success_term, "params", None) or {}
     result = success_term.func(env, **params)
     success = _success_result_to_list(result)
-    print(f"[AbsIKSkillPlan] Final success after full skill plan: {success}")
+    _log_done("TASK", "final_success", all(success), f"env_success={success}")
     return success
 
 

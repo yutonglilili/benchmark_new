@@ -191,8 +191,39 @@ def base_turn_right(angle: float, **params) -> SkillStep:
     return move_base("turn_right", angle, **params)
 
 
-def move_base_to(target: str, success: str | None = None, **params) -> SkillStep:
-    return _step("move_base_to", base=True, success=success, target=target, **params)
+def navigate_to_object(
+    object: str,
+    *,
+    purpose: str = "reach",
+    arm: str | None = None,
+    success: str | None = None,
+    **params,
+) -> SkillStep:
+    """Navigate the mobile base to a computed docking pose near an object."""
+    return _step(
+        "navigate_to_object",
+        arm=arm,
+        base=True,
+        success=success,
+        object=object,
+        purpose=purpose,
+        **params,
+    )
+
+
+def navigate_to_pose(
+    pose: tuple[float, float] | tuple[float, float, float],
+    *,
+    success: str | None = None,
+    **params,
+) -> SkillStep:
+    """Navigate the mobile base to a scene-local (x, y[, yaw]) pose."""
+    if len(pose) not in (2, 3):
+        raise ValueError(f"navigate_to_pose pose must be (x, y) or (x, y, yaw), got {pose!r}.")
+    payload = {"x": float(pose[0]), "y": float(pose[1])}
+    if len(pose) == 3:
+        payload["yaw"] = float(pose[2])
+    return _step("navigate_to_pose", base=True, success=success, **payload, **params)
 
 
 def delta_base(x: float, y: float, yaw: float, success: str | None = None, **params) -> SkillStep:
@@ -237,7 +268,7 @@ def validate_skill_plan(skill_plan: list[SkillStep] | tuple[SkillStep, ...], rob
         "grasp", "place", "open_gripper", "close_gripper", "move_arm_to",
         "press", "turn", "open_articulation",
     }
-    base_skills = {"move_base", "move_base_to", "delta_base"}
+    base_skills = {"move_base", "delta_base", "navigate_to_object", "navigate_to_pose"}
     valid_arms = set(robot_profile.active_arms)
 
     def validate_step(step: SkillStep, label: str, forced_arm: str | None = None) -> None:

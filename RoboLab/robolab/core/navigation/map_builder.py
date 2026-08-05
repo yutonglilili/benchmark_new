@@ -30,23 +30,7 @@ DEFAULT_EXCLUDE_PATTERNS = (
     r"\brobot\b",
 )
 
-DEFAULT_SMALL_OBJECT_PATTERNS = (
-    r"\bapple\b",
-    r"\bbanana\b",
-    r"\borange\b",
-    r"\blemon\b",
-    r"\blime\b",
-    r"\bplate\b",
-    r"\bbowl\b",
-    r"\bcup\b",
-    r"\bmug\b",
-    r"\bspoon\b",
-    r"\bfork\b",
-    r"\bknife\b",
-    r"\bcan\b",
-    r"\bbottle\b",
-    r"\byogurt\b",
-)
+OBSTACLE_POLICY_VERSION = "height_band_keep_small_v2"
 
 
 @dataclass(frozen=True)
@@ -63,9 +47,7 @@ class NavigationMapBuildConfig:
     compact_mesh_aabb_max_area: float = 1.0
     floor_z: float = 0.0
     floor_max_thickness: float = 0.08
-    ignore_small_objects: bool = True
     exclude_patterns: tuple[str, ...] = DEFAULT_EXCLUDE_PATTERNS
-    small_object_patterns: tuple[str, ...] = DEFAULT_SMALL_OBJECT_PATTERNS
 
     @property
     def inflation_radius(self) -> float:
@@ -98,9 +80,29 @@ class ObstacleRecord:
 def build_navigation_map(config: NavigationMapBuildConfig) -> tuple[OccupancyGrid, list[ObstacleRecord]]:
     scene_path = _resolve_scene_path(config.scene)
     records, parser_name = collect_obstacle_records(scene_path, config)
-    bounds_records = [r for r in records if r.category in {"obstacle", "ignored_small"}]
+    grid = build_navigation_grid_from_records(records, config)
+    grid.metadata.update(
+        {
+            "scene": str(scene_path),
+            "scene_sha1": _sha1(scene_path),
+            "parser": parser_name,
+            "obstacle_policy_version": OBSTACLE_POLICY_VERSION,
+            "config": asdict(config) | {"scene": str(scene_path)},
+        }
+    )
+    return grid, records
+
+
+def build_navigation_grid_from_records(
+    records: Iterable[ObstacleRecord],
+    config: NavigationMapBuildConfig,
+    *,
+    metadata: dict | None = None,
+) -> OccupancyGrid:
+    records = list(records)
+    bounds_records = [record for record in records if record.category in {"obstacle", "ignored_small"}]
     if not bounds_records:
-        raise ValueError(f"No geometry records found for navigation map: {scene_path}")
+        raise ValueError("No geometry records found for navigation map.")
 
     bounds = _compute_map_bounds(bounds_records, config.map_padding)
     grid = _make_grid(bounds, config.resolution)
@@ -117,17 +119,17 @@ def build_navigation_map(config: NavigationMapBuildConfig) -> tuple[OccupancyGri
     grid.inflate(config.inflation_radius)
     grid.metadata.update(
         {
-            "scene": str(scene_path),
-            "scene_sha1": _sha1(scene_path),
-            "parser": parser_name,
-            "config": asdict(config) | {"scene": str(scene_path)},
+            "obstacle_policy_version": OBSTACLE_POLICY_VERSION,
+            "config": asdict(config),
             "num_records": len(records),
             "num_obstacles": len(kept_records),
             "num_ignored_small": len(ignored_records),
             "num_rejected": len(records) - len(kept_records) - len(ignored_records),
         }
     )
-    return grid, records
+    if metadata:
+        grid.metadata.update(metadata)
+    return grid
 
 
 def collect_obstacle_records(scene_path: str | Path, config: NavigationMapBuildConfig) -> tuple[list[ObstacleRecord], str]:
@@ -178,6 +180,7 @@ def default_output_stem(scene_path: str | Path, config: NavigationMapBuildConfig
                 "safety_margin": config.safety_margin,
                 "z_min": config.z_min,
                 "compact_mesh_aabb_max_area": config.compact_mesh_aabb_max_area,
+                "obstacle_policy_version": OBSTACLE_POLICY_VERSION,
             },
             sort_keys=True,
         ).encode("utf-8")
@@ -417,12 +420,8 @@ def _classify_record(
         category, reason = "rejected", "exclude_pattern"
     elif upper_arr[2] < config.z_min or lower_arr[2] > config.height_cutoff:
         category, reason = "rejected", "outside_height_band"
-    elif size[0] * size[1] < config.min_xy_area or size[0] * size[1] * size[2] < config.min_volume:
-        category, reason = "rejected", "too_small"
     elif lower_arr[2] <= config.floor_z + config.floor_max_thickness and upper_arr[2] <= config.floor_z + config.floor_max_thickness:
         category, reason = "rejected", "floor_like_thin_surface"
-    elif config.ignore_small_objects and any(re.search(pattern, text) for pattern in config.small_object_patterns):
-        category, reason = "ignored_small", "small_object_pattern"
     footprint = footprint_xy or []
     if footprint and _should_rasterize_compact_mesh_as_aabb(size, config):
         footprint = []

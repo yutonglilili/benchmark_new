@@ -26,11 +26,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--resolution", type=float, default=0.05, help="Grid resolution in meters per cell.")
     parser.add_argument("--height-cutoff", type=float, default=1.5, help="Objects intersecting below this height are obstacles.")
     parser.add_argument("--z-min", type=float, default=0.02, help="Ignore geometry entirely below this z height.")
-    parser.add_argument("--robot-footprint-radius", type=float, default=0.1, help="Circular base footprint radius in meters.")
+    parser.add_argument("--robot-footprint-radius", type=float, default=0.38, help="Circular base footprint radius in meters.")
     parser.add_argument("--safety-margin", type=float, default=0.10, help="Extra obstacle inflation margin in meters.")
     parser.add_argument("--map-padding", type=float, default=0.50, help="Padding around geometry bounds in meters.")
-    parser.add_argument("--min-xy-area", type=float, default=0.0025, help="Ignore tiny XY projections below this area.")
-    parser.add_argument("--min-volume", type=float, default=0.0005, help="Ignore tiny boxes below this volume.")
+    parser.add_argument("--min-xy-area", type=float, default=0.0025, help="Minimum polygon face area used to skip degenerate mesh faces.")
+    parser.add_argument("--min-volume", type=float, default=0.0005, help="Reserved compatibility option; small assets are not ignored by default.")
     parser.add_argument(
         "--compact-mesh-aabb-max-area",
         type=float,
@@ -39,11 +39,6 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--floor-z", type=float, default=0.0, help="Floor height used for floor-like surface filtering.")
     parser.add_argument("--floor-max-thickness", type=float, default=0.08, help="Thin geometry under this height is treated as floor-like.")
-    parser.add_argument(
-        "--include-small-objects",
-        action="store_true",
-        help="Include small manipulation-object names such as apple/plate/bowl as obstacles.",
-    )
     parser.add_argument("--output-dir", default="output/navigation_debug/maps", help="Directory for npz/json/png outputs.")
     parser.add_argument("--stem", default=None, help="Optional output filename stem.")
     parser.add_argument("--max-pixels", type=int, default=2200, help="Maximum debug image side length after nearest scaling.")
@@ -65,7 +60,6 @@ def main() -> None:
         compact_mesh_aabb_max_area=args.compact_mesh_aabb_max_area,
         floor_z=args.floor_z,
         floor_max_thickness=args.floor_max_thickness,
-        ignore_small_objects=not args.include_small_objects,
     )
     grid, records = build_navigation_map(config)
 

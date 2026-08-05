@@ -65,6 +65,7 @@ RoboLab 会在环境注册时，动态地将**任务**与用户指定的**机器
 
 ### 创建新资产、任务和 benchmark
 
+0. **[Benchmark 任务构建手册](benchmark_task_construction_manual.md)** — 从任务构思到 Isaac Sim 搭场景、添加物体、编写 `task.py`、注册运行和验收的完整流程。
 1. **[Creating New Objects](objects.md)** — 创建带有 rigid body、collision 和 friction 属性的 USD 物体资产。包含 catalog 生成、截图和物理调参流程。
 2. **[Creating New Scenes](scene.md)** — 使用 IsaacSim 将物体组合成 USD 场景。包含 settling、metadata 生成和截图工具。
 3. **[Creating New Tasks](task.md)** — 定义带有语言指令、终止条件和场景绑定的 task dataclasses。任务可以放在你自己的仓库中。

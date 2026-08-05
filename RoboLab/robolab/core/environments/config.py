@@ -145,6 +145,7 @@ def generate_task_env_cfg(task_class: Task,
             self.instruction = task_class.instruction
             self.robot_profile = getattr(task_class, "robot_profile", None)
             self.skill_plan = tuple(getattr(task_class, "skill_plan", None) or ())
+            self.object_prim_paths = dict(getattr(task_class, "object_prim_paths", {}) or {})
             self.terminations = task_class.terminations()
             self.contact_object_list = task_class.contact_object_list
 
