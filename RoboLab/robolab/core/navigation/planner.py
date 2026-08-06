@@ -24,6 +24,8 @@ class PathPlanningConfig:
     snap_start_goal: bool = True
     max_snap_distance: float = 1.0
     simplify: bool = True
+    clearance_weight: float = 2.0
+    clearance_decay: float = 0.20
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,10 @@ def plan_grid_path(
     goal_yaw: float | None = None,
 ) -> PlannedPath:
     planning_started = time.perf_counter()
+    if not math.isfinite(config.clearance_weight) or config.clearance_weight < 0.0:
+        raise ValueError("clearance_weight must be non-negative")
+    if not math.isfinite(config.clearance_decay) or config.clearance_decay <= 0.0:
+        raise ValueError("clearance_decay must be positive")
     start_cell = grid.world_to_grid(start_xy, clamp=False)
     goal_cell = grid.world_to_grid(goal_xy, clamp=False)
     snapped_start = False
@@ -77,7 +83,8 @@ def plan_grid_path(
         goal_cell = snapped
         snapped_goal = True
 
-    cells, cost = _astar(grid, start_cell, goal_cell, config)
+    clearance = _compute_clearance_map(grid)
+    cells, cost = _astar(grid, start_cell, goal_cell, config, clearance)
     if not cells:
         raise ValueError(f"No path found from {start_cell} to {goal_cell}")
 
@@ -120,7 +127,16 @@ def load_goal_from_dock(path: str | Path) -> tuple[tuple[float, float], float | 
     return (float(xy[0]), float(xy[1])), float(yaw) if yaw is not None else None
 
 
-def write_path_result(path: str | Path, *, map_path: str | Path, dock_path: str | Path | None, config: PathPlanningConfig, result: PlannedPath) -> None:
+def write_path_result(
+    path: str | Path,
+    *,
+    map_path: str | Path,
+    dock_path: str | Path | None,
+    config: PathPlanningConfig,
+    result: PlannedPath,
+    final_goal_xy: tuple[float, float] | None = None,
+    final_goal_yaw: float | None = None,
+) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -129,6 +145,13 @@ def write_path_result(path: str | Path, *, map_path: str | Path, dock_path: str 
         "config": asdict(config),
         "path": _path_to_json(result),
     }
+    if final_goal_xy is not None:
+        payload["route"] = {
+            "pre_dock_xy": list(result.goal_xy),
+            "dock_xy": list(final_goal_xy),
+            "dock_yaw": final_goal_yaw,
+            "approach_length": math.dist(result.goal_xy, final_goal_xy),
+        }
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
@@ -137,6 +160,8 @@ def render_path_debug(
     path: str | Path,
     *,
     result: PlannedPath,
+    final_goal_xy: tuple[float, float] | None = None,
+    final_goal_yaw: float | None = None,
     max_pixels: int = 2200,
 ) -> None:
     path = Path(path)
@@ -171,11 +196,20 @@ def render_path_debug(
     marker_radius = max(5, scale * 3)
     draw.ellipse((sx - marker_radius, sy - marker_radius, sx + marker_radius, sy + marker_radius), fill=(40, 170, 90))
     draw.text((sx + marker_radius + 3, sy - marker_radius), "start", fill=(0, 110, 40))
-    draw.ellipse((gx - marker_radius, gy - marker_radius, gx + marker_radius, gy + marker_radius), fill=(220, 40, 40))
-    draw.text((gx + marker_radius + 3, gy - marker_radius), "goal", fill=(160, 0, 0))
-    if result.goal_yaw is not None:
+    goal_label = "pre-dock" if final_goal_xy is not None else "goal"
+    goal_color = (30, 90, 230) if final_goal_xy is not None else (220, 40, 40)
+    draw.ellipse((gx - marker_radius, gy - marker_radius, gx + marker_radius, gy + marker_radius), fill=goal_color)
+    draw.text((gx + marker_radius + 3, gy - marker_radius), goal_label, fill=goal_color)
+    if final_goal_xy is not None:
+        dx, dy = _world_to_image(grid, final_goal_xy, scale)
+        draw.line((gx, gy, dx, dy), fill=(35, 170, 90), width=max(3, scale * 3))
+        draw.ellipse((dx - marker_radius, dy - marker_radius, dx + marker_radius, dy + marker_radius), fill=(220, 40, 40))
+        draw.text((dx + marker_radius + 3, dy - marker_radius), "dock", fill=(160, 0, 0))
+        gx, gy = dx, dy
+    display_goal_yaw = final_goal_yaw if final_goal_xy is not None else result.goal_yaw
+    if display_goal_yaw is not None:
         arrow_len = max(14, scale * 8)
-        draw.line((gx, gy, gx + math.cos(result.goal_yaw) * arrow_len, gy - math.sin(result.goal_yaw) * arrow_len), fill=(160, 0, 0), width=max(2, scale))
+        draw.line((gx, gy, gx + math.cos(display_goal_yaw) * arrow_len, gy - math.sin(display_goal_yaw) * arrow_len), fill=(160, 0, 0), width=max(2, scale))
 
     _draw_path_legend(draw)
     pil.save(path)
@@ -186,6 +220,7 @@ def _astar(
     start: tuple[int, int],
     goal: tuple[int, int],
     config: PathPlanningConfig,
+    clearance: np.ndarray,
 ) -> tuple[list[tuple[int, int]], float]:
     g_score = np.full((grid.height, grid.width), np.inf, dtype=float)
     closed = np.zeros((grid.height, grid.width), dtype=bool)
@@ -205,7 +240,11 @@ def _astar(
         for neighbor, step_cost in _neighbors(grid, current, config):
             if closed[neighbor]:
                 continue
-            tentative = current_cost + step_cost
+            mean_clearance = 0.5 * (float(clearance[current]) + float(clearance[neighbor]))
+            clearance_penalty = 1.0 + config.clearance_weight * math.exp(
+                -mean_clearance / config.clearance_decay
+            )
+            tentative = current_cost + step_cost * clearance_penalty
             if tentative < g_score[neighbor]:
                 came_from[neighbor] = current
                 g_score[neighbor] = tentative
@@ -252,18 +291,29 @@ def _nearest_free_cell(grid: OccupancyGrid, cell: tuple[int, int], max_distance_
 
 def _simplify_cells(grid: OccupancyGrid, cells: list[tuple[int, int]], config: PathPlanningConfig) -> list[tuple[int, int]]:
     if len(cells) <= 2:
-        return cells
+        return list(cells)
     simplified = [cells[0]]
-    index = 0
-    while index < len(cells) - 1:
-        next_index = len(cells) - 1
-        while next_index > index + 1:
-            if _line_is_free(grid, cells[index], cells[next_index], config):
-                break
-            next_index -= 1
-        simplified.append(cells[next_index])
-        index = next_index
+    previous_direction = _cell_direction(cells[0], cells[1])
+    for index in range(1, len(cells) - 1):
+        next_direction = _cell_direction(cells[index], cells[index + 1])
+        if next_direction != previous_direction:
+            simplified.append(cells[index])
+        previous_direction = next_direction
+    simplified.append(cells[-1])
     return simplified
+
+
+def line_is_free(
+    grid: OccupancyGrid,
+    start_xy: tuple[float, float],
+    goal_xy: tuple[float, float],
+    *,
+    prevent_corner_cutting: bool = True,
+) -> bool:
+    start = grid.world_to_grid(start_xy, clamp=False)
+    goal = grid.world_to_grid(goal_xy, clamp=False)
+    config = PathPlanningConfig(prevent_corner_cutting=prevent_corner_cutting)
+    return _line_is_free(grid, start, goal, config)
 
 
 def _line_is_free(grid: OccupancyGrid, start: tuple[int, int], goal: tuple[int, int], config: PathPlanningConfig) -> bool:
@@ -301,6 +351,25 @@ def _bresenham(start: tuple[int, int], goal: tuple[int, int]):
         if twice_error <= d_col:
             error += d_col
             row += step_row
+
+
+def _cell_direction(start: tuple[int, int], goal: tuple[int, int]) -> tuple[int, int]:
+    return goal[0] - start[0], goal[1] - start[1]
+
+
+def _compute_clearance_map(grid: OccupancyGrid) -> np.ndarray:
+    if not math.isfinite(grid.resolution):
+        raise ValueError("Grid resolution must be finite to compute obstacle clearance.")
+    blocked = grid.inflated if grid.inflated is not None else grid.occupied
+    free = ~blocked
+    try:
+        from scipy import ndimage
+
+        return ndimage.distance_transform_edt(free) * grid.resolution
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "Clearance-aware path planning requires scipy.ndimage.distance_transform_edt."
+        ) from exc
 
 
 def _heuristic(a: tuple[int, int], b: tuple[int, int], resolution: float) -> float:

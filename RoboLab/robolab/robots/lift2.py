@@ -15,6 +15,7 @@ from isaaclab.controllers.differential_ik_cfg import DifferentialIKControllerCfg
 from isaaclab.assets import ArticulationCfg
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.envs.mdp.actions.actions_cfg import DifferentialInverseKinematicsActionCfg, JointPositionActionCfg
+from isaaclab.envs.mdp.actions.task_space_actions import DifferentialInverseKinematicsAction
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers.action_manager import ActionTerm, ActionTermCfg
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -316,6 +317,26 @@ class Lift2JointPositionActionCfg:
     )
 
 
+class Lift2DifferentialInverseKinematicsAction(DifferentialInverseKinematicsAction):
+    """Allow scripted homing to select the known initial joint configuration."""
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        self._joint_position_override = None
+
+    def set_joint_position_override(self, joint_pos: torch.Tensor | None):
+        self._joint_position_override = joint_pos
+
+    def apply_actions(self):
+        if self._joint_position_override is None:
+            super().apply_actions()
+            return
+        self._asset.set_joint_position_target(
+            self._joint_position_override,
+            self._joint_ids,
+        )
+
+
 @configclass
 class Lift2MobileDualArmRelIKActionCfg:
     base_xyyaw = Lift2BaseXYYawActionCfg()
@@ -365,10 +386,16 @@ class Lift2MobileDualArmAbsIKActionCfg:
         use_default_offset=False,
     )
     left_arm_action = DifferentialInverseKinematicsActionCfg(
+        class_type=Lift2DifferentialInverseKinematicsAction,
         asset_name="robot",
         joint_names=LEFT_ARM_JOINT_NAMES,
         body_name=LEFT_EE_BODY_NAME,
-        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls"),
+        controller=DifferentialIKControllerCfg(
+            command_type="pose",
+            use_relative_mode=False,
+            ik_method="dls",
+            ik_params={"lambda_val": 0.05},
+        ),
         scale=1.0,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )
@@ -379,10 +406,16 @@ class Lift2MobileDualArmAbsIKActionCfg:
         close_command_expr={"left_joint17": GRIPPER_CLOSE, "left_joint18": GRIPPER_CLOSE},
     )
     right_arm_action = DifferentialInverseKinematicsActionCfg(
+        class_type=Lift2DifferentialInverseKinematicsAction,
         asset_name="robot",
         joint_names=RIGHT_ARM_JOINT_NAMES,
         body_name=RIGHT_EE_BODY_NAME,
-        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls"),
+        controller=DifferentialIKControllerCfg(
+            command_type="pose",
+            use_relative_mode=False,
+            ik_method="dls",
+            ik_params={"lambda_val": 0.05},
+        ),
         scale=1.0,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )

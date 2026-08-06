@@ -13,14 +13,23 @@ from robolab.core.task.task import Task
 SCENE_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "lyt_scenes")
 
 PNP_OFFSET_GROUPS = {
-    "fruit_to_plate": PnPOffsets(
-        name="fruit_to_plate",
+    "apple_to_plate": PnPOffsets(
+        name="apple_to_plate",
         pre_grasp=(0.0, 0.0, 0.12),
         grasp=(0.0, 0.0, -0.02),
         post_grasp=(0.0, 0.0, 0.14),
-        pre_place=(0.0, 0.0, 0.14),
-        place=(0.0, 0.0, 0.02),
-        post_place=(0.0, 0.0, 0.14),
+        pre_place=(0.02, 0.0, 0.14),
+        place=(0.02, 0.0, 0.04),
+        post_place=(0.02, 0.0, 0.14),
+    ),
+    "banana_to_plate": PnPOffsets(
+        name="banana_to_plate",
+        pre_grasp=(0.02, 0.0, 0.12),
+        grasp=(0.02, 0.0, -0.02),
+        post_grasp=(0.02, 0.0, 0.14),
+        pre_place=(0.02, 0.0, 0.14),
+        place=(-0.02, 0.0, 0.04),
+        post_place=(0.02, 0.0, 0.14),
     ),
 }
 
@@ -61,14 +70,14 @@ class Task(Task):
         grasp(
             object="apple_01",
             arm="left",
-            pnp_offsets=PNP_OFFSET_GROUPS["fruit_to_plate"],
+            pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"],
             grasp_hint="top",
         ),
         navigate_to_object("banana", purpose="pick", arm="right"),
         grasp(
             object="banana",
             arm="right",
-            pnp_offsets=PNP_OFFSET_GROUPS["fruit_to_plate"],
+            pnp_offsets=PNP_OFFSET_GROUPS["banana_to_plate"],
             grasp_hint="top",
         ),
         navigate_to_object("plate_large", purpose="place", arm="left"),
@@ -76,14 +85,14 @@ class Task(Task):
             object="apple_01",
             target="plate_large",
             arm="left",
-            pnp_offsets=PNP_OFFSET_GROUPS["fruit_to_plate"],
+            pnp_offsets=PNP_OFFSET_GROUPS["apple_to_plate"],
             place_hint="inside_or_on",
         ),
         place(
             object="banana",
             target="plate_large",
             arm="right",
-            pnp_offsets=PNP_OFFSET_GROUPS["fruit_to_plate"],
+            pnp_offsets=PNP_OFFSET_GROUPS["banana_to_plate"],
             place_hint="inside_or_on",
         ),
         go_home(),
