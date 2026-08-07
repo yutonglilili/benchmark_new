@@ -171,10 +171,18 @@ class RobolabDefaultEnvCfg(ManagerBasedRLEnvCfg):
         # configures whichever PhysxCfg schema is present.
         physx = getattr(self.sim, "physx", None)
         gpu_buffer_capacity = int(os.environ.get("ROBOLAB_PHYSX_GPU_BUFFER_CAPACITY", str(2**28)))
+        gpu_found_lost_aggregate_pairs_capacity = int(
+            os.environ.get("ROBOLAB_PHYSX_GPU_FOUND_LOST_AGGREGATE_PAIRS_CAPACITY", str(2**20))
+        )
+        gpu_total_aggregate_pairs_capacity = int(
+            os.environ.get("ROBOLAB_PHYSX_GPU_TOTAL_AGGREGATE_PAIRS_CAPACITY", str(2**16))
+        )
         physx_settings = {
             "gpu_temp_buffer_capacity": gpu_buffer_capacity,
             "gpu_heap_capacity": gpu_buffer_capacity,
             "gpu_collision_stack_size": gpu_buffer_capacity,
+            "gpu_found_lost_aggregate_pairs_capacity": gpu_found_lost_aggregate_pairs_capacity,
+            "gpu_total_aggregate_pairs_capacity": gpu_total_aggregate_pairs_capacity,
             "enable_ccd": True,
             "contact_offset": 0.005,
             "rest_offset": 0.0,
