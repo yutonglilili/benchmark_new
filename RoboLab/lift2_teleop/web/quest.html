@@ -224,7 +224,9 @@
       <p class="hint">
         Base mode: left thumbstick moves the robot in XY, right thumbstick left/right rotates in place.
         Hold <b>X</b> for fine mode: left thumbstick snaps to front/back/left/right on one axis only.
-        Session hotkeys: <b>A</b> = start recording, <b>B</b> = save recording, <b>Y</b> = reset scene and discard unsaved samples.
+        Full-episode hotkeys: <b>A</b> = start recording, <b>B</b> = save recording.
+        Waypoint collector: <b>X</b> = save both arms/base/joints, <b>A/B</b> = lift down/up one preset.
+        <b>Y</b> resets the scene.
       </p>
       <p class="hint">
         Optional XR pose mode adds controller-translation teleoperation when the browser exposes WebXR.
@@ -308,8 +310,10 @@ let ws = null;
 let connected = false;
 let connectionTimer = null;
 let frameTimer = null;
+let frameFallbackTimer = null;
 let frameRequestInFlight = false;
 let frameFailures = 0;
+let websocketFrameReceived = false;
 let inControl = false;
 let connectionAttemptOpened = false;
 let lastRtt = null;
@@ -385,11 +389,29 @@ function clearConnectionTimer() {
 }
 
 function stopFramePolling() {
+  if (frameFallbackTimer !== null) {
+    clearTimeout(frameFallbackTimer);
+    frameFallbackTimer = null;
+  }
   if (frameTimer !== null) {
     clearTimeout(frameTimer);
     frameTimer = null;
   }
   frameRequestInFlight = false;
+}
+
+function armHttpFrameFallback() {
+  if (frameFallbackTimer !== null) clearTimeout(frameFallbackTimer);
+  frameFallbackTimer = setTimeout(() => {
+    frameFallbackTimer = null;
+    if (!connected || websocketFrameReceived || !ws || ws.readyState !== WebSocket.OPEN) return;
+    // WebSocket binary JPEG is the primary Quest path. HTTP polling is only a
+    // compatibility fallback for browsers/proxies that reject binary frames.
+    try {
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'http' }));
+    } catch (_) {}
+    requestFrame();
+  }, 2500);
 }
 
 function scheduleFrame(delay = 67) {
@@ -496,6 +518,11 @@ function formatControllerStatus(hand, state) {
 }
 
 function drawBlobFrame(blob) {
+  websocketFrameReceived = true;
+  if (frameFallbackTimer !== null) {
+    clearTimeout(frameFallbackTimer);
+    frameFallbackTimer = null;
+  }
   frameCount += 1;
   createImageBitmap(blob).then((img) => {
     if (latestFrameSource && latestFrameSource.close) {
@@ -595,8 +622,10 @@ function connect() {
 
   ws.onopen = () => {
     clearConnectionTimer();
+    stopFramePolling();
     connected = true;
     frameFailures = 0;
+    websocketFrameReceived = false;
     inControl = false;
     connectionAttemptOpened = true;
     rttSamples = [];
@@ -604,11 +633,11 @@ function connect() {
     latencyText.textContent = 'RTT -- ms';
     updateConnectHint('');
     try {
-      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'http' }));
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'websocket' }));
     } catch (_) {}
     keepPageFocused();
     setConnectionUi();
-    requestFrame();
+    armHttpFrameFallback();
   };
 
   ws.onmessage = (event) => {

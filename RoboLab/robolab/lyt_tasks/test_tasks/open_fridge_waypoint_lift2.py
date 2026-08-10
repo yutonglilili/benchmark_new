@@ -13,7 +13,7 @@ from robolab.core.task.task import Task
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 SCENE_PATH = os.path.join(REPO_DIR, "assets", "lyt_scenes", "scene_1_task_1.usda")
-SKILL_PATH = os.path.join(REPO_DIR, "assets", "skill_library", "waypoint", "open_fridge.json")
+SKILL_PATH = os.path.join(REPO_DIR, "assets", "skill_library", "waypoint", "open_fridge_keyboard.json")
 
 
 @configclass

@@ -106,6 +106,7 @@ class TeleopStreamServer:
         jpeg_quality: int = 75,
         target_send_fps: int = 15,
         use_tls: bool | None = None,
+        quest_record_buttons: bool = True,
     ):
         self.input_state = input_state
         self.host = host
@@ -119,6 +120,7 @@ class TeleopStreamServer:
         # pass False for keyboard teleop so a checked-in development
         # certificate cannot make local ws:// connections fail unexpectedly.
         self.use_tls = use_tls
+        self.quest_record_buttons = bool(quest_record_buttons)
         self.frame_buffer = FrameBuffer(max_encode_fps=30.0)
         self._ws_thread = None
         self._http_thread = None
@@ -203,10 +205,10 @@ class TeleopStreamServer:
         }
         previous = self._quest_button_prev.get(websocket, {})
 
-        if current["right_primary"] and not previous.get("right_primary", False):
+        if self.quest_record_buttons and current["right_primary"] and not previous.get("right_primary", False):
             self.input_state.request_start_recording()
             self.set_status("A received: start recording requested", phase="recording", recording=True)
-        if current["right_secondary"] and not previous.get("right_secondary", False):
+        if self.quest_record_buttons and current["right_secondary"] and not previous.get("right_secondary", False):
             self.input_state.request_stop_recording()
             self.set_status("B received: save recording requested", phase="saving", recording=False, save_progress=0.0)
         if current["left_secondary"] and not previous.get("left_secondary", False):

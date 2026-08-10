@@ -233,6 +233,30 @@ class Lift2TeleopMapper:
     def lift_target_position(self) -> float | None:
         return self._lift_target
 
+    def step_lift_preset(self, direction: int) -> float | None:
+        """Move the lift target down/up by exactly one configured preset.
+
+        Returns the new target, or ``None`` when the lift is already at the
+        requested end of the preset range.  The target (rather than the
+        lagging measured position) is used while a previous move is active so
+        repeated button presses always advance one deterministic step.
+        """
+
+        if direction not in (-1, 1):
+            raise ValueError(f"Lift preset direction must be -1 or 1, got {direction}.")
+        reference = self._lift_target
+        if reference is None:
+            reference = self.current_lift_position()
+        if reference is None:
+            return None
+        nearest = min(range(len(self.lift_presets)), key=lambda index: abs(self.lift_presets[index] - reference))
+        target_index = nearest + direction
+        if target_index < 0 or target_index >= len(self.lift_presets):
+            return None
+        self._lift_target = self.lift_presets[target_index]
+        print(f"[Lift2Teleop] Lift preset {target_index + 1}: joint4 target={self._lift_target:.3f} m")
+        return self._lift_target
+
     def _apply_lift_presets(self, action: torch.Tensor) -> None:
         term_name = self.schema.terms.get("lift") if hasattr(self.schema, "terms") else None
         if term_name not in self.term_slices:

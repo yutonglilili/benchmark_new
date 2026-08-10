@@ -61,6 +61,10 @@ class WaypointRecord:
     max_steps: int = 180
     arm: str = "left"
     lift_position: float | None = None
+    capture_group: str | None = None
+    joint_names: tuple[str, ...] = ()
+    joint_positions: tuple[float, ...] = ()
+    joint_velocities: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -78,6 +82,19 @@ class WaypointRecord:
             if not 0.0 <= lift_position <= 0.46:
                 raise ValueError(f"Waypoint lift_position must be within [0.0, 0.46], got {lift_position}.")
             object.__setattr__(self, "lift_position", lift_position)
+        if self.capture_group is not None:
+            capture_group = str(self.capture_group).strip()
+            if not capture_group:
+                raise ValueError("Waypoint capture_group must not be empty when provided.")
+            object.__setattr__(self, "capture_group", capture_group)
+        joint_names = tuple(str(name) for name in self.joint_names)
+        joint_positions = _finite_tuple(self.joint_positions, len(joint_names), "joint_positions")
+        joint_velocities = _finite_tuple(self.joint_velocities, len(joint_names), "joint_velocities")
+        if len(set(joint_names)) != len(joint_names):
+            raise ValueError("Waypoint joint_names must be unique.")
+        object.__setattr__(self, "joint_names", joint_names)
+        object.__setattr__(self, "joint_positions", joint_positions)
+        object.__setattr__(self, "joint_velocities", joint_velocities)
 
     def to_dict(self) -> dict:
         payload = {
@@ -92,6 +109,12 @@ class WaypointRecord:
         }
         if self.lift_position is not None:
             payload["lift_position"] = self.lift_position
+        if self.capture_group is not None:
+            payload["capture_group"] = self.capture_group
+        if self.joint_names:
+            payload["joint_names"] = list(self.joint_names)
+            payload["joint_positions"] = list(self.joint_positions)
+            payload["joint_velocities"] = list(self.joint_velocities)
         return payload
 
     @classmethod
@@ -106,6 +129,10 @@ class WaypointRecord:
             max_steps=int(payload.get("max_steps", 180)),
             arm=str(payload.get("arm", default_arm)),
             lift_position=payload.get("lift_position"),
+            capture_group=payload.get("capture_group"),
+            joint_names=payload.get("joint_names", ()),
+            joint_positions=payload.get("joint_positions", ()),
+            joint_velocities=payload.get("joint_velocities", ()),
         )
 
 

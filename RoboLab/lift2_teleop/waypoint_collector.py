@@ -38,8 +38,50 @@ class WaypointCollector:
         self.tcp_offset = tuple(float(value) for value in tcp_offset)
         self.max_steps = int(max_steps)
         self.waypoints: list[WaypointRecord] = []
+        self.capture_count = 0
 
     def capture(self, env, mapper, arm: str) -> WaypointRecord:
+        """Capture one arm (kept for the keyboard P/O workflow)."""
+
+        self._validate_capture(env, mapper)
+        if arm not in mapper.schema.arms:
+            raise ValueError(f"Arm {arm!r} is not active; available arms: {mapper.schema.arms}.")
+        context = self._capture_context(env)
+        waypoint = self._capture_arm(env, mapper, arm, context, name=f"waypoint_{len(self.waypoints):03d}")
+        self.waypoints.append(waypoint)
+        self.capture_count += 1
+        save_waypoint_skill(self.template, self.output_path)
+        return waypoint
+
+    def capture_all(self, env, mapper) -> tuple[WaypointRecord, WaypointRecord]:
+        """Atomically snapshot both arms plus the shared base and all joints."""
+
+        self._validate_capture(env, mapper)
+        missing = [arm for arm in ("left", "right") if arm not in mapper.schema.arms]
+        if missing:
+            raise ValueError(f"Dual-arm capture requires left and right arms; missing: {tuple(missing)}.")
+        group = f"capture_{self.capture_count:03d}"
+        context = self._capture_context(env)
+        records = tuple(
+            self._capture_arm(
+                env,
+                mapper,
+                arm,
+                context,
+                name=f"waypoint_{self.capture_count:03d}_{arm}",
+                capture_group=group,
+            )
+            for arm in ("left", "right")
+        )
+        self.waypoints.extend(records)
+        self.capture_count += 1
+        # Write only after both records exist, so one X press can never leave a
+        # half-captured left/right pair in the JSON.
+        save_waypoint_skill(self.template, self.output_path)
+        return records
+
+    @staticmethod
+    def _validate_capture(env, mapper) -> None:
         if env.num_envs != 1:
             raise ValueError("Waypoint capture requires --num_envs 1.")
         if mapper.schema.mode not in ("relative_ik", "absolute_ik"):
@@ -47,14 +89,40 @@ class WaypointCollector:
                 "Waypoint capture requires an IK action mode, got "
                 f"{mapper.schema.mode!r}."
             )
-        if arm not in mapper.schema.arms:
-            raise ValueError(f"Arm {arm!r} is not active; available arms: {mapper.schema.arms}.")
 
+    def _capture_context(self, env) -> dict:
         reference_pos_w, reference_quat_w = _reference_pose_w(
             env,
             self.reference_name,
             self.reference_prim_path,
         )
+        robot = env.scene["robot"]
+        base_pos_reference, base_quat_reference = math_utils.subtract_frame_transforms(
+            reference_pos_w,
+            reference_quat_w,
+            robot.data.root_pos_w[:, :3],
+            robot.data.root_quat_w,
+        )
+        joint_names = tuple(str(name) for name in getattr(robot.data, "joint_names", ()))
+        joint_positions = tuple(float(value) for value in robot.data.joint_pos[0].detach().cpu().tolist())
+        joint_velocities = tuple(float(value) for value in robot.data.joint_vel[0].detach().cpu().tolist())
+        if not (len(joint_names) == len(joint_positions) == len(joint_velocities)):
+            raise ValueError(
+                "Robot joint state length mismatch: "
+                f"names={len(joint_names)}, positions={len(joint_positions)}, velocities={len(joint_velocities)}."
+            )
+        return {
+            "reference_pos_w": reference_pos_w,
+            "reference_quat_w": reference_quat_w,
+            "base_world": _pose_record(robot.data.root_pos_w[0, :3], robot.data.root_quat_w[0]),
+            "base_reference": _pose_record(base_pos_reference[0], base_quat_reference[0]),
+            "lift_position": _lift_position(robot),
+            "joint_names": joint_names,
+            "joint_positions": joint_positions,
+            "joint_velocities": joint_velocities,
+        }
+
+    def _capture_arm(self, env, mapper, arm: str, context: dict, *, name: str, capture_group: str | None = None):
         robot = env.scene["robot"]
         term = env.action_manager.get_term(mapper.schema.arm_term(arm))
         control_pos_b, control_quat_b = term._compute_frame_pose()
@@ -73,31 +141,26 @@ class WaypointCollector:
         tcp_quat_w = control_quat_w
 
         tcp_pos_reference, tcp_quat_reference = math_utils.subtract_frame_transforms(
-            reference_pos_w,
-            reference_quat_w,
+            context["reference_pos_w"],
+            context["reference_quat_w"],
             tcp_pos_w,
             tcp_quat_w,
         )
-        base_pos_reference, base_quat_reference = math_utils.subtract_frame_transforms(
-            reference_pos_w,
-            reference_quat_w,
-            robot.data.root_pos_w[:, :3],
-            robot.data.root_quat_w,
-        )
-        waypoint = WaypointRecord(
-            name=f"waypoint_{len(self.waypoints):03d}",
+        return WaypointRecord(
+            name=name,
             tcp_world=_pose_record(tcp_pos_w[0], tcp_quat_w[0]),
             tcp_reference=_pose_record(tcp_pos_reference[0], tcp_quat_reference[0]),
-            base_world=_pose_record(robot.data.root_pos_w[0, :3], robot.data.root_quat_w[0]),
-            base_reference=_pose_record(base_pos_reference[0], base_quat_reference[0]),
+            base_world=context["base_world"],
+            base_reference=context["base_reference"],
             gripper_closed=bool(mapper.gripper_closed[arm]),
             max_steps=self.max_steps,
             arm=arm,
-            lift_position=_lift_position(robot),
+            lift_position=context["lift_position"],
+            capture_group=capture_group,
+            joint_names=context["joint_names"],
+            joint_positions=context["joint_positions"],
+            joint_velocities=context["joint_velocities"],
         )
-        self.waypoints.append(waypoint)
-        save_waypoint_skill(self.template, self.output_path)
-        return waypoint
 
     @property
     def template(self) -> WaypointSkillTemplate:

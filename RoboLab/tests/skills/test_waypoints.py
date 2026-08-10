@@ -61,6 +61,41 @@ def test_waypoint_lift_position_round_trip_and_legacy_compatibility():
     assert WaypointSkillTemplate.from_dict(_template().to_dict()).waypoints[0].lift_position is None
 
 
+def test_waypoint_full_joint_snapshot_and_capture_group_round_trip():
+    payload = _template().to_dict()
+    payload["waypoints"][0].update(
+        {
+            "capture_group": "capture_000",
+            "joint_names": ["left_joint1", "right_joint1", "joint4"],
+            "joint_positions": [0.1, -0.2, 0.28],
+            "joint_velocities": [0.01, -0.02, 0.0],
+        }
+    )
+
+    recovered = WaypointSkillTemplate.from_dict(payload)
+    waypoint = recovered.waypoints[0]
+
+    assert waypoint.capture_group == "capture_000"
+    assert waypoint.joint_names == ("left_joint1", "right_joint1", "joint4")
+    assert waypoint.joint_positions == (0.1, -0.2, 0.28)
+    assert waypoint.joint_velocities == (0.01, -0.02, 0.0)
+    assert recovered.to_dict()["waypoints"][0]["joint_names"] == ["left_joint1", "right_joint1", "joint4"]
+
+
+def test_waypoint_joint_snapshot_rejects_mismatched_lengths():
+    payload = _template().to_dict()
+    payload["waypoints"][0].update(
+        {
+            "joint_names": ["joint1", "joint2"],
+            "joint_positions": [0.1],
+            "joint_velocities": [0.0, 0.0],
+        }
+    )
+
+    with pytest.raises(ValueError, match="joint_positions"):
+        WaypointSkillTemplate.from_dict(payload)
+
+
 def test_pose_normalizes_quaternion():
     pose = PoseRecord(position=(0.0, 0.0, 0.0), quaternion_wxyz=(2.0, 0.0, 0.0, 0.0))
     assert pose.quaternion_wxyz == (1.0, 0.0, 0.0, 0.0)

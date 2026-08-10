@@ -25,8 +25,11 @@
   - ``1 / 2 / 3``：移动到低 / 中 / 高三档；默认分别为
     ``0.10 / 0.28 / 0.46 m``，可用 ``--lift-heights LOW MID HIGH`` 修改。
 * waypoint 与全局操作：
-  - ``P``：保存当前左臂 waypoint。
-  - ``O``：保存当前右臂 waypoint。
+  - Quest ``X``：同时保存左右臂 TCP、夹爪、底盘和全部 joint pos/vel。
+  - Quest ``A / B``：joint4 降低 / 抬高一档；到达最低 / 最高档后忽略。
+  - Quest ``Y``：重置场景。
+  - 键盘 ``P``：保存当前左臂 waypoint。
+  - 键盘 ``O``：保存当前右臂 waypoint。
   - ``R``：重置场景（本地 OpenCV 键盘窗口）；浏览器端点击 ``Reset``。
   - ``Esc``：退出采集。
 
@@ -439,6 +442,7 @@ def _start_stream(input_state):
             http_port=args_cli.http_port,
             web_dir=os.path.join(THIS_DIR, "web"),
             use_tls=args_cli.mode == "quest",
+            quest_record_buttons=False,
         )
         stream.start()
         scheme = stream.http_scheme
@@ -495,7 +499,7 @@ def run_task_env(task_env: str):
         max_steps=args_cli.waypoint_max_steps,
     )
     capture_edge = EdgeTracker()
-    print("[WaypointCollector] Quest: X saves left-arm waypoint, A saves right-arm waypoint, Y resets scene.")
+    print("[WaypointCollector] Quest: X saves both arms/base/all joints, A lowers lift, B raises lift, Y resets.")
     print("[WaypointCollector] Keyboard: P saves left-arm waypoint, O saves right-arm waypoint, R resets, Esc quits.")
     print(
         "[WaypointCollector] Lift presets: "
@@ -503,7 +507,7 @@ def run_task_env(task_env: str):
     )
     print("[WaypointCollector] Keyboard arm mapping is W/S A/D Q/E Z/C and U/J H/K I/Y B/M; X/N toggle grippers.")
     if stream is not None:
-        stream.set_status("Ready: Quest X/A or keyboard P/O saves waypoint", phase="ready", points=0)
+        stream.set_status("Ready: Quest X saves both arms; A/B changes lift", phase="ready", points=0)
     try:
         step = 0
         last_lift_report_target = mapper.lift_target_position
@@ -516,8 +520,8 @@ def run_task_env(task_env: str):
                 input_state.set_keys([])
             else:
                 input_state.update_quest({})
-            # The shared Quest stream maps A/B to episode recording commands;
-            # waypoint collection has no episode recorder, so discard them.
+            # Waypoint mode disables the stream server's normal A/B episode
+            # commands. Discard any stale record requests after reconnects.
             input_state.consume_record_commands()
             if input_state.is_pressed("esc"):
                 break
@@ -529,11 +533,15 @@ def run_task_env(task_env: str):
             right = quest.controllers.get("right")
             if args_cli.mode == "quest":
                 capture_arm = None
-                if left is not None and capture_edge.rising("left_waypoint", left.primary):
-                    capture_arm = "left"
-                if right is not None and capture_edge.rising("right_waypoint", right.primary):
-                    capture_arm = "right"
+                capture_all = left is not None and capture_edge.rising("capture_all", left.primary)
+                lower_lift = right is not None and capture_edge.rising("lower_lift", right.primary)
+                raise_lift = right is not None and capture_edge.rising("raise_lift", right.secondary)
+                if lower_lift:
+                    mapper.step_lift_preset(-1)
+                if raise_lift:
+                    mapper.step_lift_preset(1)
             else:
+                capture_all = False
                 capture_arm = None
                 if capture_edge.rising("left_waypoint", input_state.is_pressed("p")):
                     capture_arm = "left"
@@ -576,7 +584,21 @@ def run_task_env(task_env: str):
             _sync_follow_viewport_cameras(env)
             obs, _, term, trunc, _ = env.step(action)
             _stream_frames(stream, obs, args_cli.mode)
-            if capture_arm is not None:
+            if capture_all:
+                waypoints = collector.capture_all(env, mapper)
+                print(
+                    f"[WaypointCollector] Saved {waypoints[0].capture_group}: both arms, "
+                    f"base={waypoints[0].base_world.position}, "
+                    f"joint4={waypoints[0].lift_position:.3f}m, "
+                    f"joints={len(waypoints[0].joint_names)}"
+                )
+                if stream is not None:
+                    stream.set_status(
+                        f"Saved {waypoints[0].capture_group} (both arms)",
+                        phase="waypoint",
+                        points=collector.capture_count,
+                    )
+            elif capture_arm is not None:
                 waypoint = collector.capture(env, mapper, capture_arm)
                 print(
                     f"[WaypointCollector] Saved {waypoint.name}: "
@@ -586,7 +608,7 @@ def run_task_env(task_env: str):
                     f"gripper={'closed' if waypoint.gripper_closed else 'open'}"
                 )
                 if stream is not None:
-                    stream.set_status(f"Saved {waypoint.name}", phase="waypoint", points=len(collector.waypoints))
+                    stream.set_status(f"Saved {waypoint.name}", phase="waypoint", points=collector.capture_count)
             step += 1
             if torch.as_tensor(term).any() or torch.as_tensor(trunc).any():
                 obs = _reset_env(env, mapper, input_state)
