@@ -1,0 +1,205 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import torch
+from isaaclab.utils import math as math_utils
+
+from robolab.core.skills.waypoints import (
+    PoseRecord,
+    WaypointRecord,
+    WaypointSkillTemplate,
+    save_waypoint_skill,
+)
+
+
+class WaypointCollector:
+    """Capture actual Lift2 TCP poses for one fixed-scene waypoint skill."""
+
+    def __init__(
+        self,
+        output_path: str,
+        *,
+        skill_id: str,
+        reference_name: str,
+        reference_prim_path: str | None,
+        tcp_offset: tuple[float, float, float],
+        max_steps: int,
+    ):
+        self.output_path = Path(output_path).expanduser().resolve()
+        if self.output_path.exists():
+            raise FileExistsError(
+                f"Waypoint output already exists: {self.output_path}. "
+                "Choose another path or remove it before starting a new capture."
+            )
+        self.skill_id = skill_id
+        self.reference_name = reference_name
+        self.reference_prim_path = reference_prim_path
+        self.tcp_offset = tuple(float(value) for value in tcp_offset)
+        self.max_steps = int(max_steps)
+        self.waypoints: list[WaypointRecord] = []
+
+    def capture(self, env, mapper, arm: str) -> WaypointRecord:
+        if env.num_envs != 1:
+            raise ValueError("Waypoint capture requires --num_envs 1.")
+        if mapper.schema.mode not in ("relative_ik", "absolute_ik"):
+            raise ValueError(
+                "Waypoint capture requires an IK action mode, got "
+                f"{mapper.schema.mode!r}."
+            )
+        if arm not in mapper.schema.arms:
+            raise ValueError(f"Arm {arm!r} is not active; available arms: {mapper.schema.arms}.")
+
+        reference_pos_w, reference_quat_w = _reference_pose_w(
+            env,
+            self.reference_name,
+            self.reference_prim_path,
+        )
+        robot = env.scene["robot"]
+        term = env.action_manager.get_term(mapper.schema.arm_term(arm))
+        control_pos_b, control_quat_b = term._compute_frame_pose()
+        control_pos_w, control_quat_w = math_utils.combine_frame_transforms(
+            robot.data.root_pos_w[:, :3],
+            robot.data.root_quat_w,
+            control_pos_b,
+            control_quat_b,
+        )
+        tcp_offset = torch.tensor(
+            self.tcp_offset,
+            dtype=control_pos_w.dtype,
+            device=control_pos_w.device,
+        ).unsqueeze(0)
+        tcp_pos_w = control_pos_w + math_utils.quat_apply(control_quat_w, tcp_offset)
+        tcp_quat_w = control_quat_w
+
+        tcp_pos_reference, tcp_quat_reference = math_utils.subtract_frame_transforms(
+            reference_pos_w,
+            reference_quat_w,
+            tcp_pos_w,
+            tcp_quat_w,
+        )
+        base_pos_reference, base_quat_reference = math_utils.subtract_frame_transforms(
+            reference_pos_w,
+            reference_quat_w,
+            robot.data.root_pos_w[:, :3],
+            robot.data.root_quat_w,
+        )
+        waypoint = WaypointRecord(
+            name=f"waypoint_{len(self.waypoints):03d}",
+            tcp_world=_pose_record(tcp_pos_w[0], tcp_quat_w[0]),
+            tcp_reference=_pose_record(tcp_pos_reference[0], tcp_quat_reference[0]),
+            base_world=_pose_record(robot.data.root_pos_w[0, :3], robot.data.root_quat_w[0]),
+            base_reference=_pose_record(base_pos_reference[0], base_quat_reference[0]),
+            gripper_closed=bool(mapper.gripper_closed[arm]),
+            max_steps=self.max_steps,
+            arm=arm,
+        )
+        self.waypoints.append(waypoint)
+        save_waypoint_skill(self.template, self.output_path)
+        return waypoint
+
+    @property
+    def template(self) -> WaypointSkillTemplate:
+        return WaypointSkillTemplate(
+            skill_id=self.skill_id,
+            arm="mixed",
+            reference_name=self.reference_name,
+            reference_prim_path=self.reference_prim_path,
+            tcp_offset=self.tcp_offset,
+            waypoints=tuple(self.waypoints),
+        )
+
+
+def _pose_record(position: torch.Tensor, quaternion_wxyz: torch.Tensor) -> PoseRecord:
+    return PoseRecord(
+        position=tuple(float(value) for value in position.detach().cpu().tolist()),
+        quaternion_wxyz=tuple(float(value) for value in quaternion_wxyz.detach().cpu().tolist()),
+    )
+
+
+def _reference_pose_w(env, reference_name: str, reference_prim_path: str | None):
+    for collection_name in ("rigid_objects", "articulations", "extras"):
+        collection = getattr(env.scene, collection_name, {})
+        if reference_name not in collection:
+            continue
+        entity = collection[reference_name]
+        data = getattr(entity, "data", None)
+        if data is not None and hasattr(data, "root_pos_w"):
+            return data.root_pos_w[:, :3].detach().clone(), data.root_quat_w.detach().clone()
+        positions, quaternions = entity.get_world_poses()
+        return (
+            torch.as_tensor(positions[:1], dtype=torch.float32, device=env.device),
+            torch.as_tensor(quaternions[:1], dtype=torch.float32, device=env.device),
+        )
+    if reference_prim_path is None:
+        raise KeyError(
+            f"Reference {reference_name!r} is not a scene entity. "
+            "Pass --waypoint-reference-prim with its scene USD prim path."
+        )
+    return _prim_pose_w(env, reference_prim_path)
+
+
+def _prim_pose_w(env, prim_path: str):
+    import omni.usd
+    from pxr import Usd, UsdGeom
+
+    stage = omni.usd.get_context().get_stage()
+    prim = None
+    for candidate in _live_prim_path_candidates(stage, prim_path, env_id=0):
+        candidate_prim = stage.GetPrimAtPath(candidate)
+        if candidate_prim.IsValid() and candidate_prim.IsActive():
+            prim = candidate_prim
+            break
+    if prim is None:
+        raise KeyError(f"Reference prim does not exist on the live stage: {prim_path}")
+    matrix = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+    translation = matrix.ExtractTranslation()
+    quaternion = matrix.ExtractRotationQuat()
+    position = torch.tensor(
+        [[float(translation[0]), float(translation[1]), float(translation[2])]],
+        dtype=torch.float32,
+        device=env.device,
+    )
+    imaginary = quaternion.GetImaginary()
+    rotation = torch.tensor(
+        [[float(quaternion.GetReal()), float(imaginary[0]), float(imaginary[1]), float(imaginary[2])]],
+        dtype=torch.float32,
+        device=env.device,
+    )
+    return position, rotation
+
+
+def _live_prim_path_candidates(stage, prim_path: str, env_id: int):
+    """Yield the scene paths used by task object_prim_paths on the live stage."""
+    if prim_path.startswith("/World/envs/"):
+        yield prim_path
+        return
+    if not prim_path.startswith("/root"):
+        raise ValueError(
+            "--waypoint-reference-prim must be a scene path beginning with '/root' "
+            "or a complete live path beginning with '/World/envs/'."
+        )
+    expected_prefix = f"/World/envs/env_{int(env_id)}"
+    if stage.GetPrimAtPath(expected_prefix).IsValid():
+        env_prefix = expected_prefix
+    else:
+        env_token = f"/env_{int(env_id)}"
+        env_prefix = None
+        for prim in stage.Traverse():
+            path = str(prim.GetPath())
+            if env_token in path:
+                env_prefix = path[: path.index(env_token) + len(env_token)]
+                break
+        if env_prefix is None:
+            raise KeyError(f"Could not find live environment prefix for env_id={env_id}.")
+
+    scene_prefix = env_prefix + "/scene"
+    # Task files address objects in the source scene as /root/<path>. The
+    # imported scene is mounted below /scene, where the source /root wrapper is
+    # omitted in the replicated live stage. Keep the wrapper form as a fallback
+    # for assets that preserve it.
+    if prim_path.startswith("/root/"):
+        yield scene_prefix + prim_path[len("/root"):]
+        yield scene_prefix + prim_path
+    else:
+        yield scene_prefix + "/" + prim_path.lstrip("/")

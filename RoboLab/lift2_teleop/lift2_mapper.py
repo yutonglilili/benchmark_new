@@ -169,19 +169,33 @@ class Lift2TeleopMapper:
         self.quest_anchor: dict[str, QuestAnchor | None] = {"left": None, "right": None}
         self._last_recenter_count = -1
         self.absolute_targets: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
+        self._relative_arm_commanded = {"left": False, "right": False}
+        self._relative_hold_initialized = {"left": False, "right": False}
 
     def reset_targets(self):
         self.quest_anchor = {"left": None, "right": None}
         self.gripper_closed = {"left": False, "right": False}
         self.absolute_targets = self._capture_current_arm_poses()
+        self._relative_arm_commanded = {"left": False, "right": False}
+        self._relative_hold_initialized = {"left": False, "right": False}
+        for arm in self.schema.arms:
+            term_name = self.schema.arm_term(arm)
+            if term_name not in self.term_slices:
+                continue
+            term = self.env.action_manager.get_term(term_name)
+            set_override = getattr(term, "set_joint_position_override", None)
+            if callable(set_override):
+                set_override(None)
 
     def make_action(self) -> torch.Tensor:
         if not self.absolute_targets:
             self.reset_targets()
         action = self._make_hold_action()
         if self.schema.mode == "relative_ik":
+            self._relative_arm_commanded = {"left": False, "right": False}
             self._apply_relative_keyboard(action)
             self._apply_relative_quest(action)
+            self._update_relative_arm_holds()
         else:
             self._apply_absolute_keyboard()
             self._apply_absolute_quest(action)
@@ -250,6 +264,8 @@ class Lift2TeleopMapper:
         self._toggle_keyboard_grippers()
         self._write_arm_delta(action, "left", left)
         self._write_arm_delta(action, "right", right)
+        self._relative_arm_commanded["left"] |= any(abs(value) > 0.0 for value in left)
+        self._relative_arm_commanded["right"] |= any(abs(value) > 0.0 for value in right)
 
     def _apply_relative_quest(self, action):
         quest = self.input_state.quest_state()
@@ -304,11 +320,32 @@ class Lift2TeleopMapper:
             return
         self.gripper_closed[arm] = state.squeeze > 0.5
         if state.trigger >= QUEST_TRIGGER_THRESHOLD and state.tracked and state.pose:
+            self._relative_arm_commanded[arm] = True
             self._apply_relative_quest_pose_delta(action, arm, state)
             return
 
         self.quest_anchor[arm] = None
         self._write_arm_delta(action, arm, [0.0] * 6)
+
+    def _update_relative_arm_holds(self):
+        """Latch idle arms at their current joints, matching Quest trigger clutching."""
+
+        for arm in self.schema.arms:
+            term_name = self.schema.arm_term(arm)
+            if term_name not in self.term_slices:
+                continue
+            term = self.env.action_manager.get_term(term_name)
+            set_override = getattr(term, "set_joint_position_override", None)
+            joint_ids = getattr(term, "_joint_ids", None)
+            if not callable(set_override) or joint_ids is None:
+                continue
+            if self._relative_arm_commanded.get(arm, False):
+                set_override(None)
+                self._relative_hold_initialized[arm] = False
+            elif not self._relative_hold_initialized.get(arm, False):
+                joint_pos = self.robot.data.joint_pos[:, joint_ids].detach().clone()
+                set_override(joint_pos)
+                self._relative_hold_initialized[arm] = True
 
     def _apply_relative_quest_pose_delta(self, action, arm: str, state):
         pose = state.pose or {}
@@ -489,4 +526,3 @@ class Lift2TeleopMapper:
         if float(norm.item()) <= max_norm or float(norm.item()) < 1.0e-8:
             return delta
         return delta * (max_norm / norm)
-

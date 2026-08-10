@@ -134,6 +134,31 @@ def move_arm_to(
     )
 
 
+def waypoint_skill(
+    skill_file: str,
+    *,
+    arm: str | None = None,
+    success: str | None = None,
+    navigate: bool = True,
+    **params,
+) -> SkillStep:
+    """Navigate to the captured base pose, then execute an absolute-IK waypoint file.
+
+    ``navigate=False`` keeps the legacy fixed-base behavior. Other keyword
+    arguments are passed to the navigation executor when navigation is enabled.
+    """
+    if not str(skill_file).strip():
+        raise ValueError("waypoint_skill requires a non-empty skill_file.")
+    return _step(
+        "waypoint_skill",
+        arm=arm,
+        success=success,
+        skill_file=str(skill_file),
+        navigate=bool(navigate),
+        **params,
+    )
+
+
 def dual_arm(left: SkillStep, right: SkillStep, success: str | None = None, **params) -> SkillStep:
     """Execute left and right child skills in synchronized simulation loops."""
     return _step("dual_arm", success=success, left=left, right=right, **params)
@@ -266,7 +291,7 @@ def resolve_pnp_offsets(step: SkillStep) -> PnPOffsets:
 def validate_skill_plan(skill_plan: list[SkillStep] | tuple[SkillStep, ...], robot_profile) -> None:
     manip_skills = {
         "grasp", "place", "open_gripper", "close_gripper", "move_arm_to",
-        "press", "turn", "open_articulation",
+        "press", "turn", "open_articulation", "waypoint_skill",
     }
     base_skills = {"move_base", "delta_base", "navigate_to_object", "navigate_to_pose"}
     valid_arms = set(robot_profile.active_arms)
@@ -289,10 +314,26 @@ def validate_skill_plan(skill_plan: list[SkillStep] | tuple[SkillStep, ...], rob
             return
         if step.name in base_skills and not robot_profile.active_base:
             raise ValueError(f"{label} ({step.name}) requires robot_profile.active_base=True.")
+        if (
+            step.name == "waypoint_skill"
+            and bool(step.params.get("navigate", True))
+            and not robot_profile.active_base
+        ):
+            raise ValueError(
+                f"{label} (waypoint_skill navigate=True) requires robot_profile.active_base=True."
+            )
         if step.name not in manip_skills:
             return
         if step.name in ("grasp", "place"):
             resolve_pnp_offsets(step)
+        if step.name == "waypoint_skill":
+            if not step.params.get("skill_file"):
+                raise ValueError(f"{label} (waypoint_skill) requires skill_file=...")
+            # A mixed-arm file carries the arm on each waypoint; the task-level
+            # step must remain arm-agnostic. Single-arm files may still select
+            # an explicit arm for backward compatibility.
+            if step.arm is None:
+                return
         arm = forced_arm or resolve_skill_arm(step, robot_profile)
         if arm is None:
             raise ValueError(f"{label} ({step.name}) has no arm; set step.arm or robot_profile.default_arm.")

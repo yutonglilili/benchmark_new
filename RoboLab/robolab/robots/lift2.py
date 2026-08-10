@@ -171,7 +171,7 @@ def base_joint_pos(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEnti
 
 
 class Lift2BaseXYYawAction(ActionTerm):
-    """Map base-frame x/y/yaw velocity commands to Lift2's three omni-wheel joints."""
+    """Drive the omni base while constraining its root to planar SE(2) motion."""
 
     cfg: "Lift2BaseXYYawActionCfg"
 
@@ -195,11 +195,29 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._wheel_velocity_targets = torch.zeros(self.num_envs, 3, device=self.device)
         self._wheel_position_targets = self._asset.data.joint_pos[:, self._joint_ids].clone()
         self._target_yaw = self._root_yaw().clone()
+        self._root_height = self._asset.data.root_pos_w[:, 2:3].clone()
 
     def _root_yaw(self) -> torch.Tensor:
         return torch.stack(
             math_utils.euler_xyz_from_quat(self._asset.data.root_quat_w), dim=-1
         )[:, 2:3]
+
+    def _constrain_root_to_plane(self) -> torch.Tensor:
+        """Lock root Z/roll/pitch and return its yaw-only world orientation."""
+
+        yaw = self._root_yaw()
+        zeros = torch.zeros_like(yaw[:, 0])
+        planar_quat = math_utils.quat_from_euler_xyz(zeros, zeros, yaw[:, 0])
+        root_pose = torch.cat(
+            (
+                self._asset.data.root_pos_w[:, :2],
+                self._root_height,
+                planar_quat,
+            ),
+            dim=1,
+        )
+        self._asset.write_root_pose_to_sim(root_pose)
+        return planar_quat
 
     @property
     def action_dim(self) -> int:
@@ -222,6 +240,7 @@ class Lift2BaseXYYawAction(ActionTerm):
         )
 
     def apply_actions(self):
+        planar_root_quat = self._constrain_root_to_plane()
         vx = self._processed_actions[:, 0:1]
         vy = self._processed_actions[:, 1:2]
         wz = self._processed_actions[:, 2:3]
@@ -244,9 +263,11 @@ class Lift2BaseXYYawAction(ActionTerm):
 
         local_linear_velocity = torch.cat((vx, vy, torch.zeros_like(vx)), dim=1)
         world_linear_velocity = math_utils.quat_apply(
-            self._asset.data.root_quat_w, local_linear_velocity
+            planar_root_quat, local_linear_velocity
         )
-        root_velocity = self._asset.data.root_com_vel_w.clone()
+        # Start from zero so contacts cannot accumulate forbidden Z velocity or
+        # roll/pitch angular velocity. Only world XY and yaw are permitted.
+        root_velocity = torch.zeros_like(self._asset.data.root_com_vel_w)
         root_velocity[:, :2] = world_linear_velocity[:, :2]
         yaw_error = math_utils.wrap_to_pi(self._target_yaw - self._root_yaw())
         heading_correction = torch.clamp(
@@ -264,6 +285,7 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._wheel_velocity_targets[env_ids] = 0.0
         self._wheel_position_targets[env_ids] = self._asset.data.joint_pos[env_ids][:, self._joint_ids]
         self._target_yaw[env_ids] = self._root_yaw()[env_ids]
+        self._root_height[env_ids] = self._asset.data.root_pos_w[env_ids, 2:3]
 
 
 @configclass
@@ -318,7 +340,7 @@ class Lift2JointPositionActionCfg:
 
 
 class Lift2DifferentialInverseKinematicsAction(DifferentialInverseKinematicsAction):
-    """Allow scripted homing to select the known initial joint configuration."""
+    """Allow teleop clutching and scripted homing to hold joint configurations."""
 
     def __init__(self, cfg, env):
         super().__init__(cfg, env)
@@ -326,6 +348,10 @@ class Lift2DifferentialInverseKinematicsAction(DifferentialInverseKinematicsActi
 
     def set_joint_position_override(self, joint_pos: torch.Tensor | None):
         self._joint_position_override = joint_pos
+
+    def reset(self, env_ids: Sequence[int] | None = None) -> None:
+        super().reset(env_ids)
+        self._joint_position_override = None
 
     def apply_actions(self):
         if self._joint_position_override is None:
@@ -347,6 +373,7 @@ class Lift2MobileDualArmRelIKActionCfg:
         use_default_offset=False,
     )
     left_arm_action = DifferentialInverseKinematicsActionCfg(
+        class_type=Lift2DifferentialInverseKinematicsAction,
         asset_name="robot",
         joint_names=LEFT_ARM_JOINT_NAMES,
         body_name=LEFT_EE_BODY_NAME,
@@ -361,6 +388,7 @@ class Lift2MobileDualArmRelIKActionCfg:
         close_command_expr={"left_joint17": GRIPPER_CLOSE, "left_joint18": GRIPPER_CLOSE},
     )
     right_arm_action = DifferentialInverseKinematicsActionCfg(
+        class_type=Lift2DifferentialInverseKinematicsAction,
         asset_name="robot",
         joint_names=RIGHT_ARM_JOINT_NAMES,
         body_name=RIGHT_EE_BODY_NAME,

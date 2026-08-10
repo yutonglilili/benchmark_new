@@ -568,7 +568,10 @@ function connect() {
 
   ws.onerror = () => {
     if (!connectionAttemptOpened) {
-      connText.textContent = 'Connection error';
+      connText.textContent = 'Connection error: accept HTTPS certificate / check 8765';
+      updateConnectHint(
+        'The server uses a self-signed certificate. Open the HTTPS page directly first, accept the certificate warning, then click Connect again.'
+      );
     }
   };
 }

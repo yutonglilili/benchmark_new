@@ -121,7 +121,13 @@ from robolab.core.navigation.runtime_map import (  # noqa: E402
     target_record_from_runtime_records,
 )
 from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa: E402
-from robolab.core.task.skills import resolve_pnp_offsets  # noqa: E402
+from robolab.core.skills.frames import (  # noqa: E402
+    pose_from_position_quaternion,
+    pose_to_position_quaternion,
+    transform_local_pose,
+)
+from robolab.core.skills.waypoints import expand_waypoint_phases, load_waypoint_skill  # noqa: E402
+from robolab.core.task.skills import move_arm_to, navigate_to_pose, resolve_pnp_offsets  # noqa: E402
 from robolab.core.utils.video_utils import VideoWriter  # noqa: E402
 from robolab.core.utils.vis_utils import visualize_axes  # noqa: E402
 from robolab.registrations.droid.auto_env_registrations_abs_ik import auto_register_droid_abs_ik_envs  # noqa: E402
@@ -805,10 +811,204 @@ def _arm_skill_phases(env, schema, step, arm, context, hold_steps, gripper_steps
             )
         ]
 
+    if step.name == "waypoint_skill":
+        if env.num_envs != 1:
+            raise ValueError("Fixed-scene waypoint skills currently require --num_envs 1.")
+        template = load_waypoint_skill(params["skill_file"])
+        if not template.waypoints:
+            raise ValueError(f"Waypoint skill {template.skill_id!r} contains no waypoints.")
+        if template.arm != arm:
+            raise ValueError(
+                f"Waypoint skill {template.skill_id!r} was captured for arm={template.arm!r}, "
+                f"but task selected arm={arm!r}."
+            )
+        captured_tcp_offset = torch.tensor(
+            template.tcp_offset,
+            dtype=tcp_offset.dtype,
+            device=tcp_offset.device,
+        )
+        if not torch.allclose(tcp_offset[0], captured_tcp_offset, atol=1.0e-6, rtol=0.0):
+            raise ValueError(
+                f"Waypoint skill {template.skill_id!r} used tcp_offset={template.tcp_offset}, "
+                f"but runtime uses {tuple(float(value) for value in tcp_offset[0].tolist())}."
+            )
+
+        phases = []
+        for phase in expand_waypoint_phases(
+            template,
+            initial_gripper_closed=grip > 0.5,
+            gripper_steps=gripper_steps,
+        ):
+            waypoint = phase.waypoint
+            position = torch.tensor(
+                waypoint.tcp_world.position,
+                dtype=torch.float32,
+                device=env.device,
+            ).repeat(env.num_envs, 1)
+            quaternion = torch.tensor(
+                waypoint.tcp_world.quaternion_wxyz,
+                dtype=torch.float32,
+                device=env.device,
+            ).repeat(env.num_envs, 1)
+            phases.append(
+                (
+                    phase.name,
+                    position,
+                    quaternion,
+                    1.0 if phase.gripper_closed else 0.0,
+                    phase.max_steps,
+                    phase.adaptive,
+                )
+            )
+        return phases
+
     raise ValueError(
         f"Unsupported arm skill {step.name!r}. Supported: grasp, place, "
-        "move_arm_to, open_gripper, close_gripper."
+        "move_arm_to, open_gripper, close_gripper, waypoint_skill."
     )
+
+
+def _waypoint_reference_pose_w(env, template):
+    """Resolve the current world pose of a waypoint reference object."""
+    reference_name = template.reference_name
+    for collection_name in ("rigid_objects", "articulations", "extras"):
+        collection = getattr(env.scene, collection_name, {})
+        if reference_name not in collection:
+            continue
+        entity = collection[reference_name]
+        data = getattr(entity, "data", None)
+        if data is not None and hasattr(data, "root_pos_w"):
+            return data.root_pos_w[:, :3].detach().clone(), data.root_quat_w.detach().clone()
+        positions, quaternions = entity.get_world_poses()
+        return (
+            torch.as_tensor(positions[: env.num_envs], dtype=torch.float32, device=env.device),
+            torch.as_tensor(quaternions[: env.num_envs], dtype=torch.float32, device=env.device),
+        )
+
+    if not template.reference_prim_path:
+        raise KeyError(
+            f"Waypoint reference {reference_name!r} is not a scene entity and has no reference_prim_path."
+        )
+    import omni.usd
+    from pxr import Usd, UsdGeom
+
+    stage = omni.usd.get_context().get_stage()
+    if stage is None:
+        raise KeyError("No live USD stage while resolving waypoint reference pose.")
+    positions = []
+    quaternions = []
+    for env_id in range(env.num_envs):
+        prim = _find_live_prim_by_path(stage, template.reference_prim_path, env_id)
+        if prim is None:
+            raise KeyError(
+                f"Waypoint reference prim {template.reference_prim_path!r} does not exist "
+                f"on the live stage for env_id={env_id}."
+            )
+        matrix = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+        translation = matrix.ExtractTranslation()
+        quaternion = matrix.ExtractRotationQuat()
+        imaginary = quaternion.GetImaginary()
+        positions.append([float(translation[0]), float(translation[1]), float(translation[2])])
+        quaternions.append(
+            [float(quaternion.GetReal()), float(imaginary[0]), float(imaginary[1]), float(imaginary[2])]
+        )
+    return (
+        torch.tensor(positions, dtype=torch.float32, device=env.device),
+        torch.tensor(quaternions, dtype=torch.float32, device=env.device),
+    )
+
+
+def _execute_waypoint_navigation(
+    env, env_cfg, schema, term_slices, action, obs, step, template, video_ctx, headless,
+    linear_speed, angular_speed, label, full_navigation_debug,
+):
+    """Navigate to the captured base pose expressed in the current reference frame."""
+    if env.num_envs != 1:
+        raise ValueError("Waypoint skill navigation currently requires --num_envs 1.")
+    if not template.waypoints:
+        raise ValueError(f"Waypoint skill {template.skill_id!r} contains no waypoints.")
+    waypoint = template.waypoints[0]
+    reference_pos_w, reference_quat_w = _waypoint_reference_pose_w(env, template)
+    base_reference_pos = torch.tensor(
+        waypoint.base_reference.position, dtype=torch.float32, device=env.device
+    ).repeat(env.num_envs, 1)
+    base_reference_quat = torch.tensor(
+        waypoint.base_reference.quaternion_wxyz, dtype=torch.float32, device=env.device
+    ).repeat(env.num_envs, 1)
+    reference_world = pose_from_position_quaternion(reference_pos_w, reference_quat_w)
+    base_reference = pose_from_position_quaternion(base_reference_pos, base_reference_quat)
+    base_world = transform_local_pose(reference_world, base_reference)
+    base_pos_w, base_quat_w = pose_to_position_quaternion(base_world)
+    env_origins = torch.as_tensor(env.scene.env_origins[:, :3], device=env.device, dtype=base_pos_w.dtype)
+    base_pos_local = base_pos_w - env_origins
+    base_yaw = torch.stack(math_utils.euler_xyz_from_quat(base_quat_w), dim=-1)[:, 2]
+
+    navigation_params = {
+        key: value
+        for key, value in step.params.items()
+        if key not in {"skill_file", "navigate"}
+    }
+    navigation_params.setdefault("label", f"{label}:captured_base")
+    navigation_params.setdefault("approach_distance", 0.0)
+    navigation_params.setdefault("final_xy_tolerance", 0.05)
+    navigation_params.setdefault("final_yaw_tolerance_deg", 5.0)
+    navigation_step = navigate_to_pose(
+        (
+            float(base_pos_local[0, 0].item()),
+            float(base_pos_local[0, 1].item()),
+            float(base_yaw[0].item()),
+        ),
+        **navigation_params,
+    )
+    print(
+        f"[WaypointSkill] Navigating to captured base pose: "
+        f"xy=({base_pos_local[0, 0].item():.3f}, {base_pos_local[0, 1].item():.3f}), "
+        f"yaw={base_yaw[0].item():.3f}"
+    )
+    return _execute_navigation_skill(
+        env, env_cfg, schema, term_slices, action, obs, navigation_step, video_ctx, headless,
+        linear_speed, angular_speed, label + ":navigate", full_navigation_debug,
+    )
+
+
+def _execute_mixed_waypoint_skill(
+    env, schema, contexts, action, obs, step, template, video_ctx, headless,
+    tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
+    position_tolerance, rotation_tolerance_deg, show_target_frames, label,
+):
+    """Execute mixed-arm waypoint phases in the exact JSON order."""
+    captured_tcp_offset = torch.tensor(template.tcp_offset, dtype=tcp_offset.dtype, device=tcp_offset.device)
+    if not torch.allclose(tcp_offset[0], captured_tcp_offset, atol=1.0e-6, rtol=0.0):
+        raise ValueError(
+            f"Waypoint skill {template.skill_id!r} used tcp_offset={template.tcp_offset}, "
+            f"but runtime uses {tuple(float(value) for value in tcp_offset[0].tolist())}."
+        )
+
+    phases = expand_waypoint_phases(
+        template,
+        initial_gripper_closed=False,
+        gripper_steps=gripper_steps,
+    )
+    for phase_index, phase in enumerate(phases):
+        arm = phase.arm
+        if arm not in contexts:
+            raise ValueError(f"Waypoint {phase.name!r} selected arm={arm!r}, available={tuple(contexts)}.")
+        waypoint = phase.waypoint
+        phase_step = move_arm_to(
+            position=waypoint.tcp_world.position,
+            quaternion=waypoint.tcp_world.quaternion_wxyz,
+            gripper="close" if phase.gripper_closed else "open",
+            steps=phase.max_steps,
+            adaptive=phase.adaptive,
+            arm=arm,
+        )
+        obs = _execute_arm_steps(
+            env, schema, contexts, action, obs, {arm: phase_step}, video_ctx, headless,
+            tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
+            position_tolerance, rotation_tolerance_deg,
+            f"{label}[{phase_index}:{arm}:{phase.name}]", show_target_frames,
+        )
+    return obs
 
 
 def _run_multi_arm_waypoint(
@@ -1903,6 +2103,33 @@ def _run_skill_plan(
                     env, env_cfg, schema, term_slices, action, obs, step, video_ctx,
                     headless, base_linear_speed, base_angular_speed, label,
                     full_navigation_debug,
+                )
+                continue
+            if step.name == "waypoint_skill":
+                template = load_waypoint_skill(step.params["skill_file"])
+                if bool(step.params.get("navigate", True)):
+                    obs = _execute_waypoint_navigation(
+                        env, env_cfg, schema, term_slices, action, obs, step, template,
+                        video_ctx, headless, base_linear_speed, base_angular_speed,
+                        label, full_navigation_debug,
+                    )
+                if template.arm == "mixed":
+                    obs = _execute_mixed_waypoint_skill(
+                        env, schema, contexts, action, obs, step, template, video_ctx, headless,
+                        tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
+                        position_tolerance, rotation_tolerance_deg, show_target_frames, label,
+                    )
+                    continue
+                selected_arm = step.arm or template.arm
+                if selected_arm not in schema.arms:
+                    raise ValueError(
+                        f"Waypoint skill {template.skill_id!r} selected arm={selected_arm!r}; "
+                        f"available={schema.arms}."
+                    )
+                obs = _execute_arm_steps(
+                    env, schema, contexts, action, obs, {selected_arm: step}, video_ctx, headless,
+                    tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
+                    position_tolerance, rotation_tolerance_deg, label, show_target_frames,
                 )
                 continue
             if step.name == "go_home":

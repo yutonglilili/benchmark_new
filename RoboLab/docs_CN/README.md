@@ -66,10 +66,11 @@ RoboLab 会在环境注册时，动态地将**任务**与用户指定的**机器
 ### 创建新资产、任务和 benchmark
 
 0. **[Benchmark 任务构建手册](benchmark_task_construction_manual.md)** — 从任务构思到 Isaac Sim 搭场景、添加物体、编写 `task.py`、注册运行和验收的完整流程。
-1. **[Creating New Objects](objects.md)** — 创建带有 rigid body、collision 和 friction 属性的 USD 物体资产。包含 catalog 生成、截图和物理调参流程。
-2. **[Creating New Scenes](scene.md)** — 使用 IsaacSim 将物体组合成 USD 场景。包含 settling、metadata 生成和截图工具。
-3. **[Creating New Tasks](task.md)** — 定义带有语言指令、终止条件和场景绑定的 task dataclasses。任务可以放在你自己的仓库中。
-4. **[Managing Task Libraries](task_libraries.md)** — 将任务组织成集合，生成 metadata（JSON、CSV、README），并计算统计信息。
+1. **[Waypoint 与关节几何 Skill 方案](waypoint_and_joint_skill_design.md)** — 特殊抓取 waypoint、冰箱/烤箱/旋钮/水龙头关节轨迹的采集、坐标系参数化、IK/CuRobo 执行、skill library 和 `task.py` 调用设计。
+2. **[Creating New Objects](objects.md)** — 创建带有 rigid body、collision 和 friction 属性的 USD 物体资产。包含 catalog 生成、截图和物理调参流程。
+3. **[Creating New Scenes](scene.md)** — 使用 IsaacSim 将物体组合成 USD 场景。包含 settling、metadata 生成和截图工具。
+4. **[Creating New Tasks](task.md)** — 定义带有语言指令、终止条件和场景绑定的 task dataclasses。任务可以放在你自己的仓库中。
+5. **[Managing Task Libraries](task_libraries.md)** — 将任务组织成集合，生成 metadata（JSON、CSV、README），并计算统计信息。
 
 ### 配置机器人、相机、光照和背景
 

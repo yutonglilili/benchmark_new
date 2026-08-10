@@ -589,4 +589,3 @@ if __name__ == "__main__":
         traceback.print_exc()
         simulation_app.close()
         sys.exit(1)
-

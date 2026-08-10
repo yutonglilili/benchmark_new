@@ -1,0 +1,233 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+"""JSON schema for fixed-scene, absolute-IK waypoint skills."""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from pathlib import Path
+
+
+SCHEMA_VERSION = 1
+
+
+def _finite_tuple(values, length: int, field_name: str) -> tuple[float, ...]:
+    if len(values) != length:
+        raise ValueError(f"{field_name} must contain {length} values, got {values!r}.")
+    result = tuple(float(value) for value in values)
+    if not all(math.isfinite(value) for value in result):
+        raise ValueError(f"{field_name} contains a non-finite value: {values!r}.")
+    return result
+
+
+@dataclass(frozen=True)
+class PoseRecord:
+    position: tuple[float, float, float]
+    quaternion_wxyz: tuple[float, float, float, float]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "position", _finite_tuple(self.position, 3, "position"))
+        quaternion = _finite_tuple(self.quaternion_wxyz, 4, "quaternion_wxyz")
+        norm = math.sqrt(sum(value * value for value in quaternion))
+        if norm < 1.0e-8:
+            raise ValueError("quaternion_wxyz must have non-zero norm.")
+        object.__setattr__(self, "quaternion_wxyz", tuple(value / norm for value in quaternion))
+
+    def to_dict(self) -> dict:
+        return {
+            "position": list(self.position),
+            "quaternion_wxyz": list(self.quaternion_wxyz),
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict) -> "PoseRecord":
+        return cls(
+            position=payload["position"],
+            quaternion_wxyz=payload["quaternion_wxyz"],
+        )
+
+
+@dataclass(frozen=True)
+class WaypointRecord:
+    name: str
+    tcp_world: PoseRecord
+    tcp_reference: PoseRecord
+    base_world: PoseRecord
+    base_reference: PoseRecord
+    gripper_closed: bool
+    max_steps: int = 180
+    arm: str = "left"
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise ValueError("Waypoint name must not be empty.")
+        if int(self.max_steps) <= 0:
+            raise ValueError("Waypoint max_steps must be positive.")
+        if self.arm not in ("left", "right"):
+            raise ValueError(f"Waypoint arm must be 'left' or 'right', got {self.arm!r}.")
+        object.__setattr__(self, "max_steps", int(self.max_steps))
+        object.__setattr__(self, "gripper_closed", bool(self.gripper_closed))
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "tcp_world": self.tcp_world.to_dict(),
+            "tcp_reference": self.tcp_reference.to_dict(),
+            "base_world": self.base_world.to_dict(),
+            "base_reference": self.base_reference.to_dict(),
+            "gripper_closed": self.gripper_closed,
+            "max_steps": self.max_steps,
+            "arm": self.arm,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict, *, default_arm: str = "left") -> "WaypointRecord":
+        return cls(
+            name=str(payload["name"]),
+            tcp_world=PoseRecord.from_dict(payload["tcp_world"]),
+            tcp_reference=PoseRecord.from_dict(payload["tcp_reference"]),
+            base_world=PoseRecord.from_dict(payload["base_world"]),
+            base_reference=PoseRecord.from_dict(payload["base_reference"]),
+            gripper_closed=bool(payload["gripper_closed"]),
+            max_steps=int(payload.get("max_steps", 180)),
+            arm=str(payload.get("arm", default_arm)),
+        )
+
+
+@dataclass(frozen=True)
+class WaypointSkillTemplate:
+    skill_id: str
+    arm: str
+    reference_name: str
+    reference_prim_path: str | None
+    tcp_offset: tuple[float, float, float]
+    waypoints: tuple[WaypointRecord, ...]
+    schema_version: int = SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        if self.schema_version != SCHEMA_VERSION:
+            raise ValueError(
+                f"Unsupported waypoint schema_version={self.schema_version}; expected {SCHEMA_VERSION}."
+            )
+        if not self.skill_id.strip():
+            raise ValueError("skill_id must not be empty.")
+        if self.arm not in ("left", "right", "mixed"):
+            raise ValueError(f"arm must be 'left', 'right', or 'mixed', got {self.arm!r}.")
+        if not self.reference_name.strip():
+            raise ValueError("reference_name must not be empty.")
+        object.__setattr__(self, "tcp_offset", _finite_tuple(self.tcp_offset, 3, "tcp_offset"))
+        object.__setattr__(self, "waypoints", tuple(self.waypoints))
+        for waypoint in self.waypoints:
+            if self.arm != "mixed" and waypoint.arm != self.arm:
+                raise ValueError(
+                    f"Waypoint {waypoint.name!r} uses arm={waypoint.arm!r}, "
+                    f"but skill arm is {self.arm!r}."
+                )
+
+    def to_dict(self) -> dict:
+        return {
+            "schema_version": self.schema_version,
+            "skill_id": self.skill_id,
+            "arm": self.arm,
+            "reference_name": self.reference_name,
+            "reference_prim_path": self.reference_prim_path,
+            "tcp_offset": list(self.tcp_offset),
+            "waypoints": [waypoint.to_dict() for waypoint in self.waypoints],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict) -> "WaypointSkillTemplate":
+        skill_arm = str(payload["arm"])
+        default_arm = skill_arm if skill_arm in ("left", "right") else "left"
+        if skill_arm == "mixed" and any("arm" not in item for item in payload["waypoints"]):
+            raise ValueError("Mixed-arm waypoint skills require an arm field on every waypoint.")
+        return cls(
+            schema_version=int(payload["schema_version"]),
+            skill_id=str(payload["skill_id"]),
+            arm=skill_arm,
+            reference_name=str(payload["reference_name"]),
+            reference_prim_path=payload.get("reference_prim_path"),
+            tcp_offset=payload["tcp_offset"],
+            waypoints=tuple(
+                WaypointRecord.from_dict(
+                    item,
+                    default_arm=default_arm,
+                )
+                for item in payload["waypoints"]
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class WaypointPhase:
+    """One executable phase derived from a captured waypoint."""
+
+    name: str
+    waypoint: WaypointRecord
+    gripper_closed: bool
+    max_steps: int
+    adaptive: bool
+    arm: str = "left"
+
+
+def expand_waypoint_phases(
+    template: WaypointSkillTemplate,
+    *,
+    initial_gripper_closed: bool = False,
+    gripper_steps: int = 15,
+) -> tuple[WaypointPhase, ...]:
+    """Expand captured points into motion phases and fixed-pose gripper phases.
+
+    A waypoint is always reached with the gripper state that was active before
+    that waypoint was captured. If the captured state differs, a second phase
+    changes the gripper at the reached pose. This keeps a large TCP motion from
+    being combined with a gripper transition.
+    """
+    if gripper_steps <= 0:
+        raise ValueError(f"gripper_steps must be positive, got {gripper_steps}.")
+
+    phases: list[WaypointPhase] = []
+    current_gripper: dict[str, bool] = {}
+    for waypoint in template.waypoints:
+        arm = waypoint.arm
+        arm_gripper = current_gripper.get(arm, bool(initial_gripper_closed))
+        phases.append(
+            WaypointPhase(
+                name=waypoint.name,
+                waypoint=waypoint,
+                gripper_closed=arm_gripper,
+                max_steps=waypoint.max_steps,
+                adaptive=True,
+                arm=arm,
+            )
+        )
+        if waypoint.gripper_closed != arm_gripper:
+            phases.append(
+                WaypointPhase(
+                    name=f"{waypoint.name}_gripper",
+                    waypoint=waypoint,
+                    gripper_closed=waypoint.gripper_closed,
+                    max_steps=gripper_steps,
+                    adaptive=False,
+                    arm=arm,
+                )
+            )
+            current_gripper[arm] = waypoint.gripper_closed
+        else:
+            current_gripper[arm] = arm_gripper
+    return tuple(phases)
+
+
+def load_waypoint_skill(path: str | Path) -> WaypointSkillTemplate:
+    path = Path(path).expanduser().resolve()
+    return WaypointSkillTemplate.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def save_waypoint_skill(template: WaypointSkillTemplate, path: str | Path) -> Path:
+    path = Path(path).expanduser().resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(template.to_dict(), indent=2) + "\n", encoding="utf-8")
+    return path
