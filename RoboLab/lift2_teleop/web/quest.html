@@ -87,6 +87,8 @@
     border-radius: 10px;
     font-weight: 700;
     cursor: pointer;
+    touch-action: manipulation;
+    pointer-events: auto;
     transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
   }
   button:hover { transform: translateY(-1px); }
@@ -205,10 +207,10 @@
       </div>
 
       <div class="controls">
-        <button id="connectBtn" class="primary">Connect</button>
-        <button id="xrBtn" class="ghost">Enable XR Pose</button>
-        <button id="recenterBtn" class="ghost">Recenter</button>
-        <button id="resetBtn" class="accent">Reset Sim</button>
+        <button id="connectBtn" type="button" class="primary">Connect</button>
+        <button id="xrBtn" type="button" class="ghost">Enable XR Pose</button>
+        <button id="recenterBtn" type="button" class="ghost">Recenter</button>
+        <button id="resetBtn" type="button" class="accent">Reset Sim</button>
       </div>
 
       <div class="badge-row">
@@ -299,10 +301,15 @@ const connectHint = document.getElementById('connectHint');
 const secureHint = document.getElementById('secureHint');
 
 const wsHost = window.location.hostname || 'localhost';
-wsUrlInput.value = `wss://${wsHost}:8765`;
+const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+wsUrlInput.value = `${wsScheme}://${wsHost}:8765`;
 
 let ws = null;
 let connected = false;
+let connectionTimer = null;
+let frameTimer = null;
+let frameRequestInFlight = false;
+let frameFailures = 0;
 let inControl = false;
 let connectionAttemptOpened = false;
 let lastRtt = null;
@@ -370,6 +377,55 @@ function updateConnectHint(message = '') {
   connectHint.textContent = message;
 }
 
+function clearConnectionTimer() {
+  if (connectionTimer !== null) {
+    clearTimeout(connectionTimer);
+    connectionTimer = null;
+  }
+}
+
+function stopFramePolling() {
+  if (frameTimer !== null) {
+    clearTimeout(frameTimer);
+    frameTimer = null;
+  }
+  frameRequestInFlight = false;
+}
+
+function scheduleFrame(delay = 67) {
+  if (!connected) return;
+  if (frameTimer !== null) clearTimeout(frameTimer);
+  frameTimer = setTimeout(requestFrame, delay);
+}
+
+function requestFrame() {
+  if (!connected || frameRequestInFlight) return;
+  frameRequestInFlight = true;
+  const image = new Image();
+  image.onload = () => {
+    frameRequestInFlight = false;
+    if (frameFailures >= 10) updateConnectHint('');
+    frameFailures = 0;
+    frameCount += 1;
+    if (latestFrameSource && latestFrameSource.close) {
+      try { latestFrameSource.close(); } catch (_) {}
+    }
+    latestFrameSource = image;
+    xrTextureDirty = true;
+    drawFrame(image);
+    scheduleFrame();
+  };
+  image.onerror = () => {
+    frameRequestInFlight = false;
+    frameFailures += 1;
+    if (frameFailures === 10) {
+      updateConnectHint('Connected, waiting for video frames from the simulator. Check the teleop terminal for camera errors.');
+    }
+    scheduleFrame(200);
+  };
+  image.src = `/frame.jpg?view=quest&t=${Date.now()}`;
+}
+
 function keepPageFocused() {
   try {
     window.focus();
@@ -403,6 +459,7 @@ function setConnectionUi() {
   xrText.textContent = xrSession ? 'XR pose on' : 'XR pose off';
   connectBtn.textContent = connected ? 'Disconnect' : 'Connect';
   connectBtn.className = connected ? 'danger' : 'primary';
+  connectBtn.disabled = false;
   xrBtn.textContent = xrSession ? 'Disable XR Pose' : 'Enable XR Pose';
   overlay.classList.toggle('hidden', connected);
 }
@@ -517,13 +574,29 @@ function connect() {
     updateConnectHint('');
   }
 
-  ws = new WebSocket(url);
+  try {
+    ws = new WebSocket(url);
+  } catch (error) {
+    connText.textContent = 'Invalid WebSocket address';
+    updateConnectHint(`Cannot connect: ${error.message || error}`);
+    return;
+  }
   ws.binaryType = 'blob';
   connText.textContent = 'Connecting';
+  connectBtn.textContent = 'Connecting…';
+  connectBtn.disabled = true;
   connectionAttemptOpened = false;
+  connectionTimer = setTimeout(() => {
+    if (ws && ws.readyState === WebSocket.CONNECTING) {
+      updateConnectHint(`Connection timed out. Check ${url} and the teleop terminal.`);
+      ws.close();
+    }
+  }, 8000);
 
   ws.onopen = () => {
+    clearConnectionTimer();
     connected = true;
+    frameFailures = 0;
     inControl = false;
     connectionAttemptOpened = true;
     rttSamples = [];
@@ -531,10 +604,11 @@ function connect() {
     latencyText.textContent = 'RTT -- ms';
     updateConnectHint('');
     try {
-      ws.send(JSON.stringify({ type: 'view', camera: 'quest' }));
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'http' }));
     } catch (_) {}
     keepPageFocused();
     setConnectionUi();
+    requestFrame();
   };
 
   ws.onmessage = (event) => {
@@ -548,9 +622,13 @@ function connect() {
   };
 
   ws.onclose = () => {
+    clearConnectionTimer();
     connected = false;
     inControl = false;
-    if (!connectionAttemptOpened) {
+    stopFramePolling();
+    const failedBeforeOpen = !connectionAttemptOpened;
+    setConnectionUi();
+    if (failedBeforeOpen) {
       const failedHost = getWsHostFromInput();
       if (isLocalOnlyHost(failedHost)) {
         updateConnectHint(
@@ -563,15 +641,14 @@ function connect() {
       }
       connText.textContent = 'Connect failed';
     }
-    setConnectionUi();
   };
 
   ws.onerror = () => {
     if (!connectionAttemptOpened) {
-      connText.textContent = 'Connection error: accept HTTPS certificate / check 8765';
-      updateConnectHint(
-        'The server uses a self-signed certificate. Open the HTTPS page directly first, accept the certificate warning, then click Connect again.'
-      );
+      connText.textContent = 'Connection error';
+      updateConnectHint(wsScheme === 'wss'
+        ? 'Connection failed. Accept the HTTPS certificate warning first, then check that port 8765 is reachable.'
+        : 'Connection failed. Check that the Lift2 teleop terminal shows the WebSocket server on port 8765.');
     }
   };
 }
@@ -948,7 +1025,9 @@ function onXRFrame(time, frame) {
   maybeSendQuestState(controllers, true);
 }
 
-connectBtn.addEventListener('click', () => {
+connectBtn.addEventListener('click', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
   if (connected) {
     try { ws.close(); } catch (_) {}
     return;
@@ -988,7 +1067,6 @@ window.addEventListener('wheel', suppressPageNavigation, { passive: false });
 window.addEventListener('touchmove', suppressPageNavigation, { passive: false });
 window.addEventListener('keydown', suppressPageNavigation, { passive: false });
 window.addEventListener('gamepadconnected', keepPageFocused);
-window.addEventListener('pointerdown', keepPageFocused);
 resizeCanvas();
 poll2DControllers();
 setConnectionUi();

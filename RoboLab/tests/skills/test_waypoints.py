@@ -48,6 +48,17 @@ def test_waypoint_skill_json_round_trip(tmp_path):
     payload = json.loads(path.read_text())
     assert payload["schema_version"] == 1
     assert payload["waypoints"][0]["tcp_world"]["position"] == [1.0, 2.0, 3.0]
+    assert "lift_position" not in payload["waypoints"][0]
+
+
+def test_waypoint_lift_position_round_trip_and_legacy_compatibility():
+    payload = _template().to_dict()
+    payload["waypoints"][0]["lift_position"] = 0.28
+    recovered = WaypointSkillTemplate.from_dict(payload)
+
+    assert recovered.waypoints[0].lift_position == 0.28
+    assert recovered.to_dict()["waypoints"][0]["lift_position"] == 0.28
+    assert WaypointSkillTemplate.from_dict(_template().to_dict()).waypoints[0].lift_position is None
 
 
 def test_pose_normalizes_quaternion():
@@ -70,6 +81,16 @@ def test_waypoint_schema_rejects_invalid_values():
         )
     with pytest.raises(ValueError, match="schema_version"):
         WaypointSkillTemplate.from_dict({**_template().to_dict(), "schema_version": 2})
+    with pytest.raises(ValueError, match="lift_position"):
+        WaypointRecord(
+            name="bad_lift",
+            tcp_world=_pose(),
+            tcp_reference=_pose(),
+            base_world=_pose(),
+            base_reference=_pose(),
+            gripper_closed=False,
+            lift_position=0.5,
+        )
 
 
 def test_waypoint_phase_expansion_moves_before_gripper_change():

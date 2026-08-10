@@ -63,6 +63,15 @@ GRIPPER_CLOSE = 0.0
 LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "12.0"))
 LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "4.0"))
 LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "10.0"))
+# High-precision implicit-drive gains.  The Lift2 carriage supports both arms,
+# so its previous 18 kN/m drive had about 9 mm of gravity-induced steady-state
+# error.  Damping is raised with stiffness to retain an overdamped response.
+LIFT2_LIFT_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_LIFT_STIFFNESS", "60000.0"))
+LIFT2_LIFT_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_LIFT_DAMPING", "4000.0"))
+LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "2000.0"))
+LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "200.0"))
+LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "2000.0"))
+LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "160.0"))
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
 LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
@@ -639,36 +648,36 @@ def make_lift2_cfg(
                 joint_names_expr=LIFT_JOINT_NAMES,
                 effort_limit_sim=1200.0,
                 velocity_limit_sim=0.25,
-                stiffness=18000.0,
-                damping=2200.0,
+                stiffness=LIFT2_LIFT_STIFFNESS,
+                damping=LIFT2_LIFT_DAMPING,
             ),
             "left_arm": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_ARM_JOINT_NAMES,
                 effort_limit_sim=180.0,
                 velocity_limit_sim=1.5 * LIFT2_ARM_VELOCITY_SCALE,
-                stiffness=700.0,
-                damping=120.0,
+                stiffness=LIFT2_ARM_STIFFNESS,
+                damping=LIFT2_ARM_DAMPING,
             ),
             "right_arm": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_ARM_JOINT_NAMES,
                 effort_limit_sim=180.0,
                 velocity_limit_sim=1.5 * LIFT2_ARM_VELOCITY_SCALE,
-                stiffness=700.0,
-                damping=120.0,
+                stiffness=LIFT2_ARM_STIFFNESS,
+                damping=LIFT2_ARM_DAMPING,
             ),
             "left_gripper": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_GRIPPER_JOINT_NAMES,
                 effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
                 velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
-                stiffness=1200.0,
-                damping=120.0,
+                stiffness=LIFT2_GRIPPER_STIFFNESS,
+                damping=LIFT2_GRIPPER_DAMPING,
             ),
             "right_gripper": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_GRIPPER_JOINT_NAMES,
                 effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
                 velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
-                stiffness=1200.0,
-                damping=120.0,
+                stiffness=LIFT2_GRIPPER_STIFFNESS,
+                damping=LIFT2_GRIPPER_DAMPING,
             ),
             "base_wheels": ImplicitActuatorCfg(
                 joint_names_expr=BASE_JOINT_NAMES,

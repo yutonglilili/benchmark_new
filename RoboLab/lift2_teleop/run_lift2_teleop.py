@@ -70,6 +70,14 @@ parser.add_argument("--force-light", action="store_true")
 parser.add_argument("--renderer", choices=["realtime", "pathtracing"], default="realtime")
 parser.add_argument("--rendering-mode", choices=["performance", "balanced", "quality"], default=None)
 parser.add_argument("--teleop-decimation", type=int, default=2, help="Env decimation for teleop. 2 gives about 60 Hz control at dt=1/120.")
+parser.add_argument(
+    "--lift-heights",
+    type=float,
+    nargs=3,
+    default=(0.10, 0.28, 0.46),
+    metavar=("LOW", "MID", "HIGH"),
+    help="joint4 presets selected by keyboard 1/2/3 (default: 0.10 0.28 0.46 m).",
+)
 
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
@@ -208,6 +216,10 @@ def _collect_stream_frames(obs, views=None):
             frames["saved"] = saved_frame
     if "quest" in requested:
         quest_frame = _make_quest_view(get_image())
+        if quest_frame is None:
+            quest_frame = get_viewport().get("combined_image")
+        if quest_frame is None:
+            quest_frame = get_image().get("combined_image")
         if quest_frame is not None:
             frames["quest"] = quest_frame
     if "all" in requested:
@@ -327,6 +339,7 @@ def _create_teleop_env(task_env: str, input_state: TeleopInputState):
         quest_max_rotation_step=args_cli.quest_max_rot_step,
         quest_position_follow_alpha=args_cli.quest_pos_alpha,
         quest_rotation_follow_alpha=args_cli.quest_rot_alpha,
+        lift_presets=tuple(args_cli.lift_heights),
     )
     mapper.reset_targets()
     return env, env_cfg, mapper, obs
@@ -434,6 +447,9 @@ def run_task_env(task_env: str, output_dir: str):
     if (args_cli.stream or args_cli.quest or args_cli.video_preview) and cv2 is None:
         raise RuntimeError("OpenCV is required for --stream/--quest/--video-preview in this teleop script.")
     highgui_available, highgui_error = cv2_highgui_status()
+    local_highgui_available = highgui_available and not args_cli.headless
+    if args_cli.headless and args_cli.video_preview:
+        print("[Lift2Teleop] Headless mode: disabling the local OpenCV preview window.")
     if not highgui_available:
         if args_cli.video_preview:
             print("[Lift2Teleop] OpenCV HighGUI is unavailable; disabling local preview window.")
@@ -446,7 +462,7 @@ def run_task_env(task_env: str, output_dir: str):
             )
     set_output_dir(output_dir)
     input_state = TeleopInputState()
-    keyboard = Cv2KeyboardPoller(input_state, enabled=highgui_available)
+    keyboard = Cv2KeyboardPoller(input_state, enabled=local_highgui_available)
     stream = None
     if args_cli.stream or args_cli.quest:
         stream = TeleopStreamServer(
@@ -455,10 +471,11 @@ def run_task_env(task_env: str, output_dir: str):
             ws_port=args_cli.ws_port,
             http_port=args_cli.http_port,
             web_dir=os.path.join(THIS_DIR, "web"),
+            use_tls=args_cli.quest,
         )
         stream.start()
         host_for_user = args_cli.host if args_cli.host != "0.0.0.0" else "<this-pc-lan-ip>"
-        scheme = "https" if os.path.exists(os.path.join(THIS_DIR, "web", "cert.pem")) else "http"
+        scheme = stream.http_scheme
         print(f"[Lift2Teleop] Keyboard UI: {scheme}://{host_for_user}:{args_cli.http_port}/")
         print(f"[Lift2Teleop] Quest UI:    {scheme}://{host_for_user}:{args_cli.http_port}/quest.html")
         _open_monitor_page(f"{scheme}://127.0.0.1:{args_cli.http_port}/monitor.html?ws_port={args_cli.ws_port}")
@@ -541,7 +558,7 @@ def run_task_env(task_env: str, output_dir: str):
             needed_views = set()
             if stream is not None:
                 needed_views.update(stream.requested_frame_names(default_name=default_stream_view))
-            if args_cli.video_preview and highgui_available:
+            if args_cli.video_preview and local_highgui_available:
                 needed_views.add("teleop")
             if recorder.should_record_image_this_step():
                 needed_views.update(recorder.record_image_views)
@@ -559,7 +576,7 @@ def run_task_env(task_env: str, output_dir: str):
                 last_record_sample_report = recorder.sample_count
             if stream is not None and stream_frames:
                 stream.update_frames(stream_frames, default_name=default_stream_view)
-            if args_cli.video_preview and highgui_available and frame is not None:
+            if args_cli.video_preview and local_highgui_available and frame is not None:
                 cv2.imshow("Lift2 Teleop", cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
             if torch.as_tensor(term).any() or torch.as_tensor(trunc).any():
                 obs = _reset_task_state(env, mapper, recorder, reason="episode ended")

@@ -60,6 +60,7 @@ class WaypointRecord:
     gripper_closed: bool
     max_steps: int = 180
     arm: str = "left"
+    lift_position: float | None = None
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -70,9 +71,16 @@ class WaypointRecord:
             raise ValueError(f"Waypoint arm must be 'left' or 'right', got {self.arm!r}.")
         object.__setattr__(self, "max_steps", int(self.max_steps))
         object.__setattr__(self, "gripper_closed", bool(self.gripper_closed))
+        if self.lift_position is not None:
+            lift_position = float(self.lift_position)
+            if not math.isfinite(lift_position):
+                raise ValueError("Waypoint lift_position must be finite.")
+            if not 0.0 <= lift_position <= 0.46:
+                raise ValueError(f"Waypoint lift_position must be within [0.0, 0.46], got {lift_position}.")
+            object.__setattr__(self, "lift_position", lift_position)
 
     def to_dict(self) -> dict:
-        return {
+        payload = {
             "name": self.name,
             "tcp_world": self.tcp_world.to_dict(),
             "tcp_reference": self.tcp_reference.to_dict(),
@@ -82,6 +90,9 @@ class WaypointRecord:
             "max_steps": self.max_steps,
             "arm": self.arm,
         }
+        if self.lift_position is not None:
+            payload["lift_position"] = self.lift_position
+        return payload
 
     @classmethod
     def from_dict(cls, payload: dict, *, default_arm: str = "left") -> "WaypointRecord":
@@ -94,6 +105,7 @@ class WaypointRecord:
             gripper_closed=bool(payload["gripper_closed"]),
             max_steps=int(payload.get("max_steps", 180)),
             arm=str(payload.get("arm", default_arm)),
+            lift_position=payload.get("lift_position"),
         )
 
 

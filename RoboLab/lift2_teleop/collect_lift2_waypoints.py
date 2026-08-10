@@ -1,11 +1,46 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Collect fixed-scene Lift2 waypoint skills.
+"""采集固定场景下的 Lift2 waypoint skill。
+
+键盘操作（使用 ``--mode keyboard``）：
+
+* 左臂末端：
+  - ``W / S``：末端沿 +X / -X 移动。
+  - ``A / D``：末端沿 +Y / -Y 移动。
+  - ``E / Q``：末端沿 +Z / -Z 移动（升高 / 降低）。
+  - ``Z / C``：末端绕 Y 轴正向 / 反向旋转。
+  - ``X``：切换左夹爪闭合 / 张开（每按一次切换一次）。
+* 右臂末端：
+  - ``U / J``：末端沿 +X / -X 移动。
+  - ``H / K``：末端沿 +Y / -Y 移动。
+  - ``I / Y``：末端沿 +Z / -Z 移动（升高 / 降低）。
+  - ``B / M``：末端绕 Y 轴正向 / 反向旋转。
+  - ``N``：切换右夹爪闭合 / 张开（每按一次切换一次）。
+* 速度：按住 ``Shift`` 再控制机械臂，平移和旋转速度变为 2 倍。
+* 移动底盘（机器人自身坐标系）：
+  - ``方向键上 / 下``：沿底盘 +X / -X 前进或后退。
+  - ``方向键左 / 右``：沿底盘 +Y / -Y 横移。
+  - ``[ / ]``：底盘左转 / 右转。
+* 双臂升降平台 ``joint4``：
+  - ``1 / 2 / 3``：移动到低 / 中 / 高三档；默认分别为
+    ``0.10 / 0.28 / 0.46 m``，可用 ``--lift-heights LOW MID HIGH`` 修改。
+* waypoint 与全局操作：
+  - ``P``：保存当前左臂 waypoint。
+  - ``O``：保存当前右臂 waypoint。
+  - ``R``：重置场景（本地 OpenCV 键盘窗口）；浏览器端点击 ``Reset``。
+  - ``Esc``：退出采集。
+
+输入窗口必须保持焦点。本地控制时聚焦 ``Lift2 Waypoint Collector`` 窗口；
+无显示器运行时添加 ``--stream --headless``，打开网页、点击 ``Connect`` 后
+保持网页焦点。网页上的 ``Start``/``Stop``（以及键盘 Enter/Backspace）属于
+通用 episode 录制界面，在本 waypoint 脚本中会被忽略；请使用 ``P``/``O``。
+每次按下 ``P`` 或 ``O`` 后，脚本会立即把机械臂、夹爪、底盘和 joint4 的
+当前状态写入 waypoint JSON，不需要另外执行保存。
 
 This tool deliberately has a smaller scope than ``run_lift2_teleop.py``: it
 controls one environment with the same IK settings as teleop and writes
-waypoint JSON immediately when the capture button is pressed. It does not
-create an HDF5 episode.
+waypoint JSON immediately when a waypoint key is pressed. It does not create
+an HDF5 episode.
 """
 
 from __future__ import annotations
@@ -64,6 +99,14 @@ parser.add_argument("--quest-pos-alpha", type=float, default=1.0)
 parser.add_argument("--quest-rot-alpha", type=float, default=0.9)
 parser.add_argument("--base-linear-speed", type=float, default=0.75, help="Keyboard base XY speed in m/s.")
 parser.add_argument("--base-yaw-speed", type=float, default=1.80, help="Keyboard base yaw speed in rad/s.")
+parser.add_argument(
+    "--lift-heights",
+    type=float,
+    nargs=3,
+    default=(0.10, 0.28, 0.46),
+    metavar=("LOW", "MID", "HIGH"),
+    help="joint4 presets selected by keyboard 1/2/3 (default: 0.10 0.28 0.46 m).",
+)
 parser.add_argument("--waypoint-output", required=True, help="JSON file to create; it must not already exist.")
 parser.add_argument("--waypoint-skill-id", required=True)
 parser.add_argument("--waypoint-reference", required=True, help="Scene entity name used for relative poses.")
@@ -218,6 +261,10 @@ def _collect_stream_frames(obs, views):
             frames["saved"] = frame
     if "quest" in requested:
         frame = _make_quest_view(get_image())
+        if frame is None:
+            frame = get_viewport().get("combined_image")
+        if frame is None:
+            frame = get_image().get("combined_image")
         if frame is not None:
             frames["quest"] = frame
     if "all" in requested:
@@ -314,6 +361,7 @@ def _create_env(task_env: str, input_state: TeleopInputState):
         quest_max_rotation_step=args_cli.quest_max_rot_step,
         quest_position_follow_alpha=args_cli.quest_pos_alpha,
         quest_rotation_follow_alpha=args_cli.quest_rot_alpha,
+        lift_presets=tuple(args_cli.lift_heights),
     )
     mapper.reset_targets()
     obs = _prime_control_targets(env, mapper, obs)
@@ -377,7 +425,7 @@ def _apply_keyboard_base(env, env_cfg, action, input_state):
         return
     linear_x = (int("up" in pressed) - int("down" in pressed)) * args_cli.base_linear_speed
     linear_y = (int("left" in pressed) - int("right" in pressed)) * args_cli.base_linear_speed
-    yaw = (int("]" in pressed) - int("[" in pressed)) * args_cli.base_yaw_speed
+    yaw = (int("[" in pressed) - int("]" in pressed)) * args_cli.base_yaw_speed
     values = torch.tensor([linear_x, linear_y, yaw], device=env.device, dtype=action.dtype).unsqueeze(0)
     action[:, slices[term_name]] = values
 
@@ -390,19 +438,21 @@ def _start_stream(input_state):
             ws_port=args_cli.ws_port,
             http_port=args_cli.http_port,
             web_dir=os.path.join(THIS_DIR, "web"),
+            use_tls=args_cli.mode == "quest",
         )
         stream.start()
-        scheme = "https" if os.path.exists(os.path.join(THIS_DIR, "web", "cert.pem")) else "http"
+        scheme = stream.http_scheme
         host = args_cli.host if args_cli.host != "0.0.0.0" else "<this-pc-lan-ip>"
         page = "quest.html" if args_cli.mode == "quest" else "index.html"
         print(f"[WaypointCollector] Open {scheme}://{host}:{args_cli.http_port}/{page}")
+        print(f"[WaypointCollector] Local browser: {scheme}://127.0.0.1:{args_cli.http_port}/{page}")
         print(f"[WaypointCollector] WebSocket: {('wss' if scheme == 'https' else 'ws')}://{host}:{args_cli.ws_port}")
         return stream
     return None
 
 
 def _open_keyboard_window():
-    if args_cli.mode != "keyboard" or cv2 is None or np is None:
+    if args_cli.mode != "keyboard" or args_cli.headless or cv2 is None or np is None:
         return False
     cv2.namedWindow("Lift2 Waypoint Collector", cv2.WINDOW_NORMAL)
     canvas = np.zeros((160, 640, 3), dtype=np.uint8)
@@ -423,15 +473,17 @@ def _open_keyboard_window():
 
 def run_task_env(task_env: str):
     highgui_available, highgui_error = cv2_highgui_status()
-    if args_cli.mode == "keyboard" and not highgui_available and not args_cli.stream:
+    local_keyboard_enabled = args_cli.mode == "keyboard" and highgui_available and not args_cli.headless
+    if args_cli.mode == "keyboard" and not local_keyboard_enabled and not args_cli.stream:
+        unavailable_reason = "headless mode disables the local OpenCV keyboard window" if args_cli.headless else highgui_error
         raise RuntimeError(
             "Keyboard waypoint collection requires OpenCV HighGUI, or use --stream for browser keyboard input. "
-            f"OpenCV error: {highgui_error}"
+            f"Reason: {unavailable_reason}"
         )
 
     input_state = TeleopInputState()
-    keyboard = Cv2KeyboardPoller(input_state, enabled=args_cli.mode == "keyboard" and highgui_available)
-    keyboard_window = _open_keyboard_window()
+    keyboard = Cv2KeyboardPoller(input_state, enabled=local_keyboard_enabled)
+    keyboard_window = _open_keyboard_window() if local_keyboard_enabled else False
     stream = _start_stream(input_state)
     env, env_cfg, mapper, obs = _create_env(task_env, input_state)
     collector = WaypointCollector(
@@ -445,11 +497,17 @@ def run_task_env(task_env: str):
     capture_edge = EdgeTracker()
     print("[WaypointCollector] Quest: X saves left-arm waypoint, A saves right-arm waypoint, Y resets scene.")
     print("[WaypointCollector] Keyboard: P saves left-arm waypoint, O saves right-arm waypoint, R resets, Esc quits.")
+    print(
+        "[WaypointCollector] Lift presets: "
+        + ", ".join(f"{index}={height:.3f}m" for index, height in enumerate(args_cli.lift_heights, start=1))
+    )
     print("[WaypointCollector] Keyboard arm mapping is W/S A/D Q/E Z/C and U/J H/K I/Y B/M; X/N toggle grippers.")
     if stream is not None:
         stream.set_status("Ready: Quest X/A or keyboard P/O saves waypoint", phase="ready", points=0)
     try:
         step = 0
+        last_lift_report_target = mapper.lift_target_position
+        lift_reached_reported = False
         while simulation_app.is_running():
             keyboard.poll()
             if keyboard_window:
@@ -489,6 +547,30 @@ def run_task_env(task_env: str):
                 continue
 
             action = mapper.make_action()
+            lift_target = mapper.lift_target_position
+            lift_current = mapper.current_lift_position()
+            if lift_target != last_lift_report_target:
+                last_lift_report_target = lift_target
+                lift_reached_reported = False
+                if stream is not None and lift_target is not None:
+                    stream.set_status(
+                        f"Moving joint4 to {lift_target:.3f} m",
+                        phase="lift",
+                        lift_target=lift_target,
+                    )
+            if (
+                not lift_reached_reported
+                and lift_target is not None
+                and lift_current is not None
+                and abs(lift_current - lift_target) <= 0.005
+            ):
+                lift_reached_reported = True
+                if stream is not None:
+                    stream.set_status(
+                        f"joint4 reached {lift_current:.3f} m",
+                        phase="ready",
+                        lift_position=lift_current,
+                    )
             if args_cli.mode == "keyboard":
                 _apply_keyboard_base(env, env_cfg, action, input_state)
             _sync_follow_viewport_cameras(env)
@@ -500,6 +582,7 @@ def run_task_env(task_env: str):
                     f"[WaypointCollector] Saved {waypoint.name}: "
                     f"arm={waypoint.arm}, "
                     f"tcp_world={waypoint.tcp_world.position}, "
+                    f"joint4={waypoint.lift_position:.3f}m, "
                     f"gripper={'closed' if waypoint.gripper_closed else 'open'}"
                 )
                 if stream is not None:

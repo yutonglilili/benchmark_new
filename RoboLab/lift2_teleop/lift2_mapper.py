@@ -20,6 +20,9 @@ QUEST_ROTATION_FOLLOW_ALPHA = 0.9
 QUEST_BASE_LINEAR_SPEED = 1.90
 QUEST_BASE_FINE_LINEAR_SPEED = 0.60
 QUEST_BASE_YAW_SPEED = 3.60
+DEFAULT_LIFT_PRESETS = (0.10, 0.28, 0.46)
+LIFT_POSITION_MIN = 0.0
+LIFT_POSITION_MAX = 0.46
 
 
 def action_term_slices(action_manager) -> dict[str, slice]:
@@ -142,6 +145,7 @@ class Lift2TeleopMapper:
         quest_max_rotation_step: float = QUEST_MAX_ROTATION_STEP,
         quest_position_follow_alpha: float = QUEST_POSITION_FOLLOW_ALPHA,
         quest_rotation_follow_alpha: float = QUEST_ROTATION_FOLLOW_ALPHA,
+        lift_presets: tuple[float, float, float] = DEFAULT_LIFT_PRESETS,
     ):
         self.env = env
         self.env_cfg = env_cfg
@@ -164,6 +168,14 @@ class Lift2TeleopMapper:
         self.quest_max_rotation_step = float(quest_max_rotation_step)
         self.quest_position_follow_alpha = float(quest_position_follow_alpha)
         self.quest_rotation_follow_alpha = float(quest_rotation_follow_alpha)
+        self.lift_presets = tuple(float(value) for value in lift_presets)
+        if len(self.lift_presets) != 3:
+            raise ValueError(f"lift_presets must contain exactly three heights, got {self.lift_presets!r}.")
+        if any(not LIFT_POSITION_MIN <= value <= LIFT_POSITION_MAX for value in self.lift_presets):
+            raise ValueError(
+                f"lift_presets must be within [{LIFT_POSITION_MIN}, {LIFT_POSITION_MAX}], "
+                f"got {self.lift_presets!r}."
+            )
         self.edge = EdgeTracker()
         self.gripper_closed = {"left": False, "right": False}
         self.quest_anchor: dict[str, QuestAnchor | None] = {"left": None, "right": None}
@@ -171,6 +183,7 @@ class Lift2TeleopMapper:
         self.absolute_targets: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
         self._relative_arm_commanded = {"left": False, "right": False}
         self._relative_hold_initialized = {"left": False, "right": False}
+        self._lift_target: float | None = None
 
     def reset_targets(self):
         self.quest_anchor = {"left": None, "right": None}
@@ -178,6 +191,7 @@ class Lift2TeleopMapper:
         self.absolute_targets = self._capture_current_arm_poses()
         self._relative_arm_commanded = {"left": False, "right": False}
         self._relative_hold_initialized = {"left": False, "right": False}
+        self._lift_target = self.current_lift_position()
         for arm in self.schema.arms:
             term_name = self.schema.arm_term(arm)
             if term_name not in self.term_slices:
@@ -204,8 +218,37 @@ class Lift2TeleopMapper:
                 if term_name in self.term_slices and term_name in self.absolute_targets:
                     pos, quat = self.absolute_targets[term_name]
                     action[:, self.term_slices[term_name]] = torch.cat((pos, quat), dim=-1)
+        self._apply_lift_presets(action)
         self._apply_grippers(action)
         return action
+
+    def current_lift_position(self) -> float | None:
+        joint_names = list(getattr(self.robot.data, "joint_names", ()))
+        joint_pos = getattr(self.robot.data, "joint_pos", None)
+        if joint_pos is None or "joint4" not in joint_names:
+            return None
+        return float(joint_pos[0, joint_names.index("joint4")].item())
+
+    @property
+    def lift_target_position(self) -> float | None:
+        return self._lift_target
+
+    def _apply_lift_presets(self, action: torch.Tensor) -> None:
+        term_name = self.schema.terms.get("lift") if hasattr(self.schema, "terms") else None
+        if term_name not in self.term_slices:
+            return
+        term_slice = self.term_slices[term_name]
+        if term_slice.stop - term_slice.start != 1:
+            raise ValueError(f"Lift action term {term_name!r} must be one-dimensional.")
+
+        for index, height in enumerate(self.lift_presets, start=1):
+            if self.edge.rising(f"lift_preset_{index}", self.input_state.is_pressed(str(index))):
+                self._lift_target = height
+                print(f"[Lift2Teleop] Lift preset {index}: joint4 target={height:.3f} m")
+        if self._lift_target is None:
+            self._lift_target = self.current_lift_position()
+        if self._lift_target is not None:
+            action[:, term_slice] = float(self._lift_target)
 
     def _make_hold_action(self) -> torch.Tensor:
         action = torch.zeros(self.env.num_envs, self.env.action_manager.total_action_dim, device=self.env.device)
@@ -316,7 +359,11 @@ class Lift2TeleopMapper:
         action[:, self.term_slices[term_name]] = values
 
     def _apply_relative_quest_arm(self, action, arm: str, state, *, reserve_primary=False, reserve_secondary=False):
-        if state is None:
+        # The desktop client still leaves an empty Quest controller state in
+        # TeleopInputState.  Do not let that default squeeze=0 overwrite an
+        # X/N keyboard toggle on every simulation frame.
+        if state is None or not state.connected:
+            self.quest_anchor[arm] = None
             return
         self.gripper_closed[arm] = state.squeeze > 0.5
         if state.trigger >= QUEST_TRIGGER_THRESHOLD and state.tracked and state.pose:
@@ -417,7 +464,10 @@ class Lift2TeleopMapper:
         self._apply_absolute_quest_arm("right", right_state, reserve_primary=True, reserve_secondary=True)
 
     def _apply_absolute_quest_arm(self, arm: str, state, *, reserve_primary=False, reserve_secondary=False):
-        if state is None:
+        # Only a real, connected controller may take ownership of the gripper.
+        # Otherwise its default squeeze=0 would immediately undo X/N.
+        if state is None or not state.connected:
+            self.quest_anchor[arm] = None
             return
         self.gripper_closed[arm] = state.squeeze > 0.5
         term_name = self.schema.arm_term(arm)
@@ -499,8 +549,12 @@ class Lift2TeleopMapper:
     def _toggle_keyboard_grippers(self):
         if self.edge.rising("left_gripper_key", self.input_state.is_pressed("x")):
             self.gripper_closed["left"] = not self.gripper_closed["left"]
+            state = "closed" if self.gripper_closed["left"] else "open"
+            print(f"[Lift2Teleop] Left gripper: {state}")
         if self.edge.rising("right_gripper_key", self.input_state.is_pressed("n")):
             self.gripper_closed["right"] = not self.gripper_closed["right"]
+            state = "closed" if self.gripper_closed["right"] else "open"
+            print(f"[Lift2Teleop] Right gripper: {state}")
 
     def _apply_grippers(self, action):
         for arm in ("left", "right"):

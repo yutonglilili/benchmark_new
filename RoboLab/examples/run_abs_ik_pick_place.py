@@ -971,8 +971,83 @@ def _execute_waypoint_navigation(
     )
 
 
+def _execute_waypoint_lift(
+    env, schema, term_slices, contexts, action, obs, target_position,
+    video_ctx, headless, label,
+):
+    """Move joint4 while holding both arm joint configurations fixed."""
+    if target_position is None:
+        return obs
+    if schema.lift_term is None:
+        raise ValueError(f"Waypoint {label!r} records lift_position but robot has no lift action term.")
+    target_position = float(target_position)
+    if not 0.0 <= target_position <= 0.46:
+        raise ValueError(f"Waypoint lift target must be within [0.0, 0.46], got {target_position}.")
+
+    lift_slice = _require_term(term_slices, schema.lift_term, 1)
+    lift_term = env.action_manager.get_term(schema.lift_term)
+    lift_joint_ids = getattr(lift_term, "_joint_ids", None)
+    if lift_joint_ids is None:
+        raise RuntimeError(f"Lift action term {schema.lift_term!r} does not expose controlled joint ids.")
+    robot = env.scene["robot"]
+    current = robot.data.joint_pos[:, lift_joint_ids]
+    action[:, lift_slice] = target_position
+    if bool((torch.abs(current - target_position) <= 0.005).all()):
+        return obs
+
+    arm_overrides = []
+    for context in contexts.values():
+        setter = getattr(context["term"], "set_joint_position_override", None)
+        joint_ids = getattr(context["term"], "_joint_ids", None)
+        if callable(setter) and joint_ids is not None:
+            setter(robot.data.joint_pos[:, joint_ids].detach().clone())
+            arm_overrides.append(context["term"])
+
+    distance = float(torch.max(torch.abs(current - target_position)).item())
+    estimated_steps = max(1, math.ceil(distance / (0.25 * _step_dt(env))))
+    max_steps = max(60, estimated_steps * 3)
+    hold_count = 0
+    reached = False
+    _log_start(
+        "LIFT",
+        label,
+        f"joint4={current[0, 0].item():.3f}m -> {target_position:.3f}m",
+    )
+    try:
+        for _ in tqdm(range(max_steps), desc=label):
+            obs, _, terminated, truncated, _ = _step_env(env, action)
+            _write_robot_state(env, label)
+            _write_video_frames(obs, video_ctx, env.num_envs)
+            _show_camera(obs, headless)
+            if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+                break
+            error = torch.abs(robot.data.joint_pos[:, lift_joint_ids] - target_position)
+            if bool((error <= 0.005).all()):
+                hold_count += 1
+                if hold_count >= 5:
+                    reached = True
+                    break
+            else:
+                hold_count = 0
+    finally:
+        for term in arm_overrides:
+            term.set_joint_position_override(None)
+
+    actual = float(robot.data.joint_pos[:, lift_joint_ids][0, 0].item())
+    _log_done("LIFT", label, reached, f"joint4={actual:.3f}m target={target_position:.3f}m")
+    if not reached:
+        raise RuntimeError(f"Waypoint lift failed to reach {target_position:.3f}m; actual={actual:.3f}m.")
+
+    # The platform motion changes the controlled TCP poses. Refresh absolute
+    # IK hold commands before proceeding to the captured waypoint.
+    for context in contexts.values():
+        pos_b, quat_b = context["term"]._compute_frame_pose()
+        action[:, context["arm_slice"]] = torch.cat((pos_b, quat_b), dim=-1)
+    return obs
+
+
 def _execute_mixed_waypoint_skill(
-    env, schema, contexts, action, obs, step, template, video_ctx, headless,
+    env, schema, term_slices, contexts, action, obs, step, template, video_ctx, headless,
     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
     position_tolerance, rotation_tolerance_deg, show_target_frames, label,
 ):
@@ -986,7 +1061,11 @@ def _execute_mixed_waypoint_skill(
 
     phases = expand_waypoint_phases(
         template,
-        initial_gripper_closed=False,
+        initial_gripper_closed=(
+            bool(contexts[template.arm]["gripper"] > 0.5)
+            if template.arm in contexts
+            else False
+        ),
         gripper_steps=gripper_steps,
     )
     for phase_index, phase in enumerate(phases):
@@ -994,6 +1073,18 @@ def _execute_mixed_waypoint_skill(
         if arm not in contexts:
             raise ValueError(f"Waypoint {phase.name!r} selected arm={arm!r}, available={tuple(contexts)}.")
         waypoint = phase.waypoint
+        obs = _execute_waypoint_lift(
+            env,
+            schema,
+            term_slices,
+            contexts,
+            action,
+            obs,
+            waypoint.lift_position,
+            video_ctx,
+            headless,
+            f"{label}[{phase_index}:{phase.name}:lift]",
+        )
         phase_step = move_arm_to(
             position=waypoint.tcp_world.position,
             quaternion=waypoint.tcp_world.quaternion_wxyz,
@@ -2113,23 +2204,21 @@ def _run_skill_plan(
                         video_ctx, headless, base_linear_speed, base_angular_speed,
                         label, full_navigation_debug,
                     )
-                if template.arm == "mixed":
-                    obs = _execute_mixed_waypoint_skill(
-                        env, schema, contexts, action, obs, step, template, video_ctx, headless,
-                        tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
-                        position_tolerance, rotation_tolerance_deg, show_target_frames, label,
-                    )
-                    continue
                 selected_arm = step.arm or template.arm
-                if selected_arm not in schema.arms:
+                if template.arm != "mixed" and selected_arm not in schema.arms:
                     raise ValueError(
                         f"Waypoint skill {template.skill_id!r} selected arm={selected_arm!r}; "
                         f"available={schema.arms}."
                     )
-                obs = _execute_arm_steps(
-                    env, schema, contexts, action, obs, {selected_arm: step}, video_ctx, headless,
+                if template.arm != "mixed" and selected_arm != template.arm:
+                    raise ValueError(
+                        f"Waypoint skill {template.skill_id!r} was captured for arm={template.arm!r}, "
+                        f"but task selected arm={selected_arm!r}."
+                    )
+                obs = _execute_mixed_waypoint_skill(
+                    env, schema, term_slices, contexts, action, obs, step, template, video_ctx, headless,
                     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
-                    position_tolerance, rotation_tolerance_deg, label, show_target_frames,
+                    position_tolerance, rotation_tolerance_deg, show_target_frames, label,
                 )
                 continue
             if step.name == "go_home":

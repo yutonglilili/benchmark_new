@@ -42,5 +42,4 @@ python examples/run_abs_ik_pick_place.py \
   --headless
 ```
 
-These templates use captured world poses and therefore require the same scene, robot mount, base pose, lift pose, arm, and TCP offset used during capture.
-
+These templates use captured world poses and therefore require the same scene, robot mount, base pose, arm, and TCP offset used during capture. Newly captured waypoints include `lift_position`; replay moves joint4 to that recorded height before executing the corresponding arm motion. Legacy files without the field keep the runtime lift height unchanged.

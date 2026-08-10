@@ -93,6 +93,7 @@ class WaypointCollector:
             gripper_closed=bool(mapper.gripper_closed[arm]),
             max_steps=self.max_steps,
             arm=arm,
+            lift_position=_lift_position(robot),
         )
         self.waypoints.append(waypoint)
         save_waypoint_skill(self.template, self.output_path)
@@ -115,6 +116,13 @@ def _pose_record(position: torch.Tensor, quaternion_wxyz: torch.Tensor) -> PoseR
         position=tuple(float(value) for value in position.detach().cpu().tolist()),
         quaternion_wxyz=tuple(float(value) for value in quaternion_wxyz.detach().cpu().tolist()),
     )
+
+
+def _lift_position(robot) -> float:
+    joint_names = list(getattr(robot.data, "joint_names", ()))
+    if "joint4" not in joint_names:
+        raise KeyError(f"Lift2 waypoint capture requires joint4; available joints: {tuple(joint_names)}")
+    return float(robot.data.joint_pos[0, joint_names.index("joint4")].item())
 
 
 def _reference_pose_w(env, reference_name: str, reference_prim_path: str | None):

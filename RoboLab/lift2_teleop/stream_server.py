@@ -105,6 +105,7 @@ class TeleopStreamServer:
         idle_timeout: float = 120.0,
         jpeg_quality: int = 75,
         target_send_fps: int = 15,
+        use_tls: bool | None = None,
     ):
         self.input_state = input_state
         self.host = host
@@ -114,6 +115,10 @@ class TeleopStreamServer:
         self.idle_timeout = idle_timeout
         self.jpeg_quality = jpeg_quality
         self.target_send_fps = target_send_fps
+        # None preserves the legacy auto-detection behavior. Callers should
+        # pass False for keyboard teleop so a checked-in development
+        # certificate cannot make local ws:// connections fail unexpectedly.
+        self.use_tls = use_tls
         self.frame_buffer = FrameBuffer(max_encode_fps=30.0)
         self._ws_thread = None
         self._http_thread = None
@@ -121,6 +126,7 @@ class TeleopStreamServer:
         self._active_ws = None
         self._queue = []
         self._client_views = {}
+        self._client_frame_transports = {}
         self._viewer_ws = set()
         self._status_ws = set()
         self._last_activity = None
@@ -210,6 +216,8 @@ class TeleopStreamServer:
         self._quest_button_prev[websocket] = current
 
     def _ssl_context(self):
+        if self.use_tls is False:
+            return None
         cert_path = os.path.join(self.web_dir, "cert.pem")
         key_path = os.path.join(self.web_dir, "key.pem")
         if not (os.path.exists(cert_path) and os.path.exists(key_path)):
@@ -217,6 +225,10 @@ class TeleopStreamServer:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(certfile=cert_path, keyfile=key_path)
         return context
+
+    @property
+    def http_scheme(self) -> str:
+        return "https" if self._ssl_context() is not None else "http"
 
     def _run_ws(self):
         loop = asyncio.new_event_loop()
@@ -265,6 +277,7 @@ class TeleopStreamServer:
 
         self._connections.add(websocket)
         self._client_views[websocket] = "teleop"
+        self._client_frame_transports[websocket] = "websocket"
         if role == "viewer":
             self._viewer_ws.add(websocket)
             await websocket.send(json.dumps({"type": "viewer"}))
@@ -282,6 +295,7 @@ class TeleopStreamServer:
             self._connections.discard(websocket)
             self._viewer_ws.discard(websocket)
             self._client_views.pop(websocket, None)
+            self._client_frame_transports.pop(websocket, None)
             self._quest_button_prev.pop(websocket, None)
             if websocket is self._active_ws:
                 self._active_ws = None
@@ -339,6 +353,10 @@ class TeleopStreamServer:
             msg_type = data.get("type")
             if msg_type == "view":
                 self._client_views[websocket] = str(data.get("camera") or "teleop")
+                transport = str(data.get("transport") or "websocket")
+                self._client_frame_transports[websocket] = (
+                    transport if transport in {"http", "websocket"} else "websocket"
+                )
                 continue
             if websocket is not self._active_ws:
                 continue
@@ -404,7 +422,10 @@ class TeleopStreamServer:
                 await websocket.close()
                 break
 
-            if websocket not in self._viewer_ws:
+            if (
+                websocket not in self._viewer_ws
+                and self._client_frame_transports.get(websocket, "websocket") == "websocket"
+            ):
                 view_name = self._client_views.get(websocket, "teleop")
                 frame_bytes, frame_id, selected_name = self.frame_buffer.get(view_name)
                 if frame_bytes is not None and frame_id != last_frame_ids.get(selected_name, -1):
@@ -438,7 +459,7 @@ class TeleopStreamServer:
             frame_buffer=self.frame_buffer,
             status_getter=self._status_snapshot,
         )
-        httpd = http.server.HTTPServer((self.host, self.http_port), handler)
+        httpd = http.server.ThreadingHTTPServer((self.host, self.http_port), handler)
         ssl_context = self._ssl_context()
         if ssl_context is not None:
             httpd.socket = ssl_context.wrap_socket(httpd.socket, server_side=True)
@@ -495,4 +516,3 @@ class _SilentHTTPHandler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, format, *args):
         pass
-
