@@ -22,7 +22,13 @@ LIGHT_TYPES = {
 
 def task_scene_path(task_file: str) -> str:
     task_class = load_task_from_file(task_file)
-    scene_asset = getattr(task_class.scene, "scene", None)
+    task_scene = getattr(task_class, "scene", None)
+    scene_asset = getattr(task_scene, "scene", None)
+    if scene_asset is None and task_scene is not None:
+        try:
+            scene_asset = getattr(task_scene(), "scene", None)
+        except Exception:
+            scene_asset = None
     if scene_asset is None or scene_asset.spawn is None:
         raise ValueError(f"Task {task_file} does not define a scene asset")
     return str(scene_asset.spawn.usd_path)
