@@ -928,20 +928,7 @@ def _execute_waypoint_navigation(
     if not template.waypoints:
         raise ValueError(f"Waypoint skill {template.skill_id!r} contains no waypoints.")
     waypoint = template.waypoints[0]
-    reference_pos_w, reference_quat_w = _waypoint_reference_pose_w(env, template)
-    base_reference_pos = torch.tensor(
-        waypoint.base_reference.position, dtype=torch.float32, device=env.device
-    ).repeat(env.num_envs, 1)
-    base_reference_quat = torch.tensor(
-        waypoint.base_reference.quaternion_wxyz, dtype=torch.float32, device=env.device
-    ).repeat(env.num_envs, 1)
-    reference_world = pose_from_position_quaternion(reference_pos_w, reference_quat_w)
-    base_reference = pose_from_position_quaternion(base_reference_pos, base_reference_quat)
-    base_world = transform_local_pose(reference_world, base_reference)
-    base_pos_w, base_quat_w = pose_to_position_quaternion(base_world)
-    env_origins = torch.as_tensor(env.scene.env_origins[:, :3], device=env.device, dtype=base_pos_w.dtype)
-    base_pos_local = base_pos_w - env_origins
-    base_yaw = torch.stack(math_utils.euler_xyz_from_quat(base_quat_w), dim=-1)[:, 2]
+    base_pos_local, base_yaw = _waypoint_base_target_local(env, template, waypoint)
 
     navigation_params = {
         key: value
@@ -950,8 +937,8 @@ def _execute_waypoint_navigation(
     }
     navigation_params.setdefault("label", f"{label}:captured_base")
     navigation_params.setdefault("approach_distance", 0.0)
-    navigation_params.setdefault("final_xy_tolerance", 0.05)
-    navigation_params.setdefault("final_yaw_tolerance_deg", 5.0)
+    navigation_params.setdefault("final_xy_tolerance", 0.005)
+    navigation_params.setdefault("final_yaw_tolerance_deg", 1.0)
     navigation_step = navigate_to_pose(
         (
             float(base_pos_local[0, 0].item()),
@@ -969,6 +956,199 @@ def _execute_waypoint_navigation(
         env, env_cfg, schema, term_slices, action, obs, navigation_step, video_ctx, headless,
         linear_speed, angular_speed, label + ":navigate", full_navigation_debug,
     )
+
+
+def _waypoint_base_target_local(env, template, waypoint):
+    """Resolve one captured base pose into the current environment frame."""
+    reference_pos_w, reference_quat_w = _waypoint_reference_pose_w(env, template)
+    base_reference_pos = torch.tensor(
+        waypoint.base_reference.position, dtype=torch.float32, device=env.device
+    ).repeat(env.num_envs, 1)
+    base_reference_quat = torch.tensor(
+        waypoint.base_reference.quaternion_wxyz, dtype=torch.float32, device=env.device
+    ).repeat(env.num_envs, 1)
+    reference_world = pose_from_position_quaternion(reference_pos_w, reference_quat_w)
+    base_reference = pose_from_position_quaternion(base_reference_pos, base_reference_quat)
+    base_world = transform_local_pose(reference_world, base_reference)
+    base_pos_w, base_quat_w = pose_to_position_quaternion(base_world)
+    env_origins = torch.as_tensor(env.scene.env_origins[:, :3], device=env.device, dtype=base_pos_w.dtype)
+    base_pos_local = base_pos_w - env_origins
+    base_yaw = torch.stack(math_utils.euler_xyz_from_quat(base_quat_w), dim=-1)[:, 2]
+    return base_pos_local, base_yaw
+
+
+def _execute_waypoint_base(
+    env, schema, term_slices, contexts, action, obs, step, template, waypoint,
+    video_ctx, headless, linear_speed, angular_speed, label,
+):
+    """Replay one captured base pose directly, without replanning or obstacle inflation."""
+    if env.num_envs != 1:
+        raise ValueError("Captured base replay currently requires --num_envs 1.")
+    if schema.base_term is None:
+        raise ValueError(f"Robot '{schema.robot_name}' has no base action term.")
+    base_slice = _require_term(term_slices, schema.base_term, 3)
+    target_pos_local, target_yaw = _waypoint_base_target_local(env, template, waypoint)
+    target_xy = tuple(float(value) for value in target_pos_local[0, :2].detach().cpu().tolist())
+    target_yaw_value = float(target_yaw[0].detach().cpu().item())
+
+    xy_tolerance = float(
+        step.params.get(
+            "base_replay_xy_tolerance",
+            step.params.get("final_xy_tolerance", 0.005),
+        )
+    )
+    yaw_tolerance_deg = float(
+        step.params.get(
+            "base_replay_yaw_tolerance_deg",
+            step.params.get("final_yaw_tolerance_deg", 1.0),
+        )
+    )
+    replay_linear_speed = float(
+        step.params.get("base_replay_linear_speed", min(float(linear_speed), 0.25))
+    )
+    replay_angular_speed = float(
+        step.params.get("base_replay_angular_speed", min(float(angular_speed), 1.0))
+    )
+    if xy_tolerance <= 0.0 or yaw_tolerance_deg <= 0.0:
+        raise ValueError("Captured base replay tolerances must be positive.")
+    if replay_linear_speed <= 0.0 or replay_angular_speed <= 0.0:
+        raise ValueError("Captured base replay speeds must be positive.")
+
+    current_xy, current_yaw = _robot_local_xy_yaw(env)
+    start_xy = tuple(float(value) for value in current_xy[0].detach().cpu().tolist())
+    start_yaw = float(current_yaw[0].detach().cpu().item())
+    initial_distance = math.dist(start_xy, target_xy)
+    initial_yaw_error = math.atan2(
+        math.sin(target_yaw_value - start_yaw),
+        math.cos(target_yaw_value - start_yaw),
+    )
+    if initial_distance <= xy_tolerance and abs(initial_yaw_error) <= math.radians(yaw_tolerance_deg):
+        action[:, base_slice] = 0.0
+        _log_done(
+            "BASE",
+            label,
+            True,
+            f"already at captured pose; dist={initial_distance:.4f}m "
+            f"yaw={math.degrees(abs(initial_yaw_error)):.3f}deg",
+        )
+        return obs
+
+    arrive_hold_steps = int(step.params.get("base_replay_arrive_hold_steps", 5))
+    if arrive_hold_steps <= 0:
+        raise ValueError("base_replay_arrive_hold_steps must be positive.")
+    estimated_duration = (
+        initial_distance / replay_linear_speed
+        + abs(initial_yaw_error) / replay_angular_speed
+    )
+    estimated_steps = math.ceil(estimated_duration / _step_dt(env))
+    max_steps = int(
+        step.params.get(
+            "base_replay_max_steps",
+            max(60, estimated_steps * 4 + arrive_hold_steps + 10),
+        )
+    )
+    if max_steps <= 0:
+        raise ValueError("base_replay_max_steps must be positive.")
+
+    config = WaypointFollowerConfig(
+        linear_speed=replay_linear_speed,
+        angular_speed=replay_angular_speed,
+        max_linear_acceleration=float(step.params.get("base_replay_max_linear_acceleration", 1.0)),
+        max_angular_acceleration=float(step.params.get("base_replay_max_angular_acceleration", 2.0)),
+        step_dt=_step_dt(env),
+        waypoint_tolerance=max(xy_tolerance, 0.01),
+        final_xy_tolerance=xy_tolerance,
+        final_yaw_tolerance=math.radians(yaw_tolerance_deg),
+        linear_gain=float(step.params.get("base_replay_linear_gain", 1.5)),
+        angular_gain=float(step.params.get("base_replay_angular_gain", 2.0)),
+        orient_to_path=False,
+    )
+    state = WaypointFollowerState()
+    robot = env.scene["robot"]
+    arm_overrides = []
+    for context in contexts.values():
+        setter = getattr(context["term"], "set_joint_position_override", None)
+        joint_ids = getattr(context["term"], "_joint_ids", None)
+        if callable(setter) and joint_ids is not None:
+            setter(robot.data.joint_pos[:, joint_ids].detach().clone())
+            arm_overrides.append(context["term"])
+
+    _log_start(
+        "BASE",
+        label,
+        f"capture={waypoint.capture_group or waypoint.name} "
+        f"xy=({start_xy[0]:.4f},{start_xy[1]:.4f})->({target_xy[0]:.4f},{target_xy[1]:.4f}) "
+        f"yaw={math.degrees(start_yaw):.2f}->{math.degrees(target_yaw_value):.2f}deg "
+        f"tol=({xy_tolerance * 1000.0:.1f}mm,{yaw_tolerance_deg:.2f}deg)",
+    )
+    reached = False
+    ended_early = False
+    executed_steps = 0
+    try:
+        for step_index in tqdm(range(max_steps), desc=label):
+            local_xy, local_yaw = _robot_local_xy_yaw(env)
+            command = compute_waypoint_command(
+                tuple(float(value) for value in local_xy[0].detach().cpu().tolist()),
+                float(local_yaw[0].detach().cpu().item()),
+                [target_xy],
+                target_yaw_value,
+                state,
+                config,
+                arrive_hold_steps=arrive_hold_steps,
+            )
+            action[:, base_slice] = torch.tensor(
+                command.xyyaw, dtype=torch.float32, device=env.device
+            ).repeat(env.num_envs, 1)
+            obs, _, terminated, truncated, _ = _step_env(env, action)
+            executed_steps = step_index + 1
+            _write_robot_state(env, label)
+            _write_video_frames(obs, video_ctx, env.num_envs)
+            _show_camera(obs, headless)
+            if torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any():
+                ended_early = True
+                break
+            if command.done:
+                reached = True
+                break
+    finally:
+        action[:, base_slice] = 0.0
+    # Keep both arms frozen through the explicit base stop step as well. If
+    # overrides were released first, the preceding IK action could move an arm
+    # for one extra physics step at every captured base waypoint.
+    obs, _, terminated, truncated, _ = _step_env(env, action)
+    for term in arm_overrides:
+        term.set_joint_position_override(None)
+    _write_robot_state(env, f"{label}:stop")
+    ended_early |= bool(torch.as_tensor(terminated).any() or torch.as_tensor(truncated).any())
+    final_xy, final_yaw = _robot_local_xy_yaw(env)
+    actual_xy = tuple(float(value) for value in final_xy[0].detach().cpu().tolist())
+    actual_yaw = float(final_yaw[0].detach().cpu().item())
+    distance_error = math.dist(actual_xy, target_xy)
+    yaw_error = math.atan2(
+        math.sin(target_yaw_value - actual_yaw),
+        math.cos(target_yaw_value - actual_yaw),
+    )
+    succeeded = (
+        reached
+        and not ended_early
+        and distance_error <= xy_tolerance
+        and abs(yaw_error) <= math.radians(yaw_tolerance_deg)
+    )
+    _log_done(
+        "BASE",
+        label,
+        succeeded,
+        f"steps={executed_steps}/{max_steps}; dist={distance_error * 1000.0:.1f}mm "
+        f"yaw={math.degrees(abs(yaw_error)):.3f}deg",
+    )
+    if not succeeded:
+        raise RuntimeError(
+            f"Captured base replay failed for {waypoint.capture_group or waypoint.name!r}: "
+            f"distance_error={distance_error:.4f}m, "
+            f"yaw_error={math.degrees(abs(yaw_error)):.3f}deg. "
+            "Refusing to execute the following arm/gripper waypoint from the wrong base pose."
+        )
+    return obs
 
 
 def _execute_waypoint_lift(
@@ -1050,8 +1230,9 @@ def _execute_mixed_waypoint_skill(
     env, schema, term_slices, contexts, action, obs, step, template, video_ctx, headless,
     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
     position_tolerance, rotation_tolerance_deg, show_target_frames, label,
+    base_linear_speed, base_angular_speed,
 ):
-    """Execute mixed-arm waypoint phases in the exact JSON order."""
+    """Execute captured base and mixed-arm phases in the exact JSON order."""
     captured_tcp_offset = torch.tensor(template.tcp_offset, dtype=tcp_offset.dtype, device=tcp_offset.device)
     if not torch.allclose(tcp_offset[0], captured_tcp_offset, atol=1.0e-6, rtol=0.0):
         raise ValueError(
@@ -1068,11 +1249,33 @@ def _execute_mixed_waypoint_skill(
         ),
         gripper_steps=gripper_steps,
     )
+    replay_base = bool(step.params.get("replay_base", step.params.get("navigate", True)))
+    active_capture = None
     for phase_index, phase in enumerate(phases):
         arm = phase.arm
         if arm not in contexts:
             raise ValueError(f"Waypoint {phase.name!r} selected arm={arm!r}, available={tuple(contexts)}.")
         waypoint = phase.waypoint
+        capture_key = waypoint.capture_group or f"waypoint:{waypoint.name}"
+        if capture_key != active_capture:
+            if replay_base:
+                obs = _execute_waypoint_base(
+                    env,
+                    schema,
+                    term_slices,
+                    contexts,
+                    action,
+                    obs,
+                    step,
+                    template,
+                    waypoint,
+                    video_ctx,
+                    headless,
+                    base_linear_speed,
+                    base_angular_speed,
+                    f"{label}[{capture_key}:base]",
+                )
+            active_capture = capture_key
         obs = _execute_waypoint_lift(
             env,
             schema,
@@ -1098,6 +1301,7 @@ def _execute_mixed_waypoint_skill(
             tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
             position_tolerance, rotation_tolerance_deg,
             f"{label}[{phase_index}:{arm}:{phase.name}]", show_target_frames,
+            require_success=True,
         )
     return obs
 
@@ -1105,7 +1309,7 @@ def _execute_mixed_waypoint_skill(
 def _run_multi_arm_waypoint(
     env, robot, contexts, action, obs, label, targets, video_ctx, headless,
     tcp_offset, arrive_hold_steps, position_tolerance, rotation_tolerance_deg,
-    show_target_frames=False,
+    show_target_frames=False, require_success=False,
 ):
     rot_tolerance = torch.deg2rad(torch.tensor(rotation_tolerance_deg, device=env.device)).item()
     max_steps = max(target["steps"] for target in targets.values())
@@ -1240,6 +1444,11 @@ def _run_multi_arm_waypoint(
         contexts[arm]["tcp_pos_w"] = target["pos_w"].detach().clone()
         contexts[arm]["tcp_quat_w"] = target["quat_w"].detach().clone()
     _log_done("TCP", label, phase_ok, f"steps={executed_steps}/{max_steps}; " + "; ".join(error_parts))
+    if require_success and not phase_ok:
+        raise RuntimeError(
+            f"Waypoint phase {label!r} did not reach its recorded TCP target. "
+            f"{' ; '.join(error_parts)}. Refusing to execute the following waypoint or gripper change."
+        )
     return obs
 
 
@@ -1247,6 +1456,7 @@ def _execute_arm_steps(
     env, schema, contexts, action, obs, arm_steps, video_ctx, headless,
     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
     position_tolerance, rotation_tolerance_deg, label, show_target_frames,
+    require_success=False,
 ):
     for arm in arm_steps:
         control_pos_w, control_quat_w = _controlled_pose_w(
@@ -1307,6 +1517,7 @@ def _execute_arm_steps(
             env, env.scene["robot"], contexts, action, obs, phase_label, targets,
             video_ctx, headless, tcp_offset, arrive_hold_steps,
             position_tolerance, rotation_tolerance_deg, show_target_frames,
+            require_success=require_success,
         )
     return obs
 
@@ -2219,6 +2430,7 @@ def _run_skill_plan(
                     env, schema, term_slices, contexts, action, obs, step, template, video_ctx, headless,
                     tcp_offset, hold_steps, gripper_steps, arrive_hold_steps,
                     position_tolerance, rotation_tolerance_deg, show_target_frames, label,
+                    base_linear_speed, base_angular_speed,
                 )
                 continue
             if step.name == "go_home":
@@ -2278,7 +2490,7 @@ def _evaluate_deferred_success(env, env_cfg):
 
 def run_abs_ik_pick_place_episode(
     env, env_cfg, *, pick_object, place_object, arm_selector="default",
-    save_videos=True, video_mode="all", headless=False, hold_steps=180,
+    save_videos=True, video_mode="all", headless=False, hold_steps=120,
     gripper_steps=25, arrive_hold_steps=10, position_tolerance=0.015,
     rotation_tolerance_deg=8.0, tcp_offset_override=None,
     base_linear_speed=0.25,

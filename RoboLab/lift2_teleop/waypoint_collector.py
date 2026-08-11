@@ -23,6 +23,8 @@ class WaypointCollector:
         skill_id: str,
         reference_name: str,
         reference_prim_path: str | None,
+        target_body_name: str | None,
+        target_body_prim_path: str | None,
         tcp_offset: tuple[float, float, float],
         max_steps: int,
     ):
@@ -35,10 +37,13 @@ class WaypointCollector:
         self.skill_id = skill_id
         self.reference_name = reference_name
         self.reference_prim_path = reference_prim_path
+        self.target_body_name = target_body_name
+        self.target_body_prim_path = target_body_prim_path
         self.tcp_offset = tuple(float(value) for value in tcp_offset)
         self.max_steps = int(max_steps)
         self.waypoints: list[WaypointRecord] = []
         self.capture_count = 0
+        self._physics_body_views: dict[str, object] = {}
 
     def capture(self, env, mapper, arm: str) -> WaypointRecord:
         """Capture one arm (kept for the keyboard P/O workflow)."""
@@ -91,11 +96,14 @@ class WaypointCollector:
             )
 
     def _capture_context(self, env) -> dict:
-        reference_pos_w, reference_quat_w = _reference_pose_w(
+        reference_pos_w, reference_quat_w = _scene_pose_w(
             env,
             self.reference_name,
             self.reference_prim_path,
+            role="Reference",
+            physics_body_views=self._physics_body_views,
         )
+        target_body_world = self.target_body_pose(env)
         robot = env.scene["robot"]
         base_pos_reference, base_quat_reference = math_utils.subtract_frame_transforms(
             reference_pos_w,
@@ -120,7 +128,23 @@ class WaypointCollector:
             "joint_names": joint_names,
             "joint_positions": joint_positions,
             "joint_velocities": joint_velocities,
+            "target_body_world": target_body_world,
         }
+
+    def target_body_pose(self, env) -> PoseRecord | None:
+        """Read the selected target body's current pose from simulation state."""
+
+        if self.target_body_name is None:
+            return None
+        target_body_pos_w, target_body_quat_w = _scene_pose_w(
+            env,
+            self.target_body_name,
+            self.target_body_prim_path,
+            role="Target body",
+            physics_body_views=self._physics_body_views,
+            require_rigid_body=True,
+        )
+        return _pose_record(target_body_pos_w[0], target_body_quat_w[0])
 
     def _capture_arm(self, env, mapper, arm: str, context: dict, *, name: str, capture_group: str | None = None):
         robot = env.scene["robot"]
@@ -160,6 +184,7 @@ class WaypointCollector:
             joint_names=context["joint_names"],
             joint_positions=context["joint_positions"],
             joint_velocities=context["joint_velocities"],
+            target_body_world=context["target_body_world"],
         )
 
     @property
@@ -171,6 +196,8 @@ class WaypointCollector:
             reference_prim_path=self.reference_prim_path,
             tcp_offset=self.tcp_offset,
             waypoints=tuple(self.waypoints),
+            target_body_name=self.target_body_name,
+            target_body_prim_path=self.target_body_prim_path,
         )
 
 
@@ -188,12 +215,20 @@ def _lift_position(robot) -> float:
     return float(robot.data.joint_pos[0, joint_names.index("joint4")].item())
 
 
-def _reference_pose_w(env, reference_name: str, reference_prim_path: str | None):
+def _scene_pose_w(
+    env,
+    entity_or_body_name: str,
+    prim_path: str | None,
+    *,
+    role: str,
+    physics_body_views: dict[str, object] | None = None,
+    require_rigid_body: bool = False,
+):
     for collection_name in ("rigid_objects", "articulations", "extras"):
         collection = getattr(env.scene, collection_name, {})
-        if reference_name not in collection:
+        if entity_or_body_name not in collection:
             continue
-        entity = collection[reference_name]
+        entity = collection[entity_or_body_name]
         data = getattr(entity, "data", None)
         if data is not None and hasattr(data, "root_pos_w"):
             return data.root_pos_w[:, :3].detach().clone(), data.root_quat_w.detach().clone()
@@ -202,27 +237,94 @@ def _reference_pose_w(env, reference_name: str, reference_prim_path: str | None)
             torch.as_tensor(positions[:1], dtype=torch.float32, device=env.device),
             torch.as_tensor(quaternions[:1], dtype=torch.float32, device=env.device),
         )
-    if reference_prim_path is None:
+
+    # A moving door is commonly one rigid body inside an articulation rather
+    # than a separately registered scene entity. Resolve such body names from
+    # PhysX state so the saved pose follows the simulated articulation.
+    matches = []
+    for articulation_name, articulation in getattr(env.scene, "articulations", {}).items():
+        data = getattr(articulation, "data", None)
+        body_names = tuple(str(name) for name in getattr(data, "body_names", ()))
+        if entity_or_body_name not in body_names:
+            continue
+        body_index = body_names.index(entity_or_body_name)
+        if not (hasattr(data, "body_pos_w") and hasattr(data, "body_quat_w")):
+            continue
+        matches.append((articulation_name, data, body_index))
+    if len(matches) > 1:
+        owners = tuple(name for name, _, _ in matches)
         raise KeyError(
-            f"Reference {reference_name!r} is not a scene entity. "
-            "Pass --waypoint-reference-prim with its scene USD prim path."
+            f"{role} body {entity_or_body_name!r} is ambiguous across articulations {owners}. "
+            "Pass its USD prim path instead."
         )
-    return _prim_pose_w(env, reference_prim_path)
+    if matches:
+        _, data, body_index = matches[0]
+        return (
+            data.body_pos_w[:, body_index, :3].detach().clone(),
+            data.body_quat_w[:, body_index].detach().clone(),
+        )
+
+    if prim_path is None:
+        raise KeyError(
+            f"{role} {entity_or_body_name!r} is neither a scene entity nor an articulation body. "
+            "Pass its scene USD prim path."
+        )
+    return _prim_pose_w(
+        env,
+        prim_path,
+        role=role,
+        physics_body_views=physics_body_views,
+        require_rigid_body=require_rigid_body,
+    )
 
 
-def _prim_pose_w(env, prim_path: str):
+def _prim_pose_w(
+    env,
+    prim_path: str,
+    *,
+    role: str,
+    physics_body_views: dict[str, object] | None,
+    require_rigid_body: bool,
+):
     import omni.usd
-    from pxr import Usd, UsdGeom
+    from pxr import Usd, UsdGeom, UsdPhysics
 
     stage = omni.usd.get_context().get_stage()
     prim = None
+    live_prim_path = None
     for candidate in _live_prim_path_candidates(stage, prim_path, env_id=0):
         candidate_prim = stage.GetPrimAtPath(candidate)
         if candidate_prim.IsValid() and candidate_prim.IsActive():
             prim = candidate_prim
+            live_prim_path = candidate
             break
     if prim is None:
-        raise KeyError(f"Reference prim does not exist on the live stage: {prim_path}")
+        raise KeyError(f"{role} prim does not exist on the live stage: {prim_path}")
+
+    rigid_prim = prim
+    while rigid_prim.IsValid() and not rigid_prim.IsPseudoRoot():
+        if rigid_prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            break
+        rigid_prim = rigid_prim.GetParent()
+    if rigid_prim.IsValid() and not rigid_prim.IsPseudoRoot():
+        rigid_body_path = str(rigid_prim.GetPath())
+        return _physics_body_pose_w(
+            env,
+            rigid_body_path,
+            role=role,
+            physics_body_views=physics_body_views,
+            requested_prim_path=live_prim_path,
+        )
+    if require_rigid_body:
+        raise ValueError(
+            f"{role} prim {live_prim_path!r} has no rigid-body ancestor. "
+            "Select the moving rigid link (for example the refrigerator door), "
+            "or one of its child prims."
+        )
+
+    # Static reference frames are safe to read from USD. Dynamic bodies never
+    # reach this fallback: with Fabric enabled, their authored USD transform is
+    # not guaranteed to track the current PhysX pose.
     matrix = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
     translation = matrix.ExtractTranslation()
     quaternion = matrix.ExtractRotationQuat()
@@ -240,6 +342,50 @@ def _prim_pose_w(env, prim_path: str):
     return position, rotation
 
 
+def _physics_body_pose_w(
+    env,
+    rigid_body_path: str,
+    *,
+    role: str,
+    physics_body_views: dict[str, object] | None,
+    requested_prim_path: str | None,
+):
+    from isaacsim.core.simulation_manager import SimulationManager
+
+    if physics_body_views is None:
+        physics_body_views = {}
+    view = physics_body_views.get(rigid_body_path)
+    if view is None:
+        simulation_view = SimulationManager.get_physics_sim_view()
+        if simulation_view is None:
+            raise RuntimeError(f"Cannot read {role.lower()} pose before the PhysX simulation view is initialized.")
+        view = simulation_view.create_rigid_body_view(rigid_body_path)
+        if getattr(view, "_backend", None) is None or int(view.count) != 1:
+            count = int(view.count) if getattr(view, "_backend", None) is not None else 0
+            raise RuntimeError(
+                f"Could not create a unique PhysX rigid-body view for {role.lower()} "
+                f"{rigid_body_path!r}; matched {count} bodies."
+            )
+        physics_body_views[rigid_body_path] = view
+        requested_note = (
+            f" (resolved from {requested_prim_path})"
+            if requested_prim_path is not None and requested_prim_path != rigid_body_path
+            else ""
+        )
+        print(f"[WaypointCollector] {role} uses live PhysX body {rigid_body_path}{requested_note}.")
+
+    transforms = torch.as_tensor(view.get_transforms(), device=env.device)
+    if transforms.shape != (1, 7) or not bool(torch.isfinite(transforms).all()):
+        raise RuntimeError(
+            f"Invalid PhysX transform for {role.lower()} {rigid_body_path!r}: "
+            f"shape={tuple(transforms.shape)}."
+        )
+    position = transforms[:, :3].detach().clone()
+    quaternion_xyzw = transforms[:, 3:7]
+    quaternion_wxyz = torch.cat((quaternion_xyzw[:, 3:4], quaternion_xyzw[:, :3]), dim=-1)
+    return position, quaternion_wxyz.detach().clone()
+
+
 def _live_prim_path_candidates(stage, prim_path: str, env_id: int):
     """Yield the scene paths used by task object_prim_paths on the live stage."""
     if prim_path.startswith("/World/envs/"):
@@ -247,7 +393,7 @@ def _live_prim_path_candidates(stage, prim_path: str, env_id: int):
         return
     if not prim_path.startswith("/root"):
         raise ValueError(
-            "--waypoint-reference-prim must be a scene path beginning with '/root' "
+            "The prim path must be a scene path beginning with '/root' "
             "or a complete live path beginning with '/World/envs/'."
         )
     expected_prefix = f"/World/envs/env_{int(env_id)}"

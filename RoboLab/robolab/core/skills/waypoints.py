@@ -10,7 +10,6 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-
 SCHEMA_VERSION = 1
 
 
@@ -65,6 +64,7 @@ class WaypointRecord:
     joint_names: tuple[str, ...] = ()
     joint_positions: tuple[float, ...] = ()
     joint_velocities: tuple[float, ...] = ()
+    target_body_world: PoseRecord | None = None
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -115,6 +115,8 @@ class WaypointRecord:
             payload["joint_names"] = list(self.joint_names)
             payload["joint_positions"] = list(self.joint_positions)
             payload["joint_velocities"] = list(self.joint_velocities)
+        if self.target_body_world is not None:
+            payload["target_body_world"] = self.target_body_world.to_dict()
         return payload
 
     @classmethod
@@ -133,6 +135,11 @@ class WaypointRecord:
             joint_names=payload.get("joint_names", ()),
             joint_positions=payload.get("joint_positions", ()),
             joint_velocities=payload.get("joint_velocities", ()),
+            target_body_world=(
+                PoseRecord.from_dict(payload["target_body_world"])
+                if payload.get("target_body_world") is not None
+                else None
+            ),
         )
 
 
@@ -144,6 +151,8 @@ class WaypointSkillTemplate:
     reference_prim_path: str | None
     tcp_offset: tuple[float, float, float]
     waypoints: tuple[WaypointRecord, ...]
+    target_body_name: str | None = None
+    target_body_prim_path: str | None = None
     schema_version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -157,6 +166,13 @@ class WaypointSkillTemplate:
             raise ValueError(f"arm must be 'left', 'right', or 'mixed', got {self.arm!r}.")
         if not self.reference_name.strip():
             raise ValueError("reference_name must not be empty.")
+        if self.target_body_name is not None:
+            target_body_name = str(self.target_body_name).strip()
+            if not target_body_name:
+                raise ValueError("target_body_name must not be empty when provided.")
+            object.__setattr__(self, "target_body_name", target_body_name)
+        elif self.target_body_prim_path is not None:
+            raise ValueError("target_body_prim_path requires target_body_name.")
         object.__setattr__(self, "tcp_offset", _finite_tuple(self.tcp_offset, 3, "tcp_offset"))
         object.__setattr__(self, "waypoints", tuple(self.waypoints))
         for waypoint in self.waypoints:
@@ -167,7 +183,7 @@ class WaypointSkillTemplate:
                 )
 
     def to_dict(self) -> dict:
-        return {
+        payload = {
             "schema_version": self.schema_version,
             "skill_id": self.skill_id,
             "arm": self.arm,
@@ -176,10 +192,19 @@ class WaypointSkillTemplate:
             "tcp_offset": list(self.tcp_offset),
             "waypoints": [waypoint.to_dict() for waypoint in self.waypoints],
         }
+        if self.target_body_name is not None:
+            payload["target_body"] = {
+                "name": self.target_body_name,
+                "prim_path": self.target_body_prim_path,
+            }
+        return payload
 
     @classmethod
     def from_dict(cls, payload: dict) -> "WaypointSkillTemplate":
         skill_arm = str(payload["arm"])
+        target_body = payload.get("target_body")
+        if target_body is not None and not isinstance(target_body, dict):
+            raise ValueError("target_body must be an object containing name and prim_path.")
         default_arm = skill_arm if skill_arm in ("left", "right") else "left"
         if skill_arm == "mixed" and any("arm" not in item for item in payload["waypoints"]):
             raise ValueError("Mixed-arm waypoint skills require an arm field on every waypoint.")
@@ -197,6 +222,8 @@ class WaypointSkillTemplate:
                 )
                 for item in payload["waypoints"]
             ),
+            target_body_name=target_body.get("name") if target_body is not None else None,
+            target_body_prim_path=target_body.get("prim_path") if target_body is not None else None,
         )
 
 

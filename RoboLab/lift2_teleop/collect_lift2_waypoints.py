@@ -114,8 +114,18 @@ parser.add_argument("--waypoint-output", required=True, help="JSON file to creat
 parser.add_argument("--waypoint-skill-id", required=True)
 parser.add_argument("--waypoint-reference", required=True, help="Scene entity name used for relative poses.")
 parser.add_argument("--waypoint-reference-prim", default=None, help="USD prim path when the reference is not a scene entity.")
+parser.add_argument(
+    "--waypoint-target-body",
+    default=None,
+    help="Moving scene entity or articulation body whose world pose is saved with every waypoint.",
+)
+parser.add_argument(
+    "--waypoint-target-body-prim",
+    default=None,
+    help="USD prim path when the target body cannot be resolved by name.",
+)
 parser.add_argument("--waypoint-tcp-offset", type=float, nargs=3, default=(0.145, 0.0, 0.0), metavar=("X", "Y", "Z"))
-parser.add_argument("--waypoint-max-steps", type=int, default=180)
+parser.add_argument("--waypoint-max-steps", type=int, default=60)
 parser.add_argument("--stream", action="store_true", help="Keyboard mode: also accept browser keyboard input.")
 parser.add_argument("--host", default="0.0.0.0")
 parser.add_argument("--ws-port", type=int, default=8765)
@@ -129,6 +139,8 @@ if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
 if args_cli.num_envs != 1:
     parser.error("Waypoint collection requires --num_envs 1.")
+if args_cli.waypoint_target_body_prim is not None and args_cli.waypoint_target_body is None:
+    parser.error("--waypoint-target-body-prim requires --waypoint-target-body.")
 args_cli.enable_cameras = True
 
 app_launcher = AppLauncher(args_cli)
@@ -140,6 +152,7 @@ from keyboard import Cv2KeyboardPoller, cv2_highgui_status  # noqa: E402
 from lift2_mapper import Lift2TeleopMapper, action_term_slices  # noqa: E402
 from stream_server import TeleopStreamServer  # noqa: E402
 from waypoint_collector import WaypointCollector  # noqa: E402
+
 from robolab.core.environments.factory import get_envs  # noqa: E402
 from robolab.core.environments.runtime import create_env, end_episode  # noqa: E402
 from robolab.core.observations.observation_utils import unpack_image_obs, unpack_viewport_cams  # noqa: E402
@@ -495,12 +508,26 @@ def run_task_env(task_env: str):
         skill_id=args_cli.waypoint_skill_id,
         reference_name=args_cli.waypoint_reference,
         reference_prim_path=args_cli.waypoint_reference_prim,
+        target_body_name=args_cli.waypoint_target_body,
+        target_body_prim_path=args_cli.waypoint_target_body_prim,
         tcp_offset=tuple(args_cli.waypoint_tcp_offset),
         max_steps=args_cli.waypoint_max_steps,
     )
     capture_edge = EdgeTracker()
     print("[WaypointCollector] Quest: X saves both arms/base/all joints, A lowers lift, B raises lift, Y resets.")
     print("[WaypointCollector] Keyboard: P saves left-arm waypoint, O saves right-arm waypoint, R resets, Esc quits.")
+    if args_cli.waypoint_target_body is not None:
+        target_source = args_cli.waypoint_target_body_prim or "scene/articulation state"
+        print(
+            f"[WaypointCollector] Target body pose enabled: {args_cli.waypoint_target_body!r} "
+            f"from {target_source}."
+        )
+        initial_target_body_pose = collector.target_body_pose(env)
+        print(
+            "[WaypointCollector] Initial live target-body pose: "
+            f"position={initial_target_body_pose.position}, "
+            f"quaternion_wxyz={initial_target_body_pose.quaternion_wxyz}."
+        )
     print(
         "[WaypointCollector] Lift presets: "
         + ", ".join(f"{index}={height:.3f}m" for index, height in enumerate(args_cli.lift_heights, start=1))
@@ -590,7 +617,8 @@ def run_task_env(task_env: str):
                     f"[WaypointCollector] Saved {waypoints[0].capture_group}: both arms, "
                     f"base={waypoints[0].base_world.position}, "
                     f"joint4={waypoints[0].lift_position:.3f}m, "
-                    f"joints={len(waypoints[0].joint_names)}"
+                    f"joints={len(waypoints[0].joint_names)}, "
+                    f"target_body_world={waypoints[0].target_body_world}"
                 )
                 if stream is not None:
                     stream.set_status(
@@ -605,7 +633,8 @@ def run_task_env(task_env: str):
                     f"arm={waypoint.arm}, "
                     f"tcp_world={waypoint.tcp_world.position}, "
                     f"joint4={waypoint.lift_position:.3f}m, "
-                    f"gripper={'closed' if waypoint.gripper_closed else 'open'}"
+                    f"gripper={'closed' if waypoint.gripper_closed else 'open'}, "
+                    f"target_body_world={waypoint.target_body_world}"
                 )
                 if stream is not None:
                     stream.set_status(f"Saved {waypoint.name}", phase="waypoint", points=collector.capture_count)

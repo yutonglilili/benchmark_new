@@ -142,10 +142,12 @@ def waypoint_skill(
     navigate: bool = True,
     **params,
 ) -> SkillStep:
-    """Navigate to the captured base pose, then execute an absolute-IK waypoint file.
+    """Replay captured base poses and execute an absolute-IK waypoint file.
 
+    ``navigate=True`` first plans to the initial captured base pose and then
+    replays every later captured base pose once per ``capture_group``.
     ``navigate=False`` keeps the legacy fixed-base behavior. Other keyword
-    arguments are passed to the navigation executor when navigation is enabled.
+    arguments configure navigation and captured-base replay.
     """
     if not str(skill_file).strip():
         raise ValueError("waypoint_skill requires a non-empty skill_file.")

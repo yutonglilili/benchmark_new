@@ -3,10 +3,10 @@ import json
 import pytest
 
 from robolab.core.skills.waypoints import (
-    expand_waypoint_phases,
     PoseRecord,
     WaypointRecord,
     WaypointSkillTemplate,
+    expand_waypoint_phases,
     load_waypoint_skill,
     save_waypoint_skill,
 )
@@ -80,6 +80,36 @@ def test_waypoint_full_joint_snapshot_and_capture_group_round_trip():
     assert waypoint.joint_positions == (0.1, -0.2, 0.28)
     assert waypoint.joint_velocities == (0.01, -0.02, 0.0)
     assert recovered.to_dict()["waypoints"][0]["joint_names"] == ["left_joint1", "right_joint1", "joint4"]
+
+
+def test_target_body_pose_and_metadata_round_trip_and_legacy_compatibility():
+    payload = _template().to_dict()
+    payload["target_body"] = {
+        "name": "E_door_1",
+        "prim_path": "/root/kitchen/model_fridge_1/E_door_1",
+    }
+    payload["waypoints"][0]["target_body_world"] = _pose(2.0, 3.0, 4.0).to_dict()
+
+    recovered = WaypointSkillTemplate.from_dict(payload)
+
+    assert recovered.target_body_name == "E_door_1"
+    assert recovered.target_body_prim_path == "/root/kitchen/model_fridge_1/E_door_1"
+    assert recovered.waypoints[0].target_body_world == _pose(2.0, 3.0, 4.0)
+    assert recovered.to_dict()["target_body"] == payload["target_body"]
+    assert WaypointSkillTemplate.from_dict(_template().to_dict()).target_body_name is None
+
+
+def test_target_body_prim_path_requires_name():
+    with pytest.raises(ValueError, match="requires target_body_name"):
+        WaypointSkillTemplate(
+            skill_id="bad_target",
+            arm="left",
+            reference_name="fridge",
+            reference_prim_path=None,
+            tcp_offset=(0.145, 0.0, 0.0),
+            waypoints=(),
+            target_body_prim_path="/root/fridge/door",
+        )
 
 
 def test_waypoint_joint_snapshot_rejects_mismatched_lengths():

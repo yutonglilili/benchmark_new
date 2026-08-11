@@ -13,7 +13,13 @@ from robolab.core.task.task import Task
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 SCENE_PATH = os.path.join(REPO_DIR, "assets", "lyt_scenes", "scene_1_task_1.usda")
-SKILL_PATH = os.path.join(REPO_DIR, "assets", "skill_library", "waypoint", "open_fridge_keyboard.json")
+SKILL_PATH = os.path.join(
+    REPO_DIR,
+    "assets",
+    "skill_library",
+    "waypoint",
+    "open_fridge_capture_v5_fixed_exact.json",
+)
 
 
 @configclass
@@ -45,6 +51,6 @@ class OpenFridgeWaypointTask(Task):
     skill_plan = [waypoint_skill(SKILL_PATH, navigate=True)]
     terminations = Terminations
     instruction = {"default": "Open the refrigerator door."}
-    episode_length_s = 120
+    episode_length_s = 240
     attributes = ["waypoint_skill", "articulation", "mobile_base"]
     subtasks = []
