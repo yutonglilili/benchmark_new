@@ -1,0 +1,29 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized_Black.mdl",
+            "source_hash": "08100dca865492a08cdf89998309ab86cb49f9a2",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized_Black.mdl",
+            "target_hash": "ab63fc23f514b0bcbc22af801db6082eee77dca3"
+        },
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+            "source_hash": "429e3061beaac4b09926957dc3659e5d46504fbd",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+            "target_hash": "429e3061beaac4b09926957dc3659e5d46504fbd"
+        },
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+            "source_hash": "ced9ac0df7b56651b2a7884502473e6cbfb20ac1",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+            "target_hash": "ced9ac0df7b56651b2a7884502473e6cbfb20ac1"
+        },
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+            "source_hash": "aaf1c6c4046567283fae13de510fd2f5a6c4e747",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+            "target_hash": "aaf1c6c4046567283fae13de510fd2f5a6c4e747"
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen_with_parlor/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Glass/Tinted_Glass_R02.mdl",
+            "source_hash": "692385c1dfe6777809e7bdea6b99d0af5c2e1186",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Glass/Tinted_Glass_R02.mdl",
+            "target_hash": "a58cf025f8db631ca5322839205f3f8d6d69adaa"
+        },
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen_with_parlor/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Templates/GlassWithVolume.mdl",
+            "source_hash": "e834f67905d286110614315392f461b1b8897744",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Templates/GlassWithVolume.mdl",
+            "target_hash": "9e09400f9f7ff7d7271a00a691df7d728333e824"
+        },
+        {
+            "source_url": "D:/USD/xingxing/000scene/0708/kitchen_with_parlor/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Templates/GlassUtils.mdl",
+            "source_hash": "e0992d430bc7100ae315de2956010cb95ca84519",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Templates/GlassUtils.mdl",
+            "target_hash": "51e1ea09ae3e707b6230c7b38b25fb3a51490eba"
+        }
+    ]
+}

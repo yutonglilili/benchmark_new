@@ -1,0 +1,1 @@
+2025-10-10 09:09:49 Iterator points to expired 'PhysicsFixedJoint' prim </root/E_body_1/FixedJoint> 
