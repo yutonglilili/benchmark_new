@@ -35,9 +35,12 @@ class Pi0Lift2JointposClient(InferenceClient):
     - 7D arm joint positions
     - 1D gripper position
 
-    We map those requests onto Lift2 observations, then expand the returned
-    DROID-style 8D action chunk into Lift2's 17D joint-position action space:
-    [lift, left_arm(7), left_gripper, right_arm(7), right_gripper].
+    We map those requests onto Lift2 observations, then adapt the returned
+    DROID-style 8D action chunk to Lift2's 15D joint-position action space:
+    [lift, left_arm(6), left_gripper, right_arm(6), right_gripper].
+
+    DROID has a 7-DoF arm while Lift2 has a 6-DoF arm.  The compatibility
+    adapter maps the first six DROID arm joints to Lift2 and drops the seventh.
     """
 
     DEFAULT_HORIZONS: dict[str, int] = {
@@ -48,6 +51,8 @@ class Pi0Lift2JointposClient(InferenceClient):
         "pi05": 15,
     }
     FALLBACK_HORIZON: int = 15
+    LIFT2_ARM_DOF: int = 6
+    LIFT2_ACTION_DIM: int = 15
 
     def __init__(
         self,
@@ -127,9 +132,19 @@ class Pi0Lift2JointposClient(InferenceClient):
                 extracted_obs["wrist_image"], 224, 224
             ),
             "observation/joint_position": extracted_obs["left_arm_joint_pos"],
-            "observation/gripper_position": extracted_obs["left_gripper_pos"],
+            "observation/gripper_position": self._single_gripper_position(
+                extracted_obs["left_gripper_pos"], name="left_gripper_pos"
+            ),
             "prompt": instruction,
         }
+
+    @staticmethod
+    def _single_gripper_position(value: np.ndarray, *, name: str) -> np.ndarray:
+        """Collapse Lift2's two coupled finger joints to one gripper value."""
+        position = np.asarray(value, dtype=np.float32).reshape(-1)
+        if position.size == 0:
+            raise ValueError(f"Expected at least one value for {name}")
+        return np.asarray([position.mean()], dtype=np.float32)
 
     def _query_server(self, request: dict) -> dict:
         return self._infer_with_retry(request)
@@ -160,13 +175,25 @@ class Pi0Lift2JointposClient(InferenceClient):
 
     def _expand_chunk_for_lift2(self, chunk: np.ndarray, extracted_obs: dict) -> np.ndarray:
         horizon = chunk.shape[0]
-        expanded = np.zeros((horizon, 17), dtype=np.float32)
+        expanded = np.zeros((horizon, self.LIFT2_ACTION_DIM), dtype=np.float32)
 
-        expanded[:, 0:1] = np.asarray(extracted_obs["lift_joint_pos"], dtype=np.float32).reshape(1, 1)
-        expanded[:, 1:8] = chunk[:, :7]
-        expanded[:, 8:9] = (chunk[:, 7:8] > 0.5).astype(np.float32)
-        expanded[:, 9:16] = np.asarray(extracted_obs["right_arm_joint_pos"], dtype=np.float32).reshape(1, 7)
-        expanded[:, 16:17] = np.asarray(extracted_obs["right_gripper_pos"], dtype=np.float32).reshape(1, 1)
+        lift_position = np.asarray(extracted_obs["lift_joint_pos"], dtype=np.float32).reshape(-1)
+        right_arm_position = np.asarray(extracted_obs["right_arm_joint_pos"], dtype=np.float32).reshape(-1)
+        if lift_position.size != 1:
+            raise ValueError(f"Expected one Lift2 lift joint, got {lift_position.size}")
+        if right_arm_position.size != self.LIFT2_ARM_DOF:
+            raise ValueError(
+                f"Expected {self.LIFT2_ARM_DOF} Lift2 right-arm joints, got {right_arm_position.size}"
+            )
+        right_gripper_position = self._single_gripper_position(
+            extracted_obs["right_gripper_pos"], name="right_gripper_pos"
+        )
+
+        expanded[:, 0:1] = lift_position.reshape(1, 1)
+        expanded[:, 1:7] = chunk[:, : self.LIFT2_ARM_DOF]
+        expanded[:, 7:8] = (chunk[:, 7:8] > 0.5).astype(np.float32)
+        expanded[:, 8:14] = right_arm_position.reshape(1, self.LIFT2_ARM_DOF)
+        expanded[:, 14:15] = right_gripper_position.reshape(1, 1)
 
         return expanded
 

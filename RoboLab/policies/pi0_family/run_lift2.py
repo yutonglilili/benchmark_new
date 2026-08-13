@@ -11,12 +11,19 @@ from pathlib import Path
 import cv2  # noqa: F401 -- must import this before isaaclab. Do not remove
 from isaaclab.app import AppLauncher
 
-PI0_VARIANTS = ["pi0", "pi0_fast", "pi05", "paligemma", "paligemma_fast"]
+PI0_VARIANTS = [
+    "pi0",
+    "pi0_fast",
+    "pi05",
+    "paligemma",
+    "paligemma_fast",
+    "pi0_aloha_tupperware",
+]
 
 parser = argparse.ArgumentParser(description="Evaluate a Pi0-family backend on Lift2 full-scene task files.")
 parser.add_argument("--policy", choices=PI0_VARIANTS, default="pi05",
                     help=("Which Pi0-family variant to evaluate (default: pi05). "
-                          "Selects per-variant defaults inside Pi0Lift2JointposClient."))
+                          "pi0_aloha_tupperware selects the dual-arm ALOHA adapter."))
 parser.add_argument("--remote-host", "--remote_host", type=str, default="localhost",
                     help="Remote host for policy server (default: localhost).")
 parser.add_argument("--remote-port", "--remote_port", type=int, default=8000,
@@ -27,7 +34,7 @@ parser.add_argument("--remote-uri", "--remote_uri", type=str, default=None,
 parser.add_argument("--open-loop-horizon", "--open_loop_horizon", type=int, default=None,
                     help=("Number of actions to execute from each predicted chunk before "
                           "requesting a new one. If omitted, the client uses its per-variant "
-                          "default. Must match the model's action_horizon for best performance."))
+                          "default. The ALOHA adapter defaults to 15 after 50-to-15 Hz resampling."))
 parser.add_argument("--task-file", "--task_file", nargs="+", default=None,
                     help="Full-scene Lift2 task file(s) to register directly.")
 parser.add_argument("--enable-verbose", "--enable_verbose", action="store_true",
@@ -58,6 +65,7 @@ import robolab.constants  # noqa: E402
 from robolab.core.task.task_utils import load_task_from_file  # noqa: E402
 from robolab.registrations.example.full_scene_auto_env_registration import auto_register_full_scene_envs  # noqa: E402
 
+from policies.pi0_family.aloha_lift2_client import Pi0AlohaLift2Client  # noqa: E402
 from policies.pi0_family.lift2_client import Pi0Lift2JointposClient  # noqa: E402
 
 robolab.constants.ENABLE_SUBTASK_PROGRESS_CHECKING = args_cli.enable_subtask
@@ -87,7 +95,16 @@ def _register_envs() -> None:
         args_cli.task = [load_task_from_file(task_file).__name__ for task_file in task_files]
 
 
-def make_client(args: argparse.Namespace) -> Pi0Lift2JointposClient:
+def make_client(args: argparse.Namespace) -> Pi0Lift2JointposClient | Pi0AlohaLift2Client:
+    if args.policy == "pi0_aloha_tupperware":
+        kwargs = dict(
+            remote_host=args.remote_host,
+            remote_port=args.remote_port,
+            remote_uri=args.remote_uri,
+            open_loop_horizon=args.open_loop_horizon,
+        )
+        return Pi0AlohaLift2Client(**{k: v for k, v in kwargs.items() if v is not None})
+
     kwargs = dict(
         remote_host=args.remote_host,
         remote_port=args.remote_port,
