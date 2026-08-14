@@ -1,0 +1,73 @@
+[project]
+name = "lyt-isaac-project"
+version = "0.1.0"
+description = "Standalone Isaac Lab/Isaac Sim scenes, tasks, data collection, and Lift2 inference tools"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "torch",
+    "numpy",
+    "gymnasium",
+    "requests",
+    "msgpack",
+    "websockets>=11",
+    "opencv-python",
+    "Pillow",
+    "imageio",
+    "scipy",
+    "matplotlib",
+    "h5py",
+    "PyYAML",
+    "pandas",
+    "tqdm",
+    "tyro",
+    "python-dotenv",
+    "setuptools<81",
+]
+
+[project.optional-dependencies]
+isaac50 = [
+    "isaaclab==2.2.0",
+    "isaacsim[all,extscache]==5.0.0",
+]
+isaac51 = [
+    "isaaclab==2.3.2.post1",
+    "isaacsim[all,extscache]==5.1.0",
+]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["robolab", "robolab.*", "policies", "policies.*", "lift2_teleop", "lift2_teleop.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.uv]
+prerelease = "allow"
+index-strategy = "unsafe-best-match"
+conflicts = [[{ extra = "isaac50" }, { extra = "isaac51" }]]
+constraint-dependencies = ["warp-lang != 1.13.0.dev20260418"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "nvidia"
+url = "https://pypi.nvidia.com"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }

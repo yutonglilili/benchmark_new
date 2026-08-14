@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lift2 Quest Teleop</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, #111827, #0f172a 48%, #111827);
+    color: #e5e7eb;
+  }
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 2fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .panel {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 18px 50px rgba(2, 6, 23, 0.35);
+    backdrop-filter: blur(10px);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    letter-spacing: 0.02em;
+  }
+  .lede {
+    margin: 0 0 18px;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+  .hint {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #94a3b8;
+  }
+  .warn {
+    color: #fbbf24;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .field {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 14px;
+  }
+  input[type="text"] {
+    width: min(100%, 360px);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.65);
+    color: #f8fafc;
+    font-family: Consolas, monospace;
+  }
+  button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    pointer-events: auto;
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .primary { background: #2563eb; color: white; }
+  .danger { background: #dc2626; color: white; }
+  .accent { background: #d97706; color: white; }
+  .ghost { background: #334155; color: white; }
+  .frame-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    background: #020617;
+    min-height: 420px;
+  }
+  canvas {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: #020617;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.25), rgba(2, 6, 23, 0.78));
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    max-width: 480px;
+  }
+  .overlay-title {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .overlay-copy {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #cbd5e1;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .dot.live { background: #22c55e; }
+  .dot.queue { background: #f59e0b; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .controller-card h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+  .controller-status {
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #cbd5e1;
+    white-space: pre-line;
+  }
+  .mapping {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #cbd5e1;
+  }
+  .mapping b {
+    color: #f8fafc;
+  }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <section class="panel">
+      <h1>Meta Lift2 Quest Teleop</h1>
+      <p class="lede">
+        This page streams the sim view and forwards Quest controller input to the robot arms.
+        Left controller drives the left arm. Right controller drives the right arm.
+      </p>
+
+      <div class="field">
+        <label for="wsUrl">WebSocket:</label>
+        <input id="wsUrl" type="text" autocomplete="off">
+      </div>
+
+      <div class="controls">
+        <button id="connectBtn" type="button" class="primary">Connect</button>
+        <button id="xrBtn" type="button" class="ghost">Enable XR Pose</button>
+        <button id="recenterBtn" type="button" class="ghost">Recenter</button>
+        <button id="resetBtn" type="button" class="accent">Reset Sim</button>
+      </div>
+
+      <div class="badge-row">
+        <div class="badge"><span id="connDot" class="dot"></span><span id="connText">Disconnected</span></div>
+        <div class="badge"><span id="ctrlDot" class="dot"></span><span id="ctrlText">Waiting for control</span></div>
+        <div class="badge"><span id="xrDot" class="dot"></span><span id="xrText">XR pose off</span></div>
+        <div class="badge"><span id="latencyText">RTT -- ms</span></div>
+        <div class="badge"><span id="fpsText">-- fps</span></div>
+      </div>
+
+      <p class="hint">
+        Base mode: left thumbstick moves the robot in XY, right thumbstick left/right rotates in place.
+        Hold <b>X</b> for fine mode: left thumbstick snaps to front/back/left/right on one axis only.
+        Full-episode hotkeys: <b>A</b> = start recording, <b>B</b> = save recording.
+        Waypoint collector: <b>X</b> = save both arms/base/joints, <b>A/B</b> = lift down/up one preset.
+        <b>Y</b> resets the scene.
+      </p>
+      <p class="hint">
+        Optional XR pose mode adds controller-translation teleoperation when the browser exposes WebXR.
+        Hold the trigger to let the controller drive end-effector XYZ + orientation, release to freeze,
+        and squeeze to close the gripper.
+      </p>
+      <p id="connectHint" class="hint warn"></p>
+      <p id="secureHint" class="hint warn"></p>
+    </section>
+
+    <section class="panel">
+      <div class="frame-wrap">
+        <canvas id="simCanvas"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <div class="overlay-title">Connect From Quest</div>
+            <div class="overlay-copy">
+              Open this page in the Quest browser, connect to the simulator, then use the two controllers
+              to drive the two robot arms. If you want controller motion tracking, tap <b>Enable XR Pose</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel controller-card">
+      <h2>Left Controller</h2>
+      <div id="leftStatus" class="controller-status">Not detected</div>
+      <div class="mapping">
+        <b>Left arm mapping</b><br>
+        Left thumbstick: base XY translation<br>
+        <b>X</b>: hold fine base mode, <b>Y</b>: reset scene<br>
+        Squeeze: left gripper close/open<br>
+        XR pose mode: hold trigger to follow controller pose for XYZ + rotation
+      </div>
+    </section>
+
+    <section class="panel controller-card">
+      <h2>Right Controller</h2>
+      <div id="rightStatus" class="controller-status">Not detected</div>
+      <div class="mapping">
+        <b>Right arm mapping</b><br>
+        Right thumbstick left/right: base yaw rotation<br>
+        <b>A</b>: start recording, <b>B</b>: save recording<br>
+        Squeeze: right gripper close/open<br>
+        XR pose mode: hold trigger to follow controller pose for XYZ + rotation
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay');
+const wsUrlInput = document.getElementById('wsUrl');
+const connectBtn = document.getElementById('connectBtn');
+const xrBtn = document.getElementById('xrBtn');
+const recenterBtn = document.getElementById('recenterBtn');
+const resetBtn = document.getElementById('resetBtn');
+const connDot = document.getElementById('connDot');
+const ctrlDot = document.getElementById('ctrlDot');
+const xrDot = document.getElementById('xrDot');
+const connText = document.getElementById('connText');
+const ctrlText = document.getElementById('ctrlText');
+const xrText = document.getElementById('xrText');
+const latencyText = document.getElementById('latencyText');
+const fpsText = document.getElementById('fpsText');
+const leftStatus = document.getElementById('leftStatus');
+const rightStatus = document.getElementById('rightStatus');
+const connectHint = document.getElementById('connectHint');
+const secureHint = document.getElementById('secureHint');
+
+const wsHost = window.location.hostname || 'localhost';
+const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+wsUrlInput.value = `${wsScheme}://${wsHost}:8765`;
+
+let ws = null;
+let connected = false;
+let connectionTimer = null;
+let frameTimer = null;
+let frameFallbackTimer = null;
+let frameRequestInFlight = false;
+let frameFailures = 0;
+let websocketFrameReceived = false;
+let inControl = false;
+let connectionAttemptOpened = false;
+let lastRtt = null;
+let rttSamples = [];
+let frameCount = 0;
+let lastFpsTime = performance.now();
+let lastQuestSendMs = 0;
+let recenterCount = 0;
+let lastThumbstickCombo = false;
+let xrSession = null;
+let xrRefSpace = null;
+let xrGl = null;
+let latest2DControllers = emptyControllers();
+let latestFrameSource = null;
+let xrProgram = null;
+let xrTexture = null;
+let xrBuffer = null;
+let xrAttribs = null;
+let xrUniforms = null;
+let xrTextureDirty = false;
+let lastXrInputLogMs = 0;
+
+function suppressPageNavigation(event) {
+  if (!connected) {
+    return;
+  }
+  event.preventDefault();
+}
+
+function emptyController() {
+  return {
+    connected: false,
+    tracked: false,
+    thumbstick: [0, 0],
+    trigger: 0,
+    squeeze: 0,
+    primary: false,
+    secondary: false,
+    thumbstick_pressed: false,
+    pose: null
+  };
+}
+
+function emptyControllers() {
+  return { left: emptyController(), right: emptyController() };
+}
+
+function clamp01(v) {
+  return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+}
+
+function isLocalOnlyHost(host) {
+  return host === '0.0.0.0' || host === 'localhost' || host === '127.0.0.1';
+}
+
+function getWsHostFromInput() {
+  try {
+    return new URL(wsUrlInput.value.trim()).hostname;
+  } catch (_) {
+    return '';
+  }
+}
+
+function updateConnectHint(message = '') {
+  connectHint.textContent = message;
+}
+
+function clearConnectionTimer() {
+  if (connectionTimer !== null) {
+    clearTimeout(connectionTimer);
+    connectionTimer = null;
+  }
+}
+
+function stopFramePolling() {
+  if (frameFallbackTimer !== null) {
+    clearTimeout(frameFallbackTimer);
+    frameFallbackTimer = null;
+  }
+  if (frameTimer !== null) {
+    clearTimeout(frameTimer);
+    frameTimer = null;
+  }
+  frameRequestInFlight = false;
+}
+
+function armHttpFrameFallback() {
+  if (frameFallbackTimer !== null) clearTimeout(frameFallbackTimer);
+  frameFallbackTimer = setTimeout(() => {
+    frameFallbackTimer = null;
+    if (!connected || websocketFrameReceived || !ws || ws.readyState !== WebSocket.OPEN) return;
+    // WebSocket binary JPEG is the primary Quest path. HTTP polling is only a
+    // compatibility fallback for browsers/proxies that reject binary frames.
+    try {
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'http' }));
+    } catch (_) {}
+    requestFrame();
+  }, 2500);
+}
+
+function scheduleFrame(delay = 67) {
+  if (!connected) return;
+  if (frameTimer !== null) clearTimeout(frameTimer);
+  frameTimer = setTimeout(requestFrame, delay);
+}
+
+function requestFrame() {
+  if (!connected || frameRequestInFlight) return;
+  frameRequestInFlight = true;
+  const image = new Image();
+  image.onload = () => {
+    frameRequestInFlight = false;
+    if (frameFailures >= 10) updateConnectHint('');
+    frameFailures = 0;
+    frameCount += 1;
+    if (latestFrameSource && latestFrameSource.close) {
+      try { latestFrameSource.close(); } catch (_) {}
+    }
+    latestFrameSource = image;
+    xrTextureDirty = true;
+    drawFrame(image);
+    scheduleFrame();
+  };
+  image.onerror = () => {
+    frameRequestInFlight = false;
+    frameFailures += 1;
+    if (frameFailures === 10) {
+      updateConnectHint('Connected, waiting for video frames from the simulator. Check the teleop terminal for camera errors.');
+    }
+    scheduleFrame(200);
+  };
+  image.src = `/frame.jpg?view=quest&t=${Date.now()}`;
+}
+
+function keepPageFocused() {
+  try {
+    window.focus();
+  } catch (_) {}
+  try {
+    document.body.focus();
+  } catch (_) {}
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(rect.width * dpr));
+  canvas.height = Math.max(1, Math.round(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function drawFrame(img) {
+  const rect = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  ctx.drawImage(img, 0, 0, rect.width, rect.height);
+}
+
+function setConnectionUi() {
+  connDot.classList.toggle('live', connected);
+  ctrlDot.classList.toggle('live', connected && inControl);
+  ctrlDot.classList.toggle('queue', connected && !inControl);
+  xrDot.classList.toggle('live', !!xrSession);
+  connText.textContent = connected ? 'Connected' : 'Disconnected';
+  ctrlText.textContent = connected ? (inControl ? 'In control' : 'Connected, waiting') : 'Waiting for control';
+  xrText.textContent = xrSession ? 'XR pose on' : 'XR pose off';
+  connectBtn.textContent = connected ? 'Disconnect' : 'Connect';
+  connectBtn.className = connected ? 'danger' : 'primary';
+  connectBtn.disabled = false;
+  xrBtn.textContent = xrSession ? 'Disable XR Pose' : 'Enable XR Pose';
+  overlay.classList.toggle('hidden', connected);
+}
+
+function updateControllerCards(controllers) {
+  leftStatus.textContent = formatControllerStatus('left', controllers.left);
+  rightStatus.textContent = formatControllerStatus('right', controllers.right);
+}
+
+function formatControllerStatus(hand, state) {
+  if (!state || !state.connected) {
+    return 'Not detected';
+  }
+  const thumbX = Number(state.thumbstick?.[0] || 0).toFixed(2);
+  const thumbY = Number(state.thumbstick?.[1] || 0).toFixed(2);
+  const trigger = clamp01(state.trigger).toFixed(2);
+  const squeeze = clamp01(state.squeeze).toFixed(2);
+  const tracked = state.tracked ? 'yes' : 'no';
+  const pose = state.pose && state.pose.position
+    ? `pos=[${state.pose.position.map(v => Number(v).toFixed(3)).join(', ')}]`
+    : 'pos=--';
+  const rot = state.pose && state.pose.orientation
+    ? `rot=[${state.pose.orientation.map(v => Number(v).toFixed(3)).join(', ')}]`
+    : 'rot=--';
+  return [
+    `hand=${hand}`,
+    `connected=yes tracked=${tracked}`,
+    `thumbstick=[${thumbX}, ${thumbY}]`,
+    `trigger=${trigger} squeeze=${squeeze}`,
+    `primary=${state.primary ? '1' : '0'} secondary=${state.secondary ? '1' : '0'} thumbstick_click=${state.thumbstick_pressed ? '1' : '0'}`,
+    pose,
+    rot
+  ].join('\n');
+}
+
+function drawBlobFrame(blob) {
+  websocketFrameReceived = true;
+  if (frameFallbackTimer !== null) {
+    clearTimeout(frameFallbackTimer);
+    frameFallbackTimer = null;
+  }
+  frameCount += 1;
+  createImageBitmap(blob).then((img) => {
+    if (latestFrameSource && latestFrameSource.close) {
+      try { latestFrameSource.close(); } catch (_) {}
+    }
+    latestFrameSource = img;
+    xrTextureDirty = true;
+    drawFrame(img);
+  }).catch(() => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      latestFrameSource = img;
+      xrTextureDirty = true;
+      drawFrame(img);
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+}
+
+function handleJsonMessage(msg) {
+  if (msg.type === 'active') {
+    inControl = true;
+    ctrlText.textContent = 'In control';
+    setConnectionUi();
+    return;
+  }
+  if (msg.type === 'queue') {
+    inControl = false;
+    ctrlText.textContent = `Queued ${msg.position}/${msg.total}`;
+    setConnectionUi();
+    return;
+  }
+  if (msg.type === 'viewer') {
+    inControl = false;
+    ctrlText.textContent = 'Viewer only';
+    setConnectionUi();
+    return;
+  }
+  if (msg.type === 'kicked') {
+    inControl = false;
+    ctrlText.textContent = 'Kicked for idle';
+    setConnectionUi();
+    return;
+  }
+  if (msg.type === 'pong' && msg.client_ts) {
+    const rtt = Date.now() - msg.client_ts;
+    rttSamples.push(rtt);
+    if (rttSamples.length > 10) {
+      rttSamples.shift();
+    }
+    lastRtt = Math.round(rttSamples.reduce((a, b) => a + b, 0) / rttSamples.length);
+    latencyText.textContent = `RTT ${lastRtt} ms`;
+  }
+}
+
+function connect() {
+  if (ws) {
+    ws.onclose = null;
+    ws.onerror = null;
+    try { ws.close(); } catch (_) {}
+  }
+
+  const url = wsUrlInput.value.trim();
+  if (!url) {
+    return;
+  }
+
+  const targetHost = getWsHostFromInput();
+  if (isLocalOnlyHost(targetHost) && navigator.userAgent.toLowerCase().includes('oculus')) {
+    updateConnectHint(
+      'Quest browser cannot use 0.0.0.0 / localhost / 127.0.0.1 here. Replace the WebSocket host with your PC LAN IP, for example ws://192.168.x.x:8765.'
+    );
+  } else {
+    updateConnectHint('');
+  }
+
+  try {
+    ws = new WebSocket(url);
+  } catch (error) {
+    connText.textContent = 'Invalid WebSocket address';
+    updateConnectHint(`Cannot connect: ${error.message || error}`);
+    return;
+  }
+  ws.binaryType = 'blob';
+  connText.textContent = 'Connecting';
+  connectBtn.textContent = 'Connecting…';
+  connectBtn.disabled = true;
+  connectionAttemptOpened = false;
+  connectionTimer = setTimeout(() => {
+    if (ws && ws.readyState === WebSocket.CONNECTING) {
+      updateConnectHint(`Connection timed out. Check ${url} and the teleop terminal.`);
+      ws.close();
+    }
+  }, 8000);
+
+  ws.onopen = () => {
+    clearConnectionTimer();
+    stopFramePolling();
+    connected = true;
+    frameFailures = 0;
+    websocketFrameReceived = false;
+    inControl = false;
+    connectionAttemptOpened = true;
+    rttSamples = [];
+    lastRtt = null;
+    latencyText.textContent = 'RTT -- ms';
+    updateConnectHint('');
+    try {
+      ws.send(JSON.stringify({ type: 'view', camera: 'quest', transport: 'websocket' }));
+    } catch (_) {}
+    keepPageFocused();
+    setConnectionUi();
+    armHttpFrameFallback();
+  };
+
+  ws.onmessage = (event) => {
+    if (event.data instanceof Blob) {
+      drawBlobFrame(event.data);
+      return;
+    }
+    try {
+      handleJsonMessage(JSON.parse(event.data));
+    } catch (_) {}
+  };
+
+  ws.onclose = () => {
+    clearConnectionTimer();
+    connected = false;
+    inControl = false;
+    stopFramePolling();
+    const failedBeforeOpen = !connectionAttemptOpened;
+    setConnectionUi();
+    if (failedBeforeOpen) {
+      const failedHost = getWsHostFromInput();
+      if (isLocalOnlyHost(failedHost)) {
+        updateConnectHint(
+          'Connection failed. If you are using Quest, open http://<your-pc-lan-ip>:8080/quest.html and use ws://<your-pc-lan-ip>:8765.'
+        );
+      } else {
+        updateConnectHint(
+          `Connection failed to ${failedHost || 'the WebSocket server'}. Check that the Lift2 teleop terminal shows the WebSocket server started and that Windows firewall allows port 8765.`
+        );
+      }
+      connText.textContent = 'Connect failed';
+    }
+  };
+
+  ws.onerror = () => {
+    if (!connectionAttemptOpened) {
+      connText.textContent = 'Connection error';
+      updateConnectHint(wsScheme === 'wss'
+        ? 'Connection failed. Accept the HTTPS certificate warning first, then check that port 8765 is reachable.'
+        : 'Connection failed. Check that the Lift2 teleop terminal shows the WebSocket server on port 8765.');
+    }
+  };
+}
+
+function makeShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader) || 'Shader compile failed');
+  }
+  return shader;
+}
+
+function makeProgram(gl, vertexSource, fragmentSource) {
+  const program = gl.createProgram();
+  gl.attachShader(program, makeShader(gl, gl.VERTEX_SHADER, vertexSource));
+  gl.attachShader(program, makeShader(gl, gl.FRAGMENT_SHADER, fragmentSource));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || 'Program link failed');
+  }
+  return program;
+}
+
+function initXRRenderer(gl) {
+  const vertexSource = `
+    attribute vec3 aPosition;
+    attribute vec2 aTexCoord;
+    uniform mat4 uProjection;
+    varying vec2 vTexCoord;
+    void main() {
+      vTexCoord = aTexCoord;
+      gl_Position = uProjection * vec4(aPosition, 1.0);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+    uniform sampler2D uTexture;
+    uniform float uHasFrame;
+    varying vec2 vTexCoord;
+    void main() {
+      vec4 frame = texture2D(uTexture, vTexCoord);
+      vec3 idle = vec3(0.015, 0.023, 0.042);
+      gl_FragColor = uHasFrame > 0.5 ? frame : vec4(idle, 1.0);
+    }
+  `;
+
+  xrProgram = makeProgram(gl, vertexSource, fragmentSource);
+  xrAttribs = {
+    position: gl.getAttribLocation(xrProgram, 'aPosition'),
+    texCoord: gl.getAttribLocation(xrProgram, 'aTexCoord')
+  };
+  xrUniforms = {
+    projection: gl.getUniformLocation(xrProgram, 'uProjection'),
+    texture: gl.getUniformLocation(xrProgram, 'uTexture'),
+    hasFrame: gl.getUniformLocation(xrProgram, 'uHasFrame')
+  };
+
+  // Head-locked 3-camera panel in eye/view space, two meters ahead.
+  const width = 3.4;
+  const height = width / 4.0;
+  const y = 0.03;
+  const z = -2.0;
+  const verts = new Float32Array([
+    -width / 2, y + height / 2, z, 0, 0,
+    -width / 2, y - height / 2, z, 0, 1,
+     width / 2, y + height / 2, z, 1, 0,
+     width / 2, y - height / 2, z, 1, 1
+  ]);
+  xrBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, xrBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+
+  xrTexture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, xrTexture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([4, 8, 18, 255]));
+  xrTextureDirty = true;
+}
+
+function updateXRTexture(gl) {
+  if (!xrTexture || !latestFrameSource || !xrTextureDirty) {
+    return;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, xrTexture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latestFrameSource);
+    xrTextureDirty = false;
+  } catch (err) {
+    console.warn('XR texture update failed', err);
+  }
+}
+
+function renderXRView(gl, view, viewport) {
+  gl.viewport(viewport.x, viewport.y, viewport.width, viewport.height);
+  gl.useProgram(xrProgram);
+  gl.bindBuffer(gl.ARRAY_BUFFER, xrBuffer);
+  gl.enableVertexAttribArray(xrAttribs.position);
+  gl.vertexAttribPointer(xrAttribs.position, 3, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(xrAttribs.texCoord);
+  gl.vertexAttribPointer(xrAttribs.texCoord, 2, gl.FLOAT, false, 20, 12);
+  gl.uniformMatrix4fv(xrUniforms.projection, false, view.projectionMatrix);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, xrTexture);
+  gl.uniform1i(xrUniforms.texture, 0);
+  gl.uniform1f(xrUniforms.hasFrame, latestFrameSource ? 1.0 : 0.0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+async function toggleXR() {
+  if (xrSession) {
+    await xrSession.end();
+    return;
+  }
+
+  if (!navigator.xr) {
+    xrText.textContent = 'WebXR unavailable';
+    return;
+  }
+
+  try {
+    const supported = await navigator.xr.isSessionSupported('immersive-vr');
+
+    if (!supported) {
+      xrText.textContent = 'immersive-vr unsupported';
+      return;
+    }
+
+    xrSession = await navigator.xr.requestSession('immersive-vr', {
+      requiredFeatures: ['local-floor']
+    });
+
+    const xrCanvas = document.createElement('canvas');
+
+    xrGl = xrCanvas.getContext('webgl2', {
+      xrCompatible: true,
+      alpha: false
+    });
+
+    if (!xrGl) {
+      xrGl = xrCanvas.getContext('webgl', {
+        xrCompatible: true,
+        alpha: false
+      });
+    }
+
+    if (!xrGl) {
+      throw new Error('No WebGL context');
+    }
+
+    await xrGl.makeXRCompatible();
+    initXRRenderer(xrGl);
+
+    const layer = new XRWebGLLayer(xrSession, xrGl);
+
+    xrSession.updateRenderState({
+      baseLayer: layer
+    });
+
+    xrRefSpace = await xrSession.requestReferenceSpace('local-floor');
+
+    xrSession.addEventListener('end', () => {
+      xrSession = null;
+      xrRefSpace = null;
+      xrGl = null;
+      xrText.textContent = 'XR ended';
+      setConnectionUi();
+    });
+
+    xrText.textContent = 'XR running';
+    setConnectionUi();
+
+    xrSession.requestAnimationFrame(onXRFrame);
+
+  } catch (err) {
+    console.error(err);
+    xrText.textContent = 'XR failed';
+    setConnectionUi();
+  }
+}
+
+function getButtonValue(buttons, index) {
+  const button = buttons[index];
+  if (!button) {
+    return 0;
+  }
+  return clamp01(button.value ?? (button.pressed ? 1 : 0));
+}
+
+function getButtonPressed(buttons, index) {
+  return !!buttons[index]?.pressed;
+}
+
+function normalizeGamepad(gamepad) {
+  if (!gamepad) {
+    return emptyController();
+  }
+
+  const buttons = gamepad.buttons || [];
+  const axes = gamepad.axes || [];
+  const primaryIdx = buttons.length > 4 ? 4 : Math.max(0, buttons.length - 2);
+  const secondaryIdx = buttons.length > 5 ? 5 : Math.max(0, buttons.length - 1);
+  const thumbstick = axes.length >= 4
+    ? [Number(axes[2] || 0), Number(axes[3] || 0)]
+    : axes.length >= 2
+      ? [Number(axes[0] || 0), Number(axes[1] || 0)]
+      : [0, 0];
+
+  return {
+    connected: true,
+    tracked: false,
+    thumbstick,
+    trigger: getButtonValue(buttons, 0),
+    squeeze: getButtonValue(buttons, 1),
+    primary: getButtonPressed(buttons, primaryIdx),
+    secondary: getButtonPressed(buttons, secondaryIdx),
+    thumbstick_pressed: getButtonPressed(buttons, 3),
+    pose: null
+  };
+}
+
+function guessHand(gamepad, assigned) {
+  const explicit = (gamepad.hand || gamepad.handedness || '').toLowerCase();
+  if (explicit === 'left' || explicit === 'right') {
+    return explicit;
+  }
+
+  const id = String(gamepad.id || '').toLowerCase();
+  if (id.includes('left')) {
+    return 'left';
+  }
+  if (id.includes('right')) {
+    return 'right';
+  }
+
+  if (!assigned.left) {
+    return 'left';
+  }
+  if (!assigned.right) {
+    return 'right';
+  }
+  return null;
+}
+
+function buildControllersFromGamepads() {
+  const controllers = emptyControllers();
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  const assigned = { left: false, right: false };
+
+  for (const gamepad of pads) {
+    const hand = guessHand(gamepad, assigned);
+    if (!hand) {
+      continue;
+    }
+    assigned[hand] = true;
+    controllers[hand] = normalizeGamepad(gamepad);
+  }
+
+  return controllers;
+}
+
+function stampRecenterCombo(controllers) {
+  const combo = !!controllers.left.thumbstick_pressed && !!controllers.right.thumbstick_pressed;
+  if (combo && !lastThumbstickCombo) {
+    recenterCount += 1;
+  }
+  lastThumbstickCombo = combo;
+}
+
+function maybeSendQuestState(controllers, sessionActive) {
+  stampRecenterCombo(controllers);
+  updateControllerCards(controllers);
+
+  const now = performance.now();
+  if (now - lastQuestSendMs < 33) {
+    return;
+  }
+  lastQuestSendMs = now;
+
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    return;
+  }
+
+  ws.send(JSON.stringify({
+    type: 'quest_state',
+    timestamp: Date.now(),
+    session_active: !!sessionActive,
+    recenter_count: recenterCount,
+    controllers
+  }));
+}
+
+function poll2DControllers() {
+  if (!xrSession) {
+    latest2DControllers = buildControllersFromGamepads();
+    maybeSendQuestState(latest2DControllers, false);
+  }
+  window.requestAnimationFrame(poll2DControllers);
+}
+
+function buildControllersFromXR(frame) {
+  const controllers = emptyControllers();
+  const session = frame.session;
+
+  for (const source of session.inputSources) {
+    const hand = source.handedness;
+    if (hand !== 'left' && hand !== 'right') {
+      continue;
+    }
+
+    const state = normalizeGamepad(source.gamepad);
+    state.connected = true;
+    const pose = source.gripSpace
+      ? frame.getPose(source.gripSpace, xrRefSpace)
+      : null;
+
+    if (pose) {
+      state.tracked = true;
+      state.pose = {
+        position: [
+          pose.transform.position.x,
+          pose.transform.position.y,
+          pose.transform.position.z
+        ],
+        orientation: [
+          pose.transform.orientation.x,
+          pose.transform.orientation.y,
+          pose.transform.orientation.z,
+          pose.transform.orientation.w
+        ]
+      };
+    }
+
+    controllers[hand] = state;
+  }
+
+  return controllers;
+}
+
+function onXRFrame(time, frame) {
+  if (!xrSession) {
+    return;
+  }
+
+  xrSession.requestAnimationFrame(onXRFrame);
+
+  const session = frame.session;
+  const viewerPose = frame.getViewerPose(xrRefSpace);
+  const layer = session.renderState.baseLayer;
+
+  xrGl.bindFramebuffer(xrGl.FRAMEBUFFER, layer.framebuffer);
+  xrGl.clearColor(0.01, 0.015, 0.03, 1.0);
+  xrGl.clear(xrGl.COLOR_BUFFER_BIT | xrGl.DEPTH_BUFFER_BIT);
+  updateXRTexture(xrGl);
+
+  if (viewerPose && xrProgram) {
+    for (const view of viewerPose.views) {
+      renderXRView(xrGl, view, layer.getViewport(view));
+    }
+  }
+
+  const controllers = buildControllersFromXR(frame);
+  const now = performance.now();
+  if (now - lastXrInputLogMs > 1000) {
+    lastXrInputLogMs = now;
+    console.log('XR input sources:', session.inputSources.length, controllers);
+  }
+
+  maybeSendQuestState(controllers, true);
+}
+
+connectBtn.addEventListener('click', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (connected) {
+    try { ws.close(); } catch (_) {}
+    return;
+  }
+  connect();
+});
+
+xrBtn.addEventListener('click', () => {
+  toggleXR();
+});
+
+recenterBtn.addEventListener('click', () => {
+  recenterCount += 1;
+});
+
+resetBtn.addEventListener('click', () => {
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    return;
+  }
+  ws.send(JSON.stringify({ type: 'reset', timestamp: Date.now() }));
+});
+
+setInterval(() => {
+  const now = performance.now();
+  const dt = (now - lastFpsTime) / 1000;
+  const fps = dt > 0 ? Math.round(frameCount / dt) : 0;
+  fpsText.textContent = connected ? `${fps} fps` : '-- fps';
+  if (lastRtt == null) {
+    latencyText.textContent = 'RTT -- ms';
+  }
+  frameCount = 0;
+  lastFpsTime = now;
+}, 1000);
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('wheel', suppressPageNavigation, { passive: false });
+window.addEventListener('touchmove', suppressPageNavigation, { passive: false });
+window.addEventListener('keydown', suppressPageNavigation, { passive: false });
+window.addEventListener('gamepadconnected', keepPageFocused);
+resizeCanvas();
+poll2DControllers();
+setConnectionUi();
+
+if (!window.isSecureContext) {
+  secureHint.textContent =
+    'This page is not in a secure context. Browser button and thumbstick teleoperation may still work, but full WebXR pose tracking usually requires HTTPS or localhost.';
+} else {
+  secureHint.textContent =
+    'Secure context detected. If the Quest browser allows WebXR here, Enable XR Pose will add controller-translation teleoperation.';
+}
+
+if (isLocalOnlyHost(wsHost)) {
+  updateConnectHint(
+    'If you are connecting from Quest, do not use 0.0.0.0 / localhost / 127.0.0.1. Open this page with your PC LAN IP instead, for example http://192.168.x.x:8080/quest.html.'
+  );
+}
+
+if (!navigator.xr) {
+  xrBtn.disabled = true;
+}
+</script>
+</body>
+</html>

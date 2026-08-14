@@ -1,0 +1,26 @@
+[
+  {
+    "task_name": "BreadPlateTask",
+    "scene": "scene_1_task_1.usda",
+    "contact_objects": "bread_plate, obj_bread2",
+    "num_subtasks": 1
+  },
+  {
+    "task_name": "CupFromRackScriptedTask",
+    "scene": "scene_1_task_1.usda",
+    "contact_objects": "",
+    "num_subtasks": 0
+  },
+  {
+    "task_name": "AppleBananaToPlateScriptedTask",
+    "scene": "goat_2.usda",
+    "contact_objects": "",
+    "num_subtasks": 0
+  },
+  {
+    "task_name": "OpenFridgeScriptedTask",
+    "scene": "scene_1_task_1.usda",
+    "contact_objects": "",
+    "num_subtasks": 0
+  }
+]
