@@ -1,0 +1,707 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.1.0"
+    }
+    defaultPrim = "lift2_x5_gripper"
+    doc = """Generated from Composed Stage of root layer /tmp/tmpr_b3meoq/lift2_x5_gripper.usdc
+
+
+Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/usdex/lift2_x5_gripper.usdc
+
+
+Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/temp/lift2.usd
+
+
+Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/lift2/payloads/base.usd
+"""
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    subLayers = [
+        @./physics.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "lift2_x5_gripper"
+{
+    over "Physics"
+    {
+        def MjcActuator "joint1_actuator"
+        {
+            uniform double mjc:forceRange:max = 17
+            uniform double mjc:forceRange:min = -17
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/joint1>
+        }
+
+        def MjcActuator "joint2_actuator"
+        {
+            uniform double mjc:forceRange:max = 17
+            uniform double mjc:forceRange:min = -17
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/joint2>
+        }
+
+        def MjcActuator "joint3_actuator"
+        {
+            uniform double mjc:forceRange:max = 17
+            uniform double mjc:forceRange:min = -17
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/joint3>
+        }
+
+        def MjcActuator "joint4_actuator"
+        {
+            uniform double mjc:forceRange:max = 400
+            uniform double mjc:forceRange:min = -400
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/joint4>
+        }
+
+        def MjcActuator "left_joint11_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint11>
+        }
+
+        def MjcActuator "left_joint12_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint12>
+        }
+
+        def MjcActuator "left_joint13_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint13>
+        }
+
+        def MjcActuator "left_joint14_actuator"
+        {
+            uniform double mjc:forceRange:max = 7
+            uniform double mjc:forceRange:min = -7
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint14>
+        }
+
+        def MjcActuator "left_joint15_actuator"
+        {
+            uniform double mjc:forceRange:max = 7
+            uniform double mjc:forceRange:min = -7
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint15>
+        }
+
+        def MjcActuator "left_joint16_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint16>
+        }
+
+        def MjcActuator "left_joint17_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint17>
+        }
+
+        def MjcActuator "left_joint18_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/left_joint18>
+        }
+
+        def MjcActuator "right_joint21_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint21>
+        }
+
+        def MjcActuator "right_joint22_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint22>
+        }
+
+        def MjcActuator "right_joint23_actuator"
+        {
+            uniform double mjc:forceRange:max = 27
+            uniform double mjc:forceRange:min = -27
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint23>
+        }
+
+        def MjcActuator "right_joint24_actuator"
+        {
+            uniform double mjc:forceRange:max = 7
+            uniform double mjc:forceRange:min = -7
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint24>
+        }
+
+        def MjcActuator "right_joint25_actuator"
+        {
+            uniform double mjc:forceRange:max = 7
+            uniform double mjc:forceRange:min = -7
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint25>
+        }
+
+        def MjcActuator "right_joint26_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint26>
+        }
+
+        def MjcActuator "right_joint27_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint27>
+        }
+
+        def MjcActuator "right_joint28_actuator"
+        {
+            uniform double mjc:forceRange:max = 100
+            uniform double mjc:forceRange:min = -100
+            custom rel mjc:target
+            prepend rel mjc:target = </lift2_x5_gripper/Physics/right_joint28>
+        }
+
+        over "joint1" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "joint2" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "joint3" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "joint4" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "root_joint"
+        {
+        }
+
+        over "left_joint11" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint21" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint12" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint22" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint13" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint23" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint14" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint24" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint15" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint25" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint16" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_joint26" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_joint17" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "left_joint18" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "left_gripper_center_fixed"
+        {
+        }
+
+        over "left_camera_support_fixed"
+        {
+        }
+
+        over "right_joint27" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "right_joint28" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "right_gripper_center_fixed"
+        {
+        }
+
+        over "right_camera_support_fixed"
+        {
+        }
+
+        over "left_gripper_left_pad_joint"
+        {
+        }
+
+        over "left_gripper_right_pad_joint"
+        {
+        }
+
+        over "left_camera_fixed"
+        {
+        }
+
+        over "right_gripper_left_pad_joint"
+        {
+        }
+
+        over "right_gripper_right_pad_joint"
+        {
+        }
+
+        over "right_camera_fixed"
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "base_link"
+        {
+            over "base_link"
+            {
+            }
+
+            over "base_link_1"
+            {
+            }
+        }
+
+        over "left_gripper_left_pad"
+        {
+        }
+
+        over "left_gripper_right_pad"
+        {
+        }
+
+        over "left_camera"
+        {
+        }
+
+        over "right_gripper_left_pad"
+        {
+        }
+
+        over "right_gripper_right_pad"
+        {
+        }
+
+        over "right_camera"
+        {
+        }
+
+        over "left_link17"
+        {
+            over "link7"
+            {
+            }
+
+            over "link7_collision_0"
+            {
+            }
+
+            over "link7_collision_1"
+            {
+            }
+
+            over "link7_collision_2"
+            {
+            }
+
+            over "link7_collision_3"
+            {
+            }
+
+            over "link7_collision_4"
+            {
+            }
+        }
+
+        over "left_link18"
+        {
+            over "link8"
+            {
+            }
+
+            over "link8_collision_0"
+            {
+            }
+
+            over "link8_collision_1"
+            {
+            }
+
+            over "link8_collision_2"
+            {
+            }
+
+            over "link8_collision_3"
+            {
+            }
+
+            over "link8_collision_4"
+            {
+            }
+        }
+
+        over "left_gripper_center"
+        {
+        }
+
+        over "left_camera_support"
+        {
+            over "camera_support"
+            {
+            }
+        }
+
+        over "right_link27"
+        {
+            over "link7"
+            {
+            }
+
+            over "link7_collision_0"
+            {
+            }
+
+            over "link7_collision_1"
+            {
+            }
+
+            over "link7_collision_2"
+            {
+            }
+
+            over "link7_collision_3"
+            {
+            }
+
+            over "link7_collision_4"
+            {
+            }
+        }
+
+        over "right_link28"
+        {
+            over "link8"
+            {
+            }
+
+            over "link8_collision_0"
+            {
+            }
+
+            over "link8_collision_1"
+            {
+            }
+
+            over "link8_collision_2"
+            {
+            }
+
+            over "link8_collision_3"
+            {
+            }
+
+            over "link8_collision_4"
+            {
+            }
+        }
+
+        over "right_gripper_center"
+        {
+        }
+
+        over "right_camera_support"
+        {
+            over "camera_support"
+            {
+            }
+        }
+
+        over "left_link16"
+        {
+            over "link6"
+            {
+            }
+
+            over "link6_1"
+            {
+            }
+        }
+
+        over "right_link26"
+        {
+            over "link6"
+            {
+            }
+
+            over "link6_1"
+            {
+            }
+        }
+
+        over "left_link15"
+        {
+            over "left_link15"
+            {
+            }
+
+            over "left_link15_1"
+            {
+            }
+        }
+
+        over "right_link25"
+        {
+            over "right_link25"
+            {
+            }
+
+            over "right_link25_1"
+            {
+            }
+        }
+
+        over "left_link14"
+        {
+            over "left_link14"
+            {
+            }
+
+            over "left_link14_1"
+            {
+            }
+        }
+
+        over "right_link24"
+        {
+            over "right_link24"
+            {
+            }
+
+            over "right_link24_1"
+            {
+            }
+        }
+
+        over "left_link13"
+        {
+            over "left_link13"
+            {
+            }
+
+            over "left_link13_1"
+            {
+            }
+        }
+
+        over "right_link23"
+        {
+            over "right_link23"
+            {
+            }
+
+            over "right_link23_1"
+            {
+            }
+        }
+
+        over "left_link12"
+        {
+            over "left_link12"
+            {
+            }
+
+            over "left_link12_1"
+            {
+            }
+        }
+
+        over "right_link22"
+        {
+            over "right_link22"
+            {
+            }
+
+            over "right_link22_1"
+            {
+            }
+        }
+
+        over "left_link11"
+        {
+            over "left_link11"
+            {
+            }
+
+            over "left_link11_1"
+            {
+            }
+        }
+
+        over "right_link21"
+        {
+            over "right_link21"
+            {
+            }
+
+            over "right_link21_1"
+            {
+            }
+        }
+
+        over "wheel1"
+        {
+            over "wheel1"
+            {
+            }
+
+            over "wheel1_1"
+            {
+            }
+        }
+
+        over "wheel2"
+        {
+            over "wheel2"
+            {
+            }
+
+            over "wheel2_1"
+            {
+            }
+        }
+
+        over "wheel3"
+        {
+            over "wheel3"
+            {
+            }
+
+            over "wheel3_1"
+            {
+            }
+        }
+
+        over "body4"
+        {
+            over "body4"
+            {
+            }
+
+            over "body4_1"
+            {
+            }
+        }
+    }
+
+    over "Materials"
+    {
+    }
+
+    over "VisualMaterials"
+    {
+    }
+}
+

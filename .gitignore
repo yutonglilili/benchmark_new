@@ -22,6 +22,10 @@
 
 /siubench/saved/
 
+# Track the standalone Lift2 project's required runtime assets.
+!/My_Project/assets/
+!/My_Project/assets/**
+
 # Common weight/binary artifacts.
 *.pt
 *.pth
