@@ -71,3 +71,8 @@ url = "https://pypi.nvidia.com"
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
+
+[tool.uv.extra-build-dependencies]
+# flatdict 4.0.1 imports pkg_resources during its legacy build. Setuptools 81+
+# removed that module, so keep an older build-time setuptools for this package.
+flatdict = ["setuptools<81"]
