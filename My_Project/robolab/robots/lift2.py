@@ -60,7 +60,7 @@ HEAD_CAMERA_PARENT = "body4"
 DEFAULT_LIFT_JOINT_POSITION = 0.1
 GRIPPER_OPEN = 0.04
 GRIPPER_CLOSE = 0.0
-LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "12.0"))
+LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "6.0"))
 LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "4.0"))
 LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "10.0"))
 # High-precision implicit-drive gains.  The Lift2 carriage supports both arms,
@@ -348,6 +348,43 @@ class Lift2JointPositionActionCfg:
     )
 
 
+@configclass
+class Lift2MobileDualArmJointPositionActionCfg:
+    """Mobile-base and dual-arm joint-position action space for ARX Lift2."""
+
+    base_xyyaw = Lift2BaseXYYawActionCfg()
+    lift = JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=LIFT_JOINT_NAMES,
+        preserve_order=True,
+        use_default_offset=False,
+    )
+    left_arm = JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_ARM_JOINT_NAMES,
+        preserve_order=True,
+        use_default_offset=False,
+    )
+    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=LEFT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
+        close_command_expr={"left_joint17": GRIPPER_CLOSE, "left_joint18": GRIPPER_CLOSE},
+    )
+    right_arm = JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_ARM_JOINT_NAMES,
+        preserve_order=True,
+        use_default_offset=False,
+    )
+    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+        asset_name="robot",
+        joint_names=RIGHT_GRIPPER_JOINT_NAMES,
+        open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
+        close_command_expr={"right_joint27": GRIPPER_CLOSE, "right_joint28": GRIPPER_CLOSE},
+    )
+
+
 class Lift2DifferentialInverseKinematicsAction(DifferentialInverseKinematicsAction):
     """Allow teleop clutching and scripted homing to hold joint configurations."""
 
@@ -554,6 +591,25 @@ LIFT2_JOINT_POSITION_SCHEMA = RobotActionSchema(
 )
 
 
+LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA = RobotActionSchema(
+    robot_name="lift2",
+    mode="joint_position",
+    arms=("left", "right"),
+    default_arm="left",
+    has_base=True,
+    terms={
+        "base": "base_xyyaw",
+        "lift": "lift",
+        "left_arm": "left_arm",
+        "left_gripper": "left_gripper",
+        "right_arm": "right_arm",
+        "right_gripper": "right_gripper",
+    },
+    joint_state_groups=LIFT2_JOINT_POSITION_SCHEMA.joint_state_groups,
+    pose_state_groups=LIFT2_JOINT_POSITION_SCHEMA.pose_state_groups,
+)
+
+
 @configclass
 class Lift2ProprioceptionObservationCfg(ObsGroup):
     base_joint_pos = ObsTerm(func=base_joint_pos)
@@ -654,14 +710,14 @@ def make_lift2_cfg(
             "left_arm": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_ARM_JOINT_NAMES,
                 effort_limit_sim=180.0,
-                velocity_limit_sim=1.5 * LIFT2_ARM_VELOCITY_SCALE,
+                velocity_limit_sim=LIFT2_ARM_VELOCITY_SCALE,
                 stiffness=LIFT2_ARM_STIFFNESS,
                 damping=LIFT2_ARM_DAMPING,
             ),
             "right_arm": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_ARM_JOINT_NAMES,
                 effort_limit_sim=180.0,
-                velocity_limit_sim=1.5 * LIFT2_ARM_VELOCITY_SCALE,
+                velocity_limit_sim=LIFT2_ARM_VELOCITY_SCALE,
                 stiffness=LIFT2_ARM_STIFFNESS,
                 damping=LIFT2_ARM_DAMPING,
             ),

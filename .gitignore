@@ -29,3 +29,47 @@
 *.bin
 *.safetensors
 *.onnx
+# Python environments and generated files
+**/.venv/
+**/.venv-*/
+**/venv/
+**/env/
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+
+# IDE and OS files
+**/.vscode/
+**/.idea/
+**/.DS_Store
+
+# Node/build caches
+**/node_modules/
+**/build/
+**/dist/
+
+# Local caches and runtime outputs
+**/.cache/
+**/wandb/
+**/logs/
+**/outputs/
+**/output/
+**/checkpoints/
+
+# Credentials and private keys
+**/.env
+**/.env.*
+!**/.env.example
+**/.openrouterkey
+**/.rightcodekey
+**/.thirdpartykey
+**/.nvinferencekeys
+**/.webui_secret_key
+My_Project/config/quest_tls/key.pem
+RoboLab/lift2_teleop/web/key.pem
+
+# Local Git-history backups
+**/*.bundle

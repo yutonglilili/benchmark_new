@@ -1,8 +1,8 @@
 [
   {
-    "task_name": "BreadPlateTask",
-    "scene": "scene_1_task_1.usda",
-    "contact_objects": "bread_plate, obj_bread2",
+    "task_name": "ApplePlateTask",
+    "scene": "scene_1_task_2.usda",
+    "contact_objects": "apple_plate, obj_apple2",
     "num_subtasks": 1
   },
   {

@@ -11,6 +11,7 @@ This module provides utilities for:
 """
 
 import os
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,162 @@ def find_scene_file(scene_path: str, scene_dir: str) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"Scene file not found: {path}")
     return str(path)
+
+
+def _resolve_scene_path(scene_path: str) -> str:
+    """Resolve a scene path using the default scene directory when needed."""
+    return find_scene_file(scene_path, SCENE_DIR)
+
+
+def _source_prim_path(stage, prim_path: str) -> str:
+    """Convert a source or runtime scene prim path to a source-stage path."""
+    default_prim = stage.GetDefaultPrim()
+    if not default_prim:
+        raise ValueError("Scene USD does not define a default prim")
+
+    default_path = str(default_prim.GetPath())
+    path = str(prim_path).strip()
+    runtime_prefix = "{ENV_REGEX_NS}/scene"
+    if path == runtime_prefix:
+        return default_path
+    if path.startswith(runtime_prefix + "/"):
+        return default_path + path[len(runtime_prefix):]
+    if not path.startswith("/"):
+        path = "/" + path
+    if path == default_path or path.startswith(default_path + "/"):
+        return path
+    return default_path + path
+
+
+def _runtime_prim_path(stage, source_prim_path: str) -> str:
+    """Convert a source-stage prim path to its cloned Isaac Lab path."""
+    default_path = str(stage.GetDefaultPrim().GetPath())
+    if source_prim_path == default_path:
+        suffix = ""
+    elif source_prim_path.startswith(default_path + "/"):
+        suffix = source_prim_path[len(default_path):]
+    else:
+        raise ValueError(
+            f"Prim path {source_prim_path!r} is outside scene default prim {default_path!r}"
+        )
+    return "{ENV_REGEX_NS}/scene" + suffix
+
+
+def _prim_world_pose(prim) -> tuple[tuple[float, float, float], tuple[float, float, float, float]]:
+    """Read a prim's authored world pose without carrying scale into rotation."""
+    from pxr import Gf, Usd, UsdGeom
+
+    world_xform = UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim)
+    translation = world_xform.ExtractTranslation()
+
+    # Normalize the basis before extracting rotation. ExtractRotation() alone is
+    # incorrect for prims below a scaled parent.
+    rot_mat = world_xform.ExtractRotationMatrix()
+    columns = [
+        Gf.Vec3d(rot_mat[0][index], rot_mat[1][index], rot_mat[2][index])
+        for index in range(3)
+    ]
+    scales = [column.GetLength() for column in columns]
+    if all(scale > 1e-9 for scale in scales):
+        normalized = Gf.Matrix3d(
+            columns[0][0] / scales[0], columns[1][0] / scales[1], columns[2][0] / scales[2],
+            columns[0][1] / scales[0], columns[1][1] / scales[1], columns[2][1] / scales[2],
+            columns[0][2] / scales[0], columns[1][2] / scales[1], columns[2][2] / scales[2],
+        )
+        quat = normalized.ExtractRotation().GetQuat()
+    else:
+        quat = Gf.Quatd(1.0, 0.0, 0.0, 0.0)
+    imaginary = quat.GetImaginary()
+
+    return (
+        tuple(float(translation[index]) for index in range(3)),
+        (float(quat.GetReal()), *(float(imaginary[index]) for index in range(3))),
+    )
+
+
+def _rigid_object_cfg_from_stage(stage, scene_path: str, prim_path: str):
+    """Build a rigid-object config from an already opened source stage."""
+    from isaaclab.assets import RigidObjectCfg
+    from pxr import UsdPhysics
+
+    source_path = _source_prim_path(stage, prim_path)
+    prim = stage.GetPrimAtPath(source_path)
+    if not prim.IsValid() or not prim.IsActive():
+        raise ValueError(f"Active prim {source_path!r} not found in scene {scene_path!r}")
+
+    rigid_body_api = UsdPhysics.RigidBodyAPI(prim)
+    enabled_attr = rigid_body_api.GetRigidBodyEnabledAttr() if rigid_body_api else None
+    if not rigid_body_api or (enabled_attr and enabled_attr.HasAuthoredValueOpinion() and not enabled_attr.Get()):
+        raise ValueError(f"Prim {source_path!r} is not an enabled rigid body in {scene_path!r}")
+
+    pos, rot = _prim_world_pose(prim)
+    return RigidObjectCfg(
+        prim_path=_runtime_prim_path(stage, source_path),
+        spawn=None,
+        init_state=RigidObjectCfg.InitialStateCfg(
+            pos=pos,
+            rot=rot,
+            lin_vel=(0.0, 0.0, 0.0),
+            ang_vel=(0.0, 0.0, 0.0),
+        ),
+    )
+
+
+def rigid_object_cfg_from_usd(scene_path: str, prim_path: str):
+    """Create a rigid-object config whose reset pose comes from the source USD.
+
+    Args:
+        scene_path: Absolute path or path relative to :data:`SCENE_DIR`.
+        prim_path: Path of the rigid-body prim in the source USD. Paths beginning
+            with the scene's default prim (usually ``/root``), paths relative to
+            that prim, and Isaac Lab ``{ENV_REGEX_NS}/scene`` paths are accepted.
+
+    Returns:
+        A ``RigidObjectCfg`` bound to the corresponding cloned scene prim. Its
+        ``init_state`` is populated from the authored USD world transform.
+    """
+    from pxr import Usd
+
+    resolved_scene_path = _resolve_scene_path(scene_path)
+    stage = Usd.Stage.Open(resolved_scene_path)
+    if stage is None:
+        raise ValueError(f"Failed to open scene USD: {resolved_scene_path}")
+    return _rigid_object_cfg_from_stage(stage, resolved_scene_path, prim_path)
+
+
+def import_scene_from_prim_paths(scene_path: str, object_prim_paths: Mapping[str, str]) -> Any:
+    """Import a scene and bind named rigid objects without hand-written poses.
+
+    ``object_prim_paths`` is the single source of truth for both the source USD
+    lookup and the cloned simulation prim path. Each object's reset pose is read
+    from the scene USD while the configuration class is built.
+    """
+    import isaaclab.sim as sim_utils
+    from isaaclab.assets import AssetBaseCfg
+    from isaaclab.utils import configclass
+    from pxr import Usd
+
+    resolved_scene_path = _resolve_scene_path(scene_path)
+    stage = Usd.Stage.Open(resolved_scene_path)
+    if stage is None:
+        raise ValueError(f"Failed to open scene USD: {resolved_scene_path}")
+
+    @configclass
+    class SceneConfig:
+        scene = AssetBaseCfg(
+            prim_path="{ENV_REGEX_NS}/scene",
+            spawn=sim_utils.UsdFileCfg(
+                usd_path=resolved_scene_path,
+                activate_contact_sensors=True,
+            ),
+        )
+
+    for name, prim_path in object_prim_paths.items():
+        if name == "scene":
+            raise ValueError("'scene' is reserved and cannot be used as an object name")
+        setattr(SceneConfig, name, _rigid_object_cfg_from_stage(stage, resolved_scene_path, prim_path))
+
+    return SceneConfig
 
 
 @lru_cache(maxsize=256)

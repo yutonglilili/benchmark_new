@@ -1,20 +1,34 @@
-"""CaP-X bridge for an existing single-environment RoboLab Lift2 scene.
-
-This module deliberately contains no task skills.  It adapts RoboLab's
-IsaacLab Gym environment to CaP-X's low-level ``BaseEnv`` contract and ports
-the existing non-privileged ``FrankaControlApi`` surface to Lift2's absolute
-IK action terms.
-"""
+"""RoboLab/IsaacSim low-level backend for CaP-X's native Lift2 integration."""
 
 from __future__ import annotations
 
+import os
+from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from capx.envs.base import BaseEnv
+from capx.integrations.lift2.frames import (
+    base_pose_to_world,
+    decompose_pose_matrix,
+    pose_matrix,
+    world_pose_to_base,
+)
+from capx.integrations.lift2.kinematics import (
+    ARM_JOINT_NAMES,
+    TCP_LINK_NAMES,
+    Lift2Kinematics,
+    validate_arm,
+)
+from policies.capx_family.grasp_debug import render_grasp_candidates
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass
@@ -55,7 +69,7 @@ def configure_bridge(
 
 
 def _enable_depth_cameras(env_cfg: Any) -> None:
-    """Request metric depth from every configured IsaacLab camera."""
+    """Request RGB and metric depth from configured IsaacLab cameras."""
 
     scene_cfg = env_cfg.scene
     for name in dir(scene_cfg):
@@ -97,9 +111,9 @@ class RoboLabLift2Env(BaseEnv):
         privileged: bool = False,
         enable_render: bool = True,
         viser_debug: bool = False,
-        primary_camera: str = "over_shoulder_left_camera",
+        primary_camera: str = "head_camera",
         wrist_camera: str = "left_wrist_camera",
-        tcp_offset: tuple[float, float, float] = (0.145, 0.0, 0.0),
+        camera_warmup_steps: int = 30,
     ) -> None:
         super().__init__()
         if _LAUNCH_CONFIG is None:
@@ -126,9 +140,11 @@ class RoboLabLift2Env(BaseEnv):
             rendering_mode=_LAUNCH_CONFIG.rendering_mode,
         )
         schema = getattr(env_cfg, "robot_action_schema", None)
-        if schema is None or schema.mode != "absolute_ik":
+        if schema is None or schema.mode != "joint_position":
             mode = None if schema is None else schema.mode
-            raise ValueError(f"CaP-X Lift2 bridge requires absolute_ik, got {mode!r}")
+            raise ValueError(f"CaP-X Lift2 bridge requires joint_position, got {mode!r}")
+        if not schema.has_base or "base" not in schema.terms:
+            raise ValueError("CaP-X Lift2 bridge requires a mobile joint_position schema")
         if env.num_envs != 1:
             raise ValueError(f"CaP-X bridge requires num_envs=1, got {env.num_envs}")
 
@@ -139,18 +155,25 @@ class RoboLabLift2Env(BaseEnv):
         self._math = math_utils
         self._primary_camera_name = primary_camera
         self._wrist_camera_name = wrist_camera
-        self._tcp_offset = torch.tensor(tcp_offset, dtype=torch.float32, device=env.device).reshape(1, 3)
+        self._camera_warmup_steps = int(camera_warmup_steps)
+        if self._camera_warmup_steps < 0:
+            raise ValueError("camera_warmup_steps must be non-negative")
+        self._kinematics = Lift2Kinematics()
         self.privileged = bool(privileged)
         self.enable_render = bool(enable_render)
         self.viser_debug = bool(viser_debug)
 
         self._term_slices = self._action_term_slices()
         self._action = None
+        self._lift_target = self._configured_lift_target()
         self._last_obs: dict[str, Any] | None = None
         self._last_reward = 0.0
         self._last_terminated = False
         self._last_truncated = False
         self._sim_step_count = 0
+        self._grasp_debug_index = 0
+        self._sam3_debug_index = 0
+        self._molmo_debug_index = 0
         env_limit = int(getattr(env, "max_episode_length", 999999))
         self.max_steps = int(max_steps) if max_steps is not None else env_limit
 
@@ -158,8 +181,7 @@ class RoboLabLift2Env(BaseEnv):
         self._record_wrist = False
         self._frame_buffer: list[np.ndarray] = []
         self._wrist_frame_buffer: list[np.ndarray] = []
-        self._home_tcp_poses: dict[str, tuple[np.ndarray, np.ndarray]] = {}
-
+        self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs"))
         # Attributes used only by CaP-X's optional visualization path.
         self.cube_center = None
         self.cube_rot = None
@@ -190,6 +212,42 @@ class RoboLabLift2Env(BaseEnv):
             raise ValueError(f"Action term {name!r} must be {expected_dim}D, got {actual}D")
         return result
 
+    def _configured_lift_target(self) -> float:
+        """Resolve joint4's command target without consulting measured state."""
+
+        robot_profile = getattr(self.env_cfg, "robot_profile", None)
+        profile_positions = getattr(robot_profile, "initial_joint_positions", None)
+        robot_cfg = getattr(getattr(self.env_cfg, "scene", None), "robot", None)
+        init_state = getattr(robot_cfg, "init_state", None)
+        articulation_positions = getattr(init_state, "joint_pos", None)
+
+        for source_name, positions in (
+            ("env_cfg.robot_profile.initial_joint_positions", profile_positions),
+            ("env_cfg.scene.robot.init_state.joint_pos", articulation_positions),
+        ):
+            if not isinstance(positions, Mapping) or "joint4" not in positions:
+                continue
+            value = positions["joint4"]
+            if isinstance(value, (bool, np.bool_)):
+                raise ValueError(f"{source_name}['joint4'] must be a finite number")
+            try:
+                target = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"{source_name}['joint4'] must be a finite number, got {value!r}"
+                ) from exc
+            if not np.isfinite(target):
+                raise ValueError(
+                    f"{source_name}['joint4'] must be finite, got {value!r}"
+                )
+            return target
+
+        raise ValueError(
+            "CaP-X Lift2 requires an explicit joint4 target in either "
+            "env_cfg.robot_profile.initial_joint_positions or "
+            "env_cfg.scene.robot.init_state.joint_pos"
+        )
+
     def _make_hold_action(self):
         torch = self._torch
         action = torch.zeros(1, self.env.action_manager.total_action_dim, device=self.env.device)
@@ -203,13 +261,6 @@ class RoboLabLift2Env(BaseEnv):
             if joint_ids is not None and term_slice.stop - term_slice.start == len(joint_ids):
                 action[:, term_slice] = robot.data.joint_pos[:, joint_ids]
 
-        # Absolute-IK actions hold the currently controlled link pose in robot-root frame.
-        for arm in self.schema.arms:
-            term_name = self.schema.arm_term(arm)
-            term = self.env.action_manager.get_term(term_name)
-            pos_b, quat_b = term._compute_frame_pose()
-            action[:, self._term_slice(term_name, 7)] = torch.cat((pos_b, quat_b), dim=-1)
-
         # Binary gripper convention is 0=closed, 1=open.
         for arm in self.schema.arms:
             gripper_name = self.schema.gripper_term(arm)
@@ -219,17 +270,120 @@ class RoboLabLift2Env(BaseEnv):
                 opening = robot.data.joint_pos[:, joint_ids].mean(dim=1, keepdim=True)
                 max_open = max(float(opening.abs().max().item()), 0.044)
                 action[:, self._term_slice(gripper_name, 1)] = (opening / max_open).clamp(0.0, 1.0)
+        if self._lift_target is not None:
+            action[:, self._term_slice(self.schema.terms["lift"], 1)] = float(
+                self._lift_target
+            )
         return action
+
+    def _hold_fixed_lift(self) -> None:
+        if self._action is not None and self._lift_target is not None:
+            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = float(
+                self._lift_target
+            )
 
     def _camera(self, preferred_name: str):
         sensors = self.env.scene.sensors
         if preferred_name in sensors:
             return sensors[preferred_name]
-        for sensor in sensors.values():
-            output = getattr(getattr(sensor, "data", None), "output", {}) or {}
-            if "rgb" in output:
-                return sensor
-        raise RuntimeError("RoboLab scene exposes no RGB camera sensor")
+        raise RuntimeError(
+            f"RoboLab scene has no camera named {preferred_name!r}; "
+            f"available sensors: {tuple(sensors)}"
+        )
+
+    def _robot_joint_configuration(self) -> dict[str, float]:
+        robot = self.env.scene["robot"]
+        positions = _to_numpy(robot.data.joint_pos[0]).astype(np.float64, copy=False)
+        if len(robot.joint_names) != len(positions):
+            raise RuntimeError(
+                f"Lift2 exposes {len(robot.joint_names)} joint names but "
+                f"{len(positions)} joint positions"
+            )
+        return {
+            name: float(position)
+            for name, position in zip(robot.joint_names, positions, strict=True)
+        }
+
+    def _world_pose_to_base(
+        self,
+        position_world: np.ndarray,
+        quaternion_wxyz_world: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Express a world-frame pose in the current Lift2 ``base_link`` frame."""
+
+        base_position, base_quaternion, _ = self.get_base_pose_world()
+        return world_pose_to_base(
+            position_world,
+            quaternion_wxyz_world,
+            base_position,
+            base_quaternion,
+        )
+
+    def _base_pose_to_world(
+        self,
+        position_base: np.ndarray,
+        quaternion_wxyz_base: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        base_position, base_quaternion, _ = self.get_base_pose_world()
+        return base_pose_to_world(
+            position_base,
+            quaternion_wxyz_base,
+            base_position,
+            base_quaternion,
+        )
+
+    def get_base_pose_world(self) -> tuple[np.ndarray, np.ndarray, float]:
+        """Return current ``base_link`` world XYZ, WXYZ and yaw."""
+
+        robot = self.env.scene["robot"]
+        position = _to_numpy(robot.data.root_pos_w[0, :3]).astype(np.float64)
+        quaternion = _to_numpy(robot.data.root_quat_w[0]).astype(np.float64)
+        yaw = float(
+            Rotation.from_quat(quaternion[[1, 2, 3, 0]]).as_euler("xyz")[2]
+        )
+        return position, quaternion, yaw
+
+    def _camera_pose_base(self, sensor: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Return the camera ROS optical pose relative to ``base_link``.
+
+        Robot-mounted cameras are derived from the live articulation joint state
+        and their fixed mount.  This avoids IsaacLab's USD camera pose cache when
+        Fabric owns the current articulation transforms.
+        """
+
+        prim_path = str(sensor.cfg.prim_path)
+        parent_link = prim_path.rstrip("/").split("/")[-2]
+        if self._kinematics.has_link(parent_link):
+            parent_to_base = self._kinematics.link_transform(
+                parent_link,
+                self._robot_joint_configuration(),
+            )
+            offset = sensor.cfg.offset
+            offset_quaternion = self._torch.tensor(
+                offset.rot,
+                dtype=self._torch.float64,
+                device=self.env.device,
+            ).reshape(1, 4)
+            camera_quaternion_ros = self._math.convert_camera_frame_orientation_convention(
+                offset_quaternion,
+                origin=offset.convention,
+                target="ros",
+            )[0]
+            camera_to_parent = np.eye(4, dtype=np.float64)
+            camera_to_parent[:3, :3] = Rotation.from_quat(
+                _to_numpy(camera_quaternion_ros)[[1, 2, 3, 0]]
+            ).as_matrix()
+            camera_to_parent[:3, 3] = np.asarray(offset.pos, dtype=np.float64)
+            camera_to_base = parent_to_base @ camera_to_parent
+            quaternion_xyzw = Rotation.from_matrix(camera_to_base[:3, :3]).as_quat()
+            return camera_to_base[:3, 3].copy(), quaternion_xyzw[[3, 0, 1, 2]]
+
+        # A scene-mounted camera is not part of the Lift2 URDF. Convert its
+        # valid world pose to base so every camera follows one internal path.
+        return self._world_pose_to_base(
+            _to_numpy(sensor.data.pos_w[0]),
+            _to_numpy(sensor.data.quat_w_ros[0]),
+        )
 
     def _camera_observation(self, camera_name: str) -> dict[str, Any]:
         sensor = self._camera(camera_name)
@@ -255,53 +409,283 @@ class RoboLabLift2Env(BaseEnv):
         depth[~np.isfinite(depth)] = np.nan
 
         intrinsics = _to_numpy(sensor.data.intrinsic_matrices[0]).astype(np.float64, copy=False)
-        position = _to_numpy(sensor.data.pos_w[0]).astype(np.float64, copy=False)
-        quat_wxyz = _to_numpy(sensor.data.quat_w_ros[0]).astype(np.float64, copy=False)
-        pose = np.concatenate((position, quat_wxyz))
-        pose_mat = np.eye(4, dtype=np.float64)
-        pose_mat[:3, :3] = Rotation.from_quat(quat_wxyz[[1, 2, 3, 0]]).as_matrix()
-        pose_mat[:3, 3] = position
+        position_base, quaternion_base = self._camera_pose_base(sensor)
+        position_world, quaternion_world = self._base_pose_to_world(
+            position_base, quaternion_base
+        )
+        pose_mat_base = pose_matrix(position_base, quaternion_base)
+        pose_mat_world = pose_matrix(position_world, quaternion_world)
         return {
             "images": {"rgb": rgb, "depth": depth},
             "intrinsics": intrinsics,
-            "pose": pose,
-            "pose_mat": pose_mat,
+            "pose": np.concatenate((position_world, quaternion_world)),
+            "pose_mat": pose_mat_world,
+            "pose_mat_world": pose_mat_world,
+            "pose_mat_base": pose_mat_base,
         }
 
-    def _gripper_fraction(self, arm: str) -> float:
-        term = self.env.action_manager.get_term(self.schema.gripper_term(arm))
-        joint_ids = getattr(term, "_joint_ids", None)
-        if joint_ids is None:
-            return 0.0
-        positions = self.env.scene["robot"].data.joint_pos[0, joint_ids]
-        return float((positions.mean() / 0.044).clamp(0.0, 1.0).item())
+    @staticmethod
+    def _arm_name(arm: int) -> str:
+        return "left" if validate_arm(arm) == 0 else "right"
 
-    def _tcp_pose_world(self, arm: str = "left") -> tuple[np.ndarray, np.ndarray]:
-        term = self.env.action_manager.get_term(self.schema.arm_term(arm))
-        pos_b, quat_b = term._compute_frame_pose()
-        robot = self.env.scene["robot"]
-        pos_w, quat_w = self._math.combine_frame_transforms(
-            robot.data.root_pos_w[:, :3], robot.data.root_quat_w, pos_b, quat_b
+    def get_joint4_position(self) -> float:
+        return float(self._robot_joint_configuration()["joint4"])
+
+    def get_lift_position(self) -> float:
+        """Return the measured joint4 position for the dual-arm platform."""
+
+        return self.get_joint4_position()
+
+    def get_arm_joint_positions(self, arm: int) -> np.ndarray:
+        arm = validate_arm(arm)
+        configuration = self._robot_joint_configuration()
+        return np.asarray(
+            [configuration[name] for name in ARM_JOINT_NAMES[arm]],
+            dtype=np.float64,
         )
-        tcp_pos_w = pos_w + self._math.quat_apply(quat_w, self._tcp_offset)
-        return _to_numpy(tcp_pos_w[0]), _to_numpy(quat_w[0])
+
+    def get_dual_arm_joint_positions(self) -> np.ndarray:
+        joints = np.concatenate(
+            (self.get_arm_joint_positions(0), self.get_arm_joint_positions(1))
+        )
+        if joints.shape != (12,):
+            raise RuntimeError(f"Expected dual-arm joint state shape (12,), got {joints.shape}")
+        return joints
+
+    def get_tcp_pose_base(self, arm: int) -> tuple[np.ndarray, np.ndarray]:
+        arm = validate_arm(arm)
+        transform_base_tcp = self._kinematics.link_transform(
+            TCP_LINK_NAMES[arm], self._robot_joint_configuration()
+        )
+        return decompose_pose_matrix(transform_base_tcp)
+
+    def get_tcp_pose_world(self, arm: int) -> tuple[np.ndarray, np.ndarray]:
+        position_base, quaternion_base = self.get_tcp_pose_base(arm)
+        return self._base_pose_to_world(position_base, quaternion_base)
+
+    def solve_lift2_ik_world(
+        self,
+        position_world: np.ndarray,
+        quaternion_wxyz_world: np.ndarray,
+        *,
+        arm: int,
+    ) -> np.ndarray:
+        """Solve one 6DoF arm in current base coordinates with fixed ``joint4``."""
+
+        arm = validate_arm(arm)
+        position_base, quaternion_base = self._world_pose_to_base(
+            position_world, quaternion_wxyz_world
+        )
+        target_base = pose_matrix(position_base, quaternion_base)
+        target = self.get_dual_arm_joint_positions()
+        solution = self._kinematics.solve(
+            arm,
+            target_base,
+            self.get_arm_joint_positions(arm),
+            self.get_joint4_position(),
+        )
+        arm_slice = slice(0, 6) if arm == 0 else slice(6, 12)
+        target[arm_slice] = solution
+        return target
+
+    def save_grasp_debug(
+        self,
+        grasp_poses_camera: np.ndarray,
+        grasp_scores: np.ndarray,
+        intrinsics: np.ndarray,
+        segmentation: np.ndarray,
+    ) -> Path:
+        """Save the top five projected grasps plus base-frame 6D context."""
+
+        camera = self._camera_observation(self._primary_camera_name)
+        rgb = camera["images"]["rgb"]
+        output_dir = self._debug_output_dir("grasp_debug")
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        stem = f"grasp_top5_{self._grasp_debug_index:03d}"
+        self._grasp_debug_index += 1
+        image_path = output_dir / f"{stem}.png"
+
+        target_name, target_pose = self._infer_segmented_rigid_object_pose(
+            camera,
+            intrinsics,
+            segmentation,
+        )
+
+        image = render_grasp_candidates(
+            rgb,
+            grasp_poses_camera,
+            grasp_scores,
+            intrinsics,
+            segmentation=segmentation,
+            camera_to_base=camera["pose_mat_base"],
+            target_object_name=target_name,
+            target_object_pose_wxyz=target_pose,
+            top_k=5,
+        )
+        image.save(image_path)
+        print(f"[RoboLab/CaP-X] Saved GraspNet top-5 pose image: {image_path}")
+        return image_path
+
+    def _debug_output_dir(self, name: str) -> Path:
+        output_root = Path(
+            os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs")
+        )
+        output_dir = output_root / name
+        output_dir.mkdir(parents=True, exist_ok=True)
+        return output_dir
+
+    @staticmethod
+    def _as_rgb_image(image: Any) -> Image.Image:
+        if isinstance(image, Image.Image):
+            return image.convert("RGB")
+        array = np.asarray(image)[..., :3]
+        if array.dtype != np.uint8:
+            scale = 255.0 if np.nanmax(array) <= 1.0 else 1.0
+            array = np.clip(array * scale, 0, 255).astype(np.uint8)
+        return Image.fromarray(array, mode="RGB")
+
+    def set_sam3_mask(self, image: Any) -> Path:
+        """Persist every successful SAM3 mask overlay without overwriting."""
+
+        image_path = self._debug_output_dir("sam3_debug") / (
+            f"sam3_mask_{self._sam3_debug_index:03d}.png"
+        )
+        self._sam3_debug_index += 1
+        self._as_rgb_image(image).save(image_path)
+        print(f"[RoboLab/CaP-X] Saved SAM3 mask image: {image_path}")
+        return image_path
+
+    def set_molmo_image(self, image: Any) -> Path:
+        """Persist every successful Molmo point overlay without overwriting."""
+
+        image_path = self._debug_output_dir("molmo_debug") / (
+            f"molmo_point_{self._molmo_debug_index:03d}.png"
+        )
+        self._molmo_debug_index += 1
+        self._as_rgb_image(image).save(image_path)
+        print(f"[RoboLab/CaP-X] Saved Molmo point image: {image_path}")
+        return image_path
+
+    @staticmethod
+    def _segmentation_center_base(
+        camera: dict[str, Any],
+        intrinsics: np.ndarray,
+        segmentation: np.ndarray,
+    ) -> np.ndarray | None:
+        """Estimate the segmented object's ``base_link`` center from aligned depth."""
+
+        mask = np.asarray(segmentation).squeeze().astype(bool)
+        depth = np.asarray(camera["images"]["depth"]).squeeze()
+        if mask.ndim != 2 or depth.shape != mask.shape:
+            return None
+
+        valid = mask & np.isfinite(depth) & (depth > 1.0e-5)
+        rows, cols = np.nonzero(valid)
+        if not len(rows):
+            return None
+
+        z = depth[rows, cols].astype(np.float64)
+        camera_matrix = np.asarray(intrinsics, dtype=np.float64).reshape(3, 3)
+        x = (cols.astype(np.float64) - camera_matrix[0, 2]) * z / camera_matrix[0, 0]
+        y = (rows.astype(np.float64) - camera_matrix[1, 2]) * z / camera_matrix[1, 1]
+        points_camera = np.column_stack((x, y, z))
+
+        camera_to_base = np.asarray(camera["pose_mat_base"], dtype=np.float64).reshape(4, 4)
+        points_base = (
+            points_camera @ camera_to_base[:3, :3].T
+            + camera_to_base[:3, 3]
+        )
+        return np.median(points_base, axis=0)
+
+    def _infer_segmented_rigid_object_pose(
+        self,
+        camera: dict[str, Any],
+        intrinsics: np.ndarray,
+        segmentation: np.ndarray,
+    ) -> tuple[str | None, np.ndarray | None]:
+        """Match the segmented depth centroid to the nearest scene rigid body."""
+
+        center_base = self._segmentation_center_base(
+            camera,
+            intrinsics,
+            segmentation,
+        )
+        if center_base is None:
+            return None, None
+
+        best_name: str | None = None
+        best_pose: np.ndarray | None = None
+        best_distance = np.inf
+        rigid_objects = getattr(self.env.scene, "rigid_objects", {})
+        for name, rigid_object in rigid_objects.items():
+            try:
+                position_world = _to_numpy(rigid_object.data.root_pos_w[0, :3]).astype(np.float64)
+                quaternion_world = _to_numpy(rigid_object.data.root_quat_w[0]).astype(np.float64)
+            except (AttributeError, IndexError, TypeError):
+                continue
+            position_base, quaternion_base = self._world_pose_to_base(
+                position_world,
+                quaternion_world,
+            )
+            distance = float(np.linalg.norm(position_base - center_base))
+            if distance < best_distance:
+                best_name = str(name)
+                best_pose = np.concatenate((position_base, quaternion_base))
+                best_distance = distance
+        return best_name, best_pose
+
+    def get_camera_observation(self, camera_name: str | None = None) -> dict[str, Any]:
+        """Return one camera with explicit world and base-frame extrinsics."""
+
+        return self._camera_observation(camera_name or self._primary_camera_name)
 
     def get_observation(self) -> dict[str, Any]:
-        camera_obs = self._camera_observation(self._primary_camera_name)
-        robot = self.env.scene["robot"]
-        left_term = self.env.action_manager.get_term(self.schema.arm_term("left"))
-        left_joint_ids = getattr(left_term, "_joint_ids", None)
-        if left_joint_ids is None:
-            left_joints = np.empty((0,), dtype=np.float32)
-        else:
-            left_joints = _to_numpy(robot.data.joint_pos[0, left_joint_ids]).astype(np.float32)
-        tcp_pos, tcp_quat = self._tcp_pose_world("left")
-        gripper = self._gripper_fraction("left")
         return {
-            "robot0_robotview": camera_obs,
-            "robot_joint_pos": np.concatenate((left_joints, np.array([gripper], dtype=np.float32))),
-            "robot_cartesian_pos": np.concatenate((tcp_pos, tcp_quat, np.array([gripper]))),
+            "head_camera": self._camera_observation(self._primary_camera_name),
+            "left_wrist_camera": self._camera_observation("left_wrist_camera"),
+            "right_wrist_camera": self._camera_observation("right_wrist_camera"),
         }
+
+    def _warm_up_cameras(self) -> None:
+        """Advance reset-state render frames before exposing camera observations."""
+
+        if self._camera_warmup_steps == 0:
+            return
+        print(
+            f"[RoboLab/CaP-X] Warming up cameras for "
+            f"{self._camera_warmup_steps} simulation steps …"
+        )
+        for _ in range(self._camera_warmup_steps):
+            self._hold_fixed_lift()
+            result = self.env.step(self._action.clone())
+            self._last_obs = result[0]
+
+        # Warm-up is renderer initialization, not part of the evaluated
+        # episode. Clear both RoboLab's evaluation bookkeeping and IsaacLab's
+        # low-level episode counter after the camera products are populated.
+        if hasattr(self.env, "episode_length_buf"):
+            self.env.episode_length_buf.zero_()
+        if hasattr(self.env, "reset_eval_state"):
+            self.env.reset_eval_state()
+
+        rgb = self._camera_observation(self._primary_camera_name)["images"]["rgb"]
+        luminance = (
+            0.2126 * rgb[..., 0].astype(np.float64)
+            + 0.7152 * rgb[..., 1].astype(np.float64)
+            + 0.0722 * rgb[..., 2].astype(np.float64)
+        ) / 255.0
+        black_fraction = float(np.mean(luminance < 0.05))
+        print(
+            f"[RoboLab/CaP-X] Camera warm-up complete "
+            f"(mean luminance={luminance.mean():.3f}, "
+            f"near-black pixels={black_fraction:.1%})"
+        )
+        if black_fraction > 0.5:
+            print(
+                "[RoboLab/CaP-X] WARNING: primary camera remains mostly black "
+                "after warm-up; increase camera_warmup_steps or inspect lighting."
+            )
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
         if hasattr(self.env, "reset_eval_state"):
@@ -312,7 +696,11 @@ class RoboLabLift2Env(BaseEnv):
         self._last_truncated = False
         self._sim_step_count = 0
         self._action = self._make_hold_action()
-        self._home_tcp_poses = {arm: self._tcp_pose_world(arm) for arm in self.schema.arms}
+        self._warm_up_cameras()
+        self._last_reward = 0.0
+        self._last_terminated = False
+        self._last_truncated = False
+        self._sim_step_count = 0
         return self.get_observation(), info
 
     def _update_step_result(self, result) -> None:
@@ -328,90 +716,231 @@ class RoboLabLift2Env(BaseEnv):
     def _step_once(self) -> None:
         if self._action is None:
             self._action = self._make_hold_action()
+        self._hold_fixed_lift()
         self._update_step_result(self.env.step(self._action.clone()))
 
     def step(self, action):
         tensor = self._torch.as_tensor(action, dtype=self._torch.float32, device=self.env.device)
         if tensor.ndim == 1:
             tensor = tensor.unsqueeze(0)
+        expected_shape = (1, self.env.action_manager.total_action_dim)
+        if tuple(tensor.shape) != expected_shape:
+            raise ValueError(
+                f"Lift2 action must have shape {expected_shape}, got {tuple(tensor.shape)}"
+            )
         self._action = tensor
-        result = self.env.step(tensor)
+        self._hold_fixed_lift()
+        result = self.env.step(self._action)
         self._update_step_result(result)
         return self.get_observation(), self.compute_reward(), self._last_terminated, self._last_truncated, result[4]
 
-    def _set_gripper(self, fraction: float) -> None:
-        self._action[:, self._term_slice(self.schema.gripper_term("left"), 1)] = float(np.clip(fraction, 0.0, 1.0))
+    def command_gripper(self, arm: int, fraction: float) -> None:
+        """Command exactly one Lift2 gripper and wait for the command to settle."""
 
-    def _set_gripper_arm1(self, fraction: float) -> None:
-        self._action[:, self._term_slice(self.schema.gripper_term("right"), 1)] = float(np.clip(fraction, 0.0, 1.0))
-
-    def move_tcp_to_pose(
-        self,
-        position: np.ndarray,
-        quaternion_wxyz: np.ndarray,
-        *,
-        arm: str = "left",
-        z_approach: float = 0.0,
-        max_steps: int = 240,
-        position_tolerance: float = 0.015,
-        rotation_tolerance_deg: float = 8.0,
-    ) -> None:
-        position = np.asarray(position, dtype=np.float64).reshape(3)
-        quaternion_wxyz = np.asarray(quaternion_wxyz, dtype=np.float64).reshape(4)
-        quaternion_wxyz = quaternion_wxyz / np.linalg.norm(quaternion_wxyz)
-
-        targets = []
-        if z_approach:
-            rot = Rotation.from_quat(quaternion_wxyz[[1, 2, 3, 0]])
-            targets.append(position + rot.apply(np.array([0.0, 0.0, -float(z_approach)])))
-        targets.append(position)
-        for target in targets:
-            self._move_tcp_target(
-                target,
-                quaternion_wxyz,
-                arm=arm,
-                max_steps=max_steps,
-                position_tolerance=position_tolerance,
-                rotation_tolerance_deg=rotation_tolerance_deg,
-            )
-
-    def _move_tcp_target(
-        self,
-        position: np.ndarray,
-        quaternion_wxyz: np.ndarray,
-        *,
-        arm: str,
-        max_steps: int,
-        position_tolerance: float,
-        rotation_tolerance_deg: float,
-    ) -> None:
-        torch = self._torch
-        target_pos_w = torch.tensor(position, dtype=torch.float32, device=self.env.device).reshape(1, 3)
-        target_quat_w = torch.tensor(quaternion_wxyz, dtype=torch.float32, device=self.env.device).reshape(1, 4)
-        control_pos_w = target_pos_w - self._math.quat_apply(target_quat_w, self._tcp_offset)
-        robot = self.env.scene["robot"]
-        pos_b, quat_b = self._math.subtract_frame_transforms(
-            robot.data.root_pos_w[:, :3], robot.data.root_quat_w, control_pos_w, target_quat_w
+        arm_name = self._arm_name(arm)
+        if self._action is None:
+            self._action = self._make_hold_action()
+        self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = float(
+            np.clip(fraction, 0.0, 1.0)
         )
-        self._action[:, self._term_slice(self.schema.arm_term(arm), 7)] = torch.cat((pos_b, quat_b), dim=-1)
+        for _ in range(30):
+            self._step_once()
 
-        rot_tolerance = np.deg2rad(rotation_tolerance_deg)
+    def check_object_in_hand(self, arm: int) -> bool:
+        """Detect an obstruction from residual finger opening after close."""
+
+        arm_name = self._arm_name(arm)
+        term = self.env.action_manager.get_term(self.schema.gripper_term(arm_name))
+        joint_ids = getattr(term, "_joint_ids", None)
+        if joint_ids is None:
+            raise RuntimeError(f"Lift2 {arm_name} gripper term exposes no joint IDs")
+        positions = _to_numpy(self.env.scene["robot"].data.joint_pos[0, joint_ids])
+        return bool(np.mean(positions) > 1.0e-3)
+
+    def move_to_joint_positions(
+        self,
+        joints: np.ndarray,
+        *,
+        max_steps: int = 240,
+        tolerance: float = 0.02,
+    ) -> bool:
+        """Execute a strict 12D left-six/right-six target with fixed ``joint4``."""
+
+        joints = np.asarray(joints, dtype=np.float64).reshape(12)
+        if self._action is None:
+            self._action = self._make_hold_action()
+        for arm, joint_slice in ((0, slice(0, 6)), (1, slice(6, 12))):
+            arm_name = self._arm_name(arm)
+            self._action[:, self._term_slice(self.schema.arm_term(arm_name), 6)] = (
+                self._torch.tensor(
+                    joints[joint_slice],
+                    dtype=self._torch.float32,
+                    device=self.env.device,
+                )
+            )
+        self._hold_fixed_lift()
         for _ in range(max_steps):
             self._step_once()
-            actual_pos, actual_quat = self._tcp_pose_world(arm)
-            pos_error = np.linalg.norm(actual_pos - position)
-            quat_dot = float(np.clip(abs(np.dot(actual_quat, quaternion_wxyz)), 0.0, 1.0))
-            rot_error = 2.0 * np.arccos(quat_dot)
-            if pos_error <= position_tolerance and rot_error <= rot_tolerance:
-                break
+            if np.max(np.abs(self.get_dual_arm_joint_positions() - joints)) <= tolerance:
+                return True
             if self._last_terminated or self._last_truncated:
                 break
+        return bool(
+            np.max(np.abs(self.get_dual_arm_joint_positions() - joints)) <= tolerance
+        )
 
-    def home_pose(self, arm: str = "left") -> None:
-        if arm not in self._home_tcp_poses:
-            raise ValueError(f"No reset pose recorded for arm {arm!r}")
-        position, quaternion = self._home_tcp_poses[arm]
-        self.move_tcp_to_pose(position, quaternion, arm=arm)
+    def move_lift(
+        self,
+        target_position: float,
+        *,
+        max_steps: int = 240,
+        tolerance: float = 0.01,
+    ) -> bool:
+        """Move joint4, which raises or lowers the complete dual-arm platform."""
+
+        target = float(target_position)
+        if not np.isfinite(target):
+            raise ValueError("Lift target must be finite")
+        if max_steps <= 0:
+            raise ValueError("max_steps must be positive")
+
+        robot = self.env.scene["robot"]
+        try:
+            joint_index = robot.joint_names.index("joint4")
+        except ValueError as exc:
+            raise RuntimeError("Lift2 articulation has no joint4 platform joint") from exc
+        limits = _to_numpy(robot.data.soft_joint_pos_limits[0, joint_index]).astype(
+            np.float64
+        )
+        lower, upper = float(limits[0]), float(limits[1])
+        if target < lower or target > upper:
+            raise ValueError(
+                f"Lift target {target:.4f} is outside joint4 limits "
+                f"[{lower:.4f}, {upper:.4f}]"
+            )
+
+        if self._action is None:
+            self._action = self._make_hold_action()
+        self._lift_target = target
+        self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = target
+        for _ in range(max_steps):
+            self._step_once()
+            if abs(self.get_lift_position() - target) <= tolerance:
+                return True
+            if self._last_terminated or self._last_truncated:
+                break
+        return abs(self.get_lift_position() - target) <= tolerance
+
+    def navigate_to_pose(
+        self,
+        pose_xyyaw_world: tuple[float, float, float],
+        *,
+        position_tolerance: float = 0.03,
+        yaw_tolerance: float = 0.04,
+        max_steps: int = 600,
+    ) -> bool:
+        """Drive the planar base through bounded waypoints to an absolute pose."""
+
+        goal = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
+        if not np.all(np.isfinite(goal)):
+            raise ValueError("Navigation goal must contain finite world x, y and yaw")
+        if max_steps <= 0:
+            raise ValueError("max_steps must be positive")
+        if self._action is None:
+            self._action = self._make_hold_action()
+        base_slice = self._term_slice(self.schema.terms["base"], 3)
+        start_position, _, start_yaw = self.get_base_pose_world()
+        distance = float(np.linalg.norm(goal[:2] - start_position[:2]))
+        yaw_delta = float(
+            np.arctan2(np.sin(goal[2] - start_yaw), np.cos(goal[2] - start_yaw))
+        )
+        waypoint_count = max(
+            1,
+            int(np.ceil(distance / 0.25)),
+            int(np.ceil(abs(yaw_delta) / 0.35)),
+        )
+        fractions = np.linspace(0.0, 1.0, waypoint_count + 1)[1:]
+        waypoints = [
+            np.array(
+                [
+                    *(start_position[:2] + fraction * (goal[:2] - start_position[:2])),
+                    start_yaw + fraction * yaw_delta,
+                ],
+                dtype=np.float64,
+            )
+            for fraction in fractions
+        ]
+        print(
+            "[RoboLab/CaP-X] Navigation "
+            f"start=({start_position[0]:.3f}, {start_position[1]:.3f}, {start_yaw:.3f}) "
+            f"goal=({goal[0]:.3f}, {goal[1]:.3f}, {goal[2]:.3f}) "
+            f"distance={distance:.3f} yaw_delta={yaw_delta:.3f} "
+            f"waypoints={waypoint_count}"
+        )
+
+        steps_per_waypoint = max(1, int(np.ceil(max_steps / waypoint_count)))
+        for waypoint_index, waypoint in enumerate(waypoints, start=1):
+            reached = False
+            for _ in range(steps_per_waypoint):
+                position, _, yaw = self.get_base_pose_world()
+                error_world = waypoint[:2] - position[:2]
+                yaw_error = float(
+                    np.arctan2(
+                        np.sin(waypoint[2] - yaw), np.cos(waypoint[2] - yaw)
+                    )
+                )
+                if (
+                    np.linalg.norm(error_world) <= position_tolerance
+                    and abs(yaw_error) <= yaw_tolerance
+                ):
+                    reached = True
+                    break
+                rotation_world_base = Rotation.from_euler("z", yaw).as_matrix()[:2, :2]
+                error_base = rotation_world_base.T @ error_world
+                command = np.array(
+                    [
+                        np.clip(1.5 * error_base[0], -0.45, 0.45),
+                        np.clip(1.5 * error_base[1], -0.45, 0.45),
+                        np.clip(2.0 * yaw_error, -0.8, 0.8),
+                    ],
+                    dtype=np.float32,
+                )
+                self._action[:, base_slice] = self._torch.as_tensor(
+                    command, dtype=self._torch.float32, device=self.env.device
+                )
+                self._step_once()
+                if self._last_terminated or self._last_truncated:
+                    break
+            if not reached:
+                print(
+                    f"[RoboLab/CaP-X] Navigation failed at waypoint "
+                    f"{waypoint_index}/{waypoint_count}: {waypoint.tolist()}"
+                )
+                self._action[:, base_slice] = 0.0
+                return False
+            if self._last_terminated or self._last_truncated:
+                self._action[:, base_slice] = 0.0
+                return False
+
+        self._action[:, base_slice] = 0.0
+        self._step_once()
+        position, _, yaw = self.get_base_pose_world()
+        final_position_error = float(np.linalg.norm(goal[:2] - position[:2]))
+        final_yaw_error = float(
+            abs(np.arctan2(np.sin(goal[2] - yaw), np.cos(goal[2] - yaw)))
+        )
+        return final_position_error <= position_tolerance and final_yaw_error <= yaw_tolerance
+
+    def save_current_observation(self, name: str) -> Path:
+        """Save the current head-camera RGB image in the unified run directory."""
+
+        safe_name = "".join(
+            character if character.isalnum() or character in "._-" else "_"
+            for character in str(name)
+        ).strip("._") or "observation"
+        path = self._debug_output_dir("observations") / f"{safe_name}.png"
+        self._as_rgb_image(self.render()).save(path)
+        return path
 
     def compute_reward(self) -> float:
         return 1.0 if self.task_completed() else float(self._last_reward)
@@ -484,69 +1013,7 @@ class RoboLabLift2Env(BaseEnv):
             self.env.close()
 
 
-def register_lift2_capx_api() -> None:
-    """Port the existing FrankaControlApi surface to Lift2 control actions."""
-
-    from capx.integrations.base_api import register_api
-    from capx.integrations.franka.control import FrankaControlApi
-
-    class Lift2FrankaControlApi(FrankaControlApi):
-        """The original non-privileged CaP-X Franka API with a Lift2 backend."""
-
-        def goto_pose(
-            self,
-            position: np.ndarray,
-            quaternion_wxyz: np.ndarray,
-            z_approach: float = 0.0,
-        ) -> None:
-            # CaP-X/Contact-GraspNet expresses grasp orientation in the Panda
-            # hand frame: +Z points from the hand toward the grasp center and
-            # the fingers open along +/-Y.  Lift2's gripper-center frame uses
-            # +X toward the grasp center and the same +/-Y opening axis.  The
-            # fixed -90 degree local-Y rotation maps those two physical frames:
-            # Lift2 +X -> Panda +Z, Lift2 +Y -> Panda +Y.
-            position = np.asarray(position, dtype=np.float64).reshape(3)
-            capx_quaternion_wxyz = np.asarray(
-                quaternion_wxyz, dtype=np.float64
-            ).reshape(4)
-            capx_quaternion_wxyz /= np.linalg.norm(capx_quaternion_wxyz)
-            capx_rotation = Rotation.from_quat(
-                capx_quaternion_wxyz[[1, 2, 3, 0]]
-            )
-            lift2_rotation = capx_rotation * Rotation.from_euler(
-                "y", -90.0, degrees=True
-            )
-            lift2_quaternion_xyzw = lift2_rotation.as_quat()
-            lift2_quaternion_wxyz = lift2_quaternion_xyzw[[3, 0, 1, 2]]
-
-            # Preserve CaP-X's native z_approach semantics in the original
-            # Panda grasp frame, then send only robot-frame poses downstream.
-            if z_approach:
-                approach_position = position + capx_rotation.apply(
-                    np.array([0.0, 0.0, -float(z_approach)])
-                )
-                self._env.move_tcp_to_pose(
-                    approach_position, lift2_quaternion_wxyz
-                )
-            self._env.move_tcp_to_pose(position, lift2_quaternion_wxyz)
-
-        def home_pose(self) -> None:
-            """Return the default Lift2 arm to its episode reset TCP pose."""
-
-            self._env.home_pose("left")
-
-    # CaP-X builds the model-facing tool description with inspect.getdoc() on
-    # the bound callable returned by functions().  Reuse the native text
-    # exactly; overriding the backend must not silently reduce the API contract.
-    Lift2FrankaControlApi.goto_pose.__doc__ = FrankaControlApi.goto_pose.__doc__
-
-    # Keep the YAML/API name and functions() surface identical to the native
-    # CaP-X profile.  Only the robot-specific motion backend is replaced.
-    register_api("FrankaControlApi", lambda env: Lift2FrankaControlApi(env, use_sam3=True))
-
-
 __all__ = [
     "RoboLabLift2Env",
     "configure_bridge",
-    "register_lift2_capx_api",
 ]

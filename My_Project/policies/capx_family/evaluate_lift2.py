@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import traceback
 import types
+from datetime import datetime
 from pathlib import Path
 
 
@@ -62,6 +64,33 @@ parser.add_argument(
 parser.add_argument("--model", default="google/gemini-3.1-pro-preview")
 parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
 parser.add_argument("--api-key", default=None)
+parser.add_argument(
+    "--visual-differencing-model",
+    default=None,
+    help="VDM model; defaults to --model.",
+)
+parser.add_argument(
+    "--visual-differencing-server-url",
+    default=None,
+    help="VDM endpoint; defaults to --server-url.",
+)
+parser.add_argument(
+    "--ensemble-mode",
+    choices=("single", "multi"),
+    default="single",
+    help="CaP-Agent0 parallel reasoning: 9 samples from one model or 3x3 models.",
+)
+parser.add_argument(
+    "--ensemble-models",
+    nargs="+",
+    default=None,
+    help="Three candidate model names for --ensemble-mode multi.",
+)
+parser.add_argument(
+    "--ensemble-synthesis-model",
+    default=None,
+    help="Synthesis model for --ensemble-mode multi; defaults to --model.",
+)
 parser.add_argument("--temperature", type=float, default=1.0)
 parser.add_argument("--max-tokens", type=int, default=20480)
 parser.add_argument("--reasoning-effort", default="medium")
@@ -83,6 +112,48 @@ if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
 args_cli.enable_cameras = True
 
+
+def _safe_output_component(value: str) -> str:
+    """Convert a model/task label into one filesystem path component."""
+
+    component = re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-")
+    return component or "unnamed"
+
+
+def _resolve_output_dirs() -> tuple[Path, Path]:
+    """Return CaP-X's input path and its final artifact root.
+
+    CaP-X's native runner inserts the model name immediately before the last
+    component of ``output_dir``.  RoboLab does not.  Compute that transformation
+    here so RoboLab can target the same *final* path from environment creation
+    onward instead of creating a second sibling directory.
+    """
+
+    if args_cli.output_dir:
+        capx_base_dir = Path(args_cli.output_dir).expanduser().resolve()
+    else:
+        task_dir = f"capx_{_safe_output_component(Path(args_cli.task_file).stem)}"
+        run_dir = f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        capx_base_dir = (PROJECT_ROOT / "outputs" / task_dir / run_dir).resolve()
+
+    # Keep this identical to capx.envs.runner._setup_output_dir().
+    model_dir = str(args_cli.model).replace("/", "_")
+    final_run_dir = capx_base_dir.parent / model_dir / capx_base_dir.name
+    return capx_base_dir, final_run_dir.resolve()
+
+
+# Resolve this before importing RoboLab.  ``robolab.constants`` reads
+# LYT_OUTPUT_DIR at import time, while CaP-X reads CAPX_OUTPUT_DIR from YAML.
+# CaP-X receives CAPX_BASE_OUTPUT_DIR and transforms it to RUN_OUTPUT_DIR;
+# RoboLab writes directly to RUN_OUTPUT_DIR.  Both therefore converge on the
+# same physical directory after CaP-X's native model-name insertion.
+CAPX_BASE_OUTPUT_DIR, RUN_OUTPUT_DIR = _resolve_output_dirs()
+RUN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+args_cli.output_dir = str(CAPX_BASE_OUTPUT_DIR)
+os.environ["CAPX_OUTPUT_DIR"] = str(CAPX_BASE_OUTPUT_DIR)
+os.environ["LYT_OUTPUT_DIR"] = str(RUN_OUTPUT_DIR)
+print(f"[RoboLab/CaP-X] Unified output directory: {RUN_OUTPUT_DIR}")
+
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
@@ -95,6 +166,51 @@ def _resolve_instruction(task_class: type, variant: str) -> str:
             raise KeyError(f"Instruction variant {variant!r} not found; available: {available}")
         instruction = instruction[variant]
     return str(instruction)
+
+
+_LIFT2_API_TYPES = {
+    "Lift2ControlApi",
+    "Lift2PerceptionApi",
+    "Lift2ManipulationApi",
+    "Lift2NavigationApi",
+    "Lift2PlatformApi",
+    "Lift2DebugApi",
+}
+
+
+def _task_capx_apis(task_class: type) -> tuple[str, ...]:
+    configured = getattr(task_class, "capx_apis", None)
+    if configured is None:
+        raise ValueError(
+            f"{task_class.__name__} must declare capx_apis explicitly; "
+            "the Lift2 evaluator does not expose every robot capability by default"
+        )
+    if isinstance(configured, str):
+        raise TypeError("task capx_apis must be a sequence, not one string")
+    names = tuple(configured)
+    if not names:
+        raise ValueError("task capx_apis cannot be empty")
+    unknown = sorted(set(names) - _LIFT2_API_TYPES)
+    if unknown:
+        raise ValueError(f"Unknown Lift2 CaP-X API groups: {unknown}")
+    if len(set(names)) != len(names):
+        raise ValueError(f"task capx_apis contains duplicates: {names}")
+    return names
+
+
+def _write_task_capx_config(config_path: str, api_names: tuple[str, ...]) -> str:
+    """Write a run-local CaP-X config with the task's API allowlist."""
+
+    from omegaconf import OmegaConf
+
+    config = OmegaConf.load(config_path)
+    config.env.cfg.apis = list(api_names)
+    output_path = RUN_OUTPUT_DIR / "capx_task_config.yaml"
+    OmegaConf.save(config=config, f=output_path, resolve=False)
+    print(f"[RoboLab/CaP-X] Agent API groups: {', '.join(api_names)}")
+    print(f"[RoboLab/CaP-X] Task-specific config: {output_path}")
+    return str(output_path)
+
 
 def _register_model_capabilities(model: str) -> None:
     """Map provider-local model aliases to CaP-X capability lists.
@@ -117,21 +233,92 @@ def _register_model_capabilities(model: str) -> None:
             f"{model!r} -> {canonical_model!r}"
         )
 
+
+def _configure_ensemble() -> bool:
+    """Configure CaP-Agent0's paper-defined 1M or 3M candidate sampling."""
+
+    import capx.llm.client as client
+
+    use_multimodel = args_cli.ensemble_mode == "multi"
+    synthesis_model = args_cli.model
+    if use_multimodel and args_cli.ensemble_synthesis_model:
+        synthesis_model = args_cli.ensemble_synthesis_model
+    if use_multimodel:
+        models = args_cli.ensemble_models or [
+            "google/gemini-3.1-pro-preview",
+            "anthropic/claude-opus-4-5",
+            "openai/gpt-5.4",
+        ]
+        if len(models) != 3:
+            parser.error("--ensemble-mode multi requires exactly three --ensemble-models")
+        client.ENSEMBLE_CONFIGS[:] = [
+            (model, [0.1, 0.5, 0.9]) for model in models
+        ]
+
+        native_query_model_ensemble = client.query_model_ensemble
+
+        def configured_query_model_ensemble(
+            query_args,
+            prompt,
+            is_multiturn=False,
+        ):
+            return native_query_model_ensemble(
+                query_args,
+                prompt,
+                synthesis_model=synthesis_model,
+                is_multiturn=is_multiturn,
+            )
+
+        client.query_model_ensemble = configured_query_model_ensemble
+        client._query_model_ensemble = configured_query_model_ensemble
+        print(
+            "[RoboLab/CaP-X] Ensemble: 3M (3 models x 3 temperatures): "
+            + ", ".join(models)
+        )
+    else:
+        print(
+            f"[RoboLab/CaP-X] Ensemble: 1M "
+            f"({args_cli.model}, 9 temperatures 0.1..0.9)"
+        )
+    print(f"[RoboLab/CaP-X] Ensemble synthesis model: {synthesis_model}")
+    return use_multimodel
+
+
 def main() -> None:
     # Must happen before capx.envs.trial imports VLM_MODELS.
     _register_model_capabilities(args_cli.model)
-    
+    visual_differencing_model = args_cli.visual_differencing_model or args_cli.model
+    visual_differencing_server_url = (
+        args_cli.visual_differencing_server_url or args_cli.server_url
+    )
+    _register_model_capabilities(visual_differencing_model)
+    use_multimodel = _configure_ensemble()
+
     from capx.envs.launch import LaunchArgs, main as run_capx
 
-    from policies.capx_family.bridge import configure_bridge, register_lift2_capx_api
+    from capx.integrations.base_api import register_api
+    from capx.integrations.lift2 import (
+        Lift2ControlApi,
+        Lift2DebugApi,
+        Lift2ManipulationApi,
+        Lift2NavigationApi,
+        Lift2PerceptionApi,
+        Lift2PlatformApi,
+    )
+    from policies.capx_family.bridge import configure_bridge
+    import robolab.constants as robolab_constants
     from robolab.core.task.task_utils import load_task_from_file
     from robolab.registrations.full_scene import register_full_scene_envs
+
+    # Set the live global as well as LYT_OUTPUT_DIR.  This also covers the case
+    # where an IsaacLab dependency imported robolab.constants before main().
+    robolab_constants.set_output_dir(str(RUN_OUTPUT_DIR))
 
     task_file = str(Path(args_cli.task_file).resolve())
     task_class = load_task_from_file(task_file)
     generated = register_full_scene_envs(
         task=task_file,
-        action_mode="absolute_ik",
+        action_mode="joint_position",
         decimation=args_cli.registration_decimation,
     )
     env_cfg_type = generated[Path(task_file).stem]
@@ -143,25 +330,41 @@ def main() -> None:
         renderer=args_cli.renderer,
         rendering_mode=args_cli.rendering_type,
     )
-    register_lift2_capx_api()
+    for name, api_type in {
+        "Lift2ControlApi": Lift2ControlApi,
+        "Lift2PerceptionApi": Lift2PerceptionApi,
+        "Lift2ManipulationApi": Lift2ManipulationApi,
+        "Lift2NavigationApi": Lift2NavigationApi,
+        "Lift2PlatformApi": Lift2PlatformApi,
+        "Lift2DebugApi": Lift2DebugApi,
+    }.items():
+        register_api(name, api_type)
 
-    os.environ["CAPX_TASK_INSTRUCTION"] = _resolve_instruction(task_class, args_cli.instruction_type)
-    if args_cli.output_dir:
-        os.environ["CAPX_OUTPUT_DIR"] = str(Path(args_cli.output_dir).expanduser().resolve())
-    else:
-        os.environ.setdefault(
-            "CAPX_OUTPUT_DIR",
-            str(PROJECT_ROOT / "outputs" / f"capx_{Path(task_file).stem}"),
-        )
+    os.environ["CAPX_TASK_INSTRUCTION"] = _resolve_instruction(
+        task_class, args_cli.instruction_type
+    )
+    task_config_path = _write_task_capx_config(
+        args_cli.config_path,
+        _task_capx_apis(task_class),
+    )
+    # Re-assert instead of using setdefault so a stale shell variable from a
+    # previous evaluation cannot redirect only the CaP-X half of this run.
+    os.environ["CAPX_OUTPUT_DIR"] = str(CAPX_BASE_OUTPUT_DIR)
+    os.environ["LYT_OUTPUT_DIR"] = str(RUN_OUTPUT_DIR)
 
     capx_args = LaunchArgs(
-        config_path=args_cli.config_path,
+        config_path=task_config_path,
         server_url=args_cli.server_url,
         model=args_cli.model,
         temperature=args_cli.temperature,
         max_tokens=args_cli.max_tokens,
         reasoning_effort=args_cli.reasoning_effort,
         api_key=args_cli.api_key,
+        visual_differencing_model=visual_differencing_model,
+        visual_differencing_model_server_url=visual_differencing_server_url,
+        visual_differencing_model_api_key=args_cli.api_key,
+        use_parallel_ensemble=True,
+        use_multimodel=use_multimodel,
         total_trials=args_cli.total_trials,
         num_workers=1,
         output_dir=args_cli.output_dir,

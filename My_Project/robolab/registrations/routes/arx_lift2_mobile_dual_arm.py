@@ -15,10 +15,10 @@ from robolab.registrations.routes.arx_lift2_dual_arm_mounted import (
 )
 from robolab.robots.lift2 import (
     LIFT2_LEFT_HEAD_RIGHT_CAMERAS,
-    LIFT2_JOINT_POSITION_SCHEMA,
+    LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA,
     LIFT2_MOBILE_DUAL_ARM_ABSIK_SCHEMA,
     LIFT2_MOBILE_DUAL_ARM_RELIK_SCHEMA,
-    Lift2JointPositionActionCfg,
+    Lift2MobileDualArmJointPositionActionCfg,
     Lift2MobileDualArmAbsIKActionCfg,
     Lift2MobileDualArmRelIKActionCfg,
     Lift2ProprioceptionObservationCfg,
@@ -47,11 +47,18 @@ def _make_action_parts(robot_profile):
         return Lift2MobileDualArmAbsIKActionCfg(), schema
     if action_mode == "joint_position":
         schema = replace(
-            LIFT2_JOINT_POSITION_SCHEMA,
-            arms=tuple(getattr(robot_profile, "active_arms", None) or LIFT2_JOINT_POSITION_SCHEMA.arms),
-            default_arm=getattr(robot_profile, "default_arm", None) or LIFT2_JOINT_POSITION_SCHEMA.default_arm,
+            LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA,
+            arms=tuple(
+                getattr(robot_profile, "active_arms", None)
+                or LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA.arms
+            ),
+            default_arm=(
+                getattr(robot_profile, "default_arm", None)
+                or LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA.default_arm
+            ),
+            has_base=True,
         )
-        return Lift2JointPositionActionCfg(), schema
+        return Lift2MobileDualArmJointPositionActionCfg(), schema
     raise ValueError(f"Unsupported Lift2 action_mode: {action_mode}")
 
 

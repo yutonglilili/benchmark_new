@@ -30,6 +30,7 @@ class Task:
     subtasks: Any = None  # Subtasks for completion tracking
     robot_profile: RobotProfileCfg = DEFAULT_SINGLE_ARM_PROFILE
     skill_plan: Any = None  # Optional high-level skill sequence for scripted execution.
+    capx_apis: tuple[str, ...] | None = None  # Agent-visible CaP-X API groups.
     contact_object_list: list[str] | None = None  # list of objects that can be in contact with the robot and will be tracked for contact sensors
 
     episode_length_s: int = 60*10 # 10 minutes

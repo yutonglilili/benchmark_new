@@ -13,6 +13,8 @@ from robolab.core.scenes.utils import (
     get_scenes_from_folder,
     import_scene,
     import_scene_and_contact_object_list,
+    import_scene_from_prim_paths,
+    rigid_object_cfg_from_usd,
     scrape_scene,
     verify_objects_in_scene,
 )
@@ -22,6 +24,8 @@ __all__ = [
     "scrape_scene",
     "import_scene",
     "import_scene_and_contact_object_list",
+    "import_scene_from_prim_paths",
+    "rigid_object_cfg_from_usd",
     "get_scenes_from_folder",
     "verify_objects_in_scene",
     "ACCEPTED_SCENE_EXTENSIONS",
