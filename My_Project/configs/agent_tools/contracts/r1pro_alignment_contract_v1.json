@@ -1,0 +1,124 @@
+{
+  "contract_id": "r1pro-alignment-contract-v1",
+  "frozen_on": "2026-08-17",
+  "purpose": "Development-time R1Pro behavior reference for project-owned Lift2 tools",
+  "runtime_source_dependency": false,
+  "reference_report": "CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md",
+  "shared_rules": {
+    "arm": "0 selects the left arm and 1 selects the right arm",
+    "cartesian_target_frame": "world",
+    "cartesian_target_quaternion": "xyzw except solve_ik, which accepts wxyz",
+    "joint_state": "complete robot articulation vector in robot-native fixed order",
+    "move_hand_collision_policy": "robot self-collision and joint limits only; external scene obstacles ignored",
+    "tool_selection": "fail closed; never silently remove an unsupported tool"
+  },
+  "tools": {
+    "get_env_observation": {
+      "returns": "ego uint8 RGB and float32 depth; positive infinity is clipped to maximum finite depth"
+    },
+    "segment_sam3_text_prompt": {
+      "returns": "SAM3 result list",
+      "lift2_extension": "save mask-overlay debug image"
+    },
+    "segment_sam3_point_prompt": {
+      "returns": "SAM3 result list",
+      "lift2_extension": "save mask-overlay debug image"
+    },
+    "point_prompt_molmo": {
+      "returns": "mapping from prompt to optional pixel coordinates"
+    },
+    "get_navigation_pose": {
+      "returns": "world x, y, yaw tuple"
+    },
+    "get_sam3_mask": {
+      "returns": "highest-score mask pixel count",
+      "failure": "ValueError when no detection exists"
+    },
+    "get_object_pose": {
+      "quaternion": "wxyz",
+      "returns": "position, quaternion, optional OBB extent, filtered points, OBB",
+      "low_score": "five None values"
+    },
+    "sample_grasp_pose": {
+      "quaternion": "xyzw",
+      "returns": "pregrasp and grasp candidate lists",
+      "low_score": "(None, None)",
+      "no_graspnet_result": "simple-pose fallback"
+    },
+    "grasp_object": {
+      "quaternion": "xyzw",
+      "sequence": "open, IK, move, settle, 3 cm correction, close, settle, lift",
+      "lift2_difference": "no nonexistent R1Pro torso reset"
+    },
+    "get_current_joint_positions": {
+      "returns": "complete articulation state",
+      "lift2_shape": 20
+    },
+    "get_current_eef_pose": {
+      "frame": "world",
+      "quaternion": "xyzw"
+    },
+    "get_robot_relative_eef_pose": {
+      "frame": "robot base",
+      "quaternion": "xyzw"
+    },
+    "solve_ik": {
+      "quaternion": "wxyz",
+      "returns": "complete joint target while preserving joints outside the selected arm",
+      "offset_translation_default": [0.02, 0.0, -0.05]
+    },
+    "move_to_joint_positions": {
+      "max_steps_default": 20,
+      "settle_steps_default": 10,
+      "returns": "bool",
+      "lift2_difference": "wheel-joint changes are rejected because the base is velocity controlled"
+    },
+    "move_hand": {
+      "quaternion": "xyzw",
+      "returns": "bool",
+      "settle_after_motion": true,
+      "collision_policy": "ignore external scene obstacles; preserve self-collision and joint limits"
+    },
+    "lift_arm": {
+      "returns": "None",
+      "action": "subtract 0.4 rad from the selected shoulder joint"
+    },
+    "open_gripper": {
+      "arm_default": 0,
+      "maximum_steps": 100,
+      "returns": "None"
+    },
+    "close_gripper": {
+      "arm_default": 0,
+      "maximum_steps": 100,
+      "returns": "None"
+    },
+    "check_object_in_hand": {
+      "returns": "bool based on held-object ownership rather than gripper opening",
+      "lift2_difference": "ownership requires opposing-finger contact with the same task object"
+    },
+    "get_robot_position": {
+      "quaternion": "xyzw",
+      "returns": "world position, quaternion, yaw"
+    },
+    "find_object_base_rotate": {
+      "yaw_increment_radians": 0.5,
+      "sam_score_threshold": "strictly greater than 0.1",
+      "returns": "bool"
+    },
+    "save_current_observation": {
+      "artifacts": ["<name>_rgb.png", "<name>_external_rgb.png"],
+      "returns": "None"
+    },
+    "write_video": {
+      "streams": ["rgb", "ego", "left_wrist", "right_wrist"],
+      "returns": "None"
+    }
+  },
+  "excluded": {
+    "navigate_to_pose": "outside the current implementation and conformance scope"
+  },
+  "lift2_extensions": {
+    "move_lift": "real joint4 platform control; not an R1Pro API"
+  }
+}

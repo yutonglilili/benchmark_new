@@ -7,13 +7,13 @@
     doc = """Generated from Composed Stage of root layer /tmp/tmpr_b3meoq/lift2_x5_gripper.usdc
 
 
-Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/usdex/lift2_x5_gripper.usdc
+Generated from source Lift2 USD stage: usd/usdex/lift2_x5_gripper.usdc
 
 
-Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/temp/lift2.usd
+Generated from source Lift2 USD stage: usd/temp/lift2.usd
 
 
-Generated from Composed Stage of root layer /home/sim/benchmark_lyt/RoboLab/assets/robots/ARX-lift2-x5-gripper/usd/lift2/payloads/base.usd
+Generated from source Lift2 USD stage: usd/lift2/payloads/base.usd
 """
     kilogramsPerUnit = 1
     metersPerUnit = 1

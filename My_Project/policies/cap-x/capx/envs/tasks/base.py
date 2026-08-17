@@ -53,6 +53,7 @@ class CodeExecEnvConfig:
     privileged: bool = False
     enable_render: bool = True
     viser_debug: bool = False
+    expose_backend_globals: bool = True
 
 
 class SimpleExecutor:
@@ -154,8 +155,9 @@ class CodeExecutionEnvBase(Env):
         obs = self._get_observation()
         # Update dynamic obs while retaining previously defined variables
         self._exec_globals["obs"] = obs
-        self._exec_globals["env"] = self.low_level_env
-        self._exec_globals["APIS"] = self._apis
+        if self.cfg.expose_backend_globals:
+            self._exec_globals["env"] = self.low_level_env
+            self._exec_globals["APIS"] = self._apis
         # Ensure API helper functions remain bound/current
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():
@@ -191,13 +193,14 @@ class CodeExecutionEnvBase(Env):
         """
         g: dict[str, Any] = {
             "__name__": "__main__",
-            "env": self.low_level_env,
-            "APIS": self._apis,
             # Populated per-step/reset; keep reference stable across execs
             "INPUTS": {},
             # Users can set and reuse RESULT across steps if desired
             "RESULT": None,
         }
+        if self.cfg.expose_backend_globals:
+            g["env"] = self.low_level_env
+            g["APIS"] = self._apis
         # Bind helper functions from APIs into the global namespace for convenience
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():

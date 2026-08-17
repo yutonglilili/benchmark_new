@@ -1,0 +1,98 @@
+"""Explicit project runtime facade over one Lift2 simulation backend."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+
+class Lift2RuntimeFacade:
+    """Expose only benchmark-owned runtime operations needed by tool code.
+
+    The backend can be the Isaac runtime itself or a temporary family bridge;
+    it is never handed to an agent tool or placed in generated-code globals.
+    """
+
+    def __init__(self, backend: Any) -> None:
+        self.__backend = backend
+
+    @property
+    def output_dir(self) -> Path:
+        return Path(getattr(self.__backend, "output_dir", "."))
+
+    def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
+        return self.__backend.get_camera_observation(camera_name)
+
+    def get_joint_positions(self):
+        return self.__backend.get_joint_positions()
+
+    def get_tcp_pose_world(self, arm: int):
+        return self.__backend.get_tcp_pose_world(arm)
+
+    def get_tcp_pose_base(self, arm: int):
+        return self.__backend.get_tcp_pose_base(arm)
+
+    def get_base_pose_world(self):
+        return self.__backend.get_base_pose_world()
+
+    def solve_lift2_ik_world(self, position, quaternion_wxyz, **kwargs):
+        return self.__backend.solve_lift2_ik_world(
+            position, quaternion_wxyz, **kwargs
+        )
+
+    def move_to_joint_positions(self, target, **kwargs) -> bool:
+        return bool(self.__backend.move_to_joint_positions(target, **kwargs))
+
+    def execute_active_joint_trajectory(self, positions, joint_names) -> bool:
+        return bool(
+            self.__backend.execute_active_joint_trajectory(
+                positions, tuple(joint_names)
+            )
+        )
+
+    def command_gripper(self, arm: int, fraction: float, **kwargs) -> bool:
+        return bool(self.__backend.command_gripper(arm, fraction, **kwargs))
+
+    def check_object_in_hand(self, arm: int) -> bool:
+        return bool(self.__backend.check_object_in_hand(arm))
+
+    def held_object(self, arm: int):
+        if not self.check_object_in_hand(arm):
+            return None
+        state = getattr(self.__backend, "_object_in_hand", {})
+        return state.get(arm)
+
+    def get_held_object_geometry(self, arm: int):
+        if not hasattr(self.__backend, "get_held_object_geometry"):
+            return None
+        return self.__backend.get_held_object_geometry(arm)
+
+    def settle_robot(self, steps: int = 5) -> None:
+        self.__backend._settle_robot(steps=steps)
+
+    def move_lift(self, target_position: float, **kwargs) -> bool:
+        return bool(self.__backend.move_lift(target_position, **kwargs))
+
+    def navigate_to_pose(self, pose_xyyaw_world) -> bool:
+        return bool(self.__backend.navigate_to_pose(pose_xyyaw_world))
+
+    def set_sam3_mask(self, image):
+        return self.__backend.set_sam3_mask(image)
+
+    def save_grasp_debug(self, *args, **kwargs):
+        return self.__backend.save_grasp_debug(*args, **kwargs)
+
+    def save_current_observation(self, name: str) -> None:
+        self.__backend.save_current_observation(name)
+
+    def get_video_frames(self, *, clear: bool = False):
+        return self.__backend.get_video_frames_by_camera(clear=clear)
+
+    def current_collision_state(self) -> dict[str, Any]:
+        """Return planner-relevant state without exposing the backend object."""
+
+        return {
+            "joint_positions": self.get_joint_positions(),
+            "base_pose_world": self.get_base_pose_world(),
+            "held_objects": {arm: self.held_object(arm) for arm in (0, 1)},
+        }

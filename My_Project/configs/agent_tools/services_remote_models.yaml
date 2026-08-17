@@ -1,0 +1,51 @@
+services:
+  - service_id: sam3
+    mode: managed
+    base_url: http://127.0.0.1:8114
+    health_path: /health
+    command:
+      - ${PYTHON}
+      - -m
+      - robolab.services.servers.sam3_server
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8114"
+      - --device
+      - cuda
+      - --model-revision
+      - sam3-default
+    startup_timeout_s: 180
+    request_timeout_s: 30
+    protocol_version: "1"
+    model_revision: sam3-default
+
+  - service_id: contact_graspnet
+    mode: external
+    base_url: http://127.0.0.1:8115
+    health_path: /health
+    startup_timeout_s: 30
+    request_timeout_s: 120
+    protocol_version: "1"
+    model_revision: contact-graspnet-pytorch
+
+  - service_id: molmo
+    mode: managed
+    base_url: http://127.0.0.1:8122/v1
+    health_path: /health
+    command:
+      - ${PYTHON}
+      - -m
+      - robolab.services.servers.molmo_gateway
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8122"
+      - --upstream-url
+      - http://127.0.0.1:8123/v1
+      - --model-revision
+      - allenai/Molmo2-8B
+    startup_timeout_s: 30
+    request_timeout_s: 120
+    protocol_version: "1"
+    model_revision: allenai/Molmo2-8B

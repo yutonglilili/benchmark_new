@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import inspect
+
+import numpy as np
+
+from robolab.agent_tools import create_default_registry, read_literal_agent_tools
+
+
+def _signature(tool_id: str):
+    return create_default_registry().definition(tool_id).signature
+
+
+def test_motion_signatures_and_defaults_match_r1pro_contract():
+    assert tuple(_signature("lift2.move_hand@1").parameters) == (
+        "target_pose",
+        "arm",
+    )
+    solve = _signature("lift2.solve_ik@1").parameters
+    assert tuple(solve) == (
+        "position",
+        "quaternion_wxyz",
+        "arm",
+        "offset_translation",
+    )
+    np.testing.assert_array_equal(
+        solve["offset_translation"].default, np.array([0.02, 0.0, -0.05])
+    )
+    direct = _signature("lift2.move_to_joint_positions@1").parameters
+    assert tuple(direct) == (
+        "target_joint_positions",
+        "max_steps",
+        "settle_steps",
+    )
+    assert direct["max_steps"].default == 20
+    assert direct["settle_steps"].default == 10
+
+
+def test_navigation_and_molmo_parameter_names_match_r1pro():
+    assert tuple(_signature("lift2.get_navigation_pose@1").parameters) == (
+        "P_table",
+        "P_object",
+    )
+    assert tuple(_signature("lift2.point_prompt_molmo@1").parameters) == (
+        "image",
+        "text_prompt",
+    )
+
+
+def test_every_definition_has_context_hidden_from_public_signature():
+    registry = create_default_registry()
+    for tool_id in registry.ids:
+        item = registry.definition(tool_id)
+        assert next(iter(inspect.signature(item.implementation).parameters)) == "ctx"
+        assert "ctx" not in item.signature.parameters
+        assert item.spec.python_signature == str(item.signature)
+
+
+def test_task_tools_are_readable_without_importing_isaac():
+    selected = read_literal_agent_tools("robolab/tasks/apple_plate.py")
+    assert len(selected) == 20
+    assert "lift2.move_hand@1" in selected
+    assert "lift2.navigate_to_pose@1" not in selected

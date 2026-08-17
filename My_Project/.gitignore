@@ -10,3 +10,8 @@
 *.log
 /config/quest_tls/cert.pem
 /config/quest_tls/key.pem
+
+# Project-owned third-party source snapshots must remain versioned even when
+# their upstream ignore rules contain broad model/build directory patterns.
+!/third_party/sam3/
+!/third_party/sam3/**

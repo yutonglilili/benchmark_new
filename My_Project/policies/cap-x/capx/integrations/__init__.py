@@ -122,21 +122,9 @@ try:
 except ImportError:
     print("R1Pro not installed, skipping R1Pro APIs")
 
-from .lift2.control import (
-    Lift2ControlApi,
-    Lift2DebugApi,
-    Lift2ManipulationApi,
-    Lift2NavigationApi,
-    Lift2PerceptionApi,
-    Lift2PlatformApi,
-)
+from .lift2.control import Lift2ToolPoolApi
 
-register_api("Lift2ControlApi", Lift2ControlApi)
-register_api("Lift2PerceptionApi", Lift2PerceptionApi)
-register_api("Lift2ManipulationApi", Lift2ManipulationApi)
-register_api("Lift2NavigationApi", Lift2NavigationApi)
-register_api("Lift2PlatformApi", Lift2PlatformApi)
-register_api("Lift2DebugApi", Lift2DebugApi)
+register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
 
 if _libero_available:
     register_api("FrankaLiberoPrivilegedApi", FrankaLiberoPrivilegedApi)

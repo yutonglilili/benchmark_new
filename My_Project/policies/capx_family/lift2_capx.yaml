@@ -11,14 +11,15 @@ env:
       privileged: false
       enable_render: true
     privileged: false
+    expose_backend_globals: false
     apis:
-      - Lift2ControlApi
+      - Lift2ToolPoolApi
     prompt: |
       You are controlling an ARX Lift2 mobile dual-arm robot with the APIs described below.
       arm=0 selects the left 6DoF arm and left gripper; arm=1 selects the right 6DoF arm and right gripper.
-      The physical TCPs are left_gripper_center and right_gripper_center. All public Cartesian target poses use Isaac world XYZ and WXYZ quaternions.
+      The physical TCPs are left_gripper_center and right_gripper_center. get_current_eef_pose, get_robot_relative_eef_pose, get_robot_position, move_hand, sample_grasp_pose, and grasp_object use XYZW quaternions; solve_ik alone accepts WXYZ.
       Grasp and placement poses use the same physical Lift2 TCP convention; preserve the grasp/current TCP quaternion when transporting and placing an object unless the task intentionally requires reorientation.
-      The mobile base uses absolute world (x, y, yaw) poses. joint4 is fixed by the task, is not agent-controllable, and is not an IK variable.
+      The mobile base uses absolute world (x, y, yaw) poses. get_current_joint_positions returns 20 joints in this order: joint1, joint2, joint3, joint4, left arm six, right arm six, left gripper two, right gripper two. joint4 is index 3 and is controlled only when the task exposes move_lift.
       Goal: ${oc.env:CAPX_TASK_INSTRUCTION}
       You may write python code comments for reasoning but ONLY write the executable Python code and do not write it in code fences.
       After this code executes, you will be able to get a new observation of the environment and write new code to complete the task if needed.
@@ -40,15 +41,6 @@ env:
       Please respond with EXACTLY ONE of the following:
       - The word 'REGENERATE' followed immediately by new Python code in a fenced code block (```python...```) if you want to modify the code.
       - The word 'FINISH' if the task appears to be complete
-
-api_servers:
-  - _target_: capx.serving.launch_sam3_server.main
-    device: cuda
-    port: 8114
-    host: 127.0.0.1
-  - _target_: capx.serving.launch_contact_graspnet_server.main
-    port: 8115
-    host: 127.0.0.1
 
 record_video: true
 use_visual_feedback: false

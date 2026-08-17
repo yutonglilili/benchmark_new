@@ -1,5 +1,8 @@
 # LYT Isaac Project
 
+> 新机器部署、模型下载、远端服务和完整评测流程见
+> [QUICK_START.md](QUICK_START.md)。本页保留项目结构和常用开发入口。
+
 这是从原型代码中整理出的独立 Isaac Lab / Isaac Sim 工程，面向 ARX Lift2 的完整交互链路：
 
 - USD 场景与其本地资产依赖；
@@ -20,6 +23,9 @@ assets/
   objects/           goat 场景引用的 apple、banana、plate
   robots/            Lift2 USD
   skill_library/     waypoint 技能 JSON
+third_party/
+  curobo/            project-local CuRobo source snapshot
+  sam3/              project-local SAM3 source snapshot
 robolab/
   core/              环境、任务、判定、日志、导航、技能与执行器
   tasks/             可直接注册的项目任务
@@ -39,7 +45,7 @@ tools/               仓库检查、debug 诊断和离线 data 处理工具
 
 ```bash
 cd My_Project
-uv sync --extra isaac50
+uv sync --extra isaac50 --extra evaluation
 ```
 
 如果机器已经有匹配的 Isaac 环境，可直接在该环境中安装本工程：

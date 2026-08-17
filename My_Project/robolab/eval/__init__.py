@@ -3,9 +3,8 @@
 
 """Evaluation orchestration: episode runner, agent interfaces, and summaries.
 
-Concrete policy adapters live in ``policies/<policy>/*_adapter.py`` and are
-imported by the corresponding ``evaluate_*.py`` entry point. There is no
-central policy registry.
+Concrete agent adapters live outside this package and are imported by their
+own evaluation entry points. There is no central agent registry.
 
 Submodules are loaded lazily via :pep:`562` ``__getattr__`` so that callers can
 ``from robolab.eval.runner import add_common_eval_args`` *before* ``AppLauncher``

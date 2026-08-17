@@ -1,0 +1,100 @@
+"""Lift2 arm-motion tools aligned to the frozen public behavior contract.
+
+Only ``move_hand`` delegates to collision-aware planning.  IK and full-joint
+motion remain independent direct-control capabilities by contract.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+if TYPE_CHECKING:
+    from ..context import ToolContext
+
+from ..contracts import definition
+
+
+def solve_ik(
+    ctx: ToolContext,
+    position: np.ndarray,
+    quaternion_wxyz: np.ndarray,
+    arm: int = 0,
+    offset_translation: np.ndarray = np.array([0.02, 0.0, -0.05]),
+) -> np.ndarray:
+    return ctx.motion.solve_ik(position, quaternion_wxyz, arm, offset_translation)
+
+
+def move_to_joint_positions(
+    ctx: ToolContext,
+    target_joint_positions: np.ndarray,
+    max_steps: int = 20,
+    settle_steps: int = 10,
+) -> bool:
+    return bool(
+        ctx.motion.move_to_joint_positions(
+            target_joint_positions, max_steps=max_steps, settle_steps=settle_steps
+        )
+    )
+
+
+def move_hand(
+    ctx: ToolContext, target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0
+) -> bool:
+    """Plan and execute one world-frame XYZ/XYZW TCP target."""
+
+    try:
+        success = bool(ctx.motion.move_hand(target_pose, arm))
+    except TimeoutError:
+        raise
+    except Exception:
+        return False
+    try:
+        ctx.runtime.settle_robot()
+    except TimeoutError:
+        raise
+    except Exception:
+        return False
+    return success
+
+
+def lift_arm(ctx: ToolContext, arm: int = 0) -> None:
+    ctx.motion.lift_arm(arm)
+
+
+DEFINITIONS = (
+    definition(
+        "lift2.solve_ik@1",
+        solve_ik,
+        summary="Solve one arm IK and return a complete 20D target.",
+        side_effect="read",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#solve_ik",
+        required_capabilities=("lift2_ik",),
+    ),
+    definition(
+        "lift2.move_to_joint_positions@1",
+        move_to_joint_positions,
+        summary="Directly execute a complete Lift2 joint target.",
+        side_effect="robot_motion",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_to_joint_positions",
+        required_capabilities=("joint_execution",),
+    ),
+    definition(
+        "lift2.move_hand@1",
+        move_hand,
+        summary="Collision-aware motion to a world XYZ/XYZW TCP target.",
+        side_effect="robot_motion",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_hand",
+        required_capabilities=("curobo_arm_planner", "trajectory_execution"),
+        timeout_s=60.0,
+    ),
+    definition(
+        "lift2.lift_arm@1",
+        lift_arm,
+        summary="Lift the selected arm using the aligned shoulder action.",
+        side_effect="robot_motion",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#lift_arm",
+        required_capabilities=("joint_execution",),
+    ),
+)

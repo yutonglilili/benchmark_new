@@ -62,12 +62,29 @@ class ApplePlateTerminations:
 class ApplePlateTask(Task):
     object_prim_paths = OBJECT_PRIM_PATHS
 
-    # This tabletop task is already in manipulation range. Keep navigation and
-    # platform-height control available in the bridge but hidden from the agent.
-    capx_apis = (
-        "Lift2PerceptionApi",
-        "Lift2ManipulationApi",
-        "Lift2DebugApi",
+    # This tabletop task is already in manipulation range, so navigation and
+    # platform-height tools are deliberately absent from its exact allowlist.
+    agent_tools = (
+        "lift2.get_env_observation@1",
+        "lift2.segment_sam3_text_prompt@1",
+        "lift2.segment_sam3_point_prompt@1",
+        "lift2.point_prompt_molmo@1",
+        "lift2.get_sam3_mask@1",
+        "lift2.get_object_pose@1",
+        "lift2.sample_grasp_pose@1",
+        "lift2.get_current_joint_positions@1",
+        "lift2.get_current_eef_pose@1",
+        "lift2.get_robot_relative_eef_pose@1",
+        "lift2.solve_ik@1",
+        "lift2.move_to_joint_positions@1",
+        "lift2.move_hand@1",
+        "lift2.grasp_object@1",
+        "lift2.lift_arm@1",
+        "lift2.open_gripper@1",
+        "lift2.close_gripper@1",
+        "lift2.check_object_in_hand@1",
+        "lift2.save_current_observation@1",
+        "lift2.write_video@1",
     )
 
     contact_object_list = ["model_apple_01", "model_plate"]

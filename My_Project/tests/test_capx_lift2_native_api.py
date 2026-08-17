@@ -27,31 +27,39 @@ for package_name, package_path in {
         package.__path__ = [str(package_path)]
         sys.modules[package_name] = package
 
-from capx.integrations.lift2.control import (
-    Lift2ControlApi,
-    Lift2DebugApi,
-    Lift2ManipulationApi,
-    Lift2NavigationApi,
-    Lift2PerceptionApi,
-    Lift2PlatformApi,
-)
+from capx.integrations.lift2.kinematics import FULL_JOINT_NAMES
 from policies.capx_family.bridge import RoboLabLift2Env
+from robolab.agent_tools import create_default_registry
+from robolab.core.capabilities import Lift2ToolCapabilities
+from robolab.core.runtime import Lift2RuntimeFacade
+
+
+Lift2ControlApi = Lift2ToolCapabilities
 
 
 def _api_without_service_clients(env) -> Lift2ControlApi:
     api = object.__new__(Lift2ControlApi)
-    api._env = env
-    api._webui_enabled = False
+    api.runtime = Lift2RuntimeFacade(env)
+    api.sam3_segment = lambda *args, **kwargs: api.sam3_seg_fn(*args, **kwargs)
+    api.sam3_point_segment = (
+        lambda *args, **kwargs: api.sam3_point_prompt_fn(*args, **kwargs)
+    )
+    api.graspnet_plan = lambda *args, **kwargs: api.grasp_net_plan_fn(
+        *args, **kwargs
+    )
+    api.molmo_point = lambda *args, **kwargs: api.molmo_point_fn(*args, **kwargs)
+    api.motion_planner = None
     return api
 
 
 def test_native_api_surface_has_no_franka_torso_or_joint4_compatibility():
-    api = _api_without_service_clients(SimpleNamespace())
-    names = set(api.functions())
+    names = {
+        item["public_name"] for item in create_default_registry().manifest()
+    }
 
     assert "solve_ik" in names
     assert "move_to_joint_positions" in names
-    assert "navigate_to_pose" in names
+    assert "navigate_to_pose" not in names
     assert "get_sam3_mask" in names
     assert "move_lift" in names
     assert "plan_grasp" not in names
@@ -68,7 +76,7 @@ def test_bridge_defaults_to_physical_head_camera():
     assert parameters["primary_camera"].default == "head_camera"
 
 
-def test_sample_grasp_pose_converts_once_and_retreats_along_lift2_tcp_x():
+def test_sample_grasp_pose_matches_r1pro_candidate_structure_with_lift2_tcp():
     camera = {
         "images": {
             "rgb": np.zeros((4, 4, 3), dtype=np.uint8),
@@ -77,11 +85,19 @@ def test_sample_grasp_pose_converts_once_and_retreats_along_lift2_tcp_x():
         "intrinsics": np.eye(3),
         "pose_mat": np.eye(4),
     }
-    env = SimpleNamespace(get_camera_observation=lambda name: camera)
+    env = SimpleNamespace(
+        get_camera_observation=lambda name: camera,
+        save_grasp_debug=lambda *args: None,
+    )
     api = _api_without_service_clients(env)
     api.segment_sam3_text_prompt = lambda rgb, name: [
         {"mask": np.ones((4, 4), dtype=bool), "score": 1.0}
     ]
+    object_obb = SimpleNamespace(center=np.array([0.4, 0.5, 0.6]))
+    api._filtered_object_geometry = lambda camera, mask: (
+        np.zeros((20, 3)),
+        object_obb,
+    )
     grasp_camera = np.eye(4)[None]
     grasp_camera[0, :3, 3] = [0.1, 0.2, 0.8]
     api._plan_grasp = lambda depth, intrinsics, segmentation: (
@@ -89,63 +105,91 @@ def test_sample_grasp_pose_converts_once_and_retreats_along_lift2_tcp_x():
         np.array([0.9]),
     )
 
-    pregrasps, grasps = api.sample_grasp_pose("apple", arm=0, retreat_distance=0.1)
-    pregrasp, grasp = pregrasps[0], grasps[0]
+    pregrasps, grasps = api.sample_grasp_pose("apple")
 
-    # Identity Contact-GraspNet frame maps its +Z approach to Lift2 TCP +X.
-    np.testing.assert_allclose(grasp[0], np.array([0.1, 0.2, 0.8]))
-    np.testing.assert_allclose(pregrasp[0], np.array([0.1, 0.2, 0.7]))
-    np.testing.assert_allclose(pregrasp[1], grasp[1])
+    assert len(pregrasps) == len(grasps) == 2
+    np.testing.assert_allclose(grasps[0][0], object_obb.center)
+    np.testing.assert_allclose(pregrasps[0][0], object_obb.center + [0, 0, 0.15])
+    # Contact-GraspNet origin is advanced to Lift2's physical finger baseline.
+    np.testing.assert_allclose(grasps[1][0], np.array([0.1, 0.2, 0.9034]))
+    np.testing.assert_allclose(pregrasps[1][0], np.array([0.1, 0.2, 1.0034]))
+    np.testing.assert_allclose(pregrasps[1][1], grasps[1][1])
+
+
+def test_sample_grasp_pose_uses_r1pro_simple_fallback_and_score_failure():
+    camera = {
+        "images": {
+            "rgb": np.zeros((4, 4, 3), dtype=np.uint8),
+            "depth": np.ones((4, 4, 1), dtype=np.float32),
+        },
+        "intrinsics": np.eye(3),
+        "pose_mat": np.eye(4),
+    }
+    api = _api_without_service_clients(
+        SimpleNamespace(get_camera_observation=lambda name: camera)
+    )
+    api._filtered_object_geometry = lambda camera, mask: (
+        np.zeros((20, 3)),
+        SimpleNamespace(center=np.array([0.1, 0.2, 0.3])),
+    )
+    api.segment_sam3_text_prompt = lambda rgb, name: [
+        {"mask": np.ones((4, 4), dtype=bool), "score": 0.9}
+    ]
+    api._plan_grasp = lambda *args: (np.empty((0, 4, 4)), np.empty(0))
+
+    pregrasps, grasps = api.sample_grasp_pose("apple")
+    assert len(pregrasps) == len(grasps) == 1
+
+    api.segment_sam3_text_prompt = lambda rgb, name: [
+        {"mask": np.ones((4, 4), dtype=bool), "score": 0.09}
+    ]
+    assert api.sample_grasp_pose("apple") == (None, None)
+
+
+def test_contact_graspnet_call_uses_r1pro_default_sampling_parameters():
+    api = _api_without_service_clients(SimpleNamespace())
+    calls = []
+
+    def planner(*args, **kwargs):
+        calls.append((args, kwargs))
+        return np.empty((0, 4, 4)), np.empty(0), np.empty((0, 3))
+
+    api.grasp_net_plan_fn = planner
+    api._plan_grasp(np.ones((2, 2)), np.eye(3), np.ones((2, 2)))
+
+    assert len(calls[0][0]) == 4
+    assert calls[0][0][3] == 1
+    assert calls[0][1] == {}
 
 
 def test_api_groups_only_expose_their_task_selected_capabilities():
-    expected = {
-        Lift2PerceptionApi: {
-            "get_env_observation",
-            "segment_sam3_text_prompt",
-            "segment_sam3_point_prompt",
-            "point_prompt_molmo",
-            "get_sam3_mask",
-            "get_object_pose",
-            "sample_grasp_pose",
-        },
-        Lift2ManipulationApi: {
-            "grasp_object",
-            "get_current_joint_positions",
-            "get_current_eef_pose",
-            "get_robot_relative_eef_pose",
-            "solve_ik",
-            "move_to_joint_positions",
-            "move_hand",
-            "lift_arm",
-            "open_gripper",
-            "close_gripper",
-            "check_object_in_hand",
-        },
-        Lift2NavigationApi: {
-            "get_navigation_pose",
-            "get_robot_position",
-            "navigate_to_pose",
-            "find_object_base_rotate",
-        },
-        Lift2PlatformApi: {"get_lift_position", "move_lift"},
-        Lift2DebugApi: {"save_current_observation", "write_video"},
-    }
-    for api_type, names in expected.items():
-        api = object.__new__(api_type)
-        api._env = SimpleNamespace()
-        assert set(api.functions()) == names
-
-    apple_plate_names = (
-        expected[Lift2PerceptionApi]
-        | expected[Lift2ManipulationApi]
-        | expected[Lift2DebugApi]
+    registry = create_default_registry()
+    source = PROJECT_ROOT / "robolab/tasks/apple_plate.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    task = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "ApplePlateTask"
     )
+    selected = next(
+        ast.literal_eval(node.value)
+        for node in task.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "agent_tools"
+            for target in node.targets
+        )
+    )
+    apple_plate_names = {
+        registry.definition(tool_id).spec.public_name
+        for tool_id in selected
+    }
+    assert len(apple_plate_names) == 20
     assert "navigate_to_pose" not in apple_plate_names
     assert "move_lift" not in apple_plate_names
 
 
-def test_get_sam3_mask_returns_r1pro_compatible_binary_image():
+def test_get_sam3_mask_returns_r1pro_compatible_pixel_count():
     rgb = np.zeros((3, 4, 3), dtype=np.uint8)
     env = SimpleNamespace(
         get_camera_observation=lambda name: {"images": {"rgb": rgb}}
@@ -159,12 +203,24 @@ def test_get_sam3_mask_returns_r1pro_compatible_binary_image():
 
     result = api.get_sam3_mask("apple")
 
-    assert result.dtype == np.bool_
-    np.testing.assert_array_equal(result, expected)
+    assert result == 1
+    assert np.isscalar(result)
+
+
+def test_get_sam3_mask_matches_r1pro_no_detection_failure():
+    env = SimpleNamespace(
+        get_camera_observation=lambda name: {
+            "images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}
+        }
+    )
+    api = _api_without_service_clients(env)
+    api.segment_sam3_text_prompt = lambda image, name: []
+    with pytest.raises(ValueError, match="No sam3 detections"):
+        api.get_sam3_mask("missing")
 
 
 def test_navigation_pose_uses_r1pro_table_and_object_point_cloud_contract():
-    api = _api_without_service_clients(SimpleNamespace())
+    from robolab.agent_tools.tools.navigation import get_navigation_pose
     table_points = np.array(
         [
             [-0.5, -0.5, 0.8],
@@ -181,14 +237,14 @@ def test_navigation_pose_uses_r1pro_table_and_object_point_cloud_contract():
         ]
     )
 
-    x, y, yaw = api.get_navigation_pose(table_points, object_points)
+    x, y, yaw = get_navigation_pose(None, table_points, object_points)
 
     assert x > 0.5
     assert abs(y - 0.05) < 0.1
     assert abs(np.arctan2(np.sin(yaw - np.pi), np.cos(yaw - np.pi))) < 0.2
 
-    with pytest.raises(ValueError, match="table_points_world"):
-        api.get_navigation_pose(np.array([0.0, 0.0, 0.8]), object_points)
+    with pytest.raises(IndexError, match="too many indices"):
+        get_navigation_pose(None, np.array([0.0, 0.0, 0.8]), object_points)
 
 
 def test_bridge_rewrites_lift_action_to_episode_target():
@@ -270,6 +326,34 @@ def test_bridge_step_once_holds_episode_lift_target_on_every_step():
     assert stepped_actions[0][0, 1].item() == pytest.approx(0.45)
 
 
+@pytest.mark.parametrize(
+    ("opening_fraction", "native_command"),
+    [(1.0, 0.0), (0.0, 1.0)],
+)
+def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
+    opening_fraction, native_command
+):
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._action = torch.zeros((1, 1), dtype=torch.float32)
+    bridge.schema = SimpleNamespace(
+        gripper_term=lambda arm_name: f"{arm_name}_gripper"
+    )
+    bridge._term_slice = lambda name, expected_dim: slice(0, 1)
+    bridge._gripper_closed_command = {0: False, 1: False}
+    bridge._object_in_hand = {0: None, 1: None}
+    bridge._last_terminated = False
+    bridge._last_truncated = False
+    bridge._gripper_joint_positions = lambda arm: np.array([0.02, 0.02])
+    bridge._detect_grasped_object = lambda arm: None
+    stepped_commands = []
+    bridge._step_once = lambda: stepped_commands.append(float(bridge._action[0, 0]))
+
+    bridge.command_gripper(arm=0, fraction=opening_fraction)
+
+    assert len(stepped_commands) == 100
+    assert all(command == pytest.approx(native_command) for command in stepped_commands)
+
+
 def test_bridge_move_lift_updates_real_platform_target_and_waits_for_measurement():
     bridge = object.__new__(RoboLabLift2Env)
     bridge._action = torch.zeros((1, 3), dtype=torch.float32)
@@ -288,7 +372,9 @@ def test_bridge_move_lift_updates_real_platform_target_and_waits_for_measurement
         ),
     )
     bridge.env = SimpleNamespace(scene={"robot": robot})
-    bridge.get_lift_position = lambda: measured[0]
+    bridge.get_joint_positions = lambda: np.array(
+        [0.0, 0.0, 0.0, measured[0], *([0.0] * 16)], dtype=np.float64
+    )
 
     def step_once():
         measured[0] = float(bridge._action[0, 1])
@@ -391,6 +477,58 @@ def test_get_env_observation_keeps_r1pro_rgb_depth_tool_semantics():
     assert depth.shape == (3, 4)
 
 
+def test_get_env_observation_clamps_infinity_like_r1pro():
+    depth = np.array([[[1.0], [np.inf]], [[2.5], [np.nan]]], dtype=np.float32)
+    camera = {
+        "images": {
+            "rgb": np.zeros((2, 2, 4), dtype=np.uint8),
+            "depth": depth,
+        }
+    }
+    api = _api_without_service_clients(
+        SimpleNamespace(get_camera_observation=lambda name: camera)
+    )
+
+    rgb, result = api.get_env_observation()
+
+    assert rgb.shape == (2, 2, 3)
+    assert result.dtype == np.float32
+    assert result[0, 1] == pytest.approx(2.5)
+    assert np.isnan(result[1, 1])
+
+
+def test_get_object_pose_matches_r1pro_threshold_and_obb_contract():
+    camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
+    api = _api_without_service_clients(
+        SimpleNamespace(get_camera_observation=lambda name: camera)
+    )
+    mask = np.ones((2, 2), dtype=bool)
+    api.segment_sam3_text_prompt = lambda rgb, name: [
+        {"mask": mask, "score": 0.09}
+    ]
+    assert api.get_object_pose("apple") == (None, None, None, None, None)
+
+    obb = SimpleNamespace(
+        center=np.array([0.1, 0.2, 0.3]),
+        R=np.eye(3),
+        extent=np.array([0.2, 0.1, 0.05]),
+    )
+    points = np.arange(60, dtype=np.float64).reshape(20, 3)
+    api.segment_sam3_text_prompt = lambda rgb, name: [
+        {"mask": mask, "score": 0.9}
+    ]
+    api._filtered_object_geometry = lambda camera, selected: (points, obb)
+
+    position, quaternion, extent, result_points, result_obb = api.get_object_pose(
+        "apple", return_bbox_extent=True
+    )
+    np.testing.assert_allclose(position, obb.center)
+    np.testing.assert_allclose(quaternion, [1.0, 0.0, 0.0, 0.0])
+    np.testing.assert_allclose(extent, obb.extent)
+    np.testing.assert_array_equal(result_points, points)
+    assert result_obb is obb
+
+
 def test_mobile_joint_position_schema_declares_real_base_term():
     source_path = PROJECT_ROOT / "robolab" / "robots" / "lift2.py"
     tree = ast.parse(source_path.read_text())
@@ -409,3 +547,377 @@ def test_mobile_joint_position_schema_declares_real_base_term():
     assert terms["base"] == "base_xyyaw"
     assert terms["left_arm"] == "left_arm"
     assert terms["right_arm"] == "right_arm"
+
+
+def test_complete_joint_state_has_stable_20d_order_and_joint4_index_3():
+    bridge = object.__new__(RoboLabLift2Env)
+    values = {name: float(index) for index, name in enumerate(FULL_JOINT_NAMES)}
+    bridge._robot_joint_configuration = lambda: values
+
+    result = bridge.get_joint_positions()
+
+    assert result.shape == (20,)
+    assert FULL_JOINT_NAMES[3] == "joint4"
+    np.testing.assert_array_equal(result, np.arange(20, dtype=np.float64))
+
+
+def test_public_pose_apis_match_r1pro_xyzw_while_solve_ik_stays_wxyz():
+    wxyz = np.array([0.5, 0.5, -0.5, 0.5])
+    forwarded = {}
+    env = SimpleNamespace(
+        get_tcp_pose_world=lambda arm: (np.array([1.0, 2.0, 3.0]), wxyz),
+        get_tcp_pose_base=lambda arm: (np.array([0.1, 0.2, 0.3]), wxyz),
+        get_base_pose_world=lambda: (np.zeros(3), wxyz, 0.4),
+        solve_lift2_ik_world=lambda position, quaternion, **kwargs: forwarded.update(
+            position=np.asarray(position), quaternion=np.asarray(quaternion), **kwargs
+        )
+        or np.arange(20, dtype=np.float64),
+    )
+    api = _api_without_service_clients(env)
+
+    _, eef_xyzw = api.get_current_eef_pose(0)
+    relative_position, relative_xyzw = api.get_robot_relative_eef_pose(0)
+    _, base_xyzw, yaw = api.get_robot_position()
+    target = api.solve_ik(
+        np.array([0.4, 0.5, 0.6]),
+        wxyz,
+        arm=1,
+        offset_translation=np.array([0.01, 0.02, 0.03]),
+    )
+
+    np.testing.assert_allclose(eef_xyzw, [0.5, -0.5, 0.5, 0.5])
+    np.testing.assert_allclose(relative_position, [0.1, 0.2, 0.3])
+    np.testing.assert_allclose(relative_xyzw, eef_xyzw)
+    np.testing.assert_allclose(base_xyzw, eef_xyzw)
+    assert np.asarray(yaw).shape == ()
+    np.testing.assert_allclose(forwarded["quaternion"], wxyz)
+    np.testing.assert_allclose(forwarded["offset_translation"], [0.01, 0.02, 0.03])
+    assert forwarded["arm"] == 1
+    assert target.shape == (20,)
+
+
+def test_move_hand_accepts_r1pro_xyzw_and_delegates_only_to_curobo():
+    env = SimpleNamespace()
+    api = _api_without_service_clients(env)
+    calls = {}
+    api.motion_planner = SimpleNamespace(
+        plan_and_execute=lambda target, arm: calls.update(target=target, arm=arm)
+        or True
+    )
+    target = (
+        np.array([0.2, 0.3, 0.4]),
+        np.array([0.1, 0.2, 0.3, 0.9]),
+    )
+
+    success = api.move_hand(target, arm=1)
+
+    assert success
+    assert calls["target"] is target
+    assert calls["arm"] == 1
+
+
+def test_check_object_in_hand_requires_close_and_two_finger_contact():
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._gripper_closed_command = {0: False, 1: False}
+    bridge._object_in_hand = {0: None, 1: None}
+    bridge.env_cfg = SimpleNamespace(
+        contact_object_list=["model_apple_01", "model_plate"]
+    )
+    force_matrix = np.zeros((1, 2, 2, 3), dtype=np.float32)
+    sensor = SimpleNamespace(data=SimpleNamespace(force_matrix_w=force_matrix))
+    bridge.env = SimpleNamespace(
+        scene=SimpleNamespace(
+            sensors={"left_gripper__all_objs": sensor}
+        )
+    )
+
+    assert not bridge.check_object_in_hand(0)
+    bridge._gripper_closed_command[0] = True
+    force_matrix[0, 0, 0, 0] = 1.0
+    assert not bridge.check_object_in_hand(0)
+    force_matrix[0, 1, 0, 0] = 1.0
+    assert bridge.check_object_in_hand(0)
+    assert bridge._object_in_hand[0] == "model_apple_01"
+    bridge._gripper_closed_command[0] = False
+    assert not bridge.check_object_in_hand(0)
+
+
+def test_move_to_joint_positions_rejects_direct_base_joint_changes():
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._action = torch.zeros((1, 20), dtype=torch.float32)
+    bridge.get_joint_positions = lambda: np.zeros(20, dtype=np.float64)
+    target = np.zeros(20, dtype=np.float64)
+    target[0] = 0.1
+
+    with pytest.raises(ValueError, match="navigate_to_pose"):
+        bridge.move_to_joint_positions(target)
+
+
+def test_grasp_object_matches_r1pro_failure_and_correction_sequence():
+    events = []
+    env = SimpleNamespace(
+        _settle_robot=lambda steps=5: events.append("settle")
+    )
+    api = _api_without_service_clients(env)
+    api.open_gripper = lambda arm: events.append(("open", arm))
+    api.close_gripper = lambda arm: events.append(("close", arm))
+    api.lift_arm = lambda arm: events.append(("lift", arm))
+    ik_calls = []
+
+    def solve(position, quaternion, arm, offset_translation):
+        ik_calls.append(
+            (
+                np.asarray(position).copy(),
+                np.asarray(quaternion).copy(),
+                arm,
+                np.asarray(offset_translation).copy(),
+            )
+        )
+        return np.full(20, len(ik_calls), dtype=np.float64)
+
+    api.solve_ik = solve
+    api.move_to_joint_positions = (
+        lambda joints, max_steps, settle_steps: events.append(
+            ("move", float(joints[0]), max_steps, settle_steps)
+        )
+        or True
+    )
+    api.get_current_eef_pose = lambda arm: (
+        np.array([0.2, 0.1, 0.9]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+    )
+    grasp = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
+
+    assert api.grasp_object(None, grasp, "apple") is False
+    assert events == []
+
+    result = api.grasp_object((np.zeros(3), grasp[1]), grasp, "apple", arm=0)
+
+    assert result is None
+    assert len(ik_calls) == 2
+    np.testing.assert_allclose(ik_calls[0][0], [0.1, 0.1, 0.78])
+    np.testing.assert_allclose(ik_calls[0][1], [1.0, 0.0, 0.0, 0.0])
+    np.testing.assert_array_equal(ik_calls[0][3], np.zeros(3))
+    # R1Pro correction replaces the observed Z error with a fixed 8 cm.
+    np.testing.assert_allclose(ik_calls[1][0], [0.0, 0.1, 0.72])
+    assert events == [
+        ("open", 0),
+        ("move", 1.0, 200, 5),
+        "settle",
+        ("move", 2.0, 200, 5),
+        "settle",
+        ("close", 0),
+        "settle",
+        ("lift", 0),
+    ]
+
+
+def test_save_current_observation_writes_ego_and_external_like_r1pro(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("LYT_OUTPUT_DIR", str(tmp_path))
+    bridge = object.__new__(RoboLabLift2Env)
+    colors = {
+        "head_camera": np.full((3, 4, 3), 10, dtype=np.uint8),
+        "over_shoulder_left_camera": np.full((3, 4, 3), 20, dtype=np.uint8),
+    }
+    bridge._camera_observation = lambda name: {
+        "images": {"rgb": colors[name]}
+    }
+
+    result = bridge.save_current_observation("before grasp")
+
+    assert result is None
+    output_dir = tmp_path / "observations"
+    assert (output_dir / "before_grasp_rgb.png").is_file()
+    assert (output_dir / "before_grasp_external_rgb.png").is_file()
+
+
+def test_four_camera_video_mapping_and_r1pro_write_suffixes(tmp_path, monkeypatch):
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._video_frame_buffers = {
+        "rgb": [],
+        "ego": [],
+        "left_wrist": [],
+        "right_wrist": [],
+    }
+    bridge._frame_buffer = bridge._video_frame_buffers["rgb"]
+    camera_values = {
+        "over_shoulder_left_camera": 1,
+        "head_camera": 2,
+        "left_wrist_camera": 3,
+        "right_wrist_camera": 4,
+    }
+    bridge._camera_observation = lambda name: {
+        "images": {
+            "rgb": np.full((2, 3, 3), camera_values[name], dtype=np.uint8)
+        }
+    }
+    bridge._record_frame()
+
+    frames = bridge.get_video_frames_by_camera()
+
+    assert set(frames) == {"rgb", "ego", "left_wrist", "right_wrist"}
+    assert int(frames["rgb"][0][0, 0, 0]) == 1
+    assert int(frames["ego"][0][0, 0, 0]) == 2
+    assert int(frames["left_wrist"][0][0, 0, 0]) == 3
+    assert int(frames["right_wrist"][0][0, 0, 0]) == 4
+
+    env = SimpleNamespace(
+        output_dir=tmp_path,
+        get_video_frames_by_camera=lambda clear=False: frames,
+    )
+    api = _api_without_service_clients(env)
+    writes = []
+
+    class Writer:
+        def __init__(self, path):
+            self.path = Path(path)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def append_data(self, image):
+            writes.append((int(image[0, 0, 0]), self.path))
+
+    monkeypatch.setattr(
+        "robolab.core.capabilities.lift2.imageio.get_writer",
+        lambda path, **kwargs: Writer(path),
+    )
+
+    api.write_video("attempt")
+
+    assert writes == [
+        (1, tmp_path / "video_attempt.mp4"),
+        (2, tmp_path / "video_attempt_ego.mp4"),
+        (3, tmp_path / "video_attempt_left_wrist.mp4"),
+        (4, tmp_path / "video_attempt_right_wrist.mp4"),
+    ]
+
+
+def test_public_signatures_remove_old_lift2_extensions_and_match_r1pro_defaults():
+    assert tuple(inspect.signature(Lift2ControlApi.sample_grasp_pose).parameters) == (
+        "self",
+        "object_name",
+    )
+    assert "retreat_distance" not in inspect.signature(
+        Lift2ControlApi.sample_grasp_pose
+    ).parameters
+    assert tuple(inspect.signature(Lift2ControlApi.lift_arm).parameters) == (
+        "self",
+        "arm",
+    )
+    solve_parameters = inspect.signature(Lift2ControlApi.solve_ik).parameters
+    assert tuple(solve_parameters) == (
+        "self",
+        "position",
+        "quaternion_wxyz",
+        "arm",
+        "offset_translation",
+    )
+    np.testing.assert_allclose(
+        solve_parameters["offset_translation"].default, [0.02, 0.0, -0.05]
+    )
+    move_parameters = inspect.signature(
+        Lift2ControlApi.move_to_joint_positions
+    ).parameters
+    assert move_parameters["max_steps"].default == 20
+    assert move_parameters["settle_steps"].default == 10
+    assert tuple(inspect.signature(Lift2ControlApi.move_hand).parameters) == (
+        "self",
+        "target_pose",
+        "arm",
+    )
+    names = {
+        item["public_name"] for item in create_default_registry().manifest()
+    }
+    assert "get_lift_position" not in names
+
+
+def test_sam3_prompt_apis_keep_lift2_debug_side_effects():
+    saved = []
+    env = SimpleNamespace(set_sam3_mask=lambda image: saved.append(np.asarray(image)))
+    api = _api_without_service_clients(env)
+    mask = np.zeros((3, 4), dtype=bool)
+    mask[1, 2] = True
+    api.sam3_seg_fn = lambda rgb, text_prompt: [{"mask": mask, "score": 0.9}]
+    api.sam3_point_prompt_fn = lambda image, coords: [
+        {"mask": mask, "score": 0.8}
+    ]
+    rgb = np.zeros((3, 4, 3), dtype=np.uint8)
+
+    assert api.segment_sam3_text_prompt(rgb, "apple")[0]["score"] == 0.9
+    assert api.segment_sam3_point_prompt(rgb, (2, 1))[0]["score"] == 0.8
+    assert len(saved) == 2
+    assert saved[0][1, 2].sum() > 0
+
+
+def test_open_close_and_lift_arm_forward_r1pro_control_semantics():
+    gripper_calls = []
+    env = SimpleNamespace(
+        command_gripper=lambda arm, fraction, max_steps: gripper_calls.append(
+            (arm, fraction, max_steps)
+        )
+    )
+    api = _api_without_service_clients(env)
+    joints = np.arange(20, dtype=np.float64)
+    moved = []
+    api.get_current_joint_positions = lambda: joints.copy()
+    api.move_to_joint_positions = lambda target: moved.append(np.asarray(target))
+
+    assert api.open_gripper(1) is None
+    assert api.close_gripper(0) is None
+    assert api.lift_arm(1) is None
+
+    assert gripper_calls == [(1, 1.0, 100), (0, 0.0, 100)]
+    expected = joints.copy()
+    expected[10] -= 0.4
+    np.testing.assert_allclose(moved[0], expected)
+
+
+def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
+    camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
+    state = {"yaw": 0.2, "detections": 0}
+    goals = []
+
+    def navigate(goal):
+        goals.append(goal)
+        state["yaw"] = goal[2]
+        return True
+
+    api = _api_without_service_clients(
+        SimpleNamespace(
+            get_camera_observation=lambda name: camera,
+            navigate_to_pose=navigate,
+        )
+    )
+    api.get_robot_position = lambda: (
+        np.array([1.0, 2.0, 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(state["yaw"]),
+    )
+
+    def detect(rgb, name):
+        state["detections"] += 1
+        score = 0.1 if state["detections"] == 1 else 0.11
+        return [{"mask": np.ones((2, 2), dtype=bool), "score": score}]
+
+    api.segment_sam3_text_prompt = detect
+
+    assert api.find_object_base_rotate("apple")
+    assert goals == [(1.0, 2.0, 0.2), (1.0, 2.0, 0.7)]
+
+
+def test_move_lift_is_only_platform_api_and_forwards_real_bridge():
+    calls = []
+    api = _api_without_service_clients(
+        SimpleNamespace(
+            move_lift=lambda target, max_steps: calls.append((target, max_steps))
+            or True
+        )
+    )
+    assert api.move_lift(0.55, max_steps=123)
+    assert calls == [(0.55, 123)]

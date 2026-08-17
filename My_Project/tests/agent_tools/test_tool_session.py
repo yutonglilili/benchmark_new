@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+from robolab.agent_tools import ToolContextExpiredError
+from robolab.eval.tool_session import Lift2ToolSession
+from robolab.services import ServiceHandle
+
+
+class _Backend:
+    output_dir = "."
+
+    def get_camera_observation(self, name):
+        return {
+            "images": {
+                "rgb": np.zeros((2, 3, 4), dtype=np.uint8),
+                "depth": np.ones((2, 3, 1), dtype=np.float32),
+            }
+        }
+
+    def _settle_robot(self, steps=5):
+        return None
+
+
+class _Supervisor:
+    instances = []
+
+    def __init__(self, specs, log_dir):
+        self.specs = tuple(specs)
+        self.log_dir = log_dir
+        self.required = None
+        self.stopped = False
+        self.instances.append(self)
+
+    def start(self, required):
+        self.required = tuple(required)
+        return {
+            service_id: ServiceHandle(
+                service_id,
+                f"http://{service_id}",
+                10.0,
+                "1",
+                f"{service_id}-revision",
+            )
+            for service_id in self.required
+        }
+
+    def stop(self):
+        self.stopped = True
+
+
+class _Planner:
+    def __init__(self):
+        self.calls = []
+        self.destroyed = False
+
+    def plan_and_execute(self, target, arm=0):
+        self.calls.append((target, arm))
+        return True
+
+    def destroy(self):
+        self.destroyed = True
+
+
+def test_session_derives_closure_writes_manifest_and_revokes(tmp_path):
+    _Supervisor.instances.clear()
+    planner = _Planner()
+    selected = (
+        "lift2.get_env_observation@1",
+        "lift2.segment_sam3_text_prompt@1",
+        "lift2.point_prompt_molmo@1",
+        "lift2.move_hand@1",
+    )
+    session = Lift2ToolSession.create(
+        _Backend(),
+        selected,
+        output_dir=tmp_path,
+        supervisor_factory=_Supervisor,
+        planner_factory=lambda runtime, device: planner,
+    )
+
+    supervisor = _Supervisor.instances[-1]
+    assert supervisor.required == ("molmo", "sam3")
+    assert session.selected_tool_ids == selected
+    assert tuple(session.bound_tools.functions()) == (
+        "get_env_observation",
+        "segment_sam3_text_prompt",
+        "point_prompt_molmo",
+        "move_hand",
+    )
+    rgb, depth = session.bound_tools.functions()["get_env_observation"]()
+    assert rgb.shape == (2, 3, 3)
+    assert depth.shape == (2, 3)
+    assert session.bound_tools.functions()["move_hand"](
+        (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
+    )
+    assert len(planner.calls) == 1
+
+    manifest = json.loads(session.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["tool_ids"] == list(selected)
+    assert manifest["manifest_version"] == 2
+    assert len(manifest["lift2_tool_contract_sha256"]) == 64
+    assert len(manifest["lift2_tool_implementation_sha256"]) == 64
+    assert manifest["alignment_reference_name"] == "r1pro-alignment-contract-v1"
+    assert len(manifest["alignment_reference_sha256"]) == 64
+    assert "profile_id" not in manifest
+    assert "transport" not in manifest
+    assert "r1pro_baseline_sha256" not in manifest
+    assert len(manifest["curobo_config_sha256"]) == 64
+    assert set(manifest["service_models"]) == {"sam3", "molmo"}
+
+    function = session.bound_tools.functions()["move_hand"]
+    session.close()
+    assert planner.destroyed
+    assert supervisor.stopped
+    try:
+        function((np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])))
+    except ToolContextExpiredError:
+        pass
+    else:
+        raise AssertionError("closed tool pool accepted a motion call")
+
+
+def test_session_begin_episode_preserves_bound_function_identity(tmp_path):
+    session = Lift2ToolSession.create(
+        _Backend(),
+        ("lift2.get_env_observation@1",),
+        output_dir=tmp_path,
+        supervisor_factory=_Supervisor,
+    )
+    function = session.bound_tools.functions()["get_env_observation"]
+    session.mark_terminated()
+    session.begin_episode()
+    assert session.bound_tools.functions()["get_env_observation"] is function
+    session.close()

@@ -1,0 +1,17 @@
+planner:
+  batch_size: 3
+  max_planning_attempts: 100
+  max_attempts_per_batch: 34
+  timeout_s: 60.0
+  num_ik_seeds: 128
+  num_trajopt_seeds: 4
+  trajopt_steps: 32
+  graph_enabled: false
+  self_collision_check: true
+  optimizer_collision_activation_distance: 0.02
+  finetune_attempts: 1
+  max_interpolation_distance: 0.01
+collision_world:
+  policy: robot_self_only
+  attachment_scale: 0.8
+  attachment_spheres_per_tcp: 16

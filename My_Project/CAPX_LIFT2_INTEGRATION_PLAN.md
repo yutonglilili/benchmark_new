@@ -1,882 +1,408 @@
-# CaP-X 原生 Lift2 集成与 RoboLab/IsaacSim 评测改造方案
+# Lift2 Tool Pool 独立化与 Agent/Benchmark 解耦实施方案
 
-## 1. 文档目标
+## 1. 最终目标
 
-本方案的目标是把 ARX Lift2 作为 CaP-X 中与 Franka、R1Pro 并列的原生机器人接入，而不是继续把 Lift2 伪装成 Franka，或仅在一个外部 `bridge.py` 中覆盖 CaP-X 的已有机器人实现。
+本项目中的机器人身份、工具身份、运行时和资产归属统一为 **Lift2**。R1Pro 只作为公开工具行为的对齐基准，不作为命名空间、父类、实现来源、运行时依赖或资产来源。
 
-改造完成后应形成两条边界清晰的链路：
+最终链路固定为：
 
 ```text
-CaP-X 原生机器人链路
+RoboLab task / benchmark
+  -> task.agent_tools（Lift2 canonical tool IDs）
+  -> 项目 Tool Registry
+  -> 项目 Tool Session
+  -> 项目 Lift2 capabilities
+  -> 项目 Lift2 runtime / services / CuRobo
+  -> RoboLab / IsaacSim 中的 ARX Lift2
+```
 
+Agent 只从边界外接入：
+
+```text
+任意 Agent 框架
+  -> 该框架的薄适配层
+  -> 同一个 BoundToolPool
+```
+
+合格状态必须同时满足：
+
+1. 删除整个 `/home/sim/benchmark_lyt/My_Project/policies/` 后，项目 Tool Registry、Tool Session、Lift2 runtime、SAM3、Contact-GraspNet、Molmo、CuRobo 和本次范围内的 24 个工具仍可导入、创建和调用。
+2. 用户可以编写一个只导入 `robolab` 的普通 Python 脚本，启动 Lift2 环境，取得工具函数，传入参数并得到正常结果，也可以自行组合多个工具完成任务。
+3. CaP-X、其他代码生成 Agent、function-calling Agent 或未来 Agent 只能通过适配层使用同一组项目工具；适配层不得重新实现机器人、感知、抓取、运动规划或结果后处理。
+4. 与 R1Pro 同名的工具严格对齐其函数签名、默认值、输入和输出、坐标系、四元数顺序、失败语义、副作用和执行流程；Lift2 关节数量、TCP、夹爪、joint4 等硬件差异保留并显式记录。
+5. `navigate_to_pose` 不进入本次 Tool Registry，不实现、不注册、不测试其行为，也不作为本次完成条件。
+
+## 2. 不可违反的边界
+
+### 2.1 Lift2 是唯一运行时身份
+
+所有 canonical ID 使用：
+
+```text
+lift2.<public_name>@1
+```
+
+禁止出现：
+
+```text
+r1pro.<public_name>@1
+R1ProToolPoolApi
+R1ProControlApi 的继承或运行时调用
+policies/cap-x/... 的运行时文件读取
+```
+
+R1Pro 字样只允许出现在：
+
+- API 对齐报告和设计说明；
+- conformance metadata；
+- 对齐测试名称和断言说明；
+- 解释某项 Lift2 硬件差异的注释。
+
+### 2.2 项目拥有全部工具行为
+
+以下模块由项目拥有，且不得导入 `capx` 或 `policies.*`：
+
+```text
+robolab/agent_tools/              工具合同、注册表、绑定、直接调用接口
+robolab/core/capabilities/        所有工具行为编排
+robolab/core/runtime/             Lift2/IsaacSim 状态和动作实现
+robolab/core/motion/              Lift2 FK/IK、坐标转换、CuRobo、轨迹执行
+robolab/services/                 感知服务 supervisor、client、server
+configs/agent_tools/              服务与 planner 配置
+assets/robots/ARX-lift2/          Lift2 URDF、碰撞球和 CuRobo 配置
+third_party/contact_graspnet_pytorch/  项目可独立解析的第三方依赖和权重
+```
+
+适配层只可以：
+
+- 获取项目创建好的 `BoundToolPool`；
+- 把 `functions()`、`specs` 或 manifest 转换成 Agent 框架需要的表示；
+- 把 Agent 的调用转发给 `BoundToolPool.invoke()`；
+- 转换传输层可序列化格式，但不得改变 API 的公开语义。
+
+### 2.3 Benchmark 不认识 Agent
+
+任务文件只声明 `agent_tools`，不得声明 `capx_apis` 或任何 Agent 专属 profile。Benchmark 根据 task allowlist 绑定工具，不根据 Agent 名称裁剪、替换或降级工具。
+
+Agent 的“是否支持这些工具”检查在适配层连接时进行。Agent 不支持任务要求的工具时必须 fail closed，不能静默取交集。
+
+## 3. 最终 Tool Pool 范围
+
+本次保留并对齐的 Lift2 tools 为：
+
+```text
+lift2.get_env_observation@1
+lift2.segment_sam3_text_prompt@1
+lift2.segment_sam3_point_prompt@1
+lift2.point_prompt_molmo@1
+lift2.get_navigation_pose@1
+lift2.get_sam3_mask@1
+lift2.get_object_pose@1
+lift2.sample_grasp_pose@1
+lift2.grasp_object@1
+lift2.get_current_joint_positions@1
+lift2.get_current_eef_pose@1
+lift2.get_robot_relative_eef_pose@1
+lift2.solve_ik@1
+lift2.move_to_joint_positions@1
+lift2.move_hand@1
+lift2.lift_arm@1
+lift2.open_gripper@1
+lift2.close_gripper@1
+lift2.check_object_in_hand@1
+lift2.get_robot_position@1
+lift2.find_object_base_rotate@1
+lift2.save_current_observation@1
+lift2.write_video@1
+lift2.move_lift@1
+```
+
+说明：
+
+- 公共 Python 函数名保持 R1Pro 同名 API，不加 `lift2_` 前缀；Lift2 身份由 canonical ID、runtime 和 adapter 名称表达。
+- `move_lift` 是 Lift2 的真实 joint4 能力，标记为 Lift2 extension，不伪装成 R1Pro torso API。
+- `get_navigation_pose`、`get_robot_position` 和 `find_object_base_rotate` 是当前已进入 Tool Pool 的空间查询/旋转搜索能力，继续按已有 R1Pro 合同对齐。
+- `navigate_to_pose` 明确不在上述列表中。任何旧实现即使仍在 runtime 内部，也不得被 Registry、任务或 Agent 适配层暴露。
+
+## 4. R1Pro 功能合同与 Lift2 硬件差异
+
+每个同名工具都以 `CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md` 中冻结的合同为准，检查以下维度：
+
+```text
+public_name
+inspect.signature 和参数默认值
+输入 dtype / shape / frame / quaternion order
+返回 dtype / shape / tuple 结构
+无检测、不可达、超时和执行失败语义
+机器人动作、debug 图片和视频等副作用
+服务依赖、超时和 episode 生命周期
+```
+
+允许保留的 Lift2 硬件差异只有：
+
+- 完整关节状态为固定顺序的 20D，而不是 R1Pro 28D；
+- `arm=0/1` 分别对应 Lift2 左右 6DoF arm；
+- TCP 为 `left_gripper_center` / `right_gripper_center`；
+- Lift2 双臂共享真实 joint4，`move_lift` 单独控制；
+- Lift2 两指接触用于实现 held-object 状态；
+- Contact-GraspNet 到 Lift2 TCP 使用 Lift2 实际几何补偿；
+- R1Pro torso reset 在 Lift2 抓取流程中不存在，不能做 no-op 假接口。
+
+四元数合同保持现有对齐结论：
+
+- `move_hand`、`get_current_eef_pose`、`get_robot_relative_eef_pose`、`get_robot_position`、`sample_grasp_pose` 和 `grasp_object` 使用 XYZW；
+- `solve_ik` 输入 WXYZ；
+- `get_object_pose` 的物体 OBB quaternion 使用 WXYZ。
+
+## 5. CuRobo 最终口径
+
+R1Pro 源码中的公开 `move_hand` 使用一个 `StarterSemanticActionPrimitives` 控制器，通过 `overwrite_arm(arm)` 选择手臂，再调用 `_move_hand`。公开调用显式传入：
+
+```text
+ignore_all_obstacles=True
+skip_obstacle_update=True
+```
+
+因此其工具语义是：忽略外界场景物体，保留机器人模型、自碰撞、关节限制和轨迹优化；不是为左右臂各维护一个由 CaP-X 显式管理的 MotionGen，也不是动态加载场景碰撞物。
+
+Lift2 最终保持一个统一、串行化的 `Lift2ArmMotionPlanner`：
+
+```text
+active cspace = joint4 + left 6DoF + right 6DoF
+tool frames   = left_gripper_center + right_gripper_center
+```
+
+调用 `arm=0/1` 时只约束目标手的 terminal pose，另一只手保持当前状态并参与全身自碰撞。这样实现 R1Pro 的单手调用语义，同时符合 Lift2 两臂共享平台、两臂可能互撞的实际硬件。
+
+规划配置调整为：
+
+- 保留 Lift2 全机碰撞球、自碰撞、关节限位、32-step TrajOpt、100 次上限和 60 秒 timeout；
+- 保留左右抓持物 attachment，使被抓物参与机器人自身/双臂碰撞状态；
+- 不从 Isaac 场景构建桌子、墙、物体等动态 collision world；
+- 把当前 `floor_only` 改成与 R1Pro 公开行为一致的 `robot_self_only`，避免隐藏的额外外界避障语义；
+- CuRobo 只替换 `move_hand`，不得改变 `solve_ik`、`move_to_joint_positions`、`grasp_object`、`lift_arm` 的既有执行流程。
+
+## 6. 需要实施的代码修改
+
+### 6.1 修正所有 Lift2 身份
+
+修改 `robolab/agent_tools/tools/*.py`、任务 allowlist、profile 和测试，将全部 `r1pro.*@1` 改为 `lift2.*@1`。不提供旧 `r1pro.*` alias，避免继续保留错误身份。
+
+将 CaP-X 适配器 `R1ProToolPoolApi` 重命名为 `Lift2ToolPoolApi`，同步修改注册名、YAML、launcher、export 和测试。不保留 R1Pro 类名 alias。
+
+项目代码中的摘要、错误信息和普通运行时注释改为 Lift2/Tool Pool 语言。R1Pro 只留在明确的 conformance 说明中。
+
+### 6.2 把 Tool Session 从评测/Agent 语义中抽出
+
+将 session 生命周期整理为项目级 Lift2 Tool Session，职责固定为：
+
+- 根据 task 的精确 tool ID allowlist 从项目 Registry 取定义；
+- 计算所需服务和 capability；
+- 启动项目服务；
+- 创建 Lift2 runtime facade、CuRobo planner 和 capabilities；
+- 绑定 `BoundToolPool`；
+- 管理 episode、termination、close 和 manifest。
+
+核心 session 不再要求 CaP-X profile，也不读取 Agent 名称。Agent profile 的支持范围检查移动到适配层连接处。
+
+提供项目级公共创建入口，例如：
+
+```python
+session = create_lift2_tool_session(
+    backend=runtime,
+    tool_ids=task.agent_tools,
+    output_dir=output_dir,
+)
+session.begin_episode()
+tools = session.bound_tools.functions()
+```
+
+`BoundToolPool` 继续提供两种稳定调用方式：
+
+```python
+tools["get_env_observation"]()
+pool.invoke("lift2.move_hand@1", {"target_pose": target, "arm": 0})
+```
+
+### 6.3 建立稳定的 Agent Adapter 边界
+
+在项目侧固定只读边界：
+
+- `BoundToolPool.functions()`：Python callable Agent；
+- `BoundToolPool.specs` / manifest：function-calling、MCP 或其他 schema Agent；
+- `BoundToolPool.invoke()`：统一 ID + arguments dispatch；
+- episode 已结束、工具未授权、参数错误时统一 fail closed。
+
+CaP-X 适配层只继承 CaP-X `ApiBase`，从 env 获取项目 session，再原样暴露 callables 和项目生成的文档。CaP-X 的 Lift2 low-level 只负责适配其 `BaseEnv` 生命周期到项目 runtime/session。
+
+未来任意 Agent 只需实现同样的薄转换，不修改 task、Registry、capabilities、runtime、service 或 CuRobo。
+
+### 6.4 删除项目对 `policies/` 的运行时依赖
+
+`robolab/eval/tool_session.py` 当前会 hash：
+
+```text
+policies/cap-x/capx/integrations/r1pro/control.py
+```
+
+该读取必须删除。manifest 改为记录：
+
+```text
+lift2_tool_contract_sha256
+lift2_tool_implementation_sha256
+alignment_reference_name
+alignment_reference_sha256
+curobo_config_sha256
+service_models
+```
+
+其中合同和实现 hash 只覆盖项目文件；R1Pro 对齐只 hash 项目内冻结的对齐报告或合同 fixture，不能读取 R1Pro 源码。
+
+Contact-GraspNet 从：
+
+```text
+policies/cap-x/capx/third_party/contact_graspnet_pytorch
+```
+
+迁移到：
+
+```text
+third_party/contact_graspnet_pytorch
+```
+
+同时迁移 checkpoint、保留 upstream license/NOTICE、更新 `services.yaml` 和 server NOTICE。禁止 symlink 回 `policies/`，也不保留两份会独立漂移的副本。
+
+### 6.5 修正项目直接运行入口
+
+新增一个只依赖项目模块的示例/验收脚本，完成：
+
+1. 启动 IsaacSim `AppLauncher`；
+2. 加载 Lift2 task 并注册 RoboLab env；
+3. 创建 `IsaacLift2Runtime`；
+4. 从 task 的 `agent_tools` 创建项目 Tool Session；
+5. reset/begin episode；
+6. 通过 Python functions 直接调用观察、感知、状态、运动、夹爪和 artifact tools；
+7. 展示由用户代码组合 `get_env_observation -> segment -> sample_grasp_pose -> move_hand`；
+8. 正确关闭 session、runtime、服务和 simulation app。
+
+脚本不得导入 `policies`、`capx` 或 Agent profile。其作用不是实现另一套工具，而是证明项目 Tool Pool 本身就是可用 SDK。
+
+### 6.6 收紧 CaP-X 为纯消费者
+
+CaP-X 路径只保留：
+
+```text
 Lift2BehaviorCodeEnv
-  -> Lift2ControlApi
-  -> Lift2LowLevelEnv 接口
+Lift2ToolPoolApi（传输适配）
+RoboLabLift2LowLevel（BaseEnv 生命周期适配）
+evaluate_lift2.py（Agent launcher）
 ```
 
-```text
-本项目实际评测链路
+需要修正 Lift2 prompt 的 quaternion 文案，不能再宣称所有 Cartesian API 都使用 WXYZ。CaP-X 删除后项目不受影响；CaP-X 存在时也只能消费项目生成的 tools 和合同。
 
-CaP-X agent / trial / ensemble / multi-turn 逻辑
-  -> Lift2BehaviorCodeEnv
-  -> Lift2ControlApi
-  -> RoboLabLift2LowLevel
-  -> RoboLab ManagerBasedRLEnv
-  -> IsaacSim 中的 ARX Lift2 与用户任务
-```
+## 7. 分阶段实施与阶段检查
 
-其中：
+### 阶段 A：身份和静态合同
 
-- CaP-X 的 agent、代码生成、trial、ensemble、视觉反馈和任务完成判断架构保持原样。
-- agent 明确知道自己控制的是 ARX Lift2 移动双臂机器人。
-- agent 通过 Lift2 原生 tools 控制左右机械臂、左右夹爪和移动底盘。
-- `joint4` 初期由任务固定，不向 agent 开放，不参与 IK。
-- RoboLab/IsaacSim 仍然负责场景、物理、传感器、reward、termination 和 task success。
-- bridge 只保留 CaP-X low-level 与 RoboLab action/observation 之间的薄适配，不再承载 Franka 兼容层。
+改动：canonical IDs、task allowlist、`Lift2ToolPoolApi`、配置、exports、测试和文档。
 
-## 2. 当前问题
+检查：
 
-当前 Lift2 接入方式不是一套独立的 CaP-X 机器人 integration：
+- Registry 中不存在任何 `r1pro.*` ID；
+- Python symbol 中不存在 `R1ProToolPoolApi`；
+- 24 个工具 ID 唯一，public name 唯一；
+- 所有同名 API 的 signature/default 与冻结合同完全一致；
+- `navigate_to_pose` 不在 Registry 和 task allowlist。
 
-```text
-CodeExecutionEnvBase
-  -> FrankaControlApiReducedSkillLibrary
-  -> 运行时覆盖为 Lift2FrankaControlApiReducedSkillLibrary
-  -> RoboLabLift2Env
-```
+### 阶段 B：Session 与 Adapter 边界
 
-主要问题如下：
+改动：项目 session 去 Agent profile 化；提供项目公共 factory；CaP-X 和 plain-Python adapter 连接同一 pool。
 
-1. YAML 仍然声明 `FrankaControlApiReducedSkillLibrary`，机器人身份与实际硬件不一致。
-2. `register_lift2_capx_api()` 运行时覆盖已有 Franka API 名称，影响范围是整个 Python 进程。
-3. Lift2 API 继承 Franka 单臂技能库，继承了 Panda 的单臂、7DoF、TCP 和姿态假设。
-4. 当前 IK 把 `joint4 + left_joint11...left_joint16` 拼成假的 7DoF 手臂，导致升降平台被机械臂 IK 改动。
-5. 当前只支持左臂，右臂和右夹爪没有成为 agent 可选择的等价资源。
-6. Panda PyRoKi server 仍以 `panda_description/panda_hand` 启动，与 Lift2 运动学不一致。
-7. 抓取坐标转换、IK、相机外参、RoboLab action 写入和调试逻辑都集中在一个文件中，职责混杂。
-8. 继承接口中的 `world`、Franka base 和 Lift2 `base_link` 含义不一致，容易产生抓取与放置姿态错误。
-9. 隐藏的姿态重试或兼容字段会改变 agent 请求的真实语义，使问题难以定位和复现。
+检查：
 
-本次改造不在现有 Franka 继承层上继续打补丁，而是建立独立的 Lift2 机器人路径。
+- benchmark/session 创建过程不导入任何 Agent；
+- CaP-X adapter 与 plain Python 对同一个 pool 暴露相同函数、签名和结果；
+- unsupported、unknown、not-bound、episode closed 和 terminated motion 均 fail closed；
+- Agent adapter 源码中没有机器人、感知和 planner 实现。
 
-## 3. 总体设计原则
+### 阶段 C：资产和运行时独立
 
-### 3.1 Lift2 与 R1Pro、Franka 并列
+改动：manifest 溯源、Contact-GraspNet 迁移、配置路径、runtime 文案和 import 边界。
 
-在 CaP-X 注册表中新增独立名称：
+检查：
 
-```text
-Lift2ControlApi
-lift2_robolab_low_level
-lift2_behavior_code_env
-```
+- `robolab/`、`configs/` 和项目直接运行入口无 `policies/` runtime 路径；
+- 所有 project service server 不导入 `capx`；
+- Contact-GraspNet health、真实 checkpoint 加载和一次推理通过；
+- manifest 只 hash 项目拥有的合同、实现、配置和资产信息。
 
-不得覆盖或复用以下注册名称：
+### 阶段 D：功能逐项对齐
 
-```text
-FrankaControlApiReducedSkillLibrary
-R1ProControlApi
-r1pro_b1k_low_level
-```
+改动：按 23 个 R1Pro 同名工具逐项核对，保留 `move_lift` extension；修正任何残余的 shape、frame、failure 或 side-effect 漂移。
 
-### 3.2 仿照 R1Pro 的架构，不继承 R1Pro 的硬件实现
+检查：
 
-Lift2 是移动双臂机器人，因此公开工具的组织方式以 R1Pro 为参考：同一个工具通过 `arm=0/1` 选择左右臂，并提供移动底盘工具。
+- observation 的 dtype/shape/Inf 处理；
+- SAM3/Molmo 返回和 debug 副作用；
+- OBB/GraspNet fallback/坐标转换；
+- 20D joint 保持规则和 base 修改拒绝；
+- XYZW/WXYZ 边界；
+- 双指真实接触 held-object；
+- grasp 纠偏、settle、lift 流程；
+- 双图保存和四路视频输出。
 
-但是不得直接继承 `R1ProControlApi`。R1Pro 的 torso、关节索引、7DoF 双臂、OmniGibson controller 和 PyRoKi 模型均不适用于 Lift2。Lift2 应独立实现相同功能语义下的运动学和低层控制。
+### 阶段 E：CuRobo 对齐
 
-### 3.3 工具语义保持稳定
+改动：统一 planner、全身自碰撞、另一臂保持、动态 gripper lock、held-object attachment、`robot_self_only` world policy。
 
-CaP-X agent 调用的工具应表达机器人能力，不表达 IsaacSim action tensor 的布局。示例：
+检查：
 
-```python
-solve_ik(position, quaternion_wxyz, arm=0)
-move_hand(target_pose, arm=0)
-open_gripper(arm=0)
-close_gripper(arm=0)
-navigate_to_pose([world_x, world_y, world_yaw])
-```
+- 左右臂分别规划并执行；
+- 另一臂保持且参与碰撞；
+- 双臂互碰目标规划失败；
+- 关节限位、轨迹连续性和 32-step/attempt/timeout 合同；
+- 左右手各自抓持物 planning；
+- 不加载桌面、墙体和任务物体 collision world；
+- `solve_ik` 等其他工具行为不因 CuRobo 改造而变化。
 
-bridge 负责把这些语义映射到 RoboLab。不得要求 agent 知道 action term slice、Isaac joint index、USD prim path 或相机 Fabric 缓存行为。
+### 阶段 F：删除 `policies/` 的独立性验收
 
-### 3.4 不增加兼容兜底
+不直接删除用户目录，而是在隔离副本或阻断 import/path 的测试环境中验证：
 
-不得保留或新增以下行为：
+- `policies` 和 `capx` import 被显式禁止；
+- 项目 Registry 可列出全部 24 个 tools；
+- 项目 session 可按 task allowlist 创建；
+- plain Python adapter 可取得函数并调用 fake runtime 单测；
+- 独立 IsaacSim 脚本可在真实 Lift2 环境调用 tools；
+- SAM3、Contact-GraspNet、Molmo 和 CuRobo 均不访问 `policies/`。
 
-- 用旧单臂键表示左臂。
-- 将无效 `arm` 自动回退到左臂。
-- 将错误长度的关节数组静默截断或补齐。
-- IK 失败后偷偷交换夹爪手指轴再次求解。
-- 放置姿态不可达时自动复用抓取 quaternion。
-- 将 R1Pro torso 工具做成 no-op。
-- 将 torso 工具暗中映射到 `joint4`。
-- 同时接受 WXYZ 和 XYZW 并依靠猜测判断顺序。
-- 同时接受 world/base 两种坐标但不要求调用方明确区分。
+通过后，再运行 CaP-X 回归，证明 Agent 适配仍可用，但其存在与否不影响项目 Tool Pool。
 
-接口不满足契约时应抛出带具体上下文的错误。
+## 8. 最终测试矩阵
 
-## 4. 目标目录与模块划分
+必须同时通过：
 
-建议新增或调整为以下结构：
+1. 静态边界测试：AST/import/path 扫描、canonical ID、symbol、manifest 字段。
+2. 合同测试：全部工具 signature/default/schema/返回/异常/副作用。
+3. Adapter 对等测试：CaP-X 与 plain Python 使用同一 pool。
+4. 服务测试：supervisor、health、client/server protocol、模型 revision 和真实推理 smoke。
+5. Motion 单测：Lift2 model、frames、trajectory executor、CuRobo 配置和碰撞状态。
+6. GPU planner smoke：左右臂、5 mm 目标、双臂自碰撞、attachment、gripper lock。
+7. IsaacSim 集成 smoke：真实 reset、观察、状态、机械臂、夹爪、抓取和 artifact。
+8. `policies/` 不可见的独立运行 smoke。
+9. 原有 RoboLab baseline 回归，确保 benchmark、task success 和非 Agent 评测路径未被破坏。
+10. `py_compile`、完整 pytest、`git diff --check`。
 
-```text
-policies/cap-x/capx/
-├── integrations/
-│   └── lift2/
-│       ├── __init__.py
-│       ├── control.py
-│       ├── kinematics.py
-│       ├── frames.py
-│       └── perception.py          # 仅在确有 Lift2 特有封装时创建
-├── envs/
-│   ├── simulators/
-│   │   └── lift2_robolab.py
-│   └── tasks/
-│       └── lift2/
-│           ├── __init__.py
-│           └── lift2_behavior.py
-└── env_configs/
-    └── lift2/
-        └── lift2_robolab.yaml
+## 9. 完成标准
 
-policies/capx_family/
-├── evaluate_lift2.py
-├── lift2_capx.yaml                # 可迁移或保留为项目级评测配置
-├── bridge.py                      # 缩减，最终可改名为 backend.py
-├── grasp_debug.py
-└── ...
-```
+只有以下结果全部成立才算完成：
 
-模块职责如下。
-
-### 4.1 `integrations/lift2/control.py`
-
-实现 `Lift2ControlApi(ApiBase)`，负责：
-
-- 定义 agent 可见的公开 tools。
-- 编写完整 docstring，明确坐标系、单位、quaternion 顺序、数组 shape 和 `arm` 含义。
-- 组合 SAM3、Contact-GraspNet 等 CaP-X 原生视觉能力。
-- 调用 low-level 的明确机器人能力接口。
-- 实现 grasp、pregrasp、place 等高层工具的统一 TCP 语义。
-
-不负责：
-
-- 创建 IsaacSim。
-- 解析 RoboLab action term slice。
-- 直接读写 Isaac tensor。
-- 使用 Franka/R1Pro 关节索引。
-
-### 4.2 `integrations/lift2/kinematics.py`
-
-实现纯 Lift2 URDF 运动学：
-
-- 左臂链：`left_joint11...left_joint16 -> left_gripper_center`。
-- 右臂链：`right_joint21...right_joint26 -> right_gripper_center`。
-- `joint4` 是固定的已知 FK 参数。
-- 左右臂 IK 各自只优化 6 个关节。
-- FK/IK 以 `base_link` 为计算基准。
-- 提供数值残差和关节限位检查。
-- 不依赖 IsaacSim，可以在普通单元测试进程中运行。
-
-建议提供明确接口：
-
-```python
-forward_arm(arm: int, q_arm: np.ndarray, q4: float) -> np.ndarray
-
-solve_arm_ik(
-    arm: int,
-    target_pose_base: np.ndarray,
-    initial_q_arm: np.ndarray,
-    q4: float,
-) -> np.ndarray
-```
-
-`target_pose_base` 使用 `T_B_E`，返回值严格为 `(6,)`。
-
-### 4.3 `integrations/lift2/frames.py`
-
-集中定义并测试：
-
-- `T_W_B`：Lift2 `base_link` 到 Isaac world。
-- `T_B_C`：相机 ROS optical frame 到 `base_link`。
-- `T_C_G`：Contact-GraspNet grasp 到相机。
-- `T_E_G` 或固定 `T_G_E`：GraspNet 夹爪定义与 Lift2 TCP 的唯一静态转换。
-- `T_B_E`：Lift2 TCP 到 `base_link`。
-- WXYZ 与 SciPy XYZW 的显式转换函数。
-
-所有矩阵遵循：
-
-```text
-T_X_Y 把 Y 坐标系中的点或姿态转换到 X 坐标系
-p_X = T_X_Y * p_Y
-```
-
-抓取和放置最终都必须产生同一种 Lift2 TCP 目标 `T_W_E`。TCP 轴转换只能发生一次，且不得藏在 IK 中。
-
-### 4.4 `envs/simulators/lift2_robolab.py`
-
-实现 `RoboLabLift2LowLevel(BaseEnv)`，作为 CaP-X 与 RoboLab 的薄适配器，负责：
-
-- 通过已启动的 IsaacSim 创建单环境 RoboLab task。
-- `reset/step/get_observation/compute_reward/task_completed/close`。
-- 从 RoboLab 读取 RGB、depth、intrinsics、机器人状态和 task 状态。
-- 提供实时的底盘、相机、左右 TCP、关节和夹爪状态。
-- 将底盘、双臂和双夹爪命令写入正确 action terms。
-- 维护视频和必要的评测 artifact。
-- 将 task 配置的 `joint4` 初值保存为 episode lift target，并在每个仿真 step 持续保持。
-
-低层接口应面向 `Lift2ControlApi`，例如：
-
-```python
-get_camera_observation(camera_name)
-get_base_pose_world()
-get_joint4_position()
-get_arm_joint_positions(arm)
-get_tcp_pose_world(arm)
-command_dual_arm_joints(q12)
-command_gripper(arm, opening)
-command_base_velocity(vx, vy, wz)
-step_control(action, steps)
-```
-
-不应返回 Franka 单臂兼容 observation key。
-
-### 4.5 `envs/tasks/lift2/lift2_behavior.py`
-
-新增 `Lift2BehaviorCodeEnv(CodeExecutionEnvBase)`，prompt 至少明确：
-
-```text
-Robot: ARX Lift2 mobile dual-arm robot
-arm=0: left arm
-arm=1: right arm
-Left TCP: left_gripper_center
-Right TCP: right_gripper_center
-Quaternion: WXYZ
-joint4: fixed by the task and not agent-controllable
-```
-
-任务目标仍来自 RoboLab task 的 instruction。CodeExecutionEnv 不实现机器人控制，只负责组装任务 prompt 和 `Lift2ControlApi` 文档。
-
-## 5. Lift2 公开 API 契约
-
-### 5.1 第一阶段公开工具
-
-建议以 R1Pro 的移动双臂工具风格为基线，实现以下 Lift2 API：
-
-```text
-get_env_observation
-segment_sam3_text_prompt
-segment_sam3_point_prompt
-point_prompt_molmo
-get_sam3_mask
-get_object_pose
-sample_grasp_pose
-grasp_object
-find_object_base_rotate
-get_navigation_pose
-
-get_robot_position
-navigate_to_pose
-
-get_current_joint_positions
-get_current_eef_pose
-get_robot_relative_eef_pose
-solve_ik
-move_to_joint_positions
-move_hand
-lift_arm
-
-open_gripper
-close_gripper
-check_object_in_hand
-
-save_current_observation
-write_video
-```
-
-如果当前 apple/plate 任务不需要某个视觉搜索工具，可以晚于核心工具实现，但不得用假实现占位。
-
-其中 `find_object_base_rotate()` 必须通过移动底盘的真实旋转控制搜索目标；`get_navigation_pose()` 必须返回世界系导航目标。两者不得通过直接改写 root pose 或伪造相机观测实现。
-
-### 5.2 `arm` 参数
-
-统一定义：
-
-```text
-arm=0 -> 左臂 -> left_joint11...left_joint16 -> left_gripper_center
-arm=1 -> 右臂 -> right_joint21...right_joint26 -> right_gripper_center
-```
-
-只接受整数 `0` 或 `1`。其他值直接报错。
-
-### 5.3 双臂关节向量
-
-`get_current_joint_positions()` 和 `solve_ik()` 使用严格 12 维双臂向量：
-
-```text
-[
-  left_joint11, left_joint12, left_joint13,
-  left_joint14, left_joint15, left_joint16,
-  right_joint21, right_joint22, right_joint23,
-  right_joint24, right_joint25, right_joint26,
-]
-```
-
-具体语义：
-
-```python
-q12 = solve_ik(target_position, target_quaternion, arm=0)
-```
-
-返回当前完整 12 维双臂目标，只更新左臂六个值，右臂六个值保持当前实测状态。
-
-```python
-q12 = solve_ik(target_position, target_quaternion, arm=1)
-```
-
-只更新右臂六个值，左臂保持当前实测状态。
-
-```python
-move_to_joint_positions(q12)
-```
-
-执行完整双臂目标。
-
-向量中明确排除：
-
-- `joint4`。
-- 底盘三个轮关节或 base velocity。
-- 左右夹爪关节。
-
-### 5.4 暂不公开的工具
-
-初期不公开：
-
-```text
-reset_torso
-find_object_torso_rotate
-任何 joint4 setter
-任何直接 Isaac action setter
-```
-
-不提供 no-op 或别名。后续如果决定开放升降平台，应单独设计 Lift2 原生 lift tool，并重新定义 agent 权限和碰撞约束。
-
-## 6. 坐标系与姿态契约
-
-### 6.1 public tool 使用世界系
-
-Lift2 是移动机器人。为了使拍照、导航、抓取和放置期间的目标在场景中保持稳定，以下公开目标统一使用 Isaac world frame：
-
-```text
-get_current_eef_pose(arm)       -> T_W_E
-sample_grasp_pose(...)          -> T_W_E grasp/pregrasp targets
-solve_ik(position, quaternion)  -> 输入 T_W_E
-move_hand(target_pose, arm)     -> 输入 T_W_E
-navigate_to_pose([x, y, yaw])   -> world SE(2)
-```
-
-这与 R1Pro 的移动机器人工作流一致。agent 可以规划一个世界中的物体目标，即使底盘在执行前后发生移动，目标仍然指向场景中的同一位置。
-
-### 6.2 IK 只在当前 `base_link` 下求解
-
-world frame 只作为移动任务的公共场景锚点。真正进入上肢 IK 前必须转换：
-
-```text
-T_B_E_target = inverse(T_W_B_current) * T_W_E_target
-```
-
-然后使用当前固定 `q4` 求解：
-
-```text
-FK_B_E(q4_fixed, q_arm) = T_B_E_target
-```
-
-因此：
-
-- 底盘移动改变 `T_W_B_current`。
-- 同一个 `T_W_E_target` 会得到新的 `T_B_E_target`。
-- IK 变量始终只有所选机械臂六个关节。
-- 不把 world 坐标直接传给 URDF base-frame FK/IK。
-
-### 6.3 相机外参
-
-机器人挂载相机必须使用实时运动链计算：
-
-```text
-实时 articulation joint state
-  -> URDF FK 得到相机父 link 的 T_B_parent
-  -> 相机固定 mount offset
-  -> T_B_C
-  -> T_W_C = T_W_B * T_B_C
-```
-
-不得依赖可能过期的 `sensor.data.pos_w/quat_w_ros` 来表示随 articulation 运动的相机。
-
-固定场景相机可以读取 world pose，但必须明确其 frame 和时间点。
-
-### 6.4 GraspNet 与 Lift2 TCP
-
-Contact-GraspNet 输出先保持为相机坐标中的 grasp frame：
-
-```text
-T_C_G
-```
-
-通过唯一、固定且有测试的工具轴转换得到 Lift2 TCP：
-
-```text
-T_W_E = T_W_C * T_C_G * T_G_E
-```
-
-规则：
-
-- `T_G_E` 在 `frames.py` 中只定义一次。
-- `solve_ik()` 直接消费标准 Lift2 TCP，不再做夹爪轴转换。
-- place pose 与 grasp pose 使用同一个 Lift2 TCP 约定。
-- 不允许在 IK 内尝试 `finger-swapped` quaternion。
-- quaternion 公开顺序固定为 WXYZ。
-- 所有规范化和顺序转换都使用显式函数。
-
-## 7. `joint4` 固定策略
-
-当前任务配置示例：
-
-```python
-initial_joint_positions={"joint4": 0.45}
-```
-
-每个 episode reset 后，low-level 必须：
-
-1. 从任务/robot profile 读取 `joint4` 的初始目标，而不是在 bridge 中写死 `0.45`。
-2. 保存为 `episode_lift_target`。
-3. 所有 hold、arm、gripper 和 base action 都持续向 lift action term 写入该目标。
-4. FK/IK 使用当前实测 `joint4`，因为驱动误差可能使实测值与目标有微小差异。
-5. 如果实测值与 target 超过明确容差，应报告控制错误，不允许 IK 通过改变 `joint4` 补偿。
-
-严格禁止：
-
-- `joint4` 出现在 12D 双臂关节向量中。
-- `joint4` 出现在任一 arm IK 优化变量中。
-- `solve_ik()` 返回 `joint4`。
-- `move_to_joint_positions()` 接收 `joint4`。
-- agent 通过 torso/lift 工具改变 `joint4`。
-
-## 8. RoboLab action space 改造
-
-当前 `joint_position` 路由包含 lift、左右臂和左右夹爪，但移动路由在该模式下选择了不含 base 的 `Lift2JointPositionActionCfg`。为了支持 R1Pro 风格的移动双臂能力，应新增专用配置，避免改变其他任务已使用的 action schema。
-
-建议新增：
-
-```python
-class Lift2MobileDualArmJointPositionActionCfg:
-    base_xyyaw
-    lift
-    left_arm
-    left_gripper
-    right_arm
-    right_gripper
-```
-
-对应 schema：
-
-```text
-robot_name = "arx_lift2"
-mode = "joint_position"
-arms = ("left", "right")
-default_arm = "left"
-has_base = True
-terms = {
-  "base": "base_xyyaw",
-  "lift": "lift",
-  "left_arm": "left_arm",
-  "left_gripper": "left_gripper",
-  "right_arm": "right_arm",
-  "right_gripper": "right_gripper",
-}
-```
-
-修改移动 Lift2 route，使 `action_mode == "joint_position"` 时选择这套专用 action config/schema。固定式 Lift2 route 和其他机器人不受影响。
-
-### 8.1 `navigate_to_pose()`
-
-公开输入：
-
-```text
-[world_x, world_y, world_yaw]
-```
-
-低层闭环：
-
-1. 读取当前 `T_W_B`。
-2. 计算 world 平移和 yaw 误差。
-3. 将 world 平移误差旋转到当前 base frame。
-4. 生成局部 `[vx, vy, wz]`。
-5. 对速度和角速度限幅。
-6. 每一步同时保持 `joint4`、双臂和夹爪当前目标。
-7. 达到位置/yaw 容差并稳定若干步后返回。
-8. 超时则抛出包含最终误差的异常。
-
-不得通过直接写 root pose 实现公开导航工具；应使用现有 `Lift2BaseXYYawAction` 的控制通路。
-
-## 9. CaP-X 注册与配置改造
-
-### 9.1 API 注册
-
-在 `capx/integrations/__init__.py` 中增加可选注册：
-
-```python
-try:
-    from .lift2.control import Lift2ControlApi
-    register_api("Lift2ControlApi", lambda env: Lift2ControlApi(env, use_sam3=True))
-except ImportError:
-    print("Lift2 dependencies not installed, skipping Lift2 API")
-```
-
-可选依赖异常只应覆盖明确的缺少依赖情况。不要用宽泛 `except Exception` 吞掉 Lift2 代码自身的实现错误。
-
-### 9.2 low-level 注册
-
-由于 IsaacSim 必须先由 `AppLauncher` 启动，避免在普通 `import capx.envs` 时顶层导入 IsaacLab。可以采用以下二选一方案，优先选择方案 A。
-
-方案 A：YAML 直接延迟实例化：
-
-```yaml
-low_level:
-  _target_: capx.envs.simulators.lift2_robolab.RoboLabLift2LowLevel
-```
-
-`lift2_robolab.py` 的 Isaac 依赖继续放在类构造函数内部，确保 AppLauncher 已运行。
-
-方案 B：启动后显式注册：
-
-```python
-register_env("lift2_robolab_low_level", RoboLabLift2LowLevel)
-```
-
-不得为了注册 Lift2 而破坏不安装 IsaacLab 时的 CaP-X 普通导入。
-
-### 9.3 高层环境和 YAML
-
-新增项目级或 CaP-X 内配置：
-
-```yaml
-env:
-  _target_: capx.envs.tasks.lift2.lift2_behavior.Lift2BehaviorCodeEnv
-  cfg:
-    _target_: capx.envs.tasks.base.CodeExecEnvConfig
-    low_level:
-      _target_: capx.envs.simulators.lift2_robolab.RoboLabLift2LowLevel
-      primary_camera: head_camera
-      left_wrist_camera: left_wrist_camera
-      right_wrist_camera: right_wrist_camera
-    privileged: false
-    apis:
-      - Lift2ControlApi
-    prompt: ${oc.env:CAPX_LIFT2_TASK_PROMPT}
-```
-
-移除 Panda PyRoKi server：
-
-```text
-capx.serving.launch_pyroki_server
-robot: panda_description
-target_link: panda_hand
-```
-
-保留 CaP-X 原生 SAM3 和 Contact-GraspNet server。
-
-## 10. `capx_family` 与 bridge 改造
-
-### 10.1 `evaluate_lift2.py`
-
-保留职责：
-
-- 在导入 Isaac-dependent 模块前解析参数。
-- 启动 `AppLauncher`。
-- 加载用户 `task_file`。
-- 调用 `register_full_scene_envs()` 生成 RoboLab env cfg。
-- 将 env cfg、device、renderer 等 launch context 传给 Lift2 low-level factory。
-- 设置任务 instruction 和统一输出目录。
-- 调用 CaP-X 原生 launcher。
-- 退出时关闭 simulation app。
-
-移除职责：
-
-- `register_lift2_capx_api()`。
-- 覆盖 `FrankaControlApiReducedSkillLibrary`。
-- 构造任何 Franka/Panda 兼容模块。
-
-### 10.2 `bridge.py`
-
-分阶段处理：
-
-第一阶段可以保留文件名，以降低一次性迁移风险，但将内容缩减为 RoboLab low-level backend 和 launch context。
-
-第二阶段将其改名为更准确的：
-
-```text
-policies/capx_family/lift2_backend.py
-```
-
-从 bridge 中迁走：
-
-- `_Lift2Kinematics` -> `capx/integrations/lift2/kinematics.py`。
-- grasp/TCP 旋转 -> `capx/integrations/lift2/frames.py`。
-- `Lift2FrankaControlApiReducedSkillLibrary` -> 删除，由 `Lift2ControlApi` 取代。
-- `register_lift2_capx_api()` -> 删除。
-- PyRoKi stub 和 `sys.modules` 注入 -> 删除。
-- Franka API docstring 拼接 -> 删除。
-- `finger-swapped` IK retry -> 删除。
-
-bridge/backend 最终只保留：
-
-- 延迟创建 RoboLab env。
-- observation/action 映射。
-- reward/termination/video 转发。
-- 实时相机与机器人状态读取。
-- launch context 注入。
-
-### 10.3 observation contract
-
-删除所有单臂兼容键：
-
-```text
-robot_joint_pos
-robot_cartesian_pos
-robot0_joint_pos
-robot1_joint_pos
-robot0_cartesian_pos
-robot1_cartesian_pos
-```
-
-agent 使用公开 tools 获取状态。`get_env_observation()` 保持 R1Pro 风格，只返回视觉 observation；关节、TCP 和底盘状态分别由显式工具返回。
-
-## 11. 感知、抓取和放置流程
-
-目标流程：
-
-```text
-head camera RGB/depth
-  -> SAM3 segmentation
-  -> Contact-GraspNet 得到 T_C_G candidates
-  -> 实时 T_W_C
-  -> 唯一 T_G_E 轴转换
-  -> T_W_E grasp target
-  -> solve_ik(T_W_E, arm)
-  -> 当前 T_W_B 下转换为 T_B_E
-  -> 固定 q4 的所选 6DoF arm IK
-  -> 12D dual-arm target
-  -> RoboLab joint-position action
-```
-
-放置流程必须复用同一个 TCP 契约：
-
-```text
-agent 指定 place T_W_E
-  -> solve_ik()/move_hand()
-  -> T_B_E
-  -> 同一个 Lift2 TCP IK
-```
-
-不得让 grasp 走 GraspNet frame 转换，而 place 直接把 identity quaternion 当成物理夹爪姿态。公开 API docstring 必须让 agent 以 Lift2 TCP quaternion 表达两者。
-
-## 12. 实施阶段
-
-### 阶段 0：冻结契约并保护现有修改
-
-- 检查主仓库与嵌套 `policies/cap-x` 仓库的 dirty worktree。
-- 区分用户已有修改和本次迁移修改，不回退无关内容。
-- 将本方案和更新后的坐标文档作为实现依据。
-- 为当前错误 API surface 编写失败测试，确保迁移目标可验证。
-
-### 阶段 1：Lift2 纯运动学与坐标模块
-
-- 新增 `kinematics.py` 和 `frames.py`。
-- 支持左右臂 FK/IK。
-- 固定 `joint4`。
-- 固化 TCP 和 quaternion 契约。
-- 先在无 IsaacSim 单元测试中验证。
-
-完成标准：左右臂 FK 与 URDF 一致，IK 每臂只返回 6DoF，输入 pose 不被隐藏修改。
-
-### 阶段 2：RoboLab 移动双臂 action schema
-
-- 新增带 `base_xyyaw` 的 joint-position action config/schema。
-- 只修改移动 Lift2 的 joint-position route。
-- 验证 base、lift、左右臂、左右夹爪 term 和维度。
-- 验证 hold action 始终维持 episode lift target。
-
-完成标准：底盘可动，双臂可分别控制，`joint4` 在所有动作期间保持任务值。
-
-### 阶段 3：Lift2 low-level backend
-
-- 将 `RoboLabLift2Env` 收缩/迁移为 `RoboLabLift2LowLevel`。
-- 实现左右臂、双夹爪、底盘和实时相机状态接口。
-- 保留 task reward、termination、video 和输出路径集成。
-- 不再包含任何 agent-facing Franka API。
-
-完成标准：可以在不启动 LLM 的情况下通过脚本控制底盘、左右臂和夹爪完成基本 smoke sequence。
-
-### 阶段 4：Lift2ControlApi
-
-- 新增并注册 `Lift2ControlApi`。
-- 按 R1Pro 风格实现 `arm=0/1` 工具。
-- 接入现有 SAM3 和 Contact-GraspNet 服务。
-- 实现严格 12D 双臂 joint contract。
-- 统一 grasp/place TCP。
-
-完成标准：公开函数列表中不出现 Franka、Panda、torso 和单臂兼容接口。
-
-### 阶段 5：CodeEnv、YAML 和 launcher 切换
-
-- 新增 `Lift2BehaviorCodeEnv`。
-- YAML 改为 `Lift2ControlApi`。
-- 移除 Panda PyRoKi server。
-- `evaluate_lift2.py` 不再覆盖 API 注册。
-- 保持 CaP-X runner、agent、trial、ensemble 和 multi-turn 调用原样。
-
-完成标准：启动日志和完整 prompt 明确显示 Lift2，API registry 中 Franka/R1Pro/Lift2 彼此独立。
-
-### 阶段 6：清理旧 bridge 路径
-
-- 删除 `Lift2FrankaControlApiReducedSkillLibrary`。
-- 删除 `register_lift2_capx_api()`。
-- 删除 PyRoKi stub、Franka import 和全局 API 覆盖。
-- 删除旧 7D `joint4 + left arm` IK。
-- 删除隐藏 orientation retry 和旧兼容 observation keys。
-- 更新 `LIFT2_COORDINATE_FRAMES.md`，删除“联合优化 joint4”的旧描述。
-
-完成标准：项目内搜索不到 Lift2 依赖 Franka/Panda API 的路径。
-
-### 阶段 7：端到端评测
-
-- 使用 apple/plate task 执行单次确定性 smoke run。
-- 分别强制 `arm=0` 和 `arm=1` 执行抓取可达性测试。
-- 测试底盘移动后抓取世界目标仍保持正确。
-- 测试抓取、运输和放置全过程 `joint4` 保持不变。
-- 再运行正式 CaP-X agent 评测并检查 artifact。
-
-## 13. 测试方案
-
-### 13.1 API surface 测试
-
-验证：
-
-- `Lift2ControlApi` 独立注册。
-- 注册 Lift2 不改变 `R1ProControlApi` 和任何 Franka API factory。
-- `functions()` 只包含设计允许的工具。
-- 双臂函数包含 `arm` 参数。
-- 不出现 torso、Panda、单臂兼容工具。
-
-### 13.2 运动学测试
-
-对左右臂分别验证：
-
-- URDF reset pose FK。
-- 随机合法关节 FK -> IK -> FK 一致性。
-- position 和 orientation 残差。
-- 关节限位。
-- `q4` 改变时 FK 高度按真实运动链变化。
-- IK 输出永远是 `(6,)`，且不修改 `q4`。
-
-### 13.3 坐标变换测试
-
-验证：
-
-- `T_X_Y` 组合方向。
-- WXYZ/XYZW 往返。
-- `T_W_E -> T_B_E -> T_W_E` 往返。
-- 底盘平移和旋转后 world target 保持不变。
-- head/left wrist/right wrist 相机外参随关节实时更新。
-- GraspNet 2D 投影与 3D TCP frame 使用相同候选。
-- grasp 和 place 调用进入 IK 前使用相同 TCP 轴定义。
-
-### 13.4 RoboLab action 测试
-
-验证 action terms：
-
-```text
-base_xyyaw: 3
-lift: 1
-left_arm: 6
-left_gripper: 1
-right_arm: 6
-right_gripper: 1
-```
-
-验证：
-
-- 左臂命令不改变右臂目标。
-- 右臂命令不改变左臂目标。
-- 夹爪互不干扰。
-- 导航时双臂与夹爪保持。
-- 任意工具执行期间 lift target 都保持任务初值。
-- reset 后重新读取当前 episode 的 lift target。
-
-### 13.5 端到端测试
-
-至少覆盖：
-
-1. 头相机观测 -> SAM3 -> GraspNet -> 左臂抓取。
-2. 同一流程选择右臂。
-3. 抓取后导航或运输 -> place。
-4. 底盘先移动再抓取。
-5. 抓取姿态和 place 姿态的记录值与实际 TCP 可视化一致。
-6. 整个 episode 中 `joint4` 目标和实测曲线。
-7. 任务 success、reward、termination 正确传回 CaP-X。
-8. CaP-X 输出、RoboLab HDF5、视频和 grasp debug 落在同一个 run 目录。
-
-## 14. 验收标准
-
-只有同时满足以下条件，才认为 Lift2 已作为 CaP-X 原生并列机器人接入完成：
-
-- `list_apis()` 同时包含独立的 `R1ProControlApi` 和 `Lift2ControlApi`。
-- Lift2 配置只引用 `Lift2ControlApi`，不引用任何 Franka API。
-- agent prompt 明确说明 ARX Lift2、双臂编号、TCP 和 quaternion 约定。
-- `arm=0` 只控制左臂，`arm=1` 只控制右臂。
-- `solve_ik()` 对外严格返回 12D 双臂目标；内部所选手臂 IK 严格为 6DoF。
-- `joint4` 不在 agent action、IK 变量或 12D joint vector 中。
-- `joint4` 在 reset、抓取、运输、导航和放置期间保持任务配置目标。
-- 移动底盘 action 在 joint-position 评测模式中真实可用。
-- public target 是 world-frame Lift2 TCP，arm IK 在当前 `base_link` 中计算。
-- 动态相机外参来自当前 articulation/FK，不使用过期缓存。
-- grasp 和 place 使用同一个 Lift2 TCP 轴定义。
-- 不存在隐藏 quaternion 替换、finger swap retry 或单臂兼容字段。
-- 不启动 Panda PyRoKi server。
-- `evaluate_lift2.py` 仍使用 CaP-X 原生 runner/agent/trial 流程。
-- apple/plate 端到端 smoke run 无桌面穿越、无平台意外下降，且 task result 正常记录。
-
-## 15. 非目标
-
-本次第一阶段明确不做：
-
-- 不让 agent 控制 `joint4`。
-- 不把 `joint4` 加入任何机械臂 IK。
-- 不修改 R1Pro 或 Franka 工具的原有实现。
-- 不为了代码复用建立模糊的 Franka/R1Pro/Lift2 大一统兼容类。
-- 不用自动姿态修复或碰撞启发式掩盖接口错误。
-- 不改变 CaP-X agent、ensemble、trial 和 multi-turn 的核心评测算法。
-- 不把 apple/plate 特定逻辑写进通用 Lift2 API 或 backend。
-
-## 16. 最终边界
-
-完成后的所有权应当稳定为：
-
-```text
-CaP-X
-  负责 agent、代码执行、工具文档、感知/抓取能力编排、评测流程
-
-Lift2 integration
-  负责 Lift2 工具语义、双臂选择、TCP、坐标转换和 FK/IK
-
-RoboLab backend
-  负责把 Lift2 语义命令映射为 IsaacSim action/observation
-
-RoboLab task
-  负责场景、初始状态、joint4 初值、reward、success 和 termination
-
-IsaacSim
-  负责物理、传感器和机器人真实状态
-```
-
-这条边界确保 CaP-X 能自然选择 Lift2 完成任务，同时保持 Lift2 的真实移动双臂结构，也避免再次把机器人差异堆积成 bridge 中不可验证的兼容逻辑。
+- 所有工具均以 `lift2.*@1` 标识，运行对象始终是 ARX Lift2；
+- R1Pro 只提供冻结的功能合同参考，不参与 import、继承、文件读取、服务、资产或执行；
+- 23 个同名工具在可适用维度严格对齐 R1Pro，`move_lift` 被明确标记为 Lift2 extension；
+- `navigate_to_pose` 未进入本次公开 Tool Pool；
+- Tool 实现、服务、CuRobo、runtime、manifest 和资产全部在项目侧闭合；
+- benchmark/task 不知道当前连接的是 CaP-X 还是其他 Agent；
+- 任意 Agent 通过薄适配层连接后使用同一 Tool Pool，不产生第二套行为；
+- 删除或隐藏 `policies/` 后，项目自带的普通 Python 脚本仍可调用和组合全部公开 tools；
+- CaP-X 重新接回时只作为消费者，功能结果与 plain Python 调用一致。

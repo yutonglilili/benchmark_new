@@ -61,6 +61,11 @@ parser.add_argument(
     type=_existing_file,
     default=str(Path(__file__).with_name("lift2_capx.yaml")),
 )
+parser.add_argument(
+    "--service-config",
+    type=_existing_file,
+    default=str(PROJECT_ROOT / "configs/agent_tools/services.yaml"),
+)
 parser.add_argument("--model", default="google/gemini-3.1-pro-preview")
 parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
 parser.add_argument("--api-key", default=None)
@@ -111,6 +116,27 @@ args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
 args_cli.enable_cameras = True
+
+
+def _static_task_agent_tools(task_file: str) -> tuple[str, ...]:
+    """Read a literal task allowlist before Isaac is launched."""
+
+    from policies.capx_family.tool_profile import CAPX_LIFT2_PROFILE
+    from robolab.agent_tools import (
+        create_default_registry,
+        read_literal_agent_tools,
+        resolve_tool_selection,
+    )
+
+    return resolve_tool_selection(
+        read_literal_agent_tools(task_file),
+        CAPX_LIFT2_PROFILE,
+        create_default_registry(),
+    )
+
+
+# Fail closed on the exact task/profile selection before AppLauncher starts Isaac.
+TASK_TOOL_IDS = _static_task_agent_tools(args_cli.task_file)
 
 
 def _safe_output_component(value: str) -> str:
@@ -168,46 +194,39 @@ def _resolve_instruction(task_class: type, variant: str) -> str:
     return str(instruction)
 
 
-_LIFT2_API_TYPES = {
-    "Lift2ControlApi",
-    "Lift2PerceptionApi",
-    "Lift2ManipulationApi",
-    "Lift2NavigationApi",
-    "Lift2PlatformApi",
-    "Lift2DebugApi",
-}
-
-
-def _task_capx_apis(task_class: type) -> tuple[str, ...]:
-    configured = getattr(task_class, "capx_apis", None)
+def _task_agent_tools(task_class: type) -> tuple[str, ...]:
+    configured = getattr(task_class, "agent_tools", None)
     if configured is None:
         raise ValueError(
-            f"{task_class.__name__} must declare capx_apis explicitly; "
+            f"{task_class.__name__} must declare agent_tools explicitly; "
             "the Lift2 evaluator does not expose every robot capability by default"
         )
     if isinstance(configured, str):
-        raise TypeError("task capx_apis must be a sequence, not one string")
+        raise TypeError("task agent_tools must be a sequence, not one string")
     names = tuple(configured)
     if not names:
-        raise ValueError("task capx_apis cannot be empty")
-    unknown = sorted(set(names) - _LIFT2_API_TYPES)
-    if unknown:
-        raise ValueError(f"Unknown Lift2 CaP-X API groups: {unknown}")
+        raise ValueError("task agent_tools cannot be empty")
     if len(set(names)) != len(names):
-        raise ValueError(f"task capx_apis contains duplicates: {names}")
+        raise ValueError(f"task agent_tools contains duplicates: {names}")
+    if names != TASK_TOOL_IDS:
+        raise ValueError(
+            "Imported task agent_tools differs from the pre-launch static selection"
+        )
     return names
 
 
-def _write_task_capx_config(config_path: str, api_names: tuple[str, ...]) -> str:
+def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     """Write a run-local CaP-X config with the task's API allowlist."""
 
     from omegaconf import OmegaConf
 
     config = OmegaConf.load(config_path)
-    config.env.cfg.apis = list(api_names)
+    config.env.cfg.apis = ["Lift2ToolPoolApi"]
+    if "api_servers" in config:
+        del config["api_servers"]
     output_path = RUN_OUTPUT_DIR / "capx_task_config.yaml"
     OmegaConf.save(config=config, f=output_path, resolve=False)
-    print(f"[RoboLab/CaP-X] Agent API groups: {', '.join(api_names)}")
+    print(f"[RoboLab/CaP-X] Agent tools: {', '.join(tool_ids)}")
     print(f"[RoboLab/CaP-X] Task-specific config: {output_path}")
     return str(output_path)
 
@@ -297,16 +316,10 @@ def main() -> None:
     from capx.envs.launch import LaunchArgs, main as run_capx
 
     from capx.integrations.base_api import register_api
-    from capx.integrations.lift2 import (
-        Lift2ControlApi,
-        Lift2DebugApi,
-        Lift2ManipulationApi,
-        Lift2NavigationApi,
-        Lift2PerceptionApi,
-        Lift2PlatformApi,
-    )
-    from policies.capx_family.bridge import configure_bridge
+    from policies.capx_family.tool_adapter import Lift2ToolPoolApi
+    from capx.envs.simulators.lift2_robolab import configure_tool_session
     import robolab.constants as robolab_constants
+    from robolab.core.runtime import configure_lift2_runtime
     from robolab.core.task.task_utils import load_task_from_file
     from robolab.registrations.full_scene import register_full_scene_envs
 
@@ -316,6 +329,7 @@ def main() -> None:
 
     task_file = str(Path(args_cli.task_file).resolve())
     task_class = load_task_from_file(task_file)
+    task_tool_ids = _task_agent_tools(task_class)
     generated = register_full_scene_envs(
         task=task_file,
         action_mode="joint_position",
@@ -323,29 +337,27 @@ def main() -> None:
     )
     env_cfg_type = generated[Path(task_file).stem]
 
-    configure_bridge(
+    configure_lift2_runtime(
         env_cfg_type,
         device=args_cli.device,
         instruction_type=args_cli.instruction_type,
         renderer=args_cli.renderer,
         rendering_mode=args_cli.rendering_type,
     )
-    for name, api_type in {
-        "Lift2ControlApi": Lift2ControlApi,
-        "Lift2PerceptionApi": Lift2PerceptionApi,
-        "Lift2ManipulationApi": Lift2ManipulationApi,
-        "Lift2NavigationApi": Lift2NavigationApi,
-        "Lift2PlatformApi": Lift2PlatformApi,
-        "Lift2DebugApi": Lift2DebugApi,
-    }.items():
-        register_api(name, api_type)
+    configure_tool_session(
+        task_tool_ids,
+        service_config=args_cli.service_config,
+        output_dir=str(RUN_OUTPUT_DIR),
+        device=args_cli.device,
+    )
+    register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
 
     os.environ["CAPX_TASK_INSTRUCTION"] = _resolve_instruction(
         task_class, args_cli.instruction_type
     )
     task_config_path = _write_task_capx_config(
         args_cli.config_path,
-        _task_capx_apis(task_class),
+        task_tool_ids,
     )
     # Re-assert instead of using setdefault so a stale shell variable from a
     # previous evaluation cannot redirect only the CaP-X half of this run.

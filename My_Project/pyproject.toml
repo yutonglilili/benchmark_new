@@ -7,6 +7,9 @@ requires-python = ">=3.11,<3.12"
 license = {text = "Apache-2.0"}
 dependencies = [
     "torch",
+    "torchvision",
+    "nvidia-curobo[cu12-torch]",
+    "sam3",
     "numpy",
     "gymnasium",
     "requests",
@@ -23,6 +26,9 @@ dependencies = [
     "tqdm",
     "tyro",
     "python-dotenv",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.29,<1",
+    "huggingface-hub>=0.28",
     "setuptools<81",
 ]
 
@@ -36,6 +42,17 @@ isaac51 = [
     "isaacsim[all,extscache]==5.1.0",
 ]
 test = ["pytest"]
+evaluation = [
+    "omegaconf>=2.3",
+    "openai>=1.0",
+    "msgpack-numpy",
+    "cloudpickle",
+    "rich>=13.7",
+    "pydantic>=2.7",
+    "einops",
+    "imageio[ffmpeg]",
+    "mediapy>=1.2.5",
+]
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -71,6 +88,8 @@ url = "https://pypi.nvidia.com"
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
+nvidia-curobo = { path = "third_party/curobo", editable = true }
+sam3 = { path = "third_party/sam3", editable = true }
 
 [tool.uv.extra-build-dependencies]
 # flatdict 4.0.1 imports pkg_resources during its legacy build. Setuptools 81+

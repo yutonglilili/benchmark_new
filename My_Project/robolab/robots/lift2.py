@@ -654,8 +654,10 @@ LIFT2_LEFT_HEAD_RIGHT_CAMERAS = [
 
 def make_lift2_contact_gripper(prim_path: str = LIFT2_ROBOT_PRIM_PATH) -> dict[str, str]:
     return {
-        "left_gripper": f"{prim_path}/Geometry/left_link18",
-        "right_gripper": f"{prim_path}/Geometry/right_link28",
+        # Opposing-finger ownership requires monitoring both finger bodies;
+        # a one-finger sensor cannot represent it.
+        "left_gripper": f"{prim_path}/Geometry/left_link(17|18)",
+        "right_gripper": f"{prim_path}/Geometry/right_link(27|28)",
     }
 
 

@@ -145,16 +145,16 @@ def test_head_camera_pose_uses_parent_fk_instead_of_sensor_world_pose(
     np.testing.assert_allclose(quaternion, np.array([1.0, 0.0, 0.0, 0.0]), atol=1e-12)
 
 
-@pytest.mark.parametrize("arm,changed_slice,preserved_slice", [(0, slice(0, 6), slice(6, 12)), (1, slice(6, 12), slice(0, 6))])
-def test_bridge_world_ik_returns_12d_and_preserves_other_arm(
+@pytest.mark.parametrize("arm,changed_slice,preserved_slice", [(0, slice(4, 10), slice(10, 16)), (1, slice(10, 16), slice(4, 10))])
+def test_bridge_world_ik_returns_20d_and_preserves_other_arm(
     arm: int, changed_slice: slice, preserved_slice: slice
 ):
     bridge = object.__new__(RoboLabLift2Env)
-    current = np.arange(12, dtype=np.float64)
-    bridge.get_dual_arm_joint_positions = lambda: current.copy()
+    current = np.arange(20, dtype=np.float64)
+    bridge.get_joint_positions = lambda: current.copy()
     bridge.get_arm_joint_positions = lambda selected: current[
-        :6 if selected == 0 else 12
-    ][0 if selected == 0 else 6 :]
+        slice(4, 10) if selected == 0 else slice(10, 16)
+    ]
     bridge.get_joint4_position = lambda: 0.45
     bridge._world_pose_to_base = lambda position, quaternion: (
         np.asarray(position), np.asarray(quaternion)
@@ -167,6 +167,8 @@ def test_bridge_world_ik_returns_12d_and_preserves_other_arm(
         np.array([0.5, 0.1, 0.9]), np.array([1.0, 0.0, 0.0, 0.0]), arm=arm
     )
 
-    assert result.shape == (12,)
+    assert result.shape == (20,)
     np.testing.assert_allclose(result[changed_slice], 20.0 + arm)
     np.testing.assert_allclose(result[preserved_slice], current[preserved_slice])
+    np.testing.assert_allclose(result[:4], current[:4])
+    np.testing.assert_allclose(result[16:], current[16:])
