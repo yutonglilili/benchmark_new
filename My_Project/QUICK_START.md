@@ -262,7 +262,7 @@ curl http://127.0.0.1:8115/health
 
 两个服务默认只监听 `127.0.0.1`。不要为了省略 SSH tunnel 将它们直接监听公网地址。
 
-如果远端只有一张 GPU，在 `.env` 中将两个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并降低：
+如果远端只有一张 GPU，在 `.env` 中将两个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并使用共享显存配置：
 
 ```dotenv
 MOLMO_GPU_MEMORY_UTILIZATION=0.70

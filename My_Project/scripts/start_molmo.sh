@@ -13,7 +13,7 @@ exec python -m vllm.entrypoints.openai.api_server \
     --host "${MOLMO_HOST:-127.0.0.1}" \
     --port "${MOLMO_PORT:-8123}" \
     --dtype bfloat16 \
-    --gpu-memory-utilization "${MOLMO_GPU_MEMORY_UTILIZATION:-0.90}" \
+    --gpu-memory-utilization "${MOLMO_GPU_MEMORY_UTILIZATION:-0.70}" \
     --max-model-len "${MOLMO_MAX_LEN}" \
     --max-num-batched-tokens "${MOLMO_BATCH_TOKENS}" \
     --trust-remote-code
