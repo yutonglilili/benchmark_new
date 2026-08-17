@@ -5,7 +5,8 @@ uvicorn>=0.29,<1
 huggingface-hub>=0.28
 numpy
 scipy
-opencv-python-headless<4.13
+# vLLM 0.15 requires OpenCV 4.13 or newer; Contact-GraspNet uses the same cv2 API.
+opencv-python-headless>=4.13
 PyYAML
 requests
 trimesh
