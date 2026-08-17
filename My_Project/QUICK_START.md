@@ -37,7 +37,7 @@
 - Conda/Miniforge、Git、Git LFS、SSH client；
 - 可以访问 PyPI、NVIDIA Python index、GitHub 和 Hugging Face。
 
-远端建议为一张大显存 GPU，或分别给 Molmo 与 Contact-GraspNet 各一张 GPU。Contact-GraspNet 通常至少需要约 8 GB 显存；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。
+远端建议为一张大显存 GPU，或分别给 Molmo 与 Contact-GraspNet 各一张 GPU。Contact-GraspNet 通常至少需要约 8 GB 显存；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。项目默认使用 4096 token 上下文；需要更长上下文时，`MOLMO_MAX_NUM_BATCHED_TOKENS` 必须不小于 `MOLMO_MAX_MODEL_LEN`。
 
 先确认驱动可见：
 
