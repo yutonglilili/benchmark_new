@@ -654,11 +654,11 @@ def create_goalset_pose_distance_kernel_with_constants(
         # Compute weight-independent error reporting for convergence checking
         # Extract the weighted geometric distance by removing only the position/rotation weight scaling
         # This gives ||weighted_position_delta|| and ||weighted_rotation_error|| which are weight-independent
-        geometric_position_distance = (
-            wp.sqrt(2.0 * best_position_distance / position_weight)
-            if position_weight > 0.0
-            else 0.0
-        )
+        geometric_position_distance = wp.float32(0.0)
+        if position_weight > 0.0:
+            geometric_position_distance = wp.sqrt(
+                2.0 * best_position_distance / position_weight
+            )
         geometric_rotation_distance = best_angle  # best_angle is already weight-independent
 
         quaternion_rate_gradient = convert_angular_velocity_to_quaternion_rate(
