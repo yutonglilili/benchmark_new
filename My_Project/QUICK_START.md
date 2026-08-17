@@ -22,6 +22,8 @@
   localhost:8123 -> 远端:8123
 ```
 
+这里的“本机”与“远端”职责是固定的：本机只运行 SAM3、Isaac Sim/Lift2 和评测；远端模型机运行 Contact-GraspNet 与 Molmo。`download_models.sh --role local` 在本机检查 Contact-GraspNet checkpoint，只是确认仓库资产存在，不会在本机启动 Contact-GraspNet 服务。只有在远端模型机执行 `start_contact_graspnet.sh` 才会启动 GraspNet。
+
 如果只有一台机器，也可以全部本地运行，见“单机部署”。
 
 ## 1. 系统要求

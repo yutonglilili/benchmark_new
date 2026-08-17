@@ -7,9 +7,11 @@ usage() {
     cat <<'EOF'
 Usage: scripts/download_models.sh --role local|remote|all
 
-  local   Download gated facebook/sam3 and verify Contact-GraspNet weights.
-  remote  Download allenai/Molmo2-8B and verify Contact-GraspNet weights.
-  all     Download both SAM3 and Molmo, then verify Contact-GraspNet weights.
+  local   Download gated facebook/sam3 and verify the repository asset.
+          This does not start Contact-GraspNet on the local host.
+  remote  Download allenai/Molmo2-8B and verify the repository asset.
+          Run this on the separate model host that serves Molmo and GraspNet.
+  all     Download both SAM3 and Molmo, then verify the repository asset.
 
 Models are stored in the Hugging Face cache (HF_HOME if set). Set HF_TOKEN or
 run `hf auth login` first. Access to facebook/sam3 must be approved upstream.
