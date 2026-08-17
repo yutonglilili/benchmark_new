@@ -45,7 +45,8 @@ tools/               仓库检查、debug 诊断和离线 data 处理工具
 
 ```bash
 cd My_Project
-uv sync --extra isaac50 --extra evaluation
+UV_PROJECT_ENVIRONMENT="$CONDA_PREFIX" uv sync \
+  --locked --inexact --extra isaac50 --extra evaluation
 ```
 
 如果机器已经有匹配的 Isaac 环境，可直接在该环境中安装本工程：

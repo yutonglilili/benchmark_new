@@ -126,7 +126,8 @@ conda activate lyt_isaac50
 
 ```bash
 conda env create -n lyt_isaac50 -f environment.yml
-uv sync --locked --inexact --extra isaac50 --extra evaluation
+UV_PROJECT_ENVIRONMENT="$CONDA_PREFIX" uv sync \
+  --locked --inexact --extra isaac50 --extra evaluation
 ```
 
 Isaac Sim 通过 `isaacsim[all,extscache]==5.0.0` 安装，不需要再手动下载独立安装包。第一次安装和第一次启动会下载较多 NVIDIA 包与扩展缓存，耗时明显长于普通 Python 项目。
