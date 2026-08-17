@@ -16,7 +16,6 @@ dependencies = [
     "msgpack",
     "websockets>=11",
     "opencv-python",
-    "decord",
     "Pillow",
     "imageio",
     "scipy",
