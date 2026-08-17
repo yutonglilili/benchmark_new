@@ -26,6 +26,12 @@
 !/My_Project/assets/
 !/My_Project/assets/**
 
+# Track Contact-GraspNet's vendored PointNet++ implementation. The upstream
+# checkout uses a directory named models, but these Python sources are runtime
+# code rather than generated model artifacts.
+!/My_Project/third_party/contact_graspnet_pytorch/Pointnet_Pointnet2_pytorch/models/
+!/My_Project/third_party/contact_graspnet_pytorch/Pointnet_Pointnet2_pytorch/models/**
+
 # Common weight/binary artifacts.
 *.pt
 *.pth
