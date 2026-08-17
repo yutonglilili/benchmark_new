@@ -36,9 +36,9 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 [[ -f "${PROJECT_ROOT}/pyproject.toml" ]] || die "Incomplete project at ${PROJECT_ROOT}."
 
 if ! conda env list | awk 'NF && $1 !~ /^#/ { print $1 }' | grep -Fxq -- "${ENV_NAME}"; then
-    conda env create --yes --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.yml"
+    conda env create --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.yml"
 else
-    conda env update --yes --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.yml"
+    conda env update --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.yml"
 fi
 
 ENV_PREFIX="$(conda run --no-capture-output --name "${ENV_NAME}" python -c 'import sys; print(sys.prefix)')"

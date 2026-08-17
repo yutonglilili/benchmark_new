@@ -13,9 +13,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 if ! conda env list | awk 'NF && $1 !~ /^#/ { print $1 }' | grep -Fxq -- "${ENV_NAME}"; then
-    conda env create --yes --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.remote.yml"
+    conda env create --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.remote.yml"
 else
-    conda env update --yes --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.remote.yml"
+    conda env update --name "${ENV_NAME}" --file "${PROJECT_ROOT}/environment.remote.yml"
 fi
 
 ENV_PREFIX="$(conda run --no-capture-output --name "${ENV_NAME}" python -c 'import sys; print(sys.prefix)')"
