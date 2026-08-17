@@ -19,9 +19,12 @@ def grasp_object(
     object_name: str,
     arm: int = 0,
 ) -> None:
-    return ctx.manipulation.grasp_object(
+    result = ctx.manipulation.grasp_object(
         pregrasp_pose, grasp_pose, object_name, arm
     )
+    if result is False:
+        raise RuntimeError(f"Lift2 arm {arm} grasp sequence failed")
+    return result
 
 
 def open_gripper(ctx: ToolContext, arm: int = 0) -> None:

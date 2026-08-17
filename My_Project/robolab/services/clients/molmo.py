@@ -85,8 +85,11 @@ class MolmoClient:
                 generated = response.json().get("choices", [{}])[0].get(
                     "message", {}
                 ).get("content", "")
-            except requests.RequestException:
-                pass
+            except requests.RequestException as error:
+                raise RuntimeError(
+                    f"Failed to communicate with Molmo service at "
+                    f"{self.handle.base_url}: {error}"
+                ) from error
             points, scale = _parse_points(generated)
             if points:
                 x, y = points[0]

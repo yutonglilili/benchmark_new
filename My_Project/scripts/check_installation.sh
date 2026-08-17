@@ -18,9 +18,9 @@ import sys
 
 role = "${ROLE}"
 required = (
-    ("torch", "fastapi", "uvicorn", "lyt-isaac-project")
+    ("torch", "fastapi", "uvicorn", "lyt-isaac-project", "open3d", "decord", "pycocotools")
     if role == "remote"
-    else ("torch", "isaacsim", "isaaclab", "nvidia-curobo", "sam3", "lyt-isaac-project")
+    else ("torch", "isaacsim", "isaaclab", "nvidia-curobo", "sam3", "lyt-isaac-project", "open3d", "decord", "pycocotools")
 )
 failed = False
 print(f"Python: {sys.version.split()[0]} ({sys.executable})")
@@ -32,6 +32,13 @@ for package in required:
         failed = True
 
 import torch
+for module in ("open3d", "decord", "pycocotools"):
+    try:
+        __import__(module)
+        print(f"{module} import: OK")
+    except Exception as error:
+        print(f"MISSING/UNUSABLE: {module}: {error}")
+        failed = True
 print(f"CUDA available: {torch.cuda.is_available()}")
 if torch.cuda.is_available():
     print(f"CUDA device: {torch.cuda.get_device_name(0)}")

@@ -7,11 +7,15 @@ from functools import update_wrapper
 from hashlib import sha256
 import inspect
 import json
+import logging
 from types import MappingProxyType
 from typing import Any
 
 from .context import ToolContext
 from .contracts import ToolDefinition, ToolSpec
+
+
+logger = logging.getLogger("robolab.tools")
 
 
 class UnknownToolError(KeyError):
@@ -137,7 +141,14 @@ class BoundToolPool:
         except TypeError as error:
             raise TypeError(f"Invalid arguments for {tool_id}: {error}") from error
         bound.apply_defaults()
-        return definition.implementation(self._context, *bound.args, **bound.kwargs)
+        try:
+            result = definition.implementation(self._context, *bound.args, **bound.kwargs)
+        except Exception:
+            logger.exception("Tool failed: %s", tool_id)
+            raise
+        if result is False:
+            logger.warning("Tool returned failure: %s", tool_id)
+        return result
 
     def begin_episode(self) -> None:
         self._context.episode.reset()

@@ -162,11 +162,12 @@ def test_move_hand_settles_after_each_normal_low_level_result(result):
     assert capability.settle_calls == 1
 
 
-def test_move_hand_maps_general_error_to_false_without_settle():
+def test_move_hand_propagates_general_error_without_settle():
     capability = _Capability()
     capability.move_error = RuntimeError("planning failed")
     pool = create_default_registry().bind(("lift2.move_hand@1",), _context(capability))
-    assert pool.functions()["move_hand"]((np.zeros(3), np.zeros(4))) is False
+    with pytest.raises(RuntimeError, match="planning failed"):
+        pool.functions()["move_hand"]((np.zeros(3), np.zeros(4)))
     assert capability.settle_calls == 0
 
 

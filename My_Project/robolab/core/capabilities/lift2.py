@@ -140,7 +140,12 @@ class Lift2ToolCapabilities:
 
     @staticmethod
     def _filtered_object_geometry(camera: dict[str, Any], mask: np.ndarray):
-        import open3d as o3d
+        try:
+            import open3d as o3d
+        except ModuleNotFoundError as error:
+            raise RuntimeError(
+                "Lift2 object geometry requires the project dependency 'open3d'"
+            ) from error
 
         points = segmented_world_points(camera, mask)
         point_cloud = o3d.geometry.PointCloud()
@@ -289,7 +294,8 @@ class Lift2ToolCapabilities:
         validate_arm(arm)
         joints = self.get_current_joint_positions().copy()
         joints[4 if arm == 0 else 10] -= 0.4
-        self.move_to_joint_positions(joints)
+        if self.move_to_joint_positions(joints) is False:
+            raise RuntimeError(f"Lift2 arm {arm} failed to execute lift trajectory")
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
@@ -320,7 +326,8 @@ class Lift2ToolCapabilities:
             arm=arm,
             offset_translation=np.zeros(3),
         )
-        self.move_to_joint_positions(joints, max_steps=200, settle_steps=5)
+        if self.move_to_joint_positions(joints, max_steps=200, settle_steps=5) is False:
+            raise RuntimeError(f"Lift2 arm {arm} failed to reach the grasp pose")
         self.runtime.settle_robot()
         current_position = self.get_current_eef_pose(arm)[0]
         if np.linalg.norm(current_position - grasp_position) > 0.03:
@@ -333,7 +340,10 @@ class Lift2ToolCapabilities:
                 arm=arm,
                 offset_translation=np.zeros(3),
             )
-            self.move_to_joint_positions(joints, max_steps=200, settle_steps=5)
+            if self.move_to_joint_positions(joints, max_steps=200, settle_steps=5) is False:
+                raise RuntimeError(
+                    f"Lift2 arm {arm} failed to execute corrected grasp pose"
+                )
             self.runtime.settle_robot()
         print("closing gripper")
         self.close_gripper(arm)

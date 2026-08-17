@@ -44,18 +44,8 @@ def move_hand(
 ) -> bool:
     """Plan and execute one world-frame XYZ/XYZW TCP target."""
 
-    try:
-        success = bool(ctx.motion.move_hand(target_pose, arm))
-    except TimeoutError:
-        raise
-    except Exception:
-        return False
-    try:
-        ctx.runtime.settle_robot()
-    except TimeoutError:
-        raise
-    except Exception:
-        return False
+    success = bool(ctx.motion.move_hand(target_pose, arm))
+    ctx.runtime.settle_robot()
     return success
 
 
