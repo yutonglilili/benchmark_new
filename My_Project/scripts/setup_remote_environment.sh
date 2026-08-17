@@ -21,6 +21,11 @@ fi
 ENV_PREFIX="$(conda run --no-capture-output --name "${ENV_NAME}" python -c 'import sys; print(sys.prefix)')"
 ENV_PYTHON="${ENV_PREFIX}/bin/python"
 "${ENV_PYTHON}" -m pip install --upgrade pip setuptools wheel
+# Keep the remote inference stack independent from the local Isaac/CuRobo lock.
+# vLLM 0.15.0 must load against the matching PyTorch CUDA ABI.
+"${ENV_PYTHON}" -m pip install \
+    --index-url https://download.pytorch.org/whl/cu128 \
+    "torch==2.9.1+cu128" "torchvision==0.24.1+cu128"
 "${ENV_PYTHON}" -m pip install -r "${PROJECT_ROOT}/requirements/remote-models.txt"
 "${ENV_PYTHON}" -m pip install --no-deps --editable "${PROJECT_ROOT}"
 "${ENV_PYTHON}" -m pip install --no-build-isolation --editable \
@@ -36,6 +41,10 @@ from robolab.services.servers import contact_graspnet_server
 
 print(f"vLLM:             {version('vllm')}")
 print(f"PyTorch:          {torch.__version__}")
+if not torch.__version__.startswith("2.9.1"):
+    raise RuntimeError(f"Remote vLLM stack requires PyTorch 2.9.1, got {torch.__version__}")
+if version('vllm') != "0.15.0":
+    raise RuntimeError(f"Remote stack requires vLLM 0.15.0, got {version('vllm')}")
 print(f"CUDA available:   {torch.cuda.is_available()}")
 print("Contact-GraspNet: import OK")
 print("RoboLab server:   import OK")

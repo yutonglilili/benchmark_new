@@ -216,6 +216,8 @@ bash scripts/download_models.sh --role remote
 bash scripts/check_installation.sh --role remote
 ```
 
+远端模型机使用独立的 `torch 2.9.1+cu128 + vLLM 0.15.0` 运行时。不要在该环境执行本机的 `uv sync --extra isaac50` 或其他会按照根项目 `uv.lock` 重装 PyTorch 的命令；更新代码后只需重新运行 `setup_remote_environment.sh`，它会重新校验 vLLM/PyTorch ABI。
+
 `allenai/Molmo2-8B` 会进入 Hugging Face cache。远端也可以设置共享的 `HF_HOME=/data/huggingface`。
 
 ## 7. 启动远端组件

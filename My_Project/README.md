@@ -49,6 +49,8 @@ UV_PROJECT_ENVIRONMENT="$CONDA_PREFIX" uv sync \
   --locked --inexact --extra isaac50 --extra evaluation
 ```
 
+该命令仅用于本机 Isaac 环境。远端 Molmo/Contact-GraspNet 主机必须使用 `scripts/setup_remote_environment.sh` 的独立 vLLM 环境，不要在远端执行本机的 `uv sync`，否则会覆盖 vLLM 所需的 PyTorch 版本。
+
 如果机器已经有匹配的 Isaac 环境，可直接在该环境中安装本工程：
 
 ```bash
