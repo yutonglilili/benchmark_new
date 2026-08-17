@@ -38,19 +38,30 @@ if [[ -f "${PROJECT_ROOT}/.env" ]]; then
 fi
 CHECKPOINT="${PROJECT_ROOT}/third_party/contact_graspnet_pytorch/checkpoints/contact_graspnet/checkpoints/model.pt"
 
-command -v hf >/dev/null 2>&1 || {
-    echo "Error: Hugging Face CLI not found. Activate the installed Conda environment." >&2
+python -c 'import huggingface_hub' >/dev/null 2>&1 || {
+    echo "Error: huggingface_hub is not installed. Activate the installed Conda environment." >&2
     exit 1
 }
 
 if [[ "${ROLE}" == "local" || "${ROLE}" == "all" ]]; then
     echo "Downloading SAM3 checkpoint (gated repository)..."
-    hf download facebook/sam3 config.json sam3.pt
+    python - <<'PY'
+from huggingface_hub import hf_hub_download
+
+for filename in ("config.json", "sam3.pt"):
+    path = hf_hub_download(repo_id="facebook/sam3", filename=filename)
+    print(f"Downloaded {filename}: {path}")
+PY
 fi
 
 if [[ "${ROLE}" == "remote" || "${ROLE}" == "all" ]]; then
     echo "Downloading Molmo2-8B..."
-    hf download allenai/Molmo2-8B
+    python - <<'PY'
+from huggingface_hub import snapshot_download
+
+path = snapshot_download(repo_id="allenai/Molmo2-8B")
+print(f"Downloaded Molmo2-8B snapshot: {path}")
+PY
 fi
 
 if [[ ! -f "${CHECKPOINT}" ]]; then
