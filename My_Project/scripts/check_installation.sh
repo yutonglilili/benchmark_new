@@ -40,6 +40,7 @@ else:
 
 if role == "local":
     import curobo
+    import curobo._src.geom.data
     import sam3
     root = Path("${PROJECT_ROOT}").resolve()
     assert Path(curobo.__file__).resolve().is_relative_to(root / "third_party/curobo")

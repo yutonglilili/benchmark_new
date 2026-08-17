@@ -32,6 +32,10 @@
 !/My_Project/third_party/contact_graspnet_pytorch/Pointnet_Pointnet2_pytorch/models/
 !/My_Project/third_party/contact_graspnet_pytorch/Pointnet_Pointnet2_pytorch/models/**
 
+# CuRobo geometry data modules are runtime Python code, not generated datasets.
+!/My_Project/third_party/curobo/curobo/_src/geom/data/
+!/My_Project/third_party/curobo/curobo/_src/geom/data/**
+
 # Common weight/binary artifacts.
 *.pt
 *.pth
