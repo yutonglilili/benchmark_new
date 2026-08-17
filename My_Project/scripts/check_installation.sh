@@ -45,7 +45,8 @@ if role == "local":
     assert Path(curobo.__file__).resolve().is_relative_to(root / "third_party/curobo")
     assert Path(sam3.__file__).resolve().is_relative_to(root / "third_party/sam3")
     assert (root / "assets/robots/ARX-lift2/urdf/lift2.urdf").is_file()
-    print("Project-local CuRobo, SAM3, and Lift2 assets: OK")
+    assert (root / "third_party/sam3/sam3/assets/bpe_simple_vocab_16e6.txt.gz").is_file()
+    print("Project-local CuRobo, SAM3, tokenizer, and Lift2 assets: OK")
 
 if failed:
     raise SystemExit(1)
