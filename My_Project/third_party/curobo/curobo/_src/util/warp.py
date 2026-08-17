@@ -31,16 +31,39 @@ def warp_func(name: str) -> Callable[[Callable[..., Any]], Any]:
     """Return a decorator that names a template before ``wp.func`` sees it."""
 
     def _decorate(func: Callable[..., Any]) -> Any:
-        return wp.func(module="unique")(_set_warp_name(func, name))
+        renamed = _set_warp_name(func, name)
+        try:
+            return wp.func(module="unique")(renamed)
+        except TypeError as exc:
+            if "unexpected keyword argument 'module'" not in str(exc):
+                raise
+            return wp.func(renamed)
 
     return _decorate
+
+
+def register_warp_func(func: Callable[..., Any], *, module: str) -> Any:
+    """Register an existing function on Warp versions with differing APIs."""
+
+    try:
+        return wp.func(func, module=module)
+    except TypeError as exc:
+        if "unexpected keyword argument 'module'" not in str(exc):
+            raise
+        return wp.func(func)
 
 
 def warp_kernel(name: str, **kwargs: Any) -> Callable[[Callable[..., Any]], Any]:
     """Return a decorator that names a template before ``wp.kernel`` sees it."""
 
     def _decorate(func: Callable[..., Any]) -> Any:
-        return wp.kernel(module="unique", **kwargs)(_set_warp_name(func, name))
+        renamed = _set_warp_name(func, name)
+        try:
+            return wp.kernel(module="unique", **kwargs)(renamed)
+        except TypeError as exc:
+            if "unexpected keyword argument 'module'" not in str(exc):
+                raise
+            return wp.kernel(**kwargs)(renamed)
 
     return _decorate
 

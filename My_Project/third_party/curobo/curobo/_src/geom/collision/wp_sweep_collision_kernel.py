@@ -42,6 +42,8 @@ from typing import Any
 # Third Party
 import warp as wp
 
+from curobo._src.util.warp import register_warp_func
+
 from curobo._src.geom.collision.wp_collision_common import (
     accumulate_collision,
     apply_collision_activation,
@@ -64,10 +66,10 @@ for _module_path in OBSTACLE_SDF_MODULES:
     _sdf_fn = getattr(_data_module, "compute_local_sdf_with_grad")
 
     # Register with wp.func - adds overloads on subsequent iterations
-    is_obs_enabled = wp.func(_obs_fn, module=__name__)
-    load_obstacle_transform = wp.func(_transform_fn, module=__name__)
-    compute_local_sdf = wp.func(_sdf_only_fn, module=__name__)
-    compute_local_sdf_with_grad = wp.func(_sdf_fn, module=__name__)
+    is_obs_enabled = register_warp_func(_obs_fn, module=__name__)
+    load_obstacle_transform = register_warp_func(_transform_fn, module=__name__)
+    compute_local_sdf = register_warp_func(_sdf_only_fn, module=__name__)
+    compute_local_sdf_with_grad = register_warp_func(_sdf_fn, module=__name__)
 
 del _module_path, _data_module, _obs_fn, _transform_fn, _sdf_fn
 

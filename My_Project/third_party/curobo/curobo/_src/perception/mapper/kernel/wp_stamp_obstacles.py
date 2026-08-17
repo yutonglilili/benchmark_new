@@ -31,7 +31,7 @@ import warp as wp
 from curobo._src.curobolib.cuda_ops.tensor_checks import check_int32_tensors
 from curobo._src.geom.data.registry import OBSTACLE_SDF_MODULES
 from curobo._src.types.pose import Pose
-from curobo._src.util.warp import get_warp_device_stream
+from curobo._src.util.warp import get_warp_device_stream, register_warp_func
 
 # NOTE: ``BlockSparseKernels`` is NOT imported at module scope here.
 # ``kernel/__init__.py`` imports the builder, which transitively imports
@@ -74,9 +74,9 @@ for _module_path in OBSTACLE_SDF_MODULES:
     _transform_fn = getattr(_data_module, "load_obstacle_transform")
     _sdf_fn = getattr(_data_module, "compute_local_sdf")
 
-    is_obs_enabled = wp.func(_obs_fn, module=__name__)
-    load_obstacle_transform = wp.func(_transform_fn, module=__name__)
-    compute_local_sdf = wp.func(_sdf_fn, module=__name__)
+    is_obs_enabled = register_warp_func(_obs_fn, module=__name__)
+    load_obstacle_transform = register_warp_func(_transform_fn, module=__name__)
+    compute_local_sdf = register_warp_func(_sdf_fn, module=__name__)
 
 del _module_path, _data_module, _obs_fn, _transform_fn, _sdf_fn
 
