@@ -53,7 +53,7 @@ def get_navigation_pose(
 
 def get_robot_position(
     ctx: ToolContext,
-) -> tuple[np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return ctx.navigation.get_robot_position()
 
 

@@ -326,6 +326,39 @@ def test_bridge_step_once_holds_episode_lift_target_on_every_step():
     assert stepped_actions[0][0, 1].item() == pytest.approx(0.45)
 
 
+def test_arm_trajectory_does_not_reanchor_locked_joint4_target():
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._torch = torch
+    bridge._action = torch.zeros((1, 13), dtype=torch.float32)
+    bridge._lift_target = 0.45
+    bridge._last_terminated = False
+    bridge._last_truncated = False
+    bridge.env = SimpleNamespace(device="cpu")
+    bridge.schema = SimpleNamespace(
+        terms={"lift": "lift"}, arm_term=lambda arm: arm
+    )
+    slices = {"lift": slice(0, 1), "left": slice(1, 7), "right": slice(7, 13)}
+    bridge._term_slice = lambda name, expected_dim: slices[name]
+    bridge._step_once = lambda: None
+    bridge.get_joint_positions = lambda: np.array(
+        [0.0, 0.0, 0.0, 0.456, *([0.0] * 16)], dtype=np.float64
+    )
+
+    assert bridge.execute_active_joint_trajectory(
+        np.zeros((1, 12), dtype=np.float64),
+        (
+            "left_joint11", "left_joint12", "left_joint13",
+            "left_joint14", "left_joint15", "left_joint16",
+            "right_joint21", "right_joint22", "right_joint23",
+            "right_joint24", "right_joint25", "right_joint26",
+        ),
+        waypoint_hold_steps=1,
+        final_settle_steps=0,
+    )
+    assert bridge._lift_target == pytest.approx(0.45)
+    assert bridge._action[0, 0].item() == pytest.approx(0.45)
+
+
 @pytest.mark.parametrize(
     ("opening_fraction", "native_command"),
     [(1.0, 0.0), (0.0, 1.0)],
@@ -653,6 +686,17 @@ def test_move_to_joint_positions_rejects_direct_base_joint_changes():
         bridge.move_to_joint_positions(target)
 
 
+def test_move_to_joint_positions_rejects_direct_joint4_changes():
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._action = torch.zeros((1, 20), dtype=torch.float32)
+    bridge.get_joint_positions = lambda: np.zeros(20, dtype=np.float64)
+    target = np.zeros(20, dtype=np.float64)
+    target[3] = 0.1
+
+    with pytest.raises(ValueError, match="move_lift"):
+        bridge.move_to_joint_positions(target)
+
+
 def test_grasp_object_matches_r1pro_failure_and_correction_sequence():
     events = []
     env = SimpleNamespace(
@@ -697,7 +741,7 @@ def test_grasp_object_matches_r1pro_failure_and_correction_sequence():
     assert len(ik_calls) == 2
     np.testing.assert_allclose(ik_calls[0][0], [0.1, 0.1, 0.78])
     np.testing.assert_allclose(ik_calls[0][1], [1.0, 0.0, 0.0, 0.0])
-    np.testing.assert_array_equal(ik_calls[0][3], np.zeros(3))
+    np.testing.assert_array_equal(ik_calls[0][3], [0.0, 0.0, -0.02])
     # R1Pro correction replaces the observed Z error with a fixed 8 cm.
     np.testing.assert_allclose(ik_calls[1][0], [0.0, 0.1, 0.72])
     assert events == [

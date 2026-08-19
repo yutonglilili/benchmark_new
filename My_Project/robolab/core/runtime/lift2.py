@@ -43,10 +43,22 @@ class Lift2RuntimeFacade:
     def move_to_joint_positions(self, target, **kwargs) -> bool:
         return bool(self.__backend.move_to_joint_positions(target, **kwargs))
 
-    def execute_active_joint_trajectory(self, positions, joint_names) -> bool:
+    def execute_active_joint_trajectory(
+        self,
+        positions,
+        joint_names,
+        *,
+        tolerance: float = 0.01,
+        waypoint_hold_steps: int = 4,
+        final_settle_steps: int = 10,
+    ) -> bool:
         return bool(
             self.__backend.execute_active_joint_trajectory(
-                positions, tuple(joint_names)
+                positions,
+                tuple(joint_names),
+                tolerance=tolerance,
+                waypoint_hold_steps=waypoint_hold_steps,
+                final_settle_steps=final_settle_steps,
             )
         )
 

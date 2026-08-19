@@ -111,7 +111,7 @@ class ApplePlateTask(Task):
         "vague": "Put the apple on the plate.",
         "specific": "Use the Lift2 robot to grasp the apple on the kitchen counter and place it onto the nearby plate.",
     }
-    episode_length_s: int = 120
+    episode_length_s: int = 240
     attributes = ["pick_place", "semantics", "dual_arm", "mobile_base"]
     subtasks = [
         pick_and_place(

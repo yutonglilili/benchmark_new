@@ -1,14 +1,19 @@
 planner:
   batch_size: 3
   max_planning_attempts: 100
-  max_attempts_per_batch: 34
+  max_attempts_per_batch: 10
   timeout_s: 60.0
   num_ik_seeds: 128
-  num_trajopt_seeds: 4
+  num_trajopt_seeds: 12
   trajopt_steps: 32
+  interpolation_dt: 0.01
+  interpolation_buffer_size: 4000
   graph_enabled: false
   self_collision_check: true
-  optimizer_collision_activation_distance: 0.02
+  optimizer_collision_activation_distance: 0.001
+  auxiliary_arm_hold_weight: 10000.0
+  auxiliary_arm_hold_tolerance: 0.005
+  auxiliary_arm_hold_non_terminal_factor: 1.0
   finetune_attempts: 1
   max_interpolation_distance: 0.01
 collision_world:

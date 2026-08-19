@@ -426,6 +426,36 @@ class SolverCore:
                 if target_cspace_cost is not None:
                     target_cspace_cost.enable_cost()
 
+    @profiler.record_function("solver_core/update_joint_position_tracking_mask")
+    def update_joint_position_tracking_mask(
+        self,
+        dof_weight,
+        *,
+        non_terminal_weight_factor: float = 1.0,
+    ) -> None:
+        """Select which joints are attracted to an explicit joint goal.
+
+        The tensors are updated in place so this remains safe for CUDA graph
+        replay. A zero entry leaves a joint free for Cartesian optimization;
+        a positive entry tracks the corresponding value in ``goal_js``.
+        """
+
+        weight = self.device_cfg.to_device(dof_weight).reshape(-1)
+        expected_dof = self.action_dim
+        if weight.numel() != expected_dof:
+            log_and_raise(
+                "joint position tracking mask has wrong size: "
+                + f"{weight.numel()} != {expected_dof}"
+            )
+        for rollout in self.get_all_rollout_instances(include_optimizer_rollouts=True):
+            for cspace_cost in rollout.get_cost_component_by_name("cspace"):
+                if cspace_cost is None:
+                    continue
+                cspace_cost.config.cspace_target_dof_weight.copy_(weight)
+                cspace_cost.config.cspace_non_terminal_weight_factor.fill_(
+                    non_terminal_weight_factor
+                )
+
     # -----------------------------------------------------------------------
     # Pose criteria updates
     # -----------------------------------------------------------------------

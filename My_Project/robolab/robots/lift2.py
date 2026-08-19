@@ -66,8 +66,13 @@ LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_
 # High-precision implicit-drive gains.  The Lift2 carriage supports both arms,
 # so its previous 18 kN/m drive had about 9 mm of gravity-induced steady-state
 # error.  Damping is raised with stiffness to retain an overdamped response.
-LIFT2_LIFT_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_LIFT_STIFFNESS", "60000.0"))
-LIFT2_LIFT_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_LIFT_DAMPING", "4000.0"))
+LIFT2_LIFT_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_LIFT_STIFFNESS", "300000.0"))
+LIFT2_LIFT_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_LIFT_DAMPING", "8000.0"))
+# Wheel joints are position/velocity held when the base command is zero.  A
+# finite position gain is required; damping alone still lets arm reaction
+# forces roll the platform during arm-only motions.
+LIFT2_WHEEL_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_STIFFNESS", "400.0"))
+LIFT2_WHEEL_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_DAMPING", "40.0"))
 LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "2000.0"))
 LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "200.0"))
 LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "2000.0"))
@@ -203,7 +208,13 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._processed_actions = torch.zeros_like(self._raw_actions)
         self._wheel_velocity_targets = torch.zeros(self.num_envs, 3, device=self.device)
         self._wheel_position_targets = self._asset.data.joint_pos[:, self._joint_ids].clone()
-        self._target_yaw = self._root_yaw().clone()
+        self._base_is_moving = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
+        initial_yaw = self._root_yaw()
+        self._target_yaw = initial_yaw.clone()
+        self._locked_root_xy = self._asset.data.root_pos_w[:, :2].clone()
+        self._locked_root_yaw = initial_yaw.clone()
         self._root_height = self._asset.data.root_pos_w[:, 2:3].clone()
 
     def _root_yaw(self) -> torch.Tensor:
@@ -214,12 +225,19 @@ class Lift2BaseXYYawAction(ActionTerm):
     def _constrain_root_to_plane(self) -> torch.Tensor:
         """Lock root Z/roll/pitch and return its yaw-only world orientation."""
 
-        yaw = self._root_yaw()
+        current_yaw = self._root_yaw()
+        yaw = torch.where(
+            self._base_is_moving.unsqueeze(1), current_yaw, self._locked_root_yaw
+        )
+        current_xy = self._asset.data.root_pos_w[:, :2]
+        root_xy = torch.where(
+            self._base_is_moving.unsqueeze(1), current_xy, self._locked_root_xy
+        )
         zeros = torch.zeros_like(yaw[:, 0])
         planar_quat = math_utils.quat_from_euler_xyz(zeros, zeros, yaw[:, 0])
         root_pose = torch.cat(
             (
-                self._asset.data.root_pos_w[:, :2],
+                root_xy,
                 self._root_height,
                 planar_quat,
             ),
@@ -243,6 +261,22 @@ class Lift2BaseXYYawAction(ActionTerm):
     def process_actions(self, actions: torch.Tensor):
         self._raw_actions[:] = actions
         self._processed_actions = self._raw_actions * self._scale
+        moving = torch.any(torch.abs(self._processed_actions) > 1.0e-6, dim=1)
+        newly_stationary = self._base_is_moving & ~moving
+        if torch.any(newly_stationary):
+            # Capture the stop position once when navigation ends, then retain
+            # that target. Re-anchoring every cycle would allow external forces
+            # to ratchet the wheels slowly away from the locked position.
+            current = self._asset.data.joint_pos[:, self._joint_ids]
+            self._wheel_position_targets[newly_stationary] = current[newly_stationary]
+            self._locked_root_xy[newly_stationary] = self._asset.data.root_pos_w[
+                newly_stationary, :2
+            ]
+            self._locked_root_yaw[newly_stationary] = self._root_yaw()[
+                newly_stationary
+            ]
+        self._wheel_velocity_targets[~moving] = 0.0
+        self._base_is_moving = moving
         self._target_yaw = math_utils.wrap_to_pi(
             self._target_yaw
             + self._processed_actions[:, 2:3] * self._env.step_dt
@@ -293,7 +327,11 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._processed_actions[env_ids] = 0.0
         self._wheel_velocity_targets[env_ids] = 0.0
         self._wheel_position_targets[env_ids] = self._asset.data.joint_pos[env_ids][:, self._joint_ids]
-        self._target_yaw[env_ids] = self._root_yaw()[env_ids]
+        self._base_is_moving[env_ids] = False
+        current_yaw = self._root_yaw()
+        self._target_yaw[env_ids] = current_yaw[env_ids]
+        self._locked_root_xy[env_ids] = self._asset.data.root_pos_w[env_ids, :2]
+        self._locked_root_yaw[env_ids] = current_yaw[env_ids]
         self._root_height[env_ids] = self._asset.data.root_pos_w[env_ids, 2:3]
 
 
@@ -704,7 +742,11 @@ def make_lift2_cfg(
         actuators={
             "lift": ImplicitActuatorCfg(
                 joint_names_expr=LIFT_JOINT_NAMES,
-                effort_limit_sim=1200.0,
+                # joint4 carries the complete dual-arm carriage. Give the
+                # position drive enough authority to hold its commanded
+                # position against arm reaction loads without adding a hidden
+                # position offset as gravity compensation.
+                effort_limit_sim=5000.0,
                 velocity_limit_sim=0.25,
                 stiffness=LIFT2_LIFT_STIFFNESS,
                 damping=LIFT2_LIFT_DAMPING,
@@ -739,10 +781,10 @@ def make_lift2_cfg(
             ),
             "base_wheels": ImplicitActuatorCfg(
                 joint_names_expr=BASE_JOINT_NAMES,
-                effort_limit_sim=17.0,
+                effort_limit_sim=200.0,
                 velocity_limit_sim=27.0,
-                stiffness=0.0,
-                damping=8.0,
+                stiffness=LIFT2_WHEEL_STIFFNESS,
+                damping=LIFT2_WHEEL_DAMPING,
             ),
         },
     )

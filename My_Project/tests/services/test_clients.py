@@ -4,6 +4,8 @@ import base64
 import io
 
 import numpy as np
+import pytest
+import requests
 from PIL import Image
 
 from robolab.services.clients import ContactGraspNetClient, MolmoClient, Sam3Client
@@ -29,6 +31,11 @@ class _Session:
     def post(self, url, **kwargs):
         self.calls.append((url, kwargs))
         return _Response(self.payload)
+
+
+class _FailingSession:
+    def post(self, url, **kwargs):
+        raise requests.ConnectionError("SAM3 unavailable")
 
 
 def _handle(service_id="test", base_url="http://service"):
@@ -76,6 +83,13 @@ def test_sam3_text_and_point_protocol_round_trip():
     )
     assert [item["score"] for item in result] == [0.9, 0.5]
     np.testing.assert_array_equal(result[1]["mask"], (1 - mask).astype(bool))
+
+
+def test_sam3_text_service_failure_is_not_reported_as_empty_detection():
+    with pytest.raises(RuntimeError, match="Failed to communicate with SAM3"):
+        Sam3Client(_handle("sam3"), _FailingSession()).segment_text(
+            np.zeros((2, 2, 3), dtype=np.uint8), "apple"
+        )
 
 
 def test_contact_graspnet_numpy_transport_is_lossless():

@@ -288,6 +288,12 @@ class IsaacLift2Runtime:
                 self._lift_target
             )
 
+    def _hold_fixed_base(self) -> None:
+        """Stop base command during every non-navigation control step."""
+
+        if self._action is not None and getattr(self.schema, "has_base", False):
+            self._action[:, self._term_slice(self.schema.terms["base"], 3)] = 0.0
+
     def _camera(self, preferred_name: str):
         sensors = self.env.scene.sensors
         if preferred_name in sensors:
@@ -725,6 +731,11 @@ class IsaacLift2Runtime:
         self._sim_step_count = 0
         self._action = self._make_hold_action()
         self._warm_up_cameras()
+        # The configured reset target is only an initial command.  Once the
+        # physics warm-up has settled, lock the lift at its measured position;
+        # ordinary arm motion must never add a hidden lift offset.
+        self._lift_target = self.get_joint4_position()
+        self._action = self._make_hold_action()
         self._last_reward = 0.0
         self._last_terminated = False
         self._last_truncated = False
@@ -747,10 +758,30 @@ class IsaacLift2Runtime:
             self._record_frame()
 
     def _step_once(self) -> None:
+        # A terminated/truncated evaluation environment is frozen by design.
+        # Do not advance physics after that point: feeding a zero position
+        # action to a frozen environment would command joint4 toward zero and
+        # make the platform fall during video settling.
+        if getattr(self, "_last_terminated", False) or getattr(
+            self, "_last_truncated", False
+        ):
+            return
         if self._action is None:
             self._action = self._make_hold_action()
+        if not getattr(self, "_base_motion_enabled", False):
+            self._hold_fixed_base()
         self._hold_fixed_lift()
         self._update_step_result(self.env.step(self._action.clone()))
+
+    def _step_base_once(self) -> None:
+        """Advance one navigation step while temporarily releasing the base lock."""
+
+        previous = getattr(self, "_base_motion_enabled", False)
+        self._base_motion_enabled = True
+        try:
+            self._step_once()
+        finally:
+            self._base_motion_enabled = previous
 
     def step(self, action):
         tensor = self._torch.as_tensor(action, dtype=self._torch.float32, device=self.env.device)
@@ -913,9 +944,9 @@ class IsaacLift2Runtime:
     ) -> bool:
         """Execute one complete 20-joint target in the public joint order.
 
-        The first three values are measured wheel joints. Callers must not move
-        them directly; Lift2 base motion uses
-        navigate_to_pose because its action term is planar velocity.
+        The first three values are measured wheel joints and joint4 is the
+        shared lift. Callers must not move either through this arm helper;
+        use navigate_to_pose for the base and move_lift for the platform.
         """
 
         joints = np.asarray(joints, dtype=np.float64).reshape(len(FULL_JOINT_NAMES))
@@ -931,8 +962,15 @@ class IsaacLift2Runtime:
                 "Do not move Lift2 base joints with move_to_joint_positions; "
                 "use navigate_to_pose"
             )
-        self._lift_target = float(joints[3])
-        self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = joints[3]
+        if not np.isclose(joints[3], current[3], atol=tolerance, rtol=0.0):
+            raise ValueError(
+                "Do not move Lift2 joint4 with move_to_joint_positions; "
+                "use move_lift"
+            )
+        expected = joints.copy()
+        expected[3] = current[3]
+        self._lift_target = float(current[3])
+        self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = current[3]
         for arm, joint_slice in ((0, slice(4, 10)), (1, slice(10, 16))):
             arm_name = self._arm_name(arm)
             self._action[:, self._term_slice(self.schema.arm_term(arm_name), 6)] = (
@@ -966,12 +1004,12 @@ class IsaacLift2Runtime:
             measured = self.get_joint_positions()
             # Base wheel positions evolve with physics and are not a target of
             # this API. Compare all directly controllable Lift2 joints.
-            if np.max(np.abs(measured[3:] - joints[3:])) <= tolerance:
+            if np.max(np.abs(measured[3:] - expected[3:])) <= tolerance:
                 return True
             if self._last_terminated or self._last_truncated:
                 break
         return bool(
-            np.max(np.abs(self.get_joint_positions()[3:] - joints[3:])) <= tolerance
+            np.max(np.abs(self.get_joint_positions()[3:] - expected[3:])) <= tolerance
         )
 
     def execute_active_joint_trajectory(
@@ -979,13 +1017,21 @@ class IsaacLift2Runtime:
         positions: np.ndarray,
         joint_names: tuple[str, ...],
         *,
-        tolerance: float = 0.02,
+        tolerance: float = 0.01,
+        waypoint_hold_steps: int = 4,
+        final_settle_steps: int = 10,
     ) -> bool:
-        """Execute a private CuRobo trajectory without changing public joint APIs."""
+        """Execute a private CuRobo trajectory without changing public APIs.
+
+        CuRobo waypoints are position targets, not instantaneous state writes.
+        Holding each target for several environment steps gives the joint
+        position controller time to track it before advancing to the next
+        waypoint. A short final hold makes the returned state measurement
+        meaningful instead of sampling immediately after the last command.
+        """
 
         trajectory = np.asarray(positions, dtype=np.float64)
         expected_names = (
-            "joint4",
             *ARM_JOINT_NAMES[0],
             *ARM_JOINT_NAMES[1],
         )
@@ -995,30 +1041,42 @@ class IsaacLift2Runtime:
             )
         if trajectory.ndim != 2 or trajectory.shape[1] != len(expected_names):
             raise ValueError(
-                f"CuRobo trajectory must have shape (N, 13), got {trajectory.shape}"
+                f"CuRobo trajectory must have shape (N, 12), got {trajectory.shape}"
             )
         if len(trajectory) == 0 or not np.all(np.isfinite(trajectory)):
             raise ValueError("CuRobo trajectory must contain finite waypoints")
+        if waypoint_hold_steps < 1:
+            raise ValueError("waypoint_hold_steps must be positive")
+        if final_settle_steps < 0:
+            raise ValueError("final_settle_steps must be non-negative")
         if self._action is None:
             self._action = self._make_hold_action()
+        # Keep the existing shared-lift target during arm-only motion. It is
+        # established after reset and may only be changed by move_lift; sampling
+        # a new measured value for every arm plan would let small tracking
+        # errors ratchet joint4 away from its locked position.
         for waypoint in trajectory:
-            self._lift_target = float(waypoint[0])
-            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = waypoint[0]
+            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = self._lift_target
             self._action[:, self._term_slice(self.schema.arm_term("left"), 6)] = (
                 self._torch.as_tensor(
-                    waypoint[1:7], dtype=self._torch.float32, device=self.env.device
+                    waypoint[0:6], dtype=self._torch.float32, device=self.env.device
                 )
             )
             self._action[:, self._term_slice(self.schema.arm_term("right"), 6)] = (
                 self._torch.as_tensor(
-                    waypoint[7:13], dtype=self._torch.float32, device=self.env.device
+                    waypoint[6:12], dtype=self._torch.float32, device=self.env.device
                 )
             )
+            for _ in range(waypoint_hold_steps):
+                self._step_once()
+                if self._last_terminated or self._last_truncated:
+                    return False
+        for _ in range(final_settle_steps):
             self._step_once()
             if self._last_terminated or self._last_truncated:
                 return False
         measured = self.get_joint_positions()
-        reached = np.concatenate((measured[3:4], measured[4:10], measured[10:16]))
+        reached = np.concatenate((measured[4:10], measured[10:16]))
         return bool(np.max(np.abs(reached - trajectory[-1])) <= tolerance)
 
     def move_lift(
@@ -1140,7 +1198,7 @@ class IsaacLift2Runtime:
                 self._action[:, base_slice] = self._torch.as_tensor(
                     command, dtype=self._torch.float32, device=self.env.device
                 )
-                self._step_once()
+                self._step_base_once()
                 if self._last_terminated or self._last_truncated:
                     break
             if not reached:

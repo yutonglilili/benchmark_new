@@ -18,12 +18,10 @@ def grasp_object(
     grasp_pose: tuple[np.ndarray, np.ndarray],
     object_name: str,
     arm: int = 0,
-) -> None:
+) -> bool | None:
     result = ctx.manipulation.grasp_object(
         pregrasp_pose, grasp_pose, object_name, arm
     )
-    if result is False:
-        raise RuntimeError(f"Lift2 arm {arm} grasp sequence failed")
     return result
 
 
@@ -43,7 +41,10 @@ DEFINITIONS = (
     definition(
         "lift2.grasp_object@1",
         grasp_object,
-        summary="Execute the aligned Lift2 grasp sequence.",
+        summary=(
+            "Execute one selected pregrasp/grasp pose pair; return False when "
+            "either pose is missing, otherwise None after the sequence."
+        ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#grasp_object",
         required_capabilities=("lift2_ik", "joint_execution", "gripper"),

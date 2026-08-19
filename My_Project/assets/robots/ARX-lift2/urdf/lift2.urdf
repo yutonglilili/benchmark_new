@@ -9,7 +9,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/base_link.STL" />
+        <mesh filename="meshes/base_link.STL" />
       </geometry>
       <material name="">
         <color rgba="0.69804 0.69804 0.69804 1" />
@@ -18,7 +18,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/base_link.STL" />
+        <mesh filename="meshes/base_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -31,7 +31,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel1.STL" />
+        <mesh filename="meshes/wheel1.STL" />
       </geometry>
       <material name="">
         <color rgba="0.69804 0.69804 0.69804 1" />
@@ -40,7 +40,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel1.STL" />
+        <mesh filename="meshes/wheel1.STL" />
       </geometry>
     </collision>
   </link>
@@ -60,7 +60,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel2.STL" />
+        <mesh filename="meshes/wheel2.STL" />
       </geometry>
       <material name="">
         <color rgba="0.69804 0.69804 0.69804 1" />
@@ -69,7 +69,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel2.STL" />
+        <mesh filename="meshes/wheel2.STL" />
       </geometry>
     </collision>
   </link>
@@ -89,7 +89,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel3.STL" />
+        <mesh filename="meshes/wheel3.STL" />
       </geometry>
       <material name="">
         <color rgba="0.89804 0.91765 0.92941 1" />
@@ -98,7 +98,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/wheel3.STL" />
+        <mesh filename="meshes/wheel3.STL" />
       </geometry>
     </collision>
   </link>
@@ -118,7 +118,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/body4.STL" />
+        <mesh filename="meshes/body4.STL" />
       </geometry>
       <material name="">
         <color rgba="1 1 1 1" />
@@ -127,7 +127,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/body4.STL" />
+        <mesh filename="meshes/body4.STL" />
       </geometry>
     </collision>
   </link>
@@ -147,7 +147,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link11.STL" />
+        <mesh filename="meshes/left_link11.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.93333 1" />
@@ -156,7 +156,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link11.STL" />
+        <mesh filename="meshes/left_link11.STL" />
       </geometry>
     </collision>
   </link>
@@ -176,7 +176,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link12.STL" />
+        <mesh filename="meshes/left_link12.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.93333 1" />
@@ -185,7 +185,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link12.STL" />
+        <mesh filename="meshes/left_link12.STL" />
       </geometry>
     </collision>
   </link>
@@ -205,7 +205,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link13.STL" />
+        <mesh filename="meshes/left_link13.STL" />
       </geometry>
       <material name="">
         <color rgba="1 0.98431 0.96471 1" />
@@ -214,7 +214,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link13.STL" />
+        <mesh filename="meshes/left_link13.STL" />
       </geometry>
     </collision>
   </link>
@@ -234,7 +234,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link14.STL" />
+        <mesh filename="meshes/left_link14.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.92941 1" />
@@ -243,7 +243,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link14.STL" />
+        <mesh filename="meshes/left_link14.STL" />
       </geometry>
     </collision>
   </link>
@@ -263,7 +263,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link15.STL" />
+        <mesh filename="meshes/left_link15.STL" />
       </geometry>
       <material name="">
         <color rgba="0.69804 0.69804 0.69804 1" />
@@ -272,7 +272,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/left_link15.STL" />
+        <mesh filename="meshes/left_link15.STL" />
       </geometry>
     </collision>
   </link>
@@ -291,12 +291,12 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link6.obj" />
+        <mesh filename="meshes/x5/link6.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link6.obj" />
+        <mesh filename="meshes/x5/link6.obj" />
       </geometry>
     </collision>
   </link>
@@ -315,32 +315,32 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7.obj" />
+        <mesh filename="meshes/x5/link7/link7.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_0.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_0.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_1.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_1.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_2.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_2.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_3.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_3.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_4.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_4.obj" />
       </geometry>
     </collision>
   </link>
@@ -359,32 +359,32 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8.obj" />
+        <mesh filename="meshes/x5/link8/link8.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_0.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_0.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_1.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_1.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_2.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_2.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_3.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_3.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_4.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_4.obj" />
       </geometry>
     </collision>
   </link>
@@ -416,7 +416,7 @@
   <link name="left_camera_support">
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/camera_support.obj" />
+        <mesh filename="meshes/x5/camera_support.obj" />
       </geometry>
     </visual>
   </link>
@@ -428,7 +428,7 @@
   <link name="left_camera">
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/d405.obj" />
+        <mesh filename="meshes/x5/d405.obj" />
       </geometry>
     </visual>
   </link>
@@ -446,7 +446,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link21.STL" />
+        <mesh filename="meshes/right_link21.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.93333 1" />
@@ -455,7 +455,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link21.STL" />
+        <mesh filename="meshes/right_link21.STL" />
       </geometry>
     </collision>
   </link>
@@ -475,7 +475,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link22.STL" />
+        <mesh filename="meshes/right_link22.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.93333 1" />
@@ -484,7 +484,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link22.STL" />
+        <mesh filename="meshes/right_link22.STL" />
       </geometry>
     </collision>
   </link>
@@ -504,7 +504,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link23.STL" />
+        <mesh filename="meshes/right_link23.STL" />
       </geometry>
       <material name="">
         <color rgba="1 0.98431 0.96471 1" />
@@ -513,7 +513,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link23.STL" />
+        <mesh filename="meshes/right_link23.STL" />
       </geometry>
     </collision>
   </link>
@@ -533,7 +533,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link24.STL" />
+        <mesh filename="meshes/right_link24.STL" />
       </geometry>
       <material name="">
         <color rgba="0.79216 0.81961 0.93333 1" />
@@ -542,7 +542,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link24.STL" />
+        <mesh filename="meshes/right_link24.STL" />
       </geometry>
     </collision>
   </link>
@@ -562,7 +562,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link25.STL" />
+        <mesh filename="meshes/right_link25.STL" />
       </geometry>
       <material name="">
         <color rgba="0.69804 0.69804 0.69804 1" />
@@ -571,7 +571,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/right_link25.STL" />
+        <mesh filename="meshes/right_link25.STL" />
       </geometry>
     </collision>
   </link>
@@ -590,12 +590,12 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link6.obj" />
+        <mesh filename="meshes/x5/link6.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link6.obj" />
+        <mesh filename="meshes/x5/link6.obj" />
       </geometry>
     </collision>
   </link>
@@ -614,32 +614,32 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7.obj" />
+        <mesh filename="meshes/x5/link7/link7.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_0.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_0.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_1.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_1.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_2.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_2.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_3.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_3.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link7/link7_collision_4.obj" />
+        <mesh filename="meshes/x5/link7/link7_collision_4.obj" />
       </geometry>
     </collision>
   </link>
@@ -658,32 +658,32 @@
     </inertial>
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8.obj" />
+        <mesh filename="meshes/x5/link8/link8.obj" />
       </geometry>
     </visual>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_0.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_0.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_1.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_1.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_2.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_2.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_3.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_3.obj" />
       </geometry>
     </collision>
     <collision>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/link8/link8_collision_4.obj" />
+        <mesh filename="meshes/x5/link8/link8_collision_4.obj" />
       </geometry>
     </collision>
   </link>
@@ -715,7 +715,7 @@
   <link name="right_camera_support">
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/camera_support.obj" />
+        <mesh filename="meshes/x5/camera_support.obj" />
       </geometry>
     </visual>
   </link>
@@ -727,7 +727,7 @@
   <link name="right_camera">
     <visual>
       <geometry>
-        <mesh filename="package://lift2_x5_gripper/meshes/x5/d405.obj" />
+        <mesh filename="meshes/x5/d405.obj" />
       </geometry>
     </visual>
   </link>

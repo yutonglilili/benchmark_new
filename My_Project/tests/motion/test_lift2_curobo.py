@@ -56,6 +56,7 @@ class _Planner:
         self.criteria_history = []
         self.world = None
         self.calls = []
+        self.joint_tracking_masks = []
 
     def update_tool_pose_criteria(self, criteria):
         self.criteria = criteria
@@ -63,6 +64,13 @@ class _Planner:
 
     def update_world(self, world):
         self.world = world
+
+    def update_joint_position_tracking_mask(
+        self, dof_weight, *, non_terminal_weight_factor=1.0
+    ):
+        self.joint_tracking_masks.append(
+            (np.asarray(dof_weight).copy(), non_terminal_weight_factor)
+        )
 
     def plan_pose(self, goal, current, **kwargs):
         self.calls.append((goal, current, kwargs))
@@ -78,7 +86,7 @@ class _Executor:
         return True
 
 
-def _result(success):
+def _result(success, *, auxiliary_arm=1, auxiliary_value=0.0):
     returned_joint_names = (
         "left_joint17",
         *ACTIVE_ARM_JOINT_NAMES,
@@ -90,8 +98,9 @@ def _result(success):
     for final_value in (0.01, 0.02, 0.03):
         start = [0.0] * len(returned_joint_names)
         end = [final_value] * len(returned_joint_names)
-        start[returned_joint_names.index("joint4")] = 0.45
-        end[returned_joint_names.index("joint4")] = 0.45
+        auxiliary_names = ACTIVE_ARM_JOINT_NAMES[6:12] if auxiliary_arm == 1 else ACTIVE_ARM_JOINT_NAMES[0:6]
+        for name in auxiliary_names:
+            end[returned_joint_names.index(name)] = auxiliary_value
         candidates.append([start, end])
     trajectory = SimpleNamespace(
         position=torch.tensor([candidates], dtype=torch.float32),
@@ -138,9 +147,30 @@ def test_project_robot_config_is_relocatable():
     kinematics = config["robot_cfg"]["kinematics"]
     assert kinematics["asset_root_path"] == "."
     assert kinematics["urdf_path"] == "urdf/lift2.urdf"
+    assert kinematics["lock_joints"]["joint4"] == pytest.approx(0.45)
 
 
-def test_unified_planner_targets_one_tcp_without_locking_auxiliary_arm():
+def test_robot_config_checks_all_cross_arm_pairs():
+    import yaml
+
+    config = yaml.safe_load(
+        (ROOT / "assets/robots/ARX-lift2/curobo/robot.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    ignored = config["robot_cfg"]["kinematics"]["self_collision_ignore"]
+    cross_arm = {
+        tuple(sorted((link, other)))
+        for link, others in ignored.items()
+        for other in others
+        if (link.startswith("left_") and other.startswith("right_"))
+        or (link.startswith("right_") and other.startswith("left_"))
+    }
+    assert cross_arm == set()
+    assert config["robot_cfg"]["kinematics"]["collision_sphere_buffer"] == 0.0
+
+
+def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
     planner = _Planner([_result([False, True, False])])
     executor = _Executor()
     wrapper = Lift2ArmMotionPlanner(
@@ -160,9 +190,17 @@ def test_unified_planner_targets_one_tcp_without_locking_auxiliary_arm():
     goal, current, kwargs = planner.calls[0]
     assert tuple(goal.tool_frames) == TOOL_FRAMES
     assert tuple(current.joint_names) == ACTIVE_ARM_JOINT_NAMES
-    assert tuple(current.position.shape) == (1, 13)
+    assert tuple(current.position.shape) == (1, 12)
     assert goal.num_goalset == 3
-    assert kwargs == {"max_attempts": 1, "enable_graph_attempt": 35}
+    assert kwargs["max_attempts"] == 1
+    assert kwargs["enable_graph_attempt"] == 11
+    np.testing.assert_allclose(
+        kwargs["goal_state"].position.cpu().numpy(), current.position.cpu().numpy()
+    )
+    hold_mask, path_factor = planner.joint_tracking_masks[0]
+    np.testing.assert_array_equal(hold_mask[:6], np.zeros(6))
+    np.testing.assert_array_equal(hold_mask[6:], np.ones(6))
+    assert path_factor == 1.0
     planning_criteria = planner.criteria_history[0]
     np.testing.assert_allclose(
         planning_criteria["left_gripper_center"]
@@ -183,7 +221,8 @@ def test_unified_planner_targets_one_tcp_without_locking_auxiliary_arm():
         np.zeros(6),
     )
     assert planner.world is None
-    np.testing.assert_allclose(executor.calls[0][0][-1, 1:], 0.02)
+    np.testing.assert_allclose(executor.calls[0][0][-1, 0:6], 0.02)
+    np.testing.assert_allclose(executor.calls[0][0][-1, 6:], 0.0)
     assert executor.calls[0][1] == ACTIVE_ARM_JOINT_NAMES
     assert len(planner.criteria_history) == 2
     for frame in TOOL_FRAMES:
@@ -195,15 +234,31 @@ def test_unified_planner_targets_one_tcp_without_locking_auxiliary_arm():
         )
 
 
-def test_planner_uses_at_most_34_three_target_attempts_and_returns_false():
-    planner = _Planner([None] * 34)
+def test_planner_uses_at_most_10_three_target_attempts_and_returns_false():
+    planner = _Planner([None] * 10)
     wrapper = Lift2ArmMotionPlanner(
         _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
     )
     assert not wrapper.plan_and_execute(
         (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
     )
-    assert len(planner.calls) == 34
+    assert len(planner.calls) == 10
+
+
+def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
+    planner = _Planner([_result([True, False, False], auxiliary_value=0.02)])
+    executor = _Executor()
+    wrapper = Lift2ArmMotionPlanner(
+        _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=executor
+    )
+
+    assert wrapper.plan_and_execute(
+        (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])), arm=0
+    )
+    np.testing.assert_allclose(executor.calls[0][0][:, 6:], 0.0)
+    attempt = wrapper.last_plan_diagnostics["attempts"][0]
+    assert attempt["auxiliary_arm_max_error"] == pytest.approx(0.02)
+    assert attempt["auxiliary_arm_frozen_error"] == 0.0
 
 
 def test_timeout_is_raised_between_bounded_planning_attempts():

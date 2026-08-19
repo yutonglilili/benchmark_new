@@ -26,14 +26,31 @@ def densify_joint_trajectory(
 
 
 class Lift2TrajectoryExecutor:
-    def __init__(self, runtime, max_inter_distance: float = 0.01) -> None:
+    def __init__(
+        self,
+        runtime,
+        max_inter_distance: float = 0.01,
+        waypoint_hold_steps: int = 4,
+        final_settle_steps: int = 10,
+    ) -> None:
         self.runtime = runtime
         self.max_inter_distance = float(max_inter_distance)
+        self.waypoint_hold_steps = int(waypoint_hold_steps)
+        self.final_settle_steps = int(final_settle_steps)
+        if self.waypoint_hold_steps < 1:
+            raise ValueError("waypoint_hold_steps must be positive")
+        if self.final_settle_steps < 0:
+            raise ValueError("final_settle_steps must be non-negative")
 
     def execute(self, positions: np.ndarray, joint_names: tuple[str, ...]) -> bool:
         dense = densify_joint_trajectory(positions, self.max_inter_distance)
         return bool(
-            self.runtime.execute_active_joint_trajectory(dense, tuple(joint_names))
+            self.runtime.execute_active_joint_trajectory(
+                dense,
+                tuple(joint_names),
+                waypoint_hold_steps=self.waypoint_hold_steps,
+                final_settle_steps=self.final_settle_steps,
+            )
         )
 
 

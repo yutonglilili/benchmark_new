@@ -146,7 +146,7 @@ class BoundToolPool:
         except Exception:
             logger.exception("Tool failed: %s", tool_id)
             raise
-        if result is False:
+        if result is False and definition.spec.side_effect == "robot_motion":
             logger.warning("Tool returned failure: %s", tool_id)
         return result
 

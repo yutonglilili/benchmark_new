@@ -48,12 +48,15 @@ class Sam3Client:
             )
             response.raise_for_status()
             data = response.json()["results"]
-        except Exception as error:
-            print(
+        except requests.RequestException as error:
+            raise RuntimeError(
                 f"Failed to communicate with SAM3 service at "
                 f"{self.handle.base_url}: {error}"
-            )
-            return []
+            ) from error
+        except (KeyError, TypeError, ValueError) as error:
+            raise RuntimeError(
+                f"SAM3 service returned an invalid text-segmentation response: {error}"
+            ) from error
         return [
             {
                 "mask": np.frombuffer(

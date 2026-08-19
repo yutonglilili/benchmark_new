@@ -174,6 +174,71 @@ class Lift2ToolCapabilities:
             (grasp_position, quaternion_xyzw),
         )
 
+    @staticmethod
+    def _coerce_single_pose(value: Any) -> tuple[np.ndarray, np.ndarray] | None:
+        if not isinstance(value, (list, tuple)) or len(value) < 2:
+            return None
+        try:
+            position = np.asarray(value[0], dtype=np.float64).reshape(3)
+            quaternion = np.asarray(value[1], dtype=np.float64).reshape(4)
+        except (TypeError, ValueError):
+            return None
+        quaternion_norm = float(np.linalg.norm(quaternion))
+        if (
+            not np.all(np.isfinite(position))
+            or not np.all(np.isfinite(quaternion))
+            or not np.isfinite(quaternion_norm)
+            or quaternion_norm < 1.0e-12
+        ):
+            return None
+        return position, quaternion / quaternion_norm
+
+    @classmethod
+    def _coerce_pose_candidate(
+        cls, value: Any, name: str
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Accept one pose or a candidate list from the aligned grasp API."""
+
+        candidate = cls._coerce_single_pose(value)
+        if candidate is not None:
+            return candidate
+        if isinstance(value, (list, tuple)):
+            for item in value:
+                candidate = cls._coerce_single_pose(item)
+                if candidate is not None:
+                    return candidate
+        raise ValueError(f"{name} must be a pose or a non-empty list of valid poses")
+
+    @classmethod
+    def _coerce_grasp_pair(
+        cls, pregrasp: Any, grasp: Any
+    ) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+        """Select one valid, index-aligned pair from single poses or lists."""
+
+        try:
+            pregrasp_pose = cls._coerce_single_pose(pregrasp)
+            grasp_pose = cls._coerce_single_pose(grasp)
+            if pregrasp_pose is not None and grasp_pose is not None:
+                return pregrasp_pose, grasp_pose
+        except (TypeError, ValueError):
+            pass
+
+        if isinstance(pregrasp, (list, tuple)) and isinstance(grasp, (list, tuple)):
+            for index, (pregrasp_item, grasp_item) in enumerate(
+                zip(pregrasp, grasp, strict=False)
+            ):
+                try:
+                    return (
+                        cls._coerce_pose_candidate(pregrasp_item, f"pregrasp_pose[{index}]"),
+                        cls._coerce_pose_candidate(grasp_item, f"grasp_pose[{index}]"),
+                    )
+                except ValueError:
+                    continue
+        raise ValueError(
+            "pregrasp_pose and grasp_pose must contain at least one valid "
+            "candidate at the same index"
+        )
+
     def _plan_grasp(self, depth, intrinsics, segmentation):
         client = self._require(self.graspnet_plan, "contact_graspnet")
         poses, scores, _ = client(
@@ -294,8 +359,12 @@ class Lift2ToolCapabilities:
         validate_arm(arm)
         joints = self.get_current_joint_positions().copy()
         joints[4 if arm == 0 else 10] -= 0.4
-        if self.move_to_joint_positions(joints) is False:
-            raise RuntimeError(f"Lift2 arm {arm} failed to execute lift trajectory")
+        # R1Pro returns None and does not turn the low-level motion boolean
+        # into an exception here.  Keep the same action/return semantics for
+        # Lift2; callers can inspect the subsequent robot state explicitly.
+        reached = self.move_to_joint_positions(joints)
+        if reached is False:
+            print(f"Warning: Lift2 arm {arm} did not reach the lift joint tolerance")
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
@@ -317,17 +386,27 @@ class Lift2ToolCapabilities:
         if pregrasp_pose is None or grasp_pose is None:
             print("Pregrasp or grasp pose not found, grasp failed")
             return False
+        _, (grasp_position, grasp_quaternion_xyzw) = self._coerce_grasp_pair(
+            pregrasp_pose, grasp_pose
+        )
         self.open_gripper(arm)
-        grasp_position = np.asarray(grasp_pose[0], dtype=np.float64).reshape(3)
-        grasp_quaternion_xyzw = np.asarray(grasp_pose[1], dtype=np.float64).reshape(4)
         joints = self.solve_ik(
             grasp_position + np.array([0.0, 0.0, -0.02]),
             quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
             arm=arm,
-            offset_translation=np.zeros(3),
+            # Cap-X/R1Pro applies the TCP-local -2 cm grasp offset on the
+            # initial IK solve.  The later correction solve intentionally
+            # uses zero offset, matching the original sequence.
+            offset_translation=np.array([0.0, 0.0, -0.02]),
         )
-        if self.move_to_joint_positions(joints, max_steps=200, settle_steps=5) is False:
-            raise RuntimeError(f"Lift2 arm {arm} failed to reach the grasp pose")
+        # Cap-X/R1Pro deliberately does not abort on the low-level boolean
+        # here: the controller may report that its strict joint tolerance was
+        # not reached even though the arm moved sufficiently for the later
+        # settle/correction sequence.  Preserve that behavior and let the
+        # end-effector error check decide whether a correction is needed.
+        reached = self.move_to_joint_positions(joints, max_steps=200, settle_steps=5)
+        if reached is False:
+            print(f"Warning: Lift2 arm {arm} did not reach the initial grasp joint tolerance")
         self.runtime.settle_robot()
         current_position = self.get_current_eef_pose(arm)[0]
         if np.linalg.norm(current_position - grasp_position) > 0.03:
@@ -340,9 +419,12 @@ class Lift2ToolCapabilities:
                 arm=arm,
                 offset_translation=np.zeros(3),
             )
-            if self.move_to_joint_positions(joints, max_steps=200, settle_steps=5) is False:
-                raise RuntimeError(
-                    f"Lift2 arm {arm} failed to execute corrected grasp pose"
+            corrected = self.move_to_joint_positions(
+                joints, max_steps=200, settle_steps=5
+            )
+            if corrected is False:
+                print(
+                    f"Warning: Lift2 arm {arm} did not reach the corrected grasp joint tolerance"
                 )
             self.runtime.settle_robot()
         print("closing gripper")
@@ -351,7 +433,7 @@ class Lift2ToolCapabilities:
         self.runtime.settle_robot()
         self.lift_arm(arm)
 
-    def get_robot_position(self):
+    def get_robot_position(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         position, quaternion_wxyz, yaw = self.runtime.get_base_pose_world()
         return position, quaternion_wxyz_to_xyzw(quaternion_wxyz), np.asarray(yaw)
 

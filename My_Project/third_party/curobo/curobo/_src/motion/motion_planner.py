@@ -10,6 +10,8 @@ import torch
 
 from curobo._src.collision.attachment_manager import AttachmentManager
 from curobo._src.cost.tool_pose_criteria import ToolPoseCriteria
+from curobo._src.cost.cost_self_collision import SelfCollisionCost
+from curobo._src.cost.cost_self_collision_cfg import SelfCollisionCostCfg
 from curobo._src.geom.collision.collision_scene import create_scene_collision
 from curobo._src.geom.types import SceneCfg
 from curobo._src.graph_planner.graph_planner_prm import (
@@ -131,6 +133,42 @@ class MotionPlanner:
     def compute_kinematics(self, state: JointState) -> KinematicsState:
         return self.trajopt_solver.compute_kinematics(state)
 
+    def validate_self_collision_trajectory(self, positions) -> tuple[bool, dict]:
+        """Validate a dense active-DoF trajectory against robot self-collision."""
+
+        position = self.device_cfg.to_device(positions).contiguous()
+        if position.ndim != 2 or position.shape[-1] != self.action_dim:
+            log_and_raise(
+                "trajectory must have shape [T, action_dim], got "
+                + f"{tuple(position.shape)}"
+            )
+        limits = self.kinematics.config.get_joint_limits().position
+        lower_violation = torch.clamp(limits[0] - position, min=0.0)
+        upper_violation = torch.clamp(position - limits[1], min=0.0)
+        max_limit_violation = float(
+            torch.max(torch.maximum(lower_violation, upper_violation)).item()
+        )
+
+        state = JointState.from_position(position, joint_names=self.joint_names)
+        kinematics_state = self.compute_kinematics(state)
+        spheres = kinematics_state.robot_spheres
+        collision_cost = SelfCollisionCost(
+            SelfCollisionCostCfg(
+                weight=1.0,
+                self_collision_kin_config=self.kinematics.config.self_collision_config,
+                store_pair_distance=True,
+            )
+        )
+        collision_cost.setup_batch_tensors(spheres.shape[0], spheres.shape[1])
+        collision_cost.forward(spheres)
+        pair_distance = collision_cost._pair_distance
+        max_penetration = float(torch.clamp(pair_distance, min=0.0).max().item())
+        valid = max_limit_violation == 0.0 and max_penetration == 0.0
+        return valid, {
+            "max_joint_limit_violation": max_limit_violation,
+            "max_self_collision_penetration": max_penetration,
+        }
+
     # -- Warmup --
 
     def warmup(
@@ -212,6 +250,7 @@ class MotionPlanner:
         use_implicit_goal: bool = True,
         max_attempts: int = 5,
         enable_graph_attempt: int = 1,
+        goal_state: Optional[JointState] = None,
     ) -> Optional[TrajOptSolverResult]:
         """Plan a trajectory to reach target tool poses.
 
@@ -221,14 +260,21 @@ class MotionPlanner:
         """
         if current_state.ndim > 2:
             log_and_raise(f"current_state must be a 2D tensor, got shape: {current_state.shape}")
+        # Keep the goal registry shape stable for CUDA graph replay. Joint-goal
+        # tracking is disabled by default, so this is behavior-neutral unless
+        # a caller explicitly enables it and supplies a per-DoF mask.
+        if goal_state is None:
+            goal_state = current_state
 
         if goal_tool_poses.num_goalset > 1:
             return self._plan_pose_goalset(
                 goal_tool_poses, current_state, use_implicit_goal, max_attempts,
+                goal_state,
             )
 
         return self._plan_pose_single(
             goal_tool_poses, current_state, max_attempts, enable_graph_attempt,
+            goal_state,
         )
 
     def _plan_pose_single(
@@ -237,6 +283,7 @@ class MotionPlanner:
         current_state: JointState,
         max_attempts: int,
         enable_graph_attempt: int,
+        goal_state: Optional[JointState] = None,
     ) -> Optional[TrajOptSolverResult]:
         """Single-goal planning with retry, seed repair, and graph seeding."""
         trajopt_result = None
@@ -285,6 +332,7 @@ class MotionPlanner:
                 use_implicit_goal=True,
                 finetune_attempts=finetune_attempts,
                 finetune_dt_scale=finetune_dt_scale,
+                goal_state=goal_state,
             )
             total_time += trajopt_result.total_time
             solve_time += trajopt_result.solve_time
@@ -302,6 +350,7 @@ class MotionPlanner:
         current_state: JointState,
         use_implicit_goal: bool = True,
         max_attempts: int = 10,
+        goal_state: Optional[JointState] = None,
     ) -> Optional[TrajOptSolverResult]:
         """Goalset planning: IK + TrajOpt, no graph seeding."""
         for _ in range(max_attempts):
@@ -317,6 +366,7 @@ class MotionPlanner:
                 goal_tool_poses, current_state,
                 seed_config=ik_result.solution,
                 use_implicit_goal=use_implicit_goal,
+                goal_state=goal_state,
             )
             if torch.count_nonzero(trajopt_result.success) > 0:
                 break
@@ -638,3 +688,18 @@ class MotionPlanner:
     def update_tool_pose_criteria(self, tool_pose_criteria: Dict[str, ToolPoseCriteria]):
         self.ik_solver.update_tool_pose_criteria(tool_pose_criteria)
         self.trajopt_solver.update_tool_pose_criteria(tool_pose_criteria)
+
+    def update_joint_position_tracking_mask(
+        self, dof_weight, *, non_terminal_weight_factor: float = 1.0
+    ) -> None:
+        """Set the per-DoF mask used with an explicit pose-planning joint goal."""
+
+        self.trajopt_solver.update_joint_position_tracking_mask(
+            dof_weight,
+            non_terminal_weight_factor=non_terminal_weight_factor,
+        )
+
+    def enable_joint_position_tracking(self) -> None:
+        """Enable the explicit joint-goal term used by masked pose planning."""
+
+        self.trajopt_solver.core.enable_joint_position_tracking()

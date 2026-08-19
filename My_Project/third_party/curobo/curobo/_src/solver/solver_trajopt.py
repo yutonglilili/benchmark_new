@@ -201,6 +201,14 @@ class TrajOptSolver:
     def disable_joint_position_tracking(self):
         self.core.disable_joint_position_tracking()
 
+    def update_joint_position_tracking_mask(
+        self, dof_weight, *, non_terminal_weight_factor: float = 1.0
+    ):
+        self.core.update_joint_position_tracking_mask(
+            dof_weight,
+            non_terminal_weight_factor=non_terminal_weight_factor,
+        )
+
     def reset_shape(self):
         self.core.reset_shape()
 

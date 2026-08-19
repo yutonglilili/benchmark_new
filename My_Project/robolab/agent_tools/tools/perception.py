@@ -36,11 +36,18 @@ def get_sam3_mask(ctx: ToolContext, object_name: str) -> np.integer:
 
 def get_object_pose(
     ctx: ToolContext, object_name: str, return_bbox_extent: bool = False
-) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[
+    None, None, None, None, None
+]:
     return ctx.perception.get_object_pose(object_name, return_bbox_extent)
 
 
-def sample_grasp_pose(ctx: ToolContext, object_name: str) -> Any:
+def sample_grasp_pose(
+    ctx: ToolContext, object_name: str
+) -> tuple[
+    list[tuple[np.ndarray, np.ndarray]],
+    list[tuple[np.ndarray, np.ndarray]],
+] | tuple[None, None]:
     return ctx.perception.sample_grasp_pose(object_name)
 
 
@@ -80,7 +87,10 @@ DEFINITIONS = (
     definition(
         "lift2.get_object_pose@1",
         get_object_pose,
-        summary="Estimate object OBB pose and segmented world geometry.",
+        summary=(
+            "Estimate object OBB pose and segmented world geometry; the returned "
+            "OBB quaternion is WXYZ, unlike hand/grasp poses which are XYZW."
+        ),
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_object_pose",
         required_services=("sam3",),
         required_capabilities=("camera", "perception"),
@@ -88,7 +98,10 @@ DEFINITIONS = (
     definition(
         "lift2.sample_grasp_pose@1",
         sample_grasp_pose,
-        summary="Sample contract-aligned pregrasp and grasp pose candidates.",
+        summary=(
+            "Return paired pregrasp/grasp candidate lists; select the same index "
+            "from both lists before calling grasp_object."
+        ),
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#sample_grasp_pose",
         required_services=("sam3", "contact_graspnet"),
         required_capabilities=("camera", "perception"),
