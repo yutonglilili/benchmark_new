@@ -49,8 +49,8 @@ Lift2 20D 固定顺序：
 | `segment_sam3_point_prompt` | 返回 SAM3 result list | 返回相同；另外保存 mask overlay debug | 按用户要求保留 debug |
 | `get_sam3_mask` | 返回最高分 mask 的 `mask.sum()` 标量；无检测抛 `ValueError` | 已从完整 bool mask 改成像素数标量；无检测抛相同错误 | 对齐 |
 | `get_object_pose` | SAM 阈值 0.1；低分返回五个 `None`；Open3D 统计离群过滤和 OBB；返回 WXYZ | 阈值、失败返回、离群过滤、OBB 和五元组已对齐；点云仍使用 Lift2 相机真实外参 | 对齐 |
-| `sample_grasp_pose` | 只接收 `object_name`；低分 `(None,None)`；无 GraspNet 结果回退 simple pose；成功返回 simple + GraspNet-position/top-down 两组 | 签名、阈值、fallback、候选数量和 XYZW 返回已对齐；top-down 旋转按 Lift2 `+X` approach TCP 定义；CG 原点到 Lift2 finger baseline 保留 0.1034 m 物理补偿 | 对齐，保留必要机器人几何差异 |
-| `grasp_object` | 空姿态返回 `False`；open；IK（首次调用使用 TCP-local `[0,0,-0.02]` offset）；200 步移动；settle；3 cm 到位检查和纠偏；close；settle；lift；reset torso | 完整移植同一流程；Lift2 TCP 已是物理 `gripper_center`，不重复 R1 gripper-link 旋转补偿；忽略不存在的 torso reset；额外接受 `sample_grasp_pose` 的候选列表并按相同索引选一对 | 对齐，保留必要机器人结构差异 |
+| `sample_grasp_pose` | 只接收 `object_name`；低分 `(None,None)`；无 GraspNet 结果回退 simple pose | 返回严格对齐的两个候选：优先完整 Contact-GraspNet 6D Lift2 TCP pose，再返回 OBB simple top-down fallback；两者 pregrasp 都沿自身 grasp local approach axis 退 0.10 m；CG 原点到 Lift2 finger baseline 保留 0.1034 m 物理补偿 | 有意改进，不继承 R1Pro top-down 覆盖 GraspNet rotation 的候选不一致 |
+| `grasp_object` | 空姿态返回 `False`；open；直接尝试 grasp；close；settle；lift | 只接受调用方明确选定的一组 pose，不从列表静默选择；open；pregrasp IK/运动；grasp IK/运动；close；settle；lift。`arm` 仍由调用方指定，缺省左臂 | 有意改进，采用 CAP-X Franka 的显式预抓取执行原则 |
 | `get_current_joint_positions` | 返回完整 28D articulation 状态 | 返回上述完整 20D Lift2 articulation 状态，包含底盘、joint4、双臂和双夹爪 | 对齐 |
 | `get_current_eef_pose` | world XYZ + XYZW | 已由 WXYZ 改为 XYZW | 对齐 |
 | `get_robot_relative_eef_pose` | base-relative `(XYZ, XYZW)` tuple | 已由拼接 7D WXYZ 改为相同 tuple | 对齐 |
@@ -85,7 +85,7 @@ Lift2 20D 固定顺序：
 
 结果：`134 passed`。原 Lift2/CaP-X 基线子集单独复跑结果为 `56 passed`。
 
-覆盖包括：深度和 SAM 返回合同、SAM debug、副低分失败、Open3D OBB 合同、GraspNet 默认参数、simple fallback、CG/TCP 坐标、完整抓取纠偏序列、20D 关节顺序、XYZW/WXYZ 边界、IK 保持未选关节、base 修改拒绝、夹爪命令方向、双指真实接触、平台限位、搜索阈值、双图保存和四路视频后缀。
+覆盖包括：深度和 SAM 返回合同、SAM debug、副低分失败、Open3D OBB 合同、GraspNet 默认参数、simple fallback、CG/TCP 坐标、完整 6D grasp/pregrasp 序列、20D 关节顺序、XYZW/WXYZ 边界、IK 保持未选关节、base 修改拒绝、夹爪命令方向、双指真实接触、平台限位、搜索阈值、双图保存和四路视频后缀。
 
 额外真实检查：
 

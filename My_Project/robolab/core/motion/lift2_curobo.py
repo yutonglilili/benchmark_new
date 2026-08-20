@@ -42,7 +42,10 @@ ATTACHMENT_LINKS = ("left_attached_object", "right_attached_object")
 class Lift2ArmMotionPlanner:
     """One serialized MotionPlanner shared by both 6-DoF arms."""
 
-    batch_size = 3
+    # A single Cartesian request is a single goal, not a three-element goalset.
+    # Repeating it made CuRobo take its reduced goalset TrajOpt path and could
+    # discard feasible IK seeds before trajectory optimization.
+    batch_size = 1
     max_planning_attempts = 100
     max_attempts_per_batch = 10
     timeout_s = 60.0
@@ -405,6 +408,60 @@ class Lift2ArmMotionPlanner:
         selected = selected[:, active_indices]
         return np.asarray(selected, dtype=np.float64)
 
+    def _ik_failure_diagnostics(self, goal: Any, current_state: Any) -> dict[str, Any]:
+        """Capture the otherwise hidden IK result behind MotionPlanner's None.
+
+        MotionPlanner deliberately returns ``None`` when all IK seeds fail.
+        This probe runs only after the normal planning budget is exhausted and
+        is evidence-only: it never changes a goal, collision setting, seed, or
+        success result.
+        """
+
+        try:
+            solver = self.planner.ik_solver
+            result = solver.solve_pose(
+                goal,
+                return_seeds=solver.config.num_seeds,
+                current_state=current_state,
+            )
+            diagnostics: dict[str, Any] = {
+                "result_type": type(result).__name__,
+            }
+            for field in (
+                "success",
+                "position_error",
+                "rotation_error",
+                "cspace_error",
+                "feasible",
+                "seed_cost",
+            ):
+                value = getattr(result, field, None)
+                if value is not None:
+                    diagnostics[field] = value.detach().cpu().numpy().tolist()
+            metrics = getattr(result, "metrics", None)
+            collection = (
+                None
+                if metrics is None
+                else getattr(metrics, "costs_and_constraints", None)
+            )
+            if collection is not None:
+                diagnostics["constraint_names"] = list(collection.constraints.names)
+                diagnostics["hybrid_constraint_names"] = list(
+                    collection.hybrid_costs_constraints.names
+                )
+                diagnostics["constraint_feasible"] = (
+                    collection.get_feasible(include_all_hybrid=False, sum_horizon=True)
+                    .detach()
+                    .cpu()
+                    .numpy()
+                    .astype(bool)
+                    .tolist()
+                )
+            return diagnostics
+        except Exception as error:
+            # Diagnostics must never replace the tool's normal False result.
+            return {"error": f"{type(error).__name__}: {error}"}
+
     def plan_and_execute(
         self, target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0
     ) -> bool:
@@ -561,6 +618,9 @@ class Lift2ArmMotionPlanner:
             if trajectory is None:
                 diagnostics["outcome"] = "planning_failed"
                 diagnostics["elapsed_s"] = self._clock() - start
+                diagnostics["ik_failure_probe"] = self._ik_failure_diagnostics(
+                    goal, current_single
+                )
                 return False
             diagnostics["trajectory_shape"] = list(trajectory.shape)
             executed = self.executor.execute(trajectory, ACTIVE_ARM_JOINT_NAMES)

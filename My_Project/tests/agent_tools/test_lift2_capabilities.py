@@ -116,7 +116,7 @@ def test_move_hand_alone_uses_injected_unified_planner():
     assert calls == [(pose, 1)]
 
 
-def test_grasp_sequence_is_unchanged_and_does_not_use_curobo():
+def test_grasp_sequence_executes_explicit_pair_and_does_not_use_curobo():
     events = []
     runtime = SimpleNamespace(settle_robot=lambda: events.append("settle"))
     capability = _cap(runtime)
@@ -136,17 +136,16 @@ def test_grasp_sequence_is_unchanged_and_does_not_use_curobo():
         )
         or True
     )
-    capability.get_current_eef_pose = lambda arm: (
-        np.array([0.2, 0.1, 0.9]),
-        np.array([0.0, 0.0, 0.0, 1.0]),
-    )
+    pregrasp = (np.array([0.1, 0.1, 0.9]), np.array([0.0, 0.0, 0.0, 1.0]))
     grasp = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
     assert capability.grasp_object(None, grasp, "apple") is False
-    assert capability.grasp_object((np.zeros(3), grasp[1]), grasp, "apple") is None
+    with pytest.raises(ValueError, match="one valid pregrasp_pose"):
+        capability.grasp_object([pregrasp], [grasp], "apple")
+    assert capability.grasp_object(pregrasp, grasp, "apple") is None
 
-    np.testing.assert_allclose(ik_calls[0], [0.1, 0.1, 0.78])
-    np.testing.assert_allclose(ik_calls[1], [0.0, 0.1, 0.72])
+    np.testing.assert_allclose(ik_calls[0], pregrasp[0])
+    np.testing.assert_allclose(ik_calls[1], grasp[0])
     assert events == [
         ("open", 0),
         ("move", 1.0, 200, 5),

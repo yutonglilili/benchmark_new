@@ -73,8 +73,12 @@ LIFT2_LIFT_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_LIFT_DAMPING", "8000.0"
 # forces roll the platform during arm-only motions.
 LIFT2_WHEEL_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_STIFFNESS", "400.0"))
 LIFT2_WHEEL_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_DAMPING", "40.0"))
-LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "2000.0"))
-LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "200.0"))
+# The two arms are dynamically coupled through the shared carriage.  This is
+# a position-servo hold, not a fixed-joint or gravity-compensation shortcut:
+# the values were selected from a real single-arm loaded-hold trace to keep the
+# non-commanded arm within the public control tolerance without torque clipping.
+LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "10000.0"))
+LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "500.0"))
 LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "2000.0"))
 LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "160.0"))
 LIFT2_WHEEL_RADIUS = 0.075

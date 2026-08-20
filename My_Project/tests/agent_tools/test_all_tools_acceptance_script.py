@@ -96,7 +96,7 @@ def test_multi_case_motion_coverage_is_fixed_by_contract():
     assert acceptance.EXPECTED_DYNAMIC_CASE_COUNTS[
         "lift2.move_to_joint_positions@1"
     ] == 24
-    assert acceptance.EXPECTED_DYNAMIC_CASE_COUNTS["lift2.move_hand@1"] == 18
+    assert acceptance.EXPECTED_DYNAMIC_CASE_COUNTS["lift2.move_hand@1"] == 21
     assert acceptance.EXPECTED_DYNAMIC_CASE_COUNTS["lift2.lift_arm@1"] == 2
     assert acceptance.EXPECTED_DYNAMIC_CASE_COUNTS["lift2.grasp_object@1"] == 2
 

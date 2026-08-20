@@ -165,6 +165,10 @@ class IsaacLift2Runtime:
         self._term_slices = self._action_term_slices()
         self._action = None
         self._lift_target = self._configured_lift_target()
+        # Disabled by default.  The diagnostic script enables this around a
+        # real Tool motion to distinguish missing targets from servo error.
+        self._joint_control_trace: list[dict[str, object]] | None = None
+        self._joint_control_trace_limit = 0
         self._last_obs: dict[str, Any] | None = None
         self._last_reward = 0.0
         self._last_terminated = False
@@ -757,6 +761,66 @@ class IsaacLift2Runtime:
         if self._record_frames:
             self._record_frame()
 
+    def get_joint_control_snapshot(self) -> dict[str, object]:
+        """Return joint-control state for diagnostics without changing simulation state.
+
+        ``joint_pos_target`` is the target written by Isaac Lab to the
+        articulation.  Implicit PhysX drives do not expose a reliable applied
+        torque tensor through this API, so the reported effort is an explicitly
+        labelled PD estimate, clipped to the configured simulation limit.
+        """
+
+        robot = self.env.scene["robot"]
+        position = _to_numpy(robot.data.joint_pos[0]).astype(np.float64, copy=True)
+        velocity = _to_numpy(robot.data.joint_vel[0]).astype(np.float64, copy=True)
+        target = _to_numpy(robot.data.joint_pos_target[0]).astype(np.float64, copy=True)
+        stiffness = _to_numpy(robot.data.joint_stiffness[0]).astype(np.float64, copy=True)
+        damping = _to_numpy(robot.data.joint_damping[0]).astype(np.float64, copy=True)
+        effort_limit = _to_numpy(robot.data.joint_effort_limits[0]).astype(
+            np.float64, copy=True
+        )
+        estimated_pd_effort = stiffness * (target - position) - damping * velocity
+        estimated_pd_effort = np.clip(
+            estimated_pd_effort, -effort_limit, effort_limit
+        )
+        return {
+            "sim_step": int(self._sim_step_count),
+            "joint_names": list(robot.joint_names),
+            "position": position.tolist(),
+            "velocity": velocity.tolist(),
+            "position_target": target.tolist(),
+            "position_error": (target - position).tolist(),
+            "stiffness": stiffness.tolist(),
+            "damping": damping.tolist(),
+            "effort_limit": effort_limit.tolist(),
+            "estimated_pd_effort": estimated_pd_effort.tolist(),
+        }
+
+    def start_joint_control_trace(self, *, max_samples: int = 10000) -> None:
+        """Enable bounded per-step control snapshots for a diagnostic run."""
+
+        if max_samples <= 0:
+            raise ValueError("max_samples must be positive")
+        self._joint_control_trace = []
+        self._joint_control_trace_limit = int(max_samples)
+        self._joint_control_trace.append(self.get_joint_control_snapshot())
+
+    def stop_joint_control_trace(self) -> list[dict[str, object]]:
+        """Disable tracing and return the collected snapshots."""
+
+        trace = self._joint_control_trace or []
+        self._joint_control_trace = None
+        self._joint_control_trace_limit = 0
+        return trace
+
+    def _capture_joint_control_trace(self) -> None:
+        if (
+            getattr(self, "_joint_control_trace", None) is not None
+            and len(self._joint_control_trace)
+            < getattr(self, "_joint_control_trace_limit", 0)
+        ):
+            self._joint_control_trace.append(self.get_joint_control_snapshot())
+
     def _step_once(self) -> None:
         # A terminated/truncated evaluation environment is frozen by design.
         # Do not advance physics after that point: feeding a zero position
@@ -772,6 +836,7 @@ class IsaacLift2Runtime:
             self._hold_fixed_base()
         self._hold_fixed_lift()
         self._update_step_result(self.env.step(self._action.clone()))
+        self._capture_joint_control_trace()
 
     def _step_base_once(self) -> None:
         """Advance one navigation step while temporarily releasing the base lock."""

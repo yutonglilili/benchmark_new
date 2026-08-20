@@ -191,7 +191,7 @@ def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
     assert tuple(goal.tool_frames) == TOOL_FRAMES
     assert tuple(current.joint_names) == ACTIVE_ARM_JOINT_NAMES
     assert tuple(current.position.shape) == (1, 12)
-    assert goal.num_goalset == 3
+    assert goal.num_goalset == 1
     assert kwargs["max_attempts"] == 1
     assert kwargs["enable_graph_attempt"] == 11
     np.testing.assert_allclose(

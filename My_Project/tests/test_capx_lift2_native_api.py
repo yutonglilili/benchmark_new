@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import torch
+from scipy.spatial.transform import Rotation
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +77,7 @@ def test_bridge_defaults_to_physical_head_camera():
     assert parameters["primary_camera"].default == "head_camera"
 
 
-def test_sample_grasp_pose_matches_r1pro_candidate_structure_with_lift2_tcp():
+def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback():
     camera = {
         "images": {
             "rgb": np.zeros((4, 4, 3), dtype=np.uint8),
@@ -108,11 +109,21 @@ def test_sample_grasp_pose_matches_r1pro_candidate_structure_with_lift2_tcp():
     pregrasps, grasps = api.sample_grasp_pose("apple")
 
     assert len(pregrasps) == len(grasps) == 2
-    np.testing.assert_allclose(grasps[0][0], object_obb.center)
-    np.testing.assert_allclose(pregrasps[0][0], object_obb.center + [0, 0, 0.15])
-    # Contact-GraspNet origin is advanced to Lift2's physical finger baseline.
-    np.testing.assert_allclose(grasps[1][0], np.array([0.1, 0.2, 0.9034]))
-    np.testing.assert_allclose(pregrasps[1][0], np.array([0.1, 0.2, 1.0034]))
+    # The highest-scoring Contact-GraspNet transform becomes a complete Lift2
+    # TCP pose: position and orientation come from the same rigid transform.
+    np.testing.assert_allclose(grasps[0][0], np.array([0.1, 0.2, 0.9034]))
+    graspnet_rotation = Rotation.from_quat(grasps[0][1]).as_matrix()
+    graspnet_approach = graspnet_rotation @ np.array([0.0, 0.0, -1.0])
+    np.testing.assert_allclose(
+        pregrasps[0][0], grasps[0][0] - graspnet_approach * 0.10
+    )
+    # The second pair is the explicit OBB top-down fallback.
+    np.testing.assert_allclose(grasps[1][0], object_obb.center)
+    simple_rotation = Rotation.from_quat(grasps[1][1]).as_matrix()
+    simple_approach = simple_rotation @ np.array([0.0, 0.0, -1.0])
+    np.testing.assert_allclose(
+        pregrasps[1][0], grasps[1][0] - simple_approach * 0.10
+    )
     np.testing.assert_allclose(pregrasps[1][1], grasps[1][1])
 
 
@@ -697,7 +708,7 @@ def test_move_to_joint_positions_rejects_direct_joint4_changes():
         bridge.move_to_joint_positions(target)
 
 
-def test_grasp_object_matches_r1pro_failure_and_correction_sequence():
+def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     events = []
     env = SimpleNamespace(
         _settle_robot=lambda steps=5: events.append("settle")
@@ -726,24 +737,24 @@ def test_grasp_object_matches_r1pro_failure_and_correction_sequence():
         )
         or True
     )
-    api.get_current_eef_pose = lambda arm: (
-        np.array([0.2, 0.1, 0.9]),
-        np.array([0.0, 0.0, 0.0, 1.0]),
-    )
+    pregrasp = (np.array([0.1, 0.1, 0.9]), np.array([0.0, 0.0, 0.0, 1.0]))
     grasp = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
     assert api.grasp_object(None, grasp, "apple") is False
     assert events == []
 
-    result = api.grasp_object((np.zeros(3), grasp[1]), grasp, "apple", arm=0)
+    with pytest.raises(ValueError, match="one valid pregrasp_pose"):
+        api.grasp_object([pregrasp], [grasp], "apple", arm=0)
+
+    result = api.grasp_object(pregrasp, grasp, "apple", arm=0)
 
     assert result is None
     assert len(ik_calls) == 2
-    np.testing.assert_allclose(ik_calls[0][0], [0.1, 0.1, 0.78])
+    np.testing.assert_allclose(ik_calls[0][0], pregrasp[0])
     np.testing.assert_allclose(ik_calls[0][1], [1.0, 0.0, 0.0, 0.0])
-    np.testing.assert_array_equal(ik_calls[0][3], [0.0, 0.0, -0.02])
-    # R1Pro correction replaces the observed Z error with a fixed 8 cm.
-    np.testing.assert_allclose(ik_calls[1][0], [0.0, 0.1, 0.72])
+    np.testing.assert_array_equal(ik_calls[0][3], [0.0, 0.0, 0.0])
+    np.testing.assert_allclose(ik_calls[1][0], grasp[0])
+    np.testing.assert_array_equal(ik_calls[1][3], [0.0, 0.0, 0.0])
     assert events == [
         ("open", 0),
         ("move", 1.0, 200, 5),

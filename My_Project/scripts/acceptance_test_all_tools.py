@@ -72,7 +72,7 @@ EXPECTED_DYNAMIC_CASE_COUNTS = {
     "lift2.get_robot_relative_eef_pose@1": 2,
     "lift2.solve_ik@1": 2,
     "lift2.move_to_joint_positions@1": 24,
-    "lift2.move_hand@1": 18,
+    "lift2.move_hand@1": 21,
     "lift2.lift_arm@1": 2,
     "lift2.open_gripper@1": 2,
     "lift2.close_gripper@1": 2,
@@ -110,7 +110,7 @@ REQUIRED_LOGIC = {
     "open_gripper": ("command_gripper", "1.0", "max_steps=100"),
     "close_gripper": ("command_gripper", "0.0", "max_steps=100"),
     "check_object_in_hand": ("check_object_in_hand",),
-    "grasp_object": ("offset_translation=np.array([0.0, 0.0, -0.02])", "0.03", "close_gripper", "lift_arm"),
+    "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
     "find_object_base_rotate": ("delta_yaw = 0.5", "navigate_to_pose", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
@@ -763,7 +763,7 @@ class AcceptanceRunner:
         self.require_component("sam3")
         self.require_component("contact_graspnet")
         _assert(isinstance(pregrasps, list) and isinstance(grasps, list), "grasp candidates are not paired lists")
-        _assert(len(pregrasps) == len(grasps) and len(grasps) >= 2, "model output did not produce the full paired candidate set")
+        _assert(len(pregrasps) == len(grasps) == 2, "model output must contain GraspNet then simple paired candidates")
         for pregrasp, grasp in zip(pregrasps, grasps, strict=True):
             _assert(_pose_ok(pregrasp) and _pose_ok(grasp), "invalid grasp pose structure")
             _assert(np.linalg.norm(np.asarray(pregrasp[0]) - np.asarray(grasp[0])) >= 0.05, "pregrasp has no approach clearance")
@@ -976,6 +976,11 @@ class AcceptanceRunner:
         )
         cases = []
 
+        # The simulator reset pose is a kinematic boundary for backward and
+        # downward moves while joint4 is correctly held fixed. Exercise all
+        # Cartesian freedoms from a CuRobo-reached working pose instead.
+        workspace_offset = np.array([0.05, 0.0, 0.05])
+
         def run_pose_case(
             arm: int,
             label: str,
@@ -985,11 +990,40 @@ class AcceptanceRunner:
             def operation(case):
                 self.reset()
                 before = self.state()
+                workspace_position, workspace_quaternion = self._base_target_to_world(
+                    arm, workspace_offset, None
+                )
+                workspace_moved = bool(
+                    self.tools["move_hand"](
+                        (workspace_position, workspace_quaternion), arm=arm
+                    )
+                )
+                workspace_actual_position, workspace_actual_quaternion = self.tools[
+                    "get_current_eef_pose"
+                ](arm=arm)
+                workspace_position_error = float(
+                    np.linalg.norm(workspace_actual_position - workspace_position)
+                )
+                workspace_orientation_error = _orientation_error_degrees(
+                    workspace_actual_quaternion, workspace_quaternion
+                )
+                _assert(
+                    workspace_moved
+                    and workspace_position_error <= self.POSITION_TOLERANCE
+                    and workspace_orientation_error <= self.ORIENTATION_TOLERANCE_DEG,
+                    "CuRobo could not reach the move_hand workspace center: "
+                    f"{workspace_position_error}, {workspace_orientation_error}",
+                )
                 target_position, target_quaternion = self._base_target_to_world(
                     arm, translation, rotation
                 )
                 case.update(
                     {
+                        "workspace_center_position_world": workspace_position,
+                        "workspace_center_quaternion_xyzw": workspace_quaternion,
+                        "workspace_center_move_returned": workspace_moved,
+                        "workspace_center_position_error_m": workspace_position_error,
+                        "workspace_center_orientation_error_degrees": workspace_orientation_error,
                         "target_position_world": target_position,
                         "target_quaternion_xyzw": target_quaternion,
                     }
@@ -1065,6 +1099,52 @@ class AcceptanceRunner:
                 )
             for label, rotation in rotations:
                 run_pose_case(arm, label, np.zeros(3), rotation)
+
+        # These are deliberately retained as negative cases. From the reset
+        # pose their requested fixed-orientation targets are outside the arm
+        # workspace with joint4 locked; returning False is the safe contract.
+        for arm, label, axis in (
+            (0, "reset_boundary_backward_x", np.array([-1.0, 0.0, 0.0])),
+            (0, "reset_boundary_down_z", np.array([0.0, 0.0, -1.0])),
+            (1, "reset_boundary_down_z", np.array([0.0, 0.0, -1.0])),
+        ):
+            def operation(case, arm=arm, label=label, axis=axis):
+                self.reset()
+                before = self.state()
+                target_position, target_quaternion = self._base_target_to_world(
+                    arm, axis * self.settings.cartesian_delta, None
+                )
+                start_events = len(self.tracer.events)
+                moved = bool(
+                    self.tools["move_hand"](
+                        (target_position, target_quaternion), arm=arm
+                    )
+                )
+                events = self.tracer.events[start_events:]
+                case.update(
+                    {
+                        "target_position_world": target_position,
+                        "target_quaternion_xyzw": target_quaternion,
+                        "move_returned": moved,
+                        "planner_diagnostics": getattr(
+                            self.session.motion_planner,
+                            "last_plan_diagnostics",
+                            None,
+                        ),
+                    }
+                )
+                _assert(
+                    any(item["component"] == "curobo" for item in events),
+                    "CuRobo was not called for reset-boundary rejection",
+                )
+                _assert(not moved, f"{arm}/{label} was expected to be unreachable")
+                case["locks"] = self.locked(before, self.state())
+
+            self.collect_case(
+                cases,
+                {"case": f"arm_{arm}_{label}", "arm": arm, "label": label},
+                operation,
+            )
         position, quaternion = self.tools["get_current_eef_pose"](arm=0)
         invalid = self.invalid_arm_evidence(
             "move_hand",
@@ -1309,44 +1389,86 @@ class AcceptanceRunner:
         cases = []
         for arm in (0, 1):
             def operation(case, arm=arm):
+                # sample_grasp_pose returns aligned candidate lists.  A grasp
+                # candidate can be geometrically valid yet unreachable for a
+                # particular arm, so the acceptance test must exercise every
+                # candidate before declaring the tool failed.
                 self.reset()
                 pregrasps, grasps = self.tools["sample_grasp_pose"](
                     self.settings.object_name
                 )
                 _assert(pregrasps and grasps, "no model-generated grasp candidate available")
-                before = self.state()
-                start = len(self.tracer.events)
-                value = self.tools["grasp_object"](
-                    pregrasps[0],
-                    grasps[0],
-                    self.settings.object_name,
-                    arm=arm,
+                _assert(
+                    len(pregrasps) == len(grasps),
+                    "pregrasp/grasp candidate lists are not aligned",
                 )
-                held = bool(self.tools["check_object_in_hand"](arm=arm))
-                after = self.state()
-                events = self.tracer.events[start:]
-                methods = [
-                    item["method"]
-                    for item in events
-                    if item["component"] == "lift2_runtime"
-                ]
-                case.update(
-                    {
-                        "pregrasp": pregrasps[0],
-                        "grasp": grasps[0],
-                        "return_value": value,
-                        "held": held,
-                        "runtime_methods": methods,
+                attempts = []
+                selected = None
+                for index, (pregrasp, grasp) in enumerate(zip(pregrasps, grasps)):
+                    self.reset()
+                    before = self.state()
+                    start = len(self.tracer.events)
+                    attempt = {
+                        "index": index,
+                        "pregrasp": pregrasp,
+                        "grasp": grasp,
                     }
-                )
+                    try:
+                        value = self.tools["grasp_object"](
+                            pregrasp,
+                            grasp,
+                            self.settings.object_name,
+                            arm=arm,
+                        )
+                        held = bool(self.tools["check_object_in_hand"](arm=arm))
+                        attempt.update({"return_value": value, "held": held})
+                    except Exception as error:
+                        attempt.update(
+                            {
+                                "return_value": None,
+                                "held": False,
+                                "exception": {
+                                    "type": type(error).__name__,
+                                    "message": str(error),
+                                },
+                            }
+                        )
+                    events = self.tracer.events[start:]
+                    methods = [
+                        item["method"]
+                        for item in events
+                        if item["component"] == "lift2_runtime"
+                    ]
+                    attempt["runtime_methods"] = methods
+                    attempts.append(attempt)
+                    if attempt["held"]:
+                        selected = (attempt, before, self.state())
+                        break
+
+                _assert(selected is not None, f"arm {arm} failed all grasp candidates")
+                selected_attempt, before, after = selected
+                methods = selected_attempt["runtime_methods"]
                 for required in (
                     "command_gripper",
                     "solve_lift2_ik_world",
                     "move_to_joint_positions",
                 ):
                     _assert(required in methods, f"grasp sequence did not call {required}")
-                _assert(value is None, f"valid grasp sequence must return None, got {value!r}")
-                _assert(held, f"arm {arm} completed grasp sequence without holding an object")
+                _assert(
+                    selected_attempt["return_value"] is None,
+                    "valid grasp sequence must return None",
+                )
+                case.update(
+                    {
+                        "attempts": attempts,
+                        "selected_candidate": selected_attempt["index"],
+                        "pregrasp": selected_attempt["pregrasp"],
+                        "grasp": selected_attempt["grasp"],
+                        "return_value": selected_attempt["return_value"],
+                        "held": True,
+                        "runtime_methods": methods,
+                    }
+                )
                 case["locks"] = self.locked(
                     before,
                     after,

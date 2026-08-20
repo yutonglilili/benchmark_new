@@ -168,7 +168,10 @@ class Lift2ToolCapabilities:
             dtype=np.float64,
         )
         quaternion_xyzw = Rotation.from_matrix(topdown_rotation).as_quat()
-        pregrasp_position = grasp_position + np.array([0.0, 0.0, 0.15])
+        # Keep the pregrasp standoff tied to the grasp frame.  A fixed world-Z
+        # offset only has the intended meaning for one particular TCP attitude.
+        approach_direction = topdown_rotation @ np.array([0.0, 0.0, -1.0])
+        pregrasp_position = grasp_position - approach_direction * 0.10
         return (
             (pregrasp_position, quaternion_xyzw.copy()),
             (grasp_position, quaternion_xyzw),
@@ -194,49 +197,38 @@ class Lift2ToolCapabilities:
         return position, quaternion / quaternion_norm
 
     @classmethod
-    def _coerce_pose_candidate(
-        cls, value: Any, name: str
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Accept one pose or a candidate list from the aligned grasp API."""
-
-        candidate = cls._coerce_single_pose(value)
-        if candidate is not None:
-            return candidate
-        if isinstance(value, (list, tuple)):
-            for item in value:
-                candidate = cls._coerce_single_pose(item)
-                if candidate is not None:
-                    return candidate
-        raise ValueError(f"{name} must be a pose or a non-empty list of valid poses")
-
-    @classmethod
-    def _coerce_grasp_pair(
+    def _require_single_grasp_pair(
         cls, pregrasp: Any, grasp: Any
     ) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
-        """Select one valid, index-aligned pair from single poses or lists."""
+        """Validate one explicit pregrasp/grasp pair.
 
-        try:
-            pregrasp_pose = cls._coerce_single_pose(pregrasp)
-            grasp_pose = cls._coerce_single_pose(grasp)
-            if pregrasp_pose is not None and grasp_pose is not None:
-                return pregrasp_pose, grasp_pose
-        except (TypeError, ValueError):
-            pass
+        Candidate selection belongs to the task or agent, matching the CAP-X
+        arm-selection model.  The execution tool must not silently choose a
+        different candidate from a list.
+        """
 
-        if isinstance(pregrasp, (list, tuple)) and isinstance(grasp, (list, tuple)):
-            for index, (pregrasp_item, grasp_item) in enumerate(
-                zip(pregrasp, grasp, strict=False)
-            ):
-                try:
-                    return (
-                        cls._coerce_pose_candidate(pregrasp_item, f"pregrasp_pose[{index}]"),
-                        cls._coerce_pose_candidate(grasp_item, f"grasp_pose[{index}]"),
-                    )
-                except ValueError:
-                    continue
-        raise ValueError(
-            "pregrasp_pose and grasp_pose must contain at least one valid "
-            "candidate at the same index"
+        pregrasp_pose = cls._coerce_single_pose(pregrasp)
+        grasp_pose = cls._coerce_single_pose(grasp)
+        if pregrasp_pose is None or grasp_pose is None:
+            raise ValueError(
+                "grasp_object requires one valid pregrasp_pose and one valid "
+                "grasp_pose; select the same index from sample_grasp_pose() "
+                "before calling this tool"
+            )
+        return pregrasp_pose, grasp_pose
+
+    @staticmethod
+    def _pregrasp_from_grasp(
+        grasp_position: np.ndarray, grasp_quaternion_xyzw: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return a 10 cm standoff opposite the TCP-local approach direction."""
+
+        rotation = Rotation.from_quat(grasp_quaternion_xyzw)
+        approach_direction = rotation.apply(np.array([0.0, 0.0, -1.0]))
+        return (
+            np.asarray(grasp_position, dtype=np.float64)
+            - approach_direction * 0.10,
+            np.asarray(grasp_quaternion_xyzw, dtype=np.float64).copy(),
         )
 
     def _plan_grasp(self, depth, intrinsics, segmentation):
@@ -277,17 +269,14 @@ class Lift2ToolCapabilities:
         world_from_tcp = contact_grasp_camera_to_tcp_world(
             camera["pose_mat"], poses_camera[best_index]
         )
-        grasp_position, _ = decompose_pose_matrix(world_from_tcp)
-        topdown_quaternion_xyzw = simple_grasp[1].copy()
-        topdown_grasp = (grasp_position, topdown_quaternion_xyzw)
-        topdown_pregrasp = (
-            grasp_position + np.array([0.0, 0.0, 0.10]),
-            topdown_quaternion_xyzw.copy(),
-        )
-        return (
-            [simple_pregrasp, topdown_pregrasp],
-            [simple_grasp, topdown_grasp],
-        )
+        grasp_position, grasp_quaternion_wxyz = decompose_pose_matrix(world_from_tcp)
+        grasp_quaternion_xyzw = quaternion_wxyz_to_xyzw(grasp_quaternion_wxyz)
+        graspnet_grasp = (grasp_position, grasp_quaternion_xyzw)
+        graspnet_pregrasp = self._pregrasp_from_grasp(*graspnet_grasp)
+
+        # Prioritize the complete Contact-GraspNet 6D proposal.  The simple
+        # top-down OBB pose remains an explicit fallback for the caller.
+        return [graspnet_pregrasp, simple_pregrasp], [graspnet_grasp, simple_grasp]
 
     def get_object_pose(self, object_name: str, return_bbox_extent: bool = False):
         camera = self.runtime.get_camera_observation("head_camera")
@@ -386,47 +375,37 @@ class Lift2ToolCapabilities:
         if pregrasp_pose is None or grasp_pose is None:
             print("Pregrasp or grasp pose not found, grasp failed")
             return False
-        _, (grasp_position, grasp_quaternion_xyzw) = self._coerce_grasp_pair(
+        (pregrasp_position, pregrasp_quaternion_xyzw), (
+            grasp_position,
+            grasp_quaternion_xyzw,
+        ) = self._require_single_grasp_pair(
             pregrasp_pose, grasp_pose
         )
         self.open_gripper(arm)
-        joints = self.solve_ik(
-            grasp_position + np.array([0.0, 0.0, -0.02]),
+        pregrasp_joints = self.solve_ik(
+            pregrasp_position,
+            quaternion_xyzw_to_wxyz(pregrasp_quaternion_xyzw),
+            arm=arm,
+            offset_translation=np.zeros(3),
+        )
+        reached_pregrasp = self.move_to_joint_positions(
+            pregrasp_joints, max_steps=200, settle_steps=5
+        )
+        if reached_pregrasp is False:
+            print(f"Warning: Lift2 arm {arm} did not reach the pregrasp joint tolerance")
+        self.runtime.settle_robot()
+        grasp_joints = self.solve_ik(
+            grasp_position,
             quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
             arm=arm,
-            # Cap-X/R1Pro applies the TCP-local -2 cm grasp offset on the
-            # initial IK solve.  The later correction solve intentionally
-            # uses zero offset, matching the original sequence.
-            offset_translation=np.array([0.0, 0.0, -0.02]),
+            offset_translation=np.zeros(3),
         )
-        # Cap-X/R1Pro deliberately does not abort on the low-level boolean
-        # here: the controller may report that its strict joint tolerance was
-        # not reached even though the arm moved sufficiently for the later
-        # settle/correction sequence.  Preserve that behavior and let the
-        # end-effector error check decide whether a correction is needed.
-        reached = self.move_to_joint_positions(joints, max_steps=200, settle_steps=5)
-        if reached is False:
-            print(f"Warning: Lift2 arm {arm} did not reach the initial grasp joint tolerance")
+        reached_grasp = self.move_to_joint_positions(
+            grasp_joints, max_steps=200, settle_steps=5
+        )
+        if reached_grasp is False:
+            print(f"Warning: Lift2 arm {arm} did not reach the grasp joint tolerance")
         self.runtime.settle_robot()
-        current_position = self.get_current_eef_pose(arm)[0]
-        if np.linalg.norm(current_position - grasp_position) > 0.03:
-            diff = current_position - grasp_position
-            diff[-1] = 0.08
-            corrected_position = grasp_position - diff
-            joints = self.solve_ik(
-                corrected_position,
-                quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
-                arm=arm,
-                offset_translation=np.zeros(3),
-            )
-            corrected = self.move_to_joint_positions(
-                joints, max_steps=200, settle_steps=5
-            )
-            if corrected is False:
-                print(
-                    f"Warning: Lift2 arm {arm} did not reach the corrected grasp joint tolerance"
-                )
-            self.runtime.settle_robot()
         print("closing gripper")
         self.close_gripper(arm)
         print("lifting arm")

@@ -42,8 +42,9 @@ DEFINITIONS = (
         "lift2.grasp_object@1",
         grasp_object,
         summary=(
-            "Execute one selected pregrasp/grasp pose pair; return False when "
-            "either pose is missing, otherwise None after the sequence."
+            "Execute one explicitly selected pregrasp/grasp pose pair using the "
+            "selected arm; return False when either pose is missing, otherwise "
+            "None after the sequence."
         ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#grasp_object",
