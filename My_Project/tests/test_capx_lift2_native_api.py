@@ -32,6 +32,7 @@ from capx.integrations.lift2.kinematics import FULL_JOINT_NAMES
 from policies.capx_family.bridge import RoboLabLift2Env
 from robolab.agent_tools import create_default_registry
 from robolab.core.capabilities import Lift2ToolCapabilities
+from robolab.core.motion.frames import LIFT2_TCP_APPROACH_AXIS
 from robolab.core.runtime import Lift2RuntimeFacade
 
 
@@ -89,12 +90,18 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
     env = SimpleNamespace(
         get_camera_observation=lambda name: camera,
         save_grasp_debug=lambda *args: None,
+        get_base_pose_world=lambda: (
+            np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0]), 0.0
+        ),
+        solve_lift2_ik_world=lambda *args, **kwargs: np.zeros(20),
     )
     api = _api_without_service_clients(env)
     api.segment_sam3_text_prompt = lambda rgb, name: [
         {"mask": np.ones((4, 4), dtype=bool), "score": 1.0}
     ]
-    object_obb = SimpleNamespace(center=np.array([0.4, 0.5, 0.6]))
+    object_obb = SimpleNamespace(
+        center=np.array([0.4, 0.5, 0.6]), extent=np.array([0.06, 0.06, 0.06])
+    )
     api._filtered_object_geometry = lambda camera, mask: (
         np.zeros((20, 3)),
         object_obb,
@@ -113,14 +120,14 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
     # TCP pose: position and orientation come from the same rigid transform.
     np.testing.assert_allclose(grasps[0][0], np.array([0.1, 0.2, 0.9034]))
     graspnet_rotation = Rotation.from_quat(grasps[0][1]).as_matrix()
-    graspnet_approach = graspnet_rotation @ np.array([0.0, 0.0, -1.0])
+    graspnet_approach = graspnet_rotation @ LIFT2_TCP_APPROACH_AXIS
     np.testing.assert_allclose(
         pregrasps[0][0], grasps[0][0] - graspnet_approach * 0.10
     )
     # The second pair is the explicit OBB top-down fallback.
     np.testing.assert_allclose(grasps[1][0], object_obb.center)
     simple_rotation = Rotation.from_quat(grasps[1][1]).as_matrix()
-    simple_approach = simple_rotation @ np.array([0.0, 0.0, -1.0])
+    simple_approach = simple_rotation @ LIFT2_TCP_APPROACH_AXIS
     np.testing.assert_allclose(
         pregrasps[1][0], grasps[1][0] - simple_approach * 0.10
     )
@@ -710,13 +717,11 @@ def test_move_to_joint_positions_rejects_direct_joint4_changes():
 
 def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     events = []
-    env = SimpleNamespace(
-        _settle_robot=lambda steps=5: events.append("settle")
-    )
+    env = SimpleNamespace(_settle_robot=lambda steps=5: events.append("settle"))
     api = _api_without_service_clients(env)
     api.open_gripper = lambda arm: events.append(("open", arm))
     api.close_gripper = lambda arm: events.append(("close", arm))
-    api.lift_arm = lambda arm: events.append(("lift", arm))
+    api._postgrasp_lift = lambda arm: events.append(("lift", arm)) or True
     ik_calls = []
 
     def solve(position, quaternion, arm, offset_translation):
@@ -762,8 +767,8 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
         ("move", 2.0, 200, 5),
         "settle",
         ("close", 0),
-        "settle",
         ("lift", 0),
+        "settle",
     ]
 
 

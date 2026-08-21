@@ -342,7 +342,15 @@ def _save_buffered_trial_video(
         return
 
     try:
-        frames = env.get_video_frames(clear=False)
+        multi_camera = False
+        frames = None
+        if hasattr(env, "get_video_frames_by_camera"):
+            candidate_frames = env.get_video_frames_by_camera(clear=False)
+            if candidate_frames:
+                frames = candidate_frames
+                multi_camera = True
+        if frames is None:
+            frames = env.get_video_frames(clear=False)
         if not frames:
             return
 
@@ -357,20 +365,28 @@ def _save_buffered_trial_video(
         if isinstance(frames, dict):
             for camera_name, camera_frames in frames.items():
                 if camera_frames:
+                    camera_suffix = "" if camera_name == "rgb" else f"_{camera_name}"
                     _write_video(
                         camera_frames,
                         base_dir,
-                        suffix=f"combined_{camera_name}",
+                        suffix=f"combined{camera_suffix}",
                     )
         else:
             _write_video(frames, base_dir, suffix="combined")
 
-        if config.get("use_wrist_camera") and hasattr(env, "get_wrist_video_frames"):
+        if (
+            not multi_camera
+            and config.get("use_wrist_camera")
+            and hasattr(env, "get_wrist_video_frames")
+        ):
             wrist_frames = env.get_wrist_video_frames(clear=False)
             if wrist_frames:
                 _write_video(wrist_frames, base_dir, suffix="combined_wrist")
                 env.get_wrist_video_frames(clear=True)
-        env.get_video_frames(clear=True)
+        if multi_camera:
+            env.get_video_frames_by_camera(clear=True)
+        else:
+            env.get_video_frames(clear=True)
     except Exception as exc:
         # Video diagnostics must never hide the original trial result/error.
         print(f"WARNING: Failed to save fallback video for trial {trial}: {exc}")

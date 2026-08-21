@@ -10,6 +10,7 @@ IK/pose error, missing finger contact, closure ejection, or loss during lifting.
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import datetime
 import json
 import os
@@ -27,9 +28,16 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from robolab.core.motion.frames import (
+    LIFT2_TCP_APPROACH_AXIS,
+    quaternion_wxyz_to_xyzw,
+    world_pose_to_base,
+)
+
 TOOL_IDS = (
     "lift2.sample_grasp_pose@1",
     "lift2.grasp_object@1",
+    "lift2.move_hand@1",
     "lift2.check_object_in_hand@1",
     "lift2.write_video@1",
 )
@@ -59,6 +67,28 @@ def _orientation_error_deg(target_xyzw: np.ndarray, actual_wxyz: np.ndarray) -> 
     target = Rotation.from_quat(np.asarray(target_xyzw, dtype=np.float64).reshape(4))
     actual = Rotation.from_quat(np.asarray(actual_wxyz, dtype=np.float64).reshape(4)[[1, 2, 3, 0]])
     return float(np.rad2deg((target * actual.inv()).magnitude()))
+
+
+def _pose_record(
+    position: np.ndarray, quaternion: np.ndarray, *, quaternion_order: str
+) -> dict[str, Any]:
+    """Return one pose with explicit frame-independent numeric conventions."""
+
+    position = np.asarray(position, dtype=np.float64).reshape(3)
+    quaternion = np.asarray(quaternion, dtype=np.float64).reshape(4)
+    quaternion_xyzw = (
+        quaternion_wxyz_to_xyzw(quaternion)
+        if quaternion_order == "wxyz"
+        else quaternion
+    )
+    return {
+        "xyz_m": position,
+        "rpy_xyz_deg": Rotation.from_quat(quaternion_xyzw).as_euler(
+            "xyz", degrees=True
+        ),
+        f"quaternion_{quaternion_order}": quaternion,
+        "quaternion_xyzw": quaternion_xyzw,
+    }
 
 
 class GraspDiagnostic:
@@ -102,19 +132,30 @@ class GraspDiagnostic:
 
     def snapshot(self, label: str, *, target: tuple[np.ndarray, np.ndarray] | None = None) -> dict[str, Any]:
         tcp_position, tcp_quat_wxyz = self.runtime.get_tcp_pose_world(0)
+        tcp_base_position, tcp_base_quat_wxyz = self.runtime.get_tcp_pose_base(0)
         object_key, rigid_object = self._rigid_object()
         object_state: dict[str, Any] = {"name": object_key}
         if rigid_object is not None:
+            object_position = rigid_object.data.root_pos_w[0, :3].detach().cpu().numpy()
+            object_quaternion_wxyz = rigid_object.data.root_quat_w[0].detach().cpu().numpy()
             object_state.update({
-                "position_world": rigid_object.data.root_pos_w[0, :3].detach().cpu().numpy(),
-                "quaternion_wxyz_world": rigid_object.data.root_quat_w[0].detach().cpu().numpy(),
+                "position_world": object_position,
+                "quaternion_wxyz_world": object_quaternion_wxyz,
+                "pose_world": _pose_record(
+                    object_position, object_quaternion_wxyz, quaternion_order="wxyz"
+                ),
                 "linear_velocity_world": rigid_object.data.root_lin_vel_w[0, :3].detach().cpu().numpy(),
                 "angular_velocity_world": rigid_object.data.root_ang_vel_w[0, :3].detach().cpu().numpy(),
             })
         entry: dict[str, Any] = {
             "label": label,
             "sim_step": int(getattr(self.backend, "_sim_step_count", -1)),
-            "tcp_world": {"position": tcp_position, "quaternion_wxyz": tcp_quat_wxyz},
+            "tcp_world": _pose_record(
+                tcp_position, tcp_quat_wxyz, quaternion_order="wxyz"
+            ),
+            "tcp_base": _pose_record(
+                tcp_base_position, tcp_base_quat_wxyz, quaternion_order="wxyz"
+            ),
             "joints_20": self.runtime.get_joint_positions(),
             "joint_control": self.backend.get_joint_control_snapshot(),
             "left_gripper_positions": self.backend._gripper_joint_positions(0),
@@ -124,7 +165,19 @@ class GraspDiagnostic:
         }
         if target is not None:
             target_position, target_quat_xyzw = target
-            entry["target_tcp_world"] = {"position": target_position, "quaternion_xyzw": target_quat_xyzw}
+            base_position, base_quat_wxyz, _ = self.runtime.get_base_pose_world()
+            target_base_position, target_base_quat_wxyz = world_pose_to_base(
+                target_position,
+                np.asarray(target_quat_xyzw, dtype=np.float64)[[3, 0, 1, 2]],
+                base_position,
+                base_quat_wxyz,
+            )
+            entry["target_tcp_world"] = _pose_record(
+                target_position, target_quat_xyzw, quaternion_order="xyzw"
+            )
+            entry["target_tcp_base"] = _pose_record(
+                target_base_position, target_base_quat_wxyz, quaternion_order="wxyz"
+            )
             entry["tcp_position_error_m"] = float(np.linalg.norm(np.asarray(tcp_position) - target_position))
             entry["tcp_orientation_error_deg"] = _orientation_error_deg(target_quat_xyzw, tcp_quat_wxyz)
             if rigid_object is not None:
@@ -138,7 +191,8 @@ class GraspDiagnostic:
         original_open = caps.open_gripper
         original_move = caps.move_to_joint_positions
         original_close = caps.close_gripper
-        original_lift = caps.lift_arm
+        original_postgrasp_lift = caps._postgrasp_lift
+        original_move_hand = caps.move_hand
         move_count = 0
 
         def open_hook(arm: int = 0):
@@ -163,24 +217,78 @@ class GraspDiagnostic:
             self.snapshot("after_close_gripper", target=grasp)
             return result
 
-        def lift_hook(arm: int = 0):
-            result = original_lift(arm)
-            self.snapshot("after_lift_arm")
+        def postgrasp_lift_hook(arm: int = 0):
+            result = original_postgrasp_lift(arm)
+            entry = self.snapshot("after_lift_arm")
+            planner = getattr(caps, "motion_planner", None)
+            entry["curobo_plan_diagnostics"] = copy.deepcopy(
+                getattr(planner, "last_plan_diagnostics", None)
+            )
+            entry["lift_command_succeeded"] = bool(result)
             return result
+
+        def move_hand_hook(target_pose, arm: int = 0):
+            # In grasp_object this is the CuRobo postgrasp lift target.  Record
+            # the public world command and its instantaneous base conversion
+            # before planning, without replacing or modifying the command.
+            self.snapshot("before_lift_curobo_plan", target=target_pose)
+            return original_move_hand(target_pose, arm)
 
         caps.open_gripper = open_hook
         caps.move_to_joint_positions = move_hook
         caps.close_gripper = close_hook
-        caps.lift_arm = lift_hook
+        caps._postgrasp_lift = postgrasp_lift_hook
+        caps.move_hand = move_hand_hook
 
         def restore() -> None:
             caps.open_gripper = original_open
             caps.move_to_joint_positions = original_move
             caps.close_gripper = original_close
-            caps.lift_arm = original_lift
+            caps._postgrasp_lift = original_postgrasp_lift
+            caps.move_hand = original_move_hand
         return restore
 
-    def _classify(self, exception: dict[str, str] | None) -> str:
+    def _postgrasp_validation(self) -> dict[str, Any]:
+        """Validate real lift motion and object co-motion, not cached contact."""
+
+        labels = {entry["label"]: entry for entry in self.stages}
+        before = labels.get("before_lift_curobo_plan")
+        after = labels.get("after_lift_arm")
+        if before is None or after is None:
+            return {"lift_attempted": False}
+
+        before_tcp = np.asarray(before["tcp_world"]["xyz_m"], dtype=np.float64)
+        after_tcp = np.asarray(after["tcp_world"]["xyz_m"], dtype=np.float64)
+        target = np.asarray(
+            before["target_tcp_world"]["xyz_m"], dtype=np.float64
+        )
+        before_object = np.asarray(
+            before["object"].get("position_world", [np.nan] * 3), dtype=np.float64
+        )
+        after_object = np.asarray(
+            after["object"].get("position_world", [np.nan] * 3), dtype=np.float64
+        )
+        before_relative = before_object - before_tcp
+        after_relative = after_object - after_tcp
+        return {
+            "lift_attempted": True,
+            "lift_command_succeeded": bool(after.get("lift_command_succeeded", False)),
+            "curobo_plan_outcome": (after.get("curobo_plan_diagnostics") or {}).get("outcome"),
+            "tcp_command_delta_world_m": target - before_tcp,
+            "tcp_actual_delta_world_m": after_tcp - before_tcp,
+            "tcp_target_error_m": float(np.linalg.norm(after_tcp - target)),
+            "object_actual_delta_world_m": after_object - before_object,
+            "object_relative_to_tcp_before_m": before_relative,
+            "object_relative_to_tcp_after_m": after_relative,
+            "object_relative_to_tcp_change_m": float(
+                np.linalg.norm(after_relative - before_relative)
+            ),
+            "contact_after_lift": bool(after["check_object_in_hand"]),
+        }
+
+    def _classify(
+        self, exception: dict[str, str] | None, postgrasp: dict[str, Any]
+    ) -> str:
         if exception:
             text = (exception.get("type", "") + " " + exception.get("message", "")).lower()
             return "graspnet_ik_unreachable" if "ik" in text or "joint limit" in text else "runtime_exception"
@@ -202,9 +310,21 @@ class GraspDiagnostic:
             return "no_finger_contact"
         if not np.any((norms > 0.1).sum(axis=0) >= 2):
             return "single_finger_contact"
-        if lift is not None and not lift["check_object_in_hand"]:
+        if lift is None:
+            return "postgrasp_lift_not_attempted"
+        if not postgrasp.get("lift_command_succeeded", False):
+            return "postgrasp_planning_failed"
+        if float(postgrasp.get("tcp_target_error_m", np.inf)) > 0.03:
+            return "postgrasp_execution_error"
+        if not lift["check_object_in_hand"]:
             return "dropped_after_lift"
-        return "held_after_lift" if lift and lift["check_object_in_hand"] else "contact_sensor_mismatch"
+        # A held object must move with the commanded TCP, not merely preserve a
+        # sensor contact at its original table pose.
+        if float(postgrasp.get("object_actual_delta_world_m", [0.0, 0.0, 0.0])[2]) < 0.06:
+            return "object_not_lifted"
+        if float(postgrasp.get("object_relative_to_tcp_change_m", np.inf)) > 0.03:
+            return "object_slipped_during_lift"
+        return "held_after_lift"
 
     def run_candidate(self, index: int, pregrasp: tuple[np.ndarray, np.ndarray], grasp: tuple[np.ndarray, np.ndarray]) -> dict[str, Any]:
         self.stages = []
@@ -235,18 +355,23 @@ class GraspDiagnostic:
             if camera_frames:
                 iio.imwrite(path, np.asarray(camera_frames), fps=30, codec="libx264", pixelformat="yuv420p")
                 video_paths[camera] = path
+        candidate_type = "graspnet_6d" if index == 0 else "simple_topdown"
+        approach_axis_tcp = LIFT2_TCP_APPROACH_AXIS
+        postgrasp_validation = self._postgrasp_validation()
         report = {
             "candidate_index": index,
-            "candidate_type": "graspnet_6d" if index == 0 else "simple_topdown",
+            "candidate_type": candidate_type,
             "arm": 0,
             "object_name": self.object_name,
             "pregrasp_pose_world": pregrasp,
             "grasp_pose_world": grasp,
-            "approach_direction_world": Rotation.from_quat(grasp[1]).apply([0.0, 0.0, -1.0]),
+            "physical_approach_axis_tcp_local": approach_axis_tcp,
+            "approach_direction_world": Rotation.from_quat(grasp[1]).apply(approach_axis_tcp),
             "tool_return": value,
             "exception": exception,
             "final_check_object_in_hand": bool(self.tools["check_object_in_hand"](arm=0)),
-            "classification": self._classify(exception),
+            "postgrasp_validation": postgrasp_validation,
+            "classification": self._classify(exception, postgrasp_validation),
             "stages": self.stages,
             "videos": video_paths,
         }

@@ -329,6 +329,11 @@ class CodeExecutionEnvBase(Env):
     def get_video_frames(self, *, clear: bool = False) -> list[np.ndarray]:
         return self.low_level_env.get_video_frames(clear=clear)
 
+    def get_video_frames_by_camera(self, *, clear: bool = False) -> dict[str, list[np.ndarray]]:
+        if not hasattr(self.low_level_env, "get_video_frames_by_camera"):
+            return {}
+        return self.low_level_env.get_video_frames_by_camera(clear=clear)
+
     def get_video_frame_count(self) -> int:
         if hasattr(self.low_level_env, "get_video_frame_count"):
             return self.low_level_env.get_video_frame_count()

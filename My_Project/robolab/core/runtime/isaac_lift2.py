@@ -974,7 +974,9 @@ class IsaacLift2Runtime:
         from pxr import Usd, UsdGeom
 
         stage = omni.usd.get_context().get_stage()
-        prim_path = str(rigid_object.cfg.prim_path).replace("{ENV_REGEX_NS}", "/World/envs/env_0")
+        prim_path = str(rigid_object.cfg.prim_path)
+        prim_path = prim_path.replace("{ENV_REGEX_NS}", "/World/envs/env_0")
+        prim_path = prim_path.replace("/World/envs/env_.*", "/World/envs/env_0")
         prim = stage.GetPrimAtPath(prim_path)
         if not prim.IsValid():
             raise RuntimeError(f"Held object prim not found for attachment: {prim_path}")

@@ -99,6 +99,9 @@ class RoboLabLift2LowLevel(BaseEnv):
     def get_video_frames(self, *, clear: bool = False):
         return self._backend.get_video_frames(clear=clear)
 
+    def get_video_frames_by_camera(self, *, clear: bool = False):
+        return self._backend.get_video_frames_by_camera(clear=clear)
+
     def get_video_frame_count(self) -> int:
         return self._backend.get_video_frame_count()
 

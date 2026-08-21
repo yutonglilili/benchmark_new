@@ -138,7 +138,15 @@ def _save_trial_video(
         return
     # Keep the source frames until encoding succeeds.  If the writer raises,
     # the outer trial fallback can still preserve the recording.
-    frames = env.get_video_frames(clear=False)
+    multi_camera = False
+    frames = None
+    if hasattr(env, "get_video_frames_by_camera"):
+        candidate_frames = env.get_video_frames_by_camera(clear=False)
+        if candidate_frames:
+            frames = candidate_frames
+            multi_camera = True
+    if frames is None:
+        frames = env.get_video_frames(clear=False)
     if not frames or not config["output_dir"]:
         return
 
@@ -150,9 +158,14 @@ def _save_trial_video(
     if isinstance(frames, list):
         _write_video(frames, base_dir, suffix=suffix)
     elif isinstance(frames, dict):
-        for key, frame in frames.items():
-            _write_video(frame, base_dir, suffix=f"{suffix}_{key}")
-    env.get_video_frames(clear=True)
+        for key, camera_frames in frames.items():
+            if camera_frames:
+                camera_suffix = "" if key == "rgb" else f"_{key}"
+                _write_video(camera_frames, base_dir, suffix=f"{suffix}{camera_suffix}")
+    if multi_camera:
+        env.get_video_frames_by_camera(clear=True)
+    else:
+        env.get_video_frames(clear=True)
 
 
 def _save_turn_and_combined_videos(
@@ -175,21 +188,41 @@ def _save_turn_and_combined_videos(
     if not hasattr(env, "get_video_frames"):
         return
 
-    # Do not discard the only copy before FFmpeg has produced the files.
-    all_frames = env.get_video_frames(clear=False)
+    # Lift2 provides four synchronized camera streams.  Prefer this native
+    # interface so each evaluation records external, head, and both wrists.
+    multi_camera = False
+    all_frames = None
+    if hasattr(env, "get_video_frames_by_camera"):
+        candidate_frames = env.get_video_frames_by_camera(clear=False)
+        if candidate_frames:
+            all_frames = candidate_frames
+            multi_camera = True
+    if all_frames is None:
+        all_frames = env.get_video_frames(clear=False)
     if not all_frames:
         return
 
     base_dir = _trial_video_dir(config, trial, info_step, reward)
 
-    # all_frames may be a list (Robosuite) or a dict of lists (R1Pro multi-camera).
-    # Normalise to a list for slicing; dict case is handled by _write_multi_video.
+    # Multi-camera environments retain aligned frame ranges for every view.
     if isinstance(all_frames, dict):
-        # Multi-camera: write each camera stream as a combined video
         for key, frames in all_frames.items():
-            if frames:
-                _write_video(frames, base_dir, suffix=f"combined_{key}")
-        env.get_video_frames(clear=True)
+            if not frames:
+                continue
+            camera_suffix = "" if key == "rgb" else f"_{key}"
+            for i, (start, end) in enumerate(turn_frame_ranges):
+                turn_frames = frames[start:end]
+                if turn_frames:
+                    _write_video(
+                        turn_frames,
+                        base_dir,
+                        suffix=f"turn_{i:02d}{camera_suffix}",
+                    )
+            _write_video(frames, base_dir, suffix=f"combined{camera_suffix}")
+        if multi_camera:
+            env.get_video_frames_by_camera(clear=True)
+        else:
+            env.get_video_frames(clear=True)
         return
 
     # Per-turn videos

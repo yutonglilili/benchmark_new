@@ -116,13 +116,13 @@ def test_move_hand_alone_uses_injected_unified_planner():
     assert calls == [(pose, 1)]
 
 
-def test_grasp_sequence_executes_explicit_pair_and_does_not_use_curobo():
+def test_grasp_sequence_executes_explicit_pair_then_private_curobo_lift():
     events = []
     runtime = SimpleNamespace(settle_robot=lambda: events.append("settle"))
     capability = _cap(runtime)
     capability.open_gripper = lambda arm: events.append(("open", arm))
     capability.close_gripper = lambda arm: events.append(("close", arm))
-    capability.lift_arm = lambda arm: events.append(("lift", arm))
+    capability._postgrasp_lift = lambda arm: events.append(("lift", arm)) or True
     ik_calls = []
 
     def solve(position, quaternion, arm, offset_translation):
@@ -153,6 +153,6 @@ def test_grasp_sequence_executes_explicit_pair_and_does_not_use_curobo():
         ("move", 2.0, 200, 5),
         "settle",
         ("close", 0),
-        "settle",
         ("lift", 0),
+        "settle",
     ]

@@ -30,7 +30,7 @@ class Lift2TrajectoryExecutor:
         self,
         runtime,
         max_inter_distance: float = 0.01,
-        waypoint_hold_steps: int = 4,
+        waypoint_hold_steps: int = 2,
         final_settle_steps: int = 10,
     ) -> None:
         self.runtime = runtime
@@ -43,10 +43,9 @@ class Lift2TrajectoryExecutor:
             raise ValueError("final_settle_steps must be non-negative")
 
     def execute(self, positions: np.ndarray, joint_names: tuple[str, ...]) -> bool:
-        dense = densify_joint_trajectory(positions, self.max_inter_distance)
         return bool(
             self.runtime.execute_active_joint_trajectory(
-                dense,
+                positions,
                 tuple(joint_names),
                 waypoint_hold_steps=self.waypoint_hold_steps,
                 final_settle_steps=self.final_settle_steps,

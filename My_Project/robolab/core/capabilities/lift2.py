@@ -11,6 +11,8 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from robolab.core.motion.frames import (
+    LIFT2_TCP_APPROACH_AXIS,
+    base_pose_to_world,
     contact_grasp_camera_to_tcp_world,
     decompose_pose_matrix,
     quaternion_wxyz_to_xyzw,
@@ -57,6 +59,8 @@ class Lift2ToolCapabilities:
     """One behavior implementation shared by every agent-family adapter."""
 
     sam3_score_threshold = 0.1
+    grasp_standoff_distance_m = 0.10
+    postgrasp_lift_distance_m = 0.10
 
     def __init__(
         self,
@@ -163,19 +167,17 @@ class Lift2ToolCapabilities:
     @staticmethod
     def _sample_simple_grasp_pose(object_obb):
         grasp_position = np.asarray(object_obb.center, dtype=np.float64).copy()
+        # The physical finger pads extend from left_link16 along gripper local
+        # +X and close along local Y.  A top-down grasp therefore maps local
+        # +X to base -Z; local -Z is only the generic Cartesian convention and
+        # is not this gripper's physical approach axis.
         topdown_rotation = np.array(
             ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
             dtype=np.float64,
         )
         quaternion_xyzw = Rotation.from_matrix(topdown_rotation).as_quat()
-        # Keep the pregrasp standoff tied to the grasp frame.  A fixed world-Z
-        # offset only has the intended meaning for one particular TCP attitude.
-        approach_direction = topdown_rotation @ np.array([0.0, 0.0, -1.0])
-        pregrasp_position = grasp_position - approach_direction * 0.10
-        return (
-            (pregrasp_position, quaternion_xyzw.copy()),
-            (grasp_position, quaternion_xyzw),
-        )
+        grasp = (grasp_position, quaternion_xyzw)
+        return Lift2ToolCapabilities._pregrasp_from_grasp(*grasp), grasp
 
     @staticmethod
     def _coerce_single_pose(value: Any) -> tuple[np.ndarray, np.ndarray] | None:
@@ -221,13 +223,19 @@ class Lift2ToolCapabilities:
     def _pregrasp_from_grasp(
         grasp_position: np.ndarray, grasp_quaternion_xyzw: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Return a 10 cm standoff opposite the TCP-local approach direction."""
+        """Return a physical 10 cm standoff opposite Lift2 TCP local +X.
+
+        The returned grasp pose is expressed in the public world frame.  Its
+        rotation maps the physical flange-to-gripper-center direction (TCP
+        local +X) into world.  Both Contact-GraspNet and OBB fallback poses
+        are converted to this same TCP frame before entering this helper.
+        """
 
         rotation = Rotation.from_quat(grasp_quaternion_xyzw)
-        approach_direction = rotation.apply(np.array([0.0, 0.0, -1.0]))
+        approach_direction = rotation.apply(LIFT2_TCP_APPROACH_AXIS)
         return (
             np.asarray(grasp_position, dtype=np.float64)
-            - approach_direction * 0.10,
+            - approach_direction * Lift2ToolCapabilities.grasp_standoff_distance_m,
             np.asarray(grasp_quaternion_xyzw, dtype=np.float64).copy(),
         )
 
@@ -344,13 +352,40 @@ class Lift2ToolCapabilities:
             raise RuntimeError("CuRobo ARM planner is unavailable")
         return bool(self.motion_planner.plan_and_execute(target_pose, arm=arm))
 
+    def _postgrasp_lift(self, arm: int = 0) -> bool:
+        """Lift the held TCP 10 cm along base +Z through the arm planner.
+
+        This is deliberately private to the grasp sequence.  The public
+        ``lift_arm`` Tool retains its existing contract; grasp verification
+        needs a Cartesian postgrasp motion anchored in the same base frame as
+        the sampled and executed TCP poses.
+        """
+
+        validate_arm(arm)
+        position_base, quaternion_wxyz_base = self.runtime.get_tcp_pose_base(arm)
+        target_position_base = np.asarray(position_base, dtype=np.float64).copy()
+        target_position_base[2] += self.postgrasp_lift_distance_m
+        base_position_world, base_quaternion_wxyz, _ = self.runtime.get_base_pose_world()
+        target_position_world, target_quaternion_wxyz = base_pose_to_world(
+            target_position_base,
+            quaternion_wxyz_base,
+            base_position_world,
+            base_quaternion_wxyz,
+        )
+        return self.move_hand(
+            (
+                target_position_world,
+                quaternion_wxyz_to_xyzw(target_quaternion_wxyz),
+            ),
+            arm=arm,
+        )
+
     def lift_arm(self, arm: int = 0) -> None:
+        """Retain the public lift_arm Tool's aligned-joint behavior."""
+
         validate_arm(arm)
         joints = self.get_current_joint_positions().copy()
         joints[4 if arm == 0 else 10] -= 0.4
-        # R1Pro returns None and does not turn the low-level motion boolean
-        # into an exception here.  Keep the same action/return semantics for
-        # Lift2; callers can inspect the subsequent robot state explicitly.
         reached = self.move_to_joint_positions(joints)
         if reached is False:
             print(f"Warning: Lift2 arm {arm} did not reach the lift joint tolerance")
@@ -409,8 +444,9 @@ class Lift2ToolCapabilities:
         print("closing gripper")
         self.close_gripper(arm)
         print("lifting arm")
+        if not self._postgrasp_lift(arm):
+            print(f"Warning: Lift2 arm {arm} could not plan the postgrasp lift")
         self.runtime.settle_robot()
-        self.lift_arm(arm)
 
     def get_robot_position(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         position, quaternion_wxyz, yaw = self.runtime.get_base_pose_world()

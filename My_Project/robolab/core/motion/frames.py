@@ -12,6 +12,11 @@ CONTACT_GRASP_TO_LIFT2_TCP = np.array(
 )
 CONTACT_GRASP_GRIPPER_DEPTH = 0.1034
 
+# ``left_gripper_center`` and ``right_gripper_center`` are both fixed 0.145 m
+# along their wrist link's local +X in the Lift2 URDF.  These are physical
+# gripper axes, not a generic Cartesian-tool convention.
+LIFT2_TCP_APPROACH_AXIS = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+
 
 def normalize_quaternion_wxyz(quaternion_wxyz: np.ndarray) -> np.ndarray:
     quaternion = np.asarray(quaternion_wxyz, dtype=np.float64).reshape(4)
@@ -102,6 +107,7 @@ def contact_grasp_camera_to_tcp_world(
 __all__ = [
     "CONTACT_GRASP_GRIPPER_DEPTH",
     "CONTACT_GRASP_TO_LIFT2_TCP",
+    "LIFT2_TCP_APPROACH_AXIS",
     "base_pose_to_world",
     "contact_grasp_camera_to_tcp_world",
     "decompose_pose_matrix",
