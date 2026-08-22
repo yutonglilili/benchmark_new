@@ -80,6 +80,22 @@ def test_default_registry_is_the_exact_planned_catalogue():
     assert "lift2.navigate_to_pose@1" not in registry.ids
 
 
+def test_lift_arm_registry_describes_cartesian_curobo_motion():
+    spec = create_default_registry().definition("lift2.lift_arm@1").spec
+
+    assert spec.summary == (
+        "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while "
+        "preserving its orientation."
+    )
+    assert spec.required_capabilities == (
+        "base_state",
+        "curobo_arm_planner",
+        "tcp_state",
+        "trajectory_execution",
+    )
+    assert spec.timeout_s == 60.0
+
+
 def test_registry_rejects_duplicate_id_and_public_name():
     def alpha(ctx):
         return None

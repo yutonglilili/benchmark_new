@@ -106,7 +106,7 @@ REQUIRED_LOGIC = {
     "solve_ik": ("solve_lift2_ik_world", "offset_translation"),
     "move_to_joint_positions": ("reshape(20)", "max_steps=max_steps", "settle_steps=settle_steps"),
     "move_hand": ("plan_and_execute", "target_pose", "arm=arm"),
-    "lift_arm": ("-= 0.4", "move_to_joint_positions"),
+    "lift_arm": ("_postgrasp_lift",),
     "open_gripper": ("command_gripper", "1.0", "max_steps=100"),
     "close_gripper": ("command_gripper", "0.0", "max_steps=100"),
     "check_object_in_hand": ("check_object_in_hand",),
@@ -1156,24 +1156,92 @@ class AcceptanceRunner:
 
     def test_lift_arm(self):
         cases = []
-        for arm, index in ((0, 4), (1, 10)):
-            def operation(case, arm=arm, index=index):
+        for arm in (0, 1):
+            def operation(case, arm=arm):
                 self.reset()
                 before = self.state()
-                expected = before["joints"][index] - 0.4
+                before_position_base, before_quaternion_base = self.tools[
+                    "get_robot_relative_eef_pose"
+                ](arm=arm)
+                target_position_world, target_quaternion_world = (
+                    self._base_target_to_world(
+                        arm,
+                        np.array([0.0, 0.0, 0.10]),
+                    )
+                )
+                start_events = len(self.tracer.events)
                 value = self.tools["lift_arm"](arm=arm)
+                events = self.tracer.events[start_events:]
                 after = self.state()
-                error = float(abs(after["joints"][index] - expected))
+                after_position_base, after_quaternion_base = self.tools[
+                    "get_robot_relative_eef_pose"
+                ](arm=arm)
+                actual_position_world, actual_quaternion_world = after["eef"][arm]
+                expected_position_base = np.asarray(before_position_base) + np.array(
+                    [0.0, 0.0, 0.10]
+                )
+                base_position_error = float(
+                    np.linalg.norm(after_position_base - expected_position_base)
+                )
+                world_position_error = float(
+                    np.linalg.norm(actual_position_world - target_position_world)
+                )
+                base_orientation_error = _orientation_error_degrees(
+                    after_quaternion_base,
+                    before_quaternion_base,
+                )
+                world_orientation_error = _orientation_error_degrees(
+                    actual_quaternion_world,
+                    target_quaternion_world,
+                )
                 case.update(
                     {
                         "return_value": value,
-                        "expected": expected,
-                        "actual": after["joints"][index],
-                        "error": error,
+                        "before_position_base": before_position_base,
+                        "expected_position_base": expected_position_base,
+                        "actual_position_base": after_position_base,
+                        "target_position_world": target_position_world,
+                        "actual_position_world": actual_position_world,
+                        "base_position_error_m": base_position_error,
+                        "world_position_error_m": world_position_error,
+                        "base_orientation_error_degrees": base_orientation_error,
+                        "world_orientation_error_degrees": world_orientation_error,
+                        "planner_diagnostics": getattr(
+                            self.session.motion_planner,
+                            "last_plan_diagnostics",
+                            None,
+                        ),
                     }
                 )
-                _assert(value is None and error <= self.JOINT_TOLERANCE, f"lift_arm {arm} mismatch: {error}")
-                case["locks"] = self.locked(before, after, allow_left=arm == 0, allow_right=arm == 1)
+                _assert(value is None, "lift_arm must return None")
+                _assert(
+                    any(item["component"] == "curobo" for item in events),
+                    "CuRobo was not called for lift_arm",
+                )
+                _assert(
+                    any(
+                        item["component"] == "trajectory_executor"
+                        for item in events
+                    ),
+                    "CuRobo trajectory was not executed for lift_arm",
+                )
+                _assert(
+                    base_position_error <= self.POSITION_TOLERANCE
+                    and world_position_error <= self.POSITION_TOLERANCE
+                    and base_orientation_error <= self.ORIENTATION_TOLERANCE_DEG
+                    and world_orientation_error <= self.ORIENTATION_TOLERANCE_DEG,
+                    "lift_arm "
+                    f"{arm} Cartesian mismatch: base={base_position_error}, "
+                    f"world={world_position_error}, "
+                    f"base_orientation={base_orientation_error}, "
+                    f"world_orientation={world_orientation_error}",
+                )
+                case["locks"] = self.locked(
+                    before,
+                    after,
+                    allow_left=arm == 0,
+                    allow_right=arm == 1,
+                )
 
             self.collect_case(
                 cases, {"case": f"arm_{arm}", "arm": arm}, operation
@@ -1181,7 +1249,12 @@ class AcceptanceRunner:
         invalid = self.invalid_arm_evidence(
             "lift_arm", lambda arm: self.tools["lift_arm"](arm=arm)
         )
-        return {"cases": cases, "invalid_inputs": invalid}
+        return {
+            "cases": cases,
+            "invalid_inputs": invalid,
+            "planner_calls": self.tracer.count("curobo"),
+            "trajectory_executions": self.tracer.count("trajectory_executor"),
+        }
 
     def test_open_gripper(self):
         cases = []

@@ -116,6 +116,15 @@ def test_move_hand_alone_uses_injected_unified_planner():
     assert calls == [(pose, 1)]
 
 
+def test_lift_arm_uses_private_cartesian_curobo_lift():
+    capability = _cap()
+    calls = []
+    capability._postgrasp_lift = lambda arm: calls.append(arm) or True
+
+    assert capability.lift_arm(1) is None
+    assert calls == [1]
+
+
 def test_grasp_sequence_executes_explicit_pair_then_private_curobo_lift():
     events = []
     runtime = SimpleNamespace(settle_robot=lambda: events.append("settle"))

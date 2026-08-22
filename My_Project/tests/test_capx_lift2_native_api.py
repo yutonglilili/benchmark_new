@@ -915,7 +915,7 @@ def test_sam3_prompt_apis_keep_lift2_debug_side_effects():
     assert saved[0][1, 2].sum() > 0
 
 
-def test_open_close_and_lift_arm_forward_r1pro_control_semantics():
+def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
     gripper_calls = []
     env = SimpleNamespace(
         command_gripper=lambda arm, fraction, max_steps: gripper_calls.append(
@@ -923,19 +923,15 @@ def test_open_close_and_lift_arm_forward_r1pro_control_semantics():
         )
     )
     api = _api_without_service_clients(env)
-    joints = np.arange(20, dtype=np.float64)
-    moved = []
-    api.get_current_joint_positions = lambda: joints.copy()
-    api.move_to_joint_positions = lambda target: moved.append(np.asarray(target))
+    lift_calls = []
+    api._postgrasp_lift = lambda arm: lift_calls.append(arm) or True
 
     assert api.open_gripper(1) is None
     assert api.close_gripper(0) is None
     assert api.lift_arm(1) is None
 
     assert gripper_calls == [(1, 1.0, 100), (0, 0.0, 100)]
-    expected = joints.copy()
-    expected[10] -= 0.4
-    np.testing.assert_allclose(moved[0], expected)
+    assert lift_calls == [1]
 
 
 def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():

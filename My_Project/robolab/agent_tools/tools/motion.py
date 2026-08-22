@@ -1,6 +1,6 @@
 """Lift2 arm-motion tools aligned to the frozen public behavior contract.
 
-Only ``move_hand`` delegates to collision-aware planning.  IK and full-joint
+Cartesian TCP motion delegates to collision-aware planning. IK and full-joint
 motion remain independent direct-control capabilities by contract.
 """
 
@@ -82,9 +82,18 @@ DEFINITIONS = (
     definition(
         "lift2.lift_arm@1",
         lift_arm,
-        summary="Lift the selected arm using the aligned shoulder action.",
+        summary=(
+            "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while "
+            "preserving its orientation."
+        ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#lift_arm",
-        required_capabilities=("joint_execution",),
+        required_capabilities=(
+            "base_state",
+            "curobo_arm_planner",
+            "tcp_state",
+            "trajectory_execution",
+        ),
+        timeout_s=60.0,
     ),
 )

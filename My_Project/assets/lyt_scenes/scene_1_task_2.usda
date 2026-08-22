@@ -7,8 +7,8 @@
                 double radius = 5
             }
             dictionary Perspective = {
-                double3 position = (3.146612149322155, 4.421833172556939, 2.2750275564435465)
-                double3 target = (6.497649581127936, 6.205081780711134, -70.87165038972138)
+                double3 position = (3.4965472453247353, 4.212156244821337, 1.3062856760335357)
+                double3 target = (-0.7033677157070839, 62.09917808896156, -43.37368006213545)
             }
             dictionary Right = {
                 double3 position = (0, -5, 0)
@@ -3155,8 +3155,28 @@ def Xform "root" (
         )
         {
             quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.7, 0.7, 0.7)
+            double3 xformOp:translate = (3.3837582621246027, 4.678315826450215, 0.8877468518289691)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "model_Banana_A_69323" (
+            prepend payload = @../extwin/Banana_A/model_Banana_A_69323.usd@
+        )
+        {
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
             float3 xformOp:scale = (1, 1, 1)
-            double3 xformOp:translate = (3.4331249351399435, 4.664760952255269, 0.9287994230387489)
+            double3 xformOp:translate = (3.3719931620371235, 5.010531454338325, 0.8643197347807987)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "model_Orange_A_69323" (
+            prepend payload = @../extwin/Orange_A/model_Orange_A_69323.usd@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (3.237503038139492, 4.910713226253475, 0.869111518981812)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
     }

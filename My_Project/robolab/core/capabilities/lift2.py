@@ -353,13 +353,7 @@ class Lift2ToolCapabilities:
         return bool(self.motion_planner.plan_and_execute(target_pose, arm=arm))
 
     def _postgrasp_lift(self, arm: int = 0) -> bool:
-        """Lift the held TCP 10 cm along base +Z through the arm planner.
-
-        This is deliberately private to the grasp sequence.  The public
-        ``lift_arm`` Tool retains its existing contract; grasp verification
-        needs a Cartesian postgrasp motion anchored in the same base frame as
-        the sampled and executed TCP poses.
-        """
+        """Lift a TCP 10 cm along base +Z through the shared arm planner."""
 
         validate_arm(arm)
         position_base, quaternion_wxyz_base = self.runtime.get_tcp_pose_base(arm)
@@ -381,14 +375,12 @@ class Lift2ToolCapabilities:
         )
 
     def lift_arm(self, arm: int = 0) -> None:
-        """Retain the public lift_arm Tool's aligned-joint behavior."""
+        """Lift the selected TCP 10 cm along base +Z through CuRobo."""
 
         validate_arm(arm)
-        joints = self.get_current_joint_positions().copy()
-        joints[4 if arm == 0 else 10] -= 0.4
-        reached = self.move_to_joint_positions(joints)
+        reached = self._postgrasp_lift(arm)
         if reached is False:
-            print(f"Warning: Lift2 arm {arm} did not reach the lift joint tolerance")
+            print(f"Warning: Lift2 arm {arm} could not plan the Cartesian lift")
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
