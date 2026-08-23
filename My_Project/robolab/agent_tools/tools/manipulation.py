@@ -42,9 +42,16 @@ DEFINITIONS = (
         "lift2.grasp_object@1",
         grasp_object,
         summary=(
-            "Execute one explicitly selected pregrasp/grasp pose pair using the "
-            "selected arm; return False when either pose is missing, otherwise "
-            "None after the sequence."
+            "Execute one explicitly selected pregrasp/grasp pose pair with the "
+            "selected arm: open the gripper, move to pregrasp, move to grasp, "
+            "close the gripper, then automatically perform a collision-aware "
+            "CuRobo post-grasp lift of 10 cm along robot-base +Z while preserving "
+            "TCP orientation. After this call the TCP is already at the lifted "
+            "post-grasp pose; when check_object_in_hand(arm) is True, proceed "
+            "directly to transport or placement rather than calling lift_arm() "
+            "again unless additional clearance is explicitly required. Return "
+            "False only when an input pose is missing; otherwise return None. "
+            "Use check_object_in_hand(arm) to verify that an object is retained."
         ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#grasp_object",

@@ -930,6 +930,12 @@ class IsaacLift2Runtime:
                 grasped = self._detect_grasped_object(arm)
                 if grasped is not None:
                     self._object_in_hand[arm] = grasped
+                    # Keep the close target active for about one second after
+                    # first bilateral contact so the grasp can settle.
+                    for _ in range(15):
+                        self._step_once()
+                        if self._last_terminated or self._last_truncated:
+                            break
                     return True
                 if np.all(positions <= 0.002):
                     return True
