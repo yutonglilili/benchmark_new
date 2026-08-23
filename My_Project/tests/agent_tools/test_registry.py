@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 
 import numpy as np
 import pytest
@@ -194,3 +195,43 @@ def test_move_hand_propagates_timeout_without_settle():
     with pytest.raises(TimeoutError, match="planning timeout"):
         pool.functions()["move_hand"]((np.zeros(3), np.zeros(4)))
     assert capability.settle_calls == 0
+
+
+def test_sidecar_trace_preserves_false_return_and_writes_failure(tmp_path):
+    capability = _Capability()
+    capability.move_result = False
+    context = _context(capability)
+    context.diagnostic_output_dir = tmp_path
+    pool = create_default_registry().bind(("lift2.move_hand@1",), context)
+
+    result = pool.functions()["move_hand"](
+        (np.array([1.0, 2.0, 3.0]), np.array([0.0, 0.0, 0.0, 1.0]))
+    )
+
+    assert result is False
+    summaries = [
+        json.loads(line)
+        for line in (tmp_path / "tool_trace.jsonl").read_text().splitlines()
+    ]
+    assert summaries[0]["status"] == "returned_false"
+    assert summaries[0]["failure_code"] == "TOOL_RETURNED_FALSE"
+    detail = json.loads((tmp_path / summaries[0]["artifact"]).read_text())
+    assert detail["arguments"]["target_pose"][0] == [1.0, 2.0, 3.0]
+    assert detail["result"] is False
+
+
+def test_sidecar_trace_preserves_tool_exception(tmp_path):
+    capability = _Capability()
+    capability.move_error = RuntimeError("planning failed for test")
+    context = _context(capability)
+    context.diagnostic_output_dir = tmp_path
+    pool = create_default_registry().bind(("lift2.move_hand@1",), context)
+
+    with pytest.raises(RuntimeError, match="planning failed for test"):
+        pool.functions()["move_hand"]((np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])))
+
+    summary = json.loads((tmp_path / "tool_trace.jsonl").read_text().splitlines()[0])
+    detail = json.loads((tmp_path / summary["artifact"]).read_text())
+    assert summary["status"] == "exception"
+    assert detail["exception"]["type"] == "RuntimeError"
+    assert detail["exception"]["message"] == "planning failed for test"

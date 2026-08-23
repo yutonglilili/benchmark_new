@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Protocol
 
 
@@ -51,6 +52,7 @@ class ToolContext:
     navigation: Any
     platform: Any
     episode: EpisodeState = field(default_factory=EpisodeState)
+    diagnostic_output_dir: Path | None = None
 
     def revoke(self) -> None:
         self.episode.revoke()

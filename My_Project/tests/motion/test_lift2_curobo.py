@@ -225,6 +225,12 @@ def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
     np.testing.assert_allclose(executor.calls[0][0][-1, 6:], 0.0)
     assert executor.calls[0][1] == ACTIVE_ARM_JOINT_NAMES
     assert len(planner.criteria_history) == 2
+    diagnostics = wrapper.last_plan_diagnostics
+    assert diagnostics["outcome"] == "success"
+    np.testing.assert_allclose(diagnostics["target_tcp_world"]["xyz_m"], [1.3, 2.2, 0.9])
+    assert diagnostics["trajectory"]["waypoint_count"] == 2
+    assert "rpy_deg_xyz" in diagnostics["start_tcp_world"]
+    assert "terminal_position_error_m" in diagnostics
     for frame in TOOL_FRAMES:
         np.testing.assert_array_equal(
             planner.criteria[frame]

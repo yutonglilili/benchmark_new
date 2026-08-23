@@ -46,6 +46,7 @@ def test_observation_depth_and_pose_contracts_are_project_owned():
 
 def test_sam3_and_molmo_calls_keep_r1pro_shapes_and_side_effects():
     overlays = []
+    molmo_overlays = []
     mask = np.zeros((3, 4), dtype=bool)
     mask[1, 2] = True
     runtime = SimpleNamespace(
@@ -53,6 +54,7 @@ def test_sam3_and_molmo_calls_keep_r1pro_shapes_and_side_effects():
             "images": {"rgb": np.zeros((3, 4, 3), dtype=np.uint8)}
         },
         set_sam3_mask=lambda image: overlays.append(np.asarray(image)),
+        set_molmo_image=lambda image: molmo_overlays.append(np.asarray(image)) or "molmo.png",
     )
     molmo_calls = []
     capability = _cap(
@@ -77,6 +79,9 @@ def test_sam3_and_molmo_calls_keep_r1pro_shapes_and_side_effects():
     assert result == {"apple": (2, 1)}
     assert molmo_calls[0][1] == ["apple"]
     assert molmo_calls[0][0].size == (4, 3)
+    assert len(molmo_overlays) == 1
+    np.testing.assert_array_equal(molmo_overlays[0][1, 2], [255, 0, 0])
+    assert np.any(np.all(molmo_overlays[0] == [255, 0, 0], axis=-1))
 
 
 def test_direct_joint_motion_and_ik_never_call_motion_planner():

@@ -128,6 +128,9 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
     np.testing.assert_allclose(grasps[1][0], object_obb.center)
     simple_rotation = Rotation.from_quat(grasps[1][1]).as_matrix()
     simple_approach = simple_rotation @ LIFT2_TCP_APPROACH_AXIS
+    simple_opening = simple_rotation @ np.array([0.0, 1.0, 0.0])
+    np.testing.assert_allclose(simple_approach, np.array([0.0, 0.0, -1.0]))
+    np.testing.assert_allclose(simple_opening, np.array([-1.0, 0.0, 0.0]))
     np.testing.assert_allclose(
         pregrasps[1][0], grasps[1][0] - simple_approach * 0.10
     )

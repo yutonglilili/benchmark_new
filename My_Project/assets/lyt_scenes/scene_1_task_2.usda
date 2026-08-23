@@ -7,8 +7,8 @@
                 double radius = 5
             }
             dictionary Perspective = {
-                double3 position = (3.4965472453247353, 4.212156244821337, 1.3062856760335357)
-                double3 target = (-0.7033677157070839, 62.09917808896156, -43.37368006213545)
+                double3 position = (2.9699552849985182, 3.7590581544103334, 1.362372193601306)
+                double3 target = (14.204505241955877, 74.03685528641485, -35.03735937626409)
             }
             dictionary Right = {
                 double3 position = (0, -5, 0)
@@ -2964,7 +2964,7 @@ def Xform "root" (
         {
             quatf xformOp:orient = (1, 0, 0, 0)
             float3 xformOp:scale = (1, 1, 1)
-            double3 xformOp:translate = (3.153539701351476, 4.687600399538548, 0.8618891244936323)
+            double3 xformOp:translate = (3.335901630119323, 4.687600399538548, 0.8618891244936323)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             over "E_body_92"
@@ -3156,7 +3156,7 @@ def Xform "root" (
         {
             quatf xformOp:orient = (1, 0, 0, 0)
             float3 xformOp:scale = (0.7, 0.7, 0.7)
-            double3 xformOp:translate = (3.3837582621246027, 4.678315826450215, 0.8877468518289691)
+            double3 xformOp:translate = (3.1349719706458474, 4.63645139759908, 0.8877468518289691)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
@@ -8773,7 +8773,7 @@ def Xform "root" (
         token visibility = "invisible"
         quatd xformOp:orient = (1, 0, 0, 0)
         double3 xformOp:scale = (1, 1, 1)
-        double3 xformOp:translate = (3.5061814324736313, 4.08380738141983, 0.08096017763148458)
+        double3 xformOp:translate = (3.4435516429839894, 4.08380738141983, 0.08096017763148458)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 }

@@ -136,6 +136,7 @@ class Lift2ToolSession:
                 manipulation=capabilities,
                 navigation=capabilities,
                 platform=capabilities,
+                diagnostic_output_dir=run_dir,
             )
             pool = registry.bind(selected, context)
             manifest = {

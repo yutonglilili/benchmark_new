@@ -8,14 +8,123 @@ from hashlib import sha256
 import inspect
 import json
 import logging
+import time
 from types import MappingProxyType
 from typing import Any
 
 from .context import ToolContext
 from .contracts import ToolDefinition, ToolSpec
+from .diagnostics import (
+    ToolTraceWriter,
+    exception_record,
+    json_safe,
+    state_snapshot,
+    summarize_result,
+    utc_now,
+)
 
 
 logger = logging.getLogger("robolab.tools")
+
+
+def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
+    if result is False:
+        return "returned_false", "TOOL_RETURNED_FALSE"
+    if tool_id.endswith(("segment_sam3_text_prompt@1", "segment_sam3_point_prompt@1")):
+        if not result:
+            return "perception_failed", "PERCEPTION_NO_DETECTION"
+    if tool_id.endswith("get_object_pose@1"):
+        if isinstance(result, tuple) and result and result[0] is None:
+            return "perception_failed", "PERCEPTION_POSE_NOT_FOUND"
+    if tool_id.endswith("sample_grasp_pose@1"):
+        if isinstance(result, tuple) and result and result[0] is None:
+            return "perception_failed", "GRASP_CANDIDATES_EMPTY"
+    return None
+
+
+def _capability_failure(
+    tool_id: str, events: list[Any]
+) -> tuple[str, str] | None:
+    if not tool_id.endswith("grasp_object@1"):
+        return None
+    grasp_phases = [
+        event
+        for event in events
+        if isinstance(event, Mapping) and event.get("phase") == "grasp_phase"
+    ]
+    for event in reversed(grasp_phases):
+        if (
+            event.get("phase_name") == "postgrasp_lift"
+            and event.get("object_in_hand") is False
+        ):
+            return "completed_with_failure", "OBJECT_NOT_RETAINED_AFTER_LIFT"
+    for event in reversed(grasp_phases):
+        if (
+            event.get("phase_name") == "close_gripper"
+            and event.get("object_in_hand") is False
+        ):
+            return "completed_with_failure", "GRIPPER_CLOSED_WITHOUT_TRACKED_OBJECT"
+    if any(event.get("reached") is False for event in grasp_phases):
+        return "completed_with_failure", "JOINT_EXECUTION_TOLERANCE_NOT_REACHED"
+    return None
+
+
+def _exception_failure(error: BaseException) -> str:
+    message = str(error).lower()
+    if "sam3" in message and ("no " in message or "detection" in message):
+        return "PERCEPTION_NO_DETECTION"
+    if " ik failed" in message or message.startswith("ik failed"):
+        return "IK_FAILED"
+    if isinstance(error, TimeoutError):
+        return "TOOL_TIMEOUT"
+    return "TOOL_EXCEPTION"
+
+
+def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
+    planner = event.get("planner")
+    summary: dict[str, Any] = {
+        "operation_id": event["operation_id"],
+        "tool_id": event["tool_id"],
+        "status": event["status"],
+        "failure_code": event.get("failure_code"),
+    }
+    if isinstance(planner, Mapping):
+        for key in (
+            "start_tcp_world",
+            "target_tcp_world",
+            "final_tcp_world",
+            "terminal_position_error_m",
+            "terminal_orientation_error_deg",
+            "elapsed_s",
+        ):
+            if key in planner:
+                summary[key] = planner[key]
+    state_before = event.get("state_before")
+    if "start_tcp_world" not in summary and isinstance(state_before, Mapping):
+        if "tcp_world" in state_before:
+            summary["start_tcp_world"] = state_before["tcp_world"]
+    capability_events = event.get("capability_events")
+    if isinstance(capability_events, list) and capability_events:
+        last_event = capability_events[-1]
+        if isinstance(last_event, Mapping):
+            summary["diagnostic_phase"] = last_event.get("phase")
+            for key in (
+                "status",
+                "target_world",
+                "error",
+                "object_name",
+                "sam3_score",
+                "sam3_threshold",
+            ):
+                if key in last_event:
+                    summary[key] = last_event[key]
+    exception = event.get("exception")
+    if isinstance(exception, Mapping):
+        summary["exception"] = {
+            "type": exception.get("type"),
+            "message": exception.get("message"),
+        }
+    return summary
 
 
 class UnknownToolError(KeyError):
@@ -105,6 +214,11 @@ class BoundToolPool:
         self._tool_ids = tool_ids
         self._allowed = frozenset(tool_ids)
         self._context = context
+        self._trace_writer = (
+            None
+            if context.diagnostic_output_dir is None
+            else ToolTraceWriter(context.diagnostic_output_dir)
+        )
         self._callables = MappingProxyType(
             {
                 registry.definition(tool_id).spec.public_name: _BoundCallable(
@@ -141,11 +255,116 @@ class BoundToolPool:
         except TypeError as error:
             raise TypeError(f"Invalid arguments for {tool_id}: {error}") from error
         bound.apply_defaults()
+        definition_name = definition.spec.public_name
+        operation_id = (
+            None
+            if self._trace_writer is None
+            else self._trace_writer.next_operation_id(definition_name)
+        )
+        arm_value = bound.arguments.get("arm")
+        arm = int(arm_value) if arm_value is not None else None
+        started_at = utc_now()
+        started_clock = time.monotonic()
+        diagnostic_cursor = None
+        diagnostics_source = self._context.motion
+        if hasattr(diagnostics_source, "diagnostic_cursor"):
+            try:
+                diagnostic_cursor = diagnostics_source.diagnostic_cursor()
+            except Exception:
+                diagnostic_cursor = None
+        before = state_snapshot(self._context, arm) if operation_id else {}
+        planner_object = getattr(self._context.motion, "motion_planner", None)
+        planner_diagnostics_before = (
+            None
+            if planner_object is None
+            else getattr(planner_object, "last_plan_diagnostics", None)
+        )
+        result: Any = None
+        caught_error: BaseException | None = None
         try:
             result = definition.implementation(self._context, *bound.args, **bound.kwargs)
-        except Exception:
+        except Exception as error:
+            caught_error = error
             logger.exception("Tool failed: %s", tool_id)
             raise
+        finally:
+            if self._trace_writer is not None and operation_id is not None:
+                after = state_snapshot(self._context, arm)
+                capability_events = []
+                if diagnostic_cursor is not None and hasattr(
+                    diagnostics_source, "diagnostic_events_since"
+                ):
+                    try:
+                        capability_events = diagnostics_source.diagnostic_events_since(
+                            diagnostic_cursor
+                        )
+                    except Exception as diagnostic_error:
+                        capability_events = [
+                            {
+                                "phase": "diagnostic_collection",
+                                "error": (
+                                    f"{type(diagnostic_error).__name__}: "
+                                    f"{diagnostic_error}"
+                                ),
+                            }
+                        ]
+                planner_diagnostics = None
+                if definition.spec.side_effect == "robot_motion" and planner_object is not None:
+                    candidate = getattr(planner_object, "last_plan_diagnostics", None)
+                    if candidate is not planner_diagnostics_before:
+                        planner_diagnostics = candidate
+                result_failure = None if caught_error is not None else _result_failure(
+                    tool_id, result
+                )
+                if result_failure is None and caught_error is None:
+                    result_failure = _capability_failure(tool_id, capability_events)
+                status = "exception" if caught_error is not None else (
+                    "completed" if result_failure is None else result_failure[0]
+                )
+                failure_code = None if result_failure is None else result_failure[1]
+                if caught_error is not None:
+                    failure_code = _exception_failure(caught_error)
+                if isinstance(planner_diagnostics, Mapping):
+                    outcome = planner_diagnostics.get("outcome")
+                    if outcome not in (None, "success", "planning"):
+                        status = str(outcome)
+                        failure_code = planner_diagnostics.get("failure_code") or {
+                            "planning_timeout": "CUROBO_PLANNING_TIMEOUT",
+                            "planning_failed": "CUROBO_PLANNING_FAILED_UNCLASSIFIED",
+                            "trajectory_execution_failed": "TRAJECTORY_EXECUTION_FAILED",
+                        }.get(str(outcome), failure_code)
+                event = {
+                    "schema_version": ToolTraceWriter.schema_version,
+                    "operation_id": operation_id,
+                    "tool_id": tool_id,
+                    "public_name": definition_name,
+                    "side_effect": definition.spec.side_effect,
+                    "started_at": started_at,
+                    "duration_s": time.monotonic() - started_clock,
+                    "status": status,
+                    "failure_code": failure_code,
+                    "arguments": json_safe(bound.arguments),
+                    "state_before": before,
+                    "state_after": after,
+                    "result": None
+                    if caught_error is not None
+                    else summarize_result(tool_id, result),
+                    "capability_events": capability_events,
+                    "planner": planner_diagnostics,
+                    "exception": None
+                    if caught_error is None
+                    else exception_record(caught_error),
+                }
+                try:
+                    artifact_path = self._trace_writer.write(event)
+                    if status not in ("completed",) or result is False:
+                        print(
+                            "[RoboLab/ToolTraceFailure] "
+                            + json.dumps(_failure_summary(event), sort_keys=True)
+                            + f" artifact={artifact_path}"
+                        )
+                except Exception:
+                    logger.exception("Failed to write tool trace: %s", operation_id)
         if result is False and definition.spec.side_effect == "robot_motion":
             logger.warning("Tool returned failure: %s", tool_id)
         return result

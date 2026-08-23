@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Callable
+import warnings
 
 import imageio
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
 from robolab.core.motion.frames import (
@@ -18,7 +19,7 @@ from robolab.core.motion.frames import (
     quaternion_wxyz_to_xyzw,
     quaternion_xyzw_to_wxyz,
 )
-from robolab.core.motion.lift2_model import validate_arm
+from robolab.core.motion.lift2_model import FULL_JOINT_NAMES, validate_arm
 
 
 def _mask_overlay(rgb: np.ndarray, masks: list[np.ndarray]) -> np.ndarray:
@@ -78,6 +79,58 @@ class Lift2ToolCapabilities:
         self.graspnet_plan = graspnet_plan
         self.molmo_point = molmo_point
         self.motion_planner = motion_planner
+        self._diagnostic_events: list[dict[str, Any]] = []
+
+    def diagnostic_cursor(self) -> int:
+        """Return an opaque cursor used by the sidecar tool trace."""
+
+        return len(getattr(self, "_diagnostic_events", ()))
+
+    def diagnostic_events_since(self, cursor: int) -> list[dict[str, Any]]:
+        return getattr(self, "_diagnostic_events", [])[int(cursor) :]
+
+    def _report(self, phase: str, **details: Any) -> None:
+        events = getattr(self, "_diagnostic_events", None)
+        if events is None:
+            events = []
+            self._diagnostic_events = events
+        events.append({"phase": phase, **details})
+
+    @staticmethod
+    def _pose_report(position: Any, quaternion: Any, *, order: str) -> dict[str, Any]:
+        position_array = np.asarray(position, dtype=np.float64).reshape(3)
+        quaternion_array = np.asarray(quaternion, dtype=np.float64).reshape(4)
+        quaternion_xyzw = (
+            np.roll(quaternion_array, -1) if order == "wxyz" else quaternion_array
+        )
+        quaternion_xyzw = quaternion_xyzw / np.linalg.norm(quaternion_xyzw)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Gimbal lock detected.*")
+            rpy_deg = (
+                Rotation.from_quat(quaternion_xyzw)
+                .as_euler("xyz", degrees=True)
+                .tolist()
+            )
+        return {
+            "xyz_m": position_array.tolist(),
+            f"quaternion_{order}": quaternion_array.tolist(),
+            "rpy_deg_xyz": rpy_deg,
+            "euler_convention": "extrinsic_xyz",
+        }
+
+    @classmethod
+    def _optional_pose_report(cls, pose: Any, *, order: str) -> dict[str, Any] | None:
+        coerced = cls._coerce_single_pose(pose)
+        return None if coerced is None else cls._pose_report(*coerced, order=order)
+
+    def _gripper_snapshot_report(self, arm: int) -> Any:
+        reader = getattr(self.runtime, "get_gripper_diagnostic_snapshot", None)
+        if reader is None:
+            return None
+        try:
+            return reader(arm)
+        except Exception as error:
+            return {"diagnostic_error": f"{type(error).__name__}: {error}"}
 
     @staticmethod
     def _require(client: Any, name: str) -> Any:
@@ -108,8 +161,17 @@ class Lift2ToolCapabilities:
             for result in results
             if result.get("score", 0.0) > 0.05
         ]
+        artifact = None
         if masks:
-            self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+            artifact = self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+        self._report(
+            "sam3_text_segmentation",
+            prompt=text_prompt,
+            detection_count=len(results),
+            scores=[float(result.get("score", 0.0)) for result in results],
+            mask_pixel_counts=[int(np.asarray(mask, dtype=bool).sum()) for mask in masks],
+            artifact=None if artifact is None else str(artifact),
+        )
         return results
 
     def segment_sam3_point_prompt(
@@ -122,15 +184,59 @@ class Lift2ToolCapabilities:
             for result in results
             if result.get("score", 0.0) > 0.05
         ]
+        artifact = None
         if masks:
-            self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+            artifact = self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+        self._report(
+            "sam3_point_segmentation",
+            point_xy=list(point_coords),
+            detection_count=len(results),
+            scores=[float(result.get("score", 0.0)) for result in results],
+            mask_pixel_counts=[int(np.asarray(mask, dtype=bool).sum()) for mask in masks],
+            artifact=None if artifact is None else str(artifact),
+        )
         return results
 
     def point_prompt_molmo(
         self, image: np.ndarray, text_prompt: str
     ) -> dict[str, tuple[int | None, int | None]]:
         client = self._require(self.molmo_point, "molmo")
-        return client(Image.fromarray(np.asarray(image)), objects=[text_prompt])
+        source = Image.fromarray(np.asarray(image))
+        result = client(source, objects=[text_prompt])
+        plotted_points = []
+        for label, point in result.items():
+            if point is None or len(point) < 2 or point[0] is None or point[1] is None:
+                continue
+            x, y = int(point[0]), int(point[1])
+            plotted_points.append({"label": str(label), "xy_px": [x, y]})
+        artifact = None
+        artifact_error = None
+        try:
+            overlay = source.convert("RGB")
+            draw = ImageDraw.Draw(overlay)
+            radius = max(4, int(round(min(overlay.size) * 0.008)))
+            for point in plotted_points:
+                x, y = point["xy_px"]
+                draw.ellipse(
+                    (x - radius, y - radius, x + radius, y + radius),
+                    fill=(255, 0, 0),
+                    outline=(255, 255, 255),
+                    width=max(1, radius // 3),
+                )
+            save_overlay = getattr(self.runtime, "set_molmo_image", None)
+            if plotted_points and save_overlay is not None:
+                artifact = save_overlay(overlay)
+        except Exception as error:
+            artifact_error = f"{type(error).__name__}: {error}"
+        self._report(
+            "molmo_point",
+            prompt=text_prompt,
+            image_size_px=list(source.size),
+            points=plotted_points,
+            artifact=None if artifact is None else str(artifact),
+            artifact_error=artifact_error,
+        )
+        return result
 
     def get_sam3_mask(self, object_name: str) -> np.integer:
         camera = self.runtime.get_camera_observation("head_camera")
@@ -168,11 +274,11 @@ class Lift2ToolCapabilities:
     def _sample_simple_grasp_pose(object_obb):
         grasp_position = np.asarray(object_obb.center, dtype=np.float64).copy()
         # The physical finger pads extend from left_link16 along gripper local
-        # +X and close along local Y.  A top-down grasp therefore maps local
-        # +X to base -Z; local -Z is only the generic Cartesian convention and
-        # is not this gripper's physical approach axis.
+        # +X and close along local Y.  Map local +X to world -Z for a top-down
+        # approach and local Y to world -X so the fingers are horizontal in the
+        # ego view.
         topdown_rotation = np.array(
-            ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+            ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0)),
             dtype=np.float64,
         )
         quaternion_xyzw = Rotation.from_matrix(topdown_rotation).as_quat()
@@ -260,6 +366,13 @@ class Lift2ToolCapabilities:
             raise ValueError("No sam3 detections")
         best = max(results, key=lambda item: float(item.get("score", 0.0)))
         if float(best.get("score", 0.0)) < self.sam3_score_threshold:
+            self._report(
+                "grasp_sampling",
+                object_name=object_name,
+                status="sam3_below_threshold",
+                sam3_score=float(best.get("score", 0.0)),
+                sam3_threshold=self.sam3_score_threshold,
+            )
             print(f"No sam3 detections for {object_name} and no grasp poses found")
             return None, None
         _, object_obb = self._filtered_object_geometry(camera, best["mask"])
@@ -268,9 +381,17 @@ class Lift2ToolCapabilities:
             camera["images"]["depth"], camera["intrinsics"], best["mask"]
         )
         if len(scores) == 0:
+            self._report(
+                "grasp_sampling",
+                object_name=object_name,
+                status="simple_fallback",
+                sam3_score=float(best.get("score", 0.0)),
+                graspnet_candidate_count=0,
+                simple_grasp_world=self._pose_report(*simple_grasp, order="xyzw"),
+            )
             print(f"No graspnet detections for {object_name} using simple grasp poses")
             return [simple_pregrasp], [simple_grasp]
-        self.runtime.save_grasp_debug(
+        grasp_artifact = self.runtime.save_grasp_debug(
             poses_camera, scores, camera["intrinsics"], best["mask"]
         )
         best_index = int(np.argmax(scores))
@@ -281,6 +402,23 @@ class Lift2ToolCapabilities:
         grasp_quaternion_xyzw = quaternion_wxyz_to_xyzw(grasp_quaternion_wxyz)
         graspnet_grasp = (grasp_position, grasp_quaternion_xyzw)
         graspnet_pregrasp = self._pregrasp_from_grasp(*graspnet_grasp)
+        self._report(
+            "grasp_sampling",
+            object_name=object_name,
+            status="graspnet_selected",
+            sam3_score=float(best.get("score", 0.0)),
+            sam3_mask_pixel_count=int(np.asarray(best["mask"], dtype=bool).sum()),
+            graspnet_candidate_count=int(len(scores)),
+            graspnet_scores=np.asarray(scores, dtype=np.float64).tolist(),
+            selected_index=best_index,
+            selected_pose_camera=np.asarray(poses_camera[best_index]).tolist(),
+            selected_grasp_world=self._pose_report(*graspnet_grasp, order="xyzw"),
+            selected_pregrasp_world=self._pose_report(
+                *graspnet_pregrasp, order="xyzw"
+            ),
+            simple_grasp_world=self._pose_report(*simple_grasp, order="xyzw"),
+            artifact=str(grasp_artifact),
+        )
 
         # Prioritize the complete Contact-GraspNet 6D proposal.  The simple
         # top-down OBB pose remains an explicit fallback for the caller.
@@ -295,6 +433,13 @@ class Lift2ToolCapabilities:
             raise ValueError("No sam3 detections")
         best = max(results, key=lambda item: float(item.get("score", 0.0)))
         if float(best.get("score", 0.0)) < self.sam3_score_threshold:
+            self._report(
+                "object_pose",
+                object_name=object_name,
+                status="sam3_below_threshold",
+                sam3_score=float(best.get("score", 0.0)),
+                sam3_threshold=self.sam3_score_threshold,
+            )
             return None, None, None, None, None
         points, obb = self._filtered_object_geometry(camera, best["mask"])
         transform = np.eye(4, dtype=np.float64)
@@ -302,6 +447,16 @@ class Lift2ToolCapabilities:
         transform[:3, 3] = np.asarray(obb.center, dtype=np.float64)
         position, quaternion_wxyz = decompose_pose_matrix(transform)
         extent = np.asarray(obb.extent, dtype=np.float64)
+        self._report(
+            "object_pose",
+            object_name=object_name,
+            status="success",
+            sam3_score=float(best.get("score", 0.0)),
+            sam3_mask_pixel_count=int(np.asarray(best["mask"], dtype=bool).sum()),
+            filtered_point_count=int(len(points)),
+            pose_world=self._pose_report(position, quaternion_wxyz, order="wxyz"),
+            extent_m=extent.tolist(),
+        )
         return (
             position,
             quaternion_wxyz,
@@ -331,26 +486,97 @@ class Lift2ToolCapabilities:
         offset_translation: np.ndarray = np.array([0.02, 0.0, -0.05]),
     ) -> np.ndarray:
         validate_arm(arm)
-        return self.runtime.solve_lift2_ik_world(
-            position,
-            quaternion_wxyz,
+        target_report = self._pose_report(position, quaternion_wxyz, order="wxyz")
+        try:
+            result = self.runtime.solve_lift2_ik_world(
+                position,
+                quaternion_wxyz,
+                arm=arm,
+                offset_translation=offset_translation,
+            )
+        except Exception as error:
+            self._report(
+                "solve_ik",
+                arm=arm,
+                status="exception",
+                target_world=target_report,
+                offset_translation_m=np.asarray(offset_translation).tolist(),
+                error=f"{type(error).__name__}: {error}",
+            )
+            raise
+        self._report(
+            "solve_ik",
             arm=arm,
-            offset_translation=offset_translation,
+            status="success",
+            target_world=target_report,
+            offset_translation_m=np.asarray(offset_translation).tolist(),
+            solution_rad=np.asarray(result).tolist(),
         )
+        return result
 
     def move_to_joint_positions(
         self, target_joint_positions, max_steps: int = 20, settle_steps: int = 10
     ) -> bool:
         target = np.asarray(target_joint_positions, dtype=np.float64).reshape(20)
-        return self.runtime.move_to_joint_positions(
+        get_joints = getattr(self.runtime, "get_joint_positions", None)
+        try:
+            start = (
+                None
+                if get_joints is None
+                else np.asarray(get_joints(), dtype=np.float64)
+            )
+        except Exception:
+            start = None
+        reached = self.runtime.move_to_joint_positions(
             target, max_steps=max_steps, settle_steps=settle_steps
         )
+        try:
+            final = (
+                None
+                if get_joints is None
+                else np.asarray(get_joints(), dtype=np.float64)
+            )
+        except Exception:
+            final = None
+        error = None if final is None else target - final
+        self._report(
+            "joint_execution",
+            status="success" if reached else "tolerance_not_reached",
+            start_rad=None if start is None else start.tolist(),
+            target_rad=target.tolist(),
+            final_rad=None if final is None else final.tolist(),
+            error_rad=None if error is None else error.tolist(),
+            max_abs_error_rad=None if error is None else float(np.max(np.abs(error))),
+            max_steps=max_steps,
+            settle_steps=settle_steps,
+            joint_names=list(FULL_JOINT_NAMES),
+        )
+        return reached
 
     def move_hand(self, target_pose, arm: int = 0) -> bool:
         validate_arm(arm)
         if self.motion_planner is None:
             raise RuntimeError("CuRobo ARM planner is unavailable")
-        return bool(self.motion_planner.plan_and_execute(target_pose, arm=arm))
+        target_position, target_quaternion_xyzw = target_pose
+        self._report(
+            "cartesian_motion_request",
+            arm=arm,
+            target_world=self._pose_report(
+                target_position, target_quaternion_xyzw, order="xyzw"
+            ),
+        )
+        result = bool(self.motion_planner.plan_and_execute(target_pose, arm=arm))
+        self._report(
+            "cartesian_motion_result",
+            arm=arm,
+            status="success" if result else "failed",
+            planner_outcome=(
+                None
+                if getattr(self.motion_planner, "last_plan_diagnostics", None) is None
+                else self.motion_planner.last_plan_diagnostics.get("outcome")
+            ),
+        )
+        return result
 
     def _postgrasp_lift(self, arm: int = 0) -> bool:
         """Lift a TCP 10 cm along base +Z through the shared arm planner."""
@@ -365,6 +591,21 @@ class Lift2ToolCapabilities:
             quaternion_wxyz_base,
             base_position_world,
             base_quaternion_wxyz,
+        )
+        self._report(
+            "lift_target",
+            arm=arm,
+            direction_frame="robot_base",
+            delta_m=[0.0, 0.0, self.postgrasp_lift_distance_m],
+            start_tcp_base=self._pose_report(
+                position_base, quaternion_wxyz_base, order="wxyz"
+            ),
+            target_tcp_base=self._pose_report(
+                target_position_base, quaternion_wxyz_base, order="wxyz"
+            ),
+            target_tcp_world=self._pose_report(
+                target_position_world, target_quaternion_wxyz, order="wxyz"
+            ),
         )
         return self.move_hand(
             (
@@ -384,11 +625,29 @@ class Lift2ToolCapabilities:
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
-        self.runtime.command_gripper(arm, 1.0, max_steps=100)
+        reached = self.runtime.command_gripper(arm, 1.0, max_steps=100)
+        self._report("gripper", arm=arm, command="open", runtime_result=bool(reached))
 
     def close_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
-        self.runtime.command_gripper(arm, 0.0, max_steps=100)
+        reached = self.runtime.command_gripper(arm, 0.0, max_steps=100)
+        contact_snapshot = self._gripper_snapshot_report(arm)
+        self._report(
+            "gripper",
+            arm=arm,
+            command="close",
+            runtime_result=bool(reached),
+            object_in_hand=(
+                isinstance(contact_snapshot, dict)
+                and contact_snapshot.get("tracked_object_in_hand") is not None
+            ),
+            held_object=(
+                contact_snapshot.get("tracked_object_in_hand")
+                if isinstance(contact_snapshot, dict)
+                else None
+            ),
+            contact_snapshot=contact_snapshot,
+        )
 
     def check_object_in_hand(self, arm: int = 0) -> bool:
         validate_arm(arm)
@@ -397,8 +656,12 @@ class Lift2ToolCapabilities:
     def grasp_object(
         self, pregrasp_pose, grasp_pose, object_name: str, arm: int = 0
     ) -> None:
-        del object_name
         validate_arm(arm)
+        self._report(
+            "grasp_start", arm=arm, object_name=object_name,
+            pregrasp_world=self._optional_pose_report(pregrasp_pose, order="xyzw"),
+            grasp_world=self._optional_pose_report(grasp_pose, order="xyzw"),
+        )
         if pregrasp_pose is None or grasp_pose is None:
             print("Pregrasp or grasp pose not found, grasp failed")
             return False
@@ -418,6 +681,7 @@ class Lift2ToolCapabilities:
         reached_pregrasp = self.move_to_joint_positions(
             pregrasp_joints, max_steps=200, settle_steps=5
         )
+        self._report("grasp_phase", phase_name="pregrasp_execute", arm=arm, reached=bool(reached_pregrasp))
         if reached_pregrasp is False:
             print(f"Warning: Lift2 arm {arm} did not reach the pregrasp joint tolerance")
         self.runtime.settle_robot()
@@ -430,13 +694,56 @@ class Lift2ToolCapabilities:
         reached_grasp = self.move_to_joint_positions(
             grasp_joints, max_steps=200, settle_steps=5
         )
+        self._report("grasp_phase", phase_name="grasp_execute", arm=arm, reached=bool(reached_grasp))
         if reached_grasp is False:
             print(f"Warning: Lift2 arm {arm} did not reach the grasp joint tolerance")
         self.runtime.settle_robot()
         print("closing gripper")
         self.close_gripper(arm)
+        close_snapshot = self._gripper_snapshot_report(arm)
+        close_state_available = (
+            isinstance(close_snapshot, dict)
+            and "diagnostic_error" not in close_snapshot
+        )
+        held_after_close = (
+            close_snapshot.get("tracked_object_in_hand")
+            if close_state_available
+            else None
+        )
+        self._report(
+            "grasp_phase",
+            phase_name="close_gripper",
+            arm=arm,
+            object_in_hand=(
+                held_after_close is not None if close_state_available else None
+            ),
+            held_object=held_after_close,
+            contact_snapshot=close_snapshot,
+        )
         print("lifting arm")
-        if not self._postgrasp_lift(arm):
+        lift_arm_reached = self._postgrasp_lift(arm)
+        lift_snapshot = self._gripper_snapshot_report(arm)
+        lift_state_available = (
+            isinstance(lift_snapshot, dict)
+            and "diagnostic_error" not in lift_snapshot
+        )
+        held_after_lift = (
+            lift_snapshot.get("tracked_object_in_hand")
+            if lift_state_available
+            else None
+        )
+        self._report(
+            "grasp_phase",
+            phase_name="postgrasp_lift",
+            arm=arm,
+            reached=bool(lift_arm_reached),
+            object_in_hand=(
+                held_after_lift is not None if lift_state_available else None
+            ),
+            held_object=held_after_lift,
+            contact_snapshot=lift_snapshot,
+        )
+        if not lift_arm_reached:
             print(f"Warning: Lift2 arm {arm} could not plan the postgrasp lift")
         self.runtime.settle_robot()
 
@@ -468,6 +775,18 @@ class Lift2ToolCapabilities:
 
     def save_current_observation(self, name: str) -> None:
         self.runtime.save_current_observation(name)
+        safe_name = "".join(
+            character if character.isalnum() or character in "._-" else "_"
+            for character in str(name)
+        ).strip("._") or "observation"
+        output_dir = Path(self.runtime.output_dir) / "observations"
+        self._report(
+            "observation_artifact",
+            artifacts=[
+                str(output_dir / f"{safe_name}_rgb.png"),
+                str(output_dir / f"{safe_name}_external_rgb.png"),
+            ],
+        )
 
     def write_video(self, name: str) -> None:
         frames = self.runtime.get_video_frames(clear=False)
@@ -477,6 +796,7 @@ class Lift2ToolCapabilities:
             "left_wrist": f"{name}_left_wrist",
             "right_wrist": f"{name}_right_wrist",
         }
+        artifacts = []
         for key, suffix in suffixes.items():
             if not frames[key]:
                 continue
@@ -487,6 +807,8 @@ class Lift2ToolCapabilities:
             ) as writer:
                 for frame in frames[key]:
                     writer.append_data(np.ascontiguousarray(frame))
+            artifacts.append(str(path))
+        self._report("video_artifact", artifacts=artifacts)
 
 
 __all__ = ["Lift2ToolCapabilities", "segmented_world_points"]

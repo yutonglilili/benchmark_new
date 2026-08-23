@@ -7,10 +7,12 @@ from pathlib import Path
 import threading
 import time
 from typing import Any, Iterator
+import warnings
 
 import numpy as np
 
 from .frames import (
+    base_pose_to_world,
     decompose_pose_matrix,
     invert_transform,
     pose_matrix,
@@ -37,6 +39,45 @@ LOCKED_JOINT_INDICES = {
 }
 TOOL_FRAMES = ("left_gripper_center", "right_gripper_center")
 ATTACHMENT_LINKS = ("left_attached_object", "right_attached_object")
+
+
+def _pose_diagnostics(position: Any, quaternion_wxyz: Any) -> dict[str, Any]:
+    from scipy.spatial.transform import Rotation
+
+    xyz = np.asarray(position, dtype=np.float64).reshape(3)
+    wxyz = np.asarray(quaternion_wxyz, dtype=np.float64).reshape(4)
+    wxyz = wxyz / np.linalg.norm(wxyz)
+    xyzw = np.roll(wxyz, -1)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Gimbal lock detected.*")
+        rpy_deg = (
+            Rotation.from_quat(xyzw).as_euler("xyz", degrees=True).tolist()
+        )
+    return {
+        "xyz_m": xyz.tolist(),
+        "quaternion_wxyz": wxyz.tolist(),
+        "rpy_deg_xyz": rpy_deg,
+        "euler_convention": "extrinsic_xyz",
+    }
+
+
+def _orientation_error_deg(first_wxyz: Any, second_wxyz: Any) -> float:
+    first = np.asarray(first_wxyz, dtype=np.float64).reshape(4)
+    second = np.asarray(second_wxyz, dtype=np.float64).reshape(4)
+    first /= np.linalg.norm(first)
+    second /= np.linalg.norm(second)
+    cosine = float(np.clip(abs(np.dot(first, second)), 0.0, 1.0))
+    return float(np.degrees(2.0 * np.arccos(cosine)))
+
+
+def _tcp_pose_world(runtime: Any, arm: int) -> tuple[np.ndarray, np.ndarray]:
+    if hasattr(runtime, "get_tcp_pose_world"):
+        return runtime.get_tcp_pose_world(arm)
+    position_base, quaternion_base = runtime.get_tcp_pose_base(arm)
+    base_position, base_quaternion, _ = runtime.get_base_pose_world()
+    return base_pose_to_world(
+        position_base, quaternion_base, base_position, base_quaternion
+    )
 
 
 class Lift2ArmMotionPlanner:
@@ -303,10 +344,17 @@ class Lift2ArmMotionPlanner:
         )
 
     @contextmanager
-    def _held_attachment(self, arm: int, current_state: Any) -> Iterator[None]:
+    def _held_attachment(
+        self,
+        arm: int,
+        current_state: Any,
+        diagnostics: dict[str, Any] | None = None,
+    ) -> Iterator[None]:
         geometry = None
         if hasattr(self.runtime, "get_held_object_geometry"):
             geometry = self.runtime.get_held_object_geometry(arm)
+        if diagnostics is not None:
+            diagnostics["held_object_geometry"] = geometry
         if not geometry:
             yield
             return
@@ -477,11 +525,88 @@ class Lift2ArmMotionPlanner:
             }
             self.last_plan_diagnostics = diagnostics
             full_state = self.runtime.get_joint_positions()
+            target_position_world = np.asarray(target_pose[0], dtype=np.float64).reshape(3)
+            target_quaternion_world = quaternion_xyzw_to_wxyz(target_pose[1])
+            base_position_world, base_quaternion_world, _ = (
+                self.runtime.get_base_pose_world()
+            )
+            target_position_base, target_quaternion_base = world_pose_to_base(
+                target_position_world,
+                target_quaternion_world,
+                base_position_world,
+                base_quaternion_world,
+            )
+            start_position_world, start_quaternion_world = _tcp_pose_world(
+                self.runtime, arm
+            )
+            start_position_base, start_quaternion_base = self.runtime.get_tcp_pose_base(
+                arm
+            )
+            diagnostics.update(
+                start_tcp_world=_pose_diagnostics(
+                    start_position_world, start_quaternion_world
+                ),
+                start_tcp_base=_pose_diagnostics(
+                    start_position_base, start_quaternion_base
+                ),
+                target_tcp_world=_pose_diagnostics(
+                    target_position_world, target_quaternion_world
+                ),
+                target_tcp_base=_pose_diagnostics(
+                    target_position_base, target_quaternion_base
+                ),
+                base_world=_pose_diagnostics(
+                    base_position_world, base_quaternion_world
+                ),
+                start_joint_positions_rad=np.asarray(
+                    full_state, dtype=np.float64
+                ).reshape(20).tolist(),
+                active_tool_frame=TOOL_FRAMES[arm],
+                auxiliary_tool_frame=TOOL_FRAMES[1 - arm],
+            )
+            if hasattr(self.runtime, "get_joint_control_snapshot"):
+                try:
+                    diagnostics["controller_before"] = (
+                        self.runtime.get_joint_control_snapshot()
+                    )
+                except Exception as error:
+                    diagnostics["controller_before_error"] = (
+                        f"{type(error).__name__}: {error}"
+                    )
             self._sync_locked_joint_values(full_state)
             current_single = self._active_joint_state(full_state)
             current_state = self._active_joint_state(full_state)
             self._validate_active_start_state(current_single)
             self._validate_active_start_state(current_state)
+            try:
+                kinematics = getattr(self.planner, "kinematics", None)
+                if kinematics is not None:
+                    limits = (
+                        kinematics.config.get_joint_limits()
+                        .position.detach()
+                        .cpu()
+                        .numpy()
+                    )
+                    active_start = (
+                        current_single.position.detach().cpu().numpy()[0]
+                    )
+                    lower_margin = active_start - limits[0]
+                    upper_margin = limits[1] - active_start
+                    minimum_margin = np.minimum(lower_margin, upper_margin)
+                    minimum_index = int(np.argmin(minimum_margin))
+                    diagnostics["active_joint_limits"] = {
+                        "joint_names": list(ACTIVE_ARM_JOINT_NAMES),
+                        "lower_rad": limits[0].tolist(),
+                        "upper_rad": limits[1].tolist(),
+                        "lower_margin_rad": lower_margin.tolist(),
+                        "upper_margin_rad": upper_margin.tolist(),
+                        "minimum_margin_rad": float(minimum_margin[minimum_index]),
+                        "minimum_margin_joint": ACTIVE_ARM_JOINT_NAMES[minimum_index],
+                    }
+            except Exception as error:
+                diagnostics["joint_limit_diagnostic_error"] = (
+                    f"{type(error).__name__}: {error}"
+                )
             goal = self._goal(target_pose, arm)
             auxiliary_indices = self._configure_auxiliary_arm_hold(arm)
             auxiliary_start = (
@@ -489,7 +614,7 @@ class Lift2ArmMotionPlanner:
             )
             trajectory = None
             try:
-                with self._held_attachment(arm, current_single):
+                with self._held_attachment(arm, current_single, diagnostics):
                     for attempt_index in range(self.max_attempts_per_batch):
                         result = self.planner.plan_pose(
                             goal,
@@ -568,6 +693,7 @@ class Lift2ArmMotionPlanner:
                         elapsed = self._clock() - start
                         if elapsed > self.timeout_s:
                             diagnostics["outcome"] = "planning_timeout"
+                            diagnostics["failure_code"] = "CUROBO_PLANNING_TIMEOUT"
                             diagnostics["elapsed_s"] = elapsed
                             raise TimeoutError(
                                 f"Lift2 CuRobo planning exceeded {self.timeout_s:.1f}s"
@@ -617,17 +743,87 @@ class Lift2ArmMotionPlanner:
                 self._restore_tool_pose_criteria()
             if trajectory is None:
                 diagnostics["outcome"] = "planning_failed"
+                if any(
+                    attempt.get("auxiliary_arm_hold_rejected")
+                    for attempt in diagnostics["attempts"]
+                ):
+                    diagnostics["failure_code"] = (
+                        "CUROBO_AUXILIARY_ARM_HOLD_REJECTED"
+                    )
+                elif any(
+                    attempt.get("frozen_trajectory_rejected")
+                    for attempt in diagnostics["attempts"]
+                ):
+                    diagnostics["failure_code"] = (
+                        "CUROBO_FROZEN_TRAJECTORY_COLLISION_REJECTED"
+                    )
+                elif diagnostics["attempts"] and all(
+                    attempt.get("result_type") is None
+                    for attempt in diagnostics["attempts"]
+                ):
+                    diagnostics["failure_code"] = "CUROBO_IK_INFEASIBLE"
+                else:
+                    diagnostics["failure_code"] = (
+                        "CUROBO_PLANNING_FAILED_UNCLASSIFIED"
+                    )
                 diagnostics["elapsed_s"] = self._clock() - start
                 diagnostics["ik_failure_probe"] = self._ik_failure_diagnostics(
                     goal, current_single
                 )
+                final_position, final_quaternion = _tcp_pose_world(self.runtime, arm)
+                diagnostics["final_tcp_world"] = _pose_diagnostics(
+                    final_position, final_quaternion
+                )
+                diagnostics["terminal_position_error_m"] = float(
+                    np.linalg.norm(target_position_world - final_position)
+                )
+                diagnostics["terminal_orientation_error_deg"] = (
+                    _orientation_error_deg(target_quaternion_world, final_quaternion)
+                )
                 return False
             diagnostics["trajectory_shape"] = list(trajectory.shape)
+            diagnostics["trajectory"] = {
+                "waypoint_count": int(len(trajectory)),
+                "joint_names": list(ACTIVE_ARM_JOINT_NAMES),
+                "start_joint_positions_rad": trajectory[0].tolist(),
+                "end_joint_positions_rad": trajectory[-1].tolist(),
+                "max_adjacent_joint_delta_rad": (
+                    0.0
+                    if len(trajectory) < 2
+                    else float(np.max(np.abs(np.diff(trajectory, axis=0))))
+                ),
+            }
             executed = self.executor.execute(trajectory, ACTIVE_ARM_JOINT_NAMES)
             diagnostics["outcome"] = (
                 "success" if executed else "trajectory_execution_failed"
             )
+            diagnostics["failure_code"] = (
+                None if executed else "TRAJECTORY_EXECUTION_FAILED"
+            )
             diagnostics["elapsed_s"] = self._clock() - start
+            final_joint_positions = np.asarray(
+                self.runtime.get_joint_positions(), dtype=np.float64
+            ).reshape(20)
+            final_position, final_quaternion = _tcp_pose_world(self.runtime, arm)
+            diagnostics["final_joint_positions_rad"] = final_joint_positions.tolist()
+            diagnostics["final_tcp_world"] = _pose_diagnostics(
+                final_position, final_quaternion
+            )
+            diagnostics["terminal_position_error_m"] = float(
+                np.linalg.norm(target_position_world - final_position)
+            )
+            diagnostics["terminal_orientation_error_deg"] = _orientation_error_deg(
+                target_quaternion_world, final_quaternion
+            )
+            if hasattr(self.runtime, "get_joint_control_snapshot"):
+                try:
+                    diagnostics["controller_after"] = (
+                        self.runtime.get_joint_control_snapshot()
+                    )
+                except Exception as error:
+                    diagnostics["controller_after_error"] = (
+                        f"{type(error).__name__}: {error}"
+                    )
             return executed
 
 

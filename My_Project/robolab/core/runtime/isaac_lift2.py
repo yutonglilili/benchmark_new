@@ -903,6 +903,45 @@ class IsaacLift2Runtime:
         index = int(object_indices[0])
         return candidates[index] if index < len(candidates) else index
 
+    def get_gripper_diagnostic_snapshot(
+        self, arm: int, force_threshold: float = 0.1
+    ) -> dict[str, Any]:
+        """Read raw finger/contact state without changing grasp ownership."""
+
+        arm = validate_arm(arm)
+        sensor_name = f"{self._arm_name(arm)}_gripper__all_objs"
+        sensor = self.env.scene.sensors.get(sensor_name)
+        if sensor is None:
+            raise RuntimeError(f"Lift2 grasp-state sensor {sensor_name!r} is missing")
+        force_matrix = _to_numpy(sensor.data.force_matrix_w[0])
+        force_norms = np.linalg.norm(force_matrix, axis=-1)
+        candidates = [
+            name
+            for name in (getattr(self.env_cfg, "contact_object_list", None) or [])
+            if name != "table"
+        ]
+        bilateral_indices = (
+            np.flatnonzero((force_norms > force_threshold).sum(axis=0) >= 2)
+            if force_norms.ndim == 2 and force_norms.shape[0] >= 2
+            else np.asarray([], dtype=np.int64)
+        )
+        return {
+            "arm": arm,
+            "sim_step": int(self._sim_step_count),
+            "sensor_name": sensor_name,
+            "force_threshold": float(force_threshold),
+            "finger_joint_positions_rad": self._gripper_joint_positions(arm).tolist(),
+            "force_norms_by_finger_and_object": force_norms.tolist(),
+            "contact_object_names": candidates,
+            "bilateral_contact_indices": bilateral_indices.astype(int).tolist(),
+            "bilateral_contact_objects": [
+                candidates[index] if index < len(candidates) else index
+                for index in bilateral_indices
+            ],
+            "gripper_closed_command": bool(self._gripper_closed_command[arm]),
+            "tracked_object_in_hand": self._object_in_hand[arm],
+        }
+
     def command_gripper(
         self, arm: int, fraction: float, *, max_steps: int = 100
     ) -> bool:

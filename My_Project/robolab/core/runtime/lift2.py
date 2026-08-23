@@ -62,11 +62,19 @@ class Lift2RuntimeFacade:
             )
         )
 
+    def get_joint_control_snapshot(self):
+        method = getattr(self.__backend, "get_joint_control_snapshot", None)
+        return None if method is None else method()
+
     def command_gripper(self, arm: int, fraction: float, **kwargs) -> bool:
         return bool(self.__backend.command_gripper(arm, fraction, **kwargs))
 
     def check_object_in_hand(self, arm: int) -> bool:
         return bool(self.__backend.check_object_in_hand(arm))
+
+    def get_gripper_diagnostic_snapshot(self, arm: int):
+        method = getattr(self.__backend, "get_gripper_diagnostic_snapshot", None)
+        return None if method is None else method(arm)
 
     def held_object(self, arm: int):
         if not self.check_object_in_hand(arm):
@@ -90,6 +98,9 @@ class Lift2RuntimeFacade:
 
     def set_sam3_mask(self, image):
         return self.__backend.set_sam3_mask(image)
+
+    def set_molmo_image(self, image):
+        return self.__backend.set_molmo_image(image)
 
     def save_grasp_debug(self, *args, **kwargs):
         return self.__backend.save_grasp_debug(*args, **kwargs)
