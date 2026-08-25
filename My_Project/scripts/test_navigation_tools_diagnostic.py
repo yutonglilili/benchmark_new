@@ -6,10 +6,9 @@ calling the capability methods directly.  It creates one dated output folder
 containing JSON records and PNG artifacts for human inspection:
 
 * realtime ``get_robot_position`` readings compared with the runtime state;
-* the kitchen counter / apple ``get_navigation_pose`` goal on a live map;
-* optional SAM3 mask-overlay artifacts produced while ``find_object_base_rotate``
-  searches in ``--debug`` mode, plus estimated and ground-truth object/table
-  XYZRPY comparisons.
+* ``find_object_base_rotate`` followed by object-pose perception;
+* ``get_object_pose`` for the kitchen counter and apple;
+* the public ``get_navigation_pose`` call using those two point clouds.
 
 This is a diagnostic runner, not an agent task. It exclusively loads the full
 ``apple_plate.py`` / ``scene_1_task_2.usda`` home. It checks the kitchen apple
@@ -369,8 +368,6 @@ class NavigationToolDiagnostic:
         }, np.asarray(points, dtype=np.float64)
 
     def _perception_geometry_attempt(self, prompt: str) -> dict[str, Any]:
-        """Run the real RGB-D/SAM3 path without any ground-truth fallback."""
-
         cursor = self.session.capabilities.diagnostic_cursor()
         try:
             estimate, points = self._estimated_pose_and_points(prompt)
@@ -380,10 +377,7 @@ class NavigationToolDiagnostic:
                 "success": False,
                 "error_type": type(error).__name__,
                 "error": str(error),
-                "ground_truth_fallback_used": False,
-                "capability_events": (
-                    self.session.capabilities.diagnostic_events_since(cursor)
-                ),
+                "capability_events": self.session.capabilities.diagnostic_events_since(cursor),
             }
         return {
             "prompt": prompt,
@@ -391,63 +385,7 @@ class NavigationToolDiagnostic:
             "estimate": estimate,
             "point_count": int(len(points)),
             "points": points,
-            "ground_truth_fallback_used": False,
-            "capability_events": (
-                self.session.capabilities.diagnostic_events_since(cursor)
-            ),
-        }
-
-    def _privileged_geometry(
-        self, name: str, prim_path: str
-    ) -> tuple[dict[str, Any], np.ndarray]:
-        """Read an exact live USD AABB for the explicit geometry diagnostic."""
-
-        points, geometry = _stage_bbox_points(self.backend, prim_path)
-        truth, provenance = _stage_truth(self.backend, name, prim_path)
-        if truth is None:
-            raise RuntimeError(
-                f"Could not read live USD pose for {name!r}: {provenance}"
-            )
-        return {
-            "name": name,
-            "pose": truth,
-            "obb_extent_m": np.ptp(points, axis=0),
-            "point_count": int(len(points)),
-            "geometry_source": "privileged_live_usd_aabb_diagnostic",
-            "geometry": geometry,
-            "ground_truth_provenance": provenance,
-        }, points
-
-    def _validate_kitchen_layout(self) -> dict[str, Any]:
-        table, table_points = self._privileged_geometry(
-            self.args.kitchen_table_name, self.args.kitchen_table_prim_path
-        )
-        apple, apple_points = self._privileged_geometry(
-            self.args.search_object_name, self.args.search_object_prim_path
-        )
-        table_lower = table_points.min(axis=0)
-        table_upper = table_points.max(axis=0)
-        apple_center = np.asarray(apple["pose"]["xyz_m"], dtype=np.float64)
-        apple_on_table_xy = bool(
-            np.all(apple_center[:2] >= table_lower[:2])
-            and np.all(apple_center[:2] <= table_upper[:2])
-        )
-        # ``model_largecabinet`` includes tall cabinetry above the worktop, so
-        # its full AABB top is not the counter surface.  XY containment is the
-        # reliable support relationship available from this live USD bound.
-        if not apple_on_table_xy:
-            raise RuntimeError(
-                "Invalid kitchen apple/table layout: "
-                f"apple_on_table_xy={apple_on_table_xy}"
-            )
-        return {
-            "table": table,
-            "table_points": table_points,
-            "apple": apple,
-            "apple_points": apple_points,
-            "apple_on_table_xy": apple_on_table_xy,
-            "table_aabb_z_range_m": [float(table_lower[2]), float(table_upper[2])],
-            "apple_center_z_m": float(apple_center[2]),
+            "capability_events": self.session.capabilities.diagnostic_events_since(cursor),
         }
 
     def _build_map(self):
@@ -473,7 +411,6 @@ class NavigationToolDiagnostic:
 
     def run(self) -> dict[str, Any]:
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        self._capture_rgb("00_initial_head_camera")
         report: dict[str, Any] = {
             "tool_ids": TOOL_IDS,
             "output_dir": self.output_dir,
@@ -482,144 +419,80 @@ class NavigationToolDiagnostic:
         }
 
         report["realtime_position_before"] = self._check_realtime_position("before_any_motion")
-        # Build and render this before any perception request.  A failed table
-        # segmentation must never make the requested obstacle map disappear.
-        grid, records = self._build_map()
-        robot_before = report["realtime_position_before"]["tool"]
-        _render_grid(
-            grid,
-            self.output_dir / "maps" / "00_runtime_obstacle_map.png",
-            title="runtime occupancy grid before navigation-tool perception",
-            records=records,
-            points=[
-                {"xy": robot_before["xyz_m"][:2], "yaw": math.radians(robot_before["rpy_deg_xyz"][2]), "label": "robot start", "color": (20, 175, 90)},
-            ],
-        )
-        _write_json(self.output_dir / "navigation_tool_diagnostic_partial.json", report)
-
-        layout = self._validate_kitchen_layout()
-        geometry_npz = self.output_dir / "maps" / "kitchen_geometry_points.npz"
-        geometry_npz.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            geometry_npz,
-            kitchen_table_points=np.asarray(layout["table_points"]),
-            kitchen_apple_points=np.asarray(layout["apple_points"]),
-        )
-        report["kitchen_layout"] = {
-            key: value
-            for key, value in layout.items()
-            if key not in {"table_points", "apple_points"}
-        }
-        report["kitchen_layout"]["geometry_points_npz"] = str(
-            geometry_npz.relative_to(self.output_dir)
-        )
-        table_estimate = layout["table"]
-        table_points = layout["table_points"]
-        object_estimate = layout["apple"]
-        object_points = layout["apple_points"]
-        # This is a separate perception test. Its result never substitutes for
-        # or silently borrows the privileged geometry diagnostic below.
-        perceived_table = self._perception_geometry_attempt(
-            self.args.kitchen_table_perception_prompt
-        )
-        perceived_plate = self._perception_geometry_attempt(
-            self.args.search_object_name
-        )
-        report["get_navigation_pose_perception_input_test"] = {
-            "table": {
-                key: value
-                for key, value in perceived_table.items()
-                if key != "points"
-            },
-            "object": {
-                key: value
-                for key, value in perceived_plate.items()
-                if key != "points"
-            },
-            "success": bool(
-                perceived_table["success"] and perceived_plate["success"]
-            ),
-            "get_navigation_pose_called": False,
-        }
-        if perceived_table["success"] and perceived_plate["success"]:
-            perceived_goal = self.tools["get_navigation_pose"](
-                perceived_table["points"], perceived_plate["points"]
-            )
-            report["get_navigation_pose_perception_input_test"].update(
-                get_navigation_pose_called=True,
-                navigation_goal_xyyaw=perceived_goal,
-            )
-        goal = self.tools["get_navigation_pose"](table_points, object_points)
-        report["get_navigation_pose"] = {
-            "object": object_estimate,
-            "table": table_estimate,
-            "navigation_goal_xyyaw": goal,
-            "navigation_goal_yaw_deg": float(np.rad2deg(goal[2])),
-            "input_contract": "kitchen_counter_and_apple_privileged_geometry_diagnostic",
-        }
-
-        _render_grid(
-            grid,
-            self.output_dir / "maps" / "01_docking_goal_debug.png",
-            title="get_navigation_pose: kitchen apple/table/goal and runtime obstacles",
-            records=records,
-            points=[
-                {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "kitchen apple", "color": (230, 40, 40)},
-                {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "kitchen counter", "color": (135, 50, 180)},
-                {"xy": goal[:2], "yaw": goal[2], "label": "apple docking goal", "color": (20, 100, 240)},
-                {"xy": robot_before["xyz_m"][:2], "yaw": math.radians(robot_before["rpy_deg_xyz"][2]), "label": "robot start", "color": (20, 175, 90)},
-            ],
-        )
-
-        diagnostic_cursor = self.session.capabilities.diagnostic_cursor()
         rotate_before = self._check_realtime_position("before_find_object_base_rotate")
-        self._capture_rgb("01_before_find_object_base_rotate")
+        diagnostic_cursor = self.session.capabilities.diagnostic_cursor()
+        found = bool(self.tools["find_object_base_rotate"](self.args.search_object_name))
+        rotate_after = self._check_realtime_position("after_find_object_base_rotate")
         report["find_object_base_rotate"] = {
             "object_name": self.args.search_object_name,
-            "found": bool(self.tools["find_object_base_rotate"](self.args.search_object_name)),
-        }
-        self._capture_rgb("02_after_find_object_base_rotate")
-        rotate_after = self._check_realtime_position("after_find_object_base_rotate")
-        report["find_object_base_rotate"].update(
-            position_before=rotate_before["tool"],
-            position_after=rotate_after["tool"],
-            rotation_delta_rad=float(np.arctan2(
+            "found": found,
+            "position_before": rotate_before["tool"],
+            "position_after": rotate_after["tool"],
+            "rotation_delta_rad": float(np.arctan2(
                 np.sin(math.radians(float(rotate_after["tool"]["rpy_deg_xyz"][2]) - float(rotate_before["tool"]["rpy_deg_xyz"][2]))),
                 np.cos(math.radians(float(rotate_after["tool"]["rpy_deg_xyz"][2]) - float(rotate_before["tool"]["rpy_deg_xyz"][2]))),
             )),
+        }
+        report["find_object_base_rotate"].update(
+            capability_events=self.session.capabilities.diagnostic_events_since(diagnostic_cursor),
         )
-        report["find_object_base_rotate"]["capability_events"] = self.session.capabilities.diagnostic_events_since(diagnostic_cursor)
         report["find_object_base_rotate"]["sam3_debug_images"] = sorted(
             str(path.relative_to(self.output_dir))
             for path in (self.output_dir / "sam3_debug").glob("*.png")
         )
 
-        # Re-estimate after the active search so the JSON compares exactly what
-        # the final tool-visible camera view reports with simulation truth.
-        try:
-            object_after, _ = self._estimated_pose_and_points(
+        report["get_navigation_pose"] = {"called": False}
+        if found:
+            table_result = self._perception_geometry_attempt(
+                self.args.kitchen_table_perception_prompt
+            )
+            object_result = self._perception_geometry_attempt(
                 self.args.search_object_name
             )
-            object_estimation_error = None
-        except Exception as error:
-            object_after = None
-            object_estimation_error = {
-                "error_type": type(error).__name__,
-                "error": str(error),
+            report["get_navigation_pose_input_test"] = {
+                "table": {key: value for key, value in table_result.items() if key != "points"},
+                "object": {key: value for key, value in object_result.items() if key != "points"},
+                "success": bool(table_result["success"] and object_result["success"]),
             }
-        object_truth_after, object_truth_source_after = _truth_pose(
-            self.backend,
-            self.args.search_object_name,
-            self.args.search_object_prim_path,
+            if table_result["success"] and object_result["success"]:
+                goal = self.tools["get_navigation_pose"](
+                    table_result["points"], object_result["points"]
+                )
+                report["get_navigation_pose"] = {
+                    "called": True,
+                    "table": table_result["estimate"],
+                    "object": object_result["estimate"],
+                    "navigation_goal_xyyaw": goal,
+                    "navigation_goal_yaw_deg": float(np.rad2deg(goal[2])),
+                }
+
+        grid, records = self._build_map()
+        robot_after = report["find_object_base_rotate"]["position_after"]
+        _render_grid(
+            grid,
+            self.output_dir / "maps" / "00_runtime_obstacle_map.png",
+            title="runtime occupancy grid after find_object_base_rotate",
+            records=records,
+            points=[
+                {"xy": robot_after["xyz_m"][:2], "yaw": math.radians(robot_after["rpy_deg_xyz"][2]), "label": "robot after search", "color": (20, 175, 90)},
+            ],
         )
-        report["pose_comparison_after_search"] = {
-            "object": _pose_comparison(
-                None if object_after is None else object_after["pose"],
-                object_truth_after,
-            ),
-            "object_ground_truth_provenance": object_truth_source_after,
-            "perception_error": object_estimation_error,
-        }
+        if report["get_navigation_pose"].get("called"):
+            goal = report["get_navigation_pose"]["navigation_goal_xyyaw"]
+            table_estimate = report["get_navigation_pose"]["table"]
+            object_estimate = report["get_navigation_pose"]["object"]
+            _render_grid(
+                grid,
+                self.output_dir / "maps" / "01_docking_goal_debug.png",
+                title="get_navigation_pose from one post-search RGB-D frame",
+                records=records,
+                points=[
+                    {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "apple", "color": (230, 40, 40)},
+                    {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "kitchen counter", "color": (135, 50, 180)},
+                    {"xy": goal[:2], "yaw": goal[2], "label": "docking goal", "color": (20, 100, 240)},
+                    {"xy": robot_after["xyz_m"][:2], "yaw": math.radians(robot_after["rpy_deg_xyz"][2]), "label": "robot after search", "color": (20, 175, 90)},
+                ],
+            )
 
         _write_json(self.output_dir / "navigation_tool_diagnostic.json", report)
         return report

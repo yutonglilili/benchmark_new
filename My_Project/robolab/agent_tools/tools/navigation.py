@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 if TYPE_CHECKING:
     from ..context import ToolContext
@@ -14,8 +16,95 @@ from ..contracts import definition
 
 def _closest_point_on_segment(point: np.ndarray, start: np.ndarray, end: np.ndarray) -> np.ndarray:
     segment = end - start
-    fraction = np.dot(point - start, segment) / np.dot(segment, segment)
+    fraction = np.dot(point - start, segment) / (np.dot(segment, segment) + 1.0e-8)
     return start + np.clip(fraction, 0.0, 1.0) * segment
+
+
+def _debug_output_dir(ctx: ToolContext, name: str) -> Path | None:
+    runtime = None if ctx is None else getattr(ctx, "runtime", None)
+    if runtime is None or not bool(getattr(runtime, "debug_enabled", False)):
+        return None
+    output_dir = Path(getattr(runtime, "output_dir", ".")) / name
+    output_dir.mkdir(parents=True, exist_ok=True)
+    return output_dir
+
+
+def _navigation_debug_path(ctx: ToolContext) -> Path | None:
+    output_dir = _debug_output_dir(ctx, "navigation_pose_debug")
+    if output_dir is None:
+        return None
+    runtime = ctx.runtime
+    index = int(getattr(runtime, "_navigation_pose_debug_index", 0))
+    setattr(runtime, "_navigation_pose_debug_index", index + 1)
+    return output_dir / f"navigation_pose_{index:03d}_xy.png"
+
+
+def _save_navigation_pose_debug(
+    ctx: ToolContext,
+    table_xy: np.ndarray,
+    object_xy_points: np.ndarray,
+    polygon: np.ndarray,
+    best_edge_index: int,
+    best_edge_point: np.ndarray,
+    base_xy: np.ndarray,
+    object_xy: np.ndarray,
+) -> Path | None:
+    """Draw the exact XY geometry used by the R1Pro docking calculation."""
+
+    path = _navigation_debug_path(ctx)
+    if path is None:
+        return None
+
+    all_points = np.vstack((table_xy, object_xy_points, polygon, base_xy[None], object_xy[None]))
+    lower = np.min(all_points, axis=0)
+    upper = np.max(all_points, axis=0)
+    span = np.maximum(upper - lower, 1.0e-6)
+    padding = max(float(np.max(span)) * 0.15, 0.15)
+    lower -= padding
+    upper += padding
+    span = np.maximum(upper - lower, 1.0e-6)
+
+    width, height = 900, 900
+    image = Image.new("RGB", (width, height), "white")
+    draw = ImageDraw.Draw(image)
+
+    def pixel(point: np.ndarray) -> tuple[int, int]:
+        normalized = (np.asarray(point, dtype=np.float64) - lower) / span
+        return (
+            int(np.clip(normalized[0] * (width - 1), 0, width - 1)),
+            int(np.clip((1.0 - normalized[1]) * (height - 1), 0, height - 1)),
+        )
+
+    def draw_points(points: np.ndarray, color: tuple[int, int, int]) -> None:
+        if len(points) > 12000:
+            indices = np.linspace(0, len(points) - 1, 12000, dtype=np.int64)
+            points = points[indices]
+        for point in points:
+            x, y = pixel(point)
+            draw.point((x, y), fill=color)
+
+    draw_points(table_xy, (145, 145, 145))
+    draw_points(object_xy_points, (220, 55, 55))
+    for index in range(len(polygon)):
+        start = polygon[index]
+        end = polygon[(index + 1) % len(polygon)]
+        draw.line((pixel(start), pixel(end)), fill=(85, 85, 85), width=2)
+    selected_start = polygon[best_edge_index]
+    selected_end = polygon[(best_edge_index + 1) % len(polygon)]
+    draw.line((pixel(selected_start), pixel(selected_end)), fill=(255, 150, 0), width=6)
+    draw.line((pixel(best_edge_point), pixel(base_xy)), fill=(50, 130, 235), width=4)
+    draw.line((pixel(base_xy), pixel(object_xy)), fill=(30, 160, 80), width=3)
+
+    def marker(point: np.ndarray, color: tuple[int, int, int], radius: int) -> None:
+        x, y = pixel(point)
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
+
+    marker(object_xy, (200, 0, 0), 8)
+    marker(best_edge_point, (255, 150, 0), 8)
+    marker(base_xy, (30, 105, 230), 9)
+    image.save(path)
+    print(f"[RoboLab/Lift2Tools] Saved navigation-pose XY debug: {path}")
+    return path
 
 
 def get_navigation_pose(
@@ -58,6 +147,16 @@ def get_navigation_pose(
     base_xy = best_edge_point + outward * 0.3
     delta_x, delta_y = object_xy - base_xy
     yaw = np.arctan2(delta_y, delta_x)
+    _save_navigation_pose_debug(
+        ctx,
+        table_xy,
+        np.asarray(P_object, dtype=np.float64)[:, :2],
+        table_polygon,
+        int(best_edge_index),
+        best_edge_point,
+        base_xy,
+        object_xy,
+    )
     return float(base_xy[0]), float(base_xy[1]), yaw
 
 

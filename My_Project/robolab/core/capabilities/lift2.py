@@ -66,6 +66,38 @@ def segmented_world_points(camera: dict[str, Any], mask: np.ndarray) -> np.ndarr
     return points_camera @ world_from_camera[:3, :3].T + world_from_camera[:3, 3]
 
 
+def _point_cloud_xy_debug_image(points: np.ndarray, center: np.ndarray) -> Image.Image:
+    """Render a world-frame XY projection of the inlier object point cloud."""
+
+    xy = np.asarray(points, dtype=np.float64)[:, :2]
+    xy_center = np.asarray(center, dtype=np.float64)[:2]
+    bounds = np.vstack((xy, xy_center[None]))
+    lower = np.min(bounds, axis=0)
+    upper = np.max(bounds, axis=0)
+    padding = max(float(np.max(upper - lower)) * 0.15, 0.03)
+    lower -= padding
+    upper += padding
+    span = np.maximum(upper - lower, 1.0e-6)
+    size = 720
+    image = Image.new("RGB", (size, size), "white")
+    draw = ImageDraw.Draw(image)
+
+    def pixel(point_xy: np.ndarray) -> tuple[int, int]:
+        normalized = (np.asarray(point_xy, dtype=np.float64) - lower) / span
+        return (
+            int(np.clip(normalized[0] * (size - 1), 0, size - 1)),
+            int(np.clip((1.0 - normalized[1]) * (size - 1), 0, size - 1)),
+        )
+
+    if len(xy) > 12000:
+        xy = xy[np.linspace(0, len(xy) - 1, 12000, dtype=np.int64)]
+    for point in xy:
+        draw.point(pixel(point), fill=(45, 110, 220))
+    x, y = pixel(xy_center)
+    draw.ellipse((x - 7, y - 7, x + 7, y + 7), fill=(220, 45, 45))
+    return image
+
+
 class Lift2ToolCapabilities:
     """One behavior implementation shared by every agent-family adapter."""
 
@@ -500,6 +532,38 @@ class Lift2ToolCapabilities:
             )
             return None, None, None, None, None
         points, obb = self._filtered_object_geometry(camera, best["mask"])
+        object_debug_artifacts = None
+        if bool(getattr(self.runtime, "debug_enabled", False)):
+            output_dir = Path(self.runtime.output_dir) / "object_pose_debug"
+            output_dir.mkdir(parents=True, exist_ok=True)
+            index = int(getattr(self.runtime, "_object_pose_debug_index", 0))
+            setattr(self.runtime, "_object_pose_debug_index", index + 1)
+            safe_name = "".join(
+                character if character.isalnum() or character in "._-" else "_"
+                for character in str(object_name)
+            ).strip("._") or "object"
+            stem = f"object_pose_{index:03d}_{safe_name}"
+            rgb_path = output_dir / f"{stem}_rgb.png"
+            mask_path = output_dir / f"{stem}_mask.png"
+            point_cloud_path = output_dir / f"{stem}_points_xy.png"
+            Image.fromarray(np.asarray(camera["images"]["rgb"])[..., :3].astype(np.uint8)).save(rgb_path)
+            Image.fromarray(
+                _mask_overlay(
+                    camera["images"]["rgb"],
+                    [best["mask"]],
+                    accepted_mask=best["mask"],
+                )
+            ).save(mask_path)
+            _point_cloud_xy_debug_image(points, np.asarray(obb.center)).save(point_cloud_path)
+            object_debug_artifacts = {
+                "rgb": str(rgb_path),
+                "mask": str(mask_path),
+                "points_xy": str(point_cloud_path),
+            }
+            print(
+                "[RoboLab/Lift2Tools] Saved object-pose debug: "
+                f"rgb={rgb_path}, mask={mask_path}, points_xy={point_cloud_path}"
+            )
         transform = np.eye(4, dtype=np.float64)
         transform[:3, :3] = np.asarray(obb.R, dtype=np.float64)
         transform[:3, 3] = np.asarray(obb.center, dtype=np.float64)
@@ -514,6 +578,7 @@ class Lift2ToolCapabilities:
             filtered_point_count=int(len(points)),
             pose_world=self._pose_report(position, quaternion_wxyz, order="wxyz"),
             extent_m=extent.tolist(),
+            debug_artifacts=object_debug_artifacts,
         )
         return (
             position,
