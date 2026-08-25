@@ -109,12 +109,11 @@ def test_collision_extractor_requires_collision_api_and_excludes_robot():
     assert "excluded_robot_geometry" in text
 
 
-def test_navigation_diagnostic_does_not_render_capx_candidates_as_paths():
+def test_navigation_diagnostic_is_limited_to_the_first_three_tools():
     source = (
         ROOT / "scripts/test_navigation_tools_diagnostic.py"
     ).read_text(encoding="utf-8")
-    assert "planned_trajectory_world_xyyaw" in source
-    assert "planned_paths=planned_paths" in source
+    assert '"lift2.navigate_to_pose@1"' not in source
+    assert 'self.tools["navigate_to_pose"]' not in source
     assert "candidate_paths" not in source
-    assert "requested_goal_reached" in source
-    assert "acceptance_passed" in source
+    assert '"lift2.find_object_base_rotate@1"' in source

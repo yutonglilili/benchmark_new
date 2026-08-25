@@ -22,15 +22,25 @@ from robolab.core.motion.frames import (
 from robolab.core.motion.lift2_model import FULL_JOINT_NAMES, validate_arm
 
 
-def _mask_overlay(rgb: np.ndarray, masks: list[np.ndarray]) -> np.ndarray:
+def _mask_overlay(
+    rgb: np.ndarray,
+    masks: list[np.ndarray],
+    *,
+    accepted_mask: np.ndarray | None = None,
+) -> np.ndarray:
     image = np.asarray(rgb)[..., :3].astype(np.float64, copy=True)
     if image.max(initial=0.0) <= 1.0:
         image *= 255.0
-    color = np.array([255.0, 210.0, 0.0])
+    low_score_color = np.array([255.0, 235.0, 120.0])
     for mask in masks:
         selected = np.asarray(mask).squeeze().astype(bool)
         if selected.shape == image.shape[:2]:
-            image[selected] = 0.7 * image[selected] + 0.3 * color
+            image[selected] = 0.8 * image[selected] + 0.2 * low_score_color
+    if accepted_mask is not None:
+        selected = np.asarray(accepted_mask).squeeze().astype(bool)
+        if selected.shape == image.shape[:2]:
+            accepted_color = np.array([55.0, 135.0, 255.0])
+            image[selected] = 0.5 * image[selected] + 0.5 * accepted_color
     return np.clip(image, 0, 255).astype(np.uint8)
 
 
@@ -156,21 +166,45 @@ class Lift2ToolCapabilities:
     ) -> list[dict[str, Any]]:
         client = self._require(self.sam3_segment, "sam3")
         results = client(np.asarray(rgb), text_prompt=text_prompt)
-        masks = [
-            result["mask"]
-            for result in results
-            if result.get("score", 0.0) > 0.05
-        ]
-        artifact = None
-        if masks:
-            artifact = self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+        debug_enabled = bool(getattr(self.runtime, "debug_enabled", False))
+        best = (
+            max(results, key=lambda result: float(result.get("score", 0.0)))
+            if results
+            else None
+        )
+        best_score = 0.0 if best is None else float(best.get("score", 0.0))
+        masks = (
+            [
+                result["mask"]
+                for result in results
+                if result.get("score", 0.0) > 0.05
+            ]
+            if debug_enabled
+            else []
+        )
+        artifacts = None
+        if debug_enabled:
+            accepted_mask = (
+                None
+                if best is None or best_score <= self.sam3_score_threshold
+                else best["mask"]
+            )
+            artifacts = self.runtime.save_sam3_debug_images(
+                rgb,
+                _mask_overlay(rgb, masks, accepted_mask=accepted_mask),
+            )
         self._report(
             "sam3_text_segmentation",
             prompt=text_prompt,
             detection_count=len(results),
             scores=[float(result.get("score", 0.0)) for result in results],
             mask_pixel_counts=[int(np.asarray(mask, dtype=bool).sum()) for mask in masks],
-            artifact=None if artifact is None else str(artifact),
+            best_score=best_score,
+            accepted_best_mask=best_score > self.sam3_score_threshold,
+            debug_enabled=debug_enabled,
+            raw_artifact=None if artifacts is None else str(artifacts["rgb"]),
+            overlay_artifact=None if artifacts is None else str(artifacts["overlay"]),
+            artifact=None if artifacts is None else str(artifacts["overlay"]),
         )
         return results
 
@@ -179,21 +213,45 @@ class Lift2ToolCapabilities:
     ) -> list[dict[str, Any]]:
         client = self._require(self.sam3_point_segment, "sam3")
         results = client(Image.fromarray(np.asarray(rgb)), point_coords)
-        masks = [
-            result["mask"]
-            for result in results
-            if result.get("score", 0.0) > 0.05
-        ]
-        artifact = None
-        if masks:
-            artifact = self.runtime.set_sam3_mask(_mask_overlay(rgb, masks))
+        debug_enabled = bool(getattr(self.runtime, "debug_enabled", False))
+        best = (
+            max(results, key=lambda result: float(result.get("score", 0.0)))
+            if results
+            else None
+        )
+        best_score = 0.0 if best is None else float(best.get("score", 0.0))
+        masks = (
+            [
+                result["mask"]
+                for result in results
+                if result.get("score", 0.0) > 0.05
+            ]
+            if debug_enabled
+            else []
+        )
+        artifacts = None
+        if debug_enabled:
+            accepted_mask = (
+                None
+                if best is None or best_score <= self.sam3_score_threshold
+                else best["mask"]
+            )
+            artifacts = self.runtime.save_sam3_debug_images(
+                rgb,
+                _mask_overlay(rgb, masks, accepted_mask=accepted_mask),
+            )
         self._report(
             "sam3_point_segmentation",
             point_xy=list(point_coords),
             detection_count=len(results),
             scores=[float(result.get("score", 0.0)) for result in results],
             mask_pixel_counts=[int(np.asarray(mask, dtype=bool).sum()) for mask in masks],
-            artifact=None if artifact is None else str(artifact),
+            best_score=best_score,
+            accepted_best_mask=best_score > self.sam3_score_threshold,
+            debug_enabled=debug_enabled,
+            raw_artifact=None if artifacts is None else str(artifacts["rgb"]),
+            overlay_artifact=None if artifacts is None else str(artifacts["overlay"]),
+            artifact=None if artifacts is None else str(artifacts["overlay"]),
         )
         return results
 
@@ -818,14 +876,35 @@ class Lift2ToolCapabilities:
         return False
 
     def find_object_base_rotate(self, object_name: str) -> bool:
+        """Check the current view, then rotate the base between SAM3 scans."""
         delta_yaw = 0.5
-        num_idx = 2 * np.pi // delta_yaw
-        for index in range(int(num_idx)):
-            position, _, yaw = self.get_robot_position()
-            new_yaw = float(yaw) + delta_yaw if index > 0 else float(yaw)
-            new_pose = (position[0], position[1], new_yaw)
-            self.runtime.navigate_to_pose(new_pose)
-            print("Navigating to pose", new_pose)
+        num_steps = int(2.0 * np.pi // delta_yaw)
+        for index in range(num_steps):
+            if index:
+                position, _, yaw = self.get_robot_position()
+                start_pose = np.array((position[0], position[1], float(yaw)))
+                new_pose = start_pose.copy()
+                new_pose[2] += delta_yaw
+                rotated = self.runtime.execute_base_pose_trajectory(
+                    np.vstack((start_pose, new_pose))
+                )
+                self._report(
+                    "base_rotation_search_step",
+                    object_name=object_name,
+                    index=index,
+                    start_xyyaw=start_pose.tolist(),
+                    target_xyyaw=new_pose.tolist(),
+                    rotation_executed=bool(rotated),
+                )
+                print("Rotated base toward pose", new_pose, "reached=", rotated)
+            else:
+                self._report(
+                    "base_rotation_search_step",
+                    object_name=object_name,
+                    index=index,
+                    current_view_only=True,
+                    rotation_executed=None,
+                )
             camera = self.runtime.get_camera_observation("head_camera")
             results = self.segment_sam3_text_prompt(
                 camera["images"]["rgb"], object_name

@@ -102,7 +102,6 @@ DEFINITIONS = (
             "base_motion",
             "camera",
             "perception",
-            "curobo_base_planner",
         ),
     ),
     definition(

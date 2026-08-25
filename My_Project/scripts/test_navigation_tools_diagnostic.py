@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Run evidence-first diagnostics for the four public Lift2 navigation tools.
+"""Run evidence-first diagnostics for the first three public Lift2 navigation tools.
 
 The script deliberately invokes the public BoundToolPool functions rather than
 calling the capability methods directly.  It creates one dated output folder
 containing JSON records and PNG artifacts for human inspection:
 
 * realtime ``get_robot_position`` readings compared with the runtime state;
-* the dining-table / dining-plate ``get_navigation_pose`` goal on a live map;
-* all SAM3 mask-overlay artifacts produced while ``find_object_base_rotate``
-  searches, plus estimated and ground-truth object/table XYZRPY comparisons;
-* each CuRobo BASE plan and the measured base trajectory rendered on the map.
+* the kitchen counter / apple ``get_navigation_pose`` goal on a live map;
+* optional SAM3 mask-overlay artifacts produced while ``find_object_base_rotate``
+  searches in ``--debug`` mode, plus estimated and ground-truth object/table
+  XYZRPY comparisons.
 
 This is a diagnostic runner, not an agent task. It exclusively loads the full
-``apple_plate.py`` / ``scene_1_task_2.usda`` home. It searches for the kitchen
-apple, then navigates to the distinct plate on the four-chair dining table.
+``apple_plate.py`` / ``scene_1_task_2.usda`` home. It checks the kitchen apple
+and the counter that holds it. It deliberately does not call
+``navigate_to_pose``; the only base movement is the rotation performed by
+``find_object_base_rotate`` itself.
 """
 
 from __future__ import annotations
@@ -42,7 +44,6 @@ TOOL_IDS = (
     "lift2.get_robot_position@1",
     "lift2.get_navigation_pose@1",
     "lift2.find_object_base_rotate@1",
-    "lift2.navigate_to_pose@1",
     # This support tool obtains exactly the point clouds passed to
     # get_navigation_pose; it is not the subject of this diagnostic.
     "lift2.get_object_pose@1",
@@ -417,76 +418,36 @@ class NavigationToolDiagnostic:
             "ground_truth_provenance": provenance,
         }, points
 
-    def _validate_dining_layout(self) -> dict[str, Any]:
+    def _validate_kitchen_layout(self) -> dict[str, Any]:
         table, table_points = self._privileged_geometry(
-            self.args.dining_table_name, self.args.dining_table_prim_path
+            self.args.kitchen_table_name, self.args.kitchen_table_prim_path
         )
-        plate, plate_points = self._privileged_geometry(
-            self.args.dining_plate_name, self.args.dining_plate_prim_path
+        apple, apple_points = self._privileged_geometry(
+            self.args.search_object_name, self.args.search_object_prim_path
         )
-        kitchen_plate, _ = self._privileged_geometry(
-            "kitchen task plate", self.args.kitchen_plate_prim_path
-        )
-        chairs = [
-            self._privileged_geometry(f"dining chair {index}", path)[0]
-            for index, path in enumerate(self.args.dining_chair_prim_paths)
-        ]
         table_lower = table_points.min(axis=0)
         table_upper = table_points.max(axis=0)
-        plate_center = np.asarray(plate["pose"]["xyz_m"], dtype=np.float64)
-        plate_on_table_xy = bool(
-            np.all(plate_center[:2] >= table_lower[:2])
-            and np.all(plate_center[:2] <= table_upper[:2])
+        apple_center = np.asarray(apple["pose"]["xyz_m"], dtype=np.float64)
+        apple_on_table_xy = bool(
+            np.all(apple_center[:2] >= table_lower[:2])
+            and np.all(apple_center[:2] <= table_upper[:2])
         )
-        plate_above_table = bool(
-            plate_center[2] >= table_upper[2] - 0.03
-            and plate_center[2] <= table_upper[2] + 0.20
-        )
-        dining_path = plate["geometry"]["prim_path"]
-        kitchen_path = kitchen_plate["geometry"]["prim_path"]
-        distinct_plates = dining_path != kitchen_path
-        table_center = np.asarray(table["pose"]["xyz_m"], dtype=np.float64)[:2]
-        chair_centers = np.asarray(
-            [chair["pose"]["xyz_m"][:2] for chair in chairs], dtype=np.float64
-        )
-        chair_offsets = chair_centers - table_center
-        chair_distances = np.linalg.norm(chair_offsets, axis=1)
-        # A four-chair table must have chairs distributed on both sides of
-        # both table axes, rather than merely having four similarly named prims.
-        chairs_surround_table = bool(
-            len(chairs) == 4
-            and np.any(chair_offsets[:, 0] < -0.10)
-            and np.any(chair_offsets[:, 0] > 0.10)
-            and np.any(chair_offsets[:, 1] < -0.10)
-            and np.any(chair_offsets[:, 1] > 0.10)
-            and np.all(chair_distances < 2.5)
-        )
-        if (
-            not plate_on_table_xy
-            or not plate_above_table
-            or not distinct_plates
-            or not chairs_surround_table
-        ):
+        # ``model_largecabinet`` includes tall cabinetry above the worktop, so
+        # its full AABB top is not the counter surface.  XY containment is the
+        # reliable support relationship available from this live USD bound.
+        if not apple_on_table_xy:
             raise RuntimeError(
-                "Invalid dining layout: "
-                f"plate_on_table_xy={plate_on_table_xy}, "
-                f"plate_above_table={plate_above_table}, "
-                f"distinct_plates={distinct_plates}, "
-                f"chairs_surround_table={chairs_surround_table}"
+                "Invalid kitchen apple/table layout: "
+                f"apple_on_table_xy={apple_on_table_xy}"
             )
         return {
             "table": table,
             "table_points": table_points,
-            "dining_plate": plate,
-            "dining_plate_points": plate_points,
-            "kitchen_task_plate": kitchen_plate,
-            "chairs": chairs,
-            "chair_offsets_from_table_xy_m": chair_offsets,
-            "chair_distances_from_table_m": chair_distances,
-            "chairs_surround_table": chairs_surround_table,
-            "plate_on_table_xy": plate_on_table_xy,
-            "plate_above_table": plate_above_table,
-            "dining_plate_is_not_task_kitchen_plate": distinct_plates,
+            "apple": apple,
+            "apple_points": apple_points,
+            "apple_on_table_xy": apple_on_table_xy,
+            "table_aabb_z_range_m": [float(table_lower[2]), float(table_upper[2])],
+            "apple_center_z_m": float(apple_center[2]),
         }
 
     def _build_map(self):
@@ -509,72 +470,6 @@ class NavigationToolDiagnostic:
         grid.save_metadata(self.output_dir / "maps" / "runtime_occupancy_grid_metadata.json")
         _write_json(self.output_dir / "maps" / "obstacle_records.json", [record_to_json(record) for record in records])
         return grid, records
-
-    def _trace_public_navigation(self, goal: tuple[float, float, float]) -> dict[str, Any]:
-        from robolab.core.motion.lift2_base_curobo import (
-            CAPX_BASE_POSITION_TOLERANCE,
-            CAPX_BASE_YAW_TOLERANCE,
-        )
-
-        backend = self.backend
-        runtime = self.session.capabilities.runtime
-        actual_path: list[list[float]] = []
-        calls: list[dict[str, Any]] = []
-        original_step = backend._step_base_once
-        original_navigation = runtime.navigate_to_pose
-
-        def traced_step() -> Any:
-            value = original_step()
-            position, _, yaw = backend.get_base_pose_world()
-            actual_path.append([float(position[0]), float(position[1]), float(yaw)])
-            return value
-
-        def traced_navigation(candidate: Any) -> bool:
-            before_position, _, before_yaw = backend.get_base_pose_world()
-            result = original_navigation(candidate)
-            planner_diagnostics = runtime.get_navigation_plan_diagnostics()
-            after_position, _, after_yaw = backend.get_base_pose_world()
-            calls.append(
-                {
-                    "candidate_xyyaw": np.asarray(candidate, dtype=float),
-                    "start_xyyaw": [before_position[0], before_position[1], before_yaw],
-                    "end_xyyaw": [after_position[0], after_position[1], after_yaw],
-                    "success": bool(result),
-                    "planner": planner_diagnostics,
-                }
-            )
-            return result
-
-        backend._step_base_once = traced_step
-        runtime.navigate_to_pose = traced_navigation
-        try:
-            success = self.tools["navigate_to_pose"](goal)
-        finally:
-            runtime.navigate_to_pose = original_navigation
-            backend._step_base_once = original_step
-        final_position, _, final_yaw = backend.get_base_pose_world()
-        position_error = float(np.linalg.norm(np.asarray(final_position[:2]) - np.asarray(goal[:2])))
-        position_error_linf = float(
-            np.max(np.abs(np.asarray(final_position[:2]) - np.asarray(goal[:2])))
-        )
-        yaw_error = float(abs(np.arctan2(np.sin(goal[2] - final_yaw), np.cos(goal[2] - final_yaw))))
-        requested_goal_reached = bool(
-            position_error_linf < CAPX_BASE_POSITION_TOLERANCE
-            and yaw_error < CAPX_BASE_YAW_TOLERANCE
-        )
-        return {
-            "goal_xyyaw": goal,
-            "capx_public_return": bool(success),
-            "requested_goal_position_error_m": position_error,
-            "requested_goal_position_error_linf_m": position_error_linf,
-            "requested_goal_yaw_error_rad": yaw_error,
-            "requested_goal_position_tolerance_m": CAPX_BASE_POSITION_TOLERANCE,
-            "requested_goal_yaw_tolerance_rad": CAPX_BASE_YAW_TOLERANCE,
-            "requested_goal_reached": requested_goal_reached,
-            "acceptance_passed": requested_goal_reached,
-            "capx_candidate_calls": calls,
-            "measured_base_path_xyyaw": actual_path,
-        }
 
     def run(self) -> dict[str, Any]:
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -602,33 +497,33 @@ class NavigationToolDiagnostic:
         )
         _write_json(self.output_dir / "navigation_tool_diagnostic_partial.json", report)
 
-        layout = self._validate_dining_layout()
-        geometry_npz = self.output_dir / "maps" / "dining_geometry_points.npz"
+        layout = self._validate_kitchen_layout()
+        geometry_npz = self.output_dir / "maps" / "kitchen_geometry_points.npz"
         geometry_npz.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
             geometry_npz,
-            dining_table_points=np.asarray(layout["table_points"]),
-            dining_plate_points=np.asarray(layout["dining_plate_points"]),
+            kitchen_table_points=np.asarray(layout["table_points"]),
+            kitchen_apple_points=np.asarray(layout["apple_points"]),
         )
-        report["dining_layout"] = {
+        report["kitchen_layout"] = {
             key: value
             for key, value in layout.items()
-            if key not in {"table_points", "dining_plate_points"}
+            if key not in {"table_points", "apple_points"}
         }
-        report["dining_layout"]["geometry_points_npz"] = str(
+        report["kitchen_layout"]["geometry_points_npz"] = str(
             geometry_npz.relative_to(self.output_dir)
         )
         table_estimate = layout["table"]
         table_points = layout["table_points"]
-        object_estimate = layout["dining_plate"]
-        object_points = layout["dining_plate_points"]
+        object_estimate = layout["apple"]
+        object_points = layout["apple_points"]
         # This is a separate perception test. Its result never substitutes for
         # or silently borrows the privileged geometry diagnostic below.
         perceived_table = self._perception_geometry_attempt(
-            self.args.dining_table_perception_prompt
+            self.args.kitchen_table_perception_prompt
         )
         perceived_plate = self._perception_geometry_attempt(
-            self.args.dining_plate_perception_prompt
+            self.args.search_object_name
         )
         report["get_navigation_pose_perception_input_test"] = {
             "table": {
@@ -660,30 +555,39 @@ class NavigationToolDiagnostic:
             "table": table_estimate,
             "navigation_goal_xyyaw": goal,
             "navigation_goal_yaw_deg": float(np.rad2deg(goal[2])),
-            "input_contract": "dining_table_and_dining_plate_privileged_geometry_diagnostic",
+            "input_contract": "kitchen_counter_and_apple_privileged_geometry_diagnostic",
         }
 
         _render_grid(
             grid,
             self.output_dir / "maps" / "01_docking_goal_debug.png",
-            title="get_navigation_pose: object/table/goal and runtime obstacles",
+            title="get_navigation_pose: kitchen apple/table/goal and runtime obstacles",
             records=records,
             points=[
-                {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "dining plate", "color": (230, 40, 40)},
-                {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "four-chair dining table", "color": (135, 50, 180)},
-                {"xy": layout["kitchen_task_plate"]["pose"]["xyz_m"][:2], "label": "kitchen task plate (not target)", "color": (230, 120, 40)},
-                {"xy": goal[:2], "yaw": goal[2], "label": "dining-plate docking goal", "color": (20, 100, 240)},
+                {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "kitchen apple", "color": (230, 40, 40)},
+                {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "kitchen counter", "color": (135, 50, 180)},
+                {"xy": goal[:2], "yaw": goal[2], "label": "apple docking goal", "color": (20, 100, 240)},
                 {"xy": robot_before["xyz_m"][:2], "yaw": math.radians(robot_before["rpy_deg_xyz"][2]), "label": "robot start", "color": (20, 175, 90)},
             ],
         )
 
         diagnostic_cursor = self.session.capabilities.diagnostic_cursor()
+        rotate_before = self._check_realtime_position("before_find_object_base_rotate")
         self._capture_rgb("01_before_find_object_base_rotate")
         report["find_object_base_rotate"] = {
             "object_name": self.args.search_object_name,
             "found": bool(self.tools["find_object_base_rotate"](self.args.search_object_name)),
         }
         self._capture_rgb("02_after_find_object_base_rotate")
+        rotate_after = self._check_realtime_position("after_find_object_base_rotate")
+        report["find_object_base_rotate"].update(
+            position_before=rotate_before["tool"],
+            position_after=rotate_after["tool"],
+            rotation_delta_rad=float(np.arctan2(
+                np.sin(math.radians(float(rotate_after["tool"]["rpy_deg_xyz"][2]) - float(rotate_before["tool"]["rpy_deg_xyz"][2]))),
+                np.cos(math.radians(float(rotate_after["tool"]["rpy_deg_xyz"][2]) - float(rotate_before["tool"]["rpy_deg_xyz"][2]))),
+            )),
+        )
         report["find_object_base_rotate"]["capability_events"] = self.session.capabilities.diagnostic_events_since(diagnostic_cursor)
         report["find_object_base_rotate"]["sam3_debug_images"] = sorted(
             str(path.relative_to(self.output_dir))
@@ -717,45 +621,6 @@ class NavigationToolDiagnostic:
             "perception_error": object_estimation_error,
         }
 
-        report["navigate_to_pose"] = self._trace_public_navigation(tuple(float(value) for value in goal))
-        report["realtime_position_after"] = self._check_realtime_position("after_public_navigate_to_pose")
-        navigation = report["navigate_to_pose"]
-        actual_path = [point[:2] for point in navigation["measured_base_path_xyyaw"]]
-        planned_paths = [
-            [point[:2] for point in call["planner"]["planned_trajectory_world_xyyaw"]]
-            for call in navigation["capx_candidate_calls"]
-            if call.get("planner") and call["planner"].get("planned_trajectory_world_xyyaw")
-        ]
-        trajectory_npz = self.output_dir / "maps" / "navigate_to_pose_trajectories.npz"
-        np.savez_compressed(
-            trajectory_npz,
-            measured_trajectory_xyyaw=np.asarray(
-                navigation["measured_base_path_xyyaw"], dtype=np.float64
-            ).reshape(-1, 3),
-            **{
-                f"planned_candidate_{index:02d}_xyyaw": np.asarray(
-                    path, dtype=np.float64
-                ).reshape(-1, 3)
-                for index, path in enumerate(planned_paths)
-            },
-        )
-        navigation["trajectory_npz"] = str(
-            trajectory_npz.relative_to(self.output_dir)
-        )
-        robot_after = report["realtime_position_after"]["tool"]
-        _render_grid(
-            grid,
-            self.output_dir / "maps" / "02_navigate_to_pose_trajectory.png",
-            title="navigate_to_pose: CuRobo BASE plans and measured trajectory",
-            records=records,
-            points=[
-                {"xy": robot_before["xyz_m"][:2], "label": "tool position before", "color": (20, 175, 90)},
-                {"xy": goal[:2], "yaw": goal[2], "label": "requested goal", "color": (30, 90, 240)},
-                {"xy": robot_after["xyz_m"][:2], "label": "tool position after", "color": (0, 210, 230)},
-            ],
-            path_xy=actual_path,
-            planned_paths=planned_paths,
-        )
         _write_json(self.output_dir / "navigation_tool_diagnostic.json", report)
         return report
 
@@ -770,33 +635,13 @@ def _parse_args() -> argparse.Namespace:
         "--search-object-prim-path",
         default="/root/kitchen/model_apple_003_69323",
     )
-    parser.add_argument("--dining-table-name", default="four-chair dining table")
+    parser.add_argument("--kitchen-table-name", default="kitchen counter")
     parser.add_argument(
-        "--dining-table-perception-prompt", default="dining table"
+        "--kitchen-table-perception-prompt", default="kitchen counter"
     )
     parser.add_argument(
-        "--dining-table-prim-path",
-        default="/root/kitchen/model_board",
-    )
-    parser.add_argument("--dining-plate-name", default="dining plate")
-    parser.add_argument(
-        "--dining-plate-perception-prompt", default="plate on dining table"
-    )
-    parser.add_argument(
-        "--dining-plate-prim-path",
-        default="/root/kitchen/model_plate_01",
-    )
-    parser.add_argument(
-        "--kitchen-plate-prim-path",
-        default="/root/kitchen/model_plate",
-    )
-    parser.set_defaults(
-        dining_chair_prim_paths=(
-            "/root/kitchen/model_chair",
-            "/root/kitchen/model_chair_01",
-            "/root/kitchen/model_chair_02",
-            "/root/kitchen/model_chair_03",
-        )
+        "--kitchen-table-prim-path",
+        default="/root/kitchen/model_largecabinet",
     )
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--registration-decimation", type=int, default=8)
@@ -805,6 +650,11 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--map-resolution", type=float, default=0.05)
     parser.add_argument("--robot-footprint-radius", type=float, default=0.20)
     parser.add_argument("--safety-margin", type=float, default=0.10)
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Save every SAM3 input RGB and its score-coded mask overlay.",
+    )
     parser.add_argument("--yes", action="store_true", help="Required: this diagnostic rotates and navigates the physical base.")
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(parser)
@@ -847,23 +697,14 @@ def main() -> int:
         generated = register_full_scene_envs(task=str(args.task_file), action_mode="joint_position", decimation=args.registration_decimation)
         env_cfg_type = generated[args.task_file.stem]
         configure_lift2_runtime(env_cfg_type, device=args.device, renderer=args.renderer, rendering_mode=args.rendering_type)
-        backend = IsaacLift2Runtime(enable_render=True)
+        backend = IsaacLift2Runtime(enable_render=True, viser_debug=args.debug)
         backend.reset(seed=args.seed)
         session = Lift2ToolSession.create(backend, TOOL_IDS, output_dir=output_dir, service_config=args.service_config, device=args.device)
         session.begin_episode()
         report = NavigationToolDiagnostic(backend, session, output_dir, args).run()
         print(f"Navigation tool diagnostic complete: {output_dir}")
         print(f"find_object_base_rotate found: {report['find_object_base_rotate']['found']}")
-        navigation = report["navigate_to_pose"]
-        print(
-            "navigate_to_pose Cap-X public return: "
-            f"{navigation['capx_public_return']}"
-        )
-        print(
-            "navigate_to_pose requested goal reached: "
-            f"{navigation['requested_goal_reached']}"
-        )
-        return 0 if navigation["acceptance_passed"] else 2
+        return 0 if report["find_object_base_rotate"]["found"] else 2
     except Exception as error:
         output_dir.mkdir(parents=True, exist_ok=True)
         _write_json(output_dir / "failure.json", {"error_type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()})

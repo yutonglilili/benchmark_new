@@ -94,7 +94,7 @@ CAPX_METHODS = {
 # either retain them or update this acceptance contract with a documented reason.
 REQUIRED_LOGIC = {
     "get_env_observation": ("head_camera", "np.uint8", "np.float32", "np.isfinite"),
-    "segment_sam3_text_prompt": ("sam3_segment", "text_prompt", "set_sam3_mask"),
+    "segment_sam3_text_prompt": ("sam3_segment", "text_prompt", "save_sam3_debug_images"),
     "segment_sam3_point_prompt": ("sam3_point_segment", "Image.fromarray", "point_coords"),
     "point_prompt_molmo": ("molmo_point", "Image.fromarray", "objects=[text_prompt]"),
     "get_navigation_pose": ("ConvexHull", "np.median", "outward * 0.3", "np.arctan2"),
@@ -114,7 +114,7 @@ REQUIRED_LOGIC = {
     "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
     "navigate_to_pose": ("num_waypoints = 5", "np.linspace", "runtime.navigate_to_pose"),
-    "find_object_base_rotate": ("delta_yaw = 0.5", "navigate_to_pose", "segment_sam3_text_prompt"),
+    "find_object_base_rotate": ("delta_yaw = 0.5", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
     "write_video": ("get_video_frames", "left_wrist", "right_wrist", "imageio.get_writer"),
     "move_lift": ("move_lift", "max_steps=max_steps"),

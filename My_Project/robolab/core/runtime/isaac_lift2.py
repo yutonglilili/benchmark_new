@@ -592,6 +592,22 @@ class IsaacLift2Runtime:
         print(f"[RoboLab/Lift2Tools] Saved SAM3 mask image: {image_path}")
         return image_path
 
+    def save_sam3_debug_images(self, rgb: Any, overlay: Any) -> dict[str, Path]:
+        """Persist one raw SAM3 input and its corresponding debug overlay."""
+
+        output_dir = self._debug_output_dir("sam3_debug")
+        stem = f"sam3_{self._sam3_debug_index:03d}"
+        self._sam3_debug_index += 1
+        rgb_path = output_dir / f"{stem}_rgb.png"
+        overlay_path = output_dir / f"{stem}_overlay.png"
+        self._as_rgb_image(rgb).save(rgb_path)
+        self._as_rgb_image(overlay).save(overlay_path)
+        print(
+            "[RoboLab/Lift2Tools] Saved SAM3 debug images: "
+            f"rgb={rgb_path}, overlay={overlay_path}"
+        )
+        return {"rgb": rgb_path, "overlay": overlay_path}
+
     def set_molmo_image(self, image: Any) -> Path:
         """Persist every successful Molmo point overlay without overwriting."""
 
@@ -1323,7 +1339,7 @@ class IsaacLift2Runtime:
                 waypoint,
                 position_tolerance=0.005,
                 yaw_tolerance=0.03,
-                max_steps=10,
+                max_steps=25,
             ):
                 print(
                     "[RoboLab/Lift2Tools] CuRobo BASE execution failed at "

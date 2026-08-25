@@ -21,6 +21,12 @@ class Lift2RuntimeFacade:
     def output_dir(self) -> Path:
         return Path(getattr(self.__backend, "output_dir", "."))
 
+    @property
+    def debug_enabled(self) -> bool:
+        """Whether tool-level visual debugging was explicitly requested."""
+
+        return bool(getattr(self.__backend, "viser_debug", False))
+
     def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
         return self.__backend.get_camera_observation(camera_name)
 
@@ -122,6 +128,9 @@ class Lift2RuntimeFacade:
 
     def set_sam3_mask(self, image):
         return self.__backend.set_sam3_mask(image)
+
+    def save_sam3_debug_images(self, rgb, overlay):
+        return self.__backend.save_sam3_debug_images(rgb, overlay)
 
     def set_molmo_image(self, image):
         return self.__backend.set_molmo_image(image)

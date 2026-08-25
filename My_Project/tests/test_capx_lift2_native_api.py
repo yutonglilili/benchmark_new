@@ -900,22 +900,50 @@ def test_public_signatures_remove_old_lift2_extensions_and_match_r1pro_defaults(
     assert "get_lift_position" not in names
 
 
-def test_sam3_prompt_apis_keep_lift2_debug_side_effects():
+def test_sam3_prompt_apis_save_debug_masks_only_when_enabled():
     saved = []
-    env = SimpleNamespace(set_sam3_mask=lambda image: saved.append(np.asarray(image)))
+    env = SimpleNamespace(
+        viser_debug=True,
+        save_sam3_debug_images=lambda rgb, overlay: saved.append(
+            (np.asarray(rgb), np.asarray(overlay))
+        )
+        or {"rgb": "raw.png", "overlay": "overlay.png"},
+    )
     api = _api_without_service_clients(env)
-    mask = np.zeros((3, 4), dtype=bool)
-    mask[1, 2] = True
-    api.sam3_seg_fn = lambda rgb, text_prompt: [{"mask": mask, "score": 0.9}]
+    best_mask = np.zeros((3, 4), dtype=bool)
+    best_mask[1, 2] = True
+    low_score_mask = np.zeros((3, 4), dtype=bool)
+    low_score_mask[0, 0] = True
+    api.sam3_seg_fn = lambda rgb, text_prompt: [
+        {"mask": best_mask, "score": 0.9},
+        {"mask": low_score_mask, "score": 0.08},
+    ]
     api.sam3_point_prompt_fn = lambda image, coords: [
-        {"mask": mask, "score": 0.8}
+        {"mask": best_mask, "score": 0.8}
     ]
     rgb = np.zeros((3, 4, 3), dtype=np.uint8)
 
     assert api.segment_sam3_text_prompt(rgb, "apple")[0]["score"] == 0.9
     assert api.segment_sam3_point_prompt(rgb, (2, 1))[0]["score"] == 0.8
     assert len(saved) == 2
-    assert saved[0][1, 2].sum() > 0
+    np.testing.assert_array_equal(saved[0][0], rgb)
+    assert saved[0][1][0, 0, 0] > saved[0][1][0, 0, 2]
+    assert saved[0][1][1, 2, 2] > saved[0][1][1, 2, 0]
+
+    saved.clear()
+    api = _api_without_service_clients(
+        SimpleNamespace(
+            save_sam3_debug_images=lambda raw, overlay: saved.append(
+                (np.asarray(raw), np.asarray(overlay))
+            )
+        )
+    )
+    api.sam3_seg_fn = lambda image, text_prompt: [
+        {"mask": best_mask, "score": 0.9}
+    ]
+
+    assert api.segment_sam3_text_prompt(rgb, "apple")[0]["score"] == 0.9
+    assert saved == []
 
 
 def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
@@ -940,23 +968,17 @@ def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
 def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
     camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
     state = {"yaw": 0.2, "detections": 0}
-    goals = []
+    trajectories = []
 
-    def navigate(goal):
-        goals.append(goal)
-        state["yaw"] = goal[2]
+    def execute_trajectory(trajectory):
+        trajectories.append(np.asarray(trajectory))
+        state["yaw"] = trajectory[-1][2]
         return True
 
     api = _api_without_service_clients(
         SimpleNamespace(
             get_camera_observation=lambda name: camera,
-            navigate_to_pose=navigate,
-        )
-    )
-    api.runtime.set_navigation_planner(
-        SimpleNamespace(
-            plan_and_execute=navigate,
-            last_plan_diagnostics={"outcome": "test_navigation"},
+            execute_base_pose_trajectory=execute_trajectory,
         )
     )
     api.get_robot_position = lambda: (
@@ -973,7 +995,8 @@ def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
     api.segment_sam3_text_prompt = detect
 
     assert api.find_object_base_rotate("apple")
-    assert goals == [(1.0, 2.0, 0.2), (1.0, 2.0, 0.7)]
+    assert len(trajectories) == 1
+    assert np.allclose(trajectories[0], [[1.0, 2.0, 0.2], [1.0, 2.0, 0.7]])
 
 
 def test_navigate_to_pose_uses_r1pro_five_waypoint_fallback():
