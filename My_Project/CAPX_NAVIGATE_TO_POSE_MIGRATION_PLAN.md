@@ -707,3 +707,77 @@ AND no_truncation
 - 任一负例被误判为成功；
 - 任一关键层级只做了 stub 或 mock；
 - 通过降低测试标准、放宽阈值或替换目标制造通过结果。
+
+## 18. 当前实施状态、证据与后续工作
+
+本节只追加执行状态，不修改前文的约束、参数和最终完成标准。以下严格区分代码实现、离线测试、真实仿真前半段验证和完整导航验收。
+
+### 18.1 已完成的代码修改
+
+- `assets/robots/ARX-lift2/urdf/lift2.urdf` 已加入 `base_footprint_x_joint`、`base_footprint_y_joint`、`base_footprint_rz_joint`，形成 `x -> y -> yaw -> base_link` 链；x/y限制为 `[-5,5] m`，yaw限制为 `[-2π,2π] rad`。
+- `assets/robots/ARX-lift2/curobo/robot.yaml` 已配置 BASE cspace。BASE planner只优化三个移动底座虚拟关节，双臂、升降和夹爪锁定到规划前实时状态。
+- 新增 `robolab/core/motion/lift2_base_curobo.py`，使用真实 `BatchMotionPlanner(batch=2)`、Cap-X attempt/seeds/cache/trajectory参数、live world update、trajectory提取、`max_inter_distance=0.01`插值、逐waypoint执行和严格原始目标判定。
+- 新增 `robolab/core/navigation/curobo_scene.py`，从live USD读取自身带启用`UsdPhysics.CollisionAPI`的collision mesh，排除机器人、转换world frame并保存完整manifest。对目标USD离线核对为522个mesh、294个自身带CollisionAPI、0个只从祖先继承API。
+- 修改 regular/swept Warp collision kernel和autograd launch：每个sphere使用固定obstacle workers，按GPU中的`n_per_env`遍历所有有效障碍；cache仍为2048，没有删障碍、关闭碰撞或减少seeds。该逻辑已在Isaac bundled Warp 1.7.1/sm_120上完成PTX编译，原先稳定复现的CUDA illegal access未再出现。
+- 已接入 held-object collision：读取held prim path，排除其静态world mesh，按Cap-X默认scale `0.8`转换到TCP frame，接入`left_attached_object`/`right_attached_object`各16个sphere slots，规划后detach，缺少mesh时严格失败。
+- runtime、capability、ToolSession、navigation tool和诊断脚本已改为：只使用`apple_plate.py`和`scene_1_task_2.usda`；固定厨房苹果、四椅餐桌、餐厅盘子；保留Cap-X五候选；fallback不能冒充requested goal；不回退到直线P控制、A*、teleport或伪近目标。
+
+### 18.2 已完成的验证
+
+离线全量结果：
+
+```text
+158 passed in 2.08s
+git diff --check: passed
+```
+
+真实Isaac前半段已验证：ApplePlate task和目标USD能启动；camera warm-up完成；`get_robot_position`与同一时刻runtime状态一致；position误差`[0,0,0]`、yaw误差`0`、quaternion L2误差约`1.68e-8`；runtime obstacle map、docking debug map、live collision manifest和SAM3证据能够生成；regular/swept Warp kernel能够编译。
+
+最新证据目录：
+
+```text
+/home/sim/benchmark_lyt/My_Project/outputs/navigation_tool_diagnostic/run_20260825_040137
+```
+
+其中包含`maps/00_runtime_obstacle_map.png`、`maps/01_docking_goal_debug.png`、occupancy grid、`maps/obstacle_records.json`、餐桌/餐厅盘子几何、实时位置trace、SAM3 mask和partial report。
+
+### 18.3 当前仍未通过的内容
+
+- 尚无证据证明CuRobo已经生成并完整执行了绕墙、门框、走廊、餐桌和餐椅的trajectory。
+- 尚无证据证明原始餐厅盘子docking pose达到XY L∞ `<0.005 m`、yaw `<0.03 rad`。
+- 尚未完成墙内、桌内、椅内、封闭区域和“直线穿墙但从门绕行”负例验收。
+- SAM3餐桌score低于0.1，已严格记录为`PERCEPTION_POSE_NOT_FOUND`；ground-truth geometry没有冒充感知成功。
+- 当前fork的`timeout_s=60`只在attempt之间检查，不能安全中断单次IK/TrajOpt CUDA solve。真实诊断首次导航超过12分40秒仍无candidate result，已记录为严格失败并终止明确PID。
+- 目前尚未生成有效的raw trajectory、interpolated trajectory、measured trajectory、逐步tracking error、candidate planning/execution结果和requested-goal最终误差。
+
+### 18.4 后续必须继续修改
+
+1. 为IK、TrajOpt和finetune solver实现真正可控的60秒deadline；禁止signal强杀CUDA、后台伪返回、减少seeds、减少iteration、关闭collision或切batch=1。
+2. 复用同名Warp mesh handles和三角化结果，区分首次geometry upload与pose update，降低294个mesh首次构建成本；不得删除墙体、家具、地面或用栅格图替代CuRobo world。
+3. 完成唯一允许场景中的餐厅盘子正例，保存raw/interpolated/measured trajectory、逐步误差、collision-free证据和原始目标误差。
+4. 完成墙、桌、椅、封闭区域负例，以及直线穿墙必须绕门的正例；fallback candidate和第五candidate不能通过requested-goal验收。
+5. 调查SAM3低分，保存RGB/depth/mask/score/prompt；若传感器无法识别，必须保留perception failure，不能用GT覆盖。
+6. 在真实抓取状态下验证held prim、world mesh禁用、TCP attachment link、sphere fit、detach恢复以及持物碰撞行为。
+7. 增加live USD manifest、294 mesh collision smoke、真实timeout、attachment frame变换、未完成执行失败和负例规划integration tests。
+8. 计划书前文写有“餐桌不是`/root/kitchen/model_board`”，但live USD中四把椅子实际围绕的餐桌是该prim；实现按空间结构事实使用它，后续报告必须显式说明该文字冲突。
+
+### 18.5 当前严格状态总结
+
+```text
+代码迁移主体：已实现
+BASE虚拟关节：已实现
+live USD collision world：已实现并完成前半段真实验证
+Warp illegal-access修复：已实现并完成真实PTX/初始化验证
+持物碰撞接入：已实现，尚需真实抓取状态验收
+get_robot_position实时性：已通过
+地图和docking诊断：已生成
+SAM3感知输入：失败，不能用GT覆盖
+完整CuRobo餐厅导航：尚未通过
+60秒硬截止：尚未完成
+正例轨迹证据：尚未生成
+负例验收：尚未完成
+单元测试：158 passed
+最终整体验收：未通过
+```
+
+在本节第18.4项剩余工作完成前，不得对外宣称“Cap-X navigate_to_pose已经完整迁移并通过真实导航验收”。
