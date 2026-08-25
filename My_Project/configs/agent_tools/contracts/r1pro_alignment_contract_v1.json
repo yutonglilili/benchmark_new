@@ -27,6 +27,11 @@
     "point_prompt_molmo": {
       "returns": "mapping from prompt to optional pixel coordinates"
     },
+    "navigate_to_pose": {
+      "parameters": ["pose_2d"],
+      "returns": "bool",
+      "behavior": "five linearly interpolated world-frame XY-yaw candidates from goal to current pose; return after the first successful base-navigation call"
+    },
     "get_navigation_pose": {
       "returns": "world x, y, yaw tuple"
     },
@@ -115,9 +120,7 @@
       "returns": "None"
     }
   },
-  "excluded": {
-    "navigate_to_pose": "outside the current implementation and conformance scope"
-  },
+  "excluded": {},
   "lift2_extensions": {
     "move_lift": "real joint4 platform control; not an R1Pro API"
   }

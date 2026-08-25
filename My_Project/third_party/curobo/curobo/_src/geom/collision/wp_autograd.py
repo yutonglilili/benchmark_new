@@ -23,8 +23,12 @@ import torch
 import warp as wp
 
 from curobo._src.geom.collision.wp_collision_kernel import sphere_obstacle_collision_kernel
+from curobo._src.geom.collision.wp_collision_kernel import (
+    OBSTACLE_WORKERS_PER_SPHERE as COLLISION_OBSTACLE_WORKERS,
+)
 from curobo._src.geom.collision.wp_speed_metric import apply_speed_metric
 from curobo._src.geom.collision.wp_sweep_collision_kernel import (
+    OBSTACLE_WORKERS_PER_SPHERE as SWEPT_OBSTACLE_WORKERS,
     swept_sphere_obstacle_collision_kernel,
 )
 from curobo._src.util.warp import get_warp_device_stream
@@ -89,7 +93,7 @@ class SphereObstacleCollision(torch.autograd.Function):
             data_wp = data.to_warp()
             wp.launch(
                 kernel=sphere_obstacle_collision_kernel,
-                dim=b * h * n * max_n,
+                dim=b * h * n * int(COLLISION_OBSTACLE_WORKERS),
                 inputs=[data_wp, spheres_wp, weight_wp, eta_wp, env_idx_wp, out_cost_wp, out_grad_wp, b, h, n, max_n, use_multi_env_wp],
                 stream=stream,
                 device=device,
@@ -182,7 +186,7 @@ class SweptSphereObstacleCollision(torch.autograd.Function):
             data_wp = data.to_warp()
             wp.launch(
                 kernel=swept_sphere_obstacle_collision_kernel,
-                dim=b * h * n * max_n,
+                dim=b * h * n * int(SWEPT_OBSTACLE_WORKERS),
                 inputs=[
                     data_wp,
                     spheres_wp,

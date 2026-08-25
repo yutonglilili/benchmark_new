@@ -16,6 +16,7 @@ from robolab.agent_tools import (
     validate_tool_selection,
 )
 from robolab.core.capabilities import Lift2ToolCapabilities
+from robolab.core.motion.lift2_base_curobo import Lift2BaseMotionPlanner
 from robolab.core.motion.lift2_curobo import Lift2ArmMotionPlanner
 from robolab.core.runtime import Lift2RuntimeFacade
 from robolab.services import ServiceSupervisor, load_service_specs
@@ -26,6 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SERVICE_CONFIG = PROJECT_ROOT / "configs/agent_tools/services.yaml"
 CUROBO_CONFIG_FILES = (
     PROJECT_ROOT / "assets/robots/ARX-lift2/curobo/robot.yaml",
+    PROJECT_ROOT / "assets/robots/ARX-lift2/urdf/lift2.urdf",
     PROJECT_ROOT / "configs/agent_tools/lift2_curobo.yaml",
 )
 ALIGNMENT_REFERENCE_NAME = "r1pro-alignment-contract-v1"
@@ -41,6 +43,7 @@ LIFT2_TOOL_IMPLEMENTATION_FILES = (
     PROJECT_ROOT / "robolab/core/runtime/isaac_lift2.py",
     PROJECT_ROOT / "robolab/core/runtime/lift2.py",
     PROJECT_ROOT / "robolab/core/motion/frames.py",
+    PROJECT_ROOT / "robolab/core/motion/lift2_base_curobo.py",
     PROJECT_ROOT / "robolab/core/motion/lift2_curobo.py",
     PROJECT_ROOT / "robolab/core/motion/lift2_model.py",
     PROJECT_ROOT / "robolab/core/motion/trajectory_executor.py",
@@ -71,6 +74,7 @@ class Lift2ToolSession:
     bound_tools: BoundToolPool
     service_supervisor: ServiceSupervisor
     motion_planner: Any | None
+    navigation_planner: Any | None
     manifest_path: Path
     _closed: bool = False
 
@@ -86,6 +90,9 @@ class Lift2ToolSession:
         registry=None,
         supervisor_factory: Callable[..., ServiceSupervisor] = ServiceSupervisor,
         planner_factory: Callable[..., Any] = Lift2ArmMotionPlanner.create,
+        navigation_planner_factory: Callable[..., Any] = (
+            Lift2BaseMotionPlanner.create
+        ),
     ) -> "Lift2ToolSession":
         registry = registry or create_default_registry()
         selected = validate_tool_selection(requested_tool_ids, registry)
@@ -107,12 +114,19 @@ class Lift2ToolSession:
         specs = load_service_specs(service_config)
         supervisor = supervisor_factory(specs, run_dir / "services")
         planner = None
+        navigation_planner = None
         try:
             handles = supervisor.start(required_services)
             runtime = Lift2RuntimeFacade(backend)
             if "curobo_arm_planner" in required_capabilities:
                 _hash_files(CUROBO_CONFIG_FILES)
                 planner = planner_factory(runtime, device=device)
+            if "curobo_base_planner" in required_capabilities:
+                _hash_files(CUROBO_CONFIG_FILES)
+                navigation_planner = navigation_planner_factory(
+                    runtime, device=device
+                )
+                runtime.set_navigation_planner(navigation_planner)
 
             sam3 = Sam3Client(handles["sam3"]) if "sam3" in handles else None
             graspnet = (
@@ -161,7 +175,9 @@ class Lift2ToolSession:
                     for service_id, handle in sorted(handles.items())
                 },
                 "curobo_config_sha256": (
-                    _hash_files(CUROBO_CONFIG_FILES) if planner is not None else None
+                    _hash_files(CUROBO_CONFIG_FILES)
+                    if planner is not None or navigation_planner is not None
+                    else None
                 ),
             }
             manifest_path = run_dir / "agent_tool_manifest.json"
@@ -176,11 +192,14 @@ class Lift2ToolSession:
                 bound_tools=pool,
                 service_supervisor=supervisor,
                 motion_planner=planner,
+                navigation_planner=navigation_planner,
                 manifest_path=manifest_path,
             )
         except Exception:
             if planner is not None:
                 planner.destroy()
+            if navigation_planner is not None:
+                navigation_planner.destroy()
             supervisor.stop()
             raise
 
@@ -198,6 +217,8 @@ class Lift2ToolSession:
         self.bound_tools.close()
         if self.motion_planner is not None:
             self.motion_planner.destroy()
+        if self.navigation_planner is not None:
+            self.navigation_planner.destroy()
         self.service_supervisor.stop()
         self._closed = True
 

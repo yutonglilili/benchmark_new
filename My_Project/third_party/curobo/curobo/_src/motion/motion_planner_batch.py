@@ -13,6 +13,7 @@ collision worlds), graph seeding is skipped.
 
 from __future__ import annotations
 
+import time
 from typing import Dict, List, Optional, Union
 
 import torch
@@ -106,13 +107,18 @@ class BatchMotionPlanner:
         return self.config.ik_solver_config.max_batch_size
 
     def warmup(
-        self, enable_graph: bool = True, num_warmup_iterations: int = 5,
+        self,
+        enable_graph: bool = True,
+        num_warmup_iterations: int = 5,
+        warmup_js_trajopt: bool = True,
     ) -> bool:
         """JIT-warmup the solvers and (optionally) the graph planner.
 
         Args:
             enable_graph: Warmup graph planner if available (multi_env=False).
             num_warmup_iterations: Number of dummy c-space and pose solves.
+            warmup_js_trajopt: Whether to warm up joint-space TrajOpt. Cap-X
+                disables this for its CuRobo motion-generator initialization.
         """
         og_exit_early = self.ik_solver.config.exit_early
         self.ik_solver.config.exit_early = False
@@ -128,9 +134,19 @@ class BatchMotionPlanner:
             goal_state = current_state.clone()
             goal_state.position[..., 0] += 0.2
 
-            self.plan_cspace(goal_state, current_state)
+            if warmup_js_trajopt:
+                self.plan_cspace(
+                    goal_state,
+                    current_state,
+                    enable_graph_attempt=num_warmup_iterations + 1,
+                )
             goal_tool_poses = self.compute_kinematics(goal_state).tool_poses.as_goal()
-            self.plan_pose(goal_tool_poses, current_state)
+            self.plan_pose(
+                goal_tool_poses,
+                current_state,
+                max_attempts=1,
+                enable_graph_attempt=num_warmup_iterations + 1,
+            )
             self.reset_seed()
 
         if enable_graph and self.graph_planner is not None:
@@ -152,6 +168,7 @@ class BatchMotionPlanner:
         time_optimal_iters: Optional[int] = None,
         finetune_iters: Optional[int] = None,
         finetune_dt_scale: float = 0.55,
+        timeout_s: Optional[float] = None,
     ) -> Optional[TrajOptSolverResult]:
         """Plan trajectories for a batch of pose targets.
 
@@ -185,6 +202,9 @@ class BatchMotionPlanner:
             TrajOptSolverResult with per-problem success, or None if IK
             never found any solution across all attempts.
         """
+        if timeout_s is not None and timeout_s <= 0.0:
+            log_and_raise("timeout_s must be positive when specified")
+        started_at = time.monotonic()
         batch_size = self.batch_size
         num_seeds = self.trajopt_solver.config.num_seeds
         device = current_state.position.device
@@ -194,6 +214,11 @@ class BatchMotionPlanner:
         total_time = 0.0
 
         for attempt in range(max_attempts):
+            if (
+                timeout_s is not None
+                and time.monotonic() - started_at >= timeout_s
+            ):
+                break
             ik_result = self.ik_solver.solve_pose(
                 goal_tool_poses,
                 return_seeds=num_seeds,

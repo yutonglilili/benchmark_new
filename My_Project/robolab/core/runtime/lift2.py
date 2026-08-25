@@ -15,6 +15,7 @@ class Lift2RuntimeFacade:
 
     def __init__(self, backend: Any) -> None:
         self.__backend = backend
+        self.__navigation_planner = None
 
     @property
     def output_dir(self) -> Path:
@@ -94,7 +95,30 @@ class Lift2RuntimeFacade:
         return bool(self.__backend.move_lift(target_position, **kwargs))
 
     def navigate_to_pose(self, pose_xyyaw_world) -> bool:
-        return bool(self.__backend.navigate_to_pose(pose_xyyaw_world))
+        if self.__navigation_planner is None:
+            raise RuntimeError("CuRobo BASE planner is unavailable")
+        return bool(self.__navigation_planner.plan_and_execute(pose_xyyaw_world))
+
+    def set_navigation_planner(self, planner: Any) -> None:
+        """Bind the task-scoped CuRobo BASE planner used by public tools."""
+
+        self.__navigation_planner = planner
+
+    def get_navigation_plan_diagnostics(self):
+        if self.__navigation_planner is None:
+            return None
+        return getattr(self.__navigation_planner, "last_plan_diagnostics", None)
+
+    def execute_base_pose_trajectory(self, poses_xyyaw_world) -> bool:
+        return bool(
+            self.__backend.execute_base_pose_trajectory(poses_xyyaw_world)
+        )
+
+    def get_navigation_collision_meshes(self):
+        return self.__backend.get_navigation_collision_meshes()
+
+    def get_sim_step_dt(self) -> float:
+        return float(self.__backend.get_sim_step_dt())
 
     def set_sam3_mask(self, image):
         return self.__backend.set_sam3_mask(image)

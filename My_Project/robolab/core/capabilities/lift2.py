@@ -749,21 +749,92 @@ class Lift2ToolCapabilities:
 
     def get_robot_position(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         position, quaternion_wxyz, yaw = self.runtime.get_base_pose_world()
-        return position, quaternion_wxyz_to_xyzw(quaternion_wxyz), np.asarray(yaw)
+        return (
+            np.array(position),
+            np.array(quaternion_wxyz_to_xyzw(quaternion_wxyz)),
+            np.array(yaw),
+        )
+
+    def navigate_to_pose(self, pose_2d):
+        """Run Cap-X's five candidates through the CuRobo BASE backend."""
+
+        from robolab.core.motion.lift2_base_curobo import (
+            CAPX_BASE_POSITION_TOLERANCE,
+            CAPX_BASE_YAW_TOLERANCE,
+        )
+
+        robot_pos, robot_quat, robot_yaw = self.get_robot_position()
+        robot_pose = (robot_pos[0], robot_pos[1], robot_yaw)
+        goal = np.asarray(pose_2d, dtype=np.float64).reshape(3)
+        if not np.all(np.isfinite(goal)):
+            raise ValueError("navigate_to_pose goal must contain finite x, y, yaw")
+
+        num_waypoints = 5
+        waypoints = np.linspace(goal, robot_pose, num_waypoints)
+        self._report(
+            "navigation_request",
+            requested_goal_xyyaw=goal.tolist(),
+            robot_start_xyyaw=np.asarray(robot_pose, dtype=np.float64).tolist(),
+            capx_candidate_count=num_waypoints,
+        )
+        for candidate_index, waypoint in enumerate(waypoints):
+            success = self.runtime.navigate_to_pose(waypoint)
+            diagnostics_reader = getattr(
+                self.runtime, "get_navigation_plan_diagnostics", None
+            )
+            planner_diagnostics = (
+                None if diagnostics_reader is None else diagnostics_reader()
+            )
+            position, _, yaw = self.get_robot_position()
+            requested_position_error = float(
+                np.linalg.norm(np.asarray(position[:2]) - goal[:2])
+            )
+            requested_yaw_error = float(
+                abs(
+                    np.arctan2(
+                        np.sin(goal[2] - float(yaw)),
+                        np.cos(goal[2] - float(yaw)),
+                    )
+                )
+            )
+            requested_goal_reached = bool(
+                np.max(np.abs(np.asarray(position[:2]) - goal[:2]))
+                < CAPX_BASE_POSITION_TOLERANCE
+                and requested_yaw_error < CAPX_BASE_YAW_TOLERANCE
+            )
+            self._report(
+                "navigation_candidate_result",
+                candidate_index=candidate_index,
+                candidate_xyyaw=np.asarray(waypoint, dtype=np.float64).tolist(),
+                capx_candidate_return=bool(success),
+                requested_goal_position_error_m=requested_position_error,
+                requested_goal_yaw_error_rad=requested_yaw_error,
+                requested_goal_reached=requested_goal_reached,
+                planner=planner_diagnostics,
+            )
+            if success:
+                print("Reached waypoint", waypoint)
+                return True
+        return False
 
     def find_object_base_rotate(self, object_name: str) -> bool:
         delta_yaw = 0.5
-        for index in range(int(2.0 * np.pi // delta_yaw)):
+        num_idx = 2 * np.pi // delta_yaw
+        for index in range(int(num_idx)):
             position, _, yaw = self.get_robot_position()
             new_yaw = float(yaw) + delta_yaw if index > 0 else float(yaw)
-            self.runtime.navigate_to_pose((position[0], position[1], new_yaw))
+            new_pose = (position[0], position[1], new_yaw)
+            self.runtime.navigate_to_pose(new_pose)
+            print("Navigating to pose", new_pose)
             camera = self.runtime.get_camera_observation("head_camera")
             results = self.segment_sam3_text_prompt(
                 camera["images"]["rgb"], object_name
             )
-            if results and max(
-                float(result.get("score", 0.0)) for result in results
-            ) > self.sam3_score_threshold:
+            if len(results) == 0:
+                continue
+            scores = [result["score"] for result in results]
+            if np.max(scores) > self.sam3_score_threshold:
+                print("Object found")
                 return True
         return False
 

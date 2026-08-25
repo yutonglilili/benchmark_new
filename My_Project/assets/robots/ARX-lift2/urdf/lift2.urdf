@@ -1,5 +1,35 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="lift2_x5_gripper">
+  <!--
+    CuRobo's BASE embodiment models a holonomic mobile base with the same
+    three virtual planar joints used by Cap-X / OmniGibson.  IsaacLab still
+    owns and simulates the real floating base; these joints exist only in the
+    planning model and are locked to zero by the ARM embodiment.
+  -->
+  <link name="base_footprint_x" />
+  <link name="base_footprint_y" />
+  <link name="base_footprint_rz" />
+  <joint name="base_footprint_x_joint" type="prismatic">
+    <parent link="base_footprint_x" />
+    <child link="base_footprint_y" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-5.0" upper="5.0" effort="1000" velocity="0.45" />
+  </joint>
+  <joint name="base_footprint_y_joint" type="prismatic">
+    <parent link="base_footprint_y" />
+    <child link="base_footprint_rz" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-5.0" upper="5.0" effort="1000" velocity="0.45" />
+  </joint>
+  <joint name="base_footprint_rz_joint" type="revolute">
+    <parent link="base_footprint_rz" />
+    <child link="base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="1000" velocity="0.8" />
+  </joint>
   <link name="base_link">
     <inertial>
       <origin xyz="-0.010039 0.0013761 0.04956" rpy="0 0 0" />

@@ -1,7 +1,4 @@
-"""Lift2 geometry and base-state tools.
-
-``navigate_to_pose`` is intentionally absent from this registry revision.
-"""
+"""Lift2 geometry and base-state tools."""
 
 from __future__ import annotations
 
@@ -15,39 +12,52 @@ if TYPE_CHECKING:
 from ..contracts import definition
 
 
+def _closest_point_on_segment(point: np.ndarray, start: np.ndarray, end: np.ndarray) -> np.ndarray:
+    segment = end - start
+    fraction = np.dot(point - start, segment) / np.dot(segment, segment)
+    return start + np.clip(fraction, 0.0, 1.0) * segment
+
+
 def get_navigation_pose(
     ctx: ToolContext, P_table: np.ndarray, P_object: np.ndarray
 ) -> tuple[float, float, float]:
-    """Run the original hull-edge algorithm with its natural failure behavior."""
+    """Run the R1Pro hull-edge docking-pose calculation."""
 
     from scipy.spatial import ConvexHull
 
-    table_xy = np.asarray(P_table)[:, :2]
-    polygon = table_xy[ConvexHull(table_xy).vertices]
-    table_center = polygon.mean(axis=0)
-    object_xy = np.median(np.asarray(P_object)[:, :2], axis=0)
+    object_center = np.median(P_object, axis=0)
+    table_xy = P_table[:, :2]
+    table_polygon = table_xy[ConvexHull(table_xy).vertices]
+    table_center_xy = table_polygon.mean(axis=0)
+    object_xy = object_center[:2]
 
-    distances: list[float] = []
-    points: list[np.ndarray] = []
-    edges: list[np.ndarray] = []
-    for index, start in enumerate(polygon):
-        end = polygon[(index + 1) % len(polygon)]
-        edge = end - start
-        fraction = np.clip(
-            np.dot(object_xy - start, edge) / np.dot(edge, edge), 0.0, 1.0
-        )
-        point = start + fraction * edge
-        distances.append(float(np.linalg.norm(point - object_xy)))
-        points.append(point)
-        edges.append(edge)
-    best = int(np.argmin(distances))
-    best_point = points[best]
-    edge_unit = edges[best] / np.linalg.norm(edges[best])
-    normal = np.array([-edge_unit[1], edge_unit[0]])
-    if np.dot(normal, table_center - best_point) >= 0.0:
-        normal = -normal
-    base_xy = best_point + 0.30 * normal
-    yaw = float(np.arctan2(*(object_xy - base_xy)[::-1]))
+    minimum_distance = np.inf
+    best_edge_index = None
+    best_edge_point = None
+    for index in range(len(table_polygon)):
+        start = table_polygon[index]
+        end = table_polygon[(index + 1) % len(table_polygon)]
+        closest_point = _closest_point_on_segment(object_xy, start, end)
+        distance = np.linalg.norm(closest_point - object_xy)
+        if distance < minimum_distance:
+            minimum_distance = distance
+            best_edge_index = index
+            best_edge_point = closest_point
+
+    start = table_polygon[best_edge_index]
+    end = table_polygon[(best_edge_index + 1) % len(table_polygon)]
+    edge = end - start
+    edge = edge / (np.linalg.norm(edge) + 1e-8)
+    normal_one = np.array([-edge[1], edge[0]])
+    normal_two = -normal_one
+    if np.dot(normal_one, table_center_xy - best_edge_point) < 0:
+        outward = normal_one
+    else:
+        outward = normal_two
+
+    base_xy = best_edge_point + outward * 0.3
+    delta_x, delta_y = object_xy - base_xy
+    yaw = np.arctan2(delta_y, delta_x)
     return float(base_xy[0]), float(base_xy[1]), yaw
 
 
@@ -59,6 +69,12 @@ def get_robot_position(
 
 def find_object_base_rotate(ctx: ToolContext, object_name: str) -> bool:
     return bool(ctx.navigation.find_object_base_rotate(object_name))
+
+
+def navigate_to_pose(ctx: ToolContext, pose_2d):
+    """Navigate to an absolute world-frame ``(x, y, yaw)`` pose."""
+
+    return ctx.navigation.navigate_to_pose(pose_2d)
 
 
 DEFINITIONS = (
@@ -82,6 +98,26 @@ DEFINITIONS = (
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#find_object_base_rotate",
         required_services=("sam3",),
-        required_capabilities=("base_motion", "camera", "perception"),
+        required_capabilities=(
+            "base_motion",
+            "camera",
+            "perception",
+            "curobo_base_planner",
+        ),
+    ),
+    definition(
+        "lift2.navigate_to_pose@1",
+        navigate_to_pose,
+        summary=(
+            "Navigate to a world-frame XY-yaw pose with Cap-X CuRobo BASE "
+            "planning and R1Pro waypoint fallback."
+        ),
+        side_effect="robot_motion",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#navigate_to_pose",
+        required_capabilities=(
+            "base_motion",
+            "base_state",
+            "curobo_base_planner",
+        ),
     ),
 )

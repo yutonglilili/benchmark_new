@@ -24,6 +24,7 @@ EXPECTED_TOOL_IDS = {
     "lift2.segment_sam3_text_prompt@1",
     "lift2.segment_sam3_point_prompt@1",
     "lift2.point_prompt_molmo@1",
+    "lift2.navigate_to_pose@1",
     "lift2.get_navigation_pose@1",
     "lift2.get_sam3_mask@1",
     "lift2.get_object_pose@1",
@@ -78,7 +79,7 @@ def test_default_registry_is_the_exact_planned_catalogue():
     registry = create_default_registry()
     assert registry.ids == EXPECTED_TOOL_IDS
     assert all(item["conformance_ref"] for item in registry.manifest())
-    assert "lift2.navigate_to_pose@1" not in registry.ids
+    assert "lift2.navigate_to_pose@1" in registry.ids
 
 
 def test_lift_arm_registry_describes_cartesian_curobo_motion():

@@ -31,12 +31,11 @@ Kernels:
 # - By keeping variables named "is_obs_enabled" and "compute_sdf_with_grad" in scope,
 #   subsequent wp.func calls detect the existing Function and add overloads
 from importlib import import_module
+import inspect
 from typing import Any
 
 # Third Party
 import warp as wp
-
-from curobo._src.util.warp import register_warp_func
 
 from curobo._src.geom.collision.wp_collision_common import (
     accumulate_collision,
@@ -45,10 +44,13 @@ from curobo._src.geom.collision.wp_collision_common import (
 )
 from curobo._src.geom.data.registry import OBSTACLE_SDF_MODULES
 
+OBSTACLE_WORKERS_PER_SPHERE = wp.constant(128)
+
 # Initialize to None - will be set by first iteration
 is_obs_enabled = None
 load_obstacle_transform = None
 compute_local_sdf_with_grad = None
+
 
 for _module_path in OBSTACLE_SDF_MODULES:
     _data_module = import_module(_module_path)
@@ -57,9 +59,34 @@ for _module_path in OBSTACLE_SDF_MODULES:
     _sdf_fn = getattr(_data_module, "compute_local_sdf_with_grad")
 
     # Register with wp.func - adds overloads on subsequent iterations
-    is_obs_enabled = register_warp_func(_obs_fn, module=__name__)
-    load_obstacle_transform = register_warp_func(_transform_fn, module=__name__)
-    compute_local_sdf_with_grad = register_warp_func(_sdf_fn, module=__name__)
+    # Register directly in this module scope. Warp discovers overloads from
+    # the existing Function stored under the same local name.
+    if "module" in inspect.signature(wp.func).parameters:
+        is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled", module=__name__)
+        load_obstacle_transform = wp.func(
+            _transform_fn, name="load_obstacle_transform", module=__name__
+        )
+        compute_local_sdf_with_grad = wp.func(
+            _sdf_fn, name="compute_local_sdf_with_grad", module=__name__
+        )
+    else:
+        _source_functions = (_obs_fn, _transform_fn, _sdf_fn)
+        _source_modules = tuple(fn.__module__ for fn in _source_functions)
+        try:
+            for _source_function in _source_functions:
+                _source_function.__module__ = __name__
+            is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled")
+            load_obstacle_transform = wp.func(
+                _transform_fn, name="load_obstacle_transform"
+            )
+            compute_local_sdf_with_grad = wp.func(
+                _sdf_fn, name="compute_local_sdf_with_grad"
+            )
+        finally:
+            for _source_function, _source_module in zip(
+                _source_functions, _source_modules
+            ):
+                _source_function.__module__ = _source_module
 
 del _module_path, _data_module, _obs_fn, _transform_fn, _sdf_fn
 
@@ -113,10 +140,12 @@ def sphere_obstacle_collision_kernel(
     """
     tid = wp.tid()
 
-    # 2D decode: (sphere, obstacle)
-    sph_flat_idx = tid / max_n_obs
-    obs_local_idx = tid - sph_flat_idx * max_n_obs
-
+    # Match the Cap-X CuRobo kernel layout: one thread per query sphere,
+    # with that thread iterating the fixed obstacle cache.  Launching one
+    # thread per cache slot overflows practical CUDA launch sizes for the
+    # 4000-step interpolation buffer and a 2048-entry mesh cache.
+    sph_flat_idx = tid / OBSTACLE_WORKERS_PER_SPHERE
+    obstacle_worker_idx = tid - sph_flat_idx * OBSTACLE_WORKERS_PER_SPHERE
     total_spheres = batch_size * horizon * num_spheres
     if sph_flat_idx >= total_spheres:
         return
@@ -126,10 +155,6 @@ def sphere_obstacle_collision_kernel(
     env_idx = wp.int32(0)
     if use_multi_env == wp.uint8(1):
         env_idx = env_query_idx[b_idx]
-
-    # Check if obstacle exists and is enabled
-    if not is_obs_enabled(obs_set, env_idx, obs_local_idx):
-        return
 
     # Load parameters
     eta = activation_distance[0]
@@ -141,28 +166,29 @@ def sphere_obstacle_collision_kernel(
         return
     radius_adjusted = query.radius_adjusted
 
-    # Load obstacle transform
-    inv_t = load_obstacle_transform(obs_set, env_idx, obs_local_idx)
-
-    # Transform sphere center to local frame
-    local_pt = wp.transform_point(inv_t, query.center)
-
-    # Compute local SDF and gradient
-    local_result = compute_local_sdf_with_grad(
-        obs_set, env_idx, obs_local_idx, local_pt, radius_adjusted
-    )
-
-    # Only compute forward transform and accumulate when in collision
-    penetration = -local_result[0] + radius_adjusted
-    if penetration > 0.0:
-        fwd_t = wp.transform_inverse(inv_t)
-        grad_local = wp.vec3(local_result[1], local_result[2], local_result[3])
-        grad_world = wp.transform_vector(fwd_t, grad_local)
-        activation_result = apply_collision_activation(penetration, eta)
-        accumulate_collision(
-            sph_flat_idx,
-            w * activation_result[0],
-            w * activation_result[1] * grad_world,
-            distance,
-            gradient,
-        )
+    # Cap-X uses the per-environment active obstacle count as the loop bound;
+    # max_n_obs remains the fixed cache stride used to address flat tensors.
+    obs_local_idx = obstacle_worker_idx
+    while obs_local_idx < obs_set.n_per_env[env_idx]:
+        if is_obs_enabled(obs_set, env_idx, obs_local_idx):
+            inv_t = load_obstacle_transform(obs_set, env_idx, obs_local_idx)
+            local_pt = wp.transform_point(inv_t, query.center)
+            local_result = compute_local_sdf_with_grad(
+                obs_set, env_idx, obs_local_idx, local_pt, radius_adjusted
+            )
+            penetration = -local_result[0] + radius_adjusted
+            if penetration > 0.0:
+                fwd_t = wp.transform_inverse(inv_t)
+                grad_local = wp.vec3(
+                    local_result[1], local_result[2], local_result[3]
+                )
+                grad_world = wp.transform_vector(fwd_t, grad_local)
+                activation_result = apply_collision_activation(penetration, eta)
+                accumulate_collision(
+                    sph_flat_idx,
+                    w * activation_result[0],
+                    w * activation_result[1] * grad_world,
+                    distance,
+                    gradient,
+                )
+        obs_local_idx += OBSTACLE_WORKERS_PER_SPHERE

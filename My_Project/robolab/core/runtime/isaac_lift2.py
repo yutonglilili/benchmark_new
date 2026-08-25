@@ -1037,6 +1037,7 @@ class IsaacLift2Runtime:
             )
         return {
             "name": str(object_name),
+            "prim_path": prim_path,
             "position_world": position,
             "quaternion_wxyz_world": quaternion,
             "dimensions": dimensions,
@@ -1237,11 +1238,16 @@ class IsaacLift2Runtime:
         self,
         pose_xyyaw_world: tuple[float, float, float],
         *,
-        position_tolerance: float = 0.03,
-        yaw_tolerance: float = 0.04,
-        max_steps: int = 600,
+        position_tolerance: float = 0.005,
+        yaw_tolerance: float = 0.03,
+        max_steps: int = 10,
     ) -> bool:
-        """Drive the planar base through bounded waypoints to an absolute pose."""
+        """Track one CuRobo waypoint with Cap-X's execution tolerances.
+
+        Global path generation belongs to ``Lift2BaseMotionPlanner``.  This
+        method is only the holonomic waypoint servo corresponding to Cap-X's
+        ``q_to_action`` execution loop; it never invents a straight-line path.
+        """
 
         goal = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
         if not np.all(np.isfinite(goal)):
@@ -1251,87 +1257,98 @@ class IsaacLift2Runtime:
         if self._action is None:
             self._action = self._make_hold_action()
         base_slice = self._term_slice(self.schema.terms["base"], 3)
-        start_position, _, start_yaw = self.get_base_pose_world()
-        distance = float(np.linalg.norm(goal[:2] - start_position[:2]))
-        yaw_delta = float(
-            np.arctan2(np.sin(goal[2] - start_yaw), np.cos(goal[2] - start_yaw))
-        )
-        waypoint_count = max(
-            1,
-            int(np.ceil(distance / 0.25)),
-            int(np.ceil(abs(yaw_delta) / 0.35)),
-        )
-        fractions = np.linspace(0.0, 1.0, waypoint_count + 1)[1:]
-        waypoints = [
-            np.array(
-                [
-                    *(start_position[:2] + fraction * (goal[:2] - start_position[:2])),
-                    start_yaw + fraction * yaw_delta,
-                ],
-                dtype=np.float64,
+        reached = False
+        for _ in range(max_steps):
+            position, _, yaw = self.get_base_pose_world()
+            error_world = goal[:2] - position[:2]
+            yaw_error = float(
+                np.arctan2(np.sin(goal[2] - yaw), np.cos(goal[2] - yaw))
             )
-            for fraction in fractions
-        ]
-        print(
-            "[RoboLab/Lift2Tools] Navigation "
-            f"start=({start_position[0]:.3f}, {start_position[1]:.3f}, {start_yaw:.3f}) "
-            f"goal=({goal[0]:.3f}, {goal[1]:.3f}, {goal[2]:.3f}) "
-            f"distance={distance:.3f} yaw_delta={yaw_delta:.3f} "
-            f"waypoints={waypoint_count}"
-        )
-
-        steps_per_waypoint = max(1, int(np.ceil(max_steps / waypoint_count)))
-        for waypoint_index, waypoint in enumerate(waypoints, start=1):
-            reached = False
-            for _ in range(steps_per_waypoint):
-                position, _, yaw = self.get_base_pose_world()
-                error_world = waypoint[:2] - position[:2]
-                yaw_error = float(
-                    np.arctan2(
-                        np.sin(waypoint[2] - yaw), np.cos(waypoint[2] - yaw)
-                    )
-                )
-                if (
-                    np.linalg.norm(error_world) <= position_tolerance
-                    and abs(yaw_error) <= yaw_tolerance
-                ):
-                    reached = True
-                    break
-                rotation_world_base = Rotation.from_euler("z", yaw).as_matrix()[:2, :2]
-                error_base = rotation_world_base.T @ error_world
-                command = np.array(
-                    [
-                        np.clip(1.5 * error_base[0], -0.45, 0.45),
-                        np.clip(1.5 * error_base[1], -0.45, 0.45),
-                        np.clip(2.0 * yaw_error, -0.8, 0.8),
-                    ],
-                    dtype=np.float32,
-                )
-                self._action[:, base_slice] = self._torch.as_tensor(
-                    command, dtype=self._torch.float32, device=self.env.device
-                )
-                self._step_base_once()
-                if self._last_terminated or self._last_truncated:
-                    break
-            if not reached:
-                print(
-                    f"[RoboLab/Lift2Tools] Navigation failed at waypoint "
-                    f"{waypoint_index}/{waypoint_count}: {waypoint.tolist()}"
-                )
-                self._action[:, base_slice] = 0.0
-                return False
+            if (
+                np.max(np.abs(error_world)) <= position_tolerance
+                and abs(yaw_error) <= yaw_tolerance
+            ):
+                reached = True
+                break
+            rotation_world_base = Rotation.from_euler("z", yaw).as_matrix()[:2, :2]
+            error_base = rotation_world_base.T @ error_world
+            command = np.array(
+                [
+                    np.clip(1.5 * error_base[0], -0.45, 0.45),
+                    np.clip(1.5 * error_base[1], -0.45, 0.45),
+                    np.clip(
+                        2.0 * yaw_error,
+                        -float(np.nextafter(np.float32(0.8), np.float32(0.0))),
+                        float(np.nextafter(np.float32(0.8), np.float32(0.0))),
+                    ),
+                ],
+                dtype=np.float32,
+            )
+            self._action[:, base_slice] = self._torch.as_tensor(
+                command, dtype=self._torch.float32, device=self.env.device
+            )
+            self._step_base_once()
             if self._last_terminated or self._last_truncated:
-                self._action[:, base_slice] = 0.0
-                return False
+                break
 
         self._action[:, base_slice] = 0.0
-        self._step_once()
         position, _, yaw = self.get_base_pose_world()
-        final_position_error = float(np.linalg.norm(goal[:2] - position[:2]))
+        final_position_error = float(np.max(np.abs(goal[:2] - position[:2])))
         final_yaw_error = float(
             abs(np.arctan2(np.sin(goal[2] - yaw), np.cos(goal[2] - yaw)))
         )
-        return final_position_error <= position_tolerance and final_yaw_error <= yaw_tolerance
+        return bool(
+            reached
+            or (
+                final_position_error <= position_tolerance
+                and final_yaw_error <= yaw_tolerance
+                and not self._last_terminated
+                and not self._last_truncated
+            )
+        )
+
+    def execute_base_pose_trajectory(self, poses_xyyaw_world: np.ndarray) -> bool:
+        """Execute every CuRobo BASE waypoint and reject tracking failures."""
+
+        trajectory = np.asarray(poses_xyyaw_world, dtype=np.float64)
+        if trajectory.ndim != 2 or trajectory.shape[1] != 3 or len(trajectory) < 2:
+            raise ValueError(
+                "CuRobo BASE trajectory must have shape (N, 3) with N >= 2, "
+                f"got {trajectory.shape}"
+            )
+        if not np.all(np.isfinite(trajectory)):
+            raise ValueError("CuRobo BASE trajectory contains non-finite values")
+        for waypoint_index, waypoint in enumerate(trajectory, start=1):
+            if not self.navigate_to_pose(
+                waypoint,
+                position_tolerance=0.005,
+                yaw_tolerance=0.03,
+                max_steps=10,
+            ):
+                print(
+                    "[RoboLab/Lift2Tools] CuRobo BASE execution failed at "
+                    f"waypoint {waypoint_index}/{len(trajectory)}: "
+                    f"{waypoint.tolist()}"
+                )
+                return False
+        return True
+
+    def get_sim_step_dt(self) -> float:
+        """Return the actual environment action-step duration in seconds."""
+
+        step_dt = getattr(self.env, "step_dt", None)
+        if step_dt is not None:
+            return float(step_dt)
+        return float(self.env.cfg.decimation * self.env.cfg.sim.dt)
+
+    def get_navigation_collision_meshes(self) -> dict[str, Any]:
+        """Return live privileged collision meshes for CuRobo BASE."""
+
+        from robolab.core.navigation.curobo_scene import (
+            collect_live_collision_meshes,
+        )
+
+        return collect_live_collision_meshes(self.env, env_id=0)
 
     def save_current_observation(self, name: str) -> None:
         """Save the contract-defined ego and external RGB observations."""

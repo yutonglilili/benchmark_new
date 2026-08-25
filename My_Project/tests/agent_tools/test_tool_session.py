@@ -135,3 +135,25 @@ def test_session_begin_episode_preserves_bound_function_identity(tmp_path):
     session.begin_episode()
     assert session.bound_tools.functions()["get_env_observation"] is function
     session.close()
+
+
+def test_navigation_tool_creates_and_binds_task_scoped_base_planner(tmp_path):
+    planner = _Planner()
+    planner.last_plan_diagnostics = {"outcome": "not_called"}
+    session = Lift2ToolSession.create(
+        _Backend(),
+        ("lift2.navigate_to_pose@1",),
+        output_dir=tmp_path,
+        supervisor_factory=_Supervisor,
+        navigation_planner_factory=lambda runtime, device: planner,
+    )
+
+    assert session.navigation_planner is planner
+    assert session.runtime.get_navigation_plan_diagnostics() == {
+        "outcome": "not_called"
+    }
+    assert session.runtime.navigate_to_pose((1.0, 2.0, 0.3))
+    assert planner.calls == [((1.0, 2.0, 0.3), 0)]
+
+    session.close()
+    assert planner.destroyed

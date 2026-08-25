@@ -44,6 +44,7 @@ TOOL_ORDER = (
     "lift2.segment_sam3_text_prompt@1",
     "lift2.segment_sam3_point_prompt@1",
     "lift2.point_prompt_molmo@1",
+    "lift2.navigate_to_pose@1",
     "lift2.get_navigation_pose@1",
     "lift2.get_sam3_mask@1",
     "lift2.get_object_pose@1",
@@ -96,7 +97,7 @@ REQUIRED_LOGIC = {
     "segment_sam3_text_prompt": ("sam3_segment", "text_prompt", "set_sam3_mask"),
     "segment_sam3_point_prompt": ("sam3_point_segment", "Image.fromarray", "point_coords"),
     "point_prompt_molmo": ("molmo_point", "Image.fromarray", "objects=[text_prompt]"),
-    "get_navigation_pose": ("ConvexHull", "np.median", "0.30 * normal", "np.arctan2"),
+    "get_navigation_pose": ("ConvexHull", "np.median", "outward * 0.3", "np.arctan2"),
     "get_sam3_mask": ("segment_sam3_text_prompt", "max(results", "sum()"),
     "get_object_pose": ("segment_sam3_text_prompt", "_filtered_object_geometry", "decompose_pose_matrix"),
     "sample_grasp_pose": ("segment_sam3_text_prompt", "_plan_grasp", "contact_grasp_camera_to_tcp_world"),
@@ -112,6 +113,7 @@ REQUIRED_LOGIC = {
     "check_object_in_hand": ("check_object_in_hand",),
     "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
+    "navigate_to_pose": ("num_waypoints = 5", "np.linspace", "runtime.navigate_to_pose"),
     "find_object_base_rotate": ("delta_yaw = 0.5", "navigate_to_pose", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
     "write_video": ("get_video_frames", "left_wrist", "right_wrist", "imageio.get_writer"),
@@ -126,6 +128,7 @@ HARDWARE_DIFFERENCES = {
     "get_current_joint_positions": "Lift2 returns its complete native 20D articulation instead of R1Pro 28D.",
     "get_current_eef_pose": "Lift2 reports the physical gripper_center TCP.",
     "get_robot_relative_eef_pose": "Lift2 reports the physical gripper_center TCP in base_link.",
+    "navigate_to_pose": "Lift2 delegates each R1Pro-compatible fallback waypoint to its native velocity-controlled base executor.",
     "solve_ik": "Lift2 uses its six-DoF arm solver and returns a 20D native state.",
     "move_to_joint_positions": "Lift2 rejects wheel and joint4 targets; those mechanisms have dedicated controllers.",
     "move_hand": "Lift2 uses the unified 12-DoF CuRobo planner while freezing the non-selected arm.",
@@ -239,7 +242,7 @@ def source_audit(registry) -> dict[str, Any]:
     if set(contract["tools"]) | set(contract["lift2_extensions"]) != {
         item.removeprefix("lift2.").removesuffix("@1") for item in TOOL_ORDER
     }:
-        raise AssertionError("Frozen Cap-X contract does not cover exactly all 24 Tools")
+        raise AssertionError("Frozen Cap-X contract does not cover every registered Tool")
 
     results: dict[str, Any] = {}
     for tool_id in TOOL_ORDER:
@@ -657,7 +660,7 @@ class AcceptanceRunner:
         passed = sum(item["status"] == "pass" for item in self.results)
         report = {
             "report_version": 1,
-            "acceptance_policy": "all 24 Tools; no phases, selections, skips, or missing-evidence passes",
+            "acceptance_policy": "all registered Tools; no phases, selections, skips, or missing-evidence passes",
             "created_at": datetime.now().isoformat(),
             "settings": _jsonable(self.settings.__dict__),
             "source_audit": self.static,
@@ -1335,6 +1338,23 @@ class AcceptanceRunner:
         _assert(np.allclose(value[0], raw_position) and np.allclose(value[1], np.asarray(raw_wxyz)[[1, 2, 3, 0]]) and np.allclose(value[2], raw_yaw), "base pose differs from runtime or quaternion is not XYZW")
         return {"position": value[0], "quaternion_xyzw": value[1], "yaw": value[2]}
 
+    def test_navigate_to_pose(self):
+        before = self.state()
+        target = (
+            before["base_position"][0] + 0.15,
+            before["base_position"][1],
+            before["base_yaw"],
+        )
+        self.tracer.events.clear()
+        success = self.tools["navigate_to_pose"](target)
+        after = self.state()
+        self.require_component("lift2_runtime")
+        _assert(success is True, "R1Pro-compatible navigation fallback did not reach its target")
+        _assert(self.tracer.count("lift2_runtime", "navigate_to_pose") >= 1, "navigation component was not called")
+        _assert(np.linalg.norm(after["base_position"][:2] - np.asarray(target[:2])) <= 0.05, "base did not reach navigation target")
+        locks = self.locked(before, after, allow_base=True)
+        return {"target": target, "final_position": after["base_position"], "navigation_calls": self.tracer.count("lift2_runtime", "navigate_to_pose"), "locks": locks}
+
     def test_find_object_base_rotate(self):
         before = self.state()
         setup_yaw = before["base_yaw"] + np.pi
@@ -1674,6 +1694,7 @@ def main() -> int:
             "lift2.close_gripper@1": runner.test_close_gripper,
             "lift2.check_object_in_hand@1": runner.test_check_object_in_hand,
             "lift2.get_robot_position@1": runner.test_get_robot_position,
+            "lift2.navigate_to_pose@1": runner.test_navigate_to_pose,
             "lift2.find_object_base_rotate@1": runner.test_find_object_base_rotate,
             "lift2.save_current_observation@1": runner.test_save_current_observation,
             "lift2.write_video@1": runner.test_write_video,

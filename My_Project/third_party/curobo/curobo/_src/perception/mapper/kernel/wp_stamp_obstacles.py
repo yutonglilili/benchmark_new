@@ -23,6 +23,7 @@ here:
 from __future__ import annotations
 
 from importlib import import_module
+import inspect
 from typing import TYPE_CHECKING, Tuple, Union
 
 import torch
@@ -31,7 +32,7 @@ import warp as wp
 from curobo._src.curobolib.cuda_ops.tensor_checks import check_int32_tensors
 from curobo._src.geom.data.registry import OBSTACLE_SDF_MODULES
 from curobo._src.types.pose import Pose
-from curobo._src.util.warp import get_warp_device_stream, register_warp_func
+from curobo._src.util.warp import get_warp_device_stream
 
 # NOTE: ``BlockSparseKernels`` is NOT imported at module scope here.
 # ``kernel/__init__.py`` imports the builder, which transitively imports
@@ -68,15 +69,37 @@ is_obs_enabled = None
 load_obstacle_transform = None
 compute_local_sdf = None
 
+
 for _module_path in OBSTACLE_SDF_MODULES:
     _data_module = import_module(_module_path)
     _obs_fn = getattr(_data_module, "is_obs_enabled")
     _transform_fn = getattr(_data_module, "load_obstacle_transform")
     _sdf_fn = getattr(_data_module, "compute_local_sdf")
 
-    is_obs_enabled = register_warp_func(_obs_fn, module=__name__)
-    load_obstacle_transform = register_warp_func(_transform_fn, module=__name__)
-    compute_local_sdf = register_warp_func(_sdf_fn, module=__name__)
+    if "module" in inspect.signature(wp.func).parameters:
+        is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled", module=__name__)
+        load_obstacle_transform = wp.func(
+            _transform_fn, name="load_obstacle_transform", module=__name__
+        )
+        compute_local_sdf = wp.func(
+            _sdf_fn, name="compute_local_sdf", module=__name__
+        )
+    else:
+        _source_functions = (_obs_fn, _transform_fn, _sdf_fn)
+        _source_modules = tuple(fn.__module__ for fn in _source_functions)
+        try:
+            for _source_function in _source_functions:
+                _source_function.__module__ = __name__
+            is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled")
+            load_obstacle_transform = wp.func(
+                _transform_fn, name="load_obstacle_transform"
+            )
+            compute_local_sdf = wp.func(_sdf_fn, name="compute_local_sdf")
+        finally:
+            for _source_function, _source_module in zip(
+                _source_functions, _source_modules
+            ):
+                _source_function.__module__ = _source_module
 
 del _module_path, _data_module, _obs_fn, _transform_fn, _sdf_fn
 

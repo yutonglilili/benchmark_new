@@ -37,12 +37,11 @@ Kernels:
 # - By keeping variables named "is_obs_enabled" and "compute_sdf_with_grad" in scope,
 #   subsequent wp.func calls detect the existing Function and add overloads
 from importlib import import_module
+import inspect
 from typing import Any
 
 # Third Party
 import warp as wp
-
-from curobo._src.util.warp import register_warp_func
 
 from curobo._src.geom.collision.wp_collision_common import (
     accumulate_collision,
@@ -66,15 +65,142 @@ for _module_path in OBSTACLE_SDF_MODULES:
     _sdf_fn = getattr(_data_module, "compute_local_sdf_with_grad")
 
     # Register with wp.func - adds overloads on subsequent iterations
-    is_obs_enabled = register_warp_func(_obs_fn, module=__name__)
-    load_obstacle_transform = register_warp_func(_transform_fn, module=__name__)
-    compute_local_sdf = register_warp_func(_sdf_only_fn, module=__name__)
-    compute_local_sdf_with_grad = register_warp_func(_sdf_fn, module=__name__)
+    if "module" in inspect.signature(wp.func).parameters:
+        is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled", module=__name__)
+        load_obstacle_transform = wp.func(
+            _transform_fn, name="load_obstacle_transform", module=__name__
+        )
+        compute_local_sdf = wp.func(
+            _sdf_only_fn, name="compute_local_sdf", module=__name__
+        )
+        compute_local_sdf_with_grad = wp.func(
+            _sdf_fn, name="compute_local_sdf_with_grad", module=__name__
+        )
+    else:
+        _source_functions = (_obs_fn, _transform_fn, _sdf_only_fn, _sdf_fn)
+        _source_modules = tuple(fn.__module__ for fn in _source_functions)
+        try:
+            for _source_function in _source_functions:
+                _source_function.__module__ = __name__
+            is_obs_enabled = wp.func(_obs_fn, name="is_obs_enabled")
+            load_obstacle_transform = wp.func(
+                _transform_fn, name="load_obstacle_transform"
+            )
+            compute_local_sdf = wp.func(_sdf_only_fn, name="compute_local_sdf")
+            compute_local_sdf_with_grad = wp.func(
+                _sdf_fn, name="compute_local_sdf_with_grad"
+            )
+        finally:
+            for _source_function, _source_module in zip(
+                _source_functions, _source_modules
+            ):
+                _source_function.__module__ = _source_module
 
 del _module_path, _data_module, _obs_fn, _transform_fn, _sdf_fn
 
 
 SWEEP_STEPS = wp.constant(3)
+OBSTACLE_WORKERS_PER_SPHERE = wp.constant(128)
+
+
+@wp.func
+def _swept_obstacle_contribution(
+    obs_set: Any,
+    spheres: wp.array(dtype=wp.vec4),
+    sph_flat_idx: wp.int32,
+    obs_local_idx: wp.int32,
+    env_idx: wp.int32,
+    h_idx: wp.int32,
+    horizon: wp.int32,
+    num_spheres: wp.int32,
+    radius_adjusted: wp.float32,
+    eta: wp.float32,
+) -> wp.vec4:
+    result = wp.vec4(0.0, 0.0, 0.0, 0.0)
+    if not is_obs_enabled(obs_set, env_idx, obs_local_idx):
+        return result
+
+    query = spheres[sph_flat_idx]
+    current = wp.vec3(query[0], query[1], query[2])
+    inv_t = load_obstacle_transform(obs_set, env_idx, obs_local_idx)
+    local_current = wp.transform_point(inv_t, current)
+    cost_sum = wp.float32(0.0)
+    grad_sum_local = wp.vec3(0.0, 0.0, 0.0)
+
+    sdf_result = compute_local_sdf_with_grad(
+        obs_set, env_idx, obs_local_idx, local_current, radius_adjusted
+    )
+    penetration = -sdf_result[0] + radius_adjusted
+    if penetration > 0.0:
+        activation_result = apply_collision_activation(penetration, eta)
+        cost_sum += activation_result[0]
+        grad_sum_local += activation_result[1] * wp.vec3(
+            sdf_result[1], sdf_result[2], sdf_result[3]
+        )
+
+    if h_idx > 0 and SWEEP_STEPS > 0:
+        prev_sphere = spheres[sph_flat_idx - num_spheres]
+        local_prev = wp.transform_point(
+            inv_t, wp.vec3(prev_sphere[0], prev_sphere[1], prev_sphere[2])
+        )
+        half_dist = wp.length(local_prev - local_current) * 0.5
+        inv_half_dist = 1.0 / wp.max(half_dist, 0.001)
+        jump = wp.float32(0.0)
+        for _ in range(SWEEP_STEPS):
+            if jump >= half_dist:
+                break
+            t = 1.0 - 0.5 * jump * inv_half_dist
+            local_pt = t * local_current + (1.0 - t) * local_prev
+            sdf_result = compute_local_sdf_with_grad(
+                obs_set, env_idx, obs_local_idx, local_pt, radius_adjusted
+            )
+            penetration = -sdf_result[0] + radius_adjusted
+            if penetration > 0.0:
+                activation_result = apply_collision_activation(penetration, eta)
+                cost_sum += activation_result[0]
+                grad_sum_local += activation_result[1] * wp.vec3(
+                    sdf_result[1], sdf_result[2], sdf_result[3]
+                )
+                jump += penetration
+            elif -penetration >= 1000.0:
+                jump += radius_adjusted
+            else:
+                jump += wp.max(-penetration, radius_adjusted)
+
+    if h_idx < horizon - 1 and SWEEP_STEPS > 0:
+        next_sphere = spheres[sph_flat_idx + num_spheres]
+        local_next = wp.transform_point(
+            inv_t, wp.vec3(next_sphere[0], next_sphere[1], next_sphere[2])
+        )
+        half_dist = wp.length(local_next - local_current) * 0.5
+        inv_half_dist = 1.0 / wp.max(half_dist, 0.001)
+        jump = wp.float32(0.0)
+        for _ in range(SWEEP_STEPS):
+            if jump >= half_dist:
+                break
+            t = 1.0 - 0.5 * jump * inv_half_dist
+            local_pt = t * local_current + (1.0 - t) * local_next
+            sdf_result = compute_local_sdf_with_grad(
+                obs_set, env_idx, obs_local_idx, local_pt, radius_adjusted
+            )
+            penetration = -sdf_result[0] + radius_adjusted
+            if penetration > 0.0:
+                activation_result = apply_collision_activation(penetration, eta)
+                cost_sum += activation_result[0]
+                grad_sum_local += activation_result[1] * wp.vec3(
+                    sdf_result[1], sdf_result[2], sdf_result[3]
+                )
+                jump += penetration
+            elif -penetration >= 1000.0:
+                jump += radius_adjusted
+            else:
+                jump += wp.max(-penetration, radius_adjusted)
+
+    if cost_sum > 0.0:
+        fwd_t = wp.transform_inverse(inv_t)
+        grad_world = wp.transform_vector(fwd_t, grad_sum_local)
+        result = wp.vec4(cost_sum, grad_world[0], grad_world[1], grad_world[2])
+    return result
 
 
 # =============================================================================
@@ -126,10 +252,8 @@ def swept_sphere_obstacle_collision_kernel(
     """
     tid = wp.tid()
 
-    # 2D decode: (sphere, obstacle)
-    sph_flat_idx = tid / max_n_obs
-    obs_local_idx = tid - sph_flat_idx * max_n_obs
-
+    sph_flat_idx = tid / OBSTACLE_WORKERS_PER_SPHERE
+    obstacle_worker_idx = tid - sph_flat_idx * OBSTACLE_WORKERS_PER_SPHERE
     total_spheres = batch_size * horizon * num_spheres
     if sph_flat_idx >= total_spheres:
         return
@@ -146,14 +270,6 @@ def swept_sphere_obstacle_collision_kernel(
         env_idx = env_query_idx[b_idx]
 
 
-    # Check if obstacle exists and is enabled
-    if not is_obs_enabled(obs_set, env_idx, obs_local_idx):
-        return
-
-    # Copy struct from param space to local stack to prevent nvcc
-    # from generating cvta.to.local on the param pointer
-    obs = obs_set
-
     # Load parameters
     eta = activation_distance[0]
     w = weight[0]
@@ -164,99 +280,32 @@ def swept_sphere_obstacle_collision_kernel(
         return
     radius_adjusted = query.radius_adjusted
 
-    # Load obstacle transform ONCE for all sweep queries
-    inv_t = load_obstacle_transform(obs, env_idx, obs_local_idx)
-
-    # Accumulators in local frame (apply weight and transform at end)
+    # Match Cap-X CuRobo: one thread per query sphere loops over obstacles.
     cost_sum = wp.float32(0.0)
-    grad_sum_local = wp.vec3(0.0, 0.0, 0.0)
-
-    # Transform current sphere center to local frame.
-    # After this, query.center is no longer needed - sweep distances
-    # are computed in local frame (rigid transforms preserve distances).
-    local_current = wp.transform_point(inv_t, query.center)
-
-    # Process current timestep
-    sdf_result = compute_local_sdf_with_grad(
-        obs, env_idx, obs_local_idx, local_current, radius_adjusted
-    )
-    penetration = -sdf_result[0] + radius_adjusted
-
-    if penetration > 0.0:
-        activation_result = apply_collision_activation(penetration, eta)
-        cost_sum += activation_result[0]
-        grad_sum_local += activation_result[1] * wp.vec3(sdf_result[1], sdf_result[2], sdf_result[3])
-
-    # Sweep toward h-1 (previous timestep)
-    # Interpolation and distance are computed in local frame to:
-    # 1. Avoid per-step quaternion rotations (lerp in local space)
-    # 2. Free query.center registers (rigid transforms preserve distances)
-    if h_idx > 0 and SWEEP_STEPS > 0:
-        prev_sphere = spheres[sph_flat_idx - num_spheres]
-        local_prev = wp.transform_point(
-            inv_t, wp.vec3(prev_sphere[0], prev_sphere[1], prev_sphere[2])
+    grad_sum_world = wp.vec3(0.0, 0.0, 0.0)
+    # Iterate only active obstacles, as Cap-X's n_env_mesh loop does.  The
+    # fixed cache capacity is still retained as the flat-array stride.
+    obs_local_idx = obstacle_worker_idx
+    while obs_local_idx < obs_set.n_per_env[env_idx]:
+        contribution = _swept_obstacle_contribution(
+            obs_set,
+            spheres,
+            sph_flat_idx,
+            obs_local_idx,
+            env_idx,
+            h_idx,
+            horizon,
+            num_spheres,
+            radius_adjusted,
+            eta,
         )
-        half_dist = wp.length(local_prev - local_current) * 0.5
-        inv_half_dist = 1.0 / wp.max(half_dist, 0.001)
-        jump = wp.float32(0.0)
-        for _ in range(SWEEP_STEPS):
-            if jump >= half_dist:
-                break
-            t = 1.0 - 0.5 * jump * inv_half_dist
-            local_pt = t * local_current + (1.0 - t) * local_prev
-
-            # Use one SDF overload in the sweep loops to avoid invalid Warp
-            # codegen for VoxelDataWarp when both overloads are mixed here.
-            sdf_result = compute_local_sdf_with_grad(
-                obs, env_idx, obs_local_idx, local_pt, radius_adjusted
-            )
-            penetration = -sdf_result[0] + radius_adjusted
-
-            if penetration > 0.0:
-                activation_result = apply_collision_activation(penetration, eta)
-                cost_sum += activation_result[0]
-                grad_sum_local += activation_result[1] * wp.vec3(sdf_result[1], sdf_result[2], sdf_result[3])
-                jump += penetration
-            else:
-                if -penetration >= 1000.0:
-                    jump += radius_adjusted
-                else:
-                    jump += wp.max(-penetration, radius_adjusted)
-
-    # Sweep toward h+1 (next timestep)
-    if h_idx < horizon - 1 and SWEEP_STEPS > 0:
-        next_sphere = spheres[sph_flat_idx + num_spheres]
-        local_next = wp.transform_point(
-            inv_t, wp.vec3(next_sphere[0], next_sphere[1], next_sphere[2])
+        cost_sum += contribution[0]
+        grad_sum_world += wp.vec3(
+            contribution[1], contribution[2], contribution[3]
         )
-        half_dist = wp.length(local_next - local_current) * 0.5
-        inv_half_dist = 1.0 / wp.max(half_dist, 0.001)
-        jump = wp.float32(0.0)
-        for _ in range(SWEEP_STEPS):
-            if jump >= half_dist:
-                break
-            t = 1.0 - 0.5 * jump * inv_half_dist
-            local_pt = t * local_current + (1.0 - t) * local_next
+        obs_local_idx += OBSTACLE_WORKERS_PER_SPHERE
 
-            # See previous sweep loop for why this uses the with-grad overload.
-            sdf_result = compute_local_sdf_with_grad(
-                obs, env_idx, obs_local_idx, local_pt, radius_adjusted
-            )
-            penetration = -sdf_result[0] + radius_adjusted
-
-            if penetration > 0.0:
-                activation_result = apply_collision_activation(penetration, eta)
-                cost_sum += activation_result[0]
-                grad_sum_local += activation_result[1] * wp.vec3(sdf_result[1], sdf_result[2], sdf_result[3])
-                jump += penetration
-            else:
-                if -penetration >= 1000.0:
-                    jump += radius_adjusted
-                else:
-                    jump += wp.max(-penetration, radius_adjusted)
-
-    # Transform accumulated gradient to world frame ONCE and apply weight
     if cost_sum > 0.0:
-        fwd_t = wp.transform_inverse(inv_t)
-        grad_world = wp.transform_vector(fwd_t, grad_sum_local)
-        accumulate_collision(sph_flat_idx, w * cost_sum, w * grad_world, distance, gradient)
+        accumulate_collision(
+            sph_flat_idx, w * cost_sum, w * grad_sum_world, distance, gradient
+        )

@@ -11,6 +11,7 @@ CAPX_LIFT2_PROFILE = AgentToolProfile(
             "lift2.segment_sam3_text_prompt@1",
             "lift2.segment_sam3_point_prompt@1",
             "lift2.point_prompt_molmo@1",
+            "lift2.navigate_to_pose@1",
             "lift2.get_navigation_pose@1",
             "lift2.get_sam3_mask@1",
             "lift2.get_object_pose@1",

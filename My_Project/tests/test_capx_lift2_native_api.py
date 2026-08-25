@@ -61,7 +61,7 @@ def test_native_api_surface_has_no_franka_torso_or_joint4_compatibility():
 
     assert "solve_ik" in names
     assert "move_to_joint_positions" in names
-    assert "navigate_to_pose" not in names
+    assert "navigate_to_pose" in names
     assert "get_sam3_mask" in names
     assert "move_lift" in names
     assert "plan_grasp" not in names
@@ -953,6 +953,12 @@ def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
             navigate_to_pose=navigate,
         )
     )
+    api.runtime.set_navigation_planner(
+        SimpleNamespace(
+            plan_and_execute=navigate,
+            last_plan_diagnostics={"outcome": "test_navigation"},
+        )
+    )
     api.get_robot_position = lambda: (
         np.array([1.0, 2.0, 0.0]),
         np.array([0.0, 0.0, 0.0, 1.0]),
@@ -968,6 +974,76 @@ def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
 
     assert api.find_object_base_rotate("apple")
     assert goals == [(1.0, 2.0, 0.2), (1.0, 2.0, 0.7)]
+
+
+def test_navigate_to_pose_uses_r1pro_five_waypoint_fallback():
+    goals = []
+    api = _api_without_service_clients(
+        SimpleNamespace(
+            navigate_to_pose=lambda goal: goals.append(goal) or len(goals) == 3,
+        )
+    )
+    api.runtime.set_navigation_planner(
+        SimpleNamespace(
+            plan_and_execute=lambda goal: goals.append(goal) or len(goals) == 3,
+            last_plan_diagnostics={"outcome": "test_navigation"},
+        )
+    )
+    api.get_robot_position = lambda: (
+        np.array([1.0, 2.0, 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(0.4),
+    )
+
+    assert api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+    np.testing.assert_allclose(
+        goals,
+        np.linspace(np.array([5.0, 6.0, 1.2]), (1.0, 2.0, 0.4), 5)[:3],
+    )
+
+
+def test_navigation_fallback_true_does_not_report_original_goal_reached():
+    state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+
+    def navigate(candidate):
+        state[:] = np.asarray(candidate, dtype=np.float64)
+        return True
+
+    api = _api_without_service_clients(SimpleNamespace())
+    api.runtime.set_navigation_planner(
+        SimpleNamespace(
+            plan_and_execute=navigate,
+            last_plan_diagnostics={"outcome": "candidate_reached"},
+        )
+    )
+    api.get_robot_position = lambda: (
+        np.array([state[0], state[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(state[2]),
+    )
+
+    # Force the public Cap-X wrapper to accept its second, fallback candidate.
+    calls = {"count": 0}
+
+    def fallback(candidate):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return False
+        state[:] = np.asarray(candidate, dtype=np.float64)
+        return True
+
+    api.runtime.set_navigation_planner(
+        SimpleNamespace(
+            plan_and_execute=fallback,
+            last_plan_diagnostics={"outcome": "candidate_reached"},
+        )
+    )
+    assert api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+
+    event = api.diagnostic_events_since(0)[-1]
+    assert event["phase"] == "navigation_candidate_result"
+    assert event["capx_candidate_return"] is True
+    assert event["requested_goal_reached"] is False
 
 
 def test_move_lift_is_only_platform_api_and_forwards_real_bridge():
