@@ -30,6 +30,12 @@ logger = logging.getLogger("robolab.tools")
 def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
     if result is False:
         return "returned_false", "TOOL_RETURNED_FALSE"
+    if (
+        tool_id.endswith("navigate_to_pose@1")
+        and isinstance(result, Mapping)
+        and result.get("success") is False
+    ):
+        return "returned_false", "TOOL_RETURNED_FALSE"
     if tool_id.endswith(("segment_sam3_text_prompt@1", "segment_sam3_point_prompt@1")):
         if not result:
             return "perception_failed", "PERCEPTION_NO_DETECTION"

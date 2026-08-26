@@ -100,17 +100,32 @@ class Lift2RuntimeFacade:
     def move_lift(self, target_position: float, **kwargs) -> bool:
         return bool(self.__backend.move_lift(target_position, **kwargs))
 
-    def navigate_to_pose(self, pose_xyyaw_world) -> bool:
-        if self.__navigation_planner is None:
-            raise RuntimeError("CuRobo BASE planner is unavailable")
-        return bool(self.__navigation_planner.plan_and_execute(pose_xyyaw_world))
+    def navigate_to_pose(
+        self,
+        pose_xyyaw_world,
+        *,
+        candidate_index: int | None = None,
+        requested_goal_pose=None,
+        candidate_waypoints=None,
+    ):
+        """Plan and execute one agent-tool candidate with independent A*."""
+
+        return self.__backend.navigate_to_pose(
+            pose_xyyaw_world,
+            candidate_index=candidate_index,
+            requested_goal_pose=requested_goal_pose,
+            candidate_waypoints=candidate_waypoints,
+        )
 
     def set_navigation_planner(self, planner: Any) -> None:
-        """Bind the task-scoped CuRobo BASE planner used by public tools."""
+        """Retain the task-scoped CuRobo BASE planner for non-A* callers."""
 
         self.__navigation_planner = planner
 
     def get_navigation_plan_diagnostics(self):
+        diagnostics = getattr(self.__backend, "get_navigation_plan_diagnostics", None)
+        if diagnostics is not None:
+            return diagnostics()
         if self.__navigation_planner is None:
             return None
         return getattr(self.__navigation_planner, "last_plan_diagnostics", None)
@@ -143,6 +158,12 @@ class Lift2RuntimeFacade:
 
     def get_video_frames(self, *, clear: bool = False):
         return self.__backend.get_video_frames_by_camera(clear=clear)
+
+    def start_head_camera_video_capture(self) -> int:
+        return int(self.__backend.start_head_camera_video_capture())
+
+    def finish_head_camera_video_capture(self, token: int, output_path):
+        return self.__backend.finish_head_camera_video_capture(token, output_path)
 
     def current_collision_state(self) -> dict[str, Any]:
         """Return planner-relevant state without exposing the backend object."""

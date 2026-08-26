@@ -494,7 +494,9 @@ def test_bridge_waypoint_navigation_reaches_goal_with_bounded_commands():
 
     bridge._step_once = step_once
 
-    assert bridge.navigate_to_pose((0.30, 0.10, 0.40), max_steps=200)
+    assert bridge._track_base_pose_waypoint(
+        (0.30, 0.10, 0.40), max_steps=200
+    )
     assert np.linalg.norm(state[:2] - np.array([0.30, 0.10])) < 0.03
     yaw_error = np.arctan2(np.sin(0.40 - state[2]), np.cos(0.40 - state[2]))
     assert abs(yaw_error) < 0.04
@@ -1001,24 +1003,34 @@ def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
 
 def test_navigate_to_pose_uses_r1pro_five_waypoint_fallback():
     goals = []
+    state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+
+    def navigate(goal, **kwargs):
+        goals.append(np.asarray(goal, dtype=np.float64))
+        reached = len(goals) == 3
+        if reached:
+            state[:] = np.asarray(goal, dtype=np.float64)
+        return {
+            "planned": reached,
+            "executed": reached,
+            "reached": reached,
+            "failure_reason": None if reached else "no_path",
+            "candidate_index": kwargs["candidate_index"],
+        }
+
     api = _api_without_service_clients(
-        SimpleNamespace(
-            navigate_to_pose=lambda goal: goals.append(goal) or len(goals) == 3,
-        )
-    )
-    api.runtime.set_navigation_planner(
-        SimpleNamespace(
-            plan_and_execute=lambda goal: goals.append(goal) or len(goals) == 3,
-            last_plan_diagnostics={"outcome": "test_navigation"},
-        )
+        SimpleNamespace(navigate_to_pose=navigate)
     )
     api.get_robot_position = lambda: (
-        np.array([1.0, 2.0, 0.0]),
+        np.array([state[0], state[1], 0.0]),
         np.array([0.0, 0.0, 0.0, 1.0]),
-        np.asarray(0.4),
+        np.asarray(state[2]),
     )
 
-    assert api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+    result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+    assert result["success"]
+    assert result["candidate_index"] == 2
+    assert result["candidate_number"] == 3
     np.testing.assert_allclose(
         goals,
         np.linspace(np.array([5.0, 6.0, 1.2]), (1.0, 2.0, 0.4), 5)[:3],
@@ -1028,16 +1040,23 @@ def test_navigate_to_pose_uses_r1pro_five_waypoint_fallback():
 def test_navigation_fallback_true_does_not_report_original_goal_reached():
     state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
 
-    def navigate(candidate):
-        state[:] = np.asarray(candidate, dtype=np.float64)
-        return True
+    calls = {"count": 0}
 
-    api = _api_without_service_clients(SimpleNamespace())
-    api.runtime.set_navigation_planner(
-        SimpleNamespace(
-            plan_and_execute=navigate,
-            last_plan_diagnostics={"outcome": "candidate_reached"},
-        )
+    def navigate(candidate, **kwargs):
+        calls["count"] += 1
+        reached = calls["count"] == 2
+        if reached:
+            state[:] = np.asarray(candidate, dtype=np.float64)
+        return {
+            "planned": reached,
+            "executed": reached,
+            "reached": reached,
+            "failure_reason": None if reached else "no_path",
+            "candidate_index": kwargs["candidate_index"],
+        }
+
+    api = _api_without_service_clients(
+        SimpleNamespace(navigate_to_pose=navigate)
     )
     api.get_robot_position = lambda: (
         np.array([state[0], state[1], 0.0]),
@@ -1045,28 +1064,80 @@ def test_navigation_fallback_true_does_not_report_original_goal_reached():
         np.asarray(state[2]),
     )
 
-    # Force the public Cap-X wrapper to accept its second, fallback candidate.
-    calls = {"count": 0}
-
-    def fallback(candidate):
-        calls["count"] += 1
-        if calls["count"] == 1:
-            return False
-        state[:] = np.asarray(candidate, dtype=np.float64)
-        return True
-
-    api.runtime.set_navigation_planner(
-        SimpleNamespace(
-            plan_and_execute=fallback,
-            last_plan_diagnostics={"outcome": "candidate_reached"},
-        )
-    )
-    assert api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+    result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+    assert result["success"]
+    assert result["candidate_index"] == 1
+    assert not result["requested_goal_reached"]
 
     event = api.diagnostic_events_since(0)[-1]
     assert event["phase"] == "navigation_candidate_result"
-    assert event["capx_candidate_return"] is True
+    assert event["candidate_goal_reached"] is True
     assert event["requested_goal_reached"] is False
+
+
+def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
+    state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+    captures = []
+
+    def navigate(candidate, **kwargs):
+        state[:] = np.asarray(candidate, dtype=np.float64)
+        return {
+            "planned": True,
+            "executed": True,
+            "reached": True,
+            "failure_reason": None,
+            "candidate_index": kwargs["candidate_index"],
+        }
+
+    backend = SimpleNamespace(
+        navigate_to_pose=navigate,
+        viser_debug=True,
+        output_dir=tmp_path,
+        start_head_camera_video_capture=lambda: captures.append("start") or 7,
+        finish_head_camera_video_capture=lambda token, path: {
+            "path": str(path),
+            "frame_count": 12,
+            "fps": 15,
+            "token": token,
+        },
+    )
+    api = _api_without_service_clients(backend)
+    api.get_robot_position = lambda: (
+        np.array([state[0], state[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(state[2]),
+    )
+
+    result = api.navigate_to_pose(np.array([1.3, 2.0, 0.4]))
+
+    assert captures == ["start"]
+    assert result["success"]
+    assert result["debug_head_camera_video"]["token"] == 7
+    assert result["debug_head_camera_video"]["frame_count"] == 12
+    assert result["debug_head_camera_video"]["path"].endswith(
+        "navigation_debug/navigate_to_pose_head_camera.mp4"
+    )
+
+
+def test_independent_head_video_capture_tokens_receive_the_same_frames():
+    runtime = object.__new__(RoboLabLift2Env)
+    runtime._head_video_capture_index = 0
+    runtime._head_video_captures = {}
+    frame = np.full((2, 3, 3), 17, dtype=np.uint8)
+    runtime._camera_observation = lambda name: {"images": {"rgb": frame}}
+
+    first = runtime.start_head_camera_video_capture()
+    second = runtime.start_head_camera_video_capture()
+    frame[:] = 23
+    runtime._record_head_video_frame()
+
+    assert first != second
+    assert len(runtime._head_video_captures[first]) == 2
+    assert len(runtime._head_video_captures[second]) == 2
+    assert np.all(runtime._head_video_captures[first][0] == 17)
+    assert np.all(runtime._head_video_captures[first][1] == 23)
+    assert np.all(runtime._head_video_captures[second][0] == 17)
+    assert np.all(runtime._head_video_captures[second][1] == 23)
 
 
 def test_move_lift_is_only_platform_api_and_forwards_real_bridge():

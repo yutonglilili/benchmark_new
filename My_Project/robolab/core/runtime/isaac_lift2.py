@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import json
+import math
 import os
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
+import imageio.v2 as imageio
+from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
 from robolab.core.motion.frames import (
@@ -177,6 +181,10 @@ class IsaacLift2Runtime:
         self._grasp_debug_index = 0
         self._sam3_debug_index = 0
         self._molmo_debug_index = 0
+        self._agent_navigation_grid = None
+        self._agent_navigation_records = None
+        self._agent_navigation_map_error: str | None = None
+        self._last_navigation_plan_diagnostics: dict[str, Any] | None = None
         env_limit = int(getattr(env, "max_episode_length", 999999))
         self.max_steps = int(max_steps) if max_steps is not None else env_limit
 
@@ -192,6 +200,8 @@ class IsaacLift2Runtime:
         # while the write_video tool consumes all four named buffers.
         self._frame_buffer = self._video_frame_buffers["rgb"]
         self._wrist_frame_buffer = self._video_frame_buffers["left_wrist"]
+        self._head_video_capture_index = 0
+        self._head_video_captures: dict[int, list[np.ndarray]] = {}
         self._gripper_closed_command = {0: False, 1: False}
         self._object_in_hand = {0: None, 1: None}
         self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs"))
@@ -749,6 +759,11 @@ class IsaacLift2Runtime:
         self._last_terminated = False
         self._last_truncated = False
         self._sim_step_count = 0
+        self._agent_navigation_grid = None
+        self._agent_navigation_records = None
+        self._agent_navigation_map_error = None
+        self._last_navigation_plan_diagnostics = None
+        self._head_video_captures.clear()
         self._action = self._make_hold_action()
         self._warm_up_cameras()
         # The configured reset target is only an initial command.  Once the
@@ -776,6 +791,8 @@ class IsaacLift2Runtime:
             self._termination_callback()
         if self._record_frames:
             self._record_frame()
+        if self._head_video_captures:
+            self._record_head_video_frame()
 
     def get_joint_control_snapshot(self) -> dict[str, object]:
         """Return joint-control state for diagnostics without changing simulation state.
@@ -1250,7 +1267,433 @@ class IsaacLift2Runtime:
                 break
         return abs(float(self.get_joint_positions()[3]) - target) <= tolerance
 
+    def _agent_navigation_map(self):
+        """Build the agent-tool map once per reset and cache the result."""
+
+        if self._agent_navigation_grid is not None:
+            return self._agent_navigation_grid, self._agent_navigation_records, True
+        if self._agent_navigation_map_error is not None:
+            raise RuntimeError(self._agent_navigation_map_error)
+
+        from robolab.core.navigation.agent_tool.runtime_map import (
+            RuntimeNavigationMapConfig,
+            build_runtime_navigation_map,
+        )
+
+        try:
+            grid, records = build_runtime_navigation_map(
+                self.env,
+                env_id=0,
+                config=RuntimeNavigationMapConfig(
+                    resolution=0.05,
+                    robot_footprint_radius=0.20,
+                    safety_margin=0.02,
+                ),
+                scene=str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
+            )
+        except Exception as exc:
+            self._agent_navigation_map_error = (
+                f"{type(exc).__name__}: {exc}"
+            )
+            raise
+        self._agent_navigation_grid = grid
+        self._agent_navigation_records = records
+        return grid, records, False
+
+    def _agent_navigation_origin(self) -> np.ndarray:
+        origin = self.env.scene.env_origins[0]
+        return _to_numpy(origin).astype(np.float64, copy=False)[:2]
+
+    @staticmethod
+    def _navigation_angle_error(target: float, current: float) -> float:
+        return float(math.atan2(math.sin(target - current), math.cos(target - current)))
+
+    @staticmethod
+    def _write_navigation_json(path: Path, payload: dict[str, Any]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    @staticmethod
+    def _navigation_planning_failure_reason(error: Exception) -> str:
+        message = str(error)
+        if "No free start cell" in message or "Start cell is not free" in message:
+            return "start_not_free"
+        if "No free goal cell" in message or "Goal cell is not free" in message:
+            return "goal_not_free"
+        if "No path found" in message:
+            return "no_path"
+        return "planning_error"
+
+    def _render_agent_navigation_trace(
+        self,
+        grid,
+        path: Path,
+        trace_xy: list[tuple[float, float]],
+        planned,
+    ) -> None:
+        image = np.full((grid.height, grid.width, 3), 255, dtype=np.uint8)
+        if grid.inflated is not None:
+            image[grid.inflated] = (185, 185, 185)
+        image[grid.occupied] = (20, 20, 20)
+        if grid.ignored is not None:
+            image[grid.ignored & ~grid.occupied] = (220, 190, 120)
+        image = np.flipud(image)
+        scale = max(1, int(math.floor(2200 / max(grid.width, grid.height))))
+        pil = Image.fromarray(image, mode="RGB")
+        if scale > 1:
+            pil = pil.resize(
+                (grid.width * scale, grid.height * scale),
+                resample=Image.Resampling.NEAREST,
+            )
+        draw = ImageDraw.Draw(pil)
+
+        def point(xy):
+            row, col = grid.world_to_grid(xy, clamp=True)
+            return (col + 0.5) * scale, (grid.height - row - 0.5) * scale
+
+        planned_points = [point(xy) for xy in planned.waypoints_xy]
+        if len(planned_points) >= 2:
+            draw.line(planned_points, fill=(35, 90, 220), width=max(2, scale * 2))
+        executed_points = [point(xy) for xy in trace_xy]
+        if len(executed_points) >= 2:
+            draw.line(executed_points, fill=(20, 175, 90), width=max(2, scale * 2))
+        if executed_points:
+            radius = max(4, scale * 2)
+            x, y = executed_points[-1]
+            draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(220, 40, 40))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pil.save(path)
+
     def navigate_to_pose(
+        self,
+        pose_xyyaw_world: tuple[float, float, float],
+        *,
+        candidate_index: int | None = None,
+        requested_goal_pose=None,
+        candidate_waypoints=None,
+    ) -> dict[str, Any]:
+        """Plan and execute one exact candidate using agent-tool-owned A*."""
+
+        from robolab.core.navigation.agent_tool.controller import (
+            WaypointFollowerConfig,
+            WaypointFollowerState,
+            compute_waypoint_command,
+            estimate_navigation_steps,
+        )
+        from robolab.core.navigation.agent_tool.planner import (
+            PathPlanningConfig,
+            plan_grid_path,
+            render_path_debug,
+        )
+
+        goal_world = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
+        if not np.all(np.isfinite(goal_world)):
+            raise ValueError("Navigation goal must contain finite world x, y and yaw")
+        requested_goal = (
+            goal_world.copy()
+            if requested_goal_pose is None
+            else np.asarray(requested_goal_pose, dtype=np.float64).reshape(3)
+        )
+        candidate_id = 0 if candidate_index is None else int(candidate_index)
+        debug_enabled = bool(self.viser_debug)
+        debug_dir = Path(self.output_dir) / "navigation_debug"
+        stem = f"candidate_{candidate_id:02d}"
+        started = time.perf_counter()
+        diagnostics: dict[str, Any] = {
+            "candidate_index": candidate_id,
+            "candidate_number": candidate_id + 1,
+            "candidate_goal_pose": goal_world.tolist(),
+            "requested_goal_pose": requested_goal.tolist(),
+            "planned": False,
+            "executed": False,
+            "reached": False,
+            "failure_reason": None,
+        }
+        self._last_navigation_plan_diagnostics = diagnostics
+
+        try:
+            grid, _, map_cache_hit = self._agent_navigation_map()
+        except Exception as exc:
+            diagnostics.update(
+                failure_reason="map_build_failed",
+                error=f"{type(exc).__name__}: {exc}",
+                planning_time_s=time.perf_counter() - started,
+            )
+            if debug_enabled:
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
+
+        origin_xy = self._agent_navigation_origin()
+        start_position_world, _, start_yaw = self.get_base_pose_world()
+        start_xy = tuple((start_position_world[:2] - origin_xy).tolist())
+        goal_xy = tuple((goal_world[:2] - origin_xy).tolist())
+        config = PathPlanningConfig(
+            allow_diagonal=True,
+            prevent_corner_cutting=True,
+            snap_start_goal=True,
+            max_snap_distance=1.0,
+            simplify=True,
+            clearance_weight=2.0,
+            clearance_decay=0.20,
+        )
+        if debug_enabled and candidate_waypoints is not None:
+            overlay_points = [
+                {
+                    "xy": (np.asarray(candidate, dtype=np.float64)[:2] - origin_xy).tolist(),
+                    "label": f"candidate {index}",
+                    "color": (220, 40, 40) if index == 0 else (30, 90, 230),
+                }
+                for index, candidate in enumerate(candidate_waypoints)
+            ]
+            overlay_points.append(
+                {"xy": start_xy, "label": "start", "color": (20, 175, 90)}
+            )
+            grid.render_debug(debug_dir / "occupancy_map.png", overlay_points=overlay_points)
+
+        start_cell_requested = grid.world_to_grid(start_xy, clamp=False)
+        goal_cell_requested = grid.world_to_grid(goal_xy, clamp=False)
+        if not grid.in_bounds(start_cell_requested) or not grid.in_bounds(
+            goal_cell_requested
+        ):
+            diagnostics.update(
+                map_cache_hit=map_cache_hit,
+                start_cell=list(start_cell_requested),
+                goal_cell=list(goal_cell_requested),
+                failure_reason=(
+                    "start_out_of_map"
+                    if not grid.in_bounds(start_cell_requested)
+                    else "goal_out_of_map"
+                ),
+                planning_time_s=time.perf_counter() - started,
+            )
+            if debug_enabled:
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
+
+        try:
+            planned = plan_grid_path(
+                grid,
+                start_xy,
+                goal_xy,
+                config,
+                start_yaw=start_yaw,
+                goal_yaw=float(goal_world[2]),
+            )
+        except Exception as exc:
+            diagnostics.update(
+                map_cache_hit=map_cache_hit,
+                failure_reason=self._navigation_planning_failure_reason(exc),
+                error=f"{type(exc).__name__}: {exc}",
+                planning_time_s=time.perf_counter() - started,
+            )
+            if debug_enabled:
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
+
+        diagnostics.update(
+            planned=True,
+            map_cache_hit=map_cache_hit,
+            start_pose=[float(start_position_world[0]), float(start_position_world[1]), float(start_yaw)],
+            start_cell=list(planned.start_cell),
+            goal_cell=list(planned.goal_cell),
+            snapped_start=bool(planned.snapped_start),
+            snapped_goal=bool(planned.snapped_goal),
+            path_length=float(planned.length),
+            path_cost=float(planned.cost),
+            num_path_cells=len(planned.cells),
+            num_path_waypoints=len(planned.waypoints_xy),
+            planning_time_s=float(planned.planning_time_s),
+            path_cells=[list(cell) for cell in planned.cells],
+            path_xy=[list(xy) for xy in planned.path_xy],
+            path_waypoints_xy=[list(xy) for xy in planned.waypoints_xy],
+        )
+        if planned.snapped_goal:
+            diagnostics.update(
+                planned=False,
+                failure_reason="snapped_goal_not_exact",
+            )
+            if debug_enabled:
+                render_path_debug(
+                    grid,
+                    debug_dir / f"{stem}_plan.png",
+                    result=planned,
+                )
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
+
+        follower_config = WaypointFollowerConfig(
+            linear_speed=0.25,
+            angular_speed=0.5,
+            max_linear_acceleration=2.0,
+            max_angular_acceleration=3.0,
+            step_dt=self.get_sim_step_dt(),
+            waypoint_tolerance=0.12,
+            final_xy_tolerance=0.08,
+            final_yaw_tolerance=math.radians(8.0),
+            linear_gain=1.5,
+            angular_gain=2.0,
+            orient_to_path=True,
+        )
+        yaw_distance = abs(self._navigation_angle_error(float(goal_world[2]), start_yaw))
+        path_steps = estimate_navigation_steps(
+            path_length=planned.length,
+            linear_speed=follower_config.linear_speed,
+            step_dt=follower_config.step_dt,
+            safety_factor=2.5,
+            min_steps=60,
+        )
+        yaw_steps = int(
+            math.ceil(
+                yaw_distance
+                / (follower_config.angular_speed * follower_config.step_dt)
+                * 2.5
+            )
+        )
+        max_steps = max(60, path_steps + yaw_steps)
+        state = WaypointFollowerState()
+        base_slice = self._term_slice(self.schema.terms["base"], 3)
+        if self._action is None:
+            self._action = self._make_hold_action()
+        trace: list[dict[str, Any]] = []
+        trace_xy: list[tuple[float, float]] = []
+        diagnostics["executed"] = True
+        execution_started = time.perf_counter()
+        executed_steps = 0
+        execution_error: Exception | None = None
+        try:
+            for step_index in range(max_steps):
+                current_world, _, current_yaw = self.get_base_pose_world()
+                current_xy = tuple((current_world[:2] - origin_xy).tolist())
+                command = compute_waypoint_command(
+                    current_xy,
+                    current_yaw,
+                    planned.waypoints_xy,
+                    float(goal_world[2]),
+                    state,
+                    follower_config,
+                    arrive_hold_steps=5,
+                )
+                trace_xy.append(current_xy)
+                trace.append(
+                    {
+                        "step": step_index,
+                        "pose": [float(current_world[0]), float(current_world[1]), float(current_yaw)],
+                        "path_waypoint_index": int(command.waypoint_index),
+                        "command_xyyaw": list(command.xyyaw),
+                        "distance_to_candidate_goal": float(command.distance_to_goal),
+                        "yaw_error": command.yaw_error,
+                        "done": bool(command.done),
+                    }
+                )
+                if command.done:
+                    break
+                self._action[:, base_slice] = self._torch.as_tensor(
+                    command.xyyaw,
+                    dtype=self._torch.float32,
+                    device=self.env.device,
+                )
+                self._step_base_once()
+                executed_steps = step_index + 1
+                if self._last_terminated or self._last_truncated:
+                    break
+        except Exception as exc:
+            execution_error = exc
+        finally:
+            self._action[:, base_slice] = 0.0
+            if not self._last_terminated and not self._last_truncated:
+                try:
+                    self._step_base_once()
+                except Exception as exc:
+                    if execution_error is None:
+                        execution_error = exc
+
+        final_world, _, final_yaw = self.get_base_pose_world()
+        distance_to_goal = float(np.linalg.norm(final_world[:2] - goal_world[:2]))
+        yaw_error = abs(self._navigation_angle_error(float(goal_world[2]), final_yaw))
+        reached = bool(
+            distance_to_goal <= follower_config.final_xy_tolerance
+            and yaw_error <= follower_config.final_yaw_tolerance
+            and state.done
+            and not self._last_terminated
+            and not self._last_truncated
+        )
+        if execution_error is not None:
+            reached = False
+            failure_reason = "execution_error"
+            diagnostics["error"] = (
+                f"{type(execution_error).__name__}: {execution_error}"
+            )
+        elif reached:
+            failure_reason = None
+        elif self._last_terminated:
+            failure_reason = "environment_terminated"
+        elif self._last_truncated:
+            failure_reason = "environment_truncated"
+        else:
+            failure_reason = "execution_timeout"
+        diagnostics.update(
+            reached=reached,
+            failure_reason=failure_reason,
+            final_pose=[float(final_world[0]), float(final_world[1]), float(final_yaw)],
+            distance_to_candidate_goal=distance_to_goal,
+            candidate_yaw_error=yaw_error,
+            reached_path_waypoint_index=int(state.waypoint_index),
+            execution_steps=executed_steps,
+            max_steps=max_steps,
+            execution_time_s=time.perf_counter() - execution_started,
+        )
+        self._last_navigation_plan_diagnostics = diagnostics
+        if debug_enabled:
+            render_path_debug(
+                grid,
+                debug_dir / f"{stem}_plan.png",
+                result=planned,
+            )
+            self._render_agent_navigation_trace(
+                grid,
+                debug_dir / f"{stem}_execution_trace.png",
+                trace_xy,
+                planned,
+            )
+            self._write_navigation_json(
+                debug_dir / f"{stem}_plan.json",
+                {key: value for key, value in diagnostics.items() if key != "execution_trace"},
+            )
+            self._write_navigation_json(
+                debug_dir / f"{stem}_execution.json",
+                {
+                    "candidate_index": candidate_id,
+                    "follower_config": {
+                        "linear_speed": follower_config.linear_speed,
+                        "angular_speed": follower_config.angular_speed,
+                        "max_linear_acceleration": follower_config.max_linear_acceleration,
+                        "max_angular_acceleration": follower_config.max_angular_acceleration,
+                        "step_dt": follower_config.step_dt,
+                        "waypoint_tolerance": follower_config.waypoint_tolerance,
+                        "final_xy_tolerance": follower_config.final_xy_tolerance,
+                        "final_yaw_tolerance": follower_config.final_yaw_tolerance,
+                    },
+                    "trace": trace,
+                    "final": diagnostics,
+                },
+            )
+        return diagnostics
+
+    def get_navigation_plan_diagnostics(self):
+        return self._last_navigation_plan_diagnostics
+
+    def _track_base_pose_waypoint(
         self,
         pose_xyyaw_world: tuple[float, float, float],
         *,
@@ -1258,16 +1701,11 @@ class IsaacLift2Runtime:
         yaw_tolerance: float = 0.03,
         max_steps: int = 10,
     ) -> bool:
-        """Track one CuRobo waypoint with Cap-X's execution tolerances.
-
-        Global path generation belongs to ``Lift2BaseMotionPlanner``.  This
-        method is only the holonomic waypoint servo corresponding to Cap-X's
-        ``q_to_action`` execution loop; it never invents a straight-line path.
-        """
+        """Track one local base waypoint without invoking global planning."""
 
         goal = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
         if not np.all(np.isfinite(goal)):
-            raise ValueError("Navigation goal must contain finite world x, y and yaw")
+            raise ValueError("Base waypoint must contain finite world x, y and yaw")
         if max_steps <= 0:
             raise ValueError("max_steps must be positive")
         if self._action is None:
@@ -1277,9 +1715,7 @@ class IsaacLift2Runtime:
         for _ in range(max_steps):
             position, _, yaw = self.get_base_pose_world()
             error_world = goal[:2] - position[:2]
-            yaw_error = float(
-                np.arctan2(np.sin(goal[2] - yaw), np.cos(goal[2] - yaw))
-            )
+            yaw_error = self._navigation_angle_error(float(goal[2]), yaw)
             if (
                 np.max(np.abs(error_world)) <= position_tolerance
                 and abs(yaw_error) <= yaw_tolerance
@@ -1310,8 +1746,8 @@ class IsaacLift2Runtime:
         self._action[:, base_slice] = 0.0
         position, _, yaw = self.get_base_pose_world()
         final_position_error = float(np.max(np.abs(goal[:2] - position[:2])))
-        final_yaw_error = float(
-            abs(np.arctan2(np.sin(goal[2] - yaw), np.cos(goal[2] - yaw)))
+        final_yaw_error = abs(
+            self._navigation_angle_error(float(goal[2]), yaw)
         )
         return bool(
             reached
@@ -1335,7 +1771,7 @@ class IsaacLift2Runtime:
         if not np.all(np.isfinite(trajectory)):
             raise ValueError("CuRobo BASE trajectory contains non-finite values")
         for waypoint_index, waypoint in enumerate(trajectory, start=1):
-            if not self.navigate_to_pose(
+            if not self._track_base_pose_waypoint(
                 waypoint,
                 position_tolerance=0.005,
                 yaw_tolerance=0.03,
@@ -1421,6 +1857,58 @@ class IsaacLift2Runtime:
                 frames.clear()
         if enabled:
             self._record_frame()
+
+    def start_head_camera_video_capture(self) -> int:
+        """Start an independent head-camera capture and return its token."""
+
+        token = self._head_video_capture_index
+        self._head_video_capture_index += 1
+        self._head_video_captures[token] = []
+        self._record_head_video_frame(tokens=(token,))
+        return token
+
+    def _record_head_video_frame(self, *, tokens=None) -> None:
+        active_tokens = (
+            tuple(self._head_video_captures)
+            if tokens is None
+            else tuple(tokens)
+        )
+        if not active_tokens:
+            return
+        frame = self._camera_observation("head_camera")["images"]["rgb"]
+        frame = np.asarray(frame)[..., :3].astype(np.uint8, copy=True)
+        for token in active_tokens:
+            frames = self._head_video_captures.get(token)
+            if frames is not None:
+                frames.append(frame.copy())
+
+    def finish_head_camera_video_capture(
+        self,
+        token: int,
+        output_path: str | Path,
+    ) -> dict[str, Any]:
+        """Stop one independent capture and encode all collected head frames."""
+
+        frames = self._head_video_captures.pop(int(token), None)
+        if frames is None:
+            raise KeyError(f"Unknown head-camera video capture token {token}")
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fps = max(1, int(round(1.0 / self.get_sim_step_dt())))
+        with imageio.get_writer(
+            path,
+            fps=fps,
+            format="FFMPEG",
+            codec="libx264",
+            pixelformat="yuv420p",
+        ) as writer:
+            for frame in frames:
+                writer.append_data(np.ascontiguousarray(frame))
+        return {
+            "path": str(path),
+            "frame_count": len(frames),
+            "fps": fps,
+        }
 
     def _record_frame(self) -> None:
         camera_names = {

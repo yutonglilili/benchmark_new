@@ -29,7 +29,7 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CAPX_SOURCE = PROJECT_ROOT / "policies/cap-x/capx/integrations/r1pro/control.py"
 CAPABILITY_SOURCE = PROJECT_ROOT / "robolab/core/capabilities/lift2.py"
 CONTRACT_PATH = (

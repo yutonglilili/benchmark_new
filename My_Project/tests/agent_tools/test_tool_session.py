@@ -23,6 +23,14 @@ class _Backend:
     def _settle_robot(self, steps=5):
         return None
 
+    def navigate_to_pose(self, target, **kwargs):
+        return {
+            "planned": True,
+            "executed": True,
+            "reached": True,
+            "candidate_goal_pose": list(target),
+        }
+
 
 class _Supervisor:
     instances = []
@@ -137,7 +145,7 @@ def test_session_begin_episode_preserves_bound_function_identity(tmp_path):
     session.close()
 
 
-def test_navigation_tool_creates_and_binds_task_scoped_base_planner(tmp_path):
+def test_navigation_tool_does_not_require_curobo_base_planner(tmp_path):
     planner = _Planner()
     planner.last_plan_diagnostics = {"outcome": "not_called"}
     session = Lift2ToolSession.create(
@@ -148,12 +156,10 @@ def test_navigation_tool_creates_and_binds_task_scoped_base_planner(tmp_path):
         navigation_planner_factory=lambda runtime, device: planner,
     )
 
-    assert session.navigation_planner is planner
-    assert session.runtime.get_navigation_plan_diagnostics() == {
-        "outcome": "not_called"
-    }
-    assert session.runtime.navigate_to_pose((1.0, 2.0, 0.3))
-    assert planner.calls == [((1.0, 2.0, 0.3), 0)]
+    assert session.navigation_planner is None
+    result = session.runtime.navigate_to_pose((1.0, 2.0, 0.3))
+    assert result["reached"]
+    assert planner.calls == []
 
     session.close()
-    assert planner.destroyed
+    assert not planner.destroyed

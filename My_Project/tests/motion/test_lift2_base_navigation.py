@@ -90,10 +90,24 @@ def test_collision_kernel_uses_bounded_workers_without_dropping_obstacles():
         assert "obs_local_idx += OBSTACLE_WORKERS_PER_SPHERE" in source
 
 
-def test_runtime_facade_refuses_navigation_without_curobo_base_planner():
-    runtime = Lift2RuntimeFacade(object())
-    with pytest.raises(RuntimeError, match="CuRobo BASE planner is unavailable"):
-        runtime.navigate_to_pose((1.0, 2.0, 0.3))
+def test_runtime_facade_routes_navigation_to_agent_tool_backend_without_curobo():
+    calls = []
+
+    class Backend:
+        def navigate_to_pose(self, goal, **kwargs):
+            calls.append((goal, kwargs))
+            return {"planned": True, "executed": True, "reached": True}
+
+    runtime = Lift2RuntimeFacade(Backend())
+    result = runtime.navigate_to_pose(
+        (1.0, 2.0, 0.3), candidate_index=2
+    )
+    assert result["reached"]
+    assert calls == [((1.0, 2.0, 0.3), {
+        "candidate_index": 2,
+        "requested_goal_pose": None,
+        "candidate_waypoints": None,
+    })]
 
 
 def test_collision_extractor_requires_collision_api_and_excludes_robot():
@@ -109,11 +123,11 @@ def test_collision_extractor_requires_collision_api_and_excludes_robot():
     assert "excluded_robot_geometry" in text
 
 
-def test_navigation_diagnostic_is_limited_to_the_first_three_tools():
+def test_navigation_diagnostic_covers_four_navigation_tools():
     source = (
-        ROOT / "scripts/test_navigation_tools_diagnostic.py"
+        ROOT / "tests/scripts/test_navigation_tools_diagnostic.py"
     ).read_text(encoding="utf-8")
-    assert '"lift2.navigate_to_pose@1"' not in source
-    assert 'self.tools["navigate_to_pose"]' not in source
-    assert "candidate_paths" not in source
+    assert '"lift2.navigate_to_pose@1"' in source
+    assert 'self.tools["navigate_to_pose"]' in source
+    assert "candidate_attempts" in source
     assert '"lift2.find_object_base_rotate@1"' in source

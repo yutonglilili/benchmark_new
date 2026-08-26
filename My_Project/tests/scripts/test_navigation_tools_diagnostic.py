@@ -8,13 +8,13 @@ containing JSON records and PNG artifacts for human inspection:
 * realtime ``get_robot_position`` readings compared with the runtime state;
 * ``find_object_base_rotate`` followed by object-pose perception;
 * ``get_object_pose`` for the kitchen counter and apple;
-* the public ``get_navigation_pose`` call using those two point clouds.
+* the public ``get_navigation_pose`` call using those two point clouds;
+* ``navigate_to_pose`` using the returned apple docking pose.
 
 This is a diagnostic runner, not an agent task. It exclusively loads the full
 ``apple_plate.py`` / ``scene_1_task_2.usda`` home. It checks the kitchen apple
-and the counter that holds it. It deliberately does not call
-``navigate_to_pose``; the only base movement is the rotation performed by
-``find_object_base_rotate`` itself.
+and the counter that holds it. The final navigation call uses the pose
+returned by ``get_navigation_pose``.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -43,6 +43,7 @@ TOOL_IDS = (
     "lift2.get_robot_position@1",
     "lift2.get_navigation_pose@1",
     "lift2.find_object_base_rotate@1",
+    "lift2.navigate_to_pose@1",
     # This support tool obtains exactly the point clouds passed to
     # get_navigation_pose; it is not the subject of this diagnostic.
     "lift2.get_object_pose@1",
@@ -442,6 +443,11 @@ class NavigationToolDiagnostic:
         )
 
         report["get_navigation_pose"] = {"called": False}
+        report["navigate_to_pose"] = {
+            "called": False,
+            "success": False,
+            "requested_goal_reached": False,
+        }
         if found:
             table_result = self._perception_geometry_attempt(
                 self.args.kitchen_table_perception_prompt
@@ -466,32 +472,101 @@ class NavigationToolDiagnostic:
                     "navigation_goal_yaw_deg": float(np.rad2deg(goal[2])),
                 }
 
-        grid, records = self._build_map()
-        robot_after = report["find_object_base_rotate"]["position_after"]
-        _render_grid(
-            grid,
-            self.output_dir / "maps" / "00_runtime_obstacle_map.png",
-            title="runtime occupancy grid after find_object_base_rotate",
-            records=records,
-            points=[
-                {"xy": robot_after["xyz_m"][:2], "yaw": math.radians(robot_after["rpy_deg_xyz"][2]), "label": "robot after search", "color": (20, 175, 90)},
-            ],
+                navigation_before = self._check_realtime_position(
+                    "before_navigate_to_pose"
+                )
+                navigation_result = self.tools["navigate_to_pose"](goal)
+                navigation_after = self._check_realtime_position(
+                    "after_navigate_to_pose"
+                )
+                if not isinstance(navigation_result, dict):
+                    raise RuntimeError(
+                        "navigate_to_pose returned a non-structured result: "
+                        f"{navigation_result!r}"
+                    )
+                final_position = np.asarray(
+                    navigation_after["tool"]["xyz_m"], dtype=np.float64
+                )
+                final_yaw = math.radians(
+                    float(navigation_after["tool"]["rpy_deg_xyz"][2])
+                )
+                goal_array = np.asarray(goal, dtype=np.float64)
+                position_error = float(
+                    np.linalg.norm(final_position[:2] - goal_array[:2])
+                )
+                yaw_error = float(
+                    abs(
+                        np.arctan2(
+                            np.sin(goal_array[2] - final_yaw),
+                            np.cos(goal_array[2] - final_yaw),
+                        )
+                    )
+                )
+                report["navigate_to_pose"] = {
+                    "called": True,
+                    "result": navigation_result,
+                    "success": bool(navigation_result.get("success", False)),
+                    "requested_goal_reached": bool(
+                        navigation_result.get("requested_goal_reached", False)
+                    ),
+                    "candidate_goal_reached": bool(
+                        navigation_result.get("candidate_goal_reached", False)
+                    ),
+                    "candidate_index": navigation_result.get("candidate_index"),
+                    "candidate_number": navigation_result.get("candidate_number"),
+                    "candidate_goal_pose": navigation_result.get(
+                        "candidate_goal_pose"
+                    ),
+                    "candidate_attempts": navigation_result.get(
+                        "candidate_attempts", []
+                    ),
+                    "position_before": navigation_before["tool"],
+                    "position_after": navigation_after["tool"],
+                    "position_error_to_requested_goal_m": position_error,
+                    "yaw_error_to_requested_goal_rad": yaw_error,
+                }
+
+        # Keep get_navigation_pose map diagnostics independently switchable.
+        # navigate_to_pose writes its own A* plan and execution artifacts.
+        navigation_pose_debug_enabled = bool(
+            getattr(self.args, "navigation_pose_debug", False)
         )
-        if report["get_navigation_pose"].get("called"):
-            goal = report["get_navigation_pose"]["navigation_goal_xyyaw"]
-            table_estimate = report["get_navigation_pose"]["table"]
-            object_estimate = report["get_navigation_pose"]["object"]
+        navigate_debug_enabled = bool(self.args.debug)
+        if navigation_pose_debug_enabled:
+            grid, records = self._build_map()
+            robot_after = report["find_object_base_rotate"]["position_after"]
             _render_grid(
                 grid,
-                self.output_dir / "maps" / "01_docking_goal_debug.png",
-                title="get_navigation_pose from one post-search RGB-D frame",
+                self.output_dir / "maps" / "00_runtime_obstacle_map.png",
+                title="runtime occupancy grid after find_object_base_rotate",
                 records=records,
                 points=[
-                    {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "apple", "color": (230, 40, 40)},
-                    {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "kitchen counter", "color": (135, 50, 180)},
-                    {"xy": goal[:2], "yaw": goal[2], "label": "docking goal", "color": (20, 100, 240)},
                     {"xy": robot_after["xyz_m"][:2], "yaw": math.radians(robot_after["rpy_deg_xyz"][2]), "label": "robot after search", "color": (20, 175, 90)},
                 ],
+            )
+            if report["get_navigation_pose"].get("called"):
+                goal = report["get_navigation_pose"]["navigation_goal_xyyaw"]
+                table_estimate = report["get_navigation_pose"]["table"]
+                object_estimate = report["get_navigation_pose"]["object"]
+                _render_grid(
+                    grid,
+                    self.output_dir / "maps" / "01_docking_goal_debug.png",
+                    title="get_navigation_pose from one post-search RGB-D frame",
+                    records=records,
+                    points=[
+                        {"xy": object_estimate["pose"]["xyz_m"][:2], "label": "apple", "color": (230, 40, 40)},
+                        {"xy": table_estimate["pose"]["xyz_m"][:2], "label": "kitchen counter", "color": (135, 50, 180)},
+                        {"xy": goal[:2], "yaw": goal[2], "label": "docking goal", "color": (20, 100, 240)},
+                        {"xy": robot_after["xyz_m"][:2], "yaw": math.radians(robot_after["rpy_deg_xyz"][2]), "label": "robot after search", "color": (20, 175, 90)},
+                    ],
+                )
+
+        if navigate_debug_enabled:
+            navigation_debug_dir = self.output_dir / "navigation_debug"
+            report["navigate_to_pose"]["debug_artifacts"] = sorted(
+                str(path.relative_to(self.output_dir))
+                for path in navigation_debug_dir.glob("*")
+                if path.is_file()
             )
 
         _write_json(self.output_dir / "navigation_tool_diagnostic.json", report)
@@ -528,6 +603,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="Save every SAM3 input RGB and its score-coded mask overlay.",
     )
+    parser.add_argument(
+        "--navigation-pose-debug",
+        action="store_true",
+        help="Also build the pre-navigation occupancy-map debug artifacts.",
+    )
     parser.add_argument("--yes", action="store_true", help="Required: this diagnostic rotates and navigates the physical base.")
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(parser)
@@ -555,6 +635,7 @@ def main() -> int:
     simulation_app = app_launcher.app
     backend = None
     session = None
+    full_flow_capture_token = None
     output_dir = args.output_dir / datetime.now().strftime("run_%Y%m%d_%H%M%S")
     try:
         import robolab.constants as constants
@@ -574,10 +655,40 @@ def main() -> int:
         backend.reset(seed=args.seed)
         session = Lift2ToolSession.create(backend, TOOL_IDS, output_dir=output_dir, service_config=args.service_config, device=args.device)
         session.begin_episode()
+        full_flow_capture_token = session.runtime.start_head_camera_video_capture()
         report = NavigationToolDiagnostic(backend, session, output_dir, args).run()
+        full_flow_video = session.runtime.finish_head_camera_video_capture(
+            full_flow_capture_token,
+            output_dir / "navigation_full_flow_head_camera.mp4",
+        )
+        full_flow_capture_token = None
+        report["full_flow_head_camera_video"] = full_flow_video
+        _write_json(output_dir / "navigation_tool_diagnostic.json", report)
         print(f"Navigation tool diagnostic complete: {output_dir}")
         print(f"find_object_base_rotate found: {report['find_object_base_rotate']['found']}")
-        return 0 if report["find_object_base_rotate"]["found"] else 2
+        navigation = report.get("navigate_to_pose", {})
+        print(
+            "navigate_to_pose: "
+            f"success={navigation.get('success')} "
+            f"candidate_index={navigation.get('candidate_index')} "
+            f"candidate_number={navigation.get('candidate_number')} "
+            f"requested_goal_reached={navigation.get('requested_goal_reached')}"
+        )
+        for attempt in navigation.get("candidate_attempts", []):
+            print(
+                "  candidate "
+                f"{attempt.get('candidate_index')}: "
+                f"planned={attempt.get('planned')} "
+                f"executed={attempt.get('executed')} "
+                f"reached={attempt.get('reached')} "
+                f"failure_reason={attempt.get('failure_reason')}"
+            )
+        complete_success = bool(
+            report["find_object_base_rotate"]["found"]
+            and report.get("get_navigation_pose", {}).get("called")
+            and navigation.get("success")
+        )
+        return 0 if complete_success else 2
     except Exception as error:
         output_dir.mkdir(parents=True, exist_ok=True)
         _write_json(output_dir / "failure.json", {"error_type": type(error).__name__, "message": str(error), "traceback": traceback.format_exc()})
@@ -585,6 +696,20 @@ def main() -> int:
         traceback.print_exc()
         return 1
     finally:
+        if session is not None and full_flow_capture_token is not None:
+            try:
+                session.runtime.finish_head_camera_video_capture(
+                    full_flow_capture_token,
+                    output_dir / "navigation_full_flow_head_camera.mp4",
+                )
+            except Exception as video_error:
+                _write_json(
+                    output_dir / "full_flow_video_error.json",
+                    {
+                        "error_type": type(video_error).__name__,
+                        "message": str(video_error),
+                    },
+                )
         if session is not None:
             session.close()
         if backend is not None:

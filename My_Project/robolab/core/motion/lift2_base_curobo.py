@@ -56,6 +56,10 @@ class Lift2BaseMotionPlanner:
         self._clock = clock
         self._lock = threading.RLock()
         self.last_plan_diagnostics: dict[str, Any] | None = None
+        # Static USD collision geometry is extracted once during planner
+        # creation. Navigation calls reuse these records and only rebuild the
+        # robot-local CuRobo scene for the current base pose.
+        self._cached_collision_world: dict[str, Any] | None = None
         actual = tuple(planner.joint_names)
         if actual != BASE_CSPACE_JOINT_NAMES:
             raise ValueError(
@@ -155,14 +159,55 @@ class Lift2BaseMotionPlanner:
             interpolation_buffer_size=4000,
             trajopt_transition_model=trajopt_transition,
         )
+        print(
+            "[RoboLab/Lift2Tools] Creating CuRobo BASE planner...",
+            flush=True,
+        )
         planner = BatchMotionPlanner(config)
         result = cls(runtime, planner, device_cfg=device_cfg)
         result._sync_locked_joint_values(full)
+        print(
+            "[RoboLab/Lift2Tools] Warming up CuRobo BASE planner...",
+            flush=True,
+        )
         planner.warmup(enable_graph=False, warmup_js_trajopt=False)
+        print(
+            "[RoboLab/Lift2Tools] Extracting CuRobo BASE collision cache...",
+            flush=True,
+        )
+        result._initialize_collision_world_cache()
         return result
 
     def destroy(self) -> None:
+        self._cached_collision_world = None
         self.planner.destroy()
+
+    def _initialize_collision_world_cache(self) -> None:
+        """Extract static live USD collision geometry once per planner."""
+
+        started = self._clock()
+        extracted = self.runtime.get_navigation_collision_meshes()
+        mesh_records = extracted.get("meshes", [])
+        if len(mesh_records) > CAPX_MESH_CACHE_SIZE:
+            raise RuntimeError(
+                "Live USD collision world exceeds Cap-X mesh cache: "
+                f"{len(mesh_records)} > {CAPX_MESH_CACHE_SIZE}"
+            )
+        if not mesh_records:
+            raise RuntimeError(
+                "Live USD stage contains no enabled collision meshes for CuRobo BASE"
+            )
+        self._cached_collision_world = extracted
+        vertex_count = sum(
+            int(np.asarray(record["vertices_world"]).reshape(-1, 3).shape[0])
+            for record in mesh_records
+        )
+        print(
+            "[RoboLab/Lift2Tools] Cached CuRobo BASE collision world: "
+            f"meshes={len(mesh_records)}, vertices={vertex_count}, "
+            f"duration_s={self._clock() - started:.3f}",
+            flush=True,
+        )
 
     def _kinematics_instances(self) -> tuple[Any, ...]:
         candidates = [
@@ -228,7 +273,13 @@ class Lift2BaseMotionPlanner:
     ) -> tuple[dict[str, Any], dict[int, list[Any]]]:
         from curobo.scene import Mesh, Scene
 
-        extracted = self.runtime.get_navigation_collision_meshes()
+        extracted = self._cached_collision_world
+        if extracted is None:
+            # Compatibility for tests or manually constructed planners that do
+            # not go through the classmethod factory.
+            self._initialize_collision_world_cache()
+            extracted = self._cached_collision_world
+        assert extracted is not None
         mesh_records = extracted["meshes"]
         if len(mesh_records) > CAPX_MESH_CACHE_SIZE:
             raise RuntimeError(
@@ -245,6 +296,16 @@ class Lift2BaseMotionPlanner:
             arm: [] for arm in held_geometries
         }
         manifest = []
+        conversion_started = self._clock()
+        total_vertices = sum(
+            int(np.asarray(record["vertices_world"]).reshape(-1, 3).shape[0])
+            for record in mesh_records
+        )
+        print(
+            "[RoboLab/Lift2Tools] Building robot-local CuRobo scene: "
+            f"meshes={len(mesh_records)}, vertices={total_vertices}",
+            flush=True,
+        )
         for record in mesh_records:
             vertices_world = np.asarray(
                 record["vertices_world"], dtype=np.float64
@@ -307,13 +368,32 @@ class Lift2BaseMotionPlanner:
                     "planner_aabb_upper": vertices_root.max(axis=0).tolist(),
                 }
             )
+        conversion_duration = self._clock() - conversion_started
+        print(
+            "[RoboLab/Lift2Tools] CuRobo mesh conversion complete: "
+            f"duration_s={conversion_duration:.3f}",
+            flush=True,
+        )
         scene = Scene(mesh=meshes)
+        update_started = self._clock()
+        print(
+            "[RoboLab/Lift2Tools] Updating CuRobo collision world...",
+            flush=True,
+        )
         self.planner.update_world(scene)
+        update_duration = self._clock() - update_started
+        print(
+            "[RoboLab/Lift2Tools] CuRobo collision world updated: "
+            f"duration_s={update_duration:.3f}",
+            flush=True,
+        )
         diagnostics = {
             "privileged_source": extracted["privileged_source"],
             "included_mesh_count": len(meshes),
             "mesh_manifest": manifest,
             "stage_records": extracted["records"],
+            "mesh_conversion_duration_s": conversion_duration,
+            "update_world_duration_s": update_duration,
             "attached_objects": {
                 str(arm): {
                     "name": geometry["name"],
@@ -533,6 +613,11 @@ class Lift2BaseMotionPlanner:
             current_state = self._current_state()
 
             with self._held_attachments(current_state, attached_meshes):
+                plan_pose_started = self._clock()
+                print(
+                    "[RoboLab/Lift2Tools] Starting CuRobo BASE plan_pose...",
+                    flush=True,
+                )
                 result = self.planner.plan_pose(
                     goal,
                     current_state,
@@ -543,6 +628,11 @@ class Lift2BaseMotionPlanner:
                     finetune_attempts=1,
                     finetune_dt_scale=1.05,
                     timeout_s=CAPX_TIMEOUT_S,
+                )
+                print(
+                    "[RoboLab/Lift2Tools] CuRobo BASE plan_pose returned: "
+                    f"duration_s={self._clock() - plan_pose_started:.3f}",
+                    flush=True,
                 )
             diagnostics["planning_duration_s"] = self._clock() - started
             trajectory = self._successful_trajectory(result)

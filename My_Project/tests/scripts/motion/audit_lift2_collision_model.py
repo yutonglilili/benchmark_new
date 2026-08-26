@@ -13,7 +13,7 @@ from curobo.robot_builder import RobotDebugger
 from curobo.types import DeviceCfg
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ROBOT_ROOT = PROJECT_ROOT / "assets/robots/ARX-lift2"
 ROBOT_YAML = ROBOT_ROOT / "curobo/robot.yaml"
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, Callable
 import warnings
@@ -879,14 +880,37 @@ class Lift2ToolCapabilities:
         )
 
     def navigate_to_pose(self, pose_2d):
-        """Run Cap-X's five candidates through the CuRobo BASE backend."""
+        """Capture debug head video around the complete five-candidate tool."""
 
-        from robolab.core.motion.lift2_base_curobo import (
-            CAPX_BASE_POSITION_TOLERANCE,
-            CAPX_BASE_YAW_TOLERANCE,
-        )
+        capture_token = None
+        video_result = None
+        if bool(getattr(self.runtime, "debug_enabled", False)):
+            capture_token = self.runtime.start_head_camera_video_capture()
+        try:
+            result = self._navigate_to_pose_candidates(pose_2d)
+        finally:
+            if capture_token is not None:
+                video_path = (
+                    Path(self.runtime.output_dir)
+                    / "navigation_debug"
+                    / "navigate_to_pose_head_camera.mp4"
+                )
+                video_result = self.runtime.finish_head_camera_video_capture(
+                    capture_token, video_path
+                )
+        if video_result is not None:
+            result["debug_head_camera_video"] = video_result
+        return result
 
-        robot_pos, robot_quat, robot_yaw = self.get_robot_position()
+    def _navigate_to_pose_candidates(self, pose_2d):
+        """Run five candidates with independent A* and report the first reached.
+
+        ``success`` describes whether any candidate waypoint was reached.  It
+        does not claim that the original requested pose was reached; callers
+        should inspect ``requested_goal_reached`` for that distinction.
+        """
+
+        robot_pos, _, robot_yaw = self.get_robot_position()
         robot_pose = (robot_pos[0], robot_pos[1], robot_yaw)
         goal = np.asarray(pose_2d, dtype=np.float64).reshape(3)
         if not np.all(np.isfinite(goal)):
@@ -894,6 +918,9 @@ class Lift2ToolCapabilities:
 
         num_waypoints = 5
         waypoints = np.linspace(goal, robot_pose, num_waypoints)
+        candidate_attempts = []
+        final_xy_tolerance = 0.08
+        final_yaw_tolerance = float(np.deg2rad(8.0))
         self._report(
             "navigation_request",
             requested_goal_xyyaw=goal.tolist(),
@@ -901,13 +928,18 @@ class Lift2ToolCapabilities:
             capx_candidate_count=num_waypoints,
         )
         for candidate_index, waypoint in enumerate(waypoints):
-            success = self.runtime.navigate_to_pose(waypoint)
-            diagnostics_reader = getattr(
-                self.runtime, "get_navigation_plan_diagnostics", None
+            candidate_result = self.runtime.navigate_to_pose(
+                waypoint,
+                candidate_index=candidate_index,
+                requested_goal_pose=goal,
+                candidate_waypoints=waypoints,
             )
-            planner_diagnostics = (
-                None if diagnostics_reader is None else diagnostics_reader()
-            )
+            if not isinstance(candidate_result, dict):
+                raise RuntimeError(
+                    "Agent-tool A* runtime returned a non-structured candidate "
+                    f"result: {candidate_result!r}"
+                )
+            candidate_attempts.append(candidate_result)
             position, _, yaw = self.get_robot_position()
             requested_position_error = float(
                 np.linalg.norm(np.asarray(position[:2]) - goal[:2])
@@ -921,24 +953,99 @@ class Lift2ToolCapabilities:
                 )
             )
             requested_goal_reached = bool(
-                np.max(np.abs(np.asarray(position[:2]) - goal[:2]))
-                < CAPX_BASE_POSITION_TOLERANCE
-                and requested_yaw_error < CAPX_BASE_YAW_TOLERANCE
+                requested_position_error <= final_xy_tolerance
+                and requested_yaw_error <= final_yaw_tolerance
+            )
+            candidate_position_error = float(
+                np.linalg.norm(np.asarray(position[:2]) - waypoint[:2])
+            )
+            candidate_yaw_error = float(
+                abs(
+                    np.arctan2(
+                        np.sin(waypoint[2] - float(yaw)),
+                        np.cos(waypoint[2] - float(yaw)),
+                    )
+                )
+            )
+            candidate_goal_reached = bool(
+                candidate_result.get("reached", False)
+                and candidate_position_error <= final_xy_tolerance
+                and candidate_yaw_error <= final_yaw_tolerance
             )
             self._report(
                 "navigation_candidate_result",
                 candidate_index=candidate_index,
                 candidate_xyyaw=np.asarray(waypoint, dtype=np.float64).tolist(),
-                capx_candidate_return=bool(success),
+                candidate_goal_reached=candidate_goal_reached,
+                candidate_position_error_m=candidate_position_error,
+                candidate_yaw_error_rad=candidate_yaw_error,
                 requested_goal_position_error_m=requested_position_error,
                 requested_goal_yaw_error_rad=requested_yaw_error,
                 requested_goal_reached=requested_goal_reached,
-                planner=planner_diagnostics,
+                planner=candidate_result,
             )
-            if success:
+            if candidate_goal_reached:
                 print("Reached waypoint", waypoint)
-                return True
-        return False
+                result = {
+                    "success": True,
+                    "candidate_goal_reached": True,
+                    "candidate_index": candidate_index,
+                    "candidate_number": candidate_index + 1,
+                    "candidate_goal_pose": np.asarray(
+                        waypoint, dtype=np.float64
+                    ).tolist(),
+                    "requested_goal_pose": goal.tolist(),
+                    "waypoint_index": candidate_index,
+                    "waypoint_number": candidate_index + 1,
+                    "waypoint_xyyaw": np.asarray(waypoint, dtype=np.float64).tolist(),
+                    "requested_goal_reached": requested_goal_reached,
+                    "final_pose": [
+                        float(position[0]),
+                        float(position[1]),
+                        float(yaw),
+                    ],
+                    "distance_to_candidate_goal": candidate_position_error,
+                    "candidate_yaw_error": candidate_yaw_error,
+                    "candidate_attempts": candidate_attempts,
+                    "failure_reason": None,
+                }
+                self._save_navigation_summary(goal, waypoints, result)
+                return result
+        result = {
+            "success": False,
+            "candidate_goal_reached": False,
+            "candidate_index": None,
+            "candidate_number": None,
+            "candidate_goal_pose": None,
+            "requested_goal_pose": goal.tolist(),
+            "waypoint_index": None,
+            "waypoint_number": None,
+            "waypoint_xyyaw": None,
+            "requested_goal_reached": False,
+            "candidate_attempts": candidate_attempts,
+            "failure_reason": "all_candidates_failed",
+        }
+        self._save_navigation_summary(goal, waypoints, result)
+        return result
+
+    def _save_navigation_summary(self, requested_goal, candidates, result) -> None:
+        if not bool(getattr(self.runtime, "debug_enabled", False)):
+            return
+        output_dir = Path(self.runtime.output_dir) / "navigation_debug"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "requested_goal_pose": np.asarray(
+                requested_goal, dtype=np.float64
+            ).tolist(),
+            "candidate_waypoints": np.asarray(
+                candidates, dtype=np.float64
+            ).tolist(),
+            **result,
+        }
+        (output_dir / "navigation_summary.json").write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
 
     def find_object_base_rotate(self, object_name: str) -> bool:
         """Check the current view, then rotate the base between SAM3 scans."""

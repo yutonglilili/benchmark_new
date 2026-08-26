@@ -171,7 +171,15 @@ def find_object_base_rotate(ctx: ToolContext, object_name: str) -> bool:
 
 
 def navigate_to_pose(ctx: ToolContext, pose_2d):
-    """Navigate to an absolute world-frame ``(x, y, yaw)`` pose."""
+    """Navigate with independent clearance-aware A* and five candidates.
+
+    The result contains a boolean ``success`` (true when one of the five
+    candidate waypoints was physically reached), its zero-based
+    ``candidate_index``, one-based ``candidate_number``, and exact candidate
+    pose. ``requested_goal_reached`` separately reports whether the original
+    requested pose was reached. If all candidates fail, ``success`` is false
+    and ``candidate_attempts`` explains every planning or execution failure.
+    """
 
     return ctx.navigation.navigate_to_pose(pose_2d)
 
@@ -207,15 +215,17 @@ DEFINITIONS = (
         "lift2.navigate_to_pose@1",
         navigate_to_pose,
         summary=(
-            "Navigate to a world-frame XY-yaw pose with Cap-X CuRobo BASE "
-            "planning and R1Pro waypoint fallback."
+            "Navigate to a world-frame XY-yaw pose by trying five R1Pro "
+            "candidate goals with agent-tool-owned clearance-aware A*. "
+            "Returns success=true only after one candidate is physically "
+            "reached, including its index and pose; returns success=false "
+            "with per-candidate diagnostics when none is reached."
         ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#navigate_to_pose",
         required_capabilities=(
             "base_motion",
             "base_state",
-            "curobo_base_planner",
         ),
     ),
 )

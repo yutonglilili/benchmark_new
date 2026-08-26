@@ -9,7 +9,7 @@ from robolab.agent_tools import create_default_registry
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT_PATH = PROJECT_ROOT / "scripts" / "acceptance_test_all_tools.py"
+SCRIPT_PATH = PROJECT_ROOT / "tests/scripts" / "acceptance_test_all_tools.py"
 
 
 def _load_acceptance_module():

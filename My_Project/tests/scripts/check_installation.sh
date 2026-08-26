@@ -3,12 +3,12 @@ set -Eeuo pipefail
 
 ROLE="${2:-}"
 if [[ "${1:-}" != "--role" || ( "${ROLE}" != "local" && "${ROLE}" != "remote" ) ]]; then
-    echo "Usage: scripts/check_installation.sh --role local|remote" >&2
+    echo "Usage: tests/scripts/check_installation.sh --role local|remote" >&2
     exit 2
 fi
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 CHECKPOINT="${PROJECT_ROOT}/third_party/contact_graspnet_pytorch/checkpoints/contact_graspnet/checkpoints/model.pt"
 
 python - <<PY

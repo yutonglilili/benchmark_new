@@ -137,7 +137,7 @@ Isaac Sim 通过 `isaacsim[all,extscache]==5.0.0` 安装，不需要再手动下
 检查安装：
 
 ```bash
-bash scripts/check_installation.sh --role local
+bash tests/scripts/check_installation.sh --role local
 ```
 
 预期至少显示：
@@ -213,7 +213,7 @@ conda activate lyt_remote_models
 ```bash
 hf auth login
 bash scripts/download_models.sh --role remote
-bash scripts/check_installation.sh --role remote
+bash tests/scripts/check_installation.sh --role remote
 ```
 
 远端模型机使用独立的 `torch 2.9.1+cu128 + vLLM 0.15.0` 运行时。不要在该环境执行本机的 `uv sync --extra isaac50` 或其他会按照根项目 `uv.lock` 重装 PyTorch 的命令；更新代码后只需重新运行 `setup_remote_environment.sh`，它会重新校验 vLLM/PyTorch ABI。
