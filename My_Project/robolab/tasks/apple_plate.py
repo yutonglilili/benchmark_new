@@ -62,8 +62,8 @@ class ApplePlateTerminations:
 class ApplePlateTask(Task):
     object_prim_paths = OBJECT_PRIM_PATHS
 
-    # This tabletop task is already in manipulation range, so navigation and
-    # platform-height tools are deliberately absent from its exact allowlist.
+    # Expose the complete Lift2 tool surface so the agent can search, navigate,
+    # adjust the platform, and manipulate throughout the evaluation episode.
     agent_tools = (
         "lift2.get_env_observation@1",
         "lift2.segment_sam3_text_prompt@1",
@@ -75,6 +75,10 @@ class ApplePlateTask(Task):
         "lift2.get_current_joint_positions@1",
         "lift2.get_current_eef_pose@1",
         "lift2.get_robot_relative_eef_pose@1",
+        "lift2.get_robot_position@1",
+        "lift2.find_object_base_rotate@1",
+        "lift2.get_navigation_pose@1",
+        "lift2.navigate_to_pose@1",
         "lift2.solve_ik@1",
         "lift2.move_to_joint_positions@1",
         "lift2.move_hand@1",
@@ -85,6 +89,7 @@ class ApplePlateTask(Task):
         "lift2.check_object_in_hand@1",
         "lift2.save_current_observation@1",
         "lift2.write_video@1",
+        "lift2.move_lift@1",
     )
 
     contact_object_list = ["model_apple_01", "model_plate"]

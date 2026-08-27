@@ -3,6 +3,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from robolab.agent_tools import create_default_registry
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -87,10 +89,9 @@ def test_apple_plate_declares_exact_canonical_tool_ids():
         and target.id in {"agent_tools", "capx_apis"}
     }
     assert "capx_apis" not in assignments
-    assert len(assignments["agent_tools"]) == 20
+    assert len(assignments["agent_tools"]) == 25
     assert all("@" in item for item in assignments["agent_tools"])
-    assert "lift2.navigate_to_pose@1" not in assignments["agent_tools"]
-    assert "lift2.move_lift@1" not in assignments["agent_tools"]
+    assert set(assignments["agent_tools"]) == set(create_default_registry().ids)
 
 
 def test_capx_profile_is_an_unaliased_support_bound():

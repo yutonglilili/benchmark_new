@@ -110,7 +110,32 @@ def _save_navigation_pose_debug(
 def get_navigation_pose(
     ctx: ToolContext, P_table: np.ndarray, P_object: np.ndarray
 ) -> tuple[float, float, float]:
-    """Run the R1Pro hull-edge docking-pose calculation."""
+    """Compute a world-frame base docking pose from two segmented point clouds.
+
+    Args:
+        P_table: Table or support-surface points in world coordinates, shape
+            ``(N, 3)``. Use ``get_object_pose(table_name)[3]``.
+        P_object: Target-object points in world coordinates, shape ``(M, 3)``.
+            Use ``get_object_pose(object_name)[3]``.
+
+    Returns:
+        ``(x, y, yaw)`` for the mobile base in world coordinates. The algorithm
+        takes the median target-object center, computes the table point cloud's
+        XY convex hull, selects the hull edge nearest the object, offsets 0.3 m
+        outward from that edge, and orients the base toward the object.
+
+    Notes:
+        Pass the segmented point clouds at tuple index 3, not the OBB centers at
+        index 0. Both point clouds should describe the intended object/support
+        pair from the current scene; this function does not verify semantic
+        association between independently segmented objects.
+
+        Example::
+
+            table = get_object_pose("kitchen counter")
+            apple = get_object_pose("apple")
+            goal = get_navigation_pose(table[3], apple[3])
+    """
 
     from scipy.spatial import ConvexHull
 
@@ -171,14 +196,25 @@ def find_object_base_rotate(ctx: ToolContext, object_name: str) -> bool:
 
 
 def navigate_to_pose(ctx: ToolContext, pose_2d):
-    """Navigate with independent clearance-aware A* and five candidates.
+    """Navigate toward a requested world-frame base pose with A* planning.
 
-    The result contains a boolean ``success`` (true when one of the five
-    candidate waypoints was physically reached), its zero-based
-    ``candidate_index``, one-based ``candidate_number``, and exact candidate
-    pose. ``requested_goal_reached`` separately reports whether the original
-    requested pose was reached. If all candidates fail, ``success`` is false
-    and ``candidate_attempts`` explains every planning or execution failure.
+    Args:
+        pose_2d: Requested mobile-base goal ``(x, y, yaw)`` in world
+            coordinates.
+
+    Returns:
+        A diagnostic mapping. The tool constructs five candidate goals from the
+        requested pose back toward the current robot pose, tries them in order,
+        and sets ``success=True`` when any one candidate is physically reached.
+        Therefore ``success=True`` does not by itself mean the original
+        ``pose_2d`` was reached. Inspect ``candidate_number``,
+        ``waypoint_xyyaw``, and especially ``requested_goal_reached`` before
+        assuming the robot reached the requested docking pose.
+
+        ``candidate_attempts`` records planning and execution results for every
+        attempted candidate. If all five candidates fail, ``success=False``.
+        Candidate 5 can equal the current robot pose, so it may report success
+        with zero navigation progress while ``requested_goal_reached=False``.
     """
 
     return ctx.navigation.navigate_to_pose(pose_2d)
@@ -188,7 +224,15 @@ DEFINITIONS = (
     definition(
         "lift2.get_navigation_pose@1",
         get_navigation_pose,
-        summary="Compute a base goal outside the nearest table edge.",
+        summary=(
+            "Inputs P_table and P_object must be segmented world-frame point "
+            "clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never "
+            "pass the OBB center at [0]. Example: table=get_object_pose('kitchen "
+            "counter'); apple=get_object_pose('apple'); goal="
+            "get_navigation_pose(table[3], apple[3]). Returns world-frame "
+            "(x, y, yaw). It uses the median object center, table XY convex hull, "
+            "nearest hull edge, a 0.3 m outward offset, and yaw toward the object."
+        ),
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_navigation_pose",
     ),
     definition(
@@ -215,11 +259,14 @@ DEFINITIONS = (
         "lift2.navigate_to_pose@1",
         navigate_to_pose,
         summary=(
-            "Navigate to a world-frame XY-yaw pose by trying five R1Pro "
-            "candidate goals with agent-tool-owned clearance-aware A*. "
-            "Returns success=true only after one candidate is physically "
-            "reached, including its index and pose; returns success=false "
-            "with per-candidate diagnostics when none is reached."
+            "Navigate toward a requested world-frame (x, y, yaw) with "
+            "clearance-aware A*. Tries five candidates from the requested goal "
+            "back toward the current pose. success=True means one candidate was "
+            "physically reached, not necessarily the requested goal. Always "
+            "inspect candidate_number, waypoint_xyyaw, requested_goal_reached, "
+            "and candidate_attempts. Candidate 5 can equal the current pose and "
+            "therefore succeed with zero progress. success=False means all five "
+            "planning/execution attempts failed."
         ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#navigate_to_pose",

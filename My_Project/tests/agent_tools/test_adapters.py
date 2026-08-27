@@ -141,6 +141,42 @@ def test_capx_docs_are_derived_from_project_specs():
     assert "Collision-aware motion" in docs
 
 
+def test_capx_docs_explain_navigation_data_and_success_contracts():
+    capability = _Capabilities()
+    context = ToolContext(
+        runtime=capability,
+        perception=capability,
+        motion=capability,
+        manipulation=capability,
+        navigation=capability,
+        platform=capability,
+    )
+    pool = create_default_registry().bind(
+        (
+            "lift2.get_object_pose@1",
+            "lift2.get_navigation_pose@1",
+            "lift2.navigate_to_pose@1",
+            "lift2.move_lift@1",
+        ),
+        context,
+    )
+    api = Lift2ToolPoolApi(
+        SimpleNamespace(
+            get_tool_session=lambda: SimpleNamespace(bound_tools=pool)
+        )
+    )
+
+    docs = api.combined_doc()
+    assert "get_object_pose" in docs
+    assert "get_navigation_pose(table[3], apple[3])" in docs
+    assert "shaped (N, 3)" in docs
+    assert "success=True means one candidate was" in docs
+    assert "requested_goal_reached" in docs
+    assert "Candidate 5 can equal the current pose" in docs
+    assert "not a world Z coordinate" in docs
+    assert "within [0.0, 0.46] meters" in docs
+
+
 def test_capx_lift2_generated_namespace_omits_backend_and_api_objects():
     environment = object.__new__(CodeExecutionEnvBase)
     environment.cfg = SimpleNamespace(expose_backend_globals=False)
@@ -154,3 +190,13 @@ def test_capx_lift2_generated_namespace_omits_backend_and_api_objects():
     assert "env" not in environment._exec_globals
     assert "APIS" not in environment._exec_globals
     assert environment._exec_globals["visible_tool"]() == "ok"
+
+
+def test_code_execution_env_close_delegates_to_low_level_environment():
+    calls = []
+    environment = object.__new__(CodeExecutionEnvBase)
+    environment.low_level_env = SimpleNamespace(close=lambda: calls.append("closed"))
+
+    environment.close()
+
+    assert calls == ["closed"]

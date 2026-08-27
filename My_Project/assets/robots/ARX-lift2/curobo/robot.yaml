@@ -920,9 +920,6 @@ robot_cfg:
     load_meshes: false
     load_tool_frames_with_mesh: false
     lock_joints:
-      base_footprint_x_joint: 0.0
-      base_footprint_y_joint: 0.0
-      base_footprint_rz_joint: 0.0
       joint4: 0.45
       left_joint17: 0.044
       left_joint18: 0.044

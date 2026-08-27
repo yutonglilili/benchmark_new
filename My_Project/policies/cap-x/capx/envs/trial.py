@@ -963,6 +963,10 @@ def _run_single_trial(
         )
     else:
         _save_trial_video(env, config, trial, info_step, reward, num_code_blocks)
+    if partial_artifacts is not None:
+        # Prevent the timeout/exception fallback in runner.py from reading the
+        # intentionally drained buffer and overwriting this video with one frame.
+        partial_artifacts["trial_video_saved"] = True
 
     success = info_step["sandbox_rc"] == 0
 

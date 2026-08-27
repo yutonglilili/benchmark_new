@@ -136,6 +136,16 @@ class CodeExecutionEnvBase(Env):
         """
         return self.low_level_env.compute_reward()
 
+    def close(self) -> None:
+        """Close the low-level environment and its managed tool services."""
+
+        try:
+            close = getattr(self.low_level_env, "close", None)
+            if callable(close):
+                close()
+        finally:
+            super().close()
+
     # ---- Private methods ----
     def _get_complete_prompt(self) -> str:
         """

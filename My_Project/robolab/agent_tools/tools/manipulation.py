@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     import numpy as np
@@ -18,7 +18,7 @@ def grasp_object(
     grasp_pose: tuple[np.ndarray, np.ndarray],
     object_name: str,
     arm: int = 0,
-) -> bool | None:
+) -> dict[str, Any]:
     result = ctx.manipulation.grasp_object(
         pregrasp_pose, grasp_pose, object_name, arm
     )
@@ -45,13 +45,14 @@ DEFINITIONS = (
             "Execute one explicitly selected pregrasp/grasp pose pair with the "
             "selected arm: open the gripper, move to pregrasp, move to grasp, "
             "close the gripper, then automatically perform a collision-aware "
-            "CuRobo post-grasp lift of 10 cm along robot-base +Z while preserving "
-            "TCP orientation. After this call the TCP is already at the lifted "
-            "post-grasp pose; when check_object_in_hand(arm) is True, proceed "
-            "directly to transport or placement rather than calling lift_arm() "
-            "again unless additional clearance is explicitly required. Return "
-            "False only when an input pose is missing; otherwise return None. "
-            "Use check_object_in_hand(arm) to verify that an object is retained."
+            "post-grasp lift of 10 cm along robot-base +Z while preserving TCP "
+            "orientation. Return a result dictionary containing success, phase "
+            "flags, object_name, failure_phase, and failure_code. success is "
+            "True only when pregrasp and grasp are reached, bilateral contact "
+            "is detected at grasp and after lift, and the post-grasp lift reaches "
+            "its target. Contact alone does not prove that the object was lifted. "
+            "When success is False, do not transport or place the object; inspect "
+            "failure_phase and failure_code."
         ),
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#grasp_object",
@@ -76,7 +77,13 @@ DEFINITIONS = (
     definition(
         "lift2.check_object_in_hand@1",
         check_object_in_hand,
-        summary="Return whether the selected gripper holds an object.",
+        summary=(
+            "Read the current gripper contact sensors and return whether both "
+            "fingers currently contact the same object. This is a fresh check "
+            "and does not use a previous contact result; it returns only a "
+            "boolean and does not identify the object. Contact does not prove "
+            "that the object has been lifted from a surface."
+        ),
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#check_object_in_hand",
         required_capabilities=("contact_state",),
     ),

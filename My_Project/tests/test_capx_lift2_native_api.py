@@ -205,9 +205,10 @@ def test_api_groups_only_expose_their_task_selected_capabilities():
         registry.definition(tool_id).spec.public_name
         for tool_id in selected
     }
-    assert len(apple_plate_names) == 20
-    assert "navigate_to_pose" not in apple_plate_names
-    assert "move_lift" not in apple_plate_names
+    assert len(apple_plate_names) == 25
+    assert apple_plate_names == {
+        registry.definition(tool_id).spec.public_name for tool_id in registry.ids
+    }
 
 
 def test_get_sam3_mask_returns_r1pro_compatible_pixel_count():
@@ -750,7 +751,9 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     pregrasp = (np.array([0.1, 0.1, 0.9]), np.array([0.0, 0.0, 0.0, 1.0]))
     grasp = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
-    assert api.grasp_object(None, grasp, "apple") is False
+    invalid_result = api.grasp_object(None, grasp, "apple")
+    assert invalid_result["success"] is False
+    assert invalid_result["failure_code"] == "INVALID_GRASP_POSE"
     assert events == []
 
     with pytest.raises(ValueError, match="one valid pregrasp_pose"):
@@ -758,7 +761,8 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
 
     result = api.grasp_object(pregrasp, grasp, "apple", arm=0)
 
-    assert result is None
+    assert result["success"] is False
+    assert result["postgrasp_lift_reached"] is True
     assert len(ik_calls) == 2
     np.testing.assert_allclose(ik_calls[0][0], pregrasp[0])
     np.testing.assert_allclose(ik_calls[0][1], [1.0, 0.0, 0.0, 0.0])

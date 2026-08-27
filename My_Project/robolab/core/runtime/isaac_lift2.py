@@ -1026,10 +1026,12 @@ class IsaacLift2Runtime:
 
         arm = validate_arm(arm)
         if not self._gripper_closed_command[arm]:
+            self._object_in_hand[arm] = None
             return False
-        if self._object_in_hand[arm] is None:
-            self._object_in_hand[arm] = self._detect_grasped_object(arm)
-        return self._object_in_hand[arm] is not None
+        # Always read the current contact state; do not reuse a prior frame.
+        detected_object = self._detect_grasped_object(arm)
+        self._object_in_hand[arm] = detected_object
+        return detected_object is not None
 
     def get_held_object_geometry(self, arm: int) -> dict[str, Any] | None:
         """Return the held rigid object's world OBB inputs for CuRobo attachment."""

@@ -39,6 +39,33 @@ def get_object_pose(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[
     None, None, None, None, None
 ]:
+    """Estimate an object's pose and segmented geometry from the current RGB-D view.
+
+    Args:
+        object_name: Text prompt passed to SAM3, for example ``"apple"`` or
+            ``"kitchen counter"``.
+        return_bbox_extent: When true, include the oriented bounding-box extent
+            in element 2. When false, element 2 is ``None``.
+
+    Returns:
+        A five-element tuple ``(position, quaternion_wxyz, extent, points,
+        obb)``. ``position`` is the world-frame OBB center with shape ``(3,)``;
+        ``quaternion_wxyz`` is the world-frame OBB orientation with shape
+        ``(4,)`` in WXYZ order; ``extent`` is shape ``(3,)`` or ``None``;
+        ``points`` is the segmented world-frame point cloud with shape
+        ``(N, 3)``; and ``obb`` is the full oriented bounding-box object. If no
+        valid object geometry is found, every tuple element is ``None``.
+
+        To compute a docking pose, pass element 3 from both results to
+        ``get_navigation_pose``. Do not pass element 0, which is only one OBB
+        center point. Example::
+
+            table = get_object_pose("kitchen counter")
+            apple = get_object_pose("apple")
+            if table[3] is not None and apple[3] is not None:
+                goal = get_navigation_pose(table[3], apple[3])
+    """
+
     return ctx.perception.get_object_pose(object_name, return_bbox_extent)
 
 
@@ -88,8 +115,15 @@ DEFINITIONS = (
         "lift2.get_object_pose@1",
         get_object_pose,
         summary=(
-            "Estimate object OBB pose and segmented world geometry; the returned "
-            "OBB quaternion is WXYZ, unlike hand/grasp poses which are XYZW."
+            "Estimate object geometry from the current RGB-D view using SAM3. "
+            "Returns (position, quaternion_wxyz, extent, points, obb): position "
+            "is the world OBB center (3,), quaternion is WXYZ (4,), extent is "
+            "(3,) only when return_bbox_extent=True, and points is the segmented "
+            "world point cloud (N, 3). Failure returns five None values. For "
+            "docking, call table=get_object_pose('kitchen counter') and "
+            "apple=get_object_pose('apple'), then "
+            "get_navigation_pose(table[3], apple[3]); never pass the single OBB "
+            "center at index 0."
         ),
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_object_pose",
         required_services=("sam3",),

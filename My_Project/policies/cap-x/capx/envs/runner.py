@@ -154,6 +154,7 @@ def _run_headless_trials(
             num_workers=config["num_workers"],
             setup_fn=setup_fn,
             trial_fn=trial_fn,
+            teardown_fn=_worker_teardown,
         )
     else:
         summaries = _run_trial_batch(trial_ids, args=args, env_factory=env_factory, config=config)
@@ -192,6 +193,13 @@ def _run_single_trial_worker(
     """Run a single trial using pre-initialized worker state (for parallel mode)."""
     env, multi_turn_prompt = state
     return _run_trial_with_retries(env, trial, args, config, multi_turn_prompt)
+
+
+def _worker_teardown(state: tuple[Any, str | None]) -> None:
+    """Close a parallel worker's environment after its complete trial batch."""
+
+    env, _ = state
+    env.close()
 
 
 def _run_trial_with_retries(
@@ -260,13 +268,16 @@ def _run_trial_batch(
 
     multi_turn_prompt = env_factory["cfg"].get("multi_turn_prompt", None)
 
-    summaries: list[TrialSummary] = []
-    for trial in tqdm(trial_indices, desc="Running Trials"):
-        summary = _run_trial_with_retries(env, trial, args, config, multi_turn_prompt)
-        summaries.append(summary)
+    try:
+        summaries: list[TrialSummary] = []
+        for trial in tqdm(trial_indices, desc="Running Trials"):
+            summary = _run_trial_with_retries(env, trial, args, config, multi_turn_prompt)
+            summaries.append(summary)
 
-    summaries.sort(key=lambda s: s.trial)
-    return summaries
+        summaries.sort(key=lambda s: s.trial)
+        return summaries
+    finally:
+        env.close()
 
 
 # ---------------------------------------------------------------------------
@@ -336,6 +347,8 @@ def _save_buffered_trial_video(
     this at the timeout/exception boundary guarantees that every started
     recorded trial leaves a playable video, including failed trials.
     """
+    if partial_artifacts.get("trial_video_saved"):
+        return
     if not config.get("record_video") or not config.get("output_dir"):
         return
     if not hasattr(env, "get_video_frames"):

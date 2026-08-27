@@ -779,7 +779,7 @@ class Lift2ToolCapabilities:
 
     def grasp_object(
         self, pregrasp_pose, grasp_pose, object_name: str, arm: int = 0
-    ) -> None:
+    ) -> dict[str, Any]:
         validate_arm(arm)
         self._report(
             "grasp_start", arm=arm, object_name=object_name,
@@ -788,7 +788,20 @@ class Lift2ToolCapabilities:
         )
         if pregrasp_pose is None or grasp_pose is None:
             print("Pregrasp or grasp pose not found, grasp failed")
-            return False
+            return {
+                "success": False,
+                "object_name": object_name,
+                "arm": arm,
+                "pregrasp_reached": False,
+                "grasp_reached": False,
+                "gripper_closed": False,
+                "contact_at_grasp": False,
+                "contact_after_lift": False,
+                "object_retained": False,
+                "postgrasp_lift_reached": False,
+                "failure_phase": "input_validation",
+                "failure_code": "INVALID_GRASP_POSE",
+            }
         (pregrasp_position, pregrasp_quaternion_xyzw), (
             grasp_position,
             grasp_quaternion_xyzw,
@@ -844,8 +857,15 @@ class Lift2ToolCapabilities:
             held_object=held_after_close,
             contact_snapshot=close_snapshot,
         )
+        contact_at_grasp = bool(held_after_close is not None)
         print("lifting arm")
         lift_arm_reached = self._postgrasp_lift(arm)
+        # Re-read the sensor after lifting instead of inferring retention from
+        # the contact state captured while closing the gripper.
+        try:
+            contact_after_lift = bool(self.runtime.check_object_in_hand(arm))
+        except Exception:
+            contact_after_lift = False
         lift_snapshot = self._gripper_snapshot_report(arm)
         lift_state_available = (
             isinstance(lift_snapshot, dict)
@@ -868,8 +888,49 @@ class Lift2ToolCapabilities:
             contact_snapshot=lift_snapshot,
         )
         if not lift_arm_reached:
-            print(f"Warning: Lift2 arm {arm} could not plan the postgrasp lift")
+            print(f"Warning: Lift2 arm {arm} could not execute the postgrasp lift")
         self.runtime.settle_robot()
+        if not lift_arm_reached:
+            failure_phase = "postgrasp_lift"
+            failure_code = "POSTGRASP_LIFT_FAILED"
+        elif not contact_after_lift:
+            failure_phase = "postgrasp_lift_contact_check"
+            failure_code = "OBJECT_NOT_RETAINED_AFTER_LIFT"
+        elif not reached_grasp:
+            failure_phase = "grasp"
+            failure_code = "GRASP_POSE_NOT_REACHED"
+        elif not reached_pregrasp:
+            failure_phase = "pregrasp"
+            failure_code = "PREGRASP_POSE_NOT_REACHED"
+        elif not contact_at_grasp:
+            failure_phase = "close_gripper"
+            failure_code = "GRIPPER_CLOSED_WITHOUT_OBJECT_CONTACT"
+        else:
+            failure_phase = None
+            failure_code = None
+        return {
+            "success": bool(
+                reached_pregrasp
+                and reached_grasp
+                and contact_at_grasp
+                and lift_arm_reached
+                and contact_after_lift
+            ),
+            "object_name": held_after_lift or held_after_close or object_name,
+            "arm": arm,
+            "pregrasp_reached": bool(reached_pregrasp),
+            "grasp_reached": bool(reached_grasp),
+            "gripper_closed": bool(
+                isinstance(lift_snapshot, dict)
+                and lift_snapshot.get("gripper_closed_command", False)
+            ),
+            "contact_at_grasp": contact_at_grasp,
+            "contact_after_lift": contact_after_lift,
+            "object_retained": contact_after_lift,
+            "postgrasp_lift_reached": bool(lift_arm_reached),
+            "failure_phase": failure_phase,
+            "failure_code": failure_code,
+        }
 
     def get_robot_position(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         position, quaternion_wxyz, yaw = self.runtime.get_base_pose_world()

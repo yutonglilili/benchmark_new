@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CAPX_ROOT = ROOT / "policies/cap-x"
+if str(CAPX_ROOT) not in sys.path:
+    sys.path.insert(0, str(CAPX_ROOT))
+
+from capx.envs import runner
+from capx.utils.parallel_eval import run_parallel_with_setup
+
+
+class _FakeEnv:
+    def __init__(self) -> None:
+        self.close_calls = 0
+        self.frame_reads = 0
+
+    def close(self) -> None:
+        self.close_calls += 1
+
+    def get_video_frames(self, *, clear: bool = False):
+        self.frame_reads += 1
+        return [object()]
+
+
+def test_completed_trial_video_skips_fallback_frame_read(monkeypatch, tmp_path):
+    env = _FakeEnv()
+    writes = []
+    monkeypatch.setattr(runner, "_write_video", lambda *args, **kwargs: writes.append(args))
+
+    runner._save_buffered_trial_video(
+        env,
+        trial=1,
+        config={"record_video": True, "output_dir": str(tmp_path)},
+        partial_artifacts={"trial_video_saved": True},
+    )
+
+    assert env.frame_reads == 0
+    assert writes == []
+
+
+def test_sequential_trial_batch_closes_environment_after_success(monkeypatch):
+    env = _FakeEnv()
+    monkeypatch.setattr(runner, "instantiate", lambda _factory: env)
+    monkeypatch.setattr(
+        runner,
+        "_run_trial_with_retries",
+        lambda *_args, **_kwargs: SimpleNamespace(trial=1),
+    )
+
+    summaries = runner._run_trial_batch(
+        [1],
+        args=SimpleNamespace(),
+        env_factory={"cfg": {}},
+        config={},
+    )
+
+    assert [summary.trial for summary in summaries] == [1]
+    assert env.close_calls == 1
+
+
+def test_sequential_trial_batch_closes_environment_after_error(monkeypatch):
+    env = _FakeEnv()
+    monkeypatch.setattr(runner, "instantiate", lambda _factory: env)
+
+    def fail(*_args, **_kwargs):
+        raise RuntimeError("trial failed")
+
+    monkeypatch.setattr(runner, "_run_trial_with_retries", fail)
+
+    with pytest.raises(RuntimeError, match="trial failed"):
+        runner._run_trial_batch(
+            [1],
+            args=SimpleNamespace(),
+            env_factory={"cfg": {}},
+            config={},
+        )
+
+    assert env.close_calls == 1
+
+
+def test_parallel_setup_helper_runs_teardown_in_single_worker_mode():
+    state = SimpleNamespace(closed=False)
+
+    results = run_parallel_with_setup(
+        [1, 2],
+        num_workers=1,
+        setup_fn=lambda: state,
+        trial_fn=lambda worker_state, trial: (worker_state.closed, trial),
+        teardown_fn=lambda worker_state: setattr(worker_state, "closed", True),
+    )
+
+    assert results == [(False, 1), (False, 2)]
+    assert state.closed
