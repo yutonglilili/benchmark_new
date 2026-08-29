@@ -89,7 +89,7 @@ def test_apple_plate_declares_exact_canonical_tool_ids():
         and target.id in {"agent_tools", "capx_apis"}
     }
     assert "capx_apis" not in assignments
-    assert len(assignments["agent_tools"]) == 25
+    assert len(assignments["agent_tools"]) == 26
     assert all("@" in item for item in assignments["agent_tools"])
     assert set(assignments["agent_tools"]) == set(create_default_registry().ids)
 

@@ -231,7 +231,10 @@ class BoundToolPool:
         self._trace_writer = (
             None
             if context.diagnostic_output_dir is None
-            else ToolTraceWriter(context.diagnostic_output_dir)
+            else ToolTraceWriter(
+                context.diagnostic_output_dir,
+                level=context.diagnostic_level,
+            )
         )
         self._callables = MappingProxyType(
             {
@@ -286,7 +289,15 @@ class BoundToolPool:
                 diagnostic_cursor = diagnostics_source.diagnostic_cursor()
             except Exception:
                 diagnostic_cursor = None
-        before = state_snapshot(self._context, arm) if operation_id else {}
+        capture_state = (
+            self._context.diagnostic_level != "fast"
+            or definition.spec.side_effect == "robot_motion"
+        )
+        before = (
+            state_snapshot(self._context, arm)
+            if operation_id and capture_state
+            else {}
+        )
         planner_object = getattr(self._context.motion, "motion_planner", None)
         planner_diagnostics_before = (
             None
@@ -303,7 +314,7 @@ class BoundToolPool:
             raise
         finally:
             if self._trace_writer is not None and operation_id is not None:
-                after = state_snapshot(self._context, arm)
+                after = state_snapshot(self._context, arm) if capture_state else {}
                 capability_events = []
                 if diagnostic_cursor is not None and hasattr(
                     diagnostics_source, "diagnostic_events_since"

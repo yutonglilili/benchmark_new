@@ -48,8 +48,8 @@ def test_acceptance_script_covers_the_exact_registered_tool_set():
     acceptance = _load_acceptance_module()
     registered = set(create_default_registry().ids)
 
-    assert len(registered) == 25
-    assert len(acceptance.TOOL_ORDER) == 25
+    assert len(registered) == 26
+    assert len(acceptance.TOOL_ORDER) == 26
     assert set(acceptance.TOOL_ORDER) == registered
     assert _dynamic_test_ids() == registered
 

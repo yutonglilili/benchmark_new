@@ -24,7 +24,17 @@ def _debug_output_dir(ctx: ToolContext, name: str) -> Path | None:
     runtime = None if ctx is None else getattr(ctx, "runtime", None)
     if runtime is None or not bool(getattr(runtime, "debug_enabled", False)):
         return None
-    output_dir = Path(getattr(runtime, "output_dir", ".")) / name
+    # ToolContext.runtime is the capability pool, whose facade is available
+    # as ``runtime.runtime``.  Resolve that facade before choosing an output
+    # path; otherwise standalone/debug navigation calls fall back to the
+    # process CWD and create a directory in the source tree.
+    output_root = getattr(runtime, "output_dir", None)
+    if output_root is None:
+        facade = getattr(runtime, "runtime", None)
+        output_root = getattr(facade, "output_dir", None)
+    if output_root is None:
+        output_root = Path(__file__).resolve().parents[3] / "outputs"
+    output_dir = Path(output_root).expanduser() / name
     output_dir.mkdir(parents=True, exist_ok=True)
     return output_dir
 

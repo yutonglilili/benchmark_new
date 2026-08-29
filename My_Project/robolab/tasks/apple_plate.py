@@ -81,6 +81,7 @@ class ApplePlateTask(Task):
         "lift2.navigate_to_pose@1",
         "lift2.solve_ik@1",
         "lift2.move_to_joint_positions@1",
+        "lift2.goto_home_joint_position@1",
         "lift2.move_hand@1",
         "lift2.grasp_object@1",
         "lift2.lift_arm@1",

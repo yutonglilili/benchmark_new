@@ -58,6 +58,24 @@ MULTITURN_LIMIT = 5
 # Shared formatting helpers
 # ---------------------------------------------------------------------------
 
+def _task_execution_finished(
+    info_step: dict[str, Any],
+    reward: float,
+    terminated: bool,
+) -> bool:
+    """Return whether the environment must end the trial immediately.
+
+    A successful task can report completion before the multi-turn controller
+    has a chance to request another decision.  ``terminated`` and the success
+    reward are retained for environments that do not populate
+    ``task_completed`` consistently.
+    """
+    return (
+        bool(info_step.get("task_completed", False))
+        or bool(terminated)
+        or float(reward) == 1.0
+    )
+
 def _annotate_code_blocks(
     code_blocks: list[str],
     code_block_metadata: list[dict[str, Any]],
@@ -841,6 +859,13 @@ def _run_single_trial(
             })
 
         obs = obs_next
+
+        # Do not ask the model for another multi-turn decision after the
+        # environment has already completed or terminated the task.  Besides
+        # wasting an LLM request, doing so can call robot tools on an expired
+        # environment and turn a successful trial into a timeout.
+        if _task_execution_finished(info_step, reward, terminated):
+            break
 
         # Multi-turn decision
         if multi_turn_prompt:

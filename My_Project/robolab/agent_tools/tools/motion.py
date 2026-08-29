@@ -39,6 +39,17 @@ def move_to_joint_positions(
     )
 
 
+def goto_home_joint_position(
+    ctx: ToolContext, arm: int = 0, max_steps: int = 300, settle_steps: int = 10
+) -> bool:
+    """Return the selected Lift2 arm to its configured initial joint pose."""
+    return bool(
+        ctx.motion.goto_home_joint_position(
+            arm=arm, max_steps=max_steps, settle_steps=settle_steps
+        )
+    )
+
+
 def move_hand(
     ctx: ToolContext, target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0
 ) -> bool:
@@ -49,8 +60,8 @@ def move_hand(
     return success
 
 
-def lift_arm(ctx: ToolContext, arm: int = 0) -> None:
-    ctx.motion.lift_arm(arm)
+def lift_arm(ctx: ToolContext, arm: int = 0) -> bool:
+    return bool(ctx.motion.lift_arm(arm))
 
 
 DEFINITIONS = (
@@ -68,6 +79,18 @@ DEFINITIONS = (
         summary="Directly execute a complete Lift2 joint target.",
         side_effect="robot_motion",
         conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_to_joint_positions",
+        required_capabilities=("joint_execution",),
+    ),
+    definition(
+        "lift2.goto_home_joint_position@1",
+        goto_home_joint_position,
+        summary=(
+            "Return the selected Lift2 arm to its configured initial joint pose. "
+            "Base joints, shared lift, the other arm, and grippers are preserved."
+        ),
+        side_effect="robot_motion",
+        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#goto_home_joint_position",
+        extension=True,
         required_capabilities=("joint_execution",),
     ),
     definition(

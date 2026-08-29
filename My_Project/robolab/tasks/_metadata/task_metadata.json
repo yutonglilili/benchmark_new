@@ -22,5 +22,23 @@
     "scene": "scene_1_task_1.usda",
     "contact_objects": "",
     "num_subtasks": 0
+  },
+  {
+    "task_name": "OpenMicrowaveTask",
+    "scene": "scene_1_open_microwave.usda",
+    "contact_objects": "microwave_door",
+    "num_subtasks": 0
+  },
+  {
+    "task_name": "OpenDrawerTask",
+    "scene": "scene_1_open_drawer.usda",
+    "contact_objects": "top_drawer",
+    "num_subtasks": 0
+  },
+  {
+    "task_name": "OpenAirfryerTask",
+    "scene": "scene_1_opne_airfryer.usda",
+    "contact_objects": "airfryer_basket",
+    "num_subtasks": 0
   }
 ]

@@ -43,6 +43,7 @@ class _LaunchConfig:
     instruction_type: str = "default"
     renderer: str = "realtime"
     rendering_mode: str | None = None
+    evaluation_mode: str = "full"
 
 
 _LAUNCH_CONFIG: _LaunchConfig | None = None
@@ -55,6 +56,7 @@ def configure_lift2_runtime(
     instruction_type: str = "default",
     renderer: str = "realtime",
     rendering_mode: str | None = None,
+    evaluation_mode: str = "full",
 ) -> None:
     """Configure the environment factory used by the lazy Isaac runtime.
 
@@ -62,6 +64,8 @@ def configure_lift2_runtime(
     so the generated environment config is stored before construction.
     """
 
+    if evaluation_mode not in {"fast", "diagnostic", "full"}:
+        raise ValueError(f"Unsupported evaluation mode: {evaluation_mode!r}")
     global _LAUNCH_CONFIG
     _LAUNCH_CONFIG = _LaunchConfig(
         env_cfg_type=env_cfg_type,
@@ -69,6 +73,7 @@ def configure_lift2_runtime(
         instruction_type=instruction_type,
         renderer=renderer,
         rendering_mode=rendering_mode,
+        evaluation_mode=evaluation_mode,
     )
 
 
@@ -165,6 +170,7 @@ class IsaacLift2Runtime:
         self.privileged = bool(privileged)
         self.enable_render = bool(enable_render)
         self.viser_debug = bool(viser_debug)
+        self.evaluation_mode = _LAUNCH_CONFIG.evaluation_mode
 
         self._term_slices = self._action_term_slices()
         self._action = None
@@ -198,7 +204,9 @@ class IsaacLift2Runtime:
         }
         # Evaluation recorders use these flat main- and wrist-camera views,
         # while the write_video tool consumes all four named buffers.
-        self._frame_buffer = self._video_frame_buffers["rgb"]
+        self._frame_buffer = self._video_frame_buffers[
+            "rgb" if self.evaluation_mode == "full" else "ego"
+        ]
         self._wrist_frame_buffer = self._video_frame_buffers["left_wrist"]
         self._head_video_capture_index = 0
         self._head_video_captures: dict[int, list[np.ndarray]] = {}
@@ -467,6 +475,20 @@ class IsaacLift2Runtime:
             [configuration[name] for name in ARM_JOINT_NAMES[arm]],
             dtype=np.float64,
         )
+
+    def get_home_arm_joint_positions(self, arm: int) -> np.ndarray:
+        """Return one arm's configured reset/home joint positions."""
+        arm = validate_arm(arm)
+        robot_cfg = getattr(getattr(self.env_cfg, "scene", None), "robot", None)
+        init_state = getattr(robot_cfg, "init_state", None)
+        positions = getattr(init_state, "joint_pos", None)
+        if not isinstance(positions, Mapping):
+            raise RuntimeError("Lift2 robot initial joint positions are unavailable")
+        names = ARM_JOINT_NAMES[arm]
+        missing = [name for name in names if name not in positions]
+        if missing:
+            raise RuntimeError(f"Lift2 robot initial joint positions missing: {missing}")
+        return np.asarray([float(positions[name]) for name in names], dtype=np.float64)
 
     def get_dual_arm_joint_positions(self) -> np.ndarray:
         joints = np.concatenate(
@@ -1168,6 +1190,8 @@ class IsaacLift2Runtime:
         tolerance: float = 0.01,
         waypoint_hold_steps: int = 4,
         final_settle_steps: int = 10,
+        max_execution_s: float = 60.0,
+        max_waypoints: int = 200,
     ) -> bool:
         """Execute a private CuRobo trajectory without changing public APIs.
 
@@ -1197,13 +1221,23 @@ class IsaacLift2Runtime:
             raise ValueError("waypoint_hold_steps must be positive")
         if final_settle_steps < 0:
             raise ValueError("final_settle_steps must be non-negative")
+        if max_execution_s <= 0:
+            raise ValueError("max_execution_s must be positive")
+        if max_waypoints < 2:
+            raise ValueError("max_waypoints must be at least 2")
+        if len(trajectory) > max_waypoints:
+            indices = np.linspace(0, len(trajectory) - 1, max_waypoints, dtype=np.int64)
+            trajectory = trajectory[indices]
+        started = time.perf_counter()
         if self._action is None:
             self._action = self._make_hold_action()
         # Keep the existing shared-lift target during arm-only motion. It is
         # established after reset and may only be changed by move_lift; sampling
         # a new measured value for every arm plan would let small tracking
         # errors ratchet joint4 away from its locked position.
-        for waypoint in trajectory:
+        for waypoint_index, waypoint in enumerate(trajectory):
+            if time.perf_counter() - started > max_execution_s:
+                return False
             self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = self._lift_target
             self._action[:, self._term_slice(self.schema.arm_term("left"), 6)] = (
                 self._torch.as_tensor(
@@ -1219,7 +1253,34 @@ class IsaacLift2Runtime:
                 self._step_once()
                 if self._last_terminated or self._last_truncated:
                     return False
+            # Give a lagging controller a bounded opportunity to catch up
+            # before advancing, while the global wall-clock guard prevents
+            # an unreachable target from blocking the episode indefinitely.
+            for _ in range(8):
+                measured = self.get_joint_positions()
+                tracking_error = np.max(
+                    np.abs(np.concatenate((measured[4:10], measured[10:16])) - waypoint)
+                )
+                if tracking_error <= 0.05:
+                    break
+                if time.perf_counter() - started > max_execution_s:
+                    return False
+                self._step_once()
+                if self._last_terminated or self._last_truncated:
+                    return False
+            if waypoint_index % 20 == 0 or waypoint_index == len(trajectory) - 1:
+                measured = self.get_joint_positions()
+                error = np.max(np.abs(np.concatenate((measured[4:10], measured[10:16])) - waypoint))
+                print(
+                    f"[Lift2Trajectory] waypoint={waypoint_index + 1}/{len(trajectory)} "
+                    f"elapsed={time.perf_counter() - started:.1f}s max_joint_error={error:.4f}",
+                    flush=True,
+                )
+            if time.perf_counter() - started > max_execution_s:
+                return False
         for _ in range(final_settle_steps):
+            if time.perf_counter() - started > max_execution_s:
+                return False
             self._step_once()
             if self._last_terminated or self._last_truncated:
                 return False
@@ -1400,7 +1461,9 @@ class IsaacLift2Runtime:
             else np.asarray(requested_goal_pose, dtype=np.float64).reshape(3)
         )
         candidate_id = 0 if candidate_index is None else int(candidate_index)
-        debug_enabled = bool(self.viser_debug)
+        debug_enabled = bool(
+            self.viser_debug or self.evaluation_mode in {"diagnostic", "full"}
+        )
         debug_dir = Path(self.output_dir) / "navigation_debug"
         stem = f"candidate_{candidate_id:02d}"
         started = time.perf_counter()
@@ -1914,11 +1977,12 @@ class IsaacLift2Runtime:
 
     def _record_frame(self) -> None:
         camera_names = {
-            "rgb": "over_shoulder_left_camera",
             "ego": "head_camera",
             "left_wrist": "left_wrist_camera",
             "right_wrist": "right_wrist_camera",
         }
+        if getattr(self, "evaluation_mode", "full") == "full":
+            camera_names["rgb"] = "over_shoulder_left_camera"
         for key, camera_name in camera_names.items():
             frame = self._camera_observation(camera_name)["images"]["rgb"]
             self._video_frame_buffers[key].append(frame.copy())
@@ -1928,7 +1992,7 @@ class IsaacLift2Runtime:
     ) -> dict[str, list[np.ndarray]]:
         """Return the contract-defined four-camera frame dictionary."""
 
-        if not self._frame_buffer:
+        if not any(self._video_frame_buffers.values()):
             self._record_frame()
         frames = {
             key: [frame.copy() for frame in values]

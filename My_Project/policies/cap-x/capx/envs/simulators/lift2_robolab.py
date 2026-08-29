@@ -14,6 +14,7 @@ class _ToolSessionConfig:
     service_config: str
     output_dir: str
     device: str
+    evaluation_mode: str
 
 
 _TOOL_SESSION_CONFIG: _ToolSessionConfig | None = None
@@ -25,10 +26,11 @@ def configure_tool_session(
     service_config: str,
     output_dir: str,
     device: str,
+    evaluation_mode: str = "full",
 ) -> None:
     global _TOOL_SESSION_CONFIG
     _TOOL_SESSION_CONFIG = _ToolSessionConfig(
-        tuple(tool_ids), service_config, output_dir, device
+        tuple(tool_ids), service_config, output_dir, device, evaluation_mode
     )
 
 
@@ -49,6 +51,7 @@ class RoboLabLift2LowLevel(BaseEnv):
                 output_dir=_TOOL_SESSION_CONFIG.output_dir,
                 service_config=_TOOL_SESSION_CONFIG.service_config,
                 device=_TOOL_SESSION_CONFIG.device,
+                evaluation_mode=_TOOL_SESSION_CONFIG.evaluation_mode,
             )
         except Exception:
             self._backend.close()

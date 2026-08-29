@@ -38,7 +38,7 @@ from capx.utils.video_utils import _write_video
 # Constants
 # ---------------------------------------------------------------------------
 
-TRIAL_TIMEOUT_SECONDS =1000
+TRIAL_TIMEOUT_SECONDS = 1000
 MAX_TRIAL_RETRIES = 1
 
 

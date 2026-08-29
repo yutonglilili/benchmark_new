@@ -122,6 +122,7 @@
   },
   "excluded": {},
   "lift2_extensions": {
-    "move_lift": "real joint4 platform control; not an R1Pro API"
+    "move_lift": "real joint4 platform control; not an R1Pro API",
+    "goto_home_joint_position": "return the selected Lift2 arm to configured initial joints while preserving base, lift, other arm, and grippers"
   }
 }

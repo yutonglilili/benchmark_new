@@ -54,6 +54,7 @@ TOOL_ORDER = (
     "lift2.get_robot_relative_eef_pose@1",
     "lift2.solve_ik@1",
     "lift2.move_to_joint_positions@1",
+    "lift2.goto_home_joint_position@1",
     "lift2.move_hand@1",
     "lift2.lift_arm@1",
     "lift2.open_gripper@1",
@@ -73,6 +74,7 @@ EXPECTED_DYNAMIC_CASE_COUNTS = {
     "lift2.get_robot_relative_eef_pose@1": 2,
     "lift2.solve_ik@1": 2,
     "lift2.move_to_joint_positions@1": 24,
+    "lift2.goto_home_joint_position@1": 1,
     "lift2.move_hand@1": 21,
     "lift2.lift_arm@1": 2,
     "lift2.open_gripper@1": 2,
@@ -86,7 +88,7 @@ EXPECTED_DYNAMIC_CASE_COUNTS = {
 CAPX_METHODS = {
     tool_id: tool_id.removeprefix("lift2.").removesuffix("@1")
     for tool_id in TOOL_ORDER
-    if tool_id != "lift2.move_lift@1"
+    if tool_id not in {"lift2.move_lift@1", "lift2.goto_home_joint_position@1"}
 }
 
 
@@ -106,6 +108,7 @@ REQUIRED_LOGIC = {
     "get_robot_relative_eef_pose": ("get_tcp_pose_base", "quaternion_wxyz_to_xyzw"),
     "solve_ik": ("solve_lift2_ik_world", "offset_translation"),
     "move_to_joint_positions": ("reshape(20)", "max_steps=max_steps", "settle_steps=settle_steps"),
+    "goto_home_joint_position": ("get_home_arm_joint_positions", "move_to_joint_positions"),
     "move_hand": ("plan_and_execute", "target_pose", "arm=arm"),
     "lift_arm": ("_postgrasp_lift",),
     "open_gripper": ("command_gripper", "1.0", "max_steps=100"),
@@ -251,10 +254,11 @@ def source_audit(registry) -> dict[str, Any]:
         wrapper_path = Path(inspect.getsourcefile(definition.implementation) or "")
         wrapper_node, wrapper_text = _method_node(wrapper_path, name)
         wrapper_params = _parameters(wrapper_node, drop_first=True)
-        owner_path = (
-            wrapper_path if name == "get_navigation_pose" else CAPABILITY_SOURCE
+        owner_path = wrapper_path if name == "get_navigation_pose" else CAPABILITY_SOURCE
+        owner_lookup_name = (
+            "_navigate_to_pose_candidates" if name == "navigate_to_pose" else name
         )
-        owner_node, owner_text = _method_node(owner_path, name)
+        owner_node, owner_text = _method_node(owner_path, owner_lookup_name)
         owner_source = ast.get_source_segment(owner_text, owner_node) or ""
         wrapper_source = ast.get_source_segment(wrapper_text, wrapper_node) or ""
         checks: list[dict[str, Any]] = []
@@ -962,6 +966,44 @@ class AcceptanceRunner:
             ),
         ]
         return {"cases": cases, "invalid_inputs": invalid}
+
+    def test_goto_home_joint_position(self):
+        """Move one arm away from reset, return it home, and save a dedicated video."""
+        self.reset()
+        arm = 0
+        reference = np.asarray(self.tools["get_current_joint_positions"]()).copy()
+        limits = np.asarray(self.backend.env.scene["robot"].data.soft_joint_pos_limits[0].detach().cpu().numpy())
+        from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
+        robot_names = self.backend.env.scene["robot"].joint_names
+        ordered = np.asarray([limits[robot_names.index(name)] for name in FULL_JOINT_NAMES])
+        target = reference.copy()
+        joint_index = 4
+        target[joint_index] = np.clip(reference[joint_index] + 0.7, ordered[joint_index, 0] + 0.02, ordered[joint_index, 1] - 0.02)
+        moved = bool(self.tools["move_to_joint_positions"](target, max_steps=360, settle_steps=10))
+        displaced = self.state()
+        home = bool(self.tools["goto_home_joint_position"](arm=arm, max_steps=360, settle_steps=10))
+        self.backend._settle_robot(steps=30)
+        after = self.state()
+        home_target = np.asarray(self.backend.get_home_arm_joint_positions(arm))
+        home_error = float(np.max(np.abs(after["joints"][4:10] - home_target)))
+        _assert(moved and abs(displaced["joints"][joint_index] - reference[joint_index]) > 0.1, "arm was not visibly displaced before home")
+        _assert(home and home_error <= self.JOINT_TOLERANCE, f"home mismatch: {home_error}")
+        self.tools["write_video"]("acceptance_goto_home_joint_position")
+        video = self.settings.output_dir / "video_acceptance_goto_home_joint_position.mp4"
+        _assert(video.is_file() and video.stat().st_size > 1024, "missing goto-home video")
+        first = next(iio.imiter(video), None)
+        _assert(first is not None and np.asarray(first).std() > 1.0, "goto-home video is blank")
+        return {
+            "cases": [{
+                "case": "left_arm_displace_then_home",
+                "arm": arm,
+                "joint_index": joint_index,
+                "displaced_joint": float(displaced["joints"][joint_index]),
+                "home_error": home_error,
+                "video": str(video),
+            }],
+            "video": str(video),
+        }
 
     def test_move_hand(self):
         translations = (
@@ -1688,6 +1730,7 @@ def main() -> int:
             "lift2.get_robot_relative_eef_pose@1": runner.test_get_robot_relative_eef_pose,
             "lift2.solve_ik@1": runner.test_solve_ik,
             "lift2.move_to_joint_positions@1": runner.test_move_to_joint_positions,
+            "lift2.goto_home_joint_position@1": runner.test_goto_home_joint_position,
             "lift2.move_hand@1": runner.test_move_hand,
             "lift2.lift_arm@1": runner.test_lift_arm,
             "lift2.open_gripper@1": runner.test_open_gripper,

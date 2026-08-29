@@ -205,7 +205,7 @@ def test_api_groups_only_expose_their_task_selected_capabilities():
         registry.definition(tool_id).spec.public_name
         for tool_id in selected
     }
-    assert len(apple_plate_names) == 25
+    assert len(apple_plate_names) == 26
     assert apple_plate_names == {
         registry.definition(tool_id).spec.public_name for tool_id in registry.ids
     }

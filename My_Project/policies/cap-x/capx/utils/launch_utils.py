@@ -157,6 +157,7 @@ def _load_config(args: LaunchArgs) -> tuple[Any, dict[str, Any], list]:
         if getattr(args, "web_ui_port", None) is not None
         else configs_dict.get("web_ui_port", 8200),
         "save_multiturn_prompts": configs_dict.get("save_multiturn_prompts", False),
+        "benchmark_task_name": configs_dict.get("benchmark_task_name", "unnamed_task"),
     }
 
     return env_factory, merged_config, api_servers
@@ -500,6 +501,8 @@ def _print_and_save_summary(
     average_code_blocks = total_code_blocks / executed_trials
     average_regenerations = total_regenerations / executed_trials
     average_finishes = total_finishes / executed_trials
+    task_success_count = sum(bool(summary.task_completed) for summary in summaries)
+    task_success_rate = task_success_count / executed_trials
 
     # Retrieve Git info
     import subprocess
@@ -534,6 +537,10 @@ def _print_and_save_summary(
     print(f"Git Commit: {git_commit} (Dirty: {is_dirty})")
     print(f"Total number of trials: {executed_trials}")
     print(
+        f"Task success rate: {task_success_count}/{executed_trials} "
+        f"({task_success_rate:.3f})"
+    )
+    print(
         f"Code generation success rate / Average reward / Task completed: \n{success_rate:.3f}/{average_reward:.3f}/{task_completed_count}"
     )
     print(f"Average code blocks: {average_code_blocks:.3f}")
@@ -552,9 +559,50 @@ def _print_and_save_summary(
             f.write(f"Git Commit: {git_commit} (Dirty: {is_dirty})\n")
             f.write(f"Total number of trials: {executed_trials}\n")
             f.write(
+                f"Task success rate: {task_success_count}/{executed_trials} "
+                f"({task_success_rate:.3f})\n"
+            )
+            f.write(
                 f"Code generation success rate / Average reward / Task completed: \n{success_rate:.3f}/{average_reward:.3f}/{task_completed_count}\n"
             )
             f.write(f"Average code blocks: {average_code_blocks:.3f}\n")
             f.write(f"Average regenerations: {average_regenerations:.3f}\n")
             f.write(f"Average finishes: {average_finishes:.3f}\n")
             f.write(f"Elapsed time: {elapsed_time:.2f} seconds\n")
+
+        task_name = str(config.get("benchmark_task_name") or "unnamed_task")
+        trial_results = [
+            {
+                "trial": summary.trial,
+                "task_completed": bool(summary.task_completed),
+                "reward": float(summary.reward),
+                "execution_success": bool(summary.success),
+                "terminated": bool(summary.terminated),
+                "truncated": bool(summary.truncated),
+                "sandbox_rc": int(summary.sandbox_rc),
+                "num_code_blocks": int(summary.num_code_blocks),
+                "num_regenerations": int(summary.num_regenerations),
+                "num_finishes": int(summary.num_finishes),
+                "code_path": summary.code_path,
+            }
+            for summary in summaries
+        ]
+        from robolab.eval.benchmark_results import single_task_document
+
+        benchmark_result = single_task_document(
+            task_name=task_name,
+            model=args.model,
+            trials=trial_results,
+            git_commit=git_commit,
+            git_dirty=is_dirty,
+            elapsed_time_s=elapsed_time,
+        )
+        benchmark_result["tasks"][task_name].update(
+            execution_success_count=success_count,
+            execution_success_rate=success_rate,
+        )
+        result_path = Path(config["output_dir"]) / "benchmark_results.json"
+        result_path.write_text(
+            json.dumps(benchmark_result, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )

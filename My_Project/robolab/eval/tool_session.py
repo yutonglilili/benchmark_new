@@ -87,6 +87,7 @@ class Lift2ToolSession:
         output_dir: str | Path,
         service_config: str | Path = DEFAULT_SERVICE_CONFIG,
         device: str = "cuda:0",
+        evaluation_mode: str = "full",
         registry=None,
         supervisor_factory: Callable[..., ServiceSupervisor] = ServiceSupervisor,
         planner_factory: Callable[..., Any] = Lift2ArmMotionPlanner.create,
@@ -151,6 +152,7 @@ class Lift2ToolSession:
                 navigation=capabilities,
                 platform=capabilities,
                 diagnostic_output_dir=run_dir,
+                diagnostic_level=evaluation_mode,
             )
             pool = registry.bind(selected, context)
             manifest = {

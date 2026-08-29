@@ -19,19 +19,33 @@ class Lift2RuntimeFacade:
 
     @property
     def output_dir(self) -> Path:
-        return Path(getattr(self.__backend, "output_dir", "."))
+        output_dir = Path(getattr(self.__backend, "output_dir", ".")).expanduser()
+        # A standalone/debug backend may not receive LYT_OUTPUT_DIR and use
+        # the project root as its implicit directory.  Keep all runtime-owned
+        # artifacts below the canonical outputs tree in that case.
+        project_root = Path(__file__).resolve().parents[3]
+        if output_dir.resolve() == project_root.resolve() or str(output_dir) == ".":
+            return project_root / "outputs"
+        return output_dir
 
     @property
     def debug_enabled(self) -> bool:
         """Whether tool-level visual debugging was explicitly requested."""
 
-        return bool(getattr(self.__backend, "viser_debug", False))
+        evaluation_mode = getattr(self.__backend, "evaluation_mode", None)
+        return bool(
+            getattr(self.__backend, "viser_debug", False)
+            or evaluation_mode in {"diagnostic", "full"}
+        )
 
     def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
         return self.__backend.get_camera_observation(camera_name)
 
     def get_joint_positions(self):
         return self.__backend.get_joint_positions()
+
+    def get_home_arm_joint_positions(self, arm: int):
+        return self.__backend.get_home_arm_joint_positions(arm)
 
     def get_tcp_pose_world(self, arm: int):
         return self.__backend.get_tcp_pose_world(arm)
@@ -58,6 +72,8 @@ class Lift2RuntimeFacade:
         tolerance: float = 0.01,
         waypoint_hold_steps: int = 4,
         final_settle_steps: int = 10,
+        max_execution_s: float = 60.0,
+        max_waypoints: int = 200,
     ) -> bool:
         return bool(
             self.__backend.execute_active_joint_trajectory(
@@ -66,6 +82,8 @@ class Lift2RuntimeFacade:
                 tolerance=tolerance,
                 waypoint_hold_steps=waypoint_hold_steps,
                 final_settle_steps=final_settle_steps,
+                max_execution_s=max_execution_s,
+                max_waypoints=max_waypoints,
             )
         )
 

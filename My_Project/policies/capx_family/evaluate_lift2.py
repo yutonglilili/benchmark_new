@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -106,6 +107,12 @@ parser.add_argument("--registration-decimation", type=int, default=8)
 parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
 parser.add_argument("--rendering-type", choices=("performance", "balanced", "quality"), default=None)
 parser.add_argument("--debug", action="store_true")
+parser.add_argument(
+    "--evaluation-mode",
+    choices=("fast", "diagnostic", "full"),
+    default="fast",
+    help="Output recording profile only; does not change agent observations or tools.",
+)
 
 # Importing and launching Isaac must precede the RoboLab and CaP-X runtime imports.
 import cv2  # noqa: E402, F401
@@ -178,7 +185,30 @@ RUN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 args_cli.output_dir = str(CAPX_BASE_OUTPUT_DIR)
 os.environ["CAPX_OUTPUT_DIR"] = str(CAPX_BASE_OUTPUT_DIR)
 os.environ["LYT_OUTPUT_DIR"] = str(RUN_OUTPUT_DIR)
+os.environ["LYT_EVALUATION_MODE"] = args_cli.evaluation_mode
 print(f"[RoboLab/CaP-X] Unified output directory: {RUN_OUTPUT_DIR}")
+print(f"[RoboLab/CaP-X] Evaluation output mode: {args_cli.evaluation_mode}")
+profile = {
+    "evaluation_mode": args_cli.evaluation_mode,
+    "agent_observation_cameras": [
+        "head_camera",
+        "left_wrist_camera",
+        "right_wrist_camera",
+    ],
+    "recorded_video_cameras": [
+        "head_camera",
+        "left_wrist_camera",
+        "right_wrist_camera",
+        *(["over_shoulder_left_camera"] if args_cli.evaluation_mode == "full" else []),
+    ],
+    "tool_trace_level": args_cli.evaluation_mode,
+    "debug_artifacts": args_cli.evaluation_mode in {"diagnostic", "full"},
+    "third_person_video": args_cli.evaluation_mode == "full",
+}
+(RUN_OUTPUT_DIR / "evaluation_profile.json").write_text(
+    json.dumps(profile, indent=2, sort_keys=True) + "\n",
+    encoding="utf-8",
+)
 
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
@@ -222,6 +252,7 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
 
     config = OmegaConf.load(config_path)
     config.env.cfg.apis = ["Lift2ToolPoolApi"]
+    config.benchmark_task_name = Path(args_cli.task_file).stem
     if "api_servers" in config:
         del config["api_servers"]
     output_path = RUN_OUTPUT_DIR / "capx_task_config.yaml"
@@ -343,12 +374,14 @@ def main() -> None:
         instruction_type=args_cli.instruction_type,
         renderer=args_cli.renderer,
         rendering_mode=args_cli.rendering_type,
+        evaluation_mode=args_cli.evaluation_mode,
     )
     configure_tool_session(
         task_tool_ids,
         service_config=args_cli.service_config,
         output_dir=str(RUN_OUTPUT_DIR),
         device=args_cli.device,
+        evaluation_mode=args_cli.evaluation_mode,
     )
     register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
 

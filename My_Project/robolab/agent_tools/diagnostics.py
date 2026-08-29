@@ -172,7 +172,10 @@ class ToolTraceWriter:
 
     schema_version = 1
 
-    def __init__(self, output_dir: str | Path) -> None:
+    def __init__(self, output_dir: str | Path, *, level: str = "full") -> None:
+        if level not in {"fast", "diagnostic", "full"}:
+            raise ValueError(f"Unsupported tool trace level: {level!r}")
+        self.level = level
         self.output_dir = Path(output_dir).expanduser().resolve()
         self.detail_dir = self.output_dir / "tool_trace"
         self.summary_path = self.output_dir / "tool_trace.jsonl"
@@ -184,6 +187,55 @@ class ToolTraceWriter:
                     existing_ids.append(int(suffix))
         self._next_id = max(existing_ids, default=0) + 1
 
+    @staticmethod
+    def _planner_summary(planner: Any) -> Any:
+        if not isinstance(planner, Mapping):
+            return planner
+        keys = (
+            "outcome",
+            "failure_code",
+            "elapsed_s",
+            "planning_duration_s",
+            "execution_time_s",
+            "trajectory_shape",
+            "trajectory",
+            "start_tcp_world",
+            "target_tcp_world",
+            "final_tcp_world",
+            "terminal_position_error_m",
+            "terminal_orientation_error_deg",
+            "final_joint_positions_rad",
+            "controller_before",
+            "controller_after",
+        )
+        return {key: planner[key] for key in keys if key in planner}
+
+    def _event_for_level(self, event: dict[str, Any]) -> dict[str, Any]:
+        if self.level == "full":
+            return event
+        failed = event.get("status") != "completed" or event.get("failure_code")
+        common_keys = (
+            "schema_version",
+            "operation_id",
+            "tool_id",
+            "public_name",
+            "side_effect",
+            "started_at",
+            "duration_s",
+            "status",
+            "failure_code",
+            "arguments",
+            "result",
+            "exception",
+        )
+        compact = {key: event.get(key) for key in common_keys}
+        if self.level == "diagnostic" or failed:
+            compact["state_before"] = event.get("state_before")
+            compact["state_after"] = event.get("state_after")
+            compact["capability_events"] = event.get("capability_events")
+            compact["planner"] = self._planner_summary(event.get("planner"))
+        return compact
+
     def next_operation_id(self, public_name: str) -> str:
         operation_id = f"{public_name}_{self._next_id:06d}"
         self._next_id += 1
@@ -192,7 +244,7 @@ class ToolTraceWriter:
     def write(self, event: dict[str, Any]) -> Path:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.detail_dir.mkdir(parents=True, exist_ok=True)
-        safe_event = json_safe(event, array_limit=4096)
+        safe_event = json_safe(self._event_for_level(event), array_limit=4096)
         detail_path = self.detail_dir / f"{event['operation_id']}.json"
         detail_path.write_text(
             json.dumps(safe_event, indent=2, sort_keys=True) + "\n", encoding="utf-8"

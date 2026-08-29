@@ -22,6 +22,7 @@ CAPX_LIFT2_PROFILE = AgentToolProfile(
             "lift2.get_robot_relative_eef_pose@1",
             "lift2.solve_ik@1",
             "lift2.move_to_joint_positions@1",
+            "lift2.goto_home_joint_position@1",
             "lift2.move_hand@1",
             "lift2.lift_arm@1",
             "lift2.open_gripper@1",

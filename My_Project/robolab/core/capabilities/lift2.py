@@ -535,7 +535,15 @@ class Lift2ToolCapabilities:
         points, obb = self._filtered_object_geometry(camera, best["mask"])
         object_debug_artifacts = None
         if bool(getattr(self.runtime, "debug_enabled", False)):
-            output_dir = Path(self.runtime.output_dir) / "object_pose_debug"
+            # Keep diagnostic artifacts under the project output tree even
+            # when a standalone/debug runtime was created without a run-local
+            # ``LYT_OUTPUT_DIR``.  Normal evaluations pass their run directory
+            # through ``runtime.output_dir`` and are unchanged.
+            output_root = Path(self.runtime.output_dir).expanduser()
+            project_root = Path(__file__).resolve().parents[3]
+            if output_root.resolve() == project_root.resolve():
+                output_root = project_root / "outputs"
+            output_dir = output_root / "object_pose_debug"
             output_dir.mkdir(parents=True, exist_ok=True)
             index = int(getattr(self.runtime, "_object_pose_debug_index", 0))
             setattr(self.runtime, "_object_pose_debug_index", index + 1)
@@ -677,6 +685,18 @@ class Lift2ToolCapabilities:
         )
         return reached
 
+    def goto_home_joint_position(
+        self, arm: int = 0, max_steps: int = 300, settle_steps: int = 10
+    ) -> bool:
+        """Return one arm to its configured reset joint pose."""
+        arm = validate_arm(arm)
+        target = np.asarray(self.get_current_joint_positions(), dtype=np.float64)
+        home = np.asarray(self.runtime.get_home_arm_joint_positions(arm), dtype=np.float64)
+        target[4 + 6 * arm : 10 + 6 * arm] = home
+        return self.move_to_joint_positions(
+            target, max_steps=max_steps, settle_steps=settle_steps
+        )
+
     def move_hand(self, target_pose, arm: int = 0) -> bool:
         validate_arm(arm)
         if self.motion_planner is None:
@@ -739,13 +759,14 @@ class Lift2ToolCapabilities:
             arm=arm,
         )
 
-    def lift_arm(self, arm: int = 0) -> None:
+    def lift_arm(self, arm: int = 0) -> bool:
         """Lift the selected TCP 10 cm along base +Z through CuRobo."""
 
         validate_arm(arm)
         reached = self._postgrasp_lift(arm)
         if reached is False:
             print(f"Warning: Lift2 arm {arm} could not plan the Cartesian lift")
+        return bool(reached)
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)

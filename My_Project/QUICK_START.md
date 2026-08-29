@@ -351,13 +351,47 @@ curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
 
-启动一次 `apple_plate` headless 评测：
+启动一次默认任务（`apple_plate`）的 headless 评测：
 
 ```bash
-cd /path/to/My_Project
+cd /home/lyt/benchmark_new/My_Project
 conda activate lyt_isaac50
 bash scripts/run_evaluation.sh
 ```
+
+`scripts/run_evaluation.sh` 已经内置默认任务、`gpt-5.4`、`single` ensemble、headless 和 `fast` 输出模式，因此日常评测不需要重复填写任务路径。当前每个 trial 的最大运行时间为 1000 秒；评测过程中不要因为暂时没有终端输出就直接关闭进程。
+
+推荐把长时间评测放在独立的 `tmux` 会话中，避免 Cursor 窗口或 SSH 连接断开时连带结束评测：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+conda activate lyt_isaac50
+tmux new -s capx_eval
+bash scripts/run_evaluation.sh --total-trials 3
+```
+
+按 `Ctrl-B` 后再按 `D` 可以退出 tmux 但保持评测继续运行；之后用下面的命令重新接回：
+
+```bash
+tmux attach -t capx_eval
+```
+
+评测期间建议在另一个终端监控内存和显存。Isaac Sim、相机缓存、SAM3/CuRobo 和视频记录可能使 Python 进程逐渐占用大量内存；如果系统发生 OOM，Linux 可能直接杀掉 Python 进程，终端看起来就像“Cursor 自己退出”：
+
+```bash
+watch -n 2 'free -h; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader'
+```
+
+连续运行 3 次 fast 评测的完整命令是：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+conda activate lyt_isaac50
+tmux new -s capx_eval
+bash scripts/run_evaluation.sh --total-trials 3
+```
+
+`fast` 是默认的评测输出模式；如果要显式写出模式，可以追加 `--evaluation-mode fast`。该选项只控制保存哪些视频和诊断文件，不改变 agent 能看到的观测、prompt、tool 或动作行为。
 
 脚本默认等价于：
 
@@ -384,7 +418,7 @@ bash scripts/run_evaluation.sh
 也可以在脚本后追加 evaluator 参数：
 
 ```bash
-bash scripts/run_evaluation.sh --debug --renderer realtime
+bash scripts/run_evaluation.sh --total-trials 3 --evaluation-mode fast --renderer realtime
 ```
 
 评测输出默认位于：
@@ -400,6 +434,15 @@ outputs/capx_<task>/gpt-5.4/run_<timestamp>/
 <run>/services/molmo.log
 <run>/agent_tool_manifest.json
 ```
+
+正式 benchmark 汇总结果位于：
+
+```text
+<run>/benchmark_results.json
+<run>/summaries.txt
+```
+
+其中记录 trial 数量、每个 trial 的 reward/task completion/sandbox 状态，以及总体成功率。每次启动都会创建新的 `run_<timestamp>` 目录，不会覆盖之前的评测结果。
 
 ## 11. 手动启动本机 SAM3
 
