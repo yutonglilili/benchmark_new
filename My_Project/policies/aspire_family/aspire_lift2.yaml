@@ -1,0 +1,42 @@
+# Family-wide ASPIRE runner defaults for RoboLab Lift2.
+# The evaluator replaces the task/API fields from --task-file and keeps this
+# file reusable across RoboLab tasks.
+env:
+  _target_: aspire.sim.cap.envs.tasks.r1pro.r1pro_behavior.R1ProBehaviorCodeEnv
+  cfg:
+    _target_: aspire.sim.cap.envs.tasks.base.CodeExecEnvConfig
+    low_level: robolab_lift2
+    privileged: false
+    apis:
+      - Lift2ToolPoolApi
+    prompt: |
+      You control an ARX Lift2 mobile dual-arm robot. Follow the task
+      instruction and use only the tools exposed by the RoboLab evaluation
+      session. arm=0 selects the left arm/gripper and arm=1 selects the right
+      arm/gripper. The physical TCPs are left_gripper_center and
+      right_gripper_center. get_current_eef_pose, get_robot_relative_eef_pose,
+      get_robot_position, move_hand, sample_grasp_pose, and grasp_object use
+      XYZW quaternions; get_object_pose also returns XYZW object orientation;
+      solve_ik alone accepts WXYZ. Convert explicitly when moving a quaternion
+      from get_object_pose or another XYZW-returning tool into solve_ik. The
+      mobile base uses absolute world (x, y, yaw) poses.
+      get_current_joint_positions returns 20 joints in the documented order;
+      joint4 is index 3 and is controlled only through move_lift.
+      API calls may fail: inspect return values, catch exceptions, and avoid
+      repeating an infeasible motion indefinitely. Write executable Python
+      code only.
+    multi_turn_prompt: |
+      The previous code was executed. Inspect its output and the current
+      observation, then respond with EXACTLY one of:
+      - REGENERATE followed by a fenced Python code block
+      - FINISH
+record_video: true
+use_visual_feedback: false
+use_img_differencing: false
+use_video_differencing: false
+use_parallel_ensemble: false
+use_multimodel: false
+save_multiturn_prompts: true
+output_dir: ./outputs/aspire_lift2
+trials: 1
+num_workers: 1

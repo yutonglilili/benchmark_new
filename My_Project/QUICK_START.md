@@ -1,4 +1,4 @@
-# Lift2 Tool Pool 与 CaP-X 评测 Quick Start
+# Lift2 Tool Pool 多架构评测完整部署指南
 
 本文档面向一台全新的 Linux 机器，从 `git clone` 开始完成项目安装、模型下载、远端服务配置和 Lift2 评测。项目源码、Lift2 资产、CuRobo、SAM3、Contact-GraspNet 和 Tool Pool 都位于 `My_Project` 内，不读取相邻项目目录。
 
@@ -351,7 +351,7 @@ curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
 
-启动一次默认任务（`apple_plate`）的 headless 评测：
+启动统一评测入口。用户只使用 `scripts/run_evaluation.sh`，通过 `ARCHITECTURE` 选择 agent 架构；默认仍为 cap-x，以兼容原有调用：
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
@@ -396,15 +396,44 @@ bash scripts/run_evaluation.sh --total-trials 3
 脚本默认等价于：
 
 ```bash
-python policies/capx_family/evaluate_lift2.py \
-  --task-file robolab/tasks/apple_plate.py \
-  --service-config configs/agent_tools/services_remote_models.yaml \
-  --model gpt-5.4 \
-  --server-url http://127.0.0.1:8110/chat/completions \
-  --ensemble-mode single \
-  --total-trials 1 \
-  --headless
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+EVALUATION_MODE=fast TOTAL_TRIALS=1 \
+bash scripts/run_evaluation.sh
 ```
+
+统一入口内部再转发到对应 family evaluator；cap-x 默认使用 `configs/agent_tools/services_remote_models.yaml`、`single` ensemble 和 headless 模式。
+
+选择 ASPIRE：
+
+```bash
+ARCHITECTURE=aspire \
+TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
+EVALUATION_MODE=fast TOTAL_TRIALS=1 \
+OUTPUT_DIR=/home/lyt/benchmark_new/My_Project/outputs/aspire_apple_plate \
+bash scripts/run_evaluation.sh
+```
+
+选择 cap-x：
+
+```bash
+ARCHITECTURE=capx \
+TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
+EVALUATION_MODE=fast TOTAL_TRIALS=1 \
+bash scripts/run_evaluation.sh
+```
+
+选择 Pi0：
+
+```bash
+ARCHITECTURE=pi0 \
+TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
+TOTAL_TRIALS=1 POLICY=pi05 \
+REMOTE_HOST=localhost REMOTE_PORT=8000 \
+bash scripts/run_evaluation.sh
+```
+
+统一脚本只负责选择架构和转发参数；cap-x、ASPIRE、Pi0 的 agent、observation、Tool API 和底层 evaluator 仍由各自 family 实现。`EVALUATION_MODE` 支持 `fast`、`diagnostic`、`full`，默认 `fast`；`TOTAL_TRIALS` 默认 `1`。ASPIRE 的通用 runner config 是 `policies/aspire_family/aspire_lift2.yaml`，任务内容仍来自 `TASK_FILE`，工具集合仍来自 task 中声明的 `agent_tools`。
 
 可以通过环境变量改变默认值：
 
@@ -419,6 +448,15 @@ bash scripts/run_evaluation.sh
 
 ```bash
 bash scripts/run_evaluation.sh --total-trials 3 --evaluation-mode fast --renderer realtime
+```
+
+ASPIRE 如需积累 skill，必须显式开启：
+
+```bash
+ARCHITECTURE=aspire \
+EVOLVE_SKILL_LIBRARY=1 \
+SKILL_LIBRARY_PATH=/home/lyt/benchmark_new/My_Project/outputs/shared/aspire_skills.json \
+bash scripts/run_evaluation.sh
 ```
 
 评测输出默认位于：
@@ -570,3 +608,4 @@ python -c 'import curobo; print(curobo.__file__)'
 4. 本机 GPT proxy/server。
 
 评测仍在执行 Tool API 时不要关闭 tunnel 或远端模型服务。
+

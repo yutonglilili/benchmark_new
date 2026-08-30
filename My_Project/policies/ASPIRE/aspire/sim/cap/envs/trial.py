@@ -58,7 +58,20 @@ if TYPE_CHECKING:
     from aspire.sim.cap.envs.launch import LaunchArgs
 
 
+# Preserve ASPIRE's native regeneration budget.  CaP-X uses a different
+# family-level limit; changing ASPIRE's value would alter its evaluation
+# semantics and make the run end early without an agent FINISH decision.
 MULTITURN_LIMIT = 10
+
+
+def _task_execution_finished(
+    info_step: dict[str, Any], reward: float, terminated: bool
+) -> bool:
+    return (
+        bool(info_step.get("task_completed", False))
+        or bool(terminated)
+        or float(reward) == 1.0
+    )
 
 # ---------------------------------------------------------------------------
 # Shared formatting helpers
@@ -142,7 +155,15 @@ def _save_trial_video(
     """Save recorded video frames from the environment, if available."""
     if not config["record_video"] or not hasattr(env, "get_video_frames"):
         return
-    frames = env.get_video_frames(clear=True)
+    multi_camera = False
+    frames = None
+    if hasattr(env, "get_video_frames_by_camera"):
+        candidate_frames = env.get_video_frames_by_camera(clear=False)
+        if candidate_frames:
+            frames = candidate_frames
+            multi_camera = True
+    if frames is None:
+        frames = env.get_video_frames(clear=False)
     if not frames or not config["output_dir"]:
         return
 
@@ -154,8 +175,14 @@ def _save_trial_video(
     if isinstance(frames, list):
         _write_video(frames, base_dir, suffix=suffix)
     elif isinstance(frames, dict):
-        for key, frame in frames.items():
-            _write_video(frame, base_dir, suffix=f"{suffix}_{key}")
+        for key, camera_frames in frames.items():
+            if camera_frames:
+                camera_suffix = "" if key == "rgb" else f"_{key}"
+                _write_video(camera_frames, base_dir, suffix=f"{suffix}{camera_suffix}")
+    if multi_camera:
+        env.get_video_frames_by_camera(clear=True)
+    else:
+        env.get_video_frames(clear=True)
 
 
 def _save_turn_and_combined_videos(
@@ -178,19 +205,26 @@ def _save_turn_and_combined_videos(
     if not hasattr(env, "get_video_frames"):
         return
 
-    all_frames = env.get_video_frames(clear=True)
+    # Keep the buffer intact until every per-turn and combined stream has
+    # been encoded successfully.
+    all_frames = env.get_video_frames(clear=False)
     if not all_frames:
         return
 
     base_dir = _trial_video_dir(config, trial, info_step, reward)
 
-    # all_frames may be a list (Robosuite) or a dict of lists (R1Pro multi-camera).
-    # Normalise to a list for slicing; dict case is handled by _write_multi_video.
+    # Lift2 provides four synchronized camera streams, matching cap-x.
     if isinstance(all_frames, dict):
-        # Multi-camera: write each camera stream as a combined video
         for key, frames in all_frames.items():
-            if frames:
-                _write_video(frames, base_dir, suffix=f"combined_{key}")
+            if not frames:
+                continue
+            camera_suffix = "" if key == "rgb" else f"_{key}"
+            for i, (start, end) in enumerate(turn_frame_ranges):
+                turn_frames = frames[start:end]
+                if turn_frames:
+                    _write_video(turn_frames, base_dir, suffix=f"turn_{i:02d}{camera_suffix}")
+            _write_video(frames, base_dir, suffix=f"combined{camera_suffix}")
+        env.get_video_frames(clear=True)
         return
 
     # Per-turn videos
@@ -204,13 +238,16 @@ def _save_turn_and_combined_videos(
 
     # Wrist camera videos
     if config.get("use_wrist_camera") and hasattr(env, "get_wrist_video_frames"):
-        wrist_frames = env.get_wrist_video_frames(clear=True)
+        wrist_frames = env.get_wrist_video_frames(clear=False)
         if wrist_frames:
             for i, (start, end) in enumerate(turn_frame_ranges):
                 wrist_turn = wrist_frames[start:end]
                 if wrist_turn:
                     _write_video(wrist_turn, base_dir, suffix=f"turn_{i:02d}_wrist")
             _write_video(wrist_frames, base_dir, suffix="combined_wrist")
+            env.get_wrist_video_frames(clear=True)
+
+    env.get_video_frames(clear=True)
 
 
 # ---------------------------------------------------------------------------
@@ -811,6 +848,12 @@ def _run_single_trial(
 
         obs = obs_next
 
+        # Do not ask the model for another generation after RoboLab reports
+        # success/termination.  This mirrors CaP-X and prevents extra tool
+        # calls against an already completed episode.
+        if _task_execution_finished(info_step, reward, terminated):
+            break
+
         # Multi-turn decision
         if multi_turn_prompt:
             if "terminated episode" in info_step["stderr"]:
@@ -945,6 +988,11 @@ def _run_single_trial(
         )
     else:
         _save_trial_video(env, config, trial, info_step, reward, num_code_blocks)
+    if partial_artifacts is not None:
+        # The frame buffer has intentionally been drained after successful
+        # encoding; timeout/exception recovery must not overwrite the trial
+        # video with a one-frame fallback.
+        partial_artifacts["trial_video_saved"] = True
 
     success = info_step["sandbox_rc"] == 0
 

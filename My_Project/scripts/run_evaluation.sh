@@ -8,18 +8,57 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 COMMAND=(
-    python policies/capx_family/evaluate_lift2.py
+    python scripts/evaluate.py
+    --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
-    --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
     --model "${GPT_MODEL:-gpt-5.4}"
     --server-url "${GPT_SERVER_URL:-http://127.0.0.1:8110/chat/completions}"
-    --ensemble-mode "${ENSEMBLE_MODE:-single}"
     --total-trials "${TOTAL_TRIALS:-1}"
-    --headless
 )
 
 if [[ -n "${GPT_SERVER_API_KEY:-}" ]]; then
     COMMAND+=(--api-key "${GPT_SERVER_API_KEY}")
 fi
+
+case "${ARCHITECTURE:-capx}" in
+    capx)
+        COMMAND+=(
+            --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
+            --ensemble-mode "${ENSEMBLE_MODE:-single}"
+            --evaluation-mode "${EVALUATION_MODE:-fast}"
+            --headless
+        )
+        ;;
+    aspire)
+        COMMAND+=(
+            --evaluation-mode "${EVALUATION_MODE:-fast}"
+            --headless
+        )
+        # With no explicit OUTPUT_DIR, ASPIRE creates the cap-x-style
+        # outputs/aspire_<task>/run_<timestamp>/<model>/ directory.  Preserve
+        # an explicitly supplied path exactly as requested by the caller.
+        [[ -n "${OUTPUT_DIR:-}" ]] && COMMAND+=(--output-dir "${OUTPUT_DIR}")
+        [[ "${EVOLVE_SKILL_LIBRARY:-0}" == "1" ]] && COMMAND+=(--evolve-skill-library)
+        [[ -n "${SKILL_LIBRARY_PATH:-}" ]] && COMMAND+=(--skill-library-path "${SKILL_LIBRARY_PATH}")
+        ;;
+    pi0)
+        # Pi0 has a different inference protocol; map the common trial/output
+        # settings to its native flags and do not pass LLM-only options.
+        COMMAND=(
+            python scripts/evaluate.py
+            --architecture pi0
+            --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
+            --num-runs "${TOTAL_TRIALS:-1}"
+            --output-folder-name "${OUTPUT_DIR:-outputs/pi0_apple_plate}"
+            --policy "${POLICY:-pi05}"
+            --remote-host "${REMOTE_HOST:-localhost}"
+            --remote-port "${REMOTE_PORT:-8000}"
+        )
+        ;;
+    *)
+        echo "Unsupported ARCHITECTURE=${ARCHITECTURE}; expected capx, aspire, or pi0" >&2
+        exit 2
+        ;;
+esac
 
 exec "${COMMAND[@]}" "$@"
