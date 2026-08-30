@@ -13,4 +13,3 @@ python policies/pi0_family/evaluate_lift2.py \
 ```
 
 服务端使用 API key 时设置 `POLICY_API_KEY`。也可用 `--remote-uri wss://...` 连接远端服务。
-
