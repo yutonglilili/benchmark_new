@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+outputs
+logs
+cache
+data
+*.safetensors
+*.pt
+*.pth
+*.tar
+*.tar.gz
