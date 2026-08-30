@@ -22136,7 +22136,7 @@ def Xform "root" (
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/Automotive/Glass/Glass_Clear_01.mdl@
+                uniform asset info:mdl:sourceAsset = @../materials/omniverse_2023_1/Automotive/Glass/Glass_Clear_01.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Glass_Clear_01"
                 token outputs:out (
                     renderType = "material"
@@ -22153,7 +22153,7 @@ def Xform "root" (
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/Base/Miscellaneous/Paint_Matte.mdl@
+                uniform asset info:mdl:sourceAsset = @../materials/omniverse_2023_1/Base/Miscellaneous/Paint_Matte.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Paint_Matte"
                 float2 inputs:detail_texture_translate = (10, 10)
                 float2 inputs:texture_scale = (10, 10)
@@ -22172,7 +22172,7 @@ def Xform "root" (
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/Base/Wood/Ash_Planks.mdl@
+                uniform asset info:mdl:sourceAsset = @../materials/omniverse_2023_1/Base/Wood/Ash_Planks.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Ash_Planks"
                 float2 inputs:detail_texture_translate = (10, 10)
                 float2 inputs:texture_scale = (10, 10)
@@ -22191,7 +22191,7 @@ def Xform "root" (
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/vMaterials_2/Stone/Steel_Grey.mdl@
+                uniform asset info:mdl:sourceAsset = @../materials/omniverse_2023_1/vMaterials_2/Stone/Steel_Grey.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Steel_Grey_Dark_Clean_Ripple"
                 token outputs:out (
                     renderType = "material"
@@ -22208,7 +22208,7 @@ def Xform "root" (
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/Base/Architecture/Ceiling_Tiles.mdl@
+                uniform asset info:mdl:sourceAsset = @../materials/omniverse_2023_1/Base/Architecture/Ceiling_Tiles.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Ceiling_Tiles"
                 float2 inputs:detail_texture_translate = (10, 10)
                 float2 inputs:texture_scale = (12, 12)
@@ -22283,4 +22283,3 @@ def "Render" (
         }
     }
 }
-

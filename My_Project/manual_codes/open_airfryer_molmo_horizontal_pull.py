@@ -80,6 +80,18 @@ def _safe_home():
         return False
 
 
+def _quat_xyzw_to_matrix(q):
+    """Convert public XYZW TCP quaternion to a world rotation matrix."""
+    x, y, z, w = np.asarray(q, dtype=float)
+    n = np.sqrt(x*x + y*y + z*z + w*w)
+    x, y, z, w = x/n, y/n, z/n, w/n
+    return np.array([
+        [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
+        [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],
+        [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)],
+    ], dtype=float)
+
+
 # Start from a known gripper state.  Home is attempted before and after the task.
 _safe_home()
 open_gripper(arm=ARM)
@@ -95,9 +107,12 @@ except Exception as exc:
 rgb, depth = get_env_observation()
 save_current_observation("air_fryer_manual_after_find")
 
-# 2) Ask Molmo for a pixel point, then use that point to request point-prompt
-#    segmentation.  get_object_pose below still returns the full world point cloud.
-molmo = point_prompt_molmo(rgb, OBJECT)
+# 2) Ask Molmo for a pixel point, then segment the handle specifically with
+#    SAM3.  The point is used to guide the handle mask; Contact-GraspNet will
+#    subsequently estimate a 6D grasp pose from that mask and RGB-D data.
+# Ask Molmo for the actual manipulation feature rather than the appliance
+# center: the pull action must contact the air-fryer handle.
+molmo = point_prompt_molmo(rgb, "空气炸锅的把手")
 pixel_xy = _molmo_xy(molmo)
 if pixel_xy is not None:
     try:
@@ -108,7 +123,9 @@ else:
     print("Molmo did not return a valid point; continuing with text pose query")
 save_current_observation("air_fryer_manual_after_molmo")
 
-# 3) Obtain world-frame OBB pose and segmented point cloud.
+# 3) Obtain the full fryer pose for its surface-normal direction, and obtain a
+#    Contact-GraspNet grasp from the handle mask (sample_grasp_pose internally
+#    runs SAM3 text segmentation + grasp planning).
 pose = get_object_pose(OBJECT, return_bbox_extent=True)
 position, quat_wxyz, extent, points, obb = pose
 if position is None or points is None or len(points) < 10:
@@ -116,63 +133,66 @@ if position is None or points is None or len(points) < 10:
     _safe_home()
 else:
     pts = np.asarray(points, dtype=float)
-    obj_center = np.median(pts, axis=0)
+    obj_center = np.asarray(position, dtype=float)
     base_xyz, _, _ = get_robot_position()
     base_xy = np.asarray(base_xyz[:2], dtype=float)
 
-    # Front side = side of the segmented cloud nearest the robot.  Select a
-    # middle-height point on that side as a conservative handle/grasp point.
-    dxy = np.linalg.norm(pts[:, :2] - base_xy[None, :], axis=1)
-    front = pts[dxy <= np.percentile(dxy, 15.0)]
-    if len(front) < 10:
-        front = pts[np.argsort(dxy)[: min(len(pts), 80)]]
-    z_min, z_max = float(np.min(pts[:, 2])), float(np.max(pts[:, 2]))
-    z_lo = z_min + 0.35 * (z_max - z_min)
-    z_hi = z_min + 0.70 * (z_max - z_min)
-    handle_pts = front[(front[:, 2] >= z_lo) & (front[:, 2] <= z_hi)]
-    if len(handle_pts) < 5:
-        handle_pts = front
-    grasp_point = np.median(handle_pts, axis=0)
-
-    # Pull direction is from the fryer toward the robot; approach direction is
-    # the opposite direction, i.e. TCP +X points into the fryer during contact.
-    pull_xy = base_xy - grasp_point[:2]
-    pull_xy /= max(float(np.linalg.norm(pull_xy)), 1e-12)
-    approach_xy = -pull_xy
-    tcp_quat_wxyz = _horizontal_tcp_quaternion_wxyz(approach_xy)
-
-    # Keep the contact height near the estimated handle, while avoiding the
-    # extreme bottom/top of the segmented object.
-    contact = grasp_point.copy()
-    contact[2] = float(np.clip(contact[2], z_min + 0.04, z_max - 0.03))
-    pregrasp = contact - np.array([0.08 * approach_xy[0], 0.08 * approach_xy[1], 0.0])
-    pull_target = contact + np.array([PULL_DISTANCE_M * pull_xy[0], PULL_DISTANCE_M * pull_xy[1], 0.0])
-
-    try:
-        # 4) IK and move to a horizontal pregrasp, then to contact.
-        q_pre = solve_ik(pregrasp, tcp_quat_wxyz, arm=ARM)
-        if not move_to_joint_positions(q_pre, max_steps=100, settle_steps=12):
-            raise RuntimeError("pregrasp joint execution returned False")
-        q_contact = solve_ik(contact, tcp_quat_wxyz, arm=ARM)
-        if not move_to_joint_positions(q_contact, max_steps=100, settle_steps=12):
-            raise RuntimeError("contact joint execution returned False")
-
-        # 5) Close, pull exactly 10 cm in short increments, and release.
-        close_gripper(arm=ARM)
-        for distance in (0.03, 0.06, 0.10):
-            target = contact + np.array([distance * pull_xy[0], distance * pull_xy[1], 0.0])
-            q_target = solve_ik(target, tcp_quat_wxyz, arm=ARM)
-            if not move_to_joint_positions(q_target, max_steps=80, settle_steps=10):
-                print("pull stopped early at distance", distance)
-                break
-        open_gripper(arm=ARM)
-    except Exception as exc:
-        print("manipulation failed:", repr(exc))
-        try:
-            open_gripper(arm=ARM)
-        except Exception:
-            pass
-    finally:
-        # 6) Always attempt to return the working arm home.
+    handle_pregrasp, handle_grasps = sample_grasp_pose("air fryer handle")
+    if handle_pregrasp is None or handle_grasps is None or len(handle_grasps) == 0:
+        print("SAM3/Contact-GraspNet produced no handle grasp")
         _safe_home()
+        pregrasp_pose = grasp_pose = None
+    else:
+        pregrasp_pose = handle_pregrasp[0]
+        grasp_pose = handle_grasps[0]
+    if pregrasp_pose is None or grasp_pose is None:
         save_current_observation("air_fryer_manual_final")
+    else:
+        pregrasp = np.asarray(pregrasp_pose[0], dtype=float)
+        contact = np.asarray(grasp_pose[0], dtype=float)
+        # sample_grasp_pose returns public XYZW; solve_ik alone requires WXYZ.
+        grasp_quat_xyzw = np.asarray(grasp_pose[1], dtype=float)
+        tcp_quat_wxyz = np.array([grasp_quat_xyzw[3], grasp_quat_xyzw[0], grasp_quat_xyzw[1], grasp_quat_xyzw[2]])
+
+    # Select the OBB axis that is most aligned with the robot-facing surface.
+    # That axis is the estimated outward normal of the fryer front surface.
+        R_obj = _quat_xyzw_to_matrix([quat_wxyz[1], quat_wxyz[2], quat_wxyz[3], quat_wxyz[0]])
+        to_robot = np.array([base_xy[0] - obj_center[0], base_xy[1] - obj_center[1], 0.0])
+        to_robot /= max(float(np.linalg.norm(to_robot)), 1e-12)
+        axes = R_obj[:, :]
+        scores = [abs(float(np.dot(axis[:2], to_robot[:2]))) for axis in axes.T]
+        surface_normal = axes[:, int(np.argmax(scores))]
+        if float(np.dot(surface_normal[:2], to_robot[:2])) < 0.0:
+            surface_normal = -surface_normal
+        pull_xy = np.asarray(surface_normal[:2], dtype=float)
+        pull_xy /= max(float(np.linalg.norm(pull_xy)), 1e-12)
+        print("estimated fryer surface normal / pull direction:", pull_xy.tolist())
+
+        try:
+            # 4) IK and move to a horizontal pregrasp, then to contact.
+            q_pre = solve_ik(pregrasp, tcp_quat_wxyz, arm=ARM)
+            if not move_to_joint_positions(q_pre, max_steps=100, settle_steps=12):
+                raise RuntimeError("pregrasp joint execution returned False")
+            q_contact = solve_ik(contact, tcp_quat_wxyz, arm=ARM)
+            if not move_to_joint_positions(q_contact, max_steps=100, settle_steps=12):
+                raise RuntimeError("contact joint execution returned False")
+
+            # 5) Close, pull along the estimated fryer front-surface normal, and release.
+            close_gripper(arm=ARM)
+            for distance in (0.03, 0.06, 0.10):
+                target = contact + np.array([distance * pull_xy[0], distance * pull_xy[1], 0.0])
+                q_target = solve_ik(target, tcp_quat_wxyz, arm=ARM)
+                if not move_to_joint_positions(q_target, max_steps=80, settle_steps=10):
+                    print("pull stopped early at distance", distance)
+                    break
+            open_gripper(arm=ARM)
+        except Exception as exc:
+            print("manipulation failed:", repr(exc))
+            try:
+                open_gripper(arm=ARM)
+            except Exception:
+                pass
+        finally:
+            # 6) Always attempt to return the working arm home.
+            _safe_home()
+            save_current_observation("air_fryer_manual_final")
