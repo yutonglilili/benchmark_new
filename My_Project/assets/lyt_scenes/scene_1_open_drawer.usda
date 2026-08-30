@@ -7,8 +7,8 @@
                 double radius = 5
             }
             dictionary Perspective = {
-                double3 position = (-4.55008952102007, 1.3041829026446852, 2.476469562881262)
-                double3 target = (62.83778163121373, 7.93560097039882, -50.302121452753966)
+                double3 position = (-2.4813911887488382, 3.6542407174849094, 1.5355150698553701)
+                double3 target = (6.003101572185797, -80.21744469921413, -14.719770887857704)
             }
             dictionary Right = {
                 double3 position = (0, -5, 0)
@@ -8645,17 +8645,26 @@ def Xform "root" (
         {
             quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
             float3 xformOp:scale = (1, 1, 1)
-            double3 xformOp:translate = (-2.180876626967483, 1.9493476626438513, 0.05684667459349217)
+            double3 xformOp:translate = (-2.180876626967483, -0.3519861690316324, 0.05684667459349217)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             over "E_body_21"
             {
+                over "P_9328da843f88517d" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                        bindMaterialAs = "weakerThanDescendants"
+                    )
+                }
+
                 def PhysicsFixedJoint "FixedJoint"
                 {
                     rel physics:body1 = </root/living_room/model_chest_of_drawers_5/E_body_21>
                     float physics:breakForce = 3.4028235e38
                     float physics:breakTorque = 3.4028235e38
-                    point3f physics:localPos0 = (-2.1838078, 1.9577589, 0.056845874)
+                    point3f physics:localPos0 = (-2.1838078, -0.34357488, 0.056845874)
                     point3f physics:localPos1 = (0, 0, 0)
                     quatf physics:localRot0 = (4.3297803e-17, 4.3297803e-17, 0.70710677, 0.70710677)
                     quatf physics:localRot1 = (1, 0, 0, 0)
@@ -8664,22 +8673,77 @@ def Xform "root" (
 
             over "E_drawer_1_1"
             {
+                over "E_Component8_3"
+                {
+                    over "P_bca9b9c5133c517d" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                    }
+                }
             }
 
             over "E_drawer_3_9"
             {
+                over "E_Component8_10"
+                {
+                    over "P_12fe3090dbd2517d" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                    }
+                }
             }
 
             over "E_drawer_4_13"
             {
+                over "E_Component8_14"
+                {
+                    over "P_4b53c4baa9ac517d" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                    }
+                }
             }
 
             over "E_drawer_5_17"
             {
+                over "E_Component8_19"
+                {
+                    over "P_c8a30fb74e85c27d" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                    }
+                }
             }
 
             over "E_drawer_2_5"
             {
+                over "E_Component8_7"
+                {
+                    over "P_a969c5b25ff4517d" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit> (
+                            bindMaterialAs = "weakerThanDescendants"
+                        )
+                    }
+                }
             }
         }
     }
@@ -8815,6 +8879,23 @@ def Xform "root" (
                 uniform token info:implementationSource = "sourceAsset"
                 uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/vMaterials_2/Stone/Steel_Grey.mdl@
                 uniform token info:mdl:sourceAsset:subIdentifier = "Steel_Grey_Dark_Clean_Ripple"
+                token outputs:out (
+                    renderType = "material"
+                )
+            }
+        }
+
+        def Material "ABS_Soft_Leather_Pop_Grapefruit"
+        {
+            token outputs:mdl:displacement.connect = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit/Shader.outputs:out>
+            token outputs:mdl:surface.connect = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit/Shader.outputs:out>
+            token outputs:mdl:volume.connect = </root/Looks/ABS_Soft_Leather_Pop_Grapefruit/Shader.outputs:out>
+
+            def Shader "Shader"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @https://omniverse-content-production.s3.us-west-2.amazonaws.com/Materials/2023_1/vMaterials_2/Leather/ABS_Soft_Leather.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "ABS_Soft_Leather_Pop_Grapefruit"
                 token outputs:out (
                     renderType = "material"
                 )

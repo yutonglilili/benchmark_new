@@ -58,6 +58,15 @@ def _existing_file(value: str) -> str:
 parser = argparse.ArgumentParser(description="Evaluate CaP-X on one RoboLab Lift2 task.")
 parser.add_argument("--task-file", type=_existing_file, required=True)
 parser.add_argument(
+    "--code-file",
+    type=_existing_file,
+    default=None,
+    help=(
+        "Execute this hand-written Python program instead of querying the LLM. "
+        "The program runs with the task's normal injected tool API."
+    ),
+)
+parser.add_argument(
     "--config-path",
     type=_existing_file,
     default=str(Path(__file__).with_name("lift2_capx.yaml")),
@@ -170,7 +179,10 @@ def _resolve_output_dirs() -> tuple[Path, Path]:
         capx_base_dir = (PROJECT_ROOT / "outputs" / task_dir / run_dir).resolve()
 
     # Keep this identical to capx.envs.runner._setup_output_dir().
-    model_dir = str(args_cli.model).replace("/", "_")
+    # Hand-written runs are not associated with an LLM.  Keep their artifacts
+    # under an explicit ``manual`` namespace instead of the evaluator's model
+    # default (currently google/gemini-3.1-pro-preview).
+    model_dir = "manual" if args_cli.code_file is not None else str(args_cli.model).replace("/", "_")
     final_run_dir = capx_base_dir.parent / model_dir / capx_base_dir.name
     return capx_base_dir, final_run_dir.resolve()
 
@@ -253,6 +265,26 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     config = OmegaConf.load(config_path)
     config.env.cfg.apis = ["Lift2ToolPoolApi"]
     config.benchmark_task_name = Path(args_cli.task_file).stem
+    if args_cli.code_file is not None:
+        # Reuse CaP-X's normal oracle-code execution path.  This keeps the
+        # simulator, API registry, reward, traces, and video handling exactly
+        # the same as an agent run, while replacing only the LLM query.
+        code_path = Path(args_cli.code_file).expanduser().resolve()
+        code = code_path.read_text(encoding="utf-8")
+        if not code.strip():
+            parser.error(f"--code-file is empty: {code_path}")
+        config.env.cfg.oracle_code = code
+        config.use_oracle_code = True
+        # A hand-written run is a single fixed program.  Do not ask the model
+        # for a regeneration/finish decision after executing it.
+        config.env.cfg.multi_turn_prompt = None
+        config.use_parallel_ensemble = False
+        # Manual execution must not invoke the VLM used for initial image
+        # differencing; otherwise a code-only run still makes a gpt-5.4 query.
+        config.use_visual_feedback = False
+        config.use_img_differencing = False
+        config.use_video_differencing = False
+        print(f"[RoboLab/CaP-X] Manual code: {code_path}")
     if "api_servers" in config:
         del config["api_servers"]
     output_path = RUN_OUTPUT_DIR / "capx_task_config.yaml"
@@ -400,7 +432,10 @@ def main() -> None:
     capx_args = LaunchArgs(
         config_path=task_config_path,
         server_url=args_cli.server_url,
-        model=args_cli.model,
+        # Keep CaP-X's model-directory insertion synchronized with the
+        # run-local directory chosen above.  Manual programs are not tied to
+        # the evaluator's default Gemini label.
+        model="manual" if args_cli.code_file is not None else args_cli.model,
         temperature=args_cli.temperature,
         max_tokens=args_cli.max_tokens,
         reasoning_effort=args_cli.reasoning_effort,
@@ -408,7 +443,7 @@ def main() -> None:
         visual_differencing_model=visual_differencing_model,
         visual_differencing_model_server_url=visual_differencing_server_url,
         visual_differencing_model_api_key=args_cli.api_key,
-        use_parallel_ensemble=True,
+        use_parallel_ensemble=False if args_cli.code_file is not None else True,
         use_multimodel=use_multimodel,
         total_trials=args_cli.total_trials,
         num_workers=1,

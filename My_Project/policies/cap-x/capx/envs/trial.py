@@ -780,6 +780,11 @@ def _run_single_trial(
     # --- 3. Initial code generation ---
     if config["use_oracle_code"]:
         raw_code = env.oracle_code
+        # The evaluator may provide a run-local output path through an
+        # environment interpolation.  Ensure it exists before saving the
+        # supplied manual/oracle program; otherwise a valid initialized trial
+        # can fail before the first code block executes.
+        os.makedirs(config["output_dir"], exist_ok=True)
         with open(os.path.join(config["output_dir"], "oracle_code.py"), "w") as f:
             f.write(raw_code)
         reasoning = None

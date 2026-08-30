@@ -1,4 +1,4 @@
-"""Open the top drawer of the white filing cabinet in scene 1."""
+"""Open the top drawer of the red filing cabinet in scene 1."""
 
 import os
 from dataclasses import dataclass
@@ -71,7 +71,7 @@ OpenDrawerScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
 
 @dataclass
 class OpenDrawerTask(Task):
-    """Use Lift2 to pull open the uppermost drawer of the white cabinet."""
+    """Use Lift2 to pull open the uppermost drawer of the red cabinet."""
 
     object_prim_paths = OBJECT_PRIM_PATHS
     contact_object_list = ["top_drawer"]
@@ -122,11 +122,10 @@ class OpenDrawerTask(Task):
     skill_plan = []
     terminations = OpenDrawerTerminations
     instruction = {
-        "default": "Pull open the top drawer of the white filing cabinet.",
+        "default": "Pull open the top drawer of the red filing cabinet.",
         "vague": "Open the top drawer.",
-        "specific": "Use the Lift2 robot to grasp the handle and pull out the uppermost drawer of the white drawer filing cabinet.",
+        "specific": "Use the Lift2 robot to grasp the handle and pull out the uppermost drawer of the red drawer filing cabinet.",
     }
     episode_length_s: int = 180
     attributes = ["drawer_opening", "manipulation", "dual_arm", "mobile_base"]
     subtasks = []
-
