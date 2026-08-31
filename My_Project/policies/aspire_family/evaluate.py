@@ -46,6 +46,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--evolve-skill-library", action="store_true",
                         help="Extract functions from successful trials into a persistent library.")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument(
+        "--replay-code", type=Path, default=None,
+        help="Execute a frozen Python program instead of querying the model (Stage 2/replay).",
+    )
+    parser.add_argument(
+        "--prompt-context-file", type=Path, default=None,
+        help="Optional coordinator context appended to the agent prompt.",
+    )
     parser.add_argument("--instruction-type", choices=("default", "vague", "specific"), default="default")
     parser.add_argument("--registration-decimation", type=int, default=8)
     parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
@@ -81,6 +89,37 @@ def _prepare_config(
         cfg.evolve_skill_library = bool(args.evolve_skill_library)
         if args.skill_library_path:
             cfg.skill_library_path = args.skill_library_path
+    # Retrieval is explicit: a campaign passes the frozen snapshot path and
+    # the prompt receives only skills promoted in that snapshot.  This keeps
+    # the ASPIRE trial runner reusable while making library visibility
+    # auditable in the generated task config.
+    if args.skill_library_path:
+        try:
+            from aspire.sim.cap.skills import SkillLibrary
+            skill_lib = SkillLibrary(path=args.skill_library_path)
+            # Recompute promotion from occurrence counts before formatting the
+            # prompt.  A snapshot loaded by a later task must expose skills
+            # that crossed the admission threshold in a previous task.
+            skill_lib.get_promoted_skills()
+            skill_docs = skill_lib.get_skill_docs()
+            existing = str(cfg.env.cfg.prompt or "")
+            cfg.env.cfg.prompt = f"{existing.rstrip()}\n\n{skill_docs}"
+        except Exception as exc:
+            print(f"[ASPIRE] Warning: unable to load skill snapshot: {exc}", flush=True)
+    if args.replay_code is not None:
+        if not args.replay_code.is_file():
+            raise FileNotFoundError(args.replay_code)
+        # A frozen replay must not ask the model for a regeneration.  The
+        # replay program itself is still executed by ASPIRE's native trial
+        # recorder, so traces and videos use the same path as normal trials.
+        cfg.use_oracle_code = True
+        cfg.env.cfg.oracle_code = args.replay_code.read_text(encoding="utf-8")
+        cfg.env.cfg.multi_turn_prompt = None
+    if args.prompt_context_file is not None:
+        if not args.prompt_context_file.is_file():
+            raise FileNotFoundError(args.prompt_context_file)
+        context = args.prompt_context_file.read_text(encoding="utf-8")
+        cfg.env.cfg.prompt = f"{str(cfg.env.cfg.prompt or '').rstrip()}\n\n# Coordinator context\n{context}"
     # All RoboLab trials retain the complete camera stream, including fast
     # mode.  ``evaluation_mode`` controls auxiliary diagnostics/profile data;
     # disabling capture here would make ASPIRE videos empty unlike CaP-X.
@@ -224,6 +263,7 @@ def main(argv: list[str] | None = None) -> None:
         api_key=args.api_key, total_trials=args.total_trials, output_dir=str(base_output_dir),
         max_tokens=args.max_tokens, temperature=args.temperature,
         reasoning_effort=args.reasoning_effort, debug=args.debug,
+        replay_code=str(args.replay_code) if args.replay_code is not None else None,
         # RoboLab evaluations always retain the complete trial camera stream.
         # Do not rely on a YAML default that can be overridden by ASPIRE's
         # native CLI merge.

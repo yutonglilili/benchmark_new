@@ -1,0 +1,52 @@
+# Paper-style ASPIRE campaign for RoboLab Lift2.
+# Replace task_file entries with the 15 benchmark tasks.  Instance IDs are
+# mapped to stable trial indices by the coordinator; if the scene is fixed,
+# report the result as repeated-instance robustness rather than seed
+# generalization.
+campaign: aspire_lift2_15task_v1
+protocol: skill_build
+evaluation_mode: diagnostic
+chunk_size: 5
+output_dir: outputs/aspire_lift2_15task_v1
+
+# Tasks listed here are the source/build set unless target_tasks is specified.
+source_tasks:
+  - task_01
+  - task_02
+  - task_03
+  - task_04
+  - task_05
+  - task_06
+  - task_07
+  - task_08
+  - task_09
+
+# Frozen transfer set.  These tasks are evaluated only after the source
+# snapshots have been created and all read the same final snapshot.
+target_tasks:
+  - task_10
+  - task_11
+  - task_12
+  - task_13
+  - task_14
+  - task_15
+
+skill_library:
+  path: skills/library.json
+
+tasks:
+  - {task_id: task_01, task_file: robolab/tasks/task_01.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_02, task_file: robolab/tasks/task_02.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_03, task_file: robolab/tasks/task_03.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_04, task_file: robolab/tasks/task_04.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_05, task_file: robolab/tasks/task_05.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_06, task_file: robolab/tasks/task_06.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_07, task_file: robolab/tasks/task_07.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_08, task_file: robolab/tasks/task_08.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_09, task_file: robolab/tasks/task_09.py, debug_instances: [1, 2, 3], heldout_instances: [1, 2]}
+  - {task_id: task_10, task_file: robolab/tasks/task_10.py, debug_instances: [1], heldout_instances: [1, 2, 3]}
+  - {task_id: task_11, task_file: robolab/tasks/task_11.py, debug_instances: [1], heldout_instances: [1, 2, 3]}
+  - {task_id: task_12, task_file: robolab/tasks/task_12.py, debug_instances: [1], heldout_instances: [1, 2, 3]}
+  - {task_id: task_13, task_file: robolab/tasks/task_13.py, debug_instances: [1], heldout_instances: [1, 2, 3]}
+  - {task_id: task_14, task_file: robolab/tasks/task_14.py, debug_instances: [1], heldout_instances: [1, 2, 3]}
+  - {task_id: task_15, task_file: robolab/tasks/task_15.py, debug_instances: [1], heldout_instances: [1, 2, 3]}

@@ -1,41 +1,43 @@
-# ASPIRE 原版实验流程与 My_Project 当前接入的差距审计
+# 原版 ASPIRE 与 My_Project：完整评测闭环、当前差距与统一架构方案
 
-**审计对象**
+**审计日期**：2026-08-31
+**原版仓库**：`/home/lyt/benchmark_new/ASPIRE`（commit `7ba73d3`, Public release）
+**当前工程**：`/home/lyt/benchmark_new/My_Project`（commit `b5717571`，工作区可能有未提交修改）
 
-- 原版仓库：`/home/lyt/benchmark_new/ASPIRE`
-- 原版 commit：`7ba73d3 (Public release)`
-- 当前工程：`/home/lyt/benchmark_new/My_Project`
-- 当前工程 commit：`b5717571`（工作区有未提交修改）
+本文是对原版代码、原版 runbook 和当前 My_Project 接入状态的重新整理。它修正此前容易混淆的几件事：
 
-本文只回答一个问题：当前 My_Project 的 `ARCHITECTURE=aspire` 是否已经实现了原版论文实验意义上的完整 ASPIRE 评测，以及还缺哪些部分。
+1. 原版 Python runner、论文级 coordinator 和 LLM subagent 不是同一个东西；
+2. 单 trial 内的 `REGENERATE` 不等于 Evolutionary Search；
+3. “成功后提取函数”不等于已经完成跨任务 Skill Loop；
+4. 原版的并行环境数量由阶段和资源配置决定，不存在一个对所有实验固定的数字；
+5. 当前 15 个 RoboLab task 没有正式随机 seed，因此不能直接宣称实现了原版的 held-out seed 泛化；
+6. 要同时评测 CaP-X 和 ASPIRE，应统一外层 campaign/manifest，而不是把两套内部实现重新拷贝成一套。
 
 ## 结论先行
 
-你的判断是对的：当前 My_Project 已经打通的是 **ASPIRE 的单 trial 执行适配**，不是原版论文所说的完整 ASPIRE 实验系统。
+当前 `ARCHITECTURE=aspire` 已经打通的是 **ASPIRE 原生单 trial 执行内核在 RoboLab Lift2 上的适配**，不是原版论文实验意义上的完整 ASPIRE continual/evolutionary benchmark。
 
-当前已经具备：
+当前已经有：
 
-- 用 ASPIRE 原生 `aspire.sim.cap.envs.launch` 执行一段 LLM 生成的 Python robot program；
-- 将 ASPIRE 的 `ApiBase` 适配到 My_Project 的 RoboLab `BoundToolPool`；
-- 使用 RoboLab 端定义的 tool API、tool description、tool implementation 和返回值；
-- 在 Isaac Lab/Isaac Sim 中创建 Lift2 环境并执行工具调用；
-- 保存 trial code、响应、tool trace、观测、视频和 summary；
-- ASPIRE 原生的同一 trial 内多轮 `REGENERATE`/`FINISH` 机制；
-- 一个**可选**的“任务完成后从 final code 提取函数并写 JSON”的轻量 hook。
+- 复用原版 `aspire.sim.cap.envs.launch`、`runner`、`trial` 的单 trial code-generation/execution loop；
+- Isaac Lab/Isaac Sim headless 环境和 RoboLab Lift2 runtime；
+- RoboLab 端定义的 tool API、tool 描述、tool implementation、tool 返回和 tool trace；
+- 单 trial 内多轮 `REGENERATE`/`FINISH`；
+- trial code、响应、trace、观测、视频和 summary 的保存（以当前接入代码为准）；
+- 一个可选的、在 `task_completed=True` 时从最终代码提取函数并写 JSON 的轻量 hook。
 
-当前没有实现原版实验闭环中的核心部分：
+当前已补上了一个可运行的 campaign 编排层，但与原版论文 runbook 仍有明确差距。当前还缺少或仅有简化实现的部分：
 
-- 没有中央 coordinator 进程或等价的 campaign state machine；
-- 没有跨任务调度和任务状态管理；
-- 没有原版 Fix Loop 的 debug-seed → repair → held-out-seed 两阶段流程；
-- 没有原版 Evolutionary Search 的 K 个候选程序、代际迭代、排名、selection 和 replay；
-- 没有多 GPU/多环境的 candidate-level 并行调度；
-- 没有 `findings.md` → coordinator 审核 → 共享 `SKILL.md` 的跨任务晋升流程；
-- 当前生成的 JSON skill library 不会自动注入后续 agent 的 prompt 或执行 namespace；
-- 没有 N=0/25/50/90 这类 library-size zero-shot transfer 评测；
-- 没有原版 paper 的 held-out protocol、冻结 snapshot、任务级指标和实验进度管理。
+- 原版由 coordinator/actor 完成的 findings 语义审查和人工/LLM 决策（当前有确定性编排替代层）；
+- 完全复刻原版 actor 根据 trace 迭代生成 `fix_code.py` 的 prompt/runbook 交互；
+- Evolutionary Search 中基于每代失败假设生成真正差异化候选的完整 LLM search（当前已有候选、代际 barrier、leaderboard 和上下文传递骨架）；
+- candidate-level、seed/instance-level 以及 task-level 的资源调度在大规模 campaign 上的 watchdog/失败恢复细节；
+- `task_analysis.md`、`findings.md` 和失败假设淘汰记录；
+- 原版 coordinator 的 generalizability/API/privileged-access 审核（当前 extraction/promotion 是确定性 runtime 路径）；
+- 后续 task 对冻结 skill snapshot 的完整 repository skill 注入（当前 JSON promoted skill 已可追加到 prompt，namespace 注入仍需显式安全配置）；
+- library-size/zero-shot transfer 评测和可审计的阶段指标。
 
-因此，当前运行：
+因此下面这条命令：
 
 ```bash
 ARCHITECTURE=aspire \
@@ -43,933 +45,468 @@ TASK_FILE=robolab/tasks/open_airfryer.py \
 bash scripts/run_evaluation.sh
 ```
 
-本质上是：
+目前准确的含义是：
 
 ```text
-一个任务 + 一个或少量 trial
-→ ASPIRE 原生 code generation / regeneration
-→ RoboLab 工具执行
-→ 保存本次 trial 的结果
-```
-
-它和 CaP-X 的区别目前主要是 **上层 trial loop / API transport 使用 ASPIRE**，还没有体现 ASPIRE 论文最重要的跨 trial、跨 task、自演化实验协议。
-
----
-
-## 1. 原版 ASPIRE 到底是什么系统
-
-原版 ASPIRE 不是一个“调用一次就自动完成全部论文实验”的单一 Python 算法。它由三个运行层和一个外部 coordinator 工作流组成：
-
-```text
-Coordinator（Claude Code / 兼容 CLI agent）
-    ├── 分配 task、GPU、seed 和阶段
-    ├── 启动/监控 actor 或 search subagent
-    ├── 审查 findings、更新长期 skill
-    └── 管理 Stage 1 / Stage 2 / snapshot / resume
-
-ASPIRE trial runner
-    ├── 创建一个 simulator environment
-    ├── 查询 coding agent
-    ├── 执行 code block
-    ├── 记录 primitive-level trace / keyframes / video
-    └── 返回 reward、task_completed 和 trial artifacts
-
-Experiment scripts / subagents
-    ├── Fix Loop：同一 task 的诊断和修复
-    ├── Evolutionary Search：多个程序候选竞争
-    ├── Skill promotion：提炼跨任务经验
-    └── Held-out / transfer：冻结程序或 library 后评测
-```
-
-原版 README 明确说明 paper experiments 是 **agent-driven** 的，不是一个 monolithic CLI command：需要启动持久 coordinator，由它读取 suite/experiment runbook，派发 per-task subagents，再调用 replay/eval 脚本。
-
-对应证据：
-
-- `/home/lyt/benchmark_new/ASPIRE/aspire/sim/README.md` 的 “Reproducing the Paper Experiments”；
-- `/home/lyt/benchmark_new/ASPIRE/aspire/sim/.claude/libero/CLAUDE.md`；
-- `/home/lyt/benchmark_new/ASPIRE/aspire/sim/.claude/libero/fix-loop/INSTRUCTIONS.md`；
-- `/home/lyt/benchmark_new/ASPIRE/aspire/sim/.claude/libero/evosearch/INSTRUCTIONS.md`；
-- `/home/lyt/benchmark_new/ASPIRE/aspire/sim/.claude/libero/zeroshot-transfer/INSTRUCTIONS.md`。
-
-### 一个重要澄清：中央 coordinator 不完全等于原生 runner
-
-原版确实有并行环境执行能力，但“中央调度”主要由 Claude Code/兼容 agent 按 runbook 执行，不是 `launch.py` 自己知道所有任务和所有演化阶段。
-
-原生 Python runner 负责的是：
-
-- 在一个 config 下运行多个 trial；
-- 按 `num_workers` 启动 worker；
-- 每个 worker 创建一个环境并动态领取 trial id；
-- timeout/retry/watchdog；
-- 汇总本 config 的 trial summary。
-
-跨 task、跨阶段、跨 snapshot 的调度则由 coordinator 和 experiment scripts 负责。这一点很关键：不能仅仅把当前 `trials=1` 改成 `trials=50` 就声称实现了原版 ASPIRE。
-
----
-
-## 2. 原版 runner 的真实执行层
-
-### 2.1 `launch.py`：一个实验配置的入口
-
-原版入口：
-
-```text
-ASPIRE/aspire/sim/cap/envs/launch.py
-```
-
-主要职责：
-
-1. 解析 config、模型、server、trial、worker、视频和多轮选项；
-2. 调用 `_load_config` 合并 YAML 与 CLI 参数；
-3. 启动 YAML 中声明的 API servers；
-4. 调用 `runner._run_headless_trials()`；
-5. 最后写入 `aaa_done_flag`。
-
-它没有内置“遍历所有 LIBERO task、自动更新 skill、启动下一阶段”的逻辑。
-
-### 2.2 `runner.py`：trial-level 并行
-
-原版：
-
-```text
-ASPIRE/aspire/sim/cap/envs/runner.py
-```
-
-当 `num_workers > 1` 时，runner 使用 `run_parallel_with_setup()`：
-
-- 每个 worker 进程先执行一次 `setup_fn()`，创建自己的环境；
-- trial id 放入共享队列；
-- worker 动态领取 trial，执行 `_run_trial_with_retries()`；
-- 主进程收集结果并排序；
-- 结果 watchdog 会处理 worker 卡死或生成代码无限循环。
-
-因此它支持的是：
-
-```text
-同一个 config / 同一个 task
-    → 多个 trial seed 并行
+一个 task file
+→ 一个（或配置指定数量的）ASPIRE trial
+→ 单个 agent 的多轮代码生成/重生成
+→ RoboLab tool 执行
+→ 保存本次 trial artifacts
 ```
 
 它不是：
 
 ```text
-多个 task 的 coordinator
-    → 每个 task 再派发多个 actor
-    → 每个 actor 生成多个 candidate
-    → 每代选优并更新 library
+15-task campaign
+→ 中央 coordinator
+→ debug/repair/held-out 阶段
+→ 多候选 Evolutionary Search
+→ findings 审核与 skill snapshot
+→ 后续 task 检索并继承 skill
 ```
 
-### 2.3 `trial.py`：单个 trial 的多轮 code execution
+## 1. 原版 ASPIRE 的边界：runner、coordinator、subagent
 
-原版：
+原版 ASPIRE 不是一个调用一次 CLI 就自动完成论文全部实验的单体算法。原版仓库把运行时组件和实验工作流分开：
 
 ```text
-ASPIRE/aspire/sim/cap/envs/trial.py
+论文/套件级 coordinator（原版主要由 Claude Code/兼容 CLI agent 按 runbook 执行）
+  ├── 维护 task、阶段、GPU、进度和快照
+  ├── 启动或恢复各 task 的 actor/search subagent
+  ├── 审核 findings，决定是否 promotion
+  └── 安排后续 task 或 transfer evaluation
+
+原生 Python launch/runner/trial
+  ├── 创建 simulator environment
+  ├── 查询 coding agent
+  ├── 执行 code block 和 multi-turn regeneration
+  ├── 保存 trace/keyframes/video/summary
+  └── 在一个 config 内并行运行 trial
+
+实验脚本和 subagent
+  ├── Fix Loop
+  ├── Evolutionary Search
+  ├── validation/transfer
+  └── findings/skill 编译
 ```
 
-单 trial 大致是：
+### 1.1 coordinator 管理的范围
+
+原版 coordinator 的范围不是“某一个 `launch.py` 进程里的一个 trial”，而是一个 suite/experiment campaign。它可以覆盖一批 task，并跟踪每个 task 的状态；但它也不是让所有 task 在同一个 simulator 环境里混合执行。
+
+更准确地说：
+
+- **逻辑上**，coordinator 管理整个 campaign（例如 LIBERO-90 的 task 批次、Fix Loop/Evolutionary Search 阶段、skill snapshot 和 transfer evaluation）；
+- **执行上**，每个 task 仍有独立的 actor/search 工作流和独立 simulator worker；
+- 多个 task 是否同时跑，取决于 GPU、worker 和 runbook 的资源安排；资源不足时可以串行；
+- task 完成 Stage 1/Stage 2 后，coordinator 才决定是否释放资源、审查 findings、更新 snapshot、调度后续 task。
+
+所以“原版是一个任务一个任务测，还是多个任务一起测”的严谨答案是：**coordinator 管理多个任务的 campaign；单个 task 的执行环境隔离；不同 task 可以并行，也可以在资源受限时串行。并不存在把多个 task 塞进同一个 trial 的做法。**
+
+### 1.2 原生 runner 能做什么、不能做什么
+
+`ASPIRE/aspire/sim/cap/envs/launch.py` 负责加载一个实验配置、启动 API server 并调用 runner；它没有内置“遍历所有 task、自动分析 findings、自动更新共享 skill、再启动下一个 task”的完整 coordinator 逻辑。
+
+`runner.py` 的 `num_workers` 是 config/task 级的 trial 并行：worker 各自创建环境，从共享队列领取 trial id，处理 timeout/retry/watchdog，最后汇总该 config 的结果。把 `trials` 从 1 改成 50，只是重复该 config 的 50 个 trial，不会自动产生 Fix Loop、Evolutionary Search 或跨 task skill transfer。
+
+`trial.py` 是单 trial 的多轮执行器：模型生成代码，执行 code block，根据返回结果选择下一轮 `REGENERATE` 或 `FINISH`，直到完成、超时或达到 regeneration 上限。它是 ASPIRE 的执行内核，但不是论文级自演化闭环。
+
+## 2. 原版的三个闭环
+
+### 2.1 任务内 Fix Loop：失败到冻结修复
+
+原版 Fix Loop 的抽象流程是：
 
 ```text
-reset environment
-→ 查询模型得到 initial code
-→ 执行 code block
-→ 读取 stdout/stderr/reward/termination/observation
-→ 如果有 multi_turn_prompt，再让模型选择 REGENERATE 或 FINISH
-→ 执行下一个 code block
-→ 达到 FINISH、环境终止或 regeneration 上限后收尾
-→ 保存 code、responses、summary、视频、trace
+baseline program
+→ development/debug instances
+→ 读取 trace、keyframes、错误阶段
+→ failure attribution / hypothesis
+→ 修改程序，重复 debug replay
+→ 产出 fix_code.py 和 findings.md
+→ 冻结代码
+→ held-out instances 一次性验证
 ```
 
-这就是当前 My_Project 已经实际使用的主要 ASPIRE 能力。它属于 **task-internal multi-turn regeneration**，不是原版论文实验中跨 seed 的 Fix Loop，也不是 candidate population 的 Evolutionary Search。
+以原版 LIBERO runbook 为例，debug seeds 和 held-out seeds 有明确分区（常见配置为 debug 51–65、held-out 1–50；具体 suite/runbook 可能不同）。重要的不是数字本身，而是以下协议：
 
----
+- Stage 1 可以观察 debug 结果并修复；
+- Stage 2 使用冻结的最终程序；
+- Stage 2 失败不能反向修改代码或 skill；
+- 每个 task 都要留下可审计的阶段产物和 success rate。
 
-## 3. 原版的三个演化闭环
+当前 My_Project 没有这套 task-level 状态机，也没有自动生成并冻结 `fix_code.py`、`findings.md` 和 Stage 2 结果。单 trial 的多轮重生成不能替代它。
 
-### 3.1 任务内 Fix Loop
+### 2.2 任务内 Evolutionary Search：多个程序个体竞争
 
-原版 LIBERO Fix Loop 的 runbook 是：
+原版 Evolutionary Search 的核心不是“一个程序失败后再改一次”，而是 population：
 
 ```text
-pending
-  → Stage 1 subagent
-  → 在 debug seeds 51–65 上探索/诊断/修复
-  → 产出 fix_code.py 和 findings.md
-  → coordinator 审查并更新 skill
-  → Stage 2 在 held-out seeds 1–50 上一次性验证
-  → done
+baseline/fix candidate
+→ 第 g 代生成 K 个候选程序（LIBERO runbook 常见 K=8）
+→ candidate × debug instance 独立执行
+→ 汇总 pass rate、trace 和失败模式
+→ leaderboard / top-k selection / hypothesis elimination
+→ 下一代从 survivors 和剩余 failure modes 生成
+→ 达到预算或成功率阈值
+→ 选出 evosearch_best_code.py
+→ held-out validation（代码冻结）
 ```
 
-关键点：
+原版提供的 `scripts/libero/evosearch_eval.py`、`analyze_evosearch_traces.py`、`run_validation_comparison.py` 分别支持候选 replay、trace 分析和最终验证比较。
 
-- Stage 1 不是一个 trial，而是多个 development seed 上的 replay/debug；
-- agent 读取 trace、keyframes 和失败原因形成 hypothesis；
-- `fix_code.py` 是当前 task 的冻结修复程序；
-- Stage 2 不允许根据 held-out 失败继续修改；
-- coordinator 负责阶段状态和 GPU 所有权；
-- 完成一个 task 后才转向下一个 task。
-
-原版明确使用的状态是：
+当前 My_Project 的 `REGENERATE` 是：
 
 ```text
-pending → stage1-done → done
+一个 agent
+→ 一个当前 code version
+→ 执行
+→ 串行生成下一个 code version
 ```
 
-当前 My_Project 没有这个状态机。当前 `TOTAL_TRIALS=1` 只产生一个 trial，不会产生 `fix_code.py`、`findings.md`、Stage 1/Stage 2 目录，也不会自动进入下一个任务。
+当前没有 population、generation、leaderboard、selection、`task_analysis.md`、候选目录或 `evosearch_best_code.py`，因此不能把最多 10 次 regeneration 称为 Evolutionary Search。
 
-### 3.2 任务内 Evolutionary Search
+### 2.3 跨任务 Skill Loop：经验压缩、审核、继承
 
-原版 LIBERO Evolutionary Search 的实际流程是：
+原版长期演化的真实信息流是：
 
 ```text
-已有 baseline / fix_code.py
-    ↓
-第 0 代生成 K=8 个候选程序
-    ↓
-所有候选在同一组 debug seeds 51–65 上执行
-    ↓
-汇总 pass rate、trace 和失败模式
-    ↓
-保留 top candidates，淘汰已验证无效 hypothesis
-    ↓
-第 1 代再生成 K=8 个候选
-    ↓
-重复若干代，直到达到成功率阈值或迭代预算
-    ↓
-得到 evosearch_best_code.py
-    ↓
-Stage 2 在 held-out seeds 1–50 上一次性评测
+task traces
+→ task_analysis / findings
+→ coordinator 审核 generalizability 和 API 合法性
+→ 更新 .claude/<suite>/skills/*.md 或生成可复现 snapshot
+→ 后续 task actor 显式检索并使用该 snapshot
 ```
 
-原版 `evosearch/subagent-prompt.md` 明确规定：
-
-- 每代 K=8 个候选；
-- 所有迭代使用固定 debug seeds 51–65；
-- seeds 1–50 是 held-out，迭代期间禁止使用；
-- 最多 5 iterations，或最佳候选达到 80% 等停止条件；
-- 候选 A 通常从已有 `fix_code.py` baseline 初始化；
-- 下一代从 top survivors 和剩余 failure modes 产生；
-- 每个候选都有自己的 `code.py`、eval 目录和 summary；
-- 选择最终代码后才做 held-out Stage 2。
-
-原版还提供：
+skill 保存的是可迁移的方法，而不是某个 task 的绝对坐标或完整 rollout。例如：
 
 ```text
-scripts/libero/evosearch_eval.py
-scripts/libero/analyze_evosearch_traces.py
-scripts/libero/run_validation_comparison.py
+failure signature：目标定位有效，但靠近障碍边界时 planner 连续失败
+strategy：围绕目标采样多个接近方向并重试
+negative constraint：不要把某个 seed 的固定坐标偏移当成通用修复
 ```
 
-这些脚本负责候选评测、trace 分析和 repair-vs-evolutionary candidate 的 validation selection。
+“任务成功”是提炼经验的必要输入之一，但不是“成功一次就自动成为共享 skill”。通常还需要：验证、泛化判断、API/权限审计、版本化 snapshot，以及后续任务的显式 retrieval。
 
-当前 My_Project 没有：
+## 3. 原版 Skill Library 的四种形态（不能混为一谈）
 
-- candidate population 目录；
-- K=8 候选生成器；
-- generation/iteration leaderboard；
-- top-k selection；
-- hypothesis elimination notebook；
-- candidate-level parallel evaluation；
-- `evosearch_best_code.py`；
-- Stage 2 validation。
+### 3.1 `.claude/<suite>/skills/*.md`
 
-所以当前 `REGENERATE` 不是 Evolutionary Search。它是单个 agent 在同一个 trial 里串行改代码，只有一个当前程序，不存在多个竞争个体。
+这是论文工作流中的长期语义记忆。它由 coordinator 根据 task findings 审核后更新，供后续 actor 阅读。它不是 runner 每次成功后自动修改的文件。
 
-### 3.3 跨任务 Skill Loop
+### 3.2 离线 skill compiler
 
-原版长期演化是：
+`ASPIRE/aspire/sim/scripts/common/skill_library_compilation/parse_outputs.py` 和 `compile_skill_library.py` 是离线批处理路径。其典型行为是：
 
-```text
-当前 task 的 raw trace
-    ↓
-当前 task 的 hypothesis / findings
-    ↓
-Coordinator 判断是否 generalizable
-    ↓
-更新共享 .claude/<suite>/skills/*.md 或生成 skill snapshot
-    ↓
-下一个 task 的 actor 读取这些 skill
-```
+1. 扫描既有 outputs；
+2. 只纳入 `task_completed=1` 的 trial；
+3. 提取成功代码中的顶层函数；
+4. 跨 trial/experiment 聚合，默认要求至少出现多次（常见 `min_occurrences=2`）；
+5. 过滤短函数和明显 task-specific 函数；
+6. 用 LLM 整理可复用描述；
+7. 写出 `skill_library.txt` 及 raw function list。
 
-它压缩的是“解决问题的方法”，而不是把完整 raw rollout 或完整 chat history 塞给下一个任务。
+这不是“同一 task 第三次成功后立即在线进化”，也不是自动完成 coordinator 审核。
 
-典型 skill 内容包括：
+### 3.3 `Franka*SkillLibrary` 等静态 API class
 
-- failure signature：什么错误模式触发它；
-- when to apply：什么场景条件下使用；
-- repair strategy：应改变定位、接近方向、抓取或运输策略；
-- representative code sketch：可迁移的代码片段；
-- negative constraints：哪些看似合理的方案已经验证无效。
+这些是已经整理后编译进 API class 的静态技能快照。普通 eval 成功不会修改这些 Python 源文件。
 
-它不应写成：
+### 3.4 `cap/skills/SkillLibrary` JSON runtime hook
 
-```text
-radio 在 x=0.72, y=-0.31 时加 0.0342
-```
+`cap/skills/library.py` 和 `claude_integration.py` 提供 JSON 存储、occurrence、promotion、prompt formatting、namespace injection 等能力，但调用方必须显式接入。headless runner 不会因为配置里出现一个路径就自动完成“保存 → 下一个 task 注入”。
 
-而应抽象成：
-
-```text
-当目标靠近障碍边界且 planner 连续失败时，围绕目标采样多个接近方向。
-```
-
----
-
-## 4. 原版 Skill Library 的真实实现：不能混成一个概念
-
-原版仓库里至少存在四种不同形态的“skill library”。它们的自动化程度和生命周期不同。
-
-### 4.1 `.claude/<suite>/skills/*.md`：论文工作流的长期语义记忆
-
-代表目录：
-
-```text
-ASPIRE/aspire/sim/.claude/libero/skills/
-ASPIRE/aspire/sim/.claude/robosuite/*/skills/
-ASPIRE/aspire/sim/.claude/behavior/skills/
-```
-
-这是原版 runbook 主要使用的长期语义 skill。它由 coordinator 根据 `findings.md` 审查后更新，随后被后续 actor 阅读。
-
-它不是 trial runner 在每次成功后自动修改的 JSON 文件。原版 runbook 还要求记录 promotion、保留 before snapshot、必要时提交和 tag，以便形成可复现的 library snapshot。
-
-### 4.2 `scripts/common/skill_library_compilation/`：离线批量编译器
-
-关键文件：
-
-```text
-ASPIRE/aspire/sim/scripts/common/skill_library_compilation/parse_outputs.py
-ASPIRE/aspire/sim/scripts/common/skill_library_compilation/compile_skill_library.py
-```
-
-流程是：
-
-1. 读取已有 experiment outputs；
-2. 只处理 `task_completed=1` 的 trial；
-3. 从成功代码提取顶层函数；
-4. 按函数名跨 trial/experiment 聚合；
-5. 默认 `min_occurrences=2`；
-6. 过滤太短或明显任务专用函数；
-7. 让 LLM 对候选函数进行可复用性整理；
-8. 保存为 `outputs/skill_library.txt`，并保留 raw function list。
-
-这是**离线批处理**，不是“同一任务第 N 次成功后立刻触发的在线演化”。
-
-### 4.3 `Franka*SkillLibrary`：已经编译进 API class 的静态技能
-
-例如：
-
-```text
-ASPIRE/aspire/sim/cap/integrations/franka/control_reduced_skill_library.py
-ASPIRE/aspire/sim/cap/integrations/franka/libero_reduced_skill_library.py
-```
-
-这些类将已经整理好的函数直接作为 API 暴露给 agent。它们是上一轮积累后的静态快照，不会因为一个普通 eval trial 成功就自动修改自身源码。
-
-### 4.4 `cap/skills/SkillLibrary`：可选的 JSON runtime hook
-
-关键文件：
-
-```text
-ASPIRE/aspire/sim/cap/skills/library.py
-ASPIRE/aspire/sim/cap/skills/claude_integration.py
-```
-
-它提供：
-
-- `extract_from_code()`；
-- `save()` / `_load()`；
-- occurrence 统计；
-- `get_promoted_skills()`；
-- `get_skill_docs()`；
-- `inject_into_namespace()`；
-- prompt/python 格式化辅助函数。
-
-但原版 headless runner 不会默认把它注入新 prompt。是否使用，需要调用方显式配置和调用。
-
-原版 `trial.py` 中的可选 hook 只在：
+原版 trial 中的可选 hook 只在类似下面的条件同时成立时运行：
 
 ```python
-config.get("evolve_skill_library", False)
+config.get("evolve_skill_library", False) \
 and info_step.get("task_completed", False)
 ```
 
-时，在 trial 结束阶段从 `final_code` 提取函数并 `save()`。因此即使打开开关，失败 trial 也不会自动进入这个 runtime library。
+因此失败 trial 不会通过该 hook 自动进入 runtime library；即使成功写出 JSON，也必须有后续 retrieval 才会影响新 task。
 
-### 原版机制的严谨结论
+## 4. 原版各阶段需要多少并行环境
 
-原版并不是一个单一的“自动 skill 学习器”。论文实验的长期 skill 演化主要靠：
+原版没有一个固定的“ASPIRE 总共开 N 个环境”的答案。并行度由阶段、候选数、实例数、GPU 和 `num_workers` 决定。应区分以下粒度：
 
-```text
-trace → findings → coordinator audit → SKILL.md/snapshot → future actor retrieval
-```
+| 阶段 | 并行对象 | 每个环境做什么 | 典型数量/约束 |
+|---|---|---|---|
+| 单 trial smoke | trial | 一个 agent program 的多轮执行 | 通常 1 |
+| Fix Loop Stage 1 | debug instance/trial | 在 development instance 上执行当前修复候选，收集 trace | 可按 worker/GPU 并行；不是固定数字 |
+| Fix Loop Stage 2 | held-out instance/trial | 执行冻结的 `fix_code.py`，只验证不修复 | 每个 instance 通常一次；结果不得回流 |
+| Evolutionary Search | candidate × debug instance | 执行一个候选程序并记录 fitness/trace | 候选之间和实例之间都可并行；K 常见为 8 |
+| Skill build | task worker | 每个 task 独立完成其 Stage 1/2，再交 findings | 不同 task 可由不同 GPU 并行，也可串行 |
+| Transfer evaluation | task × held-out instance | 使用冻结 library snapshot 生成/执行程序 | 禁止更新 library |
 
-离线 compiler 和 JSON runtime hook 是辅助/兼容路径；它们不能替代 coordinator 审核、跨任务 snapshot 和后续检索。
+原版 LIBERO Evolutionary Search 的一个示例配置是 4 张 GPU、每张 2 个 worker，即 8 个 simulator worker；这是该实验资源配置，不是 ASPIRE 算法要求，也不能直接套到 Lift2。
 
----
+对于一个 task、K 个 candidate、D 个 debug instance，理想的 replay 工作量是 `K×D`；实际同时运行多少个环境取决于可用 GPU 和 worker 数。并行 worker 必须隔离 simulator process、输出目录、trace namespace、视频目录、随机实例和 watchdog，不能共享同一个写入文件。
 
-## 5. 原版各实验的调度和并行方式
+## 5. My_Project 当前真实状态
 
-### 5.1 LIBERO Fix Loop
-
-原版 runbook：
-
-- coordinator 在持久终端中运行；
-- 为每个 pending task 派发一个 Stage 1 subagent；
-- subagent 使用一块独占 GPU；
-- Stage 1 只使用 development seeds 51–65；
-- subagent 返回后，coordinator 在同一 GPU 上启动 Stage 2；
-- Stage 2 使用 held-out seeds 1–50；
-- Stage 2 完成后 GPU 才释放给下一个任务；
-- 每个 task 的 findings 经过 coordinator 审查后再更新 skill。
-
-这是任务级并发：多个 task 可以同时由不同 subagent 处理，但每个 task 的状态、GPU 归属和 Stage 2 结果都要被 coordinator 跟踪。
-
-### 5.2 LIBERO Fix Loop + Evolutionary Search
-
-原版在一个困难 task 内：
-
-- 一个 Evolutionary Search subagent 维护该 task 的 `task_analysis.md`；
-- 每轮生成 K=8 candidates；
-- 每个 candidate 在固定 debug seeds 上独立 replay；
-- `evosearch_eval.py` 可以在 GPU 上并行运行多个候选/seed；
-- `analyze_evosearch_traces.py` 统计失败阶段和错误模式；
-- 迭代结束后选出 best code，再执行 held-out Stage 2。
-
-因此“多个并行环境”至少有两个粒度：
-
-```text
-候选程序之间并行
-同一个候选的多个 seed 之间并行
-```
-
-### 5.3 LIBERO-90 Zero-Shot Transfer
-
-这是长期 skill accumulation 的核心 build 流程：
-
-- LIBERO-90 共 90 个 task；
-- 按每 5 个 task 一个 chunk，共 18 chunks；
-- debug seeds 使用 51–80；
-- 每个 chunk 由多个 subagent 并行处理；
-- coordinator 在 chunk 完成后审查 findings；
-- 更新并 commit/tag skill snapshot：`snapshot-N5`、`snapshot-N10` 等；
-- 所有 LIBERO-90 build 完成后，再单独对 LIBERO-Long-Pro 做 transfer evaluation。
-
-这个流程明确不是“一个 task 无限重试直到出现重复函数”，而是“任务批次完成 → 提炼跨任务模式 → 形成 snapshot → 下一批任务继承”。
-
-### 5.4 Library-Size Scaling
-
-原版通过冻结的 library snapshot 测试累积经验是否真的带来泛化：
-
-```text
-N=0  → 没有历史 skill
-N=25 → 使用前 25 个 source tasks 的 snapshot
-N=50 → 使用前 50 个 source tasks 的 snapshot
-N=90 → 使用全部 LIBERO-90 snapshot
-```
-
-测试阶段：
-
-- 使用未参与构建的 LIBERO-Pro Long 任务；
-- library snapshot 冻结；
-- 禁止额外 debug、task-specific update 和 library update；
-- 每个测试 task 使用固定 protocol 生成和执行程序。
-
-这才是原版对“技能积累是否有效”的直接量化，而不是普通单 trial 的成功率。
-
-### 5.5 BEHAVIOR-1K / Robosuite
-
-原版其他 suite 也采用相同思想的变体：
-
-- BEHAVIOR Fix Loop 使用固定 development/eval seed 分区；
-- Robosuite Fix Loop 和 Evolutionary Search 使用不同的 task 目录和 GPU 并行规则；
-- 每个 suite 有独立的 `CLAUDE.md`、`INSTRUCTIONS.md`、`SKILL.md` 和输出目录；
-- 不能把一个 suite 的 task runner 结果直接冒充完整 ASPIRE paper protocol。
-
----
-
-## 6. My_Project 当前实现逐项盘点
-
-### 6.1 当前已有的部分
-
-当前实现路径：
+当前接入路径：
 
 ```text
 scripts/run_evaluation.sh
   → scripts/evaluate.py
       → policies/aspire_family/evaluate.py
-          → aspire.sim.cap.envs.launch
-              → ASPIRE runner/trial
+          → ASPIRE launch/runner/trial
+              → RoboLab Lift2 tool adapter
+                  → robolab/agent_tools + robolab/core
 ```
 
-已完成的能力：
+### 5.1 已经具备
 
-| 能力 | 当前状态 | 说明 |
+| 能力 | 状态 | 准确边界 |
 |---|---|---|
-| ASPIRE 原生 trial loop | 已有 | 使用原版 `launch` / `runner` / `trial` |
-| RoboLab Lift2 环境 | 已有 | `RoboLabLift2Env` 包装 IsaacLift2Runtime |
-| RoboLab tool API | 已有 | `Lift2ToolPoolApi` 转发到 `BoundToolPool` |
-| API allow-list 校验 | 已有 | `ASPIRE_LIFT2_PROFILE` 与 task literal tools 校验 |
-| tool implementation | 已有 | 实现仍在 `robolab/`，不是 Aspire 自己复制一份 |
-| tool trace | 已有 | 由 RoboLab registry/session 写入 run 目录 |
-| headless Isaac launch | 已有 | ASPIRE evaluator 强制 `args.headless=True` |
-| 视频和 trial artifacts | 已有 | 已按当前修订逻辑保存 turn/combined 视频 |
-| 单 trial 多轮 regenerate | 已有 | ASPIRE 原生 `multi_turn_prompt` |
-| 可选 JSON skill extraction | 部分已有 | 只在 task_completed 后运行 |
+| ASPIRE 原生 trial loop | 已有 | 单 config/trial 的 launch、runner、trial |
+| RoboLab Lift2 环境 | 已有 | Isaac Lab/Isaac Sim headless runtime |
+| tool contract | 已有 | 描述、参数、实现、返回仍由 `robolab/` 定义 |
+| tool trace | 已有 | 由 RoboLab registry/session 记录诊断信息 |
+| 视频/代码/summary | 已有 | 保存当前 trial 的 artifacts；不代表已经有 campaign 级合并产物 |
+| 单 trial multi-turn | 已有 | `REGENERATE`/`FINISH`，单个程序串行演化 |
+| 可选 JSON extraction | 部分已有 | 仅在任务完成 hook 条件满足时提取最终代码函数 |
 
-### 6.2 当前不存在的部分
+### 5.2 已新增的 campaign 能力与仍有差距
 
-| 原版能力 | 当前状态 | 具体缺口 |
+| 原版能力 | 当前状态 | 缺口 |
 |---|---|---|
-| Coordinator | 缺失 | 没有 campaign manager、task queue、GPU ledger、resume state |
-| 跨 task 调度 | 缺失 | `TASK_FILE` 一次只指向一个 task |
-| Stage 1 / Stage 2 | 缺失 | 没有 debug/held-out seed partition 和冻结验证 |
-| Fix Loop | 缺失 | 没有 trace diagnosis → `fix_code.py` → validation 的任务级流程 |
-| Evolutionary Search | 缺失 | 没有 K candidates、generation、selection、leaderboard |
-| 多环境搜索并行 | 缺失 | 当前 YAML `num_workers=1`，且 evaluator 没有 campaign-level worker pool |
-| task_analysis.md | 缺失 | 没有记录 hypotheses/eliminated hypotheses/open questions |
-| findings.md | 缺失 | 没有统一的 task-level knowledge handoff |
-| coordinator skill promotion | 缺失 | 没有人工/agent 审查 generalizability 的阶段 |
-| Skill prompt retrieval | 缺失 | JSON skill 没有注入 ASPIRE initial prompt |
-| Skill namespace injection | 缺失 | 当前 Lift2 execution namespace 只绑定 RoboLab APIs |
-| Snapshot / transfer | 缺失 | 没有 N=0/25/50/90 冻结库和 unseen-task eval |
-| campaign metrics | 缺失 | 没有原版 progress、Stage success rate、candidate ranking 产物 |
+| Campaign coordinator | 已有（新增） | `policies/aspire_family/coordinator.py` 持久化 state/manifest，支持 resume |
+| 多 task 调度 | 已有（campaign 模式） | `ASPIRE_CAMPAIGN_FILE` 管理多个 task；`TASK_FILE` 仍是单 task smoke |
+| Debug/held-out protocol | 已有基础版 | 支持 debug、冻结 replay 和 held-out 输出；instance 由 manifest 映射到 trial index |
+| Fix Loop | 部分已有 | 有 task barrier 和冻结 code replay；trace-driven actor 修复交互尚未完全复刻 |
+| Evolutionary Search | 部分已有 | 有 K candidate、generation barrier、leaderboard 和可选并行；候选 mutation/selection 仍是简化骨架 |
+| Candidate/instance 并行 | 已有可选实现 | `parallelism`/`gpu_ids` 启动独立 simulator subprocess；大规模 watchdog 仍需加强 |
+| Task notebook | 部分已有 | campaign state/leaderboard 已有；统一 `task_analysis.md`/eliminated hypotheses 尚未完整产出 |
+| Findings handoff | 部分已有 | 保存 job metadata；原版格式的 findings 语义总结和审查尚未完整自动化 |
+| Skill admission/snapshot | 已有基础版 | 成功代码 extraction、JSON library、chunk/task snapshot；语义审核仍是简化规则 |
+| Skill retrieval | 已有基础版 | frozen JSON promoted skills 会追加到后续 prompt；namespace 注入仍需显式安全配置 |
+| Transfer/scaling eval | 部分已有 | 支持 frozen transfer；N=0/25/50/90 等论文级对照需按 15-task manifest 运行 |
 
-### 6.3 当前 `REGENERATE` 为什么不能算 Evolutionary Search
+### 5.3 当前 skill 开关在测试中代表什么
 
-当前 ASPIRE trial 里的 regeneration 是：
-
-```text
-一个 agent
-→ 一个当前代码版本
-→ 执行
-→ 根据结果生成下一个代码版本
-```
-
-Evolutionary Search 需要的是：
-
-```text
-一个 task
-→ P0 或 baseline
-→ 同一代同时生成 P1A...P1K
-→ 并行执行并排名
-→ 选 top candidates
-→ 生成下一代
-```
-
-当前不存在 population、fitness leaderboard、selection 或 generation，因此不能把当前最多 10 个 regeneration 解释为 Evolutionary Search。
-
-### 6.4 当前 `trials` 为什么不能算跨任务演化
-
-把：
+在类似 `outputs/aspire_open_airfryer/gpt-5.4/run_20260831_021034` 的运行中，即使 YAML 有：
 
 ```yaml
-trials: 50
+evolve_skill_library: true
+skill_library_path: /home/lyt/benchmark_new/My_Project/outputs/shared/aspire_skills.json
 ```
 
-只会得到一个 config 下的 50 个 trial。它不会自动：
+如果 summary 是 `Task completed: 0`，则不会有成功 trial 的提取结果。单 trial smoke 仍不会自动启动跨 task campaign；只有通过 `ASPIRE_CAMPAIGN_FILE` 的 coordinator 模式，才会在阶段 barrier 提取成功代码、写 snapshot，并把冻结 snapshot 中已 promoted 的 skill 追加到后续 task 的 `initial_prompt`。namespace 注入仍需显式安全配置。因此“配置了 skill path”本身不能被解释为“本次评测已经使用或演化了 skill”。
 
-- 读取前一个 task 的 findings；
-- 修改共享 skill；
-- 让下一个 task 检索 skill；
-- 在 held-out split 上冻结程序；
-- 生成下一代 candidate；
-- 选择不同 task 的 best program。
+## 6. 当前 15 个 task 没有 seed 时，哪些结论可以成立
 
-它只是重复运行相同 evaluation protocol。
+原版 Fix Loop 和 transfer protocol 依赖可复现的 development/held-out instance。当前 RoboLab task 没有正式随机 seed 时，必须先定义统一的 **task instance** 概念，否则不能严谨地声称泛化。
 
----
+### 6.1 推荐的 instance protocol
 
-## 7. 当前测试中 Skill Library 实际体现在哪里
+为每个 task 建立 manifest，例如：
 
-以 run：
+```yaml
+task_id: open_airfryer
+task_file: robolab/tasks/open_airfryer.py
+instances:
+  debug: [open_airfryer__d01, open_airfryer__d02, open_airfryer__d03]
+  validation: [open_airfryer__v01]
+  heldout: [open_airfryer__h01, open_airfryer__h02]
+instance_source: explicit_scene_config
+```
+
+instance 可以通过以下方式获得：
+
+- 如果环境支持随机初始化：把 `instance_id` 映射为稳定 seed，并在 reset 时记录；
+- 如果任务完全固定：显式保存物体位姿、机器人初始位姿、distractor 和场景版本；
+- 如果暂时没有任何变化：允许重复同一个固定 instance，但指标只能叫 **repeated-instance robustness**，不能叫 held-out seed generalization。
+
+每个 instance 必须记录：场景/任务版本、seed 或显式初始状态、tool/API contract hash、skill snapshot hash 和模型版本。
+
+### 6.2 对 15 个 task 的现实路线
+
+在尚未完成场景随机化时，最小可行路线是先做跨 task skill transfer，而不是伪造 seed 泛化：
 
 ```text
-outputs/aspire_open_airfryer/gpt-5.4/run_20260831_021034
+task_01–task_10：允许 Fix Loop/Evolutionary Search，产生 findings
+→ coordinator 审核并生成冻结 snapshot L10
+
+task_11–task_15：读取冻结 L10，只评测，不回写 L10
 ```
 
-为例：
+这可以回答“前 10 个任务发现的 skill 是否帮助后 5 个任务”。但它不能替代原版多 seed 泛化实验。后续应为每个 task 增加至少 debug、validation、held-out 三类可复现实例。
 
-- `aspire_task_config.yaml` 中存在：
+## 7. 同时评测 CaP-X 与 ASPIRE 的正确架构
 
-  ```yaml
-  evolve_skill_library: true
-  skill_library_path: /home/lyt/benchmark_new/My_Project/outputs/shared/aspire_skills.json
-  ```
+不要在 `policies/aspire_family` 里重新复制 ASPIRE 的 trial、runner、Evolutionary Search 和 skill library。那会产生第二套难以验证的实现，并破坏“tool/API 由 RoboLab 评测系统定义”的边界。
 
-- 但 summary 是 `Task completed: 0`；
-- `outputs/shared/aspire_skills.json` 不存在；
-- 输出中没有 `[SkillLibrary] Extracted ...`；
-- `initial_prompt.txt` 中只有 RoboLab tool API 文档，没有历史 skill 文档；
-- 当前 `CodeExecEnvBase._init_exec_globals()` 只注入 API helper，没有调用 `SkillLibrary.inject_into_namespace()`。
-
-因此该 run 中 skill library **只体现在配置开关上，没有实际积累，也没有被 agent 使用**。
-
-即使未来某次任务完成并写出 JSON，当前代码也不会自动把它加入下一次 agent prompt。要完成复用闭环，至少需要显式实现：
+推荐采用“统一外层、独立内部 backend”：
 
 ```text
-load library
-→ get promoted skills
-→ format prompt / inject namespace
-→ record library snapshot hash
-→ run next task
+scripts/run_evaluation.sh
+  → scripts/evaluate.py
+      → Unified Campaign Coordinator
+          ├── architecture=capx
+          │     → policies/capx_family/evaluate_lift2.py（原有核心逻辑）
+          └── architecture=aspire
+                → 原版 ASPIRE launch/runner/trial
+                → 新增的 campaign/fix/evo/skill orchestration
 ```
 
----
+统一层只负责：
 
-## 8. 要达到“完整 ASPIRE 评测”，建议的目标架构
+- 读取 campaign YAML；
+- 解析 architecture/protocol/task/instance/model；
+- 为每个 job 分配独立输出目录和资源；
+- 持久化 manifest、状态、时间戳、resume 信息；
+- 统一汇总任务级和 campaign 级指标。
 
-不要直接把所有逻辑塞进 `policies/aspire_family/evaluate.py`。建议在保持 CaP-X 不变的前提下，把 ASPIRE 拆成四个明确层次。
+CaP-X backend 保持现有评测核心不动。ASPIRE backend 复用 `/home/lyt/benchmark_new/ASPIRE/aspire/sim/` 的 trial/runner，并在其外面增加等价的 coordinator 协议。这样不是“重写一套 ASPIRE”，而是把原版已有执行器嵌入你的 benchmark campaign。
 
-```text
-policies/aspire_family/
-├── evaluate.py                 # 保留：单 trial smoke / 基础 runner
-├── coordinator.py              # 新增：campaign 调度和状态机
-├── campaign_config.yaml        # 新增：tasks/seeds/budgets/gpus/paths
-├── protocols/
-│   ├── fix_loop.py             # 新增：Stage 1 → Stage 2
-│   ├── evosearch.py            # 新增：K candidates × generations
-│   ├── skill_build.py          # 新增：findings → promotion
-│   └── transfer_eval.py        # 新增：冻结 snapshot 的 zero-shot eval
-├── workers/
-│   ├── trial_worker.py         # 新增：单环境/单 seed worker
-│   └── candidate_worker.py     # 新增：单 candidate eval
-├── skills/
-│   ├── schema.py               # 新增：结构化 skill schema
-│   ├── store.py                # 新增：版本化 store/snapshot
-│   ├── retrieve.py             # 新增：prompt/namespace 注入
-│   └── promote.py              # 新增：审核和 admission
-└── manifests/
-    └── ...                     # 每个 campaign/task/stage 的 manifest
+建议入口仍然只有一个：
+
+```bash
+ARCHITECTURE=capx|aspire \
+PROTOCOL=baseline|fix_loop|evosearch|skill_build|transfer \
+CAMPAIGN_FILE=campaigns/lift2_15tasks.yaml \
+bash scripts/run_evaluation.sh
 ```
 
-### 8.1 Coordinator 必须管理什么
+单 task smoke 仍保留 `TASK_FILE=...`，用于快速验证 Isaac、tool、trace、视频和模型服务；它不能冒充完整 campaign。
 
-至少要有一个持久化的 campaign state，例如：
+当前三个真实 Lift2 task 的最小可运行 manifest 已提供在：
+`campaigns/aspire_lift2_3tasks.yaml`。它使用 `chunk_size: 1`、`parallelism: 1`，先按
+`apple_plate → open_airfryer` 构建并生成 `snapshot-N1/N2`，再用冻结的
+`snapshot-N2` 评测 `open_drawer`。这适合先验证 coordinator、状态、输出、提取和
+prompt 传递；由于每个 task 只有固定 trial index 1，不能把该运行解释为严格的
+held-out seed 泛化或统计意义上的 skill transfer。
+
+## 8. 建议的 ASPIRE campaign 状态和产物
+
+### 8.1 coordinator 状态
+
+最少要有一个可恢复的状态文件，例如：
 
 ```json
 {
-  "campaign": "aspire_robolab_lift2_fixloop_v1",
+  "campaign": "aspire_robolab_lift2_v1",
+  "architecture": "aspire",
+  "protocol": "fix_loop",
   "tasks": {
     "open_airfryer": {
-      "status": "stage1-done",
-      "debug_seeds": [51, 52, 53],
-      "heldout_seeds": [1, 2, 3],
-      "stage1_artifact": ".../findings.md",
+      "status": "stage1_done",
+      "debug_instances": ["open_airfryer__d01"],
+      "heldout_instances": ["open_airfryer__h01"],
       "selected_code": ".../fix_code.py",
-      "gpu": 0
+      "findings": ".../findings.md",
+      "skill_snapshot_in": "snapshot_0000",
+      "skill_snapshot_out": "snapshot_0001"
     }
-  },
-  "skill_snapshot": "skills/snapshot_000.json"
+  }
 }
 ```
 
-Coordinator 的责任：
+状态至少覆盖：`pending → stage1_running → stage1_done → stage2_running → done/failed/blocked`。Stage 2 和 skill snapshot 必须有明确冻结标记，避免 held-out 结果污染修复或 library。
 
-- 选择 suite、task 列表、模型、seed split 和预算；
-- 给 task 分配 GPU/worker；
-- 防止同一 GPU 被重复占用；
-- 处理 worker crash/timeout/resume；
-- 等 Stage 1 完成后启动 Stage 2；
-- 确保 Stage 2 不反向污染 skill 或修复代码；
-- 读取 findings 并执行 skill admission；
-- 更新 progress 和 campaign manifest；
-- 在一个 task 完成后调度下一个 task。
-
-原版 coordinator 可以是 Claude Code agent；在你的 benchmark 里可以做成一个显式 Python coordinator，再由它调用 ASPIRE trial subprocess。关键不是一定要复制 Claude 的 UI，而是必须存在等价的持久状态机和调度协议。
-
-### 8.2 Worker 和并行层次
-
-推荐分三层：
+### 8.2 推荐目录
 
 ```text
-Coordinator
-  ├── Task worker A
-  │     ├── candidate A1 / seed 51
-  │     ├── candidate A1 / seed 52
-  │     └── ...
-  ├── Task worker B
-  └── Task worker C
+outputs/<campaign>/<model>/<run_timestamp>/
+  campaign.yaml
+  campaign_state.json
+  manifest.json
+  task_001_open_airfryer/
+    stage1_debug/
+      instance_*/trial_*/...
+      task_analysis.md
+      findings.md
+      fix_code.py
+    stage2_heldout/
+      instance_*/trial_*/...
+      summary.json
+    skill_admission.json
+  skills/
+    snapshot_0000.json
+    snapshot_0001.json
+  campaign_summary.json
 ```
 
-实际 GPU 资源有限时可以分阶段实现：
+每个 trial/worker 还应拥有独立的 trace、视频和 completion marker；最终可以在 campaign 层生成 combined summary/video，但不能让不同 worker 直接写同一文件。
 
-1. 先实现同一 task 的多 seed 并行；
-2. 再实现同一 task 的多 candidate 并行；
-3. 最后实现多个 task 的 coordinator-level 并行。
+## 9. 分阶段实现顺序（避免一次性重写）
 
-每个 worker 必须有独立：
+### Phase 0：保留并验证单 trial smoke
 
-- simulator process/environment；
-- output directory；
-- tool trace namespace；
-- random seed；
-- model request metadata；
-- timeout/watchdog；
-- completion marker。
+继续使用现有单 task 命令，确认 headless、RoboLab tool contract、trace、视频和输出路径稳定。此阶段只验证执行内核。
 
-不能让多个进程同时写同一个 `tool_trace.jsonl` 或同一个视频目录。
+### Phase 1：统一 campaign 外层（已接入基础版）
 
-### 8.3 Fix Loop 协议
+当前已实现基础版：
 
-建议严格复刻原版 split：
+- 15-task manifest；
+- instance ID/seed 记录；
+- 独立输出目录；
+- task queue、状态和 resume；
+- CaP-X/ASPIRE backend 选择；
+- 资源/GPU/worker 分配和 watchdog。
 
-```text
-Stage 1 / debug：51–65（或为 Lift2 明确规定的 development split）
-Stage 2 / held-out：1–50
-```
+仍需在真实 15-task 运行中验证大规模 watchdog、失败恢复和资源回收。
 
-对于每个 task：
+### Phase 2：Fix Loop（当前为简化编排，待补齐）
 
-1. 生成初始 program；
-2. 在 debug seeds 上执行；
-3. 聚合 trace、视频、失败阶段和 reward；
-4. 生成 `task_analysis.md`；
-5. actor 修复并生成 `fix_code.py`；
-6. 达到停止条件后冻结 `fix_code.py`；
-7. 生成 `findings.md`；
-8. coordinator 审核 generalizable pattern；
-9. 只在 held-out seeds 上执行冻结代码；
-10. 记录 success rate，不允许 Stage 2 反馈回改代码或 library。
+当前 coordinator 已支持一次生成、development replay、冻结 code 和 held-out replay；还需加入原版 actor 的 trace-driven hypothesis、完整 `task_analysis.md`、结构化 `findings.md` 和 coordinator 审核。
 
-### 8.4 Evolutionary Search 协议
+### Phase 3：Evolutionary Search（当前为可运行骨架，待补齐原版 search）
 
-建议配置显式包含：
+当前 coordinator 已加入 K candidates、generation barrier、candidate × instance replay、leaderboard、可选 GPU 并行和上一代 best context；还需补齐原版的失败假设淘汰、真正差异化候选生成、top-k selection 和完整 Stage 2 选择规则。只允许 debug/validation 数据影响搜索，held-out 必须最后一次性使用。
 
-```yaml
-population_size: 8
-max_generations: 5
-debug_seeds: [51, ..., 65]
-heldout_seeds: [1, ..., 50]
-selection: top_k
-validation_seeds: [66, ..., 80]  # 如果采用原版 validation split
-```
+### Phase 4：Skill Loop
 
-每一代保存：
+当前已支持 JSON library、occurrence-based promotion、snapshot 和后续 prompt retrieval；还需加入原版 findings 驱动的结构化 admission、来源/版本/哈希审计，以及按工具安全策略决定的 namespace injection。
 
-```text
-iter_00/
-  candidate_A/code.py
-  candidate_A/eval/
-  candidate_B/code.py
-  ...
-  iter_summary.json
-  leaderboard.json
-iter_01/
-...
-evosearch_best_code.py
-```
+### Phase 5：Transfer 与论文级指标
 
-候选生成 prompt 必须包含：
+实现冻结 snapshot 的后续 task evaluation，以及在有足够实例后进行 library-size scaling（可以使用 N=0/25/50/90 的原版形式；若只有 15 task，应明确报告为 N=0/5/10/15 或其他实际设计）。
 
-- 当前 best candidate；
-- 已经失败的 hypotheses；
-- 当前 task trace 摘要；
-- 允许使用的 tool API；
-- 当前冻结的 skill snapshot。
+## 10. 必须保留的审计边界
 
-选择规则必须只使用允许的 debug/validation 数据，不能偷看最终 held-out 结果。
+### 可以准确声称
 
-### 8.5 Skill schema 和 admission
+> My_Project 已将原版 ASPIRE 的单 trial code-generation/execution loop 接入 RoboLab Lift2；tool contract、tool implementation、tool return 和 trace 仍由 RoboLab 评测系统定义，并且 CaP-X 核心评测路径保持独立。
 
-不要只保存一个函数名和函数代码。建议至少使用：
+### 目前不能声称
 
-```yaml
-name: multi_angle_approach
-failure_signature:
-  - repeated_planning_error
-  - valid_object_localization
-when_to_apply:
-  - target_near_obstacle_boundary
-strategy: |
-  Sample several approach directions around the target and retry planning.
-code_sketch: |
-  ...
-source_tasks:
-  - behavior_radio
-validated_on:
-  debug: "12/15"
-  heldout: "38/50"
-api_contract_hash: "..."
-snapshot: "snapshot_0005"
-```
-
-Skill admission 至少要检查：
-
-- 是否在多个 debug seeds 上有效；
-- 是否在 held-out 上验证过；
-- 是否只依赖当前 task 的绝对坐标；
-- 是否使用非法/privileged simulator API；
-- 是否适用于至少两个 task type，或有明确的限制；
-- 是否会覆盖已有更可靠 skill；
-- 是否记录来源和版本。
-
-### 8.6 Skill retrieval 和冻结 snapshot
-
-后续 task 开始前：
-
-1. coordinator 选择一个固定 skill snapshot；
-2. 将 snapshot hash 写入 run manifest；
-3. actor prompt 中加入筛选后的 skill 文档；
-4. 或显式调用 `format_skills_for_prompt()`；
-5. 如果代码级 helper 可执行，再调用 `inject_into_namespace()`；
-6. 评测期间禁止修改这个 snapshot；
-7. task 完成后生成新的 snapshot，供下一个 task 使用。
-
-这样才会形成：
-
-```text
-L_n → task n+1 → findings → coordinator admission → L_(n+1)
-```
-
----
-
-## 9. 推荐实施顺序
-
-### Phase 0：保留当前单 trial smoke
-
-保留当前命令作为快速检查：
-
-```bash
-ARCHITECTURE=aspire \
-TASK_FILE=robolab/tasks/apple_plate.py \
-EVALUATION_MODE=diagnostic \
-TOTAL_TRIALS=1 \
-bash scripts/run_evaluation.sh
-```
-
-这一步用于验证：Isaac headless、tool API、服务、trace、视频和单 trial 结果。
-
-### Phase 1：实现 campaign runner
-
-新增一个 ASPIRE 专用入口，例如：
-
-```bash
-ARCHITECTURE=aspire \
-ASPIRE_PROTOCOL=fix_loop \
-ASPIRE_CAMPAIGN=campaigns/lift2_fixloop.yaml \
-bash scripts/run_evaluation.sh
-```
-
-第一阶段只要求：
-
-- 多 task 列表；
-- 多 seed；
-- 多 worker；
-- 持久 state；
-- 可 resume；
-- 独立输出目录。
-
-不要在这一步同时实现自动 skill promotion，先把调度和产物做对。
-
-### Phase 2：实现 Fix Loop
-
-加入：
-
-- debug/held-out split；
-- trace 聚合；
-- `task_analysis.md`；
-- `fix_code.py`；
-- `findings.md`；
-- Stage 2 冻结运行；
-- task status 和 progress。
-
-### Phase 3：实现 Evolutionary Search
-
-加入：
-
-- K candidates；
-- candidate parallel evaluation；
-- generation loop；
-- leaderboard；
-- top-k selection；
-- residual failure analysis；
-- `evosearch_best_code.py`；
-- validation winner selection。
-
-### Phase 4：实现跨任务 Skill Loop
-
-加入：
-
-- versioned skill store；
-- coordinator admission；
-- skill snapshot；
-- prompt retrieval；
-- namespace injection；
-- snapshot hash 和 provenance；
-- N=0/25/50/90 transfer protocol。
-
-### Phase 5：论文级指标和审计
-
-最终必须能报告：
-
-- 每个 task 的 debug success rate；
-- 每个 task 的 held-out success rate；
-- Fix Loop 与 Evolutionary Search 的差异；
-- population size/generation/LLM token 成本；
-- skill snapshot size；
-- N=0/25/50/90 transfer success；
-- skill admission/rejection 记录；
-- API contract hash 和 simulator/tool implementation hash；
-- 未使用 privileged API 的审计结果。
-
----
-
-## 10. 当前实现与原版之间的边界
-
-### 已经可以声称的内容
-
-当前可以准确地说：
-
-> My_Project 已经将 ASPIRE 的原生单 trial code-generation/execution loop 接入 RoboLab Lift2，并保持 RoboLab 端 tool contract、tool implementation、tool trace 和 Isaac 环境不变。
-
-### 目前不能声称的内容
-
-当前不能严谨地说：
-
-- 已经复现 ASPIRE 的完整论文实验；
-- 已经实现中央 coordinator；
-- 已经实现多 task 持续学习；
-- 已经实现 Evolutionary Search；
-- 已经实现跨 task skill accumulation and retrieval；
-- 已经实现 N=0/25/50/90 library-size scaling；
+- 已复现原版论文完整 ASPIRE campaign；
+- 已经完全复刻原版 coordinator 管理 15 个 task 和阶段；
+- 已经完全复刻 Fix Loop 的 trace-driven debug/held-out 泛化协议；
+- 已经完全复刻 Evolutionary Search 的 population/selection；
+- 已经完成原版语义层面的跨 task skill accumulation、审核、snapshot 和 retrieval；
 - 已经证明 ASPIRE 相对于 CaP-X 具有长期自进化能力。
 
 ### 最准确的当前命名
 
-当前实现更适合称为：
-
 ```text
-ASPIRE-family single-trial RoboLab adapter
+ASPIRE-family RoboLab adapter + campaign orchestration (partial paper protocol)
 ```
 
-而不是：
+目标完成后再称为：
 
 ```text
-完整 ASPIRE continual/evolutionary benchmark
+RoboLab unified CaP-X/ASPIRE campaign benchmark
 ```
 
----
+## 11. 最终判断
 
-## 11. 最终建议
+只跑一次 `TOTAL_TRIALS=1`，或者把单 trial regeneration 上限调到 10，都没有跑通原版 ASPIRE 的完整评测；那只是执行内核 smoke。现在新增的 campaign 模式已经把 task-level 编排、阶段隔离、冻结 replay 和 snapshot 生命周期接起来，但确定性 coordinator 骨架还不能称为原版论文 runbook 的完全复刻。
 
-你的下一步不应该继续在单 trial 的 `evaluate.py` 上堆更多开关，而应该先建立 ASPIRE 专用的 **campaign/coordinator 层**，同时保持现有 CaP-X 路径完全不动。
-
-最低可行的完整闭环应是：
+但这不意味着需要把 ASPIRE 原代码库整个重写进 `aspire_family`。正确做法是：
 
 ```text
-coordinator
-  → task queue
-  → parallel debug trials
-  → trace aggregation
-  → actor repair
-  → optional K-candidate search
-  → frozen held-out validation
-  → findings.md
-  → skill admission
-  → versioned skill snapshot
-  → next task retrieval
+保留原版 ASPIRE trial/runner 作为执行内核
+  + RoboLab adapter（已经存在）
+  + 统一 campaign coordinator（新增）
+  + Fix Loop protocol（新增）
+  + Evolutionary Search orchestration（新增）
+  + skill admission/snapshot/retrieval（新增）
+  + 15-task instance protocol（新增）
 ```
 
-只有当这条链路真实产出并且可以 resume、审计、隔离 held-out 数据时，才可以说已经“跑通 ASPIRE 的评测流程”。当前的单次 Lift2 trial 是这条链路的执行内核验证，不是完整 ASPIRE 评测本身。
-
+这样既能保留 CaP-X 原有逻辑，又能在同一套任务、工具和输出审计体系下逐步补齐 ASPIRE 的任务级、候选级和跨任务闭环。只有当 campaign 能够真实地产生并恢复这些状态、隔离 debug/held-out 数据、调度并行环境、冻结和检索 skill snapshot 时，才可以称为完整 ASPIRE 评测。

@@ -7,6 +7,19 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${PROJECT_ROOT}"
 
+# Campaign mode is the ASPIRE paper-level coordinator.  It is intentionally
+# selected before constructing the single-trial command; CaP-X keeps its
+# existing path below unchanged.
+if [[ "${ARCHITECTURE:-capx}" == "aspire" && -n "${ASPIRE_CAMPAIGN_FILE:-}" ]]; then
+    CAMPAIGN_ARGS=(
+        python -m policies.aspire_family.coordinator
+        --campaign-file "${ASPIRE_CAMPAIGN_FILE}"
+        --model "${GPT_MODEL:-gpt-5.4}"
+    )
+    [[ "${ASPIRE_NO_RESUME:-0}" == "1" ]] && CAMPAIGN_ARGS+=(--no-resume)
+    exec "${CAMPAIGN_ARGS[@]}" "$@"
+fi
+
 COMMAND=(
     python scripts/evaluate.py
     --architecture "${ARCHITECTURE:-capx}"
