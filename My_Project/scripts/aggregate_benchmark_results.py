@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate per-run benchmark_results.json files across tasks."""
+"""Aggregate schema-v2 results without mixing architectures or protocols."""
 
 from __future__ import annotations
 
@@ -45,7 +45,9 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
-        f"Wrote {output}: tasks={result['task_count']} "
+        f"Wrote {output}: architectures={result['architecture_count']} "
+        f"protocols={result['protocol_count']} "
+        f"task_groups={result['task_count']} "
         f"trials={result['trial_count']} "
         f"macro_success={result['macro_task_success_rate']:.3f}"
     )

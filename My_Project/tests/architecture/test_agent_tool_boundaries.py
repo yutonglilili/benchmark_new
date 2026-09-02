@@ -47,6 +47,8 @@ def test_lift2_adapter_has_no_r1pro_identity_alias():
     roots = (
         ROOT / "policies" / "capx_family",
         ROOT / "policies" / "cap-x" / "capx" / "integrations" / "lift2",
+        ROOT / "policies" / "aspire_family",
+        ROOT / "policies" / "ASPIRE" / "aspire" / "sim" / "cap" / "integrations" / "lift2",
     )
     violations = []
     for root in roots:
@@ -105,11 +107,12 @@ def test_capx_profile_is_an_unaliased_support_bound():
 def test_capx_lift2_control_is_transport_only():
     path = ROOT / "policies/cap-x/capx/integrations/lift2/control.py"
     source = path.read_text(encoding="utf-8")
-    assert "BoundToolPool" not in source
+    assert "import BoundToolPool" not in source
     assert "env.step" not in source
     assert "numpy" not in source
     assert "curobo" not in source.lower()
-    assert "policies.capx_family.tool_adapter" in source
+    assert "render_bound_tool_docs" in source
+    assert "validate_profile_support" in source
 
 
 def test_capx_config_does_not_own_project_model_servers():

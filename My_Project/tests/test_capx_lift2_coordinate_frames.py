@@ -26,9 +26,9 @@ for package_name, package_path in {
         package.__path__ = [str(package_path)]
         sys.modules[package_name] = package
 
-from capx.integrations.lift2.frames import base_pose_to_world, world_pose_to_base
-from capx.integrations.lift2.kinematics import Lift2Kinematics, validate_arm
-from policies.capx_family.bridge import RoboLabLift2Env
+from robolab.core.motion.frames import base_pose_to_world, world_pose_to_base
+from robolab.core.motion.lift2_model import Lift2Kinematics, validate_arm
+from robolab.core.runtime import IsaacLift2Runtime as RoboLabLift2Env
 
 
 @pytest.fixture(scope="module")

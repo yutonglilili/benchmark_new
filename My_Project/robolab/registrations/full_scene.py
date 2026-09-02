@@ -42,6 +42,7 @@ def register_full_scene_envs(
     force_light: bool = False,
     action_mode: str | None = None,
     decimation: int = 8,
+    evaluation_mode: str = "full",
 ):
     """Register complete-scene tasks.
 
@@ -65,7 +66,12 @@ def register_full_scene_envs(
         skill_plan = getattr(task_class, "skill_plan", None) or []
         validate_skill_plan(skill_plan, robot_profile)
 
-        route_parts = build_robot_route(scene_path, cameras, robot_profile)
+        route_parts = build_robot_route(
+            scene_path,
+            cameras,
+            robot_profile,
+            evaluation_mode=evaluation_mode,
+        )
         lighting_cfg = SphereLightCfg if (force_light or not scene_has_light(scene_path)) else None
         background_cfg = HomeOfficeBackgroundCfg if add_background else None
 

@@ -70,7 +70,7 @@ DEFINITIONS = (
         solve_ik,
         summary="Solve one arm IK and return a complete 20D target.",
         side_effect="read",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#solve_ik",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
         required_capabilities=("lift2_ik",),
     ),
     definition(
@@ -78,7 +78,7 @@ DEFINITIONS = (
         move_to_joint_positions,
         summary="Directly execute a complete Lift2 joint target.",
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_to_joint_positions",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
         required_capabilities=("joint_execution",),
     ),
     definition(
@@ -89,7 +89,7 @@ DEFINITIONS = (
             "Base joints, shared lift, the other arm, and grippers are preserved."
         ),
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#goto_home_joint_position",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.goto_home_joint_position",
         extension=True,
         required_capabilities=("joint_execution",),
     ),
@@ -98,7 +98,7 @@ DEFINITIONS = (
         move_hand,
         summary="Collision-aware motion to a world XYZ/XYZW TCP target.",
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_hand",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
         required_capabilities=("curobo_arm_planner", "trajectory_execution"),
         timeout_s=60.0,
     ),
@@ -110,7 +110,7 @@ DEFINITIONS = (
             "preserving its orientation."
         ),
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#lift_arm",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",
         required_capabilities=(
             "base_state",
             "curobo_arm_planner",

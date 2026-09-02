@@ -11,7 +11,7 @@ def _signature(tool_id: str):
     return create_default_registry().definition(tool_id).signature
 
 
-def test_motion_signatures_and_defaults_match_r1pro_contract():
+def test_motion_signatures_and_defaults_match_project_contract():
     assert tuple(_signature("lift2.move_hand@1").parameters) == (
         "target_pose",
         "arm",
@@ -36,7 +36,7 @@ def test_motion_signatures_and_defaults_match_r1pro_contract():
     assert direct["settle_steps"].default == 10
 
 
-def test_navigation_and_molmo_parameter_names_match_r1pro():
+def test_navigation_and_molmo_parameter_names_match_project_contract():
     assert tuple(_signature("lift2.navigate_to_pose@1").parameters) == ("pose_2d",)
     assert tuple(_signature("lift2.get_navigation_pose@1").parameters) == (
         "P_table",

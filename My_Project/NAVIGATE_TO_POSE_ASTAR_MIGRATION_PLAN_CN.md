@@ -644,58 +644,39 @@ robolab/agent_tools/tools/navigation.py
 
 ```text
 navigation_debug/
-    occupancy_map.png
-    candidate_00_plan.png
-    candidate_00_plan.json
-    candidate_00_execution_trace.png
-    candidate_00_execution.json
-    candidate_01_plan.png
+    navigate_to_pose_call_001_head_camera.mp4
+    navigate_to_pose_call_001_overview.png
+    navigate_to_pose_call_001_summary.json
+    navigate_to_pose_call_001_candidate_01_plan.json
+    navigate_to_pose_call_001_move_01_candidate_01_execution_trace.png
+    navigate_to_pose_call_001_move_01_candidate_01_execution.json
     ...
-    navigation_summary.json
 ```
 
-### 10.1 `occupancy_map.png`
+文件名中的 `call_NNN` 是本次 `navigate_to_pose` tool 调用序号；`move_MM` 是该次调用内实际发生的底盘移动序号；`candidate_CC` 是执行的候选点编号。所有文件都带调用序号，后续调用不会覆盖前一次的输出。候选 5 是保留的零移动起始位姿，如果只选中该候选，不会生成虚假的 execution trace 图片。
+
+### 10.1 `navigate_to_pose_call_NNN_overview.png`
 
 显示：
 
-- 原始 occupied cells；
-- inflation 后不可通行区域；
-- free space；
-- 地图边界；
-- 当前机器人起点；
-- 输入目标点及目标朝向；
-- 如果发生 snap，同时显示 snapped start/goal。
+- 当前调用使用的二维占据地图；
+- Agent 传入的原始目标位姿及目标朝向；
+- 五个候选位姿及各自编号；
+- 已尝试候选的规划路线和状态；
+- 最终机器人位姿。
 
-### 10.2 `candidate_NN_plan.png`
+### 10.2 `navigate_to_pose_call_NNN_move_MM_candidate_CC_execution_trace.png`
 
 显示：
 
-- A* 原始 cell path；
-- 简化后的 waypoints；
-- 当前 candidate 的编号和 pose；
-- 原始 requested goal pose；
-- start 和 goal；
-- goal yaw 箭头；
-- clearance/reward 相关图例；
-- 路径长度、路径代价和 waypoint 数量。
-
-### 10.3 `candidate_NN_execution_trace.png`
-
-显示：
-
-- 规划路径；
-- 每个仿真 step 的真实机器人 XY；
-- 最后到达的 waypoint；
-- `candidate_index` 和 `candidate_number`；
-- 五个 candidate 每一个的规划状态、执行状态和失败原因；
-- `candidate_goal_pose` 与原始 `requested_goal_pose`；
-- 最终机器人 pose 和 yaw；
-- 目标误差；
-- 超时或失败发生的位置。
+- 该次实际底盘移动的规划路线；
+- 移动起始位姿、候选目标位姿、最终实际位姿；
+- 实际执行的 XY 轨迹、候选编号和移动序号；
+- 到达状态、执行步数和失败原因。
 
 ### 10.4 JSON 诊断
 
-每个 `candidate_NN_plan.json` 保存：
+每个 `navigate_to_pose_call_NNN_candidate_CC_plan.json` 保存：
 
 - 地图配置；
 - A* 配置；
@@ -706,7 +687,7 @@ navigation_debug/
 - simplified waypoints；
 - path length、cost 和 planning time。
 
-每个实际执行过的 `candidate_NN_execution.json` 保存：
+每个实际执行过的 `navigate_to_pose_call_NNN_move_MM_candidate_CC_execution.json` 保存：
 
 - follower 配置；
 - max steps；
@@ -718,15 +699,17 @@ navigation_debug/
 - 最终误差；
 - 成功状态或失败原因。
 
-`navigation_summary.json` 汇总：
+`navigate_to_pose_call_NNN_summary.json` 汇总：
 
 - 原始 requested goal；
 - 五个 candidate pose；
 - 实际尝试顺序；
 - 每个 candidate 是否规划、是否执行、是否到达；
 - 每个 candidate 的失败原因；
-- 最终成功 candidate 的 index/number；
+- 最终选中的 candidate 的 index/number；
 - 原始 requested goal 是否也被到达。
+
+`navigate_to_pose_call_NNN_candidate_CC_plan.json` 保存该候选的规划诊断；实际发生移动时，另外保存对应的 `..._execution.json` 逐步 trace。
 
 Debug 关闭时，不保存这些图片和逐步 trace，但导航规划和执行逻辑保持不变。
 

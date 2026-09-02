@@ -23,7 +23,7 @@ DEFINITIONS = (
         "lift2.get_env_observation@1",
         get_env_observation,
         summary="Return ego RGB and metric depth images.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_env_observation",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_env_observation",
         required_capabilities=("camera",),
     ),
 )

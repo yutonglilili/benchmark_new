@@ -141,6 +141,29 @@ def _trial_video_dir(
     )
 
 
+def _finalize_streaming_video(env: CodeExecutionEnvBase, output_dir: str) -> bool:
+    if not (
+        hasattr(env, "has_streaming_video_capture")
+        and env.has_streaming_video_capture()
+    ):
+        return False
+    try:
+        manifest = env.finalize_streaming_video_capture(output_dir) or {}
+    except Exception as exc:
+        print(f"WARNING: Failed to finalize streaming video: {exc}")
+        return True
+    for error in manifest.get("errors", []):
+        print(f"WARNING: Streaming video finalization error: {error}")
+    for camera, details in manifest.get("cameras", {}).items():
+        combined_path = details.get("combined_path")
+        if combined_path:
+            print(
+                f"Saved streaming {camera} video to {combined_path} "
+                f"({details.get('frame_count', 0)} frames)"
+            )
+    return True
+
+
 def _save_trial_video(
     env: CodeExecutionEnvBase,
     config: dict[str, Any],
@@ -152,6 +175,13 @@ def _save_trial_video(
     suffix_extra: str = "",
 ) -> None:
     """Save recorded video frames from the environment, if available."""
+    if hasattr(env, "has_streaming_video_capture") and env.has_streaming_video_capture():
+        if config["record_video"] and config["output_dir"]:
+            base_dir = _trial_video_dir(config, trial, info_step, reward)
+            _finalize_streaming_video(env, base_dir)
+        else:
+            env.discard_streaming_video_capture()
+        return
     if not config["record_video"] or not hasattr(env, "get_video_frames"):
         return
     # Keep the source frames until encoding succeeds.  If the writer raises,
@@ -201,13 +231,21 @@ def _save_turn_and_combined_videos(
       - ``video_combined.mp4`` for the full trial
       - If wrist camera is enabled: ``video_turn_00_wrist.mp4``, etc.
     """
+    if hasattr(env, "has_streaming_video_capture") and env.has_streaming_video_capture():
+        if config["record_video"] and config["output_dir"]:
+            base_dir = _trial_video_dir(config, trial, info_step, reward)
+            _finalize_streaming_video(env, base_dir)
+        else:
+            env.discard_streaming_video_capture()
+        return
     if not config["record_video"] or not config["output_dir"]:
         return
     if not hasattr(env, "get_video_frames"):
         return
 
-    # Lift2 provides four synchronized camera streams.  Prefer this native
-    # interface so each evaluation records external, head, and both wrists.
+    # Lift2 provides mode-dependent synchronized camera streams.  Prefer this
+    # native interface so full evaluation records both external views, head,
+    # and both wrists while fast/diagnostic record only agent-facing cameras.
     multi_camera = False
     all_frames = None
     if hasattr(env, "get_video_frames_by_camera"):
@@ -719,6 +757,21 @@ def _run_single_trial(
     obs["full_prompt"] = copy.deepcopy(obs["full_prompt"])
     _patch_libero_goal(env, obs)
 
+    if (
+        (config["record_video"] or use_video_diff)
+        and hasattr(env, "start_streaming_video_capture")
+    ):
+        spool_root = (
+            os.path.join(config["output_dir"], ".video_spool")
+            if config.get("output_dir")
+            else None
+        )
+        env.start_streaming_video_capture(
+            spool_root,
+            retain_turn_frames=use_video_diff,
+            fps=30,
+        )
+
     if config["record_video"] and hasattr(env, "enable_video_capture"):
         env.enable_video_capture(True, clear=True, wrist_camera=use_wrist)
     elif use_video_diff and hasattr(env, "enable_video_capture"):
@@ -846,10 +899,16 @@ def _run_single_trial(
         code = code_blocks[code_block_idx]
         code_block_idx += 1
 
+        if recording_frames and hasattr(env, "start_streaming_video_turn"):
+            env.start_streaming_video_turn(code_block_idx - 1)
+
         # Record frame index before step
         frame_start = env.get_video_frame_count() if recording_frames else 0
 
         obs_next, reward, terminated, truncated, info_step = env.step(code)
+
+        if recording_frames and hasattr(env, "finish_streaming_video_turn"):
+            env.finish_streaming_video_turn()
 
         # Record frame index after step
         frame_end = env.get_video_frame_count() if recording_frames else 0

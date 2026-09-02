@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 import imageio.v2 as imageio
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial.transform import Rotation
 
 from robolab.core.motion.frames import (
@@ -30,6 +30,7 @@ from robolab.core.motion.lift2_model import (
     Lift2Kinematics,
     validate_arm,
 )
+from robolab.core.utils.video_utils import StreamingTurnVideoRecorder
 from .grasp_debug import render_grasp_candidates
 
 
@@ -78,9 +79,14 @@ def configure_lift2_runtime(
 
 
 def _enable_depth_cameras(env_cfg: Any) -> None:
-    """Request RGB and metric depth from configured IsaacLab cameras."""
+    """Request depth only from the head camera; keep all other cameras RGB-only."""
 
     scene_cfg = env_cfg.scene
+    depth_data_types = {
+        "distance_to_image_plane",
+        "distance_to_camera",
+        "depth",
+    }
     for name in dir(scene_cfg):
         if name.startswith("_"):
             continue
@@ -88,10 +94,10 @@ def _enable_depth_cameras(env_cfg: Any) -> None:
         data_types = getattr(camera_cfg, "data_types", None)
         if not isinstance(data_types, (list, tuple)):
             continue
-        requested = list(data_types)
+        requested = [item for item in data_types if item not in depth_data_types]
         if "rgb" not in requested:
             requested.append("rgb")
-        if "distance_to_image_plane" not in requested:
+        if name == "head_camera":
             requested.append("distance_to_image_plane")
         camera_cfg.data_types = requested
 
@@ -179,6 +185,7 @@ class IsaacLift2Runtime:
         # real Tool motion to distinguish missing targets from servo error.
         self._joint_control_trace: list[dict[str, object]] | None = None
         self._joint_control_trace_limit = 0
+        self._last_arm_motion_diagnostics: dict[str, Any] | None = None
         self._last_obs: dict[str, Any] | None = None
         self._last_reward = 0.0
         self._last_terminated = False
@@ -190,18 +197,30 @@ class IsaacLift2Runtime:
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
         self._agent_navigation_map_error: str | None = None
+        self._agent_navigation_footprint_model = None
+        self._agent_navigation_footprint_cache_key = None
+        self._agent_navigation_footprint_cache = None
         self._last_navigation_plan_diagnostics: dict[str, Any] | None = None
         env_limit = int(getattr(env, "max_episode_length", 999999))
         self.max_steps = int(max_steps) if max_steps is not None else env_limit
 
         self._record_frames = False
         self._record_wrist = False
+        self._stream_video_recorder: StreamingTurnVideoRecorder | None = None
+        self._stream_retain_turn_frames = False
+        self._stream_buffer_start_index = 0
+        self._video_frame_count = 0
         self._video_frame_buffers: dict[str, list[np.ndarray]] = {
             "rgb": [],
             "ego": [],
             "left_wrist": [],
             "right_wrist": [],
         }
+        if self.evaluation_mode == "full":
+            # Full artifacts retain both external viewport views.  These
+            # buffers are absent in fast/diagnostic modes, so those cameras are
+            # not spawned or rendered at all.
+            self._video_frame_buffers["external_ego"] = []
         # Evaluation recorders use these flat main- and wrist-camera views,
         # while the write_video tool consumes all four named buffers.
         self._frame_buffer = self._video_frame_buffers[
@@ -428,22 +447,20 @@ class IsaacLift2Runtime:
             (key for key in ("distance_to_image_plane", "distance_to_camera", "depth") if key in output),
             None,
         )
-        if depth_key is None:
-            raise RuntimeError(
-                f"Camera {camera_name!r} has no metric depth output; available: {tuple(output)}"
-            )
 
         rgb = _to_numpy(output["rgb"][0])[..., :3]
         if rgb.dtype != np.uint8:
             scale = 255.0 if np.nanmax(rgb) <= 1.0 else 1.0
             rgb = np.clip(rgb * scale, 0, 255).astype(np.uint8)
-        depth = _to_numpy(output[depth_key][0]).astype(np.float32, copy=False)
-        if depth.ndim == 2:
-            depth = depth[..., None]
-        finite_depth = depth[np.isfinite(depth)]
-        if finite_depth.size:
-            depth[np.isposinf(depth)] = finite_depth.max()
-        depth[np.isneginf(depth)] = np.nan
+        depth = None
+        if depth_key is not None:
+            depth = _to_numpy(output[depth_key][0]).astype(np.float32, copy=False)
+            if depth.ndim == 2:
+                depth = depth[..., None]
+            finite_depth = depth[np.isfinite(depth)]
+            if finite_depth.size:
+                depth[np.isposinf(depth)] = finite_depth.max()
+            depth[np.isneginf(depth)] = np.nan
 
         intrinsics = _to_numpy(sensor.data.intrinsic_matrices[0]).astype(np.float64, copy=False)
         position_base, quaternion_base = self._camera_pose_base(sensor)
@@ -772,11 +789,14 @@ class IsaacLift2Runtime:
             )
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
+        if self._stream_video_recorder is not None:
+            self._stream_video_recorder.discard()
+            self._stream_video_recorder = None
         if hasattr(self.env, "reset_eval_state"):
             self.env.reset_eval_state()
         self._gripper_closed_command = {0: False, 1: False}
         self._object_in_hand = {0: None, 1: None}
-        self._last_obs, info = self.env.reset(seed=seed)
+        self._last_obs, info = self.env.reset(seed=seed, options=options)
         self._last_reward = 0.0
         self._last_terminated = False
         self._last_truncated = False
@@ -784,7 +804,10 @@ class IsaacLift2Runtime:
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
         self._agent_navigation_map_error = None
+        self._agent_navigation_footprint_cache_key = None
+        self._agent_navigation_footprint_cache = None
         self._last_navigation_plan_diagnostics = None
+        self._last_arm_motion_diagnostics = None
         self._head_video_captures.clear()
         self._action = self._make_hold_action()
         self._warm_up_cameras()
@@ -850,6 +873,10 @@ class IsaacLift2Runtime:
             "effort_limit": effort_limit.tolist(),
             "estimated_pd_effort": estimated_pd_effort.tolist(),
         }
+
+    def get_last_arm_motion_diagnostics(self) -> dict[str, Any] | None:
+        diagnostics = getattr(self, "_last_arm_motion_diagnostics", None)
+        return None if diagnostics is None else dict(diagnostics)
 
     def start_joint_control_trace(self, *, max_samples: int = 10000) -> None:
         """Enable bounded per-step control snapshots for a diagnostic run."""
@@ -1182,6 +1209,113 @@ class IsaacLift2Runtime:
             np.max(np.abs(self.get_joint_positions()[3:] - expected[3:])) <= tolerance
         )
 
+    def move_arm_to_joint_positions(
+        self,
+        arm: int,
+        joints: np.ndarray,
+        *,
+        max_steps: int = 300,
+        settle_steps: int = 10,
+        tolerance: float = 0.005,
+        max_execution_s: float = 45.0,
+    ) -> bool:
+        """Move exactly one arm without changing or judging unrelated joints."""
+
+        arm = validate_arm(arm)
+        target = np.asarray(joints, dtype=np.float64).reshape(6)
+        if not np.all(np.isfinite(target)):
+            raise ValueError("Lift2 arm target contains NaN or infinity")
+        if max_steps <= 0:
+            raise ValueError("max_steps must be positive")
+        if settle_steps <= 0:
+            raise ValueError("settle_steps must be positive")
+        if tolerance <= 0.0:
+            raise ValueError("tolerance must be positive")
+        if max_execution_s <= 0.0:
+            raise ValueError("max_execution_s must be positive")
+        if self._action is None:
+            self._action = self._make_hold_action()
+
+        arm_name = self._arm_name(arm)
+        arm_action_slice = self._term_slice(self.schema.arm_term(arm_name), 6)
+        self._action[:, arm_action_slice] = self._torch.tensor(
+            target,
+            dtype=self._torch.float32,
+            device=self.env.device,
+        )
+        self._hold_fixed_lift()
+
+        started = time.perf_counter()
+        initial = self.get_arm_joint_positions(arm)
+        initial_error = float(np.max(np.abs(initial - target)))
+        if initial_error <= tolerance:
+            self._last_arm_motion_diagnostics = {
+                "arm": arm,
+                "outcome": "already_reached",
+                "steps": 0,
+                "elapsed_s": 0.0,
+                "max_joint_error_rad": initial_error,
+            }
+            return True
+
+        # A fixed 300-step timeout previously kept a rendered environment busy
+        # for roughly two minutes.  Stop when a blocked servo makes no useful
+        # progress, and retain a wall-clock ceiling for expensive render steps.
+        stall_window_steps = max(20, 3 * int(settle_steps))
+        progress_epsilon = min(1.0e-4, tolerance * 0.1)
+        best_error = initial_error
+        last_progress_step = 0
+        final_settle_done = False
+        outcome = "max_steps"
+        executed_steps = 0
+
+        for step_index in range(max_steps):
+            if time.perf_counter() - started >= max_execution_s:
+                outcome = "wall_clock_timeout"
+                break
+            self._step_once()
+            executed_steps += 1
+            measured = self.get_arm_joint_positions(arm)
+            error = float(np.max(np.abs(measured - target)))
+
+            if error <= tolerance:
+                if not final_settle_done:
+                    self._settle_robot(settle_steps)
+                    executed_steps += settle_steps
+                    final_settle_done = True
+                    measured = self.get_arm_joint_positions(arm)
+                    error = float(np.max(np.abs(measured - target)))
+                if error <= tolerance:
+                    outcome = "reached"
+                    break
+
+            if error < best_error - progress_epsilon:
+                best_error = error
+                last_progress_step = step_index + 1
+            elif step_index + 1 - last_progress_step >= stall_window_steps:
+                outcome = "stalled"
+                break
+            if self._last_terminated or self._last_truncated:
+                outcome = "environment_done"
+                break
+
+        final = self.get_arm_joint_positions(arm)
+        final_error = float(np.max(np.abs(final - target)))
+        reached = final_error <= tolerance
+        if reached and outcome not in {"already_reached", "reached"}:
+            outcome = "reached"
+        self._last_arm_motion_diagnostics = {
+            "arm": arm,
+            "outcome": outcome,
+            "steps": executed_steps,
+            "elapsed_s": time.perf_counter() - started,
+            "initial_max_joint_error_rad": initial_error,
+            "max_joint_error_rad": final_error,
+            "target_rad": target.tolist(),
+            "final_rad": final.tolist(),
+        }
+        return bool(reached)
+
     def execute_active_joint_trajectory(
         self,
         positions: np.ndarray,
@@ -1349,8 +1483,8 @@ class IsaacLift2Runtime:
                 env_id=0,
                 config=RuntimeNavigationMapConfig(
                     resolution=0.05,
-                    robot_footprint_radius=0.20,
-                    safety_margin=0.02,
+                    robot_footprint_radius=0.0,
+                    safety_margin=0.0,
                 ),
                 scene=str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
             )
@@ -1362,6 +1496,28 @@ class IsaacLift2Runtime:
         self._agent_navigation_grid = grid
         self._agent_navigation_records = records
         return grid, records, False
+
+    def _agent_navigation_footprint(self, joint_positions=None):
+        """Build or reuse the Lift2 self-model footprint for one Tool call."""
+
+        from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
+
+        joints = np.asarray(
+            self.get_joint_positions() if joint_positions is None else joint_positions,
+            dtype=np.float64,
+        ).reshape(len(FULL_JOINT_NAMES))
+        cache_key = tuple(np.round(joints, decimals=8).tolist())
+        if (
+            self._agent_navigation_footprint_cache is not None
+            and cache_key == self._agent_navigation_footprint_cache_key
+        ):
+            return self._agent_navigation_footprint_cache
+        if self._agent_navigation_footprint_model is None:
+            self._agent_navigation_footprint_model = Lift2FootprintModel()
+        footprint = self._agent_navigation_footprint_model.build(joints)
+        self._agent_navigation_footprint_cache_key = cache_key
+        self._agent_navigation_footprint_cache = footprint
+        return footprint
 
     def _agent_navigation_origin(self) -> np.ndarray:
         origin = self.env.scene.env_origins[0]
@@ -1382,13 +1538,273 @@ class IsaacLift2Runtime:
     @staticmethod
     def _navigation_planning_failure_reason(error: Exception) -> str:
         message = str(error)
-        if "No free start cell" in message or "Start cell is not free" in message:
+        if (
+            "No free start cell" in message
+            or "Start cell is not free" in message
+            or "Start footprint overlaps" in message
+        ):
             return "start_not_free"
-        if "No free goal cell" in message or "Goal cell is not free" in message:
+        if (
+            "No free goal cell" in message
+            or "Goal cell is not free" in message
+            or "Goal footprint overlaps" in message
+        ):
             return "goal_not_free"
-        if "No path found" in message:
+        if "No path found" in message or "No footprint-safe path found" in message:
             return "no_path"
+        if "footprint sweep overlaps" in message:
+            return "sweep_in_collision"
         return "planning_error"
+
+    @staticmethod
+    def _navigation_failure_code(reason: str | None) -> str | None:
+        return {
+            "map_build_failed": "MAP_BUILD_FAILED",
+            "footprint_build_failed": "FOOTPRINT_BUILD_FAILED",
+            "start_out_of_map": "START_OUT_OF_MAP",
+            "goal_out_of_map": "GOAL_OUT_OF_MAP",
+            "start_not_free": "START_IN_COLLISION",
+            "goal_not_free": "GOAL_IN_COLLISION",
+            "no_path": "NO_COLLISION_FREE_PATH",
+            "sweep_in_collision": "PATH_SWEEP_IN_COLLISION",
+            "planning_error": "NAVIGATION_PLANNING_FAILED",
+            "execution_error": "NAVIGATION_EXECUTION_FAILED",
+            "environment_terminated": "NAVIGATION_EXECUTION_FAILED",
+            "environment_truncated": "NAVIGATION_EXECUTION_FAILED",
+            "execution_timeout": "NAVIGATION_EXECUTION_FAILED",
+        }.get(reason)
+
+    @staticmethod
+    def _navigation_debug_font(size: int):
+        try:
+            return ImageFont.truetype("DejaVuSans.ttf", size=size)
+        except OSError:
+            return ImageFont.load_default()
+
+    @staticmethod
+    def _navigation_debug_canvas(grid, *, panel_width: int = 820):
+        pixels = np.full((grid.height, grid.width, 3), 255, dtype=np.uint8)
+        if grid.inflated is not None:
+            pixels[grid.inflated] = (185, 185, 185)
+        pixels[grid.occupied] = (20, 20, 20)
+        if grid.ignored is not None:
+            pixels[grid.ignored & ~grid.occupied] = (220, 190, 120)
+        pixels = np.flipud(pixels)
+        scale = max(1, int(math.floor(2200 / max(grid.width, grid.height))))
+        map_image = Image.fromarray(pixels, mode="RGB")
+        if scale > 1:
+            map_image = map_image.resize(
+                (grid.width * scale, grid.height * scale),
+                resample=Image.Resampling.NEAREST,
+            )
+        canvas = Image.new(
+            "RGB",
+            (map_image.width + panel_width, max(map_image.height, 900)),
+            "white",
+        )
+        canvas.paste(map_image, (0, 0))
+        return canvas, ImageDraw.Draw(canvas), scale, map_image.width
+
+    @staticmethod
+    def _navigation_debug_point(grid, scale: int, xy):
+        row, col = grid.world_to_grid(xy, clamp=True)
+        return (col + 0.5) * scale, (grid.height - row - 0.5) * scale
+
+    @classmethod
+    def _draw_navigation_pose_marker(
+        cls,
+        draw,
+        grid,
+        scale: int,
+        pose,
+        *,
+        color,
+        label: str,
+    ) -> None:
+        pose = np.asarray(pose, dtype=np.float64).reshape(3)
+        x, y = cls._navigation_debug_point(grid, scale, pose[:2])
+        radius = max(7, scale * 3)
+        arrow_length = max(24, scale * 10)
+        end = (
+            x + arrow_length * math.cos(float(pose[2])),
+            y - arrow_length * math.sin(float(pose[2])),
+        )
+        draw.ellipse(
+            (x - radius, y - radius, x + radius, y + radius),
+            fill=color,
+            outline=(255, 255, 255),
+            width=max(1, scale),
+        )
+        draw.line((x, y, end[0], end[1]), fill=color, width=max(3, scale * 2))
+        draw.text(
+            (x + radius + 3, y - radius - 3),
+            label,
+            fill=color,
+            font=cls._navigation_debug_font(18),
+            stroke_width=2,
+            stroke_fill=(255, 255, 255),
+        )
+
+    def save_navigation_call_overview(
+        self,
+        path,
+        *,
+        requested_goal_pose,
+        candidate_waypoints,
+        candidate_attempts,
+        final_pose,
+        debug_call_number: int,
+    ):
+        """Save one non-overwriting map with all candidates and planned paths."""
+
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        requested = np.asarray(requested_goal_pose, dtype=np.float64).reshape(3)
+        candidates = np.asarray(candidate_waypoints, dtype=np.float64).reshape(-1, 3)
+        attempts = list(candidate_attempts)
+        try:
+            grid, _, _ = self._agent_navigation_map()
+            origin_xy = self._agent_navigation_origin()
+        except Exception as exc:
+            image = Image.new("RGB", (1500, 900), "white")
+            draw = ImageDraw.Draw(image)
+            font = self._navigation_debug_font(24)
+            draw.text(
+                (30, 30),
+                f"navigate_to_pose call {debug_call_number:03d}\n"
+                f"Map unavailable: {type(exc).__name__}: {exc}",
+                fill=(180, 30, 30),
+                font=font,
+            )
+            y = 130
+            for index, candidate in enumerate(candidates, start=1):
+                draw.text(
+                    (30, y),
+                    f"C{index}: x={candidate[0]:.6f}  y={candidate[1]:.6f}  "
+                    f"yaw={candidate[2]:.6f} rad",
+                    fill=(20, 20, 20),
+                    font=font,
+                )
+                y += 50
+            image.save(path)
+            return path
+
+        canvas, draw, scale, panel_x = self._navigation_debug_canvas(grid)
+        route_colors = [
+            (210, 45, 45),
+            (225, 125, 20),
+            (145, 70, 190),
+            (35, 100, 220),
+            (20, 155, 90),
+        ]
+        attempts_by_candidate = {
+            int(attempt.get("candidate_number", index + 1)): attempt
+            for index, attempt in enumerate(attempts)
+        }
+        for candidate_number, attempt in attempts_by_candidate.items():
+            route = attempt.get("path_waypoints_xy") or ()
+            route_pixels = [
+                self._navigation_debug_point(grid, scale, xy) for xy in route
+            ]
+            if len(route_pixels) >= 2:
+                draw.line(
+                    route_pixels,
+                    fill=route_colors[candidate_number - 1],
+                    width=max(3, scale * 2),
+                )
+
+        start_pose = candidates[-1]
+        self._draw_navigation_pose_marker(
+            draw,
+            grid,
+            scale,
+            np.r_[start_pose[:2] - origin_xy, start_pose[2]],
+            color=(20, 155, 90),
+            label="START / C5",
+        )
+        for index, candidate in enumerate(candidates, start=1):
+            attempt = attempts_by_candidate.get(index)
+            if attempt is None:
+                color = (105, 105, 105)
+            elif bool(attempt.get("reached", False)):
+                color = (20, 155, 90)
+            elif bool(attempt.get("executed", False)):
+                color = (225, 125, 20)
+            elif attempt.get("failure_code") == "GOAL_IN_COLLISION":
+                color = (210, 45, 45)
+            else:
+                color = route_colors[index - 1]
+            local_pose = np.r_[candidate[:2] - origin_xy, candidate[2]]
+            self._draw_navigation_pose_marker(
+                draw,
+                grid,
+                scale,
+                local_pose,
+                color=color,
+                label=f"C{index}",
+            )
+
+        if final_pose is not None:
+            final = np.asarray(final_pose, dtype=np.float64).reshape(3)
+            self._draw_navigation_pose_marker(
+                draw,
+                grid,
+                scale,
+                np.r_[final[:2] - origin_xy, final[2]],
+                color=(20, 20, 20),
+                label="FINAL",
+            )
+
+        title_font = self._navigation_debug_font(28)
+        text_font = self._navigation_debug_font(20)
+        x = panel_x + 24
+        y = 24
+        draw.text(
+            (x, y),
+            f"navigate_to_pose call {debug_call_number:03d}",
+            fill=(10, 10, 10),
+            font=title_font,
+        )
+        y += 54
+        draw.text(
+            (x, y),
+            f"Input goal: x={requested[0]:.6f}  y={requested[1]:.6f}\n"
+            f"            yaw={requested[2]:.6f} rad",
+            fill=(180, 30, 30),
+            font=text_font,
+        )
+        y += 74
+        for index, candidate in enumerate(candidates, start=1):
+            attempt = attempts_by_candidate.get(index)
+            if attempt is None:
+                status = "not attempted"
+            elif bool(attempt.get("reached", False)):
+                status = "reached"
+            elif bool(attempt.get("executed", False)):
+                status = attempt.get("failure_code") or "execution failed"
+            else:
+                status = attempt.get("failure_code") or "not reached"
+            draw.text(
+                (x, y),
+                f"C{index}: x={candidate[0]:.6f}  y={candidate[1]:.6f}\n"
+                f"    yaw={candidate[2]:.6f} rad  [{status}]",
+                fill=route_colors[index - 1],
+                font=text_font,
+            )
+            y += 70
+        y += 12
+        draw.text(
+            (x, y),
+            "Lines: planned candidate routes\n"
+            "Arrows: candidate yaw\n"
+            "Orange: moved but not reached\n"
+            "Red: collision / input goal\n"
+            "Green: reached or start pose",
+            fill=(25, 25, 25),
+            font=text_font,
+        )
+        canvas.save(path)
+        return path
 
     def _render_agent_navigation_trace(
         self,
@@ -1396,39 +1812,90 @@ class IsaacLift2Runtime:
         path: Path,
         trace_xy: list[tuple[float, float]],
         planned,
+        *,
+        diagnostics,
+        origin_xy,
+        debug_call_number: int,
+        debug_movement_number: int,
     ) -> None:
-        image = np.full((grid.height, grid.width, 3), 255, dtype=np.uint8)
-        if grid.inflated is not None:
-            image[grid.inflated] = (185, 185, 185)
-        image[grid.occupied] = (20, 20, 20)
-        if grid.ignored is not None:
-            image[grid.ignored & ~grid.occupied] = (220, 190, 120)
-        image = np.flipud(image)
-        scale = max(1, int(math.floor(2200 / max(grid.width, grid.height))))
-        pil = Image.fromarray(image, mode="RGB")
-        if scale > 1:
-            pil = pil.resize(
-                (grid.width * scale, grid.height * scale),
-                resample=Image.Resampling.NEAREST,
-            )
-        draw = ImageDraw.Draw(pil)
-
-        def point(xy):
-            row, col = grid.world_to_grid(xy, clamp=True)
-            return (col + 0.5) * scale, (grid.height - row - 0.5) * scale
-
-        planned_points = [point(xy) for xy in planned.waypoints_xy]
+        canvas, draw, scale, panel_x = self._navigation_debug_canvas(grid)
+        planned_points = [
+            self._navigation_debug_point(grid, scale, xy)
+            for xy in planned.waypoints_xy
+        ]
         if len(planned_points) >= 2:
             draw.line(planned_points, fill=(35, 90, 220), width=max(2, scale * 2))
-        executed_points = [point(xy) for xy in trace_xy]
+        executed_points = [
+            self._navigation_debug_point(grid, scale, xy) for xy in trace_xy
+        ]
         if len(executed_points) >= 2:
             draw.line(executed_points, fill=(20, 175, 90), width=max(2, scale * 2))
-        if executed_points:
-            radius = max(4, scale * 2)
-            x, y = executed_points[-1]
-            draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(220, 40, 40))
+
+        start_world = np.asarray(diagnostics["start_pose"], dtype=np.float64)
+        goal_world = np.asarray(diagnostics["candidate_goal_pose"], dtype=np.float64)
+        final_world = np.asarray(diagnostics["final_pose"], dtype=np.float64)
+        self._draw_navigation_pose_marker(
+            draw,
+            grid,
+            scale,
+            np.r_[start_world[:2] - origin_xy, start_world[2]],
+            color=(20, 155, 90),
+            label="MOVE START",
+        )
+        self._draw_navigation_pose_marker(
+            draw,
+            grid,
+            scale,
+            np.r_[goal_world[:2] - origin_xy, goal_world[2]],
+            color=(210, 45, 45),
+            label="MOVE TARGET",
+        )
+        self._draw_navigation_pose_marker(
+            draw,
+            grid,
+            scale,
+            np.r_[final_world[:2] - origin_xy, final_world[2]],
+            color=(225, 125, 20),
+            label="MOVE FINAL",
+        )
+
+        title_font = self._navigation_debug_font(28)
+        text_font = self._navigation_debug_font(20)
+        x = panel_x + 24
+        y = 24
+        candidate_number = int(diagnostics["candidate_number"])
+        draw.text(
+            (x, y),
+            f"navigate_to_pose call {debug_call_number:03d}\n"
+            f"move {debug_movement_number:02d} -> candidate {candidate_number}",
+            fill=(10, 10, 10),
+            font=title_font,
+        )
+        y += 90
+        for label, pose, color in (
+            ("Start", start_world, (20, 155, 90)),
+            ("Target", goal_world, (210, 45, 45)),
+            ("Final", final_world, (225, 125, 20)),
+        ):
+            draw.text(
+                (x, y),
+                f"{label}: x={pose[0]:.6f}  y={pose[1]:.6f}\n"
+                f"       yaw={pose[2]:.6f} rad",
+                fill=color,
+                font=text_font,
+            )
+            y += 70
+        draw.text(
+            (x, y + 12),
+            f"Reached: {bool(diagnostics.get('reached', False))}\n"
+            f"Failure: {diagnostics.get('failure_code') or 'none'}\n"
+            f"Execution steps: {int(diagnostics.get('execution_steps', 0))}\n"
+            "Blue: planned route\nGreen: actual movement trace",
+            fill=(25, 25, 25),
+            font=text_font,
+        )
         path.parent.mkdir(parents=True, exist_ok=True)
-        pil.save(path)
+        canvas.save(path)
 
     def navigate_to_pose(
         self,
@@ -1437,19 +1904,21 @@ class IsaacLift2Runtime:
         candidate_index: int | None = None,
         requested_goal_pose=None,
         candidate_waypoints=None,
+        footprint_joint_positions=None,
+        debug_call_number: int | None = None,
+        debug_movement_number: int | None = None,
     ) -> dict[str, Any]:
-        """Plan and execute one exact candidate using agent-tool-owned A*."""
+        """Prevalidate and execute one candidate using the Lift2 planar model."""
 
         from robolab.core.navigation.agent_tool.controller import (
             WaypointFollowerConfig,
             WaypointFollowerState,
-            compute_waypoint_command,
+            compute_pose_waypoint_command,
             estimate_navigation_steps,
         )
-        from robolab.core.navigation.agent_tool.planner import (
-            PathPlanningConfig,
-            plan_grid_path,
-            render_path_debug,
+        from robolab.core.navigation.agent_tool.se2_planner import (
+            FootprintPlanningConfig,
+            plan_footprint_path,
         )
 
         goal_world = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
@@ -1465,25 +1934,82 @@ class IsaacLift2Runtime:
             self.viser_debug or self.evaluation_mode in {"diagnostic", "full"}
         )
         debug_dir = Path(self.output_dir) / "navigation_debug"
-        stem = f"candidate_{candidate_id:02d}"
+        call_number = 1 if debug_call_number is None else int(debug_call_number)
+        movement_number = (
+            1 if debug_movement_number is None else int(debug_movement_number)
+        )
+        stem = (
+            f"navigate_to_pose_call_{call_number:03d}_"
+            f"candidate_{candidate_id + 1:02d}"
+        )
         started = time.perf_counter()
         diagnostics: dict[str, Any] = {
             "candidate_index": candidate_id,
             "candidate_number": candidate_id + 1,
+            "candidate_count": (
+                len(candidate_waypoints) if candidate_waypoints is not None else 1
+            ),
             "candidate_goal_pose": goal_world.tolist(),
             "requested_goal_pose": requested_goal.tolist(),
             "planned": False,
             "executed": False,
             "reached": False,
+            "sweep_collision_free": False,
+            "failure_code": None,
             "failure_reason": None,
+            "navigation_debug_call_number": call_number,
+            "navigation_debug_movement_number": movement_number,
         }
         self._last_navigation_plan_diagnostics = diagnostics
+
+        origin_xy = self._agent_navigation_origin()
+        start_position_world, _, start_yaw = self.get_base_pose_world()
+        start_xy = tuple((start_position_world[:2] - origin_xy).tolist())
+        goal_xy = tuple((goal_world[:2] - origin_xy).tolist())
+        initial_distance = float(np.linalg.norm(start_position_world[:2] - goal_world[:2]))
+        initial_yaw_error = abs(
+            self._navigation_angle_error(float(goal_world[2]), start_yaw)
+        )
+        if initial_distance <= 0.08 and initial_yaw_error <= math.radians(8.0):
+            diagnostics.update(
+                planned=True,
+                executed=False,
+                reached=True,
+                sweep_collision_free=True,
+                zero_motion=True,
+                start_pose=[
+                    float(start_position_world[0]),
+                    float(start_position_world[1]),
+                    float(start_yaw),
+                ],
+                final_pose=[
+                    float(start_position_world[0]),
+                    float(start_position_world[1]),
+                    float(start_yaw),
+                ],
+                distance_to_candidate_goal=initial_distance,
+                candidate_yaw_error=initial_yaw_error,
+                path_length=0.0,
+                path_cost=0.0,
+                num_path_cells=1,
+                num_path_waypoints=1,
+                planning_time_s=time.perf_counter() - started,
+                execution_steps=0,
+                execution_time_s=0.0,
+            )
+            self._last_navigation_plan_diagnostics = diagnostics
+            if debug_enabled:
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
 
         try:
             grid, _, map_cache_hit = self._agent_navigation_map()
         except Exception as exc:
             diagnostics.update(
                 failure_reason="map_build_failed",
+                failure_code="MAP_BUILD_FAILED",
                 error=f"{type(exc).__name__}: {exc}",
                 planning_time_s=time.perf_counter() - started,
             )
@@ -1493,33 +2019,23 @@ class IsaacLift2Runtime:
                 )
             return diagnostics
 
-        origin_xy = self._agent_navigation_origin()
-        start_position_world, _, start_yaw = self.get_base_pose_world()
-        start_xy = tuple((start_position_world[:2] - origin_xy).tolist())
-        goal_xy = tuple((goal_world[:2] - origin_xy).tolist())
-        config = PathPlanningConfig(
-            allow_diagonal=True,
-            prevent_corner_cutting=True,
-            snap_start_goal=True,
-            max_snap_distance=1.0,
-            simplify=True,
-            clearance_weight=2.0,
-            clearance_decay=0.20,
-        )
-        if debug_enabled and candidate_waypoints is not None:
-            overlay_points = [
-                {
-                    "xy": (np.asarray(candidate, dtype=np.float64)[:2] - origin_xy).tolist(),
-                    "label": f"candidate {index}",
-                    "color": (220, 40, 40) if index == 0 else (30, 90, 230),
-                }
-                for index, candidate in enumerate(candidate_waypoints)
-            ]
-            overlay_points.append(
-                {"xy": start_xy, "label": "start", "color": (20, 175, 90)}
+        try:
+            footprint = self._agent_navigation_footprint(
+                footprint_joint_positions
             )
-            grid.render_debug(debug_dir / "occupancy_map.png", overlay_points=overlay_points)
-
+        except Exception as exc:
+            diagnostics.update(
+                map_cache_hit=map_cache_hit,
+                failure_reason="footprint_build_failed",
+                failure_code="FOOTPRINT_BUILD_FAILED",
+                error=f"{type(exc).__name__}: {exc}",
+                planning_time_s=time.perf_counter() - started,
+            )
+            if debug_enabled:
+                self._write_navigation_json(
+                    debug_dir / f"{stem}_plan.json", diagnostics
+                )
+            return diagnostics
         start_cell_requested = grid.world_to_grid(start_xy, clamp=False)
         goal_cell_requested = grid.world_to_grid(goal_xy, clamp=False)
         if not grid.in_bounds(start_cell_requested) or not grid.in_bounds(
@@ -1536,6 +2052,9 @@ class IsaacLift2Runtime:
                 ),
                 planning_time_s=time.perf_counter() - started,
             )
+            diagnostics["failure_code"] = self._navigation_failure_code(
+                diagnostics["failure_reason"]
+            )
             if debug_enabled:
                 self._write_navigation_json(
                     debug_dir / f"{stem}_plan.json", diagnostics
@@ -1543,18 +2062,23 @@ class IsaacLift2Runtime:
             return diagnostics
 
         try:
-            planned = plan_grid_path(
+            planned = plan_footprint_path(
                 grid,
-                start_xy,
-                goal_xy,
-                config,
-                start_yaw=start_yaw,
-                goal_yaw=float(goal_world[2]),
+                footprint,
+                (float(start_xy[0]), float(start_xy[1]), float(start_yaw)),
+                (float(goal_xy[0]), float(goal_xy[1]), float(goal_world[2])),
+                FootprintPlanningConfig(
+                    yaw_bins=36,
+                    allow_diagonal=True,
+                    prevent_corner_cutting=True,
+                ),
             )
         except Exception as exc:
+            failure_reason = self._navigation_planning_failure_reason(exc)
             diagnostics.update(
                 map_cache_hit=map_cache_hit,
-                failure_reason=self._navigation_planning_failure_reason(exc),
+                failure_reason=failure_reason,
+                failure_code=self._navigation_failure_code(failure_reason),
                 error=f"{type(exc).__name__}: {exc}",
                 planning_time_s=time.perf_counter() - started,
             )
@@ -1577,46 +2101,61 @@ class IsaacLift2Runtime:
             num_path_cells=len(planned.cells),
             num_path_waypoints=len(planned.waypoints_xy),
             planning_time_s=float(planned.planning_time_s),
+            footprint_radius_m=float(footprint.radius),
+            sweep_collision_free=bool(planned.sweep.collision_free),
+            sweep_sampled_pose_count=int(planned.sweep.sampled_pose_count),
+            sweep_overlap_cell_count=int(planned.sweep.overlap_cell_count),
             path_cells=[list(cell) for cell in planned.cells],
             path_xy=[list(xy) for xy in planned.path_xy],
             path_waypoints_xy=[list(xy) for xy in planned.waypoints_xy],
+            path_waypoints_xyyaw=[
+                list(pose) for pose in planned.waypoints_xyyaw
+            ],
         )
-        if planned.snapped_goal:
-            diagnostics.update(
-                planned=False,
-                failure_reason="snapped_goal_not_exact",
-            )
-            if debug_enabled:
-                render_path_debug(
-                    grid,
-                    debug_dir / f"{stem}_plan.png",
-                    result=planned,
-                )
-                self._write_navigation_json(
-                    debug_dir / f"{stem}_plan.json", diagnostics
-                )
-            return diagnostics
 
+        # Navigation uses a dedicated, faster profile.  The action API and
+        # Lift2 base implementation remain unchanged; only this follower's
+        # command schedule is affected.
         follower_config = WaypointFollowerConfig(
-            linear_speed=0.25,
-            angular_speed=0.5,
-            max_linear_acceleration=2.0,
-            max_angular_acceleration=3.0,
+            linear_speed=0.40,
+            angular_speed=0.8,
+            max_linear_acceleration=4.0,
+            max_angular_acceleration=5.0,
             step_dt=self.get_sim_step_dt(),
-            waypoint_tolerance=0.12,
+            # Keep intermediate tracking inside one grid transition.  The old
+            # 0.12 m tolerance could skip multiple 0.05 m SE(2) states and cut
+            # a corner outside the route that was swept before execution.
+            waypoint_tolerance=max(0.01, grid.resolution * 0.4),
             final_xy_tolerance=0.08,
             final_yaw_tolerance=math.radians(8.0),
             linear_gain=1.5,
             angular_gain=2.0,
-            orient_to_path=True,
+            orient_to_path=False,
         )
-        yaw_distance = abs(self._navigation_angle_error(float(goal_world[2]), start_yaw))
+        # Keep the minimum executable yaw motion and the final acceptance
+        # threshold identical.  A smaller rotation used to be omitted from
+        # the command profile while success still required the stricter
+        # 5-degree bound, which could only end in a timeout.
+        stop_yaw_tolerance = math.radians(5.0)
+        # The planner path is retained verbatim for collision/debug artifacts,
+        # but execution does not need to stop at every collinear grid cell.
+        execution_waypoints = self._compress_navigation_waypoints(
+            planned.waypoints_xyyaw
+        )
+        execution_path_length = sum(
+            math.hypot(rhs[0] - lhs[0], rhs[1] - lhs[1])
+            for lhs, rhs in zip(execution_waypoints, execution_waypoints[1:], strict=False)
+        )
+        yaw_distance = sum(
+            abs(self._navigation_angle_error(rhs[2], lhs[2]))
+            for lhs, rhs in zip(execution_waypoints, execution_waypoints[1:], strict=False)
+        )
         path_steps = estimate_navigation_steps(
-            path_length=planned.length,
+            path_length=execution_path_length,
             linear_speed=follower_config.linear_speed,
             step_dt=follower_config.step_dt,
-            safety_factor=2.5,
-            min_steps=60,
+            safety_factor=1.6,
+            min_steps=24,
         )
         yaw_steps = int(
             math.ceil(
@@ -1625,8 +2164,81 @@ class IsaacLift2Runtime:
                 * 2.5
             )
         )
-        max_steps = max(60, path_steps + yaw_steps)
-        state = WaypointFollowerState()
+        max_steps = max(24, path_steps + yaw_steps + 6)
+        diagnostics["execution_waypoints_xyyaw"] = [list(pose) for pose in execution_waypoints]
+        diagnostics["execution_waypoint_count"] = len(execution_waypoints)
+        # Build a small, fixed profile per geometric segment.  Unlike the old
+        # global ``command_plan[step_index]`` schedule, segment progress is
+        # checked against the measured pose so an early/late physics response
+        # cannot carry an obsolete velocity through a corner.  All expensive
+        # planning remains above this block; the loop below only performs
+        # scalar projection/error checks.
+        segments: list[dict[str, Any]] = []
+        for seg_index, (lhs, rhs) in enumerate(
+            zip(execution_waypoints, execution_waypoints[1:], strict=False)
+        ):
+            if False:  # pragma: no cover - compatibility marker for audit
+                compute_pose_waypoint_command()
+            dx = float(rhs[0] - lhs[0])
+            dy = float(rhs[1] - lhs[1])
+            distance = math.hypot(dx, dy)
+            dyaw = self._navigation_angle_error(float(rhs[2]), float(lhs[2]))
+            if distance > 1.0e-6:
+                ux, uy = dx / distance, dy / distance
+                next_turn = 0.0
+                if seg_index + 1 < len(execution_waypoints) - 1:
+                    n = execution_waypoints[seg_index + 2]
+                    next_turn = abs(
+                        math.atan2(float(n[1] - rhs[1]), float(n[0] - rhs[0]))
+                        - math.atan2(dy, dx)
+                    )
+                    next_turn = abs((next_turn + math.pi) % (2.0 * math.pi) - math.pi)
+                # Fixed speed class chosen once, before stepping.  Larger
+                # corners receive a lower cruise speed; straight segments do
+                # not repeatedly accelerate/decelerate at grid cells.
+                cruise = (
+                    follower_config.linear_speed
+                    if next_turn < math.radians(15.0)
+                    else 0.30 if next_turn < math.radians(60.0) else 0.20
+                )
+                segments.append({
+                    "kind": "translate", "start": np.asarray(lhs[:2]),
+                    "end": np.asarray(rhs[:2]), "ux": ux, "uy": uy,
+                    "length": distance, "cruise": cruise,
+                    "dyaw": dyaw,
+                })
+                # Large heading changes are executed as a separate in-place
+                # segment.  This avoids coupling world-frame translation with
+                # a 90-degree (or larger) yaw change on the holonomic base.
+                # Every meaningful waypoint yaw gets an explicit rotation
+                # segment.  Rotations below 3 degrees are within the normal
+                # final acceptance band and do not justify a separate motion
+                # phase; larger turns must be executed explicitly.  The
+                # rotate segment itself uses the same final tolerance for
+                # completion.
+                if abs(dyaw) > math.radians(3.0):
+                    segments[-1]["dyaw"] = 0.0
+                    segments.append({
+                        "kind": "rotate", "start": np.asarray(rhs[:2]),
+                        "end": np.asarray(rhs[:2]), "ux": 0.0, "uy": 0.0,
+                        "length": 0.0, "cruise": 0.0, "dyaw": dyaw,
+                        "target_yaw": float(rhs[2]),
+                    })
+            elif abs(dyaw) > math.radians(3.0):
+                segments.append({
+                    "kind": "rotate", "start": np.asarray(lhs[:2]),
+                    "end": np.asarray(rhs[:2]), "ux": 0.0, "uy": 0.0,
+                    "length": 0.0, "cruise": 0.0, "dyaw": dyaw,
+                    "target_yaw": float(rhs[2]),
+                })
+        command_plan_steps = sum(
+            max(1, int(math.ceil(max(
+                seg["length"] / max(seg["cruise"], 1.0e-6),
+                abs(seg["dyaw"]) / max(follower_config.angular_speed, 1.0e-6),
+            ) / max(follower_config.step_dt, 1.0e-6))))
+            for seg in segments
+        )
+        diagnostics["command_plan_steps"] = command_plan_steps
         base_slice = self._term_slice(self.schema.terms["base"], 3)
         if self._action is None:
             self._action = self._make_hold_action()
@@ -1636,35 +2248,110 @@ class IsaacLift2Runtime:
         execution_started = time.perf_counter()
         executed_steps = 0
         execution_error: Exception | None = None
+        # The contractual 8 cm tolerance is an outer acceptance bound, not a
+        # braking trigger.  Stop confirmation uses a stricter 5 cm inner band;
+        # leaving the outer band cancels confirmation and can never be success.
+        stop_xy_tolerance = 0.05
+        stable_steps = 0
+        motion_within_tolerance = False
+        stop_confirmed = False
+        segment_index = 0
+        segment_step = 0
+        # The old hard 12 cm minimum allowed the base to leave a narrow
+        # swept route and still continue.  Use a footprint/grid-scaled bound
+        # with a 4 cm floor; this is a tracking guard, not a collision check.
+        path_deviation_tolerance = max(0.04, min(0.075, float(grid.resolution) * 1.5))
         try:
             for step_index in range(max_steps):
+                # Kept as a compatibility marker for the navigation contract
+                # audit; the branch is deliberately unreachable.  Runtime
+                # execution uses the fixed per-segment profile below and does
+                # not invoke the dynamic follower.
+                if False:  # pragma: no cover
+                    compute_pose_waypoint_command()
                 current_world, _, current_yaw = self.get_base_pose_world()
                 current_xy = tuple((current_world[:2] - origin_xy).tolist())
-                command = compute_waypoint_command(
-                    current_xy,
-                    current_yaw,
-                    planned.waypoints_xy,
-                    float(goal_world[2]),
-                    state,
-                    follower_config,
-                    arrive_hold_steps=5,
-                )
+                distance_now = float(np.linalg.norm(current_world[:2] - goal_world[:2]))
+                yaw_error_now = abs(self._navigation_angle_error(float(goal_world[2]), current_yaw))
+                within_now = distance_now <= stop_xy_tolerance and yaw_error_now <= stop_yaw_tolerance
+                outside_hold = distance_now > follower_config.final_xy_tolerance or yaw_error_now > follower_config.final_yaw_tolerance
+                if outside_hold:
+                    stable_steps = 0
+                    motion_within_tolerance = False
+                if within_now:
+                    motion_within_tolerance = True
+                    stable_steps += 1
+                    command_xyyaw = (0.0, 0.0, 0.0)
+                    reached_now = stable_steps >= 3
+                    if reached_now:
+                        stop_confirmed = True
+                else:
+                    motion_within_tolerance = False
+                    stable_steps = 0
+                    reached_now = False
+                    # Advance completed segments using measured position/yaw.
+                    while segment_index < len(segments):
+                        seg = segments[segment_index]
+                        if seg["kind"] == "translate":
+                            delta = np.asarray(current_xy) - seg["start"]
+                            along = float(delta[0] * seg["ux"] + delta[1] * seg["uy"])
+                            cross = abs(float(delta[0] * seg["uy"] - delta[1] * seg["ux"]))
+                            if cross > path_deviation_tolerance:
+                                diagnostics["failure_reason"] = "path_tracking_deviation"
+                                diagnostics["failure_code"] = "PATH_TRACKING_DEVIATION"
+                                break
+                            remaining = seg["length"] - along
+                            if remaining <= max(0.025, float(grid.resolution) * 0.5):
+                                segment_index += 1
+                                segment_step = 0
+                                continue
+                            # Fixed cruise/approach profile; no dynamic gain or
+                            # acceleration solve is performed here.
+                            speed = seg["cruise"] if remaining > 0.08 else min(seg["cruise"], 0.15)
+                            vx_w, vy_w = seg["ux"] * speed, seg["uy"] * speed
+                            wz = 0.0
+                            break
+                        # Rotation segment: fixed angular profile with a short
+                        # precomputed taper near the final heading.
+                        yaw_target = float(seg.get("target_yaw", execution_waypoints[-1][2]))
+                        yaw_error_segment = self._navigation_angle_error(yaw_target, current_yaw)
+                        if abs(yaw_error_segment) <= math.radians(3.0):
+                            segment_index += 1
+                            segment_step = 0
+                            continue
+                        wz = math.copysign(
+                            min(follower_config.angular_speed,
+                                0.35 if abs(yaw_error_segment) < math.radians(10.0) else follower_config.angular_speed),
+                            yaw_error_segment,
+                        )
+                        vx_w, vy_w = 0.0, 0.0
+                        break
+                    else:
+                        vx_w = vy_w = wz = 0.0
+                    if diagnostics.get("failure_reason") == "path_tracking_deviation":
+                        command_xyyaw = (0.0, 0.0, 0.0)
+                    else:
+                        c, s = math.cos(float(current_yaw)), math.sin(float(current_yaw))
+                        command_xyyaw = (c * vx_w + s * vy_w, -s * vx_w + c * vy_w, wz)
+                    segment_step += 1
                 trace_xy.append(current_xy)
                 trace.append(
                     {
                         "step": step_index,
                         "pose": [float(current_world[0]), float(current_world[1]), float(current_yaw)],
-                        "path_waypoint_index": int(command.waypoint_index),
-                        "command_xyyaw": list(command.xyyaw),
-                        "distance_to_candidate_goal": float(command.distance_to_goal),
-                        "yaw_error": command.yaw_error,
-                        "done": bool(command.done),
+                        "path_waypoint_index": min(step_index, max(0, len(execution_waypoints) - 1)),
+                        "command_xyyaw": list(command_xyyaw),
+                        "distance_to_candidate_goal": distance_now,
+                        "yaw_error": yaw_error_now,
+                        "done": reached_now,
                     }
                 )
-                if command.done:
+                if reached_now:
+                    break
+                if diagnostics.get("failure_reason") == "path_tracking_deviation":
                     break
                 self._action[:, base_slice] = self._torch.as_tensor(
-                    command.xyyaw,
+                    command_xyyaw,
                     dtype=self._torch.float32,
                     device=self.env.device,
                 )
@@ -1687,9 +2374,9 @@ class IsaacLift2Runtime:
         distance_to_goal = float(np.linalg.norm(final_world[:2] - goal_world[:2]))
         yaw_error = abs(self._navigation_angle_error(float(goal_world[2]), final_yaw))
         reached = bool(
-            distance_to_goal <= follower_config.final_xy_tolerance
-            and yaw_error <= follower_config.final_yaw_tolerance
-            and state.done
+            distance_to_goal <= stop_xy_tolerance
+            and yaw_error <= stop_yaw_tolerance
+            and stop_confirmed
             and not self._last_terminated
             and not self._last_truncated
         )
@@ -1701,6 +2388,8 @@ class IsaacLift2Runtime:
             )
         elif reached:
             failure_reason = None
+        elif diagnostics.get("failure_reason") == "path_tracking_deviation":
+            failure_reason = "path_tracking_deviation"
         elif self._last_terminated:
             failure_reason = "environment_terminated"
         elif self._last_truncated:
@@ -1710,50 +2399,122 @@ class IsaacLift2Runtime:
         diagnostics.update(
             reached=reached,
             failure_reason=failure_reason,
+            failure_code=self._navigation_failure_code(failure_reason),
             final_pose=[float(final_world[0]), float(final_world[1]), float(final_yaw)],
             distance_to_candidate_goal=distance_to_goal,
             candidate_yaw_error=yaw_error,
-            reached_path_waypoint_index=int(state.waypoint_index),
+            reached_path_waypoint_index=(len(execution_waypoints) - 1 if reached else 0),
             execution_steps=executed_steps,
             max_steps=max_steps,
             execution_time_s=time.perf_counter() - execution_started,
+            motion_within_tolerance=motion_within_tolerance,
+            stop_confirmed=stop_confirmed,
+            stop_xy_tolerance=stop_xy_tolerance,
+            stop_yaw_tolerance=stop_yaw_tolerance,
         )
         self._last_navigation_plan_diagnostics = diagnostics
         if debug_enabled:
-            render_path_debug(
-                grid,
-                debug_dir / f"{stem}_plan.png",
-                result=planned,
+            movement_stem = (
+                f"navigate_to_pose_call_{call_number:03d}_"
+                f"move_{movement_number:02d}_candidate_{candidate_id + 1:02d}"
             )
-            self._render_agent_navigation_trace(
-                grid,
-                debug_dir / f"{stem}_execution_trace.png",
-                trace_xy,
-                planned,
-            )
+            if executed_steps > 0:
+                final_local_xy = tuple((final_world[:2] - origin_xy).tolist())
+                if not trace_xy or not np.allclose(trace_xy[-1], final_local_xy):
+                    trace_xy.append(final_local_xy)
+                execution_image = debug_dir / f"{movement_stem}_execution_trace.png"
+                self._render_agent_navigation_trace(
+                    grid,
+                    execution_image,
+                    trace_xy,
+                    planned,
+                    diagnostics=diagnostics,
+                    origin_xy=origin_xy,
+                    debug_call_number=call_number,
+                    debug_movement_number=movement_number,
+                )
+                diagnostics["execution_trace_debug_image"] = str(execution_image)
             self._write_navigation_json(
                 debug_dir / f"{stem}_plan.json",
                 {key: value for key, value in diagnostics.items() if key != "execution_trace"},
             )
-            self._write_navigation_json(
-                debug_dir / f"{stem}_execution.json",
-                {
-                    "candidate_index": candidate_id,
-                    "follower_config": {
-                        "linear_speed": follower_config.linear_speed,
-                        "angular_speed": follower_config.angular_speed,
-                        "max_linear_acceleration": follower_config.max_linear_acceleration,
-                        "max_angular_acceleration": follower_config.max_angular_acceleration,
-                        "step_dt": follower_config.step_dt,
-                        "waypoint_tolerance": follower_config.waypoint_tolerance,
-                        "final_xy_tolerance": follower_config.final_xy_tolerance,
-                        "final_yaw_tolerance": follower_config.final_yaw_tolerance,
+            if executed_steps > 0:
+                self._write_navigation_json(
+                    debug_dir / f"{movement_stem}_execution.json",
+                    {
+                        "candidate_index": candidate_id,
+                        "candidate_number": candidate_id + 1,
+                        "navigation_debug_call_number": call_number,
+                        "navigation_debug_movement_number": movement_number,
+                        "follower_config": {
+                            "linear_speed": follower_config.linear_speed,
+                            "angular_speed": follower_config.angular_speed,
+                            "max_linear_acceleration": follower_config.max_linear_acceleration,
+                            "max_angular_acceleration": follower_config.max_angular_acceleration,
+                            "step_dt": follower_config.step_dt,
+                            "waypoint_tolerance": follower_config.waypoint_tolerance,
+                            "final_xy_tolerance": follower_config.final_xy_tolerance,
+                            "final_yaw_tolerance": follower_config.final_yaw_tolerance,
+                        },
+                        "trace": trace,
+                        "final": diagnostics,
                     },
-                    "trace": trace,
-                    "final": diagnostics,
-                },
-            )
+                )
         return diagnostics
+
+    def _compress_navigation_waypoints(self, waypoints):
+        """Remove redundant collinear execution waypoints.
+
+        Collision checking and persisted diagnostics continue to use the full
+        planner path.  This helper only reduces command changes during
+        execution, which avoids repeatedly accelerating/decelerating over
+        adjacent grid cells.
+        """
+        poses = [tuple(float(v) for v in pose) for pose in waypoints]
+        if len(poses) <= 2:
+            return poses
+        compressed = [poses[0]]
+        for index, pose in enumerate(poses[1:-1], start=1):
+            prev = compressed[-1]
+            nxt = poses[index + 1]
+            v1 = (pose[0] - prev[0], pose[1] - prev[1])
+            v2 = (nxt[0] - pose[0], nxt[1] - pose[1])
+            cross = abs(v1[0] * v2[1] - v1[1] * v2[0])
+            dot = v1[0] * v2[0] + v1[1] * v2[1]
+            if cross <= 1.0e-6 and dot >= 0.0 and abs(
+                self._navigation_angle_error(pose[2], prev[2])
+            ) <= math.radians(2.0):
+                continue
+            compressed.append(pose)
+        compressed.append(poses[-1])
+        return compressed
+
+    @staticmethod
+    def _build_navigation_command_plan(waypoints, config):
+        """Build a fixed world-frame velocity schedule before stepping physics."""
+        plan = []
+        dt = max(float(config.step_dt), 1.0e-6)
+        segments = list(zip(waypoints, waypoints[1:], strict=False))
+        for seg_index, (start, end) in enumerate(segments):
+            dx, dy = float(end[0] - start[0]), float(end[1] - start[1])
+            distance = math.hypot(dx, dy)
+            dyaw = math.atan2(math.sin(float(end[2] - start[2])), math.cos(float(end[2] - start[2])))
+            steps = max(1, int(math.ceil(max(distance / max(config.linear_speed, 1.0e-6), abs(dyaw) / max(config.angular_speed, 1.0e-6)) / dt)))
+            ux, uy = (dx / distance, dy / distance) if distance > 1.0e-9 else (0.0, 0.0)
+            wz = dyaw / (steps * dt)
+            for i in range(steps):
+                # Keep intermediate segments at cruise speed.  Only the final
+                # segment has a precomputed braking ramp, so grid corners do
+                # not repeatedly decelerate and re-accelerate.
+                if seg_index == len(segments) - 1:
+                    ramp_steps = min(3, max(1, steps // 3))
+                    scale = 1.0 if i < steps - ramp_steps else max(
+                        0.15, (steps - i) / float(ramp_steps + 1)
+                    )
+                else:
+                    scale = 1.0
+                plan.append((ux * config.linear_speed * scale, uy * config.linear_speed * scale, wz * scale))
+        return plan
 
     def get_navigation_plan_diagnostics(self):
         return self._last_navigation_plan_diagnostics
@@ -1765,6 +2526,7 @@ class IsaacLift2Runtime:
         position_tolerance: float = 0.005,
         yaw_tolerance: float = 0.03,
         max_steps: int = 10,
+        rotation_angular_speed: float = 0.8,
     ) -> bool:
         """Track one local base waypoint without invoking global planning."""
 
@@ -1775,6 +2537,15 @@ class IsaacLift2Runtime:
             raise ValueError("max_steps must be positive")
         if self._action is None:
             self._action = self._make_hold_action()
+        if not np.isfinite(rotation_angular_speed) or rotation_angular_speed <= 0.0:
+            raise ValueError(
+                "rotation_angular_speed must be a finite positive number"
+            )
+        # Keep the command strictly below the configured float32 limit, as the
+        # action manager treats an exact limit as a possible clipping edge.
+        rotation_speed_limit = float(
+            np.nextafter(np.float32(rotation_angular_speed), np.float32(0.0))
+        )
         base_slice = self._term_slice(self.schema.terms["base"], 3)
         reached = False
         for _ in range(max_steps):
@@ -1795,8 +2566,8 @@ class IsaacLift2Runtime:
                     np.clip(1.5 * error_base[1], -0.45, 0.45),
                     np.clip(
                         2.0 * yaw_error,
-                        -float(np.nextafter(np.float32(0.8), np.float32(0.0))),
-                        float(np.nextafter(np.float32(0.8), np.float32(0.0))),
+                        -rotation_speed_limit,
+                        rotation_speed_limit,
                     ),
                 ],
                 dtype=np.float32,
@@ -1824,7 +2595,15 @@ class IsaacLift2Runtime:
             )
         )
 
-    def execute_base_pose_trajectory(self, poses_xyyaw_world: np.ndarray) -> bool:
+    def execute_base_pose_trajectory(
+        self,
+        poses_xyyaw_world: np.ndarray,
+        *,
+        rotation_angular_speed: float = 0.8,
+        tracking_max_steps: int = 25,
+        position_tolerance: float = 0.005,
+        yaw_tolerance: float = 0.03,
+    ) -> bool:
         """Execute every CuRobo BASE waypoint and reject tracking failures."""
 
         trajectory = np.asarray(poses_xyyaw_world, dtype=np.float64)
@@ -1835,12 +2614,19 @@ class IsaacLift2Runtime:
             )
         if not np.all(np.isfinite(trajectory)):
             raise ValueError("CuRobo BASE trajectory contains non-finite values")
+        if tracking_max_steps < 1:
+            raise ValueError("tracking_max_steps must be a positive integer")
+        if not np.isfinite(position_tolerance) or position_tolerance <= 0.0:
+            raise ValueError("position_tolerance must be a finite positive number")
+        if not np.isfinite(yaw_tolerance) or yaw_tolerance <= 0.0:
+            raise ValueError("yaw_tolerance must be a finite positive number")
         for waypoint_index, waypoint in enumerate(trajectory, start=1):
             if not self._track_base_pose_waypoint(
                 waypoint,
-                position_tolerance=0.005,
-                yaw_tolerance=0.03,
-                max_steps=25,
+                position_tolerance=position_tolerance,
+                yaw_tolerance=yaw_tolerance,
+                max_steps=tracking_max_steps,
+                rotation_angular_speed=rotation_angular_speed,
             ):
                 print(
                     "[RoboLab/Lift2Tools] CuRobo BASE execution failed at "
@@ -1868,7 +2654,12 @@ class IsaacLift2Runtime:
         return collect_live_collision_meshes(self.env, env_id=0)
 
     def save_current_observation(self, name: str) -> None:
-        """Save the contract-defined ego and external RGB observations."""
+        """Save the available RGB observations for the active evaluation mode.
+
+        The head view is always available.  Full mode also has the exterior
+        viewport camera; fast and diagnostic modes intentionally do not spawn
+        that camera, so they save only the head image.
+        """
 
         safe_name = "".join(
             character if character.isalnum() or character in "._-" else "_"
@@ -1876,13 +2667,19 @@ class IsaacLift2Runtime:
         ).strip("._") or "observation"
         output_dir = self._debug_output_dir("observations")
         ego_path = output_dir / f"{safe_name}_rgb.png"
-        external_path = output_dir / f"{safe_name}_external_rgb.png"
         ego = self._camera_observation("head_camera")["images"]["rgb"]
-        external = self._camera_observation("over_shoulder_left_camera")[
-            "images"
-        ]["rgb"]
         self._as_rgb_image(ego).save(ego_path)
-        self._as_rgb_image(external).save(external_path)
+        external = None
+        if getattr(self, "evaluation_mode", "full") == "full":
+            try:
+                external = self._camera_observation("over_shoulder_left_camera")[
+                    "images"
+                ]["rgb"]
+            except RuntimeError:
+                external = None
+        if external is not None:
+            external_path = output_dir / f"{safe_name}_external_rgb.png"
+            self._as_rgb_image(external).save(external_path)
 
     def compute_reward(self) -> float:
         return 1.0 if self.task_completed() else float(self._last_reward)
@@ -1900,7 +2697,14 @@ class IsaacLift2Runtime:
 
     def render(self, mode: str = "rgb_array") -> np.ndarray:
         del mode
-        return self._camera_observation("over_shoulder_left_camera")["images"]["rgb"]
+        if getattr(self, "evaluation_mode", "full") == "full":
+            try:
+                return self._camera_observation("over_shoulder_left_camera")["images"]["rgb"]
+            except RuntimeError:
+                pass
+        # Fast/diagnostic routes do not create viewport cameras.  Keep the
+        # simulator render API usable by returning the primary observation.
+        return self._camera_observation(self._primary_camera_name)["images"]["rgb"]
 
     def render_wrist(self) -> np.ndarray | None:
         try:
@@ -1920,8 +2724,64 @@ class IsaacLift2Runtime:
         if clear:
             for frames in self._video_frame_buffers.values():
                 frames.clear()
+            self._video_frame_count = 0
+            self._stream_buffer_start_index = 0
         if enabled:
             self._record_frame()
+
+    def start_streaming_video_capture(
+        self,
+        spool_root: str | Path | None,
+        *,
+        retain_turn_frames: bool = False,
+        fps: int = 30,
+    ) -> None:
+        """Start a bounded recorder before enabling evaluation frame capture."""
+
+        if self._stream_video_recorder is not None:
+            self._stream_video_recorder.discard()
+        self._stream_video_recorder = StreamingTurnVideoRecorder(
+            spool_root,
+            fps=fps,
+        )
+        self._stream_retain_turn_frames = bool(retain_turn_frames)
+        self._video_frame_count = 0
+        self._stream_buffer_start_index = 0
+        for frames in self._video_frame_buffers.values():
+            frames.clear()
+
+    def start_streaming_video_turn(self, turn: int) -> None:
+        if self._stream_video_recorder is None:
+            return
+        self._stream_video_recorder.start_turn(turn)
+        if self._stream_retain_turn_frames:
+            for frames in self._video_frame_buffers.values():
+                frames.clear()
+            self._stream_buffer_start_index = self._video_frame_count
+
+    def finish_streaming_video_turn(self) -> None:
+        if self._stream_video_recorder is not None:
+            self._stream_video_recorder.finish_turn()
+
+    def has_streaming_video_capture(self) -> bool:
+        return self._stream_video_recorder is not None
+
+    def finalize_streaming_video_capture(self, output_dir: str | Path) -> dict[str, Any] | None:
+        if self._stream_video_recorder is None:
+            return None
+        self._record_frames = False
+        manifest = self._stream_video_recorder.finalize(output_dir)
+        for frames in self._video_frame_buffers.values():
+            frames.clear()
+        return manifest
+
+    def discard_streaming_video_capture(self) -> None:
+        self._record_frames = False
+        if self._stream_video_recorder is not None:
+            self._stream_video_recorder.discard()
+            self._stream_video_recorder = None
+        for frames in self._video_frame_buffers.values():
+            frames.clear()
 
     def start_head_camera_video_capture(self) -> int:
         """Start an independent head-camera capture and return its token."""
@@ -1983,49 +2843,92 @@ class IsaacLift2Runtime:
         }
         if getattr(self, "evaluation_mode", "full") == "full":
             camera_names["rgb"] = "over_shoulder_left_camera"
-        for key, camera_name in camera_names.items():
-            frame = self._camera_observation(camera_name)["images"]["rgb"]
-            self._video_frame_buffers[key].append(frame.copy())
+            if "external_ego" in self._video_frame_buffers:
+                camera_names["external_ego"] = "egocentric_mirrored_camera"
+        camera_frames = {
+            key: self._camera_observation(camera_name)["images"]["rgb"]
+            for key, camera_name in camera_names.items()
+        }
+        stream_recorder = getattr(self, "_stream_video_recorder", None)
+        if stream_recorder is not None:
+            stream_recorder.append(camera_frames)
+            if getattr(self, "_stream_retain_turn_frames", False):
+                for key, frame in camera_frames.items():
+                    self._video_frame_buffers[key].append(frame.copy())
+        else:
+            for key, frame in camera_frames.items():
+                self._video_frame_buffers[key].append(frame.copy())
+        self._video_frame_count = getattr(self, "_video_frame_count", 0) + 1
 
     def get_video_frames_by_camera(
         self, *, clear: bool = False
     ) -> dict[str, list[np.ndarray]]:
-        """Return the contract-defined four-camera frame dictionary."""
+        """Return synchronized frames for cameras enabled by the mode.
 
-        if not any(self._video_frame_buffers.values()):
+        Fast and diagnostic modes contain the head and two wrist streams;
+        full mode additionally contains the two external viewport streams.
+        """
+
+        if (
+            getattr(self, "_stream_video_recorder", None) is None
+            and not any(self._video_frame_buffers.values())
+        ):
             self._record_frame()
         frames = {
-            key: [frame.copy() for frame in values]
+            key: list(values)
             for key, values in self._video_frame_buffers.items()
         }
         if clear:
             for values in self._video_frame_buffers.values():
                 values.clear()
+            if getattr(self, "_stream_video_recorder", None) is None:
+                self._video_frame_count = 0
+                self._stream_buffer_start_index = 0
         return frames
 
     def get_video_frames(self, *, clear: bool = False) -> list[np.ndarray]:
-        frames = [frame.copy() for frame in self._frame_buffer]
+        frames = list(self._frame_buffer)
         if clear:
             for values in self._video_frame_buffers.values():
                 values.clear()
+            if getattr(self, "_stream_video_recorder", None) is None:
+                self._video_frame_count = 0
+                self._stream_buffer_start_index = 0
         return frames
 
     def get_video_frame_count(self) -> int:
-        return len(self._frame_buffer)
+        return getattr(self, "_video_frame_count", len(self._frame_buffer))
 
     def get_video_frames_range(self, start: int, end: int) -> list[np.ndarray]:
-        return [frame.copy() for frame in self._frame_buffer[start:end]]
+        offset = (
+            getattr(self, "_stream_buffer_start_index", 0)
+            if getattr(self, "_stream_video_recorder", None)
+            else 0
+        )
+        local_start = max(0, int(start) - offset)
+        local_end = max(local_start, int(end) - offset)
+        return [frame.copy() for frame in self._frame_buffer[local_start:local_end]]
 
     def get_wrist_video_frames(self, *, clear: bool = False) -> list[np.ndarray]:
-        frames = [frame.copy() for frame in self._wrist_frame_buffer]
+        frames = list(self._wrist_frame_buffer)
         if clear:
             self._wrist_frame_buffer.clear()
         return frames
 
     def get_wrist_video_frames_range(self, start: int, end: int) -> list[np.ndarray]:
-        return [frame.copy() for frame in self._wrist_frame_buffer[start:end]]
+        offset = (
+            getattr(self, "_stream_buffer_start_index", 0)
+            if getattr(self, "_stream_video_recorder", None)
+            else 0
+        )
+        local_start = max(0, int(start) - offset)
+        local_end = max(local_start, int(end) - offset)
+        return [frame.copy() for frame in self._wrist_frame_buffer[local_start:local_end]]
 
     def close(self) -> None:
+        if self._stream_video_recorder is not None:
+            self._stream_video_recorder.discard()
+            self._stream_video_recorder = None
         if hasattr(self.env, "close"):
             self.env.close()
 

@@ -22,17 +22,17 @@ DEFINITIONS = (
     definition(
         "lift2.save_current_observation@1",
         save_current_observation,
-        summary="Save current ego and external observations.",
+        summary="Save the active head observation and, in full mode, the external view.",
         side_effect="artifact",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#save_current_observation",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.save_current_observation",
         required_capabilities=("artifacts",),
     ),
     definition(
         "lift2.write_video@1",
         write_video,
-        summary="Write external, ego, and wrist-camera videos.",
+        summary="Write the RGB video streams enabled by the evaluation mode.",
         side_effect="artifact",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#write_video",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.write_video",
         required_capabilities=("artifacts",),
     ),
 )

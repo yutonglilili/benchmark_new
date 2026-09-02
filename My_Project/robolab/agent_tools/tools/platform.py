@@ -44,7 +44,7 @@ DEFINITIONS = (
             "or out-of-range values raise ValueError."
         ),
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#move_lift",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_lift",
         extension=True,
         required_capabilities=("lift_platform",),
     ),

@@ -107,6 +107,9 @@ def test_runtime_facade_routes_navigation_to_agent_tool_backend_without_curobo()
         "candidate_index": 2,
         "requested_goal_pose": None,
         "candidate_waypoints": None,
+        "footprint_joint_positions": None,
+        "debug_call_number": None,
+        "debug_movement_number": None,
     })]
 
 

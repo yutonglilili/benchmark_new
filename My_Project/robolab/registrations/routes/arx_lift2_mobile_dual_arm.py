@@ -62,7 +62,13 @@ def _make_action_parts(robot_profile):
     raise ValueError(f"Unsupported Lift2 action_mode: {action_mode}")
 
 
-def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
+def build_route(
+    scene_path: str,
+    cameras: list[type],
+    robot_profile,
+    *,
+    evaluation_mode: str = "full",
+) -> dict:
     if getattr(robot_profile, "base_command_mode", None) not in (None, "xyyaw"):
         raise ValueError(f"Unsupported Lift2 base_command_mode: {robot_profile.base_command_mode}")
 
@@ -76,33 +82,46 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
 
     lift_height = _lift2_initial_joint(robot_profile, "joint4", 0.46)
     camera_target = (0.8, 0.0, 0.0 + lift_height)
-    mounted_scene_cameras = [
-        _make_lift2_camera_cfg(
-            "Lift2OverShoulderLeftCameraCfg",
-            "over_shoulder_left_camera",
-            local_eye=(-1.0, 1.0, 1.0 + lift_height),
-            local_target=camera_target,
-            robot_pos=robot_pos,
-            robot_rot=robot_rot,
-            height=360,
-            width=640,
-            focal_length=18.0,
+    if evaluation_mode not in {"fast", "diagnostic", "full"}:
+        raise ValueError(
+            f"Unsupported Lift2 evaluation_mode {evaluation_mode!r}; "
+            "expected fast, diagnostic or full"
         )
-    ]
-    mounted_viewport_camera = _make_lift2_camera_cfg(
-        "Lift2EgocentricMirroredCameraCfg",
-        "egocentric_mirrored_camera",
-        local_eye=(1.4, 0.0, 1.5 + lift_height),
-        local_target=camera_target,
-        robot_pos=robot_pos,
-        robot_rot=robot_rot,
-        height=360,
-        width=640,
-        focal_length=20.0,
-    )
+    # External viewport cameras are artifact/debug views.  Keep them out of
+    # the scene entirely for fast and diagnostic runs so Isaac does not render
+    # sensors that the Agent and tools do not consume.
+    mounted_scene_cameras = []
+    mounted_viewport_camera = []
+    if evaluation_mode == "full":
+        mounted_scene_cameras = [
+            _make_lift2_camera_cfg(
+                "Lift2OverShoulderLeftCameraCfg",
+                "over_shoulder_left_camera",
+                local_eye=(-1.0, 1.0, 1.0 + lift_height),
+                local_target=camera_target,
+                robot_pos=robot_pos,
+                robot_rot=robot_rot,
+                height=360,
+                width=640,
+                focal_length=18.0,
+            )
+        ]
+        mounted_viewport_camera = [
+            _make_lift2_camera_cfg(
+                "Lift2EgocentricMirroredCameraCfg",
+                "egocentric_mirrored_camera",
+                local_eye=(1.4, 0.0, 1.5 + lift_height),
+                local_target=camera_target,
+                robot_pos=robot_pos,
+                robot_rot=robot_rot,
+                height=360,
+                width=640,
+                focal_length=20.0,
+            )
+        ]
     actions_cfg, action_schema = _make_action_parts(robot_profile)
     image_cameras = [*LIFT2_LEFT_HEAD_RIGHT_CAMERAS]
-    viewport_cameras = [*mounted_scene_cameras, mounted_viewport_camera]
+    viewport_cameras = [*mounted_scene_cameras, *mounted_viewport_camera]
 
     return {
         "route_name": "arx_lift2_mobile_dual_arm",

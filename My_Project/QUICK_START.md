@@ -327,7 +327,31 @@ curl http://127.0.0.1:8110/health
 
 proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 
-## 10. 启动评测
+## 10. 启动评测（当前唯一有效指令）
+
+本节是 CaP-X 和 ASPIRE 的规范启动入口。仓库内其他文档或历史记录若与本节冲突，以本节为准。不要恢复或使用已经删除的旧 campaign 环境变量、兼容 coordinator 模块或其他兼容入口。
+
+### 10.1 当前固定场景阶段的评测语义
+
+当前任务直接加载固定 USD 场景，尚未实现由 reset seed 控制的任务物体位置和朝向变化。因此：
+
+- `INSTANCE_IDS=1` 可以用于标记一个固定场景 smoke test；
+- `INSTANCE_IDS=7,42,105` 在代码上可以运行，但目前不会可靠地产生三套不同物体布局，不能报告为三个独立场景实例；
+- `TOTAL_TRIALS=N` 可以用于同一固定初始场景上的 N 次 Agent 重复运行，但不能报告为 N 个场景的泛化成功率；
+- 在场景 seed 化完成前，不得把 development、validation、evaluation 的不同整数 ID 当成真正隔离的场景分区；
+- ASPIRE Fix Loop/EvoSearch 可以检查协议执行链，但当前不能据此形成有效的 held-out 场景泛化结论。
+
+当任务完成 seed 化后，只有同时满足“同一 seed 可复现、不同 seed 确实改变合法布局、CaP-X 与 ASPIRE 对同一 seed 得到相同初始状态、实际初始 pose 被保存到 artifact”时，才启用多 `INSTANCE_IDS` 正式评测。
+
+### 10.2 服务和 Python 环境
+
+正式宿主机评测固定使用：
+
+```text
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+```
+
+`scripts/run_evaluation.sh` 会检查该 Python 是否存在且为 Python 3.11。不要使用裸 `python` 启动正式评测。若项目位于另一台机器的不同路径，显式设置 `ROBOLAB_EVAL_PYTHON` 指向该机的 `lyt_isaac50` Python。
 
 正常的远端模型部署使用：
 
@@ -335,15 +359,15 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 configs/agent_tools/services_remote_models.yaml
 ```
 
-这个配置的生命周期是：
+服务生命周期如下：
 
 - SAM3：`managed`，Tool Session 自动启动和关闭；
 - Contact-GraspNet：`external`，通过本机 `8115` SSH tunnel；
 - Molmo gateway：`managed`，Tool Session 自动启动和关闭；
-- CuRobo：不运行独立 server，由 Lift2 Tool Session 在评测进程内创建；
-- GPT server：外部服务，评测不会管理它。
+- CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
+- GPT server：外部服务，评测入口不会启动或关闭它。
 
-确认以下三个请求正常：
+用户负责先启动外部服务。运行前确认：
 
 ```bash
 curl http://127.0.0.1:8110/health
@@ -351,136 +375,221 @@ curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
 
-启动统一评测入口。用户只使用 `scripts/run_evaluation.sh`，通过 `ARCHITECTURE` 选择 agent 架构；默认仍为 cap-x，以兼容原有调用：
+### 10.3 共同 Tool API 预检
+
+CaP-X 和 ASPIRE 都必须使用当前任务 `task.agent_tools` 选择的项目 Tool API。正式 evaluator 会自动检查一次；首次 smoke 或修改任务工具后，先单独运行：
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
-conda activate lyt_isaac50
+
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  scripts/preflight_agent_architectures.py \
+  --task-file robolab/tasks/apple_plate.py \
+  --service-config configs/agent_tools/services_remote_models.yaml \
+  --model gpt-5.4 \
+  --evaluation-mode fast \
+  --instance-ids 1 \
+  --output outputs/preflight_apple_plate.json
+```
+
+只有 `status` 为 `passed`，且报告确认 CaP-X 与 ASPIRE 的 Tool ID 列表和 Tool schema hash 相同，才能开始对比评测。
+
+### 10.4 CaP-X 单场景完整 Agent smoke
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=1 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_apple_plate_smoke \
 bash scripts/run_evaluation.sh
 ```
 
-`scripts/run_evaluation.sh` 已经内置默认任务、`gpt-5.4`、`single` ensemble、headless 和 `fast` 输出模式，因此日常评测不需要重复填写任务路径。当前每个 trial 的最大运行时间为 1000 秒；评测过程中不要因为暂时没有终端输出就直接关闭进程。
+`ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径。`ENSEMBLE_MODE=multi` 进入其原生三模型分支，并需要提供该分支要求的其他模型参数。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。代码生成、多轮、视觉/图像/视频反馈、ensemble、trial、trace、视频和 summary 路径仍然保留。
 
-推荐把长时间评测放在独立的 `tmux` 会话中，避免 Cursor 窗口或 SSH 连接断开时连带结束评测：
+### 10.5 ASPIRE native 单场景完整 Agent smoke
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
-conda activate lyt_isaac50
-tmux new -s capx_eval
-bash scripts/run_evaluation.sh --total-trials 3
+
+ARCHITECTURE=aspire \
+ASPIRE_PROTOCOL=aspire_native \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=1 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/aspire_native_apple_plate_smoke \
+bash scripts/run_evaluation.sh
 ```
 
-按 `Ctrl-B` 后再按 `D` 可以退出 tmux 但保持评测继续运行；之后用下面的命令重新接回：
+`aspire_native` 进入 ASPIRE 原生 launch/runner/trial/multi-turn 路径，用于 native baseline 和完整 Agent 启动检查。它不是 Coordinator/Actor Fix Loop，也不是 EvoSearch。ASPIRE 的规范 Lift2 runner config 是：
+
+```text
+policies/ASPIRE/aspire/sim/env_configs/lift2/lift2_agent.yaml
+```
+
+### 10.6 固定场景重复测试
+
+需要测试 Agent 在同一固定初始场景上的多次生成和执行稳定性时，不传 `INSTANCE_IDS`，只设置 `TOTAL_TRIALS`。CaP-X 示例：
 
 ```bash
-tmux attach -t capx_eval
+cd /home/lyt/benchmark_new/My_Project
+
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+TOTAL_TRIALS=3 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_apple_plate_repeat3 \
+bash scripts/run_evaluation.sh
 ```
 
-评测期间建议在另一个终端监控内存和显存。Isaac Sim、相机缓存、SAM3/CuRobo 和视频记录可能使 Python 进程逐渐占用大量内存；如果系统发生 OOM，Linux 可能直接杀掉 Python 进程，终端看起来就像“Cursor 自己退出”：
+ASPIRE native 示例：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+
+ARCHITECTURE=aspire \
+ASPIRE_PROTOCOL=aspire_native \
+TASK_FILE=robolab/tasks/apple_plate.py \
+TOTAL_TRIALS=3 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/aspire_native_apple_plate_repeat3 \
+bash scripts/run_evaluation.sh
+```
+
+这两组结果必须标记为“固定场景重复运行”，不能标记为三个独立实例。若显式传入 `INSTANCE_IDS`，trial 数量由 ID 数量决定；同时传入 `TOTAL_TRIALS` 时，两者数量必须完全相等，且 ID 不允许重复。
+
+### 10.7 场景 seed 化后的正式对比命令
+
+本小节只在 10.1 的 seed 化验收条件全部满足后启用。两种 Agent 必须传入相同的有序实例 ID、任务、模型、服务配置和评测模式。
+
+CaP-X：
+
+```bash
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=7,42,105 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_apple_plate_seeded \
+bash scripts/run_evaluation.sh
+```
+
+ASPIRE native：
+
+```bash
+ARCHITECTURE=aspire \
+ASPIRE_PROTOCOL=aspire_native \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=7,42,105 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/aspire_native_apple_plate_seeded \
+bash scripts/run_evaluation.sh
+```
+
+Shell wrapper 中的 `INSTANCE_IDS` 使用逗号分隔。直接调用 Python evaluator 时，`--instance-ids` 使用空格分隔。
+
+### 10.8 ASPIRE 完整 Fix Loop
+
+完整 Fix Loop 是 ASPIRE 原版的多阶段 coding-agent Coordinator/Actor 协议，不是一条 `run_evaluation.sh` 命令。规范入口为：
+
+```text
+policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
+policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/SKILL.md
+policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/INSTRUCTIONS.md
+```
+
+先验证只包含任务和实例分区数据的 manifest：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  policies/ASPIRE/aspire/sim/scripts/lift2/validate_manifest.py \
+  campaigns/aspire_lift2_3tasks.yaml
+```
+
+当前 `campaigns/aspire_lift2_3tasks.yaml` 是结构示例，不是正式完整实验清单。完整 Fix Loop 要求选中任务具有互不重叠且非空的 `development` 和 `evaluation` 分区；在场景 seed 化前，这些分区只能用于检查协议流程，不能视为有效 held-out 场景。
+
+在项目根目录启动支持子 Agent 的 coding-agent，让主 Agent 作为 Coordinator。当前机器可使用：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+codex
+```
+
+给 Coordinator 的启动要求必须明确包括：严格读取并执行上述三个 runbook 文件；使用用户指定的 manifest、模型、service config、固定预算和全新 campaign root；先做 preflight 并等待用户批准；不得用 `aspire_native`、单次 frozen replay 或项目 Python state machine 替代 Coordinator/Actor Fix Loop。
+
+`policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py` 只是 Fix Loop Actor 在单个允许实例上调用原生 runner、执行当前 `policy.py` 和保存证据的原语，不是完整 Fix Loop 的启动入口。
+
+### 10.9 ASPIRE 完整 EvoSearch
+
+规范入口为：
+
+```text
+policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
+policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/SKILL.md
+policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
+```
+
+EvoSearch 开始前必须已有冻结的 Fix Loop candidate，并为每个选中任务提供互不重叠且非空的 `development`、`validation`、`evaluation` 分区。通过同样的 coding-agent Coordinator 启动，并要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。不得把 `evaluate_candidates.py` 或 `run_frozen_program.py` 的一次调用描述为完整 EvoSearch。
+
+在场景 seed 化和分区验收完成前，只允许做 EvoSearch 协议链检查，不报告正式 validation/held-out 泛化结果。
+
+### 10.10 运行管理、输出和解释
+
+长时间评测建议放入独立 `tmux` 会话：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+tmux new -s capx_eval
+```
+
+在 tmux 内执行本节的完整 CaP-X 或 ASPIRE 命令。按 `Ctrl-B` 后再按 `D` 可离开会话，使用 `tmux attach -t capx_eval` 重新接入。当前每个 trial 的最大运行时间为 1000 秒；评测过程中不要因为暂时没有终端输出就关闭进程。
+
+另一个终端中监控资源：
 
 ```bash
 watch -n 2 'free -h; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader'
 ```
 
-连续运行 3 次 fast 评测的完整命令是：
+`EVALUATION_MODE` 支持 `fast`、`diagnostic`、`full`，只控制保存的视频和诊断 artifact，不改变 Agent 可见的 prompt、observation、Tool API 或动作行为。每个正式运行都使用新的 `OUTPUT_DIR`；Fix Loop/EvoSearch 必须使用全新的 campaign root，不能覆盖或混用旧实验。
 
-```bash
-cd /home/lyt/benchmark_new/My_Project
-conda activate lyt_isaac50
-tmux new -s capx_eval
-bash scripts/run_evaluation.sh --total-trials 3
-```
-
-`fast` 是默认的评测输出模式；如果要显式写出模式，可以追加 `--evaluation-mode fast`。该选项只控制保存哪些视频和诊断文件，不改变 agent 能看到的观测、prompt、tool 或动作行为。
-
-脚本默认等价于：
-
-```bash
-ARCHITECTURE=capx \
-TASK_FILE=robolab/tasks/apple_plate.py \
-EVALUATION_MODE=fast TOTAL_TRIALS=1 \
-bash scripts/run_evaluation.sh
-```
-
-统一入口内部再转发到对应 family evaluator；cap-x 默认使用 `configs/agent_tools/services_remote_models.yaml`、`single` ensemble 和 headless 模式。
-
-选择 ASPIRE：
-
-```bash
-ARCHITECTURE=aspire \
-TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
-EVALUATION_MODE=fast TOTAL_TRIALS=1 \
-OUTPUT_DIR=/home/lyt/benchmark_new/My_Project/outputs/aspire_apple_plate \
-bash scripts/run_evaluation.sh
-```
-
-选择 cap-x：
-
-```bash
-ARCHITECTURE=capx \
-TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
-EVALUATION_MODE=fast TOTAL_TRIALS=1 \
-bash scripts/run_evaluation.sh
-```
-
-选择 Pi0：
-
-```bash
-ARCHITECTURE=pi0 \
-TASK_FILE=/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py \
-TOTAL_TRIALS=1 POLICY=pi05 \
-REMOTE_HOST=localhost REMOTE_PORT=8000 \
-bash scripts/run_evaluation.sh
-```
-
-统一脚本只负责选择架构和转发参数；cap-x、ASPIRE、Pi0 的 agent、observation、Tool API 和底层 evaluator 仍由各自 family 实现。`EVALUATION_MODE` 支持 `fast`、`diagnostic`、`full`，默认 `fast`；`TOTAL_TRIALS` 默认 `1`。ASPIRE 的通用 runner config 是 `policies/aspire_family/aspire_lift2.yaml`，任务内容仍来自 `TASK_FILE`，工具集合仍来自 task 中声明的 `agent_tools`。
-
-可以通过环境变量改变默认值：
-
-```bash
-TASK_FILE=robolab/tasks/apple_plate.py \
-TOTAL_TRIALS=3 \
-ENSEMBLE_MODE=single \
-bash scripts/run_evaluation.sh
-```
-
-也可以在脚本后追加 evaluator 参数：
-
-```bash
-bash scripts/run_evaluation.sh --total-trials 3 --evaluation-mode fast --renderer realtime
-```
-
-ASPIRE 如需积累 skill，必须显式开启：
-
-```bash
-ARCHITECTURE=aspire \
-EVOLVE_SKILL_LIBRARY=1 \
-SKILL_LIBRARY_PATH=/home/lyt/benchmark_new/My_Project/outputs/shared/aspire_skills.json \
-bash scripts/run_evaluation.sh
-```
-
-评测输出默认位于：
+每次运行至少保留：
 
 ```text
-outputs/capx_<task>/gpt-5.4/run_<timestamp>/
+preflight_report.json
+agent_tool_manifest.json
+tool_contract_validation.json
+instance_map.json
+benchmark_results.json
+原生 trial、代码、response、trace、summary 和请求的视频
 ```
 
-其中包括运行日志、视频、生成代码、Tool manifest 和自动服务日志：
+结构化结果按 `architecture -> protocol -> task` 隔离。CaP-X、ASPIRE native、Fix Loop development/evaluation、EvoSearch development/validation/held-out 的结果不能合并成一个扁平成功率。
 
-```text
-<run>/services/sam3.log
-<run>/services/molmo.log
-<run>/agent_tool_manifest.json
-```
-
-正式 benchmark 汇总结果位于：
-
-```text
-<run>/benchmark_results.json
-<run>/summaries.txt
-```
-
-其中记录 trial 数量、每个 trial 的 reward/task completion/sandbox 状态，以及总体成功率。每次启动都会创建新的 `run_<timestamp>` 目录，不会覆盖之前的评测结果。
+Pi0 使用不同推理协议，不属于本节的 CaP-X/ASPIRE Agent 架构对比；其入口参数仍可通过 `ARCHITECTURE=pi0 bash scripts/run_evaluation.sh` 查看和传递。
 
 ## 11. 手动启动本机 SAM3
 
@@ -608,4 +717,3 @@ python -c 'import curobo; print(curobo.__file__)'
 4. 本机 GPT proxy/server。
 
 评测仍在执行 Tool API 时不要关闭 tunnel 或远端模型服务。
-

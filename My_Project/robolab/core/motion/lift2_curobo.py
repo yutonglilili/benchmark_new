@@ -39,6 +39,7 @@ LOCKED_JOINT_INDICES = {
 }
 TOOL_FRAMES = ("left_gripper_center", "right_gripper_center")
 ATTACHMENT_LINKS = ("left_attached_object", "right_attached_object")
+START_STATE_LIMIT_TOLERANCE_RAD = 1.0e-4
 
 
 def _pose_diagnostics(position: Any, quaternion_wxyz: Any) -> dict[str, Any]:
@@ -267,7 +268,12 @@ class Lift2ArmMotionPlanner:
         limits = kinematics.config.get_joint_limits().position
         clipped = position.clamp(limits[0], limits[1])
         violation = float((position - clipped).abs().max().item())
-        if violation > 1.0e-5:
+        # PhysX position control can settle a joint a few tens of microradians
+        # beyond a hard boundary.  CuRobo cannot consume that state verbatim,
+        # but this numerical drift is small enough to clamp in the planner's
+        # private copy.  Larger violations still indicate a genuinely invalid
+        # robot state and must not be hidden from the caller.
+        if violation > START_STATE_LIMIT_TOLERANCE_RAD:
             raise ValueError(
                 "Lift2 CuRobo start state exceeds hard joint limits by "
                 f"{violation:.8f}"

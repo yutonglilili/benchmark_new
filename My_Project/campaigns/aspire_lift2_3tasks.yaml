@@ -1,36 +1,23 @@
-# Minimal three-task ASPIRE campaign for the current RoboLab benchmark.
-#
-# The scenes are currently deterministic.  The instance labels below are
-# therefore reproducible trial indices, not held-out random seeds.  Report
-# these runs as repeated-instance robustness until scene randomization is
-# added to the task definitions.
-campaign: aspire_lift2_3tasks_v1
-protocol: skill_build
-evaluation_mode: diagnostic
-
-# Use one-task chunks so the next source task can see the snapshot produced by
-# the preceding source task.  The third task is a frozen transfer target and
-# reads snapshot-N2 without writing back to it.
-chunk_size: 1
-parallelism: 1
-
-output_dir: outputs/aspire_lift2_3tasks
-skill_library:
-  path: skills/library.json
-
-source_tasks:
-  - apple_plate
-  - open_airfryer
-target_tasks:
-  - open_drawer
-
+# Task/instance data only. ASPIRE protocol state belongs to the vendored
+# .claude/lift2 runbook selected by the coordinator, not to this manifest.
+schema_version: 1
+suite: lift2
 tasks:
   - task_id: apple_plate
     task_file: robolab/tasks/apple_plate.py
-    debug_instances: [1]
+    instances:
+      development: [1]
+      validation: []
+      evaluation: []
   - task_id: open_airfryer
     task_file: robolab/tasks/open_airfryer.py
-    debug_instances: [1]
+    instances:
+      development: [1]
+      validation: []
+      evaluation: []
   - task_id: open_drawer
     task_file: robolab/tasks/open_drawer.py
-    debug_instances: [1]
+    instances:
+      development: []
+      validation: []
+      evaluation: [1]

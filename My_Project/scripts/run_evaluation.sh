@@ -7,26 +7,23 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${PROJECT_ROOT}"
 
-# Campaign mode is the ASPIRE paper-level coordinator.  It is intentionally
-# selected before constructing the single-trial command; CaP-X keeps its
-# existing path below unchanged.
-if [[ "${ARCHITECTURE:-capx}" == "aspire" && -n "${ASPIRE_CAMPAIGN_FILE:-}" ]]; then
-    CAMPAIGN_ARGS=(
-        python -m policies.aspire_family.coordinator
-        --campaign-file "${ASPIRE_CAMPAIGN_FILE}"
-        --model "${GPT_MODEL:-gpt-5.4}"
-    )
-    [[ "${ASPIRE_NO_RESUME:-0}" == "1" ]] && CAMPAIGN_ARGS+=(--no-resume)
-    exec "${CAMPAIGN_ARGS[@]}" "$@"
+EVAL_PYTHON="${ROBOLAB_EVAL_PYTHON:-/home/lyt/miniconda3/envs/lyt_isaac50/bin/python}"
+if [[ ! -x "${EVAL_PYTHON}" ]]; then
+    echo "ROBOLAB_EVAL_PYTHON is not executable: ${EVAL_PYTHON}" >&2
+    echo "Formal host evaluation requires the lyt_isaac50 Python environment." >&2
+    exit 2
+fi
+if ! "${EVAL_PYTHON}" -c 'import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 11) else 1)'; then
+    echo "Evaluation Python must be Python 3.11: ${EVAL_PYTHON}" >&2
+    exit 2
 fi
 
 COMMAND=(
-    python scripts/evaluate.py
+    "${EVAL_PYTHON}" scripts/evaluate.py
     --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
     --model "${GPT_MODEL:-gpt-5.4}"
     --server-url "${GPT_SERVER_URL:-http://127.0.0.1:8110/chat/completions}"
-    --total-trials "${TOTAL_TRIALS:-1}"
 )
 
 if [[ -n "${GPT_SERVER_API_KEY:-}" ]]; then
@@ -41,24 +38,40 @@ case "${ARCHITECTURE:-capx}" in
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --headless
         )
+        [[ -n "${OUTPUT_DIR:-}" ]] && COMMAND+=(--output-dir "${OUTPUT_DIR}")
+        if [[ -n "${INSTANCE_IDS:-}" ]]; then
+            IFS=',' read -r -a CAPX_INSTANCE_ARGS <<< "${INSTANCE_IDS}"
+            COMMAND+=(--instance-ids "${CAPX_INSTANCE_ARGS[@]}")
+            [[ -n "${TOTAL_TRIALS:-}" ]] && COMMAND+=(--total-trials "${TOTAL_TRIALS}")
+        else
+            COMMAND+=(--total-trials "${TOTAL_TRIALS:-1}")
+        fi
         ;;
     aspire)
         COMMAND+=(
+            --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --evaluation-mode "${EVALUATION_MODE:-fast}"
+            --protocol "${ASPIRE_PROTOCOL:-aspire_native}"
             --headless
         )
         # With no explicit OUTPUT_DIR, ASPIRE creates the cap-x-style
         # outputs/aspire_<task>/run_<timestamp>/<model>/ directory.  Preserve
         # an explicitly supplied path exactly as requested by the caller.
         [[ -n "${OUTPUT_DIR:-}" ]] && COMMAND+=(--output-dir "${OUTPUT_DIR}")
-        [[ "${EVOLVE_SKILL_LIBRARY:-0}" == "1" ]] && COMMAND+=(--evolve-skill-library)
         [[ -n "${SKILL_LIBRARY_PATH:-}" ]] && COMMAND+=(--skill-library-path "${SKILL_LIBRARY_PATH}")
+        if [[ -n "${INSTANCE_IDS:-}" ]]; then
+            IFS=',' read -r -a ASPIRE_INSTANCE_ARGS <<< "${INSTANCE_IDS}"
+            COMMAND+=(--instance-ids "${ASPIRE_INSTANCE_ARGS[@]}")
+            [[ -n "${TOTAL_TRIALS:-}" ]] && COMMAND+=(--total-trials "${TOTAL_TRIALS}")
+        else
+            COMMAND+=(--total-trials "${TOTAL_TRIALS:-1}")
+        fi
         ;;
     pi0)
         # Pi0 has a different inference protocol; map the common trial/output
         # settings to its native flags and do not pass LLM-only options.
         COMMAND=(
-            python scripts/evaluate.py
+            "${EVAL_PYTHON}" scripts/evaluate.py
             --architecture pi0
             --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
             --num-runs "${TOTAL_TRIALS:-1}"

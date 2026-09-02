@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Acceptance-test every public Lift2 Tool against the Cap-X R1Pro contract.
+"""Acceptance-test every public Tool against the project Lift2 contract.
 
 This is intentionally one indivisible acceptance run.  It performs a source-level
 contract audit and then invokes every registered Tool through Lift2ToolSession in
@@ -30,11 +30,8 @@ from scipy.spatial.transform import Rotation
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CAPX_SOURCE = PROJECT_ROOT / "policies/cap-x/capx/integrations/r1pro/control.py"
 CAPABILITY_SOURCE = PROJECT_ROOT / "robolab/core/capabilities/lift2.py"
-CONTRACT_PATH = (
-    PROJECT_ROOT / "configs/agent_tools/contracts/r1pro_alignment_contract_v1.json"
-)
+CONTRACT_PATH = PROJECT_ROOT / "configs/agent_tools/contracts/lift2_tool_contract.json"
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -85,13 +82,6 @@ EXPECTED_DYNAMIC_CASE_COUNTS = {
 }
 
 
-CAPX_METHODS = {
-    tool_id: tool_id.removeprefix("lift2.").removesuffix("@1")
-    for tool_id in TOOL_ORDER
-    if tool_id not in {"lift2.move_lift@1", "lift2.goto_home_joint_position@1"}
-}
-
-
 # These are explicit, reviewable semantic anchors.  A changed implementation must
 # either retain them or update this acceptance contract with a documented reason.
 REQUIRED_LOGIC = {
@@ -99,7 +89,12 @@ REQUIRED_LOGIC = {
     "segment_sam3_text_prompt": ("sam3_segment", "text_prompt", "save_sam3_debug_images"),
     "segment_sam3_point_prompt": ("sam3_point_segment", "Image.fromarray", "point_coords"),
     "point_prompt_molmo": ("molmo_point", "Image.fromarray", "objects=[text_prompt]"),
-    "get_navigation_pose": ("ConvexHull", "np.median", "outward * 0.3", "np.arctan2"),
+    "get_navigation_pose": (
+        "ConvexHull",
+        "np.median",
+        "_current_lift2_footprint",
+        "_nearest_point_cloud_docking_pose",
+    ),
     "get_sam3_mask": ("segment_sam3_text_prompt", "max(results", "sum()"),
     "get_object_pose": ("segment_sam3_text_prompt", "_filtered_object_geometry", "decompose_pose_matrix"),
     "sample_grasp_pose": ("segment_sam3_text_prompt", "_plan_grasp", "contact_grasp_camera_to_tcp_world"),
@@ -108,7 +103,7 @@ REQUIRED_LOGIC = {
     "get_robot_relative_eef_pose": ("get_tcp_pose_base", "quaternion_wxyz_to_xyzw"),
     "solve_ik": ("solve_lift2_ik_world", "offset_translation"),
     "move_to_joint_positions": ("reshape(20)", "max_steps=max_steps", "settle_steps=settle_steps"),
-    "goto_home_joint_position": ("get_home_arm_joint_positions", "move_to_joint_positions"),
+    "goto_home_joint_position": ("get_home_arm_joint_positions", "move_arm_to_joint_positions"),
     "move_hand": ("plan_and_execute", "target_pose", "arm=arm"),
     "lift_arm": ("_postgrasp_lift",),
     "open_gripper": ("command_gripper", "1.0", "max_steps=100"),
@@ -117,29 +112,10 @@ REQUIRED_LOGIC = {
     "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
     "navigate_to_pose": ("num_waypoints = 5", "np.linspace", "runtime.navigate_to_pose"),
-    "find_object_base_rotate": ("delta_yaw = 0.5", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
+    "find_object_base_rotate": ("delta_yaw = 0.9", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
     "write_video": ("get_video_frames", "left_wrist", "right_wrist", "imageio.get_writer"),
     "move_lift": ("move_lift", "max_steps=max_steps"),
-}
-
-
-HARDWARE_DIFFERENCES = {
-    "get_env_observation": "Lift2 head_camera replaces the R1Pro ego camera; public RGB/depth formats remain identical.",
-    "get_object_pose": "Lift2 uses its calibrated head-camera extrinsic and physical camera depth.",
-    "sample_grasp_pose": "Lift2 applies its physical TCP transform and 0.1034 m gripper compensation.",
-    "get_current_joint_positions": "Lift2 returns its complete native 20D articulation instead of R1Pro 28D.",
-    "get_current_eef_pose": "Lift2 reports the physical gripper_center TCP.",
-    "get_robot_relative_eef_pose": "Lift2 reports the physical gripper_center TCP in base_link.",
-    "navigate_to_pose": "Lift2 delegates each R1Pro-compatible fallback waypoint to its native velocity-controlled base executor.",
-    "solve_ik": "Lift2 uses its six-DoF arm solver and returns a 20D native state.",
-    "move_to_joint_positions": "Lift2 rejects wheel and joint4 targets; those mechanisms have dedicated controllers.",
-    "move_hand": "Lift2 uses the unified 12-DoF CuRobo planner while freezing the non-selected arm.",
-    "open_gripper": "Lift2 maps the public open command to its native binary gripper controller.",
-    "close_gripper": "Lift2 maps the public close command to its native binary gripper controller.",
-    "check_object_in_hand": "Lift2 establishes ownership from opposing-finger contact with the same task object.",
-    "save_current_observation": "Lift2 head and over-shoulder cameras replace the two R1Pro camera names; artifacts are constrained to a dedicated observations directory and unsafe filename characters are sanitized.",
-    "move_lift": "Lift2-only extension for joint4; Cap-X R1Pro has no move_lift Tool.",
 }
 
 
@@ -227,12 +203,6 @@ def _loaded_parameters(node: ast.FunctionDef, parameters: list[dict[str, Any]]) 
     return {item["name"]: item["name"] in loaded for item in parameters}
 
 
-def _normal_default(value: str | None) -> str | None:
-    if value is None:
-        return None
-    return "".join(value.replace("np.", "").split())
-
-
 def source_audit(registry) -> dict[str, Any]:
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     registered = set(registry.ids)
@@ -242,10 +212,12 @@ def source_audit(registry) -> dict[str, Any]:
             f"Registry mismatch: missing={sorted(expected - registered)}, "
             f"unexpected={sorted(registered - expected)}"
         )
-    if set(contract["tools"]) | set(contract["lift2_extensions"]) != {
+    if contract.get("contract_id") != "lift2-tool-contract":
+        raise AssertionError("Unexpected Lift2 contract identity")
+    if set(contract["tools"]) != {
         item.removeprefix("lift2.").removesuffix("@1") for item in TOOL_ORDER
     }:
-        raise AssertionError("Frozen Cap-X contract does not cover every registered Tool")
+        raise AssertionError("Frozen Lift2 contract does not cover every registered Tool")
 
     results: dict[str, Any] = {}
     for tool_id in TOOL_ORDER:
@@ -258,39 +230,15 @@ def source_audit(registry) -> dict[str, Any]:
         owner_lookup_name = (
             "_navigate_to_pose_candidates" if name == "navigate_to_pose" else name
         )
+        if name == "grasp_object":
+            # The public capability method is a stable-result adapter; audit
+            # the unchanged execution implementation for the required grasp
+            # sequence and keep the adapter's exception boundary separate.
+            owner_lookup_name = "_grasp_object_impl"
         owner_node, owner_text = _method_node(owner_path, owner_lookup_name)
         owner_source = ast.get_source_segment(owner_text, owner_node) or ""
         wrapper_source = ast.get_source_segment(wrapper_text, wrapper_node) or ""
         checks: list[dict[str, Any]] = []
-
-        capx_params = None
-        capx_usage = None
-        if name in CAPX_METHODS.values():
-            capx_node, capx_text = _method_node(CAPX_SOURCE, name)
-            capx_params = _parameters(capx_node, drop_first=True)
-            capx_usage = _loaded_parameters(capx_node, capx_params)
-            signature_equal = [
-                (item["name"], _normal_default(item["default"])) for item in wrapper_params
-            ] == [
-                (item["name"], _normal_default(item["default"])) for item in capx_params
-            ]
-            checks.append(
-                {
-                    "check": "public_parameter_names_and_defaults_match_capx",
-                    "passed": signature_equal,
-                    "actual": wrapper_params,
-                    "expected": capx_params,
-                }
-            )
-            capx_source = ast.get_source_segment(capx_text, capx_node) or ""
-        else:
-            capx_source = None
-            checks.append(
-                {
-                    "check": "declared_lift2_extension",
-                    "passed": bool(definition.spec.extension),
-                }
-            )
 
         wrapper_usage = _loaded_parameters(wrapper_node, wrapper_params)
         for parameter in wrapper_params:
@@ -299,7 +247,6 @@ def source_audit(registry) -> dict[str, Any]:
                 {
                     "check": f"public_parameter_consumed:{param_name}",
                     "passed": wrapper_usage[param_name],
-                    "capx_consumed": None if capx_usage is None else capx_usage.get(param_name),
                 }
             )
         for token in REQUIRED_LOGIC[name]:
@@ -312,28 +259,35 @@ def source_audit(registry) -> dict[str, Any]:
         checks.append(
             {
                 "check": "conformance_reference_present",
-                "passed": bool(definition.spec.conformance_ref),
+                "passed": definition.spec.conformance_ref
+                == (
+                    "configs/agent_tools/contracts/lift2_tool_contract.json"
+                    f"#tools.{name}"
+                ),
                 "value": definition.spec.conformance_ref,
+            }
+        )
+        checks.append(
+            {
+                "check": "registry_signature_is_canonical",
+                "passed": definition.spec.python_signature
+                == str(definition.signature),
             }
         )
         results[tool_id] = {
             "status": "pass" if all(item["passed"] for item in checks) else "fail",
             "checks": checks,
             "public_signature": str(definition.signature),
-            "capx_parameters": capx_params,
             "wrapper_parameters": wrapper_params,
             "wrapper_parameter_usage": wrapper_usage,
-            "capx_parameter_usage": capx_usage,
             "wrapper_source": {"path": str(wrapper_path), "line": wrapper_node.lineno, "sha256": hashlib.sha256(wrapper_source.encode()).hexdigest()},
             "logic_source": {"path": str(owner_path), "line": owner_node.lineno, "sha256": hashlib.sha256(owner_source.encode()).hexdigest()},
-            "capx_source": None if capx_source is None else {"path": str(CAPX_SOURCE), "sha256": hashlib.sha256(capx_source.encode()).hexdigest()},
-            "allowed_hardware_difference": HARDWARE_DIFFERENCES.get(name),
+            "contract": contract["tools"][name],
         }
     return {
         "status": "pass" if all(v["status"] == "pass" for v in results.values()) else "fail",
-        "capx_source_sha256": _sha256(CAPX_SOURCE),
         "lift2_capabilities_sha256": _sha256(CAPABILITY_SOURCE),
-        "frozen_contract_sha256": _sha256(CONTRACT_PATH),
+        "tool_contract_sha256": _sha256(CONTRACT_PATH),
         "tools": results,
     }
 
@@ -743,7 +697,12 @@ class AcceptanceRunner:
         obj = np.array([[0.10, 0.02, 0.9], [0.12, 0.00, 0.91], [0.11, 0.01, 0.9]])
         value = self.tools["get_navigation_pose"](table, obj)
         _assert(isinstance(value, tuple) and len(value) == 3 and np.all(np.isfinite(value)), f"invalid navigation pose: {value}")
-        _assert(abs(value[0] - 0.11) <= 0.02 and abs(abs(value[1]) - 0.60) <= 0.02, f"nearest-edge geometry is wrong: {value}")
+        _assert(
+            abs(value[0] - 0.11) <= 0.02
+            and abs(value[1]) > 0.60
+            and abs(abs(value[1]) - 0.60) > 0.02,
+            f"footprint-aware nearest-edge geometry is wrong: {value}",
+        )
         return {"input_table": table, "input_object": obj, "output_xyyaw": value}
 
     def test_get_sam3_mask(self):
@@ -1258,7 +1217,7 @@ class AcceptanceRunner:
                         ),
                     }
                 )
-                _assert(value is None, "lift_arm must return None")
+                _assert(type(value) is bool, "lift_arm must return bool")
                 _assert(
                     any(item["component"] == "curobo" for item in events),
                     "CuRobo was not called for lift_arm",
@@ -1391,7 +1350,7 @@ class AcceptanceRunner:
         success = self.tools["navigate_to_pose"](target)
         after = self.state()
         self.require_component("lift2_runtime")
-        _assert(success is True, "R1Pro-compatible navigation fallback did not reach its target")
+        _assert(success is True, "navigation fallback did not reach its target")
         _assert(self.tracer.count("lift2_runtime", "navigate_to_pose") >= 1, "navigation component was not called")
         _assert(np.linalg.norm(after["base_position"][:2] - np.asarray(target[:2])) <= 0.05, "base did not reach navigation target")
         locks = self.locked(before, after, allow_base=True)
@@ -1518,8 +1477,11 @@ class AcceptanceRunner:
             )
         }
         _assert(
-            invalid["missing_pregrasp"] is False,
-            "missing grasp poses must return False",
+            isinstance(invalid["missing_pregrasp"], dict)
+            and invalid["missing_pregrasp"].get("success") is False
+            and invalid["missing_pregrasp"].get("failure_code")
+            == "INVALID_GRASP_POSE",
+            "missing grasp poses must return a structured validation failure",
         )
         cases = []
         for arm in (0, 1):
@@ -1590,8 +1552,9 @@ class AcceptanceRunner:
                 ):
                     _assert(required in methods, f"grasp sequence did not call {required}")
                 _assert(
-                    selected_attempt["return_value"] is None,
-                    "valid grasp sequence must return None",
+                    isinstance(selected_attempt["return_value"], dict)
+                    and selected_attempt["return_value"].get("success") is True,
+                    "retained grasp must return a structured success result",
                 )
                 case.update(
                     {

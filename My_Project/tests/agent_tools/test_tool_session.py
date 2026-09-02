@@ -109,13 +109,14 @@ def test_session_derives_closure_writes_manifest_and_revokes(tmp_path):
     manifest = json.loads(session.manifest_path.read_text(encoding="utf-8"))
     assert manifest["tool_ids"] == list(selected)
     assert manifest["manifest_version"] == 2
-    assert len(manifest["lift2_tool_contract_sha256"]) == 64
+    assert len(manifest["tool_schema_sha256"]) == 64
     assert len(manifest["lift2_tool_implementation_sha256"]) == 64
-    assert manifest["alignment_reference_name"] == "r1pro-alignment-contract-v1"
-    assert len(manifest["alignment_reference_sha256"]) == 64
+    assert manifest["tool_contract_path"] == (
+        "configs/agent_tools/contracts/lift2_tool_contract.json"
+    )
+    assert len(manifest["tool_contract_sha256"]) == 64
     assert "profile_id" not in manifest
     assert "transport" not in manifest
-    assert "r1pro_baseline_sha256" not in manifest
     assert len(manifest["curobo_config_sha256"]) == 64
     assert set(manifest["service_models"]) == {"sam3", "molmo"}
 

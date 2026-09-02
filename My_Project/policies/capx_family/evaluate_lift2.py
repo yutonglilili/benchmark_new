@@ -110,7 +110,26 @@ parser.add_argument("--temperature", type=float, default=1.0)
 parser.add_argument("--max-tokens", type=int, default=20480)
 parser.add_argument("--reasoning-effort", default="medium")
 parser.add_argument("--total-trials", type=int, default=None)
+parser.add_argument(
+    "--instance-ids",
+    type=int,
+    nargs="+",
+    default=None,
+    help=(
+        "Ordered Lift2 instance IDs. CaP-X trial N resets instance_ids[N-1]; "
+        "the list length determines trials unless --total-trials is given."
+    ),
+)
 parser.add_argument("--output-dir", default=None)
+parser.add_argument(
+    "--preflight-report",
+    type=Path,
+    default=None,
+    help=(
+        "Path for the shared CaP-X/ASPIRE Tool API consistency report. "
+        "Defaults to preflight_report.json in the final run directory."
+    ),
+)
 parser.add_argument("--instruction-type", default="default")
 parser.add_argument("--registration-decimation", type=int, default=8)
 parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
@@ -131,6 +150,18 @@ AppLauncher.add_app_launcher_args(parser)
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
+if args_cli.instance_ids is not None:
+    if len(set(args_cli.instance_ids)) != len(args_cli.instance_ids):
+        parser.error("--instance-ids must not contain duplicates")
+    if (
+        args_cli.total_trials is not None
+        and args_cli.total_trials != len(args_cli.instance_ids)
+    ):
+        parser.error(
+            "--total-trials must equal the number of --instance-ids "
+            f"({args_cli.total_trials} != {len(args_cli.instance_ids)})"
+        )
+    args_cli.total_trials = len(args_cli.instance_ids)
 args_cli.enable_cameras = True
 
 
@@ -211,7 +242,7 @@ profile = {
         "head_camera",
         "left_wrist_camera",
         "right_wrist_camera",
-        *(["over_shoulder_left_camera"] if args_cli.evaluation_mode == "full" else []),
+        *(["over_shoulder_left_camera", "egocentric_mirrored_camera"] if args_cli.evaluation_mode == "full" else []),
     ],
     "tool_trace_level": args_cli.evaluation_mode,
     "debug_artifacts": args_cli.evaluation_mode in {"diagnostic", "full"},
@@ -221,6 +252,23 @@ profile = {
     json.dumps(profile, indent=2, sort_keys=True) + "\n",
     encoding="utf-8",
 )
+
+from policies.agent_tool_preflight import write_agent_preflight_report  # noqa: E402
+
+PREFLIGHT_REPORT_PATH = (
+    RUN_OUTPUT_DIR / "preflight_report.json"
+    if args_cli.preflight_report is None
+    else args_cli.preflight_report.expanduser().resolve()
+)
+write_agent_preflight_report(
+    PREFLIGHT_REPORT_PATH,
+    task_file=args_cli.task_file,
+    service_config=args_cli.service_config,
+    model=args_cli.model,
+    evaluation_mode=args_cli.evaluation_mode,
+    instance_ids=args_cli.instance_ids,
+)
+print(f"[RoboLab/CaP-X] Tool API preflight: {PREFLIGHT_REPORT_PATH}")
 
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
@@ -265,6 +313,10 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     config = OmegaConf.load(config_path)
     config.env.cfg.apis = ["Lift2ToolPoolApi"]
     config.benchmark_task_name = Path(args_cli.task_file).stem
+    config.evolve_skill_library = False
+    config.skill_library_path = None
+    if args_cli.total_trials is not None:
+        config.trials = args_cli.total_trials
     if args_cli.code_file is not None:
         # Reuse CaP-X's normal oracle-code execution path.  This keeps the
         # simulator, API registry, reward, traces, and video handling exactly
@@ -284,6 +336,10 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
         config.use_visual_feedback = False
         config.use_img_differencing = False
         config.use_video_differencing = False
+        # Manual benchmark programs need read-only access to the low-level
+        # session for timing evidence.  This flag is enabled only for a
+        # hand-written program and never for an evaluated agent program.
+        config.env.cfg.expose_backend_globals = True
         print(f"[RoboLab/CaP-X] Manual code: {code_path}")
     if "api_servers" in config:
         del config["api_servers"]
@@ -379,7 +435,7 @@ def main() -> None:
     from capx.envs.launch import LaunchArgs, main as run_capx
 
     from capx.integrations.base_api import register_api
-    from policies.capx_family.tool_adapter import Lift2ToolPoolApi
+    from capx.integrations.lift2.control import Lift2ToolPoolApi
     from capx.envs.simulators.lift2_robolab import configure_tool_session
     import robolab.constants as robolab_constants
     from robolab.core.runtime import configure_lift2_runtime
@@ -397,6 +453,7 @@ def main() -> None:
         task=task_file,
         action_mode="joint_position",
         decimation=args_cli.registration_decimation,
+        evaluation_mode=args_cli.evaluation_mode,
     )
     env_cfg_type = generated[Path(task_file).stem]
 
@@ -414,6 +471,12 @@ def main() -> None:
         output_dir=str(RUN_OUTPUT_DIR),
         device=args_cli.device,
         evaluation_mode=args_cli.evaluation_mode,
+        instance_ids=(
+            None
+            if args_cli.instance_ids is None
+            else tuple(args_cli.instance_ids)
+        ),
+        preflight_report=str(PREFLIGHT_REPORT_PATH),
     )
     register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
 

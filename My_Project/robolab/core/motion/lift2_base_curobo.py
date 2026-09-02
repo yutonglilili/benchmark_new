@@ -1,4 +1,4 @@
-"""Cap-X-compatible CuRobo BASE motion planning for ARX Lift2."""
+"""CuRobo base motion planning for the project ARX Lift2 runtime."""
 
 from __future__ import annotations
 

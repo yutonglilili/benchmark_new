@@ -45,6 +45,42 @@ def test_completed_trial_video_skips_fallback_frame_read(monkeypatch, tmp_path):
     assert writes == []
 
 
+def test_timeout_fallback_finalizes_stream_without_reading_frames(tmp_path):
+    class StreamingEnv(_FakeEnv):
+        def __init__(self) -> None:
+            super().__init__()
+            self.finalized_to = None
+
+        def has_streaming_video_capture(self) -> bool:
+            return True
+
+        def finalize_streaming_video_capture(self, output_dir):
+            self.finalized_to = Path(output_dir)
+            return {"cameras": {}, "errors": []}
+
+    env = StreamingEnv()
+    partial_artifacts = {
+        "info_step": {
+            "sandbox_rc": 0,
+            "task_completed": False,
+        },
+        "reward": 0.0,
+    }
+
+    runner._save_buffered_trial_video(
+        env,
+        trial=1,
+        config={"record_video": True, "output_dir": str(tmp_path)},
+        partial_artifacts=partial_artifacts,
+    )
+
+    assert env.frame_reads == 0
+    assert env.finalized_to == (
+        tmp_path / "trial_01_sandboxrc_0_reward_0.000_taskcompleted_0"
+    )
+    assert partial_artifacts["trial_video_saved"] is True
+
+
 def test_sequential_trial_batch_closes_environment_after_success(monkeypatch):
     env = _FakeEnv()
     monkeypatch.setattr(runner, "instantiate", lambda _factory: env)

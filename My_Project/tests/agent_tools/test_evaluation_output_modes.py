@@ -61,6 +61,7 @@ def test_diagnostic_trace_is_condensed_and_full_trace_is_complete(tmp_path):
 def test_video_recording_modes_do_not_change_robot_observation_cameras():
     camera_values = {
         "over_shoulder_left_camera": 1,
+        "egocentric_mirrored_camera": 5,
         "head_camera": 2,
         "left_wrist_camera": 3,
         "right_wrist_camera": 4,
@@ -68,7 +69,10 @@ def test_video_recording_modes_do_not_change_robot_observation_cameras():
     for mode, expected_nonempty in (
         ("fast", {"ego", "left_wrist", "right_wrist"}),
         ("diagnostic", {"ego", "left_wrist", "right_wrist"}),
-        ("full", {"rgb", "ego", "left_wrist", "right_wrist"}),
+        (
+            "full",
+            {"rgb", "external_ego", "ego", "left_wrist", "right_wrist"},
+        ),
     ):
         runtime = object.__new__(IsaacLift2Runtime)
         runtime.evaluation_mode = mode
@@ -78,6 +82,8 @@ def test_video_recording_modes_do_not_change_robot_observation_cameras():
             "left_wrist": [],
             "right_wrist": [],
         }
+        if mode == "full":
+            runtime._video_frame_buffers["external_ego"] = []
         runtime._camera_observation = lambda name: {
             "images": {"rgb": [[camera_values[name]]]}
         }

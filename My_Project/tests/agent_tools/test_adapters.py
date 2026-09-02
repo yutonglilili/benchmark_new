@@ -24,10 +24,11 @@ for package_name, package_path in {
         package.__path__ = [str(package_path)]
         sys.modules[package_name] = package
 
-from policies.capx_family.tool_adapter import Lift2ToolPoolApi
+import capx.integrations.lift2.control as capx_lift2_control
+from capx.integrations.lift2.control import Lift2ToolPoolApi
 from capx.envs.tasks.base import CodeExecutionEnvBase
 from robolab.agent_tools import AgentToolProfile, ToolContext, create_default_registry
-from robolab.agent_tools.adapters import PythonFunctionAdapter
+from robolab.agent_tools.adapters import PythonFunctionAdapter, render_bound_tool_docs
 
 
 class _Capabilities:
@@ -118,9 +119,7 @@ def test_capx_adapter_fails_when_profile_cannot_preserve_task_pool(monkeypatch):
         frozenset({"lift2.get_env_observation@1"}),
         transport="python_callable",
     )
-    monkeypatch.setattr(
-        "policies.capx_family.tool_adapter.CAPX_LIFT2_PROFILE", restricted
-    )
+    monkeypatch.setattr(capx_lift2_control, "CAPX_LIFT2_PROFILE", restricted)
     with pytest.raises(ValueError, match="does not support"):
         Lift2ToolPoolApi(
             SimpleNamespace(
@@ -137,6 +136,7 @@ def test_capx_docs_are_derived_from_project_specs():
         )
     )
     docs = api.combined_doc()
+    assert docs == render_bound_tool_docs(pool)
     assert "move_hand(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0)" in docs
     assert "Collision-aware motion" in docs
 
@@ -170,9 +170,9 @@ def test_capx_docs_explain_navigation_data_and_success_contracts():
     assert "get_object_pose" in docs
     assert "get_navigation_pose(table[3], apple[3])" in docs
     assert "shaped (N, 3)" in docs
-    assert "success=True means one candidate was" in docs
+    assert "using five candidates" in docs
     assert "requested_goal_reached" in docs
-    assert "Candidate 5 can equal the current pose" in docs
+    assert "Candidate 5 may succeed at the pre-call pose without movement" in docs
     assert "not a world Z coordinate" in docs
     assert "within [0.0, 0.46] meters" in docs
 

@@ -1,5 +1,6 @@
 """Project-owned Lift2 agent tool contracts."""
 
+from .adapters import render_bound_tool_docs
 from .context import EpisodeState, ToolContext
 from .contracts import ToolDefinition, ToolSpec
 from .profiles import (
@@ -34,4 +35,5 @@ __all__ = [
     "validate_profile_support",
     "validate_tool_selection",
     "read_literal_agent_tools",
+    "render_bound_tool_docs",
 ]

@@ -1,0 +1,204 @@
+---
+name: lift2/fix-loop/INSTRUCTIONS
+description: Canonical two-stage ASPIRE Fix Loop on project RoboLab Lift2 tasks.
+upstream_protocol:
+  - .claude/behavior/fix-loop/INSTRUCTIONS.md
+  - .claude/libero/fix-loop/INSTRUCTIONS.md
+---
+
+# Lift2 ASPIRE Fix Loop
+
+This is the source of truth for the Lift2 Fix Loop port. The measured system is:
+
+```text
+working skill library + fixed model/prompts/budgets/protocol
+  -> development-instance Actor repair
+  -> Coordinator evidence review and promotion
+  -> frozen skill/config/API/prompt contract
+  -> fresh per-instance held-out Actor construction and debugging
+```
+
+The original ASPIRE Coordinator/Actor split, evidence-driven repair, skill
+promotion, freeze barrier, and held-out isolation are unchanged. Only the suite,
+robot, task/instance manifest, project Tool API, replay command, and artifact
+paths differ from the upstream BEHAVIOR protocol.
+
+## Inputs
+
+The coordinator must receive, and must not invent:
+
+- one validated `schema_version: 1`, `suite: lift2` manifest;
+- the selected task IDs and their disjoint `development` and `evaluation`
+  instance lists;
+- model/context and fixed per-Actor token, replay, wall-time, and attempt limits;
+- service config, device/GPU, evaluation mode, and a fresh campaign root;
+- explicit approval after the preflight report.
+
+The `validation` partition is reserved for EvoSearch winner selection. Fix Loop
+must not inspect it unless the selected experiment explicitly includes that
+separate protocol.
+
+## Invariants
+
+- Stage 1 can inspect only the selected task's `development` instances.
+- Stage 1 builds transferable skills. Its final policy is not an evaluation
+  policy and must never be copied into a held-out Actor workspace.
+- Only the Coordinator reviews Actor findings and edits
+  `skill-library-working/`. Actors cannot edit the shared library.
+- After Stage 1, freeze the skill library, task config, project Tool API schema,
+  prompts, budgets, model, and protocol. Do not freeze a policy.
+- Stage 2 uses only `evaluation` instances. Every instance gets a fresh,
+  non-resumed coding-agent context, a fresh empty `policy.py`, and the same
+  read-only frozen library.
+- A Stage 2 Actor may debug block by block within its own instance. It cannot
+  read another evaluation instance, update skills, or pass code, transcript,
+  trace details, or lessons to a later Actor.
+- Every simulator execution uses `scripts/lift2/run_frozen_program.py`, which
+  enters ASPIRE's native launch/runner/trial recorder in replay mode and the
+  project `BoundToolPool`. The built-in native baseline loop is not used by
+  Fix Loop Actors.
+- Generated policy code can call only the task-selected project Tool API. It
+  cannot access `env`, `APIS`, RoboLab/Isaac objects, backend globals, task
+  success predicates, or original Franka/R1Pro APIs.
+- Run one Isaac process at a time unless the preflight explicitly proves an
+  isolated multi-process setup. Preserve every success, failure, timeout, and
+  infrastructure error.
+
+## Preflight
+
+Before setup changes, services, Actors, or trials, report and wait for approval:
+
+- vendored ASPIRE baseline and Lift2 additive-delta hashes;
+- manifest path, task selection, and exact partition visibility by phase;
+- host/GPU, `lyt_isaac50` Python, Isaac/RoboLab imports, and service health;
+- model/context and fixed Stage 1/per-instance budgets;
+- expected replay count/runtime and concurrency (`1` by default);
+- fresh campaign root and all working/frozen/output paths;
+- project ToolSpec schema hash expected for both CaP-X and ASPIRE;
+- unresolved validity or infrastructure risks.
+
+Do not start services automatically. The user owns service startup. A failed
+health or schema check stops the campaign before Isaac launch.
+
+## Campaign Layout
+
+Create a new path; never reuse an older campaign:
+
+```text
+<campaign-root>/
+  manifest.yaml
+  protocol-manifest.json
+  campaign-state.md
+  skill-library-working/
+  skill-library-frozen/
+  frozen-manifest.json
+  stage1/<task-id>/instance_<id>/
+    policy.py
+    attempts/attempt_NNN/
+    instance-summary.md
+    findings.md
+  stage2/<task-id>/instance_<id>/
+    policy.py
+    attempts/attempt_NNN/
+    instance-summary.md
+  promotions/<task-id>/instance_<id>/*.json
+  reports/final-report.md
+```
+
+Copy `.claude/lift2/skills/` into `skill-library-working/` at campaign
+initialization. Only the campaign copy may change. Only the coordinator updates
+`campaign-state.md`; resume at the first incomplete row without replacing
+terminal rows.
+
+## Per-Instance Inner Loop
+
+Build `policy.py` in small `# Code block N` sections. Before every replay create
+a new attempt directory and run exactly one allowed instance:
+
+```bash
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py \
+  --task-file <task-file> \
+  --replay-code <instance-dir>/policy.py \
+  --instance-ids <instance-id> \
+  --output-dir <instance-dir>/attempts/attempt_<NNN> \
+  --service-config configs/agent_tools/services_remote_models.yaml \
+  --protocol aspire_fix_loop \
+  --evaluation-mode diagnostic \
+  --headless
+```
+
+Inspect only allowed evidence from that attempt: native summary, Tool trace,
+keyframes/debug artifacts, video, stdout/stderr, structured result, and
+`agent_tool_manifest.json`. Diagnose the failure before modifying the next code
+block. Stop on task completion or fixed budget exhaustion.
+
+## Stage 1: Development And Skill Acquisition
+
+For each selected task and development instance, dispatch an isolated Actor
+with `stage1-skill-acquisition-prompt.md`. The Actor may reuse its reasoning and
+policy only across development instances assigned to the same Stage 1 job when
+the approved manifest/budget says so. It must write `findings.md` containing:
+
+- root causes and eliminated hypotheses;
+- exact code patterns supported by named attempt evidence;
+- instances affected and replay count;
+- public Tool API legality;
+- limits and counterexamples;
+- proposed target skill file, or an explicit `no promotion` decision.
+
+After each Actor returns, the Coordinator reviews the findings and source code.
+Use `record_skill_promotion.py` to record promote/reject decisions and evidence
+hashes. Promotion requires a reusable pattern, public APIs only, and positive
+development evidence. Never promote held-out evidence or instance coordinates.
+
+## Freeze Barrier
+
+After all Stage 1 rows are terminal:
+
+1. Stop the Stage 1 Actor context and simulator.
+2. Verify every development instance has terminal artifacts and every proposed
+   skill has a promotion or rejection record.
+3. Run `freeze_snapshot.py` to copy the working library to the frozen directory
+   and hash the library, task config, Tool API contract, prompts, budgets,
+   manifest, model identity, and protocol files.
+4. Make the frozen library read-only and re-verify the manifest hash.
+5. Record the barrier in `campaign-state.md` before dispatching Stage 2.
+
+Any changed frozen input requires a new campaign. Never repair the frozen
+library in place.
+
+## Stage 2: Held-Out Evaluation
+
+For each evaluation instance in manifest order:
+
+1. Create a fresh instance directory and empty `policy.py`.
+2. Start a new non-resumed context with
+   `stage2-evaluation-instance-prompt.md`.
+3. Expose fixed suite/API docs, frozen skills, frozen hashes, budgets, task
+   instruction, and this instance's private directory only.
+4. Permit block-by-block replay and inspection only within this instance.
+5. End on success or budget exhaustion; preserve all attempts.
+6. Return only task, instance ID, terminal outcome, replay count, and summary
+   path to the Coordinator, then terminate the context.
+
+Until every Stage 2 row is terminal, the Coordinator cannot inspect or relay
+detailed Stage 2 policies, traces, diagnoses, images, or lessons. Aggregate
+detailed results only after the last held-out Actor terminates.
+
+An infrastructure restart may continue the same instance only when artifacts,
+remaining budget, frozen hashes, and context isolation are preserved. It does
+not authorize a replacement result or removal from the denominator.
+
+## Report And Stop Conditions
+
+The final report records provenance, partitions, frozen hashes, promotions,
+all held-out outcomes, success rate over the complete denominator, replay
+counts, invalid/infrastructure failures, and confirmation of fresh policies,
+fresh contexts, project-only Tool APIs, and no physical hardware use.
+
+Stop immediately and record a deviation if a partition boundary is crossed,
+frozen hash changes, a task receives a different ToolSpec schema, multiple
+Isaac processes overlap, required evidence is absent, credentials enter an
+artifact, a generated program reaches backend state, or protocol semantics
+must change.

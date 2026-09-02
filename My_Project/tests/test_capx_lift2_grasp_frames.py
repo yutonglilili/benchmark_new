@@ -20,7 +20,7 @@ if "capx.integrations" not in sys.modules:
     package.__path__ = [str(CAPX_ROOT / "capx" / "integrations")]
     sys.modules["capx.integrations"] = package
 
-from capx.integrations.lift2.frames import (
+from robolab.core.motion.frames import (
     CONTACT_GRASP_GRIPPER_DEPTH,
     CONTACT_GRASP_TO_LIFT2_TCP,
     contact_grasp_camera_to_tcp_world,

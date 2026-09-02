@@ -83,7 +83,7 @@ DEFINITIONS = (
         "lift2.segment_sam3_text_prompt@1",
         segment_sam3_text_prompt,
         summary="Segment image objects from a text prompt.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#segment_sam3_text_prompt",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_text_prompt",
         required_services=("sam3",),
         required_capabilities=("perception",),
     ),
@@ -91,7 +91,7 @@ DEFINITIONS = (
         "lift2.segment_sam3_point_prompt@1",
         segment_sam3_point_prompt,
         summary="Segment the object at one image point.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#segment_sam3_point_prompt",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_point_prompt",
         required_services=("sam3",),
         required_capabilities=("perception",),
     ),
@@ -99,7 +99,7 @@ DEFINITIONS = (
         "lift2.point_prompt_molmo@1",
         point_prompt_molmo,
         summary="Locate one described object in an image with Molmo.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#point_prompt_molmo",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.point_prompt_molmo",
         required_services=("molmo",),
         required_capabilities=("perception",),
     ),
@@ -107,7 +107,7 @@ DEFINITIONS = (
         "lift2.get_sam3_mask@1",
         get_sam3_mask,
         summary="Return the pixel count of the highest-score SAM3 mask.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_sam3_mask",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_sam3_mask",
         required_services=("sam3",),
         required_capabilities=("camera", "perception"),
     ),
@@ -125,7 +125,7 @@ DEFINITIONS = (
             "get_navigation_pose(table[3], apple[3]); never pass the single OBB "
             "center at index 0."
         ),
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_object_pose",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_object_pose",
         required_services=("sam3",),
         required_capabilities=("camera", "perception"),
     ),
@@ -136,7 +136,7 @@ DEFINITIONS = (
             "Return paired pregrasp/grasp candidate lists; select the same index "
             "from both lists before calling grasp_object."
         ),
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#sample_grasp_pose",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
         required_services=("sam3", "contact_graspnet"),
         required_capabilities=("camera", "perception"),
     ),

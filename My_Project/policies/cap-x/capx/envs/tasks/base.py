@@ -336,6 +336,43 @@ class CodeExecutionEnvBase(Env):
         else:
             self.low_level_env.enable_video_capture(enabled, clear=clear)
 
+    def start_streaming_video_capture(
+        self,
+        spool_root,
+        *,
+        retain_turn_frames: bool = False,
+        fps: int = 30,
+    ) -> None:
+        if hasattr(self.low_level_env, "start_streaming_video_capture"):
+            self.low_level_env.start_streaming_video_capture(
+                spool_root,
+                retain_turn_frames=retain_turn_frames,
+                fps=fps,
+            )
+
+    def start_streaming_video_turn(self, turn: int) -> None:
+        if hasattr(self.low_level_env, "start_streaming_video_turn"):
+            self.low_level_env.start_streaming_video_turn(turn)
+
+    def finish_streaming_video_turn(self) -> None:
+        if hasattr(self.low_level_env, "finish_streaming_video_turn"):
+            self.low_level_env.finish_streaming_video_turn()
+
+    def has_streaming_video_capture(self) -> bool:
+        return bool(
+            hasattr(self.low_level_env, "has_streaming_video_capture")
+            and self.low_level_env.has_streaming_video_capture()
+        )
+
+    def finalize_streaming_video_capture(self, output_dir):
+        if not hasattr(self.low_level_env, "finalize_streaming_video_capture"):
+            return None
+        return self.low_level_env.finalize_streaming_video_capture(output_dir)
+
+    def discard_streaming_video_capture(self) -> None:
+        if hasattr(self.low_level_env, "discard_streaming_video_capture"):
+            self.low_level_env.discard_streaming_video_capture()
+
     def get_video_frames(self, *, clear: bool = False) -> list[np.ndarray]:
         return self.low_level_env.get_video_frames(clear=clear)
 

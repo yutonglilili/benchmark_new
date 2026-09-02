@@ -30,10 +30,8 @@ CUROBO_CONFIG_FILES = (
     PROJECT_ROOT / "assets/robots/ARX-lift2/urdf/lift2.urdf",
     PROJECT_ROOT / "configs/agent_tools/lift2_curobo.yaml",
 )
-ALIGNMENT_REFERENCE_NAME = "r1pro-alignment-contract-v1"
-ALIGNMENT_REFERENCE_FILES = (
-    PROJECT_ROOT / "configs/agent_tools/contracts/r1pro_alignment_contract_v1.json",
-    PROJECT_ROOT / "CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md",
+TOOL_CONTRACT_FILE = (
+    PROJECT_ROOT / "configs/agent_tools/contracts/lift2_tool_contract.json"
 )
 LIFT2_TOOL_IMPLEMENTATION_FILES = (
     *(sorted((PROJECT_ROOT / "robolab/agent_tools").glob("*.py"))),
@@ -160,14 +158,16 @@ class Lift2ToolSession:
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "tool_ids": list(selected),
                 "tool_contracts": registry.manifest(selected),
-                "lift2_tool_contract_sha256": registry.schema_hash(selected),
+                "tool_schema_sha256": registry.schema_hash(selected),
                 "lift2_tool_implementation_sha256": _hash_files(
                     LIFT2_TOOL_IMPLEMENTATION_FILES
                 ),
-                "alignment_reference_name": ALIGNMENT_REFERENCE_NAME,
-                "alignment_reference_sha256": _hash_files(
-                    ALIGNMENT_REFERENCE_FILES
+                "tool_contract_path": str(
+                    TOOL_CONTRACT_FILE.relative_to(PROJECT_ROOT)
                 ),
+                "tool_contract_sha256": sha256(
+                    TOOL_CONTRACT_FILE.read_bytes()
+                ).hexdigest(),
                 "service_models": {
                     service_id: {
                         "base_url": handle.base_url,

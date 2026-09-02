@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -12,6 +14,70 @@ if TYPE_CHECKING:
     from ..context import ToolContext
 
 from ..contracts import definition
+
+
+@lru_cache(maxsize=1)
+def _lift2_footprint_model():
+    from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
+
+    return Lift2FootprintModel()
+
+
+def _current_lift2_footprint(ctx: ToolContext):
+    from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
+
+    joints = np.zeros(len(FULL_JOINT_NAMES), dtype=np.float64)
+    navigation = None if ctx is None else getattr(ctx, "navigation", None)
+    get_joints = getattr(navigation, "get_current_joint_positions", None)
+    if get_joints is not None:
+        joints = np.asarray(get_joints(), dtype=np.float64).reshape(
+            len(FULL_JOINT_NAMES)
+        )
+    return _lift2_footprint_model().build(joints)
+
+
+def _nearest_point_cloud_docking_pose(
+    table_polygon: np.ndarray,
+    best_edge_point: np.ndarray,
+    outward: np.ndarray,
+    object_xy: np.ndarray,
+    footprint,
+    *,
+    resolution: float = 0.05,
+    max_search_distance: float = 2.0,
+) -> tuple[np.ndarray, float]:
+    """Find the closest footprint-free pose using only the support point cloud."""
+
+    from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
+
+    padding = footprint.radius + max_search_distance + resolution
+    lower = np.min(table_polygon, axis=0) - padding
+    upper = np.max(table_polygon, axis=0) + padding
+    origin = np.floor(lower / resolution) * resolution
+    size = np.maximum(np.ceil((upper - origin) / resolution).astype(int), 1)
+    grid = OccupancyGrid(
+        resolution=resolution,
+        origin_xy=(float(origin[0]), float(origin[1])),
+        occupied=np.zeros((int(size[1]), int(size[0])), dtype=bool),
+    )
+    grid.rasterize_polygon(
+        [(float(point[0]), float(point[1])) for point in table_polygon]
+    )
+    grid.inflated = grid.occupied.copy()
+
+    steps = int(math.ceil(max_search_distance / resolution))
+    for index in range(steps + 1):
+        base_xy = best_edge_point + outward * (index * resolution)
+        delta_x, delta_y = object_xy - base_xy
+        yaw = float(np.arctan2(delta_y, delta_x))
+        if not footprint.collides(
+            grid, (float(base_xy[0]), float(base_xy[1]), yaw)
+        ):
+            return base_xy, yaw
+    raise ValueError(
+        "No point-cloud-derived Lift2 docking pose is footprint-free within "
+        f"{max_search_distance:.2f}m of the selected support edge"
+    )
 
 
 def _closest_point_on_segment(point: np.ndarray, start: np.ndarray, end: np.ndarray) -> np.ndarray:
@@ -59,7 +125,7 @@ def _save_navigation_pose_debug(
     base_xy: np.ndarray,
     object_xy: np.ndarray,
 ) -> Path | None:
-    """Draw the exact XY geometry used by the R1Pro docking calculation."""
+    """Draw the exact XY geometry used by the project docking calculation."""
 
     path = _navigation_debug_path(ctx)
     if path is None:
@@ -131,8 +197,9 @@ def get_navigation_pose(
     Returns:
         ``(x, y, yaw)`` for the mobile base in world coordinates. The algorithm
         takes the median target-object center, computes the table point cloud's
-        XY convex hull, selects the hull edge nearest the object, offsets 0.3 m
-        outward from that edge, and orients the base toward the object.
+        XY convex hull, selects the hull edge nearest the object, and searches
+        outward for the closest pose whose current Lift2 planar footprint does
+        not overlap the support point-cloud grid.
 
     Notes:
         Pass the segmented point clouds at tuple index 3, not the OBB centers at
@@ -179,9 +246,14 @@ def get_navigation_pose(
     else:
         outward = normal_two
 
-    base_xy = best_edge_point + outward * 0.3
-    delta_x, delta_y = object_xy - base_xy
-    yaw = np.arctan2(delta_y, delta_x)
+    footprint = _current_lift2_footprint(ctx)
+    base_xy, yaw = _nearest_point_cloud_docking_pose(
+        table_polygon,
+        best_edge_point,
+        outward,
+        object_xy,
+        footprint,
+    )
     _save_navigation_pose_debug(
         ctx,
         table_xy,
@@ -192,7 +264,7 @@ def get_navigation_pose(
         base_xy,
         object_xy,
     )
-    return float(base_xy[0]), float(base_xy[1]), yaw
+    return float(base_xy[0]), float(base_xy[1]), float(yaw)
 
 
 def get_robot_position(
@@ -214,17 +286,23 @@ def navigate_to_pose(ctx: ToolContext, pose_2d):
 
     Returns:
         A diagnostic mapping. The tool constructs five candidate goals from the
-        requested pose back toward the current robot pose, tries them in order,
-        and sets ``success=True`` when any one candidate is physically reached.
-        Therefore ``success=True`` does not by itself mean the original
-        ``pose_2d`` was reached. Inspect ``candidate_number``,
-        ``waypoint_xyyaw``, and especially ``requested_goal_reached`` before
-        assuming the robot reached the requested docking pose.
+        requested pose back toward the pre-call robot pose, tries them in order,
+        and sets ``success=True`` when one candidate is reached. Therefore
+        ``success=True`` does not by itself mean the original ``pose_2d`` was
+        reached. Inspect ``candidate_number``, ``selected_candidate_pose``,
+        ``requested_goal_reached``, ``movement_performed``, and
+        ``zero_motion_fallback``.
 
         ``candidate_attempts`` records planning and execution results for every
         attempted candidate. If all five candidates fail, ``success=False``.
-        Candidate 5 can equal the current robot pose, so it may report success
-        with zero navigation progress while ``requested_goal_reached=False``.
+        ``selected_candidate_is_requested_goal`` is true only for candidate 1,
+        and ``next_action_allowed`` is true only when the originally requested
+        goal was reached. A fallback success is not permission to continue
+        manipulation at the requested docking pose.
+        Candidate 5 is the pre-call robot pose. It may report success with
+        ``movement_performed=False``, ``zero_motion_fallback=True``, and
+        ``requested_goal_reached=False``; this explicitly means that no
+        navigation progress was made toward the requested goal.
     """
 
     return ctx.navigation.navigate_to_pose(pose_2d)
@@ -240,16 +318,18 @@ DEFINITIONS = (
             "pass the OBB center at [0]. Example: table=get_object_pose('kitchen "
             "counter'); apple=get_object_pose('apple'); goal="
             "get_navigation_pose(table[3], apple[3]). Returns world-frame "
-            "(x, y, yaw). It uses the median object center, table XY convex hull, "
-            "nearest hull edge, a 0.3 m outward offset, and yaw toward the object."
+            "(x, y, yaw). It uses only those point clouds plus the Lift2 self "
+            "model: median object center, table XY convex hull, nearest hull "
+            "edge, and the closest outward pose whose planar Lift2 footprint "
+            "does not overlap the support grid. It does not read scene USD."
         ),
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_navigation_pose",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
     ),
     definition(
         "lift2.get_robot_position@1",
         get_robot_position,
         summary="Return base world XYZ, XYZW quaternion, and yaw.",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#get_robot_position",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
         required_capabilities=("base_state",),
     ),
     definition(
@@ -257,7 +337,7 @@ DEFINITIONS = (
         find_object_base_rotate,
         summary="Rotate the base until SAM3 detects the requested object.",
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#find_object_base_rotate",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
         required_services=("sam3",),
         required_capabilities=(
             "base_motion",
@@ -269,17 +349,21 @@ DEFINITIONS = (
         "lift2.navigate_to_pose@1",
         navigate_to_pose,
         summary=(
-            "Navigate toward a requested world-frame (x, y, yaw) with "
-            "clearance-aware A*. Tries five candidates from the requested goal "
-            "back toward the current pose. success=True means one candidate was "
-            "physically reached, not necessarily the requested goal. Always "
-            "inspect candidate_number, waypoint_xyyaw, requested_goal_reached, "
-            "and candidate_attempts. Candidate 5 can equal the current pose and "
-            "therefore succeed with zero progress. success=False means all five "
-            "planning/execution attempts failed."
+            "Navigate toward a requested world-frame (x, y, yaw) using five "
+            "candidates from the requested goal back to the pre-call robot pose. "
+            "Each candidate route is checked once before execution by sweeping "
+            "the current Lift2 planar footprint over the USD-derived obstacle "
+            "grid; execution performs no online collision replanning. Always "
+            "inspect candidate_number, selected_candidate_pose, "
+            "requested_goal_reached, movement_performed, zero_motion_fallback, "
+            "and candidate_attempts. Candidate 5 may succeed at the pre-call "
+            "pose without movement. success=True only means that the selected "
+            "candidate was reached; inspect requested_goal_reached, "
+            "selected_candidate_is_requested_goal, and next_action_allowed "
+            "before continuing any manipulation."
         ),
         side_effect="robot_motion",
-        conformance_ref="CAPX_LIFT2_R1PRO_API_ALIGNMENT_REPORT.md#navigate_to_pose",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",
         required_capabilities=(
             "base_motion",
             "base_state",

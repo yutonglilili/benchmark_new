@@ -1,0 +1,106 @@
+schema_version: 1
+recorded_at: "2026-09-01"
+policy: >-
+  Record only. These values are frozen for the current architecture restoration
+  work and must not be changed without a separate benchmark-parameter decision.
+
+parameters:
+  - parameter: MULTITURN_LIMIT
+    upstream_value: 10
+    current_value: 5
+    source_file: capx/envs/trial.py
+    effective_entrypoint: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      The native multi-turn state machine remains reachable, but its maximum
+      number of code blocks is lower than upstream.
+    decision: frozen_for_now
+
+  - parameter: MAX_TRIAL_RETRIES
+    upstream_value: 3
+    current_value: 1
+    source_file: capx/envs/runner.py
+    effective_entrypoint: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      Retry robustness differs; launch, runner, and trial ownership are unchanged.
+    decision: frozen_for_now
+
+  - parameter: web_code_execution_timeout_seconds
+    upstream_value: 180
+    current_value: 120
+    source_file: capx/web/session_manager.py
+    effective_entrypoint: capx.web
+    architecture_impact: >-
+      Interactive Web execution has a shorter per-code-block timeout. The Web
+      and async runner modules are still present.
+    decision: frozen_for_now
+
+  - parameter: lift2_num_workers
+    upstream_value: configurable
+    current_value: 1
+    source_file: policies/capx_family/evaluate_lift2.py
+    effective_entrypoint: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      Upstream parallel worker code remains present, but the formal Lift2
+      launcher does not currently expose it.
+    decision: frozen_for_now
+
+defaults:
+  - parameter: use_parallel_ensemble
+    upstream_value: config_dependent
+    current_value: true_for_agent_runs
+    source_file: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      The formal Lift2 agent path uses native CaP-Agent0 ensemble generation.
+    decision: frozen_for_now
+
+  - parameter: ensemble_mode
+    upstream_value: config_dependent
+    current_value: single_model_by_default_multimodel_selectable
+    source_file: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      Both native single-model and three-model ensemble branches remain selectable.
+    decision: frozen_for_now
+
+  - parameter: use_img_differencing
+    upstream_value: config_dependent
+    current_value: true_in_default_lift2_config
+    source_file: policies/capx_family/lift2_capx.yaml
+    architecture_impact: >-
+      Native image-differencing feedback is enabled by the default agent config.
+    decision: frozen_for_now
+
+  - parameter: use_visual_feedback
+    upstream_value: config_dependent
+    current_value: false_in_default_lift2_config
+    source_file: policies/capx_family/lift2_capx.yaml
+    architecture_impact: >-
+      Native visual feedback remains configurable through an alternate config.
+    decision: frozen_for_now
+
+  - parameter: use_video_differencing
+    upstream_value: config_dependent
+    current_value: false_in_default_lift2_config
+    source_file: policies/capx_family/lift2_capx.yaml
+    architecture_impact: >-
+      Native video differencing remains in trial.py and the Lift2 runtime exposes
+      frame ranges, but the mode is not enabled by default.
+    decision: frozen_for_now
+
+  - parameter: manual_code_mode
+    upstream_value: not_applicable
+    current_value: disables_ensemble_and_all_differencing
+    source_file: policies/capx_family/evaluate_lift2.py
+    architecture_impact: >-
+      Manual/oracle execution is a smoke and replay path, not evidence that the
+      full Agent0 generation path ran.
+    decision: frozen_for_now
+
+behaviors:
+  - parameter: stop_after_environment_success
+    upstream_value: false
+    current_value: true
+    source_file: capx/envs/trial.py
+    architecture_impact: >-
+      A trial exits after task_completed, terminated, or reward == 1 instead of
+      issuing another multi-turn model query on an expired environment.
+    decision: frozen_for_now

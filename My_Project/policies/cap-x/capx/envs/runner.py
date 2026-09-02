@@ -22,6 +22,7 @@ from capx.envs.tasks.base import CodeExecutionEnvBase
 from capx.envs.trial import (
     _annotate_code_blocks,
     _build_log_lines,
+    _finalize_streaming_video,
     _run_single_trial,
     _trial_video_dir,
 )
@@ -350,6 +351,17 @@ def _save_buffered_trial_video(
     if partial_artifacts.get("trial_video_saved"):
         return
     if not config.get("record_video") or not config.get("output_dir"):
+        return
+    if hasattr(env, "has_streaming_video_capture") and env.has_streaming_video_capture():
+        info_step = dict(partial_artifacts.get("info_step") or {})
+        if int(info_step.get("sandbox_rc", 1)) < 0:
+            info_step["sandbox_rc"] = 1
+        info_step.setdefault("sandbox_rc", 1)
+        info_step.setdefault("task_completed", False)
+        reward = float(partial_artifacts.get("reward", 0.0))
+        base_dir = _trial_video_dir(config, trial, info_step, reward)
+        _finalize_streaming_video(env, base_dir)
+        partial_artifacts["trial_video_saved"] = True
         return
     if not hasattr(env, "get_video_frames"):
         return

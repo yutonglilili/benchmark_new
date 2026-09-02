@@ -20,7 +20,11 @@ from robolab.core.motion.frames import (
     quaternion_wxyz_to_xyzw,
     quaternion_xyzw_to_wxyz,
 )
-from robolab.core.motion.lift2_model import FULL_JOINT_NAMES, validate_arm
+from robolab.core.motion.lift2_model import (
+    ARM_JOINT_NAMES,
+    FULL_JOINT_NAMES,
+    validate_arm,
+)
 
 
 def _mask_overlay(
@@ -123,6 +127,7 @@ class Lift2ToolCapabilities:
         self.molmo_point = molmo_point
         self.motion_planner = motion_planner
         self._diagnostic_events: list[dict[str, Any]] = []
+        self._navigation_debug_call_index = 0
 
     def diagnostic_cursor(self) -> int:
         """Return an opaque cursor used by the sidecar tool trace."""
@@ -417,6 +422,104 @@ class Lift2ToolCapabilities:
         return pregrasp_pose, grasp_pose
 
     @staticmethod
+    def _grasp_result_template(object_name: Any, arm: Any) -> dict[str, Any]:
+        """Return the stable public result shape used by ``grasp_object``.
+
+        The grasp tool is called by an agent, so expected execution failures
+        (invalid candidates, unreachable IK, planner/runtime errors, and
+        contact-check failures) must be data, not uncaught Python exceptions.
+        Keep all phase flags present even when failure happens before a phase
+        starts; this makes the result safe to consume without defensive
+        ``try/except`` or key probing.
+        """
+
+        return {
+            "success": False,
+            "object_name": object_name,
+            "arm": arm,
+            "pregrasp_reached": False,
+            "grasp_reached": False,
+            "gripper_closed": False,
+            "contact_at_grasp": False,
+            "contact_after_lift": False,
+            "object_retained": False,
+            "postgrasp_lift_reached": False,
+            "failure_phase": None,
+            "failure_code": None,
+            "error": None,
+            "exception_type": None,
+        }
+
+    @classmethod
+    def _grasp_failure_code(cls, stage: str, error: BaseException) -> str:
+        """Map an internal execution stage to a stable contract code."""
+
+        if stage in {"validate_arm", "input_validation"}:
+            return "INVALID_ARM" if stage == "validate_arm" else "INVALID_GRASP_POSE"
+        if stage in {"pregrasp_ik", "grasp_ik"}:
+            return "IK_FAILED"
+        if stage in {"open_gripper", "close_gripper"}:
+            return "GRIPPER_EXECUTION_FAILED"
+        if stage == "pregrasp_execute":
+            return "PREGRASP_EXECUTION_FAILED"
+        if stage == "grasp_execute":
+            return "GRASP_EXECUTION_FAILED"
+        if stage == "postgrasp_lift":
+            return "POSTGRASP_LIFT_FAILED"
+        if stage == "postgrasp_lift_contact_check":
+            return "CONTACT_CHECK_FAILED"
+        # Preserve a useful distinction for direct callers that trigger an IK
+        # implementation which raises before the stage marker is updated.
+        message = str(error).lower()
+        if "ik" in message:
+            return "IK_FAILED"
+        return "GRASP_EXECUTION_FAILED"
+
+    def grasp_object(
+        self, pregrasp_pose, grasp_pose, object_name: str, arm: int = 0
+    ) -> dict[str, Any]:
+        """Execute a grasp and *always* return the documented result mapping."""
+
+        result = self._grasp_result_template(object_name, arm)
+        self._active_grasp_result = result
+        self._grasp_object_stage = "validate_arm"
+        try:
+            value = self._grasp_object_impl(
+                pregrasp_pose, grasp_pose, object_name, arm
+            )
+            if isinstance(value, dict):
+                # Older success/failure paths predate the error fields.  Fill
+                # them in here so every return has one stable schema.
+                result.update(value)
+                for key, default in self._grasp_result_template(object_name, arm).items():
+                    result.setdefault(key, default)
+                return result
+            # Defensive fallback for a future implementation regression.
+            result["failure_phase"] = "execution"
+            result["failure_code"] = "INVALID_GRASP_RESULT"
+            result["error"] = "grasp implementation returned a non-dict result"
+            result["exception_type"] = "TypeError"
+            return result
+        except Exception as error:
+            stage = str(getattr(self, "_grasp_object_stage", "execution"))
+            result["failure_phase"] = stage
+            result["failure_code"] = self._grasp_failure_code(stage, error)
+            result["error"] = f"{type(error).__name__}: {error}"
+            result["exception_type"] = type(error).__name__
+            self._report(
+                "grasp_failure",
+                arm=arm,
+                object_name=object_name,
+                failure_phase=stage,
+                failure_code=result["failure_code"],
+                error=result["error"],
+            )
+            return result
+        finally:
+            self._active_grasp_result = None
+            self._grasp_object_stage = None
+
+    @staticmethod
     def _pregrasp_from_grasp(
         grasp_position: np.ndarray, grasp_quaternion_xyzw: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray]:
@@ -690,12 +793,35 @@ class Lift2ToolCapabilities:
     ) -> bool:
         """Return one arm to its configured reset joint pose."""
         arm = validate_arm(arm)
-        target = np.asarray(self.get_current_joint_positions(), dtype=np.float64)
+        start = np.asarray(self.get_current_joint_positions(), dtype=np.float64)
         home = np.asarray(self.runtime.get_home_arm_joint_positions(arm), dtype=np.float64)
-        target[4 + 6 * arm : 10 + 6 * arm] = home
-        return self.move_to_joint_positions(
-            target, max_steps=max_steps, settle_steps=settle_steps
+        reached = self.runtime.move_arm_to_joint_positions(
+            arm, home, max_steps=max_steps, settle_steps=settle_steps
         )
+        final = np.asarray(self.get_current_joint_positions(), dtype=np.float64)
+        joint_slice = slice(4 + 6 * arm, 10 + 6 * arm)
+        error = home - final[joint_slice]
+        get_diagnostics = getattr(
+            self.runtime, "get_last_arm_motion_diagnostics", None
+        )
+        execution_diagnostics = (
+            None if get_diagnostics is None else get_diagnostics()
+        )
+        self._report(
+            "home_joint_execution",
+            arm=arm,
+            status="success" if reached else "tolerance_not_reached",
+            start_rad=start[joint_slice].tolist(),
+            target_rad=home.tolist(),
+            final_rad=final[joint_slice].tolist(),
+            error_rad=error.tolist(),
+            max_abs_error_rad=float(np.max(np.abs(error))),
+            max_steps=max_steps,
+            settle_steps=settle_steps,
+            joint_names=list(ARM_JOINT_NAMES[arm]),
+            execution_diagnostics=execution_diagnostics,
+        )
+        return reached
 
     def move_hand(self, target_pose, arm: int = 0) -> bool:
         validate_arm(arm)
@@ -798,10 +924,12 @@ class Lift2ToolCapabilities:
         validate_arm(arm)
         return self.runtime.check_object_in_hand(arm)
 
-    def grasp_object(
+    def _grasp_object_impl(
         self, pregrasp_pose, grasp_pose, object_name: str, arm: int = 0
     ) -> dict[str, Any]:
+        self._grasp_object_stage = "validate_arm"
         validate_arm(arm)
+        self._grasp_object_stage = "input_validation"
         self._report(
             "grasp_start", arm=arm, object_name=object_name,
             pregrasp_world=self._optional_pose_report(pregrasp_pose, order="xyzw"),
@@ -809,54 +937,57 @@ class Lift2ToolCapabilities:
         )
         if pregrasp_pose is None or grasp_pose is None:
             print("Pregrasp or grasp pose not found, grasp failed")
-            return {
-                "success": False,
-                "object_name": object_name,
-                "arm": arm,
-                "pregrasp_reached": False,
-                "grasp_reached": False,
-                "gripper_closed": False,
-                "contact_at_grasp": False,
-                "contact_after_lift": False,
-                "object_retained": False,
-                "postgrasp_lift_reached": False,
-                "failure_phase": "input_validation",
-                "failure_code": "INVALID_GRASP_POSE",
-            }
+            result = self._grasp_result_template(object_name, arm)
+            result["failure_phase"] = "input_validation"
+            result["failure_code"] = "INVALID_GRASP_POSE"
+            return result
         (pregrasp_position, pregrasp_quaternion_xyzw), (
             grasp_position,
             grasp_quaternion_xyzw,
         ) = self._require_single_grasp_pair(
             pregrasp_pose, grasp_pose
         )
+        self._grasp_object_stage = "open_gripper"
         self.open_gripper(arm)
+        self._grasp_object_stage = "pregrasp_ik"
         pregrasp_joints = self.solve_ik(
             pregrasp_position,
             quaternion_xyzw_to_wxyz(pregrasp_quaternion_xyzw),
             arm=arm,
             offset_translation=np.zeros(3),
         )
+        self._grasp_object_stage = "pregrasp_execute"
         reached_pregrasp = self.move_to_joint_positions(
             pregrasp_joints, max_steps=200, settle_steps=5
         )
+        active_result = getattr(self, "_active_grasp_result", None)
+        if isinstance(active_result, dict):
+            active_result["pregrasp_reached"] = bool(reached_pregrasp)
         self._report("grasp_phase", phase_name="pregrasp_execute", arm=arm, reached=bool(reached_pregrasp))
         if reached_pregrasp is False:
             print(f"Warning: Lift2 arm {arm} did not reach the pregrasp joint tolerance")
+        self._grasp_object_stage = "pregrasp_execute"
         self.runtime.settle_robot()
+        self._grasp_object_stage = "grasp_ik"
         grasp_joints = self.solve_ik(
             grasp_position,
             quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
             arm=arm,
             offset_translation=np.zeros(3),
         )
+        self._grasp_object_stage = "grasp_execute"
         reached_grasp = self.move_to_joint_positions(
             grasp_joints, max_steps=200, settle_steps=5
         )
+        if isinstance(active_result, dict):
+            active_result["grasp_reached"] = bool(reached_grasp)
         self._report("grasp_phase", phase_name="grasp_execute", arm=arm, reached=bool(reached_grasp))
         if reached_grasp is False:
             print(f"Warning: Lift2 arm {arm} did not reach the grasp joint tolerance")
+        self._grasp_object_stage = "grasp_execute"
         self.runtime.settle_robot()
         print("closing gripper")
+        self._grasp_object_stage = "close_gripper"
         self.close_gripper(arm)
         close_snapshot = self._gripper_snapshot_report(arm)
         close_state_available = (
@@ -879,10 +1010,18 @@ class Lift2ToolCapabilities:
             contact_snapshot=close_snapshot,
         )
         contact_at_grasp = bool(held_after_close is not None)
+        if isinstance(active_result, dict):
+            active_result["gripper_closed"] = bool(
+                isinstance(close_snapshot, dict)
+                and close_snapshot.get("gripper_closed_command", False)
+            )
+            active_result["contact_at_grasp"] = contact_at_grasp
         print("lifting arm")
+        self._grasp_object_stage = "postgrasp_lift"
         lift_arm_reached = self._postgrasp_lift(arm)
         # Re-read the sensor after lifting instead of inferring retention from
         # the contact state captured while closing the gripper.
+        self._grasp_object_stage = "postgrasp_lift_contact_check"
         try:
             contact_after_lift = bool(self.runtime.check_object_in_hand(arm))
         except Exception:
@@ -897,6 +1036,10 @@ class Lift2ToolCapabilities:
             if lift_state_available
             else None
         )
+        if isinstance(active_result, dict):
+            active_result["postgrasp_lift_reached"] = bool(lift_arm_reached)
+            active_result["contact_after_lift"] = contact_after_lift
+            active_result["object_retained"] = contact_after_lift
         self._report(
             "grasp_phase",
             phase_name="postgrasp_lift",
@@ -910,6 +1053,7 @@ class Lift2ToolCapabilities:
         )
         if not lift_arm_reached:
             print(f"Warning: Lift2 arm {arm} could not execute the postgrasp lift")
+        self._grasp_object_stage = "postgrasp_lift"
         self.runtime.settle_robot()
         if not lift_arm_reached:
             failure_phase = "postgrasp_lift"
@@ -951,6 +1095,8 @@ class Lift2ToolCapabilities:
             "postgrasp_lift_reached": bool(lift_arm_reached),
             "failure_phase": failure_phase,
             "failure_code": failure_code,
+            "error": None,
+            "exception_type": None,
         }
 
     def get_robot_position(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -964,27 +1110,33 @@ class Lift2ToolCapabilities:
     def navigate_to_pose(self, pose_2d):
         """Capture debug head video around the complete five-candidate tool."""
 
+        call_number = int(getattr(self, "_navigation_debug_call_index", 0)) + 1
+        self._navigation_debug_call_index = call_number
         capture_token = None
         video_result = None
         if bool(getattr(self.runtime, "debug_enabled", False)):
             capture_token = self.runtime.start_head_camera_video_capture()
+        result = None
         try:
-            result = self._navigate_to_pose_candidates(pose_2d)
+            result = self._navigate_to_pose_candidates(
+                pose_2d,
+                debug_call_number=call_number,
+            )
         finally:
             if capture_token is not None:
                 video_path = (
                     Path(self.runtime.output_dir)
                     / "navigation_debug"
-                    / "navigate_to_pose_head_camera.mp4"
+                    / f"navigate_to_pose_call_{call_number:03d}_head_camera.mp4"
                 )
                 video_result = self.runtime.finish_head_camera_video_capture(
                     capture_token, video_path
                 )
-        if video_result is not None:
+        if video_result is not None and isinstance(result, dict):
             result["debug_head_camera_video"] = video_result
         return result
 
-    def _navigate_to_pose_candidates(self, pose_2d):
+    def _navigate_to_pose_candidates(self, pose_2d, *, debug_call_number: int = 1):
         """Run five candidates with independent A* and report the first reached.
 
         ``success`` describes whether any candidate waypoint was reached.  It
@@ -1001,6 +1153,15 @@ class Lift2ToolCapabilities:
         num_waypoints = 5
         waypoints = np.linspace(goal, robot_pose, num_waypoints)
         candidate_attempts = []
+        get_joint_positions = getattr(self.runtime, "get_joint_positions", None)
+        try:
+            footprint_joint_positions = (
+                None
+                if get_joint_positions is None
+                else np.asarray(get_joint_positions(), dtype=np.float64).reshape(20)
+            )
+        except (AttributeError, NotImplementedError):
+            footprint_joint_positions = None
         final_xy_tolerance = 0.08
         final_yaw_tolerance = float(np.deg2rad(8.0))
         self._report(
@@ -1010,11 +1171,19 @@ class Lift2ToolCapabilities:
             capx_candidate_count=num_waypoints,
         )
         for candidate_index, waypoint in enumerate(waypoints):
+            movement_number = 1 + sum(
+                bool(attempt.get("executed", False))
+                and int(attempt.get("execution_steps", 0)) > 0
+                for attempt in candidate_attempts
+            )
             candidate_result = self.runtime.navigate_to_pose(
                 waypoint,
                 candidate_index=candidate_index,
                 requested_goal_pose=goal,
                 candidate_waypoints=waypoints,
+                footprint_joint_positions=footprint_joint_positions,
+                debug_call_number=debug_call_number,
+                debug_movement_number=movement_number,
             )
             if not isinstance(candidate_result, dict):
                 raise RuntimeError(
@@ -1022,6 +1191,13 @@ class Lift2ToolCapabilities:
                     f"result: {candidate_result!r}"
                 )
             candidate_attempts.append(candidate_result)
+            # A candidate that started physical motion but did not reach its
+            # waypoint is not a planning fallback: continuing with candidate 5
+            # would command an unintended return to the pre-call pose.
+            if bool(candidate_result.get("executed", False)) and int(
+                candidate_result.get("execution_steps", 0)
+            ) > 0 and not bool(candidate_result.get("reached", False)):
+                break
             position, _, yaw = self.get_robot_position()
             requested_position_error = float(
                 np.linalg.norm(np.asarray(position[:2]) - goal[:2])
@@ -1068,12 +1244,60 @@ class Lift2ToolCapabilities:
             )
             if candidate_goal_reached:
                 print("Reached waypoint", waypoint)
+                final_pose = [
+                    float(position[0]),
+                    float(position[1]),
+                    float(yaw),
+                ]
+                navigation_progress_m = float(
+                    np.linalg.norm(np.asarray(final_pose[:2]) - goal[:2])
+                )
+                displacement_from_start_m = float(
+                    np.linalg.norm(
+                        np.asarray(final_pose[:2])
+                        - np.asarray(robot_pose[:2], dtype=np.float64)
+                    )
+                )
+                movement_performed = any(
+                    bool(attempt.get("executed", False))
+                    and int(attempt.get("execution_steps", 0)) > 0
+                    for attempt in candidate_attempts
+                )
+                zero_motion_fallback = bool(
+                    candidate_index == num_waypoints - 1
+                    and not movement_performed
+                )
+                if requested_goal_reached:
+                    message = (
+                        "Reached the originally requested navigation goal using "
+                        f"candidate {candidate_index + 1} of {num_waypoints}."
+                    )
+                elif zero_motion_fallback:
+                    message = (
+                        f"Selected fallback candidate {candidate_index + 1} of "
+                        f"{num_waypoints}, the pre-navigation start pose. No "
+                        "navigation movement was performed and the originally "
+                        "requested goal was not reached. Do not proceed as if "
+                        "the requested docking pose was reached; inspect "
+                        "requested_goal_reached before manipulation."
+                    )
+                else:
+                    message = (
+                        f"Reached fallback navigation candidate "
+                        f"{candidate_index + 1} of {num_waypoints}; the originally "
+                        "requested goal was not reached. Do not proceed with "
+                        "actions that assume the requested goal was reached."
+                    )
                 result = {
                     "success": True,
                     "candidate_goal_reached": True,
                     "candidate_index": candidate_index,
                     "candidate_number": candidate_index + 1,
+                    "candidate_count": num_waypoints,
                     "candidate_goal_pose": np.asarray(
+                        waypoint, dtype=np.float64
+                    ).tolist(),
+                    "selected_candidate_pose": np.asarray(
                         waypoint, dtype=np.float64
                     ).tolist(),
                     "requested_goal_pose": goal.tolist(),
@@ -1081,41 +1305,117 @@ class Lift2ToolCapabilities:
                     "waypoint_number": candidate_index + 1,
                     "waypoint_xyyaw": np.asarray(waypoint, dtype=np.float64).tolist(),
                     "requested_goal_reached": requested_goal_reached,
-                    "final_pose": [
-                        float(position[0]),
-                        float(position[1]),
-                        float(yaw),
-                    ],
+                    "selected_candidate_is_requested_goal": bool(candidate_index == 0),
+                    "next_action_allowed": bool(requested_goal_reached),
+                    "movement_performed": movement_performed,
+                    "zero_motion_fallback": zero_motion_fallback,
+                    "navigation_progress_m": displacement_from_start_m,
+                    "distance_from_requested_goal_m": navigation_progress_m,
+                    "final_pose": final_pose,
                     "distance_to_candidate_goal": candidate_position_error,
                     "candidate_yaw_error": candidate_yaw_error,
                     "candidate_attempts": candidate_attempts,
+                    "message": message,
+                    "failure_code": None,
                     "failure_reason": None,
+                    "navigation_debug_call_number": debug_call_number,
                 }
-                self._save_navigation_summary(goal, waypoints, result)
+                artifacts = self._save_navigation_summary(
+                    goal,
+                    waypoints,
+                    result,
+                    debug_call_number=debug_call_number,
+                )
+                if artifacts:
+                    result["navigation_debug_artifacts"] = artifacts
                 return result
+        final_position, _, final_yaw = self.get_robot_position()
+        final_pose = [
+            float(final_position[0]),
+            float(final_position[1]),
+            float(final_yaw),
+        ]
+        displacement_from_start_m = float(
+            np.linalg.norm(
+                np.asarray(final_pose[:2])
+                - np.asarray(robot_pose[:2], dtype=np.float64)
+            )
+        )
+        distance_from_requested_goal_m = float(
+            np.linalg.norm(np.asarray(final_pose[:2]) - goal[:2])
+        )
         result = {
             "success": False,
             "candidate_goal_reached": False,
             "candidate_index": None,
             "candidate_number": None,
+            "candidate_count": num_waypoints,
             "candidate_goal_pose": None,
+            "selected_candidate_pose": None,
             "requested_goal_pose": goal.tolist(),
             "waypoint_index": None,
             "waypoint_number": None,
             "waypoint_xyyaw": None,
             "requested_goal_reached": False,
+            "selected_candidate_is_requested_goal": False,
+            "next_action_allowed": False,
+            "movement_performed": any(
+                bool(attempt.get("executed", False))
+                and int(attempt.get("execution_steps", 0)) > 0
+                for attempt in candidate_attempts
+            ),
+            "zero_motion_fallback": False,
+            "navigation_progress_m": displacement_from_start_m,
+            "distance_from_requested_goal_m": distance_from_requested_goal_m,
+            "final_pose": final_pose,
             "candidate_attempts": candidate_attempts,
+            "failure_code": "ALL_CANDIDATES_UNREACHABLE",
             "failure_reason": "all_candidates_failed",
+            "message": "None of the five navigation candidates could be reached.",
+            "navigation_debug_call_number": debug_call_number,
         }
-        self._save_navigation_summary(goal, waypoints, result)
+        artifacts = self._save_navigation_summary(
+            goal,
+            waypoints,
+            result,
+            debug_call_number=debug_call_number,
+        )
+        if artifacts:
+            result["navigation_debug_artifacts"] = artifacts
         return result
 
-    def _save_navigation_summary(self, requested_goal, candidates, result) -> None:
+    def _save_navigation_summary(
+        self,
+        requested_goal,
+        candidates,
+        result,
+        *,
+        debug_call_number: int,
+    ) -> dict[str, str]:
         if not bool(getattr(self.runtime, "debug_enabled", False)):
-            return
+            return {}
         output_dir = Path(self.runtime.output_dir) / "navigation_debug"
         output_dir.mkdir(parents=True, exist_ok=True)
+        stem = f"navigate_to_pose_call_{debug_call_number:03d}"
+        overview_path = output_dir / f"{stem}_overview.png"
+        overview_writer = getattr(self.runtime, "save_navigation_call_overview", None)
+        overview = None
+        if overview_writer is not None:
+            overview = overview_writer(
+                overview_path,
+                requested_goal_pose=requested_goal,
+                candidate_waypoints=candidates,
+                candidate_attempts=result.get("candidate_attempts", ()),
+                final_pose=result.get("final_pose"),
+                debug_call_number=debug_call_number,
+            )
+        artifacts = {
+            "summary_json": str(output_dir / f"{stem}_summary.json"),
+        }
+        if overview is not None:
+            artifacts["overview_image"] = str(overview)
         payload = {
+            "navigation_debug_call_number": debug_call_number,
             "requested_goal_pose": np.asarray(
                 requested_goal, dtype=np.float64
             ).tolist(),
@@ -1123,16 +1423,21 @@ class Lift2ToolCapabilities:
                 candidates, dtype=np.float64
             ).tolist(),
             **result,
+            "navigation_debug_artifacts": artifacts,
         }
-        (output_dir / "navigation_summary.json").write_text(
+        Path(artifacts["summary_json"]).write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
+        return artifacts
 
     def find_object_base_rotate(self, object_name: str) -> bool:
         """Check the current view, then rotate the base between SAM3 scans."""
-        delta_yaw = 0.5
-        num_steps = int(2.0 * np.pi // delta_yaw)
+        # Keep the production Tool deterministic and free of benchmark-only
+        # environment-variable overrides.  The tuned values are local to this
+        # Tool and do not affect navigation or any other motion primitive.
+        delta_yaw = 0.9
+        num_steps = int(np.ceil(2.0 * np.pi / delta_yaw))
         for index in range(num_steps):
             if index:
                 position, _, yaw = self.get_robot_position()
@@ -1140,7 +1445,11 @@ class Lift2ToolCapabilities:
                 new_pose = start_pose.copy()
                 new_pose[2] += delta_yaw
                 rotated = self.runtime.execute_base_pose_trajectory(
-                    np.vstack((start_pose, new_pose))
+                    np.vstack((start_pose, new_pose)),
+                    rotation_angular_speed=2.0,
+                    tracking_max_steps=20,
+                    position_tolerance=0.03,
+                    yaw_tolerance=float(np.deg2rad(8.0)),
                 )
                 self._report(
                     "base_rotation_search_step",
@@ -1184,13 +1493,11 @@ class Lift2ToolCapabilities:
             for character in str(name)
         ).strip("._") or "observation"
         output_dir = Path(self.runtime.output_dir) / "observations"
-        self._report(
-            "observation_artifact",
-            artifacts=[
-                str(output_dir / f"{safe_name}_rgb.png"),
-                str(output_dir / f"{safe_name}_external_rgb.png"),
-            ],
-        )
+        artifacts = [str(output_dir / f"{safe_name}_rgb.png")]
+        external_path = output_dir / f"{safe_name}_external_rgb.png"
+        if external_path.is_file():
+            artifacts.append(str(external_path))
+        self._report("observation_artifact", artifacts=artifacts)
 
     def write_video(self, name: str) -> None:
         frames = self.runtime.get_video_frames(clear=False)
@@ -1199,10 +1506,11 @@ class Lift2ToolCapabilities:
             "ego": f"{name}_ego",
             "left_wrist": f"{name}_left_wrist",
             "right_wrist": f"{name}_right_wrist",
+            "external_ego": f"{name}_external_ego",
         }
         artifacts = []
         for key, suffix in suffixes.items():
-            if not frames[key]:
+            if key not in frames or not frames[key]:
                 continue
             path = Path(self.runtime.output_dir) / f"video_{suffix}.mp4"
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -122,6 +122,156 @@ def compute_waypoint_command(
     )
 
 
+def compute_pose_waypoint_command(
+    current_xy: tuple[float, float],
+    current_yaw: float,
+    waypoints_xyyaw: list[tuple[float, float, float]],
+    state: WaypointFollowerState,
+    config: WaypointFollowerConfig,
+    *,
+    arrive_hold_steps: int = 5,
+) -> WaypointCommand:
+    """Follow a prevalidated planar-pose route without changing its geometry."""
+
+    if state.done:
+        return WaypointCommand(
+            (0.0, 0.0, 0.0), state.waypoint_index, 0.0, 0.0, True
+        )
+    if not waypoints_xyyaw:
+        state.done = True
+        state.velocity_w = (0.0, 0.0)
+        state.angular_velocity = 0.0
+        return WaypointCommand(
+            (0.0, 0.0, 0.0), state.waypoint_index, 0.0, None, True
+        )
+
+    current_xy = (float(current_xy[0]), float(current_xy[1]))
+    current_yaw = float(current_yaw)
+    while state.waypoint_index < len(waypoints_xyyaw) - 1:
+        waypoint = waypoints_xyyaw[state.waypoint_index]
+        if (
+            _distance(current_xy, waypoint[:2]) > config.waypoint_tolerance
+            or abs(_angle_error(waypoint[2], current_yaw))
+            > config.final_yaw_tolerance
+        ):
+            break
+        state.waypoint_index += 1
+
+    waypoint = waypoints_xyyaw[
+        min(state.waypoint_index, len(waypoints_xyyaw) - 1)
+    ]
+    goal = waypoints_xyyaw[-1]
+    distance_to_waypoint = _distance(current_xy, waypoint[:2])
+    distance_to_goal = _distance(current_xy, goal[:2])
+    yaw_error = _angle_error(waypoint[2], current_yaw)
+    at_final = state.waypoint_index == len(waypoints_xyyaw) - 1
+    position_tolerance = (
+        config.final_xy_tolerance if at_final else config.waypoint_tolerance
+    )
+
+    if distance_to_waypoint <= position_tolerance:
+        if abs(yaw_error) <= config.final_yaw_tolerance:
+            if at_final:
+                state.hold_count += 1
+                command = _limit_command(
+                    state, config, (0.0, 0.0), 0.0, current_yaw
+                )
+                if state.hold_count >= arrive_hold_steps and _is_stopped(state):
+                    state.done = True
+                    return WaypointCommand(
+                        (0.0, 0.0, 0.0),
+                        state.waypoint_index,
+                        distance_to_goal,
+                        yaw_error,
+                        True,
+                    )
+                return WaypointCommand(
+                    command,
+                    state.waypoint_index,
+                    distance_to_goal,
+                    yaw_error,
+                    False,
+                )
+            state.waypoint_index += 1
+            return compute_pose_waypoint_command(
+                current_xy,
+                current_yaw,
+                waypoints_xyyaw,
+                state,
+                config,
+                arrive_hold_steps=arrive_hold_steps,
+            )
+        state.hold_count = 0
+        command = _limit_command(
+            state,
+            config,
+            (0.0, 0.0),
+            _clamp(
+                config.angular_gain * yaw_error,
+                -config.angular_speed,
+                config.angular_speed,
+            ),
+            current_yaw,
+        )
+        return WaypointCommand(
+            command,
+            state.waypoint_index,
+            distance_to_goal,
+            yaw_error,
+            False,
+        )
+
+    state.hold_count = 0
+    # The SE(2) planner validates rotations and translations as separate
+    # transitions.  Complete the planned rotation before translating so the
+    # executed motion stays within the precomputed footprint sweep.
+    if abs(yaw_error) > config.final_yaw_tolerance:
+        command = _limit_command(
+            state,
+            config,
+            (0.0, 0.0),
+            _clamp(
+                config.angular_gain * yaw_error,
+                -config.angular_speed,
+                config.angular_speed,
+            ),
+            current_yaw,
+        )
+        return WaypointCommand(
+            command,
+            state.waypoint_index,
+            distance_to_goal,
+            yaw_error,
+            False,
+        )
+
+    dx_w = float(waypoint[0]) - current_xy[0]
+    dy_w = float(waypoint[1]) - current_xy[1]
+    speed = min(config.linear_speed, config.linear_gain * distance_to_waypoint)
+    velocity_w = (
+        dx_w / distance_to_waypoint * speed,
+        dy_w / distance_to_waypoint * speed,
+    )
+    command = _limit_command(
+        state,
+        config,
+        velocity_w,
+        _clamp(
+            config.angular_gain * yaw_error,
+            -config.angular_speed,
+            config.angular_speed,
+        ),
+        current_yaw,
+    )
+    return WaypointCommand(
+        command,
+        state.waypoint_index,
+        distance_to_goal,
+        yaw_error,
+        False,
+    )
+
+
 def estimate_navigation_steps(
     *,
     path_length: float,

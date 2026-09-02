@@ -28,8 +28,8 @@ for package_name, package_path in {
         package.__path__ = [str(package_path)]
         sys.modules[package_name] = package
 
-from capx.integrations.lift2.kinematics import FULL_JOINT_NAMES
-from policies.capx_family.bridge import RoboLabLift2Env
+from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
+from robolab.core.runtime import IsaacLift2Runtime as RoboLabLift2Env
 from robolab.agent_tools import create_default_registry
 from robolab.core.capabilities import Lift2ToolCapabilities
 from robolab.core.motion.frames import LIFT2_TCP_APPROACH_AXIS
@@ -137,7 +137,7 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
     np.testing.assert_allclose(pregrasps[1][1], grasps[1][1])
 
 
-def test_sample_grasp_pose_uses_r1pro_simple_fallback_and_score_failure():
+def test_sample_grasp_pose_uses_project_fallback_and_score_failure():
     camera = {
         "images": {
             "rgb": np.zeros((4, 4, 3), dtype=np.uint8),
@@ -167,7 +167,7 @@ def test_sample_grasp_pose_uses_r1pro_simple_fallback_and_score_failure():
     assert api.sample_grasp_pose("apple") == (None, None)
 
 
-def test_contact_graspnet_call_uses_r1pro_default_sampling_parameters():
+def test_contact_graspnet_call_uses_project_sampling_parameters():
     api = _api_without_service_clients(SimpleNamespace())
     calls = []
 
@@ -211,7 +211,7 @@ def test_api_groups_only_expose_their_task_selected_capabilities():
     }
 
 
-def test_get_sam3_mask_returns_r1pro_compatible_pixel_count():
+def test_get_sam3_mask_returns_project_contract_pixel_count():
     rgb = np.zeros((3, 4, 3), dtype=np.uint8)
     env = SimpleNamespace(
         get_camera_observation=lambda name: {"images": {"rgb": rgb}}
@@ -229,7 +229,7 @@ def test_get_sam3_mask_returns_r1pro_compatible_pixel_count():
     assert np.isscalar(result)
 
 
-def test_get_sam3_mask_matches_r1pro_no_detection_failure():
+def test_get_sam3_mask_raises_on_missing_detection():
     env = SimpleNamespace(
         get_camera_observation=lambda name: {
             "images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}
@@ -241,7 +241,7 @@ def test_get_sam3_mask_matches_r1pro_no_detection_failure():
         api.get_sam3_mask("missing")
 
 
-def test_navigation_pose_uses_r1pro_table_and_object_point_cloud_contract():
+def test_navigation_pose_uses_project_point_cloud_contract():
     from robolab.agent_tools.tools.navigation import get_navigation_pose
     table_points = np.array(
         [
@@ -514,7 +514,7 @@ def test_bridge_missing_named_camera_fails_instead_of_using_another_camera():
         bridge._camera("right_wrist_camera")
 
 
-def test_get_env_observation_keeps_r1pro_rgb_depth_tool_semantics():
+def test_get_env_observation_keeps_project_rgb_depth_tool_semantics():
     camera = {
         "images": {
             "rgb": np.zeros((3, 4, 3), dtype=np.uint8),
@@ -534,7 +534,7 @@ def test_get_env_observation_keeps_r1pro_rgb_depth_tool_semantics():
     assert depth.shape == (3, 4)
 
 
-def test_get_env_observation_clamps_infinity_like_r1pro():
+def test_get_env_observation_clamps_positive_infinity():
     depth = np.array([[[1.0], [np.inf]], [[2.5], [np.nan]]], dtype=np.float32)
     camera = {
         "images": {
@@ -554,7 +554,7 @@ def test_get_env_observation_clamps_infinity_like_r1pro():
     assert np.isnan(result[1, 1])
 
 
-def test_get_object_pose_matches_r1pro_threshold_and_obb_contract():
+def test_get_object_pose_matches_project_threshold_and_obb_contract():
     camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
     api = _api_without_service_clients(
         SimpleNamespace(get_camera_observation=lambda name: camera)
@@ -618,7 +618,7 @@ def test_complete_joint_state_has_stable_20d_order_and_joint4_index_3():
     np.testing.assert_array_equal(result, np.arange(20, dtype=np.float64))
 
 
-def test_public_pose_apis_match_r1pro_xyzw_while_solve_ik_stays_wxyz():
+def test_public_pose_apis_use_xyzw_while_solve_ik_uses_wxyz():
     wxyz = np.array([0.5, 0.5, -0.5, 0.5])
     forwarded = {}
     env = SimpleNamespace(
@@ -653,7 +653,7 @@ def test_public_pose_apis_match_r1pro_xyzw_while_solve_ik_stays_wxyz():
     assert target.shape == (20,)
 
 
-def test_move_hand_accepts_r1pro_xyzw_and_delegates_only_to_curobo():
+def test_move_hand_accepts_xyzw_and_delegates_only_to_curobo():
     env = SimpleNamespace()
     api = _api_without_service_clients(env)
     calls = {}
@@ -756,8 +756,11 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     assert invalid_result["failure_code"] == "INVALID_GRASP_POSE"
     assert events == []
 
-    with pytest.raises(ValueError, match="one valid pregrasp_pose"):
-        api.grasp_object([pregrasp], [grasp], "apple", arm=0)
+    invalid_pair = api.grasp_object([pregrasp], [grasp], "apple", arm=0)
+    assert invalid_pair["success"] is False
+    assert invalid_pair["failure_phase"] == "input_validation"
+    assert invalid_pair["failure_code"] == "INVALID_GRASP_POSE"
+    assert invalid_pair["exception_type"] == "ValueError"
 
     result = api.grasp_object(pregrasp, grasp, "apple", arm=0)
 
@@ -781,7 +784,7 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     ]
 
 
-def test_save_current_observation_writes_ego_and_external_like_r1pro(
+def test_save_current_observation_writes_project_rgb_artifacts(
     tmp_path, monkeypatch
 ):
     monkeypatch.setenv("LYT_OUTPUT_DIR", str(tmp_path))
@@ -802,17 +805,45 @@ def test_save_current_observation_writes_ego_and_external_like_r1pro(
     assert (output_dir / "before_grasp_external_rgb.png").is_file()
 
 
-def test_four_camera_video_mapping_and_r1pro_write_suffixes(tmp_path, monkeypatch):
+def test_save_current_observation_and_render_work_without_external_camera(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("LYT_OUTPUT_DIR", str(tmp_path))
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._primary_camera_name = "head_camera"
+    bridge.evaluation_mode = "fast"
+    head = np.full((3, 4, 3), 10, dtype=np.uint8)
+    requested = []
+
+    def camera_observation(name):
+        requested.append(name)
+        if name != "head_camera":
+            raise RuntimeError(f"camera {name} is not enabled")
+        return {"images": {"rgb": head}}
+
+    bridge._camera_observation = camera_observation
+
+    assert bridge.save_current_observation("fast mode") is None
+    assert bridge.render() is head
+    output_dir = tmp_path / "observations"
+    assert (output_dir / "fast_mode_rgb.png").is_file()
+    assert not (output_dir / "fast_mode_external_rgb.png").exists()
+    assert requested == ["head_camera", "head_camera"]
+
+
+def test_full_camera_video_mapping_and_project_write_suffixes(tmp_path, monkeypatch):
     bridge = object.__new__(RoboLabLift2Env)
     bridge._video_frame_buffers = {
         "rgb": [],
         "ego": [],
         "left_wrist": [],
         "right_wrist": [],
+        "external_ego": [],
     }
     bridge._frame_buffer = bridge._video_frame_buffers["rgb"]
     camera_values = {
         "over_shoulder_left_camera": 1,
+        "egocentric_mirrored_camera": 5,
         "head_camera": 2,
         "left_wrist_camera": 3,
         "right_wrist_camera": 4,
@@ -826,11 +857,18 @@ def test_four_camera_video_mapping_and_r1pro_write_suffixes(tmp_path, monkeypatc
 
     frames = bridge.get_video_frames_by_camera()
 
-    assert set(frames) == {"rgb", "ego", "left_wrist", "right_wrist"}
+    assert set(frames) == {
+        "rgb",
+        "external_ego",
+        "ego",
+        "left_wrist",
+        "right_wrist",
+    }
     assert int(frames["rgb"][0][0, 0, 0]) == 1
     assert int(frames["ego"][0][0, 0, 0]) == 2
     assert int(frames["left_wrist"][0][0, 0, 0]) == 3
     assert int(frames["right_wrist"][0][0, 0, 0]) == 4
+    assert int(frames["external_ego"][0][0, 0, 0]) == 5
 
     env = SimpleNamespace(
         output_dir=tmp_path,
@@ -864,10 +902,11 @@ def test_four_camera_video_mapping_and_r1pro_write_suffixes(tmp_path, monkeypatc
         (2, tmp_path / "video_attempt_ego.mp4"),
         (3, tmp_path / "video_attempt_left_wrist.mp4"),
         (4, tmp_path / "video_attempt_right_wrist.mp4"),
+        (5, tmp_path / "video_attempt_external_ego.mp4"),
     ]
 
 
-def test_public_signatures_remove_old_lift2_extensions_and_match_r1pro_defaults():
+def test_public_signatures_match_project_contract_defaults():
     assert tuple(inspect.signature(Lift2ControlApi.sample_grasp_pose).parameters) == (
         "self",
         "object_name",
@@ -965,19 +1004,21 @@ def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
 
     assert api.open_gripper(1) is None
     assert api.close_gripper(0) is None
-    assert api.lift_arm(1) is None
+    assert api.lift_arm(1) is True
 
     assert gripper_calls == [(1, 1.0, 100), (0, 0.0, 100)]
     assert lift_calls == [1]
 
 
-def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
+def test_find_object_base_rotate_uses_project_threshold_and_increment():
     camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
     state = {"yaw": 0.2, "detections": 0}
     trajectories = []
+    trajectory_options = []
 
-    def execute_trajectory(trajectory):
+    def execute_trajectory(trajectory, **kwargs):
         trajectories.append(np.asarray(trajectory))
+        trajectory_options.append(kwargs)
         state["yaw"] = trajectory[-1][2]
         return True
 
@@ -1002,10 +1043,18 @@ def test_find_object_base_rotate_uses_r1pro_score_threshold_and_increment():
 
     assert api.find_object_base_rotate("apple")
     assert len(trajectories) == 1
-    assert np.allclose(trajectories[0], [[1.0, 2.0, 0.2], [1.0, 2.0, 0.7]])
+    assert np.allclose(trajectories[0], [[1.0, 2.0, 0.2], [1.0, 2.0, 1.1]])
+    assert trajectory_options == [
+        {
+            "rotation_angular_speed": 2.0,
+            "tracking_max_steps": 20,
+            "position_tolerance": 0.03,
+            "yaw_tolerance": np.deg2rad(8.0),
+        }
+    ]
 
 
-def test_navigate_to_pose_uses_r1pro_five_waypoint_fallback():
+def test_navigate_to_pose_uses_project_five_waypoint_fallback():
     goals = []
     state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
 
@@ -1079,9 +1128,131 @@ def test_navigation_fallback_true_does_not_report_original_goal_reached():
     assert event["requested_goal_reached"] is False
 
 
+def test_navigation_numbers_only_real_internal_movements():
+    state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+    calls = []
+
+    def navigate(candidate, **kwargs):
+        calls.append(kwargs)
+        index = kwargs["candidate_index"]
+        reached = index == 2
+        if reached:
+            state[:] = np.asarray(candidate, dtype=np.float64)
+        return {
+            "planned": index != 1,
+                # Planning failures may advance to later candidates; a
+                # partially executed failure must abort rather than trigger a
+                # physical return to candidate 5.
+                "executed": index == 2,
+                "execution_steps": 20 if index == 2 else 0,
+            "reached": reached,
+            "failure_reason": None if reached else "no_path",
+            "candidate_index": index,
+        }
+
+    api = _api_without_service_clients(SimpleNamespace(navigate_to_pose=navigate))
+    api.get_robot_position = lambda: (
+        np.array([state[0], state[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(state[2]),
+    )
+
+    result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+
+    assert result["success"]
+    assert [call["debug_call_number"] for call in calls] == [1, 1, 1]
+    assert [call["debug_movement_number"] for call in calls] == [1, 1, 1]
+
+
+def test_navigation_candidate_five_reports_explicit_zero_motion_fallback():
+    start = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+    calls = []
+    frozen_joints = np.linspace(-0.2, 0.2, len(FULL_JOINT_NAMES))
+
+    def navigate(candidate, **kwargs):
+        calls.append((np.asarray(candidate, dtype=np.float64), kwargs))
+        is_fifth = kwargs["candidate_index"] == 4
+        return {
+            "planned": is_fifth,
+            "executed": False,
+            "reached": is_fifth,
+            "execution_steps": 0,
+            "failure_reason": None if is_fifth else "no_path",
+            "candidate_index": kwargs["candidate_index"],
+        }
+
+    backend = SimpleNamespace(
+        navigate_to_pose=navigate,
+        get_joint_positions=lambda: frozen_joints.copy(),
+    )
+    api = _api_without_service_clients(backend)
+    api.get_robot_position = lambda: (
+        np.array([start[0], start[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(start[2]),
+    )
+
+    result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+
+    assert result["success"]
+    assert result["candidate_index"] == 4
+    assert result["candidate_number"] == 5
+    assert result["candidate_count"] == 5
+    np.testing.assert_allclose(result["selected_candidate_pose"], start)
+    assert not result["requested_goal_reached"]
+    assert not result["movement_performed"]
+    assert result["zero_motion_fallback"]
+    np.testing.assert_allclose(result["final_pose"], start)
+    assert len(result["candidate_attempts"]) == 5
+    assert all(
+        kwargs["footprint_joint_positions"] is calls[0][1]["footprint_joint_positions"]
+        for _, kwargs in calls
+    )
+    np.testing.assert_allclose(
+        calls[0][1]["footprint_joint_positions"], frozen_joints
+    )
+
+
+def test_navigation_all_candidates_unreachable_has_complete_failure_result():
+    start = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+
+    def navigate(candidate, **kwargs):
+        return {
+            "planned": False,
+            "executed": False,
+            "reached": False,
+            "execution_steps": 0,
+            "failure_reason": "no_path",
+            "candidate_index": kwargs["candidate_index"],
+        }
+
+    api = _api_without_service_clients(SimpleNamespace(navigate_to_pose=navigate))
+    api.get_robot_position = lambda: (
+        np.array([start[0], start[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(start[2]),
+    )
+
+    result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
+
+    assert not result["success"]
+    assert result["failure_code"] == "ALL_CANDIDATES_UNREACHABLE"
+    assert result["candidate_index"] is None
+    assert result["candidate_number"] is None
+    assert result["candidate_count"] == 5
+    assert result["selected_candidate_pose"] is None
+    assert not result["requested_goal_reached"]
+    assert not result["movement_performed"]
+    assert not result["zero_motion_fallback"]
+    np.testing.assert_allclose(result["final_pose"], start)
+    assert result["navigation_progress_m"] == pytest.approx(0.0)
+    assert len(result["candidate_attempts"]) == 5
+
+
 def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
     state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
     captures = []
+    finished_paths = []
 
     def navigate(candidate, **kwargs):
         state[:] = np.asarray(candidate, dtype=np.float64)
@@ -1098,12 +1269,15 @@ def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
         viser_debug=True,
         output_dir=tmp_path,
         start_head_camera_video_capture=lambda: captures.append("start") or 7,
-        finish_head_camera_video_capture=lambda token, path: {
-            "path": str(path),
-            "frame_count": 12,
-            "fps": 15,
-            "token": token,
-        },
+        finish_head_camera_video_capture=lambda token, path: (
+            finished_paths.append(str(path))
+            or {
+                "path": str(path),
+                "frame_count": 12,
+                "fps": 15,
+                "token": token,
+            }
+        ),
     )
     api = _api_without_service_clients(backend)
     api.get_robot_position = lambda: (
@@ -1113,14 +1287,23 @@ def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
     )
 
     result = api.navigate_to_pose(np.array([1.3, 2.0, 0.4]))
+    second = api.navigate_to_pose(np.array([1.6, 2.0, 0.4]))
 
-    assert captures == ["start"]
+    assert captures == ["start", "start"]
     assert result["success"]
+    assert second["success"]
+    assert result["navigation_debug_call_number"] == 1
+    assert second["navigation_debug_call_number"] == 2
     assert result["debug_head_camera_video"]["token"] == 7
     assert result["debug_head_camera_video"]["frame_count"] == 12
     assert result["debug_head_camera_video"]["path"].endswith(
-        "navigation_debug/navigate_to_pose_head_camera.mp4"
+        "navigation_debug/navigate_to_pose_call_001_head_camera.mp4"
     )
+    assert finished_paths[1].endswith(
+        "navigation_debug/navigate_to_pose_call_002_head_camera.mp4"
+    )
+    assert (tmp_path / "navigation_debug/navigate_to_pose_call_001_summary.json").is_file()
+    assert (tmp_path / "navigation_debug/navigate_to_pose_call_002_summary.json").is_file()
 
 
 def test_independent_head_video_capture_tokens_receive_the_same_frames():

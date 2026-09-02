@@ -1,0 +1,137 @@
+{
+  "contract_id": "lift2-tool-contract",
+  "frozen_on": "2026-09-02",
+  "purpose": "Authoritative behavior reference for the project-owned Lift2 Tool API",
+  "runtime_source_dependency": false,
+  "shared_rules": {
+    "arm": "0 selects the left arm and 1 selects the right arm",
+    "cartesian_target_frame": "world",
+    "cartesian_target_quaternion": "xyzw except solve_ik, which accepts wxyz",
+    "joint_state": "complete 20D Lift2 articulation vector in robot-native fixed order",
+    "move_hand_collision_policy": "robot self-collision and joint limits only; external scene obstacles ignored",
+    "tool_selection": "task-owned agent_tools allow-list; fail closed and never silently add or remove a tool",
+    "debug_artifacts": "fast omits successful-call debug images; diagnostic and full save them without changing observations or callable tools",
+    "camera_outputs": "head_camera always provides RGB and depth; wrist cameras provide RGB; full mode additionally enables the two external RGB cameras"
+  },
+  "tools": {
+    "get_env_observation": {
+      "returns": "ego uint8 RGB and float32 depth; positive infinity is clipped to maximum finite depth"
+    },
+    "segment_sam3_text_prompt": {
+      "returns": "SAM3 result list",
+      "debug_artifacts": "raw and mask-overlay images in diagnostic/full modes only"
+    },
+    "segment_sam3_point_prompt": {
+      "returns": "SAM3 result list",
+      "debug_artifacts": "raw and mask-overlay images in diagnostic/full modes only"
+    },
+    "point_prompt_molmo": {
+      "returns": "mapping from prompt to optional pixel coordinates"
+    },
+    "navigate_to_pose": {
+      "parameters": ["pose_2d"],
+      "returns": "diagnostic mapping with candidate_number 1-5, candidate_count, selected_candidate_pose, requested_goal_reached, movement_performed, zero_motion_fallback, final_pose, and candidate_attempts; each candidate attempt contains its planned/executed/reached status",
+      "behavior": "five linearly interpolated world-frame XY-yaw candidates from the requested goal to the pre-call robot pose; before each movement, plan and sweep the current Lift2 planar footprint over the complete USD-derived obstacle-grid route; execute without online collision replanning and return after the first reached candidate",
+      "candidate_5": "the pre-call robot pose; it may return success with requested_goal_reached=false, movement_performed=false, and zero_motion_fallback=true",
+      "failure": "ALL_CANDIDATES_UNREACHABLE when none of the five candidates can be reached"
+    },
+    "get_navigation_pose": {
+      "returns": "world x, y, yaw tuple",
+      "behavior": "use only P_table, P_object, and the Lift2 self-model to find the closest outward support-grid pose without a fixed metric offset; never read scene USD"
+    },
+    "get_sam3_mask": {
+      "returns": "highest-score mask pixel count",
+      "failure": "ValueError when no detection exists"
+    },
+    "get_object_pose": {
+      "quaternion": "wxyz",
+      "returns": "position, quaternion, optional OBB extent, filtered points, OBB",
+      "low_score": "five None values"
+    },
+    "sample_grasp_pose": {
+      "quaternion": "xyzw",
+      "returns": "aligned pregrasp and grasp candidate lists; the caller selects one shared index",
+      "low_score": "(None, None)",
+      "no_graspnet_result": "simple-pose fallback"
+    },
+    "grasp_object": {
+      "quaternion": "xyzw",
+      "sequence": "open, pregrasp IK and motion, grasp IK and motion, close, contact check, collision-aware Cartesian lift, post-lift contact check",
+      "returns": "always a structured mapping (including expected validation, IK, motion, gripper, and contact-check failures) containing success, phase flags, retained-object state, failure_phase, failure_code, error, and exception_type; expected failures are not raised to the agent",
+      "stable_fields": ["success", "object_name", "arm", "pregrasp_reached", "grasp_reached", "gripper_closed", "contact_at_grasp", "contact_after_lift", "object_retained", "postgrasp_lift_reached", "failure_phase", "failure_code", "error", "exception_type"],
+      "success": "true only when both poses and the lift are reached and bilateral object contact remains after the lift"
+    },
+    "get_current_joint_positions": {
+      "returns": "complete 20D Lift2 articulation state"
+    },
+    "get_current_eef_pose": {
+      "frame": "world",
+      "quaternion": "xyzw"
+    },
+    "get_robot_relative_eef_pose": {
+      "frame": "robot base",
+      "quaternion": "xyzw"
+    },
+    "solve_ik": {
+      "quaternion": "wxyz",
+      "returns": "complete joint target while preserving joints outside the selected arm",
+      "offset_translation_default": [0.02, 0.0, -0.05]
+    },
+    "move_to_joint_positions": {
+      "max_steps_default": 20,
+      "settle_steps_default": 10,
+      "returns": "bool",
+      "constraints": "wheel-joint and shared-lift changes are rejected because they have dedicated controllers"
+    },
+    "goto_home_joint_position": {
+      "returns": "bool",
+      "behavior": "restore the selected arm while preserving base, shared lift, other arm, and grippers"
+    },
+    "move_hand": {
+      "quaternion": "xyzw",
+      "returns": "bool",
+      "behavior": "collision-aware CuRobo Cartesian motion followed by settling"
+    },
+    "lift_arm": {
+      "returns": "bool",
+      "action": "move the selected TCP 0.10 m along robot-base +Z through the collision-aware Cartesian planner while preserving orientation"
+    },
+    "open_gripper": {
+      "arm_default": 0,
+      "maximum_steps": 100,
+      "returns": "None"
+    },
+    "close_gripper": {
+      "arm_default": 0,
+      "maximum_steps": 100,
+      "returns": "None"
+    },
+    "check_object_in_hand": {
+      "returns": "bool based on current opposing-finger contact with the same task object"
+    },
+    "get_robot_position": {
+      "quaternion": "xyzw",
+      "returns": "world position, quaternion, yaw"
+    },
+    "find_object_base_rotate": {
+      "yaw_increment_radians": 0.9,
+      "scan_count": 7,
+      "rotation_angular_speed_radians_per_second": 1.0,
+      "tracking_max_steps": 45,
+      "sam_score_threshold": "strictly greater than 0.1",
+      "returns": "bool"
+    },
+    "save_current_observation": {
+      "artifacts": "<name>_rgb.png always; <name>_external_rgb.png in full mode",
+      "returns": "None"
+    },
+    "write_video": {
+      "streams": "fast/diagnostic: ego, left_wrist, right_wrist; full: rgb, external_ego, ego, left_wrist, right_wrist",
+      "returns": "None"
+    },
+    "move_lift": {
+      "returns": "bool",
+      "behavior": "control the real shared joint4 platform within configured limits"
+    }
+  }
+}

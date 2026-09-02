@@ -112,9 +112,6 @@ class LaunchArgs:
     use_oracle_code: bool | None = None
     """If True, uses pre-defined oracle code instead of querying the model."""
 
-    replay_code: str | None = None
-    """Optional path to a frozen program used for deterministic replay."""
-
     use_parallel_ensemble: bool | None = None
     """Whether to use parallel ensemble for the coding agent."""
 

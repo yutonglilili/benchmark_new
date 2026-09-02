@@ -1,0 +1,304 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Lift2-footprint-aware planar pose planning."""
+
+from __future__ import annotations
+
+import heapq
+import math
+import time
+from collections import deque
+from dataclasses import dataclass
+
+import numpy as np
+
+from robolab.core.navigation.agent_tool.footprint import (
+    PlanarFootprint,
+    SweepResult,
+    validate_swept_path,
+)
+from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
+
+
+@dataclass(frozen=True)
+class FootprintPlanningConfig:
+    yaw_bins: int = 36
+    allow_diagonal: bool = True
+    prevent_corner_cutting: bool = True
+
+
+@dataclass(frozen=True)
+class FootprintPlannedPath:
+    start_xy: tuple[float, float]
+    start_yaw: float
+    goal_xy: tuple[float, float]
+    goal_yaw: float
+    start_cell: tuple[int, int]
+    goal_cell: tuple[int, int]
+    snapped_start: bool
+    snapped_goal: bool
+    cells: list[tuple[int, int]]
+    path_xy: list[tuple[float, float]]
+    waypoints_xy: list[tuple[float, float]]
+    waypoints_xyyaw: list[tuple[float, float, float]]
+    length: float
+    cost: float
+    planning_time_s: float
+    sweep: SweepResult
+
+
+def plan_footprint_path(
+    grid: OccupancyGrid,
+    footprint: PlanarFootprint,
+    start_xyyaw: tuple[float, float, float],
+    goal_xyyaw: tuple[float, float, float],
+    config: FootprintPlanningConfig | None = None,
+) -> FootprintPlannedPath:
+    """Plan translations and in-place rotations against the exact grid mask."""
+
+    started = time.perf_counter()
+    config = config or FootprintPlanningConfig()
+    if config.yaw_bins < 8:
+        raise ValueError("Footprint planning requires at least eight yaw bins")
+    start = np.asarray(start_xyyaw, dtype=np.float64).reshape(3)
+    goal = np.asarray(goal_xyyaw, dtype=np.float64).reshape(3)
+    if not np.all(np.isfinite(start)) or not np.all(np.isfinite(goal)):
+        raise ValueError("Footprint path poses must be finite")
+    start_cell = grid.world_to_grid(start[:2], clamp=False)
+    goal_cell = grid.world_to_grid(goal[:2], clamp=False)
+    if not grid.in_bounds(start_cell):
+        raise ValueError(f"Start pose is outside the navigation map: {start_cell}")
+    if not grid.in_bounds(goal_cell):
+        raise ValueError(f"Goal pose is outside the navigation map: {goal_cell}")
+    if footprint.collides(grid, start):
+        raise ValueError("Start footprint overlaps the obstacle grid")
+    if footprint.collides(grid, goal):
+        raise ValueError("Goal footprint overlaps the obstacle grid")
+    if not _raw_grid_path_exists(
+        grid,
+        start_cell,
+        goal_cell,
+        allow_diagonal=config.allow_diagonal,
+        prevent_corner_cutting=config.prevent_corner_cutting,
+    ):
+        raise ValueError(
+            f"No footprint-safe path found from {start_cell} to {goal_cell}"
+        )
+
+    yaw_step = 2.0 * math.pi / config.yaw_bins
+
+    def yaw_index(yaw: float) -> int:
+        return int(round((float(yaw) % (2.0 * math.pi)) / yaw_step)) % config.yaw_bins
+
+    def yaw_value(index: int) -> float:
+        value = (int(index) % config.yaw_bins) * yaw_step
+        return math.atan2(math.sin(value), math.cos(value))
+
+    start_state = (*start_cell, yaw_index(float(start[2])))
+    goal_state = (*goal_cell, yaw_index(float(goal[2])))
+    free_cache: dict[tuple[int, int, int], bool] = {}
+    transition_cache: dict[
+        tuple[tuple[int, int, int], tuple[int, int, int]], bool
+    ] = {}
+
+    def state_pose(state: tuple[int, int, int]) -> tuple[float, float, float]:
+        x, y = grid.grid_to_world((state[0], state[1]))
+        return x, y, yaw_value(state[2])
+
+    def state_free(state: tuple[int, int, int]) -> bool:
+        cached = free_cache.get(state)
+        if cached is not None:
+            return cached
+        row, col, _ = state
+        free = grid.in_bounds((row, col)) and not footprint.collides(
+            grid, state_pose(state)
+        )
+        free_cache[state] = free
+        return free
+
+    def transition_free(
+        current: tuple[int, int, int], neighbor: tuple[int, int, int]
+    ) -> bool:
+        key = tuple(sorted((current, neighbor)))
+        cached = transition_cache.get(key)
+        if cached is not None:
+            return cached
+        if not state_free(neighbor):
+            transition_cache[key] = False
+            return False
+        sweep = validate_swept_path(
+            grid,
+            footprint,
+            [state_pose(current), state_pose(neighbor)],
+            yaw_step=yaw_step * 0.5,
+        )
+        transition_cache[key] = sweep.collision_free
+        return sweep.collision_free
+
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    if config.allow_diagonal:
+        moves.extend([(-1, -1), (-1, 1), (1, -1), (1, 1)])
+
+    def neighbors(state: tuple[int, int, int]):
+        row, col, yaw_bin = state
+        for yaw_delta in (-1, 1):
+            neighbor = (row, col, (yaw_bin + yaw_delta) % config.yaw_bins)
+            if transition_free(state, neighbor):
+                yield neighbor, footprint.radius * yaw_step
+        for dr, dc in moves:
+            neighbor = (row + dr, col + dc, yaw_bin)
+            if not grid.in_bounds((neighbor[0], neighbor[1])):
+                continue
+            if dr and dc and config.prevent_corner_cutting:
+                if not state_free((row + dr, col, yaw_bin)) or not state_free(
+                    (row, col + dc, yaw_bin)
+                ):
+                    continue
+            if transition_free(state, neighbor):
+                yield neighbor, math.hypot(dr, dc) * grid.resolution
+
+    def heuristic(state: tuple[int, int, int]) -> float:
+        xy_cost = math.hypot(state[0] - goal_state[0], state[1] - goal_state[1]) * grid.resolution
+        bin_delta = abs(state[2] - goal_state[2])
+        bin_delta = min(bin_delta, config.yaw_bins - bin_delta)
+        return xy_cost + footprint.radius * bin_delta * yaw_step
+
+    came_from: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+    g_score = {start_state: 0.0}
+    open_heap = [(heuristic(start_state), 0.0, start_state)]
+    closed: set[tuple[int, int, int]] = set()
+    reached_state = None
+    while open_heap:
+        _, current_cost, current = heapq.heappop(open_heap)
+        if current in closed:
+            continue
+        if current == goal_state:
+            reached_state = current
+            break
+        closed.add(current)
+        for neighbor, step_cost in neighbors(current):
+            if neighbor in closed:
+                continue
+            tentative = current_cost + step_cost
+            if tentative < g_score.get(neighbor, math.inf):
+                came_from[neighbor] = current
+                g_score[neighbor] = tentative
+                heapq.heappush(
+                    open_heap,
+                    (tentative + heuristic(neighbor), tentative, neighbor),
+                )
+    if reached_state is None:
+        raise ValueError(
+            f"No footprint-safe path found from {start_cell} to {goal_cell}"
+        )
+
+    states = [reached_state]
+    while states[-1] in came_from:
+        states.append(came_from[states[-1]])
+    states.reverse()
+    discrete_poses = [state_pose(state) for state in states]
+    route = [tuple(float(value) for value in start)]
+    route.extend(discrete_poses[1:-1])
+    route.append(tuple(float(value) for value in goal))
+    if len(states) == 1:
+        route = [tuple(float(value) for value in start), tuple(float(value) for value in goal)]
+    route = _deduplicate_poses(route)
+    sweep = validate_swept_path(
+        grid,
+        footprint,
+        route,
+        yaw_step=yaw_step * 0.5,
+    )
+    if not sweep.collision_free:
+        raise ValueError(
+            "Planned footprint sweep overlaps the obstacle grid at "
+            f"{sweep.first_collision_pose}"
+        )
+
+    cells = [(state[0], state[1]) for state in states]
+    path_xy = [grid.grid_to_world(cell) for cell in cells]
+    waypoints_xy = [(pose[0], pose[1]) for pose in route]
+    return FootprintPlannedPath(
+        start_xy=(float(start[0]), float(start[1])),
+        start_yaw=float(start[2]),
+        goal_xy=(float(goal[0]), float(goal[1])),
+        goal_yaw=float(goal[2]),
+        start_cell=start_cell,
+        goal_cell=goal_cell,
+        snapped_start=False,
+        snapped_goal=False,
+        cells=cells,
+        path_xy=path_xy,
+        waypoints_xy=waypoints_xy,
+        waypoints_xyyaw=route,
+        length=_polyline_length(path_xy),
+        cost=float(g_score[reached_state]),
+        planning_time_s=time.perf_counter() - started,
+        sweep=sweep,
+    )
+
+
+def _deduplicate_poses(
+    poses: list[tuple[float, float, float]],
+) -> list[tuple[float, float, float]]:
+    result = []
+    for pose in poses:
+        normalized = (
+            float(pose[0]),
+            float(pose[1]),
+            math.atan2(math.sin(float(pose[2])), math.cos(float(pose[2]))),
+        )
+        if result:
+            previous = result[-1]
+            yaw_error = math.atan2(
+                math.sin(normalized[2] - previous[2]),
+                math.cos(normalized[2] - previous[2]),
+            )
+            if math.dist(normalized[:2], previous[:2]) < 1.0e-9 and abs(yaw_error) < 1.0e-9:
+                continue
+        result.append(normalized)
+    return result
+
+
+def _polyline_length(points: list[tuple[float, float]]) -> float:
+    return float(sum(math.dist(lhs, rhs) for lhs, rhs in zip(points, points[1:])))
+
+
+def _raw_grid_path_exists(
+    grid: OccupancyGrid,
+    start: tuple[int, int],
+    goal: tuple[int, int],
+    *,
+    allow_diagonal: bool,
+    prevent_corner_cutting: bool,
+) -> bool:
+    """Reject obstacle-disconnected goals before expanding SE(2) states.
+
+    This is only a necessary-condition check against the raw obstacle grid.
+    It never accepts a route and does not replace detailed footprint sweeps.
+    """
+
+    if start == goal:
+        return True
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    if allow_diagonal:
+        moves.extend([(-1, -1), (-1, 1), (1, -1), (1, 1)])
+    queue = deque([start])
+    visited = {start}
+    while queue:
+        row, col = queue.popleft()
+        for dr, dc in moves:
+            neighbor = row + dr, col + dc
+            if neighbor in visited or not grid.in_bounds(neighbor):
+                continue
+            if grid.occupied[neighbor]:
+                continue
+            if dr and dc and prevent_corner_cutting:
+                if grid.occupied[row + dr, col] or grid.occupied[row, col + dc]:
+                    continue
+            if neighbor == goal:
+                return True
+            visited.add(neighbor)
+            queue.append(neighbor)
+    return False

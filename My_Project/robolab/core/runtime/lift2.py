@@ -64,6 +64,11 @@ class Lift2RuntimeFacade:
     def move_to_joint_positions(self, target, **kwargs) -> bool:
         return bool(self.__backend.move_to_joint_positions(target, **kwargs))
 
+    def move_arm_to_joint_positions(self, arm: int, target, **kwargs) -> bool:
+        return bool(
+            self.__backend.move_arm_to_joint_positions(arm, target, **kwargs)
+        )
+
     def execute_active_joint_trajectory(
         self,
         positions,
@@ -89,6 +94,10 @@ class Lift2RuntimeFacade:
 
     def get_joint_control_snapshot(self):
         method = getattr(self.__backend, "get_joint_control_snapshot", None)
+        return None if method is None else method()
+
+    def get_last_arm_motion_diagnostics(self):
+        method = getattr(self.__backend, "get_last_arm_motion_diagnostics", None)
         return None if method is None else method()
 
     def command_gripper(self, arm: int, fraction: float, **kwargs) -> bool:
@@ -125,6 +134,9 @@ class Lift2RuntimeFacade:
         candidate_index: int | None = None,
         requested_goal_pose=None,
         candidate_waypoints=None,
+        footprint_joint_positions=None,
+        debug_call_number: int | None = None,
+        debug_movement_number: int | None = None,
     ):
         """Plan and execute one agent-tool candidate with independent A*."""
 
@@ -133,7 +145,16 @@ class Lift2RuntimeFacade:
             candidate_index=candidate_index,
             requested_goal_pose=requested_goal_pose,
             candidate_waypoints=candidate_waypoints,
+            footprint_joint_positions=footprint_joint_positions,
+            debug_call_number=debug_call_number,
+            debug_movement_number=debug_movement_number,
         )
+
+    def save_navigation_call_overview(self, path, **kwargs):
+        method = getattr(self.__backend, "save_navigation_call_overview", None)
+        if method is None:
+            return None
+        return method(path, **kwargs)
 
     def set_navigation_planner(self, planner: Any) -> None:
         """Retain the task-scoped CuRobo BASE planner for non-A* callers."""
@@ -148,10 +169,22 @@ class Lift2RuntimeFacade:
             return None
         return getattr(self.__navigation_planner, "last_plan_diagnostics", None)
 
-    def execute_base_pose_trajectory(self, poses_xyyaw_world) -> bool:
-        return bool(
-            self.__backend.execute_base_pose_trajectory(poses_xyyaw_world)
-        )
+    def execute_base_pose_trajectory(
+        self,
+        poses_xyyaw_world,
+        *,
+        rotation_angular_speed: float = 0.8,
+        tracking_max_steps: int = 25,
+        position_tolerance: float = 0.005,
+        yaw_tolerance: float = 0.03,
+    ) -> bool:
+        return bool(self.__backend.execute_base_pose_trajectory(
+            poses_xyyaw_world,
+            rotation_angular_speed=rotation_angular_speed,
+            tracking_max_steps=tracking_max_steps,
+            position_tolerance=position_tolerance,
+            yaw_tolerance=yaw_tolerance,
+        ))
 
     def get_navigation_collision_meshes(self):
         return self.__backend.get_navigation_collision_meshes()

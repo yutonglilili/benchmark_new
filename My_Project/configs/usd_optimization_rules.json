@@ -1,0 +1,20 @@
+{
+  "dynamic": [
+    "[/\\\\]scene_assets[/\\\\]dynamic[/\\\\]"
+  ],
+  "articulated": [
+    "[/\\\\]scene_assets[/\\\\]articulated[/\\\\]"
+  ],
+  "static_proxy": [
+    "[/\\\\]scene_assets[/\\\\]static_proxy[/\\\\]",
+    "^/root/kitchen/model_cupboard(?:/|$)",
+    "^/root/kitchen/model_fridge_1(?:/|$)",
+    "^/root/kitchen/model_microwave001(?:/|$)",
+    "^/root/kitchen/model_airfryer001(?:/|$)",
+    "^/root/living_room/model_chest_of_drawers_5(?:/|$)"
+  ],
+  "visual_only": [
+    "[/\\\\]scene_assets[/\\\\]visual_only[/\\\\]",
+    "^/root/.*/(?:light|floor_lamp|picture|decoration)(?:/|$)"
+  ]
+}

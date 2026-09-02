@@ -571,9 +571,23 @@ def _print_and_save_summary(
             f.write(f"Elapsed time: {elapsed_time:.2f} seconds\n")
 
         task_name = str(config.get("benchmark_task_name") or "unnamed_task")
+        output_root = Path(config["output_dir"])
+        from robolab.eval.benchmark_results import (
+            file_sha256,
+            load_instance_map,
+            single_task_document,
+        )
+
+        instance_map_path = output_root / "instance_map.json"
+        instance_map = (
+            load_instance_map(instance_map_path)
+            if instance_map_path.is_file()
+            else {}
+        )
         trial_results = [
             {
                 "trial": summary.trial,
+                "instance_id": instance_map.get(summary.trial),
                 "task_completed": bool(summary.task_completed),
                 "reward": float(summary.reward),
                 "execution_success": bool(summary.success),
@@ -587,7 +601,22 @@ def _print_and_save_summary(
             }
             for summary in summaries
         ]
-        from robolab.eval.benchmark_results import single_task_document
+
+        artifact_candidates = {
+            "task_config": Path(args.config_path),
+            "preflight_report": output_root / "preflight_report.json",
+            "agent_tool_manifest": output_root / "agent_tool_manifest.json",
+            "tool_contract_validation": (
+                output_root / "tool_contract_validation.json"
+            ),
+            "evaluation_profile": output_root / "evaluation_profile.json",
+            "instance_map": instance_map_path,
+        }
+        artifacts = {
+            name: {"path": str(path.resolve()), "sha256": file_sha256(path)}
+            for name, path in artifact_candidates.items()
+            if path.is_file()
+        }
 
         benchmark_result = single_task_document(
             task_name=task_name,
@@ -596,11 +625,25 @@ def _print_and_save_summary(
             git_commit=git_commit,
             git_dirty=is_dirty,
             elapsed_time_s=elapsed_time,
+            architecture="capx",
+            protocol="cap_agent0",
+            artifacts=artifacts,
         )
         benchmark_result["tasks"][task_name].update(
             execution_success_count=success_count,
             execution_success_rate=success_rate,
         )
+        manifest_path = artifact_candidates["agent_tool_manifest"]
+        if manifest_path.is_file():
+            tool_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            benchmark_result.update(
+                tool_schema_sha256=tool_manifest.get(
+                    "tool_schema_sha256"
+                ),
+                tool_implementation_sha256=tool_manifest.get(
+                    "lift2_tool_implementation_sha256"
+                ),
+            )
         result_path = Path(config["output_dir"]) / "benchmark_results.json"
         result_path.write_text(
             json.dumps(benchmark_result, indent=2, sort_keys=True) + "\n",

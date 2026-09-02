@@ -10,7 +10,7 @@ docker image inspect "${IMAGE}" >/dev/null
 mkdir -p "${ROOTFUL_CACHE}"/{kit,ov,pip,glcache,computecache} /data/lyt/isaac-sim/{logs,data,documents}
 TTY=(-it); [[ -t 0 && -t 1 ]] || TTY=(-i)
 ARGS=()
-for var in TASK_FILE SERVICE_CONFIG TOTAL_TRIALS ENSEMBLE_MODE GPT_MODEL GPT_SERVER_URL GPT_SERVER_API_KEY; do
+for var in ARCHITECTURE TASK_FILE SERVICE_CONFIG TOTAL_TRIALS INSTANCE_IDS ENSEMBLE_MODE EVALUATION_MODE ASPIRE_PROTOCOL OUTPUT_DIR GPT_MODEL GPT_SERVER_URL GPT_SERVER_API_KEY; do
   [[ -n "${!var:-}" ]] && ARGS+=(--env "${var}=${!var}")
 done
 VOLUMES=(-v "${PROJECT_ROOT}:/workspace/My_Project:rw" -v /data/lyt:/data/lyt:rw)
@@ -33,4 +33,4 @@ exec docker run --rm "${TTY[@]}" --name "${ISAACSIM_CONTAINER_NAME:-isaac-eval-r
   -v "${ROOTFUL_CACHE}/computecache:/root/.nv/ComputeCache:rw" \
   -v /data/lyt/isaac-sim/logs:/root/.nvidia-omniverse/logs:rw \
   -v /data/lyt/isaac-sim/documents:/root/Documents:rw "${IMAGE}" \
-  -lc 'source /isaac-sim/setup_python_env.sh; cd /workspace/My_Project; bash scripts/run_evaluation.sh "$@"' -- "$@"
+  -lc 'source /isaac-sim/setup_python_env.sh; cd /workspace/My_Project; ROBOLAB_EVAL_PYTHON="$(command -v python)" bash scripts/run_evaluation.sh "$@"' -- "$@"

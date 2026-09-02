@@ -267,6 +267,43 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
     assert attempt["auxiliary_arm_frozen_error"] == 0.0
 
 
+def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
+    planner = _Planner([])
+    limits = torch.stack((torch.zeros(12), torch.ones(12)))
+    planner.kinematics = SimpleNamespace(
+        config=SimpleNamespace(
+            get_joint_limits=lambda: SimpleNamespace(position=limits)
+        )
+    )
+    wrapper = Lift2ArmMotionPlanner(
+        _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+    state = SimpleNamespace(position=torch.zeros((1, 12)))
+    state.position[0, 7] = -5.0e-5
+
+    wrapper._validate_active_start_state(state)
+
+    assert state.position[0, 7].item() == 0.0
+
+
+def test_start_state_rejects_real_hard_limit_violation():
+    planner = _Planner([])
+    limits = torch.stack((torch.zeros(12), torch.ones(12)))
+    planner.kinematics = SimpleNamespace(
+        config=SimpleNamespace(
+            get_joint_limits=lambda: SimpleNamespace(position=limits)
+        )
+    )
+    wrapper = Lift2ArmMotionPlanner(
+        _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+    state = SimpleNamespace(position=torch.zeros((1, 12)))
+    state.position[0, 7] = -0.01
+
+    with pytest.raises(ValueError, match="exceeds hard joint limits"):
+        wrapper._validate_active_start_state(state)
+
+
 def test_timeout_is_raised_between_bounded_planning_attempts():
     ticks = iter([0.0, 61.0])
     planner = _Planner([None])

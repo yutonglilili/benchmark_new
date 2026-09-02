@@ -7,6 +7,30 @@ from typing import Any, Mapping
 from ..registry import BoundToolPool
 
 
+def render_bound_tool_docs(tools: BoundToolPool) -> str:
+    """Render the canonical prompt documentation for one bound tool pool.
+
+    Agent-family adapters must describe the project contract rather than
+    deriving independent documentation from framework wrappers. The bound
+    callables are checked here so a transport cannot silently rename or omit a
+    selected tool while still presenting the canonical spec.
+    """
+
+    functions = tools.functions()
+    expected_names = tuple(spec.public_name for spec in tools.specs)
+    actual_names = tuple(functions)
+    if actual_names != expected_names:
+        raise ValueError(
+            "Bound tool callable/spec order mismatch: "
+            f"specs={expected_names!r}, functions={actual_names!r}"
+        )
+    return "\n\n".join(
+        f"{spec.public_name}{spec.python_signature}\n"
+        f"  Doc:\n    {spec.summary}"
+        for spec in tools.specs
+    )
+
+
 class PythonFunctionAdapter:
     def __init__(self, tools: BoundToolPool) -> None:
         self._tools = tools
@@ -22,4 +46,4 @@ class PythonFunctionAdapter:
         return function(*args, **kwargs)
 
 
-__all__ = ["PythonFunctionAdapter"]
+__all__ = ["PythonFunctionAdapter", "render_bound_tool_docs"]

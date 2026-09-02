@@ -58,20 +58,7 @@ if TYPE_CHECKING:
     from aspire.sim.cap.envs.launch import LaunchArgs
 
 
-# Preserve ASPIRE's native regeneration budget.  CaP-X uses a different
-# family-level limit; changing ASPIRE's value would alter its evaluation
-# semantics and make the run end early without an agent FINISH decision.
 MULTITURN_LIMIT = 10
-
-
-def _task_execution_finished(
-    info_step: dict[str, Any], reward: float, terminated: bool
-) -> bool:
-    return (
-        bool(info_step.get("task_completed", False))
-        or bool(terminated)
-        or float(reward) == 1.0
-    )
 
 # ---------------------------------------------------------------------------
 # Shared formatting helpers
@@ -142,6 +129,29 @@ def _trial_video_dir(
     )
 
 
+def _finalize_streaming_video(env: CodeExecutionEnvBase, output_dir: str) -> bool:
+    if not (
+        hasattr(env, "has_streaming_video_capture")
+        and env.has_streaming_video_capture()
+    ):
+        return False
+    try:
+        manifest = env.finalize_streaming_video_capture(output_dir) or {}
+    except Exception as exc:
+        print(f"WARNING: Failed to finalize streaming video: {exc}")
+        return True
+    for error in manifest.get("errors", []):
+        print(f"WARNING: Streaming video finalization error: {error}")
+    for camera, details in manifest.get("cameras", {}).items():
+        combined_path = details.get("combined_path")
+        if combined_path:
+            print(
+                f"Saved streaming {camera} video to {combined_path} "
+                f"({details.get('frame_count', 0)} frames)"
+            )
+    return True
+
+
 def _save_trial_video(
     env: CodeExecutionEnvBase,
     config: dict[str, Any],
@@ -153,8 +163,16 @@ def _save_trial_video(
     suffix_extra: str = "",
 ) -> None:
     """Save recorded video frames from the environment, if available."""
+    if hasattr(env, "has_streaming_video_capture") and env.has_streaming_video_capture():
+        if config["record_video"] and config["output_dir"]:
+            base_dir = _trial_video_dir(config, trial, info_step, reward)
+            _finalize_streaming_video(env, base_dir)
+        else:
+            env.discard_streaming_video_capture()
+        return
     if not config["record_video"] or not hasattr(env, "get_video_frames"):
         return
+    # Keep the legacy buffered path unchanged for non-Lift2 environments.
     multi_camera = False
     frames = None
     if hasattr(env, "get_video_frames_by_camera"):
@@ -195,25 +213,38 @@ def _save_turn_and_combined_videos(
 ) -> None:
     """Save per-turn videos and a combined video of all turns.
 
-    Gets all frames from the environment (clearing the buffer), then writes:
+    Gets all frames from the environment, writes them, then clears the buffer:
       - ``video_turn_00.mp4``, ``video_turn_01.mp4``, ... for each turn
       - ``video_combined.mp4`` for the full trial
       - If wrist camera is enabled: ``video_turn_00_wrist.mp4``, etc.
     """
+    if hasattr(env, "has_streaming_video_capture") and env.has_streaming_video_capture():
+        if config["record_video"] and config["output_dir"]:
+            base_dir = _trial_video_dir(config, trial, info_step, reward)
+            _finalize_streaming_video(env, base_dir)
+        else:
+            env.discard_streaming_video_capture()
+        return
     if not config["record_video"] or not config["output_dir"]:
         return
     if not hasattr(env, "get_video_frames"):
         return
 
-    # Keep the buffer intact until every per-turn and combined stream has
-    # been encoded successfully.
-    all_frames = env.get_video_frames(clear=False)
+    multi_camera = False
+    all_frames = None
+    if hasattr(env, "get_video_frames_by_camera"):
+        candidate_frames = env.get_video_frames_by_camera(clear=False)
+        if candidate_frames:
+            all_frames = candidate_frames
+            multi_camera = True
+    if all_frames is None:
+        all_frames = env.get_video_frames(clear=False)
     if not all_frames:
         return
 
     base_dir = _trial_video_dir(config, trial, info_step, reward)
 
-    # Lift2 provides four synchronized camera streams, matching cap-x.
+    # Multi-camera environments retain aligned frame ranges for every view.
     if isinstance(all_frames, dict):
         for key, frames in all_frames.items():
             if not frames:
@@ -222,9 +253,16 @@ def _save_turn_and_combined_videos(
             for i, (start, end) in enumerate(turn_frame_ranges):
                 turn_frames = frames[start:end]
                 if turn_frames:
-                    _write_video(turn_frames, base_dir, suffix=f"turn_{i:02d}{camera_suffix}")
+                    _write_video(
+                        turn_frames,
+                        base_dir,
+                        suffix=f"turn_{i:02d}{camera_suffix}",
+                    )
             _write_video(frames, base_dir, suffix=f"combined{camera_suffix}")
-        env.get_video_frames(clear=True)
+        if multi_camera:
+            env.get_video_frames_by_camera(clear=True)
+        else:
+            env.get_video_frames(clear=True)
         return
 
     # Per-turn videos
@@ -702,6 +740,21 @@ def _run_single_trial(
     obs["full_prompt"] = copy.deepcopy(obs["full_prompt"])
     _patch_libero_goal(env, obs)
 
+    if (
+        (config["record_video"] or use_video_diff)
+        and hasattr(env, "start_streaming_video_capture")
+    ):
+        spool_root = (
+            os.path.join(config["output_dir"], ".video_spool")
+            if config.get("output_dir")
+            else None
+        )
+        env.start_streaming_video_capture(
+            spool_root,
+            retain_turn_frames=use_video_diff,
+            fps=30,
+        )
+
     if config["record_video"] and hasattr(env, "enable_video_capture"):
         env.enable_video_capture(True, clear=True, wrist_camera=use_wrist)
     elif use_video_diff and hasattr(env, "enable_video_capture"):
@@ -829,10 +882,16 @@ def _run_single_trial(
         code = code_blocks[code_block_idx]
         code_block_idx += 1
 
+        if recording_frames and hasattr(env, "start_streaming_video_turn"):
+            env.start_streaming_video_turn(code_block_idx - 1)
+
         # Record frame index before step
         frame_start = env.get_video_frame_count() if recording_frames else 0
 
         obs_next, reward, terminated, truncated, info_step = env.step(code)
+
+        if recording_frames and hasattr(env, "finish_streaming_video_turn"):
+            env.finish_streaming_video_turn()
 
         # Record frame index after step
         frame_end = env.get_video_frame_count() if recording_frames else 0
@@ -847,12 +906,6 @@ def _run_single_trial(
             })
 
         obs = obs_next
-
-        # Do not ask the model for another generation after RoboLab reports
-        # success/termination.  This mirrors CaP-X and prevents extra tool
-        # calls against an already completed episode.
-        if _task_execution_finished(info_step, reward, terminated):
-            break
 
         # Multi-turn decision
         if multi_turn_prompt:
@@ -988,11 +1041,6 @@ def _run_single_trial(
         )
     else:
         _save_trial_video(env, config, trial, info_step, reward, num_code_blocks)
-    if partial_artifacts is not None:
-        # The frame buffer has intentionally been drained after successful
-        # encoding; timeout/exception recovery must not overwrite the trial
-        # video with a one-frame fallback.
-        partial_artifacts["trial_video_saved"] = True
 
     success = info_step["sandbox_rc"] == 0
 
