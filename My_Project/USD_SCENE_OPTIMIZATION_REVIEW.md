@@ -4,6 +4,8 @@
 
 当前场景还没有把“待交互资产”放到统一目录中。因此不应继续依赖目录名猜测资产语义，也不应直接对整棵场景使用宽泛的 AABB 规则。
 
+场景目前按 `second_bedroom`、`kitchen`、`living_room` 等房间组织是合理的，不需要为了优化把 root 下的资产物理搬到 `visual_only`、`static_collision`、`interactive` 三个目录。房间层级表达空间归属，A/B/C 分类表达物理角色，两者是正交信息。推荐保留原有房间树，并在外部资产清单中为每个 composed prim 标注角色；任务级 override 再覆盖默认角色。
+
 推荐采用以下流程：
 
 ```text
@@ -54,7 +56,7 @@ assets/lyt_scenes/scene_1_bread_plate.usda
 
 不能只看源文件中的几行文本；最终分类应基于 composed stage 中 Isaac Sim 实际加载的 prim path。
 
-### 2.2 建立场景资产清单
+### 2.2 建立场景资产清单（不改原始 root 层级）
 
 建议为每个基础场景建立一份清单，例如：
 
@@ -90,7 +92,7 @@ assets:
     collision_proxy: asset_or_convex
 ```
 
-清单是人工确认一次、脚本重复使用；不是每个任务重新编辑完整 Physics 参数。
+清单是人工确认一次、脚本重复使用；不是每个任务重新编辑完整 Physics 参数。清单中的 `prim_path` 可以继续是 `/root/kitchen/...` 或 `/root/living_room/...`，不要求移动 prim 或重写原始场景。
 
 ## 3. 三类资产的具体处理规则
 
@@ -217,6 +219,41 @@ assets/optimized_tasks/F2-A/T8/
 `scene.usda` 通过 subLayer/reference 组合原始场景和 override layers。原始资产仍可更新，任务 USD 可以根据 hash 重新生成。只有外部工具明确要求单文件时，才生成 flatten 副本。
 
 ## 6. 从原始 USD 到任务 USD 的严格处理顺序
+
+### 当前已落地的脚本与文件
+
+本场景已经提供可运行的最小闭环（均只生成新文件，不覆盖源文件）：
+
+* `scripts/audit_usd_scene.py`：在 composed stage 上输出 prim、Mesh、碰撞、刚体、关节和 articulation root 清单。
+* `scripts/build_task_scene.py`：读取场景资产清单和任务清单，关闭 A 类物理、为 B 类生成排除交互子树的静态代理，并保留 C 类目标。
+* `configs/scenes/scene_1_bread_plate_assets.json`：当前场景的默认 A/B/C 角色和橱柜/冰箱排除项。
+* `configs/tasks/scene_1_bread_plate_default.json`：当前示例任务的交互白名单（面包、盘子）及冻结 articulation。
+
+先审计原始 composed stage：
+
+```bash
+conda activate lyt_isaac50
+cd /home/lyt/benchmark_new/My_Project
+python scripts/audit_usd_scene.py \
+  --input assets/lyt_scenes/scene_1_bread_plate.usda \
+  --output outputs/scene_1_bread_plate.audit.json
+```
+
+再构建任务级入口 USD：
+
+```bash
+python scripts/build_task_scene.py \
+  --scene-config configs/scenes/scene_1_bread_plate_assets.json \
+  --task-config configs/tasks/scene_1_bread_plate_default.json \
+  --output assets/optimized_tasks/scene_1_bread_plate/scene.usda \
+  --report assets/optimized_tasks/scene_1_bread_plate/physics_report.json
+```
+
+输出的 `scene.usda` 是引用原始场景的轻量 override layer，位于
+`assets/optimized_tasks/scene_1_bread_plate/`；原始
+`assets/lyt_scenes/scene_1_bread_plate.usda` 不会被写入。当前实现的代理是
+“排除交互子树后的包围盒”，用于先打通链路；橱柜/冰箱正式基准仍应进一步把
+柜体侧板、底板、背板等替换成结构化多个 Box，并对门/抽屉做 sweep/重叠回归。
 
 对每个基础场景和任务按以下顺序执行：
 

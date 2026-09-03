@@ -1,0 +1,18 @@
+{
+  "scene_id": "scene_1_bread_plate",
+  "source_usd": "assets/lyt_scenes/scene_1_bread_plate.usda",
+  "visual_fixed": [
+    {"path": "/root/.*/(?:light|floor_lamp|picture|decoration)"}
+  ],
+  "static_collision": [
+    {"path": "/root/kitchen/model_cupboard", "exclude": ["/root/kitchen/model_cupboard/E_door_01_6", "/root/kitchen/model_cupboard/E_drawer_*"]},
+    {"path": "/root/kitchen/model_fridge_1", "exclude": ["/root/kitchen/model_fridge_1/E_door_*"]},
+    {"path": "/root/kitchen/model_microwave001", "exclude": []},
+    {"path": "/root/kitchen/model_airfryer001", "exclude": []},
+    {"path": "/root/living_room/model_chest_of_drawers_5", "exclude": []}
+  ],
+  "interactive_defaults": [
+    "/root/kitchen/model_bread_001_69323",
+    "/root/kitchen/model_plate"
+  ]
+}

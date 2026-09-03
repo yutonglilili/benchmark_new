@@ -1,0 +1,11 @@
+{
+  "task_id": "scene_1_apple_plate_default",
+  "activate": [
+    "/root/kitchen/model_apple_003_69323",
+    "/root/kitchen/model_plate"
+  ],
+  "freeze_articulations": [
+    "/root/kitchen/model_cupboard",
+    "/root/kitchen/model_fridge_1"
+  ]
+}

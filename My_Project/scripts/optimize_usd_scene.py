@@ -4,7 +4,8 @@
 The script is intended to run with Isaac Sim's Python (the interpreter that
 provides ``pxr``). It composes payloads/references and applies path-based rules
 without changing the source USD. Render meshes are left intact;
-``static_proxy`` replaces their physics with one small AABB mesh.
+``static_proxy`` freezes the authored collision meshes in place.  It does not
+invent an aggregate AABB, since that would fill cavities and create air walls.
 
 Example::
 
@@ -235,6 +236,25 @@ def _disable_subtree(prim, UsdGeom, UsdPhysics, excluded_roots: set[str] | None 
     return counts
 
 
+def _freeze_exact_subtree(prim, UsdGeom, UsdPhysics, excluded_roots: set[str] | None = None) -> Counter:
+    """Make a non-interactive asset static without replacing its geometry."""
+    counts = _disable_subtree(prim, UsdGeom, UsdPhysics, excluded_roots)
+    excluded_roots = excluded_roots or set()
+    for node in prim.GetStage().TraverseAll():
+        path = str(node.GetPath())
+        if not node.IsValid() or not node.IsActive() or not _under(path, str(prim.GetPath())):
+            continue
+        if any(_under(path, excluded) for excluded in excluded_roots):
+            continue
+        if node.IsA(UsdGeom.Mesh) and UsdPhysics.CollisionAPI(node):
+            UsdPhysics.CollisionAPI(node).CreateCollisionEnabledAttr().Set(True)
+            counts["collision_meshes_retained"] += 1
+        if node.HasAPI(UsdPhysics.ArticulationRootAPI):
+            node.RemoveAPI(UsdPhysics.ArticulationRootAPI)
+            counts["articulation_roots_removed"] += 1
+    return counts
+
+
 def _world_aabb(prim, Usd, UsdGeom, excluded_roots: set[str] | None = None):
     cache = UsdGeom.BBoxCache(
         Usd.TimeCode.Default(),
@@ -285,7 +305,13 @@ def _matrix_to_root(prim, Usd, UsdGeom):
 
 
 def _make_box_mesh(parent, name: str, lower, upper, root_from_world, Gf, UsdGeom, UsdPhysics):
-    """Create a triangle-mesh-compatible box under the default prim."""
+    """Create a non-rendered, triangle-mesh-compatible collision box.
+
+    Collision proxies must never participate in normal RGB rendering.  USD
+    visibility does not disable PhysX collision, while it prevents the raw,
+    unmaterialed box from occluding the referenced render asset.  Isaac Sim's
+    Physics Debug Visualization can still display the collider when needed.
+    """
     stage = parent.GetStage()
     path = parent.GetPath().AppendChild(name)
     mesh = UsdGeom.Mesh.Define(stage, path)
@@ -305,6 +331,9 @@ def _make_box_mesh(parent, name: str, lower, upper, root_from_world, Gf, UsdGeom
         2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3,
     ])
     mesh.CreateSubdivisionSchemeAttr().Set(UsdGeom.Tokens.none)
+    imageable = UsdGeom.Imageable(mesh.GetPrim())
+    imageable.CreateVisibilityAttr().Set(UsdGeom.Tokens.invisible)
+    imageable.CreatePurposeAttr().Set(UsdGeom.Tokens.guide)
     collision = UsdPhysics.CollisionAPI.Apply(mesh.GetPrim())
     collision.CreateCollisionEnabledAttr().Set(True)
     mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(mesh.GetPrim())
@@ -334,6 +363,13 @@ def _process(
     else:
         overlay = Sdf.Layer.CreateAnonymous("optimized_scene.usda")
         overlay.subLayerPaths = [str(input_path.resolve())]
+        # Preserve stage-level viewport/camera metadata (and any other
+        # authoring metadata) so opening the override in the GUI has the same
+        # coordinate framing and initial view as the source scene.  Without
+        # this, the composed geometry is unchanged but Kit falls back to a
+        # different default camera, which can feel like an axis/orientation
+        # change when orbiting.
+        overlay.customLayerData = dict(source_stage.GetRootLayer().customLayerData)
         stage = Usd.Stage.Open(overlay, Usd.Stage.LoadAll)
         if stage is not None:
             stage.SetDefaultPrim(stage.GetPrimAtPath(source_default_path))
@@ -411,28 +447,34 @@ def _process(
         if rule.action == "visual_only":
             stats["visual_only_roots"] += 1
             continue
-        bounds = _world_aabb(prim, Usd, UsdGeom, excluded)
-        if bounds is None:
-            stats["proxy_skipped_empty_bounds"] += 1
+        # Static/articulated rules retain authored Mesh collision geometry.
+        # An aggregate AABB is deliberately not generated: it would occupy
+        # empty cabinet/appliance interiors and can eject task objects.
+        stats.update(_freeze_exact_subtree(prim, UsdGeom, UsdPhysics, excluded))
+        stats["static_exact_mesh_roots"] += 1
+
+    # Assets authored with RigidBodyAPI are dynamic by default in PhysX.  A
+    # scene-only optimization must freeze every non-whitelisted body, even if
+    # its visual asset had no matching A/B rule; otherwise lights, chairs,
+    # shelves, appliance parts, etc. can fall or topple as soon as Play starts.
+    for node in stage.TraverseAll():
+        if not node.IsValid() or not node.IsActive():
             continue
-        if proxy_scope is None:
-            proxy_path = default_prim.GetPath().AppendChild(
-                "__optimized_collision_proxies"
-            )
-            proxy_scope = UsdGeom.Scope.Define(stage, proxy_path).GetPrim()
-        proxy = _make_box_mesh(
-            proxy_scope,
-            f"proxy_{len(proxies):04d}",
-            *bounds,
-            root_from_world,
-            Gf,
-            UsdGeom,
-            UsdPhysics,
-        )
-        proxy.SetCustomDataByKey("source_prim_path", str(prim.GetPath()))
-        proxies.append(proxy)
-        stats["static_proxy_roots"] += 1
-        stats["proxy_meshes"] += 1
+        path = str(node.GetPath())
+        if any(_under(path, target) for target in dynamic_roots):
+            continue
+        rb = UsdPhysics.RigidBodyAPI(node)
+        if rb and rb.GetRigidBodyEnabledAttr().Get() is not False:
+            rb.CreateRigidBodyEnabledAttr().Set(False)
+            stats["non_target_rigid_bodies_frozen"] += 1
+        if node.HasAPI(UsdPhysics.ArticulationRootAPI):
+            node.RemoveAPI(UsdPhysics.ArticulationRootAPI)
+            stats["non_target_articulation_roots_removed"] += 1
+        if node.IsA(UsdPhysics.Joint) and not any(_under(path, target) for target in dynamic_roots):
+            j = UsdPhysics.Joint(node)
+            if j.GetJointEnabledAttr().Get() is not False:
+                j.CreateJointEnabledAttr().Set(False)
+                stats["non_target_joints_disabled"] += 1
 
     report = {
         "input": str(input_path.resolve()),
@@ -454,6 +496,9 @@ def _process(
             if exported_layer is None:
                 raise RuntimeError(f"Failed to reopen exported layer: {output_path}")
             exported_layer.subLayerPaths = [Path(relative_input).as_posix()]
+            exported_layer.Save()
+            exported_layer.SetField("upAxis", "Z")
+            exported_layer.SetField("metersPerUnit", 1.0)
             exported_layer.Save()
     return report
 

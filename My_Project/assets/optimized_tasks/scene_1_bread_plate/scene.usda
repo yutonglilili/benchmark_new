@@ -1,0 +1,1205 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (5, 0, 0)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (3.6578298936914804, 3.835634511967491, 2.062249207811651)
+                double3 target = (2.1995981512664784, 33.687129872147196, -64.85450762567235)
+            }
+            dictionary Right = {
+                double3 position = (0, -5, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 0, 5)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary omni_layer = {
+            string authoring_layer = "./scene_1_task_1.usda"
+            dictionary locked = {
+            }
+            dictionary muteness = {
+            }
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "root"
+    metersPerUnit = 1
+    subLayers = [
+        @../../lyt_scenes/scene_1_bread_plate.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "root"
+{
+    over "kitchen"
+    {
+        over "model_cupboard"
+        {
+            over "E_body_2" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_d1eca1d0e68811c0"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "E_tabletop_01_24"
+                {
+                    over "P_acc3f14637ce52d8"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_01_25"
+                {
+                    over "P_5d82804dcd3ebf4d"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_04_26"
+                {
+                    over "P_23b81cc74b662395"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_03_27"
+                {
+                    over "P_9fdb68ccdcbe72a6"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_05_28"
+                {
+                    over "P_820660f6e5d9ddc1"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_06_29"
+                {
+                    over "P_4cc4e133761d88d2"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_parts_02_3"
+                {
+                    over "P_551391fd12ec73d7"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_07_30"
+                {
+                    over "P_bc7f364eed5039db"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_02_31"
+                {
+                    over "P_5450fa6086a51999"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_parts_03_4"
+                {
+                    over "P_fd2ebaee5d102569"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_parts_01_5"
+                {
+                    over "P_d183e5b21fe5b57c"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "FixedJoint"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_knob01_21"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_2a52b552528bc85c"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "RevoluteJoint_cupboard_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_05_10"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_380f68e2cc2b3f30"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_middle"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_01_11"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_ac3fe402bf442ed8"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_02_12"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_322cd55c92a36658"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_up1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_03_13"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_57408342b5461c66"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_up2"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_04_14"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_215cd2701ec3c777"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_middle1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door_01_6"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_46bc613394f42a3a"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "RevoluteJoint_cupboard_left"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_06_7"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_b046bed61e789442"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_down"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_07_8"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_11512d2055438d35"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_down1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer_08_9"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_580034bd5e6eeb99"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_cupboard_down2"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_fridge_1"
+        {
+            over "E_door2_9"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "E_Group_10"
+                {
+                    over "P_1d9b609d3928cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_347e8d93b08cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_16b170c239a278a5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_handle_2_11"
+                {
+                    over "P_4c50443d408228e5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "RevoluteJoint_fridge_1_down"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_body_12" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "E_Group_13"
+                {
+                    over "P_b6ba9d91e0b8cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_83b68d31b299aca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_d1312d649c565ca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_light_14"
+                {
+                    over "P_f35eb400c6bccca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_15"
+                {
+                    over "P_8f45a7177fc8cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_9924e3031e9ecca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_16"
+                {
+                    over "P_5d8192d3445d4ca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_478ee37e713dc4a5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_shelf_17"
+                {
+                    over "P_a0e9a85e6b5ccca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_57e1a13e5290cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "FixedJoint"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer3_18"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_135ff34b7a4934a5"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_fridge_1_down1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer1_19"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_c041ec2741e44ca5"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_fridge_1_up1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer2_20"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "P_101a3d179b28cca5"
+                {
+                    bool physics:collisionEnabled = 1
+                }
+
+                over "PrismaticJoint_fridge_1_middle"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door_1"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "E_Group_2"
+                {
+                    over "P_57a8154345a8f3d0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_box_1_3"
+                {
+                    over "P_ff87e39b6e93ebd0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_box_2_4"
+                {
+                    over "P_68223b0a93db73d0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_box_3_5"
+                {
+                    over "P_911cfc73828f3d0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_box_4_6"
+                {
+                    over "P_f968d76cd3a4f3d0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_handle_1_7"
+                {
+                    over "P_73908d5fa674f3d0"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "E_leaf_8"
+                {
+                    over "P_743c2d535088cca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_62ef800aa36795a5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+
+                    over "P_4d6d6cb0bdcf0ca5"
+                    {
+                        bool physics:collisionEnabled = 1
+                    }
+                }
+
+                over "RevoluteJoint_fridge_1_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_largecabinet"
+        {
+            over "E_door06_10"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door015_100"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer07_102"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down2"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer08_106"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down3"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door010_11"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down4"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door016_43"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down5"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door05_12"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down6"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door07_14"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down7"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_body_146" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+
+            over "E_knob05_149"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down8"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door09_15"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down9"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door011_16"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down10"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drainingrack01_164"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down11"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_knob01_167"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down12"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_knob02_169"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down13"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door012_17"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down14"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_knob03_170"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down15"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_knob04_171"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down16"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door013_18"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down17"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer05_19"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down18"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer04_20"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down19"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer03_21"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down20"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer06_22"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down21"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_rack01_47"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down22"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door01_6"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down23"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door02_7"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down24"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_rack03_71"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down25"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door03_8"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down26"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_rack04_84"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down27"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door04_9"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down28"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer01_96"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down29"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_drawer02_97"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_largecabinet_down30"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door014_98"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down31"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_door08_197"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_largecabinet_down32"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_chair"
+        {
+            over "E_body_4"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_board"
+        {
+            over "E_body_2"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_chair_01"
+        {
+            over "E_body_4"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_chair_02"
+        {
+            over "E_body_4"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_chair_03"
+        {
+            over "E_body_4"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "extractor"
+        {
+            over "extractor_E_body_1" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "FixedJoint"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_8"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_6"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_3"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up3"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_5"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up2"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_4"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up4"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "door_7"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_extractor_up4"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_bracket2"
+        {
+            over "E_body_1883"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "FixedJoint"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_Kitchen_Cup_B09G2WNN61_White_69323"
+        {
+            over "E_Kitchen_Cup_B09G2WNN61_White001_2"
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_pressthetrashcan1"
+        {
+            over "E_body_8" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+
+            over "E_lid_43"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_pressthetrashcan1_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_button_1_60"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_pressthetrashcan1_up1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_kitchenware002"
+        {
+            over "E_board1_4" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "shelf"
+        {
+            over "tray3_9"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_shelf_down"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "body_10" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "FixedJoint"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "tray2_11"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_shelf_middle"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "tray1_13"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_shelf_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+    }
+
+    over "living_room"
+    {
+        over "model_Entrance_door"
+        {
+            over "E_door_41"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_entrance_door_middle"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_body_185" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+        }
+
+        over "model_floor_lamp_008"
+        {
+            over "E_body_1" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+
+            over "E_button_10"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_floor_lamp_008_down"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "E_button_9"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_floor_lamp_008_down1"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+
+        over "model_cabinetb_2"
+        {
+            over "E_body_182" (
+                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+            )
+            {
+                bool physics:rigidBodyEnabled = 0
+            }
+
+            over "Rightdoor_189"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_cabinetb_2_right"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "Intermediatedoor_187"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_cabinetb_2_middle"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "Smalldrawers_185"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "PrismaticJoint_cabinetb_2_up"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+
+            over "Leftdoor_180"
+            {
+                bool physics:rigidBodyEnabled = 0
+
+                over "RevoluteJoint_cabinetb_2_left"
+                {
+                    bool physics:jointEnabled = 0
+                }
+            }
+        }
+    }
+}
+
