@@ -15,7 +15,9 @@ from robolab.core.task.task import Task
 from robolab.core.world.world_state import get_world
 
 
-SCENE_PATH = os.path.join(LYT_SCENE_DIR, "scene_1_opne_airfryer.usda")
+# Use the benchmark-optimized override for evaluation.  The original scene is
+# retained as the source asset under assets/lyt_scenes/.
+SCENE_PATH = os.path.join(LYT_SCENE_DIR, "../optimized_tasks/scene_1_opne_airfryer/scene.usda")
 AIRFRYER_BASKET_PRIM_PATH = "/root/kitchen/model_airfryer001/E_basket_4"
 OBJECT_PRIM_PATHS = {"airfryer_basket": AIRFRYER_BASKET_PRIM_PATH}
 
@@ -106,4 +108,3 @@ class OpenAirfryerTask(Task):
     episode_length_s: int = 180
     attributes = ["airfryer_opening", "manipulation", "dual_arm", "mobile_base"]
     subtasks = []
-

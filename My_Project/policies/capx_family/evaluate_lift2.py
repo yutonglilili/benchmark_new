@@ -131,6 +131,8 @@ parser.add_argument(
     ),
 )
 parser.add_argument("--instruction-type", default="default")
+parser.add_argument("--seed-file", default=None, help="Offline benchmark seed manifest JSON")
+parser.add_argument("--seed-id", type=int, default=None, help="Seed id to replay in the single evaluation environment")
 parser.add_argument("--registration-decimation", type=int, default=8)
 parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
 parser.add_argument("--rendering-type", choices=("performance", "balanced", "quality"), default=None)
@@ -150,6 +152,8 @@ AppLauncher.add_app_launcher_args(parser)
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
+if (args_cli.seed_file is None) != (args_cli.seed_id is None):
+    parser.error("--seed-file and --seed-id must be provided together")
 if args_cli.instance_ids is not None:
     if len(set(args_cli.instance_ids)) != len(args_cli.instance_ids):
         parser.error("--instance-ids must not contain duplicates")
@@ -477,6 +481,8 @@ def main() -> None:
             else tuple(args_cli.instance_ids)
         ),
         preflight_report=str(PREFLIGHT_REPORT_PATH),
+        seed_file=args_cli.seed_file,
+        seed_id=args_cli.seed_id,
     )
     register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
 

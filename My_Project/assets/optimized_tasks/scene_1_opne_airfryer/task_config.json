@@ -1,0 +1,15 @@
+{
+  "task_id": "scene_1_opne_airfryer_default",
+  "scene_id": "scene_1_opne_airfryer",
+  "scene_usd": "assets/optimized_tasks/scene_1_opne_airfryer/scene.usda",
+  "num_seeds": 18,
+  "randomize": {
+    "objects": {
+      "airfryer": {
+        "base_position_world_m": [4.594585905837532, 2.9139949555926012, 0.8614272327159537],
+        "position": true,
+        "orientation": true
+      }
+    }
+  }
+}

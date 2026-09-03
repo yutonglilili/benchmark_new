@@ -19,6 +19,8 @@ class _ToolSessionConfig:
     evaluation_mode: str
     instance_ids: tuple[int, ...] | None = None
     preflight_report: str | None = None
+    seed_file: str | None = None
+    seed_id: int | None = None
 
 
 _TOOL_SESSION_CONFIG: _ToolSessionConfig | None = None
@@ -33,6 +35,8 @@ def configure_tool_session(
     evaluation_mode: str = "full",
     instance_ids: tuple[int, ...] | None = None,
     preflight_report: str | None = None,
+    seed_file: str | None = None,
+    seed_id: int | None = None,
 ) -> None:
     if not tool_ids:
         raise ValueError("CaP-X Lift2 requires at least one task-selected tool")
@@ -54,6 +58,8 @@ def configure_tool_session(
         preflight_report=(
             None if preflight_report is None else str(preflight_report)
         ),
+        seed_file=None if seed_file is None else str(seed_file),
+        seed_id=None if seed_id is None else int(seed_id),
     )
 
 
@@ -142,6 +148,16 @@ class RoboLabLift2LowLevel(BaseEnv):
         instance_id = self._instance_id(trial, seed)
         reset_options["instance_id"] = instance_id
         obs, info = self._backend.reset(seed=instance_id, options=reset_options)
+        if self._config.seed_file is not None:
+            from robolab.benchmark import apply_seed_result, load_seed_result
+            if self._config.seed_id is None:
+                raise ValueError("seed_file requires seed_id")
+            result = load_seed_result(self._config.seed_file, self._config.seed_id)
+            apply_seed_result(self._backend.env, result, env_id=0)
+            # Refresh observations after writing the deterministic root pose.
+            obs = self._backend.get_observation()
+            info = dict(info)
+            info.update({"benchmark_seed_id": self._config.seed_id, "benchmark_seed_file": self._config.seed_file})
         self._tool_session.begin_episode()
         mapped_trial = int(seed if trial is None else trial)
         self._write_instance_map(mapped_trial, instance_id)

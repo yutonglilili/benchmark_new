@@ -1,0 +1,32 @@
+protocol_version: seed_v1
+
+# This protocol intentionally contains no lighting fields.  Lighting is fixed
+# for every task and every seed.
+object:
+  position:
+    mode: six_zones
+    zone_offsets_m:
+      left_front: [-0.06, -0.04]
+      center_front: [0.00, -0.04]
+      right_front: [0.06, -0.04]
+      left_back: [-0.06, 0.04]
+      center_back: [0.00, 0.04]
+      right_back: [0.06, 0.04]
+    xy_jitter_m: 0.03
+  yaw:
+    base_angles_deg: [0, 90, 180, 270]
+    jitter_deg: 10
+
+articulation:
+  placement:
+    slots: [left, center, right]
+    xy_jitter_m: 0.03
+  yaw_deg: [-15, 0, 15]
+  yaw_jitter_deg: 10
+  open_fraction:
+    open_range: [0.0, 0.05]
+    close_values: [0.35, 0.60, 0.85]
+
+navigation:
+  yaw_base_deg: [0, 90, 180, 270]
+  yaw_jitter_deg: 10

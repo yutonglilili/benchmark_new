@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "protocol_version": "seed_v1",
+  "task_id": "scene_1_opne_airfryer_default",
+  "scene_id": "scene_1_opne_airfryer",
+  "scene_usd": "assets/optimized_tasks/scene_1_opne_airfryer/scene.usda",
+  "scene_sha256": "90b6d9da942922d2f342d9f776b74fab4a08c79f89e41d33318bd4f1494e55cb",
+  "task_config_sha256": "6293db6c6b0c390ba3eb4e7fc84a3eb4299731287aee1d26f9d82203fb985582",
+  "lighting_randomization": false,
+  "num_seeds": 18,
+  "seed_start": 1,
+  "seeds": [
+    {
+      "seed_id": 1,
+      "rng_seed": 1,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.021938145353255924,
+            0.02084602421623396,
+            0.0
+          ],
+          "position_world_m": [
+            4.5726477604842755,
+            2.9348409798088353,
+            0.8614272327159537
+          ],
+          "yaw_deg": 5.275492379532281,
+          "quaternion_wxyz": [
+            0.9989404680876703,
+            0.0,
+            0.0,
+            0.04602109534535275
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 2,
+      "rng_seed": 2,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.027362056313354963,
+            0.026869649223560964,
+            0.0
+          ],
+          "position_world_m": [
+            4.6219479621508865,
+            2.9408646048161624,
+            0.8614272327159537
+          ],
+          "yaw_deg": -8.868972645463826,
+          "quaternion_wxyz": [
+            0.9970063944481374,
+            0.0,
+            0.0,
+            -0.07731914012406599
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 3,
+      "rng_seed": 3,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.015722122374486516,
+            0.0026537535177571098,
+            0.0
+          ],
+          "position_world_m": [
+            4.578863783463045,
+            2.9166487091103583,
+            0.8614272327159537
+          ],
+          "yaw_deg": -2.6008966690384145,
+          "quaternion_wxyz": [
+            0.9997424317656686,
+            0.0,
+            0.0,
+            -0.02269515647153744
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 4,
+      "rng_seed": 4,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.015837114615753926,
+            -0.02381003794615705,
+            0.0
+          ],
+          "position_world_m": [
+            4.578748791221778,
+            2.8901849176464443,
+            0.8614272327159537
+          ],
+          "yaw_deg": -2.0788351477863802,
+          "quaternion_wxyz": [
+            0.9998354518744155,
+            0.0,
+            0.0,
+            -0.018140263919892152
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 5,
+      "rng_seed": 5,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.007374101693382117,
+            0.014507219355643766,
+            0.0
+          ],
+          "position_world_m": [
+            4.601960007530914,
+            2.928502174948245,
+            0.8614272327159537
+          ],
+          "yaw_deg": 5.903871311313933,
+          "quaternion_wxyz": [
+            0.9986730870134731,
+            0.0,
+            0.0,
+            0.05149820652197443
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 6,
+      "rng_seed": 6,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.017600405025699775,
+            0.019317242539183606,
+            0.0
+          ],
+          "position_world_m": [
+            4.6121863108632315,
+            2.9333121981317847,
+            0.8614272327159537
+          ],
+          "yaw_deg": -0.2993074413810941,
+          "quaternion_wxyz": [
+            0.9999965888601099,
+            0.0,
+            0.0,
+            -0.0026119471940002008
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 7,
+      "rng_seed": 7,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.010570034110010257,
+            -0.020949049564529885,
+            0.0
+          ],
+          "position_world_m": [
+            4.584015871727521,
+            2.8930459060280715,
+            0.8614272327159537
+          ],
+          "yaw_deg": 3.0186894607970753,
+          "quaternion_wxyz": [
+            0.9996530423161712,
+            0.0,
+            0.0,
+            0.02633998838312417
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 8,
+      "rng_seed": 8,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.01639764843713707,
+            0.027737702150062965,
+            0.0
+          ],
+          "position_world_m": [
+            4.578188257400394,
+            2.9417326577426643,
+            0.8614272327159537
+          ],
+          "yaw_deg": -7.473382026982809,
+          "quaternion_wxyz": [
+            0.9978740885253048,
+            0.0,
+            0.0,
+            -0.06517133917445765
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 9,
+      "rng_seed": 9,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.0022195585310987136,
+            -0.007601284116297478,
+            0.0
+          ],
+          "position_world_m": [
+            4.592366347306433,
+            2.906393671476304,
+            0.8614272327159537
+          ],
+          "yaw_deg": -7.229211749710895,
+          "quaternion_wxyz": [
+            0.9980106894029912,
+            0.0,
+            0.0,
+            -0.06304493506512834
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 10,
+      "rng_seed": 10,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.0042841556813948065,
+            -0.004266656719493122,
+            0.0
+          ],
+          "position_world_m": [
+            4.598870061518927,
+            2.909728298873108,
+            0.8614272327159537
+          ],
+          "yaw_deg": 1.5618260226894076,
+          "quaternion_wxyz": [
+            0.9999071197588185,
+            0.0,
+            0.0,
+            0.0136290812465006
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 11,
+      "rng_seed": 11,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.0028572267894108813,
+            0.0035863431648297597,
+            0.0
+          ],
+          "position_world_m": [
+            4.591728679048121,
+            2.917581298757431,
+            0.8614272327159537
+          ],
+          "yaw_deg": 8.484211680474587,
+          "quaternion_wxyz": [
+            0.997260386233581,
+            0.0,
+            0.0,
+            0.07397108927985865
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 12,
+      "rng_seed": 12,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.0015257592786871166,
+            0.00944835015943532,
+            0.0
+          ],
+          "position_world_m": [
+            4.5930601465588445,
+            2.9234433057520364,
+            0.8614272327159537
+          ],
+          "yaw_deg": 3.328209422496762,
+          "quaternion_wxyz": [
+            0.9995782495932511,
+            0.0,
+            0.0,
+            0.029040023073201842
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 13,
+      "rng_seed": 13,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.014459490497071585,
+            0.011115479577872213,
+            0.0
+          ],
+          "position_world_m": [
+            4.58012641534046,
+            2.9251104351704735,
+            0.8614272327159537
+          ],
+          "yaw_deg": 3.6816383603222143,
+          "quaternion_wxyz": [
+            0.9994839287766918,
+            0.0,
+            0.0,
+            0.03212282859757055
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 14,
+      "rng_seed": 14,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.02359028773790066,
+            0.012155131439211327,
+            0.0
+          ],
+          "position_world_m": [
+            4.570995618099631,
+            2.9261500870318127,
+            0.8614272327159537
+          ],
+          "yaw_deg": 3.0408404062855077,
+          "quaternion_wxyz": [
+            0.999647932028532,
+            0.0,
+            0.0,
+            0.026533224287286484
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 15,
+      "rng_seed": 15,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.027914528493127373,
+            -0.029300718372471533,
+            0.0
+          ],
+          "position_world_m": [
+            4.622500434330659,
+            2.88469423722013,
+            0.8614272327159537
+          ],
+          "yaw_deg": 4.719832395937509,
+          "quaternion_wxyz": [
+            0.9991518815646142,
+            0.0,
+            0.0,
+            0.041176662879489914
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 16,
+      "rng_seed": 16,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.00830863350515549,
+            -0.0011711600639223614,
+            0.0
+          ],
+          "position_world_m": [
+            4.586277272332376,
+            2.912823795528679,
+            0.8614272327159537
+          ],
+          "yaw_deg": -1.6609474678867038,
+          "quaternion_wxyz": [
+            0.9998949565593275,
+            0.0,
+            0.0,
+            -0.014493993487669775
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 17,
+      "rng_seed": 17,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            0.0013190345827495953,
+            0.018401446627120746,
+            0.0
+          ],
+          "position_world_m": [
+            4.595904940420281,
+            2.932396402219722,
+            0.8614272327159537
+          ],
+          "yaw_deg": 9.209895486477535,
+          "quaternion_wxyz": [
+            0.996771949208926,
+            0.0,
+            0.0,
+            0.08028500028173602
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    },
+    {
+      "seed_id": 18,
+      "rng_seed": 18,
+      "object_states": {
+        "airfryer": {
+          "zone": null,
+          "position_delta_m": [
+            -0.01912410820000672,
+            0.009685832909714663,
+            0.0
+          ],
+          "position_world_m": [
+            4.575461797637525,
+            2.923680788502316,
+            0.8614272327159537
+          ],
+          "yaw_deg": -3.308805936649999,
+          "quaternion_wxyz": [
+            0.9995831525337567,
+            0.0,
+            0.0,
+            -0.02887076671438316
+          ],
+          "orientation_mode": "delta"
+        }
+      }
+    }
+  ],
+  "protocol_sha256": "3c4c0e099db05e2f5844f323d4e767d7c5ab6392703fe5c8b6e9171e4c3fb0d8"
+}
