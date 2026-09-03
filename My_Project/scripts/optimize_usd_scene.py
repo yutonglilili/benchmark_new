@@ -175,14 +175,30 @@ def _targets_from_task_file(path: Path) -> list[str]:
     raise ValueError(f"No module-level OBJECT_PRIM_PATHS found in task file: {path}")
 
 
+_SIMULATION_APP = None
+
+
 def _require_pxr():
+    """Load USD bindings after Isaac Sim has initialized its extension path.
+
+    Isaac Sim 5.x's conda interpreter contains the ``pxr`` package, but its
+    import path is populated by ``SimulationApp`` startup.  Importing ``pxr``
+    directly from a normal conda process therefore fails even though the
+    interpreter is the correct one.  Starting a headless app also makes the
+    command work with ``/home/lyt/miniconda3/envs/lyt_isaac50/bin/python``.
+    """
+    global _SIMULATION_APP
     try:
+        from isaacsim import SimulationApp
+        if _SIMULATION_APP is None:
+            _SIMULATION_APP = SimulationApp({"headless": True})
         from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
     except ModuleNotFoundError as exc:
-        if exc.name == "pxr":
+        if exc.name in {"pxr", "isaacsim"}:
             raise RuntimeError(
-                "pxr is unavailable. Run this script with Isaac Sim's Python, "
-                "for example /isaac-sim/python.sh or the lyt_isaac50 Isaac runtime."
+                "Isaac Sim Python bindings are unavailable. Use "
+                "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python (or "
+                "/isaac-sim/python.sh) to run this script."
             ) from exc
         raise
     return Gf, Sdf, Usd, UsdGeom, UsdPhysics
@@ -449,6 +465,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rules", required=True, type=Path)
     parser.add_argument("--dry-run", action="store_true", help="Only report matches and counts")
     parser.add_argument(
+        "--report",
+        type=Path,
+        help="Write the JSON audit report to this file (recommended with --dry-run)",
+    )
+    parser.add_argument(
         "--flatten",
         action="store_true",
         help="Produce a large standalone stage instead of an override layer",
@@ -490,6 +511,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=False))
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    if _SIMULATION_APP is not None:
+        _SIMULATION_APP.close()
     return 0
 
 

@@ -1,0 +1,53 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "C:/NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast.mdl",
+            "source_hash": "329d4d2ffaa90add2048cf6ba11dbaa0c212f7ba",
+            "target_url": "./NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast.mdl",
+            "target_hash": "bd6d7e7297d512f83b57209f9b768300f59bcd4f"
+        },
+        {
+            "source_url": "C:/NVIDIA/Materials/2023_1/Base/Plastics/Plastic_Acrylic.mdl",
+            "source_hash": "66cf939a7e67b14ecb57330f8d9060b708441b54",
+            "target_url": "./NVIDIA/Materials/2023_1/Base/Plastics/Plastic_Acrylic.mdl",
+            "target_hash": "985df4f16bd1f843c1b79e0360724788e85b8d57"
+        },
+        {
+            "source_url": "C:/xufang/USD Room/IKEA/Three/1/RIDSPO_Desk_oak_140X70cm/resource/img/1694f0537ccc1c37f61dbefec8cbcf42.png",
+            "source_hash": "a1a53f60fda322782e119e50fab54d6082e39dc9",
+            "target_url": "./resource/img/1694f0537ccc1c37f61dbefec8cbcf42.png",
+            "target_hash": "a1a53f60fda322782e119e50fab54d6082e39dc9"
+        },
+        {
+            "source_url": "C:/xufang/USD Room/IKEA/Three/1/RIDSPO_Desk_oak_140X70cm/resource/img/483dcbac4a1683d2ec4e73847ceb6123.png",
+            "source_hash": "2d21ac85fb2ecffb4d6b5bbbd6f945f446419a0e",
+            "target_url": "./resource/img/483dcbac4a1683d2ec4e73847ceb6123.png",
+            "target_hash": "2d21ac85fb2ecffb4d6b5bbbd6f945f446419a0e"
+        },
+        {
+            "source_url": "C:/xufang/USD Room/IKEA/Three/1/RIDSPO_Desk_oak_140X70cm/resource/img/e0df6c76bda26bdb67693c3a1804b73d.png",
+            "source_hash": "03c241c6738f4acded6069b8ae396acc0e90edba",
+            "target_url": "./resource/img/e0df6c76bda26bdb67693c3a1804b73d.png",
+            "target_hash": "03c241c6738f4acded6069b8ae396acc0e90edba"
+        },
+        {
+            "source_url": "C:/NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+            "source_hash": "6f0c1fd1e1de83f5f684414659e2f1f1ff1aab6c",
+            "target_url": "./NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+            "target_hash": "6f0c1fd1e1de83f5f684414659e2f1f1ff1aab6c"
+        },
+        {
+            "source_url": "C:/NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+            "source_hash": "909f7da4db506505ae0c54313851592a2b954725",
+            "target_url": "./NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+            "target_hash": "909f7da4db506505ae0c54313851592a2b954725"
+        },
+        {
+            "source_url": "C:/NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+            "source_hash": "637ed21aa84ba71683d69c2d5fe305051b2439cf",
+            "target_url": "./NVIDIA/Materials/2023_1/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+            "target_hash": "637ed21aa84ba71683d69c2d5fe305051b2439cf"
+        }
+    ]
+}

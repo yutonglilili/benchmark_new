@@ -3,7 +3,7 @@
 使用 `scripts/optimize_usd_scene.py` 统一处理场景，不需要为每个任务手工改资产参数。规则同时匹配 composed USD 的 prim path 和生成该 prim 的 payload/reference 文件路径，因此同一份规则可以用于多个任务场景；原始文件不会被覆盖。
 
 ```bash
-/isaac-sim/python.sh scripts/optimize_usd_scene.py \
+python scripts/optimize_usd_scene.py \
   --input assets/lyt_scenes/scene_1_open_microwave.usda \
   --output assets/lyt_scenes/optimized/scene_1_open_microwave.usda \
   --rules configs/usd_optimization_rules.json \
@@ -13,7 +13,7 @@
 先做审计：
 
 ```bash
-/isaac-sim/python.sh scripts/optimize_usd_scene.py \
+python scripts/optimize_usd_scene.py \
   --input assets/lyt_scenes/scene_1_base.usda \
   --rules configs/usd_optimization_rules.json --dry-run
 ```

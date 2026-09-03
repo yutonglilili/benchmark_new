@@ -1,0 +1,17 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "C:/xingxing/2.Reverse modeling/USD/Collected_light2/Users/jujux/AppData/Local/Temp/2f9ae91b2d3436ce/textures/T_BR_01_YRZ_TD02_02.jpg",
+            "source_hash": "fbe008d42eb7f5c0bbd20e4c2bbc5e6ab710f273",
+            "target_url": "./Users/jujux/AppData/Local/Temp/2f9ae91b2d3436ce/textures/T_BR_01_YRZ_TD02_02.jpg",
+            "target_hash": "fbe008d42eb7f5c0bbd20e4c2bbc5e6ab710f273"
+        },
+        {
+            "source_url": "C:/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Emissives/Light_5000K.mdl",
+            "source_hash": "7e361a04416ee49b4efbdee894c30a8feda4eec8",
+            "target_url": "./Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Emissives/Light_5000K.mdl",
+            "target_hash": "bb4f2f7400d0f18080706ad7c5bcd67192eb8cd3"
+        }
+    ]
+}

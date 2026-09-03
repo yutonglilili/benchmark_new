@@ -1,0 +1,23 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "C:/Users/Extwin/Desktop/\u7f51\u76d8\u4e0b\u8f7d(\u6bcf\u7c7b1\u4e2a)/washing machine/rolling_washer_1/NVIDIA/Materials/2023_2_1/Base/Glass/Clear_Glass.mdl",
+            "source_hash": "a63ea9bd9507a85f9d9a389dcb2c4c1026736314",
+            "target_url": "./NVIDIA/Materials/2023_2_1/Base/Glass/Clear_Glass.mdl",
+            "target_hash": "d0b6c4ebfbc1e314eefc412a35a3cdf2e57538fa"
+        },
+        {
+            "source_url": "C:/Users/Extwin/Desktop/\u7f51\u76d8\u4e0b\u8f7d(\u6bcf\u7c7b1\u4e2a)/washing machine/rolling_washer_1/resource/img/922519ac642a216ef58157d3a713fa62.png",
+            "source_hash": "229a0bcf446a22a5ca3ffd9f3b834a83a7a47739",
+            "target_url": "./resource/img/922519ac642a216ef58157d3a713fa62.png",
+            "target_hash": "229a0bcf446a22a5ca3ffd9f3b834a83a7a47739"
+        },
+        {
+            "source_url": "C:/Users/Extwin/Desktop/\u7f51\u76d8\u4e0b\u8f7d(\u6bcf\u7c7b1\u4e2a)/washing machine/rolling_washer_1/resource/img/9a5f32f93eb0c108a64c275fdbac4b38.png",
+            "source_hash": "ebe546508b4fa654eb33a5d9bffc6dfc9de9f515",
+            "target_url": "./resource/img/9a5f32f93eb0c108a64c275fdbac4b38.png",
+            "target_hash": "ebe546508b4fa654eb33a5d9bffc6dfc9de9f515"
+        }
+    ]
+}
