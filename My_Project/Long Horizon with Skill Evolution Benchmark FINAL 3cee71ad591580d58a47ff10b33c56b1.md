@@ -1,279 +1,238 @@
-# Long Horizon with Skill Evolution Benchmark FINAL
-
-# Long Horizon with Skill Evolution Benchmark 最终实施版
-
-## 12 个单 Skill + 4 个多 Skill + 9 个 Frozen Test
-
-## 1. 总体结构
-
-| 阶段 | 任务数 | Skill Library | 场景 |
-| --- | --- | --- | --- |
-| Stage 1：Atomic Skill Evolution | 12 | 可更新 | 仅训练房型 F1-A / F1-B |
-| Stage 2：Multi-Skill Evolution | 4 | 可更新 | 仅训练房型 F1-A / F1-B |
-| Stage 3：Frozen Test | 9 | 冻结，不可更新 | 仅全新房型 F2-A/B、F3-A/B |
-| **总计** | **25** |  |  |
-
-核心 Skill：
-
-1. **Pick & Place**
-2. **Drawer / Prismatic Pull & Push**
-3. **Door Open & Close**
-4. **Navigation**
-
----
-
-## 2. 场景划分
-
-| Scene ID | 用途 |
-| --- | --- |
-| F1-A | Evolution：训练房型1，固定大型家具布局A |
-| F1-B | Evolution：训练房型1，固定大型家具布局B |
-| F2-A | Frozen Test：全新房型2，固定大型家具布局A |
-| F2-B | Frozen Test：全新房型2，固定大型家具布局B |
-| F3-A | Frozen Test：全新房型3，固定大型家具布局A |
-| F3-B | Frozen Test：全新房型3，固定大型家具布局B |
-
-规则：
-
-- 大型家具位置固定。
-- 桌高跟随真实桌子/家具资产，不单独随机高度。
-- F2/F3 不允许在前16个 Evolution 任务中出现。
-- 每个任务绑定固定资产。
-- seed 不随机资产型号。
-
----
-
-## 3. 固定资产登记表
-
-### Evolution 资产
-
-| ID | 类型 | 预定用途 | 最终 Asset Name / Path |
-| --- | --- | --- | --- |
-| O01 | 可抓物体 | 白色马克杯 | 待填写 |
-| O02 | 可抓物体 | 可乐罐 | 待填写 |
-| O03 | 可抓物体 | 香蕉 | 待填写 |
-| O04 | 可抓物体 | 牛奶盒 | 待填写 |
-| O05 | 可抓物体 | 规则瓶状刚体 | 待填写 |
-| O06 | 可抓物体 | 其他简单刚体 | 待填写 |
-| C01 | 开放目标区域 | 浅托盘 | 待填写 |
-| C02 | 开放目标区域 | 开放箱 | 待填写 |
-| C03 | 开放目标区域 | 开放柜 / cubby | 待填写 |
-| C04 | 开放目标区域 | 小台子 / 小架子 | 待填写 |
-| D01 | Prismatic资产 | 小抽屉A | 待填写 |
-| D02 | Prismatic资产 | 小抽屉B | 待填写 |
-| D03 | Prismatic资产 | 空气炸锅抽拉篮 / 抽拉仓 | 待填写 |
-| H01 | Door资产 | 微波炉 | 待填写 |
-| H02 | Door资产 | 单门柜 | 待填写 |
-| H03 | Door资产 | 冰箱 | 待填写 |
-
-### Frozen Test 资产
-
-| ID | 类型 | 预定用途 | 最终 Asset Name / Path |
-| --- | --- | --- | --- |
-| O07 | 可抓物体 | Held-out物体1 | 待填写 |
-| O08 | 可抓物体 | Held-out物体2 | 待填写 |
-| O09 | 可抓物体 | Held-out物体3 | 待填写 |
-| O10 | 可抓物体 | Held-out物体4 | 待填写 |
-| C05 | 开放目标区域 | Held-out开放箱/柜 | 待填写 |
-| C06 | 开放目标区域 | Held-out小架子/小台子 | 待填写 |
-| D04 | Prismatic资产 | Held-out抽屉 | 待填写 |
-| D05 | Prismatic资产 | Held-out空气炸锅/抽拉资产 | 待填写 |
-| H04 | Door资产 | Held-out微波炉/柜门 | 待填写 |
-| H05 | Door资产 | Held-out冰箱/柜门 | 待填写 |
-
----
-
-## 4. Seed 随机化
-
-| 随机项 | 设置 |
-| --- | --- |
-| 小物体位置 | 工作面6区：左前/中前/右前/左后/中后/右后；区内 X/Y ±3 cm |
-| 小物体朝向 | 0°/90°/180°/270°，每档 ±10° jitter |
-| Drawer/Door位置 | 左/中/右；区域内 X/Y ±3 cm |
-| Drawer/Door朝向 | -15° / 0° / +15° |
-| 光照 | 3 preset：0.8× / 1.0× / 1.2× |
-| Open任务初始开度 | 0–5% |
-| Close任务初始开度 | 35% / 60% / 85% |
-| Navigation机器人初始位置 | 任务允许区域内随机 |
-| Navigation机器人初始朝向 | 4个基础朝向 + ±10° jitter |
+# Long Horizon with Skill Evolution Benchmark
 
----
+## 最终实验与实现计划（ASPIRE 对齐版）
 
-## 5. Stage 1：12 个单 Skill Evolution
+本文定义一个可复现的长程家庭机器人 benchmark，用于比较 CaP-X、ASPIRE 和 Ours。核心原则是严格区分：
 
-### Pick & Place ×3
+1. **任务级学习（debug/evolution）**：agent 在一个任务的一组 debug seeds 上调试、修复或进行 Evolutionary Search，产出一个 task-level program 及可复用 skill finding。
+2. **跨任务 Skill Evolution**：多个 source task 共享一个 Skill Library；任务完成后由 coordinator 按确定顺序审核并提交 validated skills，后续任务读取新 snapshot。
+3. **冻结泛化测试**：在 held-out task 上只生成一次 program，冻结 library 和 program 后跨多个 test seeds 执行；不得在每个 test seed 上重新让 agent 修复代码。
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 | F1-A/B指定桌面 | O01 马克杯 + C04 小台子 | 抓起 O01，放到 C04 指定区域 | Pick & Place | O01位置/朝向、光照 | 12 Evolution + 6 Validation | 开放空间基础抓放 |
-| P2 | F1-A/B指定桌面 | O02 可乐罐 + C02 开放箱 | 从 C02 中抓出 O02，放到桌面目标区 | Pick & Place | O02位置/朝向、C02位置、光照 | 12+6 | 受限空间 Pick |
-| P3 | F1-A/B指定桌面 | O03 香蕉 + C03 开放柜/cubby | 抓起 O03，放入 C03 内部目标区域 | Pick & Place | O03位置/朝向、C03位置、光照 | 12+6 | 带碰撞约束的 Place |
+这一定义与 ASPIRE 论文的实验语义一致。seed 是环境实例变化，不是独立的永久学习任务；积累的主要单位是 task-level validated repair，而不是单个 seed。
 
-### Drawer / Prismatic ×3
+## 1. 研究问题与比较原则
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| D1 | F1-A/B指定桌面 | D01 小抽屉A | 将关闭的 D01 拉开至 ≥80% | Drawer/Prismatic Open | D01位置/朝向、光照 | 12+6 | 学习基础 Pull |
-| D2 | F1-A/B指定桌面 | D02 小抽屉B | 将打开的 D02 推回至 ≤10% | Drawer/Prismatic Close | D02位置/朝向、开度、光照 | 12+6 | 学习基础 Push/Close |
-| D3 | F1-A/B指定桌面 | D03 空气炸锅抽拉篮 | 根据指令仅执行拉开或推回 | Prismatic Open 或 Close | D03位置/朝向、开度、光照 | 12+6 | 从抽屉迁移到不同 Prismatic 资产 |
+本 benchmark 研究三个问题：
 
-### Door Open & Close ×3
+- **同任务跨 seed 泛化**：少量 debug 实例学到的 program 能否在同一任务的 held-out 实例上稳定执行？
+- **跨任务技能迁移**：单技能任务学到的 skill 能否帮助组合任务，组合任务学到的 skill 能否帮助未见长程任务？
+- **长程组合与记忆**：在多房间、多阶段、抽屉/门/抓取/导航连续交互中，架构能否保持中间状态、恢复失败并完成后续阶段？
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 | F1-A/B | H01 微波炉 | 将关闭的微波炉门打开至 ≥80% | Door Open | H01位置/朝向、光照 | 12+6 | 学习基础 Door Open |
-| H2 | F1-A/B | H02 单门柜 | 将已经打开的柜门关闭至 ≤10% | Door Close | H02位置/朝向、开度、光照 | 12+6 | 学习基础 Door Close |
-| H3 | F1-A/B | H03 冰箱 | 根据指令仅执行打开或关闭冰箱门 | Door Open 或 Close | H03位置/朝向、开度、光照 | 12+6 | Door Skill 跨微波炉/柜子/冰箱泛化 |
+CaP-X、ASPIRE、Ours 必须使用相同任务、场景、seed manifest、API、debug/test split、生成预算和超时。若某方法允许每个测试 seed 重新生成代码，必须单独报告为 **adaptive track**；不得与一次生成后冻结执行的 **frozen-program track** 混为一个分数。
 
-### Navigation ×3
+## 2. 三层系统架构
 
-| ID | 场景 | 固定目标 | 完整任务 | Skill | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| N1 | F1-A/B单房间 | NAV01 | 从房间内随机起点导航到同一房间指定工作台前 | Navigation | 起点位置、起始朝向、光照 | 12+6 | 基础短距离导航 |
-| N2 | F1-A/B单房间 | NAV02 | 从房间一侧导航到另一侧工作区，绕开固定大型家具 | Navigation | 起点位置、起始朝向、光照 | 12+6 | 单房间家具布局导航 |
-| N3 | F1-A/B多房间 | NAV03 | 从随机房间起点导航到指定另一房间的工作台前 | Navigation | 起始房间、起点位置、起始朝向、光照 | 12+6 | 跨房间 Navigation |
+```text
+Deterministic Campaign Scheduler
+  ├─ 任务顺序、task phase、debug/test seeds
+  ├─ 并行度、wave/barrier、断点恢复
+  └─ Skill Library snapshot / freeze / 结果记录
 
----
+ASPIRE/CaP-X/Ours Task Runner
+  ├─ 单任务内 agent 对 debug seeds 调试或 Evolutionary Search
+  ├─ 生成 task-level final program
+  └─ 输出 success、final code、findings、trace
 
-## 6. Stage 2：4 个 Multi-Skill Evolution
+Execution Runtime
+  ├─ Isaac Sim 环境与 seed reset
+  ├─ 可选单 GPU 单进程多环境（num_envs=N）
+  └─ 每个 env 独立 agent context、tool session、artifact、partial reset
+```
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill 链 | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| C1 | F1-A/B单工作区 | D01 + O04 牛奶盒 + C01 托盘 | 打开抽屉 → 抓取牛奶盒 → 关闭抽屉 → 放入托盘 | Drawer Open → Pick → Drawer Close → Place | D01位置/朝向、O04位置/朝向、C01位置、光照 | 8 Evolution + 6 Validation | 局部 Drawer + PickPlace 连续调用 |
-| C2 | F1-A/B单工作区 | H01 微波炉 + O01 马克杯 + C03 开放柜 | 打开微波炉 → 取马克杯 → 关闭微波炉 → 放入开放柜 | Door Open → Pick → Door Close → Place | H01位置/朝向、O01位置/朝向、C03位置、光照 | 8+6 | 局部 Door + PickPlace 连续调用 |
-| C3 | F1-A/B同房两工作区 | D03 空气炸锅 + O05 + H02 柜门 | 工作区A拉开空气炸锅 → 取 O05 → 推回 → 移动到工作区B → 打开柜门 → 放入 → 关闭柜门 | Prismatic Open → Pick → Prismatic Close → Local Navigation → Door Open → Place → Door Close | D03/H02位置朝向、O05位置朝向、光照 | 8+6 | 同房间跨工作区多 Skill 组合 |
-| C4 | F1-A/B跨房间 | H03 冰箱 + O04 牛奶盒 + D02 抽屉 | 房间A打开冰箱 → 取牛奶盒 → 关闭冰箱 → 导航到房间B → 打开抽屉 → 放入 → 关闭抽屉 | Door Open → Pick → Door Close → Cross-room Navigation → Drawer Open → Place → Drawer Close | H03/D02位置朝向、O04位置朝向、起始朝向、光照 | 8+6 | Evolution阶段最终长程 Skill Composition |
+Claude/LLM 只负责当前 task/trial 的代码生成、trace 诊断和候选程序搜索；不负责 benchmark 的任务编排、seed 分配、library 版本切换或 GPU 资源决策。Evolutionary Search 仍保留 agent 提出候选程序的能力，但候选执行由 runner/runtime 完成。
 
----
+## 3. 场景与资产划分
 
-## 7. Stage 3：9 个 Frozen Test
+| Scene | 用途 |
+|---|---|
+| F1-A、F1-B | 16 个 source task 的训练房型/布局；大型家具固定 |
+| F2-A、F2-B、F3-A、F3-B | 9 个 held-out frozen task 的新房型/布局；前 16 个任务不可见 |
 
-完成 C4 后冻结 Skill Library。
+大型家具位置、桌高和资产型号在 manifest 中锁定。seed 只改变经过验证的局部因素：小物体位置（工作面区域内 ±3 cm）、物体根坐标朝向小扰动（原则上 ±10°）、抽屉/门位置 ±3 cm、初始开合度、光照，以及导航机器人合法起点/朝向。不得通过改变根层级、缩放或非合同范围的旋转制造大幅位移。
 
-每个任务：
+资产登记表沿用 O01–O10（可抓物体）、C01–C06（开放目标）、D01–D05（prismatic/抽屉及空气炸锅抽拉仓）、H01–H05（门类资产）和 NAV01–NAV04；正式运行前必须填写真实路径、交互根 prim 和 spawn region。
 
-- 24 Test Seeds
-- F2-A：6
-- F2-B：6
-- F3-A：6
-- F3-B：6
+## 4. Seed 与 trial 语义
 
-### 单 Skill / 基础泛化 ×4
+每个 task 的 manifest 必须显式记录：`task_id`、`scene_id`、`asset_ids`、`debug_seed_ids`、`test_seed_ids`、`phase`、`library_snapshot`。benchmark seed 与 ASPIRE 内部 trial 编号解耦；trial id 使用：
 
-| ID | 场景 | 固定资产/目标 | 完整任务 | Skill 链 | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | F2/F3 | O07 + C05 | 抓 O07，放入全新开放箱/柜 C05 | Pick & Place | O07位置/朝向、C05位置、光照 | 24 | 新场景+新物体 PickPlace |
-| T2 | F2/F3 | D04 Held-out抽屉 | 根据指令打开或关闭 D04 | Drawer/Prismatic Open 或 Close | D04位置/朝向、开度、光照 | 24 | 未见 Drawer Skill 泛化 |
-| T3 | F2/F3 | H04 Held-out门类资产 | 根据指令打开或关闭 H04 | Door Open 或 Close | H04位置/朝向、开度、光照 | 24 | 未见 Door Skill 泛化 |
-| T4 | F2/F3 | NAV04 | 从随机起点导航到新房型指定工作台前 | Navigation | 起点位置、起始朝向、光照 | 24 | 未见房型 Navigation 泛化 |
+```text
+<method>__<phase>__<task_id>__seed_<NN>__attempt_<K>
+```
 
-### 单房间组合 ×2
+同一 task 的 debug seeds 用于 task-level program 修复/搜索；成功的最终程序在 test seeds 上固定执行。失败重试必须记录 attempt，不得覆盖原始 artifact。
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill 链 | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | F2/F3同房两工作区 | D05 Held-out Prismatic + O08 + C06小架子 | 拉开 D05 → 取 O08 → 关闭 → 导航到另一工作区 → 放到 C06 | Prismatic Open → Pick → Prismatic Close → Local Navigation → Place | D05位置/朝向、O08位置/朝向、起始朝向、光照 | 24 | 未见 Prismatic + Pick + Navigation |
-| T6 | F2/F3同房两工作区 | H05 Held-out Door + O09 + C05 | 打开 H05 → 取 O09 → 关闭 → 导航到另一工作区 → 放入 C05 | Door Open → Pick → Door Close → Local Navigation → Place | H05位置/朝向、O09位置/朝向、起始朝向、光照 | 24 | 未见 Door + Pick + Navigation |
+## 5. Skill Library 版本与提交规则
 
-### 跨房间最终长程 ×3
+Skill Library 是跨 source task 共享的、版本化的只读 snapshot。每个 task runner 只读取其启动时指定的 snapshot，并输出候选 findings；不能在并行执行中直接写共享文件。
 
-| ID | 场景 | 固定资产 | 完整任务 | Skill 链 | Seed随机项 | 数量 | 设计目的 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | F2/F3跨房 | D04 + O10 + C06 | 房间A打开新抽屉 → 取 O10 → 关闭 → 导航到房间B → 放到小架子 C06 | Drawer Open → Pick → Drawer Close → Cross-room Navigation → Place | D04位置/朝向、O10位置/朝向、起始朝向、光照 | 24 | 跨房 Drawer Transfer |
-| T8 | F2/F3跨房 | H04 + O07 + D05 | 房间A打开新 Door → 取 O07 → 关闭 → 导航到房间B → 打开新 Prismatic → 放入 → 关闭 | Door Open → Pick → Door Close → Cross-room Navigation → Prismatic Open → Place → Prismatic Close | H04/D05位置朝向、O07位置朝向、起始朝向、光照 | 24 | 跨房 Door + Prismatic 新组合 |
-| T9 | F2/F3多房间 | D04 + O08 + H05 + O09 + C05 | 房间A从 D04 取 O08 → 导航房间B → 从 H05 取 O09 → 导航房间C → 将两个物体放入 C05 | Drawer Open → Pick A → Drawer Close → Navigation → Door Open → Pick B → Door Close → Navigation → Place A → Place B | D04/H05位置朝向、O08/O09位置朝向、起始房间/朝向、光照 | 24 | 最终未见场景、未见资产、Navigation + Manipulation 综合测试 |
+推荐提交流程：
 
----
+```text
+一组 source tasks 使用 snapshot L_k
+    ↓
+各 task 完成 debug/evolution，输出 final code + findings
+    ↓
+coordinator 按固定 task_id 顺序审核 API 合规性、debug 验证和可迁移性
+    ↓
+统一生成 snapshot L_{k+1}
+```
 
-## 8. Seed / Trial 数量
+“一组”可以是一个 task，也可以是若干并行 task；批次大小是调度参数，不是论文规定的固定数字。任何 frozen test 阶段都设置 `evolve_skill_library=false`、`library_writable=false`，并校验 snapshot hash 不变。
 
-### Stage 1：12 个 Atomic
+## 6. Stage 1：12 个 Atomic Skill Source Tasks
 
-- 每任务：12 Evolution + 6 Validation
-- Evolution：12 × 12 = **144**
-- Validation：12 × 6 = **72**
-- 合计：**216 trials**
+12 个任务共享同一个全局 library，按确定的 task 顺序依次或分批并行运行。每个任务使用一组 debug seeds（建议 12 个）和一组 task-level validation seeds（建议 6 个，用于选择/确认最终 program）；validation 不会产生新的 agent 修复。task 完成后提交 validated findings，再启动后续 task。
 
-### Stage 2：4 个 Composition
+| 类别 | IDs | 任务覆盖 |
+|---|---|---|
+| Pick & Place | P1–P3 | 开放桌面、受限容器、cubby 内放置 |
+| Drawer/Prismatic | D1–D3 | 抽屉开、抽屉关、空气炸锅抽拉仓 |
+| Door | H1–H3 | 微波炉、柜门、冰箱门开关 |
+| Navigation | N1–N3 | 单房间短距、家具绕行、跨房间 |
 
-- 每任务：8 Evolution + 6 Validation
-- Evolution：4 × 8 = **32**
-- Validation：4 × 6 = **24**
-- 合计：**56 trials**
+P1–P3、D1–D3、H1–H3、N1–N3 的资产、目标和随机项沿用原登记表；关键定义是每个 task 只在 debug split 上进行 agent/evolution，完成后形成一个 task-level final program 和 findings，而不是对每个 seed 形成独立 library 版本。
 
-### Stage 3：9 个 Frozen
+建议调度：4 个 env slot 可在同一 task 的 debug seeds 间复用；若同时运行多个 task，所有 task 必须读取同一 `L_k`，在 task barrier 后统一 admission。为了严格复现 ASPIRE，默认使用 task-level barrier，而不是让某个完成更快的 task 私自改变 library。
 
-- 每任务：24 Test Seeds
-- 合计：**216 trials**
+## 7. Stage 2：4 个 Composite Skill Source Tasks
 
----
+Stage 2 从 `library_snapshot_single_12` 开始，继续向同一个全局 library 提交新 skills。它与 Stage 1 使用相同的学习机制，区别只在任务长度、技能组合和状态依赖。
 
-## 9. 正式三种方法实验量
+| ID | 技能链 | 研究目的 |
+|---|---|---|
+| C1 | Drawer Open → Pick → Drawer Close → Place | 局部抽屉与抓放连续调用 |
+| C2 | Door Open → Pick → Door Close → Place | 门类交互与抓放组合 |
+| C3 | Prismatic Open → Pick → Close → Local Navigation → Door Open → Place → Door Close | 同房间跨工作区长程组合 |
+| C4 | Door Open → Pick → Door Close → Cross-room Navigation → Drawer Open → Place → Drawer Close | 跨房间、阶段记忆与恢复 |
 
-| 方法 | Evolution | Validation / Evaluation | Frozen Test | 总 Trials |
-| --- | --- | --- | --- | --- |
-| CaP-X | 0 | 前16任务每任务6次 = 96 | 216 | **312** |
-| ASPIRE | 176 | 96 | 216 | **488** |
-| Ours-Final | 176 | 96 | 216 | **488** |
-| **正式总计** | **352** | **288** | **648** | **1288** |
+每个组合 task 建议使用 8 个 debug seeds 和 6 个 task-level validation seeds。C1–C4 完成后生成最终 accumulation snapshot：
 
-正式 Trial：
+```text
+library_snapshot_single_12
+    → library_snapshot_single_plus_composite_16 (最终冻结库)
+```
 
-- timeout：1000 s
-- 最大 code generation / regeneration：10 次
+## 8. Stage 3：9 个 Frozen Held-out Tasks
 
----
+完成 C4 后冻结最终 library。9 个任务只使用 F2/F3 新房型和 held-out 资产；每个任务启动一次 agent/program generation，随后在多个 test seeds 上执行同一个固定 program。默认每任务 24 个 test seeds（F2-A/B、F3-A/B 各 6），如资源受限可预先锁定为 12，但不得在运行中改变。
 
-## 10. Ours 一周开发迭代
+| 类别 | IDs | 覆盖 |
+|---|---|---|
+| 单技能泛化 | T1–T4 | 新物体/容器、抽屉、门、导航 |
+| 同房间组合 | T5–T6 | Prismatic/Door + Pick + Navigation |
+| 跨房间长程 | T7–T9 | 新资产、多房间、多物体、完整组合 |
 
-7 天 × 每天 3 版 = **21 版**。
+冻结阶段必须满足：
 
-每版 Fast Dev：
+- `library_snapshot` hash 对所有 test seeds 相同；
+- `evolve_skill_library=false`；
+- 不读取后续任务结果；
+- 不对单个 test seed 进行代码修复、候选搜索或额外 task-specific skill admission；
+- 一个 task 的 final program 在该 task 全部 test seeds 上保持不变。
 
-- P3 ×2
-- D3 ×2
-- H3 ×2
-- N3 ×2
-- C3 ×2
-- C4 ×2
+## 9. Evolutionary Search 的正确嵌入位置
 
-共：
+Evolutionary Search 是 task runner 内部的搜索机制，不是 campaign 的替代品：
 
-- 12 trials/version
-- 21 × 12 = **252 trials**
+```text
+task τ + debug seeds + library L_k
+    ↓
+agent 生成 K 个候选 program
+    ↓
+execution runtime 执行 candidate × debug seed
+    ↓
+汇总 reward/trace，agent 生成下一代
+    ↓
+达到阈值或预算耗尽
+    ↓
+在 validation seeds 验证最佳 program
+    ↓
+输出 final program + validated findings
+```
 
-每天最佳版额外：
+一个 iteration 的 candidate jobs 必须共享固定 `L_k`，并在 generation barrier 后再生成下一代；不能因某个 env 先完成就混入下一代。若使用单 GPU 单 Isaac Sim 多环境，4 个 env slot 只是执行 candidate-seed jobs 的资源池，不改变搜索代际和 task-level library 语义。
 
-- 12 Mini-Evolution trials
-- 7 × 12 = **84 trials**
+## 10. 方法对比与实验 Track
 
-Ours 开发阶段总计：
+正式报告两个 track：
 
-- **336 trials**
+### Frozen-program track（主 track）
 
----
+所有方法在 debug seeds 上完成各自允许的学习/搜索后，每个 task 只保留一个 final program；在 validation/test seeds 上固定执行。该 track 直接对应 ASPIRE 的 task-level generalization 协议。
 
-## 11. 项目总实验量
+### Adaptive-agent track（补充）
 
-| 部分 | Trials |
-| --- | --- |
-| CaP-X 正式 | 312 |
-| ASPIRE 正式 | 488 |
-| Ours 开发 | 336 |
-| Ours-Final 正式 | 488 |
-| **全部总计** | **1624 trials** |
+允许每个 seed 重新调用 agent 或进行 retry，单独报告 token、时间和成功率。该 track 用于比较在线适应能力，不得与主 track 的 frozen 分数合并。
 
----
+必须报告：task success、阶段 success、debug→held-out 泛化落差、首个失败阶段、恢复成功率、每 task token/time、以及跨任务 library size 曲线（无库、12-task 库、16-task 库）。
 
-## 12. 正式实验开始前必须锁定
+## 11. Ours 的可检验贡献与消融
 
-1. F1-A / F1-B / F2-A / F2-B / F3-A / F3-B 场景文件；
-2. O01–O10 的真实 Asset Name / Path；
-3. C01–C06 的真实 Asset Name / Path；
-4. D01–D05 的真实 Asset Name / Path；
-5. H01–H05 的真实 Asset Name / Path；
-6. NAV01–NAV04 的导航目标区域；
-7. 每个任务的小资产 Spawn Region；
-8. 三套 Lighting Preset；
-9. 全部 seed manifest。
+Ours 不应只声称“总体分数更高”，而应验证具体机制：
 
-**锁定后，seed 只改变位置、朝向、光照和开合程度；Navigation 额外随机机器人起点与起始朝向；不改变资产型号，也不改变桌高。**
+1. **跨任务记忆/Skill retrieval**：无库、12-task library、16-task library。
+2. **长程状态记忆**：移除中间状态/阶段记忆，观察 C/T 任务的级联失败。
+3. **失败经验检索**：移除 trace/failure memory，比较恢复成功率和重复失败率。
+4. **任务分解与阶段规划**：移除显式长程分解，比较完成子技能数量和最终成功。
+5. **单环境与多环境运行一致性**：`num_envs=1/2/4` 下固定 seed 重跑，验证结果和 artifact 不变。
+
+核心假设是：Ours 的优势应体现在组合任务的技能顺序、状态保持、失败恢复和 frozen held-out 泛化，而不是仅靠更多 test-time retry。
+
+## 12. 并行执行方案
+
+目标方案 B 为单 GPU、单 Isaac Sim 进程、多个独立环境槽位：
+
+```text
+Campaign Scheduler
+    ├── env_0: task/seed job + AgentContext_0
+    ├── env_1: task/seed job + AgentContext_1
+    ├── env_2: task/seed job + AgentContext_2
+    └── env_3: task/seed job + AgentContext_3
+```
+
+每个环境必须独立保存 observation、conversation、generated code、tool session、timeout/retry、video 和输出目录；支持 `reset(env_ids=[...])` 的 partial reset。波内允许槽位复用，波间必须 barrier。第一实现阶段可先用 ASPIRE 原生多 worker 验证 campaign/snapshot 语义，再抽取共享 MultiEnv Runtime，最后接 ASPIRE 与 CaP-X adapter；不得修改核心 agent prompt、tool contract 或工具实现来实现调度。
+
+## 13. 预定实验量
+
+若采用当前默认规模：
+
+- Stage 1：12 × (12 debug + 6 validation) = 216 task trials；
+- Stage 2：4 × (8 debug + 6 validation) = 56 task trials；
+- Stage 3：9 × 24 frozen test = 216 executions；
+- 每种方法主 track 合计 488 次 execution（Evolutionary Search 的 K 候选执行另按 candidate-seed job 计数）；
+- 开发期 fast-dev 和 mini-evolution 不计入正式 benchmark，必须与正式输出目录隔离。
+
+若将 frozen test 改为每任务 12 seeds，应在 manifest、统计表和所有方法中同时改动，不能只减少某一种方法的测试量。
+
+## 14. 正式运行前锁定与验收
+
+必须锁定：
+
+1. F1/F2/F3 场景文件及大型家具布局；
+2. O/C/D/H/N 资产真实路径、交互根 prim 和 spawn region；
+3. seed manifest 与 debug/validation/test split；
+4. Lighting preset、开合度范围、位置/朝向扰动范围；
+5. 每个 task 的目标 predicate 与成功定义；
+6. 方法的模型、API、token/time budget、retry policy；
+7. library snapshot 命名、hash、admission 顺序和冻结规则。
+
+验收测试包括：相同 seed 可复现；不同 seed 确实改变合同允许的根坐标状态；partial reset 不影响其他 env；并行完成顺序不影响 library snapshot；frozen 阶段 snapshot hash 不变；同一 task 的 test seeds 使用同一 final program；所有 artifact 按 task/seed/env/attempt 隔离。
+
+## 15. 最终科学结论的边界
+
+如果只实现“每个任务内部 seed 分波并更新库”，该实验可以称为 seed-level adaptation benchmark，但不能称为完整 ASPIRE reproduction。只有在多个 source task 共享、版本化并持续提交 Skill Library，随后对 held-out task 生成一次 program 并冻结跨 seed 测试时，才能声称复现 ASPIRE 的核心实验语义。
+
+本计划因此保留 12 个单 skill、4 个组合 skill 和 9 个最终测试任务，但将它们统一定义为：
+
+```text
+12 个 atomic source tasks
+    → 共享 library 持续积累
+4 个 composite source tasks
+    → 在前一 snapshot 上继续跨任务积累
+最终冻结 library
+    → 9 个 held-out long-horizon tasks
+    → 每任务一次 program generation，跨 seeds 固定执行
+```
+
+这既保留你的长程家庭任务研究定位，也使与 ASPIRE 的跨任务技能演化、task-level program 泛化和 frozen transfer 结果具有可比性。

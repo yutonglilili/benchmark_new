@@ -413,6 +413,29 @@ bash scripts/run_evaluation.sh
 
 `ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径。`ENSEMBLE_MODE=multi` 进入其原生三模型分支，并需要提供该分支要求的其他模型参数。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。代码生成、多轮、视觉/图像/视频反馈、ensemble、trial、trace、视频和 summary 路径仍然保留。
 
+### 10.4.1 使用指定 benchmark seed 做单次评测
+
+沿用同一个 `scripts/run_evaluation.sh` 启动入口时，通过环境变量选择一个离线 seed。指定 seed 后只允许运行一次 trial：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/open_airfryer.py \
+SEED_FILE=configs/benchmark/seeds/scene_1_opne_airfryer.json \
+SEED_ID=6 \
+TOTAL_TRIALS=1 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_airfryer_seed6 \
+bash scripts/run_evaluation.sh
+```
+
+`SEED_FILE` 与 `SEED_ID` 必须同时设置；seed replay 当前只接入 CaP-X 单环境单次评测，不改变 agent 或 tool 配置。
+
 ### 10.5 ASPIRE native 单场景完整 Agent smoke
 
 ```bash

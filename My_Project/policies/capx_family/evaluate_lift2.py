@@ -131,7 +131,7 @@ parser.add_argument(
     ),
 )
 parser.add_argument("--instruction-type", default="default")
-parser.add_argument("--seed-file", default=None, help="Offline benchmark seed manifest JSON")
+parser.add_argument("--seed-file", type=_existing_file, default=None, help="Offline benchmark seed manifest JSON")
 parser.add_argument("--seed-id", type=int, default=None, help="Seed id to replay in the single evaluation environment")
 parser.add_argument("--registration-decimation", type=int, default=8)
 parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
@@ -154,6 +154,10 @@ if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
 if (args_cli.seed_file is None) != (args_cli.seed_id is None):
     parser.error("--seed-file and --seed-id must be provided together")
+if args_cli.seed_file is not None and args_cli.total_trials not in (None, 1):
+    parser.error("seed replay currently supports exactly one trial; omit --total-trials or use --total-trials 1")
+if args_cli.seed_file is not None and args_cli.total_trials is None:
+    args_cli.total_trials = 1
 if args_cli.instance_ids is not None:
     if len(set(args_cli.instance_ids)) != len(args_cli.instance_ids):
         parser.error("--instance-ids must not contain duplicates")
@@ -452,6 +456,18 @@ def main() -> None:
 
     task_file = str(Path(args_cli.task_file).resolve())
     task_class = load_task_from_file(task_file)
+    if args_cli.seed_file is not None:
+        from robolab.benchmark import validate_seed_for_task
+        task_scene = getattr(task_class, "SCENE_PATH", None)
+        if task_scene is None:
+            task_scene = getattr(task_class, "scene_path", None)
+        if task_scene is None:
+            # Task modules conventionally expose SCENE_PATH; defer scene
+            # validation when a custom task has no such declaration.
+            print("[benchmark-seed] warning: task has no SCENE_PATH; skipping scene path check")
+        else:
+            validate_seed_for_task(args_cli.seed_file, args_cli.seed_id, task_scene=task_scene)
+        print(f"[benchmark-seed] validated seed_id={args_cli.seed_id} from {args_cli.seed_file}")
     task_tool_ids = _task_agent_tools(task_class)
     generated = register_full_scene_envs(
         task=task_file,

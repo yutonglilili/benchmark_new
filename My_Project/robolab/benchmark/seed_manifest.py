@@ -22,6 +22,24 @@ def load_seed_result(path: str | Path, seed_id: int) -> dict[str, Any]:
     raise KeyError(f"seed_id={seed_id} is not present in {path}")
 
 
+def validate_seed_for_task(path: str | Path, seed_id: int, *, task_scene: str | Path) -> dict[str, Any]:
+    """Load one seed and fail closed if it belongs to another scene."""
+    manifest_path = Path(path).expanduser().resolve()
+    result = load_seed_result(manifest_path, seed_id)
+    expected = Path(task_scene).expanduser().resolve()
+    declared = load_seed_manifest(manifest_path).get("scene_usd")
+    if declared:
+        declared_path = Path(declared)
+        if not declared_path.is_absolute():
+            # Generated manifests live under <project>/configs/benchmark/seeds.
+            declared_path = (manifest_path.parents[3] / declared_path).resolve()
+        if declared_path != expected:
+            raise ValueError(
+                f"Seed manifest scene mismatch: {declared_path} != task scene {expected}"
+            )
+    return result
+
+
 def apply_seed_result(env, result: dict[str, Any], env_id: int = 0) -> None:
     """Apply stored rigid-object poses to one environment slot.
 
