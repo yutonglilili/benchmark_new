@@ -88,6 +88,8 @@ class ServiceSupervisor:
 
     @staticmethod
     def _health_url(spec: ServiceSpec) -> str:
+        if spec.health_path.startswith(("http://", "https://")):
+            return spec.health_path
         return f"{spec.base_url.rstrip('/')}/{spec.health_path.lstrip('/')}"
 
     def _wait_healthy(self, spec: ServiceSpec) -> None:
@@ -105,6 +107,10 @@ class ServiceSupervisor:
                     self._health_url(spec), timeout=min(2.0, spec.request_timeout_s)
                 )
                 response.raise_for_status()
+                # vLLM's standard /health endpoint intentionally returns an
+                # empty 200 response rather than the RoboLab JSON envelope.
+                if spec.service_id == "molmo" and response.status_code == 200:
+                    return
                 payload = response.json()
                 if (
                     payload.get("status") == "ok"

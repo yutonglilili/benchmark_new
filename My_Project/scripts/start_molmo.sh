@@ -10,7 +10,7 @@ MOLMO_MAX_LEN="${MOLMO_MAX_MODEL_LEN:-4096}"
 MOLMO_BATCH_TOKENS="${MOLMO_MAX_NUM_BATCHED_TOKENS:-${MOLMO_MAX_LEN}}"
 exec python -m vllm.entrypoints.openai.api_server \
     --model "${MOLMO_MODEL:-allenai/Molmo2-8B}" \
-    --host "${MOLMO_HOST:-127.0.0.1}" \
+    --host "${MOLMO_HOST:-0.0.0.0}" \
     --port "${MOLMO_PORT:-8123}" \
     --dtype bfloat16 \
     --gpu-memory-utilization "${MOLMO_GPU_MEMORY_UTILIZATION:-0.70}" \

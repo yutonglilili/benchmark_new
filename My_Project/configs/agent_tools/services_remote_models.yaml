@@ -23,7 +23,9 @@ services:
     mode: external
     # This is the OpenAI-compatible /v1 root on the remote Molmo gateway.
     base_url: ${MOLMO_BASE_URL}
-    health_path: /health
+    # vLLM serves health at the host root, while inference uses the /v1 API
+    # root.  The parent traversal keeps the client base URL at /v1.
+    health_path: /../health
     startup_timeout_s: 30
     request_timeout_s: 120
     protocol_version: "1"

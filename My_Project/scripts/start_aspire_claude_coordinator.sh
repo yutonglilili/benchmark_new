@@ -86,6 +86,10 @@ COORDINATOR_SYSTEM_PROMPT+=" After the single approval, initialize or resume the
 # launchers.
 COORDINATOR_SYSTEM_PROMPT+=" The vendored Python package root is ${PROJECT_ROOT}/policies/ASPIRE (not ${ASPIRE_ROOT}); use PYTHONPATH=${PROJECT_ROOT}/policies/ASPIRE:${PROJECT_ROOT} when checking or launching Python."
 COORDINATOR_SYSTEM_PROMPT+=" Use SHA256 (sha256sum), never MD5, for all provenance hashes; record model exactly as haiku; derive every service health URL from the selected service config's base_url plus health_path. All perception services in the remote config are external; do not start services."
+# Never truncate a native evaluator's stdout with head/tail: closing the pipe
+# early causes Python/Isaac to raise BrokenPipeError and leaves the GPU process
+# hanging while the coordinator believes a trial is still running.
+COORDINATOR_SYSTEM_PROMPT+=" Run native evaluation commands with stdout/stderr connected directly to the terminal or a complete log file; never pipe evaluator output through head, tail, grep, or similar truncating filters."
 # A campaign approval is deliberately a single barrier.  Do not turn the
 # interactive Claude session into a prompt-per-trial workflow: after the
 # Coordinator reports preflight and the user approves the campaign, continue
