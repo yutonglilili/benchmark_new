@@ -67,6 +67,20 @@ def load_service_specs(
         ),
         **dict(variables or {}),
     }
+    # Remote service endpoints are intentionally supplied by the launcher
+    # environment rather than embedded in the repository.  This keeps the
+    # Isaac host portable and prevents accidental local model startup.
+    remote_defaults = {
+        # Localhost fallbacks preserve backwards-compatible dry runs; a real
+        # remote deployment must override all three in the environment.
+        "SAM3_BASE_URL": "http://127.0.0.1:8114",
+        "MOLMO_BASE_URL": "http://127.0.0.1:8122/v1",
+        "CONTACT_GRASPNET_BASE_URL": "http://127.0.0.1:8115",
+    }
+    substitutions.update(remote_defaults)
+    substitutions.update(
+        {name: os.environ[name] for name in remote_defaults if name in os.environ}
+    )
 
     def expand(value):
         if isinstance(value, str):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import fcntl
 from pathlib import Path
 import signal
 import subprocess
@@ -23,6 +24,7 @@ class ServiceSupervisor:
         self._log_dir = Path(log_dir)
         self._processes: dict[str, tuple[subprocess.Popen, object]] = {}
         self._handles: dict[str, ServiceHandle] = {}
+        self._locks: dict[str, object] = {}
 
     @property
     def handles(self) -> dict[str, ServiceHandle]:
@@ -38,6 +40,28 @@ class ServiceSupervisor:
             for service_id in required:
                 spec = self._specs[service_id]
                 if spec.mode == "managed":
+                    # A campaign can be resumed while a previous native
+                    # session is still unwinding.  Serialize ownership by
+                    # service id/endpoint across processes before spawning;
+                    # otherwise the second process races for (e.g.) 8122.
+                    # The lock must be outside the per-attempt log directory:
+                    # every replay gets a different output path, but all
+                    # sessions contend for the same loopback endpoint.
+                    lock_root = Path(
+                        os.environ.get("ROBOLAB_SERVICE_LOCK_DIR", "/tmp/robolab-services")
+                    )
+                    lock_root.mkdir(parents=True, exist_ok=True)
+                    lock_path = lock_root / f"{service_id}.lock"
+                    lock = lock_path.open("a+")
+                    try:
+                        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError as exc:
+                        lock.close()
+                        raise RuntimeError(
+                            f"Managed service {service_id!r} is already owned by "
+                            f"another native session (lock: {lock_path})"
+                        ) from exc
+                    self._locks[service_id] = lock
                     log = (self._log_dir / f"{service_id}.log").open(
                         "ab", buffering=0
                     )
@@ -114,6 +138,12 @@ class ServiceSupervisor:
                     process.wait(timeout=5.0)
         for _, log in self._processes.values():
             log.close()
+        for lock in self._locks.values():
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+            finally:
+                lock.close()
+        self._locks.clear()
         self._processes.clear()
         self._handles.clear()
 

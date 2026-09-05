@@ -93,20 +93,19 @@ promotion, freeze, validation, and held-out evaluation. Pause only for a real
 invariant violation, missing external dependency, unrecoverable infrastructure
 failure, or an explicit user stop.
 
-Managed project services (SAM3 on 8114 and the Molmo gateway on 8122) are
-started and health-checked by the native `Lift2ToolSession`/`ServiceSupervisor`
-when an approved replay creates its tool session. Do not start them during
-Coordinator preflight. The external ContactGraspNet service on 8115 must be
-already reachable before replay. A managed endpoint that is not listening
-during preflight is therefore recorded as `pending-native-start`, not treated
-as a port/configuration error; the native supervisor remains responsible for
-its startup and health check at trial time.
+Services marked `external` in the selected service config (including remote
+SAM3, Molmo, or ContactGraspNet deployments) must be reachable before replay.
+Only services marked `managed` are started and health-checked by the native
+`Lift2ToolSession`/`ServiceSupervisor`; never infer mode from a port. Do not
+start services during Coordinator preflight. An unavailable managed endpoint
+is recorded as `pending-native-start`, while an unavailable external endpoint
+stops the campaign before Isaac launch.
 
 Use SHA-256 (`sha256sum`) for all campaign/provenance hashes; do not report
 MD5 as the contract hash. Record the configured model name exactly (this
 campaign uses `haiku`) rather than inventing a dated revision. Service health
-URLs are formed from each service's `base_url` and `health_path`; for the
-configured Molmo gateway this is `http://127.0.0.1:8122/v1/health`.
+URLs are formed from each service's `base_url` and `health_path` in the
+selected service config.
 
 For every approved task and partition, run the shared Tool contract preflight
 before dispatching an Actor:

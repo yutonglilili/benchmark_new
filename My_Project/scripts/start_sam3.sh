@@ -7,7 +7,7 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 export CUDA_VISIBLE_DEVICES="${SAM3_CUDA_VISIBLE_DEVICES:-0}"
 exec python -m robolab.services.servers.sam3_server \
-    --host 127.0.0.1 \
+    --host "${SAM3_BIND_HOST:-0.0.0.0}" \
     --port "${SAM3_PORT:-8114}" \
     --device cuda \
     --model-revision sam3-default

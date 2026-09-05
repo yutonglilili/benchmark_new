@@ -91,11 +91,12 @@ service manifest (Molmo therefore uses `/v1/health` because its base URL is
 `http://127.0.0.1:8122/v1`). Classify services by the manifest's `mode`:
 
 - `external` services are user-owned and must be reachable before an approved
-  native trial. For this campaign ContactGraspNet on `8115` is external.
+  native trial. The selected service config may designate SAM3, Molmo, and
+  ContactGraspNet as remote external services.
 - `managed` services are project-owned and are started, health-checked, and
   stopped by the native `Lift2ToolSession`/`ServiceSupervisor` when the
-  approved trial constructs its tool session. For this campaign SAM3 on `8114`
-  and the Molmo gateway on `8122` are managed.
+  approved trial constructs its tool session. Never infer a service mode from
+  its port; use the selected service config.
 
 Coordinator preflight must not start or stop any service. A managed endpoint
 that is not listening during preflight is recorded as `pending-native-start`,
