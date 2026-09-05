@@ -47,6 +47,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--api-key", default=None)
     parser.add_argument("--service-config", type=Path,
                         default=PROJECT_ROOT / "configs/agent_tools/services.yaml")
+    parser.add_argument(
+        "--seed-file", type=Path, default=None,
+        help="Project benchmark seed manifest used by the Lift2 reset hook.",
+    )
     parser.add_argument("--total-trials", type=int, default=None)
     parser.add_argument(
         "--instance-ids",
@@ -64,6 +68,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(
             "aspire_native",
             "aspire_fix_loop",
+            "aspire_validation",
+            "aspire_heldout",
             "aspire_evosearch_development",
             "aspire_evosearch_validation",
             "aspire_evosearch_heldout",
@@ -496,6 +502,7 @@ def main(argv: list[str] | None = None) -> None:
             None if args.instance_ids is None else tuple(args.instance_ids)
         ),
         preflight_report=str(preflight_report),
+        seed_file=(None if args.seed_file is None else str(args.seed_file.resolve())),
     )
     register_env("robolab_lift2", RoboLabLift2LowLevel)
     task_class = load_task_from_file(str(args.task_file))

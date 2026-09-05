@@ -6,7 +6,10 @@ Before a campaign:
   a fresh path that does not contain prior results.
 - Use `/home/lyt/miniconda3/envs/lyt_isaac50/bin/python` and confirm no stale
   Isaac process owns the selected GPU.
-- Validate service health without starting or stopping user-owned services.
+- Validate external service health without starting or stopping user-owned
+  services. Record managed services that are not yet listening as
+  `pending-native-start`; the native Lift2 tool session starts and health-checks
+  them when an approved trial is created.
 - Validate all instance partitions are disjoint.
 - Resolve and hash the task-selected project ToolSpec set.
 - Copy repository Lift2 skills into the campaign working library.

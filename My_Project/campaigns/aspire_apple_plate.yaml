@@ -1,0 +1,26 @@
+schema_version: 1
+suite: lift2
+tasks:
+  - task_id: apple_plate
+    task_file: robolab/tasks/apple_plate.py
+    scene_usd: assets/optimized_tasks/scene_1_apple_plate/scene.usda
+    seed_file: configs/benchmark/seeds/scene_1_apple_plate.json
+    instances:
+      development: [1, 2, 3, 4, 5, 6, 7, 8]
+      validation: [9, 10, 11, 12]
+      evaluation: [13, 14, 15, 16, 17, 18]
+execution:
+  gpu_ids: [0]
+  isaac_processes: 1
+  envs_per_process: 1
+  max_parallel_jobs: 1
+  timeout_seconds: 1800
+  retries: 0
+protocol:
+  fix_loop: true
+  evolutionary_search: false
+  model: haiku
+  server_url: http://127.0.0.1:8110/chat/completions
+  max_tokens: 20480
+  reasoning_effort: medium
+  temperature: 0.2

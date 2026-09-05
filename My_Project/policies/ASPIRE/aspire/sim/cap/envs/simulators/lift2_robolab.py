@@ -20,6 +20,7 @@ class Lift2SuiteConfig:
     evaluation_mode: str
     instance_ids: tuple[int, ...] | None = None
     preflight_report: str | None = None
+    seed_file: str | None = None
 
 
 _SUITE_CONFIG: Lift2SuiteConfig | None = None
@@ -35,6 +36,7 @@ def configure_lift2_suite(
     evaluation_mode: str = "full",
     instance_ids: tuple[int, ...] | None = None,
     preflight_report: str | None = None,
+    seed_file: str | None = None,
 ) -> None:
     """Configure sessions and trial-to-instance mapping before env creation."""
 
@@ -58,6 +60,7 @@ def configure_lift2_suite(
         preflight_report=(
             None if preflight_report is None else str(preflight_report)
         ),
+        seed_file=None if seed_file is None else str(seed_file),
     )
 
 
@@ -149,6 +152,25 @@ class RoboLabLift2LowLevel(BaseEnv):
         instance_id = self._instance_id(trial, seed)
         reset_options["instance_id"] = instance_id
         obs, info = self._backend.reset(seed=instance_id, options=reset_options)
+        # Apply the benchmark's deterministic object randomization after the
+        # native RoboLab reset.  The native runtime still owns reset/physics;
+        # this is only the project seed-to-scene mapping hook.
+        if self._config.seed_file is not None:
+            from robolab.benchmark import validate_seed_for_task, apply_seed_result
+            task_scene = getattr(self._backend, "scene_usd", None)
+            if task_scene is None:
+                task_scene = Path(__file__).resolve().parents[7] / "assets/optimized_tasks/scene_1_apple_plate/scene.usda"
+            result = validate_seed_for_task(
+                self._config.seed_file, instance_id, task_scene=task_scene
+            )
+            apply_seed_result(self._backend.env, result, env_id=0)
+            scene = getattr(self._backend.env, "scene", None)
+            if scene is not None and hasattr(scene, "write_data_to_sim"):
+                scene.write_data_to_sim()
+            # Refresh the observation after writing object poses.
+            obs = self._backend.get_observation()
+            info = dict(info)
+            info.update({"benchmark_seed_id": instance_id, "benchmark_seed_file": self._config.seed_file})
         self._tool_session.begin_episode()
         mapped_trial = int(seed if trial is None else trial)
         self._write_instance_map(mapped_trial, instance_id)

@@ -59,8 +59,8 @@ case "${ARCHITECTURE:-capx}" in
         fi
         ;;
     aspire)
-        if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then
-            echo "SEED_FILE/SEED_ID replay is currently supported by ARCHITECTURE=capx only" >&2
+        if [[ -n "${SEED_ID:-}" ]]; then
+            echo "ARCHITECTURE=aspire accepts an ordered INSTANCE_IDS list; SEED_ID is only valid for capx" >&2
             exit 2
         fi
         COMMAND+=(
@@ -69,6 +69,7 @@ case "${ARCHITECTURE:-capx}" in
             --protocol "${ASPIRE_PROTOCOL:-aspire_native}"
             --headless
         )
+        [[ -n "${SEED_FILE:-}" ]] && COMMAND+=(--seed-file "${SEED_FILE}")
         # With no explicit OUTPUT_DIR, ASPIRE creates the cap-x-style
         # outputs/aspire_<task>/run_<timestamp>/<model>/ directory.  Preserve
         # an explicitly supplied path exactly as requested by the caller.

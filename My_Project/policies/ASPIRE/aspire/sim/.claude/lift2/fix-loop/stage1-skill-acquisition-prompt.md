@@ -12,6 +12,8 @@ Never inspect or run a validation/evaluation instance. Never edit the shared
 skill library. You may reuse reasoning and your policy only within this
 approved Stage 1 assignment.
 
+Process the entire ordered assignment in one Actor session; do not return to
+the Coordinator after the first instance or after the first failed replay.
 For each development instance:
 
 1. Start from observation-supported task analysis; do not read simulator assets
@@ -23,10 +25,12 @@ For each development instance:
    keyframes/debug images, video, stdout/stderr, and Tool manifest.
 5. State a failure hypothesis before revising the next block. Preserve behavior
    already supported by successful instances.
-6. Stop on success or fixed budget exhaustion and write
-   `instance-summary.md`.
+6. Stop that instance only on success or its fixed budget exhaustion, write
+   `instance-summary.md`, and immediately continue with the next assigned
+   instance. A failed replay is not a reason to terminate the assignment.
 
-After all assigned development instances, write `findings.md` with root causes,
+After all assigned development instances (including instances whose budget was
+exhausted), write `findings.md` with root causes,
 eliminated hypotheses, exact reusable code patterns, evidence paths, affected
 instances, limits/counterexamples, and a proposed skill file or `no promotion`.
 Do not encode instance coordinates, privileged state, or unverifiable advice.

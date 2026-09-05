@@ -76,8 +76,8 @@ mapping in `instance_map.json`.
 
 ## Preflight And Approval
 
-Before setup changes, services, agent/actor dispatch, replay, or evaluation,
-report and wait for explicit approval:
+Before any operational action, report the complete campaign preflight and wait
+for one explicit campaign approval:
 
 - vendored ASPIRE baseline commit and current Lift2 additive-delta status;
 - host, GPU mapping, Isaac/RoboLab environment, EULA state, and service health;
@@ -87,6 +87,26 @@ report and wait for explicit approval:
 - credentials/gated weights availability without printing secrets.
 
 Never silently choose an experiment, model, partition, budget, or task subset.
+Once that approval is received, continue through the manifest-fixed campaign
+without routine approval prompts between initialization, Actors, trials,
+promotion, freeze, validation, and held-out evaluation. Pause only for a real
+invariant violation, missing external dependency, unrecoverable infrastructure
+failure, or an explicit user stop.
+
+Managed project services (SAM3 on 8114 and the Molmo gateway on 8122) are
+started and health-checked by the native `Lift2ToolSession`/`ServiceSupervisor`
+when an approved replay creates its tool session. Do not start them during
+Coordinator preflight. The external ContactGraspNet service on 8115 must be
+already reachable before replay. A managed endpoint that is not listening
+during preflight is therefore recorded as `pending-native-start`, not treated
+as a port/configuration error; the native supervisor remains responsible for
+its startup and health check at trial time.
+
+Use SHA-256 (`sha256sum`) for all campaign/provenance hashes; do not report
+MD5 as the contract hash. Record the configured model name exactly (this
+campaign uses `haiku`) rather than inventing a dated revision. Service health
+URLs are formed from each service's `base_url` and `health_path`; for the
+configured Molmo gateway this is `http://127.0.0.1:8122/v1/health`.
 
 For every approved task and partition, run the shared Tool contract preflight
 before dispatching an Actor:

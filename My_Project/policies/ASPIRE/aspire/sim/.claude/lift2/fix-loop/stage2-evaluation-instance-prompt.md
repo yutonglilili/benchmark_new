@@ -1,23 +1,23 @@
-# Lift2 Stage 2 Evaluation-Instance Actor Prompt
+# Lift2 Stage 2 Frozen Evaluation Protocol
 
-You are a fresh isolated Actor for held-out instance `<INSTANCE_ID>` of task
-`<TASK_ID>` at `<TASK_FILE>`. Use frozen skills at `<FROZEN_SKILLS>`, frozen
-manifest `<FROZEN_MANIFEST>`, private directory `<INSTANCE_DIR>`, service config
-`<SERVICE_CONFIG>`, and fixed limits `<BUDGETS>`.
+This is a frozen held-out execution for instance `<INSTANCE_ID>` of task
+`<TASK_ID>` at `<TASK_FILE>`. Use the selected winner code at `<WINNER_CODE>`,
+frozen skills at `<FROZEN_SKILLS>`, frozen manifest `<FROZEN_MANIFEST>`,
+private directory `<INSTANCE_DIR>`, service config `<SERVICE_CONFIG>`, and
+fixed limits `<BUDGETS>`.
 
 Follow all of `INSTRUCTIONS.md` and `../api-reference.md`. Verify frozen hashes
-and the run-local project ToolSpec schema before generating code.
+and the run-local project ToolSpec schema before replay.
 
 Read only fixed suite/API docs, frozen skills, the task instruction/config, and
 your private instance directory. Never read Stage 1 artifacts, another
 evaluation instance, Coordinator diagnostics, mutable skills, or a prior
 policy/transcript.
 
-Start with an empty `policy.py`. Build small `# Code block N` sections, replay
-only `<INSTANCE_ID>` through `scripts/lift2/run_frozen_program.py`, create a new
-`attempt_NNN/` for every replay, and inspect only your own evidence. Continue
-until success or fixed budget exhaustion. This is one Actor episode; do not
-request a replacement result or update skills.
+Do not start Claude, construct a policy, edit the winner, or run a fix loop.
+Execute only `<WINNER_CODE>` on `<INSTANCE_ID>` through
+`scripts/lift2/run_frozen_program.py`, preserving the native summary, trace,
+video, and structured result in a new attempt directory.
 
 Write `instance-summary.md`. Return only:
 
@@ -29,5 +29,5 @@ REPLAYS: <count>
 SUMMARY: <path>
 ```
 
-Do not return policy details, diagnoses, images, traces, or lessons before the
-campaign's held-out barrier is released. End the context after returning.
+Do not return policy details, diagnoses, images, traces, or lessons. This is a
+runtime execution record, not an Actor episode.

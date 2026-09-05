@@ -17,7 +17,9 @@ Read, in order:
 
 The protocol is fixed:
 
-1. Preflight and wait for approval.
+1. Report the complete preflight and obtain one campaign approval. Continue
+   autonomously after that approval; do not pause for routine per-phase or
+   per-trial confirmations.
 2. Validate a task/instance manifest and create a fresh campaign.
 3. Dispatch Stage 1 Actors on development instances.
 4. Let only the Coordinator review evidence and promote reusable skills.

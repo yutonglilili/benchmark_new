@@ -1,0 +1,2842 @@
+{
+  "agents": {
+    "aspire": {
+      "preserve_public_contract": true,
+      "profile_id": "aspire-lift2-python-v1",
+      "public_functions": [
+        {
+          "name": "get_env_observation",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "segment_sam3_text_prompt",
+          "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'"
+        },
+        {
+          "name": "segment_sam3_point_prompt",
+          "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'"
+        },
+        {
+          "name": "point_prompt_molmo",
+          "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'"
+        },
+        {
+          "name": "get_sam3_mask",
+          "python_signature": "(object_name: 'str') -> 'np.integer'"
+        },
+        {
+          "name": "get_object_pose",
+          "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'"
+        },
+        {
+          "name": "sample_grasp_pose",
+          "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'"
+        },
+        {
+          "name": "get_current_joint_positions",
+          "python_signature": "() -> 'np.ndarray'"
+        },
+        {
+          "name": "get_current_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "get_robot_relative_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "get_robot_position",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "find_object_base_rotate",
+          "python_signature": "(object_name: 'str') -> 'bool'"
+        },
+        {
+          "name": "get_navigation_pose",
+          "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'"
+        },
+        {
+          "name": "navigate_to_pose",
+          "python_signature": "(pose_2d)"
+        },
+        {
+          "name": "solve_ik",
+          "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'"
+        },
+        {
+          "name": "move_to_joint_positions",
+          "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'"
+        },
+        {
+          "name": "goto_home_joint_position",
+          "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'"
+        },
+        {
+          "name": "move_hand",
+          "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "grasp_object",
+          "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'"
+        },
+        {
+          "name": "lift_arm",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "open_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'"
+        },
+        {
+          "name": "close_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'"
+        },
+        {
+          "name": "check_object_in_hand",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "save_current_observation",
+          "python_signature": "(name: 'str') -> 'None'"
+        },
+        {
+          "name": "write_video",
+          "python_signature": "(name: 'str') -> 'None'"
+        },
+        {
+          "name": "move_lift",
+          "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'"
+        }
+      ],
+      "rendered_tool_docs_sha256": "81fa87211b77ebf8fff633b6d52055b24589a72ae984654f52bf2e9eccd10157",
+      "tool_ids": [
+        "lift2.get_env_observation@1",
+        "lift2.segment_sam3_text_prompt@1",
+        "lift2.segment_sam3_point_prompt@1",
+        "lift2.point_prompt_molmo@1",
+        "lift2.get_sam3_mask@1",
+        "lift2.get_object_pose@1",
+        "lift2.sample_grasp_pose@1",
+        "lift2.get_current_joint_positions@1",
+        "lift2.get_current_eef_pose@1",
+        "lift2.get_robot_relative_eef_pose@1",
+        "lift2.get_robot_position@1",
+        "lift2.find_object_base_rotate@1",
+        "lift2.get_navigation_pose@1",
+        "lift2.navigate_to_pose@1",
+        "lift2.solve_ik@1",
+        "lift2.move_to_joint_positions@1",
+        "lift2.goto_home_joint_position@1",
+        "lift2.move_hand@1",
+        "lift2.grasp_object@1",
+        "lift2.lift_arm@1",
+        "lift2.open_gripper@1",
+        "lift2.close_gripper@1",
+        "lift2.check_object_in_hand@1",
+        "lift2.save_current_observation@1",
+        "lift2.write_video@1",
+        "lift2.move_lift@1"
+      ],
+      "tool_schema_sha256": "3d852f4dac637ea04707c36004c9a2dda174d404b10879e40366d631a466cbf3",
+      "tool_specs": [
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_object_in_hand",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "check_object_in_hand",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "contact_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Read the current gripper contact sensors and return whether both fingers currently contact the same object. This is a fresh check and does not use a previous contact result; it returns only a boolean and does not identify the object. Contact does not prove that the object has been lifted from a surface.",
+          "timeout_s": null,
+          "tool_id": "lift2.check_object_in_hand@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.close_gripper",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "close_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'",
+          "required_capabilities": [
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Close the selected gripper.",
+          "timeout_s": null,
+          "tool_id": "lift2.close_gripper@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "find_object_base_rotate",
+          "python_signature": "(object_name: 'str') -> 'bool'",
+          "required_capabilities": [
+            "base_motion",
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "robot_motion",
+          "summary": "Rotate the base until SAM3 detects the requested object.",
+          "timeout_s": null,
+          "tool_id": "lift2.find_object_base_rotate@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_eef_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_current_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "tcp_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return selected TCP world XYZ and XYZW quaternion.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_current_eef_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_joint_positions",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "np.ndarray"
+          },
+          "public_name": "get_current_joint_positions",
+          "python_signature": "() -> 'np.ndarray'",
+          "required_capabilities": [
+            "joint_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return the complete fixed-order 20D Lift2 joint state.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_current_joint_positions@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_env_observation",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_env_observation",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "camera"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return ego RGB and metric depth images.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_env_observation@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "P_object": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "P_table": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "P_table",
+              "P_object"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[float, float, float]"
+          },
+          "public_name": "get_navigation_pose",
+          "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'",
+          "required_capabilities": [],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Inputs P_table and P_object must be segmented world-frame point clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never pass the OBB center at [0]. Example: table=get_object_pose('kitchen counter'); apple=get_object_pose('apple'); goal=get_navigation_pose(table[3], apple[3]). Returns world-frame (x, y, yaw). It uses only those point clouds plus the Lift2 self model: median object center, table XY convex hull, nearest hull edge, and the closest outward pose whose planar Lift2 footprint does not overlap the support grid. It does not read scene USD.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_navigation_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_object_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              },
+              "return_bbox_extent": {
+                "annotation": "bool",
+                "default": "False"
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]"
+          },
+          "public_name": "get_object_pose",
+          "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Estimate object geometry from the current RGB-D view using SAM3. Returns (position, quaternion_wxyz, extent, points, obb): position is the world OBB center (3,), quaternion is WXYZ (4,), extent is (3,) only when return_bbox_extent=True, and points is the segmented world point cloud (N, 3). Failure returns five None values. For docking, call table=get_object_pose('kitchen counter') and apple=get_object_pose('apple'), then get_navigation_pose(table[3], apple[3]); never pass the single OBB center at index 0.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_object_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_robot_position",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "base_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return base world XYZ, XYZW quaternion, and yaw.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_robot_position@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_relative_eef_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_robot_relative_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "tcp_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return selected base-relative TCP XYZ and XYZW quaternion.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_robot_relative_eef_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_sam3_mask",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "np.integer"
+          },
+          "public_name": "get_sam3_mask",
+          "python_signature": "(object_name: 'str') -> 'np.integer'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Return the pixel count of the highest-score SAM3 mask.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_sam3_mask@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.goto_home_joint_position",
+          "extension": true,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "max_steps": {
+                "annotation": "int",
+                "default": "300"
+              },
+              "settle_steps": {
+                "annotation": "int",
+                "default": "10"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "goto_home_joint_position",
+          "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'",
+          "required_capabilities": [
+            "joint_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Return the selected Lift2 arm to its configured initial joint pose. Base joints, shared lift, the other arm, and grippers are preserved.",
+          "timeout_s": null,
+          "tool_id": "lift2.goto_home_joint_position@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.grasp_object",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "grasp_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              },
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              },
+              "pregrasp_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              }
+            },
+            "required": [
+              "pregrasp_pose",
+              "grasp_pose",
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "dict[str, Any]"
+          },
+          "public_name": "grasp_object",
+          "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'",
+          "required_capabilities": [
+            "lift2_ik",
+            "joint_execution",
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Execute one explicitly selected pregrasp/grasp pose pair with the selected arm: open the gripper, move to pregrasp, move to grasp, close the gripper, then automatically perform a collision-aware post-grasp lift of 10 cm along robot-base +Z while preserving TCP orientation. Return a result dictionary containing success, phase flags, object_name, failure_phase, and failure_code. success is True only when pregrasp and grasp are reached, bilateral contact is detected at grasp and after lift, and the post-grasp lift reaches its target. Contact alone does not prove that the object was lifted. When success is False, do not transport or place the object; inspect failure_phase and failure_code.",
+          "timeout_s": null,
+          "tool_id": "lift2.grasp_object@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "lift_arm",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "base_state",
+            "curobo_arm_planner",
+            "tcp_state",
+            "trajectory_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while preserving its orientation.",
+          "timeout_s": 60.0,
+          "tool_id": "lift2.lift_arm@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "target_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              }
+            },
+            "required": [
+              "target_pose"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_hand",
+          "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "curobo_arm_planner",
+            "trajectory_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Collision-aware motion to a world XYZ/XYZW TCP target.",
+          "timeout_s": 60.0,
+          "tool_id": "lift2.move_hand@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_lift",
+          "extension": true,
+          "input_schema": {
+            "properties": {
+              "max_steps": {
+                "annotation": "int",
+                "default": "240"
+              },
+              "target_position": {
+                "annotation": "float",
+                "default": null
+              }
+            },
+            "required": [
+              "target_position"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_lift",
+          "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'",
+          "required_capabilities": [
+            "lift_platform"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Move the shared dual-arm platform to an absolute joint4 position within [0.0, 0.46] meters. target_position is not a world Z coordinate or TCP/end-effector height. max_steps is a simulation control-step budget, not seconds. Returns True only when measured joint4 reaches the target within tolerance; otherwise False. Invalid or out-of-range values raise ValueError.",
+          "timeout_s": null,
+          "tool_id": "lift2.move_lift@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "max_steps": {
+                "annotation": "int",
+                "default": "20"
+              },
+              "settle_steps": {
+                "annotation": "int",
+                "default": "10"
+              },
+              "target_joint_positions": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "target_joint_positions"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_to_joint_positions",
+          "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'",
+          "required_capabilities": [
+            "joint_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Directly execute a complete Lift2 joint target.",
+          "timeout_s": null,
+          "tool_id": "lift2.move_to_joint_positions@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "pose_2d": {
+                "annotation": "Any",
+                "default": null
+              }
+            },
+            "required": [
+              "pose_2d"
+            ]
+          },
+          "output_schema": {
+            "annotation": "Any"
+          },
+          "public_name": "navigate_to_pose",
+          "python_signature": "(pose_2d)",
+          "required_capabilities": [
+            "base_motion",
+            "base_state"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Navigate toward a requested world-frame (x, y, yaw) using five candidates from the requested goal back to the pre-call robot pose. Each candidate route is checked once before execution by sweeping the current Lift2 planar footprint over the USD-derived obstacle grid; execution performs no online collision replanning. Always inspect candidate_number, selected_candidate_pose, requested_goal_reached, movement_performed, zero_motion_fallback, and candidate_attempts. Candidate 5 may succeed at the pre-call pose without movement. success=True only means that the selected candidate was reached; inspect requested_goal_reached, selected_candidate_is_requested_goal, and next_action_allowed before continuing any manipulation.",
+          "timeout_s": null,
+          "tool_id": "lift2.navigate_to_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.open_gripper",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "open_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'",
+          "required_capabilities": [
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Open the selected gripper.",
+          "timeout_s": null,
+          "tool_id": "lift2.open_gripper@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.point_prompt_molmo",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "image": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "text_prompt": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "image",
+              "text_prompt"
+            ]
+          },
+          "output_schema": {
+            "annotation": "dict[str, tuple[int | None, int | None]]"
+          },
+          "public_name": "point_prompt_molmo",
+          "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "molmo"
+          ],
+          "side_effect": "read",
+          "summary": "Locate one described object in an image with Molmo.",
+          "timeout_s": null,
+          "tool_id": "lift2.point_prompt_molmo@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]"
+          },
+          "public_name": "sample_grasp_pose",
+          "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3",
+            "contact_graspnet"
+          ],
+          "side_effect": "read",
+          "summary": "Return paired pregrasp/grasp candidate lists; select the same index from both lists before calling grasp_object.",
+          "timeout_s": null,
+          "tool_id": "lift2.sample_grasp_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.save_current_observation",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "save_current_observation",
+          "python_signature": "(name: 'str') -> 'None'",
+          "required_capabilities": [
+            "artifacts"
+          ],
+          "required_services": [],
+          "side_effect": "artifact",
+          "summary": "Save the active head observation and, in full mode, the external view.",
+          "timeout_s": null,
+          "tool_id": "lift2.save_current_observation@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_point_prompt",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "point_coords": {
+                "annotation": "tuple[float, float]",
+                "default": null
+              },
+              "rgb": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "rgb",
+              "point_coords"
+            ]
+          },
+          "output_schema": {
+            "annotation": "list[dict[str, Any]]"
+          },
+          "public_name": "segment_sam3_point_prompt",
+          "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Segment the object at one image point.",
+          "timeout_s": null,
+          "tool_id": "lift2.segment_sam3_point_prompt@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_text_prompt",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "rgb": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "text_prompt": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "rgb",
+              "text_prompt"
+            ]
+          },
+          "output_schema": {
+            "annotation": "list[dict[str, Any]]"
+          },
+          "public_name": "segment_sam3_text_prompt",
+          "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Segment image objects from a text prompt.",
+          "timeout_s": null,
+          "tool_id": "lift2.segment_sam3_text_prompt@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "offset_translation": {
+                "annotation": "np.ndarray",
+                "default": "array([ 0.02,  0.  , -0.05])"
+              },
+              "position": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "quaternion_wxyz": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "position",
+              "quaternion_wxyz"
+            ]
+          },
+          "output_schema": {
+            "annotation": "np.ndarray"
+          },
+          "public_name": "solve_ik",
+          "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'",
+          "required_capabilities": [
+            "lift2_ik"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Solve one arm IK and return a complete 20D target.",
+          "timeout_s": null,
+          "tool_id": "lift2.solve_ik@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.write_video",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "write_video",
+          "python_signature": "(name: 'str') -> 'None'",
+          "required_capabilities": [
+            "artifacts"
+          ],
+          "required_services": [],
+          "side_effect": "artifact",
+          "summary": "Write the RGB video streams enabled by the evaluation mode.",
+          "timeout_s": null,
+          "tool_id": "lift2.write_video@1"
+        }
+      ],
+      "transport": "python_callable"
+    },
+    "capx": {
+      "preserve_public_contract": true,
+      "profile_id": "capx-lift2-python-v1",
+      "public_functions": [
+        {
+          "name": "get_env_observation",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "segment_sam3_text_prompt",
+          "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'"
+        },
+        {
+          "name": "segment_sam3_point_prompt",
+          "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'"
+        },
+        {
+          "name": "point_prompt_molmo",
+          "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'"
+        },
+        {
+          "name": "get_sam3_mask",
+          "python_signature": "(object_name: 'str') -> 'np.integer'"
+        },
+        {
+          "name": "get_object_pose",
+          "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'"
+        },
+        {
+          "name": "sample_grasp_pose",
+          "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'"
+        },
+        {
+          "name": "get_current_joint_positions",
+          "python_signature": "() -> 'np.ndarray'"
+        },
+        {
+          "name": "get_current_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "get_robot_relative_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "get_robot_position",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
+        },
+        {
+          "name": "find_object_base_rotate",
+          "python_signature": "(object_name: 'str') -> 'bool'"
+        },
+        {
+          "name": "get_navigation_pose",
+          "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'"
+        },
+        {
+          "name": "navigate_to_pose",
+          "python_signature": "(pose_2d)"
+        },
+        {
+          "name": "solve_ik",
+          "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'"
+        },
+        {
+          "name": "move_to_joint_positions",
+          "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'"
+        },
+        {
+          "name": "goto_home_joint_position",
+          "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'"
+        },
+        {
+          "name": "move_hand",
+          "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "grasp_object",
+          "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'"
+        },
+        {
+          "name": "lift_arm",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "open_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'"
+        },
+        {
+          "name": "close_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'"
+        },
+        {
+          "name": "check_object_in_hand",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'"
+        },
+        {
+          "name": "save_current_observation",
+          "python_signature": "(name: 'str') -> 'None'"
+        },
+        {
+          "name": "write_video",
+          "python_signature": "(name: 'str') -> 'None'"
+        },
+        {
+          "name": "move_lift",
+          "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'"
+        }
+      ],
+      "rendered_tool_docs_sha256": "81fa87211b77ebf8fff633b6d52055b24589a72ae984654f52bf2e9eccd10157",
+      "tool_ids": [
+        "lift2.get_env_observation@1",
+        "lift2.segment_sam3_text_prompt@1",
+        "lift2.segment_sam3_point_prompt@1",
+        "lift2.point_prompt_molmo@1",
+        "lift2.get_sam3_mask@1",
+        "lift2.get_object_pose@1",
+        "lift2.sample_grasp_pose@1",
+        "lift2.get_current_joint_positions@1",
+        "lift2.get_current_eef_pose@1",
+        "lift2.get_robot_relative_eef_pose@1",
+        "lift2.get_robot_position@1",
+        "lift2.find_object_base_rotate@1",
+        "lift2.get_navigation_pose@1",
+        "lift2.navigate_to_pose@1",
+        "lift2.solve_ik@1",
+        "lift2.move_to_joint_positions@1",
+        "lift2.goto_home_joint_position@1",
+        "lift2.move_hand@1",
+        "lift2.grasp_object@1",
+        "lift2.lift_arm@1",
+        "lift2.open_gripper@1",
+        "lift2.close_gripper@1",
+        "lift2.check_object_in_hand@1",
+        "lift2.save_current_observation@1",
+        "lift2.write_video@1",
+        "lift2.move_lift@1"
+      ],
+      "tool_schema_sha256": "3d852f4dac637ea04707c36004c9a2dda174d404b10879e40366d631a466cbf3",
+      "tool_specs": [
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_object_in_hand",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "check_object_in_hand",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "contact_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Read the current gripper contact sensors and return whether both fingers currently contact the same object. This is a fresh check and does not use a previous contact result; it returns only a boolean and does not identify the object. Contact does not prove that the object has been lifted from a surface.",
+          "timeout_s": null,
+          "tool_id": "lift2.check_object_in_hand@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.close_gripper",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "close_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'",
+          "required_capabilities": [
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Close the selected gripper.",
+          "timeout_s": null,
+          "tool_id": "lift2.close_gripper@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "find_object_base_rotate",
+          "python_signature": "(object_name: 'str') -> 'bool'",
+          "required_capabilities": [
+            "base_motion",
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "robot_motion",
+          "summary": "Rotate the base until SAM3 detects the requested object.",
+          "timeout_s": null,
+          "tool_id": "lift2.find_object_base_rotate@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_eef_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_current_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "tcp_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return selected TCP world XYZ and XYZW quaternion.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_current_eef_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_joint_positions",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "np.ndarray"
+          },
+          "public_name": "get_current_joint_positions",
+          "python_signature": "() -> 'np.ndarray'",
+          "required_capabilities": [
+            "joint_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return the complete fixed-order 20D Lift2 joint state.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_current_joint_positions@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_env_observation",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_env_observation",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "camera"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return ego RGB and metric depth images.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_env_observation@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "P_object": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "P_table": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "P_table",
+              "P_object"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[float, float, float]"
+          },
+          "public_name": "get_navigation_pose",
+          "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'",
+          "required_capabilities": [],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Inputs P_table and P_object must be segmented world-frame point clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never pass the OBB center at [0]. Example: table=get_object_pose('kitchen counter'); apple=get_object_pose('apple'); goal=get_navigation_pose(table[3], apple[3]). Returns world-frame (x, y, yaw). It uses only those point clouds plus the Lift2 self model: median object center, table XY convex hull, nearest hull edge, and the closest outward pose whose planar Lift2 footprint does not overlap the support grid. It does not read scene USD.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_navigation_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_object_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              },
+              "return_bbox_extent": {
+                "annotation": "bool",
+                "default": "False"
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]"
+          },
+          "public_name": "get_object_pose",
+          "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Estimate object geometry from the current RGB-D view using SAM3. Returns (position, quaternion_wxyz, extent, points, obb): position is the world OBB center (3,), quaternion is WXYZ (4,), extent is (3,) only when return_bbox_extent=True, and points is the segmented world point cloud (N, 3). Failure returns five None values. For docking, call table=get_object_pose('kitchen counter') and apple=get_object_pose('apple'), then get_navigation_pose(table[3], apple[3]); never pass the single OBB center at index 0.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_object_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
+          "extension": false,
+          "input_schema": {
+            "properties": {},
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_robot_position",
+          "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "base_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return base world XYZ, XYZW quaternion, and yaw.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_robot_position@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_relative_eef_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "tuple[np.ndarray, np.ndarray]"
+          },
+          "public_name": "get_robot_relative_eef_pose",
+          "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+          "required_capabilities": [
+            "tcp_state"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Return selected base-relative TCP XYZ and XYZW quaternion.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_robot_relative_eef_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_sam3_mask",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "np.integer"
+          },
+          "public_name": "get_sam3_mask",
+          "python_signature": "(object_name: 'str') -> 'np.integer'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Return the pixel count of the highest-score SAM3 mask.",
+          "timeout_s": null,
+          "tool_id": "lift2.get_sam3_mask@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.goto_home_joint_position",
+          "extension": true,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "max_steps": {
+                "annotation": "int",
+                "default": "300"
+              },
+              "settle_steps": {
+                "annotation": "int",
+                "default": "10"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "goto_home_joint_position",
+          "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'",
+          "required_capabilities": [
+            "joint_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Return the selected Lift2 arm to its configured initial joint pose. Base joints, shared lift, the other arm, and grippers are preserved.",
+          "timeout_s": null,
+          "tool_id": "lift2.goto_home_joint_position@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.grasp_object",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "grasp_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              },
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              },
+              "pregrasp_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              }
+            },
+            "required": [
+              "pregrasp_pose",
+              "grasp_pose",
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "dict[str, Any]"
+          },
+          "public_name": "grasp_object",
+          "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'",
+          "required_capabilities": [
+            "lift2_ik",
+            "joint_execution",
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Execute one explicitly selected pregrasp/grasp pose pair with the selected arm: open the gripper, move to pregrasp, move to grasp, close the gripper, then automatically perform a collision-aware post-grasp lift of 10 cm along robot-base +Z while preserving TCP orientation. Return a result dictionary containing success, phase flags, object_name, failure_phase, and failure_code. success is True only when pregrasp and grasp are reached, bilateral contact is detected at grasp and after lift, and the post-grasp lift reaches its target. Contact alone does not prove that the object was lifted. When success is False, do not transport or place the object; inspect failure_phase and failure_code.",
+          "timeout_s": null,
+          "tool_id": "lift2.grasp_object@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "lift_arm",
+          "python_signature": "(arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "base_state",
+            "curobo_arm_planner",
+            "tcp_state",
+            "trajectory_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while preserving its orientation.",
+          "timeout_s": 60.0,
+          "tool_id": "lift2.lift_arm@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "target_pose": {
+                "annotation": "tuple[np.ndarray, np.ndarray]",
+                "default": null
+              }
+            },
+            "required": [
+              "target_pose"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_hand",
+          "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'",
+          "required_capabilities": [
+            "curobo_arm_planner",
+            "trajectory_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Collision-aware motion to a world XYZ/XYZW TCP target.",
+          "timeout_s": 60.0,
+          "tool_id": "lift2.move_hand@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_lift",
+          "extension": true,
+          "input_schema": {
+            "properties": {
+              "max_steps": {
+                "annotation": "int",
+                "default": "240"
+              },
+              "target_position": {
+                "annotation": "float",
+                "default": null
+              }
+            },
+            "required": [
+              "target_position"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_lift",
+          "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'",
+          "required_capabilities": [
+            "lift_platform"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Move the shared dual-arm platform to an absolute joint4 position within [0.0, 0.46] meters. target_position is not a world Z coordinate or TCP/end-effector height. max_steps is a simulation control-step budget, not seconds. Returns True only when measured joint4 reaches the target within tolerance; otherwise False. Invalid or out-of-range values raise ValueError.",
+          "timeout_s": null,
+          "tool_id": "lift2.move_lift@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "max_steps": {
+                "annotation": "int",
+                "default": "20"
+              },
+              "settle_steps": {
+                "annotation": "int",
+                "default": "10"
+              },
+              "target_joint_positions": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "target_joint_positions"
+            ]
+          },
+          "output_schema": {
+            "annotation": "bool"
+          },
+          "public_name": "move_to_joint_positions",
+          "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'",
+          "required_capabilities": [
+            "joint_execution"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Directly execute a complete Lift2 joint target.",
+          "timeout_s": null,
+          "tool_id": "lift2.move_to_joint_positions@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "pose_2d": {
+                "annotation": "Any",
+                "default": null
+              }
+            },
+            "required": [
+              "pose_2d"
+            ]
+          },
+          "output_schema": {
+            "annotation": "Any"
+          },
+          "public_name": "navigate_to_pose",
+          "python_signature": "(pose_2d)",
+          "required_capabilities": [
+            "base_motion",
+            "base_state"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Navigate toward a requested world-frame (x, y, yaw) using five candidates from the requested goal back to the pre-call robot pose. Each candidate route is checked once before execution by sweeping the current Lift2 planar footprint over the USD-derived obstacle grid; execution performs no online collision replanning. Always inspect candidate_number, selected_candidate_pose, requested_goal_reached, movement_performed, zero_motion_fallback, and candidate_attempts. Candidate 5 may succeed at the pre-call pose without movement. success=True only means that the selected candidate was reached; inspect requested_goal_reached, selected_candidate_is_requested_goal, and next_action_allowed before continuing any manipulation.",
+          "timeout_s": null,
+          "tool_id": "lift2.navigate_to_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.open_gripper",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              }
+            },
+            "required": []
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "open_gripper",
+          "python_signature": "(arm: 'int' = 0) -> 'None'",
+          "required_capabilities": [
+            "gripper"
+          ],
+          "required_services": [],
+          "side_effect": "robot_motion",
+          "summary": "Open the selected gripper.",
+          "timeout_s": null,
+          "tool_id": "lift2.open_gripper@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.point_prompt_molmo",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "image": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "text_prompt": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "image",
+              "text_prompt"
+            ]
+          },
+          "output_schema": {
+            "annotation": "dict[str, tuple[int | None, int | None]]"
+          },
+          "public_name": "point_prompt_molmo",
+          "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "molmo"
+          ],
+          "side_effect": "read",
+          "summary": "Locate one described object in an image with Molmo.",
+          "timeout_s": null,
+          "tool_id": "lift2.point_prompt_molmo@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "object_name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "object_name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]"
+          },
+          "public_name": "sample_grasp_pose",
+          "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'",
+          "required_capabilities": [
+            "camera",
+            "perception"
+          ],
+          "required_services": [
+            "sam3",
+            "contact_graspnet"
+          ],
+          "side_effect": "read",
+          "summary": "Return paired pregrasp/grasp candidate lists; select the same index from both lists before calling grasp_object.",
+          "timeout_s": null,
+          "tool_id": "lift2.sample_grasp_pose@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.save_current_observation",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "save_current_observation",
+          "python_signature": "(name: 'str') -> 'None'",
+          "required_capabilities": [
+            "artifacts"
+          ],
+          "required_services": [],
+          "side_effect": "artifact",
+          "summary": "Save the active head observation and, in full mode, the external view.",
+          "timeout_s": null,
+          "tool_id": "lift2.save_current_observation@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_point_prompt",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "point_coords": {
+                "annotation": "tuple[float, float]",
+                "default": null
+              },
+              "rgb": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "rgb",
+              "point_coords"
+            ]
+          },
+          "output_schema": {
+            "annotation": "list[dict[str, Any]]"
+          },
+          "public_name": "segment_sam3_point_prompt",
+          "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Segment the object at one image point.",
+          "timeout_s": null,
+          "tool_id": "lift2.segment_sam3_point_prompt@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_text_prompt",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "rgb": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "text_prompt": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "rgb",
+              "text_prompt"
+            ]
+          },
+          "output_schema": {
+            "annotation": "list[dict[str, Any]]"
+          },
+          "public_name": "segment_sam3_text_prompt",
+          "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'",
+          "required_capabilities": [
+            "perception"
+          ],
+          "required_services": [
+            "sam3"
+          ],
+          "side_effect": "read",
+          "summary": "Segment image objects from a text prompt.",
+          "timeout_s": null,
+          "tool_id": "lift2.segment_sam3_text_prompt@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "arm": {
+                "annotation": "int",
+                "default": "0"
+              },
+              "offset_translation": {
+                "annotation": "np.ndarray",
+                "default": "array([ 0.02,  0.  , -0.05])"
+              },
+              "position": {
+                "annotation": "np.ndarray",
+                "default": null
+              },
+              "quaternion_wxyz": {
+                "annotation": "np.ndarray",
+                "default": null
+              }
+            },
+            "required": [
+              "position",
+              "quaternion_wxyz"
+            ]
+          },
+          "output_schema": {
+            "annotation": "np.ndarray"
+          },
+          "public_name": "solve_ik",
+          "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'",
+          "required_capabilities": [
+            "lift2_ik"
+          ],
+          "required_services": [],
+          "side_effect": "read",
+          "summary": "Solve one arm IK and return a complete 20D target.",
+          "timeout_s": null,
+          "tool_id": "lift2.solve_ik@1"
+        },
+        {
+          "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.write_video",
+          "extension": false,
+          "input_schema": {
+            "properties": {
+              "name": {
+                "annotation": "str",
+                "default": null
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "output_schema": {
+            "annotation": "None"
+          },
+          "public_name": "write_video",
+          "python_signature": "(name: 'str') -> 'None'",
+          "required_capabilities": [
+            "artifacts"
+          ],
+          "required_services": [],
+          "side_effect": "artifact",
+          "summary": "Write the RGB video streams enabled by the evaluation mode.",
+          "timeout_s": null,
+          "tool_id": "lift2.write_video@1"
+        }
+      ],
+      "transport": "python_callable"
+    }
+  },
+  "checks": {
+    "same_ordered_tool_ids": true,
+    "same_public_function_signatures": true,
+    "same_rendered_docs": true,
+    "same_schema_hash": true,
+    "same_tool_specs": true
+  },
+  "common_contract": {
+    "public_functions": [
+      {
+        "name": "get_env_observation",
+        "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'"
+      },
+      {
+        "name": "segment_sam3_text_prompt",
+        "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'"
+      },
+      {
+        "name": "segment_sam3_point_prompt",
+        "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'"
+      },
+      {
+        "name": "point_prompt_molmo",
+        "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'"
+      },
+      {
+        "name": "get_sam3_mask",
+        "python_signature": "(object_name: 'str') -> 'np.integer'"
+      },
+      {
+        "name": "get_object_pose",
+        "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'"
+      },
+      {
+        "name": "sample_grasp_pose",
+        "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'"
+      },
+      {
+        "name": "get_current_joint_positions",
+        "python_signature": "() -> 'np.ndarray'"
+      },
+      {
+        "name": "get_current_eef_pose",
+        "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+      },
+      {
+        "name": "get_robot_relative_eef_pose",
+        "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'"
+      },
+      {
+        "name": "get_robot_position",
+        "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
+      },
+      {
+        "name": "find_object_base_rotate",
+        "python_signature": "(object_name: 'str') -> 'bool'"
+      },
+      {
+        "name": "get_navigation_pose",
+        "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'"
+      },
+      {
+        "name": "navigate_to_pose",
+        "python_signature": "(pose_2d)"
+      },
+      {
+        "name": "solve_ik",
+        "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'"
+      },
+      {
+        "name": "move_to_joint_positions",
+        "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'"
+      },
+      {
+        "name": "goto_home_joint_position",
+        "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'"
+      },
+      {
+        "name": "move_hand",
+        "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'"
+      },
+      {
+        "name": "grasp_object",
+        "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'"
+      },
+      {
+        "name": "lift_arm",
+        "python_signature": "(arm: 'int' = 0) -> 'bool'"
+      },
+      {
+        "name": "open_gripper",
+        "python_signature": "(arm: 'int' = 0) -> 'None'"
+      },
+      {
+        "name": "close_gripper",
+        "python_signature": "(arm: 'int' = 0) -> 'None'"
+      },
+      {
+        "name": "check_object_in_hand",
+        "python_signature": "(arm: 'int' = 0) -> 'bool'"
+      },
+      {
+        "name": "save_current_observation",
+        "python_signature": "(name: 'str') -> 'None'"
+      },
+      {
+        "name": "write_video",
+        "python_signature": "(name: 'str') -> 'None'"
+      },
+      {
+        "name": "move_lift",
+        "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'"
+      }
+    ],
+    "rendered_tool_docs_sha256": "81fa87211b77ebf8fff633b6d52055b24589a72ae984654f52bf2e9eccd10157",
+    "tool_ids": [
+      "lift2.get_env_observation@1",
+      "lift2.segment_sam3_text_prompt@1",
+      "lift2.segment_sam3_point_prompt@1",
+      "lift2.point_prompt_molmo@1",
+      "lift2.get_sam3_mask@1",
+      "lift2.get_object_pose@1",
+      "lift2.sample_grasp_pose@1",
+      "lift2.get_current_joint_positions@1",
+      "lift2.get_current_eef_pose@1",
+      "lift2.get_robot_relative_eef_pose@1",
+      "lift2.get_robot_position@1",
+      "lift2.find_object_base_rotate@1",
+      "lift2.get_navigation_pose@1",
+      "lift2.navigate_to_pose@1",
+      "lift2.solve_ik@1",
+      "lift2.move_to_joint_positions@1",
+      "lift2.goto_home_joint_position@1",
+      "lift2.move_hand@1",
+      "lift2.grasp_object@1",
+      "lift2.lift_arm@1",
+      "lift2.open_gripper@1",
+      "lift2.close_gripper@1",
+      "lift2.check_object_in_hand@1",
+      "lift2.save_current_observation@1",
+      "lift2.write_video@1",
+      "lift2.move_lift@1"
+    ],
+    "tool_schema_sha256": "3d852f4dac637ea04707c36004c9a2dda174d404b10879e40366d631a466cbf3",
+    "tool_specs": [
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_object_in_hand",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "check_object_in_hand",
+        "python_signature": "(arm: 'int' = 0) -> 'bool'",
+        "required_capabilities": [
+          "contact_state"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Read the current gripper contact sensors and return whether both fingers currently contact the same object. This is a fresh check and does not use a previous contact result; it returns only a boolean and does not identify the object. Contact does not prove that the object has been lifted from a surface.",
+        "timeout_s": null,
+        "tool_id": "lift2.check_object_in_hand@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.close_gripper",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "None"
+        },
+        "public_name": "close_gripper",
+        "python_signature": "(arm: 'int' = 0) -> 'None'",
+        "required_capabilities": [
+          "gripper"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Close the selected gripper.",
+        "timeout_s": null,
+        "tool_id": "lift2.close_gripper@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "object_name": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "object_name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "find_object_base_rotate",
+        "python_signature": "(object_name: 'str') -> 'bool'",
+        "required_capabilities": [
+          "base_motion",
+          "camera",
+          "perception"
+        ],
+        "required_services": [
+          "sam3"
+        ],
+        "side_effect": "robot_motion",
+        "summary": "Rotate the base until SAM3 detects the requested object.",
+        "timeout_s": null,
+        "tool_id": "lift2.find_object_base_rotate@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_eef_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "tuple[np.ndarray, np.ndarray]"
+        },
+        "public_name": "get_current_eef_pose",
+        "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+        "required_capabilities": [
+          "tcp_state"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Return selected TCP world XYZ and XYZW quaternion.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_current_joint_positions",
+        "extension": false,
+        "input_schema": {
+          "properties": {},
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "np.ndarray"
+        },
+        "public_name": "get_current_joint_positions",
+        "python_signature": "() -> 'np.ndarray'",
+        "required_capabilities": [
+          "joint_state"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Return the complete fixed-order 20D Lift2 joint state.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_env_observation",
+        "extension": false,
+        "input_schema": {
+          "properties": {},
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "tuple[np.ndarray, np.ndarray]"
+        },
+        "public_name": "get_env_observation",
+        "python_signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+        "required_capabilities": [
+          "camera"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Return ego RGB and metric depth images.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_env_observation@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "P_object": {
+              "annotation": "np.ndarray",
+              "default": null
+            },
+            "P_table": {
+              "annotation": "np.ndarray",
+              "default": null
+            }
+          },
+          "required": [
+            "P_table",
+            "P_object"
+          ]
+        },
+        "output_schema": {
+          "annotation": "tuple[float, float, float]"
+        },
+        "public_name": "get_navigation_pose",
+        "python_signature": "(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'",
+        "required_capabilities": [],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Inputs P_table and P_object must be segmented world-frame point clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never pass the OBB center at [0]. Example: table=get_object_pose('kitchen counter'); apple=get_object_pose('apple'); goal=get_navigation_pose(table[3], apple[3]). Returns world-frame (x, y, yaw). It uses only those point clouds plus the Lift2 self model: median object center, table XY convex hull, nearest hull edge, and the closest outward pose whose planar Lift2 footprint does not overlap the support grid. It does not read scene USD.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_navigation_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_object_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "object_name": {
+              "annotation": "str",
+              "default": null
+            },
+            "return_bbox_extent": {
+              "annotation": "bool",
+              "default": "False"
+            }
+          },
+          "required": [
+            "object_name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]"
+        },
+        "public_name": "get_object_pose",
+        "python_signature": "(object_name: 'str', return_bbox_extent: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'",
+        "required_capabilities": [
+          "camera",
+          "perception"
+        ],
+        "required_services": [
+          "sam3"
+        ],
+        "side_effect": "read",
+        "summary": "Estimate object geometry from the current RGB-D view using SAM3. Returns (position, quaternion_wxyz, extent, points, obb): position is the world OBB center (3,), quaternion is WXYZ (4,), extent is (3,) only when return_bbox_extent=True, and points is the segmented world point cloud (N, 3). Failure returns five None values. For docking, call table=get_object_pose('kitchen counter') and apple=get_object_pose('apple'), then get_navigation_pose(table[3], apple[3]); never pass the single OBB center at index 0.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_object_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
+        "extension": false,
+        "input_schema": {
+          "properties": {},
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "tuple[np.ndarray, np.ndarray, np.ndarray]"
+        },
+        "public_name": "get_robot_position",
+        "python_signature": "() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+        "required_capabilities": [
+          "base_state"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Return base world XYZ, XYZW quaternion, and yaw.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_robot_position@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_relative_eef_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "tuple[np.ndarray, np.ndarray]"
+        },
+        "public_name": "get_robot_relative_eef_pose",
+        "python_signature": "(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'",
+        "required_capabilities": [
+          "tcp_state"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Return selected base-relative TCP XYZ and XYZW quaternion.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_robot_relative_eef_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_sam3_mask",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "object_name": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "object_name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "np.integer"
+        },
+        "public_name": "get_sam3_mask",
+        "python_signature": "(object_name: 'str') -> 'np.integer'",
+        "required_capabilities": [
+          "camera",
+          "perception"
+        ],
+        "required_services": [
+          "sam3"
+        ],
+        "side_effect": "read",
+        "summary": "Return the pixel count of the highest-score SAM3 mask.",
+        "timeout_s": null,
+        "tool_id": "lift2.get_sam3_mask@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.goto_home_joint_position",
+        "extension": true,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            },
+            "max_steps": {
+              "annotation": "int",
+              "default": "300"
+            },
+            "settle_steps": {
+              "annotation": "int",
+              "default": "10"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "goto_home_joint_position",
+        "python_signature": "(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'",
+        "required_capabilities": [
+          "joint_execution"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Return the selected Lift2 arm to its configured initial joint pose. Base joints, shared lift, the other arm, and grippers are preserved.",
+        "timeout_s": null,
+        "tool_id": "lift2.goto_home_joint_position@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.grasp_object",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            },
+            "grasp_pose": {
+              "annotation": "tuple[np.ndarray, np.ndarray]",
+              "default": null
+            },
+            "object_name": {
+              "annotation": "str",
+              "default": null
+            },
+            "pregrasp_pose": {
+              "annotation": "tuple[np.ndarray, np.ndarray]",
+              "default": null
+            }
+          },
+          "required": [
+            "pregrasp_pose",
+            "grasp_pose",
+            "object_name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "dict[str, Any]"
+        },
+        "public_name": "grasp_object",
+        "python_signature": "(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'",
+        "required_capabilities": [
+          "lift2_ik",
+          "joint_execution",
+          "gripper"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Execute one explicitly selected pregrasp/grasp pose pair with the selected arm: open the gripper, move to pregrasp, move to grasp, close the gripper, then automatically perform a collision-aware post-grasp lift of 10 cm along robot-base +Z while preserving TCP orientation. Return a result dictionary containing success, phase flags, object_name, failure_phase, and failure_code. success is True only when pregrasp and grasp are reached, bilateral contact is detected at grasp and after lift, and the post-grasp lift reaches its target. Contact alone does not prove that the object was lifted. When success is False, do not transport or place the object; inspect failure_phase and failure_code.",
+        "timeout_s": null,
+        "tool_id": "lift2.grasp_object@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "lift_arm",
+        "python_signature": "(arm: 'int' = 0) -> 'bool'",
+        "required_capabilities": [
+          "base_state",
+          "curobo_arm_planner",
+          "tcp_state",
+          "trajectory_execution"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while preserving its orientation.",
+        "timeout_s": 60.0,
+        "tool_id": "lift2.lift_arm@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            },
+            "target_pose": {
+              "annotation": "tuple[np.ndarray, np.ndarray]",
+              "default": null
+            }
+          },
+          "required": [
+            "target_pose"
+          ]
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "move_hand",
+        "python_signature": "(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0) -> 'bool'",
+        "required_capabilities": [
+          "curobo_arm_planner",
+          "trajectory_execution"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Collision-aware motion to a world XYZ/XYZW TCP target.",
+        "timeout_s": 60.0,
+        "tool_id": "lift2.move_hand@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_lift",
+        "extension": true,
+        "input_schema": {
+          "properties": {
+            "max_steps": {
+              "annotation": "int",
+              "default": "240"
+            },
+            "target_position": {
+              "annotation": "float",
+              "default": null
+            }
+          },
+          "required": [
+            "target_position"
+          ]
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "move_lift",
+        "python_signature": "(target_position: 'float', max_steps: 'int' = 240) -> 'bool'",
+        "required_capabilities": [
+          "lift_platform"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Move the shared dual-arm platform to an absolute joint4 position within [0.0, 0.46] meters. target_position is not a world Z coordinate or TCP/end-effector height. max_steps is a simulation control-step budget, not seconds. Returns True only when measured joint4 reaches the target within tolerance; otherwise False. Invalid or out-of-range values raise ValueError.",
+        "timeout_s": null,
+        "tool_id": "lift2.move_lift@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "max_steps": {
+              "annotation": "int",
+              "default": "20"
+            },
+            "settle_steps": {
+              "annotation": "int",
+              "default": "10"
+            },
+            "target_joint_positions": {
+              "annotation": "np.ndarray",
+              "default": null
+            }
+          },
+          "required": [
+            "target_joint_positions"
+          ]
+        },
+        "output_schema": {
+          "annotation": "bool"
+        },
+        "public_name": "move_to_joint_positions",
+        "python_signature": "(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'",
+        "required_capabilities": [
+          "joint_execution"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Directly execute a complete Lift2 joint target.",
+        "timeout_s": null,
+        "tool_id": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "pose_2d": {
+              "annotation": "Any",
+              "default": null
+            }
+          },
+          "required": [
+            "pose_2d"
+          ]
+        },
+        "output_schema": {
+          "annotation": "Any"
+        },
+        "public_name": "navigate_to_pose",
+        "python_signature": "(pose_2d)",
+        "required_capabilities": [
+          "base_motion",
+          "base_state"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Navigate toward a requested world-frame (x, y, yaw) using five candidates from the requested goal back to the pre-call robot pose. Each candidate route is checked once before execution by sweeping the current Lift2 planar footprint over the USD-derived obstacle grid; execution performs no online collision replanning. Always inspect candidate_number, selected_candidate_pose, requested_goal_reached, movement_performed, zero_motion_fallback, and candidate_attempts. Candidate 5 may succeed at the pre-call pose without movement. success=True only means that the selected candidate was reached; inspect requested_goal_reached, selected_candidate_is_requested_goal, and next_action_allowed before continuing any manipulation.",
+        "timeout_s": null,
+        "tool_id": "lift2.navigate_to_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.open_gripper",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            }
+          },
+          "required": []
+        },
+        "output_schema": {
+          "annotation": "None"
+        },
+        "public_name": "open_gripper",
+        "python_signature": "(arm: 'int' = 0) -> 'None'",
+        "required_capabilities": [
+          "gripper"
+        ],
+        "required_services": [],
+        "side_effect": "robot_motion",
+        "summary": "Open the selected gripper.",
+        "timeout_s": null,
+        "tool_id": "lift2.open_gripper@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.point_prompt_molmo",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "image": {
+              "annotation": "np.ndarray",
+              "default": null
+            },
+            "text_prompt": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "image",
+            "text_prompt"
+          ]
+        },
+        "output_schema": {
+          "annotation": "dict[str, tuple[int | None, int | None]]"
+        },
+        "public_name": "point_prompt_molmo",
+        "python_signature": "(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'",
+        "required_capabilities": [
+          "perception"
+        ],
+        "required_services": [
+          "molmo"
+        ],
+        "side_effect": "read",
+        "summary": "Locate one described object in an image with Molmo.",
+        "timeout_s": null,
+        "tool_id": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "object_name": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "object_name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]"
+        },
+        "public_name": "sample_grasp_pose",
+        "python_signature": "(object_name: 'str') -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'",
+        "required_capabilities": [
+          "camera",
+          "perception"
+        ],
+        "required_services": [
+          "sam3",
+          "contact_graspnet"
+        ],
+        "side_effect": "read",
+        "summary": "Return paired pregrasp/grasp candidate lists; select the same index from both lists before calling grasp_object.",
+        "timeout_s": null,
+        "tool_id": "lift2.sample_grasp_pose@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.save_current_observation",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "name": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "None"
+        },
+        "public_name": "save_current_observation",
+        "python_signature": "(name: 'str') -> 'None'",
+        "required_capabilities": [
+          "artifacts"
+        ],
+        "required_services": [],
+        "side_effect": "artifact",
+        "summary": "Save the active head observation and, in full mode, the external view.",
+        "timeout_s": null,
+        "tool_id": "lift2.save_current_observation@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_point_prompt",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "point_coords": {
+              "annotation": "tuple[float, float]",
+              "default": null
+            },
+            "rgb": {
+              "annotation": "np.ndarray",
+              "default": null
+            }
+          },
+          "required": [
+            "rgb",
+            "point_coords"
+          ]
+        },
+        "output_schema": {
+          "annotation": "list[dict[str, Any]]"
+        },
+        "public_name": "segment_sam3_point_prompt",
+        "python_signature": "(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'",
+        "required_capabilities": [
+          "perception"
+        ],
+        "required_services": [
+          "sam3"
+        ],
+        "side_effect": "read",
+        "summary": "Segment the object at one image point.",
+        "timeout_s": null,
+        "tool_id": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_text_prompt",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "rgb": {
+              "annotation": "np.ndarray",
+              "default": null
+            },
+            "text_prompt": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "rgb",
+            "text_prompt"
+          ]
+        },
+        "output_schema": {
+          "annotation": "list[dict[str, Any]]"
+        },
+        "public_name": "segment_sam3_text_prompt",
+        "python_signature": "(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'",
+        "required_capabilities": [
+          "perception"
+        ],
+        "required_services": [
+          "sam3"
+        ],
+        "side_effect": "read",
+        "summary": "Segment image objects from a text prompt.",
+        "timeout_s": null,
+        "tool_id": "lift2.segment_sam3_text_prompt@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "arm": {
+              "annotation": "int",
+              "default": "0"
+            },
+            "offset_translation": {
+              "annotation": "np.ndarray",
+              "default": "array([ 0.02,  0.  , -0.05])"
+            },
+            "position": {
+              "annotation": "np.ndarray",
+              "default": null
+            },
+            "quaternion_wxyz": {
+              "annotation": "np.ndarray",
+              "default": null
+            }
+          },
+          "required": [
+            "position",
+            "quaternion_wxyz"
+          ]
+        },
+        "output_schema": {
+          "annotation": "np.ndarray"
+        },
+        "public_name": "solve_ik",
+        "python_signature": "(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray' = array([ 0.02,  0.  , -0.05])) -> 'np.ndarray'",
+        "required_capabilities": [
+          "lift2_ik"
+        ],
+        "required_services": [],
+        "side_effect": "read",
+        "summary": "Solve one arm IK and return a complete 20D target.",
+        "timeout_s": null,
+        "tool_id": "lift2.solve_ik@1"
+      },
+      {
+        "conformance_ref": "configs/agent_tools/contracts/lift2_tool_contract.json#tools.write_video",
+        "extension": false,
+        "input_schema": {
+          "properties": {
+            "name": {
+              "annotation": "str",
+              "default": null
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "output_schema": {
+          "annotation": "None"
+        },
+        "public_name": "write_video",
+        "python_signature": "(name: 'str') -> 'None'",
+        "required_capabilities": [
+          "artifacts"
+        ],
+        "required_services": [],
+        "side_effect": "artifact",
+        "summary": "Write the RGB video streams enabled by the evaluation mode.",
+        "timeout_s": null,
+        "tool_id": "lift2.write_video@1"
+      }
+    ]
+  },
+  "created_at": "2026-09-04T20:13:55.298459+00:00",
+  "evaluation_context": {
+    "evaluation_mode": "diagnostic",
+    "instance_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "model": "haiku"
+  },
+  "python": {
+    "conda_environment": "lyt_isaac50",
+    "executable": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python3.11",
+    "version": "3.11.16"
+  },
+  "schema_version": 1,
+  "service_config": "/home/lyt/benchmark_new/My_Project/configs/agent_tools/services_remote_models.yaml",
+  "service_config_sha256": "8497c93e04bc5db8b905b5a11bde51733ef7f33206b78e47a312a5be1f800b07",
+  "status": "passed",
+  "task_file": "/home/lyt/benchmark_new/My_Project/robolab/tasks/apple_plate.py",
+  "task_file_sha256": "010ccba87f87fbf7d8be65a64170cd4e86e1f00abb4753d0d1c3ffb431b9c29b"
+}

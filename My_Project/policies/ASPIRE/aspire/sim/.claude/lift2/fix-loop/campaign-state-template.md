@@ -24,7 +24,8 @@ rows.
 | Stage | Task | Partition | Instance | Status | Outcome | Replays | Actor/session | Summary |
 |---|---|---|---:|---|---|---:|---|---|
 | 1 | `<task>` | development | `<id>` | pending | | | | |
-| 2 | `<task>` | evaluation | `<id>` | pending | | | | |
+| 1 | `<task>` | validation | `<id>` | pending | | | coordinator | |
+| 2 | `<task>` | evaluation | `<id>` | pending | | | coordinator | |
 
 Allowed states: `pending`, `running`, `success`, `budget-exhausted`,
 `infrastructure-failed`, `invalid`, `stopped`.

@@ -49,6 +49,10 @@ def main() -> int:
     parser.add_argument("--instance-ids", type=int, nargs="+", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--service-config", type=Path, required=True)
+    parser.add_argument(
+        "--seed-file", type=Path, default=None,
+        help="Project seed manifest forwarded to the native Lift2 reset adapter.",
+    )
     parser.add_argument("--model", default="frozen-replay")
     parser.add_argument("--protocol", default="aspire_fix_loop")
     parser.add_argument(
@@ -67,6 +71,9 @@ def main() -> int:
     for required in (task_file, replay_code, service_config):
         if not required.is_file():
             raise FileNotFoundError(required)
+    seed_file = None if args.seed_file is None else args.seed_file.expanduser().resolve()
+    if seed_file is not None and not seed_file.is_file():
+        raise FileNotFoundError(seed_file)
     if len(args.instance_ids) != len(set(args.instance_ids)):
         parser.error("--instance-ids must not contain duplicates")
     evaluation_python = _evaluation_python()
@@ -92,6 +99,7 @@ def main() -> int:
         "--evaluation-mode",
         args.evaluation_mode,
         "--headless",
+        *( [] if seed_file is None else ["--seed-file", str(seed_file)] ),
         *passthrough,
     ]
     return subprocess.run(command, cwd=root, check=False).returncode
