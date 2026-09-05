@@ -21,8 +21,17 @@ start local services because all three entries are `external`.
 On the remote GPU host, from the same project checkout, start SAM3 with:
 
 ```bash
+bash scripts/setup_remote_environment.sh lyt_remote_models
+conda activate lyt_remote_models
+export HF_HOME=/data/lyt/huggingface
+bash scripts/download_models.sh --role remote
 bash scripts/start_remote_sam3.sh
 ```
+
+The setup and download commands are first-install/update steps; only the final
+start command is needed after a normal reboot. `setup_remote_environment.sh`
+installs the project-local SAM3 package into `lyt_remote_models` and pins the
+`setuptools<81` compatibility required by its model builder.
 
 Or start it from the Isaac host through SSH:
 

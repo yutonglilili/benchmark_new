@@ -1,4 +1,5 @@
-# Remote inference host only. Isaac Sim, Isaac Lab, SAM3, and CuRobo are local.
+# Remote inference host only. Isaac Sim, Isaac Lab, and CuRobo stay on the
+# evaluation host; SAM3, Molmo, and Contact-GraspNet run on this model host.
 vllm==0.15.0
 fastapi>=0.115,<1
 uvicorn>=0.31.1,<1
@@ -12,3 +13,6 @@ opencv-python-headless>=4.13
 PyYAML
 requests
 trimesh
+# sam3.model_builder still imports pkg_resources, which was removed in
+# setuptools 81. Keep this pin even when the environment is updated later.
+setuptools<81

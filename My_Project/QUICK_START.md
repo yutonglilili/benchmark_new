@@ -9,11 +9,10 @@
   Isaac Sim 5.0 + Isaac Lab 2.2
   Lift2 仿真与项目 Tool Pool
   CuRobo（评测进程内）
-  SAM3（Tool Session 自动管理，127.0.0.1:8114）
-  Molmo gateway（Tool Session 自动管理，127.0.0.1:8122）
   GPT/OpenAI-compatible server（127.0.0.1:8110）
 
 远端 GPU
+  SAM3（0.0.0.0:8114，仅允许评测主机访问）
   Contact-GraspNet（127.0.0.1:8115）
   Molmo2-8B vLLM（127.0.0.1:8123）
 
@@ -22,7 +21,7 @@
   localhost:8123 -> 远端:8123
 ```
 
-这里的“本机”与“远端”职责是固定的：本机只运行 SAM3、Isaac Sim/Lift2 和评测；远端模型机运行 Contact-GraspNet 与 Molmo。`download_models.sh --role local` 在本机检查 Contact-GraspNet checkpoint，只是确认仓库资产存在，不会在本机启动 Contact-GraspNet 服务。只有在远端模型机执行 `start_contact_graspnet.sh` 才会启动 GraspNet。
+这里的“本机”与“远端”职责是固定的：本机运行 Isaac Sim/Lift2、CuRobo 和评测；远端模型机在 `lyt_remote_models` 中运行 SAM3、Contact-GraspNet 与 Molmo。`download_models.sh --role remote` 会在模型机下载 SAM3 和 Molmo，并检查仓库中的 Contact-GraspNet checkpoint。
 
 如果只有一台机器，也可以全部本地运行，见“单机部署”。
 
@@ -37,7 +36,7 @@
 - Conda/Miniforge、Git、Git LFS、SSH client；
 - 可以访问 PyPI、NVIDIA Python index、GitHub 和 Hugging Face。
 
-远端建议为一张大显存 GPU，或分别给 Molmo 与 Contact-GraspNet 各一张 GPU。Contact-GraspNet 通常至少需要约 8 GB 显存；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。项目默认使用 4096 token 上下文；需要更长上下文时，`MOLMO_MAX_NUM_BATCHED_TOKENS` 必须不小于 `MOLMO_MAX_MODEL_LEN`。
+远端建议为一张大显存 GPU，或分别给 Molmo、Contact-GraspNet 与 SAM3 分配 GPU。SAM3 当前约占 4 GB 显存，Contact-GraspNet 通常至少需要约 8 GB；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。项目默认使用 4096 token 上下文；需要更长上下文时，`MOLMO_MAX_NUM_BATCHED_TOKENS` 必须不小于 `MOLMO_MAX_MODEL_LEN`。
 
 先确认驱动可见：
 
@@ -201,14 +200,15 @@ bash scripts/setup_remote_environment.sh lyt_remote_models
 conda activate lyt_remote_models
 ```
 
-该环境不会安装 Isaac Sim、Isaac Lab、SAM3 或 CuRobo。它只安装：
+该环境不会安装 Isaac Sim、Isaac Lab 或 CuRobo。它安装：
 
 - vLLM `0.15.0`；
+- 项目内 SAM3 及其推理依赖；
 - Contact-GraspNet 推理依赖；
-- 项目的 Contact-GraspNet HTTP server；
+- 项目的 SAM3/Contact-GraspNet HTTP server；
 - Hugging Face 下载工具。
 
-下载 Molmo 并检查 Contact-GraspNet 权重：
+下载 SAM3、Molmo 并检查 Contact-GraspNet 权重：
 
 ```bash
 hf auth login
@@ -218,11 +218,11 @@ bash tests/scripts/check_installation.sh --role remote
 
 远端模型机使用独立的 `torch 2.9.1+cu128 + vLLM 0.15.0` 运行时。不要在该环境执行本机的 `uv sync --extra isaac50` 或其他会按照根项目 `uv.lock` 重装 PyTorch 的命令；更新代码后只需重新运行 `setup_remote_environment.sh`，它会重新校验 vLLM/PyTorch ABI。
 
-`allenai/Molmo2-8B` 会进入 Hugging Face cache。远端也可以设置共享的 `HF_HOME=/data/huggingface`。
+`facebook/sam3` 和 `allenai/Molmo2-8B` 会进入 Hugging Face cache。远端建议设置共享的 `HF_HOME=/data/lyt/huggingface`，启动服务时必须使用相同值。
 
 ## 7. 启动远端组件
 
-远端打开两个终端，并激活相同环境。
+远端打开三个终端，并激活相同环境。
 
 终端 A，启动 Molmo vLLM：
 
@@ -262,11 +262,32 @@ curl http://127.0.0.1:8115/health
 }
 ```
 
+终端 C，启动 SAM3：
+
+```bash
+cd /path/to/My_Project
+conda activate lyt_remote_models
+HF_HOME=/data/lyt/huggingface \
+SAM3_CUDA_VISIBLE_DEVICES=2 \
+bash scripts/start_remote_sam3.sh
+```
+
+验证：
+
+```bash
+curl http://127.0.0.1:8114/health
+```
+
+SAM3 默认监听 `0.0.0.0:8114`，只应在防火墙中允许评测主机访问。Molmo 和 Contact-GraspNet 默认监听 `127.0.0.1`，通过 SSH tunnel 访问。
+
 两个服务默认只监听 `127.0.0.1`。不要为了省略 SSH tunnel 将它们直接监听公网地址。
 
-如果远端只有一张 GPU，在 `.env` 中将两个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并使用共享显存配置：
+如果远端只有一张 GPU，在 `.env` 中将三个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并使用共享显存配置：
 
 ```dotenv
+SAM3_CUDA_VISIBLE_DEVICES=0
+CONTACT_CUDA_VISIBLE_DEVICES=0
+MOLMO_CUDA_VISIBLE_DEVICES=0
 MOLMO_GPU_MEMORY_UTILIZATION=0.70
 ```
 
@@ -288,7 +309,7 @@ curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
 
-不要转发 `8122`。`8122` 是本机由 Tool Session 启动的 Molmo gateway。
+使用 `services_remote_models.yaml` 时不启动本机 Molmo gateway；`MOLMO_BASE_URL` 应指向这里转发后的 `http://127.0.0.1:8123/v1`。
 
 ## 9. 启动 GPT server
 
@@ -361,9 +382,9 @@ configs/agent_tools/services_remote_models.yaml
 
 服务生命周期如下：
 
-- SAM3：`managed`，Tool Session 自动启动和关闭；
+- SAM3：`external`，直接访问远端 `SAM3_BASE_URL`；
 - Contact-GraspNet：`external`，通过本机 `8115` SSH tunnel；
-- Molmo gateway：`managed`，Tool Session 自动启动和关闭；
+- Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
 - GPT server：外部服务，评测入口不会启动或关闭它。
 
@@ -371,6 +392,7 @@ configs/agent_tools/services_remote_models.yaml
 
 ```bash
 curl http://127.0.0.1:8110/health
+curl "${SAM3_BASE_URL}/health"
 curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
@@ -614,13 +636,15 @@ benchmark_results.json
 
 Pi0 使用不同推理协议，不属于本节的 CaP-X/ASPIRE Agent 架构对比；其入口参数仍可通过 `ARCHITECTURE=pi0 bash scripts/run_evaluation.sh` 查看和传递。
 
-## 11. 手动启动本机 SAM3
+## 11. 启动远端 SAM3
 
-正常评测不需要手动启动 SAM3。只有单独调试 server 时运行：
+在远端模型服务器运行：
 
 ```bash
-conda activate lyt_isaac50
-SAM3_CUDA_VISIBLE_DEVICES=0 bash scripts/start_sam3.sh
+conda activate lyt_remote_models
+HF_HOME=/data/lyt/huggingface \
+SAM3_CUDA_VISIBLE_DEVICES=2 \
+bash scripts/start_remote_sam3.sh
 ```
 
 验证：
@@ -629,7 +653,7 @@ SAM3_CUDA_VISIBLE_DEVICES=0 bash scripts/start_sam3.sh
 curl http://127.0.0.1:8114/health
 ```
 
-手动启动后，不要同时使用 `services_remote_models.yaml` 中的 SAM3 `managed` 配置，否则会发生 `8114` 端口冲突。调试结束后先关闭手动服务，再启动评测。
+评测主机需要设置 `SAM3_BASE_URL=http://<模型服务器IP>:8114`。不要在同一模型机重复启动服务，否则会发生 `8114` 端口冲突。
 
 ## 12. 单机部署
 
@@ -728,15 +752,16 @@ python -c 'import curobo; print(curobo.__file__)'
 
 ### GPU 显存不足
 
-优先采用两机部署；降低 Molmo 的 `MOLMO_GPU_MEMORY_UTILIZATION` 和 `MOLMO_MAX_MODEL_LEN`；避免手动 SAM3 与评测自动 SAM3 同时运行；确认没有残留 Isaac/vLLM 进程占用 GPU。
+优先采用两机部署；降低 Molmo 的 `MOLMO_GPU_MEMORY_UTILIZATION` 和 `MOLMO_MAX_MODEL_LEN`；为 SAM3 指定独立空闲 GPU；确认没有残留 Isaac/vLLM 进程占用 GPU。
 
 ## 15. 停止顺序
 
-正常退出评测后，Tool Session 会自动关闭本机 SAM3 和 Molmo gateway。然后按顺序停止：
+正常退出评测不会关闭三个远端 external 服务。按顺序停止：
 
 1. 本机 SSH tunnel；
-2. 远端 Contact-GraspNet；
-3. 远端 Molmo vLLM；
-4. 本机 GPT proxy/server。
+2. 远端 SAM3；
+3. 远端 Contact-GraspNet；
+4. 远端 Molmo vLLM；
+5. 本机 GPT proxy/server。
 
 评测仍在执行 Tool API 时不要关闭 tunnel 或远端模型服务。

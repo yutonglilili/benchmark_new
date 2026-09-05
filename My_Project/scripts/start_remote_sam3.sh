@@ -10,6 +10,10 @@ cd "${PROJECT_ROOT}"
 
 if [[ -n "${SAM3_PYTHON:-}" ]]; then
   PYTHON_BIN="${SAM3_PYTHON}"
+elif [[ -n "${CONDA_PREFIX:-}" && -x "${CONDA_PREFIX}/bin/python" ]]; then
+  # Respect the explicitly activated environment before looking for project
+  # venvs. The supported remote deployment uses lyt_remote_models.
+  PYTHON_BIN="${CONDA_PREFIX}/bin/python"
 else
   PYTHON_BIN="${PYTHON:-}"
   if [[ -z "${PYTHON_BIN}" ]]; then
@@ -34,10 +38,10 @@ command -v "${PYTHON_BIN}" >/dev/null || {
   echo "SAM3 Python not found: ${PYTHON_BIN}" >&2
   exit 2
 }
-"${PYTHON_BIN}" -c 'import sam3' >/dev/null 2>&1 || {
-  echo "SAM3 package is unavailable to ${PYTHON_BIN}." >&2
-  echo "Checked source tree: ${PROJECT_ROOT}/third_party/sam3" >&2
-  echo "Set SAM3_PYTHON to an environment containing torch/transformers." >&2
+"${PYTHON_BIN}" -c 'from sam3.model_builder import build_sam3_image_model; from robolab.services.servers import sam3_server' >/dev/null 2>&1 || {
+  echo "SAM3 or its server dependencies are unavailable to ${PYTHON_BIN}." >&2
+  echo "Run: bash scripts/setup_remote_environment.sh lyt_remote_models" >&2
+  echo "Then activate lyt_remote_models and retry." >&2
   exit 2
 }
 echo "Starting remote SAM3 on ${HOST}:${PORT} using ${PYTHON_BIN} (device=${DEVICE})"

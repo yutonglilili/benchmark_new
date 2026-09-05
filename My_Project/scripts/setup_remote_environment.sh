@@ -20,7 +20,7 @@ fi
 
 ENV_PREFIX="$(conda run --no-capture-output --name "${ENV_NAME}" python -c 'import sys; print(sys.prefix)')"
 ENV_PYTHON="${ENV_PREFIX}/bin/python"
-"${ENV_PYTHON}" -m pip install --upgrade pip setuptools wheel
+"${ENV_PYTHON}" -m pip install --upgrade pip "setuptools<81" wheel
 # Keep the remote inference stack independent from the local Isaac/CuRobo lock.
 # vLLM 0.15.0 must load against the matching PyTorch CUDA ABI.
 "${ENV_PYTHON}" -m pip install \
@@ -28,6 +28,7 @@ ENV_PYTHON="${ENV_PREFIX}/bin/python"
     "torch==2.9.1+cu128" "torchvision==0.24.1+cu128"
 "${ENV_PYTHON}" -m pip install -r "${PROJECT_ROOT}/requirements/remote-models.txt"
 "${ENV_PYTHON}" -m pip install --no-deps --editable "${PROJECT_ROOT}"
+"${ENV_PYTHON}" -m pip install --editable "${PROJECT_ROOT}/third_party/sam3"
 "${ENV_PYTHON}" -m pip install --no-build-isolation --editable \
     "${PROJECT_ROOT}/third_party/contact_graspnet_pytorch"
 
@@ -36,6 +37,8 @@ from importlib.metadata import version
 
 import torch
 import vllm
+import sam3
+from sam3.model_builder import build_sam3_image_model
 from contact_graspnet_pytorch.contact_grasp_estimator import GraspEstimator
 from robolab.services.servers import contact_graspnet_server
 
@@ -46,6 +49,7 @@ if not torch.__version__.startswith("2.9.1"):
 if version('vllm') != "0.15.0":
     raise RuntimeError(f"Remote stack requires vLLM 0.15.0, got {version('vllm')}")
 print(f"CUDA available:   {torch.cuda.is_available()}")
+print(f"SAM3:             {version('sam3')} ({sam3.__file__})")
 print("Contact-GraspNet: import OK")
 print("RoboLab server:   import OK")
 PY
@@ -53,4 +57,4 @@ PY
 echo
 echo "Remote model environment ready."
 echo "Activate it with: conda activate ${ENV_NAME}"
-echo "Then download Molmo with: scripts/download_models.sh --role remote"
+echo "Then download SAM3 and Molmo with: scripts/download_models.sh --role remote"

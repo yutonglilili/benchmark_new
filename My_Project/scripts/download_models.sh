@@ -8,9 +8,9 @@ usage() {
 Usage: scripts/download_models.sh --role local|remote|all
 
   local   Download gated facebook/sam3 and verify the repository asset.
-          This does not start Contact-GraspNet on the local host.
-  remote  Download allenai/Molmo2-8B and verify the repository asset.
-          Run this on the separate model host that serves Molmo and GraspNet.
+          Use this only for the legacy/local SAM3 service layout.
+  remote  Download facebook/sam3 and allenai/Molmo2-8B, then verify the
+          repository asset. Run this on the model host serving all three.
   all     Download both SAM3 and Molmo, then verify the repository asset.
 
 Models are stored in the Hugging Face cache (HF_HOME if set). Set HF_TOKEN or
@@ -45,7 +45,7 @@ python -c 'import huggingface_hub' >/dev/null 2>&1 || {
     exit 1
 }
 
-if [[ "${ROLE}" == "local" || "${ROLE}" == "all" ]]; then
+if [[ "${ROLE}" == "local" || "${ROLE}" == "remote" || "${ROLE}" == "all" ]]; then
     echo "Downloading SAM3 checkpoint (gated repository)..."
     python - <<'PY'
 from huggingface_hub import hf_hub_download
