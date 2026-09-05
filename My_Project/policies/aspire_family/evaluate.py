@@ -45,8 +45,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default="google/gemini-3.1-pro-preview")
     parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
     parser.add_argument("--api-key", default=None)
-    parser.add_argument("--service-config", type=Path,
-                        default=PROJECT_ROOT / "configs/agent_tools/services.yaml")
+    # The coordinator exports ASPIRE_SERVICE_CONFIG after resolving the
+    # campaign's .env.  Honour that value so an omitted CLI flag cannot
+    # silently fall back to the legacy localhost/managed configuration.
+    parser.add_argument(
+        "--service-config",
+        type=Path,
+        default=Path(
+            os.environ.get(
+                "ASPIRE_SERVICE_CONFIG",
+                str(PROJECT_ROOT / "configs/agent_tools/services_remote_models.yaml"),
+            )
+        ),
+    )
     parser.add_argument(
         "--seed-file", type=Path, default=None,
         help="Project benchmark seed manifest used by the Lift2 reset hook.",

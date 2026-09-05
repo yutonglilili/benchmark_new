@@ -70,13 +70,24 @@ def load_service_specs(
     # Remote service endpoints are intentionally supplied by the launcher
     # environment rather than embedded in the repository.  This keeps the
     # Isaac host portable and prevents accidental local model startup.
+    remote_host = os.environ.get("REMOTE_HOST")
     remote_defaults = {
-        # Localhost fallbacks preserve backwards-compatible dry runs; a real
-        # remote deployment must override all three in the environment.
-        "SAM3_BASE_URL": "http://127.0.0.1:8114",
-        "MOLMO_BASE_URL": "http://127.0.0.1:8122/v1",
-        "CONTACT_GRASPNET_BASE_URL": "http://127.0.0.1:8115",
+        # Derive all endpoints from the deployment host when one is supplied.
+        # Localhost remains a compatibility fallback for explicitly selected
+        # configs and offline unit tests.
+        "SAM3_BASE_URL": f"http://{remote_host}:8114" if remote_host else "http://127.0.0.1:8114",
+        "MOLMO_BASE_URL": f"http://{remote_host}:8123/v1" if remote_host else "http://127.0.0.1:8122/v1",
+        "CONTACT_GRASPNET_BASE_URL": f"http://{remote_host}:8115" if remote_host else "http://127.0.0.1:8115",
     }
+    # Honour deployment-specific port overrides used by .env/startup scripts.
+    if remote_host:
+        remote_defaults.update(
+            {
+                "SAM3_BASE_URL": f"http://{remote_host}:{os.environ.get('SAM3_PORT', '8114')}",
+                "MOLMO_BASE_URL": f"http://{remote_host}:{os.environ.get('MOLMO_PORT', '8123')}/v1",
+                "CONTACT_GRASPNET_BASE_URL": f"http://{remote_host}:{os.environ.get('CONTACT_GRASPNET_PORT', '8115')}",
+            }
+        )
     substitutions.update(remote_defaults)
     substitutions.update(
         {name: os.environ[name] for name in remote_defaults if name in os.environ}
