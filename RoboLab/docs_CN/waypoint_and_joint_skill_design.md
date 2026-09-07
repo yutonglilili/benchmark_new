@@ -141,7 +141,7 @@ assets/skill_library/
 ```yaml
 schema_version: 1
 asset_id: model_fridge
-usd_path: ../../extwin/fridge004/model_fridge.usd
+usd_path: ../../extwin/container/fridge004/model_fridge.usd
 root_prim: /model_fridge
 frames:
   main_handle:
@@ -331,7 +331,7 @@ max_rotation_step <= rotation_step_limit
 
 ```bash
 python scripts/extract_joint_geometry.py \
-  --usd assets/extwin/fridge004/model_fridge.usd \
+  --usd assets/extwin/container/fridge004/model_fridge.usd \
   --joint door_joint \
   --handle-prim /model_fridge/door/handle_frame \
   --output assets/skill_library/affordances/model_fridge.yaml

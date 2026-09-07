@@ -95,14 +95,14 @@ RoboLab/
 USD 里的 asset reference / payload 通常是相对于当前 USD 文件解析的。例如 `assets/lyt_scenes/goat_1.usda` 中引用：
 
 ```text
-@../extwin/fridge004/model_fridge.usd@
+@../extwin/container/fridge004/model_fridge.usd@
 ```
 
 这表示：
 
 ```text
 assets/lyt_scenes/goat_1.usda
-assets/extwin/fridge004/model_fridge.usd
+assets/extwin/container/fridge004/model_fridge.usd
 ```
 
 只要 `lyt_scenes` 和 `extwin` 仍然都在同一个 `assets/` 下，这个 scene 在任何电脑上都能打开。
@@ -111,7 +111,7 @@ assets/extwin/fridge004/model_fridge.usd
 
 ```text
 @/home/sim/benchmark_lyt/RoboLab/assets/lyt_scenes/textures/foo.png@
-@D:/my_assets/extwin/fridge004/model_fridge.usd@
+@D:/my_assets/extwin/container/fridge004/model_fridge.usd@
 ```
 
 这种路径只能在作者自己的电脑上工作，别人打开会丢材质或丢模型。
