@@ -1,21 +1,3 @@
-mdl 1.3;
-
-import ::OmniGlass::OmniGlass;
-import ::tex::gamma_mode;
-import ::state::normal;
-
-export material Plastic_Acrylic(*)
- = OmniGlass::OmniGlass(
-    absorption_coeff: color(1.f, 1.f, 1.f),
-    glass_color: color(1.f, 1.f, 1.f),
-    use_glass_color_texture: false,
-    glass_color_texture: texture_2d(),
-    frosting_roughness: 0.f,
-    glass_ior: 1.5f,
-    thin_walled: true,
-    project_uvw: false,
-    world_or_object: false,
-    uv_space_index: 0,
-    texture_translate: float2(0.f),
-    texture_rotate: 0.f,
-    texture_scale: float2(1.f));
+version https://git-lfs.github.com/spec/v1
+oid sha256:7580631ef7e211f31c7fd67083943d20946689453e7a4f0eb5746a1d34abdf5b
+size 571

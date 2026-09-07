@@ -1,35 +1,3 @@
-{
-    "1": "/root/E_tea_table_1",
-    "10": "/root/E_drawer_10",
-    "11": "/root/E_drawer_10/E_com_2_11",
-    "12": "/root/E_drawer_10/E_com_1_12",
-    "13": "/root/E_drawer_10/E_handle_1_13",
-    "14": "/root/E_drawer_14",
-    "15": "/root/E_drawer_14/E_com_2_15",
-    "16": "/root/E_drawer_14/E_com_1_16",
-    "17": "/root/E_drawer_14/E_handle_1_17",
-    "18": "/root/E_drawer_18",
-    "19": "/root/E_drawer_18/E_com_2_19",
-    "2": "/root/E_tea_table_1/E_Component62_2",
-    "20": "/root/E_drawer_18/E_com_1_20",
-    "21": "/root/E_drawer_18/E_handle_1_21",
-    "22": "/root/E_drawer1_22",
-    "23": "/root/E_drawer1_22/E_handle_1_23",
-    "24": "/root/E_drawer1_22/E_com_1_24",
-    "25": "/root/E_drawer1_22/E_com_2_25",
-    "26": "/root/E_drawer1_26",
-    "27": "/root/E_drawer1_26/E_handle_1_27",
-    "28": "/root/E_drawer1_26/E_com_1_28",
-    "29": "/root/E_drawer1_26/E_com_2_29",
-    "3": "/root/E_tea_table_1/E_Component29_3",
-    "30": "/root/E_drawer1_30",
-    "31": "/root/E_drawer1_30/E_handle_1_31",
-    "32": "/root/E_drawer1_30/E_com_1_32",
-    "33": "/root/E_drawer1_30/E_com_2_33",
-    "4": "/root/E_tea_table_1/E_Component29_4",
-    "5": "/root/E_tea_table_1/E_Component29_5",
-    "6": "/root/E_tea_table_1/E_Component62_6",
-    "7": "/root/E_tea_table_1/E_Component61_7",
-    "8": "/root/E_tea_table_1/E_Component60_8",
-    "9": "/root/E_tea_table_1/E_Component58_9"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a5199477da49fd7a597d27edf1156e70da7b566e0351778f855be3dd9324ff40
+size 1424
