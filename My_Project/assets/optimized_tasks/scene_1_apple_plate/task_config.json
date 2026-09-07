@@ -1,11 +1,3 @@
-{
-  "task_id": "scene_1_apple_plate_default",
-  "activate": [
-    "/root/kitchen/model_apple_003_69323",
-    "/root/kitchen/model_plate"
-  ],
-  "freeze_articulations": [
-    "/root/kitchen/model_cupboard",
-    "/root/kitchen/model_fridge_1"
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:65e9264f550731f4374792886bdc3ddd54c85a255fe6bc563a2ca2c57ec0535e
+size 247

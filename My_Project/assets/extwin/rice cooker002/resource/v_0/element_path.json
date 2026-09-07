@@ -1,20 +1,3 @@
-{
-    "1": "/root/E_body_1",
-    "10": "/root/E_lid_10",
-    "11": "/root/E_lid_10/E_Component8_11",
-    "12": "/root/E_lid_10/E_Component10_12",
-    "13": "/root/E_lid_10/E_Component28_13",
-    "14": "/root/E_lid_10/E_Component28_13/E_Group_14",
-    "15": "/root/E_lid_10/E_Component28_13/E_Component19_15",
-    "16": "/root/E_lid_10/E_Component28_13/E_Component21_16",
-    "17": "/root/E_lid_10/E_Component28_13/E_Component20_17",
-    "18": "/root/E_lid_10/E_Component_18",
-    "2": "/root/E_body_1/E_Component4_2",
-    "3": "/root/E_body_1/E_Component7_3",
-    "4": "/root/E_body_1/E_Component2_4",
-    "5": "/root/E_body_1/E_Component27_5",
-    "6": "/root/E_body_1/E_Component27_5/E_Component22_6",
-    "7": "/root/E_body_1/E_Component27_5/E_Component24_7",
-    "8": "/root/E_Liner_8",
-    "9": "/root/E_handle_9"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:950dfe3b88035ebd30ad4decc8c57071bce70dc93e2298b32d645d0b9764f506
+size 839

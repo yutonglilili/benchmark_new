@@ -1,13 +1,3 @@
-{
-    "1": "/root/E_door_1",
-    "3": "/root/E_body_3",
-    "10": "/root/E_body_3/E_washbasin_01_10",
-    "11": "/root/E_door_1_11",
-    "2": "/root/E_handle_2",
-    "4": "/root/E_body_3/E_board_4",
-    "5": "/root/E_body_3/E_board_5",
-    "6": "/root/E_body_3/E_board2_6",
-    "7": "/root/E_body_3/E_board1_7",
-    "8": "/root/E_body_3/E_board3_8",
-    "9": "/root/E_body_3/E_faucet_9"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9becbf3699180eceb8ed8090424376ddff0168737a9ea43a3bc6a1909d3b6077
+size 400

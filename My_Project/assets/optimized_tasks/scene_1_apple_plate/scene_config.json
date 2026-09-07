@@ -1,18 +1,3 @@
-{
-  "scene_id": "scene_1_apple_plate",
-  "source_usd": "assets/lyt_scenes/scene_1_apple_plate.usda",
-  "visual_fixed": [
-    {"path": "/root/.*/(?:light|floor_lamp|picture|decoration)"}
-  ],
-  "static_collision": [
-    {"path": "/root/kitchen/model_cupboard", "exclude": ["/root/kitchen/model_cupboard/E_door_*", "/root/kitchen/model_cupboard/E_drawer_*"]},
-    {"path": "/root/kitchen/model_fridge_1", "exclude": ["/root/kitchen/model_fridge_1/E_door_*", "/root/kitchen/model_fridge_1/E_drawer*"]},
-    {"path": "/root/kitchen/model_microwave001", "exclude": []},
-    {"path": "/root/kitchen/model_airfryer001", "exclude": []},
-    {"path": "/root/living_room/model_chest_of_drawers_5", "exclude": []}
-  ],
-  "interactive_defaults": [
-    "/root/kitchen/model_apple_003_69323",
-    "/root/kitchen/model_plate"
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:10a2736c9adf25f2eb6ccd9795515144b15b434749580433bd6a76ca8f93faa6
+size 817

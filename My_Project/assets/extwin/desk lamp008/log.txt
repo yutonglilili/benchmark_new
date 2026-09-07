@@ -1,1 +1,3 @@
-2025-10-10 10:57:50 Iterator points to expired 'PhysicsFixedJoint' prim </root/E_body_1/FixedJoint> 
+version https://git-lfs.github.com/spec/v1
+oid sha256:966fce34ac115eea182049a6c8aa609841225343b3fcdb9801fc4a6027ba20fc
+size 101
