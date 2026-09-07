@@ -7,6 +7,16 @@ the service config is `<SERVICE_CONFIG>`, and fixed limits are `<BUDGETS>`.
 
 Follow all of `INSTRUCTIONS.md` and `../api-reference.md`. Generated programs
 may call only functions documented in the run-local project Tool manifest.
+Native ASPIRE executes each complete policy with `exec()` using
+`__name__ == "__main__"`; every allowed Tool API function is injected directly
+into that global namespace. There is no `tools` object. Call
+`get_env_observation()` and other documented functions directly, never
+`tools.get_env_observation()`. A policy must start execution when the module is
+executed: use top-level calls or call `main()` from the module entry point. A
+file that only defines functions, or whose entry point is `pass`, is invalid.
+Do not call `exit()`, `quit()`, `sys.exit()`, or `os._exit()`, and do not raise
+`SystemExit`; ASPIRE records those as sandbox failures. Return from the policy
+function and optionally assign `RESULT` instead.
 
 Never inspect or run a validation/evaluation instance. Never edit the shared
 skill library. You may reuse reasoning and your policy only within this

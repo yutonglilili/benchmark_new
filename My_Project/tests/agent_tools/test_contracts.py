@@ -4,7 +4,12 @@ import inspect
 
 import numpy as np
 
-from robolab.agent_tools import create_default_registry, read_literal_agent_tools
+from robolab.agent_tools import (
+    create_default_registry,
+    read_literal_agent_tools,
+    read_literal_task_instruction,
+    render_tool_spec_docs,
+)
 
 
 def _signature(tool_id: str):
@@ -63,3 +68,21 @@ def test_task_tools_are_readable_without_importing_isaac():
     assert len(selected) == 26
     assert "lift2.move_hand@1" in selected
     assert set(selected) == set(registry.ids)
+
+
+def test_task_instruction_is_readable_without_importing_isaac():
+    assert read_literal_task_instruction("robolab/tasks/apple_plate.py") == (
+        "Pick up the apple and place it on the plate."
+    )
+    assert read_literal_task_instruction(
+        "robolab/tasks/apple_plate.py", "vague"
+    ) == "Put the apple on the plate."
+
+
+def test_static_tool_docs_match_bound_doc_format():
+    registry = create_default_registry()
+    selected = read_literal_agent_tools("robolab/tasks/apple_plate.py")
+    specs = [registry.definition(tool_id).spec for tool_id in selected]
+    docs = render_tool_spec_docs(specs)
+    assert "sample_grasp_pose(object_name: 'str')" in docs
+    assert "ctx" not in docs

@@ -1,0 +1,1925 @@
+from __future__ import annotations
+
+from argparse import Namespace
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import shutil
+from types import SimpleNamespace
+import sys
+
+import pytest
+import yaml
+
+from robolab.services.contracts import ServiceSpec
+from robolab.benchmark.aspire_protocol import (
+    ASPIRE_PROTOCOL_CHOICES,
+    heldout_protocol,
+    validation_protocol,
+)
+from robolab.benchmark.aspire_workspace import (
+    prepare_task_agent_workspace,
+    publish_development_evidence,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "run_aspire_campaign", ROOT / "scripts" / "run_aspire_campaign.py"
+)
+assert SPEC is not None and SPEC.loader is not None
+controller = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(controller)
+
+EXECUTABLE_POLICY = "get_env_observation()\nRESULT = True\n"
+
+
+def _write_native_result(
+    run: Path, code: Path, instance_id: int, protocol: str
+) -> dict:
+    trial = run / "trial_01_sandboxrc_0_reward_1.000_taskcompleted_1"
+    trial.mkdir(parents=True)
+    (trial / "summary.txt").write_text("success\n", encoding="utf-8")
+    (trial / "video_combined.mp4").write_bytes(b"video")
+    (trial / "code.py").write_bytes(code.read_bytes())
+    (trial / "trace.json").write_text("[]\n", encoding="utf-8")
+    keyframes = trial / "keyframes"
+    keyframes.mkdir()
+    (keyframes / "frame.jpg").write_bytes(b"frame")
+    (run / "tool_trace.jsonl").write_text("{}\n", encoding="utf-8")
+    (run / "agent_tool_manifest.json").write_text(
+        '{"tool_schema_sha256":"tools"}\n', encoding="utf-8"
+    )
+    (run / "tool_contract_validation.json").write_text(
+        '{"status":"passed","tool_schema_sha256":"tools"}\n',
+        encoding="utf-8",
+    )
+    (run / "instance_map.json").write_text(
+        json.dumps(
+            {
+                "configured_instance_ids": [instance_id],
+                "trials": [{"trial": 1, "instance_id": instance_id}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    attempt = next(
+        parent for parent in run.parents if parent.name.startswith("attempt_")
+    )
+    (attempt / "runner.log").write_text("native output\n", encoding="utf-8")
+    result = {
+        "protocol": protocol,
+        "run_status": "complete",
+        "requested_instance_ids": [instance_id],
+        "artifacts": {
+            name: {
+                "path": str((run / f"{name}.json").resolve()),
+                "sha256": controller.digest(run / f"{name}.json"),
+            }
+            for name in (
+                "agent_tool_manifest",
+                "tool_contract_validation",
+                "instance_map",
+            )
+        },
+        "tasks": {
+            "task": {
+                "trials": [
+                    {
+                        "trial": 1,
+                        "instance_id": instance_id,
+                        "task_completed": True,
+                        "execution_success": True,
+                        "reward": 1.0,
+                        "sandbox_rc": 0,
+                        "artifact_dir": str(trial),
+                        "code_path": str(trial / "code.py"),
+                    }
+                ]
+            }
+        },
+    }
+    (run / "benchmark_results.json").write_text(
+        json.dumps(result), encoding="utf-8"
+    )
+    return result["tasks"]["task"]["trials"][0]
+
+
+def _write_candidate_evaluation(
+    candidate: Path,
+    code: Path,
+    name: str,
+    instance_id: int,
+    protocol: str,
+) -> dict:
+    attempt = candidate / "evaluation_attempts" / "attempt_001"
+    run = attempt / "oracle" / "run"
+    trial = _write_native_result(run, code, instance_id, protocol)
+    attempt_manifest = attempt / "attempt-manifest.json"
+    input_record = {
+        "candidate": name,
+        "code_sha256": controller.digest(code),
+        "instance_ids": [instance_id],
+        "protocol": protocol,
+    }
+    candidate_result = {
+        "candidate": name,
+        "code_path": str(code),
+        "code_sha256": controller.digest(code),
+        "command_returncode": 0,
+        "evaluation_output_dir": str(run),
+        "trial_count": 1,
+        "success_count": 1,
+        "success_rate": 1.0,
+        "average_reward": 1.0,
+        "execution_error_count": 0,
+        "trials": [trial],
+        "input": input_record,
+        "attempt_manifest": str(attempt_manifest.resolve()),
+    }
+    result_path = candidate / "candidate_result.json"
+    result_path.write_text(json.dumps(candidate_result), encoding="utf-8")
+    attempt_manifest.write_text(
+        json.dumps(
+            {
+                "status": "complete",
+                "input": input_record,
+                "result_sha256": controller.digest(result_path),
+            }
+        ),
+        encoding="utf-8",
+    )
+    return candidate_result
+
+
+def test_protocol_labels_are_canonical_for_fix_and_evosearch():
+    assert validation_protocol(False) == "aspire_validation"
+    assert validation_protocol(True) == "aspire_evosearch_validation"
+    assert heldout_protocol(False) == "aspire_heldout"
+    assert heldout_protocol(True) == "aspire_evosearch_heldout"
+    assert len(ASPIRE_PROTOCOL_CHOICES) == len(set(ASPIRE_PROTOCOL_CHOICES))
+
+
+def test_policy_execution_contract_accepts_direct_and_called_main(tmp_path):
+    direct = tmp_path / "direct.py"
+    direct.write_text("get_env_observation()\n", encoding="utf-8")
+    called_main = tmp_path / "called_main.py"
+    called_main.write_text(
+        "def main():\n"
+        "    get_env_observation()\n\n"
+        "if __name__ == '__main__':\n"
+        "    main()\n",
+        encoding="utf-8",
+    )
+
+    controller._require_executable_policy(direct, {"get_env_observation"})
+    controller._require_executable_policy(called_main, {"get_env_observation"})
+
+
+@pytest.mark.parametrize(
+    "source,error",
+    [
+        (
+            "def run_policy(tools):\n"
+            "    return tools.get_env_observation()\n\n"
+            "if __name__ == '__main__':\n"
+            "    pass\n",
+            "nonexistent tools object",
+        ),
+        (
+            "def main():\n"
+            "    get_env_observation()\n\n"
+            "if __name__ == '__main__':\n"
+            "    pass\n",
+            "no module execution path",
+        ),
+        (
+            "get_env_observation()\n"
+            "exit(0)\n",
+            "raises SystemExit",
+        ),
+        (
+            "import sys\n"
+            "get_env_observation()\n"
+            "sys.exit(0)\n",
+            "terminates the executor",
+        ),
+    ],
+)
+def test_policy_execution_contract_rejects_nonexecuting_policy(
+    tmp_path, source, error
+):
+    policy = tmp_path / "policy.py"
+    policy.write_text(source, encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match=error):
+        controller._require_executable_policy(policy, {"get_env_observation"})
+
+
+def test_fix_gate_stops_evosearch_before_candidate_generation(monkeypatch, tmp_path):
+    evo_called = False
+
+    monkeypatch.setattr(controller, "run_fix_development", lambda *_args: None)
+    monkeypatch.setattr(
+        controller,
+        "fix_loop_development_gate",
+        lambda *_args: ["missing final fix verification"],
+    )
+
+    def fake_evosearch(*_args):
+        nonlocal evo_called
+        evo_called = True
+
+    monkeypatch.setattr(controller, "run_evosearch_development", fake_evosearch)
+    manifest = SimpleNamespace(protocol={"evolutionary_search": True})
+
+    with pytest.raises(RuntimeError, match="Fix development gate"):
+        controller._run_development_phases(
+            Namespace(), manifest, SimpleNamespace(), tmp_path, tmp_path, {}, {}, {},
+            tmp_path / "state.json",
+        )
+
+    assert evo_called is False
+
+
+def test_controller_environment_applies_gpu_timeout_and_retry_manifest(
+    monkeypatch, tmp_path
+):
+    monkeypatch.delenv("CLAUDE_CODE_MAX_OUTPUT_TOKENS", raising=False)
+    args = Namespace(service_config=tmp_path / "services.yaml")
+    manifest = SimpleNamespace(
+        path=tmp_path / "manifest.yaml",
+        execution={"gpu_ids": [2], "timeout_seconds": 77, "retries": 3},
+        protocol={"max_tokens": 12345},
+    )
+
+    environment = controller.env_for(args, manifest, tmp_path)
+
+    assert environment["CUDA_VISIBLE_DEVICES"] == "2"
+    assert environment["ASPIRE_TRIAL_TIMEOUT_SECONDS"] == "77"
+    assert environment["ASPIRE_MAX_TRIAL_ATTEMPTS"] == "4"
+    assert "CLAUDE_CODE_MAX_OUTPUT_TOKENS" not in environment
+
+
+def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_path):
+    payload = {
+        "type": "result",
+        "is_error": False,
+        "terminal_reason": "completed",
+        "total_cost_usd": 0.25,
+        "usage": {
+            "input_tokens": 100,
+            "cache_creation_input_tokens": 20,
+            "cache_read_input_tokens": 30,
+            "output_tokens": 11,
+            "output_tokens_details": {"thinking_tokens": 4},
+        },
+        "modelUsage": {"test-model": {"outputTokens": 11}},
+    }
+
+    def fake_run_openai_workspace_agent(*_args, response_path, **_kwargs):
+        response_path.write_text(json.dumps(payload), encoding="utf-8")
+        return 0, payload
+
+    monkeypatch.setattr(
+        controller,
+        "run_openai_workspace_agent",
+        fake_run_openai_workspace_agent,
+    )
+    manifest = SimpleNamespace(
+        protocol={"max_tokens": 10, "reasoning_effort": "medium"},
+        execution={"timeout_seconds": 30},
+    )
+    state = {"tasks": {"task": {}}}
+    entry = state["tasks"]["task"]
+    state_path = tmp_path / "state.json"
+
+    with pytest.raises(RuntimeError, match="exceeding invocation budget 10"):
+        controller._agent_turn(
+            prompt="test",
+            role="actor",
+            log=tmp_path / "actor.log",
+            workspace=tmp_path,
+            model="gpt-5.5",
+            manifest=manifest,
+            env={},
+            entry=entry,
+            state=state,
+            state_path=state_path,
+        )
+
+    invocation_path = (
+        tmp_path / "agent-invocations/actor/turn_001/invocation.json"
+    )
+    invocation = json.loads(invocation_path.read_text(encoding="utf-8"))
+    assert invocation["schema_version"] == 3
+    assert invocation["status"] == "budget_exceeded"
+    assert invocation["budget_status"] == "exceeded"
+    assert invocation["agent_result"]["usage"]["output_tokens"] == 11
+    assert invocation["response"]["sha256"] == controller.digest(
+        invocation_path.with_name("response.json")
+    )
+    assert controller.agent_invocation_gate(tmp_path, 10)
+
+
+def test_agent_usage_summary_is_recomputed_from_invocations(tmp_path):
+    invocation = tmp_path / "agent-invocations/actor/turn_001/invocation.json"
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "status": "complete",
+                "budget_status": "within_budget",
+                "agent_result": {
+                    "total_cost_usd": 0.125,
+                    "usage": {
+                        "input_tokens": 100,
+                        "cache_creation_input_tokens": 20,
+                        "cache_read_input_tokens": 30,
+                        "output_tokens": 40,
+                        "output_tokens_details": {"thinking_tokens": 5},
+                    },
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    summary = controller.summarize_agent_usage(tmp_path, 50)
+
+    assert summary["invocation_count"] == 1
+    assert summary["measured_invocation_count"] == 1
+    assert summary["input_tokens"] == 100
+    assert summary["output_tokens"] == 40
+    assert summary["thinking_tokens"] == 5
+    assert summary["total_cost_usd"] == 0.125
+    assert summary["budget_exceeded_invocations"] == []
+    assert controller.agent_invocation_gate(tmp_path, 50) == []
+
+
+def test_running_agent_invocation_recovers_only_from_complete_json(tmp_path):
+    invocation = tmp_path / "agent-invocations/actor/turn_001/invocation.json"
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "actor",
+                "turn": 1,
+                "status": "running",
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "agent_sessions": {
+            "actor": {"started_once": True, "turns": 0, "status": "running"}
+        }
+    }
+
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 50)
+
+    response = invocation.with_name("response.json")
+    response.write_text(
+        json.dumps(
+            {
+                "type": "result",
+                "is_error": False,
+                "usage": {"output_tokens": 40},
+                "total_cost_usd": 0.1,
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 50) == []
+
+    recovered = json.loads(invocation.read_text(encoding="utf-8"))
+    assert recovered["status"] == "recovered_from_output"
+    assert recovered["agent_result"]["usage"]["output_tokens"] == 40
+    assert entry["agent_sessions"]["actor"]["turns"] == 1
+    assert controller.agent_invocation_gate(tmp_path, 50) == []
+
+    invocation_bytes = invocation.read_bytes()
+    entry["agent_sessions"]["actor"].update({"turns": 0, "status": "running"})
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 50) == []
+    assert entry["agent_sessions"]["actor"]["turns"] == 1
+    assert invocation.read_bytes() == invocation_bytes
+
+
+def test_preflight_probes_external_services_once_and_records_failure(
+    monkeypatch, tmp_path
+):
+    service_config = tmp_path / "services.yaml"
+    service_config.write_text("services: []\n", encoding="utf-8")
+    specs = (
+        ServiceSpec(
+            "managed",
+            "managed",
+            "http://127.0.0.1:9000",
+            command=("service",),
+        ),
+        ServiceSpec(
+            "sam3",
+            "external",
+            "http://remote:8114",
+            protocol_version="1",
+            model_revision="expected",
+        ),
+    )
+    probes = []
+
+    def fake_probe(spec, *, timeout_s):
+        probes.append((spec.service_id, timeout_s))
+        raise ConnectionError("connection refused")
+
+    def fake_check_output(command, **_kwargs):
+        assert command[0] == "nvidia-smi"
+        return "0, Test GPU, 1024\n"
+
+    monkeypatch.setattr(controller, "load_service_specs", lambda _path: specs)
+    monkeypatch.setattr(controller, "probe_service_health", fake_probe)
+    monkeypatch.setattr(
+        controller,
+        "probe_openai_responses",
+        lambda **_kwargs: {
+            "status": "passed",
+            "requested_model": "gpt-5.5",
+            "resolved_model": "gpt-5.5",
+            "usage": {"output_tokens": 1},
+        },
+    )
+    monkeypatch.setattr(controller.subprocess, "check_output", fake_check_output)
+    monkeypatch.setattr(
+        controller.importlib.util,
+        "find_spec",
+        lambda _name: SimpleNamespace(origin="/opt/isaacsim/__init__.py"),
+    )
+    manifest = SimpleNamespace(
+        execution={"gpu_ids": [0], "timeout_seconds": 1800},
+        protocol={
+            "instruction_type": "default",
+            "model": "gpt-5.5",
+            "reasoning_effort": "medium",
+        },
+        tasks=(
+            SimpleNamespace(
+                task_id="apple_plate",
+                task_file=ROOT / "robolab/tasks/apple_plate.py",
+                scene_usd=None,
+                seed_file=None,
+            ),
+        ),
+    )
+
+    report = controller.build_preflight_report(
+        Namespace(service_config=service_config), manifest
+    )
+
+    assert probes == [("sam3", 2.0)]
+    assert report["status"] == "failed"
+    assert report["service_contracts"][0]["probe"] == {"status": "deferred"}
+    assert report["service_contracts"][1]["probe"]["status"] == "failed"
+    assert report["required_service_ids"] == ["contact_graspnet", "molmo", "sam3"]
+    assert report["agent_backend"]["provider"] == "openai_responses"
+    assert report["agent_backend"]["model_probe"]["status"] == "passed"
+    assert (
+        report["agent_backend"]["model_probe"]["requested_model"]
+        == "gpt-5.5"
+    )
+    assert report["agent_filesystem_boundary"]["cwd_only"] is True
+    assert report["agent_filesystem_boundary"]["shell"] is False
+    assert {
+        "lift2_api_adapter",
+        "cap_trace_logger",
+        "cap_runner",
+        "agent_tool_registry",
+        "service_contracts",
+        "service_supervisor",
+    } <= set(report["source_sha256"])
+    assert any("external service 'sam3' failed health check" in issue
+               for issue in report["issues"])
+    assert any("missing ToolSpec-required services" in issue
+               for issue in report["issues"])
+
+
+def test_preflight_fails_when_authenticated_openai_model_is_unavailable(
+    monkeypatch, tmp_path
+):
+    service_config = tmp_path / "services.yaml"
+    service_config.write_text("services: []\n", encoding="utf-8")
+
+    def fake_check_output(command, **_kwargs):
+        assert command[0] == "nvidia-smi"
+        return "0, Test GPU, 1024\n"
+
+    monkeypatch.setattr(controller, "load_service_specs", lambda _path: ())
+    monkeypatch.setattr(
+        controller,
+        "probe_openai_responses",
+        lambda **_kwargs: {
+            "status": "failed",
+            "requested_model": "gpt-5.5",
+            "error": "selected model is unavailable",
+        },
+    )
+    monkeypatch.setattr(controller.subprocess, "check_output", fake_check_output)
+    monkeypatch.setattr(
+        controller.importlib.util,
+        "find_spec",
+        lambda _name: SimpleNamespace(origin="/opt/isaacsim/__init__.py"),
+    )
+    manifest = SimpleNamespace(
+        execution={"gpu_ids": [0], "timeout_seconds": 1800},
+        protocol={"model": "gpt-5.5", "reasoning_effort": "medium"},
+        tasks=(
+            SimpleNamespace(
+                task_id="apple_plate",
+                task_file=ROOT / "robolab/tasks/apple_plate.py",
+                scene_usd=None,
+                seed_file=None,
+            ),
+        ),
+    )
+
+    report = controller.build_preflight_report(
+        Namespace(service_config=service_config, model=None), manifest
+    )
+
+    assert report["status"] == "failed"
+    assert report["agent_backend"]["model_probe"] == {
+        "status": "failed",
+        "requested_model": "gpt-5.5",
+        "error": "selected model is unavailable",
+    }
+    assert any(
+        "OpenAI Responses model 'gpt-5.5' failed availability probe" in issue
+        for issue in report["issues"]
+    )
+
+
+def test_empty_evaluation_seed_directory_is_incomplete(tmp_path):
+    task_dir = tmp_path / "task"
+    (task_dir / "evaluation" / "seed_13").mkdir(parents=True)
+    task = SimpleNamespace(evaluation=(13,))
+
+    assert controller.evaluation_gate(task_dir, task) == [
+        "evaluation seed 13 must have exactly one complete attempt, found 0"
+    ]
+
+
+def test_nonempty_but_unstructured_artifact_does_not_complete_evaluation_seed(tmp_path):
+    task_dir = tmp_path / "task"
+    artifact = task_dir / "evaluation" / "seed_13" / "attempts" / "benchmark_results.json"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text("{}\n", encoding="utf-8")
+    task = SimpleNamespace(evaluation=(13,))
+
+    assert controller.evaluation_gate(task_dir, task)
+
+
+def test_complete_native_evaluation_seed_passes_gate(tmp_path):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen" / "winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text("RESULT = True\n", encoding="utf-8")
+    record = task_dir / "validation" / "winner-record.json"
+    record.parent.mkdir(parents=True)
+    record.write_text('{"winner":"candidate_fix"}\n', encoding="utf-8")
+    attempt = task_dir / "evaluation" / "seed_13" / "attempts" / "attempt_001"
+    run = attempt / "run" / "oracle" / "run"
+    _write_native_result(run, winner, 13, "aspire_heldout")
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "complete",
+                "instance_id": 13,
+                "policy_sha256": controller.digest(winner),
+                "protocol": "aspire_heldout",
+            }
+        ),
+        encoding="utf-8",
+    )
+    task = SimpleNamespace(evaluation=(13,))
+
+    assert controller.evaluation_gate(task_dir, task) == []
+
+
+def test_evaluation_resume_recovers_completed_running_attempt(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen" / "winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text("RESULT = True\n", encoding="utf-8")
+    attempt = task_dir / "evaluation" / "seed_13" / "attempts" / "attempt_001"
+    run = attempt / "run" / "oracle" / "run"
+    _write_native_result(run, winner, 13, "aspire_heldout")
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "running",
+                "instance_id": 13,
+                "policy_sha256": controller.digest(winner),
+                "protocol": "aspire_heldout",
+            }
+        ),
+        encoding="utf-8",
+    )
+    args = Namespace(service_config=tmp_path / "services.yaml")
+    manifest = SimpleNamespace(
+        protocol={"evolutionary_search": False}, execution={"timeout_seconds": 10}
+    )
+    task = SimpleNamespace(
+        evaluation=(13,), task_file=tmp_path / "task.py", seed_file=None
+    )
+    monkeypatch.setattr(
+        controller, "run_native", lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("recovered attempt must not be replayed")
+        )
+    )
+
+    controller.run_evaluation(
+        args, manifest, task, tmp_path, task_dir, {}, winner
+    )
+
+    recovered = json.loads(
+        (attempt / "attempt-manifest.json").read_text(encoding="utf-8")
+    )
+    assert recovered["status"] == "complete"
+    assert recovered["outcome"]["task_completed"] is True
+
+
+def test_development_resume_recovers_completed_running_attempt(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    attempt = task_dir / "development/seed_01/attempts/attempt_001"
+    _write_native_result(
+        attempt / "oracle/run", policy, 1, "aspire_fix_loop"
+    )
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "running",
+                "purpose": "p0-initial",
+                "instance_id": 1,
+                "policy_sha256": controller.digest(policy),
+                "protocol": "aspire_fix_loop",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        controller, "run_native", lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("recovered development attempt must not replay")
+        )
+    )
+    result = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(execution={"retries": 0, "timeout_seconds": 10}),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir,
+        env={},
+        policy=policy,
+        instance_id=1,
+        purpose="p0-initial",
+    )
+
+    record = json.loads(
+        (attempt / "attempt-manifest.json").read_text(encoding="utf-8")
+    )
+    assert result[0] == attempt
+    assert record["status"] == "complete"
+    assert record["outcome"]["task_completed"] is True
+
+
+def test_attempt_outcome_rejects_failed_structured_run(tmp_path):
+    attempt = tmp_path / "attempt_001"
+    result = attempt / "oracle/run/benchmark_results.json"
+    result.parent.mkdir(parents=True)
+    result.write_text(
+        json.dumps(
+            {
+                "run_status": "failed",
+                "error": {
+                    "type": "TimeoutError",
+                    "message": "service health check timed out",
+                },
+                "tasks": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="native replay did not complete: TimeoutError: service health check timed out",
+    ):
+        controller._read_attempt_outcome(attempt, 1)
+
+
+def test_attempt_outcome_rejects_missing_trial_result(tmp_path):
+    attempt = tmp_path / "attempt_001"
+    result = attempt / "oracle/run/benchmark_results.json"
+    result.parent.mkdir(parents=True)
+    result.write_text(
+        json.dumps(
+            {
+                "run_status": "complete",
+                "tasks": {
+                    "task": {
+                        "trials": [
+                            {
+                                "instance_id": 1,
+                                "missing_result": True,
+                                "task_completed": False,
+                                "execution_success": False,
+                            }
+                        ]
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(RuntimeError, match="missing result for development instance 1"):
+        controller._read_attempt_outcome(attempt, 1)
+
+
+def test_development_resume_abandons_partial_attempt_and_appends(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    first = task_dir / "development/seed_01/attempts/attempt_001"
+    first.mkdir(parents=True)
+    (first / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "running",
+                "purpose": "p0-initial",
+                "instance_id": 1,
+                "policy_sha256": controller.digest(policy),
+                "protocol": "aspire_fix_loop",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def fake_run(command, _log, _env, **_kwargs):
+        base = Path(command[command.index("--output-dir") + 1])
+        _write_native_result(base.parent / "oracle" / base.name, policy, 1,
+                             "aspire_fix_loop")
+
+    monkeypatch.setattr(controller, "run_native", fake_run)
+    result = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(execution={"retries": 0, "timeout_seconds": 10}),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir,
+        env={},
+        policy=policy,
+        instance_id=1,
+        purpose="p0-initial",
+    )
+
+    assert json.loads(
+        (first / "attempt-manifest.json").read_text(encoding="utf-8")
+    )["status"] == "abandoned"
+    assert result[0].name == "attempt_002"
+    assert json.loads(
+        (result[0] / "attempt-manifest.json").read_text(encoding="utf-8")
+    )["status"] == "complete"
+
+
+def test_native_gate_rejects_failed_tool_contract_and_missing_keyframes(tmp_path):
+    code = tmp_path / "code.py"
+    code.write_text("RESULT = True\n", encoding="utf-8")
+    attempt = tmp_path / "attempt_001"
+    run = attempt / "oracle" / "run"
+    trial = _write_native_result(run, code, 7, "aspire_validation")
+    (run / "tool_contract_validation.json").write_text(
+        '{"status":"failed","tool_schema_sha256":"tools"}\n',
+        encoding="utf-8",
+    )
+    for path in (Path(trial["artifact_dir"]) / "keyframes").iterdir():
+        path.unlink()
+
+    issues, _ = controller._native_run_gate(
+        run, attempt, (7,), "aspire_validation", controller.digest(code),
+        "candidate_A",
+    )
+
+    assert any("Tool contract validation did not pass" in issue for issue in issues)
+    assert any("missing keyframe evidence" in issue for issue in issues)
+    assert any("tool_contract_validation artifact hash mismatch" in issue for issue in issues)
+
+
+def test_run_evaluation_accepts_already_frozen_winner(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen" / "winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text("pass\n", encoding="utf-8")
+    task = SimpleNamespace(evaluation=(), task_file=tmp_path / "task.py", seed_file=None)
+    manifest = SimpleNamespace(protocol={"evolutionary_search": False})
+    args = Namespace(service_config=tmp_path / "services.yaml")
+
+    def fail_copy(*_args, **_kwargs):
+        raise AssertionError("same-file winner must not be copied")
+
+    monkeypatch.setattr(controller.shutil, "copy2", fail_copy)
+    controller.run_evaluation(args, manifest, task, tmp_path, task_dir, {}, winner)
+
+    assert winner.read_text(encoding="utf-8") == "pass\n"
+
+
+def test_evaluation_uses_manifest_retry_budget_and_preserves_failed_attempt(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen/winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    task = SimpleNamespace(
+        evaluation=(7,), task_file=tmp_path / "task.py", seed_file=None
+    )
+    manifest = SimpleNamespace(
+        protocol={"evolutionary_search": False},
+        execution={"retries": 1, "timeout_seconds": 10},
+    )
+    calls = 0
+
+    def fake_run(command, _log, _env, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("injected infrastructure failure")
+        output = Path(command[command.index("--output-dir") + 1])
+        _write_native_result(output, winner, 7, "aspire_heldout")
+
+    monkeypatch.setattr(controller, "run_native", fake_run)
+    controller.run_evaluation(
+        Namespace(service_config=tmp_path / "services.yaml"),
+        manifest,
+        task,
+        tmp_path,
+        task_dir,
+        {},
+        winner,
+    )
+
+    attempts = sorted((task_dir / "evaluation/seed_07/attempts").glob("attempt_*"))
+    assert calls == 2
+    assert [
+        json.loads((attempt / "attempt-manifest.json").read_text())["status"]
+        for attempt in attempts
+    ] == ["infrastructure_failed", "complete"]
+
+
+def test_blocked_resume_status_preserves_completed_phase():
+    entry = {"status": "validation_complete"}
+    controller._block(entry, "injected failure")
+
+    assert entry["status"] == "blocked"
+    assert entry["resume_status"] == "validation_complete"
+    assert controller._status_at_least(entry, "development_complete")
+    assert controller._status_at_least(entry, "validation_complete")
+    assert not controller._status_at_least(entry, "winner_frozen")
+
+
+def test_task_workspace_contains_only_public_task_inputs(tmp_path):
+    skill_library = tmp_path / "library"
+    skill_library.mkdir()
+    (skill_library / "public-skill.md").write_text("Public skill.\n", encoding="utf-8")
+    workspace = tmp_path / "workspace"
+    (workspace / "inputs").mkdir(parents=True)
+    (workspace / "inputs/old-secret.txt").write_text(
+        "validation_ids and success predicate\n", encoding="utf-8"
+    )
+    (workspace / "evidence").mkdir()
+    (workspace / "evidence/validation-result.json").write_text(
+        '{"validation": true}\n', encoding="utf-8"
+    )
+
+    manifest = prepare_task_agent_workspace(
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        skill_library=skill_library,
+        workspace=workspace,
+    )
+
+    paths = {path.relative_to(workspace).as_posix() for path in workspace.rglob("*")}
+    assert "inputs/task.md" in paths
+    assert "inputs/api-reference.md" in paths
+    assert "inputs/tool-spec.json" in paths
+    assert "inputs/skills/public-skill.md" in paths
+    assert not any(path.endswith("apple_plate.py") for path in paths)
+    assert not any(path.endswith((".usd", ".usda")) for path in paths)
+    contents = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in workspace.rglob("*")
+        if path.is_file()
+    )
+    assert "OBJECT_PRIM_PATHS" not in contents
+    assert "apple_on_plate_success" not in contents
+    assert "services_remote_models" not in contents
+    assert "validation" not in contents.lower()
+    assert '"evaluation_ids"' not in contents
+    assert '"validation_ids"' not in contents
+    assert not (workspace / "inputs/old-secret.txt").exists()
+    assert not (workspace / "evidence/validation-result.json").exists()
+    assert manifest["selected_tool_ids"]
+
+
+def test_development_evidence_is_allowlisted_and_paths_are_sanitized(tmp_path):
+    source = tmp_path / "native"
+    source.mkdir()
+    (source / "benchmark_results.json").write_text(
+        '{"task_file":"/secret/task.py","service_config":"/secret/services.yaml",'
+        '"tasks":{"task":{"trials":[{"artifact_dir":"/secret/run","reward":1}]}}}\n',
+        encoding="utf-8",
+    )
+    (source / "tool_trace.jsonl").write_text(
+        '{"tool_id":"lift2.open_gripper@1","status":"completed"}\n',
+        encoding="utf-8",
+    )
+    (source / "aspire_task_config.yaml").write_text(
+        "forbidden: ground-truth\n", encoding="utf-8"
+    )
+    (source / "video.mp4").write_bytes(b"video")
+    destination = tmp_path / "workspace-evidence"
+
+    assert publish_development_evidence(source, destination) == 3
+    rendered = (destination / "benchmark_results.json").read_text(encoding="utf-8")
+    assert "/secret" not in rendered
+    assert "task_file" not in rendered
+    assert "service_config" not in rendered
+    assert not (destination / "aspire_task_config.yaml").exists()
+    assert (destination / "tool_trace.jsonl").is_file()
+    assert (destination / "video.mp4").read_bytes() == b"video"
+
+
+def _write_iteration_candidate(root: Path, name: str, index: int, code: str) -> None:
+    candidate = root / name
+    candidate.mkdir(parents=True)
+    (candidate / "code.py").write_text(code, encoding="utf-8")
+    (candidate / "candidate-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "candidate": name,
+                "iteration": index,
+                "parent": "fix_code.py" if name == "candidate_A" else "novel",
+                "hypothesis": f"hypothesis {name}",
+                "primary_change": f"change {name}",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_evosearch_iteration_requires_verbatim_fix_candidate_a(tmp_path):
+    fix = tmp_path / "fix_code.py"
+    fix.write_text("RESULT = 'fix'\n", encoding="utf-8")
+    iteration = tmp_path / "iter_00"
+    for offset, name in enumerate(controller._candidate_names(8)):
+        code = fix.read_text(encoding="utf-8") if offset == 0 else f"RESULT = {offset}\n"
+        _write_iteration_candidate(iteration, name, 0, code)
+
+    records = controller._validate_generated_iteration(
+        iteration, iteration=0, expected_count=8, fix_policy=fix
+    )
+    assert len(records) == 8
+    assert records[0]["code_sha256"] == controller.digest(fix)
+
+    (iteration / "candidate_A" / "code.py").write_text(
+        "RESULT = 'changed'\n", encoding="utf-8"
+    )
+    try:
+        controller._validate_generated_iteration(
+            iteration, iteration=0, expected_count=8, fix_policy=fix
+        )
+    except RuntimeError as exc:
+        assert "verbatim fix_code.py" in str(exc)
+    else:
+        raise AssertionError("modified candidate_A was accepted")
+
+
+def test_library_snapshots_record_parent_and_content_hash(tmp_path):
+    library = tmp_path / "skill-library" / "working"
+    library.mkdir(parents=True)
+    skill = library / "skill.md"
+    skill.write_text("version 1\n", encoding="utf-8")
+
+    first, first_hash = controller.snapshot_library(
+        tmp_path,
+        SimpleNamespace(task_id="task_one"),
+        library,
+        next_task_id="task_two",
+        tool_schema_sha256="tools-one",
+    )
+    first_manifest = json.loads(
+        (first / "snapshot-manifest.json").read_text(encoding="utf-8")
+    )
+    assert first_manifest["content_tree_sha256"] == first_hash
+    assert first_manifest["parent_snapshot_id"] is None
+    assert first_manifest["next_task"] == "task_two"
+    recovered, recovered_hash = controller.snapshot_library(
+        tmp_path,
+        SimpleNamespace(task_id="task_one"),
+        library,
+        next_task_id="task_two",
+        tool_schema_sha256="tools-one",
+    )
+    assert recovered == first
+    assert recovered_hash == first_hash
+    assert len(list((tmp_path / "skill-library/snapshots").glob("library_*"))) == 1
+
+    skill.write_text("version 2\n", encoding="utf-8")
+    second, second_hash = controller.snapshot_library(
+        tmp_path,
+        SimpleNamespace(task_id="task_two"),
+        library,
+        next_task_id=None,
+        tool_schema_sha256="tools-two",
+    )
+    second_manifest = json.loads(
+        (second / "snapshot-manifest.json").read_text(encoding="utf-8")
+    )
+    assert second_manifest["content_tree_sha256"] == second_hash
+    assert second_manifest["parent_snapshot_id"] == first.name
+    assert second_manifest["parent_content_sha256"] == first_hash
+
+
+def test_first_library_snapshot_records_cross_campaign_parent(tmp_path):
+    library = tmp_path / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "skill.md").write_text("imported skill\n", encoding="utf-8")
+    parent = {
+        "snapshot_id": "upstream_library_016",
+        "content_tree_sha256": controller.digest(library),
+    }
+
+    snapshot, _ = controller.snapshot_library(
+        tmp_path,
+        SimpleNamespace(task_id="first_composite_task"),
+        library,
+        next_task_id=None,
+        tool_schema_sha256="tools",
+        initial_parent=parent,
+    )
+
+    manifest = json.loads(
+        (snapshot / "snapshot-manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["parent_snapshot_id"] == "upstream_library_016"
+    assert manifest["parent_content_sha256"] == parent["content_tree_sha256"]
+    recovered, _ = controller.snapshot_library(
+        tmp_path,
+        SimpleNamespace(task_id="first_composite_task"),
+        library,
+        next_task_id=None,
+        tool_schema_sha256="tools",
+        initial_parent=parent,
+    )
+    assert recovered == snapshot
+
+
+def test_promotion_resume_recovers_write_before_applied_record(
+    monkeypatch, tmp_path
+):
+    root = tmp_path / "campaign"
+    task_dir = root / "tasks" / "apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    (development / "findings.md").write_text(
+        "Reusable grasp sequence.\n", encoding="utf-8"
+    )
+    (development / "fix_code.py").write_text("RESULT = True\n", encoding="utf-8")
+    library = root / "skill-library" / "working"
+    library.mkdir(parents=True)
+    target = library / "grasp.md"
+    target.write_text("old content\n", encoding="utf-8")
+    review = {
+        "schema_version": 1,
+        "task_id": "apple_plate",
+        "decisions": [
+            {
+                "decision": "promote",
+                "target_skill": "grasp.md",
+                "content": "new reusable content\n",
+                "evidence": ["evidence/handoff/findings.md"],
+                "reason": "supported by development evidence",
+            }
+        ],
+    }
+    (task_dir / "promotion-review.json").write_text(
+        json.dumps(review), encoding="utf-8"
+    )
+    args = Namespace(model=None)
+    manifest = SimpleNamespace(
+        protocol={
+            "instruction_type": "default",
+            "model": "gpt-5.5",
+            "reasoning_effort": "medium",
+            "max_tokens": 2048,
+        },
+        execution={"timeout_seconds": 10},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+    )
+    state = {"tasks": {"apple_plate": {}}}
+    entry = state["tasks"]["apple_plate"]
+    state_path = root / "controller-state.json"
+    real_write_json = controller.write_json
+    decision_record = (
+        root / "promotions/lift2/apple_plate/decision_000.json"
+    )
+    writes = 0
+
+    def fail_after_library_write(path, value):
+        nonlocal writes
+        if path == decision_record:
+            writes += 1
+            if writes == 2:
+                raise RuntimeError("injected crash after skill write")
+        real_write_json(path, value)
+
+    monkeypatch.setattr(controller, "write_json", fail_after_library_write)
+    with pytest.raises(RuntimeError, match="injected crash"):
+        controller.run_promotion_review(
+            args, manifest, task, root, task_dir, library, {}, entry, state,
+            state_path,
+        )
+
+    applying = json.loads(decision_record.read_text(encoding="utf-8"))
+    assert applying["status"] == "applying"
+    assert target.read_text(encoding="utf-8") == "new reusable content\n"
+
+    monkeypatch.setattr(controller, "write_json", real_write_json)
+    controller.run_promotion_review(
+        args, manifest, task, root, task_dir, library, {}, entry, state,
+        state_path,
+    )
+
+    applied = json.loads(decision_record.read_text(encoding="utf-8"))
+    promotion_dirs = list(
+        (root / "promotions/lift2/skill_promotions").glob("*/record.json")
+    )
+    assert applied["status"] == "applied"
+    assert applied["before_sha256"] != applied["after_sha256"]
+    assert len(promotion_dirs) == 1
+    assert (root / "promotions/lift2/apple_plate/review-summary.json").is_file()
+
+
+def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "tasks" / "apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    (development / "initial_code.py").write_text(
+        "get_env_observation()\nRESULT = False\n", encoding="utf-8"
+    )
+    library = tmp_path / "skill-library" / "working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("base skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={"fix_attempts_per_seed": 2},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1,),
+    )
+    args = Namespace(model=None)
+    state = {"tasks": {"apple_plate": {}}}
+    entry = state["tasks"]["apple_plate"]
+    state_path = tmp_path / "controller-state.json"
+    revision_turns = 0
+
+    def fake_agent_turn(**kwargs):
+        nonlocal revision_turns
+        prompt = kwargs["prompt"]
+        workspace = kwargs["workspace"]
+        if "outputs/findings.md" in prompt:
+            (workspace / "outputs/findings.md").write_text(
+                "development findings\n", encoding="utf-8"
+            )
+            return
+        match = re.search(r"outputs/(revisions/[^ ]+\.py)", prompt)
+        assert match is not None
+        revision_turns += 1
+        output = workspace / "outputs" / match.group(1)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+
+    learning_calls = 0
+
+    def fake_replay(**kwargs):
+        nonlocal learning_calls
+        purpose = kwargs["purpose"]
+        if purpose == "p0-initial":
+            return tmp_path, {
+                "task_completed": False,
+                "execution_success": True,
+                "reward": 0.0,
+            }
+        if purpose == "learning-02":
+            learning_calls += 1
+            if learning_calls == 1:
+                raise RuntimeError("injected crash after revision generation")
+        return tmp_path, {
+            "task_completed": True,
+            "execution_success": True,
+            "reward": 1.0,
+        }
+
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(controller, "run_development_replay", fake_replay)
+
+    with pytest.raises(RuntimeError, match="injected crash"):
+        controller.run_fix_development(
+            args, manifest, task, task_dir, library, {}, entry, state, state_path
+        )
+    progress = json.loads(
+        (development / "fix-loop-progress.json").read_text(encoding="utf-8")
+    )
+    assert progress["pending_revision"]["status"] == "generated"
+    assert revision_turns == 1
+
+    controller.run_fix_development(
+        args, manifest, task, task_dir, library, {}, entry, state, state_path
+    )
+
+    assert revision_turns == 1
+    assert (development / "fix_code.py").read_text(encoding="utf-8") == (
+        EXECUTABLE_POLICY
+    )
+    assert json.loads(
+        (development / "fix-loop-progress.json").read_text(encoding="utf-8")
+    )["status"] == "complete"
+
+
+def test_fix_resume_adopts_initial_agent_output_before_archive(monkeypatch, tmp_path):
+    task_dir = tmp_path / "tasks/apple_plate"
+    output = task_dir / "reasoning/development/outputs/initial_code.py"
+    output.parent.mkdir(parents=True)
+    output.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    library = tmp_path / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={"fix_attempts_per_seed": 1},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1,),
+    )
+    initial_turns = 0
+
+    def fake_agent_turn(**kwargs):
+        nonlocal initial_turns
+        if "initial executable policy" in kwargs["prompt"]:
+            initial_turns += 1
+            raise AssertionError("P0 Agent must not be called again")
+        (kwargs["workspace"] / "outputs/findings.md").write_text(
+            "findings\n", encoding="utf-8"
+        )
+
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(
+        controller,
+        "run_development_replay",
+        lambda **_kwargs: (
+            tmp_path,
+            {
+                "task_completed": True,
+                "execution_success": True,
+                "reward": 1.0,
+            },
+        ),
+    )
+    state = {"tasks": {"apple_plate": {}}}
+    controller.run_fix_development(
+        Namespace(model=None), manifest, task, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, tmp_path / "state.json",
+    )
+
+    assert initial_turns == 0
+    assert (task_dir / "development/initial_code.py").read_bytes() == output.read_bytes()
+
+
+def test_fix_corrects_nonexecuting_initial_policy_before_replay(monkeypatch, tmp_path):
+    task_dir = tmp_path / "tasks/apple_plate"
+    library = tmp_path / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={"fix_attempts_per_seed": 1},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1,),
+    )
+    policy_turns = 0
+
+    def fake_agent_turn(**kwargs):
+        nonlocal policy_turns
+        prompt = kwargs["prompt"]
+        outputs = kwargs["workspace"] / "outputs"
+        if "initial executable policy" in prompt:
+            policy_turns += 1
+            (outputs / "initial_code.py").write_text(
+                "def run_policy(tools):\n"
+                "    return tools.get_env_observation()\n\n"
+                "if __name__ == '__main__':\n"
+                "    pass\n",
+                encoding="utf-8",
+            )
+        elif "initial policy failed the mandatory pre-replay" in prompt:
+            policy_turns += 1
+            assert "nonexistent tools object" in prompt
+            (outputs / "initial_code.py").write_text(
+                EXECUTABLE_POLICY, encoding="utf-8"
+            )
+        elif "Finish the ASPIRE development handoff" in prompt:
+            (outputs / "findings.md").write_text("findings\n", encoding="utf-8")
+        else:
+            raise AssertionError(prompt)
+
+    def fake_replay(**kwargs):
+        assert policy_turns == 2
+        assert kwargs["policy"].read_text(encoding="utf-8") == EXECUTABLE_POLICY
+        return tmp_path, {
+            "task_completed": True,
+            "execution_success": True,
+            "reward": 1.0,
+        }
+
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(controller, "run_development_replay", fake_replay)
+    state = {"tasks": {"apple_plate": {}}}
+
+    controller.run_fix_development(
+        Namespace(model=None), manifest, task, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, tmp_path / "state.json",
+    )
+
+    assert policy_turns == 2
+    assert (task_dir / "development/initial_code.py").read_text(
+        encoding="utf-8"
+    ) == EXECUTABLE_POLICY
+
+
+def test_evosearch_resume_reuses_generated_iteration_after_evaluator_crash(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "tasks" / "apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    fix = development / "fix_code.py"
+    fix.write_text("get_env_observation()\nRESULT = 'fix'\n", encoding="utf-8")
+    (development / "findings.md").write_text(
+        "Fix findings.\n", encoding="utf-8"
+    )
+    library = tmp_path / "skill-library" / "working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("base skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={
+            "candidates": 8,
+            "max_iterations": 5,
+            "success_threshold": 0.8,
+        },
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1,),
+    )
+    args = Namespace(model=None)
+    state = {"tasks": {"apple_plate": {}}}
+    entry = state["tasks"]["apple_plate"]
+    state_path = tmp_path / "controller-state.json"
+    generation_turns = 0
+    diagnosis_turns = 0
+
+    def fake_agent_turn(**kwargs):
+        nonlocal generation_turns, diagnosis_turns
+        prompt = kwargs["prompt"]
+        outputs = kwargs["workspace"] / "outputs"
+        if "Do not create candidates yet" in prompt:
+            (outputs / "task_analysis.md").write_text(
+                "# Initial analysis\n", encoding="utf-8"
+            )
+        elif "Generate exactly 8" in prompt:
+            generation_turns += 1
+            iteration = outputs / "iter_00"
+            if generation_turns == 1:
+                for offset, name in enumerate(controller._candidate_names(8)):
+                    code = fix.read_text(encoding="utf-8") if offset == 0 else (
+                        f"get_env_observation()\nRESULT = {offset}\n"
+                    )
+                    _write_iteration_candidate(iteration, name, 0, code)
+                manifest_path = iteration / "candidate_A/candidate-manifest.json"
+                candidate_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                candidate_manifest["candidate"] = "A"
+                manifest_path.write_text(
+                    json.dumps(candidate_manifest), encoding="utf-8"
+                )
+            else:
+                assert "candidate_A candidate identity/iteration mismatch" in prompt
+                manifest_path = iteration / "candidate_A/candidate-manifest.json"
+                candidate_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                candidate_manifest["candidate"] = "candidate_A"
+                manifest_path.write_text(
+                    json.dumps(candidate_manifest), encoding="utf-8"
+                )
+        elif "Diagnose completed EvoSearch iteration" in prompt:
+            diagnosis_turns += 1
+            assert "evidence/native/iterations/iter_00/iter_summary.json" in prompt
+            assert "candidate_*/candidate_result.json" in prompt
+            if diagnosis_turns == 1:
+                return
+            analysis = outputs / "task_analysis.md"
+            analysis.write_text(
+                analysis.read_text(encoding="utf-8") + "\nIteration 0 diagnosis.\n",
+                encoding="utf-8",
+            )
+        elif "Complete the EvoSearch development handoff" in prompt:
+            (outputs / "findings.md").write_text(
+                "EvoSearch findings.\n", encoding="utf-8"
+            )
+        else:
+            raise AssertionError(prompt)
+
+    evaluation_calls = 0
+
+    def fake_evaluate(_args, _manifest, _task, iteration, _env):
+        nonlocal evaluation_calls
+        evaluation_calls += 1
+        if evaluation_calls == 1:
+            raise RuntimeError("injected evaluator crash")
+        candidates = []
+        for name in controller._candidate_names(8):
+            candidates.append(
+                {
+                    "candidate": name,
+                    "success_rate": 1.0,
+                    "average_reward": 1.0,
+                    "execution_error_count": 0,
+                    "trial_count": 1,
+                    "trials": [{"instance_id": 1}],
+                }
+            )
+        summary = {
+            "protocol": "aspire_evosearch_development",
+            "instance_ids": [1],
+            "candidate_count": 8,
+            "candidates": candidates,
+        }
+        (iteration / "iter_summary.json").write_text(
+            json.dumps(summary), encoding="utf-8"
+        )
+        return summary
+
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(controller, "_evaluate_evo_iteration", fake_evaluate)
+
+    with pytest.raises(RuntimeError, match="injected evaluator crash"):
+        controller.run_evosearch_development(
+            args, manifest, task, task_dir, library, {}, entry, state, state_path
+        )
+    assert generation_turns == 2
+    assert (development / "iterations/iter_00/candidate_A/code.py").is_file()
+
+    controller.run_evosearch_development(
+        args, manifest, task, task_dir, library, {}, entry, state, state_path
+    )
+
+    assert generation_turns == 2
+    assert diagnosis_turns == 2
+    assert json.loads(
+        (development / "evosearch-progress.json").read_text(encoding="utf-8")
+    )["status"] == "complete"
+    assert (development / "evosearch_best_code.py").read_bytes() == fix.read_bytes()
+
+
+@pytest.mark.parametrize("evolutionary_search", [False, True])
+def test_fake_campaign_runs_all_controller_phases(
+    monkeypatch, tmp_path, evolutionary_search
+):
+    manifest_path = tmp_path / "manifest.yaml"
+    manifest_path.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "suite": "lift2",
+                "tasks": [
+                    {
+                        "task_id": "apple_plate",
+                        "task_file": str(ROOT / "robolab/tasks/apple_plate.py"),
+                        "instances": {
+                            "development": [1],
+                            "validation": [2],
+                            "evaluation": [3],
+                        },
+                    }
+                ],
+                "execution": {
+                    "gpu_ids": [0],
+                    "isaac_processes": 1,
+                    "envs_per_process": 1,
+                    "max_parallel_jobs": 1,
+                    "timeout_seconds": 10,
+                    "retries": 0,
+                },
+                "protocol": {
+                    "fix_loop": True,
+                    "evolutionary_search": evolutionary_search,
+                    "model": "gpt-5.5",
+                    "max_tokens": 2048,
+                    "reasoning_effort": "medium",
+                },
+                "experiment": {
+                    "fix_attempts_per_seed": 1,
+                    **(
+                        {
+                            "candidates": 8,
+                            "max_iterations": 5,
+                            "success_threshold": 0.8,
+                        }
+                        if evolutionary_search
+                        else {}
+                    ),
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    campaign = tmp_path / "campaign"
+    service_config = ROOT / "configs/agent_tools/services_remote_models.yaml"
+
+    def fake_fix(args, manifest, task, td, library, env, entry, state, state_path):
+        development = td / "development"
+        initial = development / "initial_code.py"
+        fix = development / "fix_code.py"
+        initial.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+        fix.write_bytes(initial.read_bytes())
+        (development / "findings.md").write_text("No promotion.\n", encoding="utf-8")
+        workspace_manifest = td / "reasoning/development/inputs/workspace-manifest.json"
+        workspace_manifest.parent.mkdir(parents=True)
+        workspace_manifest.write_text(
+            '{"tool_schema_sha256":"tools"}\n', encoding="utf-8"
+        )
+        seed = development / "seed_01"
+        for number, purpose in enumerate(
+            ("p0-initial", f"final-verification-{controller.digest(fix)}"), start=1
+        ):
+            attempt = seed / "attempts" / f"attempt_{number:03d}"
+            run = attempt / "oracle" / "run"
+            _write_native_result(
+                run, initial if number == 1 else fix, 1, "aspire_fix_loop"
+            )
+            (attempt / "attempt-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "status": "complete",
+                        "purpose": purpose,
+                        "instance_id": 1,
+                        "protocol": "aspire_fix_loop",
+                        "policy_sha256": controller.digest(
+                            initial if number == 1 else fix
+                        ),
+                        "outcome": {"task_completed": True},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+    def fake_promotion(args, manifest, task, root, td, library, env, entry, state, state_path):
+        payload = {
+            "schema_version": 1,
+            "task_id": task.task_id,
+            "decisions": [{"decision": "reject", "target_skill": None}],
+        }
+        (td / "promotion-review.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+        out = root / "promotions" / "lift2" / task.task_id
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "review-summary.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+        helper = (
+            ROOT
+            / "policies/ASPIRE/aspire/sim/scripts/lift2/record_skill_promotion.py"
+        )
+        controller.run_native(
+            [
+                sys.executable,
+                str(helper),
+                "--root",
+                str(root),
+                "begin",
+                "--suite",
+                "lift2",
+                "--task",
+                task.task_id,
+            ],
+            out / "begin.log",
+            env,
+            timeout_seconds=10,
+        )
+        controller.run_native(
+            [
+                sys.executable,
+                str(helper),
+                "--root",
+                str(root),
+                "finish",
+                "--suite",
+                "lift2",
+                "--task",
+                task.task_id,
+                "--reason",
+                "fake no-op promotion",
+            ],
+            out / "finish.log",
+            env,
+            timeout_seconds=10,
+        )
+
+    def fake_evosearch(
+        args, manifest, task, td, library, env, entry, state, state_path
+    ):
+        development = td / "development"
+        fix = development / "fix_code.py"
+        (development / "task_analysis.md").write_text(
+            "# Development analysis\n", encoding="utf-8"
+        )
+        iteration = development / "iterations" / "iter_00"
+        for offset, name in enumerate(controller._candidate_names(8)):
+            code_text = (
+                fix.read_text(encoding="utf-8")
+                if offset == 0
+                else f"get_env_observation()\nRESULT = {offset}\n"
+            )
+            _write_iteration_candidate(iteration, name, 0, code_text)
+        records = controller._validate_generated_iteration(
+            iteration, iteration=0, expected_count=8, fix_policy=fix
+        )
+        candidate_results = []
+        for name in controller._candidate_names(8):
+            candidate = iteration / name
+            candidate_results.append(
+                _write_candidate_evaluation(
+                    candidate,
+                    candidate / "code.py",
+                    name,
+                    1,
+                    "aspire_evosearch_development",
+                )
+            )
+        summary = {
+            "schema_version": 1,
+            "protocol": "aspire_evosearch_development",
+            "instance_ids": [1],
+            "candidate_count": 8,
+            "ranking_rule": [
+                "success_rate_desc",
+                "average_reward_desc",
+                "execution_error_count_asc",
+                "candidate_name_asc",
+            ],
+            "candidates": candidate_results,
+        }
+        summary_path = iteration / "iter_summary.json"
+        summary_path.write_text(json.dumps(summary), encoding="utf-8")
+        (iteration / "iteration-manifest.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "iteration": 0,
+                    "development_ids": [1],
+                    "candidates": records,
+                    "summary_sha256": controller.digest(summary_path),
+                }
+            ),
+            encoding="utf-8",
+        )
+        best = development / "evosearch_best_code.py"
+        best.write_bytes((iteration / "candidate_A/code.py").read_bytes())
+        selection = {
+            "schema_version": 1,
+            "source_iteration": 0,
+            "source_candidate": "candidate_A",
+            "source_sha256": controller.digest(iteration / "candidate_A/code.py"),
+            "best_policy_sha256": controller.digest(best),
+            "success_rate": 1.0,
+            "average_reward": 1.0,
+            "stopping_reason": "success_threshold",
+        }
+        (development / "evosearch-selection.json").write_text(
+            json.dumps(selection), encoding="utf-8"
+        )
+        (development / "findings.md").write_text(
+            "EvoSearch development findings.\n", encoding="utf-8"
+        )
+        (development / "evosearch-manifest.json").write_text(
+            json.dumps({**selection, "status": "complete"}), encoding="utf-8"
+        )
+
+    def fake_freeze(args, manifest, task, root, td, library, env):
+        frozen_dir = td / "frozen" / "skill-library"
+        shutil.copytree(library, frozen_dir)
+        rows = [
+            {
+                "path": path.relative_to(frozen_dir).as_posix(),
+                "sha256": controller.digest(path),
+            }
+            for path in sorted(frozen_dir.rglob("*"))
+            if path.is_file()
+        ]
+        tree_digest = hashlib.sha256()
+        for row in rows:
+            tree_digest.update(row["path"].encode("utf-8"))
+            tree_digest.update(b"\0")
+            tree_digest.update(row["sha256"].encode("ascii"))
+            tree_digest.update(b"\0")
+        result = {
+            "schema_version": 1,
+            "frozen_directory": str(frozen_dir),
+            "frozen_files": rows,
+            "frozen_tree_sha256": tree_digest.hexdigest(),
+            "contract_inputs": [],
+            "metadata": {"task_id": task.task_id},
+        }
+        controller.write_json(td / "frozen/frozen-manifest.json", result)
+        for path in frozen_dir.rglob("*"):
+            path.chmod(0o555 if path.is_dir() else 0o444)
+        frozen_dir.chmod(0o555)
+        return result
+
+    def fake_validation(args, manifest, task, root, td, env):
+        sources = {"candidate_fix": td / "development" / "fix_code.py"}
+        protocol = "aspire_validation"
+        if manifest.protocol["evolutionary_search"]:
+            sources["candidate_evosearch"] = (
+                td / "development" / "evosearch_best_code.py"
+            )
+            protocol = "aspire_evosearch_validation"
+        candidate_results = []
+        for name, source in sources.items():
+            candidate = td / "validation" / "candidates" / name
+            candidate.mkdir(parents=True)
+            code = candidate / "code.py"
+            code.write_bytes(source.read_bytes())
+            candidate_results.append(
+                _write_candidate_evaluation(candidate, code, name, 2, protocol)
+            )
+        candidates_dir = td / "validation" / "candidates"
+        summary = {
+            "schema_version": 1,
+            "protocol": protocol,
+            "instance_ids": [2],
+            "candidate_count": len(sources),
+            "ranking_rule": [
+                "success_rate_desc",
+                "average_reward_desc",
+                "execution_error_count_asc",
+                "candidate_name_asc",
+            ],
+            "candidates": candidate_results,
+        }
+        (candidates_dir / "iter_summary.json").write_text(
+            json.dumps(summary), encoding="utf-8"
+        )
+        return candidates_dir, list(sources)
+
+    def fake_evaluation(args, manifest, task, root, td, env, winner):
+        attempt = td / "evaluation" / "seed_03" / "attempts" / "attempt_001"
+        run = attempt / "run" / "oracle" / "run"
+        protocol = (
+            "aspire_evosearch_heldout"
+            if manifest.protocol["evolutionary_search"]
+            else "aspire_heldout"
+        )
+        _write_native_result(run, winner, 3, protocol)
+        (attempt / "attempt-manifest.json").write_text(
+            json.dumps(
+                {
+                    "status": "complete",
+                    "instance_id": 3,
+                    "policy_sha256": controller.digest(winner),
+                    "protocol": protocol,
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def fake_report(args, manifest, task, td, library, env, entry, state, state_path):
+        (td / "final-report.md").write_text("# Final report\n", encoding="utf-8")
+
+    monkeypatch.setattr(controller, "run_fix_development", fake_fix)
+    monkeypatch.setattr(controller, "run_evosearch_development", fake_evosearch)
+    monkeypatch.setattr(controller, "run_promotion_review", fake_promotion)
+    monkeypatch.setattr(controller, "freeze_library", fake_freeze)
+    monkeypatch.setattr(controller, "make_validation", fake_validation)
+    monkeypatch.setattr(controller, "run_evaluation", fake_evaluation)
+    monkeypatch.setattr(controller, "run_final_report_agent", fake_report)
+    monkeypatch.setattr(
+        controller,
+        "build_preflight_report",
+        lambda _args, _manifest: {
+            "schema_version": 1,
+            "status": "passed",
+            "issues": [],
+        },
+    )
+    argv = [
+        "run_aspire_campaign.py",
+        str(manifest_path),
+        "--campaign-root",
+        str(campaign),
+        "--service-config",
+        str(service_config),
+    ]
+    monkeypatch.setattr(sys, "argv", argv)
+
+    assert controller.main() == 0
+    state = json.loads(
+        (campaign / "controller-state.json").read_text(encoding="utf-8")
+    )
+    assert state["status"] == "complete"
+    assert state["tasks"]["apple_plate"]["status"] == "complete"
+    report = json.loads(
+        (campaign / "tasks/apple_plate/final-report.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert report["evaluation"]["success_rate"] == 1.0
+    assert report["evaluation"]["trial_count"] == 1
+    assert {
+        "lift2_api_adapter",
+        "cap_trace_logger",
+        "cap_runner",
+        "agent_tool_registry",
+        "service_contracts",
+        "service_supervisor",
+    } <= set(report["provenance"]["source_files"])
+    loaded_task = controller.load_campaign_manifest(manifest_path).tasks[0]
+    assert controller.final_report_gate(
+        campaign / "tasks/apple_plate", loaded_task, evolutionary_search
+    ) == []
+    working_skill = campaign / "skill-library/working/README.md"
+    working_before = working_skill.read_bytes()
+    assert controller.promotion_gate(
+        campaign,
+        campaign / "tasks/apple_plate",
+        loaded_task,
+        campaign / "skill-library/working",
+    ) == []
+    working_skill.write_text("changed\n", encoding="utf-8")
+    assert "working skill library differs from promotion record" in controller.promotion_gate(
+        campaign,
+        campaign / "tasks/apple_plate",
+        loaded_task,
+        campaign / "skill-library/working",
+    )
+    working_skill.write_bytes(working_before)
+    state_before = (campaign / "controller-state.json").read_bytes()
+    report_before = (campaign / "tasks/apple_plate/final-report.json").read_bytes()
+    monkeypatch.setattr(sys, "argv", [*argv, "--resume"])
+    assert controller.main() == 0
+    assert (campaign / "controller-state.json").read_bytes() == state_before
+    assert (campaign / "tasks/apple_plate/final-report.json").read_bytes() == report_before
+    keyframe = Path(report["evaluation"]["seeds"][0]["keyframes"][0]["path"])
+    keyframe.write_bytes(b"tampered")
+    assert any(
+        "artifact changed or missing" in issue
+        for issue in controller.final_report_gate(
+            campaign / "tasks/apple_plate", loaded_task, evolutionary_search
+        )
+    )
+    assert controller.main() == 2
+    blocked = json.loads(
+        (campaign / "controller-state.json").read_text(encoding="utf-8")
+    )
+    assert blocked["status"] == "blocked"
+    assert blocked["tasks"]["apple_plate"]["status"] == "blocked"

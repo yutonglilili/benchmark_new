@@ -39,6 +39,9 @@ For later iterations:
 - include at least one structurally novel candidate during a plateau;
 - never hard-code instance IDs, pixel/mask order, or observed world positions;
 - keep policy code within the selected Tool API.
+- call selected Tool API functions as direct globals and ensure module
+  execution reaches the policy; never depend on a `tools` object or leave only
+  uncalled function definitions.
 
 Each candidate docstring must make its hypothesis falsifiable from Tool traces
 or structured returns.
@@ -130,7 +133,7 @@ Validation and evaluation outcomes never modify skills.
 
 ## Validation And Held-Out Boundary
 
-The EvoSearch Actor ends after `best-evo-policy.py` and `findings.md`. The
+The EvoSearch Actor ends after `evosearch_best_code.py` and `findings.md`. The
 Coordinator evaluates frozen Fix and Evo candidates on validation, selects by
 the predetermined rule, and evaluates the read-only winner on held-out IDs.
 No candidate regeneration or debugging occurs after development.

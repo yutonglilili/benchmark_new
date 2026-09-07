@@ -29,7 +29,7 @@ fixed seeds, task names, camera assumptions, or robot APIs from those suites.
 ## Non-Negotiable Boundary
 
 ```text
-ASPIRE Coordinator/Actor runbook
+Python Campaign Controller -> phase-specific ASPIRE Actor/reviewer
   -> native aspire.sim.cap.envs.launch/runner/trial
   -> Lift2CodeEnv and RoboLabLift2LowLevel
   -> Lift2ToolPoolApi
@@ -42,8 +42,10 @@ ASPIRE Coordinator/Actor runbook
   not part of the Lift2 execution namespace.
 - Franka, R1Pro, LIBERO, Robosuite, and BEHAVIOR APIs are forbidden.
 - The project bootstrap may adapt reset, observation, camera, artifact, and
-  tool transport behavior. It must not implement ASPIRE protocol decisions.
-- Fix Loop and EvoSearch orchestration exists only in this vendored runbook.
+  tool transport behavior. It must not implement ASPIRE reasoning decisions.
+- `scripts/run_aspire_campaign.py` owns deterministic campaign scheduling,
+  replay, gates, freeze, and resume. Phase-specific agents retain policy,
+  trace-analysis, candidate-evolution, findings, and promotion reasoning.
 
 ## Manifest
 
@@ -103,7 +105,7 @@ stops the campaign before Isaac launch.
 
 Use SHA-256 (`sha256sum`) for all campaign/provenance hashes; do not report
 MD5 as the contract hash. Record the configured model name exactly (this
-campaign uses `haiku`) rather than inventing a dated revision. Service health
+campaign uses `gpt-5.4`) rather than inventing a dated revision. Service health
 URLs are formed from each service's `base_url` and `health_path` in the
 selected service config.
 
@@ -131,7 +133,7 @@ the actual runtime manifest before exposing functions. Preserve
 | Experiment | Entrypoint |
 | --- | --- |
 | Native baseline | [run-baseline.md](run-baseline.md) |
-| Coordinator/Actor Fix Loop | [fix-loop/INSTRUCTIONS.md](fix-loop/INSTRUCTIONS.md) |
+| Controller/Actor Fix Loop | [fix-loop/INSTRUCTIONS.md](fix-loop/INSTRUCTIONS.md) |
 | Evolutionary Search | [evosearch/INSTRUCTIONS.md](evosearch/INSTRUCTIONS.md) |
 | Zero-shot transfer | [zeroshot-transfer/INSTRUCTIONS.md](zeroshot-transfer/INSTRUCTIONS.md) |
 | Inference-time scaling | [inference-time-scaling/INSTRUCTIONS.md](inference-time-scaling/INSTRUCTIONS.md) |

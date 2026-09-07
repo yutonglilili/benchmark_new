@@ -15,6 +15,35 @@ import requests
 from .contracts import ServiceHandle, ServiceSpec
 
 
+def service_health_url(spec: ServiceSpec) -> str:
+    if spec.health_path.startswith(("http://", "https://")):
+        return spec.health_path
+    return f"{spec.base_url.rstrip('/')}/{spec.health_path.lstrip('/')}"
+
+
+def probe_service_health(
+    spec: ServiceSpec, *, timeout_s: float | None = None
+) -> None:
+    """Perform one runtime-equivalent health check without retrying."""
+    timeout = min(
+        2.0 if timeout_s is None else timeout_s,
+        spec.request_timeout_s,
+    )
+    response = requests.get(service_health_url(spec), timeout=timeout)
+    response.raise_for_status()
+    # vLLM's standard /health endpoint intentionally returns an empty 200
+    # response rather than the RoboLab JSON envelope.
+    if spec.service_id == "molmo" and response.status_code == 200:
+        return
+    payload = response.json()
+    if not (
+        payload.get("status") == "ok"
+        and str(payload.get("protocol_version")) == spec.protocol_version
+        and str(payload.get("model_revision")) == spec.model_revision
+    ):
+        raise RuntimeError(f"unexpected health payload: {payload!r}")
+
+
 class ServiceSupervisor:
     def __init__(self, specs: Iterable[ServiceSpec], log_dir: str | Path) -> None:
         items = tuple(specs)
@@ -88,9 +117,7 @@ class ServiceSupervisor:
 
     @staticmethod
     def _health_url(spec: ServiceSpec) -> str:
-        if spec.health_path.startswith(("http://", "https://")):
-            return spec.health_path
-        return f"{spec.base_url.rstrip('/')}/{spec.health_path.lstrip('/')}"
+        return service_health_url(spec)
 
     def _wait_healthy(self, spec: ServiceSpec) -> None:
         deadline = time.monotonic() + spec.startup_timeout_s
@@ -103,24 +130,8 @@ class ServiceSupervisor:
                     f"{process_entry[0].returncode}; see its service log"
                 )
             try:
-                response = requests.get(
-                    self._health_url(spec), timeout=min(2.0, spec.request_timeout_s)
-                )
-                response.raise_for_status()
-                # vLLM's standard /health endpoint intentionally returns an
-                # empty 200 response rather than the RoboLab JSON envelope.
-                if spec.service_id == "molmo" and response.status_code == 200:
-                    return
-                payload = response.json()
-                if (
-                    payload.get("status") == "ok"
-                    and str(payload.get("protocol_version"))
-                    == spec.protocol_version
-                    and str(payload.get("model_revision"))
-                    == spec.model_revision
-                ):
-                    return
-                last_error = RuntimeError(f"unexpected health payload: {payload!r}")
+                probe_service_health(spec)
+                return
             except Exception as error:
                 last_error = error
             time.sleep(0.25)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from aspire.sim.cap.integrations.base_api import ApiBase
+from aspire.sim.cap.integrations.trace_logger import make_traced_api
 from policies.aspire_family.tool_profile import ASPIRE_LIFT2_PROFILE
 from robolab.agent_tools import render_bound_tool_docs, validate_profile_support
 
@@ -27,4 +28,7 @@ class Lift2ToolPoolApi(ApiBase):
         return render_bound_tool_docs(self._pool)
 
 
-__all__ = ["Lift2ToolPoolApi"]
+TracedLift2ToolPoolApi = make_traced_api(Lift2ToolPoolApi)
+
+
+__all__ = ["Lift2ToolPoolApi", "TracedLift2ToolPoolApi"]

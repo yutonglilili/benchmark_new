@@ -3,7 +3,6 @@ name: lift2/evosearch/INSTRUCTIONS
 description: Canonical ASPIRE Fix Loop plus Evolutionary Search protocol on RoboLab Lift2.
 upstream_protocol:
   - .claude/libero/evosearch/INSTRUCTIONS.md
-  - .claude/libero/evosearch/main-agent-prompt.md
   - .claude/libero/evosearch/subagent-prompt.md
 ---
 
@@ -23,10 +22,10 @@ Fix Loop policy and frozen skills
 ```
 
 Only Lift2 task/instance data, project Tool APIs, launcher commands, and
-artifact paths differ from upstream LIBERO. EvoSearch is not a project Python
-coordinator and is not CaP-X ensemble sampling. Candidate generation,
-hypothesis diversity, trace diagnosis, survivor choice, and promotion decisions
-belong to the original ASPIRE Coordinator/Actor workflow.
+artifact paths differ from upstream LIBERO. EvoSearch is not CaP-X ensemble
+sampling. The Python Controller owns fixed sequencing and replay; candidate
+generation, hypothesis diversity, trace diagnosis, survivor choice, findings,
+and promotion reasoning remain Agent work.
 
 ## Preconditions
 
@@ -54,20 +53,20 @@ belong to the original ASPIRE Coordinator/Actor workflow.
 ## Campaign Layout
 
 ```text
-<campaign-root>/evosearch/<task-id>/
+<campaign-root>/tasks/<task-id>/
   task-analysis.md
   source-fix-policy.py
-  iterations/
+  development/iterations/
     iter_00/
       candidate_A/code.py ... candidate_H/code.py
       candidate_*/eval/
       iter_summary.json
       trace-analysis.md
     iter_01/ ... iter_04/
-  best-evo-policy.py
+  evosearch_best_code.py
   findings.md
   promotion-records/
-  validation/
+  validation/candidates/
     candidate_fix/code.py
     candidate_evosearch/code.py
     iter_summary.json
@@ -93,6 +92,11 @@ Create K=8 candidates in `iter_00`:
 - `candidate_A` is the Fix Loop policy verbatim and establishes the floor.
 - The other seven each test a distinct, documented hypothesis.
 - Candidates use only task-selected project Tool APIs.
+- Each candidate is executed as a module by ASPIRE `exec()`. Selected Tool API
+  functions are direct globals, not methods on a `tools` object, and a
+  candidate must call an entry point that reaches at least one selected tool.
+  Candidates must return normally instead of calling process-exit functions or
+  raising `SystemExit`, which ASPIRE records as a sandbox failure.
 - No two candidates should be cosmetic variants expected to fail at the same
   stage for the same reason.
 - At least one candidate must be structurally different from the baseline.
@@ -137,7 +141,7 @@ completed iterations. A plateau does not silently shrink the fixed iteration
 budget; use remaining iterations for structurally different approaches unless
 the approved protocol explicitly defines an earlier terminal condition.
 
-Save the highest development-success candidate as `best-evo-policy.py`.
+Save the highest development-success candidate as `evosearch_best_code.py`.
 Ties are resolved by average reward, fewer execution errors, fewer replays/tool
 calls if recorded, then stable candidate name. Record the full rule and source
 hash; never hand-pick from held-out behavior.

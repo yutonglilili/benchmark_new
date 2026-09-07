@@ -133,8 +133,11 @@ DEFINITIONS = (
         "lift2.sample_grasp_pose@1",
         sample_grasp_pose,
         summary=(
-            "Return paired pregrasp/grasp candidate lists; select the same index "
-            "from both lists before calling grasp_object."
+            "Call sample_grasp_pose(object_name) with exactly one string such as "
+            "'apple'. It returns (pregrasp_candidates, grasp_candidates), two "
+            "aligned lists of (position, quaternion_xyzw) pairs; select the same "
+            "index from both lists before calling grasp_object. It does not accept "
+            "an RGB image, mask, or depth array."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
         required_services=("sam3", "contact_graspnet"),

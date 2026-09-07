@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -58,6 +59,47 @@ def test_freeze_snapshot_hashes_and_makes_skill_tree_read_only(tmp_path):
             tmp_path / "other-manifest.json",
             [contract],
         )
+
+
+def test_freeze_snapshot_recovers_published_tree_without_manifest(tmp_path):
+    module = _load_script("freeze_snapshot")
+    source = tmp_path / "working"
+    source.mkdir()
+    (source / "skill.md").write_text("skill\n", encoding="utf-8")
+    destination = tmp_path / "frozen"
+    destination.mkdir()
+    (destination / "skill.md").write_bytes((source / "skill.md").read_bytes())
+    contract = tmp_path / "contract.json"
+    contract.write_text("{}\n", encoding="utf-8")
+    manifest = tmp_path / "frozen-manifest.json"
+
+    result = module.freeze_snapshot(
+        source, destination, manifest, [contract], metadata={"task": "one"}
+    )
+
+    assert manifest.is_file()
+    assert result["frozen_tree_sha256"]
+    assert (destination / "skill.md").stat().st_mode & 0o222 == 0
+
+
+def test_promotion_verify_rejects_working_library_drift(tmp_path):
+    module = _load_script("record_skill_promotion")
+    library = tmp_path / "skill-library" / "working"
+    library.mkdir(parents=True)
+    skill = library / "skill.md"
+    skill.write_text("before\n", encoding="utf-8")
+    findings = tmp_path / "tasks" / "task_one" / "development" / "findings.md"
+    findings.parent.mkdir(parents=True)
+    findings.write_text("evidence\n", encoding="utf-8")
+
+    module.begin_promotion(tmp_path, suite="lift2", task="task_one")
+    skill.write_text("after\n", encoding="utf-8")
+    module.finish_promotion(tmp_path, suite="lift2", task="task_one")
+    module.verify_promotion(tmp_path, suite="lift2", task="task_one")
+
+    skill.write_text("drifted\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="drifted after promotion"):
+        module.verify_promotion(tmp_path, suite="lift2", task="task_one")
 
 
 def test_candidate_discovery_requires_code_and_ranking_is_deterministic(tmp_path):
@@ -136,6 +178,118 @@ def test_candidate_summary_preserves_missing_results(tmp_path):
     assert result["trials"][1]["instance_id"] == 42
     assert result["trials"][1]["missing_result"] is True
     assert result["execution_error_count"] == 1
+
+
+def test_candidate_resume_abandons_partial_attempt_and_appends_new_attempt(
+    monkeypatch, tmp_path
+):
+    module = _load_script("evaluate_candidates")
+    candidate = tmp_path / "candidate_A"
+    candidate.mkdir()
+    code = candidate / "code.py"
+    code.write_text("RESULT = True\n", encoding="utf-8")
+    task_file = tmp_path / "task.py"
+    task_file.write_text("TASK = True\n", encoding="utf-8")
+    service_config = tmp_path / "services.yaml"
+    service_config.write_text("services: {}\n", encoding="utf-8")
+    expected = module._input_record(
+        candidate="candidate_A",
+        code_path=code,
+        task_file=task_file,
+        service_config=service_config,
+        seed_file=None,
+        instance_ids=[42],
+        protocol="aspire_validation",
+        evaluation_mode="diagnostic",
+    )
+    first = candidate / "evaluation_attempts" / "attempt_001"
+    first.mkdir(parents=True)
+    module._write_json(
+        first / "attempt-manifest.json",
+        {
+            "schema_version": 1,
+            "status": "running",
+            "input": expected,
+            "evaluation_output_dir": str(first / "oracle" / "run"),
+        },
+    )
+
+    def fake_run(command, **_kwargs):
+        base = Path(command[command.index("--output-dir") + 1])
+        output = module.native_replay_output_dir(base)
+        trial = output / "trial_01_sandboxrc_0_reward_1.000_taskcompleted_1"
+        trial.mkdir(parents=True)
+        executed = trial / "code.py"
+        executed.write_bytes(code.read_bytes())
+        (output / "benchmark_results.json").write_text(
+            json.dumps(
+                {
+                    "protocol": "aspire_validation",
+                    "run_status": "complete",
+                    "requested_instance_ids": [42],
+                    "tasks": {
+                        "task": {
+                            "trials": [
+                                {
+                                    "trial": 1,
+                                    "instance_id": 42,
+                                    "task_completed": True,
+                                    "execution_success": True,
+                                    "reward": 1.0,
+                                    "sandbox_rc": 0,
+                                    "artifact_dir": str(trial),
+                                    "code_path": str(executed),
+                                }
+                            ]
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    monkeypatch.setattr(
+        module.sys,
+        "argv",
+        [
+            "evaluate_candidates.py",
+            "--iteration-dir",
+            str(tmp_path),
+            "--task-file",
+            str(task_file),
+            "--instance-ids",
+            "42",
+            "--service-config",
+            str(service_config),
+            "--protocol",
+            "aspire_validation",
+            "--expected-candidates",
+            "1",
+            "--resume",
+        ],
+    )
+
+    assert module.main() == 0
+    first_record = json.loads(
+        (first / "attempt-manifest.json").read_text(encoding="utf-8")
+    )
+    second = candidate / "evaluation_attempts" / "attempt_002"
+    second_record = json.loads(
+        (second / "attempt-manifest.json").read_text(encoding="utf-8")
+    )
+    result = json.loads(
+        (candidate / "candidate_result.json").read_text(encoding="utf-8")
+    )
+    assert first_record["status"] == "abandoned"
+    assert second_record["status"] == "complete"
+    assert result["attempt_manifest"] == str(
+        (second / "attempt-manifest.json").resolve()
+    )
+    assert result["trials"][0]["code_path"] == str(
+        second / "oracle" / "run" / "trial_01_sandboxrc_0_reward_1.000_taskcompleted_1" / "code.py"
+    )
 
 
 def test_select_winner_requires_complete_validation_and_freezes_policy(tmp_path):
@@ -242,17 +396,13 @@ def test_complete_fix_loop_and_evosearch_protocol_files_are_present():
     fix_files = {
         "INSTRUCTIONS.md",
         "SKILL.md",
-        "campaign-state-template.md",
         "clean-task-slate.md",
-        "main-agent-prompt.md",
         "stage1-skill-acquisition-prompt.md",
-        "stage2-evaluation-instance-prompt.md",
     }
     evo_files = {
         "INSTRUCTIONS.md",
         "SKILL.md",
         "clean-task-slate.md",
-        "main-agent-prompt.md",
         "subagent-prompt.md",
         "skills/README.md",
         "skills/evosearch-iteration.md",

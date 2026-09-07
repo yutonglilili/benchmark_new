@@ -4,19 +4,22 @@
 `external` services. The Isaac Sim host therefore starts no model server and
 only sends encoded RGB/depth/mask requests over HTTP.
 
-Set all endpoints before launching a campaign:
+The default topology follows `QUICK_START.md`: SAM3 is contacted directly on
+the remote host, while Molmo and Contact-GraspNet use localhost SSH tunnels.
+The loader derives these endpoints from `REMOTE_HOST` and the three port
+variables. Explicit `*_BASE_URL` values override the defaults:
 
 ```bash
 export SAM3_BASE_URL=http://REMOTE_HOST:8114
-export MOLMO_BASE_URL=http://REMOTE_HOST:8123/v1
-export CONTACT_GRASPNET_BASE_URL=http://REMOTE_HOST:8115
+export MOLMO_BASE_URL=http://127.0.0.1:8123/v1
+export CONTACT_GRASPNET_BASE_URL=http://127.0.0.1:8115
 export ASPIRE_SERVICE_CONFIG=/home/lyt/benchmark_new/My_Project/configs/agent_tools/services_remote_models.yaml
 ```
 
 The endpoints must expose the project service protocol and return matching
 `protocol_version` and `model_revision` values from their health routes. The
-localhost values in the YAML are compatibility fallbacks only; they do not
-start local services because all three entries are `external`.
+localhost endpoints do not start services because all three entries are
+`external`; `scripts/start_ssh_tunnels.sh` must remain running.
 
 On the remote GPU host, from the same project checkout, start SAM3 with:
 

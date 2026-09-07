@@ -45,7 +45,7 @@ separate protocol.
 - Stage 1 builds transferable skills. Its final policy is not an evaluation
   policy and must never be copied into a held-out Actor workspace.
 - Only the Coordinator reviews Actor findings and edits
-  `skill-library-working/`. Actors cannot edit the shared library.
+  `skill-library/working/`. Actors cannot edit the shared library.
 - After Stage 1, freeze the skill library, task config, project Tool API schema,
   prompts, budgets, model, and protocol. The Fix policy is frozen after
   validation/winner selection.
@@ -53,7 +53,7 @@ separate protocol.
   candidates. With `evolutionary_search: false`, the Fix policy is the sole
   candidate; no candidate is regenerated.
 - Stage 2 uses only `evaluation` instances and executes the frozen winner. No
-  Claude regeneration, debugging, skill update, or fresh policy construction
+  Agent regeneration, debugging, skill update, or fresh policy construction
   is permitted during held-out evaluation.
 - Every simulator execution uses `scripts/lift2/run_frozen_program.py`, which
   enters ASPIRE's native launch/runner/trial recorder in replay mode and the
@@ -62,6 +62,12 @@ separate protocol.
 - Generated policy code can call only the task-selected project Tool API. It
   cannot access `env`, `APIS`, RoboLab/Isaac objects, backend globals, task
   success predicates, or original Franka/R1Pro APIs.
+- Native replay executes the complete policy with `exec()` and injects selected
+  Tool API functions as direct globals. There is no `tools` object. Every P0
+  and revised policy must invoke a selected Tool API from its module execution
+  path; definitions without a called entry point are invalid before replay.
+  Policies return normally and never terminate the executor with `exit`,
+  `quit`, `sys.exit`, `os._exit`, or `SystemExit`.
 - Run one Isaac process at a time unless the preflight explicitly proves an
   isolated multi-process setup. Preserve every success, failure, timeout, and
   infrastructure error.
@@ -84,7 +90,7 @@ between phases:
 - unresolved validity or infrastructure risks.
 
 All provenance hashes in preflight and campaign artifacts must use SHA-256
-(`sha256sum`), never MD5. Record the configured model identifier (`haiku` for
+(`sha256sum`), never MD5. Record the configured model identifier (`gpt-5.4` for
 this campaign) exactly as supplied; do not synthesize a dated model revision.
 For service health, resolve each URL as `base_url + health_path` from the
 service manifest (Molmo therefore uses `/v1/health` because its base URL is
@@ -106,33 +112,16 @@ launch.
 
 ## Campaign Layout
 
-Create a new path; never reuse an older campaign:
+The campaign controller owns one canonical `tasks/<task-id>/` tree. Native ASPIRE attempt directories remain underneath the current phase and are never copied into a second `stage1/` or `stage2/` result tree.
 
 ```text
-<campaign-root>/
-  manifest.yaml
-  protocol-manifest.json
-  campaign-state.md
-  skill-library-working/
-  skill-library-frozen/
-  frozen-manifest.json
-  stage1/<task-id>/instance_<id>/
-    policy.py
-    attempts/attempt_NNN/
-    instance-summary.md
-    findings.md
-  stage2/<task-id>/instance_<id>/
-    policy.py
-    attempts/attempt_NNN/
-    instance-summary.md
-  promotions/<task-id>/instance_<id>/*.json
-  reports/final-report.md
+<campaign-root>/tasks/<task-id>/
+  development/
+  validation/
+  frozen/
+  evaluation/
+  final-report.md
 ```
-
-Copy `.claude/lift2/skills/` into `skill-library-working/` at campaign
-initialization. Only the campaign copy may change. Only the coordinator updates
-`campaign-state.md`; resume at the first incomplete row without replacing
-terminal rows.
 
 ## Per-Instance Inner Loop
 
@@ -187,15 +176,15 @@ After all Stage 1 rows are terminal:
    and hash the library, task config, Tool API contract, prompts, budgets,
    manifest, model identity, and protocol files.
 4. Make the frozen library read-only and re-verify the manifest hash.
-5. Record the barrier in `campaign-state.md` before dispatching Stage 2.
+5. Record the barrier in `controller-state.json` before validation.
 
 Any changed frozen input requires a new campaign. Never repair the frozen
 library in place.
 
 ## Validation And Winner Freeze
 
-After the skill/config freeze, run the frozen Fix policy on validation IDs
-`9,10,11,12` through the native replay entry point. If EvoSearch is enabled,
+After the skill/config freeze, run the frozen Fix policy on the manifest's
+validation IDs through the native replay entry point. If EvoSearch is enabled,
 run its frozen best policy on the same IDs and compare using the fixed winner
 rule. Record `winner-record.json`, then freeze the selected winner and all
 contract hashes. With `evolutionary_search: false`, select the Fix policy as
@@ -208,7 +197,7 @@ For each evaluation instance in manifest order:
 1. Execute the frozen winner on each instance in the manifest's ordered
    `evaluation` partition through the native frozen-program replay entry point,
    preserving success, failure, timeout, and infrastructure artifacts.
-2. Do not create a policy, invoke Claude, debug, update skills, or modify any
+2. Do not create a policy, invoke an Agent, debug, update skills, or modify any
    frozen input. Keep every manifest-declared evaluation ID in the final
    denominator.
 

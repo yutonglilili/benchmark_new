@@ -352,17 +352,19 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 
 本节是 CaP-X 和 ASPIRE 的规范启动入口。仓库内其他文档或历史记录若与本节冲突，以本节为准。不要恢复或使用已经删除的旧 campaign 环境变量、兼容 coordinator 模块或其他兼容入口。
 
-### 10.1 当前固定场景阶段的评测语义
+### 10.1 当前场景与 seed 评测语义
 
-当前任务直接加载固定 USD 场景，尚未实现由 reset seed 控制的任务物体位置和朝向变化。因此：
+`apple_plate` 和 `open_airfryer` 已各自具备优化场景和 18 个离线
+`seed_v1` 实例，当前可用于真实分区 smoke：
 
-- `INSTANCE_IDS=1` 可以用于标记一个固定场景 smoke test；
-- `INSTANCE_IDS=7,42,105` 在代码上可以运行，但目前不会可靠地产生三套不同物体布局，不能报告为三个独立场景实例；
-- `TOTAL_TRIALS=N` 可以用于同一固定初始场景上的 N 次 Agent 重复运行，但不能报告为 N 个场景的泛化成功率；
-- 在场景 seed 化完成前，不得把 development、validation、evaluation 的不同整数 ID 当成真正隔离的场景分区；
-- ASPIRE Fix Loop/EvoSearch 可以检查协议执行链，但当前不能据此形成有效的 held-out 场景泛化结论。
-
-当任务完成 seed 化后，只有同时满足“同一 seed 可复现、不同 seed 确实改变合法布局、CaP-X 与 ASPIRE 对同一 seed 得到相同初始状态、实际初始 pose 被保存到 artifact”时，才启用多 `INSTANCE_IDS` 正式评测。
+- `apple_plate`：`assets/optimized_tasks/scene_1_apple_plate/scene.usda` 与
+  `configs/benchmark/seeds/scene_1_apple_plate.json`；
+- `open_airfryer`：`assets/optimized_tasks/scene_1_opne_airfryer/scene.usda` 与
+  `configs/benchmark/seeds/scene_1_opne_airfryer.json`；
+- `opne_airfryer` 是现有 scene/seed 资产 ID 的保留拼写，任务 ID 和 Python
+  文件仍使用 `open_airfryer`，不得临时重命名或混用其他 USD；
+- 其他尚未同时具备 task、优化 scene、success predicate 和 seed manifest
+  的任务仍按固定场景处理，不能报告 held-out 泛化结果。
 
 ### 10.2 服务和 Python 环境
 
@@ -386,9 +388,12 @@ configs/agent_tools/services_remote_models.yaml
 - Contact-GraspNet：`external`，通过本机 `8115` SSH tunnel；
 - Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
-- GPT server：外部服务，评测入口不会启动或关闭它。
+- GPT server：外部服务，只供 CaP-X 和 `aspire_native` baseline；ASPIRE
+  Fix/Evo/transfer Controller 不访问 `8110`，其推理 Agent 通过 `.env` 中的
+  `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 直接调用 GPT-5.5 Responses API。
 
-用户负责先启动外部服务。运行前确认：
+用户负责先启动外部服务。运行 Fix/Evo/transfer 前确认后三项；运行 CaP-X 或
+`aspire_native` 时还必须确认第一项：
 
 ```bash
 curl http://127.0.0.1:8110/health
@@ -557,12 +562,11 @@ Shell wrapper 中的 `INSTANCE_IDS` 使用逗号分隔。直接调用 Python eva
 
 ### 10.8 ASPIRE 完整 Fix Loop
 
-完整 Fix Loop 是 ASPIRE 原版的多阶段 coding-agent Coordinator/Actor 协议，不是一条 `run_evaluation.sh` 命令。规范入口为：
+完整 Fix Loop 由 Python Campaign Controller 按固定阶段调度，并在需要推理时调用 ASPIRE Actor/reviewer。规范入口为：
 
 ```text
-policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
-policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/SKILL.md
-policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/INSTRUCTIONS.md
+scripts/start_aspire_campaign.sh
+scripts/run_aspire_campaign.py
 ```
 
 先验证只包含任务和实例分区数据的 manifest：
@@ -572,37 +576,109 @@ cd /home/lyt/benchmark_new/My_Project
 
 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
   policies/ASPIRE/aspire/sim/scripts/lift2/validate_manifest.py \
-  campaigns/aspire_lift2_3tasks.yaml
+  campaigns/aspire_apple_plate.yaml
 ```
 
-当前 `campaigns/aspire_lift2_3tasks.yaml` 是结构示例，不是正式完整实验清单。完整 Fix Loop 要求选中任务具有互不重叠且非空的 `development` 和 `evaluation` 分区；在场景 seed 化前，这些分区只能用于检查协议流程，不能视为有效 held-out 场景。
+正式 manifest 要求每个任务具有互不重叠且非空的 `development`、`validation` 和 `evaluation` 分区，并完整声明 execution、model 和 budget 配置。
 
-在项目根目录启动支持子 Agent 的 coding-agent，让主 Agent 作为 Coordinator。当前机器可使用：
+完成 preflight 后，通过唯一 campaign 入口启动：
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
-codex
+bash scripts/start_aspire_campaign.sh campaigns/aspire_apple_plate.yaml
 ```
 
-给 Coordinator 的启动要求必须明确包括：严格读取并执行上述三个 runbook 文件；使用用户指定的 manifest、模型、service config、固定预算和全新 campaign root；先做 preflight 并等待用户批准；不得用 `aspire_native`、单次 frozen replay 或项目 Python state machine 替代 Coordinator/Actor Fix Loop。
+Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复；Task Actor 负责 policy、trace 分析和 findings，promotion reviewer 负责可迁移知识的语义提炼。
+
+Fix/Evo/transfer 的 `protocol.model` 固定为 `gpt-5.5`。Preflight 会执行一次不含
+任务信息的最小 Responses 请求，确认该模型确实可用，并记录 resolved model 和
+usage。Controller 提供受控的 read/image/write/edit/glob/grep function tools；Agent
+只能读取任务 workspace，且只能写入其中的 `outputs/`，没有 shell、网络、MCP 或
+项目目录访问能力。不要用 `8110` 的 chat-completions 服务替换该路径；它不具备
+等价的受限文件 Agent runtime。
+
+`protocol.max_tokens` 是每次 Controller 调用 Agent 时累计的 output token 上限。
+Controller 从 Responses usage 记录实际 input/output/cache/reasoning tokens；实际
+output 超限会将 invocation 和 campaign 标为 blocked。API 不返回金额时
+`total_cost_usd` 明确为 `null`，不会把未知成本记作 0。最终以
+`invocation.json` 的实测 usage 和 gate 为准。
 
 `policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py` 只是 Fix Loop Actor 在单个允许实例上调用原生 runner、执行当前 `policy.py` 和保存证据的原语，不是完整 Fix Loop 的启动入口。
 
 ### 10.9 ASPIRE 完整 EvoSearch
 
-规范入口为：
+同一 Controller 入口读取 `evolutionary_search: true` 的完整 manifest。EvoSearch Agent 规范为：
 
 ```text
-policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/SKILL.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
 ```
 
-EvoSearch 开始前必须已有冻结的 Fix Loop candidate，并为每个选中任务提供互不重叠且非空的 `development`、`validation`、`evaluation` 分区。通过同样的 coding-agent Coordinator 启动，并要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。不得把 `evaluate_candidates.py` 或 `run_frozen_program.py` 的一次调用描述为完整 EvoSearch。
+EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller 调用的 native 执行原语。
 
-在场景 seed 化和分区验收完成前，只允许做 EvoSearch 协议链检查，不报告正式 validation/held-out 泛化结果。
+当前两个 seed-ready 任务可用于真实分区流程验收；在完整正式任务库存及其分区验收
+完成前，不据此报告最终 benchmark 的 validation/held-out 泛化结果。
 
-### 10.10 运行管理、输出和解释
+当前两项完整真实资产的顺序交接 smoke 使用：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+bash scripts/start_aspire_campaign.sh \
+  campaigns/aspire_two_task_evo_smoke.yaml \
+  --service-config configs/agent_tools/services_remote_models.yaml \
+  --preflight-only
+
+bash scripts/start_aspire_campaign.sh \
+  campaigns/aspire_two_task_evo_smoke.yaml \
+  --service-config configs/agent_tools/services_remote_models.yaml
+```
+
+该 manifest 按 `apple_plate -> open_airfryer` 运行，每个任务使用 development
+seed 1、validation seed 2、evaluation seed 3，并固定 K=8、1 次 smoke
+iteration。正常完成约产生 13 次 native replay/任务、26 次 replay/campaign，
+同时验证 Task 1 snapshot 到 Task 2 的 parent/handoff/hash 链。它用于真实流程
+验收，不替代最终 30 single-skill、6 composite、9 held-out 的正式实验。
+
+### 10.10 ASPIRE Frozen Zero-Shot Transfer
+
+Zero-shot transfer 不是 Fix/Evo campaign 内的第三个阶段，而是读取已冻结
+skill snapshot 的独立协议。每个 held-out task 只调用一次代码生成 Agent，
+之后同一份 policy 原样执行全部 evaluation seeds；不允许 development、
+validation、findings、promotion 或 library 写回。规范入口为：
+
+```text
+scripts/start_aspire_transfer.sh
+scripts/run_aspire_transfer.py
+```
+
+先执行 preflight，再使用全新 campaign root 启动：
+
+```bash
+bash scripts/start_aspire_transfer.sh <transfer-manifest.yaml> --preflight-only
+bash scripts/start_aspire_transfer.sh <transfer-manifest.yaml>
+```
+
+manifest 必须锁定 source snapshot path、snapshot manifest SHA256 和内容树
+SHA256；每个任务只能声明 `instances.evaluation`，并必须提供经过 hash 校验的
+`scene_usd` 和 `seed_file`。完整 schema 见
+`docs/aspire_three_batch_protocol.md`。
+
+### 10.11 Single-Skill → Multi-Skill → Zero-Shot
+
+三批固定顺序由实验级 Controller 执行。它只负责启动子 campaign、验证状态、
+把上一批的最终 snapshot 精确注入下一批，以及记录跨批 provenance；不会参与
+policy、findings、promotion 或 skill 内容推理。
+
+```bash
+bash scripts/start_aspire_experiment.sh <experiment-manifest.yaml> --preflight-only
+bash scripts/start_aspire_experiment.sh <experiment-manifest.yaml>
+```
+
+当前协议代码已具备 fake E2E、故障恢复和单任务 transfer smoke 覆盖，但完整
+source/composite/held-out 任务及 seed 资产尚未齐全，因此现在不能创建或启动正式
+三批 manifest。
+
+### 10.12 运行管理、输出和解释
 
 长时间评测建议放入独立 `tmux` 会话：
 
@@ -630,6 +706,8 @@ tool_contract_validation.json
 instance_map.json
 benchmark_results.json
 原生 trial、代码、response、trace、summary 和请求的视频
+每个 Agent turn 的 prompt.txt、response.json 和 invocation.json
+final-report.json 中的 agent_usage 实际 token/cost 汇总
 ```
 
 结构化结果按 `architecture -> protocol -> task` 隔离。CaP-X、ASPIRE native、Fix Loop development/evaluation、EvoSearch development/validation/held-out 的结果不能合并成一个扁平成功率。

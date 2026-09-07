@@ -43,14 +43,14 @@ def check_partition_complete(
     issues: list[ArtifactIssue] = []
     for task in manifest.tasks:
         for instance_id in task.instances[partition]:
-            instance = root / ("stage1" if partition == "development" else "stage2") / task.task_id / f"instance_{instance_id}"
-            required = ("policy.py", "instance-summary.md") if partition == "development" else ("instance-summary.md",)
+            instance = root / "tasks" / task.task_id / partition / f"seed_{instance_id:02d}"
+            required = ("instance-summary.md",) if partition == "development" else ("instance-summary.md",)
             for name in required:
                 path = instance / name
                 if not _nonempty(path):
                     issues.append(ArtifactIssue(task.task_id, instance_id, f"missing or empty {path.relative_to(root)}"))
-            if partition == "development" and not _nonempty(instance / "findings.md"):
-                issues.append(ArtifactIssue(task.task_id, instance_id, f"missing or empty {(instance / 'findings.md').relative_to(root)}"))
+            if partition == "development" and not _nonempty(root / "tasks" / task.task_id / "findings.md"):
+                issues.append(ArtifactIssue(task.task_id, instance_id, f"missing or empty {(root / 'tasks' / task.task_id / 'findings.md').relative_to(root)}"))
             if not _has_native_attempts(instance / "attempts"):
                 issues.append(ArtifactIssue(task.task_id, instance_id, f"no native benchmark_results.json under {(instance / 'attempts').relative_to(root)}"))
     return tuple(issues)

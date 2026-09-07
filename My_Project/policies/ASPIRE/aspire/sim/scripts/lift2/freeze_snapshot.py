@@ -52,17 +52,42 @@ def freeze_snapshot(
     inputs = [path.expanduser().resolve() for path in contract_inputs]
     if not source.is_dir() or not _tree_files(source):
         raise FileNotFoundError(f"working skill tree is missing or empty: {source}")
-    if destination.exists():
+    if destination.exists() and manifest_path.exists():
         raise FileExistsError(f"frozen destination already exists: {destination}")
-    if manifest_path.exists():
+    if destination.exists() and manifest_path.name != "frozen-manifest.json":
+        raise FileExistsError(f"frozen destination already exists: {destination}")
+    if manifest_path.exists() and not destination.exists():
         raise FileExistsError(f"frozen manifest already exists: {manifest_path}")
     for path in inputs:
         if not path.is_file():
             raise FileNotFoundError(path)
 
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, destination)
+    if not destination.exists():
+        staging = destination.with_name(destination.name + ".tmp")
+        if staging.exists():
+            for path in staging.rglob("*"):
+                path.chmod(0o755 if path.is_dir() else 0o644)
+            staging.chmod(0o755)
+            shutil.rmtree(staging)
+        shutil.copytree(source, staging)
+        source_files, source_tree_sha256 = _tree_manifest(source)
+        staged_files, staged_tree_sha256 = _tree_manifest(staging)
+        if staged_files != source_files or staged_tree_sha256 != source_tree_sha256:
+            raise RuntimeError("staged frozen skill tree differs from working source")
+        for path in _tree_files(staging):
+            path.chmod(0o444)
+        for path in sorted(
+            (item for item in staging.rglob("*") if item.is_dir()),
+            reverse=True,
+        ):
+            path.chmod(0o555)
+        staging.chmod(0o555)
+        staging.replace(destination)
     files, tree_sha256 = _tree_manifest(destination)
+    source_files, source_tree_sha256 = _tree_manifest(source)
+    if files != source_files or tree_sha256 != source_tree_sha256:
+        raise RuntimeError("published frozen skill tree differs from working source")
     for path in _tree_files(destination):
         path.chmod(0o444)
     for path in sorted(

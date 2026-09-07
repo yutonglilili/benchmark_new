@@ -26,6 +26,16 @@ or request their artifacts. Do not edit shared or frozen skills. Do not access
 `env`, `APIS`, simulator state, task success code, assets for geometry, original
 ASPIRE robot APIs, or tools absent from the run-local manifest.
 
+Native ASPIRE executes every `code.py` with `exec()` using
+`__name__ == "__main__"` and injects allowed Tool API functions directly into
+the global namespace. There is no `tools` object. Call documented functions
+directly, never `tools.<function>`. Every candidate must start its policy from
+the module execution path, either with top-level calls or a called `main()`;
+function definitions followed by an entry-point `pass` do not execute.
+Return normally from policy functions. Never call `exit()`, `quit()`,
+`sys.exit()`, or `os._exit()`, and never raise `SystemExit`, because ASPIRE
+records process-exit exceptions as sandbox failures.
+
 ## Step 1: Analysis
 
 Verify the fix policy and ToolSpec hashes. Read the task instruction, frozen
@@ -106,7 +116,7 @@ iterations complete. Never change the threshold, K, IDs, or denominator.
 
 Choose the best development candidate using the frozen order: success rate,
 average reward, fewer execution errors, then stable candidate name. Copy it to
-`best-evo-policy.py` and record source iteration/candidate and hashes. Candidate
+`evosearch_best_code.py` and record source iteration/candidate and hashes. Candidate
 A remains a valid winner if evolution does not beat the Fix Loop floor.
 
 Write `findings.md` containing:

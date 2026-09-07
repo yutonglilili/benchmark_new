@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -24,6 +25,8 @@ ASPIRE_ROOT = PROJECT_ROOT / "policies" / "ASPIRE"
 for p in (PROJECT_ROOT, ASPIRE_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+
+from robolab.benchmark.aspire_protocol import ASPIRE_PROTOCOL_CHOICES
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -76,15 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", default=None)
     parser.add_argument(
         "--protocol",
-        choices=(
-            "aspire_native",
-            "aspire_fix_loop",
-            "aspire_validation",
-            "aspire_heldout",
-            "aspire_evosearch_development",
-            "aspire_evosearch_validation",
-            "aspire_evosearch_heldout",
-        ),
+        choices=ASPIRE_PROTOCOL_CHOICES,
         default="aspire_native",
         help="Architecture protocol label used to isolate structured results.",
     )
@@ -302,6 +297,20 @@ def _write_benchmark_results(
         run_output_dir,
         instance_map=instance_map,
     )
+    replay_code = getattr(args, "replay_code", None)
+    if replay_code is not None:
+        runtime_code = run_output_dir / "oracle_code.py"
+        replay_code = Path(replay_code).expanduser().resolve()
+        if not runtime_code.is_file() or runtime_code.read_bytes() != replay_code.read_bytes():
+            raise RuntimeError(
+                "native oracle_code.py does not match the requested replay policy"
+            )
+        for trial in trials:
+            artifact_dir = Path(str(trial["artifact_dir"]))
+            executed_code = artifact_dir / "executed_code.py"
+            shutil.copy2(runtime_code, executed_code)
+            trial["code_path"] = str(executed_code)
+            trial["executed_code_sha256"] = file_sha256(executed_code)
     found_trials = {int(item["trial"]) for item in trials}
     for trial, instance_id in sorted(instance_map.items()):
         if trial not in found_trials:
@@ -482,12 +491,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     from aspire.sim.cap.envs.launch import LaunchArgs, main as aspire_main
     from aspire.sim.cap.integrations.base_api import register_api
-    from aspire.sim.cap.integrations.lift2.control import Lift2ToolPoolApi
+    from aspire.sim.cap.integrations.lift2.control import TracedLift2ToolPoolApi
     from robolab.core.runtime import configure_lift2_runtime
     from robolab.registrations.full_scene import register_full_scene_envs
     from robolab.core.task.task_utils import load_task_from_file
 
-    register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
+    register_api("Lift2ToolPoolApi", TracedLift2ToolPoolApi)
     generated = register_full_scene_envs(
         task=str(args.task_file),
         action_mode="joint_position",
@@ -544,6 +553,7 @@ def main(argv: list[str] | None = None) -> None:
                 temperature=args.temperature,
                 reasoning_effort=args.reasoning_effort,
                 debug=args.debug,
+                use_oracle_code=args.replay_code is not None,
                 # Keep capture enabled; the Lift2 runtime limits recording to
                 # the cameras selected by evaluation_mode.
                 record_video=True,

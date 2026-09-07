@@ -1,7 +1,7 @@
 # Lift2 Campaign Skill Library
 
 This directory is the immutable repository seed for Lift2 ASPIRE campaigns.
-At campaign creation it is copied to `skill-library-working/`; the Coordinator
+At campaign creation it is copied to `skill-library/working/`; the Coordinator
 may promote only development-evidence-backed, project-Tool-API patterns into
 that campaign copy. Actors never edit this repository or the shared copy.
 

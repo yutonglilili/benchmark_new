@@ -13,20 +13,17 @@ Read, in order:
 4. `../api-reference.md`
 5. `INSTRUCTIONS.md`
 6. `clean-task-slate.md`
-7. `main-agent-prompt.md`
 
 The protocol is fixed:
 
-1. Report the complete preflight and obtain one campaign approval. Continue
-   autonomously after that approval; do not pause for routine per-phase or
-   per-trial confirmations.
-2. Validate a task/instance manifest and create a fresh campaign.
-3. Dispatch Stage 1 Actors on development instances.
-4. Let only the Coordinator review evidence and promote reusable skills.
-5. Freeze skills and the full experimental contract, not a policy.
-6. Run evaluation instances with a fresh context and empty policy per instance.
-7. Preserve and report every outcome.
+1. The Python Controller validates the manifest and creates a fresh campaign.
+2. It dispatches Stage 1 Actors only on development instances.
+3. A separate promotion reviewer reasons over development evidence and authors
+   reusable skill changes; the Controller validates and applies them.
+4. The Controller freezes skills and the full experimental contract.
+5. Native replay validates and evaluates the frozen winner without an Agent.
+6. The Controller preserves and reports every outcome.
 
-Use only `scripts/lift2/run_frozen_program.py` for Actor replays. Preserve the
-Coordinator/Actor workflow; the native baseline `REGENERATE/FINISH` loop and a
-project Python state machine are not substitutes for this protocol.
+Use only `scripts/lift2/run_frozen_program.py` for Controller-owned replays.
+Preserve ASPIRE's Actor and promotion reasoning; the native baseline
+`REGENERATE/FINISH` loop is not a substitute for the Fix Loop.
