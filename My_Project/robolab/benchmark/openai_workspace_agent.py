@@ -324,9 +324,15 @@ def _latest_history(role_root: Path, turn: int, session_id: str) -> list[dict[st
         except (OSError, json.JSONDecodeError):
             continue
         history = payload.get("session_history")
+        # A timeout or output-budget stop can still leave a complete atomic
+        # session history. Reusing it lets the Controller ask the same Actor
+        # to finish the requested artifact without replaying earlier turns.
+        resumable_reason = payload.get("terminal_reason") in {
+            "budget_exceeded", "timeout", "tool_round_limit", "api_error",
+        }
         if (
             payload.get("session_id") == session_id
-            and payload.get("is_error") is False
+            and (payload.get("is_error") is False or resumable_reason)
             and isinstance(history, list)
             and all(isinstance(item, dict) for item in history)
         ):

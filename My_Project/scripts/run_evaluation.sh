@@ -23,7 +23,7 @@ COMMAND=(
     --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
     --model "${GPT_MODEL:-gpt-5.4}"
-    --server-url "${GPT_SERVER_URL:-http://127.0.0.1:8110/chat/completions}"
+    --server-url "${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
 )
 
 if [[ -n "${GPT_SERVER_API_KEY:-}" ]]; then

@@ -45,16 +45,26 @@
 
 ### Agent 边界
 
-- 推理后端固定为 GPT-5.5 Responses API，认证只读取 launcher 从项目 `.env`
-  导出的 `OPENAI_API_KEY` 和 `OPENAI_BASE_URL`。不再启动 Claude CLI，也不读取
-  Claude settings、hooks 或 Anthropic 环境变量。
+- policy 生成 Actor 继续使用受限 GPT-5.5 Responses API，因为它需要由
+  Controller 驱动的 Tool API 回合；findings、EvoSearch 分析/总结、promotion
+  review 和 final report 等只处理已落盘 evidence 的语义角色使用本机
+  `codex app-server`。每个 role workspace 只启动一个常驻 app-server，Controller
+  通过 JSON-RPC 显式触发 `turn/start`，不会让 CLI 自主推进阶段；进程重启时用
+  已记录的 thread ID 恢复。它使用独立临时 `CODEX_HOME`，并由 Landlock 限制在
+  当前 role workspace 和私有 runtime home；不启动 Claude CLI，也不读取 Claude
+  settings、hooks 或 Anthropic 环境变量。本机不能创建 bubblewrap 所需的
+  unprivileged user namespace，所以 Codex 内层设为 `danger-full-access`；实际文件
+  系统边界由 app-server 启动前安装、且由 command tool 子进程继承的 Landlock
+  policy 强制执行。
 - Controller 自己提供受控 read/image/write/edit/glob/grep function tools；路径
-  必须位于 task workspace，写操作进一步限制在 `outputs/`，无 shell、Web、MCP
-  或项目目录访问。逐路径 resolve 检查同时拒绝 `..` 和符号链接逃逸。
+  必须位于 task workspace，写操作进一步限制在 `outputs/`，无 Web、MCP 或项目
+  目录访问。逐路径 resolve 检查同时拒绝 `..` 和符号链接逃逸。语义 CLI 的
+  command execution 也只允许访问该 role workspace，子命令不继承 CODEX_HOME、
+  服务 URL 或 campaign 凭据。
 - 每次重建 `inputs/` 和 `evidence/`，清除 resume 时可能残留的未知文件；仅保留 task-local `outputs/` 用于恢复。
-- Task Agent 只获得公开 task instruction、选中的 ToolSpec、skill snapshot 和脱敏 development evidence。
+- policy Actor 只获得公开 task instruction、选中的 ToolSpec、skill snapshot 和脱敏 development evidence；语义 CLI role 只获得其阶段所需的已发布 evidence。inputs/evidence 在调用前封存为只读，只有 outputs/ 可写。
 - task Python、USD、success predicate、service config、validation/evaluation IDs 和 artifacts 不进入 workspace。
-- 每个 Agent turn 保存 prompt、结构化 response、hash、session、provider response IDs、model、effort、token budget、timeout、return code 和实际 usage。
+- 每个 Agent turn 保存 prompt、结构化 response、hash、session、provider response IDs、model、effort、token budget、timeout、return code 和实际 usage；CLI response 也以原子 JSON 落盘，可在 Controller 中断后恢复。
 - Controller 直接把剩余 output token 预算传给每次 Responses 请求，并按 invocation 累计 `usage.output_tokens` fail closed；最终报告从 invocation records 重算 input/output/cache/reasoning tokens。API 不返回金额时 cost 明确标为 unavailable/`null`。
 - schema-v3 running invocation 只有在原子 `response.json` 完整存在、usage 可解析且未超预算时才允许恢复；缺失 response 时阻断，不重复调用 Agent。
 - `store=false` 下完整保存并回传 response output（包括加密 reasoning item）、function call/output 和历史 turn；若 response 已完成但 Controller state 尚未写入，resume 会从 invocation 对账 turn 计数，避免覆盖或重复调用。
@@ -73,7 +83,11 @@
 - EvoSearch 固定 K=8、最多 5 轮；`iter_00/candidate_A` 必须是 `fix_code.py` 原样副本。
 - candidate 保存 parent、iteration、hypothesis、primary change 和 code hash。
 - 每轮使用同一组有序 development IDs，按原排序规则选择 best。
+- 候选批量 replay 固定为 `fast + no-record-video`；最终代表性候选额外执行一次
+  `diagnostic + record-video` development replay，保存三路观测视频、native trace
+  和 attempt provenance，并交给 findings Agent。
 - Evo progress journal 防止 candidate generation、evaluation 和 diagnosis 在恢复时重复。
+- EvoSearch/validation native wrapper 按 manifest retry 预算运行，逐候选 hard timeout，保存 retry journal；损坏或不完整的 aggregate summary 不会被当作完成。
 
 ### Native artifact gate
 
@@ -104,7 +118,7 @@
 
 ## 自动化验证结果
 
-2026-09-07 最近一次完整相关测试为 `111 passed, 3 warnings`：
+2026-09-08 最近一次完整相关测试为 `345 passed, 45 warnings`：
 
 ```bash
 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python -m pytest -q \

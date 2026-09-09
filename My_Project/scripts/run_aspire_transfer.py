@@ -352,7 +352,11 @@ def build_transfer_report(
     entry: dict[str, Any],
 ) -> dict[str, Any]:
     policy = task_root / "frozen" / "winner-policy.py"
-    evaluations = base._evaluation_records(task_root, task)
+    evaluations = base._evaluation_records(
+        task_root,
+        task,
+        expected_protocol="aspire_zero_shot_transfer",
+    )
     success_count = sum(item["task_completed"] for item in evaluations)
     workspace_manifest = (
         task_root / "reasoning/zero-shot-codegen/inputs/workspace-manifest.json"

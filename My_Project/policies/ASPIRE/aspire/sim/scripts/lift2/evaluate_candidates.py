@@ -7,7 +7,9 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -269,6 +271,51 @@ def _write_json(path: Path, value: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def _run_candidate_process(
+    command: list[str], *, cwd: Path, log, timeout_seconds: int | None
+) -> subprocess.CompletedProcess[str]:
+    """Run one candidate in its own process group and enforce its hard timeout."""
+    # Keep the no-timeout path as a normal ``subprocess.run`` call.  Besides
+    # avoiding needless process-group setup for standalone users, this keeps
+    # the helper straightforward to replace in controller/fault-injection
+    # tests.
+    if timeout_seconds is None:
+        return subprocess.run(
+            command,
+            cwd=cwd,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+    process = subprocess.Popen(
+        command,
+        cwd=cwd,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+        text=True,
+    )
+    try:
+        returncode = process.wait(
+            timeout=None if timeout_seconds is None else max(1, int(timeout_seconds))
+        )
+    except subprocess.TimeoutExpired as error:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+        raise error
+    return subprocess.CompletedProcess(command, returncode)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iteration-dir", type=Path, required=True)
@@ -283,6 +330,12 @@ def main() -> int:
         default="diagnostic",
     )
     parser.add_argument("--expected-candidates", type=int, default=8)
+    parser.add_argument(
+        "--timeout-seconds",
+        type=int,
+        default=None,
+        help="Hard timeout for each native candidate replay subprocess.",
+    )
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--headless", action="store_true", default=True)
     args, passthrough = parser.parse_known_args()
@@ -414,13 +467,36 @@ def main() -> int:
         }
         _write_json(attempt_manifest, attempt_record)
         with log_path.open("w", encoding="utf-8") as log:
-            completed = subprocess.run(
-                command,
-                cwd=iteration_dir,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                check=False,
-            )
+            try:
+                completed = _run_candidate_process(
+                    command,
+                    cwd=iteration_dir,
+                    log=log,
+                    timeout_seconds=args.timeout_seconds,
+                )
+            except subprocess.TimeoutExpired as error:
+                message = (
+                    f"native replay timed out after {args.timeout_seconds}s for "
+                    f"{candidate}"
+                )
+                log.write(f"\n{message}\n")
+                attempt_record.update(
+                    status="infrastructure_failed",
+                    command_returncode=None,
+                    error=message,
+                    finished_at=_now(),
+                )
+                _write_json(attempt_manifest, attempt_record)
+                _write_json(
+                    output_container / "terminal_status.json",
+                    {
+                        "schema_version": 1,
+                        "status": "timeout",
+                        "error": message,
+                        "recorded_at": _now(),
+                    },
+                )
+                raise RuntimeError(message) from error
         try:
             result = _candidate_summary(
                 candidate,

@@ -652,6 +652,60 @@ def test_evaluation_resume_recovers_completed_running_attempt(monkeypatch, tmp_p
     assert recovered["outcome"]["task_completed"] is True
 
 
+def test_evaluation_resume_gates_running_attempt_before_adoption(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen" / "winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    attempt = task_dir / "evaluation" / "seed_13" / "attempts" / "attempt_001"
+    run = attempt / "run" / "oracle" / "run"
+    trial = _write_native_result(run, winner, 13, "aspire_heldout")
+    (run / "tool_trace.jsonl").unlink()
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "running",
+                "instance_id": 13,
+                "policy_sha256": controller.digest(winner),
+                "protocol": "aspire_heldout",
+                "retry_index": 0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    calls = 0
+
+    def fake_run(command, _log, _env, **_kwargs):
+        nonlocal calls
+        calls += 1
+        base = Path(command[command.index("--output-dir") + 1])
+        _write_native_result(base.parent / "oracle" / base.name, winner, 13, "aspire_heldout")
+
+    monkeypatch.setattr(controller, "run_native", fake_run)
+    controller.run_evaluation(
+        Namespace(service_config=tmp_path / "services.yaml"),
+        SimpleNamespace(
+            protocol={"evolutionary_search": False},
+            execution={"retries": 1, "timeout_seconds": 10},
+        ),
+        SimpleNamespace(
+            evaluation=(13,), task_file=tmp_path / "task.py", seed_file=None
+        ),
+        tmp_path,
+        task_dir,
+        {},
+        winner,
+    )
+
+    assert calls == 1
+    assert json.loads((attempt / "attempt-manifest.json").read_text())["status"] == "abandoned"
+    retry = task_dir / "evaluation/seed_13/attempts/attempt_002"
+    assert json.loads((retry / "attempt-manifest.json").read_text())["status"] == "complete"
+
+
 def test_development_resume_recovers_completed_running_attempt(monkeypatch, tmp_path):
     task_dir = tmp_path / "task"
     policy = task_dir / "development/initial_code.py"
@@ -696,6 +750,50 @@ def test_development_resume_recovers_completed_running_attempt(monkeypatch, tmp_
     assert result[0] == attempt
     assert record["status"] == "complete"
     assert record["outcome"]["task_completed"] is True
+
+
+def test_development_resume_does_not_reset_retry_budget_after_failed_attempt(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development" / "initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    attempt = task_dir / "development/seed_01/attempts/attempt_001"
+    attempt.mkdir(parents=True)
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "infrastructure_failed",
+                "purpose": "p0-initial",
+                "instance_id": 1,
+                "policy_sha256": controller.digest(policy),
+                "protocol": "aspire_fix_loop",
+                "retry_index": 0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        controller,
+        "run_native",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("retry=0 must not launch a second replay")
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="retry budget exhausted"):
+        controller.run_development_replay(
+            args=Namespace(service_config=tmp_path / "services.yaml"),
+            manifest=SimpleNamespace(execution={"retries": 0, "timeout_seconds": 10}),
+            task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+            td=task_dir,
+            env={},
+            policy=policy,
+            instance_id=1,
+            purpose="p0-initial",
+        )
 
 
 def test_attempt_outcome_rejects_failed_structured_run(tmp_path):
@@ -781,7 +879,7 @@ def test_development_resume_abandons_partial_attempt_and_appends(monkeypatch, tm
     monkeypatch.setattr(controller, "run_native", fake_run)
     result = controller.run_development_replay(
         args=Namespace(service_config=tmp_path / "services.yaml"),
-        manifest=SimpleNamespace(execution={"retries": 0, "timeout_seconds": 10}),
+        manifest=SimpleNamespace(execution={"retries": 1, "timeout_seconds": 10}),
         task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
         td=task_dir,
         env={},
@@ -883,6 +981,119 @@ def test_evaluation_uses_manifest_retry_budget_and_preserves_failed_attempt(
     ] == ["infrastructure_failed", "complete"]
 
 
+def test_run_native_timeout_writes_terminal_status_and_kills_process(tmp_path):
+    log = tmp_path / "phase" / "native.log"
+    with pytest.raises(RuntimeError, match="timed out after 1s"):
+        controller.run_native(
+            [sys.executable, "-c", "import time; time.sleep(10)"],
+            log,
+            {},
+            timeout_seconds=1,
+        )
+
+    terminal = json.loads(
+        (tmp_path / "phase" / "terminal_status.json").read_text(encoding="utf-8")
+    )
+    assert terminal["status"] == "timeout"
+    assert "timed out after 1s" in terminal["error"]
+
+
+def test_native_phase_retry_journal_records_failure_and_success(monkeypatch, tmp_path):
+    calls = 0
+
+    def fake_native(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("injected native failure")
+
+    monkeypatch.setattr(controller, "run_native", fake_native)
+    journal = tmp_path / "phase" / "attempt.json"
+    controller.run_native_with_retries(
+        ["native"],
+        tmp_path / "phase" / "run.log",
+        {},
+        timeout_seconds=10,
+        retries=1,
+        journal=journal,
+    )
+
+    payload = json.loads(journal.read_text(encoding="utf-8"))
+    assert [item["status"] for item in payload["attempts"]] == [
+        "infrastructure_failed",
+        "complete",
+    ]
+    assert calls == 2
+
+
+def test_evaluation_refuses_to_overwrite_a_different_frozen_winner(tmp_path):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "selected.py"
+    task_dir.mkdir(parents=True)
+    winner.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    frozen = task_dir / "frozen" / "winner-policy.py"
+    frozen.parent.mkdir(parents=True)
+    frozen.write_text("get_env_observation()\nRESULT = False\n", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="differs from the requested winner"):
+        controller.run_evaluation(
+            Namespace(service_config=tmp_path / "services.yaml"),
+            SimpleNamespace(
+                protocol={"evolutionary_search": False},
+                execution={"retries": 0, "timeout_seconds": 10},
+            ),
+            SimpleNamespace(evaluation=(), task_file=tmp_path / "task.py", seed_file=None),
+            tmp_path,
+            task_dir,
+            {},
+            winner,
+        )
+
+
+def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path):
+    iteration = tmp_path / "iterations" / "iter_00"
+    iteration.mkdir(parents=True)
+    (iteration / "iter_summary.json").write_text("{not-json", encoding="utf-8")
+    calls = 0
+
+    def fake_wrapper(command, _log, _env, **_kwargs):
+        nonlocal calls
+        calls += 1
+        names = controller._candidate_names(8)
+        payload = {
+            "schema_version": 1,
+            "protocol": "aspire_evosearch_development",
+            "instance_ids": [1],
+            "candidate_count": 8,
+            "candidates": [
+                {
+                    "candidate": name,
+                    "trial_count": 1,
+                    "trials": [{"instance_id": 1, "missing_result": False}],
+                }
+                for name in names
+            ],
+        }
+        (iteration / "iter_summary.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+
+    monkeypatch.setattr(controller, "run_native_with_retries", fake_wrapper)
+    monkeypatch.setattr(controller, "validation_gate", lambda *_args, **_kwargs: [])
+    result = controller._evaluate_evo_iteration(
+        Namespace(service_config=tmp_path / "services.yaml"),
+        SimpleNamespace(
+            experiment={"candidates": 8},
+            execution={"timeout_seconds": 10, "retries": 1},
+        ),
+        SimpleNamespace(task_file=tmp_path / "task.py", development=(1,), seed_file=None),
+        iteration,
+        {},
+    )
+    assert calls == 1
+    assert result["candidate_count"] == 8
+
+
 def test_blocked_resume_status_preserves_completed_phase():
     entry = {"status": "validation_complete"}
     controller._block(entry, "injected failure")
@@ -963,6 +1174,91 @@ def test_development_evidence_is_allowlisted_and_paths_are_sanitized(tmp_path):
     assert not (destination / "aspire_task_config.yaml").exists()
     assert (destination / "tool_trace.jsonl").is_file()
     assert (destination / "video.mp4").read_bytes() == b"video"
+    assert destination.stat().st_mode & 0o222 == 0
+    assert (destination / "benchmark_results.json").stat().st_mode & 0o222 == 0
+
+
+def test_semantic_evidence_can_exclude_binary_media(tmp_path):
+    source = tmp_path / "development"
+    source.mkdir()
+    (source / "summary.txt").write_text("trace summary\n", encoding="utf-8")
+    (source / "tool_trace.jsonl").write_text("{}\n", encoding="utf-8")
+    (source / "video.mp4").write_bytes(b"video")
+    destination = tmp_path / "workspace-evidence"
+    assert publish_development_evidence(source, destination, include_media=False) == 2
+    assert (destination / "summary.txt").is_file()
+    assert (destination / "tool_trace.jsonl").is_file()
+    assert not (destination / "video.mp4").exists()
+    assert destination.stat().st_mode & 0o222 == 0
+
+
+def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_path):
+    td = tmp_path / "tasks" / "apple_plate"
+    workspace = td / "reasoning" / "development"
+    evidence = workspace / "evidence" / "native"
+    evidence.mkdir(parents=True)
+    (evidence / "summary.txt").write_text("development trace\n", encoding="utf-8")
+    inputs = workspace / "inputs"
+    inputs.mkdir(parents=True)
+    (inputs / "workspace-manifest.json").write_text(
+        '{"tool_schema_sha256":"tools"}\n', encoding="utf-8"
+    )
+    invocation = td / "agent-invocations" / "findings-analysis" / "turn_001"
+    invocation.mkdir(parents=True)
+    (invocation / "invocation.json").write_text(
+        '{"schema_version":3,"status":"complete"}\n', encoding="utf-8"
+    )
+    findings = td / "development" / "findings.md"
+    findings.parent.mkdir(parents=True)
+    findings.write_text(
+        "Root cause is documented in evidence/native/summary.txt.\n",
+        encoding="utf-8",
+    )
+
+    provenance = controller._write_findings_provenance(
+        td, workspace, findings, role="findings-analysis"
+    )
+    assert provenance is not None and provenance.is_file()
+    assert controller._findings_provenance_gate(
+        td, findings, expected_roles={"findings-analysis"},
+        expected_workspace="reasoning/development",
+    ) == []
+
+    (evidence / "summary.txt").write_text("tampered\n", encoding="utf-8")
+    assert any(
+        "development evidence changed" in issue
+        for issue in controller._findings_provenance_gate(
+            td, findings, expected_roles={"findings-analysis"},
+            expected_workspace="reasoning/development",
+        )
+    )
+
+
+def test_findings_provenance_rejects_validation_references(tmp_path):
+    td = tmp_path / "tasks" / "apple_plate"
+    workspace = td / "reasoning" / "development"
+    evidence = workspace / "evidence"
+    evidence.mkdir(parents=True)
+    (evidence / "native.json").write_text("{}\n", encoding="utf-8")
+    (workspace / "inputs").mkdir(parents=True)
+    (workspace / "inputs/workspace-manifest.json").write_text(
+        '{"tool_schema_sha256":"tools"}\n', encoding="utf-8"
+    )
+    invocation = td / "agent-invocations/findings-analysis/turn_001"
+    invocation.mkdir(parents=True)
+    (invocation / "invocation.json").write_text(
+        '{"schema_version":3,"status":"complete"}\n', encoding="utf-8"
+    )
+    findings = td / "development/findings.md"
+    findings.parent.mkdir(parents=True)
+    findings.write_text(
+        "The validation/summary.json result must not be used.\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="development evidence|validation/evaluation"):
+        controller._write_findings_provenance(
+            td, workspace, findings, role="findings-analysis"
+        )
 
 
 def _write_iteration_candidate(root: Path, name: str, index: int, code: str) -> None:
@@ -1089,6 +1385,68 @@ def test_first_library_snapshot_records_cross_campaign_parent(tmp_path):
         initial_parent=parent,
     )
     assert recovered == snapshot
+
+
+def test_two_task_snapshot_handoff_is_consumed_verbatim_and_resume_is_idempotent(
+    tmp_path,
+):
+    root = tmp_path / "campaign"
+    library = root / "skill-library" / "working"
+    library.mkdir(parents=True)
+    (library / "task_one.md").write_text("portable navigation\n", encoding="utf-8")
+    task_one = SimpleNamespace(task_id="task_one")
+    task_two = SimpleNamespace(task_id="task_two")
+
+    first, first_hash = controller.snapshot_library(
+        root,
+        task_one,
+        library,
+        next_task_id=task_two.task_id,
+        tool_schema_sha256="tools-v1",
+    )
+    first_manifest = json.loads(
+        (first / "snapshot-manifest.json").read_text(encoding="utf-8")
+    )
+
+    # Task 2 starts from the exact Task 1 snapshot, then promotes an additional
+    # skill.  The second snapshot must retain the parent identity and content
+    # hash rather than silently pointing at the mutable working tree.
+    (library / "task_two.md").write_text("portable grasp\n", encoding="utf-8")
+    second, second_hash = controller.snapshot_library(
+        root,
+        task_two,
+        library,
+        next_task_id=None,
+        tool_schema_sha256="tools-v1",
+    )
+    second_manifest = json.loads(
+        (second / "snapshot-manifest.json").read_text(encoding="utf-8")
+    )
+    assert second_manifest["parent_snapshot_id"] == first.name
+    assert second_manifest["parent_content_sha256"] == first_hash
+    assert second_manifest["content_tree_sha256"] == second_hash
+    assert json.loads(
+        (root / "skill-library/handoff_task_two.json").read_text(encoding="utf-8")
+    )["parent_snapshot_id"] == first.name
+
+    workspace = tmp_path / "task-two-workspace"
+    manifest = prepare_task_agent_workspace(
+        task_file=ROOT / "robolab/tasks/open_airfryer.py",
+        skill_library=first,
+        workspace=workspace,
+    )
+    assert manifest["skill_library_sha256"] == controller.digest(workspace / "inputs/skills")
+    assert (workspace / "inputs/skills/task_one.md").read_text(encoding="utf-8") == (
+        "portable navigation\n"
+    )
+    workspace_manifest_before = (workspace / "inputs/workspace-manifest.json").read_bytes()
+    manifest_again = prepare_task_agent_workspace(
+        task_file=ROOT / "robolab/tasks/open_airfryer.py",
+        skill_library=first,
+        workspace=workspace,
+    )
+    assert manifest_again == manifest
+    assert (workspace / "inputs/workspace-manifest.json").read_bytes() == workspace_manifest_before
 
 
 def test_promotion_resume_recovers_write_before_applied_record(
@@ -1725,12 +2083,49 @@ def test_fake_campaign_runs_all_controller_phases(
         )
         best = development / "evosearch_best_code.py"
         best.write_bytes((iteration / "candidate_A/code.py").read_bytes())
+        diagnostic_attempt = (
+            development / "diagnostic-replay" / "attempts" / "attempt_001"
+        )
+        diagnostic_run = diagnostic_attempt / "run" / "oracle" / "run"
+        _write_native_result(
+            diagnostic_run,
+            best,
+            1,
+            "aspire_evosearch_development",
+        )
+        diagnostic_manifest = diagnostic_attempt / "attempt-manifest.json"
+        diagnostic_input = {
+            "schema_version": 1,
+            "policy": str(iteration / "candidate_A/code.py"),
+            "policy_sha256": controller.digest(best),
+            "source_iteration": 0,
+            "source_candidate": "candidate_A",
+            "instance_ids": [1],
+            "protocol": "aspire_evosearch_development",
+            "evaluation_mode": "diagnostic",
+            "record_video": True,
+        }
+        diagnostic_manifest.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "status": "complete",
+                    "input": diagnostic_input,
+                    "evaluation_output_dir": str(diagnostic_run.resolve()),
+                }
+            ),
+            encoding="utf-8",
+        )
         selection = {
             "schema_version": 1,
             "source_iteration": 0,
             "source_candidate": "candidate_A",
             "source_sha256": controller.digest(iteration / "candidate_A/code.py"),
             "best_policy_sha256": controller.digest(best),
+            "diagnostic_replay": str(
+                diagnostic_manifest.relative_to(development)
+            ),
+            "diagnostic_replay_sha256": controller.digest(diagnostic_manifest),
             "success_rate": 1.0,
             "average_reward": 1.0,
             "stopping_reason": "success_threshold",

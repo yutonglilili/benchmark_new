@@ -101,11 +101,24 @@ REMOTE_USER=<SSH 用户名>
 REMOTE_SSH_PORT=22
 
 GPT_MODEL=gpt-5.4
-GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions
-GPT_SERVER_API_KEY=
+GPT_SERVER_URL=https://api.openai.com/v1/chat/completions
+GPT_SERVER_API_KEY= # only needed for CaP-X/aspire_native API-key runs
 
 OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_API_KEY=<仅在使用项目 GPT proxy 时填写>
+OPENAI_API_KEY=<可选：Platform API key；ChatGPT access token 不填这里>
+
+# 推荐：把 ChatGPT OAuth auth.json 中 tokens 下的字段逐项填入项目 .env。
+# Controller 会在 /tmp 下生成临时 auth.json，任务结束后不依赖项目或用户 home。
+CODEX_OAUTH_ACCESS_TOKEN=<auth.json 的 tokens.access_token>
+CODEX_OAUTH_REFRESH_TOKEN=<auth.json 的 tokens.refresh_token>
+CODEX_OAUTH_ACCOUNT_ID=<auth.json 的 tokens.account_id>
+CODEX_OAUTH_ID_TOKEN=<auth.json 的 tokens.id_token，可选>
+CODEX_OAUTH_LAST_REFRESH=<auth.json 的 last_refresh，可选>
+
+# 替代方案：Enterprise 页面生成的 Codex automation token。浏览器 OAuth 的
+# tokens.access_token 不能填在这里。使用 OAuth 字段时保持 CODEX_HOME 为空。
+CODEX_ACCESS_TOKEN=
+CODEX_HOME=
 
 HF_TOKEN=<有 facebook/sam3 访问权限的 Hugging Face token>
 ```
@@ -389,8 +402,13 @@ configs/agent_tools/services_remote_models.yaml
 - Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
 - GPT server：外部服务，只供 CaP-X 和 `aspire_native` baseline；ASPIRE
-  Fix/Evo/transfer Controller 不访问 `8110`，其推理 Agent 通过 `.env` 中的
-  `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 直接调用 GPT-5.5 Responses API。
+  Fix/Evo/transfer Controller 不访问 `8110`。配置 Codex access token 后，policy
+  生成 Actor、findings、EvoSearch 分析、promotion 和 final report 全部使用本机
+  `codex app-server`，每个 role workspace 保持一个由 Controller 驱动的常驻
+  session，并读取隔离 `CODEX_HOME` 的 provider/auth 配置。本机禁用了
+  bubblewrap 所需的 unprivileged user namespace，因此 Codex 内层使用
+`danger-full-access`；实际文件系统边界仍由 app-server 启动前安装、且由 command
+tool 子进程继承的 Landlock policy 强制执行。
 
 用户负责先启动外部服务。运行 Fix/Evo/transfer 前确认后三项；运行 CaP-X 或
 `aspire_native` 时还必须确认第一项：
@@ -588,20 +606,52 @@ cd /home/lyt/benchmark_new/My_Project
 bash scripts/start_aspire_campaign.sh campaigns/aspire_apple_plate.yaml
 ```
 
-Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复；Task Actor 负责 policy、trace 分析和 findings，promotion reviewer 负责可迁移知识的语义提炼。
+正式运行前建议把 Isaac 主机 CPU governor 切到 `performance`（需要 sudo）：
 
-Fix/Evo/transfer 的 `protocol.model` 固定为 `gpt-5.5`。Preflight 会执行一次不含
-任务信息的最小 Responses 请求，确认该模型确实可用，并记录 resolved model 和
-usage。Controller 提供受控的 read/image/write/edit/glob/grep function tools；Agent
-只能读取任务 workspace，且只能写入其中的 `outputs/`，没有 shell、网络、MCP 或
-项目目录访问能力。不要用 `8110` 的 chat-completions 服务替换该路径；它不具备
-等价的受限文件 Agent runtime。
+```bash
+bash scripts/set_cpu_performance.sh
+```
 
-`protocol.max_tokens` 是每次 Controller 调用 Agent 时累计的 output token 上限。
-Controller 从 Responses usage 记录实际 input/output/cache/reasoning tokens；实际
-output 超限会将 invocation 和 campaign 标为 blocked。API 不返回金额时
+该脚本只修改当前主机的频率策略，不会由 Controller 在运行中隐式修改系统设置。
+
+Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复；policy Actor
+负责代码生成，语义 Codex roles 负责 trace/findings 分析、promotion 和最终报告，
+promotion reviewer 负责可迁移知识的语义提炼。
+
+Fix/Evo/transfer 的 `protocol.model` 固定为 `gpt-5.5`。Preflight 在 API-key 路径执行
+一次不含任务信息的最小 Responses 请求；在 token 路径执行 `codex login status` 认证
+检查，并记录 provider/auth 元数据（不记录凭证）。Controller 提供受控的
+read/image/write/edit/glob/grep function tools；policy Actor 通过 app-server dynamic
+tools 只能读取任务 workspace，且只能写入其中的 `outputs/`，没有 shell、网络、MCP
+或项目目录访问能力。所有 Codex role 都只使用 Controller 提供的 dynamic workspace
+tools（read/write/edit/glob/grep/image），不启用 Codex 内置 shell；这样每个 role 只能
+访问 Controller 放入的 workspace 文件，且不继承 CODEX_HOME、服务 URL 或 campaign 凭据。
+不要用
+`8110` 的 chat-completions 服务替换 ASPIRE Controller Agent 路径。
+
+`protocol.max_tokens` 是旧 manifest 的兼容默认值；正式 campaign 应使用
+`protocol.agent_budgets` 和 `protocol.agent_timeouts` 为 `fix-development`、
+`evosearch-generation`、分析、promotion 和报告角色分别设限。Controller 从
+Responses/Codex usage 记录实际 input/output/cache/reasoning tokens；正式运行中
+实际 output 超限仍会将 invocation 和 campaign 标为 blocked。smoke 运行遇到可恢复的
+timeout/budget stop 时，会保留已写 artifact，从同一 Actor session 续写有限次数，
+并在 `deviations` 中记录放宽；无法续写才阻断。API 不返回金额时
 `total_cost_usd` 明确为 `null`，不会把未知成本记作 0。最终以
 `invocation.json` 的实测 usage 和 gate 为准。
+
+语义 Codex CLI 的认证默认由本项目 `.env` 中的 OAuth 字段提供：
+`CODEX_OAUTH_ACCESS_TOKEN`、`CODEX_OAUTH_REFRESH_TOKEN` 和
+`CODEX_OAUTH_ACCOUNT_ID` 必须同时存在。Controller 会为每个 task 创建临时 runtime
+home，只在其中生成 Codex 所需的 `auth.json`；凭证不写入 task workspace、campaign
+manifest 或 final report，也不会写入 `/home/lyt/.codex-aspire/auth.json`。Codex 可用
+refresh token 自动刷新。也可以改用 Enterprise 生成的 `CODEX_ACCESS_TOKEN`，但它不
+支持浏览器 OAuth 的 tokens.access_token。provider、模型和 endpoint 使用 Codex 内置
+OpenAI 配置。启动前可用以下命令检查配置：
+
+```bash
+codex --version
+codex login status
+```
 
 `policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py` 只是 Fix Loop Actor 在单个允许实例上调用原生 runner、执行当前 `policy.py` 和保存证据的原语，不是完整 Fix Loop 的启动入口。
 
@@ -614,7 +664,12 @@ policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/SKILL.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
 ```
 
-EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller 调用的 native 执行原语。
+EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。候选批量评测固定使用 `fast + no-record-video`；选出代表性候选后，Controller 只额外执行一次 `diagnostic + record-video` development replay，并把三路观测视频及结构化结果交给 findings Agent。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller 调用的 native 执行原语。
+
+candidate evaluator 对每个 native replay 执行 manifest 中的单 trial hard timeout；
+EvoSearch 和 validation wrapper 按 `execution.retries` 重试，并分别写入
+`evaluation-attempt.json` 和 `validation-attempt.json`。这些重试通过 evaluator 的
+`--resume` 继续未完成 candidate，已经完成且输入 hash 一致的 candidate 不会重复执行。
 
 当前两个 seed-ready 任务可用于真实分区流程验收；在完整正式任务库存及其分区验收
 完成前，不据此报告最终 benchmark 的 validation/held-out 泛化结果。
@@ -635,7 +690,8 @@ bash scripts/start_aspire_campaign.sh \
 
 该 manifest 按 `apple_plate -> open_airfryer` 运行，每个任务使用 development
 seed 1、validation seed 2、evaluation seed 3，并固定 K=8、1 次 smoke
-iteration。正常完成约产生 13 次 native replay/任务、26 次 replay/campaign，
+iteration。正常完成约产生 14 次 native replay/任务、28 次 replay/campaign（含一次
+代表性候选 diagnostic replay），
 同时验证 Task 1 snapshot 到 Task 2 的 parent/handoff/hash 链。它用于真实流程
 验收，不替代最终 30 single-skill、6 composite、9 held-out 的正式实验。
 
@@ -687,7 +743,7 @@ cd /home/lyt/benchmark_new/My_Project
 tmux new -s capx_eval
 ```
 
-在 tmux 内执行本节的完整 CaP-X 或 ASPIRE 命令。按 `Ctrl-B` 后再按 `D` 可离开会话，使用 `tmux attach -t capx_eval` 重新接入。当前每个 trial 的最大运行时间为 1000 秒；评测过程中不要因为暂时没有终端输出就关闭进程。
+在 tmux 内执行本节的完整 CaP-X 或 ASPIRE 命令。按 `Ctrl-B` 后再按 `D` 可离开会话，使用 `tmux attach -t capx_eval` 重新接入。ASPIRE 的 native trial、Agent turn 和候选 subprocess 超时均读取当前 manifest 的 `execution.timeout_seconds`（两任务 smoke 当前为 1800 秒硬上限）；Evo/validation 的 wrapper 总预算按候选数和 seed 数累加。评测过程中不要因为暂时没有终端输出就关闭进程。
 
 另一个终端中监控资源：
 

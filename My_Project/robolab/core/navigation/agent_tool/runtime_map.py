@@ -3,8 +3,14 @@
 
 from __future__ import annotations
 
+import copy
+import fcntl
+import hashlib
+import json
+import re
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any, Iterable
 
 import numpy as np
@@ -12,12 +18,19 @@ import numpy as np
 from robolab.core.navigation.agent_tool.map_builder import (
     DEFAULT_EXCLUDE_PATTERNS,
     NavigationMapBuildConfig,
+    OBSTACLE_POLICY_VERSION,
     ObstacleRecord,
     _classify_record,
     _polygons_from_faces,
     build_navigation_grid_from_records,
+    collect_obstacle_records,
 )
 from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
+
+
+# Bump whenever the persistent record/grid serialization or dynamic overlay
+# semantics change. Existing cache files then become deterministic cold misses.
+RUNTIME_CACHE_SCHEMA_VERSION = "runtime-navigation-cache-v2"
 
 
 @dataclass(frozen=True)
@@ -36,6 +49,11 @@ class RuntimeNavigationMapConfig:
     exclude_patterns: tuple[str, ...] = DEFAULT_EXCLUDE_PATTERNS
     include_stage_prims: bool = True
     include_scene_entities: bool = True
+    # A persistent cache is opt-in so standalone diagnostic callers retain the
+    # previous behavior.  The ASPIRE runtime enables it for optimized scenes.
+    persistent_cache_dir: str | None = None
+    dynamic_object_names: tuple[str, ...] = ()
+    dynamic_object_prim_paths: tuple[str, ...] = ()
 
     def to_build_config(self, scene: str = "<runtime>") -> NavigationMapBuildConfig:
         return NavigationMapBuildConfig(
@@ -62,37 +80,266 @@ def build_runtime_navigation_map(
     config: RuntimeNavigationMapConfig | None = None,
     scene: str | None = None,
 ) -> tuple[OccupancyGrid, list[ObstacleRecord]]:
-    """Build an occupancy grid from the current simulation state for one env."""
+    """Build a map, reusing static optimized-scene geometry when available.
+
+    The disk cache deliberately excludes task objects that can move between
+    benchmark seeds.  Their current world-state bounding boxes are rasterized
+    on a copy of the cached grid after reset, so a cache hit cannot reintroduce
+    an object's pose from a previous seed.
+    """
     started = time.perf_counter()
     config = config or RuntimeNavigationMapConfig()
     build_config = config.to_build_config(scene or "<runtime>")
-    records: list[ObstacleRecord] = []
-    sources: list[str] = []
+    cache_key = _runtime_cache_key(scene, build_config, config)
+    cache_path = None
+    static_records: list[ObstacleRecord] | None = None
+    cache_status = "disabled"
+    if cache_key is not None:
+        cache_path = Path(config.persistent_cache_dir).expanduser().resolve() / f"navigation_{cache_key}.npz"
+        records_path = cache_path.with_suffix(".json")
+        lock_path = cache_path.with_suffix(".lock")
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with lock_path.open("a+") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                if cache_path.is_file() and records_path.is_file():
+                    try:
+                        base_grid = OccupancyGrid.load(cache_path)
+                        static_records = _load_records(records_path)
+                        cache_status = "hit"
+                    except (OSError, ValueError, json.JSONDecodeError, KeyError):
+                        static_records = None
+                if static_records is None:
+                    parser_name = "runtime"
+                    stage_records: list[ObstacleRecord] = []
+                    entity_records: list[ObstacleRecord] = []
+                    # Optimized task scenes are immutable during an episode.
+                    # Parsing the USD file directly avoids the expensive live
+                    # Isaac stage BBox traversal on the first Tool call.
+                    scene_path = Path(scene).expanduser() if scene else None
+                    if config.include_stage_prims and scene_path is not None and scene_path.is_file():
+                        try:
+                            stage_records, parser_name = collect_obstacle_records(
+                                scene_path, build_config
+                            )
+                            if not stage_records:
+                                raise ValueError("offline scene parser returned no records")
+                        except Exception:
+                            stage_records = _collect_live_stage_records(
+                                env, env_id, build_config
+                            )
+                            parser_name = "runtime_fallback"
+                    elif config.include_stage_prims:
+                        stage_records = _collect_live_stage_records(env, env_id, build_config)
+                    if config.include_scene_entities:
+                        entity_records = _collect_scene_entity_records(env, env_id, build_config)
+                    static_records = [
+                        record for record in stage_records + entity_records
+                        if not _is_dynamic_record(record, config)
+                    ]
+                    if not static_records:
+                        raise ValueError("No static geometry records found for navigation map.")
+                    base_grid = build_navigation_grid_from_records(
+                        static_records,
+                        build_config,
+                        metadata={
+                            "cache": "static",
+                            "cache_key": cache_key,
+                            "cache_schema_version": RUNTIME_CACHE_SCHEMA_VERSION,
+                            "static_parser": parser_name,
+                        },
+                    )
+                    # ``numpy.savez_compressed`` appends ``.npz`` when the
+                    # filename does not already have that suffix.
+                    temporary = cache_path.with_name(cache_path.name + ".tmp.npz")
+                    base_grid.save(temporary)
+                    temporary.replace(cache_path)
+                    _write_records_atomic(records_path, static_records)
+                    cache_status = "miss"
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+    else:
+        stage_records = (
+            _collect_live_stage_records(env, env_id, build_config)
+            if config.include_stage_prims else []
+        )
+        entity_records = (
+            _collect_scene_entity_records(env, env_id, build_config)
+            if config.include_scene_entities else []
+        )
+        static_records = stage_records + entity_records
+        base_grid = None
 
-    if config.include_stage_prims:
-        stage_records = _collect_live_stage_records(env, env_id, build_config)
-        records.extend(stage_records)
-        if stage_records:
+    if cache_status == "disabled":
+        records = list(static_records or [])
+        sources = []
+        if config.include_stage_prims:
             sources.append("live_usd_stage")
-
-    if config.include_scene_entities:
-        entity_records = _collect_scene_entity_records(env, env_id, build_config)
-        records.extend(entity_records)
-        if entity_records:
+        if config.include_scene_entities:
             sources.append("world_state_entities")
+        grid = build_navigation_grid_from_records(
+            records,
+            build_config,
+            metadata={
+                "scene": scene,
+                "parser": "runtime",
+                "runtime_sources": sources,
+                "runtime_env_id": int(env_id),
+                "runtime_build_time_s": time.perf_counter() - started,
+                "navigation_cache": {"status": "disabled"},
+            },
+        )
+        return grid, records
 
-    grid = build_navigation_grid_from_records(
-        records,
-        build_config,
-        metadata={
+    assert base_grid is not None
+    grid = _copy_grid(base_grid)
+    dynamic_records = []
+    if config.include_scene_entities and _has_dynamic_filter(config):
+        dynamic_records = [
+            record for record in _collect_scene_entity_records(env, env_id, build_config)
+            if _is_dynamic_record(record, config)
+        ]
+        if not dynamic_records and config.include_stage_prims:
+            # Some task adapters expose a movable prim without registering a
+            # WorldState entity.  Fall back to the live stage for that object,
+            # while still using only one source for the dynamic layer.
+            dynamic_records = [
+                record for record in _collect_live_stage_records(env, env_id, build_config)
+                if _is_dynamic_record(record, config)
+            ]
+        for record in dynamic_records:
+            if record.category == "obstacle":
+                if record.footprint_xy:
+                    for polygon in record.footprint_xy:
+                        grid.rasterize_polygon(polygon, layer="occupied")
+                else:
+                    grid.rasterize_aabb(record.lower_xy, record.upper_xy, layer="occupied")
+            elif record.category == "ignored_small":
+                grid.rasterize_aabb(record.lower_xy, record.upper_xy, layer="ignored")
+        if dynamic_records:
+            grid.inflate(build_config.inflation_radius)
+    records = list(static_records or []) + dynamic_records
+    grid.metadata.update(
+        {
             "scene": scene,
             "parser": "runtime",
-            "runtime_sources": sources,
+            "runtime_sources": ["static_navigation_cache", "world_state_dynamic"] if dynamic_records else ["static_navigation_cache"],
             "runtime_env_id": int(env_id),
             "runtime_build_time_s": time.perf_counter() - started,
-        },
+            "navigation_cache": {
+                "status": cache_status,
+                "path": str(cache_path) if cache_path is not None else None,
+                "key": cache_key,
+                "schema_version": RUNTIME_CACHE_SCHEMA_VERSION,
+                "dynamic_record_count": len(dynamic_records),
+            },
+        }
     )
     return grid, records
+
+
+def _has_dynamic_filter(config: RuntimeNavigationMapConfig) -> bool:
+    return bool(config.dynamic_object_names or config.dynamic_object_prim_paths)
+
+
+def _is_dynamic_record(record: ObstacleRecord, config: RuntimeNavigationMapConfig) -> bool:
+    names = {str(item).lower() for item in config.dynamic_object_names}
+    if record.name.lower() in names:
+        return True
+    path = record.prim_path.lower().rstrip("/")
+    return any(path.endswith(str(item).lower().rstrip("/")) for item in config.dynamic_object_prim_paths)
+
+
+def _runtime_cache_key(
+    scene: str | None,
+    build_config: NavigationMapBuildConfig,
+    config: RuntimeNavigationMapConfig,
+) -> str | None:
+    if not config.persistent_cache_dir or not scene:
+        return None
+    path = Path(scene).expanduser()
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    digest.update(path.resolve().as_posix().encode("utf-8"))
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    # Optimized USDA scenes commonly compose referenced USD assets.  Include
+    # those payloads when they are discoverable as @asset@ references so a
+    # changed dependency cannot silently reuse an old map.
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        text = ""
+    for reference in sorted(set(re.findall(r"@([^@]+)@", text))):
+        dependency = (path.parent / reference).resolve()
+        if dependency.is_file():
+            digest.update(dependency.as_posix().encode("utf-8"))
+            with dependency.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+    digest.update(OBSTACLE_POLICY_VERSION.encode("utf-8"))
+    digest.update(RUNTIME_CACHE_SCHEMA_VERSION.encode("utf-8"))
+    digest.update(json.dumps(asdict(build_config), sort_keys=True, default=str).encode("utf-8"))
+    digest.update(json.dumps({
+        "dynamic_names": sorted(config.dynamic_object_names),
+        "dynamic_paths": sorted(config.dynamic_object_prim_paths),
+    }, sort_keys=True).encode("utf-8"))
+    return digest.hexdigest()[:24]
+
+
+def _copy_grid(grid: OccupancyGrid) -> OccupancyGrid:
+    return OccupancyGrid(
+        resolution=grid.resolution,
+        origin_xy=grid.origin_xy,
+        occupied=copy.deepcopy(grid.occupied),
+        inflated=copy.deepcopy(grid.inflated),
+        ignored=copy.deepcopy(grid.ignored),
+        metadata=dict(grid.metadata),
+    )
+
+
+def _write_records_atomic(path: Path, records: Iterable[ObstacleRecord]) -> None:
+    payload = []
+    for record in records:
+        item = record_to_json(record)
+        # Preserve mesh footprints in the persistent cache.  The public
+        # diagnostics intentionally expose only the polygon count, while a
+        # cached replay must rasterize the exact same footprint as a cold map.
+        item["footprint_xy"] = [
+            [[float(x), float(y)] for x, y in polygon]
+            for polygon in record.footprint_xy
+        ]
+        payload.append(item)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _load_records(path: Path) -> list[ObstacleRecord]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise ValueError("navigation cache records must be a list")
+    records = []
+    for item in payload:
+        if not isinstance(item, dict):
+            raise ValueError("invalid navigation cache record")
+        records.append(
+            ObstacleRecord(
+                name=str(item["name"]),
+                prim_path=str(item["prim_path"]),
+                lower=tuple(float(v) for v in item["lower"]),
+                upper=tuple(float(v) for v in item["upper"]),
+                category=str(item["category"]),
+                reason=str(item.get("reason", "")),
+                footprint_xy=[
+                    [tuple(float(value) for value in point) for point in polygon]
+                    for polygon in item.get("footprint_xy", [])
+                ],
+            )
+        )
+    return records
 
 
 def runtime_config_from_step(step) -> RuntimeNavigationMapConfig:

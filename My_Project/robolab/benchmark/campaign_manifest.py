@@ -37,6 +37,18 @@ PROTOCOL_FIELDS = {
     "model",
     "max_tokens",
     "reasoning_effort",
+    # Optional per-role limits.  ``max_tokens`` remains the compatibility
+    # fallback for older manifests and transfer fixtures.
+    "agent_budgets",
+    "agent_timeouts",
+    "instruction_type",
+}
+REQUIRED_PROTOCOL_FIELDS = {
+    "fix_loop",
+    "evolutionary_search",
+    "model",
+    "max_tokens",
+    "reasoning_effort",
 }
 
 
@@ -112,7 +124,7 @@ def _validate_execution(execution: dict[str, Any]) -> None:
 
 
 def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> None:
-    missing = PROTOCOL_FIELDS - set(protocol)
+    missing = REQUIRED_PROTOCOL_FIELDS - set(protocol)
     if missing:
         raise ValueError(f"protocol is missing required fields: {sorted(missing)}")
     unknown = set(protocol) - PROTOCOL_FIELDS
@@ -140,6 +152,20 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
             f"protocol.reasoning_effort is not supported by {ASPIRE_AGENT_MODEL}"
         )
     _require_int(protocol, "max_tokens", minimum=1, section="protocol")
+    for field in ("agent_budgets", "agent_timeouts"):
+        value = protocol.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, dict):
+            raise TypeError(f"protocol.{field} must be a mapping")
+        for role, budget in value.items():
+            if not isinstance(role, str) or not role.strip():
+                raise ValueError(f"protocol.{field} keys must be non-empty role names")
+            if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+                raise ValueError(f"protocol.{field}.{role} must be an integer >= 1")
+    instruction_type = protocol.get("instruction_type", "default")
+    if not isinstance(instruction_type, str) or not instruction_type.strip():
+        raise ValueError("protocol.instruction_type must be a non-empty string")
     _require_int(
         experiment, "fix_attempts_per_seed", minimum=1, section="experiment"
     )

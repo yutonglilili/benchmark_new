@@ -22,5 +22,23 @@ protocol:
   model: gpt-5.5
   max_tokens: 20480
   reasoning_effort: medium
+  agent_budgets:
+    fix-development: 32768
+    findings-analysis: 16384
+    evosearch-analysis: 16384
+    evosearch-generation: 65536
+    evosearch-findings: 16384
+    promotion-review: 16384
+    final-report: 16384
+    zero-shot-report: 16384
+  agent_timeouts:
+    fix-development: 1800
+    findings-analysis: 1200
+    evosearch-analysis: 1200
+    evosearch-generation: 1800
+    evosearch-findings: 1200
+    promotion-review: 1200
+    final-report: 1200
+    zero-shot-report: 1200
 experiment:
   fix_attempts_per_seed: 3

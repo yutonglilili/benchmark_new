@@ -115,6 +115,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--evaluation-mode", choices=("fast", "diagnostic", "full"), default="fast",
         help="Recording profile; does not change agent observations or tool APIs.",
     )
+    video_group = parser.add_mutually_exclusive_group()
+    video_group.add_argument(
+        "--record-video", dest="record_video", action="store_true",
+        help="Persist the active camera streams for this run.",
+    )
+    video_group.add_argument(
+        "--no-record-video", dest="record_video", action="store_false",
+        help="Run without writing video files (camera observations remain available).",
+    )
+    parser.set_defaults(record_video=False)
     # Keep Isaac flags on the ASPIRE entry point so the RoboLab backend uses
     # the same launcher contract as cap-x.
     import cv2  # noqa: F401 -- Isaac camera extensions expect cv2 loaded first
@@ -191,10 +201,10 @@ def _prepare_config(
             raise FileNotFoundError(args.prompt_context_file)
         context = args.prompt_context_file.read_text(encoding="utf-8")
         cfg.env.cfg.prompt = f"{str(cfg.env.cfg.prompt or '').rstrip()}\n\n# Coordinator context\n{context}"
-    # The runtime selects the camera streams from ``evaluation_mode``.  Keep
-    # capture enabled so the active streams are recorded by ASPIRE's native
-    # trial recorder without spawning unused external cameras.
-    cfg.record_video = True
+    # The runtime selects camera observations from ``evaluation_mode``.  Video
+    # persistence is a separate explicit switch so fast scoring can retain
+    # observations without writing media artifacts.
+    cfg.record_video = bool(getattr(args, "record_video", False))
     out = Path(output_root or args.output_dir or cfg.get("output_dir") or "./outputs/aspire")
     out.mkdir(parents=True, exist_ok=True)
     generated = out / "aspire_task_config.yaml"
@@ -466,6 +476,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"[ASPIRE] Warning: unable to set RoboLab output directory: {exc}")
     profile = {
         "evaluation_mode": args.evaluation_mode,
+        "record_video": bool(getattr(args, "record_video", False)),
         "agent_observation_cameras": ["head_camera", "left_wrist_camera", "right_wrist_camera"],
         "recorded_video_cameras": [
             "head_camera",
@@ -504,6 +515,8 @@ def main(argv: list[str] | None = None) -> None:
         evaluation_mode=args.evaluation_mode,
     )
     env_cfg_type = generated[args.task_file.stem]
+    task_class = load_task_from_file(str(args.task_file))
+    object_prim_paths = getattr(task_class, "object_prim_paths", {})
     configure_lift2_runtime(
         env_cfg_type,
         device=args.device,
@@ -511,6 +524,8 @@ def main(argv: list[str] | None = None) -> None:
         renderer=args.renderer,
         rendering_mode=args.rendering_type,
         evaluation_mode=args.evaluation_mode,
+        dynamic_object_names=tuple(object_prim_paths),
+        dynamic_object_prim_paths=tuple(object_prim_paths.values()),
     )
     configure_lift2_suite(
         tool_ids,
@@ -525,7 +540,6 @@ def main(argv: list[str] | None = None) -> None:
         seed_file=(None if args.seed_file is None else str(args.seed_file.resolve())),
     )
     register_env("robolab_lift2", RoboLabLift2LowLevel)
-    task_class = load_task_from_file(str(args.task_file))
     # Keep the generated config alongside the final model-scoped artifacts,
     # matching CaP-X's task config placement.  Its internal output_dir remains
     # the pre-insertion base so ASPIRE's native runner resolves it once.
@@ -554,9 +568,9 @@ def main(argv: list[str] | None = None) -> None:
                 reasoning_effort=args.reasoning_effort,
                 debug=args.debug,
                 use_oracle_code=args.replay_code is not None,
-                # Keep capture enabled; the Lift2 runtime limits recording to
-                # the cameras selected by evaluation_mode.
-                record_video=True,
+                # Recording is explicit.  The Lift2 runtime still exposes the
+                # same cameras to the policy when recording is disabled.
+                record_video=bool(args.record_video),
             ))
         except BaseException as error:
             run_error = error

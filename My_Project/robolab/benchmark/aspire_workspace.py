@@ -17,7 +17,10 @@ from robolab.agent_tools import (
 
 
 EVIDENCE_JSON_NAMES = frozenset({
-    "agent_tool_manifest.json",
+    # The selected Tool API is already exposed as inputs/tool-spec.json and
+    # inputs/api-reference.md.  The native run's agent_tool_manifest contains
+    # the same contract plus controller paths, so publishing it would only
+    # duplicate tens of KB in every semantic-agent context.
     "attempt-manifest.json",
     "benchmark_results.json",
     "candidate-manifest.json",
@@ -94,14 +97,25 @@ def _sanitize_json(value: Any) -> Any:
     return value
 
 
-def publish_development_evidence(source: Path, destination: Path) -> int:
-    """Copy only agent-visible development evidence, sanitizing JSON paths."""
+def publish_development_evidence(
+    source: Path,
+    destination: Path,
+    *,
+    include_media: bool = True,
+) -> int:
+    """Copy agent-visible development evidence, sanitizing controller paths.
+
+    Semantic reports consume structured traces and summaries.  Callers can
+    omit media for those turns so the CLI does not waste context on binary
+    videos and debug frames; native evaluation artifacts remain untouched.
+    """
     source = source.expanduser().resolve()
     destination = destination.expanduser().resolve()
     if not source.is_dir():
         raise FileNotFoundError(source)
     if source == destination or source in destination.parents:
         raise ValueError("evidence destination must not be inside its source")
+    destination.mkdir(parents=True, exist_ok=True)
     copied = 0
     for item in sorted(candidate for candidate in source.rglob("*") if candidate.is_file()):
         relative = item.relative_to(source)
@@ -118,13 +132,16 @@ def publish_development_evidence(source: Path, destination: Path) -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             text = item.read_text(encoding="utf-8", errors="replace")
             target.write_text(text.replace(str(source), "<controller-artifact>"), encoding="utf-8")
-        elif item.suffix.lower() in EVIDENCE_MEDIA_SUFFIXES:
+        elif include_media and item.suffix.lower() in EVIDENCE_MEDIA_SUFFIXES:
             target = destination / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, target)
         else:
             continue
         copied += 1
+    # Evidence is controller-authored input.  Keep it immutable while an
+    # Agent reasons over it; only the sibling outputs/ tree is writable.
+    _make_tree_read_only(destination)
     return copied
 
 
