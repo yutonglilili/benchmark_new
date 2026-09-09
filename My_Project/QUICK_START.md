@@ -352,17 +352,20 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 
 本节是 CaP-X 和 ASPIRE 的规范启动入口。仓库内其他文档或历史记录若与本节冲突，以本节为准。不要恢复或使用已经删除的旧 campaign 环境变量、兼容 coordinator 模块或其他兼容入口。
 
-### 10.1 当前固定场景阶段的评测语义
+### 10.1 当前固定 seed 场景的评测语义
 
-当前任务直接加载固定 USD 场景，尚未实现由 reset seed 控制的任务物体位置和朝向变化。因此：
+50 个 single-skill 场景已经由唯一的 `single_skill_seed_v7` pipeline 生成固定 USD seed：每个任务有 development 16、validation 8、evaluation 24，共 48 个 seed。seed 不是运行时重新采样，而是保存在 `assets/optimized_single_skill_tasks/<Task_Name>/seeds/` 下的 USD layer 和 `manifest.json` 中。
 
-- `INSTANCE_IDS=1` 可以用于标记一个固定场景 smoke test；
-- `INSTANCE_IDS=7,42,105` 在代码上可以运行，但目前不会可靠地产生三套不同物体布局，不能报告为三个独立场景实例；
-- `TOTAL_TRIALS=N` 可以用于同一固定初始场景上的 N 次 Agent 重复运行，但不能报告为 N 个场景的泛化成功率；
-- 在场景 seed 化完成前，不得把 development、validation、evaluation 的不同整数 ID 当成真正隔离的场景分区；
-- ASPIRE Fix Loop/EvoSearch 可以检查协议执行链，但当前不能据此形成有效的 held-out 场景泛化结论。
+seed 生成与验收入口只有以下两条：
 
-当任务完成 seed 化后，只有同时满足“同一 seed 可复现、不同 seed 确实改变合法布局、CaP-X 与 ASPIRE 对同一 seed 得到相同初始状态、实际初始 pose 被保存到 artifact”时，才启用多 `INSTANCE_IDS` 正式评测。
+```bash
+scripts/build_all_single_skill_seeds.sh
+scripts/validate_all_single_skill_seeds.sh --skip-play
+```
+
+随机范围为普通物体和抽屉/门根节点 XY 各轴 `+-0.05 m`、根朝向 `+-10 deg`，导航起点 XY `+-0.10 m`、yaw `+-30 deg`；光照强度和色温也写入每个 seed。打开任务的初始门/抽屉保持在关闭成功阈值之外但不超过 3 cm/10 deg，关闭任务在有效关节范围内且不落入关闭成功阈值。需要复现某个 seed 时，直接加载对应的固定 `seed_XXXX.usda`，不要在 reset 中再次随机化。
+
+验证器检查 USD 组成、hash、分区数量、范围、桌面支撑、随机实体碰撞、关节初态和物理稳定性。当前场景只包含 Lift2 mount marker，不包含完整控制器，因此它证明的是场景层面的可加载性和 Play 稳定性，不等同于机器人已经完成任务。
 
 ### 10.2 服务和 Python 环境
 
@@ -435,28 +438,20 @@ bash scripts/run_evaluation.sh
 
 `ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径。`ENSEMBLE_MODE=multi` 进入其原生三模型分支，并需要提供该分支要求的其他模型参数。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。代码生成、多轮、视觉/图像/视频反馈、ensemble、trial、trace、视频和 summary 路径仍然保留。
 
-### 10.4.1 使用指定 benchmark seed 做单次评测
+### 10.4.1 使用指定 benchmark seed 做场景回放
 
-沿用同一个 `scripts/run_evaluation.sh` 启动入口时，通过环境变量选择一个离线 seed。指定 seed 后只允许运行一次 trial：
+评测端需要把任务入口切换为对应的固定 seed USD；seed pipeline 本身不使用旧的 `SEED_FILE=configs/benchmark/seeds/*.json` 协议。查看或回放 seed：
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
 
-ARCHITECTURE=capx \
-TASK_FILE=robolab/tasks/open_airfryer.py \
-SEED_FILE=configs/benchmark/seeds/scene_1_opne_airfryer.json \
-SEED_ID=6 \
-TOTAL_TRIALS=1 \
-GPT_MODEL=gpt-5.4 \
-GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
-SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
-ENSEMBLE_MODE=single \
-EVALUATION_MODE=fast \
-OUTPUT_DIR=outputs/capx_airfryer_seed6 \
-bash scripts/run_evaluation.sh
+scripts/view_seed_in_isaacsim.py \
+  --task Task_23 \
+  --partition validation \
+  --seed-id 17
 ```
 
-`SEED_FILE` 与 `SEED_ID` 必须同时设置；seed replay 当前只接入 CaP-X 单环境单次评测，不改变 agent 或 tool 配置。
+脚本会加载 `assets/optimized_single_skill_tasks/Task_23_open_airfryerA/seeds/validation/seed_0017.usda`。正式评测器应复用同一文件路径；不要把 seed ID 当作运行时随机种子。
 
 ### 10.5 ASPIRE native 单场景完整 Agent smoke
 
@@ -521,14 +516,14 @@ bash scripts/run_evaluation.sh
 
 ### 10.7 场景 seed 化后的正式对比命令
 
-本小节只在 10.1 的 seed 化验收条件全部满足后启用。两种 Agent 必须传入相同的有序实例 ID、任务、模型、服务配置和评测模式。
+本小节在 seed 静态和 Play 验收通过后启用。两种 Agent 必须传入相同的固定 seed 文件有序列表、任务、模型、服务配置和评测模式。
 
 CaP-X：
 
 ```bash
 ARCHITECTURE=capx \
 TASK_FILE=robolab/tasks/apple_plate.py \
-INSTANCE_IDS=7,42,105 \
+INSTANCE_IDS=1,17,25 \
 GPT_MODEL=gpt-5.4 \
 GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
 SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
@@ -544,7 +539,7 @@ ASPIRE native：
 ARCHITECTURE=aspire \
 ASPIRE_PROTOCOL=aspire_native \
 TASK_FILE=robolab/tasks/apple_plate.py \
-INSTANCE_IDS=7,42,105 \
+INSTANCE_IDS=1,17,25 \
 GPT_MODEL=gpt-5.4 \
 GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
 SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
@@ -575,7 +570,7 @@ cd /home/lyt/benchmark_new/My_Project
   campaigns/aspire_lift2_3tasks.yaml
 ```
 
-当前 `campaigns/aspire_lift2_3tasks.yaml` 是结构示例，不是正式完整实验清单。完整 Fix Loop 要求选中任务具有互不重叠且非空的 `development` 和 `evaluation` 分区；在场景 seed 化前，这些分区只能用于检查协议流程，不能视为有效 held-out 场景。
+当前 `campaigns/aspire_lift2_3tasks.yaml` 是结构示例，不是正式完整实验清单。完整 Fix Loop 要求选中任务使用上述 manifest 中互不重叠且非空的 `development` 和 `evaluation` 固定 seed 分区。
 
 在项目根目录启动支持子 Agent 的 coding-agent，让主 Agent 作为 Coordinator。当前机器可使用：
 
@@ -600,7 +595,7 @@ policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
 
 EvoSearch 开始前必须已有冻结的 Fix Loop candidate，并为每个选中任务提供互不重叠且非空的 `development`、`validation`、`evaluation` 分区。通过同样的 coding-agent Coordinator 启动，并要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。不得把 `evaluate_candidates.py` 或 `run_frozen_program.py` 的一次调用描述为完整 EvoSearch。
 
-在场景 seed 化和分区验收完成前，只允许做 EvoSearch 协议链检查，不报告正式 validation/held-out 泛化结果。
+正式报告应记录使用的固定 seed manifest、分区和 seed 文件 hash，不报告未经过 pipeline 验证的运行时随机场景。
 
 ### 10.10 运行管理、输出和解释
 

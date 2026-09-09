@@ -151,7 +151,7 @@ def _block_invalid_mass(prim, UsdPhysics, stats: Counter[str], warnings: list[st
             warnings.append(f"blocked invalid {label} on {prim.GetPath()}: {value}")
 
 
-def _fix_dynamic_colliders(stage, dynamic_roots, UsdGeom, UsdPhysics, stats, warnings):
+def _fix_dynamic_colliders(stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhysics, stats, warnings):
     for prim in stage.TraverseAll():
         path = str(prim.GetPath())
         if not prim.IsValid() or not prim.IsActive() or not prim.IsA(UsdGeom.Mesh):
@@ -163,7 +163,12 @@ def _fix_dynamic_colliders(stage, dynamic_roots, UsdGeom, UsdPhysics, stats, war
             continue
         mesh_collision = UsdPhysics.MeshCollisionAPI(prim)
         approximation = mesh_collision.GetApproximationAttr().Get() if mesh_collision else None
-        if approximation not in VALID_DYNAMIC_APPROXIMATIONS:
+        is_free_object = not any(_under(path, root) for root in movable_bodies)
+        if is_free_object and approximation != "convexHull":
+            mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(prim)
+            mesh_collision.CreateApproximationAttr().Set("convexHull")
+            stats["free_object_collision_hulls_authored"] += 1
+        elif approximation not in VALID_DYNAMIC_APPROXIMATIONS:
             mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(prim)
             mesh_collision.CreateApproximationAttr().Set("convexHull")
             stats["dynamic_collision_approximations_fixed"] += 1
@@ -171,6 +176,47 @@ def _fix_dynamic_colliders(stage, dynamic_roots, UsdGeom, UsdPhysics, stats, war
                 f"changed unsupported dynamic Mesh approximation on {path}: "
                 f"{approximation!r} -> 'convexHull'"
             )
+
+
+def _is_structural_mesh(path: str, prim, UsdGeom) -> bool:
+    """Return True for room shell geometry, excluding task assets.
+
+    The benchmark scenes mix room construction meshes and named ``model_*``
+    payloads.  Only the former should receive automatically repaired static
+    collision; applying collision to every mesh would make visual/task assets
+    interfere with grasping.
+    """
+    lower = path.lower()
+    if any(token in lower for token in ("/model_", "/e_", "/p_", "/looks/", "/materials/")):
+        return False
+    name = str(prim.GetName()).lower()
+    structural = ("wall", "floor", "ground", "ceiling", "window_wall", "frame", "room")
+    return any(token in lower or token in name for token in structural)
+
+
+def _ensure_structural_colliders(stage, UsdGeom, UsdPhysics, stats, warnings):
+    """Ensure static room walls/floors have enabled mesh collision APIs."""
+    for prim in stage.TraverseAll():
+        if not prim.IsValid() or not prim.IsActive() or not prim.IsA(UsdGeom.Mesh):
+            continue
+        path = str(prim.GetPath())
+        if not _is_structural_mesh(path, prim, UsdGeom):
+            continue
+        collision = UsdPhysics.CollisionAPI(prim)
+        if not collision:
+            collision = UsdPhysics.CollisionAPI.Apply(prim)
+            stats["structural_collision_apis_added"] += 1
+        if collision.GetCollisionEnabledAttr().Get() is not True:
+            collision.CreateCollisionEnabledAttr().Set(True)
+            stats["structural_collisions_enabled"] += 1
+        mesh_collision = UsdPhysics.MeshCollisionAPI(prim)
+        if not mesh_collision:
+            mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(prim)
+        # Static triangle meshes preserve openings and thin walls; unlike an
+        # aggregate AABB they do not fill cabinet/room interiors.
+        if mesh_collision.GetApproximationAttr().Get() in (None, ""):
+            mesh_collision.CreateApproximationAttr().Set("none")
+        stats["structural_meshes_checked"] += 1
 
 
 def _remove_non_target_articulation_api(prim, PhysxSchema, UsdPhysics, stats):
@@ -357,6 +403,38 @@ def _author_initial_joint_states(
     return authored_states
 
 
+def _flatten_free_dynamic_bodies(stage, dynamic_roots, movable_bodies, Gf, Sdf, UsdGeom, UsdPhysics, stats):
+    """Bake world poses onto free bodies so PhysX never writes through a transformed parent."""
+    cache = UsdGeom.XformCache()
+    for prim in stage.TraverseAll():
+        path = str(prim.GetPath())
+        if not UsdPhysics.RigidBodyAPI(prim):
+            continue
+        if not any(_under(path, root) for root in dynamic_roots):
+            continue
+        if any(_under(path, root) for root in movable_bodies):
+            continue
+        transform = Gf.Transform(cache.GetLocalToWorldTransform(prim))
+        rotation = transform.GetRotation().GetQuat().GetNormalized()
+        imaginary = rotation.GetImaginary()
+        prim.CreateAttribute("xformOp:translate", Sdf.ValueTypeNames.Double3, custom=False).Set(
+            Gf.Vec3d(transform.GetTranslation())
+        )
+        prim.CreateAttribute("xformOp:orient", Sdf.ValueTypeNames.Quatf, custom=False).Set(
+            Gf.Quatf(
+                float(rotation.GetReal()),
+                Gf.Vec3f(float(imaginary[0]), float(imaginary[1]), float(imaginary[2])),
+            )
+        )
+        prim.CreateAttribute("xformOp:scale", Sdf.ValueTypeNames.Float3, custom=False).Set(
+            Gf.Vec3f(transform.GetScale())
+        )
+        prim.CreateAttribute("xformOpOrder", Sdf.ValueTypeNames.TokenArray, custom=False).Set(
+            ["!resetXformStack!", "xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        )
+        stats["free_dynamic_body_world_xforms_baked"] += 1
+
+
 def _rewrite_assets(stage, rewrites, task_dir, Sdf, stats, warnings):
     for prim in stage.TraverseAll():
         if not prim.IsValid() or not prim.IsActive():
@@ -446,7 +524,18 @@ def _author_optimization(
             _remove_non_target_articulation_api(prim, PhysxSchema, UsdPhysics, stats)
 
     _fix_dynamic_colliders(
-        stage, dynamic_roots, UsdGeom, UsdPhysics, stats, warnings
+        stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhysics, stats, warnings
+    )
+    _ensure_structural_colliders(stage, UsdGeom, UsdPhysics, stats, warnings)
+    _flatten_free_dynamic_bodies(
+        stage,
+        dynamic_roots,
+        movable_bodies,
+        Gf,
+        Sdf,
+        UsdGeom,
+        UsdPhysics,
+        stats,
     )
     joint_states = _author_initial_joint_states(
         stage,
