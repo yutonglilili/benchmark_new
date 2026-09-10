@@ -379,6 +379,25 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 - 其他尚未同时具备 task、优化 scene、success predicate 和 seed manifest
   的任务仍按固定场景处理，不能报告 held-out 泛化结果。
 
+资产分支同时提供了 single-skill 固定 seed pipeline。该 pipeline 为每个任务生成
+development 16、validation 8、evaluation 24，共 48 个固定 USD seed，保存在
+`assets/optimized_single_skill_tasks/<Task_Name>/seeds/`，并由同目录的
+`manifest.json` 描述。seed 不是运行时重新采样；需要复现时直接加载对应的
+`seed_XXXX.usda`，不要在 reset 中再次随机化。
+
+生成和验收入口为：
+
+```bash
+scripts/build_all_single_skill_seeds.sh
+scripts/validate_all_single_skill_seeds.sh --skip-play
+```
+
+随机范围包括普通物体和抽屉/门根节点 XY 各轴 `+-0.05 m`、根朝向 `+-10 deg`、
+导航起点 XY `+-0.10 m` 和 yaw `+-30 deg`，光照强度和色温也写入每个 seed。
+验证器会检查 USD 组成、hash、分区数量、随机范围、桌面支撑、随机实体碰撞、
+关节初态和物理稳定性。当前这些场景只包含 Lift2 mount marker，不包含完整控制器，
+因此验证结果表示场景可加载且 Play 稳定，不等同于机器人已经完成任务。
+
 ### 10.2 服务和 Python 环境
 
 正式宿主机评测固定使用：
