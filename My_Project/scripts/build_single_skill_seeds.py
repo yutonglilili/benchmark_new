@@ -361,6 +361,36 @@ def _sample_container(rng: random.Random, cfg: dict[str, Any]) -> tuple[float, f
     )
 
 
+def _sample_container_lateral(
+    rng: random.Random, cfg: dict[str, Any], base_pose: dict[str, Any], Gf
+) -> tuple[float, float, float, float, float]:
+    """Sample a container while disabling its local front/back translation.
+
+    Container assets use local X as left/right and local Y as front/back.  The
+    seed protocol stores translations in world XY, so rotate the sampled local
+    lateral offset by the asset's authored yaw before returning it.  Rotation
+    and all joint randomization remain unchanged.
+    """
+    limit = float(cfg["xy_jitter_m"])
+    yaw_limit = float(cfg["yaw_jitter_deg"])
+    lateral = rng.uniform(-limit, limit)
+    yaw = rng.uniform(-yaw_limit, yaw_limit)
+    yaw_base = 0.0
+    yaw_jitter = yaw
+    q = base_pose["quaternion_wxyz"]
+    # authored yaw for the usual upright Z-axis assets
+    authored_yaw = math.atan2(2.0 * (q[0] * q[3] + q[1] * q[2]),
+                              1.0 - 2.0 * (q[2] * q[2] + q[3] * q[3]))
+    local_left_right = lateral
+    return (
+        math.cos(authored_yaw) * local_left_right,
+        math.sin(authored_yaw) * local_left_right,
+        yaw,
+        yaw_base,
+        yaw_jitter,
+    )
+
+
 def _expanded_task(catalog: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
     profiles = []
     for name in task.get("articulated_profiles", []):
@@ -393,6 +423,13 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
     paths = list(dict.fromkeys(containers + articulated + objects))
     base = {path: _world_pose(stage, path, Gf, Usd, UsdGeom) for path in paths}
     linked = group == "correlated_pick_place"
+    lateral_only = bool(randomization.get("container_lateral_only", False))
+    lateral_only_paths = set(randomization.get("container_lateral_only_paths", []))
+
+    def sample_container(path, base_pose):
+        if lateral_only or path in lateral_only_paths:
+            return _sample_container_lateral(rng, randomization["articulated_asset"], base_pose, Gf)
+        return _sample_container(rng, randomization["articulated_asset"])
 
     for _ in range(500):
         states: dict[str, dict[str, Any]] = {}
@@ -401,7 +438,7 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
             if len(targets) != 1:
                 raise ValueError(f"{task['task_id']} correlated task requires one target root, got {targets}")
             pivot_path = targets[0]
-            sampler = _sample_container if pivot_path in (articulated + containers) else _sample_object
+            sampler = (lambda r, c: sample_container(pivot_path, base[pivot_path])) if pivot_path in (articulated + containers) else _sample_object
             sample_cfg = randomization["articulated_asset"] if pivot_path in (articulated + containers) else randomization["ordinary_object"]
             dx, dy, yaw, yaw_base, yaw_jitter = sampler(rng, sample_cfg)
             pivot = base[pivot_path]["position"]
@@ -425,11 +462,11 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
                                          "randomization_class": "container" if pivot_path in (articulated + containers) else "object"})
         else:
             for path in containers:
-                dx, dy, yaw, yaw_base, yaw_jitter = _sample_container(rng, randomization["articulated_asset"])
+                dx, dy, yaw, yaw_base, yaw_jitter = sample_container(path, base[path])
                 states[path] = _transform_state(base[path], base[path]["position"], dx, dy, yaw, Gf)
                 states[path].update({"yaw_base_deg": yaw_base, "yaw_jitter_deg": yaw_jitter, "randomization_class": "container"})
             for path in articulated:
-                dx, dy, yaw, yaw_base, yaw_jitter = _sample_container(rng, randomization["articulated_asset"])
+                dx, dy, yaw, yaw_base, yaw_jitter = sample_container(path, base[path])
                 states[path] = _transform_state(base[path], base[path]["position"], dx, dy, yaw, Gf)
                 states[path].update({"yaw_base_deg": yaw_base, "yaw_jitter_deg": yaw_jitter, "randomization_class": "container"})
             for path in objects:
