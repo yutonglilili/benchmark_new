@@ -142,6 +142,28 @@ def _install_policy(
     python_env = Path(sys.executable).resolve().parent.parent
     if python_env.is_dir():
         roots.append((python_env, _LANDLOCK_ACCESS_FS_EXECUTE | _LANDLOCK_ACCESS_FS_READ_FILE | _LANDLOCK_ACCESS_FS_READ_DIR))
+    # A virtualenv launcher may be a symlink into another interpreter
+    # installation.  On re-exec Python reads the launcher's pyvenv.cfg before
+    # importing the module, so allow that metadata directory read-only as
+    # well.  Do not grant the surrounding project root unless it is itself the
+    # interpreter environment.
+    lexical_executable = Path(sys.executable).expanduser()
+    if not lexical_executable.is_absolute():
+        lexical_executable = Path.cwd() / lexical_executable
+    lexical_env = lexical_executable.absolute().parent.parent
+    if (
+        lexical_env != python_env
+        and (lexical_env / "pyvenv.cfg").is_file()
+        and lexical_env.is_dir()
+    ):
+        roots.append(
+            (
+                lexical_env,
+                _LANDLOCK_ACCESS_FS_EXECUTE
+                | _LANDLOCK_ACCESS_FS_READ_FILE
+                | _LANDLOCK_ACCESS_FS_READ_DIR,
+            )
+        )
 
     opened: list[int] = []
     try:

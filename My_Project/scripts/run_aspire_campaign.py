@@ -6,7 +6,7 @@ owns only the original ASPIRE development/search phase and writes findings;
 native Lift2 evaluators own validation and held-out replay.
 """
 from __future__ import annotations
-import argparse, ast, fcntl, hashlib, importlib.util, json, os, shutil, signal, subprocess, sys, time, uuid
+import argparse, ast, atexit, copy, fcntl, hashlib, importlib.util, json, os, shutil, signal, subprocess, sys, time, uuid
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +34,9 @@ from robolab.services import (
     load_service_specs,
     probe_service_health,
     service_health_url,
+)
+from robolab.benchmark.simulation_executor import (
+    QueuedSimulationExecutor,
 )
 from robolab.benchmark.openai_workspace_agent import (
     WORKSPACE_TOOLS,
@@ -72,6 +75,22 @@ SEMANTIC_AGENT_ROLES = frozenset({
     "final-report",
     "zero-shot-report",
 })
+
+
+def _lexical_path(value: str | Path) -> Path:
+    """Return an absolute path without resolving symlink components."""
+    path = Path(value).expanduser()
+    return (path if path.is_absolute() else Path.cwd() / path).absolute()
+
+
+def _contains_symlink(path: str | Path) -> bool:
+    current = _lexical_path(path)
+    while True:
+        if current.is_symlink():
+            return True
+        if current.parent == current:
+            return False
+        current = current.parent
 
 
 def _responses_credentials(environment: dict[str, str]) -> bool:
@@ -566,6 +585,61 @@ def run_native(
     (log.parent / "terminal_status.json").unlink(missing_ok=True)
 
 
+def run_simulation_native(
+    command: list[str],
+    log: Path,
+    env: dict[str, str],
+    *,
+    timeout_seconds: int | None = None,
+) -> None:
+    """Run an Isaac evaluation locally or through the durable single-consumer queue."""
+    queue_path = env.get("ASPIRE_SIM_QUEUE")
+    if not queue_path:
+        run_native(command, log, env, timeout_seconds=timeout_seconds)
+        return
+    if timeout_seconds is None:
+        raise ValueError("queued simulation requires a timeout")
+    root = Path(env.get("ASPIRE_CAMPAIGN_ROOT", log.parents[1])).resolve()
+    executor = QueuedSimulationExecutor(
+        Path(queue_path),
+        campaign_root=root,
+        project_root=PROJECT_ROOT,
+        poll_interval_seconds=float(env.get("ASPIRE_SIM_POLL_SECONDS", "0.25")),
+        lease_seconds=float(env.get("ASPIRE_SIM_LEASE_SECONDS", "300")),
+        campaign_id=env.get("ASPIRE_CAMPAIGN_ID", "default"),
+        queue_namespace=env.get("ASPIRE_QUEUE_NAMESPACE"),
+        wave_id=env.get("ASPIRE_WAVE_ID", "default"),
+        controller_id=env.get("ASPIRE_CONTROLLER_ID", "default"),
+        worker_pool_id=env.get("ASPIRE_WORKER_POOL_ID", "default"),
+        worker_health_path=(
+            Path(env["ASPIRE_SIM_WORKER_HEALTH"])
+            if env.get("ASPIRE_SIM_WORKER_HEALTH")
+            else None
+        ),
+        max_queue_depth=(
+            int(env["ASPIRE_SIM_MAX_QUEUE_DEPTH"])
+            if env.get("ASPIRE_SIM_MAX_QUEUE_DEPTH")
+            else None
+        ),
+        submit_timeout_seconds=float(
+            env.get("ASPIRE_SIM_SUBMIT_TIMEOUT_SECONDS", "300")
+        ),
+    )
+    executor.execute(
+        command,
+        log,
+        timeout_seconds=int(timeout_seconds),
+        max_attempts=int(env.get("ASPIRE_MAX_TRIAL_ATTEMPTS", "1")),
+        task_id=env.get("ASPIRE_TASK_ID"),
+        phase=env.get("ASPIRE_SIM_PHASE"),
+        scene_usd=(
+            _lexical_path(env["ASPIRE_SCENE_USD"])
+            if env.get("ASPIRE_SCENE_USD")
+            else None
+        ),
+    )
+
+
 def run_native_with_retries(
     command: list[str],
     log: Path,
@@ -574,6 +648,7 @@ def run_native_with_retries(
     timeout_seconds: int,
     retries: int,
     journal: Path | None = None,
+    simulation: bool = False,
 ) -> None:
     """Retry an idempotent controller-owned native phase.
 
@@ -630,7 +705,8 @@ def run_native_with_retries(
         if journal is not None:
             write_json(journal, journal_payload)
         try:
-            run_native(command, log, env, timeout_seconds=timeout_seconds)
+            runner = run_simulation_native if simulation else run_native
+            runner(command, log, env, timeout_seconds=timeout_seconds)
         except Exception as exc:
             record.update({
                 "status": "infrastructure_failed",
@@ -662,6 +738,54 @@ def env_for(args: argparse.Namespace, manifest: CampaignManifest, root: Path) ->
     e["CUDA_VISIBLE_DEVICES"]=",".join(str(item) for item in manifest.execution["gpu_ids"])
     e["ASPIRE_TRIAL_TIMEOUT_SECONDS"]=str(manifest.execution["timeout_seconds"])
     e["ASPIRE_MAX_TRIAL_ATTEMPTS"]=str(manifest.execution["retries"]+1)
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if scheduler.get("backend") == "sqlite":
+        queue_path = scheduler.get("queue_path")
+        if not isinstance(queue_path, str) or not queue_path:
+            raise ValueError("sqlite scheduler has no normalized queue_path")
+        queue = _lexical_path(queue_path)
+        if _contains_symlink(queue):
+            raise ValueError("scheduler.queue_path must not contain symlinks")
+        queue_resolved = queue.resolve(strict=False)
+        try:
+            queue_resolved.relative_to(PROJECT_ROOT.resolve())
+        except ValueError as exc:
+            raise ValueError(
+                "scheduler.queue_path must be inside the project root"
+            ) from exc
+        e["ASPIRE_SIM_QUEUE"] = str(queue)
+        e["ASPIRE_SIM_POLL_SECONDS"] = str(scheduler.get("poll_interval_seconds", 0.25))
+        e["ASPIRE_SIM_LEASE_SECONDS"] = str(scheduler.get("lease_seconds", 300))
+        if scheduler.get("max_queue_depth") is not None:
+            e["ASPIRE_SIM_MAX_QUEUE_DEPTH"] = str(scheduler["max_queue_depth"])
+        e["ASPIRE_SIM_SUBMIT_TIMEOUT_SECONDS"] = str(
+            scheduler.get("submit_timeout_seconds", 300)
+        )
+        # Namespace IDs are part of queue provenance.  Explicit manifest
+        # values are stable across resume; otherwise derive them from the
+        # immutable source manifest and campaign root.
+        identity = hashlib.sha256(
+            f"{manifest.path}\0{root.resolve()}".encode("utf-8")
+        ).hexdigest()[:24]
+        campaign_id = str(scheduler.get("campaign_id") or f"campaign-{identity}")
+        queue_namespace = str(scheduler.get("queue_namespace") or campaign_id)
+        e["ASPIRE_CAMPAIGN_ID"] = campaign_id
+        e["ASPIRE_QUEUE_NAMESPACE"] = queue_namespace
+        e["ASPIRE_WAVE_ID"] = str(scheduler.get("wave_id") or "default")
+        e["ASPIRE_CONTROLLER_ID"] = str(
+            scheduler.get("controller_id") or f"controller-{identity}"
+        )
+        e["ASPIRE_WORKER_POOL_ID"] = str(
+            scheduler.get("worker_pool_id") or f"pool-{identity}"
+        )
+        health_root = Path(
+            e.get("ASPIRE_PARALLEL_PARENT_ROOT", str(root))
+            if e.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1"
+            else str(root)
+        )
+        e["ASPIRE_SIM_WORKER_HEALTH"] = str(
+            health_root / "simulation-worker-health.json"
+        )
     return e
 
 
@@ -678,6 +802,31 @@ def _write_native_terminal_status(
             "recorded_at": now(),
         },
     )
+
+
+def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
+    """Return the immutable portion of a preflight report for resume checks.
+
+    Authentication is deliberately runtime state.  A campaign may be resumed
+    after a ChatGPT account switch (or after Codex refreshes its OAuth cache),
+    so account-specific paths, providers and auth-source fields must not make
+    an otherwise identical manifest unrecoverable.  The selected backend and
+    all source/service/task contracts remain part of this projection and still
+    have to match exactly.
+    """
+    contract = copy.deepcopy(report)
+    backend = contract.get("agent_backend")
+    if isinstance(backend, dict):
+        model_probe = backend.get("model_probe")
+        if isinstance(model_probe, dict):
+            model_probe.pop("auth_source", None)
+        semantic_cli = backend.get("semantic_agent_cli")
+        if isinstance(semantic_cli, dict):
+            # This nested configuration is composed of CODEX_HOME/auth-cache
+            # details and therefore changes when the authenticated account or
+            # provider cache changes.  The stable backend marker above is kept.
+            semantic_cli.pop("configuration", None)
+    return contract
 
 def build_preflight_report(
     args: argparse.Namespace, manifest: CampaignManifest
@@ -1359,7 +1508,7 @@ def run_development_replay(
         }
         write_json(attempt/"attempt-manifest.json", record)
         try:
-            run_native(
+            run_simulation_native(
                 command, attempt/"runner.log", env,
                 timeout_seconds=manifest.execution["timeout_seconds"],
             )
@@ -2038,7 +2187,7 @@ def _run_evosearch_diagnostic_replay(
         "--headless",
     ]
     try:
-        run_native(
+        run_simulation_native(
             command,
             attempt / "runner.log",
             env,
@@ -2124,6 +2273,7 @@ def _evaluate_evo_iteration(
             timeout_seconds=timeout,
             retries=int(manifest.execution.get("retries", 0)),
             journal=iteration_dir/"evaluation-attempt.json",
+            simulation=True,
         )
     payload = json.loads(summary.read_text(encoding="utf-8"))
     if payload.get("protocol") != expected_protocol:
@@ -3046,6 +3196,7 @@ def make_validation(args, manifest, task, root, td, env):
             timeout_seconds=timeout,
             retries=int(manifest.execution.get("retries", 0)),
             journal=v/"validation-attempt.json",
+            simulation=True,
         )
     return idir, expected
 
@@ -3772,7 +3923,12 @@ def run_evaluation(
             # recording the three public observation streams: head and wrists.
             cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode","fast","--record-video","--headless"]
             try:
-                run_native(cmd,attempt/"runner.log",env,timeout_seconds=manifest.execution["timeout_seconds"])
+                run_simulation_native(
+                    cmd,
+                    attempt/"runner.log",
+                    env,
+                    timeout_seconds=manifest.execution["timeout_seconds"],
+                )
                 outcome=_read_attempt_outcome(attempt,sid)
                 attempt_record.update({"status":"complete","outcome":outcome,"finished_at":now()})
                 write_json(attempt/"attempt-manifest.json",attempt_record)
@@ -4544,6 +4700,79 @@ def _block(entry: dict[str, Any], reason: str) -> None:
     })
 
 
+def _start_simulation_worker(
+    manifest: CampaignManifest, root: Path, env: dict[str, str]
+) -> subprocess.Popen[str] | None:
+    """Start exactly one queue consumer for this campaign process."""
+    if env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
+        return None
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if scheduler.get("backend") != "sqlite":
+        return None
+    queue_path = _lexical_path(str(scheduler["queue_path"]))
+    log_path = root / "simulation-worker.log"
+    health_path = root / "simulation-worker-health.json"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        sys.executable,
+        str(PROJECT_ROOT / "scripts/isaac_sim_worker.py"),
+        "--queue",
+        str(queue_path),
+        "--allowed-root",
+        str(PROJECT_ROOT),
+        "--allowed-root",
+        str(root.resolve()),
+        "--lease-seconds",
+        str(scheduler.get("lease_seconds", 300)),
+        "--poll-seconds",
+        str(scheduler.get("poll_interval_seconds", 0.25)),
+        "--parent-pid",
+        str(os.getpid()),
+        "--campaign-id",
+        str(env.get("ASPIRE_CAMPAIGN_ID", "default")),
+        "--queue-namespace",
+        str(env.get("ASPIRE_QUEUE_NAMESPACE", env.get("ASPIRE_CAMPAIGN_ID", "default"))),
+        "--wave-id",
+        str(env.get("ASPIRE_WAVE_ID", "default")),
+        "--controller-id",
+        str(env.get("ASPIRE_CONTROLLER_ID", "default")),
+        "--worker-pool-id",
+        str(env.get("ASPIRE_WORKER_POOL_ID", "default")),
+        "--health-file",
+        str(health_path),
+    ]
+    stream = log_path.open("a", encoding="utf-8", buffering=1)
+    stream.write(f"[{now()}] launch simulation worker: {command}\n")
+    process = subprocess.Popen(
+        command,
+        cwd=PROJECT_ROOT,
+        env={**env, "PYTHONUNBUFFERED": "1"},
+        stdout=stream,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    )
+
+    def stop() -> None:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                return
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+        stream.close()
+
+    atexit.register(stop)
+    return process
+
+
 def _run_development_phases(
     args: argparse.Namespace,
     manifest: CampaignManifest,
@@ -4570,6 +4799,20 @@ def _run_development_phases(
 def main()->int:
     ap=argparse.ArgumentParser(); ap.add_argument("manifest",type=Path); ap.add_argument("--campaign-root",type=Path); ap.add_argument("--service-config",type=Path,default=Path("configs/agent_tools/services_remote_models.yaml")); ap.add_argument("--model"); ap.add_argument("--resume",action="store_true"); ap.add_argument("--preflight-only",action="store_true"); args=ap.parse_args()
     manifest=load_campaign_manifest(args.manifest)
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if int(scheduler.get("agent_workers", 1)) > 1 and len(manifest.tasks) > 1:
+        from scripts.run_aspire_parallel_campaign import main as parallel_main
+
+        forwarded = [str(args.manifest), "--service-config", str(args.service_config)]
+        if args.campaign_root is not None:
+            forwarded.extend(["--campaign-root", str(args.campaign_root)])
+        if args.model is not None:
+            forwarded.extend(["--model", args.model])
+        if args.resume:
+            forwarded.append("--resume")
+        if args.preflight_only:
+            forwarded.append("--preflight-only")
+        return parallel_main(forwarded)
     if args.model is not None and args.model != manifest.protocol["model"]:
         raise SystemExit("--model must match the model pinned by the manifest")
     model=args.model or manifest.protocol["model"]
@@ -4588,11 +4831,27 @@ def main()->int:
     except BlockingIOError: raise SystemExit(f"campaign controller is already running: {root}")
     preflight_path=root/"preflight-report.json"
     if preflight_path.is_file():
-        if json.loads(preflight_path.read_text(encoding="utf-8"))!=preflight:
+        previous_preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+        if _preflight_resume_contract(previous_preflight) != _preflight_resume_contract(preflight):
             raise SystemExit("resume preflight contract differs from preflight-report.json")
+        # Keep the report truthful when a resume intentionally uses a new
+        # authenticated ChatGPT account or refreshed Codex cache.  The
+        # immutable contract was checked above; only runtime auth metadata is
+        # allowed to change here.
+        if previous_preflight != preflight:
+            write_json(preflight_path, preflight)
     else:
         write_json(preflight_path,preflight)
     subprocess.run([sys.executable,str(PROJECT_ROOT/"scripts/prepare_aspire_campaign.py"),str(manifest.path),str(root),"--service-config",str(args.service_config),"--model",model,"--resume"],check=True)
+    campaign_env = env_for(args, manifest, root)
+    simulation_worker = _start_simulation_worker(manifest, root, campaign_env)
+    if simulation_worker is not None:
+        time.sleep(0.2)
+        if simulation_worker.poll() is not None:
+            raise RuntimeError(
+                "simulation worker exited during startup; see "
+                f"{root / 'simulation-worker.log'}"
+            )
     state_path=root/"controller-state.json"
     if args.resume and not state_path.is_file(): raise SystemExit("cannot resume campaign without controller-state.json")
     state=json.loads(state_path.read_text()) if args.resume else {"schema_version":1,"status":"running","tasks":{}}
@@ -4636,6 +4895,10 @@ def main()->int:
                 entry["status"]="complete"; write_json(state_path,state)
             continue
         env=env_for(args,manifest,root)
+        env["ASPIRE_TASK_ID"] = task.task_id
+        env["ASPIRE_SIM_PHASE"] = "campaign"
+        if task.scene_usd is not None:
+            env["ASPIRE_SCENE_USD"] = str(task.scene_usd)
         invocation_issues = agent_invocation_gate(
             td,
             int(manifest.protocol.get("max_tokens", 20480)),

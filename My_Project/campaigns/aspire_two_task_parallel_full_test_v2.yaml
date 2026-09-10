@@ -1,0 +1,76 @@
+schema_version: 1
+suite: lift2
+
+# Clean reduced-size validation of the production ASPIRE EvoSearch protocol.
+# The protocol, population size, iteration budget, and phase order remain the
+# production values; only the task set and instance IDs are intentionally
+# reduced.  This v2 manifest uses a fresh queue/root so it cannot resume or
+# consume records from the earlier timeout-propagation validation run.
+tasks:
+  - task_id: apple_plate
+    task_file: robolab/tasks/apple_plate.py
+    scene_usd: assets/optimized_tasks/scene_1_apple_plate/scene.usda
+    seed_file: configs/benchmark/seeds/scene_1_apple_plate.json
+    instances:
+      development: [1]
+      validation: [2]
+      evaluation: [3]
+  - task_id: open_airfryer
+    task_file: robolab/tasks/open_airfryer.py
+    scene_usd: assets/optimized_tasks/scene_1_opne_airfryer/scene.usda
+    seed_file: configs/benchmark/seeds/scene_1_opne_airfryer.json
+    instances:
+      development: [1]
+      validation: [2]
+      evaluation: [3]
+
+execution:
+  gpu_ids: [0]
+  isaac_processes: 1
+  envs_per_process: 1
+  max_parallel_jobs: 2
+  timeout_seconds: 1800
+  retries: 0
+
+scheduler:
+  backend: sqlite
+  agent_workers: 2
+  queue_path: outputs/queues/aspire-two-task-parallel-full-test-v2.db
+  poll_interval_seconds: 0.25
+  lease_seconds: 300
+  skill_sharing: isolated
+  strategy: fifo
+
+protocol:
+  fix_loop: true
+  evolutionary_search: true
+  model: gpt-5.5
+  max_tokens: 20480
+  reasoning_effort: medium
+  agent_budgets:
+    fix-development: 32768
+    findings-analysis: 16384
+    evosearch-analysis: 16384
+    evosearch-generation: 65536
+    evosearch-findings: 16384
+    promotion-review: 16384
+    final-report: 16384
+    zero-shot-report: 16384
+  agent_timeouts:
+    fix-development: 1800
+    findings-analysis: 1200
+    evosearch-analysis: 1200
+    evosearch-generation: 1800
+    evosearch-findings: 1200
+    promotion-review: 1200
+    final-report: 1200
+    zero-shot-report: 1200
+
+experiment:
+  # Keep the production Fix-loop retry budget; the reduction is in instances,
+  # not in the semantics of a seed evaluation.
+  fix_attempts_per_seed: 3
+  candidates: 8
+  max_iterations: 5
+  smoke_run: false
+  success_threshold: 1.0

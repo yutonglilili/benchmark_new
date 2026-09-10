@@ -8,7 +8,9 @@ artifact gates never need task-specific or seed-range constants.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
+import re
 from typing import Any
 
 import yaml
@@ -50,6 +52,33 @@ REQUIRED_PROTOCOL_FIELDS = {
     "max_tokens",
     "reasoning_effort",
 }
+SCHEDULER_FIELDS = {
+    "backend",
+    "agent_workers",
+    "queue_path",
+    "poll_interval_seconds",
+    "lease_seconds",
+    "skill_sharing",
+    # Optional stable namespace/ownership labels.  When omitted, controllers
+    # derive deterministic values from the manifest and campaign root.
+    "campaign_id",
+    "queue_namespace",
+    "wave_id",
+    "controller_id",
+    "worker_pool_id",
+    "strategy",
+    "category_order",
+    "max_queue_depth",
+    "submit_timeout_seconds",
+}
+DEFAULT_SCHEDULER = {
+    "backend": "local",
+    "agent_workers": 1,
+    "poll_interval_seconds": 0.25,
+    "lease_seconds": 300,
+    "skill_sharing": "sequential",
+    "queue_path": None,
+}
 
 
 @dataclass(frozen=True)
@@ -59,6 +88,7 @@ class CampaignTask:
     scene_usd: Path | None
     seed_file: Path | None
     instances: dict[str, tuple[int, ...]]
+    category: str | None = None
 
     @property
     def development(self) -> tuple[int, ...]:
@@ -82,6 +112,7 @@ class CampaignManifest:
     execution: dict[str, Any]
     protocol: dict[str, Any]
     experiment: dict[str, Any]
+    scheduler: dict[str, Any]
     initial_skill_snapshot: SkillSnapshotReference | None = None
 
 
@@ -90,6 +121,21 @@ def _require_mapping(payload: dict[str, Any], key: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise TypeError(f"campaign manifest {key} must be a mapping")
     return dict(value)
+
+
+def _absolute_lexical(value: str | Path) -> Path:
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else Path.cwd() / path
+
+
+def _contains_symlink(path: str | Path) -> bool:
+    current = _absolute_lexical(path)
+    while True:
+        if current.is_symlink():
+            return True
+        if current.parent == current:
+            return False
+        current = current.parent
 
 
 def _require_int(
@@ -101,7 +147,9 @@ def _require_int(
     return value
 
 
-def _validate_execution(execution: dict[str, Any]) -> None:
+def _validate_execution(
+    execution: dict[str, Any], *, agent_workers: int = 1
+) -> None:
     missing = EXECUTION_FIELDS - set(execution)
     if missing:
         raise ValueError(f"execution is missing required fields: {sorted(missing)}")
@@ -118,9 +166,175 @@ def _validate_execution(execution: dict[str, Any]) -> None:
     _require_int(execution, "retries", minimum=0, section="execution")
     if len(gpu_ids) != 1:
         raise ValueError("current Lift2 controller requires exactly one execution GPU")
-    for key in ("isaac_processes", "envs_per_process", "max_parallel_jobs"):
+    for key in ("isaac_processes", "envs_per_process"):
         if execution[key] != 1:
             raise ValueError(f"current Lift2 controller requires execution.{key}: 1")
+    if execution["max_parallel_jobs"] < agent_workers:
+        raise ValueError(
+            "execution.max_parallel_jobs must be >= scheduler.agent_workers"
+        )
+
+
+def _validate_scheduler(
+    raw_scheduler: Any,
+) -> dict[str, Any]:
+    """Normalize scheduler settings and enforce isolation-sensitive defaults.
+
+    Scheduler state is intentionally returned as a new dictionary for every
+    manifest load.  This prevents one task/controller from mutating another
+    task's scheduling policy through a shared default object.
+    """
+
+    if raw_scheduler is None:
+        return dict(DEFAULT_SCHEDULER)
+    if not isinstance(raw_scheduler, dict):
+        raise TypeError("campaign manifest scheduler must be a mapping")
+    unknown = set(raw_scheduler) - SCHEDULER_FIELDS
+    if unknown:
+        raise ValueError(f"scheduler has unsupported fields: {sorted(unknown)}")
+
+    scheduler = dict(DEFAULT_SCHEDULER)
+
+    backend = raw_scheduler.get("backend", scheduler["backend"])
+    if backend not in {"local", "sqlite"}:
+        raise ValueError("scheduler.backend must be 'local' or 'sqlite'")
+    scheduler["backend"] = backend
+
+    agent_workers = raw_scheduler.get("agent_workers", scheduler["agent_workers"])
+    if (
+        isinstance(agent_workers, bool)
+        or not isinstance(agent_workers, int)
+        or agent_workers < 1
+    ):
+        raise ValueError("scheduler.agent_workers must be an integer >= 1")
+    scheduler["agent_workers"] = agent_workers
+
+    poll_interval = raw_scheduler.get(
+        "poll_interval_seconds", scheduler["poll_interval_seconds"]
+    )
+    if (
+        isinstance(poll_interval, bool)
+        or not isinstance(poll_interval, (int, float))
+        or not math.isfinite(float(poll_interval))
+        or poll_interval <= 0
+    ):
+        raise ValueError("scheduler.poll_interval_seconds must be a positive number")
+    scheduler["poll_interval_seconds"] = float(poll_interval)
+
+    lease_seconds = raw_scheduler.get("lease_seconds", scheduler["lease_seconds"])
+    if (
+        isinstance(lease_seconds, bool)
+        or not isinstance(lease_seconds, int)
+        or lease_seconds < 1
+    ):
+        raise ValueError("scheduler.lease_seconds must be an integer >= 1")
+    scheduler["lease_seconds"] = lease_seconds
+
+    skill_sharing = raw_scheduler.get(
+        "skill_sharing", scheduler["skill_sharing"]
+    )
+    if skill_sharing not in {"sequential", "isolated"}:
+        raise ValueError(
+            "scheduler.skill_sharing must be 'sequential' or 'isolated'"
+        )
+    scheduler["skill_sharing"] = skill_sharing
+
+    for field in (
+        "campaign_id",
+        "queue_namespace",
+        "wave_id",
+        "controller_id",
+        "worker_pool_id",
+    ):
+        if field not in raw_scheduler or raw_scheduler[field] is None:
+            continue
+        value = raw_scheduler[field]
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", value
+        ):
+            raise ValueError(
+                f"scheduler.{field} must be a short non-empty identifier"
+            )
+        scheduler[field] = value
+
+    if "strategy" in raw_scheduler:
+        strategy = raw_scheduler["strategy"]
+        if strategy not in {"fifo", "one_per_category"}:
+            raise ValueError(
+                "scheduler.strategy must be 'fifo' or 'one_per_category'"
+            )
+        scheduler["strategy"] = strategy
+    if "category_order" in raw_scheduler:
+        order = raw_scheduler["category_order"]
+        if (
+            not isinstance(order, list)
+            or not order
+            or any(
+                not isinstance(item, str)
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", item)
+                for item in order
+            )
+            or len(order) != len(set(order))
+        ):
+            raise ValueError(
+                "scheduler.category_order must be a unique list of identifiers"
+            )
+        scheduler["category_order"] = list(order)
+    if "max_queue_depth" in raw_scheduler:
+        depth = raw_scheduler["max_queue_depth"]
+        if isinstance(depth, bool) or not isinstance(depth, int) or depth < 1:
+            raise ValueError("scheduler.max_queue_depth must be an integer >= 1")
+        scheduler["max_queue_depth"] = depth
+    if "submit_timeout_seconds" in raw_scheduler:
+        timeout = raw_scheduler["submit_timeout_seconds"]
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not math.isfinite(float(timeout))
+            or timeout <= 0
+        ):
+            raise ValueError(
+                "scheduler.submit_timeout_seconds must be a positive number"
+            )
+        scheduler["submit_timeout_seconds"] = float(timeout)
+
+    queue_path = raw_scheduler.get("queue_path")
+    if queue_path is not None:
+        if not isinstance(queue_path, str) or not queue_path.strip():
+            raise ValueError("scheduler.queue_path must be a non-empty string")
+        if "\x00" in queue_path:
+            raise ValueError("scheduler.queue_path must not contain NUL bytes")
+        candidate = _absolute_lexical(
+            queue_path if Path(queue_path).is_absolute() else PROJECT_ROOT / queue_path
+        )
+        if _contains_symlink(candidate):
+            raise ValueError("scheduler.queue_path must not contain symlinks")
+        resolved = candidate.resolve()
+        try:
+            resolved.relative_to(PROJECT_ROOT)
+        except ValueError as exc:
+            raise ValueError(
+                "scheduler.queue_path must be inside the project root"
+            ) from exc
+        if resolved.exists() and not resolved.is_file():
+            raise ValueError(f"scheduler.queue_path must identify a file: {resolved}")
+        scheduler["queue_path"] = str(resolved)
+    elif backend == "sqlite":
+        raise ValueError(
+            "scheduler.queue_path is required when scheduler.backend is 'sqlite'"
+        )
+    else:
+        scheduler["queue_path"] = None
+
+    if backend == "local" and scheduler["queue_path"] is not None:
+        raise ValueError(
+            "scheduler.queue_path is only supported when scheduler.backend is 'sqlite'"
+        )
+    if (backend == "sqlite" or agent_workers > 1) and skill_sharing != "isolated":
+        raise ValueError(
+            "scheduler.skill_sharing must be 'isolated' for queued or parallel agents"
+        )
+    return scheduler
 
 
 def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> None:
@@ -193,7 +407,10 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
 def load_campaign_manifest(path: str | Path) -> CampaignManifest:
     """Load and validate a manifest without starting services or Isaac."""
 
-    manifest_path = Path(path).expanduser().resolve()
+    raw_manifest_path = _absolute_lexical(path)
+    if _contains_symlink(raw_manifest_path):
+        raise ValueError("campaign manifest path must not contain symlinks")
+    manifest_path = raw_manifest_path.resolve()
     payload = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
         raise ValueError("campaign manifest requires schema_version: 1")
@@ -209,7 +426,18 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
     if raw_experiment is not None and not isinstance(raw_experiment, dict):
         raise TypeError("campaign manifest experiment must be a mapping")
     experiment = dict(raw_experiment or {})
-    _validate_execution(execution)
+    scheduler = _validate_scheduler(
+        payload.get("scheduler"),
+    )
+    _validate_execution(execution, agent_workers=scheduler["agent_workers"])
+    # Check execution capacity first so an undersized manifest reports the
+    # actionable capacity error even when it also omitted the parallel queue
+    # backend.  This ordering preserves compatibility with existing manifests
+    # while still enforcing the backend contract for valid capacities.
+    if scheduler["agent_workers"] > 1 and scheduler["backend"] != "sqlite":
+        raise ValueError(
+            "scheduler.backend must be 'sqlite' when scheduler.agent_workers > 1"
+        )
     _validate_protocol(protocol, experiment)
 
     initial_skill_snapshot = None
@@ -225,7 +453,12 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
         if not isinstance(raw, dict):
             raise TypeError("each campaign task must be a mapping")
         task_id = str(raw.get("task_id", "")).strip()
-        if not task_id or task_id in seen_task_ids:
+        if (
+            not task_id
+            or task_id in {".", ".."}
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", task_id)
+            or task_id in seen_task_ids
+        ):
             raise ValueError(f"invalid or duplicate task_id: {task_id!r}")
         seen_task_ids.add(task_id)
 
@@ -233,8 +466,12 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
             value = raw.get(key)
             if value is None:
                 return None
-            candidate = Path(str(value))
-            resolved = (candidate if candidate.is_absolute() else root / candidate).resolve()
+            candidate = _absolute_lexical(
+                str(value) if Path(str(value)).is_absolute() else root / str(value)
+            )
+            if _contains_symlink(candidate):
+                raise ValueError(f"{key} for {task_id!r} must not contain symlinks")
+            resolved = candidate.resolve()
             if not resolved.is_file():
                 raise FileNotFoundError(f"{key} for {task_id!r}: {resolved}")
             return resolved
@@ -268,6 +505,12 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
             raise ValueError(f"task {task_id!r} partitions must be disjoint")
         if not all_ids:
             raise ValueError(f"task {task_id!r} has no instances")
+        category = raw.get("category")
+        if category is not None and (
+            not isinstance(category, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", category)
+        ):
+            raise ValueError(f"category for {task_id!r} must be a short identifier")
         tasks.append(
             CampaignTask(
                 task_id=task_id,
@@ -275,6 +518,7 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
                 scene_usd=resolve_optional("scene_usd"),
                 seed_file=resolve_optional("seed_file"),
                 instances=instances,
+                category=category,
             )
         )
     return CampaignManifest(
@@ -285,6 +529,7 @@ def load_campaign_manifest(path: str | Path) -> CampaignManifest:
         execution=execution,
         protocol=protocol,
         experiment=experiment,
+        scheduler=scheduler,
         initial_skill_snapshot=initial_skill_snapshot,
     )
 
@@ -297,6 +542,7 @@ def campaign_manifest_to_dict(manifest: CampaignManifest) -> dict[str, Any]:
         "tasks": [
             {
                 "task_id": task.task_id,
+                "category": task.category,
                 "task_file": str(task.task_file),
                 "scene_usd": str(task.scene_usd) if task.scene_usd else None,
                 "seed_file": str(task.seed_file) if task.seed_file else None,
@@ -310,6 +556,7 @@ def campaign_manifest_to_dict(manifest: CampaignManifest) -> dict[str, Any]:
         "execution": manifest.execution,
         "protocol": manifest.protocol,
         "experiment": manifest.experiment,
+        "scheduler": dict(manifest.scheduler),
         "initial_skill_snapshot": (
             skill_snapshot_reference_to_dict(manifest.initial_skill_snapshot)
             if manifest.initial_skill_snapshot is not None
