@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import contextlib
+import builtins
 import io
 import sys
 import traceback
@@ -19,6 +20,41 @@ from aspire.sim.cap.envs.base import BaseEnv, ObsType, get_env
 from aspire.sim.cap.envs.configs.instantiate import instantiate as cfg_instantiate
 from aspire.sim.cap.envs.configs.loader import DictLoader
 from aspire.sim.cap.integrations.base_api import ApiBase, get_api
+
+
+_POLICY_BLOCKED_IMPORTS = frozenset({
+    "os", "sys", "subprocess", "socket", "pathlib", "shutil", "glob",
+    "tempfile", "ctypes", "importlib", "pickle", "marshal", "shelve",
+    "requests", "urllib", "http", "ftplib", "telnetlib",
+})
+_POLICY_BLOCKED_BUILTINS = frozenset({
+    "open", "input", "eval", "exec", "compile", "breakpoint", "help",
+    "globals", "locals", "vars",
+})
+
+
+def _policy_import(
+    name: str,
+    globals: dict[str, Any] | None = None,
+    locals: dict[str, Any] | None = None,
+    fromlist: tuple[str, ...] = (),
+    level: int = 0,
+) -> Any:
+    """Allow numerical/vision libraries while denying filesystem/network escape paths."""
+    root = name.partition(".")[0]
+    if level != 0 or root in _POLICY_BLOCKED_IMPORTS:
+        raise ImportError(f"policy import is blocked: {name}")
+    return builtins.__import__(name, globals, locals, fromlist, level)
+
+
+def _policy_builtins() -> dict[str, Any]:
+    allowed = {
+        name: value
+        for name, value in vars(builtins).items()
+        if name not in _POLICY_BLOCKED_BUILTINS
+    }
+    allowed["__import__"] = _policy_import
+    return allowed
 
 
 class Tee(io.TextIOBase):
@@ -77,6 +113,7 @@ class SimpleExecutor:
     def run(self, code: str, *, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
         g: dict[str, Any] = {
             "__name__": "__main__",
+            "__builtins__": _policy_builtins(),
             "env": self._env,
             "APIS": self._apis,
             "INPUTS": inputs or {},
@@ -199,6 +236,7 @@ class CodeExecutionEnvBase(Env):
         """
         g: dict[str, Any] = {
             "__name__": "__main__",
+            "__builtins__": _policy_builtins(),
             # Populated per-step/reset; keep reference stable across execs
             "INPUTS": {},
             # Users can set and reuse RESULT across steps if desired

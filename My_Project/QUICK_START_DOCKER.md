@@ -1,6 +1,6 @@
 # Docker 单机部署与评测 Quick Start
 
-本机使用 rootful Docker 运行 Isaac Sim 5.0.0；只有 Isaac Sim/Isaac Lab 在容器内，GPT、Molmo、Contact-GraspNet 在宿主机 Conda 服务中，通过 host network 互访。不会修改系统 Docker 配置、驱动或其他用户环境。
+本机使用 rootful Docker 运行 Isaac Sim 5.0.0；只有 Isaac Sim/Isaac Lab 在容器内，GPT 在评测宿主机运行，SAM3、Molmo、Contact-GraspNet 在远端模型服务器的 `lyt_remote_models` Conda 环境中运行。评测容器通过 host network 访问这些外部服务。
 
 ## 首次部署（只需一次）
 
@@ -11,28 +11,46 @@ docker context use default
 docker image inspect lyt/isaacsim-project:5.0.0 >/dev/null || bash scripts/build_isaacsim_rootful_image.sh
 ```
 
-镜像构建脚本会安装 Isaac Lab、CuRobo、SAM3、Contact-GraspNet 及运行依赖（包括 `triton`、`httpcore`）。模型文件放在 `/data/lyt`，无需复制进镜像。
+镜像构建脚本会安装 Isaac Lab、CuRobo 及 Tool client 运行依赖（包括 `triton`、`httpcore`）。SAM3、Molmo 和 Contact-GraspNet 的模型文件保留在远端模型服务器，无需复制进 Isaac 镜像。
 
 ## 每次评测前启动宿主机服务
 
-确认根目录 `.env` 已写入 GPT 配置。分别在三个终端保持服务运行（若端口已有健康服务，不要重复启动）。推荐 GPU 分配：GPU2=Molmo，GPU1=Contact-GraspNet，GPU3=Isaac Sim。
+先在远端模型服务器执行一次：
 
-终端 A：`conda activate lyt_isaac50 && bash scripts/start_gpt_proxy.sh`
-
-终端 B：
 ```bash
+cd /home/lyt/benchmark_new/My_Project
+bash scripts/setup_remote_environment.sh lyt_remote_models
 conda activate lyt_remote_models
-CUDA_VISIBLE_DEVICES=2 python -m vllm.entrypoints.openai.api_server --model allenai/Molmo2-8B --host 127.0.0.1 --port 8123 --dtype bfloat16 --gpu-memory-utilization 0.70 --max-model-len 4096 --max-num-batched-tokens 4096 --trust-remote-code
+export HF_HOME=/data/lyt/huggingface
+bash scripts/download_models.sh --role remote
 ```
 
-终端 C：`conda activate lyt_remote_models && CONTACT_CUDA_VISIBLE_DEVICES=1 bash scripts/start_contact_graspnet.sh`
+然后在远端服务器分别保持三个终端运行（若端口已有健康服务，不要重复启动）。本机四卡示例分配：GPU0=Molmo，GPU1=Contact-GraspNet，GPU3=SAM3；评测在另一台主机运行。
+
+远端终端 A：
+```bash
+conda activate lyt_remote_models
+MOLMO_CUDA_VISIBLE_DEVICES=0 bash scripts/start_molmo.sh
+```
+
+远端终端 B：`conda activate lyt_remote_models && CONTACT_CUDA_VISIBLE_DEVICES=1 bash scripts/start_contact_graspnet.sh`
+
+远端终端 C：
+
+```bash
+conda activate lyt_remote_models
+HF_HOME=/data/lyt/huggingface SAM3_CUDA_VISIBLE_DEVICES=3 bash scripts/start_remote_sam3.sh
+```
+
+评测主机终端 A：`conda activate lyt_isaac50 && bash scripts/start_gpt_proxy.sh`
 
 ## 健康检查
 
 ```bash
 curl -fsS http://127.0.0.1:8110/health
-curl -fsS http://127.0.0.1:8115/health
-curl -fsS http://127.0.0.1:8123/v1/models
+curl -fsS "${SAM3_BASE_URL}/health"
+curl -fsS "${CONTACT_GRASPNET_BASE_URL}/health"
+curl -fsS "${MOLMO_BASE_URL}/models"
 nvidia-smi
 ```
 

@@ -6,8 +6,8 @@ description: Run complete ASPIRE Evolutionary Search, validation selection, and 
 # Lift2 Fix Loop Plus Evolutionary Search
 
 Read `../CLAUDE.md`, `../api-reference.md`, this directory's
-`INSTRUCTIONS.md`, `clean-task-slate.md`, `main-agent-prompt.md`, and
-every companion module listed by `skills/README.md`.
+`INSTRUCTIONS.md`, `clean-task-slate.md`, `subagent-prompt.md`, and every
+companion module listed by `skills/README.md`.
 
 Run order:
 
@@ -22,6 +22,7 @@ Run order:
 8. Select one winner on validation instances without adaptation.
 9. Evaluate the frozen winner on held-out instances.
 
-Do not replace these decisions with a project Python coordinator. The Lift2
-scripts execute frozen candidates, aggregate results, hash snapshots, and apply
-the predeclared deterministic winner rule only.
+The Python Controller owns the fixed sequence, replay execution, aggregation,
+hashing, and deterministic winner rule. It must not replace the Actor's task
+analysis, candidate generation, trace diagnosis, evolution, or findings, nor
+the promotion reviewer's semantic judgment.

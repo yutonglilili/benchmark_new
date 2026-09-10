@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
+import os
 import json
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -24,7 +25,15 @@ from robolab.services.clients import ContactGraspNetClient, MolmoClient, Sam3Cli
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SERVICE_CONFIG = PROJECT_ROOT / "configs/agent_tools/services.yaml"
+# Keep the default aligned with the coordinator/launcher.  A caller can still
+# pass an explicit service_config for local development, while campaign
+# processes inherit ASPIRE_SERVICE_CONFIG from the selected manifest/.env.
+DEFAULT_SERVICE_CONFIG = Path(
+    os.environ.get(
+        "ASPIRE_SERVICE_CONFIG",
+        str(PROJECT_ROOT / "configs/agent_tools/services_remote_models.yaml"),
+    )
+)
 CUROBO_CONFIG_FILES = (
     PROJECT_ROOT / "assets/robots/ARX-lift2/curobo/robot.yaml",
     PROJECT_ROOT / "assets/robots/ARX-lift2/urdf/lift2.urdf",

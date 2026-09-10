@@ -49,6 +49,8 @@
       "low_score": "five None values"
     },
     "sample_grasp_pose": {
+      "signature": "sample_grasp_pose(object_name)",
+      "example": "pregrasps, grasps = sample_grasp_pose('apple')",
       "quaternion": "xyzw",
       "returns": "aligned pregrasp and grasp candidate lists; the caller selects one shared index",
       "low_score": "(None, None)",

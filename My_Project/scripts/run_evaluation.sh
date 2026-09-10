@@ -23,7 +23,7 @@ COMMAND=(
     --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
     --model "${GPT_MODEL:-gpt-5.4}"
-    --server-url "${GPT_SERVER_URL:-http://127.0.0.1:8110/chat/completions}"
+    --server-url "${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
 )
 
 if [[ -n "${GPT_SERVER_API_KEY:-}" ]]; then
@@ -38,6 +38,17 @@ case "${ARCHITECTURE:-capx}" in
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --headless
         )
+        if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then
+            if [[ -z "${SEED_FILE:-}" || -z "${SEED_ID:-}" ]]; then
+                echo "SEED_FILE and SEED_ID must be set together" >&2
+                exit 2
+            fi
+            COMMAND+=(--seed-file "${SEED_FILE}" --seed-id "${SEED_ID}")
+            if [[ -n "${TOTAL_TRIALS:-}" && "${TOTAL_TRIALS}" != "1" ]]; then
+                echo "Seed replay supports one trial only; set TOTAL_TRIALS=1" >&2
+                exit 2
+            fi
+        fi
         [[ -n "${OUTPUT_DIR:-}" ]] && COMMAND+=(--output-dir "${OUTPUT_DIR}")
         if [[ -n "${INSTANCE_IDS:-}" ]]; then
             IFS=',' read -r -a CAPX_INSTANCE_ARGS <<< "${INSTANCE_IDS}"
@@ -48,12 +59,17 @@ case "${ARCHITECTURE:-capx}" in
         fi
         ;;
     aspire)
+        if [[ -n "${SEED_ID:-}" ]]; then
+            echo "ARCHITECTURE=aspire accepts an ordered INSTANCE_IDS list; SEED_ID is only valid for capx" >&2
+            exit 2
+        fi
         COMMAND+=(
             --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --protocol "${ASPIRE_PROTOCOL:-aspire_native}"
             --headless
         )
+        [[ -n "${SEED_FILE:-}" ]] && COMMAND+=(--seed-file "${SEED_FILE}")
         # With no explicit OUTPUT_DIR, ASPIRE creates the cap-x-style
         # outputs/aspire_<task>/run_<timestamp>/<model>/ directory.  Preserve
         # an explicitly supplied path exactly as requested by the caller.
@@ -68,6 +84,10 @@ case "${ARCHITECTURE:-capx}" in
         fi
         ;;
     pi0)
+        if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then
+            echo "SEED_FILE/SEED_ID replay is currently supported by ARCHITECTURE=capx only" >&2
+            exit 2
+        fi
         # Pi0 has a different inference protocol; map the common trial/output
         # settings to its native flags and do not pass LLM-only options.
         COMMAND=(

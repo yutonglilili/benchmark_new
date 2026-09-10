@@ -29,7 +29,7 @@ fixed seeds, task names, camera assumptions, or robot APIs from those suites.
 ## Non-Negotiable Boundary
 
 ```text
-ASPIRE Coordinator/Actor runbook
+Python Campaign Controller -> phase-specific ASPIRE Actor/reviewer
   -> native aspire.sim.cap.envs.launch/runner/trial
   -> Lift2CodeEnv and RoboLabLift2LowLevel
   -> Lift2ToolPoolApi
@@ -42,8 +42,10 @@ ASPIRE Coordinator/Actor runbook
   not part of the Lift2 execution namespace.
 - Franka, R1Pro, LIBERO, Robosuite, and BEHAVIOR APIs are forbidden.
 - The project bootstrap may adapt reset, observation, camera, artifact, and
-  tool transport behavior. It must not implement ASPIRE protocol decisions.
-- Fix Loop and EvoSearch orchestration exists only in this vendored runbook.
+  tool transport behavior. It must not implement ASPIRE reasoning decisions.
+- `scripts/run_aspire_campaign.py` owns deterministic campaign scheduling,
+  replay, gates, freeze, and resume. Phase-specific agents retain policy,
+  trace-analysis, candidate-evolution, findings, and promotion reasoning.
 
 ## Manifest
 
@@ -76,8 +78,8 @@ mapping in `instance_map.json`.
 
 ## Preflight And Approval
 
-Before setup changes, services, agent/actor dispatch, replay, or evaluation,
-report and wait for explicit approval:
+Before any operational action, report the complete campaign preflight and wait
+for one explicit campaign approval:
 
 - vendored ASPIRE baseline commit and current Lift2 additive-delta status;
 - host, GPU mapping, Isaac/RoboLab environment, EULA state, and service health;
@@ -87,6 +89,25 @@ report and wait for explicit approval:
 - credentials/gated weights availability without printing secrets.
 
 Never silently choose an experiment, model, partition, budget, or task subset.
+Once that approval is received, continue through the manifest-fixed campaign
+without routine approval prompts between initialization, Actors, trials,
+promotion, freeze, validation, and held-out evaluation. Pause only for a real
+invariant violation, missing external dependency, unrecoverable infrastructure
+failure, or an explicit user stop.
+
+Services marked `external` in the selected service config (including remote
+SAM3, Molmo, or ContactGraspNet deployments) must be reachable before replay.
+Only services marked `managed` are started and health-checked by the native
+`Lift2ToolSession`/`ServiceSupervisor`; never infer mode from a port. Do not
+start services during Coordinator preflight. An unavailable managed endpoint
+is recorded as `pending-native-start`, while an unavailable external endpoint
+stops the campaign before Isaac launch.
+
+Use SHA-256 (`sha256sum`) for all campaign/provenance hashes; do not report
+MD5 as the contract hash. Record the configured model name exactly (this
+campaign uses `gpt-5.4`) rather than inventing a dated revision. Service health
+URLs are formed from each service's `base_url` and `health_path` in the
+selected service config.
 
 For every approved task and partition, run the shared Tool contract preflight
 before dispatching an Actor:
@@ -112,7 +133,7 @@ the actual runtime manifest before exposing functions. Preserve
 | Experiment | Entrypoint |
 | --- | --- |
 | Native baseline | [run-baseline.md](run-baseline.md) |
-| Coordinator/Actor Fix Loop | [fix-loop/INSTRUCTIONS.md](fix-loop/INSTRUCTIONS.md) |
+| Controller/Actor Fix Loop | [fix-loop/INSTRUCTIONS.md](fix-loop/INSTRUCTIONS.md) |
 | Evolutionary Search | [evosearch/INSTRUCTIONS.md](evosearch/INSTRUCTIONS.md) |
 | Zero-shot transfer | [zeroshot-transfer/INSTRUCTIONS.md](zeroshot-transfer/INSTRUCTIONS.md) |
 | Inference-time scaling | [inference-time-scaling/INSTRUCTIONS.md](inference-time-scaling/INSTRUCTIONS.md) |

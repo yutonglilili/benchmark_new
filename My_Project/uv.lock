@@ -3103,7 +3103,7 @@ requires-dist = [
     { name = "nvidia-curobo", extras = ["cu12-torch"], editable = "third_party/curobo" },
     { name = "omegaconf", marker = "extra == 'evaluation'", specifier = ">=2.3" },
     { name = "open3d" },
-    { name = "openai", marker = "extra == 'evaluation'", specifier = ">=1.0" },
+    { name = "openai", marker = "extra == 'evaluation'", specifier = ">=2.28.0" },
     { name = "opencv-python" },
     { name = "pandas" },
     { name = "pillow" },

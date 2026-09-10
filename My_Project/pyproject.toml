@@ -47,7 +47,7 @@ isaac51 = [
 test = ["pytest"]
 evaluation = [
     "omegaconf>=2.3",
-    "openai>=1.0",
+    "openai>=2.28.0",
     "msgpack-numpy",
     "cloudpickle",
     "rich>=13.7",

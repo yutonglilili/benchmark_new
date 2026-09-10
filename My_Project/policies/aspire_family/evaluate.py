@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -24,6 +25,8 @@ ASPIRE_ROOT = PROJECT_ROOT / "policies" / "ASPIRE"
 for p in (PROJECT_ROOT, ASPIRE_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+
+from robolab.benchmark.aspire_protocol import ASPIRE_PROTOCOL_CHOICES
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -45,8 +48,23 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default="google/gemini-3.1-pro-preview")
     parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
     parser.add_argument("--api-key", default=None)
-    parser.add_argument("--service-config", type=Path,
-                        default=PROJECT_ROOT / "configs/agent_tools/services.yaml")
+    # The coordinator exports ASPIRE_SERVICE_CONFIG after resolving the
+    # campaign's .env.  Honour that value so an omitted CLI flag cannot
+    # silently fall back to the legacy localhost/managed configuration.
+    parser.add_argument(
+        "--service-config",
+        type=Path,
+        default=Path(
+            os.environ.get(
+                "ASPIRE_SERVICE_CONFIG",
+                str(PROJECT_ROOT / "configs/agent_tools/services_remote_models.yaml"),
+            )
+        ),
+    )
+    parser.add_argument(
+        "--seed-file", type=Path, default=None,
+        help="Project benchmark seed manifest used by the Lift2 reset hook.",
+    )
     parser.add_argument("--total-trials", type=int, default=None)
     parser.add_argument(
         "--instance-ids",
@@ -61,13 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", default=None)
     parser.add_argument(
         "--protocol",
-        choices=(
-            "aspire_native",
-            "aspire_fix_loop",
-            "aspire_evosearch_development",
-            "aspire_evosearch_validation",
-            "aspire_evosearch_heldout",
-        ),
+        choices=ASPIRE_PROTOCOL_CHOICES,
         default="aspire_native",
         help="Architecture protocol label used to isolate structured results.",
     )
@@ -103,6 +115,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--evaluation-mode", choices=("fast", "diagnostic", "full"), default="fast",
         help="Recording profile; does not change agent observations or tool APIs.",
     )
+    video_group = parser.add_mutually_exclusive_group()
+    video_group.add_argument(
+        "--record-video", dest="record_video", action="store_true",
+        help="Persist the active camera streams for this run.",
+    )
+    video_group.add_argument(
+        "--no-record-video", dest="record_video", action="store_false",
+        help="Run without writing video files (camera observations remain available).",
+    )
+    parser.set_defaults(record_video=False)
     # Keep Isaac flags on the ASPIRE entry point so the RoboLab backend uses
     # the same launcher contract as cap-x.
     import cv2  # noqa: F401 -- Isaac camera extensions expect cv2 loaded first
@@ -179,10 +201,10 @@ def _prepare_config(
             raise FileNotFoundError(args.prompt_context_file)
         context = args.prompt_context_file.read_text(encoding="utf-8")
         cfg.env.cfg.prompt = f"{str(cfg.env.cfg.prompt or '').rstrip()}\n\n# Coordinator context\n{context}"
-    # The runtime selects the camera streams from ``evaluation_mode``.  Keep
-    # capture enabled so the active streams are recorded by ASPIRE's native
-    # trial recorder without spawning unused external cameras.
-    cfg.record_video = True
+    # The runtime selects camera observations from ``evaluation_mode``.  Video
+    # persistence is a separate explicit switch so fast scoring can retain
+    # observations without writing media artifacts.
+    cfg.record_video = bool(getattr(args, "record_video", False))
     out = Path(output_root or args.output_dir or cfg.get("output_dir") or "./outputs/aspire")
     out.mkdir(parents=True, exist_ok=True)
     generated = out / "aspire_task_config.yaml"
@@ -285,6 +307,20 @@ def _write_benchmark_results(
         run_output_dir,
         instance_map=instance_map,
     )
+    replay_code = getattr(args, "replay_code", None)
+    if replay_code is not None:
+        runtime_code = run_output_dir / "oracle_code.py"
+        replay_code = Path(replay_code).expanduser().resolve()
+        if not runtime_code.is_file() or runtime_code.read_bytes() != replay_code.read_bytes():
+            raise RuntimeError(
+                "native oracle_code.py does not match the requested replay policy"
+            )
+        for trial in trials:
+            artifact_dir = Path(str(trial["artifact_dir"]))
+            executed_code = artifact_dir / "executed_code.py"
+            shutil.copy2(runtime_code, executed_code)
+            trial["code_path"] = str(executed_code)
+            trial["executed_code_sha256"] = file_sha256(executed_code)
     found_trials = {int(item["trial"]) for item in trials}
     for trial, instance_id in sorted(instance_map.items()):
         if trial not in found_trials:
@@ -440,6 +476,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"[ASPIRE] Warning: unable to set RoboLab output directory: {exc}")
     profile = {
         "evaluation_mode": args.evaluation_mode,
+        "record_video": bool(getattr(args, "record_video", False)),
         "agent_observation_cameras": ["head_camera", "left_wrist_camera", "right_wrist_camera"],
         "recorded_video_cameras": [
             "head_camera",
@@ -465,12 +502,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     from aspire.sim.cap.envs.launch import LaunchArgs, main as aspire_main
     from aspire.sim.cap.integrations.base_api import register_api
-    from aspire.sim.cap.integrations.lift2.control import Lift2ToolPoolApi
+    from aspire.sim.cap.integrations.lift2.control import TracedLift2ToolPoolApi
     from robolab.core.runtime import configure_lift2_runtime
     from robolab.registrations.full_scene import register_full_scene_envs
     from robolab.core.task.task_utils import load_task_from_file
 
-    register_api("Lift2ToolPoolApi", Lift2ToolPoolApi)
+    register_api("Lift2ToolPoolApi", TracedLift2ToolPoolApi)
     generated = register_full_scene_envs(
         task=str(args.task_file),
         action_mode="joint_position",
@@ -478,6 +515,8 @@ def main(argv: list[str] | None = None) -> None:
         evaluation_mode=args.evaluation_mode,
     )
     env_cfg_type = generated[args.task_file.stem]
+    task_class = load_task_from_file(str(args.task_file))
+    object_prim_paths = getattr(task_class, "object_prim_paths", {})
     configure_lift2_runtime(
         env_cfg_type,
         device=args.device,
@@ -485,6 +524,8 @@ def main(argv: list[str] | None = None) -> None:
         renderer=args.renderer,
         rendering_mode=args.rendering_type,
         evaluation_mode=args.evaluation_mode,
+        dynamic_object_names=tuple(object_prim_paths),
+        dynamic_object_prim_paths=tuple(object_prim_paths.values()),
     )
     configure_lift2_suite(
         tool_ids,
@@ -496,9 +537,9 @@ def main(argv: list[str] | None = None) -> None:
             None if args.instance_ids is None else tuple(args.instance_ids)
         ),
         preflight_report=str(preflight_report),
+        seed_file=(None if args.seed_file is None else str(args.seed_file.resolve())),
     )
     register_env("robolab_lift2", RoboLabLift2LowLevel)
-    task_class = load_task_from_file(str(args.task_file))
     # Keep the generated config alongside the final model-scoped artifacts,
     # matching CaP-X's task config placement.  Its internal output_dir remains
     # the pre-insertion base so ASPIRE's native runner resolves it once.
@@ -526,9 +567,10 @@ def main(argv: list[str] | None = None) -> None:
                 temperature=args.temperature,
                 reasoning_effort=args.reasoning_effort,
                 debug=args.debug,
-                # Keep capture enabled; the Lift2 runtime limits recording to
-                # the cameras selected by evaluation_mode.
-                record_video=True,
+                use_oracle_code=args.replay_code is not None,
+                # Recording is explicit.  The Lift2 runtime still exposes the
+                # same cameras to the policy when recording is disabled.
+                record_video=bool(args.record_video),
             ))
         except BaseException as error:
             run_error = error

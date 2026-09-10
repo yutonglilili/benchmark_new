@@ -1,0 +1,17 @@
+task_id: scene_1_apple_plate_default
+scene_id: scene_1_apple_plate
+scene_usd: assets/optimized_tasks/scene_1_apple_plate/scene.usda
+num_seeds: 18
+
+# Both assets are randomized for this example.  Lighting is deliberately not
+# listed: it is fixed and is never part of a seed result.
+randomize:
+  objects:
+    model_apple_01:
+      base_position_world_m: [3.1349719706458474, 4.63645139759908, 0.8877468518289691]
+      position: true
+      orientation: true
+    model_plate:
+      base_position_world_m: [3.335901630119323, 4.687600399538548, 0.8618891244936323]
+      position: true
+      orientation: true

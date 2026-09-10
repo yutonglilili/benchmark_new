@@ -45,6 +45,8 @@ class _LaunchConfig:
     renderer: str = "realtime"
     rendering_mode: str | None = None
     evaluation_mode: str = "full"
+    dynamic_object_names: tuple[str, ...] = ()
+    dynamic_object_prim_paths: tuple[str, ...] = ()
 
 
 _LAUNCH_CONFIG: _LaunchConfig | None = None
@@ -58,6 +60,8 @@ def configure_lift2_runtime(
     renderer: str = "realtime",
     rendering_mode: str | None = None,
     evaluation_mode: str = "full",
+    dynamic_object_names: tuple[str, ...] = (),
+    dynamic_object_prim_paths: tuple[str, ...] = (),
 ) -> None:
     """Configure the environment factory used by the lazy Isaac runtime.
 
@@ -75,6 +79,8 @@ def configure_lift2_runtime(
         renderer=renderer,
         rendering_mode=rendering_mode,
         evaluation_mode=evaluation_mode,
+        dynamic_object_names=tuple(str(item) for item in dynamic_object_names),
+        dynamic_object_prim_paths=tuple(str(item) for item in dynamic_object_prim_paths),
     )
 
 
@@ -164,6 +170,14 @@ class IsaacLift2Runtime:
 
         self.env = env
         self.env_cfg = env_cfg
+        scene_cfg = getattr(env_cfg, "scene", None)
+        scene_asset = getattr(scene_cfg, "scene", None)
+        scene_spawn = getattr(scene_asset, "spawn", None)
+        self.scene_usd = (
+            str(getattr(scene_spawn, "usd_path"))
+            if getattr(scene_spawn, "usd_path", None) is not None
+            else None
+        )
         self.schema = schema
         self._torch = torch
         self._math = math_utils
@@ -177,6 +191,8 @@ class IsaacLift2Runtime:
         self.enable_render = bool(enable_render)
         self.viser_debug = bool(viser_debug)
         self.evaluation_mode = _LAUNCH_CONFIG.evaluation_mode
+        self.dynamic_object_names = _LAUNCH_CONFIG.dynamic_object_names
+        self.dynamic_object_prim_paths = _LAUNCH_CONFIG.dynamic_object_prim_paths
 
         self._term_slices = self._action_term_slices()
         self._action = None
@@ -196,6 +212,7 @@ class IsaacLift2Runtime:
         self._molmo_debug_index = 0
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
+        self._navigation_cache_metadata: dict[str, Any] | None = None
         self._agent_navigation_map_error: str | None = None
         self._agent_navigation_footprint_model = None
         self._agent_navigation_footprint_cache_key = None
@@ -803,6 +820,7 @@ class IsaacLift2Runtime:
         self._sim_step_count = 0
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
+        self._navigation_cache_metadata = None
         self._agent_navigation_map_error = None
         self._agent_navigation_footprint_cache_key = None
         self._agent_navigation_footprint_cache = None
@@ -1485,8 +1503,14 @@ class IsaacLift2Runtime:
                     resolution=0.05,
                     robot_footprint_radius=0.0,
                     safety_margin=0.0,
+                    persistent_cache_dir=os.environ.get(
+                        "LYT_NAVIGATION_MAP_CACHE_DIR",
+                        str(PROJECT_ROOT / "outputs" / "navigation_cache"),
+                    ),
+                    dynamic_object_names=self.dynamic_object_names,
+                    dynamic_object_prim_paths=self.dynamic_object_prim_paths,
                 ),
-                scene=str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
+                scene=self.scene_usd or str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
             )
         except Exception as exc:
             self._agent_navigation_map_error = (
@@ -1495,7 +1519,13 @@ class IsaacLift2Runtime:
             raise
         self._agent_navigation_grid = grid
         self._agent_navigation_records = records
-        return grid, records, False
+        cache_value = grid.metadata.get("navigation_cache")
+        self._navigation_cache_metadata = (
+            dict(cache_value) if isinstance(cache_value, dict) else None
+        )
+        cache_metadata = grid.metadata.get("navigation_cache")
+        disk_hit = isinstance(cache_metadata, dict) and cache_metadata.get("status") == "hit"
+        return grid, records, bool(disk_hit)
 
     def _agent_navigation_footprint(self, joint_positions=None):
         """Build or reuse the Lift2 self-model footprint for one Tool call."""
@@ -1959,6 +1989,7 @@ class IsaacLift2Runtime:
             "failure_reason": None,
             "navigation_debug_call_number": call_number,
             "navigation_debug_movement_number": movement_number,
+            "navigation_cache": self._navigation_cache_metadata,
         }
         self._last_navigation_plan_diagnostics = diagnostics
 

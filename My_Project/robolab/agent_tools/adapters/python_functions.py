@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any, Mapping
 
+from ..contracts import ToolSpec
 from ..registry import BoundToolPool
+
+
+def render_tool_spec_docs(specs: Iterable[ToolSpec]) -> str:
+    """Render public API documentation from canonical static ToolSpecs."""
+    return "\n\n".join(
+        f"{spec.public_name}{spec.python_signature}\n"
+        f"  Doc:\n    {spec.summary}"
+        for spec in specs
+    )
 
 
 def render_bound_tool_docs(tools: BoundToolPool) -> str:
@@ -24,11 +35,7 @@ def render_bound_tool_docs(tools: BoundToolPool) -> str:
             "Bound tool callable/spec order mismatch: "
             f"specs={expected_names!r}, functions={actual_names!r}"
         )
-    return "\n\n".join(
-        f"{spec.public_name}{spec.python_signature}\n"
-        f"  Doc:\n    {spec.summary}"
-        for spec in tools.specs
-    )
+    return render_tool_spec_docs(tools.specs)
 
 
 class PythonFunctionAdapter:
@@ -46,4 +53,4 @@ class PythonFunctionAdapter:
         return function(*args, **kwargs)
 
 
-__all__ = ["PythonFunctionAdapter", "render_bound_tool_docs"]
+__all__ = ["PythonFunctionAdapter", "render_bound_tool_docs", "render_tool_spec_docs"]

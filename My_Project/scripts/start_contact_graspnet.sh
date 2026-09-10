@@ -7,7 +7,7 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 export CUDA_VISIBLE_DEVICES="${CONTACT_CUDA_VISIBLE_DEVICES:-0}"
 exec python -m robolab.services.servers.contact_graspnet_server \
-    --host "${CONTACT_GRASPNET_HOST:-127.0.0.1}" \
+    --host "${CONTACT_GRASPNET_HOST:-0.0.0.0}" \
     --port "${CONTACT_GRASPNET_PORT:-8115}" \
     --device cuda:0 \
     --vendor-root "${PROJECT_ROOT}/third_party/contact_graspnet_pytorch" \

@@ -9,11 +9,10 @@
   Isaac Sim 5.0 + Isaac Lab 2.2
   Lift2 仿真与项目 Tool Pool
   CuRobo（评测进程内）
-  SAM3（Tool Session 自动管理，127.0.0.1:8114）
-  Molmo gateway（Tool Session 自动管理，127.0.0.1:8122）
   GPT/OpenAI-compatible server（127.0.0.1:8110）
 
 远端 GPU
+  SAM3（0.0.0.0:8114，仅允许评测主机访问）
   Contact-GraspNet（127.0.0.1:8115）
   Molmo2-8B vLLM（127.0.0.1:8123）
 
@@ -22,7 +21,7 @@
   localhost:8123 -> 远端:8123
 ```
 
-这里的“本机”与“远端”职责是固定的：本机只运行 SAM3、Isaac Sim/Lift2 和评测；远端模型机运行 Contact-GraspNet 与 Molmo。`download_models.sh --role local` 在本机检查 Contact-GraspNet checkpoint，只是确认仓库资产存在，不会在本机启动 Contact-GraspNet 服务。只有在远端模型机执行 `start_contact_graspnet.sh` 才会启动 GraspNet。
+这里的“本机”与“远端”职责是固定的：本机运行 Isaac Sim/Lift2、CuRobo 和评测；远端模型机在 `lyt_remote_models` 中运行 SAM3、Contact-GraspNet 与 Molmo。`download_models.sh --role remote` 会在模型机下载 SAM3 和 Molmo，并检查仓库中的 Contact-GraspNet checkpoint。
 
 如果只有一台机器，也可以全部本地运行，见“单机部署”。
 
@@ -37,7 +36,7 @@
 - Conda/Miniforge、Git、Git LFS、SSH client；
 - 可以访问 PyPI、NVIDIA Python index、GitHub 和 Hugging Face。
 
-远端建议为一张大显存 GPU，或分别给 Molmo 与 Contact-GraspNet 各一张 GPU。Contact-GraspNet 通常至少需要约 8 GB 显存；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。项目默认使用 4096 token 上下文；需要更长上下文时，`MOLMO_MAX_NUM_BATCHED_TOKENS` 必须不小于 `MOLMO_MAX_MODEL_LEN`。
+远端建议为一张大显存 GPU，或分别给 Molmo、Contact-GraspNet 与 SAM3 分配 GPU。SAM3 当前约占 4 GB 显存，Contact-GraspNet 通常至少需要约 8 GB；Molmo2-8B 的实际需求受 vLLM、上下文长度和 dtype 影响。项目默认使用 4096 token 上下文；需要更长上下文时，`MOLMO_MAX_NUM_BATCHED_TOKENS` 必须不小于 `MOLMO_MAX_MODEL_LEN`。
 
 先确认驱动可见：
 
@@ -102,11 +101,24 @@ REMOTE_USER=<SSH 用户名>
 REMOTE_SSH_PORT=22
 
 GPT_MODEL=gpt-5.4
-GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions
-GPT_SERVER_API_KEY=
+GPT_SERVER_URL=https://api.openai.com/v1/chat/completions
+GPT_SERVER_API_KEY= # only needed for CaP-X/aspire_native API-key runs
 
 OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_API_KEY=<仅在使用项目 GPT proxy 时填写>
+OPENAI_API_KEY=<可选：Platform API key；ChatGPT access token 不填这里>
+
+# 推荐：把 ChatGPT OAuth auth.json 中 tokens 下的字段逐项填入项目 .env。
+# Controller 会在 /tmp 下生成临时 auth.json，任务结束后不依赖项目或用户 home。
+CODEX_OAUTH_ACCESS_TOKEN=<auth.json 的 tokens.access_token>
+CODEX_OAUTH_REFRESH_TOKEN=<auth.json 的 tokens.refresh_token>
+CODEX_OAUTH_ACCOUNT_ID=<auth.json 的 tokens.account_id>
+CODEX_OAUTH_ID_TOKEN=<auth.json 的 tokens.id_token，可选>
+CODEX_OAUTH_LAST_REFRESH=<auth.json 的 last_refresh，可选>
+
+# 替代方案：Enterprise 页面生成的 Codex automation token。浏览器 OAuth 的
+# tokens.access_token 不能填在这里。使用 OAuth 字段时保持 CODEX_HOME 为空。
+CODEX_ACCESS_TOKEN=
+CODEX_HOME=
 
 HF_TOKEN=<有 facebook/sam3 访问权限的 Hugging Face token>
 ```
@@ -201,14 +213,15 @@ bash scripts/setup_remote_environment.sh lyt_remote_models
 conda activate lyt_remote_models
 ```
 
-该环境不会安装 Isaac Sim、Isaac Lab、SAM3 或 CuRobo。它只安装：
+该环境不会安装 Isaac Sim、Isaac Lab 或 CuRobo。它安装：
 
 - vLLM `0.15.0`；
+- 项目内 SAM3 及其推理依赖；
 - Contact-GraspNet 推理依赖；
-- 项目的 Contact-GraspNet HTTP server；
+- 项目的 SAM3/Contact-GraspNet HTTP server；
 - Hugging Face 下载工具。
 
-下载 Molmo 并检查 Contact-GraspNet 权重：
+下载 SAM3、Molmo 并检查 Contact-GraspNet 权重：
 
 ```bash
 hf auth login
@@ -218,11 +231,11 @@ bash tests/scripts/check_installation.sh --role remote
 
 远端模型机使用独立的 `torch 2.9.1+cu128 + vLLM 0.15.0` 运行时。不要在该环境执行本机的 `uv sync --extra isaac50` 或其他会按照根项目 `uv.lock` 重装 PyTorch 的命令；更新代码后只需重新运行 `setup_remote_environment.sh`，它会重新校验 vLLM/PyTorch ABI。
 
-`allenai/Molmo2-8B` 会进入 Hugging Face cache。远端也可以设置共享的 `HF_HOME=/data/huggingface`。
+`facebook/sam3` 和 `allenai/Molmo2-8B` 会进入 Hugging Face cache。远端建议设置共享的 `HF_HOME=/data/lyt/huggingface`，启动服务时必须使用相同值。
 
 ## 7. 启动远端组件
 
-远端打开两个终端，并激活相同环境。
+远端打开三个终端，并激活相同环境。
 
 终端 A，启动 Molmo vLLM：
 
@@ -262,11 +275,32 @@ curl http://127.0.0.1:8115/health
 }
 ```
 
+终端 C，启动 SAM3：
+
+```bash
+cd /path/to/My_Project
+conda activate lyt_remote_models
+HF_HOME=/data/lyt/huggingface \
+SAM3_CUDA_VISIBLE_DEVICES=2 \
+bash scripts/start_remote_sam3.sh
+```
+
+验证：
+
+```bash
+curl http://127.0.0.1:8114/health
+```
+
+SAM3 默认监听 `0.0.0.0:8114`，只应在防火墙中允许评测主机访问。Molmo 和 Contact-GraspNet 默认监听 `127.0.0.1`，通过 SSH tunnel 访问。
+
 两个服务默认只监听 `127.0.0.1`。不要为了省略 SSH tunnel 将它们直接监听公网地址。
 
-如果远端只有一张 GPU，在 `.env` 中将两个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并使用共享显存配置：
+如果远端只有一张 GPU，在 `.env` 中将三个 `*_CUDA_VISIBLE_DEVICES` 都设为 `0`，并使用共享显存配置：
 
 ```dotenv
+SAM3_CUDA_VISIBLE_DEVICES=0
+CONTACT_CUDA_VISIBLE_DEVICES=0
+MOLMO_CUDA_VISIBLE_DEVICES=0
 MOLMO_GPU_MEMORY_UTILIZATION=0.70
 ```
 
@@ -288,7 +322,7 @@ curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
 
-不要转发 `8122`。`8122` 是本机由 Tool Session 启动的 Molmo gateway。
+使用 `services_remote_models.yaml` 时不启动本机 Molmo gateway；`MOLMO_BASE_URL` 应指向这里转发后的 `http://127.0.0.1:8123/v1`。
 
 ## 9. 启动 GPT server
 
@@ -331,17 +365,38 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 
 本节是 CaP-X 和 ASPIRE 的规范启动入口。仓库内其他文档或历史记录若与本节冲突，以本节为准。不要恢复或使用已经删除的旧 campaign 环境变量、兼容 coordinator 模块或其他兼容入口。
 
-### 10.1 当前固定场景阶段的评测语义
+### 10.1 当前场景与 seed 评测语义
 
-当前任务直接加载固定 USD 场景，尚未实现由 reset seed 控制的任务物体位置和朝向变化。因此：
+`apple_plate` 和 `open_airfryer` 已各自具备优化场景和 18 个离线
+`seed_v1` 实例，当前可用于真实分区 smoke：
 
-- `INSTANCE_IDS=1` 可以用于标记一个固定场景 smoke test；
-- `INSTANCE_IDS=7,42,105` 在代码上可以运行，但目前不会可靠地产生三套不同物体布局，不能报告为三个独立场景实例；
-- `TOTAL_TRIALS=N` 可以用于同一固定初始场景上的 N 次 Agent 重复运行，但不能报告为 N 个场景的泛化成功率；
-- 在场景 seed 化完成前，不得把 development、validation、evaluation 的不同整数 ID 当成真正隔离的场景分区；
-- ASPIRE Fix Loop/EvoSearch 可以检查协议执行链，但当前不能据此形成有效的 held-out 场景泛化结论。
+- `apple_plate`：`assets/optimized_tasks/scene_1_apple_plate/scene.usda` 与
+  `configs/benchmark/seeds/scene_1_apple_plate.json`；
+- `open_airfryer`：`assets/optimized_tasks/scene_1_opne_airfryer/scene.usda` 与
+  `configs/benchmark/seeds/scene_1_opne_airfryer.json`；
+- `opne_airfryer` 是现有 scene/seed 资产 ID 的保留拼写，任务 ID 和 Python
+  文件仍使用 `open_airfryer`，不得临时重命名或混用其他 USD；
+- 其他尚未同时具备 task、优化 scene、success predicate 和 seed manifest
+  的任务仍按固定场景处理，不能报告 held-out 泛化结果。
 
-当任务完成 seed 化后，只有同时满足“同一 seed 可复现、不同 seed 确实改变合法布局、CaP-X 与 ASPIRE 对同一 seed 得到相同初始状态、实际初始 pose 被保存到 artifact”时，才启用多 `INSTANCE_IDS` 正式评测。
+资产分支同时提供了 single-skill 固定 seed pipeline。该 pipeline 为每个任务生成
+development 16、validation 8、evaluation 24，共 48 个固定 USD seed，保存在
+`assets/optimized_single_skill_tasks/<Task_Name>/seeds/`，并由同目录的
+`manifest.json` 描述。seed 不是运行时重新采样；需要复现时直接加载对应的
+`seed_XXXX.usda`，不要在 reset 中再次随机化。
+
+生成和验收入口为：
+
+```bash
+scripts/build_all_single_skill_seeds.sh
+scripts/validate_all_single_skill_seeds.sh --skip-play
+```
+
+随机范围包括普通物体和抽屉/门根节点 XY 各轴 `+-0.05 m`、根朝向 `+-10 deg`、
+导航起点 XY `+-0.10 m` 和 yaw `+-30 deg`，光照强度和色温也写入每个 seed。
+验证器会检查 USD 组成、hash、分区数量、随机范围、桌面支撑、随机实体碰撞、
+关节初态和物理稳定性。当前这些场景只包含 Lift2 mount marker，不包含完整控制器，
+因此验证结果表示场景可加载且 Play 稳定，不等同于机器人已经完成任务。
 
 ### 10.2 服务和 Python 环境
 
@@ -361,16 +416,25 @@ configs/agent_tools/services_remote_models.yaml
 
 服务生命周期如下：
 
-- SAM3：`managed`，Tool Session 自动启动和关闭；
+- SAM3：`external`，直接访问远端 `SAM3_BASE_URL`；
 - Contact-GraspNet：`external`，通过本机 `8115` SSH tunnel；
-- Molmo gateway：`managed`，Tool Session 自动启动和关闭；
+- Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
-- GPT server：外部服务，评测入口不会启动或关闭它。
+- GPT server：外部服务，只供 CaP-X 和 `aspire_native` baseline；ASPIRE
+  Fix/Evo/transfer Controller 不访问 `8110`。配置 Codex access token 后，policy
+  生成 Actor、findings、EvoSearch 分析、promotion 和 final report 全部使用本机
+  `codex app-server`，每个 role workspace 保持一个由 Controller 驱动的常驻
+  session，并读取隔离 `CODEX_HOME` 的 provider/auth 配置。本机禁用了
+  bubblewrap 所需的 unprivileged user namespace，因此 Codex 内层使用
+`danger-full-access`；实际文件系统边界仍由 app-server 启动前安装、且由 command
+tool 子进程继承的 Landlock policy 强制执行。
 
-用户负责先启动外部服务。运行前确认：
+用户负责先启动外部服务。运行 Fix/Evo/transfer 前确认后三项；运行 CaP-X 或
+`aspire_native` 时还必须确认第一项：
 
 ```bash
 curl http://127.0.0.1:8110/health
+curl "${SAM3_BASE_URL}/health"
 curl http://127.0.0.1:8115/health
 curl http://127.0.0.1:8123/v1/models
 ```
@@ -412,6 +476,29 @@ bash scripts/run_evaluation.sh
 ```
 
 `ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径。`ENSEMBLE_MODE=multi` 进入其原生三模型分支，并需要提供该分支要求的其他模型参数。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。代码生成、多轮、视觉/图像/视频反馈、ensemble、trial、trace、视频和 summary 路径仍然保留。
+
+### 10.4.1 使用指定 benchmark seed 做单次评测
+
+沿用同一个 `scripts/run_evaluation.sh` 启动入口时，通过环境变量选择一个离线 seed。指定 seed 后只允许运行一次 trial：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/open_airfryer.py \
+SEED_FILE=configs/benchmark/seeds/scene_1_opne_airfryer.json \
+SEED_ID=6 \
+TOTAL_TRIALS=1 \
+GPT_MODEL=gpt-5.4 \
+GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_airfryer_seed6 \
+bash scripts/run_evaluation.sh
+```
+
+`SEED_FILE` 与 `SEED_ID` 必须同时设置；seed replay 当前只接入 CaP-X 单环境单次评测，不改变 agent 或 tool 配置。
 
 ### 10.5 ASPIRE native 单场景完整 Agent smoke
 
@@ -512,12 +599,11 @@ Shell wrapper 中的 `INSTANCE_IDS` 使用逗号分隔。直接调用 Python eva
 
 ### 10.8 ASPIRE 完整 Fix Loop
 
-完整 Fix Loop 是 ASPIRE 原版的多阶段 coding-agent Coordinator/Actor 协议，不是一条 `run_evaluation.sh` 命令。规范入口为：
+完整 Fix Loop 由 Python Campaign Controller 按固定阶段调度，并在需要推理时调用 ASPIRE Actor/reviewer。规范入口为：
 
 ```text
-policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
-policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/SKILL.md
-policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/INSTRUCTIONS.md
+scripts/start_aspire_campaign.sh
+scripts/run_aspire_campaign.py
 ```
 
 先验证只包含任务和实例分区数据的 manifest：
@@ -527,37 +613,147 @@ cd /home/lyt/benchmark_new/My_Project
 
 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
   policies/ASPIRE/aspire/sim/scripts/lift2/validate_manifest.py \
-  campaigns/aspire_lift2_3tasks.yaml
+  campaigns/aspire_apple_plate.yaml
 ```
 
-当前 `campaigns/aspire_lift2_3tasks.yaml` 是结构示例，不是正式完整实验清单。完整 Fix Loop 要求选中任务具有互不重叠且非空的 `development` 和 `evaluation` 分区；在场景 seed 化前，这些分区只能用于检查协议流程，不能视为有效 held-out 场景。
+正式 manifest 要求每个任务具有互不重叠且非空的 `development`、`validation` 和 `evaluation` 分区，并完整声明 execution、model 和 budget 配置。
 
-在项目根目录启动支持子 Agent 的 coding-agent，让主 Agent 作为 Coordinator。当前机器可使用：
+完成 preflight 后，通过唯一 campaign 入口启动：
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
-codex
+bash scripts/start_aspire_campaign.sh campaigns/aspire_apple_plate.yaml
 ```
 
-给 Coordinator 的启动要求必须明确包括：严格读取并执行上述三个 runbook 文件；使用用户指定的 manifest、模型、service config、固定预算和全新 campaign root；先做 preflight 并等待用户批准；不得用 `aspire_native`、单次 frozen replay 或项目 Python state machine 替代 Coordinator/Actor Fix Loop。
+正式运行前建议把 Isaac 主机 CPU governor 切到 `performance`（需要 sudo）：
+
+```bash
+bash scripts/set_cpu_performance.sh
+```
+
+该脚本只修改当前主机的频率策略，不会由 Controller 在运行中隐式修改系统设置。
+
+Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复；policy Actor
+负责代码生成，语义 Codex roles 负责 trace/findings 分析、promotion 和最终报告，
+promotion reviewer 负责可迁移知识的语义提炼。
+
+Fix/Evo/transfer 的 `protocol.model` 固定为 `gpt-5.5`。Preflight 在 API-key 路径执行
+一次不含任务信息的最小 Responses 请求；在 token 路径执行 `codex login status` 认证
+检查，并记录 provider/auth 元数据（不记录凭证）。Controller 提供受控的
+read/image/write/edit/glob/grep function tools；policy Actor 通过 app-server dynamic
+tools 只能读取任务 workspace，且只能写入其中的 `outputs/`，没有 shell、网络、MCP
+或项目目录访问能力。所有 Codex role 都只使用 Controller 提供的 dynamic workspace
+tools（read/write/edit/glob/grep/image），不启用 Codex 内置 shell；这样每个 role 只能
+访问 Controller 放入的 workspace 文件，且不继承 CODEX_HOME、服务 URL 或 campaign 凭据。
+不要用
+`8110` 的 chat-completions 服务替换 ASPIRE Controller Agent 路径。
+
+`protocol.max_tokens` 是旧 manifest 的兼容默认值；正式 campaign 应使用
+`protocol.agent_budgets` 和 `protocol.agent_timeouts` 为 `fix-development`、
+`evosearch-generation`、分析、promotion 和报告角色分别设限。Controller 从
+Responses/Codex usage 记录实际 input/output/cache/reasoning tokens；正式运行中
+实际 output 超限仍会将 invocation 和 campaign 标为 blocked。smoke 运行遇到可恢复的
+timeout/budget stop 时，会保留已写 artifact，从同一 Actor session 续写有限次数，
+并在 `deviations` 中记录放宽；无法续写才阻断。API 不返回金额时
+`total_cost_usd` 明确为 `null`，不会把未知成本记作 0。最终以
+`invocation.json` 的实测 usage 和 gate 为准。
+
+语义 Codex CLI 的认证默认由本项目 `.env` 中的 OAuth 字段提供：
+`CODEX_OAUTH_ACCESS_TOKEN`、`CODEX_OAUTH_REFRESH_TOKEN` 和
+`CODEX_OAUTH_ACCOUNT_ID` 必须同时存在。Controller 会为每个 task 创建临时 runtime
+home，只在其中生成 Codex 所需的 `auth.json`；凭证不写入 task workspace、campaign
+manifest 或 final report，也不会写入 `/home/lyt/.codex-aspire/auth.json`。Codex 可用
+refresh token 自动刷新。也可以改用 Enterprise 生成的 `CODEX_ACCESS_TOKEN`，但它不
+支持浏览器 OAuth 的 tokens.access_token。provider、模型和 endpoint 使用 Codex 内置
+OpenAI 配置。启动前可用以下命令检查配置：
+
+```bash
+codex --version
+codex login status
+```
 
 `policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py` 只是 Fix Loop Actor 在单个允许实例上调用原生 runner、执行当前 `policy.py` 和保存证据的原语，不是完整 Fix Loop 的启动入口。
 
 ### 10.9 ASPIRE 完整 EvoSearch
 
-规范入口为：
+同一 Controller 入口读取 `evolutionary_search: true` 的完整 manifest。EvoSearch Agent 规范为：
 
 ```text
-policies/ASPIRE/aspire/sim/.claude/lift2/CLAUDE.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/SKILL.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
 ```
 
-EvoSearch 开始前必须已有冻结的 Fix Loop candidate，并为每个选中任务提供互不重叠且非空的 `development`、`validation`、`evaluation` 分区。通过同样的 coding-agent Coordinator 启动，并要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。不得把 `evaluate_candidates.py` 或 `run_frozen_program.py` 的一次调用描述为完整 EvoSearch。
+EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。候选批量评测固定使用 `fast + no-record-video`；选出代表性候选后，Controller 只额外执行一次 `diagnostic + record-video` development replay，并把三路观测视频及结构化结果交给 findings Agent。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller 调用的 native 执行原语。
 
-在场景 seed 化和分区验收完成前，只允许做 EvoSearch 协议链检查，不报告正式 validation/held-out 泛化结果。
+candidate evaluator 对每个 native replay 执行 manifest 中的单 trial hard timeout；
+EvoSearch 和 validation wrapper 按 `execution.retries` 重试，并分别写入
+`evaluation-attempt.json` 和 `validation-attempt.json`。这些重试通过 evaluator 的
+`--resume` 继续未完成 candidate，已经完成且输入 hash 一致的 candidate 不会重复执行。
 
-### 10.10 运行管理、输出和解释
+当前两个 seed-ready 任务可用于真实分区流程验收；在完整正式任务库存及其分区验收
+完成前，不据此报告最终 benchmark 的 validation/held-out 泛化结果。
+
+当前两项完整真实资产的顺序交接 smoke 使用：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+bash scripts/start_aspire_campaign.sh \
+  campaigns/aspire_two_task_evo_smoke.yaml \
+  --service-config configs/agent_tools/services_remote_models.yaml \
+  --preflight-only
+
+bash scripts/start_aspire_campaign.sh \
+  campaigns/aspire_two_task_evo_smoke.yaml \
+  --service-config configs/agent_tools/services_remote_models.yaml
+```
+
+该 manifest 按 `apple_plate -> open_airfryer` 运行，每个任务使用 development
+seed 1、validation seed 2、evaluation seed 3，并固定 K=8、1 次 smoke
+iteration。正常完成约产生 14 次 native replay/任务、28 次 replay/campaign（含一次
+代表性候选 diagnostic replay），
+同时验证 Task 1 snapshot 到 Task 2 的 parent/handoff/hash 链。它用于真实流程
+验收，不替代最终 30 single-skill、6 composite、9 held-out 的正式实验。
+
+### 10.10 ASPIRE Frozen Zero-Shot Transfer
+
+Zero-shot transfer 不是 Fix/Evo campaign 内的第三个阶段，而是读取已冻结
+skill snapshot 的独立协议。每个 held-out task 只调用一次代码生成 Agent，
+之后同一份 policy 原样执行全部 evaluation seeds；不允许 development、
+validation、findings、promotion 或 library 写回。规范入口为：
+
+```text
+scripts/start_aspire_transfer.sh
+scripts/run_aspire_transfer.py
+```
+
+先执行 preflight，再使用全新 campaign root 启动：
+
+```bash
+bash scripts/start_aspire_transfer.sh <transfer-manifest.yaml> --preflight-only
+bash scripts/start_aspire_transfer.sh <transfer-manifest.yaml>
+```
+
+manifest 必须锁定 source snapshot path、snapshot manifest SHA256 和内容树
+SHA256；每个任务只能声明 `instances.evaluation`，并必须提供经过 hash 校验的
+`scene_usd` 和 `seed_file`。完整 schema 见
+`docs/aspire_three_batch_protocol.md`。
+
+### 10.11 Single-Skill → Multi-Skill → Zero-Shot
+
+三批固定顺序由实验级 Controller 执行。它只负责启动子 campaign、验证状态、
+把上一批的最终 snapshot 精确注入下一批，以及记录跨批 provenance；不会参与
+policy、findings、promotion 或 skill 内容推理。
+
+```bash
+bash scripts/start_aspire_experiment.sh <experiment-manifest.yaml> --preflight-only
+bash scripts/start_aspire_experiment.sh <experiment-manifest.yaml>
+```
+
+当前协议代码已具备 fake E2E、故障恢复和单任务 transfer smoke 覆盖，但完整
+source/composite/held-out 任务及 seed 资产尚未齐全，因此现在不能创建或启动正式
+三批 manifest。
+
+### 10.12 运行管理、输出和解释
 
 长时间评测建议放入独立 `tmux` 会话：
 
@@ -566,7 +762,7 @@ cd /home/lyt/benchmark_new/My_Project
 tmux new -s capx_eval
 ```
 
-在 tmux 内执行本节的完整 CaP-X 或 ASPIRE 命令。按 `Ctrl-B` 后再按 `D` 可离开会话，使用 `tmux attach -t capx_eval` 重新接入。当前每个 trial 的最大运行时间为 1000 秒；评测过程中不要因为暂时没有终端输出就关闭进程。
+在 tmux 内执行本节的完整 CaP-X 或 ASPIRE 命令。按 `Ctrl-B` 后再按 `D` 可离开会话，使用 `tmux attach -t capx_eval` 重新接入。ASPIRE 的 native trial、Agent turn 和候选 subprocess 超时均读取当前 manifest 的 `execution.timeout_seconds`（两任务 smoke 当前为 1800 秒硬上限）；Evo/validation 的 wrapper 总预算按候选数和 seed 数累加。评测过程中不要因为暂时没有终端输出就关闭进程。
 
 另一个终端中监控资源：
 
@@ -585,19 +781,23 @@ tool_contract_validation.json
 instance_map.json
 benchmark_results.json
 原生 trial、代码、response、trace、summary 和请求的视频
+每个 Agent turn 的 prompt.txt、response.json 和 invocation.json
+final-report.json 中的 agent_usage 实际 token/cost 汇总
 ```
 
 结构化结果按 `architecture -> protocol -> task` 隔离。CaP-X、ASPIRE native、Fix Loop development/evaluation、EvoSearch development/validation/held-out 的结果不能合并成一个扁平成功率。
 
 Pi0 使用不同推理协议，不属于本节的 CaP-X/ASPIRE Agent 架构对比；其入口参数仍可通过 `ARCHITECTURE=pi0 bash scripts/run_evaluation.sh` 查看和传递。
 
-## 11. 手动启动本机 SAM3
+## 11. 启动远端 SAM3
 
-正常评测不需要手动启动 SAM3。只有单独调试 server 时运行：
+在远端模型服务器运行：
 
 ```bash
-conda activate lyt_isaac50
-SAM3_CUDA_VISIBLE_DEVICES=0 bash scripts/start_sam3.sh
+conda activate lyt_remote_models
+HF_HOME=/data/lyt/huggingface \
+SAM3_CUDA_VISIBLE_DEVICES=2 \
+bash scripts/start_remote_sam3.sh
 ```
 
 验证：
@@ -606,7 +806,7 @@ SAM3_CUDA_VISIBLE_DEVICES=0 bash scripts/start_sam3.sh
 curl http://127.0.0.1:8114/health
 ```
 
-手动启动后，不要同时使用 `services_remote_models.yaml` 中的 SAM3 `managed` 配置，否则会发生 `8114` 端口冲突。调试结束后先关闭手动服务，再启动评测。
+评测主机需要设置 `SAM3_BASE_URL=http://<模型服务器IP>:8114`。不要在同一模型机重复启动服务，否则会发生 `8114` 端口冲突。
 
 ## 12. 单机部署
 
@@ -705,15 +905,16 @@ python -c 'import curobo; print(curobo.__file__)'
 
 ### GPU 显存不足
 
-优先采用两机部署；降低 Molmo 的 `MOLMO_GPU_MEMORY_UTILIZATION` 和 `MOLMO_MAX_MODEL_LEN`；避免手动 SAM3 与评测自动 SAM3 同时运行；确认没有残留 Isaac/vLLM 进程占用 GPU。
+优先采用两机部署；降低 Molmo 的 `MOLMO_GPU_MEMORY_UTILIZATION` 和 `MOLMO_MAX_MODEL_LEN`；为 SAM3 指定独立空闲 GPU；确认没有残留 Isaac/vLLM 进程占用 GPU。
 
 ## 15. 停止顺序
 
-正常退出评测后，Tool Session 会自动关闭本机 SAM3 和 Molmo gateway。然后按顺序停止：
+正常退出评测不会关闭三个远端 external 服务。按顺序停止：
 
 1. 本机 SSH tunnel；
-2. 远端 Contact-GraspNet；
-3. 远端 Molmo vLLM；
-4. 本机 GPT proxy/server。
+2. 远端 SAM3；
+3. 远端 Contact-GraspNet；
+4. 远端 Molmo vLLM；
+5. 本机 GPT proxy/server。
 
 评测仍在执行 Tool API 时不要关闭 tunnel 或远端模型服务。

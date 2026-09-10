@@ -249,7 +249,7 @@ def test_prepare_config_forces_lift2_tool_boundary_and_instance_count(tmp_path):
     assert "api_servers" not in cfg
 
 
-def test_evaluator_does_not_extend_upstream_launch_args_for_replay():
+def test_evaluator_uses_upstream_oracle_flag_without_extending_launch_args():
     source_path = ROOT / "policies/aspire_family/evaluate.py"
     tree = ast.parse(source_path.read_text(encoding="utf-8"))
     launch_calls = [
@@ -260,7 +260,17 @@ def test_evaluator_does_not_extend_upstream_launch_args_for_replay():
         and node.func.id == "LaunchArgs"
     ]
     assert len(launch_calls) == 1
-    assert "replay_code" not in {keyword.arg for keyword in launch_calls[0].keywords}
+    keywords = {keyword.arg for keyword in launch_calls[0].keywords}
+    assert "replay_code" not in keywords
+    assert "use_oracle_code" in keywords
+
+
+def test_lift2_api_uses_original_aspire_trace_wrapper():
+    from aspire.sim.cap.integrations.trace_logger import TracedApiMixin
+    from aspire.sim.cap.integrations.lift2.control import TracedLift2ToolPoolApi
+
+    assert issubclass(TracedLift2ToolPoolApi, TracedApiMixin)
+    assert hasattr(TracedLift2ToolPoolApi, "get_trace_logger")
 
 
 def test_replay_output_path_matches_native_oracle_model_insertion(tmp_path):

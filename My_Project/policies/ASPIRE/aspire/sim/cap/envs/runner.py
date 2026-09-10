@@ -46,8 +46,16 @@ from aspire.sim.cap.utils.parallel_eval import run_parallel_with_setup
 # Constants
 # ---------------------------------------------------------------------------
 
-TRIAL_TIMEOUT_SECONDS = 1000
-MAX_TRIAL_RETRIES = 2
+def _positive_env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    value = default if raw is None else int(raw)
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
+TRIAL_TIMEOUT_SECONDS = _positive_env_int("ASPIRE_TRIAL_TIMEOUT_SECONDS", 1000)
+MAX_TRIAL_RETRIES = _positive_env_int("ASPIRE_MAX_TRIAL_ATTEMPTS", 2)
 
 
 # ---------------------------------------------------------------------------

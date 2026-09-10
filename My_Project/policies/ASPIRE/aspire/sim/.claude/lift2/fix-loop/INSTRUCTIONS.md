@@ -15,7 +15,8 @@ working skill library + fixed model/prompts/budgets/protocol
   -> development-instance Actor repair
   -> Coordinator evidence review and promotion
   -> frozen skill/config/API/prompt contract
-  -> fresh per-instance held-out Actor construction and debugging
+  -> validation of frozen candidates and winner selection
+  -> frozen held-out execution
 ```
 
 The original ASPIRE Coordinator/Actor split, evidence-driven repair, skill
@@ -28,8 +29,8 @@ paths differ from the upstream BEHAVIOR protocol.
 The coordinator must receive, and must not invent:
 
 - one validated `schema_version: 1`, `suite: lift2` manifest;
-- the selected task IDs and their disjoint `development` and `evaluation`
-  instance lists;
+- the selected task IDs and their disjoint `development`, `validation`, and
+  `evaluation` instance lists;
 - model/context and fixed per-Actor token, replay, wall-time, and attempt limits;
 - service config, device/GPU, evaluation mode, and a fresh campaign root;
 - explicit approval after the preflight report.
@@ -44,15 +45,16 @@ separate protocol.
 - Stage 1 builds transferable skills. Its final policy is not an evaluation
   policy and must never be copied into a held-out Actor workspace.
 - Only the Coordinator reviews Actor findings and edits
-  `skill-library-working/`. Actors cannot edit the shared library.
+  `skill-library/working/`. Actors cannot edit the shared library.
 - After Stage 1, freeze the skill library, task config, project Tool API schema,
-  prompts, budgets, model, and protocol. Do not freeze a policy.
-- Stage 2 uses only `evaluation` instances. Every instance gets a fresh,
-  non-resumed coding-agent context, a fresh empty `policy.py`, and the same
-  read-only frozen library.
-- A Stage 2 Actor may debug block by block within its own instance. It cannot
-  read another evaluation instance, update skills, or pass code, transcript,
-  trace details, or lessons to a later Actor.
+  prompts, budgets, model, and protocol. The Fix policy is frozen after
+  validation/winner selection.
+- The `validation` partition is evaluated by the Coordinator on immutable
+  candidates. With `evolutionary_search: false`, the Fix policy is the sole
+  candidate; no candidate is regenerated.
+- Stage 2 uses only `evaluation` instances and executes the frozen winner. No
+  Agent regeneration, debugging, skill update, or fresh policy construction
+  is permitted during held-out evaluation.
 - Every simulator execution uses `scripts/lift2/run_frozen_program.py`, which
   enters ASPIRE's native launch/runner/trial recorder in replay mode and the
   project `BoundToolPool`. The built-in native baseline loop is not used by
@@ -60,13 +62,23 @@ separate protocol.
 - Generated policy code can call only the task-selected project Tool API. It
   cannot access `env`, `APIS`, RoboLab/Isaac objects, backend globals, task
   success predicates, or original Franka/R1Pro APIs.
+- Native replay executes the complete policy with `exec()` and injects selected
+  Tool API functions as direct globals. There is no `tools` object. Every P0
+  and revised policy must invoke a selected Tool API from its module execution
+  path; definitions without a called entry point are invalid before replay.
+  Policies return normally and never terminate the executor with `exit`,
+  `quit`, `sys.exit`, `os._exit`, or `SystemExit`.
 - Run one Isaac process at a time unless the preflight explicitly proves an
   isolated multi-process setup. Preserve every success, failure, timeout, and
   infrastructure error.
 
 ## Preflight
 
-Before setup changes, services, Actors, or trials, report and wait for approval:
+Before any operational action, report the complete campaign preflight once and
+wait for one explicit campaign approval. That approval covers setup changes,
+service startup performed by native trials, Actor dispatch, Isaac launches,
+validation, and held-out evaluation. Do not request routine approval again
+between phases:
 
 - vendored ASPIRE baseline and Lift2 additive-delta hashes;
 - manifest path, task selection, and exact partition visibility by phase;
@@ -77,38 +89,39 @@ Before setup changes, services, Actors, or trials, report and wait for approval:
 - project ToolSpec schema hash expected for both CaP-X and ASPIRE;
 - unresolved validity or infrastructure risks.
 
-Do not start services automatically. The user owns service startup. A failed
-health or schema check stops the campaign before Isaac launch.
+All provenance hashes in preflight and campaign artifacts must use SHA-256
+(`sha256sum`), never MD5. Record the configured model identifier (`gpt-5.4` for
+this campaign) exactly as supplied; do not synthesize a dated model revision.
+For service health, resolve each URL as `base_url + health_path` from the
+service manifest (Molmo therefore uses `/v1/health` because its base URL is
+`http://127.0.0.1:8122/v1`). Classify services by the manifest's `mode`:
+
+- `external` services are user-owned and must be reachable before an approved
+  native trial. The selected service config may designate SAM3, Molmo, and
+  ContactGraspNet as remote external services.
+- `managed` services are project-owned and are started, health-checked, and
+  stopped by the native `Lift2ToolSession`/`ServiceSupervisor` when the
+  approved trial constructs its tool session. Never infer a service mode from
+  its port; use the selected service config.
+
+Coordinator preflight must not start or stop any service. A managed endpoint
+that is not listening during preflight is recorded as `pending-native-start`,
+not as a preflight failure; the native supervisor owns its startup check at
+trial time. An external health failure still stops the campaign before Isaac
+launch.
 
 ## Campaign Layout
 
-Create a new path; never reuse an older campaign:
+The campaign controller owns one canonical `tasks/<task-id>/` tree. Native ASPIRE attempt directories remain underneath the current phase and are never copied into a second `stage1/` or `stage2/` result tree.
 
 ```text
-<campaign-root>/
-  manifest.yaml
-  protocol-manifest.json
-  campaign-state.md
-  skill-library-working/
-  skill-library-frozen/
-  frozen-manifest.json
-  stage1/<task-id>/instance_<id>/
-    policy.py
-    attempts/attempt_NNN/
-    instance-summary.md
-    findings.md
-  stage2/<task-id>/instance_<id>/
-    policy.py
-    attempts/attempt_NNN/
-    instance-summary.md
-  promotions/<task-id>/instance_<id>/*.json
-  reports/final-report.md
+<campaign-root>/tasks/<task-id>/
+  development/
+  validation/
+  frozen/
+  evaluation/
+  final-report.md
 ```
-
-Copy `.claude/lift2/skills/` into `skill-library-working/` at campaign
-initialization. Only the campaign copy may change. Only the coordinator updates
-`campaign-state.md`; resume at the first incomplete row without replacing
-terminal rows.
 
 ## Per-Instance Inner Loop
 
@@ -163,28 +176,30 @@ After all Stage 1 rows are terminal:
    and hash the library, task config, Tool API contract, prompts, budgets,
    manifest, model identity, and protocol files.
 4. Make the frozen library read-only and re-verify the manifest hash.
-5. Record the barrier in `campaign-state.md` before dispatching Stage 2.
+5. Record the barrier in `controller-state.json` before validation.
 
 Any changed frozen input requires a new campaign. Never repair the frozen
 library in place.
+
+## Validation And Winner Freeze
+
+After the skill/config freeze, run the frozen Fix policy on the manifest's
+validation IDs through the native replay entry point. If EvoSearch is enabled,
+run its frozen best policy on the same IDs and compare using the fixed winner
+rule. Record `winner-record.json`, then freeze the selected winner and all
+contract hashes. With `evolutionary_search: false`, select the Fix policy as
+the sole candidate without inventing an EvoSearch result.
 
 ## Stage 2: Held-Out Evaluation
 
 For each evaluation instance in manifest order:
 
-1. Create a fresh instance directory and empty `policy.py`.
-2. Start a new non-resumed context with
-   `stage2-evaluation-instance-prompt.md`.
-3. Expose fixed suite/API docs, frozen skills, frozen hashes, budgets, task
-   instruction, and this instance's private directory only.
-4. Permit block-by-block replay and inspection only within this instance.
-5. End on success or budget exhaustion; preserve all attempts.
-6. Return only task, instance ID, terminal outcome, replay count, and summary
-   path to the Coordinator, then terminate the context.
-
-Until every Stage 2 row is terminal, the Coordinator cannot inspect or relay
-detailed Stage 2 policies, traces, diagnoses, images, or lessons. Aggregate
-detailed results only after the last held-out Actor terminates.
+1. Execute the frozen winner on each instance in the manifest's ordered
+   `evaluation` partition through the native frozen-program replay entry point,
+   preserving success, failure, timeout, and infrastructure artifacts.
+2. Do not create a policy, invoke an Agent, debug, update skills, or modify any
+   frozen input. Keep every manifest-declared evaluation ID in the final
+   denominator.
 
 An infrastructure restart may continue the same instance only when artifacts,
 remaining budget, frozen hashes, and context isolation are preserved. It does

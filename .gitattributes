@@ -1,0 +1,1 @@
+My_Project/assets/** filter=lfs diff=lfs merge=lfs -text

@@ -18,7 +18,7 @@ import sys
 
 role = "${ROLE}"
 required = (
-    ("torch", "fastapi", "uvicorn", "vllm", "lyt-isaac-project")
+    ("torch", "fastapi", "uvicorn", "vllm", "sam3", "lyt-isaac-project")
     if role == "remote"
     else ("torch", "isaacsim", "isaaclab", "nvidia-curobo", "sam3", "lyt-isaac-project", "open3d", "decord", "pycocotools")
 )
@@ -58,6 +58,15 @@ if role == "remote":
         print(f"vLLM import: OK ({vllm.__version__})")
     except Exception as error:
         print(f"vLLM import failed: {error}")
+        failed = True
+    try:
+        import sam3
+        from sam3.model_builder import build_sam3_image_model
+        root = Path("${PROJECT_ROOT}").resolve()
+        assert Path(sam3.__file__).resolve().is_relative_to(root / "third_party/sam3")
+        print(f"Project-local SAM3 import: OK ({sam3.__file__})")
+    except Exception as error:
+        print(f"SAM3 import failed: {error}")
         failed = True
 
 if role == "local":

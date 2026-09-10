@@ -13,7 +13,11 @@ from robolab.core.task.task import Task
 from robolab.constants import LYT_SCENE_DIR
 
 
-SCENE_PATH = os.path.join(LYT_SCENE_DIR, "scene_1_task_2.usda")
+# Scene paths are resolved relative to ``robolab.constants.SCENE_DIR``
+# (``assets/lyt_scenes``).  The optimized task scenes live one directory
+# above that location, so avoid including the repository-level ``assets/``
+# prefix here (otherwise it would be joined as ``assets/lyt_scenes/assets/...``).
+SCENE_PATH = "../optimized_tasks/scene_1_apple_plate/scene.usda"
 OBJECT_PRIM_PATHS = {
     "model_apple_01": "/root/kitchen/model_apple_003_69323/E_apple_001_apple_001_2",
     "model_plate": "/root/kitchen/model_plate/E_body_92",

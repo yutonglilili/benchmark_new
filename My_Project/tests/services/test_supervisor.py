@@ -9,8 +9,9 @@ from robolab.services.supervisor import ServiceSupervisor
 
 
 class _Response:
-    def __init__(self, payload):
+    def __init__(self, payload, status_code=200):
         self.payload = payload
+        self.status_code = status_code
 
     def raise_for_status(self):
         return None
@@ -28,6 +29,30 @@ def test_service_config_closes_all_three_project_protocols():
     }
     assert all(spec.command for spec in specs)
     assert all("capx" not in " ".join(spec.command).lower() for spec in specs)
+
+
+def test_remote_service_defaults_match_documented_tunnel_topology(monkeypatch):
+    monkeypatch.setenv("REMOTE_HOST", "10.0.0.20")
+    monkeypatch.setenv("SAM3_PORT", "9114")
+    monkeypatch.setenv("CONTACT_GRASPNET_PORT", "9115")
+    monkeypatch.setenv("MOLMO_PORT", "9123")
+    for name in (
+        "SAM3_BASE_URL",
+        "CONTACT_GRASPNET_BASE_URL",
+        "MOLMO_BASE_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    specs = {
+        spec.service_id: spec
+        for spec in load_service_specs(
+            "configs/agent_tools/services_remote_models.yaml"
+        )
+    }
+
+    assert specs["sam3"].base_url == "http://10.0.0.20:9114"
+    assert specs["contact_graspnet"].base_url == "http://127.0.0.1:9115"
+    assert specs["molmo"].base_url == "http://127.0.0.1:9123/v1"
 
 
 def test_external_service_requires_semantic_revision(monkeypatch, tmp_path):

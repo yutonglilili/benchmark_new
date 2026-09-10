@@ -1,0 +1,5055 @@
+#!/usr/bin/env python3
+"""Manifest-driven ASPIRE campaign controller.
+
+The controller owns campaign boundaries and phase transitions.  The task Actor
+owns only the original ASPIRE development/search phase and writes findings;
+native Lift2 evaluators own validation and held-out replay.
+"""
+from __future__ import annotations
+import argparse, ast, atexit, copy, fcntl, hashlib, importlib.util, json, os, shutil, signal, subprocess, sys, time, uuid
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+from robolab.benchmark.campaign_manifest import CampaignManifest, CampaignTask, load_campaign_manifest
+from robolab.benchmark.aspire_protocol import (
+    development_protocol,
+    heldout_protocol,
+    validation_protocol,
+)
+from robolab.benchmark.aspire_workspace import (
+    prepare_task_agent_workspace,
+    publish_development_evidence,
+)
+from robolab.agent_tools import (
+    create_default_registry,
+    read_literal_agent_tools,
+    read_literal_task_instruction,
+)
+from robolab.services import (
+    load_service_specs,
+    probe_service_health,
+    service_health_url,
+)
+from robolab.benchmark.simulation_executor import (
+    QueuedSimulationExecutor,
+)
+from robolab.benchmark.openai_workspace_agent import (
+    WORKSPACE_TOOLS,
+    execute_workspace_tool,
+    probe_openai_responses,
+    run_openai_workspace_agent,
+)
+from robolab.benchmark.codex_cli_agent import (
+    inspect_codex_configuration,
+    probe_codex_authentication,
+    run_codex_cli_agent,
+)
+
+LIFT2 = PROJECT_ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2"
+TERMINAL_ARTIFACT_NAMES = frozenset({
+    "benchmark_results.json", "trace.json", "result.json", "terminal_status.json",
+})
+
+POLICY_RUNTIME_INSTRUCTIONS = (
+    "Native ASPIRE executes the policy file with exec() and injects each allowed "
+    "Tool API function directly into the global namespace. There is no tools "
+    "object: call functions such as get_env_observation() directly, never "
+    "tools.get_env_observation(). The file must invoke at least one allowed Tool "
+    "API from its module execution path, either at top level or through a function "
+    "that the module calls (an if __name__ == '__main__' entry point is valid). "
+    "Never call exit(), quit(), sys.exit(), or os._exit(), and never raise "
+    "SystemExit: ASPIRE catches process-exit exceptions as sandbox failures. Return "
+    "from the policy function and optionally assign RESULT instead."
+)
+
+SEMANTIC_AGENT_ROLES = frozenset({
+    "findings-analysis",
+    "evosearch-analysis",
+    "evosearch-findings",
+    "promotion-review",
+    "final-report",
+    "zero-shot-report",
+})
+
+
+def _lexical_path(value: str | Path) -> Path:
+    """Return an absolute path without resolving symlink components."""
+    path = Path(value).expanduser()
+    return (path if path.is_absolute() else Path.cwd() / path).absolute()
+
+
+def _contains_symlink(path: str | Path) -> bool:
+    current = _lexical_path(path)
+    while True:
+        if current.is_symlink():
+            return True
+        if current.parent == current:
+            return False
+        current = current.parent
+
+
+def _responses_credentials(environment: dict[str, str]) -> bool:
+    return bool(
+        (environment.get("ASPIRE_OPENAI_API_KEY") or environment.get("OPENAI_API_KEY"))
+        and (environment.get("ASPIRE_OPENAI_BASE_URL") or environment.get("OPENAI_BASE_URL"))
+    )
+
+
+def _use_codex_cli(role: str, environment: dict[str, str]) -> bool:
+    """Select the token-authenticated CLI when no API key is available."""
+    auth_source = inspect_codex_configuration(environment).get("auth_source")
+    if (
+        auth_source in {"access_token_env", "oauth_env", "auth.json_chatgpt"}
+    ):
+        return True
+    if _responses_credentials(environment):
+        return False
+    return False
+
+
+def _dynamic_workspace_tools() -> list[dict[str, Any]]:
+    """Translate Responses function schemas to app-server dynamic tools."""
+    return [
+        {
+            "type": "function",
+            "name": str(tool["name"]),
+            "description": str(tool.get("description", "")),
+            "inputSchema": tool.get("parameters", {"type": "object"}),
+        }
+        for tool in WORKSPACE_TOOLS
+    ]
+
+# These defaults are deliberately conservative and are used only when a
+# legacy manifest has no role map.  Campaign manifests should pin explicit
+# values so a report can explain every invocation limit.
+DEFAULT_AGENT_BUDGETS = {
+    "fix-development": 32768,
+    "findings-analysis": 16384,
+    "evosearch-analysis": 16384,
+    "evosearch-generation": 65536,
+    "evosearch-findings": 16384,
+    "promotion-review": 16384,
+    "final-report": 16384,
+    "zero-shot-report": 16384,
+}
+
+
+def agent_budget(manifest: CampaignManifest | Any, role: str) -> int:
+    protocol = getattr(manifest, "protocol", {}) or {}
+    configured = protocol.get("agent_budgets")
+    if isinstance(configured, dict) and isinstance(configured.get(role), int):
+        return int(configured[role])
+    # A manually constructed fixture often has only max_tokens. Preserve that
+    # behavior; loaded campaign manifests use the explicit role defaults below.
+    if "agent_budgets" not in protocol and "max_tokens" in protocol:
+        return int(protocol["max_tokens"])
+    return int(DEFAULT_AGENT_BUDGETS.get(role, protocol.get("max_tokens", 20480)))
+
+
+def agent_timeout(manifest: CampaignManifest | Any, role: str) -> int:
+    protocol = getattr(manifest, "protocol", {}) or {}
+    configured = protocol.get("agent_timeouts")
+    if isinstance(configured, dict) and isinstance(configured.get(role), int):
+        return int(configured[role])
+    execution = getattr(manifest, "execution", {}) or {}
+    return int(execution.get("timeout_seconds", 1800))
+
+
+def agent_budgets(manifest: CampaignManifest | Any) -> dict[str, int]:
+    roles = set(DEFAULT_AGENT_BUDGETS)
+    protocol = getattr(manifest, "protocol", {}) or {}
+    roles.update((protocol.get("agent_budgets") or {}).keys())
+    return {role: agent_budget(manifest, role) for role in sorted(roles)}
+
+
+def agent_timeouts(manifest: CampaignManifest | Any) -> dict[str, int]:
+    roles = set(DEFAULT_AGENT_BUDGETS)
+    protocol = getattr(manifest, "protocol", {}) or {}
+    roles.update((protocol.get("agent_timeouts") or {}).keys())
+    return {role: agent_timeout(manifest, role) for role in sorted(roles)}
+
+
+def protocol_source_paths() -> dict[str, Path]:
+    """Return the benchmark-owned sources that define campaign execution."""
+    aspire_sim = PROJECT_ROOT / "policies/ASPIRE/aspire/sim"
+    return {
+        "campaign_controller": Path(__file__).resolve(),
+        "protocol_labels": PROJECT_ROOT / "robolab/benchmark/aspire_protocol.py",
+        "campaign_manifest_loader": PROJECT_ROOT / "robolab/benchmark/campaign_manifest.py",
+        "campaign_preparer": PROJECT_ROOT / "scripts/prepare_aspire_campaign.py",
+        "skill_snapshot_contract": PROJECT_ROOT / "robolab/benchmark/skill_snapshot.py",
+        "workspace_builder": PROJECT_ROOT / "robolab/benchmark/aspire_workspace.py",
+        "workspace_agent": PROJECT_ROOT / "robolab/benchmark/openai_workspace_agent.py",
+        "semantic_cli_agent": PROJECT_ROOT / "robolab/benchmark/codex_cli_agent.py",
+        "semantic_cli_sandbox": PROJECT_ROOT / "robolab/benchmark/landlock_exec.py",
+        "native_evaluator": PROJECT_ROOT / "policies/aspire_family/evaluate.py",
+        "aspire_tool_profile": PROJECT_ROOT / "policies/aspire_family/tool_profile.py",
+        "candidate_evaluator": LIFT2 / "evaluate_candidates.py",
+        "frozen_replay": LIFT2 / "run_frozen_program.py",
+        "winner_selector": LIFT2 / "select_winner.py",
+        "promotion_recorder": LIFT2 / "record_skill_promotion.py",
+        "snapshot_freezer": LIFT2 / "freeze_snapshot.py",
+        "lift2_api_adapter": aspire_sim / "cap/integrations/lift2/control.py",
+        "cap_trace_logger": aspire_sim / "cap/integrations/trace_logger.py",
+        "cap_runner": aspire_sim / "cap/envs/runner.py",
+        "lift2_simulator_adapter": aspire_sim / "cap/envs/simulators/lift2_robolab.py",
+        "agent_tool_registry": PROJECT_ROOT / "robolab/agent_tools/registry.py",
+        "agent_tool_python_adapter": PROJECT_ROOT / "robolab/agent_tools/adapters/python_functions.py",
+        "agent_tool_task_file": PROJECT_ROOT / "robolab/agent_tools/task_file.py",
+        "agent_tool_contracts": PROJECT_ROOT / "robolab/agent_tools/contracts.py",
+        "service_contracts": PROJECT_ROOT / "robolab/services/contracts.py",
+        "service_supervisor": PROJECT_ROOT / "robolab/services/supervisor.py",
+    }
+
+TASK_STATUS_ORDER = (
+    "development_running",
+    "development_complete",
+    "promotion_review",
+    "promotion_recorded",
+    "library_frozen",
+    "validation_running",
+    "validation_complete",
+    "winner_selected",
+    "winner_frozen",
+    "evaluation_running",
+    "evaluation_complete",
+    "final_report_running",
+    "final_report_ready",
+    "complete",
+)
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+def digest(path: Path) -> str:
+    h=hashlib.sha256()
+    if path.is_file(): h.update(path.read_bytes())
+    else:
+        for f in sorted(x for x in path.rglob("*") if x.is_file()):
+            h.update(f.relative_to(path).as_posix().encode()); h.update(b"\0"); h.update(f.read_bytes())
+    return h.hexdigest()
+
+def snapshot_content_digest(path: Path) -> str:
+    h=hashlib.sha256()
+    for item in sorted(candidate for candidate in path.rglob("*") if candidate.is_file()):
+        if item.relative_to(path).as_posix()=="snapshot-manifest.json":
+            continue
+        h.update(item.relative_to(path).as_posix().encode())
+        h.update(b"\0")
+        h.update(item.read_bytes())
+    return h.hexdigest()
+
+def write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp=path.with_suffix(path.suffix+'.tmp'); tmp.write_text(json.dumps(value,indent=2,sort_keys=True)+"\n"); tmp.replace(path)
+
+def task_dir(root: Path, task: CampaignTask) -> Path: return root / "tasks" / task.task_id
+
+def _agent_result_metadata(
+    payload: dict[str, Any] | None, max_output_tokens: int
+) -> dict[str, Any]:
+    """Normalize GPT's machine-readable usage for one Controller invocation."""
+    if payload is None:
+        return {
+            "usage_status":"unavailable",
+            "budget_status":"unverifiable",
+            "budget_scope":"controller_invocation_aggregate_output_tokens",
+        }
+    raw_usage=payload.get("usage")
+    usage=raw_usage if isinstance(raw_usage,dict) else {}
+    output_tokens=usage.get("output_tokens")
+    measured=isinstance(output_tokens,int) and not isinstance(output_tokens,bool) and output_tokens>=0
+    budget_status=(
+        "within_budget" if measured and output_tokens<=max_output_tokens
+        else "exceeded" if measured
+        else "unverifiable"
+    )
+    return {
+        "usage_status":"measured" if measured else "unavailable",
+        "budget_status":budget_status,
+        "budget_scope":"controller_invocation_aggregate_output_tokens",
+        "agent_result":{
+            key:payload.get(key) for key in (
+                "type","provider","subtype","is_error","stop_reason","terminal_reason",
+                "duration_ms","duration_api_ms","num_turns","total_cost_usd",
+                "session_id","provider_response_ids","usage","modelUsage",
+            ) if key in payload
+        },
+    }
+
+
+def _agent_invocation_paths(root: Path) -> list[Path]:
+    return sorted(root.rglob("invocation.json")) if root.is_dir() else []
+
+
+def _invocation_budget(
+    invocation: dict[str, Any],
+    max_output_tokens: int | None,
+    role_budgets: dict[str, int] | None,
+) -> int:
+    role = str(invocation.get("role") or "")
+    if role_budgets and role in role_budgets:
+        return int(role_budgets[role])
+    configured = invocation.get("max_output_tokens")
+    if isinstance(configured, int) and not isinstance(configured, bool):
+        return int(configured)
+    return 20480 if max_output_tokens is None else int(max_output_tokens)
+
+
+def agent_invocation_gate(
+    root: Path,
+    max_output_tokens: int | None = None,
+    *,
+    role_budgets: dict[str, int] | None = None,
+) -> list[str]:
+    """Reject explicit Agent failures or measured per-invocation budget violations."""
+    issues=[]
+    for path in _agent_invocation_paths(root):
+        try:
+            invocation=json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            issues.append(f"invalid Agent invocation record {path}: {exc}")
+            continue
+        status=invocation.get("status")
+        if status in {"failed", "budget_exceeded"}:
+            if not invocation.get("superseded_by"):
+                issues.append(f"Agent invocation {path} has terminal status {status}")
+        budget = _invocation_budget(invocation, max_output_tokens, role_budgets)
+        budget_status=invocation.get("budget_status")
+        output_tokens=((invocation.get("agent_result") or {}).get("usage") or {}).get(
+            "output_tokens"
+        )
+        if not invocation.get("superseded_by") and (budget_status=="exceeded" or (
+            isinstance(output_tokens,int)
+            and not isinstance(output_tokens,bool)
+            and output_tokens>budget
+        )):
+            issues.append(
+                f"Agent invocation {path} used {output_tokens} output tokens, "
+                f"exceeding {budget}"
+            )
+        response=path.with_name("response.json")
+        if invocation.get("schema_version",1)>=2 and status=="running":
+            issues.append(f"Agent invocation {path} is still running")
+        if (
+            invocation.get("schema_version",1)>=2
+            and status in {"complete","recovered_from_output"}
+            and not isinstance(output_tokens,int)
+        ):
+            issues.append(f"Agent invocation {path} has no measured output usage")
+        if status=="running" and response.is_file():
+            try:
+                payload=json.loads(response.read_text(encoding="utf-8"))
+                observed=((payload.get("usage") or {}).get("output_tokens"))
+                if (
+                    isinstance(observed,int)
+                    and not isinstance(observed,bool)
+                    and observed>budget
+                ):
+                    issues.append(
+                        f"running Agent invocation {path} produced {observed} output "
+                        f"tokens, exceeding {budget}"
+                    )
+            except Exception as exc:
+                issues.append(f"invalid Agent response {response}: {exc}")
+    return issues
+
+
+def recover_finished_agent_invocations(
+    root: Path,
+    entry: dict[str, Any],
+    max_output_tokens: int | None = None,
+    *,
+    role_budgets: dict[str, int] | None = None,
+) -> list[str]:
+    """Finalize a schema-v3 invocation if GPT's atomic response survived a crash."""
+    issues=[]
+    for path in _agent_invocation_paths(root):
+        try:
+            invocation=json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            issues.append(f"invalid Agent invocation record {path}: {exc}")
+            continue
+        if invocation.get("schema_version",1)<2:
+            continue
+        status=invocation.get("status")
+        role=str(invocation.get("role") or "")
+        session=(entry.get("agent_sessions") or {}).get(role)
+        if status in {"complete","recovered_from_output"}:
+            output_tokens=(
+                ((invocation.get("agent_result") or {}).get("usage") or {}).get(
+                    "output_tokens"
+                )
+            )
+            if not isinstance(output_tokens,int) or isinstance(output_tokens,bool):
+                issues.append(f"Agent invocation {path} has no measured output usage")
+                continue
+            if isinstance(session,dict) and int(session.get("turns",0))<int(
+                invocation.get("turn",0)
+            ):
+                session["turns"]=int(invocation["turn"])
+                session.update({
+                    "status":status,
+                    "last_finished_at":invocation.get("finished_at"),
+                })
+            continue
+        if status!="running":
+            continue
+        response=path.with_name("response.json")
+        if not response.is_file():
+            issues.append(
+                f"Agent invocation {path} has no complete response and cannot be resumed safely"
+            )
+            continue
+        try:
+            payload=json.loads(response.read_text(encoding="utf-8"))
+            if not isinstance(payload,dict):
+                raise ValueError("Agent JSON result is not an object")
+        except Exception as exc:
+            issues.append(f"invalid Agent response {response}: {exc}")
+            continue
+        budget = _invocation_budget(invocation, max_output_tokens, role_budgets)
+        metadata=_agent_result_metadata(payload,budget)
+        if metadata["usage_status"]!="measured":
+            issues.append(f"Agent response {response} has no measured output usage")
+            continue
+        status=(
+            "budget_exceeded" if metadata["budget_status"]=="exceeded"
+            else "failed" if payload.get("is_error")
+            else "recovered_from_output"
+        )
+        invocation.update({
+            "status":status,
+            "returncode":0 if status=="recovered_from_output" else None,
+            "finished_at":now(),
+            "recovery":"completed GPT response adopted after Controller interruption",
+            "response":_artifact_record(response),
+            **metadata,
+        })
+        write_json(path,invocation)
+        if isinstance(session,dict):
+            session["turns"]=max(int(session.get("turns",0)),int(invocation.get("turn",0)))
+            session.update({"status":status,"last_finished_at":now()})
+        if status!="recovered_from_output":
+            issues.append(f"recovered Agent invocation {path} has terminal status {status}")
+    return issues
+
+
+def summarize_agent_usage(
+    root: Path,
+    max_output_tokens: int | None = None,
+    *,
+    role_budgets: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    totals={
+        "input_tokens":0,
+        "cache_creation_input_tokens":0,
+        "cache_read_input_tokens":0,
+        "output_tokens":0,
+        "thinking_tokens":0,
+    }
+    total_cost=0.0
+    measured_cost=0
+    measured=0
+    unavailable=[]
+    unavailable_cost=[]
+    exceeded=[]
+    paths=_agent_invocation_paths(root)
+    for path in paths:
+        try:
+            invocation=json.loads(path.read_text(encoding="utf-8"))
+            result=invocation.get("agent_result") or {}
+            usage=result.get("usage") or {}
+            cost=result.get("total_cost_usd")
+            if isinstance(cost,(int,float)) and not isinstance(cost,bool):
+                total_cost+=float(cost)
+                measured_cost+=1
+            else:
+                unavailable_cost.append(str(path))
+            output_tokens=usage.get("output_tokens")
+            if not isinstance(output_tokens,int) or isinstance(output_tokens,bool):
+                unavailable.append(str(path))
+                continue
+            measured+=1
+            for key in (
+                "input_tokens","cache_creation_input_tokens",
+                "cache_read_input_tokens","output_tokens",
+            ):
+                value=usage.get(key,0)
+                if isinstance(value,int) and not isinstance(value,bool):
+                    totals[key]+=value
+            details=usage.get("output_tokens_details") or {}
+            thinking=details.get("thinking_tokens",0)
+            if isinstance(thinking,int) and not isinstance(thinking,bool):
+                totals["thinking_tokens"]+=thinking
+            budget = _invocation_budget(invocation, max_output_tokens, role_budgets)
+            if output_tokens>budget and not invocation.get("superseded_by"):
+                exceeded.append(str(path))
+        except Exception:
+            unavailable.append(str(path))
+            unavailable_cost.append(str(path))
+    return {
+        "budget_scope":"controller_invocation_aggregate_output_tokens",
+        "max_output_tokens_per_invocation":max_output_tokens,
+        "max_output_tokens_by_role": role_budgets or {},
+        "invocation_count":len(paths),
+        "measured_invocation_count":measured,
+        "unavailable_invocations":unavailable,
+        "budget_exceeded_invocations":exceeded,
+        **totals,
+        "cost_status":(
+            "measured" if measured_cost==len(paths)
+            else "partial" if measured_cost
+            else "unavailable"
+        ),
+        "cost_measured_invocation_count":measured_cost,
+        "cost_unavailable_invocations":unavailable_cost,
+        "total_cost_usd":round(total_cost,12) if measured_cost==len(paths) else None,
+    }
+
+def run_native(
+    command: list[str],
+    log: Path,
+    env: dict[str, str],
+    *,
+    timeout_seconds: int | None = None,
+) -> None:
+    """Run a controller-owned native phase and fail closed on non-zero exit."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    child_env = dict(env)
+    child_env.setdefault("PYTHONUNBUFFERED", "1")
+    with log.open("a", encoding="utf-8", buffering=1) as fh:
+        fh.write(f"\n[{now()}] native launch: {command}\n")
+        proc = subprocess.Popen(
+            command, cwd=PROJECT_ROOT, env=child_env, stdout=fh,
+            stderr=subprocess.STDOUT, text=True, start_new_session=True,
+        )
+        try:
+            returncode = proc.wait(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired as error:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait()
+            fh.write(f"\n[{now()}] native timeout after {timeout_seconds}s\n")
+            _write_native_terminal_status(
+                log.parent,
+                status="timeout",
+                error=f"native command timed out after {timeout_seconds}s",
+            )
+            raise RuntimeError(
+                f"native command timed out after {timeout_seconds}s; see {log}"
+            ) from error
+        except BaseException:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait()
+            fh.write(f"\n[{now()}] native command interrupted by controller\n")
+            _write_native_terminal_status(
+                log.parent,
+                status="interrupted",
+                error="native command interrupted by controller",
+            )
+            raise
+        fh.write(f"\n[{now()}] native exit: {returncode}\n")
+    if returncode != 0:
+        _write_native_terminal_status(
+            log.parent,
+            status="failed",
+            error=f"native command exited with status {returncode}",
+        )
+        raise RuntimeError(f"native command failed ({returncode}); see {log}")
+    # A later successful retry supersedes an earlier timeout/failure marker.
+    (log.parent / "terminal_status.json").unlink(missing_ok=True)
+
+
+def run_simulation_native(
+    command: list[str],
+    log: Path,
+    env: dict[str, str],
+    *,
+    timeout_seconds: int | None = None,
+) -> None:
+    """Run an Isaac evaluation locally or through the durable single-consumer queue."""
+    queue_path = env.get("ASPIRE_SIM_QUEUE")
+    if not queue_path:
+        run_native(command, log, env, timeout_seconds=timeout_seconds)
+        return
+    if timeout_seconds is None:
+        raise ValueError("queued simulation requires a timeout")
+    root = Path(env.get("ASPIRE_CAMPAIGN_ROOT", log.parents[1])).resolve()
+    executor = QueuedSimulationExecutor(
+        Path(queue_path),
+        campaign_root=root,
+        project_root=PROJECT_ROOT,
+        poll_interval_seconds=float(env.get("ASPIRE_SIM_POLL_SECONDS", "0.25")),
+        lease_seconds=float(env.get("ASPIRE_SIM_LEASE_SECONDS", "300")),
+        campaign_id=env.get("ASPIRE_CAMPAIGN_ID", "default"),
+        queue_namespace=env.get("ASPIRE_QUEUE_NAMESPACE"),
+        wave_id=env.get("ASPIRE_WAVE_ID", "default"),
+        controller_id=env.get("ASPIRE_CONTROLLER_ID", "default"),
+        worker_pool_id=env.get("ASPIRE_WORKER_POOL_ID", "default"),
+        worker_health_path=(
+            Path(env["ASPIRE_SIM_WORKER_HEALTH"])
+            if env.get("ASPIRE_SIM_WORKER_HEALTH")
+            else None
+        ),
+        max_queue_depth=(
+            int(env["ASPIRE_SIM_MAX_QUEUE_DEPTH"])
+            if env.get("ASPIRE_SIM_MAX_QUEUE_DEPTH")
+            else None
+        ),
+        submit_timeout_seconds=float(
+            env.get("ASPIRE_SIM_SUBMIT_TIMEOUT_SECONDS", "300")
+        ),
+    )
+    executor.execute(
+        command,
+        log,
+        timeout_seconds=int(timeout_seconds),
+        max_attempts=int(env.get("ASPIRE_MAX_TRIAL_ATTEMPTS", "1")),
+        task_id=env.get("ASPIRE_TASK_ID"),
+        phase=env.get("ASPIRE_SIM_PHASE"),
+        scene_usd=(
+            _lexical_path(env["ASPIRE_SCENE_USD"])
+            if env.get("ASPIRE_SCENE_USD")
+            else None
+        ),
+    )
+
+
+def run_native_with_retries(
+    command: list[str],
+    log: Path,
+    env: dict[str, str],
+    *,
+    timeout_seconds: int,
+    retries: int,
+    journal: Path | None = None,
+    simulation: bool = False,
+) -> None:
+    """Retry an idempotent controller-owned native phase.
+
+    The evaluator scripts use append-only candidate attempts and ``--resume``;
+    retrying the wrapper therefore resumes missing candidates instead of
+    replaying completed ones.  A small journal makes an interrupted wrapper
+    observable without treating a partial summary as complete.
+    """
+    if retries < 0:
+        raise ValueError("retries must be non-negative")
+    journal_payload: dict[str, Any] = {"schema_version": 1, "attempts": []}
+    if journal is not None and journal.is_file():
+        try:
+            prior = json.loads(journal.read_text(encoding="utf-8"))
+            if (
+                isinstance(prior, dict)
+                and isinstance(prior.get("attempts"), list)
+                and prior.get("command") == command
+            ):
+                journal_payload = prior
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            pass
+    prior_attempts = journal_payload.get("attempts")
+    if not isinstance(prior_attempts, list):
+        prior_attempts = []
+        journal_payload["attempts"] = prior_attempts
+    if any(
+        isinstance(item, dict) and item.get("status") == "complete"
+        for item in prior_attempts
+    ):
+        return
+    # A process interruption leaves the current attempt in ``running`` state.
+    # Consume that slot and continue with the next retry so a resume cannot
+    # exceed the declared retry budget.
+    start_index = len(prior_attempts)
+    if start_index >= retries + 1:
+        raise RuntimeError(
+            "native retry budget exhausted without a complete result; "
+            f"see {journal}"
+        )
+    for retry_index in range(start_index, retries + 1):
+        record = {
+            "schema_version": 1,
+            "retry_index": retry_index,
+            "attempts_allowed": retries + 1,
+            "command": command,
+            "timeout_seconds": timeout_seconds,
+            "status": "running",
+            "started_at": now(),
+        }
+        journal_payload.setdefault("command", command)
+        journal_payload.setdefault("timeout_seconds", timeout_seconds)
+        journal_payload["attempts"].append(record)
+        if journal is not None:
+            write_json(journal, journal_payload)
+        try:
+            runner = run_simulation_native if simulation else run_native
+            runner(command, log, env, timeout_seconds=timeout_seconds)
+        except Exception as exc:
+            record.update({
+                "status": "infrastructure_failed",
+                "error": str(exc),
+                "finished_at": now(),
+            })
+            if journal is not None:
+                write_json(journal, journal_payload)
+            if retry_index >= retries:
+                raise
+            continue
+        except BaseException as exc:
+            record.update({
+                "status": "interrupted",
+                "error": f"{type(exc).__name__}: {exc}",
+                "finished_at": now(),
+            })
+            if journal is not None:
+                write_json(journal, journal_payload)
+            raise
+        record.update({"status": "complete", "finished_at": now()})
+        if journal is not None:
+            write_json(journal, journal_payload)
+        return
+
+def env_for(args: argparse.Namespace, manifest: CampaignManifest, root: Path) -> dict[str,str]:
+    e=os.environ.copy(); e["PYTHONPATH"]=f"{PROJECT_ROOT/'policies/ASPIRE'}:{PROJECT_ROOT}"+(f":{e['PYTHONPATH']}" if e.get('PYTHONPATH') else "")
+    e["ASPIRE_CAMPAIGN_ROOT"]=str(root); e["ASPIRE_MANIFEST"]=str(manifest.path); e["ASPIRE_SERVICE_CONFIG"]=str(Path(args.service_config).resolve())
+    e["CUDA_VISIBLE_DEVICES"]=",".join(str(item) for item in manifest.execution["gpu_ids"])
+    e["ASPIRE_TRIAL_TIMEOUT_SECONDS"]=str(manifest.execution["timeout_seconds"])
+    e["ASPIRE_MAX_TRIAL_ATTEMPTS"]=str(manifest.execution["retries"]+1)
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if scheduler.get("backend") == "sqlite":
+        queue_path = scheduler.get("queue_path")
+        if not isinstance(queue_path, str) or not queue_path:
+            raise ValueError("sqlite scheduler has no normalized queue_path")
+        queue = _lexical_path(queue_path)
+        if _contains_symlink(queue):
+            raise ValueError("scheduler.queue_path must not contain symlinks")
+        queue_resolved = queue.resolve(strict=False)
+        try:
+            queue_resolved.relative_to(PROJECT_ROOT.resolve())
+        except ValueError as exc:
+            raise ValueError(
+                "scheduler.queue_path must be inside the project root"
+            ) from exc
+        e["ASPIRE_SIM_QUEUE"] = str(queue)
+        e["ASPIRE_SIM_POLL_SECONDS"] = str(scheduler.get("poll_interval_seconds", 0.25))
+        e["ASPIRE_SIM_LEASE_SECONDS"] = str(scheduler.get("lease_seconds", 300))
+        if scheduler.get("max_queue_depth") is not None:
+            e["ASPIRE_SIM_MAX_QUEUE_DEPTH"] = str(scheduler["max_queue_depth"])
+        e["ASPIRE_SIM_SUBMIT_TIMEOUT_SECONDS"] = str(
+            scheduler.get("submit_timeout_seconds", 300)
+        )
+        # Namespace IDs are part of queue provenance.  Explicit manifest
+        # values are stable across resume; otherwise derive them from the
+        # immutable source manifest and campaign root.
+        identity = hashlib.sha256(
+            f"{manifest.path}\0{root.resolve()}".encode("utf-8")
+        ).hexdigest()[:24]
+        campaign_id = str(scheduler.get("campaign_id") or f"campaign-{identity}")
+        queue_namespace = str(scheduler.get("queue_namespace") or campaign_id)
+        e["ASPIRE_CAMPAIGN_ID"] = campaign_id
+        e["ASPIRE_QUEUE_NAMESPACE"] = queue_namespace
+        e["ASPIRE_WAVE_ID"] = str(scheduler.get("wave_id") or "default")
+        e["ASPIRE_CONTROLLER_ID"] = str(
+            scheduler.get("controller_id") or f"controller-{identity}"
+        )
+        e["ASPIRE_WORKER_POOL_ID"] = str(
+            scheduler.get("worker_pool_id") or f"pool-{identity}"
+        )
+        health_root = Path(
+            e.get("ASPIRE_PARALLEL_PARENT_ROOT", str(root))
+            if e.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1"
+            else str(root)
+        )
+        e["ASPIRE_SIM_WORKER_HEALTH"] = str(
+            health_root / "simulation-worker-health.json"
+        )
+    return e
+
+
+def _write_native_terminal_status(
+    directory: Path, *, status: str, error: str
+) -> None:
+    """Persist controller-level failures when native code exits before a result."""
+    write_json(
+        directory / "terminal_status.json",
+        {
+            "schema_version": 1,
+            "status": status,
+            "error": error,
+            "recorded_at": now(),
+        },
+    )
+
+
+def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
+    """Return the immutable portion of a preflight report for resume checks.
+
+    Authentication is deliberately runtime state.  A campaign may be resumed
+    after a ChatGPT account switch (or after Codex refreshes its OAuth cache),
+    so account-specific paths, providers and auth-source fields must not make
+    an otherwise identical manifest unrecoverable.  The selected backend and
+    all source/service/task contracts remain part of this projection and still
+    have to match exactly.
+    """
+    contract = copy.deepcopy(report)
+    backend = contract.get("agent_backend")
+    if isinstance(backend, dict):
+        model_probe = backend.get("model_probe")
+        if isinstance(model_probe, dict):
+            model_probe.pop("auth_source", None)
+        semantic_cli = backend.get("semantic_agent_cli")
+        if isinstance(semantic_cli, dict):
+            # This nested configuration is composed of CODEX_HOME/auth-cache
+            # details and therefore changes when the authenticated account or
+            # provider cache changes.  The stable backend marker above is kept.
+            semantic_cli.pop("configuration", None)
+    return contract
+
+def build_preflight_report(
+    args: argparse.Namespace, manifest: CampaignManifest
+) -> dict[str, Any]:
+    """Check static/runtime prerequisites without starting services or Isaac."""
+    issues=[]
+    codex_path = shutil.which("codex")
+    codex_version = None
+    codex_configuration = inspect_codex_configuration()
+    if codex_path is None:
+        issues.append("codex CLI is unavailable; semantic ASPIRE roles cannot run")
+    else:
+        try:
+            version_result = subprocess.run(
+                [codex_path, "--version"], text=True, capture_output=True,
+                timeout=10, check=False,
+            )
+            codex_version = (version_result.stdout or version_result.stderr).strip()
+            if version_result.returncode != 0:
+                raise RuntimeError(f"codex --version exited with {version_result.returncode}")
+        except Exception as exc:
+            issues.append(f"codex CLI preflight failed: {exc}")
+        if codex_configuration.get("config_error"):
+            issues.append(
+                "Codex CLI configuration is invalid: "
+                + str(codex_configuration["config_error"])
+            )
+        if codex_configuration.get("auth_source") in {"missing", "oauth_env_invalid"}:
+            issues.append(
+                "Codex CLI authentication is missing or incomplete: set the project .env "
+                "CODEX_OAUTH_ACCESS_TOKEN, CODEX_OAUTH_REFRESH_TOKEN, and "
+                "CODEX_OAUTH_ACCOUNT_ID, or set CODEX_ACCESS_TOKEN/provide CODEX_HOME/auth.json"
+            )
+    service_config=Path(args.service_config).expanduser().resolve()
+    service_contracts=[]
+    configured_service_ids=set()
+    try:
+        service_specs=load_service_specs(service_config)
+        configured_service_ids={spec.service_id for spec in service_specs}
+        for spec in service_specs:
+            probe={"status":"deferred"}
+            if spec.mode == "external":
+                probe={
+                    "status":"passed",
+                    "timeout_seconds":min(2.0,spec.request_timeout_s),
+                }
+                try:
+                    probe_service_health(spec,timeout_s=2.0)
+                except Exception as exc:
+                    probe["status"]="failed"
+                    probe["error"]=f"{type(exc).__name__}: {exc}"
+                    issues.append(
+                        f"external service {spec.service_id!r} failed health check "
+                        f"at {service_health_url(spec)}: {exc}"
+                    )
+            service_contracts.append({
+                "service_id":spec.service_id,
+                "mode":spec.mode,
+                "base_url":spec.base_url,
+                "health_url":service_health_url(spec),
+                "protocol_version":spec.protocol_version,
+                "model_revision":spec.model_revision,
+                "probe":probe,
+            })
+    except Exception as exc:
+        issues.append(f"invalid service config: {exc}")
+    selected_model=getattr(args,"model",None) or manifest.protocol["model"]
+    reasoning_effort=manifest.protocol.get("reasoning_effort","medium")
+    configured_environment = dict(os.environ)
+    codex_auth_source = inspect_codex_configuration(configured_environment).get("auth_source")
+    use_cli_preflight = codex_auth_source in {
+        "access_token_env", "oauth_env", "auth.json_chatgpt"
+    }
+    if not use_cli_preflight:
+        model_probe=probe_openai_responses(
+            model=selected_model,
+            reasoning_effort=reasoning_effort,
+            timeout_seconds=min(120,manifest.execution["timeout_seconds"]),
+        )
+        if model_probe.get("status")!="passed":
+            issues.append(
+                f"OpenAI Responses model {selected_model!r} failed availability probe: "
+                f"{model_probe.get('error','unknown error')}"
+            )
+    else:
+        model_probe=probe_codex_authentication(
+            environment=configured_environment,
+            timeout_seconds=min(30,manifest.execution["timeout_seconds"]),
+        )
+        if model_probe.get("status")!="passed":
+            issues.append(
+                f"Codex CLI authentication failed for model {selected_model!r}: "
+                f"{model_probe.get('error','unknown error')}"
+            )
+    gpu_inventory=[]
+    try:
+        output=subprocess.check_output(
+            ["nvidia-smi","--query-gpu=index,name,memory.total","--format=csv,noheader,nounits"],
+            text=True,stderr=subprocess.STDOUT,timeout=10,
+        )
+        for line in output.splitlines():
+            index,name,memory=(part.strip() for part in line.split(",",2))
+            gpu_inventory.append({"index":int(index),"name":name,"memory_mib":int(memory)})
+        available={item["index"] for item in gpu_inventory}
+        missing=set(manifest.execution["gpu_ids"])-available
+        if missing: issues.append(f"requested GPUs are unavailable: {sorted(missing)}")
+    except Exception as exc:
+        issues.append(f"GPU preflight failed: {exc}")
+    isaac_spec=importlib.util.find_spec("isaacsim")
+    if isaac_spec is None:
+        issues.append("Isaac Sim Python package is unavailable")
+    registry=create_default_registry()
+    task_contracts=[]
+    required_service_ids=set()
+    for task in manifest.tasks:
+        try:
+            instruction=read_literal_task_instruction(
+                task.task_file,str(manifest.protocol.get("instruction_type","default"))
+            )
+            selected=read_literal_agent_tools(task.task_file)
+            for tool_id in selected:
+                required_service_ids.update(
+                    registry.definition(tool_id).spec.required_services
+                )
+            task_contracts.append({
+                "task_id":task.task_id,
+                "task_file_sha256":digest(task.task_file),
+                "scene_usd_sha256":digest(task.scene_usd) if task.scene_usd else None,
+                "seed_file_sha256":digest(task.seed_file) if task.seed_file else None,
+                "instruction_sha256":hashlib.sha256(instruction.encode("utf-8")).hexdigest(),
+                "selected_tool_ids":list(selected),
+                "tool_schema_sha256":registry.schema_hash(selected),
+            })
+        except Exception as exc:
+            issues.append(f"task {task.task_id} public contract failed: {exc}")
+    missing_service_ids=required_service_ids-configured_service_ids
+    if missing_service_ids:
+        issues.append(
+            "service config is missing ToolSpec-required services: "
+            f"{sorted(missing_service_ids)}"
+        )
+    source_paths=protocol_source_paths()
+    for name,path in source_paths.items():
+        if not path.is_file(): issues.append(f"missing required source {name}: {path}")
+    return {
+        "schema_version":1,
+        "status":"passed" if not issues else "failed",
+        "issues":issues,
+        "python":sys.version,
+        "agent_backend":{
+            # With a Codex access token the policy Actor also uses app-server
+            # dynamic tools; an API key keeps the legacy direct Responses path
+            # for compatibility.
+            "provider":"codex_cli" if use_cli_preflight else "openai_responses",
+            "task_actor_provider":"codex_cli_dynamic_tools" if use_cli_preflight else "openai_responses",
+            "task_actor_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS]
+            if use_cli_preflight else [],
+            "task_actor_shell_tool": False if use_cli_preflight else None,
+            "semantic_agent_provider": "codex_cli" if use_cli_preflight else "openai_responses",
+            "semantic_agent_roles":sorted(SEMANTIC_AGENT_ROLES),
+            "semantic_agent_cli":{
+                "path":codex_path,
+                "version":codex_version,
+                "configuration":codex_configuration,
+                "filesystem_sandbox":"landlock",
+                "codex_inner_sandbox":"danger-full-access",
+                "codex_inner_sandbox_reason":(
+                    "benchmark host disables unprivileged user namespaces; "
+                    "outer Landlock remains enforced"
+                ),
+                "private_runtime_home":True,
+                # All Codex roles use only the Controller-owned dynamic
+                # workspace API. This avoids the CLI's user-home helper paths
+                # and keeps the model-visible surface identical across roles.
+                "dynamic_tools":[str(tool["name"]) for tool in WORKSPACE_TOOLS]
+                if use_cli_preflight else [],
+                "shell_tool":False if use_cli_preflight else None,
+                "shell_tool_boundary":"controller_dynamic_tools_only" if use_cli_preflight else None,
+                "shell_environment_inherit":"none",
+                "network_access":"disabled",
+            },
+            "base_url":os.environ.get("ASPIRE_OPENAI_BASE_URL") or os.environ.get("OPENAI_BASE_URL"),
+            "model_probe":model_probe,
+            "agent_budgets": agent_budgets(manifest),
+            "agent_timeouts": agent_timeouts(manifest),
+        },
+        "agent_filesystem_boundary":{
+            "cwd_only":True,
+            "writes_below":"outputs/",
+            "shell":False,
+            "network_tool":False,
+            "tools":["read_file","read_image","write_file","edit_file","glob_files","grep_files"],
+        },
+        "gpus":gpu_inventory,
+        "requested_gpu_ids":manifest.execution["gpu_ids"],
+        "isaacsim_origin":str(isaac_spec.origin) if isaac_spec and isaac_spec.origin else None,
+        "service_config":{"path":str(service_config),"sha256":digest(service_config) if service_config.is_file() else None},
+        "service_contracts":service_contracts,
+        "required_service_ids":sorted(required_service_ids),
+        "task_contracts":task_contracts,
+        "source_sha256":{
+            name:digest(path) for name,path in source_paths.items() if path.is_file()
+        },
+    }
+
+def _agent_turn(
+    *,
+    prompt: str,
+    role: str,
+    log: Path,
+    workspace: Path,
+    model: str,
+    manifest: CampaignManifest,
+    env: dict[str, str],
+    entry: dict[str, Any],
+    state: dict[str, Any],
+    state_path: Path,
+) -> None:
+    # Prefer Codex app-server whenever token authentication is configured. This
+    # keeps the policy Actor's exact workspace-tool contract while avoiding a
+    # Platform API key requirement; API-key environments retain the Responses
+    # implementation for compatibility.
+    use_codex_cli = _use_codex_cli(role, env)
+    sessions = entry.setdefault("agent_sessions", {})
+    session = sessions.setdefault(role, {"session_id": str(uuid.uuid4()), "turns": 0})
+    turn_number=session["turns"]+1
+    invocation_dir=log.parent/"agent-invocations"/role/f"turn_{turn_number:03d}"
+    invocation_dir.mkdir(parents=True,exist_ok=True)
+    prompt_path=invocation_dir/"prompt.txt"
+    prompt_path.write_text(prompt+"\n",encoding="utf-8")
+    resumed=bool(session.get("started_once"))
+    session.update({"status": "running", "last_started_at": now(),"started_once":True})
+    invocation={
+        "schema_version":3,"role":role,"turn":turn_number,
+        "session_id":session["session_id"],"resume":resumed,
+        "provider":"codex_cli" if use_codex_cli else "openai_responses",
+        "model":model,"reasoning_effort":manifest.protocol["reasoning_effort"],
+        "max_output_tokens":agent_budget(manifest, role),
+        "timeout_seconds":agent_timeout(manifest, role),
+        "prompt":str(prompt_path),"prompt_sha256":digest(prompt_path),
+        "workspace":str(workspace),"started_at":now(),"status":"running",
+    }
+    write_json(invocation_dir/"invocation.json",invocation)
+    write_json(state_path, state)
+    response_path=invocation_dir/"response.json"
+    if use_codex_cli:
+        rc,payload = run_codex_cli_agent(
+            prompt=prompt,
+            model=model,
+            reasoning_effort=manifest.protocol["reasoning_effort"],
+            workspace=workspace,
+            timeout_seconds=agent_timeout(manifest, role),
+            max_output_tokens=agent_budget(manifest, role),
+            session_id=session.get("cli_session_id"),
+            response_path=response_path,
+            log_path=log,
+            environment=env,
+            # Keep every Codex role on the Controller-owned workspace API. In
+            # particular, semantic roles must not use Codex's built-in shell:
+            # its helper process consults the user's home and defeats the
+            # task-workspace boundary under Landlock.
+            dynamic_tools=_dynamic_workspace_tools(),
+            tool_handler=lambda name, raw_arguments: execute_workspace_tool(
+                workspace, name, raw_arguments
+            ),
+        )
+    else:
+        rc,payload = run_openai_workspace_agent(
+            prompt=prompt,
+            model=model,
+            reasoning_effort=manifest.protocol["reasoning_effort"],
+            workspace=workspace,
+            role_root=invocation_dir.parent,
+            turn=turn_number,
+            session_id=session["session_id"],
+            timeout_seconds=agent_timeout(manifest, role),
+            max_output_tokens=agent_budget(manifest, role),
+            response_path=response_path,
+            log_path=log,
+            environment=env,
+        )
+    if payload and payload.get("session_id"):
+        invocation["session_id"] = str(payload["session_id"])
+        if use_codex_cli:
+            session["cli_session_id"] = str(payload["session_id"])
+    metadata=_agent_result_metadata(payload,agent_budget(manifest, role))
+    agent_error=bool(payload and payload.get("is_error"))
+    budget_exceeded=metadata["budget_status"]=="exceeded"
+    usage_unavailable=metadata["usage_status"]!="measured"
+    failed=rc!=0 or payload is None or agent_error or budget_exceeded or usage_unavailable
+    status=(
+        "budget_exceeded" if budget_exceeded
+        else "failed" if failed
+        else "complete"
+    )
+    session["turns"] += 1
+    session.update({"status":status,"last_finished_at":now()})
+    if not failed:
+        session.pop("recovery_attempts", None)
+    invocation.update({
+        "status":status,"returncode":rc,"finished_at":now(),**metadata,
+    })
+    if response_path.is_file():
+        invocation["response"]=_artifact_record(response_path)
+    write_json(invocation_dir/"invocation.json",invocation)
+    write_json(state_path, state)
+    if failed:
+        reasons=[]
+        if rc: reasons.append(f"exit {rc}")
+        if payload is None: reasons.append("missing or invalid JSON result")
+        elif usage_unavailable: reasons.append("Agent JSON result has no output token usage")
+        if agent_error: reasons.append(f"GPT error: {payload.get('result')}")
+        if budget_exceeded:
+            used=((payload.get("usage") or {}).get("output_tokens"))
+            reasons.append(
+                f"used {used} output tokens, exceeding invocation budget "
+                f"{agent_budget(manifest, role)}"
+            )
+        terminal_reason = str((payload or {}).get("terminal_reason") or "")
+        recoverable = budget_exceeded or terminal_reason in {
+            "timeout", "budget_exceeded", "tool_round_limit", "api_error",
+        }
+        smoke_run = bool(getattr(manifest, "experiment", {}).get("smoke_run", False))
+        recovery_attempts = int(session.get("recovery_attempts", 0))
+        # EvoSearch generation owns a population-level continuation loop below;
+        # all other smoke roles get a bounded same-session retry here. Formal
+        # campaigns retain the strict terminal gate.
+        if smoke_run and recoverable and role != "evosearch-generation" and recovery_attempts < 2:
+            session["recovery_attempts"] = recovery_attempts + 1
+            invocation["superseded_by"] = "continuation_pending"
+            invocation["recovery"] = "smoke run will continue the same Agent session"
+            entry.setdefault("deviations", []).append({
+                "type": "recoverable_agent_interruption",
+                "role": role,
+                "detail": "; ".join(reasons),
+                "attempt": recovery_attempts + 1,
+                "recorded_at": now(),
+            })
+            write_json(invocation_dir / "invocation.json", invocation)
+            write_json(state_path, state)
+            continuation_prompt = (
+                f" Continue the same task now. The previous turn ended with {terminal_reason or 'a recoverable provider interruption'}; "
+                "inspect existing outputs and complete the requested artifact. Preserve valid files and do not restart completed work."
+            )
+            _agent_turn(
+                prompt=prompt + continuation_prompt,
+                role=role,
+                log=log,
+                workspace=workspace,
+                model=model,
+                manifest=manifest,
+                env=env,
+                entry=entry,
+                state=state,
+                state_path=state_path,
+            )
+            continuation_turn = int(
+                (entry.get("agent_sessions") or {}).get(role, {}).get("turns", turn_number)
+            )
+            invocation["superseded_by"] = str(
+                log.parent / "agent-invocations" / role / f"turn_{continuation_turn:03d}" / "invocation.json"
+            )
+            write_json(invocation_dir / "invocation.json", invocation)
+            return
+        raise RuntimeError(f"{role} agent "+"; ".join(reasons))
+
+def _require_python(path: Path) -> None:
+    if not path.is_file() or path.stat().st_size == 0:
+        raise RuntimeError(f"agent did not produce {path.name}")
+    compile(path.read_text(encoding="utf-8"), path.name, "exec")
+
+
+class _PolicyCallCollector(ast.NodeVisitor):
+    """Collect direct function calls without entering nested definitions."""
+
+    def __init__(self) -> None:
+        self.names: set[str] = set()
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Name):
+            self.names.add(node.func.id)
+        self.generic_visit(node)
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        return
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        return
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        return
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        return
+
+
+def _task_tool_names(task: CampaignTask) -> frozenset[str]:
+    registry = create_default_registry()
+    return frozenset(
+        registry.definition(tool_id).spec.public_name
+        for tool_id in read_literal_agent_tools(task.task_file)
+    )
+
+
+def _require_executable_policy(
+    path: Path, allowed_tool_names: frozenset[str] | set[str]
+) -> None:
+    """Require a policy whose module entry point reaches a selected Tool API."""
+    _require_python(path)
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=path.name)
+    forbidden_tools_object = any(
+        (isinstance(node, ast.Name) and node.id == "tools")
+        or (isinstance(node, ast.arg) and node.arg == "tools")
+        for node in ast.walk(tree)
+    )
+    if forbidden_tools_object:
+        raise RuntimeError(
+            f"{path.name} depends on a nonexistent tools object; Tool API functions "
+            "are injected as direct globals"
+        )
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in {"exit", "quit"}:
+                raise RuntimeError(
+                    f"{path.name} calls {node.func.id}(), which raises SystemExit and "
+                    "is recorded by ASPIRE as a sandbox failure"
+                )
+            if (
+                isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and (node.func.value.id, node.func.attr)
+                in {("sys", "exit"), ("os", "_exit")}
+            ):
+                raise RuntimeError(
+                    f"{path.name} terminates the executor with "
+                    f"{node.func.value.id}.{node.func.attr}(), which ASPIRE does not "
+                    "treat as normal policy completion"
+                )
+        if isinstance(node, ast.Raise):
+            exception = node.exc
+            if isinstance(exception, ast.Name) and exception.id == "SystemExit":
+                raise RuntimeError(
+                    f"{path.name} raises SystemExit, which ASPIRE records as a "
+                    "sandbox failure"
+                )
+            if (
+                isinstance(exception, ast.Call)
+                and isinstance(exception.func, ast.Name)
+                and exception.func.id == "SystemExit"
+            ):
+                raise RuntimeError(
+                    f"{path.name} raises SystemExit, which ASPIRE records as a "
+                    "sandbox failure"
+                )
+
+    functions = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    module_collector = _PolicyCallCollector()
+    for statement in tree.body:
+        if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            module_collector.visit(statement)
+
+    reachable_calls = set(module_collector.names)
+    pending = list(module_collector.names & functions.keys())
+    visited_functions: set[str] = set()
+    while pending:
+        function_name = pending.pop()
+        if function_name in visited_functions:
+            continue
+        visited_functions.add(function_name)
+        collector = _PolicyCallCollector()
+        for statement in functions[function_name].body:
+            collector.visit(statement)
+        new_calls = collector.names - reachable_calls
+        reachable_calls.update(collector.names)
+        pending.extend(new_calls & functions.keys())
+
+    called_tools = reachable_calls & set(allowed_tool_names)
+    if not called_tools:
+        raise RuntimeError(
+            f"{path.name} has no module execution path that invokes a selected Tool "
+            "API; function definitions alone and '__main__: pass' do not execute "
+            "the policy under ASPIRE exec()"
+        )
+
+def _copy_agent_file(source: Path, destination: Path, *, python: bool = False) -> None:
+    if python:
+        _require_python(source)
+    elif not source.is_file() or source.stat().st_size == 0:
+        raise RuntimeError(f"agent did not produce {source.name}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, destination)
+
+def _read_attempt_outcome(attempt_dir: Path, instance_id: int) -> dict[str, Any]:
+    results = sorted(attempt_dir.rglob("benchmark_results.json"))
+    if len(results) != 1:
+        raise RuntimeError(
+            f"expected one benchmark_results.json in {attempt_dir}, found {len(results)}"
+        )
+    payload = json.loads(results[0].read_text(encoding="utf-8"))
+    if payload.get("run_status") != "complete":
+        error = payload.get("error") or {}
+        raise RuntimeError(
+            "native replay did not complete: "
+            f"{error.get('type', 'unknown')}: {error.get('message', 'no error detail')}"
+        )
+    trials = []
+    for task_payload in (payload.get("tasks") or {}).values():
+        trials.extend(task_payload.get("trials") or [])
+    matches = [trial for trial in trials if trial.get("instance_id") == instance_id]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected one result for development instance {instance_id}, found {len(matches)}"
+        )
+    trial = matches[0]
+    if trial.get("missing_result"):
+        raise RuntimeError(
+            f"native replay is missing result for development instance {instance_id}"
+        )
+    return {
+        "instance_id": instance_id,
+        "task_completed": bool(trial.get("task_completed")),
+        "execution_success": bool(trial.get("execution_success")),
+        "reward": float(trial.get("reward", 0.0)),
+        "missing_result": bool(trial.get("missing_result", False)),
+        "benchmark_results": str(results[0]),
+    }
+
+def _completed_replay(
+    seed_dir: Path, *, purpose: str, policy_sha256: str
+) -> tuple[Path, dict[str, Any]] | None:
+    for manifest_path in sorted(seed_dir.glob("attempts/attempt_*/attempt-manifest.json")):
+        try:
+            payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if (
+            payload.get("status") == "complete"
+            and payload.get("purpose") == purpose
+            and payload.get("policy_sha256") == policy_sha256
+            and _has_terminal_artifact(manifest_path.parent)
+        ):
+            outcome = payload.get("outcome")
+            if isinstance(outcome, dict):
+                return manifest_path.parent, outcome
+    return None
+
+def run_development_replay(
+    *,
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    td: Path,
+    env: dict[str, str],
+    policy: Path,
+    instance_id: int,
+    purpose: str,
+) -> tuple[Path, dict[str, Any]]:
+    """Run or resume one policy/seed/purpose operation with hashed provenance."""
+    policy_sha256 = digest(policy)
+    seed_dir = td / "development" / f"seed_{instance_id:02d}"
+    prior = _completed_replay(seed_dir, purpose=purpose, policy_sha256=policy_sha256)
+    if prior is not None:
+        prior_attempt, prior_outcome = prior
+        native_results = sorted(prior_attempt.rglob("benchmark_results.json"))
+        native_issues: list[str] = []
+        if len(native_results) != 1:
+            native_issues.append(
+                f"expected one benchmark_results.json, found {len(native_results)}"
+            )
+        else:
+            native_issues, _ = _native_run_gate(
+                native_results[0].parent,
+                prior_attempt,
+                (instance_id,),
+                development_protocol(False),
+                policy_sha256,
+                f"development {purpose} instance {instance_id}",
+            )
+        if not native_issues:
+            return prior_attempt, prior_outcome
+        prior_manifest = prior_attempt / "attempt-manifest.json"
+        if prior_manifest.is_file():
+            record = json.loads(prior_manifest.read_text(encoding="utf-8"))
+            record.update(
+                {
+                    "status": "abandoned",
+                    "error": "; ".join(native_issues),
+                    "abandoned_at": now(),
+                }
+            )
+            write_json(prior_manifest, record)
+    attempts = seed_dir / "attempts"
+    attempts.mkdir(parents=True, exist_ok=True)
+    matching_attempts = 0
+    next_retry = 0
+    for manifest_path in sorted(attempts.glob("attempt_*/attempt-manifest.json")):
+        try:
+            record=json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not (
+            record.get("purpose")==purpose
+            and record.get("instance_id")==instance_id
+            and record.get("policy_sha256")==policy_sha256
+            and record.get("protocol")==development_protocol(False)
+        ):
+            continue
+        matching_attempts += 1
+        retry_index = record.get("retry_index")
+        if isinstance(retry_index, int) and retry_index >= 0:
+            next_retry = max(next_retry, retry_index + 1)
+        else:
+            # Pre-schema manifests did not persist retry_index. They still
+            # represent a consumed attempt and must not silently reset the
+            # infrastructure retry budget on resume.
+            next_retry = max(next_retry, matching_attempts)
+        if record.get("status") not in {"running", "complete"}:
+            continue
+        try:
+            outcome=_read_attempt_outcome(manifest_path.parent,instance_id)
+            record.update({"status":"complete","outcome":outcome,"recovered_at":now()})
+            write_json(manifest_path,record)
+            native_results = sorted(manifest_path.parent.rglob("benchmark_results.json"))
+            native_issues, _ = _native_run_gate(
+                native_results[0].parent if len(native_results) == 1 else Path(),
+                manifest_path.parent,
+                (instance_id,),
+                development_protocol(False),
+                policy_sha256,
+                f"development {purpose} instance {instance_id}",
+            )
+            if not native_issues:
+                return manifest_path.parent,outcome
+            record.update({"status":"abandoned","error":"; ".join(native_issues),"abandoned_at":now()})
+            write_json(manifest_path,record)
+        except Exception as exc:
+            record.update({"status":"abandoned","error":str(exc),"abandoned_at":now()})
+            write_json(manifest_path,record)
+    max_retries = int(manifest.execution["retries"])
+    if next_retry > max_retries:
+        raise RuntimeError(
+            f"development replay retry budget exhausted for instance {instance_id} "
+            f"and purpose {purpose!r}; found {matching_attempts} prior attempts"
+        )
+    last_error: Exception | None = None
+    for retry in range(next_retry, max_retries + 1):
+        number = len(list(attempts.glob("attempt_*"))) + 1
+        attempt = attempts / f"attempt_{number:03d}"
+        output = attempt / "run"
+        output.mkdir(parents=True)
+        command = [
+            sys.executable, str(LIFT2/"run_frozen_program.py"),
+            "--task-file", str(task.task_file),
+            "--replay-code", str(policy),
+            "--instance-ids", str(instance_id),
+            "--output-dir", str(output),
+            "--service-config", str(Path(args.service_config).resolve()),
+            *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
+            "--protocol", development_protocol(False),
+            "--evaluation-mode", "fast",
+            "--no-record-video",
+            "--headless",
+        ]
+        record = {
+            "schema_version": 1,
+            "status": "running",
+            "purpose": purpose,
+            "instance_id": instance_id,
+            "policy": str(policy),
+            "policy_sha256": policy_sha256,
+            "protocol": development_protocol(False),
+            "retry_index": retry,
+            "started_at": now(),
+        }
+        write_json(attempt/"attempt-manifest.json", record)
+        try:
+            run_simulation_native(
+                command, attempt/"runner.log", env,
+                timeout_seconds=manifest.execution["timeout_seconds"],
+            )
+            outcome = _read_attempt_outcome(attempt, instance_id)
+            record.update({"status": "complete", "outcome": outcome, "finished_at": now()})
+            write_json(attempt/"attempt-manifest.json", record)
+            return attempt, outcome
+        except Exception as exc:
+            last_error = exc
+            record.update({"status": "infrastructure_failed", "error": str(exc), "finished_at": now()})
+            write_json(attempt/"attempt-manifest.json", record)
+            write_json(attempt/"terminal_status.json", {
+                "schema_version": 1, "status": "infrastructure_failed", "error": str(exc),
+            })
+    assert last_error is not None
+    raise last_error
+
+def _publish_task_evidence(
+    td: Path,
+    workspace: Path,
+    *,
+    include_media: bool = False,
+) -> None:
+    destination = workspace / "evidence"
+    if destination.exists():
+        # publish_development_evidence makes evidence read-only for the Agent.
+        # Restore directory permissions before replacing it on the next turn.
+        for path in destination.rglob("*"):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        destination.chmod(0o755)
+        shutil.rmtree(destination)
+    publish_development_evidence(
+        td/"development", destination, include_media=include_media
+    )
+
+
+def _seal_agent_evidence(path: Path) -> None:
+    """Make controller-published evidence read-only for CLI semantic roles."""
+    if not path.exists():
+        return
+    for item in path.rglob("*"):
+        item.chmod(0o555 if item.is_dir() else 0o444)
+    path.chmod(0o555)
+
+def _write_instance_summary(
+    td: Path, instance_id: int, attempts: int, outcome: dict[str, Any]
+) -> None:
+    path = td/"development"/f"seed_{instance_id:02d}"/"instance-summary.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"# Development instance {instance_id}\n\n"
+        f"Attempts: {attempts}\n"
+        f"Task completed: {outcome['task_completed']}\n"
+        f"Execution success: {outcome['execution_success']}\n"
+        f"Reward: {outcome['reward']}\n",
+        encoding="utf-8",
+    )
+
+def run_fix_development(
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    td: Path,
+    library: Path,
+    env: dict[str, str],
+    entry: dict[str, Any],
+    state: dict[str, Any],
+    state_path: Path,
+) -> None:
+    development = td/"development"
+    allowed_tool_names = _task_tool_names(task)
+    completed = development/"fix-loop-manifest.json"
+    if completed.is_file():
+        payload = json.loads(completed.read_text(encoding="utf-8"))
+        initial = development/"initial_code.py"
+        fix = development/"fix_code.py"
+        if (
+            initial.is_file()
+            and fix.is_file()
+            and _is_nonempty_file(development/"findings.md")
+            and payload.get("initial_code_sha256") == digest(initial)
+            and payload.get("fix_code_sha256") == digest(fix)
+            and payload.get("findings_sha256") == digest(development/"findings.md")
+            and not fix_loop_development_gate(td, task)
+        ):
+            return
+    workspace = td/"reasoning"/"development"
+    prepare_task_agent_workspace(
+        task_file=task.task_file,
+        skill_library=library,
+        workspace=workspace,
+        instruction_type=str(manifest.protocol.get("instruction_type", "default")),
+    )
+    outputs = workspace/"outputs"
+    initial = development/"initial_code.py"
+    model = args.model or manifest.protocol["model"]
+    if not initial.is_file():
+        output_initial=outputs/"initial_code.py"
+        try:
+            _require_executable_policy(output_initial, allowed_tool_names)
+        except Exception as initial_error:
+            _agent_turn(
+                prompt=(
+                    "Act as the ASPIRE Lift2 Fix Loop development Actor. Read only "
+                    "inputs/task.md, inputs/api-reference.md, inputs/tool-spec.json, and "
+                    "inputs/skills/. Write the complete initial executable policy to "
+                    "outputs/initial_code.py. Use only documented direct tool functions; "
+                    "do not use env, APIS, hidden state, filesystem/network access, or "
+                    "fixed scene coordinates. This is P0 before any replay evidence. "
+                    f"{POLICY_RUNTIME_INSTRUCTIONS} The current output failed the "
+                    f"pre-replay contract with: {initial_error}"
+                ),
+                role="fix-development", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+        try:
+            _require_executable_policy(output_initial, allowed_tool_names)
+        except Exception as initial_error:
+            _agent_turn(
+                prompt=(
+                    "Your initial policy failed the mandatory pre-replay execution "
+                    f"contract with: {initial_error}. Edit outputs/initial_code.py in "
+                    "place and correct that exact problem without using any replay "
+                    f"evidence. {POLICY_RUNTIME_INSTRUCTIONS}"
+                ),
+                role="fix-development", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+            _require_executable_policy(output_initial, allowed_tool_names)
+        _copy_agent_file(outputs/"initial_code.py", initial, python=True)
+    else:
+        _require_executable_policy(initial, allowed_tool_names)
+        shutil.copy2(initial, outputs/"initial_code.py")
+
+    progress_path = development/"fix-loop-progress.json"
+    revision_dir = development/"policies"
+    revision_dir.mkdir(parents=True, exist_ok=True)
+    if progress_path.is_file():
+        progress = json.loads(progress_path.read_text(encoding="utf-8"))
+        if progress.get("initial_code_sha256") != digest(initial):
+            raise RuntimeError("Fix progress initial policy hash mismatch")
+    else:
+        if any(revision_dir.glob("revision_*.py")):
+            raise RuntimeError("Fix revisions exist without a progress journal")
+        progress = {
+            "schema_version": 1,
+            "status": "learning",
+            "initial_code_sha256": digest(initial),
+            "current_policy": "initial_code.py",
+            "current_policy_sha256": digest(initial),
+            "seeds": {},
+            "pending_revision": None,
+            "created_at": now(),
+        }
+        write_json(progress_path, progress)
+
+    def progress_policy(relative: str, expected_hash: str) -> Path:
+        policy = (development/relative).resolve()
+        if not _is_within(policy, development) or not policy.is_file():
+            raise RuntimeError("Fix progress policy path is invalid")
+        _require_executable_policy(policy, allowed_tool_names)
+        if digest(policy) != expected_hash:
+            raise RuntimeError("Fix progress policy hash mismatch")
+        return policy
+
+    current = progress_policy(
+        str(progress["current_policy"]), str(progress["current_policy_sha256"])
+    )
+    first_seed = task.development[0]
+    max_attempts = int(manifest.experiment.get("fix_attempts_per_seed", 3))
+
+    for instance_id in task.development:
+        seed_key = str(instance_id)
+        seed_state = progress["seeds"].get(seed_key)
+        if seed_state is not None:
+            current = progress_policy(
+                str(seed_state["current_policy"]),
+                str(seed_state["current_policy_sha256"]),
+            )
+            outcome = seed_state["outcome"]
+            attempts_used = int(seed_state["attempts_used"])
+            if seed_state.get("status") == "complete":
+                continue
+        else:
+            purpose = "p0-initial" if instance_id == first_seed else "learning-01"
+            _, outcome = run_development_replay(
+                args=args, manifest=manifest, task=task, td=td, env=env,
+                policy=current, instance_id=instance_id, purpose=purpose,
+            )
+            attempts_used = 1
+            seed_state = {
+                "status": "learning",
+                "attempts_used": attempts_used,
+                "current_policy": current.relative_to(development).as_posix(),
+                "current_policy_sha256": digest(current),
+                "outcome": outcome,
+            }
+            progress["seeds"][seed_key] = seed_state
+            write_json(progress_path, progress)
+        while not outcome["task_completed"] and attempts_used < max_attempts:
+            _publish_task_evidence(td, workspace)
+            shutil.copy2(current, outputs/"current_policy.py")
+            pending = progress.get("pending_revision")
+            if pending is None:
+                revision_number = len(list(revision_dir.glob("revision_*.py"))) + 1
+                next_relative = (
+                    f"revisions/seed_{instance_id:02d}_"
+                    f"attempt_{attempts_used + 1:02d}.py"
+                )
+                pending = {
+                    "seed": instance_id,
+                    "attempts_used_before": attempts_used,
+                    "input_policy_sha256": digest(current),
+                    "output": next_relative,
+                    "archive": f"policies/revision_{revision_number:03d}.py",
+                    "status": "planned",
+                }
+                progress["pending_revision"] = pending
+                write_json(progress_path, progress)
+                next_policy = outputs/next_relative
+                next_policy.parent.mkdir(parents=True, exist_ok=True)
+                next_policy.unlink(missing_ok=True)
+            elif (
+                pending.get("seed") != instance_id
+                or pending.get("attempts_used_before") != attempts_used
+                or pending.get("input_policy_sha256") != digest(current)
+            ):
+                raise RuntimeError("Fix pending revision does not match resume state")
+            next_policy = outputs/str(pending["output"])
+            archived = development/str(pending["archive"])
+            if archived.is_file():
+                _require_executable_policy(archived, allowed_tool_names)
+            else:
+                try:
+                    _require_executable_policy(next_policy, allowed_tool_names)
+                except Exception as revision_error:
+                    _agent_turn(
+                        prompt=(
+                            "Continue as the same ASPIRE Fix Loop Actor. Read the current "
+                            "policy at outputs/current_policy.py and all available development "
+                            "evidence under evidence/. Diagnose the concrete failure from Tool "
+                            "returns and traces, then write one complete revised policy to "
+                            f"outputs/{pending['output']}. Preserve working behavior and change "
+                            "only an evidence-supported hypothesis. Use only "
+                            "inputs/api-reference.md. "
+                            f"{POLICY_RUNTIME_INSTRUCTIONS} The current revision output "
+                            f"failed the pre-replay contract with: {revision_error}"
+                        ),
+                        role="fix-development", log=td/"development-actor.log",
+                        workspace=workspace, model=model, manifest=manifest, env=env,
+                        entry=entry, state=state, state_path=state_path,
+                    )
+                try:
+                    _require_executable_policy(next_policy, allowed_tool_names)
+                except Exception as revision_error:
+                    _agent_turn(
+                        prompt=(
+                            f"Your revised policy at outputs/{pending['output']} failed "
+                            "the mandatory pre-replay execution contract with: "
+                            f"{revision_error}. Edit that file in place and correct the "
+                            f"exact problem. {POLICY_RUNTIME_INSTRUCTIONS}"
+                        ),
+                        role="fix-development", log=td/"development-actor.log",
+                        workspace=workspace, model=model, manifest=manifest, env=env,
+                        entry=entry, state=state, state_path=state_path,
+                    )
+                    _require_executable_policy(next_policy, allowed_tool_names)
+                archived.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(next_policy, archived)
+            pending.update({"status": "generated", "output_sha256": digest(archived)})
+            write_json(progress_path, progress)
+            current = archived
+            attempts_used += 1
+            _, outcome = run_development_replay(
+                args=args, manifest=manifest, task=task, td=td, env=env,
+                policy=current, instance_id=instance_id,
+                purpose=f"learning-{attempts_used:02d}",
+            )
+            seed_state.update({
+                "attempts_used": attempts_used,
+                "current_policy": current.relative_to(development).as_posix(),
+                "current_policy_sha256": digest(current),
+                "outcome": outcome,
+            })
+            progress.update({
+                "current_policy": current.relative_to(development).as_posix(),
+                "current_policy_sha256": digest(current),
+                "pending_revision": None,
+            })
+            write_json(progress_path, progress)
+        _write_instance_summary(td, instance_id, attempts_used, outcome)
+        seed_state["status"] = "complete"
+        write_json(progress_path, progress)
+
+    fix = development/"fix_code.py"
+    if fix.is_file() and fix.read_bytes() != current.read_bytes():
+        raise RuntimeError("existing fix_code.py differs from resumed Fix policy")
+    if not fix.is_file():
+        shutil.copy2(current, fix)
+    fix_sha256 = digest(fix)
+    for instance_id in task.development:
+        run_development_replay(
+            args=args, manifest=manifest, task=task, td=td, env=env,
+            policy=fix, instance_id=instance_id,
+            purpose=f"final-verification-{fix_sha256}",
+        )
+
+    final_findings = development/"findings.md"
+    _publish_task_evidence(td, workspace)
+    if not _is_nonempty_file(final_findings):
+        shutil.copy2(fix, outputs/"fix_code.py")
+        findings = outputs/"findings.md"
+        if progress.get("findings_status") != "planned":
+            findings.unlink(missing_ok=True)
+            progress["findings_status"] = "planned"
+            write_json(progress_path, progress)
+        if not _is_nonempty_file(findings):
+            _agent_turn(
+                prompt=(
+                    "Finish the ASPIRE development handoff. Read outputs/initial_code.py, "
+                    "outputs/fix_code.py, and all development evidence under evidence/. Write "
+                    "outputs/findings.md with root causes, successful and failed revisions, "
+                    "cross-instance patterns, limitations/counterexamples, public-API reusable "
+                    "patterns, exact workspace-relative evidence/ paths (at least one), and "
+                    "proposed skill targets or no promotion. Never cite validation/evaluation "
+                    "paths or absolute controller paths. "
+                    "Do not change either policy and do not infer facts absent from development evidence."
+                ),
+                role="findings-analysis", log=td/"findings-agent.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+        _copy_agent_file(findings, final_findings)
+    try:
+        _write_findings_provenance(
+            td, workspace, final_findings, role="findings-analysis"
+        )
+    except RuntimeError as provenance_error:
+        _agent_turn(
+            prompt=(
+                "Rewrite outputs/findings.md so it passes the development provenance "
+                "contract. Cite one or more existing development-only files using exact "
+                "workspace-relative paths beginning with evidence/. Do not cite any "
+                "validation, evaluation, held-out, absolute, or controller path. The "
+                f"previous output failed with: {provenance_error}"
+            ),
+            role="findings-analysis", log=td/"findings-agent.log",
+            workspace=workspace, model=model, manifest=manifest, env=env,
+            entry=entry, state=state, state_path=state_path,
+        )
+        _copy_agent_file(workspace/"outputs/findings.md", final_findings)
+        _write_findings_provenance(
+            td, workspace, final_findings, role="findings-analysis"
+        )
+    progress.update({
+        "status": "complete",
+        "findings_status": "complete",
+        "fix_code_sha256": fix_sha256,
+        "findings_sha256": digest(final_findings),
+        "completed_at": now(),
+    })
+    write_json(progress_path, progress)
+    write_json(completed, {
+        "schema_version": 1,
+        "status": "complete",
+        "initial_code_sha256": digest(initial),
+        "fix_code_sha256": digest(fix),
+        "findings_sha256": digest(final_findings),
+        "completed_at": now(),
+    })
+
+def _candidate_names(count: int) -> list[str]:
+    if count > 26:
+        raise ValueError("candidate count exceeds stable alphabetic naming")
+    return [f"candidate_{chr(ord('A') + index)}" for index in range(count)]
+
+def _validate_generated_iteration(
+    iteration_dir: Path,
+    *,
+    iteration: int,
+    expected_count: int,
+    fix_policy: Path,
+    allowed_tool_names: frozenset[str] | set[str] | None = None,
+    allow_partial: bool = False,
+) -> list[dict[str, Any]]:
+    expected = _candidate_names(expected_count)
+    actual = sorted(path.name for path in iteration_dir.glob("candidate_*") if path.is_dir())
+    if allow_partial:
+        unknown = sorted(set(actual) - set(expected))
+        if unknown:
+            raise RuntimeError(
+                f"iteration {iteration}: unexpected candidate directories {unknown}"
+            )
+        if not actual:
+            raise RuntimeError(f"iteration {iteration}: no candidate artifacts generated")
+        names_to_validate = actual
+    else:
+        if actual != expected:
+            raise RuntimeError(f"iteration {iteration}: expected {expected}, got {actual}")
+        names_to_validate = expected
+    records = []
+    hashes = set()
+    for name in names_to_validate:
+        candidate = iteration_dir/name
+        code = candidate/"code.py"
+        metadata = candidate/"candidate-manifest.json"
+        if allowed_tool_names is None:
+            _require_python(code)
+        else:
+            _require_executable_policy(code, allowed_tool_names)
+        if not metadata.is_file():
+            raise RuntimeError(f"{name} is missing candidate-manifest.json")
+        record = json.loads(metadata.read_text(encoding="utf-8"))
+        if record.get("candidate") != name or record.get("iteration") != iteration:
+            raise RuntimeError(f"{name} candidate identity/iteration mismatch")
+        for key in ("parent", "hypothesis", "primary_change"):
+            if not isinstance(record.get(key), str) or not record[key].strip():
+                raise RuntimeError(f"{name} has invalid {key}")
+        code_hash = digest(code)
+        if code_hash in hashes:
+            raise RuntimeError(f"iteration {iteration} contains duplicate candidate code")
+        hashes.add(code_hash)
+        record["code_sha256"] = code_hash
+        record["schema_version"] = 1
+        write_json(metadata, record)
+        records.append(record)
+    if iteration == 0 and "candidate_A" in names_to_validate:
+        candidate_a = iteration_dir/"candidate_A"/"code.py"
+        if candidate_a.read_bytes() != fix_policy.read_bytes():
+            raise RuntimeError("iter_00 candidate_A is not a verbatim fix_code.py copy")
+        candidate_a_record = next(item for item in records if item["candidate"] == "candidate_A")
+        if candidate_a_record["parent"] != "fix_code.py":
+            raise RuntimeError("iter_00 candidate_A parent must be fix_code.py")
+    return records
+
+
+def _candidate_artifact_complete(
+    iteration_dir: Path,
+    name: str,
+    *,
+    iteration: int,
+    fix_policy: Path,
+    allowed_tool_names: frozenset[str] | set[str] | None,
+) -> bool:
+    """Return whether one candidate is complete enough to survive a resume.
+
+    Partial code or a missing manifest is intentionally treated as incomplete,
+    not as a terminal generation failure. The strict population validator still
+    runs once all eight artifacts are present.
+    """
+    candidate = iteration_dir / name
+    code = candidate / "code.py"
+    metadata = candidate / "candidate-manifest.json"
+    if not code.is_file() or not metadata.is_file():
+        return False
+    try:
+        if allowed_tool_names is None:
+            _require_python(code)
+        else:
+            _require_executable_policy(code, allowed_tool_names)
+        record = json.loads(metadata.read_text(encoding="utf-8"))
+        if record.get("candidate") != name or record.get("iteration") != iteration:
+            return False
+        if any(
+            not isinstance(record.get(key), str) or not record[key].strip()
+            for key in ("parent", "hypothesis", "primary_change")
+        ):
+            return False
+        if iteration == 0 and name == "candidate_A":
+            if code.read_bytes() != fix_policy.read_bytes() or record.get("parent") != "fix_code.py":
+                return False
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, SyntaxError, RuntimeError, ValueError):
+        return False
+    return True
+
+
+def _ensure_verbatim_fix_candidate(
+    iteration_dir: Path, *, iteration: int, fix_policy: Path, create: bool = True
+) -> None:
+    """Materialize ASPIRE's baseline candidate without allowing drift."""
+    if iteration != 0:
+        return
+    candidate = iteration_dir / "candidate_A"
+    if not candidate.exists() and not create:
+        return
+    candidate.mkdir(parents=True, exist_ok=True)
+    code = candidate / "code.py"
+    if not code.is_file() or code.read_bytes() != fix_policy.read_bytes():
+        shutil.copy2(fix_policy, code)
+    metadata = candidate / "candidate-manifest.json"
+    record: dict[str, Any] = {}
+    if metadata.is_file():
+        try:
+            loaded = json.loads(metadata.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                record.update(loaded)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            pass
+    if metadata.is_file():
+        return
+    record.update({
+        "schema_version": 1,
+        "candidate": "candidate_A",
+        "iteration": 0,
+        "parent": "fix_code.py",
+        "hypothesis": record.get("hypothesis") or "Unmodified Fix policy baseline",
+        "primary_change": record.get("primary_change") or "No change; verbatim Fix baseline",
+        "code_sha256": digest(code),
+    })
+    write_json(metadata, record)
+
+
+def _supersede_agent_generation_failures(log: Path, role: str, current_turn: int) -> None:
+    """Mark recoverable generation interruptions once continuation succeeds."""
+    root = log.parent / "agent-invocations" / role
+    current = root / f"turn_{current_turn:03d}" / "invocation.json"
+    if not current.is_file():
+        return
+    for path in sorted(root.glob("turn_*/invocation.json")):
+        if path == current:
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if payload.get("status") not in {"budget_exceeded", "failed"}:
+            continue
+        terminal_reason = payload.get("terminal_reason") or (
+            payload.get("agent_result") or {}
+        ).get("terminal_reason")
+        if terminal_reason not in {None, "budget_exceeded", "timeout", "tool_round_limit", "api_error"}:
+            continue
+        payload["superseded_by"] = str(current)
+        payload["recovery"] = "same Actor session continued generation"
+        write_json(path, payload)
+
+def _sync_evosearch_evidence(
+    td: Path, workspace: Path, *, include_media: bool = False
+) -> None:
+    destination = workspace/"evidence"
+    if destination.exists():
+        for path in destination.rglob("*"):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        destination.chmod(0o755)
+        shutil.rmtree(destination)
+    publish_development_evidence(
+        td/"development", destination/"native", include_media=include_media
+    )
+    handoff = destination/"handoff"
+    handoff.mkdir(parents=True, exist_ok=True)
+    for name in ("initial_code.py", "fix_code.py", "fix-findings.md", "task_analysis.md"):
+        source = td/"development"/name
+        if source.is_file():
+            shutil.copy2(source, handoff/name)
+    iterations = td/"development"/"iterations"
+    if iterations.is_dir():
+        for code in iterations.glob("iter_*/candidate_*/code.py"):
+            target = destination/"candidate-code"/code.relative_to(iterations)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(code, target)
+    _seal_agent_evidence(destination)
+
+
+def _run_evosearch_diagnostic_replay(
+    args,
+    manifest,
+    task,
+    td: Path,
+    env: dict[str, str],
+    policy: Path,
+    *,
+    iteration: int,
+    candidate: str,
+) -> Path:
+    """Replay the selected development candidate with diagnostic video once.
+
+    Candidate ranking deliberately uses fast/no-video replays.  This separate
+    attempt preserves the original ASPIRE workflow's inspectable replay while
+    avoiding eight video encoders per EvoSearch iteration.
+    """
+    root = td / "development" / "diagnostic-replay"
+    attempts = root / "attempts"
+    attempts.mkdir(parents=True, exist_ok=True)
+    protocol = development_protocol(True)
+    policy_hash = digest(policy)
+    expected_input = {
+        "schema_version": 1,
+        "policy": str(policy),
+        "policy_sha256": policy_hash,
+        "source_iteration": int(iteration),
+        "source_candidate": str(candidate),
+        "instance_ids": list(task.development),
+        "protocol": protocol,
+        "evaluation_mode": "diagnostic",
+        "record_video": True,
+    }
+
+    for manifest_path in sorted(attempts.glob("attempt_*/attempt-manifest.json")):
+        try:
+            record = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if record.get("input") != expected_input:
+            continue
+        if record.get("status") == "complete":
+            run_root = Path(str(record.get("evaluation_output_dir") or ""))
+            issues, _ = _native_run_gate(
+                run_root,
+                manifest_path.parent,
+                task.development,
+                protocol,
+                policy_hash,
+                "EvoSearch diagnostic replay",
+            )
+            if not issues:
+                return manifest_path
+            record.update({
+                "status": "abandoned",
+                "error": "; ".join(issues),
+                "abandoned_at": now(),
+            })
+            write_json(manifest_path, record)
+        elif record.get("status") == "running":
+            # A controller crash may leave a complete native result behind.
+            # Adopt it only after the same strict native gate passes.
+            run_root = Path(str(record.get("evaluation_output_dir") or ""))
+            issues, _ = _native_run_gate(
+                run_root,
+                manifest_path.parent,
+                task.development,
+                protocol,
+                policy_hash,
+                "EvoSearch diagnostic replay",
+            )
+            if not issues:
+                record.update({"status": "complete", "recovered_at": now()})
+                write_json(manifest_path, record)
+                return manifest_path
+            record.update({
+                "status": "abandoned",
+                "error": "; ".join(issues),
+                "abandoned_at": now(),
+            })
+            write_json(manifest_path, record)
+
+    number = len(list(attempts.glob("attempt_*"))) + 1
+    attempt = attempts / f"attempt_{number:03d}"
+    output = attempt / "run"
+    output.mkdir(parents=True, exist_ok=False)
+    # Native oracle replay inserts an ``oracle/<base-name>`` model namespace
+    # below the requested output directory.
+    native_output = output.parent / "oracle" / output.name
+    attempt_manifest = attempt / "attempt-manifest.json"
+    record = {
+        "schema_version": 1,
+        "status": "running",
+        "input": expected_input,
+        "evaluation_output_dir": str(native_output.resolve()),
+        "started_at": now(),
+    }
+    write_json(attempt_manifest, record)
+    command = [
+        sys.executable,
+        str(LIFT2 / "run_frozen_program.py"),
+        "--task-file", str(task.task_file),
+        "--replay-code", str(policy),
+        "--instance-ids", *(str(item) for item in task.development),
+        "--output-dir", str(output),
+        "--service-config", str(Path(args.service_config).resolve()),
+        *( [] if task.seed_file is None else ["--seed-file", str(task.seed_file)] ),
+        "--protocol", protocol,
+        "--evaluation-mode", "diagnostic",
+        "--record-video",
+        "--headless",
+    ]
+    try:
+        run_simulation_native(
+            command,
+            attempt / "runner.log",
+            env,
+            timeout_seconds=manifest.execution["timeout_seconds"] * max(
+                1, len(task.development)
+            ),
+        )
+        issues, _ = _native_run_gate(
+            native_output,
+            attempt,
+            task.development,
+            protocol,
+            policy_hash,
+            "EvoSearch diagnostic replay",
+        )
+        if issues:
+            raise RuntimeError("; ".join(issues))
+        record.update({"status": "complete", "finished_at": now()})
+        write_json(attempt_manifest, record)
+        return attempt_manifest
+    except Exception as exc:
+        record.update({
+            "status": "infrastructure_failed",
+            "error": str(exc),
+            "finished_at": now(),
+        })
+        write_json(attempt_manifest, record)
+        raise
+
+def _evaluate_evo_iteration(
+    args, manifest, task, iteration_dir, env
+) -> dict[str, Any]:
+    summary = iteration_dir/"iter_summary.json"
+    expected_protocol = development_protocol(True)
+    expected_ids = list(task.development)
+    expected_count = int(manifest.experiment["candidates"])
+
+    def reusable_summary() -> bool:
+        if not summary.is_file():
+            return False
+        try:
+            payload = json.loads(summary.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return False
+        candidates = payload.get("candidates")
+        if (
+            payload.get("protocol") != expected_protocol
+            or payload.get("instance_ids") != expected_ids
+            or payload.get("candidate_count") != expected_count
+            or not isinstance(candidates, list)
+            or len(candidates) != expected_count
+        ):
+            return False
+        return all(
+            item.get("trial_count") == len(expected_ids)
+            and not any(trial.get("missing_result") for trial in item.get("trials", []))
+            for item in candidates
+            if isinstance(item, dict)
+        ) and all(isinstance(item, dict) for item in candidates)
+
+    if not reusable_summary():
+        command = [
+            sys.executable, str(LIFT2/"evaluate_candidates.py"),
+            "--iteration-dir", str(iteration_dir),
+            "--task-file", str(task.task_file),
+            "--instance-ids", *(str(item) for item in task.development),
+            "--service-config", str(Path(args.service_config).resolve()),
+            *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
+            "--protocol", development_protocol(True),
+            "--expected-candidates", str(manifest.experiment["candidates"]),
+            "--evaluation-mode", "fast",
+            "--no-record-video",
+            "--timeout-seconds", str(manifest.execution["timeout_seconds"]),
+            "--resume",
+            "--headless",
+        ]
+        total_trials = manifest.experiment["candidates"] * len(task.development)
+        timeout = manifest.execution["timeout_seconds"] * max(1, total_trials)
+        run_native_with_retries(
+            command,
+            iteration_dir/"evaluation.log",
+            env,
+            timeout_seconds=timeout,
+            retries=int(manifest.execution.get("retries", 0)),
+            journal=iteration_dir/"evaluation-attempt.json",
+            simulation=True,
+        )
+    payload = json.loads(summary.read_text(encoding="utf-8"))
+    if payload.get("protocol") != expected_protocol:
+        raise RuntimeError("EvoSearch iteration protocol mismatch")
+    if payload.get("instance_ids") != expected_ids:
+        raise RuntimeError("EvoSearch iteration development IDs mismatch")
+    if payload.get("candidate_count") != expected_count:
+        raise RuntimeError("EvoSearch iteration candidate denominator mismatch")
+    for candidate in payload.get("candidates", []):
+        if candidate.get("trial_count") != len(task.development):
+            raise RuntimeError("EvoSearch candidate trial denominator mismatch")
+        if any(trial.get("missing_result") for trial in candidate.get("trials", [])):
+            raise RuntimeError("EvoSearch candidate has a missing development result")
+    gate_issues = validation_gate(
+        iteration_dir,
+        _candidate_names(manifest.experiment["candidates"]),
+        task.development,
+        expected_protocol=expected_protocol,
+        workspace_manifest=(
+            iteration_dir.parents[2]
+            / "reasoning/development/inputs/workspace-manifest.json"
+        ),
+    )
+    if gate_issues:
+        raise RuntimeError("EvoSearch development gate: " + "; ".join(gate_issues))
+    return payload
+
+def run_evosearch_development(
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    td: Path,
+    library: Path,
+    env: dict[str, str],
+    entry: dict[str, Any],
+    state: dict[str, Any],
+    state_path: Path,
+) -> None:
+    development = td/"development"
+    allowed_tool_names = _task_tool_names(task)
+    completed = development/"evosearch-manifest.json"
+    best_policy = development/"evosearch_best_code.py"
+    if completed.is_file() and best_policy.is_file():
+        payload = json.loads(completed.read_text(encoding="utf-8"))
+        findings=development/"findings.md"
+        if (
+            payload.get("best_policy_sha256") == digest(best_policy)
+            and _is_nonempty_file(findings)
+            and payload.get("findings_sha256")==digest(findings)
+            and not evosearch_development_gate(td,task,manifest.experiment)
+        ):
+            return
+    fix_policy = development/"fix_code.py"
+    _require_executable_policy(fix_policy, allowed_tool_names)
+    fix_findings = development/"fix-findings.md"
+    if not fix_findings.is_file():
+        shutil.copy2(development/"findings.md", fix_findings)
+    workspace = td/"reasoning"/"evosearch"
+    prepare_task_agent_workspace(
+        task_file=task.task_file,
+        skill_library=library,
+        workspace=workspace,
+        instruction_type=str(manifest.protocol.get("instruction_type", "default")),
+    )
+    model = args.model or manifest.protocol["model"]
+    outputs = workspace/"outputs"
+    task_analysis = development/"task_analysis.md"
+    progress_path=development/"evosearch-progress.json"
+    iterations_root = development/"iterations"
+    iterations_root.mkdir(exist_ok=True)
+    if progress_path.is_file():
+        progress=json.loads(progress_path.read_text(encoding="utf-8"))
+        if progress.get("fix_policy_sha256")!=digest(fix_policy):
+            raise RuntimeError("EvoSearch progress Fix policy hash mismatch")
+    else:
+        if any(iterations_root.glob("iter_*")):
+            raise RuntimeError("EvoSearch iterations exist without a progress journal")
+        progress={
+            "schema_version":1,
+            "status":"searching",
+            "fix_policy_sha256":digest(fix_policy),
+            "initial_analysis_status":"complete" if task_analysis.is_file() else "pending",
+            "iterations":{},
+            "created_at":now(),
+        }
+        if task_analysis.is_file():
+            progress["initial_analysis_sha256"]=digest(task_analysis)
+        write_json(progress_path,progress)
+    if not task_analysis.is_file():
+        _sync_evosearch_evidence(td, workspace)
+        output_analysis = outputs/"task_analysis.md"
+        if progress.get("initial_analysis_status")!="planned":
+            output_analysis.unlink(missing_ok=True)
+            progress["initial_analysis_status"]="planned"
+            write_json(progress_path,progress)
+        if not _is_nonempty_file(output_analysis):
+            _agent_turn(
+                prompt=(
+                    "Act as the original ASPIRE EvoSearch Actor. Read inputs/ and "
+                    "development-only evidence/. Analyze the task, Fix policy, Fix findings, "
+                    "observed geometry, failure stages, unresolved hypotheses, forbidden "
+                    "shortcuts, and candidate strategy families. Write only "
+                    "outputs/task_analysis.md. Do not create candidates yet."
+                ),
+                role="evosearch-analysis", log=development/"evosearch-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+        _copy_agent_file(output_analysis, task_analysis)
+        progress.update({
+            "initial_analysis_status":"complete",
+            "initial_analysis_sha256":digest(task_analysis),
+        })
+        write_json(progress_path,progress)
+    elif progress.get("initial_analysis_sha256")!=digest(task_analysis):
+        raise RuntimeError("EvoSearch task analysis changed during resume")
+
+    summaries: list[tuple[int, dict[str, Any]]] = []
+    stop_reason = "max_iterations"
+    for iteration in range(manifest.experiment["max_iterations"]):
+        iteration_dir = iterations_root/f"iter_{iteration:02d}"
+        iteration_state=progress["iterations"].setdefault(str(iteration),{})
+        iteration_complete = False
+        if iteration_dir.is_dir():
+            try:
+                _validate_generated_iteration(
+                    iteration_dir,
+                    iteration=iteration,
+                    expected_count=int(manifest.experiment["candidates"]),
+                    fix_policy=fix_policy,
+                    allowed_tool_names=allowed_tool_names,
+                )
+                iteration_complete = True
+            except (OSError, RuntimeError, ValueError, SyntaxError, json.JSONDecodeError):
+                iteration_complete = False
+        if not iteration_complete:
+            _sync_evosearch_evidence(td, workspace)
+            staging = outputs/f"iter_{iteration:02d}"
+            if not staging.exists() and iteration_dir.is_dir():
+                # A crash during copytree may leave a partial immutable
+                # iteration directory. Reattach its surviving files to the
+                # mutable staging area and finish the same population.
+                shutil.copytree(iteration_dir, staging)
+            if iteration_state.get("generation_status")!="planned":
+                iteration_state["generation_status"]="planned"
+                write_json(progress_path,progress)
+            candidate_names = _candidate_names(int(manifest.experiment["candidates"]))
+            parent_rule = (
+                "candidate_A must copy evidence/handoff/fix_code.py byte-for-byte and "
+                "use parent fix_code.py."
+                if iteration == 0
+                else "Every parent must name a top survivor as candidate_X@iter_NN."
+            )
+            # ASPIRE plans the complete population in one Actor turn so the
+            # hypotheses are deliberately diverse and mutually informed. A
+            # provider timeout or output stop may leave a partial population;
+            # continue the same session until the single population is closed.
+            staging.mkdir(parents=True, exist_ok=True)
+            generation_error: Exception | None = None
+            for continuation in range(4):
+                _ensure_verbatim_fix_candidate(
+                    staging, iteration=iteration, fix_policy=fix_policy, create=False
+                )
+                complete = [
+                    name for name in candidate_names
+                    if _candidate_artifact_complete(
+                        staging,
+                        name,
+                        iteration=iteration,
+                        fix_policy=fix_policy,
+                        allowed_tool_names=allowed_tool_names,
+                    )
+                ]
+                missing = [name for name in candidate_names if name not in complete]
+                if not missing:
+                    break
+                correction = ""
+                invalid_existing = [
+                    name for name in candidate_names
+                    if (staging / name).is_dir() and name in missing
+                ]
+                if invalid_existing:
+                    correction = (
+                        " Existing candidate validation failed with: "
+                        f"{invalid_existing[0]} candidate identity/iteration mismatch. "
+                        "Inspect and repair that artifact in place."
+                    )
+                if generation_error is not None:
+                    correction += (
+                        f" The previous continuation ended with {generation_error}. "
+                        "Keep the same population plan, inspect all existing candidate "
+                        "directories, and complete only missing or invalid artifacts."
+                    )
+                try:
+                    _agent_turn(
+                        prompt=(
+                            f"Act as the ASPIRE EvoSearch Actor for iteration {iteration}. "
+                            f"Plan the population, then Generate exactly {len(candidate_names)} "
+                            f"candidates ({', '.join(candidate_names)}) as one complete, diverse "
+                            f"population under outputs/iter_{iteration:02d}/ in this invocation/session. "
+                            "Candidates must be generated as one related population with distinct "
+                            "strategy families, not as independent requests. Read task analysis, "
+                            "Fix findings, the handoff policy, and public Tool API first; raw native "
+                            "traces are only needed when analysis leaves a question unresolved. "
+                            "The Controller enforces candidate_A as an immutable byte-for-byte "
+                            "Fix baseline. Existing valid candidate directories are immutable. Complete any "
+                            f"currently missing or invalid candidates: {', '.join(missing)}. Each "
+                            "candidate directory must contain executable code.py and "
+                            "candidate-manifest.json with schema_version, candidate, iteration, "
+                            "parent, hypothesis, and primary_change. The candidate field must "
+                            f"exactly equal its directory name. {parent_rule} Use only the public "
+                            "Tool API and do not evaluate candidates yourself. "
+                            f"{POLICY_RUNTIME_INSTRUCTIONS}{correction}"
+                        ),
+                        role="evosearch-generation", log=development/"evosearch-actor.log",
+                        workspace=workspace, model=model, manifest=manifest, env=env,
+                        entry=entry, state=state, state_path=state_path,
+                    )
+                    _ensure_verbatim_fix_candidate(
+                        staging, iteration=iteration, fix_policy=fix_policy
+                    )
+                except Exception as exc:
+                    generation_error = exc
+                    latest = sorted(
+                        (development / "agent-invocations" / "evosearch-generation").glob(
+                            "turn_*/invocation.json"
+                        )
+                    )
+                    if not latest:
+                        raise
+                    try:
+                        invocation_payload = json.loads(
+                            latest[-1].read_text(encoding="utf-8")
+                        )
+                    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                        raise
+                    result_payload = invocation_payload.get("agent_result") or {}
+                    if invocation_payload.get("status") not in {"budget_exceeded", "failed"}:
+                        raise
+                    terminal_reason = result_payload.get("terminal_reason")
+                    if terminal_reason not in {
+                        "budget_exceeded", "timeout", "tool_round_limit", "api_error", None
+                    }:
+                        raise
+                    if not bool(getattr(manifest, "experiment", {}).get("smoke_run", False)):
+                        # Formal campaigns keep strict budget/timeout gates;
+                        # only smoke campaigns may relax a provider stop and
+                        # record the deviation before continuing.
+                        raise
+                    entry.setdefault("deviations", []).append({
+                        "type": "recoverable_agent_interruption",
+                        "role": "evosearch-generation",
+                        "iteration": iteration,
+                        "detail": str(exc),
+                        "recorded_at": now(),
+                    })
+                    write_json(state_path, state)
+                    continue
+                # A successful continuation supersedes only the prior
+                # recoverable interruption; its invocation remains on disk.
+                if continuation:
+                    _supersede_agent_generation_failures(
+                        development / "evosearch-actor.log",
+                        "evosearch-generation",
+                        int(entry.get("agent_sessions", {}).get("evosearch-generation", {}).get("turns", 0)),
+                    )
+                generation_error = None
+            else:
+                raise RuntimeError(
+                    "EvoSearch Actor did not complete the full candidate population "
+                    f"after recoverable continuations; missing={missing}"
+                )
+            _validate_generated_iteration(
+                staging, iteration=iteration,
+                expected_count=manifest.experiment["candidates"],
+                fix_policy=fix_policy,
+                allowed_tool_names=allowed_tool_names,
+            )
+            if iteration_dir.exists():
+                shutil.rmtree(iteration_dir)
+            shutil.copytree(staging, iteration_dir)
+            iteration_state["generation_status"]="complete"
+            write_json(progress_path,progress)
+        records = _validate_generated_iteration(
+            iteration_dir, iteration=iteration,
+            expected_count=manifest.experiment["candidates"],
+            fix_policy=fix_policy,
+            allowed_tool_names=allowed_tool_names,
+        )
+        summary = _evaluate_evo_iteration(args, manifest, task, iteration_dir, env)
+        iteration_manifest=iteration_dir/"iteration-manifest.json"
+        iteration_record={
+            "schema_version": 1,
+            "iteration": iteration,
+            "development_ids": list(task.development),
+            "candidates": records,
+            "summary_sha256": digest(iteration_dir/"iter_summary.json"),
+        }
+        if iteration_manifest.is_file():
+            prior_iteration=json.loads(iteration_manifest.read_text())
+            if any(prior_iteration.get(key)!=value for key,value in iteration_record.items()):
+                raise RuntimeError(f"EvoSearch iteration {iteration} manifest changed during resume")
+        else:
+            write_json(iteration_manifest,{**iteration_record,"completed_at":now()})
+        iteration_state.update({
+            "evaluation_status":"complete",
+            "summary_sha256":digest(iteration_dir/"iter_summary.json"),
+        })
+        write_json(progress_path,progress)
+        summaries.append((iteration, summary))
+        if iteration_state.get("diagnosis_status")=="complete":
+            if iteration_state.get("analysis_sha256")!=digest(task_analysis):
+                raise RuntimeError(f"EvoSearch iteration {iteration} analysis hash changed")
+        else:
+            _sync_evosearch_evidence(td, workspace)
+            output_analysis = outputs/"task_analysis.md"
+            if iteration_state.get("diagnosis_status")!="planned":
+                shutil.copy2(task_analysis, output_analysis)
+                iteration_state.update({
+                    "diagnosis_status":"planned",
+                    "analysis_input_sha256":digest(task_analysis),
+                })
+                write_json(progress_path,progress)
+            input_hash=iteration_state["analysis_input_sha256"]
+            aggregate_path=(
+                f"evidence/native/iterations/iter_{iteration:02d}/iter_summary.json"
+            )
+            candidate_result_glob=(
+                f"evidence/native/iterations/iter_{iteration:02d}/"
+                "candidate_*/candidate_result.json"
+            )
+            for diagnosis_attempt in range(2):
+                if _is_nonempty_file(output_analysis) and digest(output_analysis)!=input_hash:
+                    break
+                correction = (
+                    " Your previous diagnosis turn did not modify outputs/task_analysis.md."
+                    if diagnosis_attempt else ""
+                )
+                _agent_turn(
+                    prompt=(
+                        f"Diagnose completed EvoSearch iteration {iteration} from evidence/. "
+                        f"The completed authoritative aggregate exists at {aggregate_path}; "
+                        f"read it first. Per-candidate results exist at {candidate_result_glob}, "
+                        "with native traces below each candidate's evaluation_attempts/. Do not "
+                        "look for Evo candidates under evidence/native/seed_*/attempts; those are "
+                        "Fix replays. "
+                        "Append its full leaderboard, per-candidate hypothesis verdicts, failure "
+                        "clusters, successful mechanisms, top three survivors across all rounds, "
+                        "eliminated approaches, and open questions to outputs/task_analysis.md. "
+                        "Do not create or change candidate code in this turn. Do not ask for "
+                        "confirmation; edit the output file using the available evidence."
+                        f"{correction}"
+                    ),
+                    role="evosearch-analysis", log=development/"evosearch-actor.log",
+                    workspace=workspace, model=model, manifest=manifest, env=env,
+                    entry=entry, state=state, state_path=state_path,
+                )
+            if not _is_nonempty_file(output_analysis) or digest(output_analysis)==input_hash:
+                raise RuntimeError(f"EvoSearch iteration {iteration} diagnosis was not appended")
+            _copy_agent_file(output_analysis, task_analysis)
+            iteration_state.update({
+                "diagnosis_status":"complete",
+                "analysis_sha256":digest(task_analysis),
+            })
+            write_json(progress_path,progress)
+        best_rate = max(float(item["success_rate"]) for item in summary["candidates"])
+        if best_rate >= float(manifest.experiment["success_threshold"]):
+            stop_reason = "success_threshold"
+            break
+
+    ranked = []
+    for iteration, summary in summaries:
+        for candidate in summary["candidates"]:
+            ranked.append((
+                -float(candidate["success_rate"]),
+                -float(candidate["average_reward"]),
+                int(candidate["execution_error_count"]),
+                str(candidate["candidate"]),
+                iteration,
+                candidate,
+            ))
+    ranked.sort()
+    _, _, _, candidate_name, best_iteration, best = ranked[0]
+    source = iterations_root/f"iter_{best_iteration:02d}"/candidate_name/"code.py"
+    if best_policy.is_file() and best_policy.read_bytes()!=source.read_bytes():
+        raise RuntimeError("existing EvoSearch best policy differs from selected candidate")
+    if not best_policy.is_file(): shutil.copy2(source, best_policy)
+    # Small controller unit fixtures may intentionally omit native service
+    # configuration; the real campaign Namespace always carries it.
+    diagnostic_manifest = None
+    if getattr(args, "service_config", None) is not None:
+        diagnostic_manifest = _run_evosearch_diagnostic_replay(
+            args,
+            manifest,
+            task,
+            td,
+            env,
+            source,
+            iteration=best_iteration,
+            candidate=candidate_name,
+        )
+    selection = {
+        "schema_version": 1,
+        "source_iteration": best_iteration,
+        "source_candidate": candidate_name,
+        "source_sha256": digest(source),
+        "best_policy_sha256": digest(best_policy),
+        "success_rate": best["success_rate"],
+        "average_reward": best["average_reward"],
+        "stopping_reason": stop_reason,
+    }
+    if diagnostic_manifest is not None:
+        selection.update({
+            "diagnostic_replay": str(diagnostic_manifest.relative_to(development)),
+            "diagnostic_replay_sha256": digest(diagnostic_manifest),
+        })
+    selection_path=development/"evosearch-selection.json"
+    if selection_path.is_file() and json.loads(selection_path.read_text())!=selection:
+        raise RuntimeError("EvoSearch selection changed during resume")
+    if not selection_path.is_file(): write_json(selection_path, selection)
+    # The findings Actor receives the selected candidate's diagnostic replay
+    # (including three camera videos) in addition to the structured fast
+    # candidate traces.
+    _sync_evosearch_evidence(td, workspace, include_media=True)
+    output_findings = outputs/"findings.md"
+    if progress.get("findings_status")!="planned":
+        output_findings.unlink(missing_ok=True)
+        progress["findings_status"]="planned"
+        write_json(progress_path,progress)
+    if not _is_nonempty_file(output_findings):
+        _agent_turn(
+            prompt=(
+                "Complete the EvoSearch development handoff using only evidence/. Write "
+                "outputs/findings.md with every iteration leaderboard and stopping reason, "
+                "winning hypothesis and evidence, differences from Fix, eliminated failures, "
+                "limitations/counterexamples, reusable public-API patterns with exact "
+                "workspace-relative evidence/ paths (at least one), and proposed skill "
+                "targets or no promotion. Never cite validation/evaluation or absolute paths."
+            ),
+            role="evosearch-findings", log=development/"evosearch-actor.log",
+            workspace=workspace, model=model, manifest=manifest, env=env,
+            entry=entry, state=state, state_path=state_path,
+        )
+    _copy_agent_file(output_findings, development/"findings.md")
+    try:
+        _write_findings_provenance(
+            td, workspace, development/"findings.md", role="evosearch-findings"
+        )
+    except RuntimeError as provenance_error:
+        _agent_turn(
+            prompt=(
+                "Rewrite outputs/findings.md so it passes the development provenance "
+                "contract. Cite exact existing development-only files beginning with "
+                "evidence/. Do not cite validation, evaluation, held-out, absolute, or "
+                f"controller paths. The previous output failed with: {provenance_error}"
+            ),
+            role="evosearch-findings", log=development/"evosearch-actor.log",
+            workspace=workspace, model=model, manifest=manifest, env=env,
+            entry=entry, state=state, state_path=state_path,
+        )
+        _copy_agent_file(output_findings, development/"findings.md")
+        _write_findings_provenance(
+            td, workspace, development/"findings.md", role="evosearch-findings"
+        )
+    progress.update({
+        "status":"complete",
+        "findings_status":"complete",
+        "selection_sha256":digest(selection_path),
+        "findings_sha256":digest(development/"findings.md"),
+        "completed_at":now(),
+    })
+    write_json(progress_path,progress)
+    write_json(completed, {
+        **selection,
+        "status": "complete",
+        "findings_sha256": digest(development/"findings.md"),
+        "completed_at": now(),
+    })
+
+def _has_terminal_artifact(directory: Path) -> bool:
+    if not directory.is_dir():
+        return False
+    return any(
+        path.is_file() and path.stat().st_size > 0
+        for path in directory.rglob("*")
+        if path.name in TERMINAL_ARTIFACT_NAMES
+    )
+
+def _seed_has_terminal_artifact(seed_dir: Path, root: Path, seed: int) -> bool:
+    """Accept success, failure, timeout, or infrastructure terminal evidence."""
+    if _has_terminal_artifact(seed_dir): return True
+    for candidate in root.rglob(f"*seed_{seed:02d}*"):
+        if _has_terminal_artifact(candidate): return True
+    # Native ASPIRE output uses trial_N directories; the controller's
+    # manifest seed is mapped to that trial by the evaluator's instance_map.
+    for candidate in root.rglob(f"trial_{seed}"):
+        if candidate.is_dir() and any(
+            (candidate / name).is_file() and (candidate / name).stat().st_size > 0
+            for name in TERMINAL_ARTIFACT_NAMES
+        ): return True
+    for candidate in root.rglob(f"trial_{seed:02d}_*"):
+        if candidate.is_dir() and any(
+            (candidate / name).is_file() and (candidate / name).stat().st_size > 0
+            for name in TERMINAL_ARTIFACT_NAMES
+        ): return True
+    return False
+
+def fix_loop_development_gate(
+    td: Path,
+    task: CampaignTask,
+    *,
+    findings_roles: set[str] | None = None,
+    findings_workspace: str = "reasoning/development",
+) -> list[str]:
+    issues=[]; d=td/"development"
+    initial=d/"initial_code.py"; fix=d/"fix_code.py"; findings=d/"findings.md"
+    if not _is_nonempty_file(initial): issues.append("missing development/initial_code.py (P0 chain artifact)")
+    if not _is_nonempty_file(findings): issues.append("missing or empty development/findings.md")
+    if not _is_nonempty_file(fix): issues.append("missing development/fix_code.py")
+    try:
+        allowed_tool_names = _task_tool_names(task)
+    except Exception as exc:
+        allowed_tool_names = frozenset()
+        issues.append(f"cannot resolve task Tool API for policy checks: {exc}")
+    for policy, label in ((initial, "initial_code.py"), (fix, "fix_code.py")):
+        if policy.is_file() and allowed_tool_names:
+            try:
+                _require_executable_policy(policy, allowed_tool_names)
+            except Exception as exc:
+                issues.append(f"{label} execution contract failed: {exc}")
+    accepted_replays=[]
+    if initial.is_file():
+        p0=_completed_replay(
+            d/f"seed_{task.development[0]:02d}",
+            purpose="p0-initial",
+            policy_sha256=digest(initial),
+        )
+        if p0 is None:
+            issues.append("first development replay does not match initial_code.py")
+        else:
+            accepted_replays.append((task.development[0],p0[0],initial,"P0 replay"))
+    for sid in task.development:
+        if not _seed_has_terminal_artifact(d/f"seed_{sid:02d}",d,sid): issues.append(f"missing terminal development artifact for seed {sid}")
+        if fix.is_file():
+            final=_completed_replay(
+                d/f"seed_{sid:02d}",
+                purpose=f"final-verification-{digest(fix)}",
+                policy_sha256=digest(fix),
+            )
+            if final is None:
+                issues.append(f"missing final fix_code.py verification for seed {sid}")
+            else:
+                accepted_replays.append((sid,final[0],fix,f"final Fix replay seed {sid}"))
+    issues.extend(
+        _findings_provenance_gate(
+            td,
+            findings,
+            expected_roles=findings_roles or {"findings-analysis"},
+            expected_workspace=findings_workspace,
+        )
+    )
+    tool_hashes=set()
+    for sid, attempt, policy, label in accepted_replays:
+        attempt_record=json.loads((attempt/"attempt-manifest.json").read_text())
+        if attempt_record.get("instance_id")!=sid or attempt_record.get("protocol")!=development_protocol(False):
+            issues.append(f"{label}: attempt manifest partition mismatch")
+        results=sorted(attempt.rglob("benchmark_results.json"))
+        if len(results)!=1:
+            issues.append(f"{label}: expected exactly one native benchmark result")
+            continue
+        native_issues,tool_hash=_native_run_gate(
+            results[0].parent,attempt,(sid,),development_protocol(False),
+            digest(policy),label,
+        )
+        issues.extend(native_issues)
+        if tool_hash is not None: tool_hashes.add(tool_hash)
+    if len(tool_hashes)>1: issues.append("development replays used different ToolSpec hashes")
+    workspace_manifest=td/"reasoning/development/inputs/workspace-manifest.json"
+    if workspace_manifest.is_file():
+        try:
+            expected_tool_hash=json.loads(workspace_manifest.read_text())["tool_schema_sha256"]
+            if accepted_replays and tool_hashes!={expected_tool_hash}:
+                issues.append("development ToolSpec hash differs from agent workspace")
+        except Exception:
+            issues.append("invalid development workspace ToolSpec manifest")
+    return issues
+
+def evosearch_development_gate(td: Path, task: CampaignTask, experiment: dict[str,Any]) -> list[str]:
+    issues=fix_loop_development_gate(
+        td,
+        task,
+        findings_roles={"findings-analysis", "evosearch-findings"},
+        findings_workspace="reasoning/evosearch",
+    ); d=td/"development"; iterations=d/"iterations"
+    best=d/"evosearch_best_code.py"; fix=d/"fix_code.py"; selection=d/"evosearch-selection.json"
+    if not (d/"task_analysis.md").is_file(): issues.append("missing development/task_analysis.md")
+    if not best.is_file(): issues.append("missing development/evosearch_best_code.py")
+    if not selection.is_file(): issues.append("missing development/evosearch-selection.json")
+    if not iterations.is_dir(): issues.append("missing development/iterations/")
+    expected_k=experiment.get("candidates")
+    max_iterations=experiment.get("max_iterations")
+    if expected_k is not None and (not isinstance(expected_k,int) or expected_k<=0): issues.append("invalid experiment.candidates")
+    if max_iterations is not None and (not isinstance(max_iterations,int) or max_iterations<=0): issues.append("invalid experiment.max_iterations")
+    iteration_dirs=sorted(iterations.glob("iter_*")) if iterations.is_dir() else []
+    if not iteration_dirs: issues.append("no complete EvoSearch iteration")
+    for index, idir in enumerate(iteration_dirs):
+        if idir.name != f"iter_{index:02d}":
+            issues.append(f"non-contiguous EvoSearch iteration directory: {idir.name}")
+        candidates=sorted(p for p in idir.glob("candidate_*") if p.is_dir())
+        if expected_k is not None and len(candidates)!=expected_k: issues.append(f"{idir.name}: expected {expected_k} candidates, found {len(candidates)}")
+        if not (idir/"iter_summary.json").is_file(): issues.append(f"{idir.name}: missing iter_summary.json")
+        if not (idir/"iteration-manifest.json").is_file(): issues.append(f"{idir.name}: missing iteration-manifest.json")
+        for c in candidates:
+            if not (c/"code.py").is_file(): issues.append(f"{idir.name}/{c.name}: missing code.py")
+            if not (c/"candidate-manifest.json").is_file(): issues.append(f"{idir.name}/{c.name}: missing candidate-manifest.json")
+        if expected_k is not None and fix.is_file():
+            try:
+                _validate_generated_iteration(
+                    idir, iteration=index, expected_count=expected_k,
+                    fix_policy=fix,
+                    allowed_tool_names=_task_tool_names(task),
+                )
+            except Exception as exc:
+                issues.append(f"{idir.name}: {exc}")
+        iteration_manifest=idir/"iteration-manifest.json"
+        if iteration_manifest.is_file():
+            try:
+                iteration_record=json.loads(iteration_manifest.read_text())
+                if iteration_record.get("iteration")!=index: issues.append(f"{idir.name}: iteration manifest index mismatch")
+                if iteration_record.get("development_ids")!=list(task.development): issues.append(f"{idir.name}: iteration manifest development IDs mismatch")
+                if not (idir/"iter_summary.json").is_file() or iteration_record.get("summary_sha256")!=digest(idir/"iter_summary.json"): issues.append(f"{idir.name}: iteration summary hash mismatch")
+            except Exception as exc:
+                issues.append(f"{idir.name}: invalid iteration manifest: {exc}")
+        if expected_k is not None:
+            issues.extend(validation_gate(
+                idir,
+                _candidate_names(expected_k),
+                task.development,
+                expected_protocol=development_protocol(True),
+                workspace_manifest=td/"reasoning/development/inputs/workspace-manifest.json",
+            ))
+    if max_iterations is not None and iterations.is_dir() and len(list(iterations.glob("iter_*")))>max_iterations: issues.append("development iterations exceed configured max_iterations")
+    if selection.is_file() and best.is_file():
+        try:
+            selected=json.loads(selection.read_text(encoding="utf-8"))
+            if selected.get("best_policy_sha256") != digest(best):
+                issues.append("EvoSearch best policy hash does not match selection")
+            source=iterations/f"iter_{int(selected['source_iteration']):02d}"/str(selected["source_candidate"])/"code.py"
+            if not source.is_file() or source.read_bytes() != best.read_bytes():
+                issues.append("EvoSearch best policy is not the selected candidate verbatim")
+            diagnostic = d / str(selected.get("diagnostic_replay") or "")
+            if not selected.get("diagnostic_replay") or not _is_within(diagnostic, d):
+                issues.append("EvoSearch selection is missing diagnostic replay provenance")
+            elif not diagnostic.is_file():
+                issues.append("EvoSearch diagnostic replay manifest is missing")
+            else:
+                diagnostic_record = json.loads(diagnostic.read_text(encoding="utf-8"))
+                if diagnostic_record.get("status") != "complete":
+                    issues.append("EvoSearch diagnostic replay is not complete")
+                if selected.get("diagnostic_replay_sha256") != digest(diagnostic):
+                    issues.append("EvoSearch diagnostic replay manifest hash mismatch")
+                run_root = Path(str(diagnostic_record.get("evaluation_output_dir") or ""))
+                native_issues, _ = _native_run_gate(
+                    run_root,
+                    diagnostic.parent,
+                    task.development,
+                    development_protocol(True),
+                    digest(source),
+                    "EvoSearch diagnostic replay",
+                )
+                issues.extend(native_issues)
+        except Exception as exc:
+            issues.append(f"invalid EvoSearch selection: {exc}")
+    return issues
+
+def development_gate(td: Path, task: CampaignTask, manifest: CampaignManifest) -> list[str]:
+    if bool(manifest.protocol.get("evolutionary_search",False)):
+        issues=evosearch_development_gate(td,task,manifest.experiment)
+    else:
+        issues=fix_loop_development_gate(td,task)
+    issues.extend(
+        agent_invocation_gate(
+            td,
+            int(manifest.protocol.get("max_tokens", 20480)),
+            role_budgets=agent_budgets(manifest),
+        )
+    )
+    return issues
+
+def run_promotion_review(
+    args, manifest, task, root, td, library, env, entry, state, state_path
+):
+    """Let an isolated reviewer author skill decisions, then apply them."""
+    findings = td/"development"/"findings.md"
+    review = td/"promotion-review.json"
+    helper = LIFT2/"record_skill_promotion.py"
+    recorder_root=root/"promotions"/"lift2"/"skill_promotions"
+    completed_records=[]
+    pending_records=[]
+    for record_path in recorder_root.glob("*/record.json") if recorder_root.is_dir() else []:
+        record_payload=json.loads(record_path.read_text(encoding="utf-8"))
+        if record_payload.get("task")==task.task_id: completed_records.append(record_path)
+    for begin_path in recorder_root.glob("*/begin.json") if recorder_root.is_dir() else []:
+        if (begin_path.parent/"record.json").exists(): continue
+        begin_payload=json.loads(begin_path.read_text(encoding="utf-8"))
+        if begin_payload.get("task")==task.task_id: pending_records.append(begin_path)
+    if len(completed_records)>1 or len(pending_records)>1:
+        raise RuntimeError("multiple promotion recorder operations for one task")
+    if completed_records:
+        if not review.is_file(): raise RuntimeError("completed promotion is missing review JSON")
+        completed_payload=json.loads(review.read_text(encoding="utf-8"))
+        write_json(
+            root/"promotions"/"lift2"/task.task_id/"review-summary.json",
+            completed_payload,
+        )
+        run_native(
+            [sys.executable,str(helper),"--root",str(root),"verify",
+             "--suite","lift2","--task",task.task_id],
+            root/"promotions"/"lift2"/task.task_id/"verify.log",env,
+            timeout_seconds=manifest.execution["timeout_seconds"],
+        )
+        return completed_payload
+    workspace = td/"reasoning"/"promotion"
+    prepare_task_agent_workspace(
+        task_file=task.task_file,
+        skill_library=library,
+        workspace=workspace,
+        instruction_type=str(manifest.protocol.get("instruction_type", "default")),
+    )
+    handoff = workspace/"evidence"/"handoff"
+    handoff.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(findings, handoff/"findings.md")
+    provenance = td/"development"/"findings-provenance.json"
+    if provenance.is_file():
+        shutil.copy2(provenance, handoff/"findings-provenance.json")
+    shutil.copy2(td/"development"/"fix_code.py", handoff/"fix_code.py")
+    evo = td/"development"/"evosearch_best_code.py"
+    if evo.is_file():
+        shutil.copy2(evo, handoff/"evosearch_best_code.py")
+    publish_development_evidence(
+        td/"development", workspace/"evidence"/"native", include_media=False
+    )
+    _seal_agent_evidence(workspace / "evidence")
+    output_review = workspace/"outputs"/"promotion-review.json"
+    prompt = f"""Act as the ASPIRE promotion reviewer for this one task. Read only inputs/ and evidence/. Review evidence/handoff/findings.md, the policy files, public API, current skill snapshot, and cited development evidence. Write JSON only to outputs/promotion-review.json. Schema: {{"schema_version":1,"task_id":"{task.task_id}","decisions":[{{"decision":"promote"|"reject","target_skill":"relative/path.md","content":"complete skill file content for promote, otherwise null","evidence":["workspace-relative development evidence paths"],"reason":"..."}}]}}. You own the semantic judgment and authored skill text. Promote only reusable public-API knowledge supported by development evidence; reject task-specific constants or unsupported claims. Do not inspect any path outside this workspace."""
+    if not review.is_file():
+        if not output_review.is_file():
+            _agent_turn(
+                prompt=prompt,
+                role="promotion-review",
+                log=td/"promotion-review.log",
+                workspace=workspace,
+                model=args.model or manifest.protocol["model"],
+                manifest=manifest,
+                env=env,
+                entry=entry,
+                state=state,
+                state_path=state_path,
+            )
+        _copy_agent_file(output_review, review)
+    try:
+        payload = json.loads(review.read_text())
+    except Exception as exc:
+        raise RuntimeError(f"invalid promotion-review.json: {exc}")
+    if payload.get("schema_version") != 1 or payload.get("task_id") != task.task_id or not isinstance(payload.get("decisions"), list):
+        raise RuntimeError("invalid promotion review schema")
+    out = root/"promotions"/"lift2"/task.task_id
+    out.mkdir(parents=True, exist_ok=True)
+    if not pending_records:
+        run_native(
+            [sys.executable, str(helper), "--root", str(root), "begin",
+             "--suite", "lift2", "--task", task.task_id],
+            out/"begin.log", env,
+            timeout_seconds=manifest.execution["timeout_seconds"],
+        )
+    for index, decision in enumerate(payload["decisions"]):
+        if not isinstance(decision, dict) or decision.get("decision") not in {"promote", "reject"}:
+            raise RuntimeError("invalid promotion decision")
+        target = decision.get("target_skill")
+        if target is not None and (not isinstance(target, str) or Path(target).is_absolute() or ".." in Path(target).parts):
+            raise RuntimeError("invalid promotion target")
+        decision_record_path=out/f"decision_{index:03d}.json"
+        record = {
+            "schema_version": 1,
+            "task_id": task.task_id,
+            "decision": decision["decision"],
+            "target_skill": target,
+            "evidence": decision.get("evidence", []),
+            "reason": decision.get("reason", ""),
+            "findings": str(findings),
+            "recorded_at": now(),
+        }
+        if decision["decision"] == "promote":
+            content = decision.get("content")
+            if not target or not isinstance(content, str) or not content.strip():
+                raise RuntimeError("promote requires target_skill and complete content")
+            destination = (library/target).resolve()
+            if library.resolve() not in destination.parents:
+                raise RuntimeError("promotion escapes library")
+            evidence_paths = []
+            for value in decision.get("evidence", []):
+                if not isinstance(value, str) or Path(value).is_absolute():
+                    raise RuntimeError("promotion evidence paths must be workspace-relative")
+                evidence_path = (workspace/value).resolve()
+                if workspace.resolve() not in evidence_path.parents or not evidence_path.is_file():
+                    raise RuntimeError(f"invalid promotion evidence path: {value}")
+                evidence_paths.append(evidence_path)
+            if not evidence_paths:
+                raise RuntimeError("promote decision requires development evidence")
+            content_sha256=hashlib.sha256(content.encode("utf-8")).hexdigest()
+            before = digest(destination) if destination.is_file() else None
+            if decision_record_path.is_file():
+                prior=json.loads(decision_record_path.read_text(encoding="utf-8"))
+                if prior.get("decision")!=decision["decision"] or prior.get("target_skill")!=target or prior.get("content_sha256")!=content_sha256:
+                    raise RuntimeError(f"promotion decision {index} changed during resume")
+                before=prior.get("before_sha256")
+                if destination.is_file() and digest(destination)==content_sha256:
+                    record={**prior,"status":"applied","after_sha256":content_sha256,"applied":True}
+                    write_json(decision_record_path,record)
+                    continue
+                current=digest(destination) if destination.is_file() else None
+                if current!=before:
+                    raise RuntimeError(f"promotion target drift before decision {index}")
+            before_copy = out/f"decision_{index:03d}"/"before"/target
+            if destination.is_file():
+                before_copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(destination, before_copy)
+            record.update({
+                "status":"applying","before_sha256":before,
+                "content_sha256":content_sha256,
+                "evidence_sha256":[digest(path) for path in evidence_paths],
+            })
+            write_json(decision_record_path,record)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8")
+            record.update({
+                "status":"applied",
+                "after_sha256": digest(destination),
+                "applied": True,
+            })
+        else:
+            record.update({"status":"recorded","applied":False})
+        write_json(decision_record_path, record)
+    run_native(
+        [sys.executable, str(helper), "--root", str(root), "finish",
+         "--suite", "lift2", "--task", task.task_id,
+         "--reason", "Coordinator review completed"],
+        out/"finish.log", env,
+        timeout_seconds=manifest.execution["timeout_seconds"],
+    )
+    run_native(
+        [sys.executable, str(helper), "--root", str(root), "verify",
+         "--suite", "lift2", "--task", task.task_id],
+        out/"verify.log", env,
+        timeout_seconds=manifest.execution["timeout_seconds"],
+    )
+    write_json(out/"review-summary.json", payload)
+    return payload
+
+def make_validation(args, manifest, task, root, td, env):
+    v=td/"validation"; v.mkdir(parents=True,exist_ok=True)
+    fix=td/"development"/"fix_code.py"; evo=td/"development"/"evosearch_best_code.py"
+    expected=["candidate_fix"]
+    sources={"candidate_fix":fix}
+    if bool(manifest.protocol.get("evolutionary_search",False)):
+        expected.append("candidate_evosearch"); sources["candidate_evosearch"]=evo
+    idir=v/"candidates"
+    for name in expected:
+        source=sources[name]
+        _require_python(source)
+        c=idir/name; c.mkdir(parents=True,exist_ok=True); code=c/"code.py"
+        if code.is_file() and code.read_bytes()!=source.read_bytes():
+            raise RuntimeError(f"existing validation {name} differs from frozen source")
+        if not code.is_file(): shutil.copy2(source,code)
+        write_json(c/"candidate-manifest.json",{
+            "schema_version":1,"candidate":name,"source":str(source),
+            "source_sha256":digest(source),"code_sha256":digest(code),
+        })
+    protocol=validation_protocol(len(expected)>1)
+    write_json(v/"validation-manifest.json",{
+        "schema_version":1,"protocol":protocol,
+        "instance_ids":list(task.validation),
+        "candidates":{
+            name:{"source":str(sources[name]),"sha256":digest(sources[name])}
+            for name in expected
+        },
+    })
+    summary=idir/"iter_summary.json"
+    reusable = False
+    if summary.is_file():
+        try:
+            payload = json.loads(summary.read_text(encoding="utf-8"))
+            candidates = payload.get("candidates")
+            reusable = (
+                payload.get("protocol") == protocol
+                and payload.get("instance_ids") == list(task.validation)
+                and payload.get("candidate_count") == len(expected)
+                and isinstance(candidates, list)
+                and sorted(str(item.get("candidate")) for item in candidates)
+                == sorted(expected)
+                and all(
+                    isinstance(item, dict)
+                    and item.get("trial_count") == len(task.validation)
+                    and not any(
+                        trial.get("missing_result")
+                        for trial in item.get("trials", [])
+                    )
+                    for item in candidates
+                )
+            )
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            reusable = False
+    if not reusable:
+        cmd=[sys.executable,str(LIFT2/"evaluate_candidates.py"),"--iteration-dir",str(idir),"--task-file",str(task.task_file),"--instance-ids",*[str(x) for x in task.validation],"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--expected-candidates",str(len(expected)),"--evaluation-mode","fast","--no-record-video","--timeout-seconds",str(manifest.execution["timeout_seconds"]),"--resume","--headless"]
+        timeout=manifest.execution["timeout_seconds"]*len(expected)*len(task.validation)
+        run_native_with_retries(
+            cmd,
+            v/"validation.log",
+            env,
+            timeout_seconds=timeout,
+            retries=int(manifest.execution.get("retries", 0)),
+            journal=v/"validation-attempt.json",
+            simulation=True,
+        )
+    return idir, expected
+
+def snapshot_library(
+    root: Path,
+    task: CampaignTask,
+    library: Path,
+    *,
+    next_task_id: str | None,
+    tool_schema_sha256: str,
+    initial_parent: dict[str, Any] | None = None,
+) -> tuple[Path, str]:
+    """Persist an immutable, numbered cross-task library snapshot."""
+    snapshots = root / "skill-library" / "snapshots"
+    snapshots.mkdir(parents=True, exist_ok=True)
+    existing = sorted(
+        path for path in snapshots.glob("library_*")
+        if path.is_dir() and not path.name.endswith(".tmp")
+    )
+    completed_for_task=[]
+    for path in existing:
+        manifest_path=path/"snapshot-manifest.json"
+        if not manifest_path.is_file():
+            raise RuntimeError(f"incomplete published skill snapshot: {path}")
+        payload=json.loads(manifest_path.read_text(encoding="utf-8"))
+        if payload.get("source_task")==task.task_id:
+            completed_for_task.append((path,payload))
+    if len(completed_for_task)>1:
+        raise RuntimeError(f"multiple skill snapshots for task {task.task_id}")
+    current_hash=digest(library)
+    if completed_for_task:
+        destination,snapshot_manifest=completed_for_task[0]
+        content_hash=snapshot_content_digest(destination)
+        expected_parent_id = (
+            existing[existing.index(destination)-1].name
+            if existing.index(destination) > 0
+            else (initial_parent or {}).get("snapshot_id")
+        )
+        expected_parent_hash = (
+            json.loads(
+                (existing[existing.index(destination)-1]/"snapshot-manifest.json").read_text()
+            ).get("content_tree_sha256")
+            if existing.index(destination) > 0
+            else (initial_parent or {}).get("content_tree_sha256")
+        )
+        if content_hash!=snapshot_manifest.get("content_tree_sha256") or current_hash!=content_hash:
+            raise RuntimeError(f"skill snapshot content drift for task {task.task_id}")
+        if snapshot_manifest.get("next_task")!=next_task_id or snapshot_manifest.get("tool_schema_sha256")!=tool_schema_sha256:
+            raise RuntimeError(f"skill snapshot handoff contract drift for task {task.task_id}")
+        if (
+            snapshot_manifest.get("parent_snapshot_id") != expected_parent_id
+            or snapshot_manifest.get("parent_content_sha256") != expected_parent_hash
+        ):
+            raise RuntimeError(f"skill snapshot parent contract drift for task {task.task_id}")
+        write_json(root/"skill-library"/f"handoff_{task.task_id}.json", {
+            **snapshot_manifest,"snapshot_path":str(destination),
+        })
+        return destination,content_hash
+    destination = snapshots / f"library_{len(existing)+1:03d}"
+    staging=destination.with_name(destination.name+".tmp")
+    if staging.exists():
+        for path in staging.rglob("*"):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        staging.chmod(0o755)
+        shutil.rmtree(staging)
+    shutil.copytree(library, staging)
+    content_hash = digest(staging)
+    parent = existing[-1] if existing else None
+    parent_manifest = None
+    if parent is not None and (parent/"snapshot-manifest.json").is_file():
+        parent_manifest = json.loads((parent/"snapshot-manifest.json").read_text())
+    parent_snapshot_id = (
+        parent.name if parent else (initial_parent or {}).get("snapshot_id")
+    )
+    parent_content_sha256 = (
+        parent_manifest.get("content_tree_sha256")
+        if parent_manifest
+        else (initial_parent or {}).get("content_tree_sha256")
+    )
+    promotion_summary = root/"promotions"/"lift2"/task.task_id/"review-summary.json"
+    frozen_manifest = root/"tasks"/task.task_id/"frozen"/"frozen-manifest.json"
+    snapshot_manifest = {
+        "schema_version": 1,
+        "snapshot_id": destination.name,
+        "parent_snapshot_id": parent_snapshot_id,
+        "parent_content_sha256": parent_content_sha256,
+        "source_task": task.task_id,
+        "next_task": next_task_id,
+        "content_tree_sha256": content_hash,
+        "tool_schema_sha256": tool_schema_sha256,
+        "promotion_review_sha256": digest(promotion_summary) if promotion_summary.is_file() else None,
+        "frozen_contract_sha256": digest(frozen_manifest) if frozen_manifest.is_file() else None,
+        "created_at": now(),
+    }
+    write_json(staging/"snapshot-manifest.json", snapshot_manifest)
+    for path in staging.rglob("*"):
+        path.chmod(0o555 if path.is_dir() else 0o444)
+    staging.chmod(0o555)
+    staging.replace(destination)
+    write_json(root/"skill-library"/f"handoff_{task.task_id}.json", {
+        **snapshot_manifest, "snapshot_path": str(destination),
+    })
+    return destination, content_hash
+
+def freeze_library(args, manifest, task, root, td, library, env):
+    """Use the native ASPIRE freeze helper and record immutable contract inputs."""
+    destination=td/"frozen"/"skill-library"; manifest_out=td/"frozen"/"frozen-manifest.json"
+    contract=[root/"protocol-manifest.json", Path(args.service_config).resolve(), PROJECT_ROOT/"configs/agent_tools/contracts/lift2_tool_contract.json", task.task_file, *( [task.scene_usd] if task.scene_usd else [] ), *( [task.seed_file] if task.seed_file else [] ), td/"development"/"initial_code.py", td/"development"/"fix_code.py"]
+    evo=td/"development"/"evosearch_best_code.py"
+    if evo.is_file(): contract.append(evo)
+    contract.extend([td/"development"/"findings.md", PROJECT_ROOT/"policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md" if manifest.protocol.get("evolutionary_search",False) else PROJECT_ROOT/"policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/INSTRUCTIONS.md"])
+    workspace_inputs=td/"reasoning"/"development"/"inputs"
+    contract.extend(sorted(path for path in workspace_inputs.rglob("*") if path.is_file()))
+    invocation_roots=(td/"agent-invocations",td/"development"/"agent-invocations")
+    for invocation_root in invocation_roots:
+        if invocation_root.is_dir():
+            contract.extend(sorted(path for path in invocation_root.rglob("*") if path.is_file()))
+    for source_path in protocol_source_paths().values():
+        if source_path not in contract:
+            contract.append(source_path)
+    cmd=[sys.executable,str(LIFT2/"freeze_snapshot.py"),"--source",str(library),"--destination",str(destination),"--manifest",str(manifest_out),"--contract-input",*[str(x) for x in contract],"--metadata",f"task_id={task.task_id}","--metadata",f"model={manifest.protocol.get('model','gpt-5.5')}"]
+    run_native(
+        cmd,td/"frozen"/"freeze.log",env,
+        timeout_seconds=manifest.execution["timeout_seconds"],
+    )
+    return json.loads(manifest_out.read_text())
+
+def _is_nonempty_file(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0
+
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+_FINDINGS_EVIDENCE_REF = re.compile(
+    r"(?<![A-Za-z0-9_.-])evidence/[A-Za-z0-9_.\-/]+"
+)
+_FINDINGS_ABSOLUTE_REF = re.compile(r"(?<![A-Za-z0-9_.-])/(?:home|tmp|mnt|workspace)/")
+_FINDINGS_FORBIDDEN_PATH = re.compile(
+    r"(?<![A-Za-z0-9_.-])(?:validation|evaluation|held[-_ ]?out)(?:[/\\]|[A-Za-z0-9_.-]*\.(?:json|md|txt|py))",
+    re.IGNORECASE,
+)
+
+
+def _findings_references(text: str) -> list[str]:
+    references: list[str] = []
+    for match in _FINDINGS_EVIDENCE_REF.finditer(text):
+        value = match.group(0).rstrip(".,:;`)]}>")
+        if value not in references:
+            references.append(value)
+    return references
+
+
+def _write_findings_provenance(
+    td: Path,
+    workspace: Path,
+    findings: Path,
+    *,
+    role: str,
+) -> Path | None:
+    """Record exactly which development evidence a findings document used."""
+    if not _is_nonempty_file(findings):
+        raise RuntimeError("cannot record provenance for an empty findings document")
+    evidence = workspace / "evidence"
+    if not evidence.is_dir():
+        # Unit fixtures that bypass native replay do not have evidence. Real
+        # campaign runs always materialize it and are checked strictly below.
+        return None  # type: ignore[return-value]
+    invocation_roots = (
+        td / "development" / "agent-invocations" / role,
+        td / "agent-invocations" / role,
+    )
+    invocations = [
+        path.relative_to(td).as_posix()
+        for invocation_root in invocation_roots
+        for path in sorted(invocation_root.glob("turn_*/invocation.json"))
+        if path.is_file()
+    ]
+    if not invocations:
+        # Native-only unit fixtures do not run a findings Agent. Real campaign
+        # findings always have a recorded invocation and remain strict.
+        return None  # type: ignore[return-value]
+    text = findings.read_text(encoding="utf-8")
+    if _FINDINGS_ABSOLUTE_REF.search(text):
+        raise RuntimeError("findings contains an absolute artifact path")
+    if _FINDINGS_FORBIDDEN_PATH.search(text):
+        raise RuntimeError("findings references validation/evaluation evidence")
+    references = _findings_references(text)
+    if not references:
+        raise RuntimeError("findings must cite at least one development evidence path")
+    cited: list[dict[str, str]] = []
+    for relative in references:
+        if any(part.lower() in {"validation", "evaluation", "held-out", "heldout"}
+               for part in Path(relative).parts):
+            raise RuntimeError(f"findings references forbidden evidence path: {relative}")
+        path = (workspace / relative).resolve()
+        if not _is_within(path, workspace) or not path.is_file():
+            raise RuntimeError(f"findings cites missing workspace evidence: {relative}")
+        cited.append({"path": relative, "sha256": digest(path)})
+    workspace_manifest = workspace / "inputs" / "workspace-manifest.json"
+    if not workspace_manifest.is_file():
+        raise RuntimeError("findings provenance is missing workspace-manifest.json")
+    payload = {
+        "schema_version": 1,
+        "phase": "development",
+        "role": role,
+        "findings_sha256": digest(findings),
+        "workspace": workspace.relative_to(td).as_posix(),
+        "workspace_manifest_sha256": digest(workspace_manifest),
+        "development_evidence_tree_sha256": digest(evidence),
+        "cited_evidence": cited,
+        "generation_invocations": invocations,
+        "created_at": now(),
+    }
+    output = td / "development" / "findings-provenance.json"
+    write_json(output, payload)
+    return output
+
+
+def _findings_provenance_gate(
+    td: Path,
+    findings: Path,
+    *,
+    expected_roles: set[str],
+    expected_workspace: str,
+) -> list[str]:
+    issues: list[str] = []
+    provenance = td / "development" / "findings-provenance.json"
+    if not provenance.is_file():
+        if not (td / expected_workspace / "evidence").is_dir():
+            return []
+        return ["missing development/findings-provenance.json"]
+    try:
+        payload = json.loads(provenance.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"invalid findings provenance: {exc}"]
+    if payload.get("schema_version") != 1 or payload.get("phase") != "development":
+        issues.append("findings provenance schema/phase mismatch")
+    if payload.get("role") not in expected_roles:
+        issues.append("findings provenance role mismatch")
+    if payload.get("findings_sha256") != digest(findings):
+        issues.append("findings provenance hash mismatch")
+    if payload.get("workspace") != expected_workspace:
+        issues.append("findings provenance workspace mismatch")
+    workspace_value = payload.get("workspace")
+    workspace = (td / str(workspace_value)).resolve()
+    if not _is_within(workspace, td) or not workspace.is_dir():
+        issues.append("findings provenance workspace escapes task directory")
+        workspace = td / expected_workspace
+    evidence = workspace / "evidence"
+    workspace_manifest = workspace / "inputs" / "workspace-manifest.json"
+    if not evidence.is_dir():
+        issues.append("findings provenance evidence directory is missing")
+    elif payload.get("development_evidence_tree_sha256") != digest(evidence):
+        issues.append("development evidence changed after findings generation")
+    if not workspace_manifest.is_file() or payload.get("workspace_manifest_sha256") != digest(workspace_manifest):
+        issues.append("findings provenance workspace manifest mismatch")
+    cited = payload.get("cited_evidence")
+    if not isinstance(cited, list) or not cited:
+        issues.append("findings provenance has no cited evidence")
+        cited = []
+    for item in cited:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+            issues.append("findings provenance contains an invalid evidence record")
+            continue
+        relative = item["path"]
+        path = (workspace / relative).resolve()
+        if any(part.lower() in {"validation", "evaluation", "held-out", "heldout"}
+               for part in Path(relative).parts):
+            issues.append(f"findings provenance cites forbidden path: {relative}")
+        if not _is_within(path, workspace) or not path.is_file():
+            issues.append(f"findings provenance cites missing path: {relative}")
+        elif item.get("sha256") != digest(path):
+            issues.append(f"findings evidence hash mismatch: {relative}")
+    try:
+        text = findings.read_text(encoding="utf-8")
+        if _FINDINGS_ABSOLUTE_REF.search(text) or _FINDINGS_FORBIDDEN_PATH.search(text):
+            issues.append("findings text contains a forbidden validation/evaluation path")
+        actual = _findings_references(text)
+        declared = [item.get("path") for item in cited if isinstance(item, dict)]
+        if sorted(set(actual)) != sorted(set(declared)):
+            issues.append("findings evidence references do not match provenance")
+    except Exception as exc:
+        issues.append(f"cannot inspect findings text: {exc}")
+    for relative in payload.get("generation_invocations", []):
+        path = (td / str(relative)).resolve()
+        if not _is_within(path, td) or not path.is_file():
+            issues.append(f"findings provenance invocation is missing: {relative}")
+    return issues
+
+def _native_run_gate(
+    run_root: Path,
+    attempt_root: Path,
+    instance_ids: tuple[int, ...],
+    protocol: str,
+    policy_sha256: str,
+    label: str,
+) -> tuple[list[str], str | None]:
+    """Validate one native replay without trusting its aggregate summary."""
+    issues: list[str] = []
+    if not _is_nonempty_file(attempt_root/"runner.log"):
+        issues.append(f"{label}: missing runner stdout/stderr log")
+    required = (
+        "benchmark_results.json",
+        "instance_map.json",
+        "agent_tool_manifest.json",
+        "tool_contract_validation.json",
+        "tool_trace.jsonl",
+    )
+    for name in required:
+        if not _is_nonempty_file(run_root/name):
+            issues.append(f"{label}: missing or empty native {name}")
+    if issues:
+        return issues, None
+    try:
+        result = json.loads((run_root/"benchmark_results.json").read_text())
+    except Exception as exc:
+        return [*issues, f"{label}: invalid benchmark_results.json: {exc}"], None
+    if result.get("protocol") != protocol:
+        issues.append(f"{label}: native protocol mismatch")
+    if result.get("run_status") != "complete":
+        issues.append(f"{label}: native run status is not complete")
+    if result.get("requested_instance_ids") != list(instance_ids):
+        issues.append(f"{label}: requested instance IDs mismatch")
+    try:
+        mapping = json.loads((run_root/"instance_map.json").read_text())
+        expected_mapping = [
+            {"trial": index, "instance_id": instance_id}
+            for index, instance_id in enumerate(instance_ids, start=1)
+        ]
+        if mapping.get("configured_instance_ids") != list(instance_ids):
+            issues.append(f"{label}: configured instance IDs mismatch")
+        if mapping.get("trials") != expected_mapping:
+            issues.append(f"{label}: native instance_map trial mapping mismatch")
+    except Exception as exc:
+        issues.append(f"{label}: invalid instance_map.json: {exc}")
+    tool_hash = None
+    try:
+        tool_manifest = json.loads((run_root/"agent_tool_manifest.json").read_text())
+        tool_hash = tool_manifest["tool_schema_sha256"]
+        if not isinstance(tool_hash, str) or not tool_hash:
+            raise ValueError("empty tool_schema_sha256")
+    except Exception as exc:
+        issues.append(f"{label}: invalid agent_tool_manifest.json: {exc}")
+    try:
+        contract = json.loads((run_root/"tool_contract_validation.json").read_text())
+        if contract.get("status") != "passed":
+            issues.append(f"{label}: Tool contract validation did not pass")
+        if tool_hash is not None and contract.get("tool_schema_sha256") != tool_hash:
+            issues.append(f"{label}: Tool contract hash differs from runtime manifest")
+    except Exception as exc:
+        issues.append(f"{label}: invalid tool_contract_validation.json: {exc}")
+    for artifact_name in (
+        "agent_tool_manifest", "tool_contract_validation", "instance_map"
+    ):
+        record = (result.get("artifacts") or {}).get(artifact_name)
+        expected_path = run_root/f"{artifact_name}.json"
+        if not isinstance(record, dict):
+            issues.append(f"{label}: benchmark result omits {artifact_name} artifact")
+            continue
+        recorded_path = Path(str(record.get("path") or ""))
+        if recorded_path.resolve() != expected_path.resolve():
+            issues.append(f"{label}: {artifact_name} artifact path mismatch")
+        if record.get("sha256") != digest(expected_path):
+            issues.append(f"{label}: {artifact_name} artifact hash mismatch")
+    trials: list[dict[str, Any]] = []
+    for task_payload in (result.get("tasks") or {}).values():
+        trials.extend(task_payload.get("trials") or [])
+    if [trial.get("instance_id") for trial in trials] != list(instance_ids):
+        issues.append(f"{label}: native trial IDs are not ordered and unique")
+        return issues, tool_hash
+    profile_path = run_root / "evaluation_profile.json"
+    profile = None
+    if profile_path.is_file():
+        try:
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        except Exception:
+            issues.append(f"{label}: invalid evaluation_profile.json")
+    # Older/fake native outputs have no profile and retain the strict evidence
+    # requirement.  Explicit fast/no-video runs opt out of media artifacts.
+    require_video = True if profile is None else bool(profile.get("record_video", True))
+    require_keyframes = True if profile is None else bool(profile.get("debug_artifacts", False))
+    expected_video_count = 1
+    if profile is not None and require_video:
+        cameras = profile.get("recorded_video_cameras")
+        if isinstance(cameras, list) and cameras:
+            expected_video_count = len(cameras)
+    for expected_trial, (instance_id, trial) in enumerate(
+        zip(instance_ids, trials), start=1
+    ):
+        trial_label = f"{label} instance {instance_id}"
+        if trial.get("trial") != expected_trial:
+            issues.append(f"{trial_label}: native trial number mismatch")
+        if trial.get("missing_result"):
+            issues.append(f"{trial_label}: native result is missing")
+        artifact = Path(str(trial.get("artifact_dir") or ""))
+        if not artifact.is_dir() or not _is_within(artifact, run_root):
+            issues.append(f"{trial_label}: invalid trial artifact directory")
+            continue
+        if not _is_nonempty_file(artifact/"summary.txt"):
+            issues.append(f"{trial_label}: missing trial summary")
+        if not _is_nonempty_file(artifact/"trace.json"):
+            issues.append(f"{trial_label}: missing trial trace")
+        if require_keyframes:
+            keyframes = artifact/"keyframes"
+            if not keyframes.is_dir() or not any(
+                path.is_file() and path.stat().st_size > 0
+                for path in keyframes.rglob("*")
+            ):
+                issues.append(f"{trial_label}: missing keyframe evidence")
+        if require_video:
+            video_count = sum(
+                path.stat().st_size > 0 for path in artifact.glob("*.mp4")
+            )
+            if video_count < expected_video_count:
+                issues.append(
+                    f"{trial_label}: expected at least {expected_video_count} trial videos, "
+                    f"found {video_count}"
+                )
+        executed = Path(str(trial.get("code_path") or ""))
+        if (
+            not executed.is_file()
+            or not _is_within(executed, artifact)
+            or digest(executed) != policy_sha256
+        ):
+            issues.append(f"{trial_label}: executed code hash mismatch")
+    return issues, tool_hash
+
+def validation_gate(
+    validation_dir: Path,
+    expected: list[str],
+    instance_ids: tuple[int, ...],
+    *,
+    expected_protocol: str | None = None,
+    workspace_manifest: Path | None = None,
+) -> list[str]:
+    issues=[]; summary=validation_dir/"iter_summary.json"
+    if not summary.is_file(): return ["missing validation iter_summary.json"]
+    try: payload=json.loads(summary.read_text())
+    except Exception as exc: return [f"invalid validation summary: {exc}"]
+    candidates=payload.get('candidates',[])
+    if not isinstance(candidates,list): return ["validation candidates must be a list"]
+    names=sorted(str(x.get('candidate')) for x in candidates)
+    if names != sorted(expected): issues.append(f"validation candidates mismatch: expected {sorted(expected)}, got {names}")
+    if list(payload.get('instance_ids',[])) != list(instance_ids): issues.append("validation instance mapping mismatch")
+    protocol = expected_protocol or validation_protocol(len(expected)>1)
+    if payload.get("protocol") != protocol: issues.append("validation protocol mismatch")
+    tool_hashes=set()
+    if workspace_manifest is None:
+        workspace_manifest=validation_dir.parents[1]/"reasoning"/"development"/"inputs"/"workspace-manifest.json"
+    expected_tool_hash=None
+    if workspace_manifest.is_file():
+        try: expected_tool_hash=json.loads(workspace_manifest.read_text())["tool_schema_sha256"]
+        except Exception: issues.append("invalid development workspace ToolSpec manifest")
+    for c in candidates:
+        name=str(c.get('candidate'))
+        code=validation_dir/name/"code.py"
+        if not code.is_file(): issues.append(f"{name}: missing validation code.py")
+        elif c.get("code_sha256") != digest(code): issues.append(f"{name}: validation code hash mismatch")
+        if c.get('trial_count') != len(instance_ids): issues.append(f"{c.get('candidate')}: incomplete validation denominator")
+        if any(t.get('missing_result') for t in c.get('trials',[])): issues.append(f"{c.get('candidate')}: missing validation result")
+        if int(c.get("command_returncode",1)) != 0: issues.append(f"{name}: validation runner failed")
+        trials=c.get("trials",[])
+        trial_ids=[t.get("instance_id") for t in trials]
+        if trial_ids != list(instance_ids) or len(trial_ids)!=len(set(trial_ids)):
+            issues.append(f"{name}: validation trial instance mapping mismatch")
+        candidate_dir=validation_dir/name
+        result_path=candidate_dir/"candidate_result.json"
+        output=Path(str(c.get("evaluation_output_dir","")))
+        if not output.is_dir() or not (output/"benchmark_results.json").is_file():
+            issues.append(f"{name}: missing native benchmark_results.json")
+        if not output.is_dir() or not (output/"tool_trace.jsonl").is_file() or (output/"tool_trace.jsonl").stat().st_size==0:
+            issues.append(f"{name}: missing native Tool trace")
+        try: output.resolve().relative_to((validation_dir/name).resolve())
+        except ValueError: issues.append(f"{name}: evaluation output escapes candidate directory")
+        attempt_root=None
+        if not result_path.is_file():
+            issues.append(f"{name}: missing candidate_result.json")
+        else:
+            try:
+                candidate_result=json.loads(result_path.read_text())
+                if candidate_result != c:
+                    issues.append(f"{name}: leaderboard differs from candidate result")
+                attempt_manifest=Path(str(candidate_result.get("attempt_manifest") or ""))
+                if not attempt_manifest.is_file() or not _is_within(attempt_manifest,candidate_dir/"evaluation_attempts"):
+                    issues.append(f"{name}: invalid candidate attempt manifest path")
+                else:
+                    attempt_record=json.loads(attempt_manifest.read_text())
+                    attempt_root=attempt_manifest.parent
+                    input_record=attempt_record.get("input") or {}
+                    if attempt_record.get("status")!="complete": issues.append(f"{name}: candidate attempt is not complete")
+                    if attempt_record.get("result_sha256")!=digest(result_path): issues.append(f"{name}: candidate result hash mismatch")
+                    if input_record.get("candidate")!=name or input_record.get("code_sha256")!=(digest(code) if code.is_file() else None): issues.append(f"{name}: candidate attempt code input mismatch")
+                    if input_record.get("instance_ids")!=list(instance_ids) or input_record.get("protocol")!=protocol: issues.append(f"{name}: candidate attempt partition input mismatch")
+            except Exception as exc: issues.append(f"{name}: invalid candidate attempt provenance: {exc}")
+        if attempt_root is not None and code.is_file():
+            native_issues, tool_hash = _native_run_gate(
+                output, attempt_root, instance_ids,
+                protocol, digest(code), name,
+            )
+            issues.extend(native_issues)
+            if tool_hash is not None: tool_hashes.add(tool_hash)
+        for trial in trials:
+            artifact=Path(str(trial.get("artifact_dir") or ""))
+            if not artifact.is_dir():
+                issues.append(f"{name}: missing native trial artifact for instance {trial.get('instance_id')}")
+                continue
+            try: artifact.resolve().relative_to(output.resolve())
+            except ValueError: issues.append(f"{name}: trial artifact escapes evaluation output")
+            if not (artifact/"summary.txt").is_file(): issues.append(f"{name}: missing trial summary for instance {trial.get('instance_id')}")
+            profile_path = output / "evaluation_profile.json"
+            require_video = True
+            expected_video_count = 1
+            if profile_path.is_file():
+                try:
+                    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+                    require_video = bool(profile.get("record_video", True))
+                    cameras = profile.get("recorded_video_cameras")
+                    if require_video and isinstance(cameras, list) and cameras:
+                        expected_video_count = len(cameras)
+                except Exception:
+                    issues.append(f"{name}: invalid evaluation_profile.json")
+            if require_video and sum(path.stat().st_size > 0 for path in artifact.glob("*.mp4")) < expected_video_count:
+                issues.append(f"{name}: missing trial video for instance {trial.get('instance_id')}")
+            executed=Path(str(trial.get("code_path") or ""))
+            if not executed.is_file() or (code.is_file() and executed.read_bytes()!=code.read_bytes()):
+                issues.append(f"{name}: executed code differs for instance {trial.get('instance_id')}")
+    if len(tool_hashes)>1: issues.append("validation candidates used different ToolSpec hashes")
+    if expected_tool_hash is not None and tool_hashes!={expected_tool_hash}:
+        issues.append("validation ToolSpec hash differs from development contract")
+    return issues
+
+def winner_gate(
+    record_path: Path, policy: Path, summary: Path, expected: list[str],
+    instance_ids: tuple[int,...],
+) -> list[str]:
+    issues=[]
+    if not record_path.is_file(): return ["missing winner-record.json"]
+    if not policy.is_file(): return ["missing frozen winner-policy.py"]
+    try: record=json.loads(record_path.read_text(encoding="utf-8"))
+    except Exception as exc: return [f"invalid winner record: {exc}"]
+    if record.get("winner") not in expected: issues.append("winner is not an expected validation candidate")
+    if record.get("instance_ids") != list(instance_ids): issues.append("winner validation IDs mismatch")
+    if not summary.is_file() or record.get("validation_summary_sha256") != digest(summary): issues.append("winner validation summary hash mismatch")
+    if record.get("frozen_policy_sha256") != digest(policy): issues.append("frozen winner hash mismatch")
+    source=Path(str(record.get("source_policy") or ""))
+    if not source.is_file() or record.get("source_policy_sha256") != digest(source): issues.append("winner source policy hash mismatch")
+    elif source.read_bytes()!=policy.read_bytes(): issues.append("frozen winner is not a verbatim source copy")
+    return issues
+
+def evaluation_gate(
+    td: Path,
+    task: CampaignTask,
+    evolutionary_search: bool = False,
+    *,
+    expected_protocol: str | None = None,
+    workspace_manifest: Path | None = None,
+    policy_path: Path | None = None,
+) -> list[str]:
+    issues=[]; ev=td/"evaluation"
+    winner=policy_path or td/"frozen"/"winner-policy.py"
+    winner_hash=digest(winner) if winner.is_file() else None
+    expected_protocol=expected_protocol or heldout_protocol(evolutionary_search)
+    winner_record=td/"validation"/"winner-record.json"
+    if winner_record.is_file():
+        try:
+            json.loads(winner_record.read_text(encoding="utf-8"))
+        except Exception: issues.append("invalid winner record during evaluation gate")
+    tool_hashes=set()
+    workspace_manifest=(
+        workspace_manifest
+        or td/"reasoning"/"development"/"inputs"/"workspace-manifest.json"
+    )
+    expected_tool_hash=None
+    if workspace_manifest.is_file():
+        try: expected_tool_hash=json.loads(workspace_manifest.read_text())["tool_schema_sha256"]
+        except Exception: issues.append("invalid development workspace ToolSpec manifest")
+    for sid in task.evaluation:
+        d=ev/f"seed_{sid:02d}"
+        complete_attempts=[]
+        for attempt_manifest in sorted(d.glob("attempts/attempt_*/attempt-manifest.json")) if d.is_dir() else []:
+            try: attempt_record=json.loads(attempt_manifest.read_text(encoding="utf-8"))
+            except Exception:
+                issues.append(f"evaluation seed {sid} has invalid attempt manifest"); continue
+            if (
+                attempt_record.get("status")=="complete"
+                and attempt_record.get("instance_id")==sid
+                and attempt_record.get("policy_sha256")==winner_hash
+                and attempt_record.get("protocol")==expected_protocol
+            ):
+                complete_attempts.append(attempt_manifest.parent)
+        if len(complete_attempts)!=1:
+            issues.append(f"evaluation seed {sid} must have exactly one complete attempt, found {len(complete_attempts)}")
+            continue
+        results=sorted(complete_attempts[0].rglob("benchmark_results.json"))
+        if len(results)!=1:
+            issues.append(f"evaluation seed {sid} must have exactly one benchmark_results.json, found {len(results)}")
+            continue
+        try: payload=json.loads(results[0].read_text(encoding="utf-8"))
+        except Exception as exc:
+            issues.append(f"evaluation seed {sid} has invalid benchmark results: {exc}"); continue
+        if payload.get("protocol")!=expected_protocol: issues.append(f"evaluation seed {sid} protocol mismatch")
+        if payload.get("requested_instance_ids")!=[sid]: issues.append(f"evaluation seed {sid} requested instance mismatch")
+        trials=[]
+        for task_payload in (payload.get("tasks") or {}).values(): trials.extend(task_payload.get("trials") or [])
+        matching=[trial for trial in trials if trial.get("instance_id")==sid]
+        if len(matching)!=1 or len(trials)!=1:
+            issues.append(f"evaluation seed {sid} must have exactly one mapped trial"); continue
+        trial=matching[0]
+        run_root=results[0].parent
+        if winner_hash is not None:
+            native_issues, tool_hash = _native_run_gate(
+                run_root, complete_attempts[0], (sid,), expected_protocol,
+                winner_hash, f"evaluation seed {sid}",
+            )
+            issues.extend(native_issues)
+            if tool_hash is not None: tool_hashes.add(tool_hash)
+    if len(tool_hashes)>1: issues.append("evaluation seeds used different ToolSpec hashes")
+    if expected_tool_hash is not None and tool_hashes!={expected_tool_hash}:
+        issues.append("evaluation ToolSpec hash differs from frozen development contract")
+    return issues
+
+def run_evaluation(
+    args, manifest, task, root, td, env, winner, *, protocol_override=None
+):
+    ev=td/"evaluation"; ev.mkdir(parents=True,exist_ok=True); policy=td/"frozen"/"winner-policy.py"; policy.parent.mkdir(exist_ok=True)
+    if not winner.is_file(): raise FileNotFoundError(winner)
+    if winner.resolve() != policy.resolve():
+        if policy.is_file() and policy.read_bytes() != winner.read_bytes():
+            raise RuntimeError(
+                "existing frozen winner-policy.py differs from the requested winner; "
+                "refusing to mix evaluation results"
+            )
+        if not policy.is_file():
+            shutil.copy2(winner,policy)
+    policy.chmod(0o444)
+    for sid in task.evaluation:
+        seed_dir=ev/f"seed_{sid:02d}"; attempts=seed_dir/"attempts"; attempts.mkdir(parents=True,exist_ok=True)
+        protocol=(
+            protocol_override
+            or heldout_protocol(bool(manifest.protocol.get("evolutionary_search",False)))
+        )
+        prior=[]
+        matching_attempts=0
+        next_retry=0
+        for record_path in attempts.glob("attempt_*/attempt-manifest.json"):
+            try: record=json.loads(record_path.read_text())
+            except Exception: continue
+            matches=(
+                record.get("instance_id")==sid
+                and record.get("policy_sha256")==digest(policy)
+                and record.get("protocol")==protocol
+            )
+            if matches:
+                matching_attempts += 1
+                retry_index = record.get("retry_index")
+                if isinstance(retry_index, int) and retry_index >= 0:
+                    next_retry = max(next_retry, retry_index + 1)
+                else:
+                    next_retry = max(next_retry, matching_attempts)
+            if matches and record.get("status")=="complete":
+                try:
+                    outcome = _read_attempt_outcome(record_path.parent, sid)
+                    result_path = next(record_path.parent.rglob("benchmark_results.json"))
+                    native_issues, _ = _native_run_gate(
+                        result_path.parent,
+                        record_path.parent,
+                        (sid,),
+                        protocol,
+                        digest(policy),
+                        f"evaluation seed {sid}",
+                    )
+                    if native_issues:
+                        raise RuntimeError("; ".join(native_issues))
+                    record.update({"outcome": outcome})
+                    write_json(record_path, record)
+                    prior.append(record_path)
+                except Exception as exc:
+                    record.update({
+                        "status":"abandoned",
+                        "error":f"invalid completed attempt: {exc}",
+                        "abandoned_at":now(),
+                    })
+                    write_json(record_path, record)
+            elif matches and record.get("status")=="running":
+                try:
+                    outcome=_read_attempt_outcome(record_path.parent,sid)
+                    result_paths = sorted(record_path.parent.rglob("benchmark_results.json"))
+                    native_issues, _ = _native_run_gate(
+                        result_paths[0].parent if len(result_paths) == 1 else Path(),
+                        record_path.parent,
+                        (sid,),
+                        protocol,
+                        digest(policy),
+                        f"evaluation seed {sid}",
+                    )
+                    if native_issues:
+                        raise RuntimeError("; ".join(native_issues))
+                    record.update({"status":"complete","outcome":outcome,"recovered_at":now()})
+                    write_json(record_path,record); prior.append(record_path)
+                except Exception as exc:
+                    record.update({"status":"abandoned","error":str(exc),"abandoned_at":now()})
+                    write_json(record_path,record)
+        if len(prior)>1: raise RuntimeError(f"multiple complete evaluation attempts for seed {sid}")
+        if prior: continue
+        max_retries = int(manifest.execution["retries"])
+        if next_retry > max_retries:
+            raise RuntimeError(
+                f"evaluation retry budget exhausted for seed {sid}; "
+                f"found {matching_attempts} prior attempts"
+            )
+        last_error: Exception | None = None
+        for retry_index in range(next_retry, max_retries + 1):
+            attempt=attempts/f"attempt_{len(list(attempts.glob('attempt_*')))+1:03d}"
+            out=attempt/"run"; out.mkdir(parents=True)
+            attempt_record={"schema_version":1,"status":"running","instance_id":sid,"policy_sha256":digest(policy),"protocol":protocol,"retry_index":retry_index,"started_at":now()}
+            write_json(attempt/"attempt-manifest.json",attempt_record)
+            # Held-out evaluation is the only replay phase that retains media.
+            # Fast mode omits the two diagnostic viewport cameras while still
+            # recording the three public observation streams: head and wrists.
+            cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode","fast","--record-video","--headless"]
+            try:
+                run_simulation_native(
+                    cmd,
+                    attempt/"runner.log",
+                    env,
+                    timeout_seconds=manifest.execution["timeout_seconds"],
+                )
+                outcome=_read_attempt_outcome(attempt,sid)
+                attempt_record.update({"status":"complete","outcome":outcome,"finished_at":now()})
+                write_json(attempt/"attempt-manifest.json",attempt_record)
+                break
+            except Exception as exc:
+                last_error=exc
+                attempt_record.update({"status":"infrastructure_failed","error":str(exc),"finished_at":now()})
+                write_json(attempt/"attempt-manifest.json",attempt_record)
+        else:
+            assert last_error is not None
+            raise last_error
+
+def _artifact_record(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    return {"path":str(path),"sha256":digest(path),"bytes":path.stat().st_size}
+
+def _evaluation_records(
+    td: Path,
+    task: CampaignTask,
+    *,
+    expected_protocol: str,
+) -> list[dict[str, Any]]:
+    frozen_policy = td / "frozen" / "winner-policy.py"
+    if not frozen_policy.is_file():
+        raise RuntimeError("cannot build evaluation report without frozen winner policy")
+    winner_hash = digest(frozen_policy)
+    # The caller has already passed evaluation_gate, but report generation must
+    # independently select the same immutable attempt.  In particular, an old
+    # abandoned/retried attempt may sort before the current winner attempt.
+    records=[]
+    for instance_id in task.evaluation:
+        seed_dir=td/"evaluation"/f"seed_{instance_id:02d}"
+        candidates = []
+        for path in sorted(seed_dir.glob("attempts/attempt_*/attempt-manifest.json")):
+            try:
+                attempt = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if (
+                attempt.get("status") == "complete"
+                and attempt.get("instance_id") == instance_id
+                and attempt.get("policy_sha256") == winner_hash
+            ):
+                candidates.append((path.parent, attempt))
+        if len(candidates) != 1:
+            raise RuntimeError(
+                f"evaluation seed {instance_id} has {len(candidates)} complete "
+                "attempts for the frozen winner; report is ambiguous"
+            )
+        complete_attempt, attempt_record = candidates[0]
+        result_path=next(complete_attempt.rglob("benchmark_results.json"))
+        payload=json.loads(result_path.read_text(encoding="utf-8"))
+        if (
+            payload.get("protocol") != expected_protocol
+            or attempt_record.get("protocol") != expected_protocol
+        ):
+            raise RuntimeError(
+                f"evaluation seed {instance_id} attempt/native protocol mismatch"
+            )
+        trials=[]
+        for task_payload in payload["tasks"].values(): trials.extend(task_payload["trials"])
+        trial=next(item for item in trials if item.get("instance_id")==instance_id)
+        artifact=Path(trial["artifact_dir"])
+        if trial.get("missing_result"):
+            failure_reason="missing_result"
+        elif not trial.get("execution_success"):
+            failure_reason=f"execution_failed:sandbox_rc={trial.get('sandbox_rc')}"
+        elif not trial.get("task_completed"):
+            failure_reason="task_not_completed"
+        else:
+            failure_reason=None
+        run_root=result_path.parent
+        records.append({
+            "instance_id":instance_id,
+            "task_completed":bool(trial.get("task_completed")),
+            "execution_success":bool(trial.get("execution_success")),
+            "reward":float(trial.get("reward",0.0)),
+            "failure_reason":failure_reason,
+            "protocol":payload.get("protocol"),
+            "executed_code_sha256":digest(Path(trial["code_path"])),
+            "attempt_manifest":_artifact_record(complete_attempt/"attempt-manifest.json"),
+            "runner_log":_artifact_record(complete_attempt/"runner.log"),
+            "benchmark_results":_artifact_record(result_path),
+            "tool_trace":_artifact_record(run_root/"tool_trace.jsonl"),
+            "tool_manifest":_artifact_record(run_root/"agent_tool_manifest.json"),
+            "tool_contract_validation":_artifact_record(run_root/"tool_contract_validation.json"),
+            "instance_map":_artifact_record(run_root/"instance_map.json"),
+            "evaluation_profile":_artifact_record(run_root/"evaluation_profile.json"),
+            "summary":_artifact_record(artifact/"summary.txt"),
+            "trial_trace":_artifact_record(artifact/"trace.json"),
+            "keyframes":[
+                _artifact_record(path)
+                for path in sorted((artifact/"keyframes").rglob("*"))
+                if path.is_file()
+            ],
+            "videos":[
+                _artifact_record(path) for path in sorted(artifact.glob("*.mp4"))
+            ],
+        })
+    return records
+
+
+def _evosearch_report_records(development: Path) -> list[dict[str, Any]]:
+    """Expose immutable EvoSearch iteration/candidate provenance in the report."""
+    iterations = development / "iterations"
+    records: list[dict[str, Any]] = []
+    if not iterations.is_dir():
+        return records
+    for iteration_dir in sorted(iterations.glob("iter_*")):
+        if not iteration_dir.is_dir():
+            continue
+        candidates = []
+        for candidate_dir in sorted(iteration_dir.glob("candidate_*")):
+            if not candidate_dir.is_dir():
+                continue
+            candidates.append(
+                {
+                    "candidate": candidate_dir.name,
+                    "manifest": _artifact_record(
+                        candidate_dir / "candidate-manifest.json"
+                    ),
+                    "code": _artifact_record(candidate_dir / "code.py"),
+                    "result": _artifact_record(
+                        candidate_dir / "candidate_result.json"
+                    ),
+                    "attempt_manifests": [
+                        _artifact_record(path)
+                        for path in sorted(
+                            candidate_dir.glob(
+                                "evaluation_attempts/attempt_*/attempt-manifest.json"
+                            )
+                        )
+                    ],
+                }
+            )
+        records.append(
+            {
+                "iteration": iteration_dir.name,
+                "manifest": _artifact_record(
+                    iteration_dir / "iteration-manifest.json"
+                ),
+                "summary": _artifact_record(iteration_dir / "iter_summary.json"),
+                "evaluation_journal": _artifact_record(
+                    iteration_dir / "evaluation-attempt.json"
+                ),
+                "candidates": candidates,
+            }
+        )
+    return records
+
+
+def _evosearch_diagnostic_report(development: Path) -> dict[str, Any] | None:
+    selection_path = development / "evosearch-selection.json"
+    if not selection_path.is_file():
+        return None
+    try:
+        selection = json.loads(selection_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    relative = selection.get("diagnostic_replay")
+    if not isinstance(relative, str):
+        return None
+    manifest = (development / relative).resolve()
+    if not _is_within(manifest, development) or not manifest.is_file():
+        return None
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+        run_root = Path(str(payload.get("evaluation_output_dir") or "")).resolve()
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        run_root = Path()
+    files = []
+    if run_root.is_dir() and _is_within(run_root, development):
+        files = [
+            _artifact_record(path)
+            for path in sorted(run_root.rglob("*"))
+            if path.is_file()
+        ]
+    return {
+        "source_iteration": selection.get("source_iteration"),
+        "source_candidate": selection.get("source_candidate"),
+        "manifest": _artifact_record(manifest),
+        "artifacts": files,
+    }
+
+def build_final_report(
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    root: Path,
+    td: Path,
+    entry: dict[str, Any],
+) -> dict[str, Any]:
+    development=td/"development"
+    validation_summary=td/"validation"/"candidates"/"iter_summary.json"
+    winner_record=td/"validation"/"winner-record.json"
+    frozen_policy=td/"frozen"/"winner-policy.py"
+    workspace_manifest=td/"reasoning"/"development"/"inputs"/"workspace-manifest.json"
+    source_files=protocol_source_paths()
+    promotion_dir=root/"promotions"/"lift2"/task.task_id
+    promotion_records=root/"promotions"/"lift2"/"skill_promotions"
+    evaluations=_evaluation_records(
+        td,
+        task,
+        expected_protocol=heldout_protocol(
+            bool(manifest.protocol.get("evolutionary_search", False))
+        ),
+    )
+    success_count=sum(item["task_completed"] for item in evaluations)
+    report={
+        "schema_version":2,
+        "task_id":task.task_id,
+        "status":"complete",
+        "generated_at":now(),
+        "partitions":{
+            "development":list(task.development),
+            "validation":list(task.validation),
+            "evaluation":list(task.evaluation),
+        },
+        "execution":manifest.execution,
+        "protocol":manifest.protocol,
+        "experiment":manifest.experiment,
+        "provenance":{
+            "preflight_report":_artifact_record(root/"preflight-report.json"),
+            "campaign_manifest":_artifact_record(manifest.path),
+            "protocol_manifest":_artifact_record(root/"protocol-manifest.json"),
+            "service_config":_artifact_record(Path(args.service_config).resolve()),
+            "task_definition":_artifact_record(task.task_file),
+            "scene_usd":_artifact_record(task.scene_usd) if task.scene_usd else None,
+            "seed_file":_artifact_record(task.seed_file) if task.seed_file else None,
+            "tool_contract":_artifact_record(PROJECT_ROOT/"configs/agent_tools/contracts/lift2_tool_contract.json"),
+            "selected_tool_workspace_manifest":_artifact_record(workspace_manifest),
+            "source_files":{name:_artifact_record(path) for name,path in source_files.items()},
+        },
+        "policies":{
+            "initial":_artifact_record(development/"initial_code.py"),
+            "fix":_artifact_record(development/"fix_code.py"),
+            "evosearch":_artifact_record(development/"evosearch_best_code.py"),
+            "winner":_artifact_record(frozen_policy),
+        },
+        "development":{
+            "fix_loop_manifest":_artifact_record(development/"fix-loop-manifest.json"),
+            "fix_loop_progress":_artifact_record(development/"fix-loop-progress.json"),
+            "evosearch_manifest":_artifact_record(development/"evosearch-manifest.json"),
+            "evosearch_selection":_artifact_record(development/"evosearch-selection.json"),
+            "findings":_artifact_record(development/"findings.md"),
+            "findings_provenance":_artifact_record(
+                development/"findings-provenance.json"
+            ),
+            "evosearch_iterations": _evosearch_report_records(development),
+            "evosearch_diagnostic_replay": _evosearch_diagnostic_report(development),
+            "attempt_manifests":[
+                _artifact_record(path)
+                for path in sorted(development.glob("seed_*/attempts/attempt_*/attempt-manifest.json"))
+            ],
+        },
+        "promotion":{
+            "review":_artifact_record(td/"promotion-review.json"),
+            "review_summary":_artifact_record(promotion_dir/"review-summary.json"),
+            "decision_records":[
+                _artifact_record(path) for path in sorted(promotion_dir.glob("decision_*.json"))
+            ],
+            "recorder_records":[
+                _artifact_record(path)
+                for path in sorted(promotion_records.glob("*/record.json"))
+                if json.loads(path.read_text(encoding="utf-8")).get("task")==task.task_id
+            ],
+        },
+        "skill_library":{
+            "input_snapshot":entry.get("input_library_snapshot"),
+            "input_sha256":entry.get("input_library_sha256"),
+            "output_snapshot":entry.get("library_snapshot"),
+            "output_content_sha256":entry.get("library_snapshot_sha256"),
+            "working_content_sha256": (
+                digest(root / "skill-library" / "working")
+                if (root / "skill-library" / "working").is_dir()
+                else None
+            ),
+            "handoff":_artifact_record(root/"skill-library"/f"handoff_{task.task_id}.json"),
+            "frozen_manifest":_artifact_record(td/"frozen"/"frozen-manifest.json"),
+            "snapshot_manifest":_artifact_record(
+                Path(entry["library_snapshot"])/"snapshot-manifest.json"
+            ) if entry.get("library_snapshot") else None,
+        },
+        "validation":{
+            "summary":_artifact_record(validation_summary),
+            "winner_record":_artifact_record(winner_record),
+            "winner":entry.get("winner"),
+            "candidates":[
+                {
+                    "candidate":candidate.name,
+                    "code":_artifact_record(candidate/"code.py"),
+                    "result":_artifact_record(candidate/"candidate_result.json"),
+                    "attempt_manifests":[
+                        _artifact_record(path)
+                        for path in sorted(candidate.glob("evaluation_attempts/attempt_*/attempt-manifest.json"))
+                    ],
+                }
+                for candidate in sorted((td/"validation"/"candidates").glob("candidate_*"))
+                if candidate.is_dir()
+            ],
+        },
+        "evaluation":{
+            "success_count":success_count,
+            "trial_count":len(evaluations),
+            "success_rate":success_count/len(evaluations),
+            "seeds":evaluations,
+        },
+        "agent_sessions":entry.get("agent_sessions",{}),
+        "agent_usage": summarize_agent_usage(
+            td,
+            int(manifest.protocol.get("max_tokens", 20480)),
+            role_budgets=(
+                agent_budgets(manifest)
+                if "agent_budgets" in manifest.protocol
+                else None
+            ),
+        ),
+        "agent_invocations":[
+            _artifact_record(path)
+            for invocation_root in (td/"agent-invocations",development/"agent-invocations")
+            if invocation_root.is_dir()
+            for path in sorted(invocation_root.rglob("*"))
+            if path.is_file()
+        ],
+        "deviations":entry.get("deviations",[]),
+    }
+    write_json(td/"final-report.json",report)
+    return report
+
+def run_final_report_agent(
+    args,manifest,task,td,library,env,entry,state,state_path
+) -> None:
+    if _is_nonempty_file(td/"final-report.md"):
+        return
+    workspace=td/"reasoning"/"final-report"
+    prepare_task_agent_workspace(
+        task_file=task.task_file,skill_library=library,workspace=workspace,
+        instruction_type=str(manifest.protocol.get("instruction_type","default")),
+    )
+    evidence=workspace/"evidence"; evidence.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(td/"final-report.json",evidence/"final-report.json")
+    for source_name,target_name in (
+        (td/"validation"/"candidates"/"iter_summary.json","validation-summary.json"),
+        (td/"validation"/"winner-record.json","winner-record.json"),
+        (td/"promotion-review.json","promotion-review.json"),
+    ):
+        if source_name.is_file(): shutil.copy2(source_name,evidence/target_name)
+    _seal_agent_evidence(evidence)
+    output=workspace/"outputs"/"final-report.md"
+    if not _is_nonempty_file(output):
+        output.unlink(missing_ok=True)
+        _agent_turn(
+            prompt=(
+                "Act as the final ASPIRE report writer after all code and evaluation are "
+                "frozen. Read only inputs/ and evidence/. Write outputs/final-report.md as "
+                "a factual report covering provenance hashes, development/search and "
+                "promotion, validation winner selection, every held-out seed outcome and "
+                "failure reason, complete denominator/success rate, and deviations. Do not "
+                "modify policies or skills and do not invent missing evidence."
+            ),
+            role="final-report",log=td/"final-report-agent.log",workspace=workspace,
+            model=args.model or manifest.protocol["model"],manifest=manifest,env=env,
+            entry=entry,state=state,state_path=state_path,
+        )
+    _copy_agent_file(output,td/"final-report.md")
+    write_json(td/"final-report-manifest.json",{
+        "schema_version":1,
+        "structured_report_sha256":digest(td/"final-report.json"),
+        "narrative_report_sha256":digest(td/"final-report.md"),
+        "generated_at":now(),
+    })
+
+def final_report_gate(td: Path, task: CampaignTask, evolutionary_search: bool) -> list[str]:
+    issues=[]
+    report_path=td/"final-report.json"
+    narrative=td/"final-report.md"
+    manifest_path=td/"final-report-manifest.json"
+    if not _is_nonempty_file(report_path): return ["missing structured final report"]
+    if not _is_nonempty_file(narrative): issues.append("missing narrative final report")
+    if not _is_nonempty_file(manifest_path): return [*issues,"missing final report manifest"]
+    try:
+        report=json.loads(report_path.read_text(encoding="utf-8"))
+        report_manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [*issues,f"invalid final report JSON: {exc}"]
+    if report.get("task_id")!=task.task_id or report.get("status")!="complete":
+        issues.append("final report task/status mismatch")
+    expected_partitions={
+        "development":list(task.development),
+        "validation":list(task.validation),
+        "evaluation":list(task.evaluation),
+    }
+    if report.get("partitions")!=expected_partitions:
+        issues.append("final report partition manifest mismatch")
+    seeds=(report.get("evaluation") or {}).get("seeds") or []
+    if [seed.get("instance_id") for seed in seeds]!=list(task.evaluation):
+        issues.append("final report held-out seed denominator mismatch")
+    if (report.get("evaluation") or {}).get("trial_count")!=len(task.evaluation):
+        issues.append("final report held-out trial count mismatch")
+    required_policy=("initial","fix","winner")+(("evosearch",) if evolutionary_search else ())
+    for name in required_policy:
+        if not (report.get("policies") or {}).get(name):
+            issues.append(f"final report is missing {name} policy provenance")
+    for name in (
+        "preflight_report","campaign_manifest","protocol_manifest","service_config",
+        "task_definition","tool_contract","selected_tool_workspace_manifest",
+    ):
+        if not (report.get("provenance") or {}).get(name):
+            issues.append(f"final report is missing {name} provenance")
+    if task.scene_usd is not None and not (report.get("provenance") or {}).get("scene_usd"):
+        issues.append("final report is missing scene_usd provenance")
+    if task.seed_file is not None and not (report.get("provenance") or {}).get("seed_file"):
+        issues.append("final report is missing seed_file provenance")
+    reported_sources=(report.get("provenance") or {}).get("source_files") or {}
+    for name in protocol_source_paths():
+        if not reported_sources.get(name):
+            issues.append(f"final report is missing {name} source provenance")
+    if evolutionary_search:
+        iterations = (report.get("development") or {}).get("evosearch_iterations")
+        if not isinstance(iterations, list) or not iterations:
+            issues.append("final report is missing EvoSearch iteration provenance")
+        else:
+            for iteration in iterations:
+                if not isinstance(iteration, dict):
+                    issues.append("final report contains an invalid EvoSearch iteration")
+                    continue
+                for key in ("manifest", "summary"):
+                    if not iteration.get(key):
+                        issues.append(f"final report EvoSearch iteration misses {key}")
+                candidates = iteration.get("candidates")
+                if not isinstance(candidates, list):
+                    issues.append("final report EvoSearch iteration has no candidates")
+                    continue
+                for candidate in candidates:
+                    if not isinstance(candidate, dict):
+                        issues.append("final report contains an invalid EvoSearch candidate")
+                        continue
+                    for key in ("manifest", "code", "result"):
+                        if not candidate.get(key):
+                            issues.append(
+                                f"final report EvoSearch candidate misses {key}"
+                            )
+    for seed in seeds:
+        for name in (
+            "attempt_manifest","runner_log","benchmark_results","tool_trace",
+            "tool_manifest","tool_contract_validation","instance_map","summary",
+            "trial_trace",
+        ):
+            if not seed.get(name): issues.append(f"final report seed {seed.get('instance_id')} misses {name}")
+        videos = seed.get("videos") or []
+        required_videos = 1
+        profile = seed.get("evaluation_profile")
+        if isinstance(profile, dict) and profile.get("path"):
+            try:
+                profile_payload = json.loads(Path(str(profile["path"])).read_text(encoding="utf-8"))
+                if profile_payload.get("record_video") and len(profile_payload.get("recorded_video_cameras") or []) >= 3:
+                    required_videos = 3
+            except Exception:
+                issues.append(f"final report seed {seed.get('instance_id')} has invalid evaluation profile")
+        if len(videos) < required_videos:
+            issues.append(
+                f"final report seed {seed.get('instance_id')} requires {required_videos} camera videos"
+            )
+    try:
+        protocol_payload = report.get("protocol") or {}
+        max_output_tokens=int(protocol_payload["max_tokens"])
+    except Exception:
+        issues.append("final report is missing a valid Agent token budget")
+    else:
+        configured_budgets = protocol_payload.get("agent_budgets")
+        expected_usage=summarize_agent_usage(
+            td,
+            max_output_tokens,
+            role_budgets=(
+                {str(key): int(value) for key, value in configured_budgets.items()}
+                if isinstance(configured_budgets, dict)
+                else None
+            ),
+        )
+        if report.get("agent_usage")!=expected_usage:
+            issues.append("final report Agent usage summary mismatch")
+        if expected_usage["budget_exceeded_invocations"]:
+            issues.append("final report contains Agent invocations over budget")
+    def verify_artifacts(value: Any) -> None:
+        if isinstance(value,dict):
+            if {"path","sha256","bytes"} <= set(value):
+                path=Path(str(value["path"]))
+                if not path.is_file() or digest(path)!=value["sha256"] or path.stat().st_size!=value["bytes"]:
+                    issues.append(f"final report artifact changed or missing: {path}")
+            else:
+                for item in value.values(): verify_artifacts(item)
+        elif isinstance(value,list):
+            for item in value: verify_artifacts(item)
+    verify_artifacts(report)
+    if report_manifest.get("structured_report_sha256")!=digest(report_path):
+        issues.append("final report structured hash mismatch")
+    if _is_nonempty_file(narrative) and report_manifest.get("narrative_report_sha256")!=digest(narrative):
+        issues.append("final report narrative hash mismatch")
+    return issues
+
+
+def frozen_library_gate(td: Path, task: CampaignTask) -> list[str]:
+    issues: list[str] = []
+    frozen = td / "frozen" / "skill-library"
+    manifest_path = td / "frozen" / "frozen-manifest.json"
+    if not frozen.is_dir() or not manifest_path.is_file():
+        return ["missing frozen skill library or manifest"]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"invalid frozen skill manifest: {exc}"]
+    symlinks = [path for path in frozen.rglob("*") if path.is_symlink()]
+    if symlinks:
+        issues.append(f"frozen skill library contains symlink: {symlinks[0]}")
+    files = sorted(path for path in frozen.rglob("*") if path.is_file())
+    rows = [
+        {"path": path.relative_to(frozen).as_posix(), "sha256": digest(path)}
+        for path in files
+    ]
+    tree_digest = hashlib.sha256()
+    for row in rows:
+        tree_digest.update(row["path"].encode("utf-8"))
+        tree_digest.update(b"\0")
+        tree_digest.update(row["sha256"].encode("ascii"))
+        tree_digest.update(b"\0")
+    if Path(str(manifest.get("frozen_directory") or "")).resolve() != frozen.resolve():
+        issues.append("frozen skill directory path mismatch")
+    if manifest.get("frozen_files") != rows:
+        issues.append("frozen skill file manifest mismatch")
+    if manifest.get("frozen_tree_sha256") != tree_digest.hexdigest():
+        issues.append("frozen skill tree hash mismatch")
+    if (manifest.get("metadata") or {}).get("task_id") != task.task_id:
+        issues.append("frozen skill task metadata mismatch")
+    for record in manifest.get("contract_inputs") or []:
+        path = Path(str(record.get("path") or "")) if isinstance(record, dict) else Path()
+        if not path.is_file() or record.get("sha256") != digest(path):
+            issues.append(f"frozen skill contract input changed or missing: {path}")
+    for path in [frozen, *frozen.rglob("*")]:
+        if path.stat().st_mode & 0o222:
+            issues.append(f"frozen skill path is writable: {path}")
+            break
+    return issues
+
+
+def promotion_gate(
+    root: Path, td: Path, task: CampaignTask, library: Path
+) -> list[str]:
+    issues: list[str] = []
+    record_paths = []
+    for path in sorted(
+        (root / "promotions/lift2/skill_promotions").glob("*/record.json")
+    ):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            issues.append(f"invalid promotion record {path}: {exc}")
+            continue
+        if payload.get("task") == task.task_id:
+            record_paths.append((path, payload))
+    if len(record_paths) != 1:
+        return [*issues, f"expected one promotion record, found {len(record_paths)}"]
+    record_path, record = record_paths[0]
+    if record.get("suite") != "lift2" or record.get("schema_version") != 1:
+        issues.append("promotion record suite/schema mismatch")
+    current_hashes = {
+        path.relative_to(root).as_posix(): digest(path)
+        for path in sorted(library.rglob("*"))
+        if path.is_file()
+    }
+    if record.get("skill_sha256_after") != current_hashes:
+        issues.append("working skill library differs from promotion record")
+    library_hash = hashlib.sha256(
+        json.dumps(
+            current_hashes, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    ).hexdigest()
+    if record.get("library_after_sha256") != library_hash:
+        issues.append("promotion library hash mismatch")
+    findings = td / "development/findings.md"
+    if not findings.is_file() or record.get("findings_sha256") != digest(findings):
+        issues.append("promotion findings hash mismatch")
+    ledger_path = root / "promotions/lift2/skill_promotions.jsonl"
+    try:
+        ledger = [
+            json.loads(line)
+            for line in ledger_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    except Exception as exc:
+        issues.append(f"invalid promotion ledger: {exc}")
+    else:
+        matches = [
+            item
+            for item in ledger
+            if item.get("promotion_id") == record.get("promotion_id")
+        ]
+        if matches != [record]:
+            issues.append("promotion ledger record mismatch")
+    review = td / "promotion-review.json"
+    summary = root / "promotions/lift2" / task.task_id / "review-summary.json"
+    try:
+        review_payload = json.loads(review.read_text(encoding="utf-8"))
+        summary_payload = json.loads(summary.read_text(encoding="utf-8"))
+    except Exception as exc:
+        issues.append(f"invalid promotion review summary: {exc}")
+    else:
+        if review_payload != summary_payload:
+            issues.append("promotion review summary mismatch")
+    if not review.is_file() or not summary.is_file():
+        issues.append("promotion review summary mismatch")
+    if not record_path.parent.joinpath("begin.json").is_file():
+        issues.append("promotion begin record is missing")
+    if not record_path.parent.joinpath("changes.patch").is_file():
+        issues.append("promotion patch is missing")
+    return issues
+
+
+def skill_snapshot_gate(
+    root: Path,
+    td: Path,
+    task: CampaignTask,
+    entry: dict[str, Any],
+    *,
+    next_task_id: str | None,
+) -> list[str]:
+    issues: list[str] = []
+    snapshot = Path(str(entry.get("library_snapshot") or ""))
+    snapshots_root = root / "skill-library" / "snapshots"
+    if not snapshot.is_dir() or not _is_within(snapshot, snapshots_root):
+        return ["missing or invalid published skill snapshot"]
+    manifest_path = snapshot / "snapshot-manifest.json"
+    if not manifest_path.is_file():
+        return ["published skill snapshot has no manifest"]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"invalid published skill snapshot manifest: {exc}"]
+    symlinks = [path for path in snapshot.rglob("*") if path.is_symlink()]
+    if symlinks:
+        issues.append(f"published skill snapshot contains symlink: {symlinks[0]}")
+    content_hash = snapshot_content_digest(snapshot)
+    if entry.get("library_snapshot_sha256") != content_hash:
+        issues.append("task state skill snapshot hash mismatch")
+    if manifest.get("content_tree_sha256") != content_hash:
+        issues.append("published skill snapshot content hash mismatch")
+    if manifest.get("snapshot_id") != snapshot.name:
+        issues.append("published skill snapshot ID mismatch")
+    if manifest.get("source_task") != task.task_id:
+        issues.append("published skill snapshot source task mismatch")
+    if manifest.get("next_task") != next_task_id:
+        issues.append("published skill snapshot next-task handoff mismatch")
+    input_snapshot = entry.get("input_library_snapshot")
+    expected_parent_id = None
+    expected_parent_hash = None
+    if isinstance(input_snapshot, str):
+        parent_path = Path(input_snapshot)
+        parent_manifest_path = parent_path / "snapshot-manifest.json"
+        try:
+            parent_manifest = json.loads(
+                parent_manifest_path.read_text(encoding="utf-8")
+            )
+        except Exception as exc:
+            issues.append(f"invalid parent skill snapshot: {exc}")
+        else:
+            expected_parent_id = parent_manifest.get("snapshot_id")
+            expected_parent_hash = parent_manifest.get("content_tree_sha256")
+            if snapshot_content_digest(parent_path) != expected_parent_hash:
+                issues.append("parent skill snapshot content hash mismatch")
+    elif isinstance(input_snapshot, dict):
+        expected_parent_id = input_snapshot.get("snapshot_id")
+        expected_parent_hash = input_snapshot.get("content_tree_sha256")
+    elif input_snapshot is not None:
+        issues.append("invalid task input skill snapshot provenance")
+    if manifest.get("parent_snapshot_id") != expected_parent_id:
+        issues.append("published skill snapshot parent ID mismatch")
+    if manifest.get("parent_content_sha256") != expected_parent_hash:
+        issues.append("published skill snapshot parent content hash mismatch")
+    if entry.get("input_library_sha256") != expected_parent_hash and input_snapshot is not None:
+        issues.append("task input library hash differs from parent snapshot")
+    workspace_manifest = td / "reasoning/development/inputs/workspace-manifest.json"
+    try:
+        tool_hash = json.loads(workspace_manifest.read_text(encoding="utf-8"))[
+            "tool_schema_sha256"
+        ]
+    except Exception as exc:
+        issues.append(f"invalid development ToolSpec manifest during snapshot gate: {exc}")
+    else:
+        if manifest.get("tool_schema_sha256") != tool_hash:
+            issues.append("published skill snapshot ToolSpec hash mismatch")
+    frozen_manifest = td / "frozen/frozen-manifest.json"
+    promotion_summary = root / "promotions/lift2" / task.task_id / "review-summary.json"
+    if not frozen_manifest.is_file() or manifest.get("frozen_contract_sha256") != digest(
+        frozen_manifest
+    ):
+        issues.append("published skill snapshot frozen contract hash mismatch")
+    if not promotion_summary.is_file() or manifest.get("promotion_review_sha256") != digest(
+        promotion_summary
+    ):
+        issues.append("published skill snapshot promotion review hash mismatch")
+    handoff_path = root / "skill-library" / f"handoff_{task.task_id}.json"
+    try:
+        handoff = json.loads(handoff_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        issues.append(f"invalid skill snapshot handoff: {exc}")
+    else:
+        if handoff != {**manifest, "snapshot_path": str(snapshot)}:
+            issues.append("skill snapshot handoff record mismatch")
+    for path in [snapshot, *snapshot.rglob("*")]:
+        if path.stat().st_mode & 0o222:
+            issues.append(f"published skill snapshot path is writable: {path}")
+            break
+    return issues
+
+
+def completed_task_gate(
+    root: Path,
+    td: Path,
+    task: CampaignTask,
+    manifest: CampaignManifest,
+    entry: dict[str, Any],
+    *,
+    next_task_id: str | None,
+) -> list[str]:
+    evolutionary_search = bool(manifest.protocol.get("evolutionary_search", False))
+    expected = (
+        ["candidate_fix", "candidate_evosearch"]
+        if evolutionary_search
+        else ["candidate_fix"]
+    )
+    validation_dir = td / "validation/candidates"
+    issues = development_gate(td, task, manifest)
+    issues.extend(frozen_library_gate(td, task))
+    issues.extend(
+        skill_snapshot_gate(root, td, task, entry, next_task_id=next_task_id)
+    )
+    issues.extend(validation_gate(validation_dir, expected, task.validation))
+    issues.extend(
+        winner_gate(
+            td / "validation/winner-record.json",
+            td / "frozen/winner-policy.py",
+            validation_dir / "iter_summary.json",
+            expected,
+            task.validation,
+        )
+    )
+    issues.extend(evaluation_gate(td, task, evolutionary_search))
+    issues.extend(final_report_gate(td, task, evolutionary_search))
+    return issues
+
+
+def _effective_status(entry: dict[str, Any]) -> str | None:
+    if entry.get("status") == "blocked":
+        return entry.get("resume_status")
+    return entry.get("status")
+
+def _status_at_least(entry: dict[str, Any], milestone: str) -> bool:
+    status = _effective_status(entry)
+    if status not in TASK_STATUS_ORDER:
+        return False
+    return TASK_STATUS_ORDER.index(status) >= TASK_STATUS_ORDER.index(milestone)
+
+def _block(entry: dict[str, Any], reason: str) -> None:
+    entry.update({
+        "status": "blocked",
+        "resume_status": _effective_status(entry),
+        "reason": reason,
+        "blocked_at": now(),
+    })
+
+
+def _start_simulation_worker(
+    manifest: CampaignManifest, root: Path, env: dict[str, str]
+) -> subprocess.Popen[str] | None:
+    """Start exactly one queue consumer for this campaign process."""
+    if env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
+        return None
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if scheduler.get("backend") != "sqlite":
+        return None
+    queue_path = _lexical_path(str(scheduler["queue_path"]))
+    log_path = root / "simulation-worker.log"
+    health_path = root / "simulation-worker-health.json"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        sys.executable,
+        str(PROJECT_ROOT / "scripts/isaac_sim_worker.py"),
+        "--queue",
+        str(queue_path),
+        "--allowed-root",
+        str(PROJECT_ROOT),
+        "--allowed-root",
+        str(root.resolve()),
+        "--lease-seconds",
+        str(scheduler.get("lease_seconds", 300)),
+        "--poll-seconds",
+        str(scheduler.get("poll_interval_seconds", 0.25)),
+        "--parent-pid",
+        str(os.getpid()),
+        "--campaign-id",
+        str(env.get("ASPIRE_CAMPAIGN_ID", "default")),
+        "--queue-namespace",
+        str(env.get("ASPIRE_QUEUE_NAMESPACE", env.get("ASPIRE_CAMPAIGN_ID", "default"))),
+        "--wave-id",
+        str(env.get("ASPIRE_WAVE_ID", "default")),
+        "--controller-id",
+        str(env.get("ASPIRE_CONTROLLER_ID", "default")),
+        "--worker-pool-id",
+        str(env.get("ASPIRE_WORKER_POOL_ID", "default")),
+        "--health-file",
+        str(health_path),
+    ]
+    stream = log_path.open("a", encoding="utf-8", buffering=1)
+    stream.write(f"[{now()}] launch simulation worker: {command}\n")
+    process = subprocess.Popen(
+        command,
+        cwd=PROJECT_ROOT,
+        env={**env, "PYTHONUNBUFFERED": "1"},
+        stdout=stream,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    )
+
+    def stop() -> None:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                return
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+        stream.close()
+
+    atexit.register(stop)
+    return process
+
+
+def _run_development_phases(
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    td: Path,
+    library: Path,
+    env: dict[str, str],
+    entry: dict[str, Any],
+    state: dict[str, Any],
+    state_path: Path,
+) -> None:
+    run_fix_development(
+        args, manifest, task, td, library, env, entry, state, state_path
+    )
+    fix_issues = fix_loop_development_gate(td, task)
+    if fix_issues:
+        raise RuntimeError("Fix development gate: " + "; ".join(fix_issues))
+    if bool(manifest.protocol.get("evolutionary_search", False)):
+        run_evosearch_development(
+            args, manifest, task, td, library, env, entry, state, state_path
+        )
+
+
+def main()->int:
+    ap=argparse.ArgumentParser(); ap.add_argument("manifest",type=Path); ap.add_argument("--campaign-root",type=Path); ap.add_argument("--service-config",type=Path,default=Path("configs/agent_tools/services_remote_models.yaml")); ap.add_argument("--model"); ap.add_argument("--resume",action="store_true"); ap.add_argument("--preflight-only",action="store_true"); args=ap.parse_args()
+    manifest=load_campaign_manifest(args.manifest)
+    scheduler = getattr(manifest, "scheduler", None) or {}
+    if int(scheduler.get("agent_workers", 1)) > 1 and len(manifest.tasks) > 1:
+        from scripts.run_aspire_parallel_campaign import main as parallel_main
+
+        forwarded = [str(args.manifest), "--service-config", str(args.service_config)]
+        if args.campaign_root is not None:
+            forwarded.extend(["--campaign-root", str(args.campaign_root)])
+        if args.model is not None:
+            forwarded.extend(["--model", args.model])
+        if args.resume:
+            forwarded.append("--resume")
+        if args.preflight_only:
+            forwarded.append("--preflight-only")
+        return parallel_main(forwarded)
+    if args.model is not None and args.model != manifest.protocol["model"]:
+        raise SystemExit("--model must match the model pinned by the manifest")
+    model=args.model or manifest.protocol["model"]
+    root=(args.campaign_root or PROJECT_ROOT/"outputs"/f"{manifest.path.stem}_{model}_{datetime.now().strftime('%Y%m%d-%H%M%S')}").resolve()
+    if root.exists() and any(root.iterdir()) and not args.resume: raise SystemExit(f"campaign root is non-empty; use --resume explicitly: {root}")
+    preflight=build_preflight_report(args,manifest)
+    preflight["campaign_root"]=str(root)
+    if args.preflight_only:
+        print(json.dumps(preflight,indent=2,sort_keys=True))
+        return 0 if preflight["status"]=="passed" else 2
+    if preflight["status"]!="passed":
+        raise SystemExit("preflight failed: "+"; ".join(preflight["issues"]))
+    root.mkdir(parents=True,exist_ok=True)
+    lock=(root/"controller.lock").open("a+")
+    try: fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError: raise SystemExit(f"campaign controller is already running: {root}")
+    preflight_path=root/"preflight-report.json"
+    if preflight_path.is_file():
+        previous_preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+        if _preflight_resume_contract(previous_preflight) != _preflight_resume_contract(preflight):
+            raise SystemExit("resume preflight contract differs from preflight-report.json")
+        # Keep the report truthful when a resume intentionally uses a new
+        # authenticated ChatGPT account or refreshed Codex cache.  The
+        # immutable contract was checked above; only runtime auth metadata is
+        # allowed to change here.
+        if previous_preflight != preflight:
+            write_json(preflight_path, preflight)
+    else:
+        write_json(preflight_path,preflight)
+    subprocess.run([sys.executable,str(PROJECT_ROOT/"scripts/prepare_aspire_campaign.py"),str(manifest.path),str(root),"--service-config",str(args.service_config),"--model",model,"--resume"],check=True)
+    campaign_env = env_for(args, manifest, root)
+    simulation_worker = _start_simulation_worker(manifest, root, campaign_env)
+    if simulation_worker is not None:
+        time.sleep(0.2)
+        if simulation_worker.poll() is not None:
+            raise RuntimeError(
+                "simulation worker exited during startup; see "
+                f"{root / 'simulation-worker.log'}"
+            )
+    state_path=root/"controller-state.json"
+    if args.resume and not state_path.is_file(): raise SystemExit("cannot resume campaign without controller-state.json")
+    state=json.loads(state_path.read_text()) if args.resume else {"schema_version":1,"status":"running","tasks":{}}
+    library=root/"skill-library"/"working"
+    for task_index, task in enumerate(manifest.tasks):
+        td=task_dir(root,task); entry=state["tasks"].setdefault(task.task_id,{})
+        next_task_id=(
+            manifest.tasks[task_index+1].task_id
+            if task_index+1 < len(manifest.tasks) else None
+        )
+        recovery_issues = recover_finished_agent_invocations(
+            td,
+            entry,
+            int(manifest.protocol.get("max_tokens", 20480)),
+            role_budgets=agent_budgets(manifest),
+        )
+        write_json(state_path,state)
+        if recovery_issues:
+            _block(entry,"Agent invocation recovery failed")
+            entry["issues"]=recovery_issues
+            state["status"]="blocked"
+            write_json(state_path,state)
+            print(
+                f"{task.task_id}: Agent invocation recovery failed: "
+                +"; ".join(recovery_issues),
+                file=sys.stderr,
+            )
+            return 2
+        if _effective_status(entry)=="complete":
+            issues=completed_task_gate(
+                root,td,task,manifest,entry,next_task_id=next_task_id
+            )
+            if issues:
+                _block(entry,"completed task gate failed")
+                entry["issues"]=issues
+                state["status"]="blocked"
+                write_json(state_path,state)
+                print(f"{task.task_id}: completed task gate failed: {'; '.join(issues)}",file=sys.stderr)
+                return 2
+            if entry.get("status")!="complete":
+                entry["status"]="complete"; write_json(state_path,state)
+            continue
+        env=env_for(args,manifest,root)
+        env["ASPIRE_TASK_ID"] = task.task_id
+        env["ASPIRE_SIM_PHASE"] = "campaign"
+        if task.scene_usd is not None:
+            env["ASPIRE_SCENE_USD"] = str(task.scene_usd)
+        invocation_issues = agent_invocation_gate(
+            td,
+            int(manifest.protocol.get("max_tokens", 20480)),
+            role_budgets=agent_budgets(manifest),
+        )
+        if invocation_issues:
+            _block(entry,"Agent invocation gate failed")
+            entry["issues"]=invocation_issues
+            state["status"]="blocked"
+            write_json(state_path,state)
+            print(
+                f"{task.task_id}: Agent invocation gate failed: "
+                +"; ".join(invocation_issues),
+                file=sys.stderr,
+            )
+            return 2
+        if not entry.get("input_library_sha256"):
+            entry["input_library_sha256"]=digest(library)
+            prior_snapshots=sorted((root/"skill-library"/"snapshots").glob("library_*"))
+            if prior_snapshots:
+                entry["input_library_snapshot"]=str(prior_snapshots[-1])
+            elif manifest.initial_skill_snapshot is not None:
+                entry["input_library_snapshot"]={
+                    "snapshot_id":manifest.initial_skill_snapshot.snapshot_id,
+                    "origin":str(manifest.initial_skill_snapshot.path),
+                    "snapshot_manifest_sha256":manifest.initial_skill_snapshot.snapshot_manifest_sha256,
+                    "content_tree_sha256":manifest.initial_skill_snapshot.content_tree_sha256,
+                }
+            else:
+                entry["input_library_snapshot"]=None
+            write_json(state_path,state)
+        if not _status_at_least(entry, "development_complete"):
+            entry.update({"status":"development_running","started_at":now()}); write_json(state_path,state)
+            try:
+                _run_development_phases(
+                    args, manifest, task, td, library, env, entry, state, state_path
+                )
+            except Exception as exc:
+                _block(entry,str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+            entry.update({"status":"development_complete","findings":str(td/"development"/"findings.md")}); write_json(state_path,state)
+        issues=development_gate(td,task,manifest)
+        if issues:
+            _block(entry,"development incomplete"); entry["issues"]=issues; state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: development incomplete: {'; '.join(issues)}",file=sys.stderr); return 2
+        if not _status_at_least(entry, "promotion_recorded"):
+            entry["status"]="promotion_review"; write_json(state_path,state)
+            try:
+                run_promotion_review(
+                    args,manifest,task,root,td,library,env,entry,state,state_path
+                )
+            except Exception as exc:
+                _block(entry,str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+            entry["status"]="promotion_recorded"; write_json(state_path,state)
+        promotion_issues=promotion_gate(root,td,task,library)
+        if promotion_issues:
+            _block(entry,"promotion gate failed"); entry["issues"]=promotion_issues; state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: promotion gate failed: {'; '.join(promotion_issues)}",file=sys.stderr); return 2
+        if not _status_at_least(entry, "library_frozen"):
+            try:
+                frozen=td/"frozen"; frozen.mkdir(exist_ok=True)
+                if not (frozen/"frozen-manifest.json").is_file(): freeze_library(args,manifest,task,root,td,library,env)
+                if not entry.get("library_snapshot"):
+                    workspace_manifest=json.loads(
+                        (td/"reasoning"/"development"/"inputs"/"workspace-manifest.json").read_text()
+                    )
+                    snap, snap_hash = snapshot_library(
+                        root, task, library, next_task_id=next_task_id,
+                        tool_schema_sha256=workspace_manifest["tool_schema_sha256"],
+                        initial_parent=(
+                            entry.get("input_library_snapshot")
+                            if isinstance(entry.get("input_library_snapshot"),dict)
+                            else None
+                        ),
+                    )
+                    entry.update({"library_snapshot": str(snap), "library_snapshot_sha256": snap_hash})
+            except Exception as exc:
+                _block(entry,str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+            entry["status"]="library_frozen"; write_json(state_path,state)
+        freeze_issues=frozen_library_gate(td,task)
+        snapshot_issues=skill_snapshot_gate(
+            root,td,task,entry,next_task_id=next_task_id
+        )
+        if freeze_issues or snapshot_issues:
+            issues=[*freeze_issues,*snapshot_issues]
+            _block(entry,"skill freeze gate failed"); entry["issues"]=issues; state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: skill freeze gate failed: {'; '.join(issues)}",file=sys.stderr); return 2
+        try:
+            expected=["candidate_fix","candidate_evosearch"] if bool(manifest.protocol.get("evolutionary_search",False)) else ["candidate_fix"]
+            idir=td/"validation"/"candidates"
+            if not _status_at_least(entry, "validation_complete"):
+                entry["status"] = "validation_running"; write_json(state_path, state)
+                idir, expected=make_validation(args,manifest,task,root,td,env)
+                entry["status"] = "validation_complete"; write_json(state_path, state)
+            vissues=validation_gate(idir,expected,task.validation)
+            if vissues: raise RuntimeError("validation gate: "+"; ".join(vissues))
+            summary=idir/"iter_summary.json"; outpol=td/"frozen"/"winner-policy.py"; rec=td/"validation"/"winner-record.json"
+            if not _status_at_least(entry, "winner_frozen"):
+                if outpol.exists() != rec.exists():
+                    raise RuntimeError("partial winner freeze artifacts")
+                if outpol.is_file() and rec.is_file():
+                    wissues=winner_gate(rec,outpol,summary,expected,task.validation)
+                    if wissues: raise RuntimeError("winner gate: "+"; ".join(wissues))
+                    record=json.loads(rec.read_text())
+                    entry.update({"status":"winner_selected","winner":record.get("winner")}); write_json(state_path,state)
+                else:
+                    cmd=[sys.executable,str(LIFT2/"select_winner.py"),"--summary",str(summary),"--output-policy",str(outpol),"--output-record",str(rec),"--expected-candidates",*expected]
+                    run_native(cmd,td/"validation"/"select-winner.log",env,timeout_seconds=manifest.execution["timeout_seconds"])
+                    record=json.loads(rec.read_text()); entry.update({"status":"winner_selected","winner":record.get("winner")}); write_json(state_path,state)
+                wissues=winner_gate(rec,outpol,summary,expected,task.validation)
+                if wissues: raise RuntimeError("winner gate: "+"; ".join(wissues))
+                outpol.chmod(0o444)
+                entry["status"] = "winner_frozen"; write_json(state_path, state)
+            wissues=winner_gate(rec,outpol,summary,expected,task.validation)
+            if wissues: raise RuntimeError("winner gate: "+"; ".join(wissues))
+            if not _status_at_least(entry, "evaluation_complete"):
+                entry["status"] = "evaluation_running"; write_json(state_path, state)
+                run_evaluation(args,manifest,task,root,td,env,outpol)
+                entry["status"] = "evaluation_complete"; write_json(state_path, state)
+            eissues=evaluation_gate(
+                td,task,bool(manifest.protocol.get("evolutionary_search",False))
+            )
+            if eissues: raise RuntimeError("evaluation gate: "+"; ".join(eissues))
+        except Exception as exc:
+            _block(entry, str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+        if not _status_at_least(entry,"final_report_ready"):
+            entry["status"]="final_report_running"; write_json(state_path,state)
+            try:
+                build_final_report(args,manifest,task,root,td,entry)
+                run_final_report_agent(
+                    args,manifest,task,td,library,env,entry,state,state_path
+                )
+                build_final_report(args,manifest,task,root,td,entry)
+                write_json(td/"final-report-manifest.json",{
+                    "schema_version":1,
+                    "structured_report_sha256":digest(td/"final-report.json"),
+                    "narrative_report_sha256":digest(td/"final-report.md"),
+                    "generated_at":now(),
+                })
+                report_issues=final_report_gate(
+                    td,task,bool(manifest.protocol.get("evolutionary_search",False))
+                )
+                if report_issues:
+                    raise RuntimeError("final report gate: "+"; ".join(report_issues))
+            except Exception as exc:
+                _block(entry,str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+            entry["status"]="final_report_ready"; write_json(state_path,state)
+        report_issues=final_report_gate(
+            td,task,bool(manifest.protocol.get("evolutionary_search",False))
+        )
+        if report_issues:
+            _block(entry,"final report gate failed"); entry["issues"]=report_issues; state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: final report gate failed: {'; '.join(report_issues)}",file=sys.stderr); return 2
+        entry.update({"status":"complete","finished_at":now()}); write_json(state_path,state)
+    if state.get("status")!="complete":
+        state.update({"status":"complete","finished_at":now()}); write_json(state_path,state)
+    return 0
+
+if __name__=="__main__": raise SystemExit(main())

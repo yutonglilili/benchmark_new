@@ -13,8 +13,15 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from PIL import Image
 from pydantic import BaseModel
+from starlette.middleware.gzip import GZipMiddleware
 
 from .common import health_payload
+
+
+TEXT_SCORE_THRESHOLD = 0.05
+TEXT_TOP_K = 10
+GZIP_MINIMUM_SIZE = 1024
+GZIP_COMPRESS_LEVEL = 6
 
 
 class SegmentRequest(BaseModel):
@@ -44,6 +51,25 @@ def _numpy(value: Any) -> np.ndarray:
     return np.asarray(value)
 
 
+def _select_text_candidates(
+    masks: np.ndarray,
+    boxes: np.ndarray,
+    scores: np.ndarray,
+) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    candidates = [
+        (mask, box, float(score))
+        for mask, box, score in zip(masks, boxes, scores, strict=True)
+    ]
+    candidates.sort(
+        key=lambda item: item[2] if np.isfinite(item[2]) else -np.inf,
+        reverse=True,
+    )
+    selected = [item for item in candidates if item[2] > TEXT_SCORE_THRESHOLD]
+    if not selected and candidates:
+        selected = candidates[:1]
+    return selected[:TEXT_TOP_K]
+
+
 def create_app(
     model: Any,
     processor: Any,
@@ -52,6 +78,11 @@ def create_app(
     model_revision: str,
 ) -> FastAPI:
     app = FastAPI()
+    app.add_middleware(
+        GZipMiddleware,
+        minimum_size=GZIP_MINIMUM_SIZE,
+        compresslevel=GZIP_COMPRESS_LEVEL,
+    )
     semaphore = asyncio.Semaphore(1)
 
     async def gpu_call(function, *args):
@@ -78,7 +109,7 @@ def create_app(
         if masks.ndim == 4 and masks.shape[1] == 1:
             masks = masks[:, 0]
         results = []
-        for mask, box, score in zip(masks, boxes, scores, strict=True):
+        for mask, box, score in _select_text_candidates(masks, boxes, scores):
             binary = np.asarray(mask) > 0
             results.append(
                 {
@@ -87,11 +118,10 @@ def create_app(
                     ).decode("ascii"),
                     "shape": list(binary.shape),
                     "box": np.asarray(box).astype(float).tolist(),
-                    "score": float(score),
+                    "score": score,
                     "label": prompt,
                 }
             )
-        results.sort(key=lambda item: item["score"], reverse=True)
         return {"results": results}
 
     @app.post("/segment")

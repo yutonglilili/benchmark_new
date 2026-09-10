@@ -1,0 +1,297 @@
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from robolab.benchmark import openai_workspace_agent as agent
+
+
+class FakeItem:
+    def __init__(self, **values):
+        self.__dict__.update(values)
+
+    def model_dump(self, *, exclude_none=True):
+        values = dict(self.__dict__)
+        if exclude_none:
+            values = {key: value for key, value in values.items() if value is not None}
+        return values
+
+
+class FakeResponse:
+    def __init__(
+        self,
+        response_id: str,
+        *,
+        output: list[FakeItem],
+        output_text: str = "",
+        output_tokens: int = 1,
+        input_tokens: int = 2,
+        reasoning_tokens: int = 0,
+        cached_tokens: int = 0,
+        status: str = "completed",
+    ):
+        self.id = response_id
+        self.model = "gpt-5.5"
+        self.status = status
+        self.output = output
+        self.output_text = output_text
+        self.usage = {
+            "input_tokens": input_tokens,
+            "input_tokens_details": {"cached_tokens": cached_tokens},
+            "output_tokens": output_tokens,
+            "output_tokens_details": {"reasoning_tokens": reasoning_tokens},
+        }
+
+
+class FakeResponses:
+    def __init__(self, responses: list[FakeResponse]):
+        self.pending = list(responses)
+        self.calls: list[dict] = []
+
+    def create(self, **kwargs):
+        self.calls.append(copy.deepcopy(kwargs))
+        return self.pending.pop(0)
+
+
+def _client_factory(responses: list[FakeResponse]):
+    api = FakeResponses(responses)
+    client_kwargs = {}
+
+    def factory(**kwargs):
+        client_kwargs.update(kwargs)
+        return SimpleNamespace(responses=api)
+
+    return factory, api, client_kwargs
+
+
+def _run(
+    tmp_path: Path,
+    responses: list[FakeResponse],
+    *,
+    turn: int = 1,
+    session_id: str = "session-1",
+    max_output_tokens: int = 100,
+):
+    role_root = tmp_path / "agent-invocations" / "actor"
+    response_path = role_root / f"turn_{turn:03d}" / "response.json"
+    factory, api, client_kwargs = _client_factory(responses)
+    result = agent.run_openai_workspace_agent(
+        prompt=f"turn {turn}",
+        model="gpt-5.5",
+        reasoning_effort="medium",
+        workspace=tmp_path / "workspace",
+        role_root=role_root,
+        turn=turn,
+        session_id=session_id,
+        timeout_seconds=30,
+        max_output_tokens=max_output_tokens,
+        response_path=response_path,
+        log_path=tmp_path / "agent.log",
+        environment={
+            "OPENAI_API_KEY": "test-key",
+            "OPENAI_BASE_URL": "https://openai.invalid/v1",
+        },
+        client_factory=factory,
+    )
+    return result, api, client_kwargs, response_path
+
+
+def test_workspace_tools_reject_traversal_writes_and_symlink_reads(tmp_path):
+    workspace = tmp_path / "workspace"
+    (workspace / "inputs").mkdir(parents=True)
+    (workspace / "inputs" / "task.md").write_text("public\n", encoding="utf-8")
+    outside = tmp_path / "held-out.txt"
+    outside.write_text("held-out-secret\n", encoding="utf-8")
+    (workspace / "leak.txt").symlink_to(outside)
+
+    traversal = json.loads(
+        agent.execute_workspace_tool(workspace, "read_file", '{"path":"../held-out.txt","start_line":null,"end_line":null}')
+    )
+    forbidden_write = json.loads(
+        agent.execute_workspace_tool(workspace, "write_file", '{"path":"inputs/task.md","content":"changed"}')
+    )
+    symlink_read = json.loads(
+        agent.execute_workspace_tool(workspace, "read_file", '{"path":"leak.txt","start_line":null,"end_line":null}')
+    )
+    grep_result = json.loads(
+        agent.execute_workspace_tool(
+            workspace,
+            "grep_files",
+            '{"pattern":"held-out-secret","path":".","file_glob":null}',
+        )
+    )
+    allowed_write = json.loads(
+        agent.execute_workspace_tool(
+            workspace,
+            "write_file",
+            '{"path":"outputs/policy.py","content":"RESULT = True\\n"}',
+        )
+    )
+
+    assert traversal["ok"] is False
+    assert forbidden_write["ok"] is False
+    assert symlink_read["ok"] is False
+    assert grep_result == {"matches": [], "ok": True, "truncated": False}
+    assert allowed_write["ok"] is True
+    assert (workspace / "outputs" / "policy.py").read_text() == "RESULT = True\n"
+    assert (workspace / "inputs" / "task.md").read_text() == "public\n"
+
+
+def test_responses_function_call_loop_writes_output_and_records_usage(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    responses = [
+        FakeResponse(
+            "resp-1",
+            output=[
+                FakeItem(
+                    type="function_call",
+                    name="write_file",
+                    arguments=json.dumps(
+                        {"path": "outputs/policy.py", "content": "RESULT = True\n"}
+                    ),
+                    call_id="call-1",
+                    encrypted_content="opaque-reasoning",
+                )
+            ],
+            output_tokens=4,
+            input_tokens=10,
+            reasoning_tokens=2,
+            cached_tokens=3,
+        ),
+        FakeResponse(
+            "resp-2",
+            output=[
+                FakeItem(
+                    type="message",
+                    role="assistant",
+                    content=[{"type": "output_text", "text": "done"}],
+                )
+            ],
+            output_text="done",
+            output_tokens=3,
+            input_tokens=15,
+            reasoning_tokens=1,
+            cached_tokens=5,
+        ),
+    ]
+
+    (returncode, payload), api, client_kwargs, response_path = _run(
+        tmp_path, responses, max_output_tokens=20
+    )
+
+    assert returncode == 0
+    assert payload["provider"] == "openai_responses"
+    assert payload["provider_response_ids"] == ["resp-1", "resp-2"]
+    assert payload["usage"] == {
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8,
+        "output_tokens": 7,
+        "output_tokens_details": {"thinking_tokens": 3},
+    }
+    assert payload["total_cost_usd"] is None
+    assert json.loads(response_path.read_text()) == payload
+    assert (workspace / "outputs" / "policy.py").read_text() == "RESULT = True\n"
+    assert api.calls[0]["model"] == "gpt-5.5"
+    assert api.calls[0]["store"] is False
+    assert api.calls[0]["parallel_tool_calls"] is False
+    assert api.calls[1]["max_output_tokens"] == 16
+    function_output = api.calls[1]["input"][-1]
+    assert function_output["type"] == "function_call_output"
+    assert json.loads(function_output["output"])["ok"] is True
+    assert client_kwargs["api_key"] == "test-key"
+    assert client_kwargs["base_url"] == "https://openai.invalid/v1"
+
+
+def test_responses_session_continues_from_prior_atomic_history(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    first_message = FakeItem(
+        type="message",
+        role="assistant",
+        content=[{"type": "output_text", "text": "first done"}],
+    )
+    (first_rc, _), _, _, first_path = _run(
+        tmp_path,
+        [FakeResponse("resp-1", output=[first_message], output_text="first done")],
+    )
+    assert first_rc == 0
+    assert first_path.is_file()
+
+    (second_rc, second_payload), second_api, _, _ = _run(
+        tmp_path,
+        [FakeResponse("resp-2", output=[], output_text="second done")],
+        turn=2,
+    )
+
+    assert second_rc == 0
+    second_input = second_api.calls[0]["input"]
+    assert second_input[0] == {"role": "user", "content": "turn 1"}
+    assert second_input[1]["type"] == "message"
+    assert second_input[2] == {"role": "user", "content": "turn 2"}
+    assert second_payload["session_id"] == "session-1"
+
+
+def test_responses_agent_fails_closed_on_budget_and_configuration(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (returncode, payload), _, _, _ = _run(
+        tmp_path,
+        [FakeResponse("resp-1", output=[], output_tokens=4)],
+        max_output_tokens=3,
+    )
+    assert returncode == 1
+    assert payload["terminal_reason"] == "budget_exceeded"
+
+    missing_config = agent.run_openai_workspace_agent(
+        prompt="test",
+        model="gpt-5.5",
+        reasoning_effort="medium",
+        workspace=workspace,
+        role_root=tmp_path / "missing-config",
+        turn=1,
+        session_id="session-2",
+        timeout_seconds=30,
+        max_output_tokens=10,
+        response_path=tmp_path / "missing-config" / "turn_001" / "response.json",
+        log_path=tmp_path / "missing-config.log",
+        environment={},
+    )
+    assert missing_config[0] == 1
+    assert missing_config[1]["terminal_reason"] == "configuration_error"
+
+
+def test_openai_model_probe_reports_resolved_model(monkeypatch):
+    fake = FakeResponse("probe-1", output=[], output_text="READY")
+    factory, api, client_kwargs = _client_factory([fake])
+    monkeypatch.setenv("OPENAI_API_KEY", "probe-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://openai.invalid/v1")
+    monkeypatch.setattr(agent, "OpenAI", factory)
+
+    result = agent.probe_openai_responses(
+        model="gpt-5.5", reasoning_effort="medium", timeout_seconds=10
+    )
+
+    assert result["status"] == "passed"
+    assert result["requested_model"] == "gpt-5.5"
+    assert result["resolved_model"] == "gpt-5.5"
+    assert api.calls[0]["input"] == "Reply with exactly READY."
+    assert client_kwargs["api_key"] == "probe-key"
+
+
+def test_openai_model_probe_rejects_incomplete_response(monkeypatch):
+    fake = FakeResponse("probe-1", output=[], status="incomplete")
+    factory, _, _ = _client_factory([fake])
+    monkeypatch.setenv("OPENAI_API_KEY", "probe-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://openai.invalid/v1")
+    monkeypatch.setattr(agent, "OpenAI", factory)
+
+    result = agent.probe_openai_responses(
+        model="gpt-5.5", reasoning_effort="medium", timeout_seconds=10
+    )
+
+    assert result["status"] == "failed"
+    assert result["response_status"] == "incomplete"

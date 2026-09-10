@@ -67,6 +67,28 @@ def load_service_specs(
         ),
         **dict(variables or {}),
     }
+    # SAM3 is reachable on the remote host. Molmo and Contact-GraspNet bind to
+    # remote loopback and are reached through the localhost SSH tunnels
+    # described in QUICK_START.md.
+    remote_host = os.environ.get("REMOTE_HOST")
+    remote_defaults = {
+        "SAM3_BASE_URL": (
+            f"http://{remote_host}:{os.environ.get('SAM3_PORT', '8114')}"
+            if remote_host
+            else f"http://127.0.0.1:{os.environ.get('SAM3_PORT', '8114')}"
+        ),
+        "MOLMO_BASE_URL": (
+            f"http://127.0.0.1:{os.environ.get('MOLMO_PORT', '8123')}/v1"
+        ),
+        "CONTACT_GRASPNET_BASE_URL": (
+            "http://127.0.0.1:"
+            f"{os.environ.get('CONTACT_GRASPNET_PORT', '8115')}"
+        ),
+    }
+    substitutions.update(remote_defaults)
+    substitutions.update(
+        {name: os.environ[name] for name in remote_defaults if name in os.environ}
+    )
 
     def expand(value):
         if isinstance(value, str):
