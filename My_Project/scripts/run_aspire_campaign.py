@@ -2404,6 +2404,7 @@ def _run_evosearch_diagnostic_replay(
                 protocol,
                 policy_hash,
                 "EvoSearch diagnostic replay",
+                allow_policy_terminal_trials=True,
             )
             if not issues:
                 return manifest_path
@@ -2424,6 +2425,7 @@ def _run_evosearch_diagnostic_replay(
                 protocol,
                 policy_hash,
                 "EvoSearch diagnostic replay",
+                allow_policy_terminal_trials=True,
             )
             if not issues:
                 record.update({"status": "complete", "recovered_at": now()})
@@ -2472,7 +2474,13 @@ def _run_evosearch_diagnostic_replay(
             command,
             attempt / "runner.log",
             env,
-            timeout_seconds=_seed_timeout_seconds(manifest) * max(1, len(task.development)),
+            # Each seed has its own hard policy deadline. Leave additional
+            # room for repeated Isaac startup/shutdown so this outer queue
+            # liveness guard cannot race the final seed's watchdog.
+            timeout_seconds=(
+                _seed_timeout_seconds(manifest) * max(1, len(task.development))
+                + int(manifest.execution["timeout_seconds"])
+            ),
         )
         issues, _ = _native_run_gate(
             native_output,
@@ -2481,6 +2489,7 @@ def _run_evosearch_diagnostic_replay(
             protocol,
             policy_hash,
             "EvoSearch diagnostic replay",
+            allow_policy_terminal_trials=True,
         )
         if issues:
             raise RuntimeError("; ".join(issues))
@@ -3234,6 +3243,7 @@ def evosearch_development_gate(td: Path, task: CampaignTask, experiment: dict[st
                     development_protocol(True),
                     digest(source),
                     "EvoSearch diagnostic replay",
+                    allow_policy_terminal_trials=True,
                 )
                 issues.extend(native_issues)
         except Exception as exc:
@@ -3811,11 +3821,21 @@ def _native_run_gate(
     label: str,
     *,
     require_runner_log: bool = True,
+    allow_policy_terminal_trials: bool = False,
 ) -> tuple[list[str], str | None]:
     """Validate one native replay without trusting its aggregate summary."""
     issues: list[str] = []
     if require_runner_log and not _is_nonempty_file(attempt_root/"runner.log"):
         issues.append(f"{label}: missing runner stdout/stderr log")
+    terminal_path = run_root / "terminal_status.json"
+    if allow_policy_terminal_trials and terminal_path.is_file():
+        try:
+            terminal = json.loads(terminal_path.read_text(encoding="utf-8"))
+            if terminal.get("status") not in POLICY_TERMINAL_STATUSES:
+                issues.append(f"{label}: invalid policy terminal status")
+        except Exception as exc:
+            issues.append(f"{label}: invalid terminal_status.json: {exc}")
+        return issues, None
     # Schema-v2 scenes are intentionally executed as isolated one-seed Isaac
     # processes.  Their aggregate contains the leaderboard-facing trial list;
     # the runtime manifests, traces and media remain in each seed root.
@@ -3839,6 +3859,7 @@ def _native_run_gate(
                     seed_root, attempt_root, (instance_id,), protocol,
                     policy_sha256, f"{label} instance {instance_id}",
                     require_runner_log=False,
+                    allow_policy_terminal_trials=allow_policy_terminal_trials,
                 )
                 issues.extend(seed_issues)
                 if seed_hash is not None:

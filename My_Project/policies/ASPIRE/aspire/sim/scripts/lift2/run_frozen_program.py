@@ -11,6 +11,13 @@ import subprocess
 from pathlib import Path
 
 
+POLICY_TERMINAL_STATUSES = frozenset({
+    "policy_timeout",
+    "policy_execution_error",
+    "evaluator_job_error",
+})
+
+
 def _project_root() -> Path:
     for candidate in Path(__file__).resolve().parents:
         if (candidate / "robolab").is_dir() and (candidate / "policies").is_dir():
@@ -85,12 +92,31 @@ def _merge_scene_seed_results(
 ) -> None:
     """Create the normal aggregate result after isolated schema-v2 replays."""
     results: list[dict] = []
+    terminal_trials: dict[int, dict] = {}
     for instance_id in instance_ids:
-        result_path = (
-            output_dir / "oracle" / f"seed_{instance_id:04d}" / "benchmark_results.json"
-        )
+        seed_root = output_dir / "oracle" / f"seed_{instance_id:04d}"
+        result_path = seed_root / "benchmark_results.json"
         if not result_path.is_file():
-            raise RuntimeError(f"missing isolated seed result: {result_path}")
+            terminal_path = seed_root / "terminal_status.json"
+            if not terminal_path.is_file():
+                raise RuntimeError(f"missing isolated seed result: {result_path}")
+            terminal = json.loads(terminal_path.read_text(encoding="utf-8"))
+            status = terminal.get("status")
+            if status not in POLICY_TERMINAL_STATUSES:
+                raise RuntimeError(
+                    f"invalid isolated seed terminal status: {terminal_path}"
+                )
+            terminal_trials[instance_id] = {
+                "instance_id": instance_id,
+                "task_completed": False,
+                "execution_success": False,
+                "reward": 0.0,
+                "missing_result": False,
+                "terminal_status": status,
+                "terminal_artifact": str(terminal_path.resolve()),
+                "error": str(terminal.get("error") or ""),
+            }
+            continue
         result = json.loads(result_path.read_text(encoding="utf-8"))
         if result.get("run_status") != "complete" or result.get("protocol") != protocol:
             raise RuntimeError(f"invalid isolated seed result: {result_path}")
@@ -98,15 +124,24 @@ def _merge_scene_seed_results(
             raise RuntimeError(f"isolated seed mapping mismatch: {result_path}")
         results.append(result)
 
-    first = results[0]
+    first = results[0] if results else {
+        "schema_version": 2,
+        "protocol": protocol,
+        "artifacts": {},
+    }
     merged_tasks: dict[str, dict] = {}
     for result in results:
         for task_name, task in (result.get("tasks") or {}).items():
             merged_tasks.setdefault(task_name, {**task, "trials": []})["trials"].extend(
                 task.get("trials") or []
             )
+    task_name = next(iter(merged_tasks), "task")
+    merged_tasks.setdefault(task_name, {"trials": []})["trials"].extend(
+        terminal_trials.values()
+    )
     for task in merged_tasks.values():
-        trials = task["trials"]
+        trials = sorted(task["trials"], key=lambda item: item["instance_id"])
+        task["trials"] = trials
         # Each isolated native replay labels its only result ``trial=1``.
         # Restore the aggregate trial numbering expected by candidate ranking.
         for ordinal, trial in enumerate(trials, start=1):
@@ -149,6 +184,31 @@ def _run_seed_command(
 ) -> int:
     """Apply the campaign's hard deadline to exactly one code/seed replay."""
     process = subprocess.Popen(command, cwd=cwd, env=env, start_new_session=True)
+    previous_handlers: dict[int, object] = {}
+
+    def terminate_child(signum: int, _frame: object) -> None:
+        # Queue workers terminate this wrapper during controller shutdown. The
+        # evaluator owns a separate process group so explicitly forward the
+        # signal; otherwise Isaac survives as an orphan and keeps its GPU
+        # allocation indefinitely.
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+        raise SystemExit(128 + signum)
+
+    for forwarded_signal in (signal.SIGTERM, signal.SIGINT):
+        previous_handlers[forwarded_signal] = signal.signal(
+            forwarded_signal, terminate_child
+        )
     try:
         return process.wait(timeout=timeout_seconds)
     except subprocess.TimeoutExpired:
@@ -174,6 +234,9 @@ def _run_seed_command(
             encoding="utf-8",
         )
         return 124
+    finally:
+        for forwarded_signal, previous in previous_handlers.items():
+            signal.signal(forwarded_signal, previous)
 
 
 def main() -> int:
@@ -256,7 +319,20 @@ def main() -> int:
                         terminal_root=isolated_output.parent / "oracle" / isolated_output.name,
                     )
                     if returncode != 0:
-                        return returncode
+                        terminal_path = (
+                            isolated_output.parent
+                            / "oracle"
+                            / isolated_output.name
+                            / "terminal_status.json"
+                        )
+                        try:
+                            terminal = json.loads(
+                                terminal_path.read_text(encoding="utf-8")
+                            )
+                        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                            return returncode
+                        if terminal.get("status") not in POLICY_TERMINAL_STATUSES:
+                            return returncode
                 _merge_scene_seed_results(
                     output_dir=output_dir,
                     instance_ids=list(args.instance_ids),

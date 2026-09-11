@@ -283,6 +283,51 @@ def test_frozen_replay_merges_isolated_schema_v2_seed_results(tmp_path):
     assert merged["isolated_schema_v2_replays"] is True
 
 
+def test_frozen_replay_merges_policy_timeout_and_keeps_full_denominator(tmp_path):
+    module = _load_script("run_frozen_program")
+    output = tmp_path / "attempt" / "run"
+    completed = output / "oracle" / "seed_0001"
+    completed.mkdir(parents=True)
+    (completed / "benchmark_results.json").write_text(
+        json.dumps({
+            "schema_version": 2,
+            "run_status": "complete",
+            "protocol": "aspire_evosearch_development",
+            "requested_instance_ids": [1],
+            "tasks": {"task": {"trials": [{
+                "instance_id": 1,
+                "task_completed": True,
+                "execution_success": True,
+                "reward": 1.0,
+            }]}},
+        }),
+        encoding="utf-8",
+    )
+    timed_out = output / "oracle" / "seed_0002"
+    timed_out.mkdir(parents=True)
+    terminal = timed_out / "terminal_status.json"
+    terminal.write_text(
+        json.dumps({"status": "policy_timeout", "error": "600s"}),
+        encoding="utf-8",
+    )
+
+    module._merge_scene_seed_results(
+        output_dir=output,
+        instance_ids=[1, 2],
+        protocol="aspire_evosearch_development",
+    )
+
+    merged = json.loads(
+        (output.parent / "oracle" / output.name / "benchmark_results.json").read_text()
+    )
+    trials = merged["tasks"]["task"]["trials"]
+    assert [trial["instance_id"] for trial in trials] == [1, 2]
+    assert merged["trial_count"] == 2
+    assert merged["failure_count"] == 1
+    assert trials[1]["terminal_status"] == "policy_timeout"
+    assert trials[1]["terminal_artifact"] == str(terminal.resolve())
+
+
 def test_candidate_summary_preserves_missing_results(tmp_path):
     module = _load_script("evaluate_candidates")
     code = tmp_path / "code.py"
