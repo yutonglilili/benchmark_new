@@ -3267,9 +3267,33 @@ def run_evosearch_development(
             "diagnostic_replay_sha256": digest(diagnostic_manifest),
         })
     selection_path=development/"evosearch-selection.json"
-    if selection_path.is_file() and json.loads(selection_path.read_text())!=selection:
-        raise RuntimeError("EvoSearch selection changed during resume")
-    if not selection_path.is_file(): write_json(selection_path, selection)
+    if selection_path.is_file():
+        prior_selection = json.loads(selection_path.read_text(encoding="utf-8"))
+        if prior_selection != selection:
+            # The selected policy and its scored leaderboard are immutable.
+            # A diagnostic replay is deliberately append-only, however: a
+            # harness repair can replace an unusable old replay (for example
+            # an EULA prompt) with a valid video capture of that *same*
+            # selected program.  Do not strand the whole campaign because
+            # only this diagnostic provenance advanced; archive the prior
+            # record and make the current replay authoritative.
+            immutable_keys = (
+                "schema_version", "source_iteration", "source_candidate",
+                "source_sha256", "best_policy_sha256", "success_rate",
+                "average_reward", "stopping_reason",
+            )
+            if all(prior_selection.get(key) == selection.get(key) for key in immutable_keys):
+                history = development / "evosearch-selection-history"
+                history.mkdir(parents=True, exist_ok=True)
+                write_json(
+                    history / f"selection-before-diagnostic-refresh-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.json",
+                    prior_selection,
+                )
+                write_json(selection_path, selection)
+            else:
+                raise RuntimeError("EvoSearch selection changed during resume")
+    else:
+        write_json(selection_path, selection)
     # The findings Actor receives the selected candidate's diagnostic replay
     # (including three camera videos) in addition to the structured fast
     # candidate traces.
@@ -3947,7 +3971,10 @@ def _findings_references(text: str, *, workspace: Path | None = None) -> list[st
         # Globs such as ``evidence/seed_*/attempts/...`` are prose ranges, not
         # exact file citations.  The citation regex stops at ``*`` and would
         # otherwise misclassify the truncated ``evidence/seed_`` as a path.
-        if any(part in {"seed_", "attempt_"} for part in Path(value).parts):
+        if any(
+            part in {"seed_", "attempt_", "candidate_"}
+            for part in Path(value).parts
+        ):
             continue
         if workspace is not None:
             resolved = (workspace / value).resolve()

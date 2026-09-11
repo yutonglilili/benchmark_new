@@ -1949,6 +1949,20 @@ def test_findings_provenance_ignores_glob_range_but_keeps_exact_citation(tmp_pat
     ]
 
 
+def test_findings_provenance_ignores_angle_bracket_candidate_range(tmp_path):
+    workspace = tmp_path / "workspace"
+    artifact = workspace / "evidence/native/iterations/iter_00/iter_summary.json"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text("{}\n", encoding="utf-8")
+    text = (
+        "Candidates evidence/native/iterations/iter_00/candidate_<A..H>/code.py "
+        "were compared; see evidence/native/iterations/iter_00/iter_summary.json."
+    )
+    assert controller._findings_references(text, workspace=workspace) == [
+        "evidence/native/iterations/iter_00/iter_summary.json"
+    ]
+
+
 def test_findings_provenance_rejects_validation_references(tmp_path):
     td = tmp_path / "tasks" / "apple_plate"
     workspace = td / "reasoning" / "development"
