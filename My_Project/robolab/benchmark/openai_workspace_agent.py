@@ -328,7 +328,8 @@ def _latest_history(role_root: Path, turn: int, session_id: str) -> list[dict[st
         # session history. Reusing it lets the Controller ask the same Actor
         # to finish the requested artifact without replaying earlier turns.
         resumable_reason = payload.get("terminal_reason") in {
-            "budget_exceeded", "timeout", "tool_round_limit", "api_error",
+            "budget_exceeded", "incomplete_response", "timeout",
+            "tool_round_limit", "api_error",
         }
         if (
             payload.get("session_id") == session_id
@@ -346,6 +347,7 @@ def _agent_payload(
     session_id: str,
     history: list[dict[str, Any]],
     response_ids: list[str],
+    api_calls: list[dict[str, Any]],
     totals: dict[str, int],
     started: float,
     result: str,
@@ -369,6 +371,11 @@ def _agent_payload(
         "num_turns": len(response_ids),
         "session_id": session_id,
         "provider_response_ids": response_ids,
+        # Per-request telemetry is deliberately retained verbatim enough to
+        # support later accounting without choosing an aggregation policy at
+        # evaluation time. Session history below retains the actual model and
+        # workspace-tool messages.
+        "api_calls": api_calls,
         "usage": usage,
         "modelUsage": {
             model: {
@@ -417,6 +424,7 @@ def run_openai_workspace_agent(
         )
     }
     response_ids: list[str] = []
+    api_calls: list[dict[str, Any]] = []
     configured = os.environ if environment is None else environment
     api_key = configured.get("ASPIRE_OPENAI_API_KEY") or configured.get("OPENAI_API_KEY")
     base_url = configured.get("ASPIRE_OPENAI_BASE_URL") or configured.get("OPENAI_BASE_URL")
@@ -427,6 +435,7 @@ def run_openai_workspace_agent(
             session_id=session_id,
             history=history,
             response_ids=response_ids,
+            api_calls=api_calls,
             totals=totals,
             started=started,
             result=result,
@@ -454,19 +463,73 @@ def run_openai_workspace_agent(
                 return finish("Agent invocation timed out", error=True, reason="timeout")
             if remaining_tokens <= 0:
                 return finish("Agent output token budget exhausted", error=True, reason="budget_exceeded")
-            response = client.responses.create(
-                model=model,
-                instructions=SYSTEM_INSTRUCTIONS,
-                input=history,
-                tools=WORKSPACE_TOOLS,
-                parallel_tool_calls=False,
-                reasoning={"effort": reasoning_effort},
-                max_output_tokens=remaining_tokens,
-                store=False,
-                timeout=max(1.0, remaining_seconds),
-            )
+            request_started_at = time.time()
+            request_started = time.monotonic()
+            try:
+                response = client.responses.create(
+                    model=model,
+                    instructions=SYSTEM_INSTRUCTIONS,
+                    input=history,
+                    tools=WORKSPACE_TOOLS,
+                    parallel_tool_calls=False,
+                    reasoning={"effort": reasoning_effort},
+                    max_output_tokens=remaining_tokens,
+                    store=False,
+                    timeout=max(1.0, remaining_seconds),
+                )
+            except Exception as exc:
+                api_calls.append(
+                    {
+                        "schema_version": 1,
+                        "round": len(api_calls) + 1,
+                        "started_at": request_started_at,
+                        "finished_at": time.time(),
+                        "duration_ms": round(
+                            (time.monotonic() - request_started) * 1000
+                        ),
+                        "model": model,
+                        "reasoning_effort": reasoning_effort,
+                        "max_output_tokens": remaining_tokens,
+                        "status": "error",
+                        "error_type": type(exc).__name__,
+                        "error": str(exc),
+                    }
+                )
+                raise
             response_ids.append(str(response.id))
             current = _usage_dict(response)
+            api_calls.append(
+                {
+                    "schema_version": 1,
+                    "round": len(api_calls) + 1,
+                    "started_at": request_started_at,
+                    "finished_at": time.time(),
+                    "duration_ms": round(
+                        (time.monotonic() - request_started) * 1000
+                    ),
+                    "model": model,
+                    "reasoning_effort": reasoning_effort,
+                    "response_id": str(response.id),
+                    "status": str(getattr(response, "status", None) or "unknown"),
+                    "max_output_tokens": remaining_tokens,
+                    "usage": current,
+                    "output_item_types": [
+                        str(getattr(item, "type", "unknown"))
+                        for item in response.output
+                    ],
+                    "function_calls": [
+                        {
+                            "name": str(call.name),
+                            "call_id": str(call.call_id),
+                            "arguments_bytes": len(
+                                str(call.arguments).encode("utf-8")
+                            ),
+                        }
+                        for call in response.output
+                        if getattr(call, "type", None) == "function_call"
+                    ],
+                }
+            )
             for key, value in current.items():
                 totals[key] += value
             output_items = [_dump(item) for item in response.output]

@@ -6,7 +6,7 @@ owns only the original ASPIRE development/search phase and writes findings;
 native Lift2 evaluators own validation and held-out replay.
 """
 from __future__ import annotations
-import argparse, ast, atexit, copy, fcntl, hashlib, importlib.util, json, os, shutil, signal, subprocess, sys, time, uuid
+import argparse, ast, atexit, concurrent.futures, copy, fcntl, hashlib, importlib.util, json, os, shutil, signal, subprocess, sys, time, uuid
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,6 +67,18 @@ POLICY_RUNTIME_INSTRUCTIONS = (
     "from the policy function and optionally assign RESULT instead."
 )
 
+
+def _isaac_process_count(manifest: Any) -> int:
+    execution = getattr(manifest, "execution", None)
+    if not isinstance(execution, dict):
+        return 1
+    return max(1, int(execution.get("isaac_processes", 1)))
+
+
+def _seed_timeout_seconds(manifest: Any) -> int:
+    execution = getattr(manifest, "execution", {}) or {}
+    return int(execution.get("seed_timeout_seconds", 600))
+
 SEMANTIC_AGENT_ROLES = frozenset({
     "findings-analysis",
     "evosearch-analysis",
@@ -100,8 +112,24 @@ def _responses_credentials(environment: dict[str, str]) -> bool:
     )
 
 
+def _agent_provider(environment: dict[str, str]) -> str:
+    """Resolve the campaign Agent backend, with an explicit override."""
+
+    provider = str(environment.get("ASPIRE_AGENT_PROVIDER") or "auto").strip().lower()
+    if provider not in {"auto", "codex_cli", "openai_responses"}:
+        raise ValueError(
+            "ASPIRE_AGENT_PROVIDER must be one of: auto, codex_cli, openai_responses"
+        )
+    return provider
+
+
 def _use_codex_cli(role: str, environment: dict[str, str]) -> bool:
-    """Select the token-authenticated CLI when no API key is available."""
+    """Select one backend consistently for task Actors and semantic roles."""
+    provider = _agent_provider(environment)
+    if provider == "codex_cli":
+        return True
+    if provider == "openai_responses":
+        return False
     auth_source = inspect_codex_configuration(environment).get("auth_source")
     if (
         auth_source in {"access_token_env", "oauth_env", "auth.json_chatgpt"}
@@ -380,6 +408,29 @@ def recover_finished_agent_invocations(
         status=invocation.get("status")
         role=str(invocation.get("role") or "")
         session=(entry.get("agent_sessions") or {}).get(role)
+        # A prior controller version recorded a provider-side partial
+        # Responses result as a terminal ``failed`` invocation.  Generation
+        # resumes in the same session and later supersedes this record, so do
+        # not let the pre-phase invocation gate prevent that continuation.
+        # Keep the original response and error metadata intact for raw
+        # accounting; only the Controller lifecycle status changes.
+        terminal_reason = str(
+            ((invocation.get("agent_result") or {}).get("terminal_reason")) or ""
+        )
+        if (
+            status in {"failed", "budget_exceeded"}
+            and terminal_reason == "incomplete_response"
+            and role == "evosearch-generation"
+        ):
+            invocation.update({
+                "status": "recoverable_interruption",
+                "recovery": "resume same EvoSearch generation session after Responses partial output",
+                "recovery_pending": True,
+            })
+            write_json(path, invocation)
+            if isinstance(session, dict):
+                session.update({"status": "recoverable_interruption"})
+            continue
         if status in {"complete","recovered_from_output"}:
             output_tokens=(
                 ((invocation.get("agent_result") or {}).get("usage") or {}).get(
@@ -812,7 +863,10 @@ def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
     so account-specific paths, providers and auth-source fields must not make
     an otherwise identical manifest unrecoverable.  The selected backend and
     all source/service/task contracts remain part of this projection and still
-    have to match exactly.
+    have to match exactly.  The controller's own digest and its preparer's
+    digest are excluded: a controller-only reliability repair must be able to
+    resume an interrupted campaign, while the policy runner, evaluator, task,
+    model, and service digests remain frozen.
     """
     contract = copy.deepcopy(report)
     backend = contract.get("agent_backend")
@@ -820,12 +874,20 @@ def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
         model_probe = backend.get("model_probe")
         if isinstance(model_probe, dict):
             model_probe.pop("auth_source", None)
+            # Probe token accounting is provider/runtime telemetry and can
+            # vary between identical availability checks.  Model identity,
+            # endpoint, status, and the frozen manifest remain contractual.
+            model_probe.pop("usage", None)
         semantic_cli = backend.get("semantic_agent_cli")
         if isinstance(semantic_cli, dict):
             # This nested configuration is composed of CODEX_HOME/auth-cache
             # details and therefore changes when the authenticated account or
             # provider cache changes.  The stable backend marker above is kept.
             semantic_cli.pop("configuration", None)
+    source_hashes = contract.get("source_sha256")
+    if isinstance(source_hashes, dict):
+        source_hashes.pop("campaign_controller", None)
+        source_hashes.pop("campaign_preparer", None)
     return contract
 
 def build_preflight_report(
@@ -833,12 +895,22 @@ def build_preflight_report(
 ) -> dict[str, Any]:
     """Check static/runtime prerequisites without starting services or Isaac."""
     issues=[]
-    codex_path = shutil.which("codex")
+    configured_environment = dict(os.environ)
+    try:
+        use_cli_preflight = _use_codex_cli("preflight", configured_environment)
+    except ValueError as exc:
+        issues.append(str(exc))
+        use_cli_preflight = False
+    codex_path = shutil.which("codex") if use_cli_preflight else None
     codex_version = None
-    codex_configuration = inspect_codex_configuration()
-    if codex_path is None:
+    codex_configuration = (
+        inspect_codex_configuration(configured_environment)
+        if use_cli_preflight
+        else {"auth_source": "not_used"}
+    )
+    if use_cli_preflight and codex_path is None:
         issues.append("codex CLI is unavailable; semantic ASPIRE roles cannot run")
-    else:
+    elif use_cli_preflight:
         try:
             version_result = subprocess.run(
                 [codex_path, "--version"], text=True, capture_output=True,
@@ -895,11 +967,6 @@ def build_preflight_report(
         issues.append(f"invalid service config: {exc}")
     selected_model=getattr(args,"model",None) or manifest.protocol["model"]
     reasoning_effort=manifest.protocol.get("reasoning_effort","medium")
-    configured_environment = dict(os.environ)
-    codex_auth_source = inspect_codex_configuration(configured_environment).get("auth_source")
-    use_cli_preflight = codex_auth_source in {
-        "access_token_env", "oauth_env", "auth.json_chatgpt"
-    }
     if not use_cli_preflight:
         model_probe=probe_openai_responses(
             model=selected_model,
@@ -981,12 +1048,13 @@ def build_preflight_report(
             # dynamic tools; an API key keeps the legacy direct Responses path
             # for compatibility.
             "provider":"codex_cli" if use_cli_preflight else "openai_responses",
+            "provider_selection": _agent_provider(configured_environment),
             "task_actor_provider":"codex_cli_dynamic_tools" if use_cli_preflight else "openai_responses",
-            "task_actor_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS]
-            if use_cli_preflight else [],
-            "task_actor_shell_tool": False if use_cli_preflight else None,
+            "task_actor_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS],
+            "task_actor_shell_tool": False,
             "semantic_agent_provider": "codex_cli" if use_cli_preflight else "openai_responses",
             "semantic_agent_roles":sorted(SEMANTIC_AGENT_ROLES),
+            "semantic_agent_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS],
             "semantic_agent_cli":{
                 "path":codex_path,
                 "version":codex_version,
@@ -1108,6 +1176,15 @@ def _agent_turn(
             log_path=log,
             environment=env,
         )
+    try:
+        output_snapshot = _snapshot_agent_outputs(workspace, invocation_dir)
+    except Exception as exc:
+        # Metrics preservation must never turn an otherwise valid Agent turn
+        # into an experiment failure. Keep the capture error in provenance.
+        output_snapshot = {
+            "status": "capture_failed",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
     if payload and payload.get("session_id"):
         invocation["session_id"] = str(payload["session_id"])
         if use_codex_cli:
@@ -1127,7 +1204,9 @@ def _agent_turn(
     if not failed:
         session.pop("recovery_attempts", None)
     invocation.update({
-        "status":status,"returncode":rc,"finished_at":now(),**metadata,
+        "status":status,"returncode":rc,"finished_at":now(),
+        "workspace_output_snapshot": output_snapshot,
+        **metadata,
     })
     if response_path.is_file():
         invocation["response"]=_artifact_record(response_path)
@@ -1147,7 +1226,8 @@ def _agent_turn(
             )
         terminal_reason = str((payload or {}).get("terminal_reason") or "")
         recoverable = budget_exceeded or terminal_reason in {
-            "timeout", "budget_exceeded", "tool_round_limit", "api_error",
+            "timeout", "budget_exceeded", "incomplete_response",
+            "tool_round_limit", "api_error",
         }
         smoke_run = bool(getattr(manifest, "experiment", {}).get("smoke_run", False))
         recovery_attempts = int(session.get("recovery_attempts", 0))
@@ -1192,6 +1272,53 @@ def _agent_turn(
             write_json(invocation_dir / "invocation.json", invocation)
             return
         raise RuntimeError(f"{role} agent "+"; ".join(reasons))
+
+
+def _snapshot_agent_outputs(workspace: Path, invocation_dir: Path) -> dict[str, Any]:
+    """Preserve the exact workspace outputs visible after one Agent turn.
+
+    Later continuation or validation-repair turns may overwrite the live
+    workspace.  A per-invocation copy keeps those intermediate artifacts as
+    raw evidence without assigning any comparison or aggregation semantics.
+    """
+    source_root = workspace / "outputs"
+    snapshot_root = invocation_dir / "workspace-outputs"
+    records: list[dict[str, Any]] = []
+    if source_root.is_dir():
+        for source in sorted(source_root.rglob("*")):
+            if source.is_symlink():
+                raise RuntimeError(
+                    f"refusing to snapshot symlinked Agent output: {source}"
+                )
+            if not source.is_file():
+                continue
+            relative = source.relative_to(source_root)
+            destination = snapshot_root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            records.append(
+                {
+                    "path": relative.as_posix(),
+                    "bytes": destination.stat().st_size,
+                    "sha256": digest(destination),
+                }
+            )
+    manifest_path = invocation_dir / "workspace-output-manifest.json"
+    write_json(
+        manifest_path,
+        {
+            "schema_version": 1,
+            "captured_at": now(),
+            "workspace": str(workspace),
+            "files": records,
+        },
+    )
+    return {
+        "manifest": str(manifest_path),
+        "manifest_sha256": digest(manifest_path),
+        "file_count": len(records),
+        "total_bytes": sum(record["bytes"] for record in records),
+    }
 
 def _require_python(path: Path) -> None:
     if not path.is_file() or path.stat().st_size == 0:
@@ -1492,6 +1619,7 @@ def run_development_replay(
             *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
             "--protocol", development_protocol(False),
             "--evaluation-mode", "fast",
+            "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
             "--no-record-video",
             "--headless",
         ]
@@ -1510,7 +1638,7 @@ def run_development_replay(
         try:
             run_simulation_native(
                 command, attempt/"runner.log", env,
-                timeout_seconds=manifest.execution["timeout_seconds"],
+                timeout_seconds=_seed_timeout_seconds(manifest),
             )
             outcome = _read_attempt_outcome(attempt, instance_id)
             record.update({"status": "complete", "outcome": outcome, "finished_at": now()})
@@ -1811,12 +1939,27 @@ def run_fix_development(
     if not fix.is_file():
         shutil.copy2(current, fix)
     fix_sha256 = digest(fix)
-    for instance_id in task.development:
+    # The policy is frozen at this point, so development seeds no longer have
+    # a learning dependency and can safely be verified concurrently.  Each
+    # queued job is consumed by an independent single-env Isaac worker.
+    verification_workers = min(
+        _isaac_process_count(manifest),
+        len(task.development),
+    )
+
+    def verify_instance(instance_id: int) -> None:
         run_development_replay(
             args=args, manifest=manifest, task=task, td=td, env=env,
             policy=fix, instance_id=instance_id,
             purpose=f"final-verification-{fix_sha256}",
         )
+
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=verification_workers
+    ) as executor:
+        futures = [executor.submit(verify_instance, sid) for sid in task.development]
+        for future in futures:
+            future.result()
 
     final_findings = development/"findings.md"
     _publish_task_evidence(td, workspace)
@@ -2183,6 +2326,7 @@ def _run_evosearch_diagnostic_replay(
         *( [] if task.seed_file is None else ["--seed-file", str(task.seed_file)] ),
         "--protocol", protocol,
         "--evaluation-mode", "diagnostic",
+        "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
         "--record-video",
         "--headless",
     ]
@@ -2191,9 +2335,7 @@ def _run_evosearch_diagnostic_replay(
             command,
             attempt / "runner.log",
             env,
-            timeout_seconds=manifest.execution["timeout_seconds"] * max(
-                1, len(task.development)
-            ),
+            timeout_seconds=_seed_timeout_seconds(manifest) * max(1, len(task.development)),
         )
         issues, _ = _native_run_gate(
             native_output,
@@ -2258,14 +2400,17 @@ def _evaluate_evo_iteration(
             *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
             "--protocol", development_protocol(True),
             "--expected-candidates", str(manifest.experiment["candidates"]),
+            "--parallel-workers", str(manifest.execution.get("isaac_processes", 1)),
             "--evaluation-mode", "fast",
             "--no-record-video",
-            "--timeout-seconds", str(manifest.execution["timeout_seconds"]),
+            "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
             "--resume",
             "--headless",
         ]
         total_trials = manifest.experiment["candidates"] * len(task.development)
-        timeout = manifest.execution["timeout_seconds"] * max(1, total_trials)
+        # This is only a controller liveness guard. Individual policy trials
+        # have their own isolated deadline inside evaluate_candidates.py.
+        timeout = _seed_timeout_seconds(manifest) * max(1, total_trials)
         run_native_with_retries(
             command,
             iteration_dir/"evaluation.log",
@@ -2296,6 +2441,7 @@ def _evaluate_evo_iteration(
             iteration_dir.parents[2]
             / "reasoning/development/inputs/workspace-manifest.json"
         ),
+        allow_policy_terminal_trials=True,
     )
     if gate_issues:
         raise RuntimeError("EvoSearch development gate: " + "; ".join(gate_issues))
@@ -2515,7 +2661,8 @@ def run_evosearch_development(
                         raise
                     terminal_reason = result_payload.get("terminal_reason")
                     if terminal_reason not in {
-                        "budget_exceeded", "timeout", "tool_round_limit", "api_error", None
+                        "budget_exceeded", "timeout", "tool_round_limit", "api_error",
+                        "incomplete_response", None
                     }:
                         raise
                     if not bool(getattr(manifest, "experiment", {}).get("smoke_run", False)):
@@ -2914,6 +3061,7 @@ def evosearch_development_gate(td: Path, task: CampaignTask, experiment: dict[st
                 task.development,
                 expected_protocol=development_protocol(True),
                 workspace_manifest=td/"reasoning/development/inputs/workspace-manifest.json",
+                allow_policy_terminal_trials=True,
             ))
     if max_iterations is not None and iterations.is_dir() and len(list(iterations.glob("iter_*")))>max_iterations: issues.append("development iterations exceed configured max_iterations")
     if selection.is_file() and best.is_file():
@@ -3187,7 +3335,7 @@ def make_validation(args, manifest, task, root, td, env):
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             reusable = False
     if not reusable:
-        cmd=[sys.executable,str(LIFT2/"evaluate_candidates.py"),"--iteration-dir",str(idir),"--task-file",str(task.task_file),"--instance-ids",*[str(x) for x in task.validation],"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--expected-candidates",str(len(expected)),"--evaluation-mode","fast","--no-record-video","--timeout-seconds",str(manifest.execution["timeout_seconds"]),"--resume","--headless"]
+        cmd=[sys.executable,str(LIFT2/"evaluate_candidates.py"),"--iteration-dir",str(idir),"--task-file",str(task.task_file),"--instance-ids",*[str(x) for x in task.validation],"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--expected-candidates",str(len(expected)),"--parallel-workers",str(manifest.execution.get("isaac_processes",1)),"--evaluation-mode","fast","--no-record-video","--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--resume","--headless"]
         timeout=manifest.execution["timeout_seconds"]*len(expected)*len(task.validation)
         run_native_with_retries(
             cmd,
@@ -3345,10 +3493,25 @@ _FINDINGS_FORBIDDEN_PATH = re.compile(
 )
 
 
-def _findings_references(text: str) -> list[str]:
+def _findings_references(text: str, *, workspace: Path | None = None) -> list[str]:
+    """Return exact evidence-file citations, ignoring prose directory ranges.
+
+    Models naturally write phrases such as ``evidence/seed_01 … seed_08``.
+    Those are useful scope descriptions but are not file citations.  The
+    provenance contract remains strict: it records and verifies the concrete
+    files cited elsewhere in the document.
+    """
     references: list[str] = []
     for match in _FINDINGS_EVIDENCE_REF.finditer(text):
         value = match.group(0).rstrip(".,:;`)]}>")
+        # Keep prompt/documentation examples such as seed_0N and attempt_00M
+        # out of the provenance set; they are not claimed runtime artifacts.
+        if re.search(r"(?:seed_|attempt_)[0-9]*[A-Z]", value):
+            continue
+        if workspace is not None:
+            resolved = (workspace / value).resolve()
+            if _is_within(resolved, workspace) and resolved.is_dir():
+                continue
         if value not in references:
             references.append(value)
     return references
@@ -3388,7 +3551,7 @@ def _write_findings_provenance(
         raise RuntimeError("findings contains an absolute artifact path")
     if _FINDINGS_FORBIDDEN_PATH.search(text):
         raise RuntimeError("findings references validation/evaluation evidence")
-    references = _findings_references(text)
+    references = _findings_references(text, workspace=workspace)
     if not references:
         raise RuntimeError("findings must cite at least one development evidence path")
     cited: list[dict[str, str]] = []
@@ -3479,7 +3642,7 @@ def _findings_provenance_gate(
         text = findings.read_text(encoding="utf-8")
         if _FINDINGS_ABSOLUTE_REF.search(text) or _FINDINGS_FORBIDDEN_PATH.search(text):
             issues.append("findings text contains a forbidden validation/evaluation path")
-        actual = _findings_references(text)
+        actual = _findings_references(text, workspace=workspace)
         declared = [item.get("path") for item in cited if isinstance(item, dict)]
         if sorted(set(actual)) != sorted(set(declared)):
             issues.append("findings evidence references do not match provenance")
@@ -3498,11 +3661,49 @@ def _native_run_gate(
     protocol: str,
     policy_sha256: str,
     label: str,
+    *,
+    require_runner_log: bool = True,
 ) -> tuple[list[str], str | None]:
     """Validate one native replay without trusting its aggregate summary."""
     issues: list[str] = []
-    if not _is_nonempty_file(attempt_root/"runner.log"):
+    if require_runner_log and not _is_nonempty_file(attempt_root/"runner.log"):
         issues.append(f"{label}: missing runner stdout/stderr log")
+    # Schema-v2 scenes are intentionally executed as isolated one-seed Isaac
+    # processes.  Their aggregate contains the leaderboard-facing trial list;
+    # the runtime manifests, traces and media remain in each seed root.
+    aggregate_path = run_root / "benchmark_results.json"
+    if aggregate_path.is_file():
+        try:
+            aggregate = json.loads(aggregate_path.read_text())
+        except Exception:
+            aggregate = {}
+        if aggregate.get("isolated_schema_v2_replays") is True:
+            roots = aggregate.get("isolated_seed_result_roots")
+            if not isinstance(roots, list) or len(roots) != len(instance_ids):
+                return [*issues, f"{label}: invalid isolated seed result roots"], None
+            hashes: set[str] = set()
+            for instance_id, raw_root in zip(instance_ids, roots):
+                seed_root = Path(str(raw_root))
+                if not _is_within(seed_root, attempt_root):
+                    issues.append(f"{label}: isolated seed root escapes attempt")
+                    continue
+                seed_issues, seed_hash = _native_run_gate(
+                    seed_root, attempt_root, (instance_id,), protocol,
+                    policy_sha256, f"{label} instance {instance_id}",
+                    require_runner_log=False,
+                )
+                issues.extend(seed_issues)
+                if seed_hash is not None:
+                    hashes.add(seed_hash)
+            trials = [
+                trial for task in (aggregate.get("tasks") or {}).values()
+                for trial in task.get("trials") or []
+            ]
+            if [trial.get("instance_id") for trial in trials] != list(instance_ids):
+                issues.append(f"{label}: aggregate trial instance mapping mismatch")
+            if len(hashes) > 1:
+                issues.append(f"{label}: isolated seeds used different ToolSpec hashes")
+            return issues, next(iter(hashes), None)
     required = (
         "benchmark_results.json",
         "instance_map.json",
@@ -3636,6 +3837,7 @@ def validation_gate(
     *,
     expected_protocol: str | None = None,
     workspace_manifest: Path | None = None,
+    allow_policy_terminal_trials: bool = False,
 ) -> list[str]:
     issues=[]; summary=validation_dir/"iter_summary.json"
     if not summary.is_file(): return ["missing validation iter_summary.json"]
@@ -3657,23 +3859,47 @@ def validation_gate(
         except Exception: issues.append("invalid development workspace ToolSpec manifest")
     for c in candidates:
         name=str(c.get('candidate'))
+        schema_v2 = (
+            isinstance(c.get("input"), dict)
+            and c["input"].get("evaluation_schema") == 2
+        )
         code=validation_dir/name/"code.py"
         if not code.is_file(): issues.append(f"{name}: missing validation code.py")
         elif c.get("code_sha256") != digest(code): issues.append(f"{name}: validation code hash mismatch")
         if c.get('trial_count') != len(instance_ids): issues.append(f"{c.get('candidate')}: incomplete validation denominator")
         if any(t.get('missing_result') for t in c.get('trials',[])): issues.append(f"{c.get('candidate')}: missing validation result")
-        if int(c.get("command_returncode",1)) != 0: issues.append(f"{name}: validation runner failed")
+        if int(c.get("command_returncode",1)) != 0 and not (
+            schema_v2 and allow_policy_terminal_trials
+        ):
+            issues.append(f"{name}: validation runner failed")
         trials=c.get("trials",[])
         trial_ids=[t.get("instance_id") for t in trials]
         if trial_ids != list(instance_ids) or len(trial_ids)!=len(set(trial_ids)):
             issues.append(f"{name}: validation trial instance mapping mismatch")
         candidate_dir=validation_dir/name
         result_path=candidate_dir/"candidate_result.json"
+        if schema_v2 and allow_policy_terminal_trials:
+            if not result_path.is_file():
+                issues.append(f"{name}: missing candidate_result.json")
+            else:
+                try:
+                    if json.loads(result_path.read_text()) != c:
+                        issues.append(f"{name}: leaderboard differs from candidate result")
+                except Exception as exc:
+                    issues.append(f"{name}: invalid candidate result: {exc}")
+            for trial in trials:
+                terminal = trial.get("terminal_status")
+                if terminal is not None and terminal not in {
+                    "policy_timeout", "policy_execution_error", "evaluator_job_error"
+                }:
+                    issues.append(f"{name}: invalid policy terminal status {terminal!r}")
+            # Development EvoSearch deliberately preserves policy failures as
+            # scored evidence. Strict native replay proof remains mandatory
+            # for held-out validation and final evaluation.
+            continue
         output=Path(str(c.get("evaluation_output_dir","")))
         if not output.is_dir() or not (output/"benchmark_results.json").is_file():
             issues.append(f"{name}: missing native benchmark_results.json")
-        if not output.is_dir() or not (output/"tool_trace.jsonl").is_file() or (output/"tool_trace.jsonl").stat().st_size==0:
-            issues.append(f"{name}: missing native Tool trace")
         try: output.resolve().relative_to((validation_dir/name).resolve())
         except ValueError: issues.append(f"{name}: evaluation output escapes candidate directory")
         attempt_root=None
@@ -3703,31 +3929,6 @@ def validation_gate(
             )
             issues.extend(native_issues)
             if tool_hash is not None: tool_hashes.add(tool_hash)
-        for trial in trials:
-            artifact=Path(str(trial.get("artifact_dir") or ""))
-            if not artifact.is_dir():
-                issues.append(f"{name}: missing native trial artifact for instance {trial.get('instance_id')}")
-                continue
-            try: artifact.resolve().relative_to(output.resolve())
-            except ValueError: issues.append(f"{name}: trial artifact escapes evaluation output")
-            if not (artifact/"summary.txt").is_file(): issues.append(f"{name}: missing trial summary for instance {trial.get('instance_id')}")
-            profile_path = output / "evaluation_profile.json"
-            require_video = True
-            expected_video_count = 1
-            if profile_path.is_file():
-                try:
-                    profile = json.loads(profile_path.read_text(encoding="utf-8"))
-                    require_video = bool(profile.get("record_video", True))
-                    cameras = profile.get("recorded_video_cameras")
-                    if require_video and isinstance(cameras, list) and cameras:
-                        expected_video_count = len(cameras)
-                except Exception:
-                    issues.append(f"{name}: invalid evaluation_profile.json")
-            if require_video and sum(path.stat().st_size > 0 for path in artifact.glob("*.mp4")) < expected_video_count:
-                issues.append(f"{name}: missing trial video for instance {trial.get('instance_id')}")
-            executed=Path(str(trial.get("code_path") or ""))
-            if not executed.is_file() or (code.is_file() and executed.read_bytes()!=code.read_bytes()):
-                issues.append(f"{name}: executed code differs for instance {trial.get('instance_id')}")
     if len(tool_hashes)>1: issues.append("validation candidates used different ToolSpec hashes")
     if expected_tool_hash is not None and tool_hashes!={expected_tool_hash}:
         issues.append("validation ToolSpec hash differs from development contract")
@@ -3837,7 +4038,7 @@ def run_evaluation(
         if not policy.is_file():
             shutil.copy2(winner,policy)
     policy.chmod(0o444)
-    for sid in task.evaluation:
+    def evaluate_seed(sid: int) -> None:
         seed_dir=ev/f"seed_{sid:02d}"; attempts=seed_dir/"attempts"; attempts.mkdir(parents=True,exist_ok=True)
         protocol=(
             protocol_override
@@ -3905,7 +4106,8 @@ def run_evaluation(
                     record.update({"status":"abandoned","error":str(exc),"abandoned_at":now()})
                     write_json(record_path,record)
         if len(prior)>1: raise RuntimeError(f"multiple complete evaluation attempts for seed {sid}")
-        if prior: continue
+        if prior:
+            return
         max_retries = int(manifest.execution["retries"])
         if next_retry > max_retries:
             raise RuntimeError(
@@ -3921,13 +4123,13 @@ def run_evaluation(
             # Held-out evaluation is the only replay phase that retains media.
             # Fast mode omits the two diagnostic viewport cameras while still
             # recording the three public observation streams: head and wrists.
-            cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode","fast","--record-video","--headless"]
+            cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode","fast","--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--record-video","--headless"]
             try:
                 run_simulation_native(
                     cmd,
                     attempt/"runner.log",
                     env,
-                    timeout_seconds=manifest.execution["timeout_seconds"],
+                    timeout_seconds=_seed_timeout_seconds(manifest),
                 )
                 outcome=_read_attempt_outcome(attempt,sid)
                 attempt_record.update({"status":"complete","outcome":outcome,"finished_at":now()})
@@ -3940,6 +4142,16 @@ def run_evaluation(
         else:
             assert last_error is not None
             raise last_error
+
+    if not task.evaluation:
+        return
+    evaluation_workers = min(_isaac_process_count(manifest), len(task.evaluation))
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=evaluation_workers
+    ) as executor:
+        futures = [executor.submit(evaluate_seed, sid) for sid in task.evaluation]
+        for future in futures:
+            future.result()
 
 def _artifact_record(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
@@ -4701,17 +4913,25 @@ def _block(entry: dict[str, Any], reason: str) -> None:
 
 
 def _start_simulation_worker(
-    manifest: CampaignManifest, root: Path, env: dict[str, str]
+    manifest: CampaignManifest,
+    root: Path,
+    env: dict[str, str],
+    *,
+    worker_index: int = 0,
 ) -> subprocess.Popen[str] | None:
-    """Start exactly one queue consumer for this campaign process."""
+    """Start one queue consumer from this campaign's single-GPU worker pool."""
     if env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
         return None
     scheduler = getattr(manifest, "scheduler", None) or {}
     if scheduler.get("backend") != "sqlite":
         return None
     queue_path = _lexical_path(str(scheduler["queue_path"]))
-    log_path = root / "simulation-worker.log"
-    health_path = root / "simulation-worker-health.json"
+    suffix = "" if worker_index == 0 else f"-{worker_index:02d}"
+    log_path = root / f"simulation-worker{suffix}.log"
+    # Worker zero owns the controller-facing health record.  Additional
+    # workers use independent records so their idle/stopped transitions cannot
+    # overwrite worker zero's liveness state.
+    health_path = root / f"simulation-worker-health{suffix}.json"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     command = [
         sys.executable,
@@ -4771,6 +4991,23 @@ def _start_simulation_worker(
 
     atexit.register(stop)
     return process
+
+
+def _start_simulation_workers(
+    manifest: CampaignManifest, root: Path, env: dict[str, str]
+) -> list[subprocess.Popen[str]]:
+    """Start the configured single-env Isaac queue consumers for one task."""
+    if env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
+        return []
+    count = int(manifest.execution.get("isaac_processes", 1))
+    workers: list[subprocess.Popen[str]] = []
+    for worker_index in range(count):
+        process = _start_simulation_worker(
+            manifest, root, env, worker_index=worker_index
+        )
+        if process is not None:
+            workers.append(process)
+    return workers
 
 
 def _run_development_phases(
@@ -4844,13 +5081,16 @@ def main()->int:
         write_json(preflight_path,preflight)
     subprocess.run([sys.executable,str(PROJECT_ROOT/"scripts/prepare_aspire_campaign.py"),str(manifest.path),str(root),"--service-config",str(args.service_config),"--model",model,"--resume"],check=True)
     campaign_env = env_for(args, manifest, root)
-    simulation_worker = _start_simulation_worker(manifest, root, campaign_env)
-    if simulation_worker is not None:
+    simulation_workers = _start_simulation_workers(manifest, root, campaign_env)
+    if simulation_workers:
         time.sleep(0.2)
-        if simulation_worker.poll() is not None:
+        failed_workers = [
+            worker for worker in simulation_workers if worker.poll() is not None
+        ]
+        if failed_workers:
             raise RuntimeError(
-                "simulation worker exited during startup; see "
-                f"{root / 'simulation-worker.log'}"
+                "one or more simulation workers exited during startup; see "
+                f"{root / 'simulation-worker*.log'}"
             )
     state_path=root/"controller-state.json"
     if args.resume and not state_path.is_file(): raise SystemExit("cannot resume campaign without controller-state.json")

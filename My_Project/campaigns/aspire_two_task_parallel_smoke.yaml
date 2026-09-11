@@ -18,8 +18,10 @@ tasks:
       validation: [2]
       evaluation: [3]
 execution:
-  gpu_ids: [0]
-  isaac_processes: 1
+  # Parallel parents assign one task per GPU; every task owns four independent
+  # single-env Isaac workers on its assigned device.
+  gpu_ids: [0, 1, 2, 3, 4]
+  isaac_processes: 4
   envs_per_process: 1
   max_parallel_jobs: 5
   timeout_seconds: 1800

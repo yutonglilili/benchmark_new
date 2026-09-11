@@ -144,12 +144,143 @@ def test_candidate_discovery_requires_code_and_ranking_is_deterministic(tmp_path
     ]
 
 
+def test_candidate_main_parallel_workers_write_one_ranked_summary(
+    monkeypatch, tmp_path
+):
+    module = _load_script("evaluate_candidates")
+    for name in ("candidate_A", "candidate_B"):
+        candidate = tmp_path / name
+        candidate.mkdir()
+        (candidate / "code.py").write_text("RESULT = True\n", encoding="utf-8")
+    task_file = tmp_path / "task.py"
+    task_file.write_text("TASK = True\n", encoding="utf-8")
+    services = tmp_path / "services.yaml"
+    services.write_text("services: []\n", encoding="utf-8")
+    calls = []
+
+    def fake_evaluate(candidate, _code_path, instance_id, **_kwargs):
+        calls.append((candidate, instance_id))
+        return {
+            "trial": 1,
+            "instance_id": instance_id,
+            "task_completed": candidate == "candidate_B",
+            "reward": 1.0 if candidate == "candidate_B" else 0.0,
+            "execution_success": True,
+            "sandbox_rc": 0,
+            "artifact_dir": None,
+        }
+
+    monkeypatch.setattr(module, "_evaluate_one_seed", fake_evaluate)
+    monkeypatch.setattr(
+        module.sys,
+        "argv",
+        [
+            "evaluate_candidates.py",
+            "--iteration-dir", str(tmp_path),
+            "--task-file", str(task_file),
+            "--instance-ids", "1", "2",
+            "--service-config", str(services),
+            "--protocol", "aspire_evosearch_development",
+            "--expected-candidates", "2",
+            "--parallel-workers", "4",
+        ],
+    )
+
+    assert module.main() == 0
+    summary = json.loads((tmp_path / "iter_summary.json").read_text())
+    assert calls == [
+        ("candidate_A", 1), ("candidate_B", 1),
+        ("candidate_A", 2), ("candidate_B", 2),
+    ]
+    assert summary["parallel_workers"] == 4
+    assert summary["best_candidate"] == "candidate_B"
+
+
+def test_candidate_seed_timeout_is_scored_without_stopping_other_jobs(
+    monkeypatch, tmp_path
+):
+    module = _load_script("evaluate_candidates")
+    for name in ("candidate_A", "candidate_B"):
+        candidate = tmp_path / name
+        candidate.mkdir()
+        (candidate / "code.py").write_text("RESULT = True\n", encoding="utf-8")
+    task_file = tmp_path / "task.py"
+    task_file.write_text("TASK = True\n", encoding="utf-8")
+    services = tmp_path / "services.yaml"
+    services.write_text("services: []\n", encoding="utf-8")
+
+    def timed_out(*_args, **_kwargs):
+        raise module.subprocess.TimeoutExpired(["runner"], 600)
+
+    monkeypatch.setattr(module, "_run_candidate_process", timed_out)
+    monkeypatch.setattr(
+        module.sys,
+        "argv",
+        [
+            "evaluate_candidates.py", "--iteration-dir", str(tmp_path),
+            "--task-file", str(task_file), "--instance-ids", "1", "2",
+            "--service-config", str(services), "--protocol", "aspire_evosearch_development",
+            "--expected-candidates", "2", "--parallel-workers", "2",
+            "--seed-timeout-seconds", "600",
+        ],
+    )
+
+    assert module.main() == 0
+    summary = json.loads((tmp_path / "iter_summary.json").read_text())
+    assert summary["seed_timeout_seconds"] == 600
+    assert all(item["trial_count"] == 2 for item in summary["candidates"])
+    assert all(
+        trial["terminal_status"] == "policy_timeout"
+        for item in summary["candidates"] for trial in item["trials"]
+    )
+
+
 def test_candidate_parser_uses_native_oracle_replay_output_directory(tmp_path):
     module = _load_script("evaluate_candidates")
     base = tmp_path / "candidate_A" / "eval" / "run"
     assert module.native_replay_output_dir(base) == (
         tmp_path / "candidate_A" / "eval" / "oracle" / "run"
     )
+
+
+def test_frozen_replay_merges_isolated_schema_v2_seed_results(tmp_path):
+    module = _load_script("run_frozen_program")
+    output = tmp_path / "attempt" / "run"
+    for seed in (1, 2):
+        run = output / "oracle" / f"seed_{seed:04d}"
+        run.mkdir(parents=True)
+        payload = {
+            "schema_version": 2,
+            "run_status": "complete",
+            "protocol": "aspire_evosearch_development",
+            "requested_instance_ids": [seed],
+            "tasks": {
+                "task": {
+                    "trials": [
+                        {
+                            "instance_id": seed,
+                            "task_completed": seed == 1,
+                            "execution_success": True,
+                            "reward": float(seed),
+                        }
+                    ]
+                }
+            },
+        }
+        (run / "benchmark_results.json").write_text(json.dumps(payload), encoding="utf-8")
+
+    module._merge_scene_seed_results(
+        output_dir=output,
+        instance_ids=[1, 2],
+        protocol="aspire_evosearch_development",
+    )
+    merged = json.loads(
+        (output.parent / "oracle" / output.name / "benchmark_results.json").read_text()
+    )
+    assert merged["requested_instance_ids"] == [1, 2]
+    assert [trial["instance_id"] for trial in merged["tasks"]["task"]["trials"]] == [1, 2]
+    assert [trial["trial"] for trial in merged["tasks"]["task"]["trials"]] == [1, 2]
+    assert merged["isolated_schema_v2_replays"] is True
 
 
 def test_candidate_summary_preserves_missing_results(tmp_path):
@@ -202,7 +333,7 @@ def test_candidate_resume_abandons_partial_attempt_and_appends_new_attempt(
         protocol="aspire_validation",
         evaluation_mode="diagnostic",
     )
-    first = candidate / "evaluation_attempts" / "attempt_001"
+    first = candidate / "evaluation_attempts" / "seed_0042" / "attempt_001"
     first.mkdir(parents=True)
     module._write_json(
         first / "attempt-manifest.json",
@@ -249,7 +380,7 @@ def test_candidate_resume_abandons_partial_attempt_and_appends_new_attempt(
         )
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    monkeypatch.setattr(module, "_run_candidate_process", lambda command, **kwargs: fake_run(command, **kwargs))
     monkeypatch.setattr(
         module.sys,
         "argv",
@@ -275,7 +406,7 @@ def test_candidate_resume_abandons_partial_attempt_and_appends_new_attempt(
     first_record = json.loads(
         (first / "attempt-manifest.json").read_text(encoding="utf-8")
     )
-    second = candidate / "evaluation_attempts" / "attempt_002"
+    second = candidate / "evaluation_attempts" / "seed_0042" / "attempt_002"
     second_record = json.loads(
         (second / "attempt-manifest.json").read_text(encoding="utf-8")
     )
@@ -284,9 +415,7 @@ def test_candidate_resume_abandons_partial_attempt_and_appends_new_attempt(
     )
     assert first_record["status"] == "abandoned"
     assert second_record["status"] == "complete"
-    assert result["attempt_manifest"] == str(
-        (second / "attempt-manifest.json").resolve()
-    )
+    assert result["input"]["evaluation_schema"] == 2
     assert result["trials"][0]["code_path"] == str(
         second / "oracle" / "run" / "trial_01_sandboxrc_0_reward_1.000_taskcompleted_1" / "code.py"
     )

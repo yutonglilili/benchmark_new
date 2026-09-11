@@ -345,7 +345,7 @@ def _roots(values: Iterable[str | Path] | None) -> tuple[Path, ...]:
 
 
 class SimulationQueue:
-    """Persistent FIFO queue with at most one leased/running job."""
+    """Persistent FIFO queue with worker-pool-isolated concurrent leases."""
 
     def __init__(
         self,
@@ -934,8 +934,14 @@ class SimulationQueue:
         rows = conn.execute(
             """SELECT job_id, attempt, payload FROM simulation_jobs
                WHERE status IN ('leased','running')
-                 AND lease_expires_at IS NOT NULL AND lease_expires_at<=?""",
-            (now,),
+                 AND lease_expires_at IS NOT NULL AND lease_expires_at<=?
+                 AND campaign_id=? AND queue_namespace=? AND worker_pool_id=?""",
+            (
+                now,
+                self.campaign_id,
+                self.queue_namespace,
+                self.worker_pool_id,
+            ),
         ).fetchall()
         for row in rows:
             payload = json.loads(row["payload"])
@@ -1018,16 +1024,16 @@ class SimulationQueue:
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             self._recover_expired_locked(conn, now)
-            if conn.execute(
-                """SELECT 1 FROM simulation_jobs
-                   WHERE status IN ('leased','running') LIMIT 1""",
-            ).fetchone():
-                return None
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
-                   WHERE campaign_id=? AND queue_namespace=? AND status='queued'
+                   WHERE campaign_id=? AND queue_namespace=? AND worker_pool_id=?
+                     AND status='queued'
                    ORDER BY created_at, job_id LIMIT 1""",
-                (self.campaign_id, self.queue_namespace),
+                (
+                    self.campaign_id,
+                    self.queue_namespace,
+                    self.worker_pool_id,
+                ),
             ).fetchone()
             if row is None:
                 return None

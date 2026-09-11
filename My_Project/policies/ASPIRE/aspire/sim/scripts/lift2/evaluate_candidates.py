@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -316,6 +317,223 @@ def _run_candidate_process(
     return subprocess.CompletedProcess(command, returncode)
 
 
+def _terminal_trial(
+    instance_id: int, *, status: str, error: str, artifact_dir: Path | None
+) -> dict[str, Any]:
+    return {
+        "trial": 1,
+        "instance_id": instance_id,
+        "task_completed": False,
+        "reward": 0.0,
+        "execution_success": False,
+        "sandbox_rc": None,
+        "artifact_dir": None if artifact_dir is None else str(artifact_dir.resolve()),
+        "terminal_status": status,
+        "terminal_error": error,
+    }
+
+
+def _evaluate_one_seed(
+    candidate: str,
+    code_path: Path,
+    instance_id: int,
+    *,
+    args: argparse.Namespace,
+    passthrough: list[str],
+    iteration_dir: Path,
+    task_file: Path,
+    service_config: Path,
+    runner: Path,
+) -> dict[str, Any]:
+    """Evaluate one isolated ``(candidate, seed)`` job without aborting a wave.
+
+    Policy timeouts and non-zero policy executions are scored terminal trials,
+    not evaluator failures.  Only this job's process group is killed.
+    """
+    candidate_dir = code_path.parent
+    seed_root = candidate_dir / "evaluation_attempts" / f"seed_{instance_id:04d}"
+    seed_root.mkdir(parents=True, exist_ok=True)
+    input_record = _input_record(
+        candidate=candidate, code_path=code_path, task_file=task_file,
+        service_config=service_config,
+        seed_file=None if args.seed_file is None else args.seed_file.expanduser().resolve(),
+        instance_ids=[instance_id], protocol=args.protocol,
+        evaluation_mode=args.evaluation_mode,
+    )
+    for prior in sorted(seed_root.glob("attempt_*/attempt-manifest.json"), reverse=True):
+        record = json.loads(prior.read_text(encoding="utf-8"))
+        trial_path = prior.with_name("trial-result.json")
+        if (
+            args.resume and record.get("input") == input_record
+            and record.get("status") in {"complete", "policy_timeout", "policy_execution_error"}
+            and trial_path.is_file()
+        ):
+            return json.loads(trial_path.read_text(encoding="utf-8"))
+        if args.resume and record.get("input") == input_record and record.get("status") == "running":
+            record.update(
+                status="abandoned",
+                error="interrupted seed job has no terminal trial record",
+                abandoned_at=_now(),
+            )
+            _write_json(prior, record)
+
+    attempt = seed_root / f"attempt_{len(list(seed_root.glob('attempt_*'))) + 1:03d}"
+    attempt.mkdir()
+    base_output_root = attempt / "run"
+    output_root = native_replay_output_dir(base_output_root)
+    log_path = attempt / "runner.log"
+    attempt_manifest = attempt / "attempt-manifest.json"
+    command = [
+        sys.executable,
+        str(runner),
+        "--task-file", str(task_file),
+        "--replay-code", str(code_path),
+        "--instance-ids", str(instance_id),
+        "--output-dir", str(base_output_root),
+        "--service-config", str(service_config),
+        *(
+            []
+            if args.seed_file is None
+            else ["--seed-file", str(args.seed_file.expanduser().resolve())]
+        ),
+        "--protocol", args.protocol,
+        "--evaluation-mode", args.evaluation_mode,
+        "--seed-timeout-seconds", str(args.seed_timeout_seconds),
+        "--headless",
+        *passthrough,
+    ]
+    attempt_record = {
+        "schema_version": 2,
+        "status": "running",
+        "input": input_record,
+        "command": command,
+        "evaluation_output_dir": str(output_root.resolve()),
+        "started_at": _now(),
+    }
+    _write_json(attempt_manifest, attempt_record)
+    with log_path.open("w", encoding="utf-8") as log:
+        try:
+            completed = _run_candidate_process(
+                command,
+                cwd=iteration_dir,
+                log=log,
+                timeout_seconds=args.seed_timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as error:
+            message = (
+                f"native replay timed out after {args.seed_timeout_seconds}s for "
+                f"{candidate} instance {instance_id}"
+            )
+            log.write(f"\n{message}\n")
+            attempt_record.update(
+                status="policy_timeout",
+                command_returncode=None,
+                error=message,
+                finished_at=_now(),
+            )
+            _write_json(attempt_manifest, attempt_record)
+            _write_json(
+                attempt / "terminal_status.json",
+                {
+                    "schema_version": 1,
+                    "status": "timeout",
+                    "error": message,
+                    "recorded_at": _now(),
+                },
+            )
+            trial = _terminal_trial(
+                instance_id, status="policy_timeout", error=message,
+                artifact_dir=output_root,
+            )
+            trial.update({
+                "attempt_manifest": str(attempt_manifest.resolve()),
+                "runner_log": str(log_path.resolve()),
+                "evaluation_output_dir": str(output_root.resolve()),
+            })
+            _write_json(attempt / "trial-result.json", trial)
+            return trial
+    try:
+        result = _candidate_summary(
+            candidate,
+            code_path,
+            [instance_id],
+            output_root,
+            completed.returncode,
+            log_path,
+            protocol=args.protocol,
+        )
+        trial = result["trials"][0]
+        if completed.returncode != 0 or trial.get("missing_result"):
+            raise RuntimeError(
+                f"native replay returned {completed.returncode} with no complete "
+                f"trial result"
+            )
+        attempt_record.update(
+            status="complete",
+            command_returncode=completed.returncode,
+            finished_at=_now(),
+        )
+    except Exception as error:
+        attempt_record.update(
+            status="policy_execution_error",
+            command_returncode=getattr(completed, "returncode", None),
+            error=str(error),
+            finished_at=_now(),
+        )
+        trial = _terminal_trial(
+            instance_id, status="policy_execution_error", error=str(error),
+            artifact_dir=output_root,
+        )
+        _write_json(attempt / "terminal_status.json", {
+            "schema_version": 1, "status": "policy_execution_error",
+            "error": str(error), "recorded_at": _now(),
+        })
+    trial.update({
+        "attempt_manifest": str(attempt_manifest.resolve()),
+        "runner_log": str(log_path.resolve()),
+        "evaluation_output_dir": str(output_root.resolve()),
+    })
+    _write_json(attempt_manifest, attempt_record)
+    _write_json(attempt / "trial-result.json", trial)
+    return trial
+
+
+def _assemble_candidate_result(
+    candidate: str, code_path: Path, trials: list[dict[str, Any]], *, args: argparse.Namespace,
+    task_file: Path, service_config: Path,
+) -> dict[str, Any]:
+    ordered = []
+    for ordinal, instance_id in enumerate(args.instance_ids, start=1):
+        trial = next(item for item in trials if item["instance_id"] == instance_id).copy()
+        trial["trial"] = ordinal
+        ordered.append(trial)
+    errors = sum(not bool(item["execution_success"]) for item in ordered)
+    return {
+        "schema_version": 2,
+        "candidate": candidate,
+        "code_path": str(code_path.resolve()),
+        "code_sha256": _sha256(code_path),
+        "command_returncode": 0 if errors == 0 else 1,
+        "trial_count": len(ordered),
+        "success_count": sum(bool(item["task_completed"]) for item in ordered),
+        "success_rate": sum(bool(item["task_completed"]) for item in ordered) / len(ordered),
+        "average_reward": sum(float(item["reward"]) for item in ordered) / len(ordered),
+        "execution_error_count": errors,
+        "trials": ordered,
+        "input": {
+            **_input_record(
+                candidate=candidate, code_path=code_path, task_file=task_file,
+                service_config=service_config,
+                seed_file=None if args.seed_file is None else args.seed_file.expanduser().resolve(),
+                instance_ids=list(args.instance_ids), protocol=args.protocol,
+                evaluation_mode=args.evaluation_mode,
+            ),
+            "evaluation_schema": 2,
+            "seed_timeout_seconds": args.seed_timeout_seconds,
+        },
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iteration-dir", type=Path, required=True)
@@ -331,11 +549,23 @@ def main() -> int:
     )
     parser.add_argument("--expected-candidates", type=int, default=8)
     parser.add_argument(
-        "--timeout-seconds",
+        "--parallel-workers",
         type=int,
-        default=None,
-        help="Hard timeout for each native candidate replay subprocess.",
+        default=1,
+        help=(
+            "Number of independent single-env Isaac (candidate, seed) jobs to "
+            "run concurrently on the visible GPU."
+        ),
     )
+    parser.add_argument(
+        "--seed-timeout-seconds",
+        type=int,
+        default=600,
+        help="Hard timeout for one isolated native (candidate, seed) replay.",
+    )
+    # Kept parseable for frozen older manifests. It no longer controls the
+    # candidate evaluation unit; ``--seed-timeout-seconds`` does.
+    parser.add_argument("--timeout-seconds", type=int, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--headless", action="store_true", default=True)
     args, passthrough = parser.parse_known_args()
@@ -350,6 +580,10 @@ def main() -> int:
             raise FileNotFoundError(path)
     if len(args.instance_ids) != len(set(args.instance_ids)):
         parser.error("--instance-ids must not contain duplicates")
+    if args.parallel_workers < 1:
+        parser.error("--parallel-workers must be >= 1")
+    if args.seed_timeout_seconds < 1:
+        parser.error("--seed-timeout-seconds must be >= 1")
 
     candidates = discover_candidates(iteration_dir)
     if len(candidates) != args.expected_candidates:
@@ -362,186 +596,58 @@ def main() -> int:
         raise FileExistsError(summary_path)
 
     runner = Path(__file__).with_name("run_frozen_program.py")
-    results: list[dict[str, Any]] = []
-    for candidate, code_path in candidates.items():
-        candidate_dir = code_path.parent
-        result_path = candidate_dir / "candidate_result.json"
-        expected_input = _input_record(
-            candidate=candidate,
-            code_path=code_path,
-            task_file=task_file,
-            service_config=service_config,
-            seed_file=(
-                None
-                if args.seed_file is None
-                else args.seed_file.expanduser().resolve()
-            ),
-            instance_ids=list(args.instance_ids),
-            protocol=args.protocol,
-            evaluation_mode=args.evaluation_mode,
-        )
-        if args.resume and result_path.is_file():
-            prior_result = json.loads(result_path.read_text(encoding="utf-8"))
-            if not _result_matches_inputs(prior_result, expected_input):
-                raise RuntimeError(
-                    f"stale or modified candidate result for {candidate}; "
-                    "refusing to mix evaluation inputs"
-                )
-            attempt_manifest = Path(str(prior_result.get("attempt_manifest") or ""))
-            if not attempt_manifest.is_file():
-                raise RuntimeError(f"missing attempt manifest for {candidate}")
-            attempt_record = json.loads(attempt_manifest.read_text(encoding="utf-8"))
-            if (
-                attempt_record.get("status") != "complete"
-                or attempt_record.get("input") != expected_input
-                or attempt_record.get("result_sha256") != _sha256(result_path)
-            ):
-                raise RuntimeError(f"invalid completed attempt provenance for {candidate}")
-            results.append(prior_result)
-            continue
-        attempts_dir = candidate_dir / "evaluation_attempts"
-        attempts_dir.mkdir(exist_ok=True)
-        recovered_result = None
-        if args.resume:
-            for prior_manifest in sorted(
-                attempts_dir.glob("attempt_*/attempt-manifest.json")
-            ):
-                prior_record = json.loads(prior_manifest.read_text(encoding="utf-8"))
-                if prior_record.get("status") != "running":
-                    continue
-                recovered = _recover_attempt(
-                    prior_manifest,
-                    expected=expected_input,
-                    code_path=code_path,
-                )
-                if recovered is None:
-                    continue
-                if recovered_result is not None:
-                    raise RuntimeError(
-                        f"multiple recoverable attempts found for {candidate}"
-                    )
-                recovered_result = (prior_manifest, recovered)
-        if recovered_result is not None:
-            prior_manifest, recovered = recovered_result
-            result = recovered["result"]
-            _write_json(result_path, result)
-            recovered["record"]["result_sha256"] = _sha256(result_path)
-            _write_json(prior_manifest, recovered["record"])
-            results.append(result)
-            continue
-        attempt_number = len(list(attempts_dir.glob("attempt_*"))) + 1
-        output_container = attempts_dir / f"attempt_{attempt_number:03d}"
-        base_output_root = output_container / "run"
-        output_root = native_replay_output_dir(base_output_root)
-        output_container.mkdir()
-        log_path = output_container / "runner.log"
-        attempt_manifest = output_container / "attempt-manifest.json"
-        command = [
-            sys.executable,
-            str(runner),
-            "--task-file",
-            str(task_file),
-            "--replay-code",
-            str(code_path),
-            "--instance-ids",
-            *(str(item) for item in args.instance_ids),
-            "--output-dir",
-            str(base_output_root),
-            "--service-config",
-            str(service_config),
-            *( [] if args.seed_file is None else ["--seed-file", str(args.seed_file.expanduser().resolve())] ),
-            "--protocol",
-            args.protocol,
-            "--evaluation-mode",
-            args.evaluation_mode,
-            "--headless",
-            *passthrough,
+    # Submit seed-major so the first wave gives every candidate evidence on
+    # seeds 1..N before later seeds begin. The executor dynamically balances
+    # individual jobs; no worker is permanently tied to a slow candidate.
+    jobs = [
+        (candidate, code_path, instance_id)
+        for instance_id in args.instance_ids
+        for candidate, code_path in candidates.items()
+    ]
+    worker_count = min(args.parallel_workers, len(jobs))
+    trials_by_candidate: dict[str, list[dict[str, Any]]] = {
+        candidate: [] for candidate in candidates
+    }
+    with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as executor:
+        futures = [
+            executor.submit(
+                _evaluate_one_seed, candidate, code_path, instance_id,
+                args=args, passthrough=passthrough, iteration_dir=iteration_dir,
+                task_file=task_file, service_config=service_config, runner=runner,
+            )
+            for candidate, code_path, instance_id in jobs
         ]
-        attempt_record = {
-            "schema_version": 1,
-            "status": "running",
-            "input": expected_input,
-            "command": command,
-            "evaluation_output_dir": str(output_root.resolve()),
-            "started_at": _now(),
-        }
-        _write_json(attempt_manifest, attempt_record)
-        with log_path.open("w", encoding="utf-8") as log:
+        for (candidate, _code_path, instance_id), future in zip(jobs, futures):
             try:
-                completed = _run_candidate_process(
-                    command,
-                    cwd=iteration_dir,
-                    log=log,
-                    timeout_seconds=args.timeout_seconds,
-                )
-            except subprocess.TimeoutExpired as error:
-                message = (
-                    f"native replay timed out after {args.timeout_seconds}s for "
-                    f"{candidate}"
-                )
-                log.write(f"\n{message}\n")
-                attempt_record.update(
-                    status="infrastructure_failed",
-                    command_returncode=None,
-                    error=message,
-                    finished_at=_now(),
-                )
-                _write_json(attempt_manifest, attempt_record)
-                _write_json(
-                    output_container / "terminal_status.json",
-                    {
-                        "schema_version": 1,
-                        "status": "timeout",
-                        "error": message,
-                        "recorded_at": _now(),
-                    },
-                )
-                raise RuntimeError(message) from error
-        try:
-            result = _candidate_summary(
-                candidate,
-                code_path,
-                list(args.instance_ids),
-                output_root,
-                completed.returncode,
-                log_path,
-                protocol=args.protocol,
-            )
-            if completed.returncode != 0 or any(
-                trial.get("missing_result") for trial in result["trials"]
-            ):
-                raise RuntimeError(
-                    f"native replay did not complete all instances for {candidate} "
-                    f"(returncode={completed.returncode})"
-                )
-            result["input"] = expected_input
-            result["attempt_manifest"] = str(attempt_manifest.resolve())
-            _write_json(result_path, result)
-            attempt_record.update(
-                status="complete",
-                command_returncode=completed.returncode,
-                result_sha256=_sha256(result_path),
-                finished_at=_now(),
-            )
-            _write_json(attempt_manifest, attempt_record)
-        except Exception as error:
-            attempt_record.update(
-                status="infrastructure_failed",
-                command_returncode=completed.returncode,
-                error=str(error),
-                finished_at=_now(),
-            )
-            _write_json(attempt_manifest, attempt_record)
-            raise
+                trials_by_candidate[candidate].append(future.result())
+            except Exception as error:
+                # A harness exception is still isolated to this seed. Preserve
+                # it as raw terminal evidence and allow all other jobs to run.
+                trials_by_candidate[candidate].append(_terminal_trial(
+                    instance_id, status="evaluator_job_error", error=str(error),
+                    artifact_dir=None,
+                ))
+
+    results = []
+    for candidate, code_path in candidates.items():
+        result = _assemble_candidate_result(
+            candidate, code_path, trials_by_candidate[candidate], args=args,
+            task_file=task_file, service_config=service_config,
+        )
+        _write_json(code_path.parent / "candidate_result.json", result)
         results.append(result)
 
     ranked = rank_candidates(results)
     summary = {
-        "schema_version": 1,
+        "schema_version": 2,
         "protocol": args.protocol,
         "task_file": str(task_file),
         "instance_ids": list(args.instance_ids),
         "candidate_count": len(ranked),
+        "parallel_workers": worker_count,
+        "seed_timeout_seconds": args.seed_timeout_seconds,
+        "scheduling_unit": "candidate_seed",
+        "scheduling_order": "seed_major_fifo",
         "ranking_rule": [
             "success_rate_desc",
             "average_reward_desc",

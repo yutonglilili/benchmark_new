@@ -19,7 +19,14 @@ from robolab.benchmark.sim_queue import (
 )
 
 
-def _job(tmp_path: Path, name: str, *, payload=None, job_key=None) -> SimulationJob:
+def _job(
+    tmp_path: Path,
+    name: str,
+    *,
+    payload=None,
+    job_key=None,
+    worker_pool_id=None,
+) -> SimulationJob:
     inputs = tmp_path / "inputs"
     output = tmp_path / "outputs" / name
     inputs.mkdir(exist_ok=True)
@@ -38,10 +45,11 @@ def _job(tmp_path: Path, name: str, *, payload=None, job_key=None) -> Simulation
         output_dir=output,
         payload=payload or {},
         job_key=job_key,
+        worker_pool_id=worker_pool_id,
     )
 
 
-def test_enqueue_is_idempotent_and_fifo_single_active(tmp_path: Path):
+def test_enqueue_is_idempotent_and_fifo_with_concurrent_leases(tmp_path: Path):
     queue = SimulationQueue(tmp_path / "queue.db", allowed_roots=[tmp_path])
     first = queue.enqueue(_job(tmp_path, "first", job_key="same"))
     again = queue.enqueue(_job(tmp_path, "first", job_key="same" ,))
@@ -50,14 +58,14 @@ def test_enqueue_is_idempotent_and_fifo_single_active(tmp_path: Path):
 
     leased = queue.lease_next("worker")
     assert leased is not None and leased.job.task_id == "first"
-    assert queue.lease_next("worker-2") is None
-    queue.start_running(leased.job.job_id, "worker", leased.lease_token)
-    queue.complete_failed(leased.job.job_id, "worker", leased.lease_token, "test failure")
     next_job = queue.lease_next("worker-2")
     assert next_job is not None and next_job.job.task_id == "second"
+    queue.start_running(leased.job.job_id, "worker", leased.lease_token)
+    queue.complete_failed(leased.job.job_id, "worker", leased.lease_token, "test failure")
+    queue.complete_failed(next_job.job.job_id, "worker-2", next_job.lease_token, "test failure")
 
 
-def test_campaign_namespaces_isolate_claims_but_share_global_gpu_slot(tmp_path: Path):
+def test_campaign_namespaces_isolate_concurrent_claims(tmp_path: Path):
     queue_a = SimulationQueue(
         tmp_path / "queue.db", allowed_roots=[tmp_path],
         campaign_id="campaign-a", queue_namespace="shared",
@@ -70,10 +78,38 @@ def test_campaign_namespaces_isolate_claims_but_share_global_gpu_slot(tmp_path: 
     second = queue_b.enqueue(_job(tmp_path, "namespace-b", job_key="same-key"))
     leased_a = queue_a.lease_next("worker-a")
     assert leased_a is not None and leased_a.job.job_id == first.job_id
-    assert queue_b.lease_next("worker-b") is None
-    queue_a.complete_failed(leased_a.job.job_id, "worker-a", leased_a.lease_token, "done")
     leased_b = queue_b.lease_next("worker-b")
     assert leased_b is not None and leased_b.job.job_id == second.job_id
+
+
+def test_worker_pools_only_lease_their_own_jobs_and_allow_parallelism(tmp_path: Path):
+    queue_a = SimulationQueue(
+        tmp_path / "queue.db",
+        allowed_roots=[tmp_path],
+        campaign_id="campaign",
+        queue_namespace="shared",
+        worker_pool_id="pool-a",
+    )
+    queue_b = SimulationQueue(
+        tmp_path / "queue.db",
+        allowed_roots=[tmp_path],
+        campaign_id="campaign",
+        queue_namespace="shared",
+        worker_pool_id="pool-b",
+    )
+    first_a = queue_a.enqueue(_job(tmp_path, "a-one", worker_pool_id="pool-a"))
+    second_a = queue_a.enqueue(_job(tmp_path, "a-two", worker_pool_id="pool-a"))
+    only_b = queue_b.enqueue(_job(tmp_path, "b-one", worker_pool_id="pool-b"))
+
+    leased_a1 = queue_a.lease_next("worker-a-1")
+    leased_a2 = queue_a.lease_next("worker-a-2")
+    leased_b = queue_b.lease_next("worker-b-1")
+
+    assert leased_a1 is not None and leased_a1.job.job_id == first_a.job_id
+    assert leased_a2 is not None and leased_a2.job.job_id == second_a.job_id
+    assert leased_b is not None and leased_b.job.job_id == only_b.job_id
+    assert queue_a.lease_next("worker-a-3") is None
+    assert queue_b.lease_next("worker-b-2") is None
 
 
 def test_job_timing_metrics_are_persisted(tmp_path: Path):

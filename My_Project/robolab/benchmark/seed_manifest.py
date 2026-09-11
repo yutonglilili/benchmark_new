@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,43 @@ def load_seed_result(path: str | Path, seed_id: int) -> dict[str, Any]:
         if int(result.get("seed_id", -1)) == int(seed_id):
             return result
     raise KeyError(f"seed_id={seed_id} is not present in {path}")
+
+
+def resolve_seed_scene(path: str | Path, seed_id: int) -> Path | None:
+    """Resolve and verify a v2 seed's frozen scene USD.
+
+    Schema-v1 manifests store object poses that are applied after reset.  The
+    single-skill schema-v2 manifests instead point at a complete USD per seed
+    so articulated state, lighting, and navigation start pose are replayed as
+    one immutable scene.  Returning ``None`` keeps the legacy path unchanged.
+    """
+
+    manifest_path = Path(path).expanduser().resolve()
+    payload = load_seed_manifest(manifest_path)
+    result = load_seed_result(manifest_path, seed_id)
+    declared = result.get("scene_usd")
+    if payload.get("schema_version") != 2 or not isinstance(declared, str):
+        return None
+
+    scene = Path(declared).expanduser()
+    if not scene.is_absolute():
+        # Generated paths are project-root relative.  Find the nearest parent
+        # that resolves the declared path instead of relying on process cwd.
+        candidates = [parent / scene for parent in manifest_path.parents]
+        scene = next((candidate for candidate in candidates if candidate.is_file()), candidates[-1])
+    scene = scene.resolve()
+    if not scene.is_file():
+        raise FileNotFoundError(f"seed {seed_id} scene USD does not exist: {scene}")
+
+    expected_sha256 = result.get("scene_sha256")
+    if not isinstance(expected_sha256, str) or len(expected_sha256) != 64:
+        raise ValueError(f"seed {seed_id} has no valid scene_sha256 in {manifest_path}")
+    digest = hashlib.sha256(scene.read_bytes()).hexdigest()
+    if digest != expected_sha256:
+        raise ValueError(
+            f"seed {seed_id} scene SHA-256 mismatch: {digest} != {expected_sha256}"
+        )
+    return scene
 
 
 def validate_seed_for_task(path: str | Path, seed_id: int, *, task_scene: str | Path) -> dict[str, Any]:
