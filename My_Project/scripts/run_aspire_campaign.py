@@ -2790,13 +2790,46 @@ def _evaluate_evo_iteration(
         # This is only a controller liveness guard. Individual policy trials
         # have their own isolated deadline inside evaluate_candidates.py.
         timeout = _seed_timeout_seconds(manifest) * max(1, total_trials)
+        evaluation_journal = iteration_dir / "evaluation-attempt.json"
+        if retry_eula_terminal and evaluation_journal.is_file():
+            # A previous EULA-repair resume on older queue code could fail
+            # before launch because it reused the iteration directory as the
+            # queue output identity.  It is a configuration failure, not a
+            # consumed native retry.  Preserve it in the append-only journal
+            # but exclude it from the retry budget so the repaired executor
+            # can submit the corrected command once.
+            try:
+                journal_payload = json.loads(
+                    evaluation_journal.read_text(encoding="utf-8")
+                )
+                changed = False
+                for attempt in journal_payload.get("attempts", []):
+                    if (
+                        isinstance(attempt, dict)
+                        and attempt.get("status") == "infrastructure_failed"
+                        and "job_id/job_key already exists"
+                        in str(attempt.get("error") or "")
+                    ):
+                        attempt.update({
+                            "status": "invalidated",
+                            "invalidated_at": now(),
+                            "recovery": (
+                                "superseded by command-specific queue output "
+                                "identity during EULA repair"
+                            ),
+                        })
+                        changed = True
+                if changed:
+                    write_json(evaluation_journal, journal_payload)
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                pass
         run_native_with_retries(
             command,
             iteration_dir/"evaluation.log",
             env,
             timeout_seconds=timeout,
             retries=int(manifest.execution.get("retries", 0)),
-            journal=iteration_dir/"evaluation-attempt.json",
+            journal=evaluation_journal,
             simulation=True,
         )
     payload = json.loads(summary.read_text(encoding="utf-8"))
