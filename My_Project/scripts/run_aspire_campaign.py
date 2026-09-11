@@ -949,6 +949,7 @@ def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
     model, and service digests remain frozen.
     """
     contract = copy.deepcopy(report)
+    contract.pop("resume_source_change", None)
     backend = contract.get("agent_backend")
     if isinstance(backend, dict):
         model_probe = backend.get("model_probe")
@@ -969,6 +970,19 @@ def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
         source_hashes.pop("campaign_controller", None)
         source_hashes.pop("campaign_preparer", None)
     return contract
+
+
+def _preflight_without_source_hashes(report: dict[str, Any]) -> dict[str, Any]:
+    """Project a preflight report for explicitly audited repair resumes."""
+    contract = _preflight_resume_contract(report)
+    contract.pop("source_sha256", None)
+    return contract
+
+
+def _accept_resume_source_drift() -> bool:
+    return os.environ.get("ASPIRE_RESUME_ACCEPT_SOURCE_DRIFT", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
 
 def build_preflight_report(
     args: argparse.Namespace, manifest: CampaignManifest
@@ -5294,7 +5308,27 @@ def main()->int:
     if preflight_path.is_file():
         previous_preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
         if _preflight_resume_contract(previous_preflight) != _preflight_resume_contract(preflight):
-            raise SystemExit("resume preflight contract differs from preflight-report.json")
+            source_only_change = (
+                _preflight_without_source_hashes(previous_preflight)
+                == _preflight_without_source_hashes(preflight)
+            )
+            if not (_accept_resume_source_drift() and source_only_change):
+                raise SystemExit("resume preflight contract differs from preflight-report.json")
+            history = root / "preflight-history"
+            history.mkdir(parents=True, exist_ok=True)
+            history_path = history / (
+                "preflight-before-source-repair-"
+                + datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+                + ".json"
+            )
+            write_json(history_path, previous_preflight)
+            preflight["resume_source_change"] = {
+                "accepted_at": now(),
+                "previous_report": str(history_path.relative_to(root)),
+                "previous_report_sha256": digest(history_path),
+                "previous_source_sha256": previous_preflight.get("source_sha256", {}),
+                "current_source_sha256": preflight.get("source_sha256", {}),
+            }
         # Keep the report truthful when a resume intentionally uses a new
         # authenticated ChatGPT account or refreshed Codex cache.  The
         # immutable contract was checked above; only runtime auth metadata is

@@ -242,6 +242,32 @@ def test_resume_contract_ignores_only_controller_source_digest():
     assert controller._preflight_resume_contract(first) != controller._preflight_resume_contract(evaluator_changed)
 
 
+def test_explicit_repair_projection_allows_only_source_hash_changes():
+    first = {
+        "protocol": {"model": "deepseek-v4-flash"},
+        "task_contracts": [{"task_id": "task", "task_file_sha256": "task"}],
+        "source_sha256": {"frozen_replay": "before"},
+    }
+    repaired = {
+        **first,
+        "source_sha256": {"frozen_replay": "after"},
+        "resume_source_change": {"accepted_at": "later"},
+    }
+    changed_task = {
+        **repaired,
+        "task_contracts": [{"task_id": "task", "task_file_sha256": "changed"}],
+    }
+
+    assert (
+        controller._preflight_without_source_hashes(first)
+        == controller._preflight_without_source_hashes(repaired)
+    )
+    assert (
+        controller._preflight_without_source_hashes(first)
+        != controller._preflight_without_source_hashes(changed_task)
+    )
+
+
 def test_mark_controller_resumed_preserves_prior_terminal_status():
     state = {
         "status": "blocked",
