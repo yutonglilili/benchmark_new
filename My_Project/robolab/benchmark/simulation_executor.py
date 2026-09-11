@@ -206,16 +206,28 @@ class QueuedSimulationExecutor:
             code_path = candidates[0]
         else:
             raise ValueError("simulation command has neither replay code nor candidate directory")
-        output_value = _option(command, "--output-dir")
-        output_dir = (
-            _absolute_lexical(output_value)
-            if output_value is not None
-            else _absolute_lexical(log_path).parent
-        )
         inputs = {
             str(path): file_sha256(path)
             for path in _input_files(command)
         }
+        command_key = _command_identity(command, inputs)
+        output_value = _option(command, "--output-dir")
+        if output_value is not None:
+            output_dir = _absolute_lexical(output_value)
+        elif iteration is not None:
+            # ``evaluate_candidates.py`` writes its real artifacts below the
+            # iteration directory and has no output-dir flag.  The queue only
+            # needs a durable ownership key, not that artifact directory
+            # itself.  Using the whole iteration as that key made a corrected
+            # resume conflict with a prior evaluator command (for example an
+            # EULA-blocked replay) solely because the command changed.
+            output_dir = (
+                _absolute_lexical(iteration)
+                / ".simulation-queue"
+                / command_key
+            )
+        else:
+            output_dir = _absolute_lexical(log_path).parent
         instance_values: list[int] = []
         if "--instance-ids" in command:
             index = command.index("--instance-ids") + 1
@@ -242,7 +254,7 @@ class QueuedSimulationExecutor:
                 else None
             ),
             tool_schema=tool_schema,
-            job_key=_command_identity(command, inputs),
+            job_key=command_key,
             timeout_seconds=float(timeout_seconds),
             payload={
                 "argv": list(command),

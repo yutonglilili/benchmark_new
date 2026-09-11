@@ -6,6 +6,7 @@ import math
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -82,6 +83,42 @@ def test_controller_queue_worker_round_trip(tmp_path: Path):
     assert record.input_hashes["tool_schema"]
     assert record.artifact_hashes["benchmark_results.json"]
     assert (output / "result.json").is_file()
+
+
+def test_iteration_evaluator_uses_command_specific_queue_output_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    task = tmp_path / "task.py"
+    task.write_text("TASK = True\n", encoding="utf-8")
+    iteration = tmp_path / "iteration"
+    candidate = iteration / "candidate_A"
+    candidate.mkdir(parents=True)
+    (candidate / "code.py").write_text("RESULT = True\n", encoding="utf-8")
+    (candidate / "candidate-manifest.json").write_text("{}", encoding="utf-8")
+    executor = QueuedSimulationExecutor(
+        tmp_path / "queue.db",
+        campaign_root=tmp_path,
+        project_root=ROOT,
+        poll_interval_seconds=0.01,
+        lease_seconds=2,
+    )
+    captured = []
+    monkeypatch.setattr(
+        executor.queue,
+        "enqueue",
+        lambda job: (captured.append(job) or SimpleNamespace(status="succeeded")),
+    )
+    command = [
+        sys.executable,
+        str(ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2/evaluate_candidates.py"),
+        "--iteration-dir", str(iteration),
+        "--task-file", str(task),
+        "--instance-ids", "1",
+    ]
+    executor.execute(command, tmp_path / "logs/evaluation.log", timeout_seconds=5, max_attempts=1)
+    assert len(captured) == 1
+    assert captured[0].output_dir.parent.name == ".simulation-queue"
+    assert captured[0].output_dir.parent.parent == iteration
 
 
 def _executor_for_health(tmp_path: Path, **kwargs) -> QueuedSimulationExecutor:
