@@ -398,6 +398,7 @@ def recover_finished_agent_invocations(
     max_output_tokens: int | None = None,
     *,
     role_budgets: dict[str, int] | None = None,
+    allow_generation_recovery: bool = False,
 ) -> list[str]:
     """Finalize a schema-v3 invocation if GPT's atomic response survived a crash."""
     issues=[]
@@ -421,14 +422,19 @@ def recover_finished_agent_invocations(
         terminal_reason = str(
             ((invocation.get("agent_result") or {}).get("terminal_reason")) or ""
         )
+        recoverable_generation_reasons = {
+            "budget_exceeded", "timeout", "tool_round_limit", "api_error",
+            "incomplete_response", "",
+        }
         if (
             status in {"failed", "budget_exceeded"}
-            and terminal_reason == "incomplete_response"
+            and terminal_reason in recoverable_generation_reasons
             and role == "evosearch-generation"
+            and (terminal_reason == "incomplete_response" or allow_generation_recovery)
         ):
             invocation.update({
                 "status": "recoverable_interruption",
-                "recovery": "resume same EvoSearch generation session after Responses partial output",
+                "recovery": "validate generated population and resume the EvoSearch generation session if incomplete",
                 "recovery_pending": True,
             })
             write_json(path, invocation)
@@ -2341,6 +2347,31 @@ def _supersede_agent_generation_failures(log: Path, role: str, current_turn: int
         payload["recovery"] = "same Actor session continued generation"
         write_json(path, payload)
 
+
+def _accept_agent_generation_artifacts(log: Path, role: str, current_turn: int) -> None:
+    """Close a recoverable Agent stop after its full population validates."""
+    path = (
+        log.parent / "agent-invocations" / role
+        / f"turn_{current_turn:03d}" / "invocation.json"
+    )
+    if not path.is_file():
+        return
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return
+    if payload.get("status") not in {
+        "failed", "budget_exceeded", "recoverable_interruption"
+    }:
+        return
+    payload.update({
+        "status": "recovered_from_artifacts",
+        "recovery_pending": False,
+        "recovered_at": now(),
+        "recovery": "complete EvoSearch candidate population passed controller validation",
+    })
+    write_json(path, payload)
+
 def _sync_evosearch_evidence(
     td: Path, workspace: Path, *, include_media: bool = False
 ) -> None:
@@ -2859,6 +2890,16 @@ def run_evosearch_development(
                 fix_policy=fix_policy,
                 allowed_tool_names=allowed_tool_names,
             )
+            current_generation_turn = int(
+                entry.get("agent_sessions", {}).get(
+                    "evosearch-generation", {}
+                ).get("turns", 0)
+            )
+            _accept_agent_generation_artifacts(
+                development / "evosearch-actor.log",
+                "evosearch-generation",
+                current_generation_turn,
+            )
             if iteration_dir.exists():
                 shutil.rmtree(iteration_dir)
             shutil.copytree(staging, iteration_dir)
@@ -2869,6 +2910,13 @@ def run_evosearch_development(
             expected_count=manifest.experiment["candidates"],
             fix_policy=fix_policy,
             allowed_tool_names=allowed_tool_names,
+        )
+        _accept_agent_generation_artifacts(
+            development / "evosearch-actor.log",
+            "evosearch-generation",
+            int(entry.get("agent_sessions", {}).get(
+                "evosearch-generation", {}
+            ).get("turns", 0)),
         )
         summary = _evaluate_evo_iteration(args, manifest, task, iteration_dir, env)
         iteration_manifest=iteration_dir/"iteration-manifest.json"
@@ -5367,6 +5415,9 @@ def main()->int:
             entry,
             int(manifest.protocol.get("max_tokens", 20480)),
             role_budgets=agent_budgets(manifest),
+            allow_generation_recovery=bool(
+                getattr(manifest, "experiment", {}).get("smoke_run", False)
+            ),
         )
         write_json(state_path,state)
         if recovery_issues:

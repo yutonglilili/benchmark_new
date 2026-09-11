@@ -707,6 +707,44 @@ def test_resume_recovers_incomplete_evosearch_generation_for_continuation(tmp_pa
     assert controller.agent_invocation_gate(tmp_path, 65536) == []
 
 
+def test_smoke_resume_recovers_generation_budget_stop_until_artifacts_validate(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/evosearch-generation/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps({
+            "schema_version": 3,
+            "role": "evosearch-generation",
+            "turn": 1,
+            "status": "failed",
+            "agent_result": {
+                "is_error": True,
+                "terminal_reason": "budget_exceeded",
+                "usage": {"output_tokens": 65536},
+            },
+        }),
+        encoding="utf-8",
+    )
+    entry = {"agent_sessions": {"evosearch-generation": {
+        "started_once": True, "turns": 1, "status": "failed",
+    }}}
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 65536, allow_generation_recovery=True
+    ) == []
+    assert json.loads(invocation.read_text())["status"] == "recoverable_interruption"
+    assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+    log = tmp_path / "evosearch-actor.log"
+    controller._accept_agent_generation_artifacts(
+        log, "evosearch-generation", 1
+    )
+    accepted = json.loads(invocation.read_text())
+    assert accepted["status"] == "recovered_from_artifacts"
+    assert accepted["agent_result"]["terminal_reason"] == "budget_exceeded"
+
+
 def test_preflight_probes_external_services_once_and_records_failure(
     monkeypatch, tmp_path
 ):
