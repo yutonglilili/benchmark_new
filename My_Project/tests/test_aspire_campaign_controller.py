@@ -1567,6 +1567,87 @@ def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path):
     assert result["candidate_count"] == 8
 
 
+def test_schema_v2_evosearch_gate_collects_isolated_runtime_tool_hashes(tmp_path):
+    validation_dir = tmp_path / "development" / "iterations" / "iter_00"
+    candidate_dir = validation_dir / "candidate_A"
+    candidate_dir.mkdir(parents=True)
+    code = candidate_dir / "code.py"
+    code.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    expected_hash = "frozen-tool-schema"
+    trials = []
+    for instance_id, terminal in ((1, None), (2, "policy_timeout")):
+        output = (
+            candidate_dir
+            / "evaluation_attempts"
+            / f"seed_{instance_id:04d}"
+            / "attempt_001"
+            / "oracle"
+            / "run"
+        )
+        output.mkdir(parents=True)
+        controller.write_json(
+            output / "agent_tool_manifest.json",
+            {"tool_schema_sha256": expected_hash},
+        )
+        controller.write_json(
+            output / "tool_contract_validation.json",
+            {"status": "passed", "tool_schema_sha256": expected_hash},
+        )
+        trial = {
+            "instance_id": instance_id,
+            "missing_result": False,
+            "evaluation_output_dir": str(output),
+        }
+        if terminal is not None:
+            trial["terminal_status"] = terminal
+        trials.append(trial)
+    candidate = {
+        "schema_version": 2,
+        "candidate": "candidate_A",
+        "code_sha256": controller.digest(code),
+        "command_returncode": 1,
+        "trial_count": 2,
+        "trials": trials,
+        "input": {"evaluation_schema": 2},
+    }
+    controller.write_json(candidate_dir / "candidate_result.json", candidate)
+    controller.write_json(
+        validation_dir / "iter_summary.json",
+        {
+            "protocol": "aspire_evosearch_development",
+            "instance_ids": [1, 2],
+            "candidates": [candidate],
+        },
+    )
+    workspace_manifest = tmp_path / "workspace-manifest.json"
+    controller.write_json(
+        workspace_manifest, {"tool_schema_sha256": expected_hash}
+    )
+
+    assert controller.validation_gate(
+        validation_dir,
+        ["candidate_A"],
+        (1, 2),
+        expected_protocol="aspire_evosearch_development",
+        workspace_manifest=workspace_manifest,
+        allow_policy_terminal_trials=True,
+    ) == []
+
+    controller.write_json(
+        Path(trials[1]["evaluation_output_dir"]) / "agent_tool_manifest.json",
+        {"tool_schema_sha256": "changed-tool-schema"},
+    )
+    issues = controller.validation_gate(
+        validation_dir,
+        ["candidate_A"],
+        (1, 2),
+        expected_protocol="aspire_evosearch_development",
+        workspace_manifest=workspace_manifest,
+        allow_policy_terminal_trials=True,
+    )
+    assert "validation ToolSpec hash differs from development contract" in issues
+
+
 def test_blocked_resume_status_preserves_completed_phase():
     entry = {"status": "validation_complete"}
     controller._block(entry, "injected failure")

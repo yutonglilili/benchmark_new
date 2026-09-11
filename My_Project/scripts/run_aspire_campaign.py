@@ -4041,6 +4041,58 @@ def validation_gate(
                     "policy_timeout", "policy_execution_error", "evaluator_job_error"
                 }:
                     issues.append(f"{name}: invalid policy terminal status {terminal!r}")
+                # Schema-v2 evaluates each (candidate, seed) in an isolated
+                # run directory. Read ToolSpec provenance from those actual
+                # runtime artifacts before skipping the legacy aggregate-run
+                # checks below. Previously this branch continued with an
+                # empty ``tool_hashes`` set, so an unchanged Tool API was
+                # falsely reported as different from the development
+                # workspace contract.
+                output = Path(str(trial.get("evaluation_output_dir") or ""))
+                if not _is_within(output, candidate_dir / "evaluation_attempts"):
+                    issues.append(
+                        f"{name} instance {trial.get('instance_id')}: "
+                        "evaluation output escapes candidate attempts"
+                    )
+                    continue
+                tool_manifest_path = output / "agent_tool_manifest.json"
+                if not tool_manifest_path.is_file():
+                    # A policy/evaluator terminal may occur before Isaac has
+                    # initialized the public Tool API. Such a failed trial is
+                    # still valid scored evidence, but contributes no runtime
+                    # contract observation. Successful trials must always
+                    # provide one.
+                    if terminal is None:
+                        issues.append(
+                            f"{name} instance {trial.get('instance_id')}: "
+                            "missing runtime agent_tool_manifest.json"
+                        )
+                    continue
+                try:
+                    tool_manifest = json.loads(
+                        tool_manifest_path.read_text(encoding="utf-8")
+                    )
+                    tool_hash = tool_manifest["tool_schema_sha256"]
+                    if not isinstance(tool_hash, str) or not tool_hash:
+                        raise ValueError("empty tool_schema_sha256")
+                    contract_path = output / "tool_contract_validation.json"
+                    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+                    if contract.get("status") != "passed":
+                        issues.append(
+                            f"{name} instance {trial.get('instance_id')}: "
+                            "Tool contract validation did not pass"
+                        )
+                    if contract.get("tool_schema_sha256") != tool_hash:
+                        issues.append(
+                            f"{name} instance {trial.get('instance_id')}: "
+                            "Tool contract hash differs from runtime manifest"
+                        )
+                    tool_hashes.add(tool_hash)
+                except Exception as exc:
+                    issues.append(
+                        f"{name} instance {trial.get('instance_id')}: "
+                        f"invalid runtime ToolSpec provenance: {exc}"
+                    )
             # Development EvoSearch deliberately preserves policy failures as
             # scored evidence. Strict native replay proof remains mandatory
             # for held-out validation and final evaluation.
@@ -4078,8 +4130,11 @@ def validation_gate(
             issues.extend(native_issues)
             if tool_hash is not None: tool_hashes.add(tool_hash)
     if len(tool_hashes)>1: issues.append("validation candidates used different ToolSpec hashes")
-    if expected_tool_hash is not None and tool_hashes!={expected_tool_hash}:
-        issues.append("validation ToolSpec hash differs from development contract")
+    if expected_tool_hash is not None:
+        if not tool_hashes:
+            issues.append("validation has no runtime ToolSpec evidence")
+        elif tool_hashes != {expected_tool_hash}:
+            issues.append("validation ToolSpec hash differs from development contract")
     return issues
 
 def winner_gate(
