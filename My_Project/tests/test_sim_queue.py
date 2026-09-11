@@ -65,6 +65,36 @@ def test_enqueue_is_idempotent_and_fifo_with_concurrent_leases(tmp_path: Path):
     queue.complete_failed(next_job.job.job_id, "worker-2", next_job.lease_token, "test failure")
 
 
+def test_enqueue_requeues_only_managed_worker_shutdown_interruption(tmp_path: Path):
+    queue = SimulationQueue(tmp_path / "queue.db", allowed_roots=[tmp_path])
+    job = _job(tmp_path, "interrupted", job_key="stable")
+    record = queue.enqueue(job)
+    leased = queue.lease_next("worker")
+    assert leased is not None
+    queue.start_running(record.job_id, "worker", leased.lease_token)
+    failed = queue.complete_failed(
+        record.job_id,
+        "worker",
+        leased.lease_token,
+        "worker shutdown interrupted simulation",
+    )
+    assert failed.status == "failed"
+
+    resumed = queue.enqueue(job)
+    assert resumed.job_id == record.job_id
+    assert resumed.status == "queued"
+    assert resumed.error is None
+    next_lease = queue.lease_next("worker-2")
+    assert next_lease is not None and next_lease.attempt == 2
+
+    queue.complete_failed(
+        record.job_id, "worker-2", next_lease.lease_token, "ordinary failure"
+    )
+    terminal = queue.enqueue(job)
+    assert terminal.status == "failed"
+    assert terminal.error == "ordinary failure"
+
+
 def test_campaign_namespaces_isolate_concurrent_claims(tmp_path: Path):
     queue_a = SimulationQueue(
         tmp_path / "queue.db", allowed_roots=[tmp_path],

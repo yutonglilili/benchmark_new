@@ -242,6 +242,25 @@ def test_resume_contract_ignores_only_controller_source_digest():
     assert controller._preflight_resume_contract(first) != controller._preflight_resume_contract(evaluator_changed)
 
 
+def test_mark_controller_resumed_preserves_prior_terminal_status():
+    state = {
+        "status": "blocked",
+        "finished_at": "old-finish",
+        "tasks": {"task": {"status": "development_running"}},
+    }
+
+    controller._mark_controller_resumed(state)
+
+    assert state["status"] == "running"
+    assert "finished_at" not in state
+    assert state["resumed_at"]
+    assert state["resume_history"][-1] == {
+        "previous_status": "blocked",
+        "previous_finished_at": "old-finish",
+        "resumed_at": state["resume_history"][-1]["resumed_at"],
+    }
+
+
 def test_policy_execution_contract_accepts_direct_and_called_main(tmp_path):
     direct = tmp_path / "direct.py"
     direct.write_text("get_env_observation()\n", encoding="utf-8")
@@ -551,7 +570,7 @@ def test_agent_usage_summary_is_recomputed_from_invocations(tmp_path):
     assert controller.agent_invocation_gate(tmp_path, 50) == []
 
 
-def test_running_agent_invocation_recovers_only_from_complete_json(tmp_path):
+def test_running_agent_invocation_without_response_is_preserved_and_retried(tmp_path):
     invocation = tmp_path / "agent-invocations/actor/turn_001/invocation.json"
     invocation.parent.mkdir(parents=True)
     invocation.write_text(
@@ -571,8 +590,30 @@ def test_running_agent_invocation_recovers_only_from_complete_json(tmp_path):
         }
     }
 
-    assert controller.recover_finished_agent_invocations(tmp_path, entry, 50)
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 50) == []
 
+    recovered = json.loads(invocation.read_text(encoding="utf-8"))
+    assert recovered["status"] == "controller_interrupted"
+    assert recovered["superseded_by"].endswith("turn_002/invocation.json")
+    assert entry["agent_sessions"]["actor"]["turns"] == 1
+    assert entry["agent_sessions"]["actor"]["status"] == "recoverable_interruption"
+    assert controller.agent_invocation_gate(tmp_path, 50) == []
+
+
+def test_running_agent_invocation_adopts_atomic_complete_response(tmp_path):
+    invocation = tmp_path / "agent-invocations/actor/turn_001/invocation.json"
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "actor",
+                "turn": 1,
+                "status": "running",
+            }
+        ),
+        encoding="utf-8",
+    )
     response = invocation.with_name("response.json")
     response.write_text(
         json.dumps(
@@ -585,6 +626,12 @@ def test_running_agent_invocation_recovers_only_from_complete_json(tmp_path):
         ),
         encoding="utf-8",
     )
+    entry = {
+        "agent_sessions": {
+            "actor": {"started_once": True, "turns": 0, "status": "running"}
+        }
+    }
+
     assert controller.recover_finished_agent_invocations(tmp_path, entry, 50) == []
 
     recovered = json.loads(invocation.read_text(encoding="utf-8"))
@@ -979,6 +1026,118 @@ def test_development_resume_recovers_completed_running_attempt(monkeypatch, tmp_
     assert record["outcome"]["task_completed"] is True
 
 
+def test_development_resume_adopts_complete_result_after_outer_timeout(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    attempt = task_dir / "development/seed_01/attempts/attempt_001"
+    _write_native_result(attempt / "oracle/run", policy, 1, "aspire_fix_loop")
+    (attempt / "attempt-manifest.json").write_text(
+        json.dumps({
+            "schema_version": 1,
+            "status": "infrastructure_failed",
+            "purpose": "p0-initial",
+            "instance_id": 1,
+            "policy_sha256": controller.digest(policy),
+            "protocol": "aspire_fix_loop",
+            "retry_index": 0,
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        controller, "run_simulation_native",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("complete native output must be adopted")
+        ),
+    )
+
+    recovered, outcome = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={"retries": 0, "timeout_seconds": 1800,
+                       "seed_timeout_seconds": 600}
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir, env={}, policy=policy, instance_id=1,
+        purpose="p0-initial",
+    )
+
+    record = json.loads((attempt / "attempt-manifest.json").read_text())
+    assert recovered == attempt
+    assert outcome["task_completed"] is True
+    assert record["status"] == "complete"
+
+
+def test_development_replay_separates_seed_deadline_from_outer_liveness_guard(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    observed = {}
+
+    def fake_run(command, log, _env, *, timeout_seconds):
+        observed["outer_timeout"] = timeout_seconds
+        observed["command"] = command
+        _write_native_result(log.parent / "oracle/run", policy, 1, "aspire_fix_loop")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={"retries": 0, "timeout_seconds": 1800,
+                       "seed_timeout_seconds": 600}
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir, env={}, policy=policy, instance_id=1,
+        purpose="p0-initial",
+    )
+
+    command = observed["command"]
+    assert observed["outer_timeout"] == 1800
+    assert command[command.index("--seed-timeout-seconds") + 1] == "600"
+
+
+def test_development_replay_records_policy_timeout_as_failed_trial(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+
+    def fake_run(_command, log, _env, **_kwargs):
+        terminal = log.parent / "oracle/run/terminal_status.json"
+        terminal.parent.mkdir(parents=True)
+        terminal.write_text(
+            '{"status":"policy_timeout","error":"timed out after 600s"}\n',
+            encoding="utf-8",
+        )
+        raise RuntimeError("native command failed (124)")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    attempt, outcome = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={"retries": 0, "timeout_seconds": 1800,
+                       "seed_timeout_seconds": 600}
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir, env={}, policy=policy, instance_id=1,
+        purpose="p0-initial",
+    )
+
+    record = json.loads((attempt / "attempt-manifest.json").read_text())
+    assert record["status"] == "complete"
+    assert outcome["terminal_status"] == "policy_timeout"
+    assert outcome["task_completed"] is False
+    assert outcome["reward"] == 0.0
+
+
 def test_development_resume_does_not_reset_retry_budget_after_failed_attempt(
     monkeypatch, tmp_path
 ):
@@ -1253,6 +1412,93 @@ def test_native_phase_retry_journal_records_failure_and_success(monkeypatch, tmp
     assert calls == 2
 
 
+def test_native_phase_resume_does_not_charge_interruption_to_retry_budget(
+    monkeypatch, tmp_path
+):
+    calls = 0
+
+    def fake_native(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+
+    monkeypatch.setattr(controller, "run_native", fake_native)
+    journal = tmp_path / "phase" / "attempt.json"
+    journal.parent.mkdir(parents=True)
+    journal.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "command": ["native"],
+                "timeout_seconds": 10,
+                "attempts": [
+                    {
+                        "schema_version": 1,
+                        "retry_index": 0,
+                        "attempts_allowed": 1,
+                        "command": ["native"],
+                        "timeout_seconds": 10,
+                        "status": "running",
+                        "started_at": "before-controller-stop",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    controller.run_native_with_retries(
+        ["native"],
+        tmp_path / "phase" / "run.log",
+        {},
+        timeout_seconds=10,
+        retries=0,
+        journal=journal,
+    )
+
+    payload = json.loads(journal.read_text(encoding="utf-8"))
+    assert [item["status"] for item in payload["attempts"]] == [
+        "interrupted",
+        "complete",
+    ]
+    assert payload["attempts"][1]["retry_index"] == 0
+    assert calls == 1
+
+
+def test_native_phase_worker_shutdown_retries_without_failure_budget(
+    monkeypatch, tmp_path
+):
+    calls = 0
+
+    def fake_simulation(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError(
+                "queued simulation job ended as failed: "
+                "worker shutdown interrupted simulation"
+            )
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_simulation)
+    journal = tmp_path / "phase" / "attempt.json"
+    controller.run_native_with_retries(
+        ["native"],
+        tmp_path / "phase" / "run.log",
+        {},
+        timeout_seconds=10,
+        retries=0,
+        journal=journal,
+        simulation=True,
+    )
+
+    payload = json.loads(journal.read_text(encoding="utf-8"))
+    assert [item["status"] for item in payload["attempts"]] == [
+        "interrupted",
+        "complete",
+    ]
+    assert [item["retry_index"] for item in payload["attempts"]] == [0, 0]
+    assert calls == 2
+
+
 def test_evaluation_refuses_to_overwrite_a_different_frozen_winner(tmp_path):
     task_dir = tmp_path / "task"
     winner = task_dir / "selected.py"
@@ -1487,6 +1733,21 @@ def test_findings_provenance_ignores_directory_range_but_keeps_file_citation(tmp
     )
     payload = json.loads(provenance.read_text())
     assert [item["path"] for item in payload["cited_evidence"]] == [
+        "evidence/seed_01/result.json"
+    ]
+
+
+def test_findings_provenance_ignores_glob_range_but_keeps_exact_citation(tmp_path):
+    workspace = tmp_path / "workspace"
+    artifact = workspace / "evidence/seed_01/result.json"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text("{}\n", encoding="utf-8")
+    text = (
+        "All evidence/seed_*/attempts/attempt_00*/ runs failed; exact witness "
+        "evidence/seed_01/result.json."
+    )
+
+    assert controller._findings_references(text, workspace=workspace) == [
         "evidence/seed_01/result.json"
     ]
 

@@ -781,6 +781,39 @@ class SimulationQueue:
                 same = all(existing[name] == value for name, value in expected.items())
                 if not same:
                     raise JobConflictError("job_id/job_key already identifies a different job")
+                # A managed worker is deliberately terminated when its parent
+                # Controller stops. That lifecycle event must not permanently
+                # poison this immutable idempotency key: the next Controller
+                # resumes the exact same job and reuses any artifacts the
+                # native evaluator already completed. Ordinary failures and
+                # timeouts remain terminal and are returned unchanged.
+                if (
+                    existing["status"] == "failed"
+                    and existing["error"] == "worker shutdown interrupted simulation"
+                ):
+                    conn.execute(
+                        """UPDATE simulation_jobs SET status='queued', updated_at=?,
+                           queued_at=?, leased_at=NULL, started_at=NULL,
+                           finished_at=NULL, lease_owner=NULL, lease_token=NULL,
+                           lease_expires_at=NULL, error=NULL
+                           WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
+                        (
+                            now,
+                            now,
+                            existing["job_id"],
+                            normalized.campaign_id,
+                            normalized.queue_namespace,
+                        ),
+                    )
+                    existing = conn.execute(
+                        """SELECT * FROM simulation_jobs
+                           WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
+                        (
+                            existing["job_id"],
+                            normalized.campaign_id,
+                            normalized.queue_namespace,
+                        ),
+                    ).fetchone()
                 return self._row_to_record(existing)
             if self.max_queue_depth is not None:
                 depth = conn.execute(

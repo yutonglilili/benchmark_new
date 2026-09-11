@@ -54,6 +54,10 @@ LIFT2 = PROJECT_ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2"
 TERMINAL_ARTIFACT_NAMES = frozenset({
     "benchmark_results.json", "trace.json", "result.json", "terminal_status.json",
 })
+POLICY_TERMINAL_STATUSES = frozenset({
+    "policy_timeout",
+    "policy_execution_error",
+})
 
 POLICY_RUNTIME_INSTRUCTIONS = (
     "Native ASPIRE executes the policy file with exec() and injects each allowed "
@@ -453,9 +457,24 @@ def recover_finished_agent_invocations(
             continue
         response=path.with_name("response.json")
         if not response.is_file():
-            issues.append(
-                f"Agent invocation {path} has no complete response and cannot be resumed safely"
-            )
+            # The Controller may have been stopped while the provider request
+            # was in flight, before the response could be atomically written.
+            # This is a Controller lifecycle interruption, not an Agent or
+            # experiment failure. Preserve the incomplete invocation as raw
+            # provenance and advance the logical turn so the phase can issue a
+            # fresh, self-contained request on resume.
+            turn = int(invocation.get("turn", 0))
+            successor = path.parent.parent / f"turn_{turn + 1:03d}" / "invocation.json"
+            invocation.update({
+                "status": "controller_interrupted",
+                "finished_at": now(),
+                "recovery": "no atomic response existed when the Controller resumed",
+                "superseded_by": str(successor),
+            })
+            write_json(path, invocation)
+            if isinstance(session, dict):
+                session["turns"] = max(int(session.get("turns", 0)), turn)
+                session.update({"status": "recoverable_interruption"})
             continue
         try:
             payload=json.loads(response.read_text(encoding="utf-8"))
@@ -731,16 +750,44 @@ def run_native_with_retries(
         for item in prior_attempts
     ):
         return
-    # A process interruption leaves the current attempt in ``running`` state.
-    # Consume that slot and continue with the next retry so a resume cannot
-    # exceed the declared retry budget.
-    start_index = len(prior_attempts)
-    if start_index >= retries + 1:
+    # A Controller/process interruption leaves the current attempt in
+    # ``running`` state. It is neither a completed experiment nor an
+    # infrastructure retry, so preserve it as raw provenance without charging
+    # the retry budget. A resumed evaluator is idempotent and will reuse all
+    # already-complete candidate/seed artifacts.
+    for item in prior_attempts:
+        lifecycle_interruption = (
+            isinstance(item, dict)
+            and "worker shutdown interrupted simulation" in str(item.get("error") or "")
+        )
+        if isinstance(item, dict) and (
+            item.get("status") == "running" or lifecycle_interruption
+        ):
+            item.update({
+                "status": "interrupted",
+                "error": (
+                    str(item.get("error"))
+                    if lifecycle_interruption
+                    else "Controller stopped before the native phase returned"
+                ),
+                "finished_at": now(),
+                "recovery": "resumed without consuming native retry budget",
+            })
+    failures = sum(
+        1
+        for item in prior_attempts
+        if isinstance(item, dict) and item.get("status") == "infrastructure_failed"
+    )
+    if journal is not None:
+        write_json(journal, journal_payload)
+    if failures >= retries + 1:
         raise RuntimeError(
             "native retry budget exhausted without a complete result; "
             f"see {journal}"
         )
-    for retry_index in range(start_index, retries + 1):
+    retry_index = failures
+    lifecycle_retries = 0
+    while retry_index <= retries:
         record = {
             "schema_version": 1,
             "retry_index": retry_index,
@@ -759,15 +806,32 @@ def run_native_with_retries(
             runner = run_simulation_native if simulation else run_native
             runner(command, log, env, timeout_seconds=timeout_seconds)
         except Exception as exc:
+            lifecycle_interruption = (
+                "worker shutdown interrupted simulation" in str(exc)
+            )
             record.update({
-                "status": "infrastructure_failed",
+                "status": (
+                    "interrupted" if lifecycle_interruption
+                    else "infrastructure_failed"
+                ),
                 "error": str(exc),
                 "finished_at": now(),
             })
             if journal is not None:
                 write_json(journal, journal_payload)
+            if lifecycle_interruption:
+                # The queue will requeue this same immutable job on the next
+                # submission. Retry now without charging the native failure
+                # budget; cap repetitions so a corrupt queue cannot spin.
+                lifecycle_retries += 1
+                if lifecycle_retries <= 3:
+                    continue
+                raise RuntimeError(
+                    "repeated worker shutdown interruptions prevented native resume"
+                ) from exc
             if retry_index >= retries:
                 raise
+            retry_index += 1
             continue
         except BaseException as exc:
             record.update({
@@ -853,6 +917,22 @@ def _write_native_terminal_status(
             "recorded_at": now(),
         },
     )
+
+
+def _mark_controller_resumed(state: dict[str, Any]) -> bool:
+    """Make live resume state truthful while retaining the prior terminal state."""
+    previous_status = state.get("status")
+    if previous_status == "complete":
+        return False
+    state.setdefault("resume_history", []).append({
+        "previous_status": previous_status,
+        "previous_finished_at": state.get("finished_at"),
+        "resumed_at": now(),
+    })
+    state["status"] = "running"
+    state["resumed_at"] = now()
+    state.pop("finished_at", None)
+    return True
 
 
 def _preflight_resume_contract(report: dict[str, Any]) -> dict[str, Any]:
@@ -1486,6 +1566,36 @@ def _read_attempt_outcome(attempt_dir: Path, instance_id: int) -> dict[str, Any]
         "benchmark_results": str(results[0]),
     }
 
+
+def _read_policy_terminal_outcome(
+    attempt_dir: Path, instance_id: int
+) -> dict[str, Any] | None:
+    """Return a terminal failed trial produced by the per-code/seed watchdog.
+
+    A policy timeout is an experimental outcome, not an infrastructure failure.
+    The raw terminal record remains authoritative even when the evaluator was
+    killed before it could write a benchmark aggregate.
+    """
+    for terminal_path in sorted(attempt_dir.rglob("terminal_status.json")):
+        try:
+            payload = json.loads(terminal_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        status = payload.get("status")
+        if status not in POLICY_TERMINAL_STATUSES:
+            continue
+        return {
+            "instance_id": instance_id,
+            "task_completed": False,
+            "execution_success": False,
+            "reward": 0.0,
+            "missing_result": False,
+            "terminal_status": status,
+            "terminal_artifact": str(terminal_path),
+            "error": str(payload.get("error") or ""),
+        }
+    return None
+
 def _completed_replay(
     seed_dir: Path, *, purpose: str, policy_sha256: str
 ) -> tuple[Path, dict[str, Any]] | None:
@@ -1522,6 +1632,8 @@ def run_development_replay(
     prior = _completed_replay(seed_dir, purpose=purpose, policy_sha256=policy_sha256)
     if prior is not None:
         prior_attempt, prior_outcome = prior
+        if prior_outcome.get("terminal_status") in POLICY_TERMINAL_STATUSES:
+            return prior_attempt, prior_outcome
         native_results = sorted(prior_attempt.rglob("benchmark_results.json"))
         native_issues: list[str] = []
         if len(native_results) != 1:
@@ -1575,12 +1687,21 @@ def run_development_replay(
             # represent a consumed attempt and must not silently reset the
             # infrastructure retry budget on resume.
             next_retry = max(next_retry, matching_attempts)
-        if record.get("status") not in {"running", "complete"}:
+        if record.get("status") == "abandoned":
             continue
         try:
-            outcome=_read_attempt_outcome(manifest_path.parent,instance_id)
+            try:
+                outcome = _read_attempt_outcome(manifest_path.parent, instance_id)
+            except Exception:
+                outcome = _read_policy_terminal_outcome(
+                    manifest_path.parent, instance_id
+                )
+                if outcome is None:
+                    raise
             record.update({"status":"complete","outcome":outcome,"recovered_at":now()})
             write_json(manifest_path,record)
+            if outcome.get("terminal_status") in POLICY_TERMINAL_STATUSES:
+                return manifest_path.parent, outcome
             native_results = sorted(manifest_path.parent.rglob("benchmark_results.json"))
             native_issues, _ = _native_run_gate(
                 native_results[0].parent if len(native_results) == 1 else Path(),
@@ -1638,7 +1759,10 @@ def run_development_replay(
         try:
             run_simulation_native(
                 command, attempt/"runner.log", env,
-                timeout_seconds=_seed_timeout_seconds(manifest),
+                # The inner runner enforces the 600s code/seed deadline.  This
+                # outer deadline includes Isaac startup/shutdown and exists
+                # only as an infrastructure liveness guard.
+                timeout_seconds=int(manifest.execution["timeout_seconds"]),
             )
             outcome = _read_attempt_outcome(attempt, instance_id)
             record.update({"status": "complete", "outcome": outcome, "finished_at": now()})
@@ -1646,6 +1770,19 @@ def run_development_replay(
             return attempt, outcome
         except Exception as exc:
             last_error = exc
+            try:
+                outcome = _read_attempt_outcome(attempt, instance_id)
+            except Exception:
+                outcome = _read_policy_terminal_outcome(attempt, instance_id)
+            if outcome is not None:
+                record.update({
+                    "status": "complete",
+                    "outcome": outcome,
+                    "finished_at": now(),
+                    "recovered_from_runner_error": str(exc),
+                })
+                write_json(attempt/"attempt-manifest.json", record)
+                return attempt, outcome
             record.update({"status": "infrastructure_failed", "error": str(exc), "finished_at": now()})
             write_json(attempt/"attempt-manifest.json", record)
             write_json(attempt/"terminal_status.json", {
@@ -2987,6 +3124,12 @@ def fix_loop_development_gate(
         attempt_record=json.loads((attempt/"attempt-manifest.json").read_text())
         if attempt_record.get("instance_id")!=sid or attempt_record.get("protocol")!=development_protocol(False):
             issues.append(f"{label}: attempt manifest partition mismatch")
+        outcome = attempt_record.get("outcome") or {}
+        if outcome.get("terminal_status") in POLICY_TERMINAL_STATUSES:
+            terminal_path = Path(str(outcome.get("terminal_artifact") or ""))
+            if not _is_within(terminal_path, attempt) or not terminal_path.is_file():
+                issues.append(f"{label}: policy terminal artifact is missing")
+            continue
         results=sorted(attempt.rglob("benchmark_results.json"))
         if len(results)!=1:
             issues.append(f"{label}: expected exactly one native benchmark result")
@@ -3002,7 +3145,7 @@ def fix_loop_development_gate(
     if workspace_manifest.is_file():
         try:
             expected_tool_hash=json.loads(workspace_manifest.read_text())["tool_schema_sha256"]
-            if accepted_replays and tool_hashes!={expected_tool_hash}:
+            if tool_hashes and tool_hashes!={expected_tool_hash}:
                 issues.append("development ToolSpec hash differs from agent workspace")
         except Exception:
             issues.append("invalid development workspace ToolSpec manifest")
@@ -3507,6 +3650,11 @@ def _findings_references(text: str, *, workspace: Path | None = None) -> list[st
         # Keep prompt/documentation examples such as seed_0N and attempt_00M
         # out of the provenance set; they are not claimed runtime artifacts.
         if re.search(r"(?:seed_|attempt_)[0-9]*[A-Z]", value):
+            continue
+        # Globs such as ``evidence/seed_*/attempts/...`` are prose ranges, not
+        # exact file citations.  The citation regex stops at ``*`` and would
+        # otherwise misclassify the truncated ``evidence/seed_`` as a path.
+        if any(part in {"seed_", "attempt_"} for part in Path(value).parts):
             continue
         if workspace is not None:
             resolved = (workspace / value).resolve()
@@ -5095,6 +5243,8 @@ def main()->int:
     state_path=root/"controller-state.json"
     if args.resume and not state_path.is_file(): raise SystemExit("cannot resume campaign without controller-state.json")
     state=json.loads(state_path.read_text()) if args.resume else {"schema_version":1,"status":"running","tasks":{}}
+    if args.resume and _mark_controller_resumed(state):
+        write_json(state_path, state)
     library=root/"skill-library"/"working"
     for task_index, task in enumerate(manifest.tasks):
         td=task_dir(root,task); entry=state["tasks"].setdefault(task.task_id,{})

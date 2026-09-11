@@ -497,6 +497,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit("resume child manifest contract differs")
             child.update({key: prior[key] for key in prior if key not in child})
         state["children"] = stored
+        if base._mark_controller_resumed(state):
+            _write_json(state_path, state)
     else:
         state = {
             "schema_version": 2,
