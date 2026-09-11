@@ -5411,7 +5411,12 @@ def completed_task_gate(
     issues.extend(
         skill_snapshot_gate(root, td, task, entry, next_task_id=next_task_id)
     )
-    issues.extend(validation_gate(validation_dir, expected, task.validation))
+    issues.extend(
+        validation_gate(
+            validation_dir, expected, task.validation,
+            allow_policy_terminal_trials=True,
+        )
+    )
     issues.extend(
         winner_gate(
             td / "validation/winner-record.json",
@@ -5788,7 +5793,14 @@ def main()->int:
                 entry["status"] = "validation_running"; write_json(state_path, state)
                 idir, expected=make_validation(args,manifest,task,root,td,env)
                 entry["status"] = "validation_complete"; write_json(state_path, state)
-            vissues=validation_gate(idir,expected,task.validation)
+            # One isolated code/seed watchdog timeout is scored evidence, not
+            # a reason to discard every other validation seed or strand the
+            # campaign.  The schema-v2 gate still verifies provenance for all
+            # native runs that initialized the Tool API.
+            vissues=validation_gate(
+                idir, expected, task.validation,
+                allow_policy_terminal_trials=True,
+            )
             if vissues: raise RuntimeError("validation gate: "+"; ".join(vissues))
             summary=idir/"iter_summary.json"; outpol=td/"frozen"/"winner-policy.py"; rec=td/"validation"/"winner-record.json"
             if not _status_at_least(entry, "winner_frozen"):
