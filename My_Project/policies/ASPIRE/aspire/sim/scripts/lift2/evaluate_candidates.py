@@ -333,6 +333,23 @@ def _terminal_trial(
     }
 
 
+def _attempt_stalled_on_eula(attempt: Path) -> bool:
+    """Return whether an old terminal attempt was blocked before Isaac started.
+
+    This is deliberately narrower than a generic timeout: an EULA prompt is a
+    harness configuration interruption, never a scored policy outcome.  The
+    raw attempt is retained and marked abandoned; a resume creates a new,
+    append-only attempt for the same candidate/seed.
+    """
+    try:
+        log = (attempt / "runner.log").read_text(
+            encoding="utf-8", errors="replace"
+        )
+    except OSError:
+        return False
+    return "Do you accept the EULA?" in log
+
+
 def _evaluate_one_seed(
     candidate: str,
     code_path: Path,
@@ -363,6 +380,21 @@ def _evaluate_one_seed(
     for prior in sorted(seed_root.glob("attempt_*/attempt-manifest.json"), reverse=True):
         record = json.loads(prior.read_text(encoding="utf-8"))
         trial_path = prior.with_name("trial-result.json")
+        if (
+            args.retry_eula_terminal
+            and record.get("input") == input_record
+            and record.get("status") in {
+                "complete", "policy_timeout", "policy_execution_error"
+            }
+            and _attempt_stalled_on_eula(prior.parent)
+        ):
+            record.update(
+                status="abandoned",
+                error="invalidated: Isaac EULA prompt blocked the native replay",
+                abandoned_at=_now(),
+            )
+            _write_json(prior, record)
+            continue
         if (
             args.resume and record.get("input") == input_record
             and record.get("status") in {"complete", "policy_timeout", "policy_execution_error"}
@@ -567,6 +599,14 @@ def main() -> int:
     # candidate evaluation unit; ``--seed-timeout-seconds`` does.
     parser.add_argument("--timeout-seconds", type=int, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--retry-eula-terminal",
+        action="store_true",
+        help=(
+            "invalidate prior terminal attempts whose runner log proves they "
+            "were blocked at the Isaac EULA prompt"
+        ),
+    )
     parser.add_argument("--headless", action="store_true", default=True)
     args, passthrough = parser.parse_known_args()
 

@@ -2725,6 +2725,25 @@ def _evaluate_evo_iteration(
     expected_ids = list(task.development)
     expected_count = int(manifest.experiment["candidates"])
 
+    def has_eula_interruption() -> bool:
+        """Identify historical harness timeouts, without relabeling policy timeouts.
+
+        Only the exact Kit prompt qualifies.  This keeps a real 600-second
+        candidate timeout as scored evidence while allowing an old deployment
+        mistake to be rerun append-only on resume.
+        """
+        for log_path in iteration_dir.glob(
+            "candidate_*/evaluation_attempts/seed_*/attempt_*/runner.log"
+        ):
+            try:
+                if "Do you accept the EULA?" in log_path.read_text(
+                    encoding="utf-8", errors="replace"
+                ):
+                    return True
+            except OSError:
+                continue
+        return False
+
     def reusable_summary() -> bool:
         if not summary.is_file():
             return False
@@ -2748,7 +2767,8 @@ def _evaluate_evo_iteration(
             if isinstance(item, dict)
         ) and all(isinstance(item, dict) for item in candidates)
 
-    if not reusable_summary():
+    retry_eula_terminal = has_eula_interruption()
+    if not reusable_summary() or retry_eula_terminal:
         command = [
             sys.executable, str(LIFT2/"evaluate_candidates.py"),
             "--iteration-dir", str(iteration_dir),
@@ -2763,6 +2783,7 @@ def _evaluate_evo_iteration(
             "--no-record-video",
             "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
             "--resume",
+            *( ["--retry-eula-terminal"] if retry_eula_terminal else [] ),
             "--headless",
         ]
         total_trials = manifest.experiment["candidates"] * len(task.development)
