@@ -278,6 +278,12 @@ def main() -> int:
         parser.error("--seed-timeout-seconds must be >= 1")
     evaluation_python = _evaluation_python()
     child_env = os.environ.copy()
+    # Frozen replays are commonly launched by non-interactive queue workers.
+    # Force the accepted headless Isaac license contract into every evaluator
+    # subprocess before it imports Isaac modules.
+    child_env["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    child_env["ACCEPT_EULA"] = "Y"
+    child_env["PRIVACY_CONSENT"] = "Y"
     forwarded_seed_file = seed_file
     schema_v2_scenes: list[Path | None] = []
     if seed_file is not None:

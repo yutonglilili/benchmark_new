@@ -855,6 +855,13 @@ def run_native_with_retries(
 
 def env_for(args: argparse.Namespace, manifest: CampaignManifest, root: Path) -> dict[str,str]:
     e=os.environ.copy(); e["PYTHONPATH"]=f"{PROJECT_ROOT/'policies/ASPIRE'}:{PROJECT_ROOT}"+(f":{e['PYTHONPATH']}" if e.get('PYTHONPATH') else "")
+    # These jobs are fully headless and may be started by a queue worker with
+    # no controlling terminal.  Accepting the EULA here, before any Isaac
+    # import, prevents Kit's interactive prompt from consuming a whole
+    # code/seed watchdog window.
+    e["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    e["ACCEPT_EULA"] = "Y"
+    e["PRIVACY_CONSENT"] = "Y"
     e["ASPIRE_CAMPAIGN_ROOT"]=str(root); e["ASPIRE_MANIFEST"]=str(manifest.path); e["ASPIRE_SERVICE_CONFIG"]=str(Path(args.service_config).resolve())
     e["CUDA_VISIBLE_DEVICES"]=",".join(str(item) for item in manifest.execution["gpu_ids"])
     e["ASPIRE_TRIAL_TIMEOUT_SECONDS"]=str(manifest.execution["timeout_seconds"])
@@ -2421,6 +2428,104 @@ def _sync_evosearch_evidence(
     _seal_agent_evidence(destination)
 
 
+def _merge_diagnostic_seed_results(
+    *,
+    output: Path,
+    native_output: Path,
+    instance_ids: tuple[int, ...],
+    protocol: str,
+) -> None:
+    """Aggregate parallel one-seed diagnostic runs without changing evidence."""
+    successful: list[dict[str, Any]] = []
+    terminal_trials: dict[int, dict[str, Any]] = {}
+    for instance_id in instance_ids:
+        seed_root = output / "oracle" / f"seed_{instance_id:04d}"
+        result_path = seed_root / "benchmark_results.json"
+        if result_path.is_file():
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+            if (
+                result.get("run_status") != "complete"
+                or result.get("protocol") != protocol
+                or result.get("requested_instance_ids") != [instance_id]
+            ):
+                raise RuntimeError(f"invalid diagnostic seed result: {result_path}")
+            successful.append(result)
+            continue
+        terminal_path = seed_root / "terminal_status.json"
+        if not terminal_path.is_file():
+            raise RuntimeError(f"missing diagnostic seed result: {seed_root}")
+        terminal = json.loads(terminal_path.read_text(encoding="utf-8"))
+        status = terminal.get("status")
+        if status not in POLICY_TERMINAL_STATUSES:
+            raise RuntimeError(f"invalid diagnostic seed terminal: {terminal_path}")
+        terminal_trials[instance_id] = {
+            "instance_id": instance_id,
+            "task_completed": False,
+            "execution_success": False,
+            "reward": 0.0,
+            "missing_result": False,
+            "terminal_status": status,
+            "terminal_artifact": str(terminal_path.resolve()),
+            "error": str(terminal.get("error") or ""),
+        }
+
+    first = successful[0] if successful else {
+        "schema_version": 2,
+        "protocol": protocol,
+        "artifacts": {},
+    }
+    merged_tasks: dict[str, dict[str, Any]] = {}
+    for result in successful:
+        for task_name, task_result in (result.get("tasks") or {}).items():
+            merged_tasks.setdefault(task_name, {**task_result, "trials": []})[
+                "trials"
+            ].extend(task_result.get("trials") or [])
+    task_name = next(iter(merged_tasks), "task")
+    merged_tasks.setdefault(task_name, {"trials": []})["trials"].extend(
+        terminal_trials.values()
+    )
+    for task_result in merged_tasks.values():
+        trials = sorted(task_result["trials"], key=lambda item: item["instance_id"])
+        task_result["trials"] = trials
+        for ordinal, trial in enumerate(trials, start=1):
+            trial["trial"] = ordinal
+        task_result["trial_count"] = len(trials)
+        task_result["success_count"] = sum(bool(item.get("task_completed")) for item in trials)
+        task_result["failure_count"] = len(trials) - task_result["success_count"]
+        task_result["average_reward"] = sum(
+            float(item.get("reward", 0.0)) for item in trials
+        ) / len(trials)
+        task_result["success_rate"] = task_result["success_count"] / len(trials)
+        task_result["execution_success_count"] = sum(
+            bool(item.get("execution_success")) for item in trials
+        )
+        task_result["execution_success_rate"] = (
+            task_result["execution_success_count"] / len(trials)
+        )
+    merged = {
+        **first,
+        "requested_instance_ids": list(instance_ids),
+        "tasks": merged_tasks,
+        "task_count": len(merged_tasks),
+        "trial_count": sum(item["trial_count"] for item in merged_tasks.values()),
+        "success_count": sum(item["success_count"] for item in merged_tasks.values()),
+        "failure_count": sum(item["failure_count"] for item in merged_tasks.values()),
+        "average_reward": sum(
+            float(trial.get("reward", 0.0))
+            for task_result in merged_tasks.values()
+            for trial in task_result["trials"]
+        ) / len(instance_ids),
+        "run_status": "complete",
+        "isolated_schema_v2_replays": True,
+        "isolated_seed_result_roots": [
+            str((output / "oracle" / f"seed_{instance_id:04d}").resolve())
+            for instance_id in instance_ids
+        ],
+    }
+    native_output.mkdir(parents=True, exist_ok=True)
+    write_json(native_output / "benchmark_results.json", merged)
+
+
 def _run_evosearch_diagnostic_replay(
     args,
     manifest,
@@ -2453,6 +2558,7 @@ def _run_evosearch_diagnostic_replay(
         "protocol": protocol,
         "evaluation_mode": "diagnostic",
         "record_video": True,
+        "parallel_workers": _isaac_process_count(manifest),
     }
 
     for manifest_path in sorted(attempts.glob("attempt_*/attempt-manifest.json")):
@@ -2521,33 +2627,72 @@ def _run_evosearch_diagnostic_replay(
         "started_at": now(),
     }
     write_json(attempt_manifest, record)
-    command = [
-        sys.executable,
-        str(LIFT2 / "run_frozen_program.py"),
-        "--task-file", str(task.task_file),
-        "--replay-code", str(policy),
-        "--instance-ids", *(str(item) for item in task.development),
-        "--output-dir", str(output),
-        "--service-config", str(Path(args.service_config).resolve()),
-        *( [] if task.seed_file is None else ["--seed-file", str(task.seed_file)] ),
-        "--protocol", protocol,
-        "--evaluation-mode", "diagnostic",
-        "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
-        "--record-video",
-        "--headless",
-    ]
+    def seed_command(instance_id: int) -> list[str]:
+        return [
+            sys.executable,
+            str(LIFT2 / "run_frozen_program.py"),
+            "--task-file", str(task.task_file),
+            "--replay-code", str(policy),
+            "--instance-ids", str(instance_id),
+            "--output-dir", str(output / f"seed_{instance_id:04d}"),
+            "--service-config", str(Path(args.service_config).resolve()),
+            *( [] if task.seed_file is None else ["--seed-file", str(task.seed_file)] ),
+            "--protocol", protocol,
+            "--evaluation-mode", "diagnostic",
+            "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
+            "--record-video",
+            "--headless",
+        ]
+
+    # Keep every development seed and every diagnostic video, but submit each
+    # seed as an independent queue job.  This matches the campaign's normal
+    # four single-env Isaac workers instead of serialising eight 600s windows.
+    commands = {instance_id: seed_command(instance_id) for instance_id in task.development}
+    (attempt / "runner.log").write_text(
+        "Parallel diagnostic replay; per-seed runner logs are seed_*.runner.log\n",
+        encoding="utf-8",
+    )
     try:
-        run_simulation_native(
-            command,
-            attempt / "runner.log",
-            env,
-            # Each seed has its own hard policy deadline. Leave additional
-            # room for repeated Isaac startup/shutdown so this outer queue
-            # liveness guard cannot race the final seed's watchdog.
-            timeout_seconds=(
-                _seed_timeout_seconds(manifest) * max(1, len(task.development))
-                + int(manifest.execution["timeout_seconds"])
-            ),
+        errors: list[str] = []
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=_isaac_process_count(manifest)
+        ) as pool:
+            futures = {
+                pool.submit(
+                    run_simulation_native,
+                    command,
+                    attempt / f"seed_{instance_id:04d}.runner.log",
+                    env,
+                    # The inner frozen runner owns the code/seed watchdog.
+                    # This is only an Isaac worker liveness deadline.
+                    timeout_seconds=int(manifest.execution["timeout_seconds"]),
+                ): instance_id
+                for instance_id, command in commands.items()
+            }
+            for future in concurrent.futures.as_completed(futures):
+                instance_id = futures[future]
+                try:
+                    future.result()
+                except Exception as exc:
+                    expected_terminal = (
+                        output / "oracle" / f"seed_{instance_id:04d}"
+                        / "terminal_status.json"
+                    )
+                    try:
+                        terminal = json.loads(
+                            expected_terminal.read_text(encoding="utf-8")
+                        )
+                    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                        terminal = {}
+                    if terminal.get("status") not in POLICY_TERMINAL_STATUSES:
+                        errors.append(f"seed {instance_id}: {exc}")
+        if errors:
+            raise RuntimeError("; ".join(errors))
+        _merge_diagnostic_seed_results(
+            output=output,
+            native_output=native_output,
+            instance_ids=task.development,
+            protocol=protocol,
         )
         issues, _ = _native_run_gate(
             native_output,

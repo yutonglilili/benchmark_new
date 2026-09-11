@@ -17,6 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _headless_isaac_environment(env: dict[str, str]) -> dict[str, str]:
+    """Make dispatcher-launched Isaac runs non-interactive by construction."""
+    env["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    env["ACCEPT_EULA"] = "Y"
+    env["PRIVACY_CONSENT"] = "Y"
+    return env
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--architecture", choices=("capx", "aspire", "pi0"), required=True)
@@ -26,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         "aspire": [sys.executable, "-m", "policies.aspire_family.evaluate"],
         "pi0": [sys.executable, str(ROOT / "policies/pi0_family/evaluate_lift2.py")],
     }
-    env = os.environ.copy()
+    env = _headless_isaac_environment(os.environ.copy())
     env.setdefault("PYTHONPATH", str(ROOT))
     # Keep native runner progress visible when this dispatcher is launched
     # from a shell script (otherwise Python may block-buffer child stdout).

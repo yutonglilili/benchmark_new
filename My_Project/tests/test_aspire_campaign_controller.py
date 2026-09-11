@@ -385,7 +385,40 @@ def test_controller_environment_applies_gpu_timeout_and_retry_manifest(
     assert environment["CUDA_VISIBLE_DEVICES"] == "2"
     assert environment["ASPIRE_TRIAL_TIMEOUT_SECONDS"] == "77"
     assert environment["ASPIRE_MAX_TRIAL_ATTEMPTS"] == "4"
+    assert environment["OMNI_KIT_ACCEPT_EULA"] == "YES"
+    assert environment["ACCEPT_EULA"] == "Y"
+    assert environment["PRIVACY_CONSENT"] == "Y"
     assert "CLAUDE_CODE_MAX_OUTPUT_TOKENS" not in environment
+
+
+def test_parallel_diagnostic_merge_preserves_all_seed_outcomes(tmp_path):
+    policy = tmp_path / "policy.py"
+    policy.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    output = tmp_path / "attempt_001" / "run"
+    successful = output / "oracle" / "seed_0001"
+    _write_native_result(
+        successful, policy, 1, "aspire_evosearch_development"
+    )
+    timed_out = output / "oracle" / "seed_0002"
+    timed_out.mkdir(parents=True)
+    (timed_out / "terminal_status.json").write_text(
+        json.dumps({"status": "policy_timeout", "error": "600s"}),
+        encoding="utf-8",
+    )
+    aggregate = tmp_path / "attempt_001" / "oracle" / "run"
+
+    controller._merge_diagnostic_seed_results(
+        output=output,
+        native_output=aggregate,
+        instance_ids=(1, 2),
+        protocol="aspire_evosearch_development",
+    )
+
+    payload = json.loads((aggregate / "benchmark_results.json").read_text())
+    trials = payload["tasks"]["task"]["trials"]
+    assert [trial["instance_id"] for trial in trials] == [1, 2]
+    assert trials[1]["terminal_status"] == "policy_timeout"
+    assert payload["isolated_schema_v2_replays"] is True
 
 
 def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_path):

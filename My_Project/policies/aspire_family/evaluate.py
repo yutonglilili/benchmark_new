@@ -6,9 +6,16 @@ timeouts, videos, and summaries to ``aspire.sim.cap.envs.launch``.
 """
 from __future__ import annotations
 
+import os
+
+# This module may be invoked directly, bypassing scripts/evaluate.py.  Set the
+# non-interactive Isaac contract before AppLauncher/Isaac imports occur.
+os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
+os.environ["ACCEPT_EULA"] = "Y"
+os.environ["PRIVACY_CONSENT"] = "Y"
+
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
