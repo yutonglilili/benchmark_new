@@ -745,6 +745,25 @@ def test_smoke_resume_recovers_generation_budget_stop_until_artifacts_validate(t
     assert accepted["agent_result"]["terminal_reason"] == "budget_exceeded"
 
 
+def test_evosearch_resume_uses_latest_completed_diagnosis_hash():
+    progress = {
+        "initial_analysis_sha256": "initial",
+        "iterations": {
+            "1": {
+                "diagnosis_status": "complete",
+                "analysis_sha256": "round-one",
+            },
+            "0": {
+                "diagnosis_status": "complete",
+                "analysis_sha256": "round-zero",
+            },
+            "2": {"diagnosis_status": "planned"},
+        },
+    }
+
+    assert controller._expected_evosearch_analysis_sha256(progress) == "round-one"
+
+
 def test_preflight_probes_external_services_once_and_records_failure(
     monkeypatch, tmp_path
 ):

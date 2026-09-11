@@ -2372,6 +2372,28 @@ def _accept_agent_generation_artifacts(log: Path, role: str, current_turn: int) 
     })
     write_json(path, payload)
 
+
+def _expected_evosearch_analysis_sha256(progress: dict[str, Any]) -> str | None:
+    """Return the latest journaled analysis hash, including diagnosed rounds."""
+    expected = progress.get("initial_analysis_sha256")
+    iterations = progress.get("iterations") or {}
+    ordered: list[tuple[int, dict[str, Any]]] = []
+    for raw_index, record in iterations.items():
+        if not isinstance(record, dict):
+            continue
+        try:
+            index = int(raw_index)
+        except (TypeError, ValueError):
+            continue
+        ordered.append((index, record))
+    for _, record in sorted(ordered):
+        if (
+            record.get("diagnosis_status") == "complete"
+            and isinstance(record.get("analysis_sha256"), str)
+        ):
+            expected = record["analysis_sha256"]
+    return expected
+
 def _sync_evosearch_evidence(
     td: Path, workspace: Path, *, include_media: bool = False
 ) -> None:
@@ -2725,7 +2747,7 @@ def run_evosearch_development(
             "initial_analysis_sha256":digest(task_analysis),
         })
         write_json(progress_path,progress)
-    elif progress.get("initial_analysis_sha256")!=digest(task_analysis):
+    elif _expected_evosearch_analysis_sha256(progress) != digest(task_analysis):
         raise RuntimeError("EvoSearch task analysis changed during resume")
 
     summaries: list[tuple[int, dict[str, Any]]] = []
