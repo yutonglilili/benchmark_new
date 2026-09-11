@@ -162,6 +162,86 @@ def test_protocol_labels_are_canonical_for_fix_and_evosearch():
     assert len(ASPIRE_PROTOCOL_CHOICES) == len(set(ASPIRE_PROTOCOL_CHOICES))
 
 
+def test_explicit_responses_provider_overrides_codex_oauth(monkeypatch):
+    monkeypatch.setattr(
+        controller,
+        "inspect_codex_configuration",
+        lambda _environment=None: {"auth_source": "auth.json_chatgpt"},
+    )
+    environment = {
+        "ASPIRE_AGENT_PROVIDER": "openai_responses",
+        "ASPIRE_OPENAI_API_KEY": "secret",
+        "ASPIRE_OPENAI_BASE_URL": "https://api.deepseek.com",
+    }
+
+    assert controller._use_codex_cli("fix-development", environment) is False
+    assert controller._use_codex_cli("promotion-review", environment) is False
+
+
+def test_explicit_codex_provider_overrides_responses_credentials():
+    environment = {
+        "ASPIRE_AGENT_PROVIDER": "codex_cli",
+        "ASPIRE_OPENAI_API_KEY": "secret",
+        "ASPIRE_OPENAI_BASE_URL": "https://api.deepseek.com",
+    }
+
+    assert controller._use_codex_cli("fix-development", environment) is True
+
+
+def test_resume_contract_ignores_model_probe_usage():
+    first = {
+        "agent_backend": {
+            "provider": "openai_responses",
+            "model_probe": {
+                "status": "passed",
+                "requested_model": "deepseek-v4-flash",
+                "resolved_model": "deepseek-flash",
+                "usage": {"output_tokens": 15},
+            },
+        }
+    }
+    second = {
+        "agent_backend": {
+            "provider": "openai_responses",
+            "model_probe": {
+                "status": "passed",
+                "requested_model": "deepseek-v4-flash",
+                "resolved_model": "deepseek-flash",
+                "usage": {"output_tokens": 18},
+            },
+        }
+    }
+
+    assert controller._preflight_resume_contract(first) == controller._preflight_resume_contract(second)
+
+
+def test_resume_contract_ignores_only_controller_source_digest():
+    first = {
+        "source_sha256": {
+            "campaign_controller": "before",
+            "campaign_preparer": "before-preparer",
+            "candidate_evaluator": "frozen-evaluator",
+        }
+    }
+    controller_repaired = {
+        "source_sha256": {
+            "campaign_controller": "after",
+            "campaign_preparer": "after-preparer",
+            "candidate_evaluator": "frozen-evaluator",
+        }
+    }
+    evaluator_changed = {
+        "source_sha256": {
+            "campaign_controller": "after",
+            "campaign_preparer": "after-preparer",
+            "candidate_evaluator": "changed-evaluator",
+        }
+    }
+
+    assert controller._preflight_resume_contract(first) == controller._preflight_resume_contract(controller_repaired)
+    assert controller._preflight_resume_contract(first) != controller._preflight_resume_contract(evaluator_changed)
+
+
 def test_policy_execution_contract_accepts_direct_and_called_main(tmp_path):
     direct = tmp_path / "direct.py"
     direct.write_text("get_env_observation()\n", encoding="utf-8")
@@ -304,7 +384,7 @@ def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_
             workspace=tmp_path,
             model="gpt-5.5",
             manifest=manifest,
-            env={},
+            env={"ASPIRE_AGENT_PROVIDER": "openai_responses"},
             entry=entry,
             state=state,
             state_path=state_path,
@@ -322,6 +402,117 @@ def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_
         invocation_path.with_name("response.json")
     )
     assert controller.agent_invocation_gate(tmp_path, 10)
+
+
+def test_smoke_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
+    payloads = [
+        {
+            "type": "result",
+            "is_error": True,
+            "terminal_reason": "incomplete_response",
+            "result": "Responses API ended with status incomplete",
+            "session_id": "session",
+            "usage": {"input_tokens": 10, "output_tokens": 10},
+        },
+        {
+            "type": "result",
+            "is_error": False,
+            "terminal_reason": "completed",
+            "result": "completed on continuation",
+            "session_id": "session",
+            "usage": {"input_tokens": 10, "output_tokens": 10},
+        },
+    ]
+
+    def fake_run_openai_workspace_agent(*_args, response_path, **_kwargs):
+        payload = payloads.pop(0)
+        response_path.write_text(json.dumps(payload), encoding="utf-8")
+        return (1 if payload["is_error"] else 0), payload
+
+    monkeypatch.setattr(
+        controller,
+        "run_openai_workspace_agent",
+        fake_run_openai_workspace_agent,
+    )
+    manifest = SimpleNamespace(
+        protocol={"max_tokens": 32768, "reasoning_effort": "medium"},
+        execution={"timeout_seconds": 30},
+        experiment={"smoke_run": True},
+    )
+    state = {"tasks": {"task": {}}}
+    entry = state["tasks"]["task"]
+
+    controller._agent_turn(
+        prompt="write the artifact",
+        role="findings-analysis",
+        log=tmp_path / "actor.log",
+        workspace=tmp_path,
+        model="deepseek-v4-flash",
+        manifest=manifest,
+        env={"ASPIRE_AGENT_PROVIDER": "openai_responses"},
+        entry=entry,
+        state=state,
+        state_path=tmp_path / "state.json",
+    )
+
+    assert payloads == []
+    assert entry["agent_sessions"]["findings-analysis"]["turns"] == 2
+    assert entry["agent_sessions"]["findings-analysis"]["status"] == "complete"
+    first = json.loads(
+        (tmp_path / "agent-invocations/findings-analysis/turn_001/invocation.json").read_text()
+    )
+    assert first["status"] == "failed"
+    assert first["superseded_by"].endswith("turn_002/invocation.json")
+
+
+def test_agent_turn_snapshots_workspace_outputs(monkeypatch, tmp_path):
+    payload = {
+        "type": "result",
+        "is_error": False,
+        "terminal_reason": "completed",
+        "result": "done",
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
+
+    def fake_run_openai_workspace_agent(*_args, response_path, workspace, **_kwargs):
+        output = workspace / "outputs" / "nested" / "answer.md"
+        output.parent.mkdir(parents=True)
+        output.write_text("answer\n", encoding="utf-8")
+        response_path.write_text(json.dumps(payload), encoding="utf-8")
+        return 0, payload
+
+    monkeypatch.setattr(
+        controller,
+        "run_openai_workspace_agent",
+        fake_run_openai_workspace_agent,
+    )
+    manifest = SimpleNamespace(
+        protocol={"max_tokens": 100, "reasoning_effort": "medium"},
+        execution={"timeout_seconds": 30},
+        experiment={"smoke_run": True},
+    )
+    state = {"tasks": {"task": {}}}
+    controller._agent_turn(
+        prompt="write",
+        role="actor",
+        log=tmp_path / "actor.log",
+        workspace=tmp_path,
+        model="deepseek-v4-flash",
+        manifest=manifest,
+        env={"ASPIRE_AGENT_PROVIDER": "openai_responses"},
+        entry=state["tasks"]["task"],
+        state=state,
+        state_path=tmp_path / "state.json",
+    )
+
+    invocation_dir = tmp_path / "agent-invocations" / "actor" / "turn_001"
+    assert (invocation_dir / "workspace-outputs/nested/answer.md").read_text() == "answer\n"
+    manifest_payload = json.loads(
+        (invocation_dir / "workspace-output-manifest.json").read_text()
+    )
+    assert manifest_payload["files"][0]["path"] == "nested/answer.md"
+    invocation = json.loads((invocation_dir / "invocation.json").read_text())
+    assert invocation["workspace_output_snapshot"]["file_count"] == 1
 
 
 def test_agent_usage_summary_is_recomputed_from_invocations(tmp_path):
@@ -409,9 +600,44 @@ def test_running_agent_invocation_recovers_only_from_complete_json(tmp_path):
     assert invocation.read_bytes() == invocation_bytes
 
 
+def test_resume_recovers_incomplete_evosearch_generation_for_continuation(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/evosearch-generation/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "evosearch-generation",
+                "turn": 1,
+                "status": "failed",
+                "agent_result": {
+                    "is_error": True,
+                    "terminal_reason": "incomplete_response",
+                    "usage": {"output_tokens": 920},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "agent_sessions": {
+            "evosearch-generation": {"started_once": True, "turns": 1, "status": "failed"}
+        }
+    }
+
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 65536) == []
+    recovered = json.loads(invocation.read_text(encoding="utf-8"))
+    assert recovered["status"] == "recoverable_interruption"
+    assert recovered["agent_result"]["terminal_reason"] == "incomplete_response"
+    assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+
 def test_preflight_probes_external_services_once_and_records_failure(
     monkeypatch, tmp_path
 ):
+    monkeypatch.setenv("ASPIRE_AGENT_PROVIDER", "openai_responses")
     service_config = tmp_path / "services.yaml"
     service_config.write_text("services: []\n", encoding="utf-8")
     specs = (
@@ -508,6 +734,7 @@ def test_preflight_probes_external_services_once_and_records_failure(
 def test_preflight_fails_when_authenticated_openai_model_is_unavailable(
     monkeypatch, tmp_path
 ):
+    monkeypatch.setenv("ASPIRE_AGENT_PROVIDER", "openai_responses")
     service_config = tmp_path / "services.yaml"
     service_config.write_text("services: []\n", encoding="utf-8")
 
@@ -1232,6 +1459,36 @@ def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_
             expected_workspace="reasoning/development",
         )
     )
+
+
+def test_findings_provenance_ignores_directory_range_but_keeps_file_citation(tmp_path):
+    td = tmp_path / "tasks" / "apple_plate"
+    workspace = td / "reasoning" / "development"
+    evidence = workspace / "evidence" / "seed_01"
+    evidence.mkdir(parents=True)
+    artifact = evidence / "result.json"
+    artifact.write_text('{"reward": 0}\n', encoding="utf-8")
+    inputs = workspace / "inputs"
+    inputs.mkdir(parents=True)
+    (inputs / "workspace-manifest.json").write_text("{}\n", encoding="utf-8")
+    invocation = td / "agent-invocations" / "findings-analysis" / "turn_001"
+    invocation.mkdir(parents=True)
+    (invocation / "invocation.json").write_text('{"status":"complete"}\n', encoding="utf-8")
+    findings = td / "development" / "findings.md"
+    findings.parent.mkdir(parents=True)
+    findings.write_text(
+        "All runs under evidence/seed_01 failed; see "
+        "evidence/seed_01/result.json.\n",
+        encoding="utf-8",
+    )
+
+    provenance = controller._write_findings_provenance(
+        td, workspace, findings, role="findings-analysis"
+    )
+    payload = json.loads(provenance.read_text())
+    assert [item["path"] for item in payload["cited_evidence"]] == [
+        "evidence/seed_01/result.json"
+    ]
 
 
 def test_findings_provenance_rejects_validation_references(tmp_path):

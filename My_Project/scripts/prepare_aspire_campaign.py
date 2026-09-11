@@ -26,6 +26,20 @@ def make_tree_writable(path: Path) -> None:
     path.chmod(0o755)
 
 
+def resume_protocol_contract(protocol: dict) -> dict:
+    """Project the immutable experiment inputs used for a resume comparison.
+
+    ``preflight_report_sha256`` changes when the campaign controller receives
+    a reliability-only repair.  It is provenance, rather than an experiment
+    input, so it must not strand an interrupted campaign.  Every actual
+    protocol field (including manifest, task, seed, model, service and
+    execution contracts) remains compared exactly.
+    """
+    contract = dict(protocol)
+    contract.pop("preflight_report_sha256", None)
+    return contract
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("manifest", type=Path)
@@ -124,7 +138,7 @@ def main() -> int:
         if not args.resume or not protocol_path.is_file() or not campaign_manifest_path.is_file():
             raise SystemExit("campaign has partial immutable manifest artifacts")
         existing = json.loads(protocol_path.read_text(encoding="utf-8"))
-        if existing != protocol:
+        if resume_protocol_contract(existing) != resume_protocol_contract(protocol):
             raise SystemExit("resume contract differs from protocol-manifest.json")
         if sha256(campaign_manifest_path) != protocol["manifest_sha256"]:
             raise SystemExit("campaign manifest copy hash changed")

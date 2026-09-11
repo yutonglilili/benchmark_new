@@ -228,6 +228,33 @@ def test_manifest_accepts_isolated_sqlite_scheduler_and_normalizes_queue_path(tm
     )
 
 
+def test_manifest_accepts_multi_gpu_single_env_worker_pools(tmp_path):
+    payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
+    payload["execution"].update(
+        gpu_ids=[0, 1, 2, 3, 4],
+        isaac_processes=4,
+        envs_per_process=1,
+    )
+    path = tmp_path / "multi-gpu.yaml"
+    path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    manifest = load_campaign_manifest(path)
+
+    assert manifest.execution["gpu_ids"] == [0, 1, 2, 3, 4]
+    assert manifest.execution["isaac_processes"] == 4
+    assert manifest.execution["envs_per_process"] == 1
+
+
+def test_manifest_rejects_vectorized_lift2_tool_environments(tmp_path):
+    payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
+    payload["execution"]["envs_per_process"] = 4
+    path = tmp_path / "vectorized-envs.yaml"
+    path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="envs_per_process: 1"):
+        load_campaign_manifest(path)
+
+
 def test_manifest_accepts_category_wave_scheduler_and_task_categories(tmp_path):
     payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
     payload["tasks"][0]["category"] = "category_a"
@@ -394,16 +421,14 @@ def test_manifest_rejects_unsupported_generation_parameters(tmp_path):
         raise AssertionError("unsupported generation parameter was accepted")
 
 
-def test_manifest_pins_gpt_5_4_and_supported_reasoning_effort(tmp_path):
+def test_manifest_accepts_provider_model_and_checks_reasoning_effort(tmp_path):
     payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
-    payload["protocol"]["model"] = "gpt-5.3"
-    path = tmp_path / "wrong-model.yaml"
+    payload["protocol"]["model"] = "deepseek-v4-flash"
+    path = tmp_path / "provider-model.yaml"
     path.write_text(yaml.safe_dump(payload), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="protocol.model must be 'gpt-5.5'"):
-        load_campaign_manifest(path)
+    assert load_campaign_manifest(path).protocol["model"] == "deepseek-v4-flash"
 
-    payload["protocol"]["model"] = "gpt-5.5"
     payload["protocol"]["reasoning_effort"] = "max"
     path.write_text(yaml.safe_dump(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="reasoning_effort"):
@@ -490,3 +515,21 @@ def test_prepare_resume_rejects_changed_manifest_contract(tmp_path):
     assert resumed.returncode != 0
     assert "resume contract differs" in resumed.stderr
     assert (campaign_root / "protocol-manifest.json").read_bytes() == frozen_protocol
+
+
+def test_prepare_resume_contract_ignores_preflight_provenance_only():
+    from scripts.prepare_aspire_campaign import resume_protocol_contract
+
+    first = {
+        "preflight_report_sha256": "before",
+        "model": "deepseek-v4-flash",
+        "execution": {"timeout_seconds": 1800},
+    }
+    controller_repaired = {**first, "preflight_report_sha256": "after"}
+    changed_execution = {
+        **controller_repaired,
+        "execution": {"timeout_seconds": 3600},
+    }
+
+    assert resume_protocol_contract(first) == resume_protocol_contract(controller_repaired)
+    assert resume_protocol_contract(first) != resume_protocol_contract(changed_execution)

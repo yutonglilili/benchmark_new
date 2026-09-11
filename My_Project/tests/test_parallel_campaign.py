@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import sqlite3
 
 import yaml
 
@@ -178,3 +179,73 @@ def test_one_per_category_without_task_category_uses_default_bucket():
     ) == ["first", "second"]
     active = {"first": object()}
     assert parallel._pick_pending_task(["second"], active, manifest, scheduler) is None
+
+
+def test_gpu_affinity_keeps_one_active_task_per_device():
+    from types import SimpleNamespace
+
+    manifest = SimpleNamespace(
+        tasks=tuple(
+            SimpleNamespace(task_id=f"task{i}", category=None)
+            for i in range(6)
+        ),
+        execution={"gpu_ids": [0, 1, 2, 3, 4]},
+    )
+    pending = ["task5"]
+    assert parallel._pick_pending_task(
+        pending.copy(), {"task0": object()}, manifest, {}
+    ) is None
+    assert parallel._pick_pending_task(
+        pending.copy(), {"task1": object()}, manifest, {}
+    ) == ("task5", 0)
+
+
+def test_child_payload_pins_one_gpu_and_preserves_four_processes():
+    source = {
+        "tasks": [],
+        "execution": {
+            "gpu_ids": [0, 1, 2, 3, 4],
+            "isaac_processes": 4,
+            "envs_per_process": 1,
+        },
+        "scheduler": {},
+    }
+    task = {"task_id": "sample"}
+
+    child = parallel._child_payload(source, task, gpu_id=3)
+
+    assert child["execution"]["gpu_ids"] == [3]
+    assert child["execution"]["isaac_processes"] == 4
+    assert child["execution"]["envs_per_process"] == 1
+
+
+def test_export_queue_records_preserves_campaign_rows(tmp_path: Path):
+    database = tmp_path / "queue.db"
+    connection = sqlite3.connect(database)
+    connection.execute(
+        "CREATE TABLE simulation_jobs "
+        "(job_id TEXT, campaign_id TEXT, queue_namespace TEXT, created_at REAL, payload TEXT)"
+    )
+    connection.executemany(
+        "INSERT INTO simulation_jobs VALUES (?,?,?,?,?)",
+        [
+            ("one", "campaign-a", "shared", 1.0, '{"seed":1}'),
+            ("two", "campaign-b", "shared", 2.0, '{"seed":2}'),
+        ],
+    )
+    connection.commit()
+    connection.close()
+
+    output = tmp_path / "raw-metrics"
+    parallel._export_queue_records(
+        database,
+        campaign_id="campaign-a",
+        queue_namespace="shared",
+        output_dir=output,
+    )
+
+    rows = [json.loads(line) for line in (output / "simulation_jobs.jsonl").read_text().splitlines()]
+    assert [row["job_id"] for row in rows] == ["one"]
+    metadata = json.loads((output / "simulation_queue_export.json").read_text())
+    assert metadata["job_count"] == 1
+    assert metadata["jobs_sha256"] == _sha256(output / "simulation_jobs.jsonl")

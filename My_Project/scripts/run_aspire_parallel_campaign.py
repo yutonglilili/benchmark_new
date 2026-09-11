@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import sqlite3
 import subprocess
 import sys
 import time
@@ -198,9 +199,62 @@ def _stop_process(process: subprocess.Popen[str] | None) -> None:
         process.wait()
 
 
-def _child_payload(source: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
+def _export_queue_records(
+    db_path: Path,
+    *,
+    campaign_id: str,
+    queue_namespace: str,
+    output_dir: Path,
+) -> None:
+    """Copy this campaign's raw SQLite rows into its immutable result tree."""
+    if not db_path.is_file():
+        return
+    output_dir.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        rows = connection.execute(
+            """SELECT * FROM simulation_jobs
+               WHERE campaign_id=? AND queue_namespace=?
+               ORDER BY created_at, job_id""",
+            (campaign_id, queue_namespace),
+        ).fetchall()
+        schema = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='simulation_jobs'"
+        ).fetchone()
+    finally:
+        connection.close()
+    jobs_path = output_dir / "simulation_jobs.jsonl"
+    temporary = jobs_path.with_suffix(".jsonl.tmp")
+    with temporary.open("w", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(dict(row), sort_keys=True) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(jobs_path)
+    _write_json(
+        output_dir / "simulation_queue_export.json",
+        {
+            "schema_version": 1,
+            "exported_at": time.time(),
+            "database": str(db_path),
+            "campaign_id": campaign_id,
+            "queue_namespace": queue_namespace,
+            "job_count": len(rows),
+            "simulation_jobs_schema": schema[0] if schema is not None else None,
+            "jobs_sha256": _sha256(jobs_path),
+        },
+    )
+
+
+def _child_payload(
+    source: dict[str, Any], task: dict[str, Any], *, gpu_id: int
+) -> dict[str, Any]:
     payload = dict(source)
     payload["tasks"] = [task]
+    execution = dict(payload.get("execution") or {})
+    execution["gpu_ids"] = [int(gpu_id)]
+    payload["execution"] = execution
     scheduler = dict(payload.get("scheduler") or {})
     scheduler["backend"] = "sqlite"
     scheduler["skill_sharing"] = "isolated"
@@ -261,12 +315,27 @@ def _ordered_pending_tasks(manifest, task_ids: list[str], scheduler: dict[str, A
 def _pick_pending_task(
     pending: list[str], active: dict[str, subprocess.Popen[str]], manifest, scheduler: dict[str, Any]
 ) -> tuple[str, int] | None:
-    """Pick the next task while keeping at most one active child per category."""
+    """Pick a task whose deterministic GPU slot is currently free."""
     if not pending:
         return None
-    if scheduler.get("strategy", "fifo") != "one_per_category":
-        return pending.pop(0), 0
     task_map = {task.task_id: task for task in manifest.tasks}
+    task_order = {task.task_id: index for index, task in enumerate(manifest.tasks)}
+    execution = getattr(manifest, "execution", None)
+    enforce_gpu_affinity = isinstance(execution, dict) and bool(execution.get("gpu_ids"))
+    gpu_ids = (
+        tuple(int(item) for item in execution["gpu_ids"])
+        if enforce_gpu_affinity
+        else (0,)
+    )
+
+    def assigned_gpu(task_id: str) -> int:
+        return gpu_ids[task_order[task_id] % len(gpu_ids)]
+
+    active_gpus = (
+        {assigned_gpu(task_id) for task_id in active}
+        if enforce_gpu_affinity
+        else set()
+    )
     active_categories = {
         _task_category(task_map[task_id]) for task_id in active
     }
@@ -274,18 +343,18 @@ def _pick_pending_task(
         (
             index
             for index, task_id in enumerate(pending)
-            if _task_category(task_map[task_id]) not in active_categories
+            if assigned_gpu(task_id) not in active_gpus
+            and (
+                scheduler.get("strategy", "fifo") != "one_per_category"
+                or _task_category(task_map[task_id]) not in active_categories
+            )
         ),
         None,
     )
-    # Every remaining task belongs to a category that already has an active
-    # child.  Waiting for one of those children preserves the one-per-category
-    # invariant; selecting index 0 here would silently violate it whenever
-    # there are fewer categories than agent slots.
     if index is None:
         return None
     task_id = pending.pop(index)
-    return task_id, 0
+    return task_id, assigned_gpu(task_id)
 
 
 def _prepare_children(
@@ -296,15 +365,20 @@ def _prepare_children(
 ) -> dict[str, dict[str, Any]]:
     children: dict[str, dict[str, Any]] = {}
     manifest_dir = root / "child-manifests"
-    for raw_task in raw["tasks"]:
+    gpu_ids = [int(item) for item in raw["execution"]["gpu_ids"]]
+    for task_index, raw_task in enumerate(raw["tasks"]):
         task_id = str(raw_task["task_id"])
+        gpu_id = gpu_ids[task_index % len(gpu_ids)]
         child_manifest = manifest_dir / f"{task_id}.yaml"
-        payload = _child_payload(raw, raw_task)
+        payload = _child_payload(raw, raw_task, gpu_id=gpu_id)
         child_scheduler = dict(payload.get("scheduler") or {})
         child_scheduler.update(namespace_ids)
-        # Child controllers remain distinguishable in provenance while using
-        # the same parent-owned worker pool and queue namespace.
+        # Child controllers share the durable queue namespace but own isolated
+        # worker pools so jobs cannot cross task/GPU boundaries.
         child_scheduler["controller_id"] = f"child-{task_id}"
+        child_scheduler["worker_pool_id"] = (
+            f"{namespace_ids['worker_pool_id']}-{task_id}"
+        )
         payload["scheduler"] = child_scheduler
         content = yaml.safe_dump(payload, sort_keys=False)
         if child_manifest.is_file():
@@ -318,6 +392,8 @@ def _prepare_children(
             "manifest_sha256": _sha256(child_manifest),
             "root": str(child_root),
             "task_id": task_id,
+            "gpu_id": gpu_id,
+            "isaac_processes": int(payload["execution"]["isaac_processes"]),
         }
     return children
 
@@ -438,13 +514,13 @@ def main(argv: list[str] | None = None) -> int:
         _write_json(state_path, state)
 
     env = base.env_for(args, manifest, root)
-    worker = None if not any(
-        (state.get("children", {}).get(task.task_id) or {}).get("status") != "complete"
-        for task in manifest.tasks
-    ) else _launch_worker(manifest, root, env)
+    # Each child owns a task-specific pool on its assigned GPU.  This prevents
+    # a shared consumer from moving one task's jobs across GPU slots.
+    worker = None
     active: dict[str, subprocess.Popen[str]] = {}
     streams: dict[str, Any] = {}
     failure_seen = False
+    raw_metrics_dir = root / "raw-metrics"
     try:
         pending = []
         for task in manifest.tasks:
@@ -494,14 +570,13 @@ def main(argv: list[str] | None = None) -> int:
                 selected = _pick_pending_task(pending, active, manifest, scheduler)
                 if selected is None:
                     break
-                task_id, _ = selected
+                task_id, gpu_id = selected
                 child = children[task_id]
                 child_root = Path(child["root"])
                 child_root.mkdir(parents=True, exist_ok=True)
                 log_path = root / "logs" / f"{task_id}.log"
                 log_path.parent.mkdir(parents=True, exist_ok=True)
                 child_env = dict(env)
-                child_env["ASPIRE_SIM_WORKER_EXTERNAL"] = "1"
                 child_env["ASPIRE_PARALLEL_PARENT_ROOT"] = str(root)
                 command = [
                     sys.executable,
@@ -534,6 +609,8 @@ def main(argv: list[str] | None = None) -> int:
                         next(item for item in manifest.tasks if item.task_id == task_id)
                     ),
                     "wave_id": namespace_ids["wave_id"],
+                    "gpu_id": gpu_id,
+                    "isaac_processes": int(manifest.execution["isaac_processes"]),
                 })
                 state["children"][task_id]["started_at"] = time.time()
                 _write_json(state_path, state)
@@ -578,6 +655,25 @@ def main(argv: list[str] | None = None) -> int:
         for stream in streams.values():
             stream.close()
         _stop_process(worker)
+        queue_path = Path(str(scheduler.get("queue_path"))).expanduser()
+        if not queue_path.is_absolute():
+            queue_path = PROJECT_ROOT / queue_path
+        try:
+            _export_queue_records(
+                queue_path.resolve(),
+                campaign_id=namespace_ids["campaign_id"],
+                queue_namespace=namespace_ids["queue_namespace"],
+                output_dir=raw_metrics_dir,
+            )
+        except Exception as exc:
+            _write_json(
+                raw_metrics_dir / "simulation_queue_export_error.json",
+                {
+                    "schema_version": 1,
+                    "recorded_at": time.time(),
+                    "error": f"{type(exc).__name__}: {exc}",
+                },
+            )
         lock.close()
 
 

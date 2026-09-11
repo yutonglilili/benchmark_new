@@ -185,6 +185,20 @@ def test_responses_function_call_loop_writes_output_and_records_usage(tmp_path):
     assert returncode == 0
     assert payload["provider"] == "openai_responses"
     assert payload["provider_response_ids"] == ["resp-1", "resp-2"]
+    assert [call["response_id"] for call in payload["api_calls"]] == [
+        "resp-1",
+        "resp-2",
+    ]
+    assert payload["api_calls"][0]["usage"]["output_tokens"] == 4
+    assert payload["api_calls"][0]["function_calls"] == [
+        {
+            "name": "write_file",
+            "call_id": "call-1",
+            "arguments_bytes": len(responses[0].output[0].arguments.encode("utf-8")),
+        }
+    ]
+    assert payload["api_calls"][1]["usage"]["output_tokens"] == 3
+    assert payload["api_calls"][0]["duration_ms"] >= 0
     assert payload["usage"] == {
         "input_tokens": 25,
         "cache_creation_input_tokens": 0,
@@ -233,6 +247,42 @@ def test_responses_session_continues_from_prior_atomic_history(tmp_path):
     assert second_input[1]["type"] == "message"
     assert second_input[2] == {"role": "user", "content": "turn 2"}
     assert second_payload["session_id"] == "session-1"
+
+
+def test_responses_session_continues_from_incomplete_response_history(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    prior_dir = tmp_path / "agent-invocations" / "actor" / "turn_001"
+    prior_dir.mkdir(parents=True)
+    prior_history = [
+        {"role": "user", "content": "turn 1"},
+        {
+            "type": "message",
+            "role": "assistant",
+            "content": [{"type": "output_text", "text": "partial"}],
+        },
+    ]
+    (prior_dir / "response.json").write_text(
+        json.dumps(
+            {
+                "session_id": "session-1",
+                "is_error": True,
+                "terminal_reason": "incomplete_response",
+                "session_history": prior_history,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    (second_rc, _), second_api, _, _ = _run(
+        tmp_path,
+        [FakeResponse("resp-2", output=[], output_text="second done")],
+        turn=2,
+    )
+
+    assert second_rc == 0
+    assert second_api.calls[0]["input"][:2] == prior_history
+    assert second_api.calls[0]["input"][2] == {"role": "user", "content": "turn 2"}
 
 
 def test_responses_agent_fails_closed_on_budget_and_configuration(tmp_path):

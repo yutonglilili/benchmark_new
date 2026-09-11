@@ -39,7 +39,7 @@ _LANDLOCK_ACCESS_FS_MAKE_FIFO = 1 << 10
 _LANDLOCK_ACCESS_FS_MAKE_BLOCK = 1 << 11
 _LANDLOCK_ACCESS_FS_REFER = 1 << 13
 _LANDLOCK_ACCESS_FS_TRUNCATE = 1 << 14
-_HANDLED_ACCESS = (
+_HANDLED_ACCESS_V1 = (
     _LANDLOCK_ACCESS_FS_EXECUTE
     | _LANDLOCK_ACCESS_FS_WRITE_FILE
     | _LANDLOCK_ACCESS_FS_READ_FILE
@@ -52,9 +52,24 @@ _HANDLED_ACCESS = (
     | _LANDLOCK_ACCESS_FS_MAKE_SOCK
     | _LANDLOCK_ACCESS_FS_MAKE_FIFO
     | _LANDLOCK_ACCESS_FS_MAKE_BLOCK
-    | _LANDLOCK_ACCESS_FS_REFER
-    | _LANDLOCK_ACCESS_FS_TRUNCATE
 )
+
+
+def _handled_access(abi_version: int) -> int:
+    """Return only filesystem rights supported by the running Landlock ABI.
+
+    Ubuntu 22.04's stock 5.15 kernel exposes Landlock ABI v1.  ``REFER`` and
+    ``TRUNCATE`` were added in later ABIs; including either in a v1 ruleset
+    makes ``landlock_create_ruleset`` fail with EINVAL in a subprocess
+    ``preexec_fn``.  Keep the isolation policy functional on both old and new
+    benchmark hosts by negotiating the rights with the kernel.
+    """
+    access = _HANDLED_ACCESS_V1
+    if abi_version >= 2:
+        access |= _LANDLOCK_ACCESS_FS_REFER
+    if abi_version >= 3:
+        access |= _LANDLOCK_ACCESS_FS_TRUNCATE
+    return access
 
 
 class _RulesetAttr(ctypes.Structure):
@@ -93,13 +108,16 @@ def _install_policy(
     # Probe availability first.  This also avoids applying a partial policy if
     # an older kernel lacks Landlock.
     try:
-        _syscall(_SYS_LANDLOCK_CREATE_RULESET, None, 0, _LANDLOCK_CREATE_RULESET_VERSION)
+        abi_version = _syscall(
+            _SYS_LANDLOCK_CREATE_RULESET, None, 0, _LANDLOCK_CREATE_RULESET_VERSION
+        )
     except OSError as exc:
         raise RuntimeError(f"Landlock is unavailable: {exc}") from exc
 
     # Landlock requires no_new_privs unless the process has CAP_SYS_ADMIN.
     _syscall(_SYS_PRCTL, _PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)
-    attr = _RulesetAttr(_HANDLED_ACCESS, 0)
+    handled_access = _handled_access(abi_version)
+    attr = _RulesetAttr(handled_access, 0)
     ruleset_fd = _syscall(
         _SYS_LANDLOCK_CREATE_RULESET,
         ctypes.byref(attr),
@@ -120,7 +138,7 @@ def _install_policy(
             for path in read_only_roots
         )
     else:
-        roots.append((workspace, _HANDLED_ACCESS))
+        roots.append((workspace, handled_access))
     roots.extend([
         (Path("/usr"), _LANDLOCK_ACCESS_FS_EXECUTE | _LANDLOCK_ACCESS_FS_READ_FILE | _LANDLOCK_ACCESS_FS_READ_DIR),
         (Path("/bin"), _LANDLOCK_ACCESS_FS_EXECUTE | _LANDLOCK_ACCESS_FS_READ_FILE | _LANDLOCK_ACCESS_FS_READ_DIR),
@@ -134,7 +152,7 @@ def _install_policy(
         (Path("/proc/sys/kernel"), _LANDLOCK_ACCESS_FS_READ_FILE | _LANDLOCK_ACCESS_FS_READ_DIR),
         (Path("/sys"), _LANDLOCK_ACCESS_FS_READ_FILE | _LANDLOCK_ACCESS_FS_READ_DIR),
     ])
-    roots.extend((path, _HANDLED_ACCESS) for path in private_rw_roots)
+    roots.extend((path, handled_access) for path in private_rw_roots)
     # The installed Node runtime may live under the user's nvm directory.
     nvm_root = Path.home() / ".nvm"
     if nvm_root.is_dir():

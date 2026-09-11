@@ -163,12 +163,18 @@ def _validate_execution(
         raise ValueError("execution.gpu_ids must be a non-empty list of unique non-negative integers")
     for key in ("isaac_processes", "envs_per_process", "max_parallel_jobs", "timeout_seconds"):
         _require_int(execution, key, minimum=1, section="execution")
+    if "seed_timeout_seconds" in execution:
+        _require_int(execution, "seed_timeout_seconds", minimum=1, section="execution")
     _require_int(execution, "retries", minimum=0, section="execution")
-    if len(gpu_ids) != 1:
-        raise ValueError("current Lift2 controller requires exactly one execution GPU")
-    for key in ("isaac_processes", "envs_per_process"):
-        if execution[key] != 1:
-            raise ValueError(f"current Lift2 controller requires execution.{key}: 1")
+    # A parallel parent may expose several execution GPUs and assign one GPU
+    # to each child task.  Each child still receives exactly one visible GPU.
+    # Lift2's generated-code Tool API is scalar, so vectorized environments
+    # remain deliberately disabled; concurrency is provided by independent
+    # single-env Isaac processes instead.
+    if execution["envs_per_process"] != 1:
+        raise ValueError(
+            "current Lift2 Tool runtime requires execution.envs_per_process: 1"
+        )
     if execution["max_parallel_jobs"] < agent_workers:
         raise ValueError(
             "execution.max_parallel_jobs must be >= scheduler.agent_workers"
@@ -351,10 +357,6 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
     for key in ("model", "reasoning_effort"):
         if not isinstance(protocol[key], str) or not protocol[key].strip():
             raise ValueError(f"protocol.{key} must be a non-empty string")
-    if protocol["model"] != ASPIRE_AGENT_MODEL:
-        raise ValueError(
-            f"protocol.model must be {ASPIRE_AGENT_MODEL!r} for this experiment"
-        )
     if protocol["reasoning_effort"] not in {
         "none",
         "low",
@@ -363,7 +365,7 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
         "xhigh",
     }:
         raise ValueError(
-            f"protocol.reasoning_effort is not supported by {ASPIRE_AGENT_MODEL}"
+            "protocol.reasoning_effort must be one of: none, low, medium, high, xhigh"
         )
     _require_int(protocol, "max_tokens", minimum=1, section="protocol")
     for field in ("agent_budgets", "agent_timeouts"):

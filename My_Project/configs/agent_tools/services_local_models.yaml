@@ -1,0 +1,27 @@
+services:
+  - service_id: sam3
+    mode: external
+    base_url: ${SAM3_BASE_URL}
+    health_path: /health
+    startup_timeout_s: 180
+    request_timeout_s: 30
+    protocol_version: "1"
+    model_revision: sam3-default
+
+  - service_id: contact_graspnet
+    mode: external
+    base_url: ${CONTACT_GRASPNET_BASE_URL}
+    health_path: /health
+    startup_timeout_s: 30
+    request_timeout_s: 120
+    protocol_version: "1"
+    model_revision: contact-graspnet-pytorch
+
+  - service_id: molmo
+    mode: external
+    base_url: ${MOLMO_BASE_URL}
+    health_path: /../health
+    startup_timeout_s: 30
+    request_timeout_s: 120
+    protocol_version: "1"
+    model_revision: allenai/Molmo2-8B
