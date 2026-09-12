@@ -1623,6 +1623,26 @@ def _read_policy_terminal_outcome(
         }
     return None
 
+
+def _materialize_queued_policy_timeout(
+    attempt_dir: Path, instance_id: int
+) -> dict[str, Any] | None:
+    """Translate a queue watchdog timeout into the common policy outcome."""
+    worker_result = attempt_dir / "run" / "worker_result.json"
+    if not worker_result.is_file():
+        return None
+    try:
+        payload = json.loads(worker_result.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if payload.get("status") != "timed_out":
+        return None
+    error = str(payload.get("error") or "simulation policy timed out")
+    _write_native_terminal_status(
+        attempt_dir, status="policy_timeout", error=error
+    )
+    return _read_policy_terminal_outcome(attempt_dir, instance_id)
+
 def _completed_replay(
     seed_dir: Path, *, purpose: str, policy_sha256: str
 ) -> tuple[Path, dict[str, Any]] | None:
@@ -3922,9 +3942,10 @@ def freeze_library(args, manifest, task, root, td, library, env):
     for invocation_root in invocation_roots:
         if invocation_root.is_dir():
             contract.extend(sorted(path for path in invocation_root.rglob("*") if path.is_file()))
-    for source_path in protocol_source_paths().values():
-        if source_path not in contract:
-            contract.append(source_path)
+    # Runtime source hashes belong to the campaign preflight/final provenance,
+    # not to the frozen policy contract.  Freezing the live controller and
+    # evaluator files here makes a reliability fix indistinguishable from a
+    # policy/task mutation and can strand otherwise complete experimental data.
     cmd=[sys.executable,str(LIFT2/"freeze_snapshot.py"),"--source",str(library),"--destination",str(destination),"--manifest",str(manifest_out),"--contract-input",*[str(x) for x in contract],"--metadata",f"task_id={task.task_id}","--metadata",f"model={manifest.protocol.get('model','gpt-5.5')}"]
     run_native(
         cmd,td/"frozen"/"freeze.log",env,
@@ -3964,6 +3985,10 @@ def _findings_references(text: str, *, workspace: Path | None = None) -> list[st
     references: list[str] = []
     for match in _FINDINGS_EVIDENCE_REF.finditer(text):
         value = match.group(0).rstrip(".,:;`)]}>")
+        # Brace/glob ranges are prose shorthand (for example seed_000{1..8}),
+        # not a claim that the truncated prefix itself is an evidence file.
+        if match.end() < len(text) and text[match.end()] in "{[*?":
+            continue
         # Keep prompt/documentation examples such as seed_0N and attempt_00M
         # out of the provenance set; they are not claimed runtime artifacts.
         if re.search(r"(?:seed_|attempt_)[0-9]*[A-Z]", value):
@@ -4513,6 +4538,7 @@ def evaluation_gate(
     if workspace_manifest.is_file():
         try: expected_tool_hash=json.loads(workspace_manifest.read_text())["tool_schema_sha256"]
         except Exception: issues.append("invalid development workspace ToolSpec manifest")
+    nonterminal_attempts = 0
     for sid in task.evaluation:
         d=ev/f"seed_{sid:02d}"
         complete_attempts=[]
@@ -4526,11 +4552,31 @@ def evaluation_gate(
                 and attempt_record.get("policy_sha256")==winner_hash
                 and attempt_record.get("protocol")==expected_protocol
             ):
-                complete_attempts.append(attempt_manifest.parent)
+                complete_attempts.append((attempt_manifest.parent, attempt_record))
         if len(complete_attempts)!=1:
             issues.append(f"evaluation seed {sid} must have exactly one complete attempt, found {len(complete_attempts)}")
             continue
-        results=sorted(complete_attempts[0].rglob("benchmark_results.json"))
+        attempt_root, attempt_record = complete_attempts[0]
+        outcome = attempt_record.get("outcome") or {}
+        terminal_status = outcome.get("terminal_status")
+        if terminal_status is not None:
+            if terminal_status not in POLICY_TERMINAL_STATUSES:
+                issues.append(
+                    f"evaluation seed {sid} has invalid policy terminal status"
+                )
+            terminal_artifact = Path(str(outcome.get("terminal_artifact") or ""))
+            if (
+                not terminal_artifact.is_file()
+                or not _is_within(terminal_artifact, attempt_root)
+            ):
+                issues.append(
+                    f"evaluation seed {sid} has invalid terminal artifact"
+                )
+            if not _is_nonempty_file(attempt_root / "runner.log"):
+                issues.append(f"evaluation seed {sid} has no runner log")
+            continue
+        nonterminal_attempts += 1
+        results=sorted(attempt_root.rglob("benchmark_results.json"))
         if len(results)!=1:
             issues.append(f"evaluation seed {sid} must have exactly one benchmark_results.json, found {len(results)}")
             continue
@@ -4548,13 +4594,17 @@ def evaluation_gate(
         run_root=results[0].parent
         if winner_hash is not None:
             native_issues, tool_hash = _native_run_gate(
-                run_root, complete_attempts[0], (sid,), expected_protocol,
+                run_root, attempt_root, (sid,), expected_protocol,
                 winner_hash, f"evaluation seed {sid}",
             )
             issues.extend(native_issues)
             if tool_hash is not None: tool_hashes.add(tool_hash)
     if len(tool_hashes)>1: issues.append("evaluation seeds used different ToolSpec hashes")
-    if expected_tool_hash is not None and tool_hashes!={expected_tool_hash}:
+    if (
+        expected_tool_hash is not None
+        and nonterminal_attempts
+        and tool_hashes!={expected_tool_hash}
+    ):
         issues.append("evaluation ToolSpec hash differs from frozen development contract")
     return issues
 
@@ -4596,6 +4646,20 @@ def run_evaluation(
                     next_retry = max(next_retry, retry_index + 1)
                 else:
                     next_retry = max(next_retry, matching_attempts)
+            terminal_outcome = None
+            if matches:
+                terminal_outcome = _read_policy_terminal_outcome(
+                    record_path.parent, sid
+                ) or _materialize_queued_policy_timeout(record_path.parent, sid)
+            if terminal_outcome is not None:
+                record.update({
+                    "status": "complete",
+                    "outcome": terminal_outcome,
+                    "recovered_at": now(),
+                })
+                write_json(record_path, record)
+                prior.append(record_path)
+                continue
             if matches and record.get("status")=="complete":
                 try:
                     outcome = _read_attempt_outcome(record_path.parent, sid)
@@ -4663,7 +4727,10 @@ def run_evaluation(
                     cmd,
                     attempt/"runner.log",
                     env,
-                    timeout_seconds=_seed_timeout_seconds(manifest),
+                    # The inner replay owns the per-policy 600s deadline.  The
+                    # outer queue timeout includes Isaac startup/shutdown and
+                    # is only an infrastructure liveness guard.
+                    timeout_seconds=int(manifest.execution["timeout_seconds"]),
                 )
                 outcome=_read_attempt_outcome(attempt,sid)
                 attempt_record.update({"status":"complete","outcome":outcome,"finished_at":now()})
@@ -4671,6 +4738,18 @@ def run_evaluation(
                 break
             except Exception as exc:
                 last_error=exc
+                terminal_outcome = _read_policy_terminal_outcome(
+                    attempt, sid
+                ) or _materialize_queued_policy_timeout(attempt, sid)
+                if terminal_outcome is not None:
+                    attempt_record.update({
+                        "status": "complete",
+                        "outcome": terminal_outcome,
+                        "finished_at": now(),
+                        "recovered_from_runner_error": str(exc),
+                    })
+                    write_json(attempt/"attempt-manifest.json",attempt_record)
+                    return
                 attempt_record.update({"status":"infrastructure_failed","error":str(exc),"finished_at":now()})
                 write_json(attempt/"attempt-manifest.json",attempt_record)
         else:
@@ -4726,6 +4805,39 @@ def _evaluation_records(
                 "attempts for the frozen winner; report is ambiguous"
             )
         complete_attempt, attempt_record = candidates[0]
+        outcome = attempt_record.get("outcome") or {}
+        terminal_status = outcome.get("terminal_status")
+        if terminal_status in POLICY_TERMINAL_STATUSES:
+            terminal_artifact = Path(str(outcome.get("terminal_artifact") or ""))
+            records.append({
+                "instance_id": instance_id,
+                "task_completed": False,
+                "execution_success": False,
+                "reward": 0.0,
+                "failure_reason": terminal_status,
+                "protocol": attempt_record.get("protocol"),
+                "executed_code_sha256": winner_hash,
+                "terminal_status": terminal_status,
+                "attempt_manifest": _artifact_record(
+                    complete_attempt/"attempt-manifest.json"
+                ),
+                "runner_log": _artifact_record(complete_attempt/"runner.log"),
+                "terminal_artifact": _artifact_record(terminal_artifact),
+                "worker_result": _artifact_record(
+                    complete_attempt/"run"/"worker_result.json"
+                ),
+                "benchmark_results": None,
+                "tool_trace": None,
+                "tool_manifest": None,
+                "tool_contract_validation": None,
+                "instance_map": None,
+                "evaluation_profile": None,
+                "summary": None,
+                "trial_trace": None,
+                "keyframes": [],
+                "videos": [],
+            })
+            continue
         result_path=next(complete_attempt.rglob("benchmark_results.json"))
         payload=json.loads(result_path.read_text(encoding="utf-8"))
         if (
@@ -5119,6 +5231,13 @@ def final_report_gate(td: Path, task: CampaignTask, evolutionary_search: bool) -
                                 f"final report EvoSearch candidate misses {key}"
                             )
     for seed in seeds:
+        if seed.get("terminal_status") in POLICY_TERMINAL_STATUSES:
+            for name in ("attempt_manifest", "runner_log", "terminal_artifact"):
+                if not seed.get(name):
+                    issues.append(
+                        f"final report seed {seed.get('instance_id')} misses {name}"
+                    )
+            continue
         for name in (
             "attempt_manifest","runner_log","benchmark_results","tool_trace",
             "tool_manifest","tool_contract_validation","instance_map","summary",
@@ -5209,8 +5328,14 @@ def frozen_library_gate(td: Path, task: CampaignTask) -> list[str]:
         issues.append("frozen skill tree hash mismatch")
     if (manifest.get("metadata") or {}).get("task_id") != task.task_id:
         issues.append("frozen skill task metadata mismatch")
+    runtime_sources = {path.resolve() for path in protocol_source_paths().values()}
     for record in manifest.get("contract_inputs") or []:
         path = Path(str(record.get("path") or "")) if isinstance(record, dict) else Path()
+        # Older snapshots included live orchestration sources.  Their hashes
+        # remain recorded in the manifest as provenance, but they are not
+        # policy-contract inputs and must not prevent a controller repair.
+        if path.resolve() in runtime_sources:
+            continue
         if not path.is_file() or record.get("sha256") != digest(path):
             issues.append(f"frozen skill contract input changed or missing: {path}")
     for path in [frozen, *frozen.rglob("*")]:

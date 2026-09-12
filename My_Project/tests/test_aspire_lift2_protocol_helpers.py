@@ -566,6 +566,40 @@ def test_select_winner_rejects_partial_validation(tmp_path):
         )
 
 
+def test_select_winner_scores_schema_v2_policy_timeout(tmp_path):
+    module = _load_script("select_winner")
+    code = tmp_path / "code.py"
+    code.write_text("pass\n", encoding="utf-8")
+    candidate = {
+        "candidate": "candidate_fix",
+        "trial_count": 2,
+        "command_returncode": 1,
+        "success_rate": 0.0,
+        "average_reward": 0.0,
+        "execution_error_count": 1,
+        "trials": [
+            {"trial": 1, "terminal_status": "policy_timeout"},
+            {"trial": 2, "execution_success": True},
+        ],
+        "input": {"evaluation_schema": 2},
+        "code_path": str(code),
+        "code_sha256": _sha256(code),
+    }
+    summary = tmp_path / "validation.json"
+    summary.write_text(json.dumps({
+        "instance_ids": [1, 2],
+        "ranking_rule": ["success_rate_desc"],
+        "candidates": [candidate],
+    }), encoding="utf-8")
+
+    result = module.select_winner(
+        summary, tmp_path / "winner.py", tmp_path / "winner.json",
+        expected_candidates=("candidate_fix",),
+    )
+
+    assert result["winner"] == "candidate_fix"
+
+
 def test_complete_fix_loop_and_evosearch_protocol_files_are_present():
     fix_files = {
         "INSTRUCTIONS.md",

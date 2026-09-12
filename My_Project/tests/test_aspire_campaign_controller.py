@@ -1483,6 +1483,41 @@ def test_evaluation_uses_manifest_retry_budget_and_preserves_failed_attempt(
     ] == ["infrastructure_failed", "complete"]
 
 
+def test_evaluation_records_queue_timeout_as_terminal_trial(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen/winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+
+    def fake_run(command, log, _env, **_kwargs):
+        output = Path(command[command.index("--output-dir") + 1])
+        controller.write_json(
+            output / "worker_result.json",
+            {"schema_version": 1, "status": "timed_out", "error": "600s"},
+        )
+        log.write_text("policy reached watchdog\n", encoding="utf-8")
+        raise RuntimeError("queued simulation ended as timed_out")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    task = SimpleNamespace(
+        evaluation=(7,), task_file=tmp_path / "task.py", seed_file=None
+    )
+    manifest = SimpleNamespace(
+        protocol={"evolutionary_search": False},
+        execution={"retries": 0, "timeout_seconds": 1800, "seed_timeout_seconds": 600},
+    )
+    controller.run_evaluation(
+        Namespace(service_config=tmp_path / "services.yaml"),
+        manifest, task, tmp_path, task_dir, {}, winner,
+    )
+
+    attempt = task_dir / "evaluation/seed_07/attempts/attempt_001"
+    record = json.loads((attempt / "attempt-manifest.json").read_text())
+    assert record["status"] == "complete"
+    assert record["outcome"]["terminal_status"] == "policy_timeout"
+    assert controller.evaluation_gate(task_dir, task) == []
+
+
 def test_run_native_timeout_writes_terminal_status_and_kills_process(tmp_path):
     log = tmp_path / "phase" / "native.log"
     with pytest.raises(RuntimeError, match="timed out after 1s"):
@@ -1946,6 +1981,21 @@ def test_findings_provenance_ignores_glob_range_but_keeps_exact_citation(tmp_pat
 
     assert controller._findings_references(text, workspace=workspace) == [
         "evidence/seed_01/result.json"
+    ]
+
+
+def test_findings_provenance_ignores_brace_range(tmp_path):
+    workspace = tmp_path / "workspace"
+    exact = workspace / "evidence/seed_0001/result.json"
+    exact.parent.mkdir(parents=True)
+    exact.write_text("{}\n", encoding="utf-8")
+    text = (
+        "See evidence/seed_000{1..8}/summary.txt and exact witness "
+        "evidence/seed_0001/result.json."
+    )
+
+    assert controller._findings_references(text, workspace=workspace) == [
+        "evidence/seed_0001/result.json"
     ]
 
 

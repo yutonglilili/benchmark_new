@@ -47,7 +47,21 @@ def select_winner(
             raise ValueError(
                 f"missing validation result for {candidate.get('candidate')}"
             )
-        if int(candidate.get("command_returncode", 1)) != 0:
+        terminal_statuses = {
+            item.get("terminal_status") for item in candidate.get("trials", [])
+            if item.get("terminal_status") is not None
+        }
+        schema_v2_terminals = (
+            (candidate.get("input") or {}).get("evaluation_schema") == 2
+            and terminal_statuses
+            <= {"policy_timeout", "policy_execution_error", "evaluator_job_error"}
+            and all(
+                item.get("terminal_status") is None
+                or item.get("terminal_status") in terminal_statuses
+                for item in candidate.get("trials", [])
+            )
+        )
+        if int(candidate.get("command_returncode", 1)) != 0 and not schema_v2_terminals:
             raise ValueError(
                 f"validation command failed for {candidate.get('candidate')}"
             )
