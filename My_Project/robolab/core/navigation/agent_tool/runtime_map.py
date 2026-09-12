@@ -26,6 +26,7 @@ from robolab.core.navigation.agent_tool.map_builder import (
     collect_obstacle_records,
 )
 from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
+from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 
 
 # Bump whenever the persistent record/grid serialization or dynamic overlay
@@ -35,7 +36,7 @@ RUNTIME_CACHE_SCHEMA_VERSION = "runtime-navigation-cache-v2"
 
 @dataclass(frozen=True)
 class RuntimeNavigationMapConfig:
-    resolution: float = 0.05
+    resolution: float = NAVIGATION_GRID_RESOLUTION
     height_cutoff: float = 1.5
     z_min: float = 0.02
     robot_footprint_radius: float = 0.2
@@ -344,7 +345,12 @@ def _load_records(path: Path) -> list[ObstacleRecord]:
 
 def runtime_config_from_step(step) -> RuntimeNavigationMapConfig:
     return RuntimeNavigationMapConfig(
-        resolution=float(step.params.get("map_resolution", step.params.get("resolution", 0.05))),
+        resolution=float(
+            step.params.get(
+                "map_resolution",
+                step.params.get("resolution", NAVIGATION_GRID_RESOLUTION),
+            )
+        ),
         height_cutoff=float(step.params.get("height_cutoff", 1.5)),
         z_min=float(step.params.get("z_min", 0.02)),
         robot_footprint_radius=float(step.params.get("robot_footprint_radius", 0.2)),

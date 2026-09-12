@@ -29,6 +29,11 @@ FULL_JOINT_NAMES = (
     *GRIPPER_JOINT_NAMES[0],
     *GRIPPER_JOINT_NAMES[1],
 )
+# Symmetric tucked pose used while the mobile base navigates. Relative to the
+# all-zero arm configuration, each TCP moves roughly 11 cm rearward and 11 cm
+# upward at joint4=0.45 m, reducing the forward planar footprint from about
+# 0.41 m to 0.30 m.
+LIFT2_NAVIGATION_ARM_HOME = (0.0, 0.0, 0.766, -0.963, 0.0, 0.0)
 
 
 def validate_arm(arm: int) -> int:
@@ -164,6 +169,7 @@ __all__ = [
     "FULL_JOINT_NAMES",
     "GRIPPER_JOINT_NAMES",
     "LIFT_JOINT_NAMES",
+    "LIFT2_NAVIGATION_ARM_HOME",
     "Lift2Kinematics",
     "TCP_LINK_NAMES",
     "resolve_lift2_urdf",

@@ -30,6 +30,7 @@ from robolab.core.motion.lift2_model import (
     Lift2Kinematics,
     validate_arm,
 )
+from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 from robolab.core.utils.video_utils import StreamingTurnVideoRecorder
 from .grasp_debug import render_grasp_candidates
 
@@ -1500,7 +1501,7 @@ class IsaacLift2Runtime:
                 self.env,
                 env_id=0,
                 config=RuntimeNavigationMapConfig(
-                    resolution=0.05,
+                    resolution=NAVIGATION_GRID_RESOLUTION,
                     robot_footprint_radius=0.0,
                     safety_margin=0.0,
                     persistent_cache_dir=os.environ.get(
@@ -1602,6 +1603,7 @@ class IsaacLift2Runtime:
             "environment_terminated": "NAVIGATION_EXECUTION_FAILED",
             "environment_truncated": "NAVIGATION_EXECUTION_FAILED",
             "execution_timeout": "NAVIGATION_EXECUTION_FAILED",
+            "stop_confirmation_timeout": "NAVIGATION_STOP_CONFIRMATION_FAILED",
         }.get(reason)
 
     @staticmethod
@@ -2195,7 +2197,14 @@ class IsaacLift2Runtime:
                 * 2.5
             )
         )
-        max_steps = max(24, path_steps + yaw_steps + 6)
+        # Keep motion and stop confirmation on independent budgets.  The old
+        # single budget could be exhausted by the step that first entered the
+        # 5 cm / 5 degree stop band, leaving no frames in which to prove that
+        # the base had actually settled.
+        movement_max_steps = max(24, path_steps + yaw_steps + 6)
+        stop_confirmation_max_steps = 5
+        stop_confirmation_required_steps = 3
+        max_steps = movement_max_steps + stop_confirmation_max_steps
         diagnostics["execution_waypoints_xyyaw"] = [list(pose) for pose in execution_waypoints]
         diagnostics["execution_waypoint_count"] = len(execution_waypoints)
         # Build a small, fixed profile per geometric segment.  Unlike the old
@@ -2270,6 +2279,11 @@ class IsaacLift2Runtime:
             for seg in segments
         )
         diagnostics["command_plan_steps"] = command_plan_steps
+        diagnostics["movement_max_steps"] = movement_max_steps
+        diagnostics["stop_confirmation_max_steps"] = stop_confirmation_max_steps
+        diagnostics["stop_confirmation_required_steps"] = (
+            stop_confirmation_required_steps
+        )
         base_slice = self._term_slice(self.schema.terms["base"], 3)
         if self._action is None:
             self._action = self._make_hold_action()
@@ -2286,6 +2300,8 @@ class IsaacLift2Runtime:
         stable_steps = 0
         motion_within_tolerance = False
         stop_confirmed = False
+        stop_confirmation_started = False
+        stop_confirmation_steps = 0
         segment_index = 0
         segment_step = 0
         # The old hard 12 cm minimum allowed the base to leave a narrow
@@ -2293,7 +2309,7 @@ class IsaacLift2Runtime:
         # with a 4 cm floor; this is a tracking guard, not a collision check.
         path_deviation_tolerance = max(0.04, min(0.075, float(grid.resolution) * 1.5))
         try:
-            for step_index in range(max_steps):
+            for step_index in range(movement_max_steps):
                 # Kept as a compatibility marker for the navigation contract
                 # audit; the branch is deliberately unreachable.  Runtime
                 # execution uses the fixed per-segment profile below and does
@@ -2311,11 +2327,9 @@ class IsaacLift2Runtime:
                     motion_within_tolerance = False
                 if within_now:
                     motion_within_tolerance = True
-                    stable_steps += 1
+                    stop_confirmation_started = True
                     command_xyyaw = (0.0, 0.0, 0.0)
-                    reached_now = stable_steps >= 3
-                    if reached_now:
-                        stop_confirmed = True
+                    reached_now = False
                 else:
                     motion_within_tolerance = False
                     stable_steps = 0
@@ -2375,9 +2389,10 @@ class IsaacLift2Runtime:
                         "distance_to_candidate_goal": distance_now,
                         "yaw_error": yaw_error_now,
                         "done": reached_now,
+                        "phase": "movement",
                     }
                 )
-                if reached_now:
+                if stop_confirmation_started:
                     break
                 if diagnostics.get("failure_reason") == "path_tracking_deviation":
                     break
@@ -2390,6 +2405,82 @@ class IsaacLift2Runtime:
                 executed_steps = step_index + 1
                 if self._last_terminated or self._last_truncated:
                     break
+
+            # The last permitted movement command may itself carry the base
+            # into the stop band. Re-read the measured pose after the motion
+            # loop so that case also receives the full confirmation budget.
+            if (
+                execution_error is None
+                and diagnostics.get("failure_reason") != "path_tracking_deviation"
+                and not self._last_terminated
+                and not self._last_truncated
+                and not stop_confirmation_started
+            ):
+                current_world, _, current_yaw = self.get_base_pose_world()
+                distance_now = float(
+                    np.linalg.norm(current_world[:2] - goal_world[:2])
+                )
+                yaw_error_now = abs(
+                    self._navigation_angle_error(float(goal_world[2]), current_yaw)
+                )
+                stop_confirmation_started = bool(
+                    distance_now <= stop_xy_tolerance
+                    and yaw_error_now <= stop_yaw_tolerance
+                )
+
+            # Confirmation is a separate zero-velocity phase. It never
+            # consumes motion budget and never resumes the route: either the
+            # base stays in the inner band for three consecutive control
+            # steps, or this candidate reports a confirmation failure.
+            if stop_confirmation_started:
+                self._action[:, base_slice] = 0.0
+                for confirmation_step in range(stop_confirmation_max_steps):
+                    self._step_base_once()
+                    executed_steps += 1
+                    stop_confirmation_steps = confirmation_step + 1
+                    current_world, _, current_yaw = self.get_base_pose_world()
+                    current_xy = tuple((current_world[:2] - origin_xy).tolist())
+                    distance_now = float(
+                        np.linalg.norm(current_world[:2] - goal_world[:2])
+                    )
+                    yaw_error_now = abs(
+                        self._navigation_angle_error(
+                            float(goal_world[2]), current_yaw
+                        )
+                    )
+                    within_now = bool(
+                        distance_now <= stop_xy_tolerance
+                        and yaw_error_now <= stop_yaw_tolerance
+                    )
+                    motion_within_tolerance = within_now
+                    stable_steps = stable_steps + 1 if within_now else 0
+                    stop_confirmed = bool(
+                        stable_steps >= stop_confirmation_required_steps
+                    )
+                    trace_xy.append(current_xy)
+                    trace.append(
+                        {
+                            "step": executed_steps - 1,
+                            "pose": [
+                                float(current_world[0]),
+                                float(current_world[1]),
+                                float(current_yaw),
+                            ],
+                            "path_waypoint_index": max(
+                                0, len(execution_waypoints) - 1
+                            ),
+                            "command_xyyaw": [0.0, 0.0, 0.0],
+                            "distance_to_candidate_goal": distance_now,
+                            "yaw_error": yaw_error_now,
+                            "done": stop_confirmed,
+                            "phase": "stop_confirmation",
+                            "confirmation_step": stop_confirmation_steps,
+                        }
+                    )
+                    if stop_confirmed:
+                        break
+                    if self._last_terminated or self._last_truncated:
+                        break
         except Exception as exc:
             execution_error = exc
         finally:
@@ -2425,6 +2516,8 @@ class IsaacLift2Runtime:
             failure_reason = "environment_terminated"
         elif self._last_truncated:
             failure_reason = "environment_truncated"
+        elif stop_confirmation_started:
+            failure_reason = "stop_confirmation_timeout"
         else:
             failure_reason = "execution_timeout"
         diagnostics.update(
@@ -2440,6 +2533,10 @@ class IsaacLift2Runtime:
             execution_time_s=time.perf_counter() - execution_started,
             motion_within_tolerance=motion_within_tolerance,
             stop_confirmed=stop_confirmed,
+            stop_confirmation_started=stop_confirmation_started,
+            stop_confirmation_steps=stop_confirmation_steps,
+            stop_confirmation_max_steps=stop_confirmation_max_steps,
+            stop_confirmation_required_steps=stop_confirmation_required_steps,
             stop_xy_tolerance=stop_xy_tolerance,
             stop_yaw_tolerance=stop_yaw_tolerance,
         )

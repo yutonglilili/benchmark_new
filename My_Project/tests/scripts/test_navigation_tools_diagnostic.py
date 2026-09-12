@@ -595,7 +595,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--registration-decimation", type=int, default=8)
     parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
     parser.add_argument("--rendering-type", choices=("performance", "balanced", "quality"), default=None)
-    parser.add_argument("--map-resolution", type=float, default=0.05)
+    parser.add_argument("--map-resolution", type=float, default=0.02)
     parser.add_argument("--robot-footprint-radius", type=float, default=0.20)
     parser.add_argument("--safety-margin", type=float, default=0.10)
     parser.add_argument(

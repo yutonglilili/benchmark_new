@@ -18,11 +18,12 @@ from robolab.core.navigation.map_builder import (
     build_navigation_grid_from_records,
 )
 from robolab.core.navigation.occupancy_grid import OccupancyGrid
+from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 
 
 @dataclass(frozen=True)
 class RuntimeNavigationMapConfig:
-    resolution: float = 0.05
+    resolution: float = NAVIGATION_GRID_RESOLUTION
     height_cutoff: float = 1.5
     z_min: float = 0.02
     robot_footprint_radius: float = 0.2
@@ -97,7 +98,12 @@ def build_runtime_navigation_map(
 
 def runtime_config_from_step(step) -> RuntimeNavigationMapConfig:
     return RuntimeNavigationMapConfig(
-        resolution=float(step.params.get("map_resolution", step.params.get("resolution", 0.05))),
+        resolution=float(
+            step.params.get(
+                "map_resolution",
+                step.params.get("resolution", NAVIGATION_GRID_RESOLUTION),
+            )
+        ),
         height_cutoff=float(step.params.get("height_cutoff", 1.5)),
         z_min=float(step.params.get("z_min", 0.02)),
         robot_footprint_radius=float(step.params.get("robot_footprint_radius", 0.2)),

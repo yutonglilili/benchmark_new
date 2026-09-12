@@ -30,14 +30,14 @@
     },
     "navigate_to_pose": {
       "parameters": ["pose_2d"],
-      "returns": "diagnostic mapping with candidate_number 1-5, candidate_count, selected_candidate_pose, requested_goal_reached, movement_performed, zero_motion_fallback, final_pose, and candidate_attempts; each candidate attempt contains its planned/executed/reached status",
-      "behavior": "five linearly interpolated world-frame XY-yaw candidates from the requested goal to the pre-call robot pose; before each movement, plan and sweep the current Lift2 planar footprint over the complete USD-derived obstacle-grid route; execute without online collision replanning and return after the first reached candidate",
-      "candidate_5": "the pre-call robot pose; it may return success with requested_goal_reached=false, movement_performed=false, and zero_motion_fallback=true",
+      "returns": "diagnostic mapping with strict requested-goal success, candidate_number 1-5, candidate_count, selected_candidate_pose, requested_goal_reached, alternative_candidate_reached, movement_performed, zero_motion_fallback, final_pose, and candidate_attempts; each candidate attempt contains its planned/executed/reached status",
+      "behavior": "try the requested world-frame XY-yaw goal, then poses 0.10 m left, right, back, and forward in that goal frame; before each movement, plan and sweep the current Lift2 planar footprint over the complete USD-derived obstacle-grid route; execute without online collision replanning and return after the first reached candidate; success is true only when the requested goal is reached",
+      "alternative_candidates": "a reached nearby candidate returns success=false, requested_goal_reached=false, and alternative_candidate_reached=true so the calling agent decides whether to continue",
       "failure": "ALL_CANDIDATES_UNREACHABLE when none of the five candidates can be reached"
     },
     "get_navigation_pose": {
       "returns": "world x, y, yaw tuple",
-      "behavior": "use only P_table, P_object, and the Lift2 self-model to find the closest outward support-grid pose without a fixed metric offset; never read scene USD"
+      "behavior": "use only P_table, P_object, and the Lift2 self-model to find the closest outward footprint-free pose on a 0.02 m support grid, searching at most 0.80 m from the selected support edge; never read scene USD"
     },
     "get_sam3_mask": {
       "returns": "highest-score mask pixel count",

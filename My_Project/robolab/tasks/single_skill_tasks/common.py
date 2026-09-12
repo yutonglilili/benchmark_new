@@ -34,6 +34,10 @@ from isaaclab.utils import configclass
 from pxr import Usd
 
 from robolab.constants import LYT_SCENE_DIR, SCENE_DIR
+from robolab.core.motion.lift2_model import (
+    ARM_JOINT_NAMES,
+    LIFT2_NAVIGATION_ARM_HOME,
+)
 from robolab.core.scenes import (
     find_scene_file,
     import_scene_from_prim_paths,
@@ -129,7 +133,11 @@ LIFT2_ROBOT_PROFILE = RobotProfileCfg(
     base_command_mode="xyyaw",
     action_mode="absolute_ik",
     camera_mode="fixed",
-    initial_joint_positions={"joint4": 0.45},
+    initial_joint_positions={
+        "joint4": 0.45,
+        **dict(zip(ARM_JOINT_NAMES[0], LIFT2_NAVIGATION_ARM_HOME, strict=True)),
+        **dict(zip(ARM_JOINT_NAMES[1], LIFT2_NAVIGATION_ARM_HOME, strict=True)),
+    },
 )
 
 _IDENTITY_QUAT = (1.0, 0.0, 0.0, 0.0)

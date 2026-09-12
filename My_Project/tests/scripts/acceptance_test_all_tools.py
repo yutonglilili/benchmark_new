@@ -111,7 +111,7 @@ REQUIRED_LOGIC = {
     "check_object_in_hand": ("check_object_in_hand",),
     "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
-    "navigate_to_pose": ("num_waypoints = 5", "np.linspace", "runtime.navigate_to_pose"),
+    "navigate_to_pose": ("NAVIGATION_CANDIDATE_OFFSET", "offsets =", "runtime.navigate_to_pose"),
     "find_object_base_rotate": ("delta_yaw = 0.9", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
     "write_video": ("get_video_frames", "left_wrist", "right_wrist", "imageio.get_writer"),

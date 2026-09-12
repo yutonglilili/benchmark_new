@@ -24,6 +24,7 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass, noise
 
 from robolab.constants import ROBOTS_DIR
+from robolab.core.motion.lift2_model import LIFT2_NAVIGATION_ARM_HOME
 from robolab.robots.action_schema import RobotActionSchema
 from robolab.robots.droid import BinaryJointPositionZeroToOneActionCfg
 
@@ -717,9 +718,9 @@ def make_lift2_cfg(
         "joint2": 0.0,
         "joint3": 0.0,
         "joint4": DEFAULT_LIFT_JOINT_POSITION,
-        **{name: 0.0 for name in LEFT_ARM_JOINT_NAMES},
+        **dict(zip(LEFT_ARM_JOINT_NAMES, LIFT2_NAVIGATION_ARM_HOME, strict=True)),
         **{name: GRIPPER_OPEN for name in LEFT_GRIPPER_JOINT_NAMES},
-        **{name: 0.0 for name in RIGHT_ARM_JOINT_NAMES},
+        **dict(zip(RIGHT_ARM_JOINT_NAMES, LIFT2_NAVIGATION_ARM_HOME, strict=True)),
         **{name: GRIPPER_OPEN for name in RIGHT_GRIPPER_JOINT_NAMES},
     }
     if initial_joint_positions:

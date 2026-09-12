@@ -10,6 +10,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 from PIL import Image, ImageDraw
 
+from robolab.core.navigation.constants import (
+    DOCKING_MAX_SEARCH_DISTANCE,
+    NAVIGATION_GRID_RESOLUTION,
+)
+
 if TYPE_CHECKING:
     from ..context import ToolContext
 
@@ -43,8 +48,8 @@ def _nearest_point_cloud_docking_pose(
     object_xy: np.ndarray,
     footprint,
     *,
-    resolution: float = 0.05,
-    max_search_distance: float = 2.0,
+    resolution: float = NAVIGATION_GRID_RESOLUTION,
+    max_search_distance: float = DOCKING_MAX_SEARCH_DISTANCE,
 ) -> tuple[np.ndarray, float]:
     """Find the closest footprint-free pose using only the support point cloud."""
 
@@ -198,8 +203,9 @@ def get_navigation_pose(
         ``(x, y, yaw)`` for the mobile base in world coordinates. The algorithm
         takes the median target-object center, computes the table point cloud's
         XY convex hull, selects the hull edge nearest the object, and searches
-        outward for the closest pose whose current Lift2 planar footprint does
-        not overlap the support point-cloud grid.
+        outward on a 0.02 m grid, up to 0.80 m from that edge, for the closest
+        pose whose current Lift2 planar footprint does not overlap the support
+        point-cloud grid.
 
     Notes:
         Pass the segmented point clouds at tuple index 3, not the OBB centers at
@@ -285,24 +291,18 @@ def navigate_to_pose(ctx: ToolContext, pose_2d):
             coordinates.
 
     Returns:
-        A diagnostic mapping. The tool constructs five candidate goals from the
-        requested pose back toward the pre-call robot pose, tries them in order,
-        and sets ``success=True`` when one candidate is reached. Therefore
-        ``success=True`` does not by itself mean the original ``pose_2d`` was
-        reached. Inspect ``candidate_number``, ``selected_candidate_pose``,
-        ``requested_goal_reached``, ``movement_performed``, and
-        ``zero_motion_fallback``.
+        A diagnostic mapping. The tool first tries the requested pose, then
+        nearby poses 10 cm left, right, back, and forward in the requested
+        pose frame. ``success=True`` only when the original ``pose_2d`` is
+        reached. Reaching a nearby pose is reported with ``success=False`` and
+        ``alternative_candidate_reached=True`` so the caller retains control
+        over whether to continue from that pose.
 
         ``candidate_attempts`` records planning and execution results for every
         attempted candidate. If all five candidates fail, ``success=False``.
-        ``selected_candidate_is_requested_goal`` is true only for candidate 1,
-        and ``next_action_allowed`` is true only when the originally requested
-        goal was reached. A fallback success is not permission to continue
-        manipulation at the requested docking pose.
-        Candidate 5 is the pre-call robot pose. It may report success with
-        ``movement_performed=False``, ``zero_motion_fallback=True``, and
-        ``requested_goal_reached=False``; this explicitly means that no
-        navigation progress was made toward the requested goal.
+        ``selected_candidate_is_requested_goal`` is true only for candidate 1.
+        ``next_action_allowed`` remains a recommendation, not a runtime gate;
+        the calling agent makes the final decision.
     """
 
     return ctx.navigation.navigate_to_pose(pose_2d)
@@ -320,8 +320,9 @@ DEFINITIONS = (
             "get_navigation_pose(table[3], apple[3]). Returns world-frame "
             "(x, y, yaw). It uses only those point clouds plus the Lift2 self "
             "model: median object center, table XY convex hull, nearest hull "
-            "edge, and the closest outward pose whose planar Lift2 footprint "
-            "does not overlap the support grid. It does not read scene USD."
+            "edge, and the closest outward pose on a 0.02 m grid (at most "
+            "0.80 m from the edge) whose planar Lift2 footprint does not "
+            "overlap the support grid. It does not read scene USD."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
     ),
@@ -350,17 +351,17 @@ DEFINITIONS = (
         navigate_to_pose,
         summary=(
             "Navigate toward a requested world-frame (x, y, yaw) using five "
-            "candidates from the requested goal back to the pre-call robot pose. "
+            "candidates: the requested goal followed by poses 10 cm left, "
+            "right, back, and forward in its local frame. "
             "Each candidate route is checked once before execution by sweeping "
             "the current Lift2 planar footprint over the USD-derived obstacle "
-            "grid; execution performs no online collision replanning. Always "
-            "inspect candidate_number, selected_candidate_pose, "
-            "requested_goal_reached, movement_performed, zero_motion_fallback, "
-            "and candidate_attempts. Candidate 5 may succeed at the pre-call "
-            "pose without movement. success=True only means that the selected "
-            "candidate was reached; inspect requested_goal_reached, "
-            "selected_candidate_is_requested_goal, and next_action_allowed "
-            "before continuing any manipulation."
+            "grid; execution performs no online collision replanning. "
+            "success=True only when the requested goal is reached. A reached "
+            "nearby pose returns success=False and "
+            "alternative_candidate_reached=True; inspect candidate_number, "
+            "selected_candidate_pose, requested_goal_reached, movement_performed, "
+            "and candidate_attempts, then let the calling agent decide what to "
+            "do next."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",

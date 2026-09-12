@@ -13,6 +13,8 @@ from typing import Iterable
 
 import numpy as np
 
+from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
+
 from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
 
 
@@ -36,7 +38,7 @@ OBSTACLE_POLICY_VERSION = "height_band_keep_small_v2"
 @dataclass(frozen=True)
 class NavigationMapBuildConfig:
     scene: str
-    resolution: float = 0.05
+    resolution: float = NAVIGATION_GRID_RESOLUTION
     height_cutoff: float = 1.5
     z_min: float = 0.02
     robot_footprint_radius: float = 0.38

@@ -7,7 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
+from robolab.core.motion.lift2_model import (
+    FULL_JOINT_NAMES,
+    LIFT2_NAVIGATION_ARM_HOME,
+)
 from robolab.core.navigation.agent_tool.footprint import (
     Lift2FootprintModel,
     PlanarFootprint,
@@ -60,6 +63,34 @@ def test_lift2_model_is_not_the_old_point_or_022m_circle():
     assert float(points[:, 0].min()) < -0.30
     assert float(points[:, 1].max()) > 0.30
     assert float(points[:, 1].min()) < -0.30
+
+
+def test_navigation_home_retracts_the_forward_planar_footprint():
+    joints = np.zeros(len(FULL_JOINT_NAMES), dtype=np.float64)
+    joints[3] = 0.45
+    joints[4:10] = LIFT2_NAVIGATION_ARM_HOME
+    joints[10:16] = LIFT2_NAVIGATION_ARM_HOME
+    joints[16:20] = 0.04
+
+    footprint = Lift2FootprintModel().build(joints)
+    points = np.vstack(footprint.polygons_xy)
+
+    assert float(points[:, 0].max()) < 0.31
+    assert footprint.radius < 0.43
+
+
+def test_navigation_reserves_a_separate_stop_confirmation_budget():
+    source = (
+        ROOT / "robolab/core/runtime/isaac_lift2.py"
+    ).read_text(encoding="utf-8")
+
+    assert "movement_max_steps = max(24, path_steps + yaw_steps + 6)" in source
+    assert "stop_confirmation_max_steps = 5" in source
+    assert "stop_confirmation_required_steps = 3" in source
+    assert "for step_index in range(movement_max_steps):" in source
+    assert "for confirmation_step in range(stop_confirmation_max_steps):" in source
+    assert '"phase": "stop_confirmation"' in source
+    assert 'failure_reason = "stop_confirmation_timeout"' in source
 
 
 def test_planar_collision_depends_on_current_footprint_yaw():

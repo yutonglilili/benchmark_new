@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 import torch
 
+from curobo._src.robot.types.cspace_params import CSpaceParams
 from curobo.types import DeviceCfg
 
 from robolab.core.motion.lift2_curobo import (
@@ -14,6 +15,7 @@ from robolab.core.motion.lift2_curobo import (
     Lift2ArmMotionPlanner,
     TOOL_FRAMES,
 )
+from robolab.core.motion.lift2_model import LIFT2_NAVIGATION_ARM_HOME
 from robolab.core.motion.trajectory_executor import densify_joint_trajectory
 
 
@@ -148,6 +150,17 @@ def test_project_robot_config_is_relocatable():
     assert kinematics["asset_root_path"] == "."
     assert kinematics["urdf_path"] == "urdf/lift2.urdf"
     assert kinematics["lock_joints"]["joint4"] == pytest.approx(0.45)
+
+    cspace = kinematics["cspace"]
+    allowed_cspace_fields = set(CSpaceParams.__dataclass_fields__)
+    assert set(cspace) <= allowed_cspace_fields
+    assert len(cspace["joint_names"]) == len(cspace["default_joint_position"]) == 17
+    np.testing.assert_allclose(
+        cspace["default_joint_position"][1:7], LIFT2_NAVIGATION_ARM_HOME
+    )
+    np.testing.assert_allclose(
+        cspace["default_joint_position"][7:13], LIFT2_NAVIGATION_ARM_HOME
+    )
 
 
 def test_robot_config_checks_all_cross_arm_pairs():

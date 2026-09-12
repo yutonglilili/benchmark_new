@@ -242,7 +242,16 @@ def test_get_sam3_mask_raises_on_missing_detection():
 
 
 def test_navigation_pose_uses_project_point_cloud_contract():
-    from robolab.agent_tools.tools.navigation import get_navigation_pose
+    import inspect
+
+    from robolab.agent_tools.tools.navigation import (
+        _nearest_point_cloud_docking_pose,
+        get_navigation_pose,
+    )
+
+    parameters = inspect.signature(_nearest_point_cloud_docking_pose).parameters
+    assert parameters["resolution"].default == pytest.approx(0.02)
+    assert parameters["max_search_distance"].default == pytest.approx(0.8)
     table_points = np.array(
         [
             [-0.5, -0.5, 0.8],
@@ -1054,7 +1063,7 @@ def test_find_object_base_rotate_uses_project_threshold_and_increment():
     ]
 
 
-def test_navigate_to_pose_uses_project_five_waypoint_fallback():
+def test_navigate_to_pose_uses_nearby_cross_candidates():
     goals = []
     state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
 
@@ -1081,12 +1090,22 @@ def test_navigate_to_pose_uses_project_five_waypoint_fallback():
     )
 
     result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
-    assert result["success"]
+    assert not result["success"]
+    assert result["alternative_candidate_reached"]
     assert result["candidate_index"] == 2
     assert result["candidate_number"] == 3
+    goal = np.array([5.0, 6.0, 1.2])
+    forward = np.array([np.cos(goal[2]), np.sin(goal[2])])
+    left = np.array([-forward[1], forward[0]])
     np.testing.assert_allclose(
         goals,
-        np.linspace(np.array([5.0, 6.0, 1.2]), (1.0, 2.0, 0.4), 5)[:3],
+        np.array(
+            [
+                goal,
+                [*(goal[:2] + 0.10 * left), goal[2]],
+                [*(goal[:2] - 0.10 * left), goal[2]],
+            ]
+        ),
     )
 
 
@@ -1118,7 +1137,9 @@ def test_navigation_fallback_true_does_not_report_original_goal_reached():
     )
 
     result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
-    assert result["success"]
+    assert not result["success"]
+    assert result["alternative_candidate_reached"]
+    assert result["failure_code"] == "REQUESTED_GOAL_UNREACHED_ALTERNATIVE_REACHED"
     assert result["candidate_index"] == 1
     assert not result["requested_goal_reached"]
 
@@ -1142,7 +1163,7 @@ def test_navigation_numbers_only_real_internal_movements():
             "planned": index != 1,
                 # Planning failures may advance to later candidates; a
                 # partially executed failure must abort rather than trigger a
-                # physical return to candidate 5.
+                # motion to another precomputed nearby candidate.
                 "executed": index == 2,
                 "execution_steps": 20 if index == 2 else 0,
             "reached": reached,
@@ -1159,12 +1180,13 @@ def test_navigation_numbers_only_real_internal_movements():
 
     result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
 
-    assert result["success"]
+    assert not result["success"]
+    assert result["alternative_candidate_reached"]
     assert [call["debug_call_number"] for call in calls] == [1, 1, 1]
     assert [call["debug_movement_number"] for call in calls] == [1, 1, 1]
 
 
-def test_navigation_candidate_five_reports_explicit_zero_motion_fallback():
+def test_navigation_candidate_five_reports_explicit_zero_motion_alternative():
     start = np.array([1.0, 2.0, 0.4], dtype=np.float64)
     calls = []
     frozen_joints = np.linspace(-0.2, 0.2, len(FULL_JOINT_NAMES))
@@ -1172,6 +1194,8 @@ def test_navigation_candidate_five_reports_explicit_zero_motion_fallback():
     def navigate(candidate, **kwargs):
         calls.append((np.asarray(candidate, dtype=np.float64), kwargs))
         is_fifth = kwargs["candidate_index"] == 4
+        if is_fifth:
+            start[:] = np.asarray(candidate, dtype=np.float64)
         return {
             "planned": is_fifth,
             "executed": False,
@@ -1194,15 +1218,16 @@ def test_navigation_candidate_five_reports_explicit_zero_motion_fallback():
 
     result = api.navigate_to_pose(np.array([5.0, 6.0, 1.2]))
 
-    assert result["success"]
+    assert not result["success"]
+    assert result["alternative_candidate_reached"]
     assert result["candidate_index"] == 4
     assert result["candidate_number"] == 5
     assert result["candidate_count"] == 5
-    np.testing.assert_allclose(result["selected_candidate_pose"], start)
+    np.testing.assert_allclose(result["selected_candidate_pose"], calls[-1][0])
     assert not result["requested_goal_reached"]
     assert not result["movement_performed"]
     assert result["zero_motion_fallback"]
-    np.testing.assert_allclose(result["final_pose"], start)
+    np.testing.assert_allclose(result["final_pose"], calls[-1][0])
     assert len(result["candidate_attempts"]) == 5
     assert all(
         kwargs["footprint_joint_positions"] is calls[0][1]["footprint_joint_positions"]

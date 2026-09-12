@@ -172,7 +172,8 @@ def test_capx_docs_explain_navigation_data_and_success_contracts():
     assert "shaped (N, 3)" in docs
     assert "using five candidates" in docs
     assert "requested_goal_reached" in docs
-    assert "Candidate 5 may succeed at the pre-call pose without movement" in docs
+    assert "success=True only when the requested goal is reached" in docs
+    assert "alternative_candidate_reached=True" in docs
     assert "not a world Z coordinate" in docs
     assert "within [0.0, 0.46] meters" in docs
 

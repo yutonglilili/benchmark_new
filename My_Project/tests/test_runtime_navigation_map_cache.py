@@ -4,6 +4,7 @@ from pathlib import Path
 
 from robolab.core.navigation.agent_tool import runtime_map
 from robolab.core.navigation.agent_tool.map_builder import ObstacleRecord
+from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 
 
 def _record(name: str, path: str, lower: tuple[float, float, float], upper: tuple[float, float, float]):
@@ -15,6 +16,11 @@ def _record(name: str, path: str, lower: tuple[float, float, float], upper: tupl
         category="obstacle",
         reason="test",
     )
+
+
+def test_runtime_navigation_map_defaults_to_two_centimeter_cells():
+    assert NAVIGATION_GRID_RESOLUTION == 0.02
+    assert runtime_map.RuntimeNavigationMapConfig().resolution == 0.02
 
 
 def test_runtime_map_cache_excludes_dynamic_objects_and_reuses_static_geometry(monkeypatch, tmp_path: Path):

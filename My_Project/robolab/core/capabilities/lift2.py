@@ -25,6 +25,7 @@ from robolab.core.motion.lift2_model import (
     FULL_JOINT_NAMES,
     validate_arm,
 )
+from robolab.core.navigation.constants import NAVIGATION_CANDIDATE_OFFSET
 
 
 def _mask_overlay(
@@ -1137,11 +1138,11 @@ class Lift2ToolCapabilities:
         return result
 
     def _navigate_to_pose_candidates(self, pose_2d, *, debug_call_number: int = 1):
-        """Run five candidates with independent A* and report the first reached.
+        """Try the requested pose and four nearby poses with independent A*.
 
-        ``success`` describes whether any candidate waypoint was reached.  It
-        does not claim that the original requested pose was reached; callers
-        should inspect ``requested_goal_reached`` for that distinction.
+        ``success`` is true only when the originally requested pose is reached.
+        Reaching a nearby candidate is reported as an alternative outcome so
+        the caller can decide whether to continue from that physical pose.
         """
 
         robot_pos, _, robot_yaw = self.get_robot_position()
@@ -1150,8 +1151,21 @@ class Lift2ToolCapabilities:
         if not np.all(np.isfinite(goal)):
             raise ValueError("navigate_to_pose goal must contain finite x, y, yaw")
 
-        num_waypoints = 5
-        waypoints = np.linspace(goal, robot_pose, num_waypoints)
+        candidate_offset_m = NAVIGATION_CANDIDATE_OFFSET
+        forward = np.array((np.cos(goal[2]), np.sin(goal[2])), dtype=np.float64)
+        left = np.array((-forward[1], forward[0]), dtype=np.float64)
+        offsets = (
+            np.zeros(2, dtype=np.float64),
+            candidate_offset_m * left,
+            -candidate_offset_m * left,
+            -candidate_offset_m * forward,
+            candidate_offset_m * forward,
+        )
+        waypoints = np.asarray(
+            [np.array((*(goal[:2] + offset), goal[2])) for offset in offsets],
+            dtype=np.float64,
+        )
+        num_waypoints = len(waypoints)
         candidate_attempts = []
         get_joint_positions = getattr(self.runtime, "get_joint_positions", None)
         try:
@@ -1169,6 +1183,8 @@ class Lift2ToolCapabilities:
             requested_goal_xyyaw=goal.tolist(),
             robot_start_xyyaw=np.asarray(robot_pose, dtype=np.float64).tolist(),
             capx_candidate_count=num_waypoints,
+            candidate_layout="center_left_right_back_front",
+            candidate_offset_m=candidate_offset_m,
         )
         for candidate_index, waypoint in enumerate(waypoints):
             movement_number = 1 + sum(
@@ -1192,8 +1208,8 @@ class Lift2ToolCapabilities:
                 )
             candidate_attempts.append(candidate_result)
             # A candidate that started physical motion but did not reach its
-            # waypoint is not a planning fallback: continuing with candidate 5
-            # would command an unintended return to the pre-call pose.
+            # waypoint is not a planning fallback: the measured pose is now
+            # uncertain, so do not issue another precomputed nearby motion.
             if bool(candidate_result.get("executed", False)) and int(
                 candidate_result.get("execution_steps", 0)
             ) > 0 and not bool(candidate_result.get("reached", False)):
@@ -1263,9 +1279,11 @@ class Lift2ToolCapabilities:
                     and int(attempt.get("execution_steps", 0)) > 0
                     for attempt in candidate_attempts
                 )
+                alternative_candidate_reached = bool(
+                    candidate_index > 0 and not requested_goal_reached
+                )
                 zero_motion_fallback = bool(
-                    candidate_index == num_waypoints - 1
-                    and not movement_performed
+                    alternative_candidate_reached and not movement_performed
                 )
                 if requested_goal_reached:
                     message = (
@@ -1274,22 +1292,18 @@ class Lift2ToolCapabilities:
                     )
                 elif zero_motion_fallback:
                     message = (
-                        f"Selected fallback candidate {candidate_index + 1} of "
-                        f"{num_waypoints}, the pre-navigation start pose. No "
-                        "navigation movement was performed and the originally "
-                        "requested goal was not reached. Do not proceed as if "
-                        "the requested docking pose was reached; inspect "
-                        "requested_goal_reached before manipulation."
+                        f"The robot was already at nearby alternative candidate "
+                        f"{candidate_index + 1} of {num_waypoints}. No movement "
+                        "was performed and the requested goal was not reached."
                     )
                 else:
                     message = (
-                        f"Reached fallback navigation candidate "
-                        f"{candidate_index + 1} of {num_waypoints}; the originally "
-                        "requested goal was not reached. Do not proceed with "
-                        "actions that assume the requested goal was reached."
+                        f"Reached nearby alternative candidate "
+                        f"{candidate_index + 1} of {num_waypoints}; the requested "
+                        "goal was not reached."
                     )
                 result = {
-                    "success": True,
+                    "success": bool(requested_goal_reached),
                     "candidate_goal_reached": True,
                     "candidate_index": candidate_index,
                     "candidate_number": candidate_index + 1,
@@ -1306,6 +1320,7 @@ class Lift2ToolCapabilities:
                     "waypoint_xyyaw": np.asarray(waypoint, dtype=np.float64).tolist(),
                     "requested_goal_reached": requested_goal_reached,
                     "selected_candidate_is_requested_goal": bool(candidate_index == 0),
+                    "alternative_candidate_reached": alternative_candidate_reached,
                     "next_action_allowed": bool(requested_goal_reached),
                     "movement_performed": movement_performed,
                     "zero_motion_fallback": zero_motion_fallback,
@@ -1316,8 +1331,14 @@ class Lift2ToolCapabilities:
                     "candidate_yaw_error": candidate_yaw_error,
                     "candidate_attempts": candidate_attempts,
                     "message": message,
-                    "failure_code": None,
-                    "failure_reason": None,
+                    "failure_code": (
+                        None
+                        if requested_goal_reached
+                        else "REQUESTED_GOAL_UNREACHED_ALTERNATIVE_REACHED"
+                    ),
+                    "failure_reason": (
+                        None if requested_goal_reached else "alternative_candidate_reached"
+                    ),
                     "navigation_debug_call_number": debug_call_number,
                 }
                 artifacts = self._save_navigation_summary(
@@ -1358,6 +1379,7 @@ class Lift2ToolCapabilities:
             "waypoint_xyyaw": None,
             "requested_goal_reached": False,
             "selected_candidate_is_requested_goal": False,
+            "alternative_candidate_reached": False,
             "next_action_allowed": False,
             "movement_performed": any(
                 bool(attempt.get("executed", False))
