@@ -3936,12 +3936,10 @@ def freeze_library(args, manifest, task, root, td, library, env):
     evo=td/"development"/"evosearch_best_code.py"
     if evo.is_file(): contract.append(evo)
     contract.extend([td/"development"/"findings.md", PROJECT_ROOT/"policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md" if manifest.protocol.get("evolutionary_search",False) else PROJECT_ROOT/"policies/ASPIRE/aspire/sim/.claude/lift2/fix-loop/INSTRUCTIONS.md"])
-    workspace_inputs=td/"reasoning"/"development"/"inputs"
-    contract.extend(sorted(path for path in workspace_inputs.rglob("*") if path.is_file()))
-    invocation_roots=(td/"agent-invocations",td/"development"/"agent-invocations")
-    for invocation_root in invocation_roots:
-        if invocation_root.is_dir():
-            contract.extend(sorted(path for path in invocation_root.rglob("*") if path.is_file()))
+    # Agent inputs and invocation telemetry are retained as raw provenance,
+    # but they are operational records rather than executable policy inputs.
+    # Some providers finalize token/status fields asynchronously, so treating
+    # these JSON logs as immutable policy dependencies creates false drift.
     # Runtime source hashes belong to the campaign preflight/final provenance,
     # not to the frozen policy contract.  Freezing the live controller and
     # evaluator files here makes a reliability fix indistinguishable from a
@@ -5329,12 +5327,19 @@ def frozen_library_gate(td: Path, task: CampaignTask) -> list[str]:
     if (manifest.get("metadata") or {}).get("task_id") != task.task_id:
         issues.append("frozen skill task metadata mismatch")
     runtime_sources = {path.resolve() for path in protocol_source_paths().values()}
+    runtime_evidence_roots = (
+        (td / "reasoning" / "development" / "inputs").resolve(),
+        (td / "agent-invocations").resolve(),
+        (td / "development" / "agent-invocations").resolve(),
+    )
     for record in manifest.get("contract_inputs") or []:
         path = Path(str(record.get("path") or "")) if isinstance(record, dict) else Path()
         # Older snapshots included live orchestration sources.  Their hashes
         # remain recorded in the manifest as provenance, but they are not
         # policy-contract inputs and must not prevent a controller repair.
-        if path.resolve() in runtime_sources:
+        if path.resolve() in runtime_sources or any(
+            _is_within(path, root) for root in runtime_evidence_roots
+        ):
             continue
         if not path.is_file() or record.get("sha256") != digest(path):
             issues.append(f"frozen skill contract input changed or missing: {path}")
