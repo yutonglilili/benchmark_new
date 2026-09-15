@@ -48,6 +48,29 @@ class PlanarFootprint:
     def radius(self) -> float:
         return max(float(np.linalg.norm(polygon, axis=1).max()) for polygon in self.polygons_xy)
 
+    def support_distance(self, direction_xy, *, yaw: float = 0.0) -> float:
+        """Return the footprint extent from the base origin along a direction.
+
+        The polygons are expressed in the mobile-base frame.  ``direction_xy``
+        is expressed in the world frame, so the footprint is rotated by the
+        supplied base yaw before taking the support value.  This is useful for
+        reporting a body-to-surface clearance instead of the much less useful
+        base-center distance.
+        """
+
+        direction = np.asarray(direction_xy, dtype=np.float64).reshape(2)
+        norm = float(np.linalg.norm(direction))
+        if not math.isfinite(norm) or norm <= 1.0e-9:
+            raise ValueError("Footprint support direction must be finite and nonzero")
+        direction /= norm
+        cosine = math.cos(float(yaw))
+        sine = math.sin(float(yaw))
+        rotation = np.array(((cosine, -sine), (sine, cosine)), dtype=np.float64)
+        return max(
+            float(np.max((polygon @ rotation.T) @ direction))
+            for polygon in self.polygons_xy
+        )
+
     def occupied_offsets(self, resolution: float, yaw: float) -> np.ndarray:
         """Return occupied ``(row, col)`` offsets for one base yaw."""
 
@@ -95,6 +118,16 @@ class PlanarFootprint:
         grid: OccupancyGrid,
         pose_xyyaw: tuple[float, float, float] | np.ndarray,
     ) -> int:
+        cells, outside_count = self.overlap_cells(grid, pose_xyyaw)
+        return outside_count + len(cells)
+
+    def overlap_cells(
+        self,
+        grid: OccupancyGrid,
+        pose_xyyaw: tuple[float, float, float] | np.ndarray,
+    ) -> tuple[set[tuple[int, int]], int]:
+        """Return occupied grid cells covered by the footprint and OOB count."""
+
         pose = np.asarray(pose_xyyaw, dtype=np.float64).reshape(3)
         center_row, center_col = grid.world_to_grid(pose[:2], clamp=False)
         offsets = self.occupied_offsets(grid.resolution, float(pose[2]))
@@ -108,9 +141,17 @@ class PlanarFootprint:
         )
         outside_count = int((~in_bounds).sum())
         if not np.any(in_bounds):
-            return max(1, outside_count)
-        occupied_count = int(grid.occupied[rows[in_bounds], cols[in_bounds]].sum())
-        return outside_count + occupied_count
+            return set(), max(1, outside_count)
+        valid_rows = rows[in_bounds]
+        valid_cols = cols[in_bounds]
+        occupied = grid.occupied[valid_rows, valid_cols]
+        cells = {
+            (int(row), int(col))
+            for row, col in zip(
+                valid_rows[occupied], valid_cols[occupied], strict=True
+            )
+        }
+        return cells, outside_count
 
     def collides(
         self,
@@ -135,6 +176,7 @@ class Lift2FootprintModel:
             build_collision_scene_graph=True,
         )
         self._convex_vertices: dict[str, np.ndarray] = {}
+        self._node_links: dict[str, str] = {}
         scene = self._urdf.collision_scene
         for node_name in scene.graph.nodes_geometry:
             _, geometry_name = scene.graph.get(node_name)
@@ -142,10 +184,18 @@ class Lift2FootprintModel:
             vertices = np.asarray(mesh.convex_hull.vertices, dtype=np.float64)
             if len(vertices) >= 3:
                 self._convex_vertices[node_name] = vertices
+                self._node_links[node_name] = str(
+                    scene.graph.transforms.parents.get(node_name, "")
+                )
         if not self._convex_vertices:
             raise ValueError(f"Lift2 URDF has no collision geometry: {self.urdf_path}")
 
-    def build(self, joint_positions: np.ndarray) -> PlanarFootprint:
+    def build(
+        self,
+        joint_positions: np.ndarray,
+        *,
+        included_links: set[str] | frozenset[str] | None = None,
+    ) -> PlanarFootprint:
         joints = np.asarray(joint_positions, dtype=np.float64).reshape(-1)
         if joints.shape != (len(FULL_JOINT_NAMES),):
             raise ValueError(
@@ -158,6 +208,11 @@ class Lift2FootprintModel:
         scene = self._urdf.collision_scene
         polygons = []
         for node_name, local_vertices in self._convex_vertices.items():
+            if (
+                included_links is not None
+                and self._node_links.get(node_name) not in included_links
+            ):
+                continue
             transform, _ = scene.graph.get(node_name)
             world_vertices = (
                 local_vertices @ np.asarray(transform[:3, :3], dtype=np.float64).T
@@ -170,6 +225,16 @@ class Lift2FootprintModel:
                 continue
             polygons.append(projected[hull.vertices])
         return PlanarFootprint(tuple(polygons))
+
+    def build_body(self, joint_positions: np.ndarray) -> PlanarFootprint:
+        """Build the chassis/torso footprint, deliberately excluding both arms."""
+
+        return self.build(
+            joint_positions,
+            included_links=frozenset(
+                {"base_link", "body4", "wheel1", "wheel2", "wheel3"}
+            ),
+        )
 
 
 def interpolate_pose_segment(
@@ -234,4 +299,3 @@ def validate_swept_path(
         overlap_cell_count=overlap_total,
         first_collision_pose=first_collision,
     )
-

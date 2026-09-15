@@ -328,7 +328,8 @@ class GraspDiagnostic:
 
     def run_candidate(self, index: int, pregrasp: tuple[np.ndarray, np.ndarray], grasp: tuple[np.ndarray, np.ndarray]) -> dict[str, Any]:
         self.stages = []
-        candidate_dir = self.output_dir / f"candidate_{index:02d}_{'graspnet_6d' if index == 0 else 'simple_topdown'}"
+        candidate_type = f"sample_grasp_pose_candidate_{index}"
+        candidate_dir = self.output_dir / f"candidate_{index:02d}_{candidate_type}"
         candidate_dir.mkdir(parents=True, exist_ok=True)
         self.backend.reset(seed=1)
         self.backend.enable_video_capture(True, clear=True, wrist_camera=True)
@@ -355,7 +356,6 @@ class GraspDiagnostic:
             if camera_frames:
                 iio.imwrite(path, np.asarray(camera_frames), fps=30, codec="libx264", pixelformat="yuv420p")
                 video_paths[camera] = path
-        candidate_type = "graspnet_6d" if index == 0 else "simple_topdown"
         approach_axis_tcp = LIFT2_TCP_APPROACH_AXIS
         postgrasp_validation = self._postgrasp_validation()
         report = {

@@ -303,6 +303,54 @@ def test_policy_execution_contract_accepts_direct_and_called_main(tmp_path):
     controller._require_executable_policy(called_main, {"get_env_observation"})
 
 
+def test_policy_execution_contract_accepts_reachable_safe_wrapper(tmp_path):
+    policy = tmp_path / "wrapped.py"
+    policy.write_text(
+        "def safe(fn):\n"
+        "    return fn()\n\n"
+        "def main():\n"
+        "    return safe(get_env_observation)\n\n"
+        "main()\n",
+        encoding="utf-8",
+    )
+
+    controller._require_executable_policy(policy, {"get_env_observation"})
+
+
+def test_native_gate_accepts_missing_tool_trace_for_sandbox_failure(tmp_path):
+    policy = tmp_path / "policy.py"
+    policy.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    attempt = tmp_path / "attempts" / "attempt_001"
+    run = attempt / "oracle" / "run"
+    _write_native_result(run, policy, 1, "aspire_fix_loop")
+    (run / "tool_trace.jsonl").unlink()
+    result_path = run / "benchmark_results.json"
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    trial = next(
+        item
+        for task_payload in result["tasks"].values()
+        for item in task_payload["trials"]
+    )
+    trial.update(
+        sandbox_rc=1,
+        execution_success=False,
+        task_completed=False,
+        reward=0.0,
+    )
+    result_path.write_text(json.dumps(result), encoding="utf-8")
+
+    issues, _ = controller._native_run_gate(
+        run,
+        attempt,
+        (1,),
+        "aspire_fix_loop",
+        controller.digest(policy),
+        "sandbox failure",
+    )
+
+    assert not any("tool_trace.jsonl" in issue for issue in issues)
+
+
 @pytest.mark.parametrize(
     "source,error",
     [
@@ -350,7 +398,7 @@ def test_fix_gate_stops_evosearch_before_candidate_generation(monkeypatch, tmp_p
     monkeypatch.setattr(
         controller,
         "fix_loop_development_gate",
-        lambda *_args: ["missing final fix verification"],
+        lambda *_args, **_kwargs: ["missing final fix verification"],
     )
 
     def fake_evosearch(*_args):
@@ -482,7 +530,7 @@ def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_
     assert controller.agent_invocation_gate(tmp_path, 10)
 
 
-def test_smoke_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
+def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
     payloads = [
         {
             "type": "result",
@@ -515,7 +563,7 @@ def test_smoke_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
     manifest = SimpleNamespace(
         protocol={"max_tokens": 32768, "reasoning_effort": "medium"},
         execution={"timeout_seconds": 30},
-        experiment={"smoke_run": True},
+        experiment={"smoke_run": False},
     )
     state = {"tasks": {"task": {}}}
     entry = state["tasks"]["task"]
@@ -740,6 +788,54 @@ def test_resume_recovers_incomplete_evosearch_generation_for_continuation(tmp_pa
     assert controller.agent_invocation_gate(tmp_path, 65536) == []
 
 
+def test_resume_continues_formal_fix_after_first_incomplete_response(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/fix-development/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "fix-development",
+                "turn": 1,
+                "status": "failed",
+                "agent_result": {
+                    "is_error": True,
+                    "terminal_reason": "incomplete_response",
+                    "usage": {"output_tokens": 32768},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "agent_sessions": {
+            "fix-development": {
+                "started_once": True,
+                "turns": 1,
+                "status": "failed",
+            }
+        }
+    }
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path,
+        entry,
+        20480,
+        role_budgets={"fix-development": 32768},
+    ) == []
+    recovered = json.loads(invocation.read_text())
+    assert recovered["status"] == "recoverable_interruption"
+    assert recovered["superseded_by"] == "continuation_pending"
+    assert entry["agent_sessions"]["fix-development"]["recovery_attempts"] == 1
+    assert controller.agent_invocation_gate(
+        tmp_path,
+        20480,
+        role_budgets={"fix-development": 32768},
+    ) == []
+
+
 def test_smoke_resume_recovers_generation_budget_stop_until_artifacts_validate(tmp_path):
     invocation = (
         tmp_path / "agent-invocations/evosearch-generation/turn_001/invocation.json"
@@ -776,6 +872,48 @@ def test_smoke_resume_recovers_generation_budget_stop_until_artifacts_validate(t
     accepted = json.loads(invocation.read_text())
     assert accepted["status"] == "recovered_from_artifacts"
     assert accepted["agent_result"]["terminal_reason"] == "budget_exceeded"
+
+
+def test_accepted_generation_supersedes_failure_before_controller_restart(tmp_path):
+    role_root = tmp_path / "agent-invocations/evosearch-generation"
+    failed = role_root / "turn_001/invocation.json"
+    accepted = role_root / "turn_002/invocation.json"
+    failed.parent.mkdir(parents=True)
+    accepted.parent.mkdir(parents=True)
+    failed.write_text(json.dumps({
+        "schema_version": 3,
+        "role": "evosearch-generation",
+        "turn": 1,
+        "status": "failed",
+        "agent_result": {
+            "terminal_reason": "api_error",
+            "usage": {"output_tokens": 10},
+        },
+    }), encoding="utf-8")
+    accepted.write_text(json.dumps({
+        "schema_version": 3,
+        "role": "evosearch-generation",
+        "turn": 2,
+        "status": "recovered_from_artifacts",
+        "agent_result": {
+            "terminal_reason": "api_error",
+            "usage": {"output_tokens": 10},
+        },
+    }), encoding="utf-8")
+
+    entry = {"agent_sessions": {"evosearch-generation": {
+        "started_once": True, "turns": 2, "status": "complete",
+    }}}
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 50
+    ) == []
+    controller._accept_agent_generation_artifacts(
+        tmp_path / "evosearch-actor.log", "evosearch-generation", 2
+    )
+
+    recovered_failure = json.loads(failed.read_text(encoding="utf-8"))
+    assert recovered_failure["superseded_by"] == str(accepted)
+    assert controller.agent_invocation_gate(tmp_path, 50) == []
 
 
 def test_evosearch_resume_uses_latest_completed_diagnosis_hash():
@@ -1254,6 +1392,171 @@ def test_development_replay_records_policy_timeout_as_failed_trial(
     assert outcome["reward"] == 0.0
 
 
+def test_development_replay_materializes_queue_timeout_as_failed_trial(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+
+    def fake_run(_command, log, _env, **_kwargs):
+        controller.write_json(
+            log.parent / "run/worker_result.json",
+            {
+                "schema_version": 1,
+                "status": "timed_out",
+                "error": "policy execution soft timeout after 300s",
+            },
+        )
+        raise RuntimeError("queued simulation ended as timed_out")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    attempt, outcome = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={
+                "retries": 0,
+                "timeout_seconds": 1800,
+                "seed_timeout_seconds": 300,
+            }
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir,
+        env={},
+        policy=policy,
+        instance_id=1,
+        purpose="p0-initial",
+    )
+
+    record = json.loads((attempt / "attempt-manifest.json").read_text())
+    terminal = json.loads((attempt / "terminal_status.json").read_text())
+    assert record["status"] == "complete"
+    assert outcome["terminal_status"] == "policy_timeout"
+    assert outcome["task_completed"] is False
+    assert terminal["status"] == "policy_timeout"
+
+
+def test_development_resume_materializes_existing_queue_timeout(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    attempt = task_dir / "development/seed_01/attempts/attempt_001"
+    controller.write_json(
+        attempt / "attempt-manifest.json",
+        {
+            "schema_version": 1,
+            "status": "infrastructure_failed",
+            "purpose": "p0-initial",
+            "instance_id": 1,
+            "policy_sha256": controller.digest(policy),
+            "protocol": "aspire_fix_loop",
+            "retry_index": 0,
+        },
+    )
+    controller.write_json(
+        attempt / "run/worker_result.json",
+        {
+            "schema_version": 1,
+            "status": "timed_out",
+            "error": "policy execution soft timeout after 300s",
+        },
+    )
+    monkeypatch.setattr(
+        controller,
+        "run_simulation_native",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("existing policy timeout must not replay")
+        ),
+    )
+
+    recovered, outcome = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={
+                "retries": 0,
+                "timeout_seconds": 1800,
+                "seed_timeout_seconds": 300,
+            }
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir,
+        env={},
+        policy=policy,
+        instance_id=1,
+        purpose="p0-initial",
+    )
+
+    record = json.loads((attempt / "attempt-manifest.json").read_text())
+    assert recovered == attempt
+    assert record["status"] == "complete"
+    assert outcome["terminal_status"] == "policy_timeout"
+
+
+def test_development_resume_does_not_charge_fixed_predicate_reset_bug(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    broken = task_dir / "development/seed_01/attempts/attempt_001"
+    controller.write_json(
+        broken / "attempt-manifest.json",
+        {
+            "schema_version": 1,
+            "status": "infrastructure_failed",
+            "error": "queued simulation ended as failed: NameError",
+            "purpose": "p0-initial",
+            "instance_id": 1,
+            "policy_sha256": controller.digest(policy),
+            "protocol": "aspire_fix_loop",
+            "retry_index": 0,
+        },
+    )
+    (broken / "runner.log").write_text(
+        "reset_predicate_state(env_ids)\n"
+        "  File '/workspace/robolab/tasks/single_skill_tasks/common.py', "
+        "line 421, in reset\n"
+        "NameError: name 'state' is not defined\n",
+        encoding="utf-8",
+    )
+    calls = 0
+
+    def fake_run(_command, log, _env, **_kwargs):
+        nonlocal calls
+        calls += 1
+        _write_native_result(
+            log.parent / "oracle/run", policy, 1, "aspire_fix_loop"
+        )
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    recovered, outcome = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={
+                "retries": 0,
+                "timeout_seconds": 1800,
+                "seed_timeout_seconds": 300,
+            }
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir,
+        env={},
+        policy=policy,
+        instance_id=1,
+        purpose="p0-initial",
+    )
+
+    assert calls == 1
+    assert recovered.name == "attempt_002"
+    assert outcome["task_completed"] is True
+    assert json.loads((broken / "attempt-manifest.json").read_text())["status"] == "interrupted"
+
+
 def test_development_resume_does_not_reset_retry_budget_after_failed_attempt(
     monkeypatch, tmp_path
 ):
@@ -1397,6 +1700,68 @@ def test_development_resume_abandons_partial_attempt_and_appends(monkeypatch, tm
     assert json.loads(
         (result[0] / "attempt-manifest.json").read_text(encoding="utf-8")
     )["status"] == "complete"
+
+
+def test_development_resume_refunds_worker_shutdown_attempt(monkeypatch, tmp_path):
+    task_dir = tmp_path / "task"
+    policy = task_dir / "development/initial_code.py"
+    policy.parent.mkdir(parents=True)
+    policy.write_text("RESULT = True\n", encoding="utf-8")
+    first = task_dir / "development/seed_01/attempts/attempt_001"
+    (first / "run").mkdir(parents=True)
+    (first / "attempt-manifest.json").write_text(
+        json.dumps({
+            "schema_version": 1,
+            "status": "running",
+            "purpose": "p0-initial",
+            "instance_id": 1,
+            "policy_sha256": controller.digest(policy),
+            "protocol": "aspire_fix_loop",
+            "retry_index": 0,
+        }), encoding="utf-8",
+    )
+    (first / "run/worker_result.json").write_text(
+        json.dumps({
+            "status": "interrupted",
+            "error": "worker shutdown interrupted simulation",
+        }), encoding="utf-8",
+    )
+
+    def fake_run(command, _log, _env, **_kwargs):
+        base = Path(command[command.index("--output-dir") + 1])
+        _write_native_result(base.parent / "oracle" / base.name, policy, 1,
+                             "aspire_fix_loop")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    result = controller.run_development_replay(
+        args=Namespace(service_config=tmp_path / "services.yaml"),
+        manifest=SimpleNamespace(
+            execution={"retries": 0, "timeout_seconds": 10,
+                       "seed_timeout_seconds": 600}
+        ),
+        task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
+        td=task_dir, env={}, policy=policy, instance_id=1,
+        purpose="p0-initial",
+    )
+
+    first_record = json.loads((first / "attempt-manifest.json").read_text())
+    retry_record = json.loads((result[0] / "attempt-manifest.json").read_text())
+    assert first_record["status"] == "interrupted"
+    assert first_record["recovery"] == "resumed without consuming replay retry budget"
+    assert retry_record["status"] == "complete"
+    assert retry_record["retry_index"] == 0
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "worker shutdown interrupted simulation",
+        "resident Isaac executor closed stdout before its result",
+        "resident Isaac executor exited with status -15",
+    ],
+)
+def test_resident_executor_lifecycle_failures_are_retryable(message):
+    assert controller._retryable_lifecycle_error(message)
 
 
 def test_native_gate_rejects_failed_tool_contract_and_missing_keyframes(tmp_path):
@@ -1650,6 +2015,95 @@ def test_native_phase_worker_shutdown_retries_without_failure_budget(
     assert calls == 2
 
 
+def test_native_phase_database_lock_retries_without_failure_budget(
+    monkeypatch, tmp_path
+):
+    calls = 0
+
+    def fake_simulation(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError(
+                "queued simulation job ended as failed: database is locked"
+            )
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_simulation)
+    journal = tmp_path / "phase" / "attempt.json"
+    controller.run_native_with_retries(
+        ["native"],
+        tmp_path / "phase" / "run.log",
+        {},
+        timeout_seconds=10,
+        retries=0,
+        journal=journal,
+        simulation=True,
+    )
+
+    payload = json.loads(journal.read_text(encoding="utf-8"))
+    assert [item["status"] for item in payload["attempts"]] == [
+        "interrupted",
+        "complete",
+    ]
+    assert [item["retry_index"] for item in payload["attempts"]] == [0, 0]
+    assert calls == 2
+
+
+def test_native_phase_resume_refunds_recorded_database_lock(
+    monkeypatch, tmp_path
+):
+    calls = 0
+
+    def fake_simulation(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_simulation)
+    journal = tmp_path / "phase" / "attempt.json"
+    journal.parent.mkdir(parents=True)
+    journal.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "command": ["native"],
+                "timeout_seconds": 10,
+                "attempts": [
+                    {
+                        "schema_version": 1,
+                        "retry_index": 0,
+                        "attempts_allowed": 1,
+                        "command": ["native"],
+                        "timeout_seconds": 10,
+                        "status": "infrastructure_failed",
+                        "error": "queued simulation failed: database is locked",
+                        "started_at": "before-lock",
+                        "finished_at": "after-lock",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    controller.run_native_with_retries(
+        ["native"],
+        tmp_path / "phase" / "run.log",
+        {},
+        timeout_seconds=10,
+        retries=0,
+        journal=journal,
+        simulation=True,
+    )
+
+    payload = json.loads(journal.read_text(encoding="utf-8"))
+    assert [item["status"] for item in payload["attempts"]] == [
+        "interrupted",
+        "complete",
+    ]
+    assert payload["attempts"][1]["retry_index"] == 0
+    assert calls == 1
+
+
 def test_evaluation_refuses_to_overwrite_a_different_frozen_winner(tmp_path):
     task_dir = tmp_path / "task"
     winner = task_dir / "selected.py"
@@ -1740,10 +2194,11 @@ def test_schema_v2_evosearch_gate_collects_isolated_runtime_tool_hashes(tmp_path
             output / "agent_tool_manifest.json",
             {"tool_schema_sha256": expected_hash},
         )
-        controller.write_json(
-            output / "tool_contract_validation.json",
-            {"status": "passed", "tool_schema_sha256": expected_hash},
-        )
+        if terminal is None:
+            controller.write_json(
+                output / "tool_contract_validation.json",
+                {"status": "passed", "tool_schema_sha256": expected_hash},
+            )
         trial = {
             "instance_id": instance_id,
             "missing_result": False,
@@ -1797,6 +2252,62 @@ def test_schema_v2_evosearch_gate_collects_isolated_runtime_tool_hashes(tmp_path
         allow_policy_terminal_trials=True,
     )
     assert "validation ToolSpec hash differs from development contract" in issues
+
+
+def test_schema_v2_evosearch_gate_accepts_all_terminal_trials_without_runtime_tools(
+    tmp_path,
+):
+    validation_dir = tmp_path / "development" / "iterations" / "iter_00"
+    candidate_dir = validation_dir / "candidate_A"
+    candidate_dir.mkdir(parents=True)
+    code = candidate_dir / "code.py"
+    code.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    output = (
+        candidate_dir
+        / "evaluation_attempts"
+        / "seed_0001"
+        / "attempt_001"
+        / "oracle"
+        / "run"
+    )
+    output.mkdir(parents=True)
+    trial = {
+        "instance_id": 1,
+        "missing_result": False,
+        "evaluation_output_dir": str(output),
+        "terminal_status": "policy_timeout",
+    }
+    candidate = {
+        "schema_version": 2,
+        "candidate": "candidate_A",
+        "code_sha256": controller.digest(code),
+        "command_returncode": 1,
+        "trial_count": 1,
+        "trials": [trial],
+        "input": {"evaluation_schema": 2},
+    }
+    controller.write_json(candidate_dir / "candidate_result.json", candidate)
+    controller.write_json(
+        validation_dir / "iter_summary.json",
+        {
+            "protocol": "aspire_evosearch_development",
+            "instance_ids": [1],
+            "candidates": [candidate],
+        },
+    )
+    workspace_manifest = tmp_path / "workspace-manifest.json"
+    controller.write_json(
+        workspace_manifest, {"tool_schema_sha256": "frozen-tool-schema"}
+    )
+
+    assert controller.validation_gate(
+        validation_dir,
+        ["candidate_A"],
+        (1,),
+        expected_protocol="aspire_evosearch_development",
+        workspace_manifest=workspace_manifest,
+        allow_policy_terminal_trials=True,
+    ) == []
 
 
 def test_blocked_resume_status_preserves_completed_phase():
@@ -2353,6 +2864,11 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
                 "development findings\n", encoding="utf-8"
             )
             return
+        if "outputs/fix_code.py" in prompt:
+            (workspace / "outputs/fix_code.py").write_text(
+                EXECUTABLE_POLICY, encoding="utf-8"
+            )
+            return
         match = re.search(r"outputs/(revisions/[^ ]+\.py)", prompt)
         assert match is not None
         revision_turns += 1
@@ -2371,7 +2887,7 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
                 "execution_success": True,
                 "reward": 0.0,
             }
-        if purpose == "learning-02":
+        if purpose == "batch-debug-01":
             learning_calls += 1
             if learning_calls == 1:
                 raise RuntimeError("injected crash after revision generation")
@@ -2391,7 +2907,7 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
     progress = json.loads(
         (development / "fix-loop-progress.json").read_text(encoding="utf-8")
     )
-    assert progress["pending_revision"]["status"] == "generated"
+    assert progress["debug_rounds"]["1"]["status"] == "generated"
     assert revision_turns == 1
 
     controller.run_fix_development(
@@ -2412,6 +2928,9 @@ def test_fix_resume_adopts_initial_agent_output_before_archive(monkeypatch, tmp_
     output = task_dir / "reasoning/development/outputs/initial_code.py"
     output.parent.mkdir(parents=True)
     output.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    (output.parent / "task_analysis.md").write_text(
+        "Stage-0 analysis\n", encoding="utf-8"
+    )
     library = tmp_path / "skill-library/working"
     library.mkdir(parents=True)
     (library / "base.md").write_text("skill\n", encoding="utf-8")
@@ -2480,6 +2999,9 @@ def test_fix_corrects_nonexecuting_initial_policy_before_replay(monkeypatch, tmp
         outputs = kwargs["workspace"] / "outputs"
         if "initial executable policy" in prompt:
             policy_turns += 1
+            (outputs / "task_analysis.md").write_text(
+                "Stage-0 analysis\n", encoding="utf-8"
+            )
             (outputs / "initial_code.py").write_text(
                 "def run_policy(tools):\n"
                 "    return tools.get_env_observation()\n\n"
@@ -2499,6 +3021,12 @@ def test_fix_corrects_nonexecuting_initial_policy_before_replay(monkeypatch, tmp
             raise AssertionError(prompt)
 
     def fake_replay(**kwargs):
+        if kwargs["purpose"] == "stage0-exploration":
+            return tmp_path, {
+                "task_completed": False,
+                "execution_success": True,
+                "reward": 0.0,
+            }
         assert policy_turns == 2
         assert kwargs["policy"].read_text(encoding="utf-8") == EXECUTABLE_POLICY
         return tmp_path, {
@@ -2520,6 +3048,137 @@ def test_fix_corrects_nonexecuting_initial_policy_before_replay(monkeypatch, tmp
     assert (task_dir / "development/initial_code.py").read_text(
         encoding="utf-8"
     ) == EXECUTABLE_POLICY
+
+
+def test_fix_uses_uniform_baseline_then_shared_batch_repair(monkeypatch, tmp_path):
+    task_dir = tmp_path / "tasks/apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    initial = development / "initial_code.py"
+    initial.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    library = tmp_path / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={"fix_attempts_per_seed": 3},
+        execution={"isaac_processes": 3},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1, 2, 3),
+    )
+    calls = []
+
+    def fake_replay(**kwargs):
+        calls.append((kwargs["purpose"], kwargs["instance_id"], controller.digest(kwargs["policy"])))
+        purpose = kwargs["purpose"]
+        completed = purpose.startswith("batch-debug-") or purpose.startswith(
+            "final-verification-"
+        )
+        if purpose == "p0-smoke":
+            completed = False
+        elif purpose == "p0-initial":
+            completed = kwargs["instance_id"] == 2
+        return tmp_path, {
+            "task_completed": completed,
+            "execution_success": True,
+            "reward": float(completed),
+        }
+
+    def fake_agent_turn(**kwargs):
+        prompt = kwargs["prompt"]
+        outputs = kwargs["workspace"] / "outputs"
+        if "outputs/revisions/" in prompt:
+            assert {
+                sid for purpose, sid, _ in calls if purpose == "p0-initial"
+            } == {1, 2, 3}
+            relative = re.search(r"outputs/(revisions/[^ ]+\.py)", prompt).group(1)
+            destination = outputs / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+        elif "outputs/findings.md" in prompt:
+            (outputs / "findings.md").write_text("findings\n", encoding="utf-8")
+        elif "outputs/fix_code.py" in prompt:
+            (outputs / "fix_code.py").write_text(EXECUTABLE_POLICY, encoding="utf-8")
+        else:
+            raise AssertionError(prompt)
+
+    monkeypatch.setattr(controller, "run_development_replay", fake_replay)
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    state = {"tasks": {"apple_plate": {}}}
+    controller.run_fix_development(
+        Namespace(model=None), manifest, task, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, tmp_path / "state.json",
+    )
+
+    baseline = [call for call in calls if call[0] == "p0-initial"]
+    assert {sid for _, sid, _ in baseline} == {1, 2, 3}
+    assert {policy_hash for _, _, policy_hash in baseline} == {controller.digest(initial)}
+    batch_calls = [call for call in calls if call[0] == "batch-debug-01"]
+    assert {sid for _, sid, _ in batch_calls} == {1, 2, 3}
+    assert len({policy_hash for _, _, policy_hash in batch_calls}) == 1
+
+
+def test_fix_stage0_smoke_repairs_only_execution_crash(monkeypatch, tmp_path):
+    task_dir = tmp_path / "tasks/apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    initial = development / "initial_code.py"
+    initial.write_text("get_env_observation()\nRESULT = False\n", encoding="utf-8")
+    library = tmp_path / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "base.md").write_text("skill\n", encoding="utf-8")
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        experiment={"fix_attempts_per_seed": 3},
+        execution={"isaac_processes": 1},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+        development=(1,),
+    )
+    smoke_calls = 0
+
+    def fake_replay(**kwargs):
+        nonlocal smoke_calls
+        if kwargs["purpose"] == "p0-smoke":
+            smoke_calls += 1
+            healthy = kwargs["policy"].read_text(encoding="utf-8") == EXECUTABLE_POLICY
+            return tmp_path, {
+                "task_completed": False,
+                "execution_success": healthy,
+                "reward": 0.0,
+            }
+        assert kwargs["policy"].read_text(encoding="utf-8") == EXECUTABLE_POLICY
+        return tmp_path, {
+            "task_completed": True,
+            "execution_success": True,
+            "reward": 1.0,
+        }
+
+    def fake_agent_turn(**kwargs):
+        prompt = kwargs["prompt"]
+        outputs = kwargs["workspace"] / "outputs"
+        if "Stage-0 smoke replay" in prompt:
+            (outputs / "initial_code.py").write_text(EXECUTABLE_POLICY, encoding="utf-8")
+        elif "outputs/findings.md" in prompt:
+            (outputs / "findings.md").write_text("findings\n", encoding="utf-8")
+        else:
+            raise AssertionError(prompt)
+
+    monkeypatch.setattr(controller, "run_development_replay", fake_replay)
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    state = {"tasks": {"apple_plate": {}}}
+    controller.run_fix_development(
+        Namespace(model=None), manifest, task, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, tmp_path / "state.json",
+    )
+
+    assert smoke_calls == 2
+    assert initial.read_text(encoding="utf-8") == EXECUTABLE_POLICY
 
 
 def test_evosearch_resume_reuses_generated_iteration_after_evaluator_crash(

@@ -49,18 +49,21 @@
       "low_score": "five None values"
     },
     "sample_grasp_pose": {
-      "signature": "sample_grasp_pose(object_name)",
-      "example": "pregrasps, grasps = sample_grasp_pose('apple')",
+      "signature": "sample_grasp_pose(object_name, pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0)",
+      "example": "pregrasps, grasps = sample_grasp_pose('apple', pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0)",
       "quaternion": "xyzw",
-      "returns": "aligned pregrasp and grasp candidate lists; the caller selects one shared index",
+      "pregrasp_distance_bounds_m": [0.03, 0.18],
+      "graspnet_top_k_bounds": [1, 5],
+      "grasp_depth_adjustment_bounds_m": [-0.02, 0.04],
+      "returns": "aligned world-frame Lift2 TCP pregrasp and grasp lists; grasp_depth_adjustment_m applies a bounded signed translation along each candidate's physical approach axis before its pregrasp is computed; up to graspnet_top_k direction-filtered diverse GraspNet poses come first (hard-rejected poses are never backfilled), followed by a collision-aware IK-filtered subset of fourteen geometric templates: robot-relative 44-, 60-, and 72-degree front-down approaches, object-OBB-width-aligned top-down, forward-horizontal, left-side, right-side, two OBB-long-axis diagonal-down approaches with width-aligned closing, visibility-centered front-down, visibility-centered object-OBB-width-aligned top-down, visibility-centered forward-horizontal, visibility-centered clearance left-side, and visibility-centered clearance right-side; known-infeasible templates are omitted, so every candidate index is local to the current observation and fixed negative indices must not be assumed; visibility-centered poses shift 15 mm horizontally away from the camera using only observed geometry, and clearance side poses add 20-25 mm of OBB-scaled table clearance; the caller selects one shared index",
       "low_score": "(None, None)",
-      "no_graspnet_result": "simple-pose fallback"
+      "no_graspnet_result": "collision-aware IK-filtered geometric-pose fallbacks"
     },
     "grasp_object": {
       "quaternion": "xyzw",
-      "sequence": "open, pregrasp IK and motion, grasp IK and motion, close, contact check, collision-aware Cartesian lift, post-lift contact check",
+      "sequence": "open, collision-aware CuRobo pregrasp with arm+joint4, fixed-lift grasp IK and motion, close, contact check, 0.10 m robot-base +Z lift using joint4 first and exact fixed-lift CuRobo c-space for any remainder, post-lift contact check",
       "returns": "always a structured mapping (including expected validation, IK, motion, gripper, and contact-check failures) containing success, phase flags, retained-object state, failure_phase, failure_code, error, and exception_type; expected failures are not raised to the agent",
-      "stable_fields": ["success", "object_name", "arm", "pregrasp_reached", "grasp_reached", "gripper_closed", "contact_at_grasp", "contact_after_lift", "object_retained", "postgrasp_lift_reached", "failure_phase", "failure_code", "error", "exception_type"],
+      "stable_fields": ["success", "object_name", "arm", "pregrasp_reached", "grasp_reached", "gripper_closed", "contact_at_grasp", "contact_after_lift", "contact_mode_at_grasp", "contact_mode_after_lift", "object_retained", "postgrasp_lift_reached", "failure_phase", "failure_code", "error", "exception_type"],
       "success": "true only when both poses and the lift are reached and bilateral object contact remains after the lift"
     },
     "get_current_joint_positions": {
@@ -76,14 +79,16 @@
     },
     "solve_ik": {
       "quaternion": "wxyz",
-      "returns": "complete joint target while preserving joints outside the selected arm",
-      "offset_translation_default": [0.02, 0.0, -0.05]
+      "returns": "complete joint target while preserving the mobile base, other arm, and grippers; joint4 is included by default and can be locked with include_lift=false",
+      "offset_translation_default": [0.0, 0.0, 0.0],
+      "include_lift_default": true,
+      "solver": "current-state warm start with rest cost and deterministic multi-start recovery; selected arm plus joint4 by default; no robot motion"
     },
     "move_to_joint_positions": {
       "max_steps_default": 20,
       "settle_steps_default": 10,
       "returns": "bool",
-      "constraints": "wheel-joint and shared-lift changes are rejected because they have dedicated controllers"
+      "constraints": "wheel-joint changes are rejected; gripper entries are ignored and the active open/close command is preserved; joint4 and both arms can be executed together from a complete solve_ik target"
     },
     "goto_home_joint_position": {
       "returns": "bool",
@@ -92,11 +97,12 @@
     "move_hand": {
       "quaternion": "xyzw",
       "returns": "bool",
-      "behavior": "collision-aware CuRobo Cartesian motion followed by settling"
+      "allow_lift_default": true,
+      "behavior": "collision-aware CuRobo Cartesian motion over joint4 and both arms followed by settling; the non-commanded arm and mobile base remain fixed"
     },
     "lift_arm": {
       "returns": "bool",
-      "action": "move the selected TCP 0.10 m along robot-base +Z through the collision-aware Cartesian planner while preserving orientation"
+      "action": "move the selected TCP 0.10 m along robot-base +Z using joint4 first to preserve the closed arm configuration, then exact fixed-lift CuRobo c-space only for any remaining distance"
     },
     "open_gripper": {
       "arm_default": 0,
@@ -114,6 +120,19 @@
     "get_robot_position": {
       "quaternion": "xyzw",
       "returns": "world position, quaternion, yaw"
+    },
+    "measure_surface_clearance": {
+      "parameters": ["P_surface", "surface_kind"],
+      "surface_kind_default": "tabletop_edge",
+      "returns": "structured chassis/torso-to-surface clearance measurement in world coordinates",
+      "behavior": "fit the nearest XY convex-hull boundary from the caller-supplied segmented world-frame point cloud and subtract the directional Lift2 chassis/torso collision extent; arms and grippers are excluded; perform no motion and invoke no perception service"
+    },
+    "navigate_relative": {
+      "parameters": ["forward_m", "lateral_m", "delta_yaw"],
+      "defaults": [0.0, 0.0, 0.0],
+      "bounds": {"translation_m": 0.25, "absolute_delta_yaw_degrees": 45.0},
+      "returns": "structured exact-goal navigation result with final errors and underlying planner diagnostics",
+      "behavior": "convert one robot-local delta to a world-frame goal, use the same full-scene 0.02 m occupancy map and current Lift2 footprint as navigate_to_pose, try exactly one goal with no fallback candidates, and report success only within 0.01 m and 3 degrees"
     },
     "find_object_base_rotate": {
       "yaw_increment_radians": 0.9,

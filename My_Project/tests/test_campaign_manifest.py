@@ -435,7 +435,7 @@ def test_manifest_accepts_provider_model_and_checks_reasoning_effort(tmp_path):
         load_campaign_manifest(path)
 
 
-def test_evosearch_manifest_requires_original_population_and_iteration_count(tmp_path):
+def test_evosearch_manifest_requires_original_population(tmp_path):
     payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
     payload["protocol"]["evolutionary_search"] = True
     payload["experiment"].update(
@@ -472,21 +472,19 @@ def test_evosearch_smoke_manifest_requires_one_full_population_iteration(tmp_pat
     assert manifest.experiment["max_iterations"] == 1
 
 
-def test_production_evosearch_rejects_smoke_iteration_budget(tmp_path):
+def test_production_evosearch_accepts_configurable_iteration_budget(tmp_path):
     payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
     payload["protocol"]["evolutionary_search"] = True
     payload["experiment"].update(
-        {"candidates": 8, "max_iterations": 1, "success_threshold": 0.8}
+        {"candidates": 8, "max_iterations": 3, "success_threshold": 0.8}
     )
-    path = tmp_path / "short-production-evo.yaml"
+    path = tmp_path / "three-iteration-production-evo.yaml"
     path.write_text(yaml.safe_dump(payload), encoding="utf-8")
 
-    try:
-        load_campaign_manifest(path)
-    except ValueError as exc:
-        assert "max_iterations must be 5" in str(exc)
-    else:
-        raise AssertionError("production EvoSearch accepted a smoke iteration budget")
+    manifest = load_campaign_manifest(path)
+
+    assert manifest.experiment.get("smoke_run", False) is False
+    assert manifest.experiment["max_iterations"] == 3
 
 
 def test_prepare_resume_rejects_changed_manifest_contract(tmp_path):

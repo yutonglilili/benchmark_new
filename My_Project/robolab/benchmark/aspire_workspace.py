@@ -31,7 +31,10 @@ EVIDENCE_JSON_NAMES = frozenset({
     "iteration-manifest.json",
     "iter_summary.json",
     "result.json",
+    "replay-manifest.json",
+    "replay-summary.json",
     "terminal_status.json",
+    "trace.json",
     "tool_contract_validation.json",
 })
 EVIDENCE_TEXT_NAMES = frozenset({

@@ -43,7 +43,11 @@ from capx.envs.simulators.lift2_robolab import (  # noqa: E402
     RoboLabLift2LowLevel as CapxRoboLabLift2LowLevel,
     _ToolSessionConfig as CapxToolSessionConfig,
 )
-from policies.aspire_family.evaluate import _prepare_config, _resolve_output_dirs  # noqa: E402
+from policies.aspire_family.evaluate import (  # noqa: E402
+    _app_launcher_namespace,
+    _prepare_config,
+    _resolve_output_dirs,
+)
 from capx.integrations.lift2.control import (  # noqa: E402
     Lift2ToolPoolApi as CapxLift2ToolPoolApi,
 )
@@ -380,6 +384,15 @@ def test_frozen_replay_uses_formal_python_and_unified_dispatcher():
     assert 'root / "scripts/evaluate.py"' in source
     assert '"--architecture"' in source
     assert '"aspire"' in source
+
+
+def test_app_launcher_namespace_does_not_require_internal_device_flag():
+    args = Namespace(headless=True, enable_cameras=True, device="cuda:0")
+    launcher_args = _app_launcher_namespace(args)
+    assert launcher_args.headless is True
+    assert launcher_args.enable_cameras is True
+    assert launcher_args.device == "cuda:0"
+    assert not hasattr(launcher_args, "device_explicit")
 
 
 def test_lift2_canonical_config_contains_no_upstream_robot_api():

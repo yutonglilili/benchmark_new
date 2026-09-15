@@ -53,3 +53,27 @@ def test_render_grasp_candidates_handles_no_candidates():
 
     assert image.size[0] > 60
     assert image.size[1] == 40
+
+
+def test_render_grasp_candidates_draws_simple_and_roll_variants():
+    rgb = np.zeros((120, 160, 3), dtype=np.uint8)
+    intrinsics = np.array(
+        [[120.0, 0.0, 80.0], [0.0, 120.0, 60.0], [0.0, 0.0, 1.0]]
+    )
+    extras = np.repeat(np.eye(4, dtype=np.float64)[None], 3, axis=0)
+    extras[:, 2, 3] = 1.0
+    extras[:, 0, 3] = [-0.3, 0.0, 0.3]
+
+    image = render_grasp_candidates(
+        rgb,
+        np.empty((0, 4, 4), dtype=np.float64),
+        np.empty((0,), dtype=np.float64),
+        intrinsics,
+        additional_poses_camera=extras,
+        additional_labels=("simple", "+90", "-90"),
+    )
+
+    scene = np.asarray(image)[:, : rgb.shape[1]]
+    assert np.any(np.all(scene == (46, 204, 113), axis=-1))
+    assert np.any(np.all(scene == (255, 145, 36), axis=-1))
+    assert np.any(np.all(scene == (255, 190, 48), axis=-1))

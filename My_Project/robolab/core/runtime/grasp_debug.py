@@ -9,6 +9,11 @@ from scipy.spatial.transform import Rotation
 
 _BEST_COLOR = (255, 48, 48)
 _OTHER_COLOR = (48, 136, 255)
+_SIMPLE_COLOR = (46, 204, 113)
+_ROLL_PLUS_COLOR = (255, 145, 36)
+_ROLL_MINUS_COLOR = (255, 190, 48)
+_FRONT_DOWN_COLOR = (190, 90, 255)
+_HORIZONTAL_COLOR = (40, 220, 220)
 _PANEL_BACKGROUND = (24, 24, 28)
 
 
@@ -45,17 +50,17 @@ def _draw_parallel_gripper(
     jaw_half_width_m: float,
     finger_length_m: float,
 ) -> None:
-    """Draw a small parallel-jaw gripper instead of ambiguous XYZ axes.
+    """Draw a Lift2 TCP parallel-jaw gripper instead of ambiguous XYZ axes.
 
-    Contact-GraspNet defines local +X as the opening direction and local +Z as
-    the approach direction.  The projected glyph is therefore a U-shaped pair
-    of fingers plus a short wrist stem aligned with those two directions.
+    Every pose passed here is the physical Lift2 gripper-center TCP: local +X
+    is the approach direction and local +Y is the finger opening direction.
+    The glyph is a U-shaped pair of fingers plus a short wrist stem.
     """
 
     pose = np.asarray(pose_camera, dtype=np.float64).reshape(4, 4)
     origin = pose[:3, 3]
-    opening = pose[:3, 0]
-    approach = pose[:3, 2]
+    approach = pose[:3, 0]
+    opening = pose[:3, 1]
 
     palm_center = origin - 0.012 * approach
     left_base = palm_center + jaw_half_width_m * opening
@@ -128,16 +133,20 @@ def render_grasp_candidates(
     camera_to_base: np.ndarray | None = None,
     target_object_name: str | None = None,
     target_object_pose_wxyz: np.ndarray | None = None,
+    additional_poses_camera: np.ndarray | None = None,
+    additional_labels: tuple[str, ...] | list[str] = (),
     top_k: int = 5,
     jaw_half_width_m: float = 0.035,
     finger_length_m: float = 0.055,
     panel_width_px: int = 410,
 ) -> Image.Image:
-    """Project the top Contact-GraspNet grasps and append their 6D context.
+    """Project normalized Lift2 TCP candidates and append their 6D context.
 
-    The highest raw GraspNet score is red and the remaining candidates are
-    blue. Grasp 6D values are reported in the Lift2 ``base_link`` frame when
-    ``camera_to_base`` is supplied; rotations are XYZ roll/pitch/yaw degrees.
+    ``grasp_poses_camera`` must already contain Contact-GraspNet proposals
+    converted into the physical Lift2 TCP camera frame.  The best GraspNet
+    proposal is red, the other top proposals are blue, the simple OBB pose is
+    green, and the local approach-axis roll variants are orange.  Grasp 6D
+    values are reported in ``base_link`` when ``camera_to_base`` is supplied.
     """
 
     image_array = np.asarray(rgb)[..., :3].copy()
@@ -164,7 +173,7 @@ def render_grasp_candidates(
     draw = ImageDraw.Draw(scene_image)
     order = np.argsort(scores)[::-1][: max(1, int(top_k))] if len(poses) else []
 
-    # Draw weaker candidates first so the red best grasp remains visible.
+    # Draw weaker GraspNet candidates first so the red best remains visible.
     for rank, index in reversed(list(enumerate(order))):
         is_best = rank == 0
         color = _BEST_COLOR if is_best else _OTHER_COLOR
@@ -183,11 +192,72 @@ def render_grasp_candidates(
         if origin_pixel is not None:
             draw.text(
                 (origin_pixel[0] + 5, origin_pixel[1] + 3),
-                f"#{rank + 1} {scores[index]:.3f}",
+                f"G{rank + 1} {scores[index]:.3f}",
                 fill=color,
                 stroke_width=2,
                 stroke_fill=(0, 0, 0),
             )
+
+    extras = (
+        np.empty((0, 4, 4), dtype=np.float64)
+        if additional_poses_camera is None
+        else np.asarray(additional_poses_camera, dtype=np.float64).reshape(-1, 4, 4)
+    )
+    labels = tuple(str(label) for label in additional_labels)
+    if len(extras) != len(labels):
+        raise ValueError(
+            "Expected one label per additional grasp pose, got "
+            f"{len(extras)} poses and {len(labels)} labels"
+        )
+    extra_colors = {
+        "simple": _SIMPLE_COLOR,
+        "graspnet_1": _BEST_COLOR,
+        "graspnet_2": _OTHER_COLOR,
+        "graspnet_3": _OTHER_COLOR,
+        "graspnet_4": _OTHER_COLOR,
+        "graspnet_5": _OTHER_COLOR,
+        "simple_top_down": _SIMPLE_COLOR,
+        "simple_front_down": _FRONT_DOWN_COLOR,
+        "simple_forward_horizontal": _HORIZONTAL_COLOR,
+        "simple_left_side": _ROLL_PLUS_COLOR,
+        "simple_right_side": _ROLL_MINUS_COLOR,
+        "+90": _ROLL_PLUS_COLOR,
+        "-90": _ROLL_MINUS_COLOR,
+    }
+    for extra_index, (pose, label) in enumerate(zip(extras, labels, strict=True)):
+        color = extra_colors.get(label, _SIMPLE_COLOR)
+        _draw_parallel_gripper(
+            draw,
+            pose,
+            intrinsics,
+            color=color,
+            width=3,
+            jaw_half_width_m=jaw_half_width_m,
+            finger_length_m=finger_length_m,
+        )
+        origin_pixel = _project(pose[:3, 3], intrinsics)
+        if origin_pixel is not None:
+            draw.text(
+                (origin_pixel[0] + 5, origin_pixel[1] + 18 + 14 * extra_index),
+                label,
+                fill=color,
+                stroke_width=2,
+                stroke_fill=(0, 0, 0),
+            )
+
+    # Supplemental poses can overlap the selected proposal.  Draw the actual
+    # GraspNet winner once more so red always remains the dominant glyph.
+    if len(order):
+        best_index = int(order[0])
+        _draw_parallel_gripper(
+            draw,
+            poses[best_index],
+            intrinsics,
+            color=_BEST_COLOR,
+            width=4,
+            jaw_half_width_m=jaw_half_width_m,
+            finger_length_m=finger_length_m,
+        )
 
     panel_width = max(320, int(panel_width_px))
     output = Image.new(
@@ -199,9 +269,11 @@ def render_grasp_candidates(
     panel = ImageDraw.Draw(output)
 
     lines = [
-        "Contact-GraspNet top grasps",
-        "RED = highest score; BLUE = other top-5",
-        "Gripper: opening=X, approach=Z",
+        "Lift2 TCP grasp candidates",
+        "RED=GraspNet best; BLUE=other top-5",
+        "RED/BLUE=selected GraspNet; GREEN=top-down",
+        "PURPLE=front-down; CYAN=forward; ORANGE/YELLOW=sides",
+        "Gripper: approach=TCP +X, opening=TCP +Y",
         "",
     ]
     if len(order):
@@ -215,11 +287,27 @@ def render_grasp_candidates(
             )
             grasp_frame = "base_link"
         lines.append(f"Best score: {scores[best_index]:.6f}")
-        lines.extend(_format_pose(f"Best grasp 6D ({grasp_frame}, CG frame)", _matrix_pose_6d(best_transform)))
+        lines.extend(_format_pose(f"Best grasp 6D ({grasp_frame}, TCP frame)", _matrix_pose_6d(best_transform)))
     else:
         lines.extend(("No GraspNet candidates", "", "Best grasp 6D", "  unavailable"))
 
     lines.append("")
+    for pose, label in zip(extras, labels, strict=True):
+        display_pose = pose
+        display_frame = "camera"
+        if camera_to_base is not None:
+            display_pose = (
+                np.asarray(camera_to_base, dtype=np.float64).reshape(4, 4)
+                @ pose
+            )
+            display_frame = "base_link"
+        pose_6d = _matrix_pose_6d(display_pose)
+        lines.append(
+            f"{label} ({display_frame}): xyz "
+            f"{pose_6d[0]:.3f} {pose_6d[1]:.3f} {pose_6d[2]:.3f}"
+        )
+    if len(extras):
+        lines.append("")
     object_title = "Target object 6D (base_link)"
     if target_object_name:
         object_title += f": {target_object_name}"

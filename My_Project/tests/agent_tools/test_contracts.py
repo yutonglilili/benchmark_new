@@ -20,6 +20,7 @@ def test_motion_signatures_and_defaults_match_project_contract():
     assert tuple(_signature("lift2.move_hand@1").parameters) == (
         "target_pose",
         "arm",
+        "allow_lift",
     )
     solve = _signature("lift2.solve_ik@1").parameters
     assert tuple(solve) == (
@@ -27,9 +28,10 @@ def test_motion_signatures_and_defaults_match_project_contract():
         "quaternion_wxyz",
         "arm",
         "offset_translation",
+        "include_lift",
     )
     np.testing.assert_array_equal(
-        solve["offset_translation"].default, np.array([0.02, 0.0, -0.05])
+        solve["offset_translation"].default, np.zeros(3)
     )
     direct = _signature("lift2.move_to_joint_positions@1").parameters
     assert tuple(direct) == (
@@ -46,6 +48,15 @@ def test_navigation_and_molmo_parameter_names_match_project_contract():
     assert tuple(_signature("lift2.get_navigation_pose@1").parameters) == (
         "P_table",
         "P_object",
+    )
+    assert tuple(_signature("lift2.measure_surface_clearance@1").parameters) == (
+        "P_surface",
+        "surface_kind",
+    )
+    assert tuple(_signature("lift2.navigate_relative@1").parameters) == (
+        "forward_m",
+        "lateral_m",
+        "delta_yaw",
     )
     assert tuple(_signature("lift2.point_prompt_molmo@1").parameters) == (
         "image",
@@ -65,7 +76,7 @@ def test_every_definition_has_context_hidden_from_public_signature():
 def test_task_tools_are_readable_without_importing_isaac():
     registry = create_default_registry()
     selected = read_literal_agent_tools("robolab/tasks/apple_plate.py")
-    assert len(selected) == 26
+    assert len(selected) == 28
     assert "lift2.move_hand@1" in selected
     assert set(selected) == set(registry.ids)
 
@@ -84,5 +95,5 @@ def test_static_tool_docs_match_bound_doc_format():
     selected = read_literal_agent_tools("robolab/tasks/apple_plate.py")
     specs = [registry.definition(tool_id).spec for tool_id in selected]
     docs = render_tool_spec_docs(specs)
-    assert "sample_grasp_pose(object_name: 'str')" in docs
+    assert "sample_grasp_pose(object_name: 'str', pregrasp_distance_m: 'float' = 0.06, graspnet_top_k: 'int' = 3, grasp_depth_adjustment_m: 'float' = 0.0)" in docs
     assert "ctx" not in docs

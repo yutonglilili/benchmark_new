@@ -64,8 +64,8 @@ class _Planner:
         self.calls = []
         self.destroyed = False
 
-    def plan_and_execute(self, target, arm=0):
-        self.calls.append((target, arm))
+    def plan_and_execute(self, target, arm=0, allow_lift=True):
+        self.calls.append((target, arm, allow_lift))
         return True
 
     def destroy(self):

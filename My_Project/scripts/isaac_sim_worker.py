@@ -24,7 +24,9 @@ import math
 import os
 from pathlib import Path
 import re
+import selectors
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -57,6 +59,12 @@ _TRUSTED_ENTRYPOINTS = (
     PROJECT_ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2/evaluate_candidates.py",
     PROJECT_ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py",
 )
+_FROZEN_ENTRYPOINT = _TRUSTED_ENTRYPOINTS[1]
+_PERSISTENT_RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
+_PERSISTENT_SOFT_TIMEOUT_RE = re.compile(
+    r"Trial\s+\d+:\s+soft timeout after\s+(\d+)s"
+)
+_PERSISTENT_TIMEOUT_RESULT_GRACE_SECONDS = 15.0
 
 
 class WorkerConfigurationError(ValueError):
@@ -277,6 +285,7 @@ class IsaacSimulationWorker:
             self._health_path_lexical = lexical
         self.stop_event = threading.Event()
         self._active_proc: subprocess.Popen[str] | None = None
+        self._persistent_proc: subprocess.Popen[str] | None = None
         self._active_lock = threading.Lock()
 
     def _write_health(self, status: str, *, job_id: str | None = None) -> None:
@@ -375,6 +384,9 @@ class IsaacSimulationWorker:
             proc = self._active_proc
         if proc is not None and proc.poll() is None:
             self._terminate_process_group(proc, force=False)
+        persistent = self._persistent_proc
+        if persistent is not None and persistent.poll() is None:
+            self._terminate_process_group(persistent, force=False)
 
     def _claim(self) -> JobContext | None:
         method = getattr(self.queue, "claim_next", None) or getattr(self.queue, "lease_next", None)
@@ -514,6 +526,244 @@ class IsaacSimulationWorker:
             os.fsync(stream.fileno())
         os.replace(temporary, target)
 
+    @staticmethod
+    def _is_resident_replay(command: Sequence[str]) -> bool:
+        return len(command) >= 2 and Path(command[1]).resolve() == _FROZEN_ENTRYPOINT.resolve()
+
+    def _stop_persistent_executor(self, *, force: bool = False) -> None:
+        proc = self._persistent_proc
+        self._persistent_proc = None
+        if proc is None or proc.poll() is not None:
+            return
+        if not force and proc.stdin is not None:
+            try:
+                proc.stdin.close()
+                proc.wait(timeout=self.shutdown_grace_seconds)
+                return
+            except (BrokenPipeError, subprocess.TimeoutExpired):
+                pass
+        self._terminate_process_group(proc, force=force)
+        try:
+            proc.wait(timeout=self.shutdown_grace_seconds)
+        except subprocess.TimeoutExpired:
+            self._terminate_process_group(proc, force=True)
+            proc.wait()
+
+    def _start_persistent_executor(
+        self, command: Sequence[str], *, cwd: Path, child_env: Mapping[str, str]
+    ) -> subprocess.Popen[str]:
+        proc = self._persistent_proc
+        if proc is not None and proc.poll() is None:
+            return proc
+        proc = subprocess.Popen(
+            [command[0], "-m", "policies.aspire_family.persistent_evaluate"],
+            cwd=str(cwd), env=dict(child_env), stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            bufsize=1, start_new_session=True,
+        )
+        self._persistent_proc = proc
+        return proc
+
+    def _execute_resident_replay(
+        self,
+        context: JobContext,
+        command: Sequence[str],
+        *,
+        cwd: Path,
+        log_path: Path,
+        timeout: float,
+        child_env: Mapping[str, str],
+    ) -> ExecutionResult:
+        """Execute one queue item in a reusable Isaac child.
+
+        The child emits one prefixed JSON response. All other stdout is copied
+        into this job's runner log. A scene fingerprint change asks us to
+        recycle once and resend the still-unexecuted request.
+        """
+        started = time.monotonic()
+        deadline = started + timeout
+        request_id = uuid.uuid4().hex
+        request = {
+            "request_id": request_id,
+            "command": list(command),
+            "max_attempts": context.max_attempts or 1,
+        }
+        recycle_count = 0
+        with log_path.open("a", encoding="utf-8", buffering=1) as log:
+            log.write(
+                f"\n[{time.time():.3f}] resident worker dispatch "
+                f"job={context.job_id} attempt={context.attempt}\n"
+            )
+            while True:
+                proc = self._start_persistent_executor(
+                    command, cwd=cwd, child_env=child_env
+                )
+                assert proc.stdin is not None and proc.stdout is not None
+                with self._active_lock:
+                    self._active_proc = proc
+                try:
+                    proc.stdin.write(json.dumps(request, sort_keys=True) + "\n")
+                    proc.stdin.flush()
+                except BrokenPipeError:
+                    self._stop_persistent_executor(force=True)
+                    if recycle_count < 1:
+                        recycle_count += 1
+                        continue
+                    return ExecutionResult(
+                        "failed", proc.returncode, time.monotonic() - started,
+                        "resident Isaac executor closed its request stream",
+                    )
+
+                selector = selectors.DefaultSelector()
+                selector.register(proc.stdout, selectors.EVENT_READ)
+                # Do not mix selector readiness with TextIOWrapper.readline().
+                # readline() may read several OS-pipe lines into its private
+                # buffer while returning only the first one; the result line
+                # then has no remaining fd readiness event and the queue job
+                # waits until its outer timeout.  Read the fd directly and
+                # split complete UTF-8 lines ourselves.
+                stdout_buffer = bytearray()
+                policy_timeout_seconds: int | None = None
+                policy_timeout_observed_at: float | None = None
+                heartbeat_interval = max(1.0, min(30.0, self.lease_seconds / 3.0))
+                next_heartbeat = time.monotonic() + heartbeat_interval
+                response: dict[str, Any] | None = None
+                try:
+                    while response is None:
+                        now = time.monotonic()
+                        if self.stop_event.is_set():
+                            self._stop_persistent_executor(force=False)
+                            return ExecutionResult(
+                                "interrupted", proc.returncode,
+                                time.monotonic() - started,
+                                "worker shutdown interrupted simulation",
+                            )
+                        if now >= deadline:
+                            self._stop_persistent_executor(force=True)
+                            return ExecutionResult(
+                                "timed_out", None, time.monotonic() - started,
+                                f"simulation timed out after {timeout:g}s",
+                            )
+                        if (
+                            policy_timeout_observed_at is not None
+                            and now - policy_timeout_observed_at
+                            >= _PERSISTENT_TIMEOUT_RESULT_GRACE_SECONDS
+                        ):
+                            # Isaac/Kit may replace Python's SIGINT handler.
+                            # In that case ASPIRE's soft-timeout watchdog can
+                            # terminate or wedge the resident evaluator before
+                            # it emits its structured result.  The timeout is a
+                            # scored policy outcome, not a queue failure: recycle
+                            # the resident child and let the next job proceed.
+                            self._stop_persistent_executor(force=True)
+                            return ExecutionResult(
+                                "timed_out", proc.returncode,
+                                time.monotonic() - started,
+                                "policy execution soft timeout after "
+                                f"{policy_timeout_seconds}s; resident executor "
+                                "did not emit a result within the shutdown grace",
+                            )
+                        if now >= next_heartbeat:
+                            try:
+                                self._heartbeat(context)
+                            except sqlite3.OperationalError as exc:
+                                if "locked" not in str(exc).lower():
+                                    raise
+                            self._write_health("running", job_id=context.job_id)
+                            next_heartbeat = now + heartbeat_interval
+                        events = selector.select(
+                            timeout=min(0.5, max(0.01, deadline - now))
+                        )
+                        if not events:
+                            if proc.poll() is not None:
+                                if self.stop_event.is_set():
+                                    return ExecutionResult(
+                                        "interrupted", proc.returncode,
+                                        time.monotonic() - started,
+                                        "worker shutdown interrupted simulation",
+                                    )
+                                if policy_timeout_seconds is not None:
+                                    return ExecutionResult(
+                                        "timed_out", proc.returncode,
+                                        time.monotonic() - started,
+                                        "policy execution soft timeout after "
+                                        f"{policy_timeout_seconds}s; resident executor "
+                                        "exited before emitting its result",
+                                    )
+                                return ExecutionResult(
+                                    "failed", proc.returncode,
+                                    time.monotonic() - started,
+                                    f"resident Isaac executor exited with status {proc.returncode}",
+                                )
+                            continue
+                        chunk = os.read(proc.stdout.fileno(), 64 * 1024)
+                        if not chunk:
+                            if self.stop_event.is_set():
+                                return ExecutionResult(
+                                    "interrupted", proc.poll(),
+                                    time.monotonic() - started,
+                                    "worker shutdown interrupted simulation",
+                                )
+                            if policy_timeout_seconds is not None:
+                                return ExecutionResult(
+                                    "timed_out", proc.poll(),
+                                    time.monotonic() - started,
+                                    "policy execution soft timeout after "
+                                    f"{policy_timeout_seconds}s; resident executor "
+                                    "closed stdout before emitting its result",
+                                )
+                            return ExecutionResult(
+                                "failed", proc.poll(), time.monotonic() - started,
+                                "resident Isaac executor closed stdout before its result",
+                            )
+                        stdout_buffer.extend(chunk)
+                        while b"\n" in stdout_buffer:
+                            raw_line, _, remainder = stdout_buffer.partition(b"\n")
+                            stdout_buffer[:] = remainder
+                            line = raw_line.decode("utf-8", errors="replace") + "\n"
+                            if line.startswith(_PERSISTENT_RESULT_PREFIX):
+                                candidate = json.loads(
+                                    line[len(_PERSISTENT_RESULT_PREFIX):]
+                                )
+                                if candidate.get("request_id") == request_id:
+                                    response = candidate
+                                    break
+                            else:
+                                log.write(line)
+                                timeout_match = _PERSISTENT_SOFT_TIMEOUT_RE.search(line)
+                                if timeout_match is not None:
+                                    policy_timeout_seconds = int(timeout_match.group(1))
+                                    policy_timeout_observed_at = time.monotonic()
+                finally:
+                    selector.close()
+                    with self._active_lock:
+                        self._active_proc = None
+
+                status = str(response.get("status"))
+                if status == "recycle":
+                    self._stop_persistent_executor(force=False)
+                    if recycle_count >= 1:
+                        return ExecutionResult(
+                            "failed", None, time.monotonic() - started,
+                            "resident executor repeatedly rejected the job fingerprint",
+                        )
+                    recycle_count += 1
+                    continue
+                returncode = response.get("returncode")
+                error = response.get("error")
+                if response.get("fatal"):
+                    self._stop_persistent_executor(force=False)
+                log.write(
+                    f"[{time.time():.3f}] resident worker result status={status} "
+                    f"returncode={returncode}\n"
+                )
+                return ExecutionResult(
+                    "succeeded" if status == "succeeded" else "failed",
+                    None if returncode is None else int(returncode),
+                    time.monotonic() - started,
+                    None if error is None else str(error),
+                )
+
     def _execute(self, context: JobContext) -> ExecutionResult:
         job = context.job
         command = self._validated_command(job)
@@ -561,6 +811,22 @@ class IsaacSimulationWorker:
             max_attempts=context.max_attempts,
         )
         proc: subprocess.Popen[str] | None = None
+        if self._is_resident_replay(command):
+            result = self._execute_resident_replay(
+                context, command, cwd=cwd, log_path=log_path, timeout=timeout,
+                child_env=child_env,
+            )
+            summary = {
+                "schema_version": 1, "job_id": context.job_id,
+                "attempt": context.attempt, "status": result.status,
+                "returncode": result.returncode,
+                "duration_seconds": round(result.duration_seconds, 6),
+                "resident_isaac_worker": True,
+            }
+            if result.error:
+                summary["error"] = _safe_error(result.error)
+            self._write_worker_summary(output_dir, summary)
+            return result
         try:
             with log_path.open("a", encoding="utf-8", buffering=1) as log:
                 log.write(f"\n[{time.time():.3f}] worker launch job={context.job_id} attempt={context.attempt}\n")
@@ -588,7 +854,26 @@ class IsaacSimulationWorker:
                             proc.wait()
                         break
                     if now >= next_heartbeat:
-                        self._heartbeat(context)
+                        try:
+                            self._heartbeat(context)
+                        except sqlite3.OperationalError as heartbeat_error:
+                            message = str(heartbeat_error).lower()
+                            if (
+                                "database is locked" not in message
+                                and "database table is locked" not in message
+                            ):
+                                raise
+                            # A transient queue writer collision is not a
+                            # simulation failure. Keep the child alive and
+                            # retry shortly; the lease has a much larger
+                            # safety window than this retry interval.
+                            LOGGER.warning(
+                                "queue heartbeat busy job=%s; will retry",
+                                context.job_id,
+                            )
+                            self._write_health("running", job_id=context.job_id)
+                            next_heartbeat = time.monotonic() + 1.0
+                            continue
                         # Queue heartbeats keep the lease alive; publish the
                         # same liveness signal so a controller does not
                         # mistake a long-running native job for a dead worker.
@@ -654,6 +939,7 @@ class IsaacSimulationWorker:
     def run(self, *, once: bool = False) -> int:
         self._write_health("starting")
         watchdog: threading.Thread | None = None
+        idle_wait = self.poll_seconds
         if self.parent_pid is not None:
             watchdog = threading.Thread(
                 target=self._watch_parent, name="parent-watchdog", daemon=True
@@ -664,10 +950,14 @@ class IsaacSimulationWorker:
                 had_job = self.run_once()
                 if once or self.stop_event.is_set():
                     break
-                if not had_job:
-                    self.stop_event.wait(self.poll_seconds)
+                if had_job:
+                    idle_wait = self.poll_seconds
+                else:
+                    self.stop_event.wait(idle_wait)
+                    idle_wait = min(2.0, max(self.poll_seconds, idle_wait * 1.5))
         finally:
             self.stop_event.set()
+            self._stop_persistent_executor(force=False)
             self._write_health("stopped")
         return 0
 

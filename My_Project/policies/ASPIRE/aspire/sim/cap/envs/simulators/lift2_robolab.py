@@ -11,7 +11,7 @@ from typing import Any
 from aspire.sim.cap.envs.base import BaseEnv, get_env
 
 
-@dataclass(frozen=True)
+@dataclass
 class Lift2SuiteConfig:
     tool_ids: tuple[str, ...]
     service_config: str
@@ -77,6 +77,7 @@ class RoboLabLift2LowLevel(BaseEnv):
         self._backend = IsaacLift2Runtime(**kwargs)
         self.viser_debug = bool(kwargs.get("viser_debug", False))
         self._closed = False
+        self._episode_retargeted = False
         self._instance_map: dict[int, int] = {}
         try:
             self._tool_session = Lift2ToolSession.create(
@@ -107,6 +108,33 @@ class RoboLabLift2LowLevel(BaseEnv):
 
     def get_tool_session(self):
         return self._tool_session
+
+    def configure_episode(
+        self,
+        *,
+        instance_id: int,
+        output_dir: str,
+        evaluation_mode: str,
+        preflight_report: str | None = None,
+        seed_file: str | None = None,
+    ) -> None:
+        """Retarget a resident environment to one queued replay.
+
+        The complete scene USD is immutable for this environment lifetime;
+        the worker recycles its child before a different schema-v2 scene.
+        """
+        self._config.instance_ids = (int(instance_id),)
+        self._config.output_dir = str(Path(output_dir).expanduser().resolve())
+        self._config.evaluation_mode = str(evaluation_mode)
+        self._config.preflight_report = preflight_report
+        self._config.seed_file = seed_file
+        self._instance_map.clear()
+        # Runtime-owned navigation/grasp diagnostics consult these fields
+        # directly, while other diagnostics consult LYT_OUTPUT_DIR. Keep both
+        # routes aligned with the current queue job.
+        self._backend.output_dir = Path(self._config.output_dir)
+        self._backend.evaluation_mode = self._config.evaluation_mode
+        self._episode_retargeted = True
 
     def _instance_id(self, trial: int | None, seed: int | None) -> int:
         if self._config.instance_ids is None:
@@ -171,7 +199,13 @@ class RoboLabLift2LowLevel(BaseEnv):
             obs = self._backend.get_observation()
             info = dict(info)
             info.update({"benchmark_seed_id": instance_id, "benchmark_seed_file": self._config.seed_file})
-        self._tool_session.begin_episode()
+        if getattr(self, "_episode_retargeted", False):
+            self._tool_session.begin_episode(
+                output_dir=self._config.output_dir,
+                evaluation_mode=self._config.evaluation_mode,
+            )
+        else:
+            self._tool_session.begin_episode()
         mapped_trial = int(seed if trial is None else trial)
         self._write_instance_map(mapped_trial, instance_id)
         info = dict(info)

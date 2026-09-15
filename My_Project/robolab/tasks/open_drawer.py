@@ -91,6 +91,8 @@ class OpenDrawerTask(Task):
         "lift2.get_robot_position@1",
         "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1",
+        "lift2.measure_surface_clearance@1",
+        "lift2.navigate_relative@1",
         "lift2.navigate_to_pose@1",
         "lift2.solve_ik@1",
         "lift2.move_to_joint_positions@1",

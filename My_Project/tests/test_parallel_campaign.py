@@ -140,6 +140,71 @@ def test_parallel_failure_waits_for_siblings_and_resume_skips_complete(monkeypat
     assert [child["status"] for child in report["children"]] == ["complete", "complete"]
 
 
+def test_parallel_resume_reconciles_child_completed_outside_parent(monkeypatch, tmp_path: Path):
+    manifest = tmp_path / "campaign.yaml"
+    root = tmp_path / "campaign"
+    _manifest(manifest)
+    monkeypatch.setattr(
+        parallel.base,
+        "build_preflight_report",
+        lambda _args, _manifest: {"status": "passed", "issues": []},
+    )
+    monkeypatch.setattr(parallel, "_launch_worker", lambda *_args: None)
+    launches: list[str] = []
+
+    class FakeProcess:
+        _pid = 20000
+
+        def __init__(self, command, **_kwargs):
+            FakeProcess._pid += 1
+            self.pid = FakeProcess._pid
+            child_root = Path(command[command.index("--campaign-root") + 1])
+            task_id = child_root.name
+            launches.append(task_id)
+            _write_child_result(child_root, task_id, complete=False)
+            self.returncode = 2
+
+        def poll(self):
+            return self.returncode
+
+    monkeypatch.setattr(parallel.subprocess, "Popen", FakeProcess)
+    service_config = ROOT / "configs/agent_tools/services_remote_models.yaml"
+    args = [str(manifest), "--campaign-root", str(root), "--service-config", str(service_config)]
+
+    assert parallel.main(args) == 2
+    assert launches == ["first", "second"]
+
+    # Both children finish through independent repair/resume commands while
+    # the parent still retains their earlier failed state.
+    _write_child_result(root / "children" / "first", "first", complete=True)
+    _write_child_result(root / "children" / "second", "second", complete=True)
+    # A later child-only audit may block on mutable bookkeeping while retaining
+    # the completed milestone. The parent should still trust the immutable,
+    # hash-validated report bundle.
+    parallel._write_json(
+        root / "children" / "second" / "controller-state.json",
+        {
+            "status": "blocked",
+            "tasks": {
+                "second": {
+                    "status": "blocked",
+                    "resume_status": "complete",
+                    "finished_at": "2026-01-01T00:00:00+00:00",
+                }
+            },
+        },
+    )
+
+    assert parallel.main([*args, "--resume"]) == 0
+    assert launches == ["first", "second"]
+    state = json.loads((root / "parallel-controller-state.json").read_text())
+    assert state["status"] == "complete"
+    assert all(
+        child.get("reconciled_from_child_state") is True
+        for child in state["children"].values()
+    )
+
+
 def test_one_per_category_scheduler_interleaves_and_does_not_start_busy_category():
     from types import SimpleNamespace
 

@@ -26,7 +26,10 @@ from isaaclab.utils import configclass, noise
 from robolab.constants import ROBOTS_DIR
 from robolab.core.motion.lift2_model import LIFT2_NAVIGATION_ARM_HOME
 from robolab.robots.action_schema import RobotActionSchema
-from robolab.robots.droid import BinaryJointPositionZeroToOneActionCfg
+from robolab.robots.droid import (
+    BinaryJointPositionZeroToOneAction,
+    BinaryJointPositionZeroToOneActionCfg,
+)
 
 LIFT2_USD_PATH = os.path.join(ROBOTS_DIR, "ARX-lift2", "usd", "lift2", "lift2.usda")
 LIFT2_ROBOT_PRIM_PATH = "{ENV_REGEX_NS}/robot"
@@ -63,7 +66,7 @@ GRIPPER_OPEN = 0.04
 GRIPPER_CLOSE = 0.0
 LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "6.0"))
 LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "4.0"))
-LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "10.0"))
+LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "25.0"))
 # High-precision implicit-drive gains.  The Lift2 carriage supports both arms,
 # so its previous 18 kN/m drive had about 9 mm of gravity-induced steady-state
 # error.  Damping is raised with stiffness to retain an overdamped response.
@@ -80,14 +83,49 @@ LIFT2_WHEEL_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_DAMPING", "40.0"
 # non-commanded arm within the public control tolerance without torque clipping.
 LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "10000.0"))
 LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "500.0"))
-LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "2000.0"))
-LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "160.0"))
+# Benchmark grasps intentionally favor retention over force realism.  The
+# close target remains active after contact.  The pad geometry provides the
+# retention surface; the drive should hold it firmly without overwhelming the
+# contact solver, visibly tunnelling through a small rigid object, or squeezing
+# a round object out of an imperfectly centred grasp.  With the USD joint's
+# 12-N authored limit these defaults cap each finger at 300 N.
+LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "6000.0"))
+LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "400.0"))
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
 LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
 # The third omni wheel in the new USD needs an opposite drive sign to produce
 # the same lateral motion as the first two wheels.
 LIFT2_WHEEL_JOINT_SIGNS = (1.0, 1.0, -1.0)
+
+
+class Lift2ContinuousGripperAction(BinaryJointPositionZeroToOneAction):
+    """Map one close fraction continuously onto both Lift2 finger joints.
+
+    The public action width remains one scalar per gripper. Values 0 and 1
+    retain the existing open/close semantics, while an intermediate value can
+    hold the finger spacing measured at first bilateral object contact.
+    """
+
+    def process_actions(self, actions: torch.Tensor):
+        self._raw_actions[:] = actions
+        close_fraction = torch.clamp(
+            actions.to(self._open_command.dtype), 0.0, 1.0
+        )
+        self._processed_actions = self._open_command + close_fraction * (
+            self._close_command - self._open_command
+        )
+        if self.cfg.clip is not None:
+            self._processed_actions = torch.clamp(
+                self._processed_actions,
+                min=self._clip[:, :, 0],
+                max=self._clip[:, :, 1],
+            )
+
+
+@configclass
+class Lift2ContinuousGripperActionCfg(BinaryJointPositionZeroToOneActionCfg):
+    class_type = Lift2ContinuousGripperAction
 
 _LIFT2_WRIST_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
     focal_length=2.8,
@@ -103,11 +141,18 @@ _LIFT2_HEAD_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
     vertical_aperture=3.024,
 )
 
+# Full-scene Lift2 control/render runs at 15 Hz (120 Hz physics with
+# decimation=8).  Updating each of three RTX cameras every other control frame
+# preserves useful 7.5 FPS observations/video while avoiding redundant renders
+# during long motion-tool calls.
+_LIFT2_CAMERA_UPDATE_PERIOD_S = 2.0 / 15.0
+
 _LEFT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{LEFT_WRIST_CAMERA_PARENT}/left_wrist_camera",
     height=480,
     width=640,
     data_types=["rgb"],
+    update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
     offset=TiledCameraCfg.OffsetCfg(
@@ -124,6 +169,7 @@ _RIGHT_WRIST_CAMERA = TiledCameraCfg(
     height=480,
     width=640,
     data_types=["rgb"],
+    update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
     offset=TiledCameraCfg.OffsetCfg(
@@ -140,6 +186,7 @@ _HEAD_CAMERA = TiledCameraCfg(
     height=480,
     width=640,
     data_types=["rgb"],
+    update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_HEAD_CAMERA_SPAWN,
     offset=TiledCameraCfg.OffsetCfg(
@@ -147,7 +194,10 @@ _HEAD_CAMERA = TiledCameraCfg(
         # Body4 is the lift carriage; this heuristic view should be replaced
         # once the head camera link/joint is authored in the robot model.
         pos=(0.15, 0.0, 0.55),
-        rot=(0.641, 0.297, -0.297, -0.641),
+        # Look 48 degrees below the base-forward axis.  The previous ~40 degree
+        # heuristic put objects at valid close docking poses on the bottom image
+        # boundary, where SAM3 became unreliable despite clear RGB visibility.
+        rot=(0.66014105, 0.25340441, -0.25340441, -0.66014105),
         convention="opengl",
     ),
 )
@@ -371,7 +421,7 @@ class Lift2JointPositionActionCfg:
         preserve_order=True,
         use_default_offset=False,
     )
-    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+    left_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=LEFT_GRIPPER_JOINT_NAMES,
         open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
@@ -383,7 +433,7 @@ class Lift2JointPositionActionCfg:
         preserve_order=True,
         use_default_offset=False,
     )
-    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+    right_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=RIGHT_GRIPPER_JOINT_NAMES,
         open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
@@ -408,7 +458,7 @@ class Lift2MobileDualArmJointPositionActionCfg:
         preserve_order=True,
         use_default_offset=False,
     )
-    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+    left_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=LEFT_GRIPPER_JOINT_NAMES,
         open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
@@ -420,7 +470,7 @@ class Lift2MobileDualArmJointPositionActionCfg:
         preserve_order=True,
         use_default_offset=False,
     )
-    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+    right_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=RIGHT_GRIPPER_JOINT_NAMES,
         open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
@@ -470,7 +520,7 @@ class Lift2MobileDualArmRelIKActionCfg:
         scale=1.3,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )
-    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+    left_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=LEFT_GRIPPER_JOINT_NAMES,
         open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
@@ -485,7 +535,7 @@ class Lift2MobileDualArmRelIKActionCfg:
         scale=1.3,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )
-    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+    right_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=RIGHT_GRIPPER_JOINT_NAMES,
         open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
@@ -516,7 +566,7 @@ class Lift2MobileDualArmAbsIKActionCfg:
         scale=1.0,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )
-    left_gripper = BinaryJointPositionZeroToOneActionCfg(
+    left_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=LEFT_GRIPPER_JOINT_NAMES,
         open_command_expr={"left_joint17": GRIPPER_OPEN, "left_joint18": GRIPPER_OPEN},
@@ -536,7 +586,7 @@ class Lift2MobileDualArmAbsIKActionCfg:
         scale=1.0,
         body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=(0.0, 0.0, 0.0)),
     )
-    right_gripper = BinaryJointPositionZeroToOneActionCfg(
+    right_gripper = Lift2ContinuousGripperActionCfg(
         asset_name="robot",
         joint_names=RIGHT_GRIPPER_JOINT_NAMES,
         open_command_expr={"right_joint27": GRIPPER_OPEN, "right_joint28": GRIPPER_OPEN},
@@ -697,8 +747,9 @@ LIFT2_LEFT_HEAD_RIGHT_CAMERAS = [
 
 def make_lift2_contact_gripper(prim_path: str = LIFT2_ROBOT_PRIM_PATH) -> dict[str, str]:
     return {
-        # Opposing-finger ownership requires monitoring both finger bodies;
-        # a one-finger sensor cannot represent it.
+        # Each collision pad is now a child shape of its moving finger body,
+        # matching the robust Panda/Robosuite topology.  One monitored body
+        # therefore still corresponds to exactly one opposing finger side.
         "left_gripper": f"{prim_path}/Geometry/left_link(17|18)",
         "right_gripper": f"{prim_path}/Geometry/right_link(27|28)",
     }

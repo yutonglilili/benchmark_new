@@ -16,6 +16,7 @@ import numpy as np
 from robolab.core.navigation.agent_tool.footprint import (
     PlanarFootprint,
     SweepResult,
+    interpolate_pose_segment,
     validate_swept_path,
 )
 from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
@@ -26,6 +27,7 @@ class FootprintPlanningConfig:
     yaw_bins: int = 36
     allow_diagonal: bool = True
     prevent_corner_cutting: bool = True
+    allow_start_overlap_escape: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,12 +73,33 @@ def plan_footprint_path(
         raise ValueError(f"Start pose is outside the navigation map: {start_cell}")
     if not grid.in_bounds(goal_cell):
         raise ValueError(f"Goal pose is outside the navigation map: {goal_cell}")
-    if footprint.collides(grid, start):
-        raise ValueError("Start footprint overlaps the obstacle grid")
+    planning_grid = grid
+    start_overlap_cells, start_outside_count = footprint.overlap_cells(grid, start)
+    if start_outside_count:
+        raise ValueError("Start footprint extends outside the navigation map")
+    if start_overlap_cells:
+        if not config.allow_start_overlap_escape:
+            raise ValueError("Start footprint overlaps the obstacle grid")
+        # A robot that docked legally beside furniture can be a false positive
+        # in the conservative 2-D projection when an elevated arm extends over
+        # a table.  Permit it to leave only the cells already covered at the
+        # measured start pose.  Every other obstacle remains active.
+        planning_grid = OccupancyGrid(
+            resolution=grid.resolution,
+            origin_xy=grid.origin_xy,
+            occupied=grid.occupied.copy(),
+            inflated=None if grid.inflated is None else grid.inflated.copy(),
+            ignored=None if grid.ignored is None else grid.ignored.copy(),
+            metadata=dict(grid.metadata),
+        )
+        for row, col in start_overlap_cells:
+            planning_grid.occupied[row, col] = False
+            if planning_grid.inflated is not None:
+                planning_grid.inflated[row, col] = False
     if footprint.collides(grid, goal):
         raise ValueError("Goal footprint overlaps the obstacle grid")
     if not _raw_grid_path_exists(
-        grid,
+        planning_grid,
         start_cell,
         goal_cell,
         allow_diagonal=config.allow_diagonal,
@@ -111,8 +134,8 @@ def plan_footprint_path(
         if cached is not None:
             return cached
         row, col, _ = state
-        free = grid.in_bounds((row, col)) and not footprint.collides(
-            grid, state_pose(state)
+        free = planning_grid.in_bounds((row, col)) and not footprint.collides(
+            planning_grid, state_pose(state)
         )
         free_cache[state] = free
         return free
@@ -128,7 +151,7 @@ def plan_footprint_path(
             transition_cache[key] = False
             return False
         sweep = validate_swept_path(
-            grid,
+            planning_grid,
             footprint,
             [state_pose(current), state_pose(neighbor)],
             yaw_step=yaw_step * 0.5,
@@ -205,7 +228,7 @@ def plan_footprint_path(
         route = [tuple(float(value) for value in start), tuple(float(value) for value in goal)]
     route = _deduplicate_poses(route)
     sweep = validate_swept_path(
-        grid,
+        planning_grid,
         footprint,
         route,
         yaw_step=yaw_step * 0.5,
@@ -215,6 +238,32 @@ def plan_footprint_path(
             "Planned footprint sweep overlaps the obstacle grid at "
             f"{sweep.first_collision_pose}"
         )
+    if start_overlap_cells:
+        # Once the conservative footprint has fully left the initial overlap,
+        # it may not enter those temporarily cleared cells again.  This makes
+        # the exception an escape prefix, not a permanent hole in the map.
+        sampled_route: list[tuple[float, float, float]] = []
+        for lhs, rhs in zip(route, route[1:], strict=False):
+            segment = interpolate_pose_segment(
+                lhs,
+                rhs,
+                translation_step=grid.resolution * 0.5,
+                yaw_step=yaw_step * 0.5,
+            )
+            sampled_route.extend(segment if not sampled_route else segment[1:])
+        escaped = False
+        for pose in sampled_route:
+            overlap_cells, outside_count = footprint.overlap_cells(grid, pose)
+            if outside_count or not overlap_cells.issubset(start_overlap_cells):
+                raise ValueError(
+                    "Start-overlap escape entered a new obstacle cell"
+                )
+            if not overlap_cells:
+                escaped = True
+            elif escaped:
+                raise ValueError(
+                    "Start-overlap escape re-entered the initial obstacle cells"
+                )
 
     cells = [(state[0], state[1]) for state in states]
     path_xy = [grid.grid_to_world(cell) for cell in cells]

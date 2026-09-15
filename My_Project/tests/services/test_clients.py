@@ -116,6 +116,7 @@ def test_contact_graspnet_numpy_transport_is_lossless():
         assert actual.dtype == wanted.dtype
     assert session.calls[0][1]["json"]["forward_passes"] == 2
     assert session.calls[0][1]["json"]["max_retries"] == 10
+    assert session.calls[0][1]["json"]["rng_seed"] == 0
 
 
 def test_molmo_openai_protocol_and_coordinate_scaling():

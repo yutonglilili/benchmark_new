@@ -540,55 +540,25 @@ def get_bbox(body_prim: Usd.Prim, pos=None, quat=None, scalar_first=False):
     bbox_cache = UsdGeom.BBoxCache(time_code, includedPurposes=[UsdGeom.Tokens.default_])
     bbox_cache.Clear()
 
-    # Use ComputeWorldBound so corners/centroid are in world space.
-    # Applying world_xform.GetInverse() to world-space data correctly yields
-    # prim-local coordinates. ComputeLocalBound returns parent-frame data, which
-    # produces wrong results in multi-env where env_origins != (0,0,0).
-    prim_bbox = bbox_cache.ComputeWorldBound(body_prim)
+    # ComputeLocalBound is expressed in ``body_prim`` coordinates.  That is
+    # exactly the representation WorldState needs in order to cache geometry
+    # once and apply each environment's live root pose later.  Converting a
+    # world bound back through the authored USD transform is not equivalent for
+    # referenced assets containing resetXformStack descendants: their authored
+    # translation can survive the inverse and then be applied a second time by
+    # WorldState.get_bbox().
+    #
+    # The returned BBox3d matrix already includes descendant transforms and the
+    # prim's authored scale.  Do not multiply by get_scale() again.
+    prim_bbox = bbox_cache.ComputeLocalBound(body_prim)
 
-    # Get corners and centroid (now in world space)
+    # Materialize the oriented local bound as eight points.
     range3d = prim_bbox.GetRange()
     matrix = prim_bbox.GetMatrix()
 
     corners = [matrix.Transform(range3d.GetCorner(i)) for i in range(8)]
-    centroid = prim_bbox.ComputeCentroid()      # GfVec3d [1][2]
-
-    # Transform to prim-local frame using the inverse of the prim's world transform
-    xform_cache = UsdGeom.XformCache(time_code)
-    world_xform = xform_cache.GetLocalToWorldTransform(body_prim)  # Gf.Matrix4d[2][3]
-    transform = world_xform.GetInverse()
-
-    transformed_corners = [transform.Transform(corner) for corner in corners]
-    transformed_centroid = transform.Transform(centroid)
-
-    scale = get_scale(body_prim)
-
-    if scale is not Gf.Vec3d(1.0, 1.0, 1.0):
-        # Scale corners directly
-        scaled_corners = []
-        for corner in transformed_corners:
-            # Scale each corner directly
-            scaled_corner = Gf.Vec3d(
-                corner[0] * scale[0],
-                corner[1] * scale[1],
-                corner[2] * scale[2]
-            )
-            scaled_corners.append(scaled_corner)
-
-        transformed_corners = scaled_corners
-
-        # Scale centroid to match corners. The centroid from ComputeCentroid()
-        # is in the prim's local space, and after inverse-world-transform it
-        # still carries the original mesh magnitude. For non-unit-scale prims
-        # (e.g., apple_01 at scale=0.01), the centroid must be multiplied by
-        # the same scale factors applied to the corners, otherwise spatial
-        # predicates (inside, above_top, center_of, etc.) receive a centroid
-        # that is orders of magnitude off from the actual scaled geometry.
-        transformed_centroid = Gf.Vec3d(
-            transformed_centroid[0] * scale[0],
-            transformed_centroid[1] * scale[1],
-            transformed_centroid[2] * scale[2],
-        )
+    transformed_centroid = prim_bbox.ComputeCentroid()
+    transformed_corners = corners
 
     # User-supplied transform, if any
     if quat is not None and pos is not None:
@@ -610,6 +580,27 @@ def get_bbox(body_prim: Usd.Prim, pos=None, quat=None, scalar_first=False):
     return new_corners, new_centroid
 
     # return transformed_corners, transformed_centroid
+
+
+def get_world_bbox(body_prim: Usd.Prim):
+    """Return the authored USD bound in stage/world coordinates.
+
+    This deliberately performs no inverse transform and no explicit scale.  A
+    ``BBox3d`` matrix already carries all descendant transforms and scales.
+    Consumers that need rigid-body-local geometry should invert the *live*
+    physics root pose, rather than the authored prim transform: referenced
+    assets with ``resetXformStack`` descendants can otherwise retain an
+    authored translation and have it applied twice after a scene reset.
+    """
+    bbox_cache = UsdGeom.BBoxCache(
+        Usd.TimeCode.Default(), includedPurposes=[UsdGeom.Tokens.default_]
+    )
+    bbox_cache.Clear()
+    world_bbox = bbox_cache.ComputeWorldBound(body_prim)
+    range3d = world_bbox.GetRange()
+    matrix = world_bbox.GetMatrix()
+    corners = [matrix.Transform(range3d.GetCorner(i)) for i in range(8)]
+    return corners, world_bbox.ComputeCentroid()
 
 
 def get_aabb(body_prim: Usd.Prim) -> Tuple[np.ndarray, np.ndarray]:

@@ -42,6 +42,8 @@ EXPECTED_TOOL_IDS = {
     "lift2.close_gripper@1",
     "lift2.check_object_in_hand@1",
     "lift2.get_robot_position@1",
+    "lift2.measure_surface_clearance@1",
+    "lift2.navigate_relative@1",
     "lift2.find_object_base_rotate@1",
     "lift2.save_current_observation@1",
     "lift2.write_video@1",
@@ -55,13 +57,16 @@ class _Capability:
         self.move_result = True
         self.move_error: Exception | None = None
 
-    def move_hand(self, target_pose, arm=0):
+    def move_hand(self, target_pose, arm=0, allow_lift=True):
         if self.move_error is not None:
             raise self.move_error
         return self.move_result
 
     def settle_robot(self):
         self.settle_calls += 1
+
+    def check_object_in_hand(self, arm=0):
+        return False
 
 
 def _context(capability: _Capability | None = None) -> ToolContext:
@@ -139,7 +144,9 @@ def test_bound_callable_preserves_public_signature_and_name():
         "move_hand"
     ]
     assert function.__name__ == "move_hand"
-    assert tuple(inspect.signature(function).parameters) == ("target_pose", "arm")
+    assert tuple(inspect.signature(function).parameters) == (
+        "target_pose", "arm", "allow_lift"
+    )
     assert inspect.signature(function).parameters["arm"].default == 0
 
 
@@ -219,6 +226,23 @@ def test_sidecar_trace_preserves_false_return_and_writes_failure(tmp_path):
     assert summaries[0]["failure_code"] == "TOOL_RETURNED_FALSE"
     detail = json.loads((tmp_path / summaries[0]["artifact"]).read_text())
     assert detail["arguments"]["target_pose"][0] == [1.0, 2.0, 3.0]
+    assert detail["result"] is False
+
+
+def test_sidecar_trace_treats_empty_gripper_as_valid_observation(tmp_path):
+    capability = _Capability()
+    context = _context(capability)
+    context.diagnostic_output_dir = tmp_path
+    pool = create_default_registry().bind(
+        ("lift2.check_object_in_hand@1",), context
+    )
+
+    assert pool.functions()["check_object_in_hand"](0) is False
+
+    summary = json.loads((tmp_path / "tool_trace.jsonl").read_text().splitlines()[0])
+    detail = json.loads((tmp_path / summary["artifact"]).read_text())
+    assert summary["status"] == "completed"
+    assert summary["failure_code"] is None
     assert detail["result"] is False
 
 

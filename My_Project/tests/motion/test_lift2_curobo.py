@@ -12,6 +12,7 @@ from curobo.types import DeviceCfg
 
 from robolab.core.motion.lift2_curobo import (
     ACTIVE_ARM_JOINT_NAMES,
+    ACTIVE_MOTION_JOINT_NAMES,
     Lift2ArmMotionPlanner,
     TOOL_FRAMES,
 )
@@ -45,7 +46,7 @@ class _Runtime:
 
 
 class _Planner:
-    joint_names = list(ACTIVE_ARM_JOINT_NAMES)
+    joint_names = list(ACTIVE_MOTION_JOINT_NAMES)
     tool_frames = list(TOOL_FRAMES)
     kinematics = None
     ik_solver = SimpleNamespace(kinematics=None)
@@ -78,6 +79,10 @@ class _Planner:
         self.calls.append((goal, current, kwargs))
         return self.results.pop(0)
 
+    def plan_cspace(self, goal, current, **kwargs):
+        self.calls.append((goal, current, kwargs))
+        return self.results.pop(0)
+
 
 class _Executor:
     def __init__(self):
@@ -88,10 +93,24 @@ class _Executor:
         return True
 
 
+class _UpdatingExecutor(_Executor):
+    def __init__(self, runtime):
+        super().__init__()
+        self.runtime = runtime
+
+    def execute(self, trajectory, joint_names):
+        result = super().execute(trajectory, joint_names)
+        final = np.asarray(trajectory)[-1]
+        self.runtime.joints[3] = final[0]
+        self.runtime.joints[4:10] = final[1:7]
+        self.runtime.joints[10:16] = final[7:13]
+        return result
+
+
 def _result(success, *, auxiliary_arm=1, auxiliary_value=0.0):
     returned_joint_names = (
         "left_joint17",
-        *ACTIVE_ARM_JOINT_NAMES,
+        *ACTIVE_MOTION_JOINT_NAMES,
         "left_joint18",
         "right_joint27",
         "right_joint28",
@@ -149,7 +168,7 @@ def test_project_robot_config_is_relocatable():
     kinematics = config["robot_cfg"]["kinematics"]
     assert kinematics["asset_root_path"] == "."
     assert kinematics["urdf_path"] == "urdf/lift2.urdf"
-    assert kinematics["lock_joints"]["joint4"] == pytest.approx(0.45)
+    assert "joint4" not in kinematics["lock_joints"]
 
     cspace = kinematics["cspace"]
     allowed_cspace_fields = set(CSpaceParams.__dataclass_fields__)
@@ -202,17 +221,17 @@ def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
     assert len(planner.calls) == 1
     goal, current, kwargs = planner.calls[0]
     assert tuple(goal.tool_frames) == TOOL_FRAMES
-    assert tuple(current.joint_names) == ACTIVE_ARM_JOINT_NAMES
-    assert tuple(current.position.shape) == (1, 12)
+    assert tuple(current.joint_names) == ACTIVE_MOTION_JOINT_NAMES
+    assert tuple(current.position.shape) == (1, 13)
     assert goal.num_goalset == 1
     assert kwargs["max_attempts"] == 1
-    assert kwargs["enable_graph_attempt"] == 11
+    assert kwargs["enable_graph_attempt"] == 3
     np.testing.assert_allclose(
         kwargs["goal_state"].position.cpu().numpy(), current.position.cpu().numpy()
     )
     hold_mask, path_factor = planner.joint_tracking_masks[0]
-    np.testing.assert_array_equal(hold_mask[:6], np.zeros(6))
-    np.testing.assert_array_equal(hold_mask[6:], np.ones(6))
+    np.testing.assert_array_equal(hold_mask[:7], np.zeros(7))
+    np.testing.assert_array_equal(hold_mask[7:], np.ones(6))
     assert path_factor == 1.0
     planning_criteria = planner.criteria_history[0]
     np.testing.assert_allclose(
@@ -234,9 +253,9 @@ def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
         np.zeros(6),
     )
     assert planner.world is None
-    np.testing.assert_allclose(executor.calls[0][0][-1, 0:6], 0.02)
-    np.testing.assert_allclose(executor.calls[0][0][-1, 6:], 0.0)
-    assert executor.calls[0][1] == ACTIVE_ARM_JOINT_NAMES
+    np.testing.assert_allclose(executor.calls[0][0][-1, 0:7], 0.02)
+    np.testing.assert_allclose(executor.calls[0][0][-1, 7:], 0.0)
+    assert executor.calls[0][1] == ACTIVE_MOTION_JOINT_NAMES
     assert len(planner.criteria_history) == 2
     diagnostics = wrapper.last_plan_diagnostics
     assert diagnostics["outcome"] == "success"
@@ -253,15 +272,15 @@ def test_unified_planner_targets_one_tcp_and_holds_auxiliary_arm():
         )
 
 
-def test_planner_uses_at_most_10_three_target_attempts_and_returns_false():
-    planner = _Planner([None] * 10)
+def test_planner_uses_at_most_two_attempts_and_returns_false():
+    planner = _Planner([None] * 2)
     wrapper = Lift2ArmMotionPlanner(
         _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
     )
     assert not wrapper.plan_and_execute(
         (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
     )
-    assert len(planner.calls) == 10
+    assert len(planner.calls) == 2
 
 
 def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
@@ -274,7 +293,7 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
     assert wrapper.plan_and_execute(
         (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])), arm=0
     )
-    np.testing.assert_allclose(executor.calls[0][0][:, 6:], 0.0)
+    np.testing.assert_allclose(executor.calls[0][0][:, 7:], 0.0)
     attempt = wrapper.last_plan_diagnostics["attempts"][0]
     assert attempt["auxiliary_arm_max_error"] == pytest.approx(0.02)
     assert attempt["auxiliary_arm_frozen_error"] == 0.0
@@ -282,7 +301,7 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
 
 def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
     planner = _Planner([])
-    limits = torch.stack((torch.zeros(12), torch.ones(12)))
+    limits = torch.stack((torch.zeros(13), torch.ones(13)))
     planner.kinematics = SimpleNamespace(
         config=SimpleNamespace(
             get_joint_limits=lambda: SimpleNamespace(position=limits)
@@ -291,7 +310,7 @@ def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
     wrapper = Lift2ArmMotionPlanner(
         _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
     )
-    state = SimpleNamespace(position=torch.zeros((1, 12)))
+    state = SimpleNamespace(position=torch.zeros((1, 13)))
     state.position[0, 7] = -5.0e-5
 
     wrapper._validate_active_start_state(state)
@@ -301,7 +320,7 @@ def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
 
 def test_start_state_rejects_real_hard_limit_violation():
     planner = _Planner([])
-    limits = torch.stack((torch.zeros(12), torch.ones(12)))
+    limits = torch.stack((torch.zeros(13), torch.ones(13)))
     planner.kinematics = SimpleNamespace(
         config=SimpleNamespace(
             get_joint_limits=lambda: SimpleNamespace(position=limits)
@@ -310,15 +329,121 @@ def test_start_state_rejects_real_hard_limit_violation():
     wrapper = Lift2ArmMotionPlanner(
         _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
     )
-    state = SimpleNamespace(position=torch.zeros((1, 12)))
+    state = SimpleNamespace(position=torch.zeros((1, 13)))
     state.position[0, 7] = -0.01
 
     with pytest.raises(ValueError, match="exceeds hard joint limits"):
         wrapper._validate_active_start_state(state)
 
 
+def test_collision_aware_ik_screen_is_read_only_and_preserves_success_flag():
+    planner = _Planner([])
+    calls = []
+
+    def solve_pose(goal, **kwargs):
+        calls.append((goal, kwargs))
+        return SimpleNamespace(
+            success=torch.tensor([[False, True]]),
+            feasible=torch.tensor([[False, True]]),
+            position_error=torch.tensor([[0.2, 0.001]]),
+            rotation_error=torch.tensor([[0.3, 0.01]]),
+            cspace_error=None,
+            seed_cost=None,
+        )
+
+    planner.ik_solver = SimpleNamespace(
+        config=SimpleNamespace(num_seeds=2),
+        solve_pose=solve_pose,
+    )
+    runtime = _Runtime()
+    original = runtime.get_joint_positions()
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+
+    assert wrapper.check_pose_ik(
+        (np.array([1.2, 2.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0])),
+        arm=0,
+        allow_lift=True,
+    )
+    np.testing.assert_array_equal(runtime.get_joint_positions(), original)
+    assert calls[0][1]["return_seeds"] == 2
+    diagnostics = wrapper.last_ik_screen_diagnostics
+    assert diagnostics["ik_success"] is True
+    assert diagnostics["feasible"] == [[False, True]]
+
+
+def test_collision_aware_ik_screen_honors_postgrasp_lift_reserve():
+    planner = _Planner([])
+
+    def solve_pose(goal, **kwargs):
+        return SimpleNamespace(
+            success=torch.tensor([[True, True]]),
+            feasible=torch.tensor([[True, True]]),
+            solution=SimpleNamespace(
+                position=torch.tensor(
+                    [[[0.41] + [0.0] * 12, [0.32] + [0.0] * 12]]
+                )
+            ),
+            position_error=None,
+            rotation_error=None,
+            cspace_error=None,
+            seed_cost=None,
+        )
+
+    planner.ik_solver = SimpleNamespace(
+        config=SimpleNamespace(num_seeds=2),
+        solve_pose=solve_pose,
+    )
+    runtime = _Runtime()
+    runtime.get_lift_joint_limits = lambda: (0.0, 0.46)
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+
+    assert wrapper.check_pose_ik(
+        (np.array([1.2, 2.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0])),
+        reserve_lift_travel_m=0.1,
+    )
+    diagnostics = wrapper.last_ik_screen_diagnostics
+    assert diagnostics["reserved_lift_upper_m"] == pytest.approx(0.36)
+    np.testing.assert_allclose(
+        diagnostics["solution_lift_positions_m"], [[0.41, 0.32]]
+    )
+
+
+def test_collision_aware_ik_screen_rejects_solutions_inside_lift_reserve():
+    planner = _Planner([])
+    planner.ik_solver = SimpleNamespace(
+        config=SimpleNamespace(num_seeds=2),
+        solve_pose=lambda goal, **kwargs: SimpleNamespace(
+            success=torch.tensor([[True, True]]),
+            feasible=torch.tensor([[True, True]]),
+            solution=SimpleNamespace(
+                position=torch.tensor(
+                    [[[0.41] + [0.0] * 12, [0.44] + [0.0] * 12]]
+                )
+            ),
+            position_error=None,
+            rotation_error=None,
+            cspace_error=None,
+            seed_cost=None,
+        ),
+    )
+    runtime = _Runtime()
+    runtime.get_lift_joint_limits = lambda: (0.0, 0.46)
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+
+    assert not wrapper.check_pose_ik(
+        (np.array([1.2, 2.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0])),
+        reserve_lift_travel_m=0.1,
+    )
+
+
 def test_timeout_is_raised_between_bounded_planning_attempts():
-    ticks = iter([0.0, 61.0])
+    ticks = iter([0.0, 16.0])
     planner = _Planner([None])
     wrapper = Lift2ArmMotionPlanner(
         _Runtime(),
@@ -327,7 +452,50 @@ def test_timeout_is_raised_between_bounded_planning_attempts():
         executor=_Executor(),
         clock=lambda: next(ticks),
     )
-    with pytest.raises(TimeoutError, match="60.0s"):
+    with pytest.raises(TimeoutError, match="15.0s"):
         wrapper.plan_and_execute(
             (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
         )
+
+
+def test_exact_cspace_uses_collision_validated_linear_fallback():
+    planner = _Planner([None])
+    planner.validate_self_collision_trajectory = lambda trajectory: (
+        True,
+        {"valid": True},
+    )
+    runtime = _Runtime()
+    executor = _UpdatingExecutor(runtime)
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device="cpu"), executor=executor
+    )
+    target = runtime.get_joint_positions()
+    target[4] = 0.12
+
+    assert wrapper.plan_joint_state_and_execute(target, arm=0)
+    executed = executor.calls[0][0]
+    np.testing.assert_allclose(executed[0], np.zeros(13) + np.array([0.45] + [0.0] * 12))
+    assert executed[-1, 1] == pytest.approx(0.12)
+    assert np.max(np.abs(np.diff(executed, axis=0))) <= 0.01 + 1.0e-12
+    diagnostics = wrapper.last_plan_diagnostics
+    assert diagnostics["trajectory_source"] == "collision_validated_linear_cspace_fallback"
+    assert diagnostics["linear_fallback_valid"] is True
+
+
+def test_exact_cspace_rejects_linear_fallback_when_collision_invalid():
+    planner = _Planner([None])
+    planner.validate_self_collision_trajectory = lambda trajectory: (
+        False,
+        {"valid": False},
+    )
+    runtime = _Runtime()
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
+    )
+    target = runtime.get_joint_positions()
+    target[4] = 0.12
+
+    assert not wrapper.plan_joint_state_and_execute(target, arm=0)
+    diagnostics = wrapper.last_plan_diagnostics
+    assert diagnostics["failure_code"] == "CUROBO_CSPACE_PLANNING_FAILED"
+    assert diagnostics["linear_fallback_valid"] is False

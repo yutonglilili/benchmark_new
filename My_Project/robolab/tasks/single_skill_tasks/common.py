@@ -108,6 +108,8 @@ LIFT2_AGENT_TOOLS = (
     "lift2.get_robot_position@1",
     "lift2.find_object_base_rotate@1",
     "lift2.get_navigation_pose@1",
+        "lift2.measure_surface_clearance@1",
+        "lift2.navigate_relative@1",
     "lift2.navigate_to_pose@1",
     "lift2.solve_ik@1",
     "lift2.move_to_joint_positions@1",
@@ -415,23 +417,29 @@ def _anchor_state(world, key: str, reference: torch.Tensor) -> dict:
     device = reference.device
     num_envs = world.env.num_envs
 
-    def reset(env_ids):
-        state["position"][env_ids] = 0.0
-        state["orientation"][env_ids] = 0.0
-        state["orientation"][env_ids, 0] = 1.0
-        state["initialized"][env_ids] = False
-
-    return world.get_or_init_predicate_state(
-        key,
-        lambda: {
+    def factory():
+        # Build the storage before binding the reset callback.  The previous
+        # callback referenced a nonexistent ``state`` name and only failed on
+        # the second episode of a resident Isaac worker, when predicate state
+        # is reset for reuse.
+        state = {
             "position": torch.zeros((num_envs, 3), dtype=torch.float32, device=device),
             "orientation": torch.tensor(
                 _IDENTITY_QUAT, dtype=torch.float32, device=device
             ).repeat(num_envs, 1),
             "initialized": torch.zeros(num_envs, dtype=torch.bool, device=device),
-            "__reset__": reset,
-        },
-    )
+        }
+
+        def reset(env_ids):
+            state["position"][env_ids] = 0.0
+            state["orientation"][env_ids] = 0.0
+            state["orientation"][env_ids, 0] = 1.0
+            state["initialized"][env_ids] = False
+
+        state["__reset__"] = reset
+        return state
+
+    return world.get_or_init_predicate_state(key, factory)
 
 
 def _capture(world, key: str, name: str, env_id: int | None):

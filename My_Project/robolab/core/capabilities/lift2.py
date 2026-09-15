@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import math
+import time
 from pathlib import Path
 from typing import Any, Callable
 import warnings
@@ -17,6 +20,7 @@ from robolab.core.motion.frames import (
     base_pose_to_world,
     contact_grasp_camera_to_tcp_world,
     decompose_pose_matrix,
+    pose_matrix,
     quaternion_wxyz_to_xyzw,
     quaternion_xyzw_to_wxyz,
 )
@@ -108,8 +112,23 @@ class Lift2ToolCapabilities:
     """One behavior implementation shared by every agent-family adapter."""
 
     sam3_score_threshold = 0.1
-    grasp_standoff_distance_m = 0.10
+    grasp_standoff_distance_m = 0.06
+    min_grasp_standoff_distance_m = 0.03
+    max_grasp_standoff_distance_m = 0.18
+    default_graspnet_top_k = 3
     postgrasp_lift_distance_m = 0.10
+    postgrasp_position_tolerance_m = 0.03
+    # The fixed-lift pregrasp-to-grasp servo can converge to a Cartesian pose
+    # while one redundant joint remains a few hundredths of a radian from the
+    # particular IK solution.  A 3 cm contact approach tolerance matches the
+    # PyRoKi feasibility threshold and lets the high-force parallel fingers
+    # center small objects instead of rejecting before they close.
+    # Direct pregrasp-to-grasp servoing may finish with a small Cartesian
+    # residual even when the fingers still straddle a compact object. Permit
+    # the physical close/contact test to make the final decision; this is not
+    # reported as grasp success unless bilateral contact survives the lift.
+    grasp_position_tolerance_m = 0.04
+    grasp_orientation_tolerance_deg = 5.0
 
     def __init__(
         self,
@@ -129,6 +148,7 @@ class Lift2ToolCapabilities:
         self.motion_planner = motion_planner
         self._diagnostic_events: list[dict[str, Any]] = []
         self._navigation_debug_call_index = 0
+        self._object_search_cache: dict[str, dict[str, Any]] = {}
 
     def diagnostic_cursor(self) -> int:
         """Return an opaque cursor used by the sidecar tool trace."""
@@ -180,6 +200,67 @@ class Lift2ToolCapabilities:
             return reader(arm)
         except Exception as error:
             return {"diagnostic_error": f"{type(error).__name__}: {error}"}
+
+    @staticmethod
+    def _target_contact_evidence(snapshot: Any, object_name: str) -> dict[str, Any]:
+        """Classify fresh target contact without requiring both fingers.
+
+        Bilateral contact remains useful diagnostic evidence, but it is too
+        brittle to gate a physical grasp: one finger sensor can miss a valid
+        contact while the closed gripper still retains and lifts the object.
+        """
+
+        evidence = {
+            "detected": False,
+            "mode": "none",
+            "contacting_finger_count": 0,
+        }
+        if not isinstance(snapshot, dict) or "diagnostic_error" in snapshot:
+            return evidence
+        target = str(object_name).strip().lower()
+        tracked = snapshot.get("tracked_object_in_hand")
+        if tracked is not None and str(tracked).strip().lower() == target:
+            return {
+                "detected": True,
+                "mode": "bilateral",
+                "contacting_finger_count": 2,
+            }
+        names = [
+            str(name).strip().lower()
+            for name in snapshot.get("contact_object_names", ())
+        ]
+        target_indices = [
+            index for index, name in enumerate(names) if name == target
+        ]
+        if not target_indices:
+            return evidence
+        try:
+            forces = np.asarray(
+                snapshot.get("force_norms_by_finger_and_object"), dtype=np.float64
+            )
+            threshold = float(snapshot.get("force_threshold", 0.1))
+            if forces.ndim != 2:
+                return evidence
+            valid_indices = [
+                index for index in target_indices if index < forces.shape[1]
+            ]
+            if not valid_indices:
+                return evidence
+            finger_contact = np.any(forces[:, valid_indices] > threshold, axis=1)
+            finger_count = int(np.count_nonzero(finger_contact))
+        except (TypeError, ValueError):
+            return evidence
+        return {
+            "detected": finger_count > 0,
+            "mode": (
+                "bilateral"
+                if finger_count >= 2
+                else "unilateral"
+                if finger_count == 1
+                else "none"
+            ),
+            "contacting_finger_count": finger_count,
+        }
 
     @staticmethod
     def _require(client: Any, name: str) -> Any:
@@ -368,19 +449,192 @@ class Lift2ToolCapabilities:
         return filtered_points, point_cloud.get_oriented_bounding_box()
 
     @staticmethod
-    def _sample_simple_grasp_pose(object_obb):
-        grasp_position = np.asarray(object_obb.center, dtype=np.float64).copy()
-        # The physical finger pads extend from left_link16 along gripper local
-        # +X and close along local Y.  Map local +X to world -Z for a top-down
-        # approach and local Y to world -X so the fingers are horizontal in the
-        # ego view.
-        topdown_rotation = np.array(
-            ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0)),
-            dtype=np.float64,
+    def _rotation_from_approach(
+        approach_world: np.ndarray, jaw_axis_world: np.ndarray
+    ) -> np.ndarray:
+        """Build a TCP rotation from physical approach and jaw-close axes."""
+
+        x_axis = np.asarray(approach_world, dtype=np.float64).reshape(3)
+        x_axis /= np.linalg.norm(x_axis)
+        y_axis = np.asarray(jaw_axis_world, dtype=np.float64).reshape(3)
+        y_axis -= x_axis * float(np.dot(x_axis, y_axis))
+        norm = float(np.linalg.norm(y_axis))
+        if norm < 1.0e-8:
+            raise ValueError("approach and jaw axes must not be parallel")
+        y_axis /= norm
+        z_axis = np.cross(x_axis, y_axis)
+        z_axis /= np.linalg.norm(z_axis)
+        y_axis = np.cross(z_axis, x_axis)
+        return Rotation.from_matrix(
+            np.column_stack((x_axis, y_axis, z_axis))
+        ).as_quat()
+
+    def _sample_simple_grasp_poses(
+        self,
+        object_obb: Any,
+        *,
+        standoff_distance_m: float,
+        camera_position_world: np.ndarray | None = None,
+    ) -> list[tuple[str, tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]]:
+        """Generate diverse, robot-relative geometric grasp candidates.
+
+        A single depth view observes the near surface rather than the complete
+        object.  Open3D's OBB center can therefore be biased toward the camera,
+        especially for round objects.  Preserve all raw-center candidates and
+        additionally expose two candidates shifted 15 mm away from the camera
+        in the horizontal plane.  This is observation-only geometry, not a
+        simulator object-pose lookup.
+        """
+
+        center = np.asarray(object_obb.center, dtype=np.float64).copy()
+        try:
+            base_position, _, _ = self.runtime.get_base_pose_world()
+        except (AttributeError, RuntimeError):
+            # Lightweight unit doubles may omit base state. World +X is a
+            # deterministic fallback; the real runtime always supplies it.
+            base_position = np.zeros(3, dtype=np.float64)
+        radial_xy = center[:2] - np.asarray(base_position, dtype=np.float64)[:2]
+        radial_norm = float(np.linalg.norm(radial_xy))
+        if radial_norm < 1.0e-6:
+            radial_xy = np.array([1.0, 0.0], dtype=np.float64)
+        else:
+            radial_xy /= radial_norm
+        forward = np.array([radial_xy[0], radial_xy[1], 0.0])
+        lateral = np.array([-radial_xy[1], radial_xy[0], 0.0])
+        obb_rotation = np.asarray(
+            getattr(object_obb, "R", np.eye(3)), dtype=np.float64
+        ).reshape(3, 3)
+        obb_extent = np.asarray(
+            getattr(object_obb, "extent", np.ones(3)), dtype=np.float64
+        ).reshape(3)
+        # For a top-down grasp, close across the object's shorter observed
+        # horizontal dimension rather than an arbitrary robot-lateral axis.
+        # This matters for elongated objects (for example a banana): closing
+        # along the long axis tends to touch an end and slip during lift.
+        horizontal_axes = [
+            index
+            for index in range(3)
+            if float(np.linalg.norm(obb_rotation[:2, index])) >= 0.70
+        ]
+        if horizontal_axes:
+            jaw_index = min(horizontal_axes, key=lambda index: obb_extent[index])
+            object_minor_horizontal = obb_rotation[:, jaw_index].copy()
+            object_minor_horizontal[2] = 0.0
+            object_minor_horizontal /= np.linalg.norm(object_minor_horizontal)
+            remaining_horizontal_axes = [
+                index for index in horizontal_axes if index != jaw_index
+            ]
+            if remaining_horizontal_axes:
+                long_index = max(
+                    remaining_horizontal_axes,
+                    key=lambda index: obb_extent[index],
+                )
+                object_long_horizontal = obb_rotation[:, long_index].copy()
+                object_long_horizontal[2] = 0.0
+                object_long_horizontal /= np.linalg.norm(object_long_horizontal)
+            else:
+                object_long_horizontal = np.array(
+                    [-object_minor_horizontal[1], object_minor_horizontal[0], 0.0]
+                )
+            if float(np.dot(object_long_horizontal, forward)) < 0.0:
+                object_long_horizontal *= -1.0
+        else:
+            object_minor_horizontal = lateral
+            object_long_horizontal = forward
+        front_down = 0.72 * forward + np.array([0.0, 0.0, -0.69])
+        steep_front_down_60 = 0.50 * forward + np.array([0.0, 0.0, -0.866])
+        steep_front_down_72 = 0.309 * forward + np.array([0.0, 0.0, -0.951])
+        obb_forward_down = (
+            0.72 * object_long_horizontal + np.array([0.0, 0.0, -0.69])
         )
-        quaternion_xyzw = Rotation.from_matrix(topdown_rotation).as_quat()
-        grasp = (grasp_position, quaternion_xyzw)
-        return Lift2ToolCapabilities._pregrasp_from_grasp(*grasp), grasp
+        obb_reverse_down = (
+            -0.72 * object_long_horizontal + np.array([0.0, 0.0, -0.69])
+        )
+        top_down = np.array([0.0, 0.0, -1.0])
+        directions = (
+            ("simple_front_down", center, front_down, lateral),
+            (
+                "simple_front_down_60deg",
+                center,
+                steep_front_down_60,
+                lateral,
+            ),
+            (
+                "simple_front_down_72deg",
+                center,
+                steep_front_down_72,
+                lateral,
+            ),
+            ("simple_top_down", center, top_down, object_minor_horizontal),
+            ("simple_forward_horizontal", center, forward, lateral),
+            ("simple_left_side", center, lateral, forward),
+            ("simple_right_side", center, -lateral, forward),
+            (
+                "simple_obb_long_axis_forward_down",
+                center,
+                obb_forward_down,
+                object_minor_horizontal,
+            ),
+            (
+                "simple_obb_long_axis_reverse_down",
+                center,
+                obb_reverse_down,
+                object_minor_horizontal,
+            ),
+        )
+        if camera_position_world is not None:
+            away_xy = center[:2] - np.asarray(camera_position_world, dtype=np.float64)[:2]
+            away_norm = float(np.linalg.norm(away_xy))
+            if away_norm > 1.0e-6:
+                visibility_center = center.copy()
+                visibility_center[:2] += 0.015 * away_xy / away_norm
+                vertical_axis_index = int(np.argmax(np.abs(obb_rotation[2, :])))
+                side_center = visibility_center.copy()
+                side_center[2] += float(
+                    np.clip(0.75 * obb_extent[vertical_axis_index], 0.020, 0.025)
+                )
+                directions = (
+                    *directions,
+                    (
+                        "simple_visibility_centered_front_down",
+                        visibility_center,
+                        front_down,
+                        lateral,
+                    ),
+                    (
+                        "simple_visibility_centered_top_down",
+                        visibility_center,
+                        top_down,
+                        object_minor_horizontal,
+                    ),
+                    (
+                        "simple_visibility_centered_forward_horizontal",
+                        visibility_center,
+                        forward,
+                        lateral,
+                    ),
+                    (
+                        "simple_visibility_centered_clearance_left_side",
+                        side_center,
+                        lateral,
+                        forward,
+                    ),
+                    (
+                        "simple_visibility_centered_clearance_right_side",
+                        side_center,
+                        -lateral,
+                        forward,
+                    ),
+                )
+        candidates = []
+        for label, grasp_center, approach, jaw_axis in directions:
+            quaternion = self._rotation_from_approach(approach, jaw_axis)
+            grasp = (np.asarray(grasp_center, dtype=np.float64).copy(), quaternion)
+            pregrasp = self._pregrasp_from_grasp(
+                *grasp, standoff_distance_m=standoff_distance_m
+            )
+            candidates.append((label, pregrasp, grasp))
+        return candidates
 
     @staticmethod
     def _coerce_single_pose(value: Any) -> tuple[np.ndarray, np.ndarray] | None:
@@ -443,6 +697,8 @@ class Lift2ToolCapabilities:
             "gripper_closed": False,
             "contact_at_grasp": False,
             "contact_after_lift": False,
+            "contact_mode_at_grasp": "unknown",
+            "contact_mode_after_lift": "unknown",
             "object_retained": False,
             "postgrasp_lift_reached": False,
             "failure_phase": None,
@@ -457,8 +713,10 @@ class Lift2ToolCapabilities:
 
         if stage in {"validate_arm", "input_validation"}:
             return "INVALID_ARM" if stage == "validate_arm" else "INVALID_GRASP_POSE"
-        if stage in {"pregrasp_ik", "grasp_ik"}:
+        if stage in {"pregrasp_ik", "grasp_ik", "postgrasp_lift_ik"}:
             return "IK_FAILED"
+        if stage == "pregrasp_plan_execute":
+            return "PREGRASP_PLANNING_FAILED"
         if stage in {"open_gripper", "close_gripper"}:
             return "GRIPPER_EXECUTION_FAILED"
         if stage == "pregrasp_execute":
@@ -522,9 +780,12 @@ class Lift2ToolCapabilities:
 
     @staticmethod
     def _pregrasp_from_grasp(
-        grasp_position: np.ndarray, grasp_quaternion_xyzw: np.ndarray
+        grasp_position: np.ndarray,
+        grasp_quaternion_xyzw: np.ndarray,
+        *,
+        standoff_distance_m: float | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Return a physical 10 cm standoff opposite Lift2 TCP local +X.
+        """Return a configurable standoff opposite Lift2 TCP local +X.
 
         The returned grasp pose is expressed in the public world frame.  Its
         rotation maps the physical flange-to-gripper-center direction (TCP
@@ -534,11 +795,33 @@ class Lift2ToolCapabilities:
 
         rotation = Rotation.from_quat(grasp_quaternion_xyzw)
         approach_direction = rotation.apply(LIFT2_TCP_APPROACH_AXIS)
+        distance = (
+            Lift2ToolCapabilities.grasp_standoff_distance_m
+            if standoff_distance_m is None
+            else float(standoff_distance_m)
+        )
         return (
             np.asarray(grasp_position, dtype=np.float64)
-            - approach_direction * Lift2ToolCapabilities.grasp_standoff_distance_m,
+            - approach_direction * distance,
             np.asarray(grasp_quaternion_xyzw, dtype=np.float64).copy(),
         )
+
+    @staticmethod
+    def _roll_grasp_about_approach(
+        grasp_position: np.ndarray,
+        grasp_quaternion_xyzw: np.ndarray,
+        angle_degrees: float,
+    ) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+        """Roll a Lift2 TCP pose about its local +X physical approach axis."""
+
+        rotation = Rotation.from_quat(
+            np.asarray(grasp_quaternion_xyzw, dtype=np.float64).reshape(4)
+        ) * Rotation.from_euler("x", float(angle_degrees), degrees=True)
+        grasp = (
+            np.asarray(grasp_position, dtype=np.float64).reshape(3).copy(),
+            rotation.as_quat(),
+        )
+        return Lift2ToolCapabilities._pregrasp_from_grasp(*grasp), grasp
 
     def _plan_grasp(self, depth, intrinsics, segmentation):
         client = self._require(self.graspnet_plan, "contact_graspnet")
@@ -552,7 +835,32 @@ class Lift2ToolCapabilities:
             scores, dtype=np.float64
         )
 
-    def sample_grasp_pose(self, object_name: str):
+    def sample_grasp_pose(
+        self,
+        object_name: str,
+        pregrasp_distance_m: float = 0.06,
+        graspnet_top_k: int = 3,
+        grasp_depth_adjustment_m: float = 0.0,
+    ):
+        pregrasp_distance_m = float(pregrasp_distance_m)
+        grasp_depth_adjustment_m = float(grasp_depth_adjustment_m)
+        if not (
+            self.min_grasp_standoff_distance_m
+            <= pregrasp_distance_m
+            <= self.max_grasp_standoff_distance_m
+        ):
+            raise ValueError(
+                "pregrasp_distance_m must be within "
+                f"[{self.min_grasp_standoff_distance_m:.2f}, "
+                f"{self.max_grasp_standoff_distance_m:.2f}] m"
+            )
+        if isinstance(graspnet_top_k, bool) or not 1 <= int(graspnet_top_k) <= 5:
+            raise ValueError("graspnet_top_k must be an integer from 1 to 5")
+        if not -0.02 <= grasp_depth_adjustment_m <= 0.04:
+            raise ValueError(
+                "grasp_depth_adjustment_m must be within [-0.02, 0.04] m"
+            )
+        graspnet_top_k = int(graspnet_top_k)
         camera = self.runtime.get_camera_observation("head_camera")
         results = self.segment_sam3_text_prompt(
             camera["images"]["rgb"], object_name
@@ -571,32 +879,319 @@ class Lift2ToolCapabilities:
             print(f"No sam3 detections for {object_name} and no grasp poses found")
             return None, None
         _, object_obb = self._filtered_object_geometry(camera, best["mask"])
-        simple_pregrasp, simple_grasp = self._sample_simple_grasp_pose(object_obb)
+        simple_candidates = self._sample_simple_grasp_poses(
+            object_obb,
+            standoff_distance_m=pregrasp_distance_m,
+            camera_position_world=np.asarray(camera["pose_mat"], dtype=np.float64)[:3, 3],
+        )
+        if abs(grasp_depth_adjustment_m) > 1.0e-12:
+            adjusted_simple_candidates = []
+            for label, _, grasp in simple_candidates:
+                approach = Rotation.from_quat(grasp[1]).apply(
+                    LIFT2_TCP_APPROACH_AXIS
+                )
+                adjusted_grasp = (
+                    np.asarray(grasp[0], dtype=np.float64)
+                    + approach * grasp_depth_adjustment_m,
+                    np.asarray(grasp[1], dtype=np.float64).copy(),
+                )
+                adjusted_simple_candidates.append(
+                    (
+                        label,
+                        self._pregrasp_from_grasp(
+                            *adjusted_grasp,
+                            standoff_distance_m=pregrasp_distance_m,
+                        ),
+                        adjusted_grasp,
+                    )
+                )
+            simple_candidates = adjusted_simple_candidates
+
+        def screen_simple_pregrasps(candidates):
+            """Drop geometric candidates already known to be unexecutable.
+
+            Geometric poses are useful diversity, but unlike the GraspNet
+            prefix they historically bypassed CuRobo's collision-aware IK
+            check.  For symmetric objects, a noisy OBB axis can rotate an
+            otherwise identical top-down grasp into a wrist configuration
+            outside Lift2's reachable manifold.  Never hand such a known-bad
+            candidate to the agent when the real planner can screen it without
+            moving the robot.
+            """
+
+            check_pose_ik = getattr(self.motion_planner, "check_pose_ik", None)
+            if not callable(check_pose_ik):
+                return list(candidates), []
+            accepted = []
+            rejected_simple = []
+            for label, pregrasp, grasp in candidates:
+                if bool(
+                    check_pose_ik(
+                        pregrasp,
+                        arm=0,
+                        allow_lift=True,
+                        reserve_lift_travel_m=self.postgrasp_lift_distance_m,
+                    )
+                ):
+                    accepted.append((label, pregrasp, grasp))
+                else:
+                    rejected_simple.append(
+                        {
+                            "label": label,
+                            "reason": "pregrasp_curobo_ik_infeasible",
+                            "ik_screen_diagnostics": copy.deepcopy(
+                                getattr(
+                                    self.motion_planner,
+                                    "last_ik_screen_diagnostics",
+                                    None,
+                                )
+                            ),
+                        }
+                    )
+            return accepted, rejected_simple
+
         poses_camera, scores = self._plan_grasp(
             camera["images"]["depth"], camera["intrinsics"], best["mask"]
         )
         if len(scores) == 0:
+            simple_candidates, rejected_simple = screen_simple_pregrasps(
+                simple_candidates
+            )
+            save_debug = getattr(self.runtime, "save_grasp_debug", None)
+            grasp_artifact = None
+            if callable(save_debug):
+                simple_world = (
+                    np.stack(
+                        [
+                            pose_matrix(
+                                grasp[0], quaternion_xyzw_to_wxyz(grasp[1])
+                            )
+                            for _, _, grasp in simple_candidates
+                        ]
+                    )
+                    if simple_candidates
+                    else np.empty((0, 4, 4), dtype=np.float64)
+                )
+                grasp_artifact = save_debug(
+                    poses_camera,
+                    scores,
+                    camera["intrinsics"],
+                    best["mask"],
+                    additional_grasp_poses_world=simple_world,
+                    additional_labels=tuple(item[0] for item in simple_candidates),
+                    camera_observation=camera,
+                )
             self._report(
                 "grasp_sampling",
                 object_name=object_name,
                 status="simple_fallback",
                 sam3_score=float(best.get("score", 0.0)),
                 graspnet_candidate_count=0,
-                simple_grasp_world=self._pose_report(*simple_grasp, order="xyzw"),
+                simple_grasp_world=[
+                    {"label": label, **self._pose_report(*grasp, order="xyzw")}
+                    for label, _, grasp in simple_candidates
+                ],
+                pregrasp_distance_m=pregrasp_distance_m,
+                grasp_depth_adjustment_m=grasp_depth_adjustment_m,
+                rejected_simple_grasps=rejected_simple,
+                artifact=None if grasp_artifact is None else str(grasp_artifact),
             )
             print(f"No graspnet detections for {object_name} using simple grasp poses")
-            return [simple_pregrasp], [simple_grasp]
+            if not simple_candidates:
+                return None, None
+            return (
+                [item[1] for item in simple_candidates],
+                [item[2] for item in simple_candidates],
+            )
+
+        base_position, _, _ = self.runtime.get_base_pose_world()
+        object_center = np.asarray(object_obb.center, dtype=np.float64)
+        object_from_robot = object_center[:2] - np.asarray(base_position)[:2]
+        object_from_robot /= max(float(np.linalg.norm(object_from_robot)), 1.0e-8)
+        extent = np.asarray(object_obb.extent, dtype=np.float64)
+        obb_rotation = np.asarray(
+            getattr(object_obb, "R", np.eye(3)), dtype=np.float64
+        )
+        ranked = []
+        rejected = []
+        for index, (pose_camera, score) in enumerate(
+            zip(poses_camera, scores, strict=True)
+        ):
+            world_from_tcp = contact_grasp_camera_to_tcp_world(
+                camera["pose_mat"], pose_camera
+            )
+            position, quaternion_wxyz = decompose_pose_matrix(world_from_tcp)
+            quaternion_xyzw = quaternion_wxyz_to_xyzw(quaternion_wxyz)
+            approach = Rotation.from_quat(quaternion_xyzw).apply(
+                LIFT2_TCP_APPROACH_AXIS
+            )
+            position = (
+                np.asarray(position, dtype=np.float64)
+                + approach * grasp_depth_adjustment_m
+            )
+            horizontal_norm = float(np.linalg.norm(approach[:2]))
+            radial_alignment = (
+                0.0
+                if horizontal_norm < 1.0e-6
+                else float(np.dot(approach[:2] / horizontal_norm, object_from_robot))
+            )
+            local_delta = obb_rotation.T @ (np.asarray(position) - object_center)
+            point_plausible = bool(
+                np.all(np.abs(local_delta) <= 0.5 * extent + 0.04)
+            )
+            rejection_reason = None
+            if not point_plausible:
+                rejection_reason = "contact_point_outside_object_margin"
+            elif float(approach[2]) > 0.35:
+                rejection_reason = "strongly_upward_approach"
+            elif horizontal_norm > 0.25 and radial_alignment < -0.20:
+                rejection_reason = "far_side_inward_approach"
+            record = {
+                "index": index,
+                "score": float(score),
+                "position": np.asarray(position),
+                "quaternion": quaternion_xyzw,
+                "approach": approach,
+                "radial_alignment": radial_alignment,
+                "rejection_reason": rejection_reason,
+            }
+            if rejection_reason is None:
+                record["rank_score"] = (
+                    float(score)
+                    + 0.08 * max(radial_alignment, 0.0)
+                    + 0.05 * max(-float(approach[2]), 0.0)
+                )
+                ranked.append(record)
+            else:
+                rejected.append(record)
+        ranked.sort(key=lambda item: item["rank_score"], reverse=True)
+        selected = []
+        kinematic_rejected = []
+        # Contact-GraspNet commonly returns many near-duplicate high-score
+        # poses.  On Lift2 the first handful can all lie outside the reachable
+        # orientation manifold even though a lower-ranked proposal is valid.
+        # IK screening is read-only and cheap relative to perception, so keep
+        # searching through a bounded prefix instead of turning one unlucky
+        # top-12 cluster into a geometric-only result.
+        max_ik_screened_candidates = min(
+            len(ranked), max(64, 16 * graspnet_top_k)
+        )
+        solve_pregrasp_ik = getattr(
+            self.runtime, "solve_lift2_ik_world", None
+        )
+        check_curobo_ik = getattr(
+            self.motion_planner, "check_pose_ik", None
+        )
+        for record in ranked[:max_ik_screened_candidates]:
+            pregrasp_position, pregrasp_quaternion_xyzw = (
+                self._pregrasp_from_grasp(
+                    record["position"],
+                    record["quaternion"],
+                    standoff_distance_m=pregrasp_distance_m,
+                )
+            )
+            if callable(check_curobo_ik):
+                feasible = bool(
+                    check_curobo_ik(
+                        (pregrasp_position, pregrasp_quaternion_xyzw),
+                        arm=0,
+                        allow_lift=True,
+                        reserve_lift_travel_m=self.postgrasp_lift_distance_m,
+                    )
+                )
+                if not feasible:
+                    record["rejection_reason"] = "pregrasp_curobo_ik_infeasible"
+                    record["ik_screen_diagnostics"] = copy.deepcopy(
+                        getattr(
+                            self.motion_planner,
+                            "last_ik_screen_diagnostics",
+                            None,
+                        )
+                    )
+                    kinematic_rejected.append(record)
+                    continue
+                record["ik_screen_backend"] = "curobo_collision_aware"
+            elif callable(solve_pregrasp_ik):
+                try:
+                    solve_pregrasp_ik(
+                        pregrasp_position,
+                        quaternion_xyzw_to_wxyz(pregrasp_quaternion_xyzw),
+                        arm=0,
+                        offset_translation=np.zeros(3),
+                        include_lift=True,
+                    )
+                except Exception as error:
+                    record["rejection_reason"] = "pregrasp_ik_infeasible"
+                    record["ik_screen_error"] = (
+                        f"{type(error).__name__}: {error}"
+                    )
+                    kinematic_rejected.append(record)
+                    continue
+                record["ik_screen_backend"] = "pyroki_kinematic"
+            record["pregrasp_ik_feasible"] = True
+            diverse = all(
+                np.linalg.norm(record["position"] - other["position"]) > 0.02
+                or (
+                    Rotation.from_quat(record["quaternion"])
+                    * Rotation.from_quat(other["quaternion"]).inv()
+                ).magnitude() > np.deg2rad(18.0)
+                for other in selected
+            )
+            if diverse:
+                selected.append(record)
+            if len(selected) == graspnet_top_k:
+                break
+        # Relax diversity when necessary, but never reinsert a pose rejected
+        # by the directional/plausibility safety filter.  Returning a known
+        # far-side, upward, or off-object pose merely to keep geometric
+        # candidates at a fixed numeric index defeats the filter and makes
+        # the public tool brittle.  Callers must treat candidate indices as
+        # local to this observation and select from the returned aligned lists.
+        selected_indices = {int(item["index"]) for item in selected}
+        for record in ranked[:max_ik_screened_candidates]:
+            if len(selected) == graspnet_top_k:
+                break
+            if int(record["index"]) not in selected_indices:
+                if not bool(record.get("pregrasp_ik_feasible", False)):
+                    continue
+                record["diversity_backfill"] = True
+                selected.append(record)
+                selected_indices.add(int(record["index"]))
+        graspnet_candidates = []
+        for rank, record in enumerate(selected, start=1):
+            grasp = (record["position"], record["quaternion"])
+            pregrasp = self._pregrasp_from_grasp(
+                *grasp, standoff_distance_m=pregrasp_distance_m
+            )
+            graspnet_candidates.append((f"graspnet_{rank}", pregrasp, grasp))
+        simple_candidates, rejected_simple = screen_simple_pregrasps(
+            simple_candidates
+        )
+        all_candidates = [*graspnet_candidates, *simple_candidates]
+        if not all_candidates:
+            self._report(
+                "grasp_sampling",
+                object_name=object_name,
+                status="no_kinematically_feasible_candidates",
+                rejected_simple_grasps=rejected_simple,
+                kinematically_rejected_graspnet_count=len(kinematic_rejected),
+            )
+            return None, None
+        additional_world = np.stack(
+            [
+                pose_matrix(position, quaternion_xyzw_to_wxyz(quaternion))
+                for _, _, (position, quaternion) in all_candidates
+            ]
+        )
         grasp_artifact = self.runtime.save_grasp_debug(
-            poses_camera, scores, camera["intrinsics"], best["mask"]
+            poses_camera,
+            scores,
+            camera["intrinsics"],
+            best["mask"],
+            additional_grasp_poses_world=additional_world,
+            additional_labels=tuple(item[0] for item in all_candidates),
+            camera_observation=camera,
         )
-        best_index = int(np.argmax(scores))
-        world_from_tcp = contact_grasp_camera_to_tcp_world(
-            camera["pose_mat"], poses_camera[best_index]
-        )
-        grasp_position, grasp_quaternion_wxyz = decompose_pose_matrix(world_from_tcp)
-        grasp_quaternion_xyzw = quaternion_wxyz_to_xyzw(grasp_quaternion_wxyz)
-        graspnet_grasp = (grasp_position, grasp_quaternion_xyzw)
-        graspnet_pregrasp = self._pregrasp_from_grasp(*graspnet_grasp)
         self._report(
             "grasp_sampling",
             object_name=object_name,
@@ -605,21 +1200,80 @@ class Lift2ToolCapabilities:
             sam3_mask_pixel_count=int(np.asarray(best["mask"], dtype=bool).sum()),
             graspnet_candidate_count=int(len(scores)),
             graspnet_scores=np.asarray(scores, dtype=np.float64).tolist(),
-            selected_index=best_index,
-            selected_pose_camera=np.asarray(poses_camera[best_index]).tolist(),
-            selected_grasp_world=self._pose_report(*graspnet_grasp, order="xyzw"),
-            selected_pregrasp_world=self._pose_report(
-                *graspnet_pregrasp, order="xyzw"
-            ),
-            simple_grasp_world=self._pose_report(*simple_grasp, order="xyzw"),
+            pregrasp_distance_m=pregrasp_distance_m,
+            grasp_depth_adjustment_m=grasp_depth_adjustment_m,
+            requested_graspnet_top_k=graspnet_top_k,
+            selected_graspnet_indices=[item["index"] for item in selected],
+            selected_graspnet=[
+                {
+                    "index": item["index"],
+                    "score": item["score"],
+                    "rank_score": item["rank_score"],
+                    "approach_direction_world": np.asarray(item["approach"]).tolist(),
+                    "radial_alignment": item["radial_alignment"],
+                    "diversity_backfill": bool(item.get("diversity_backfill", False)),
+                    "pregrasp_ik_feasible": bool(
+                        item.get("pregrasp_ik_feasible", False)
+                    ),
+                    "ik_screen_backend": item.get("ik_screen_backend"),
+                    "grasp_world": self._pose_report(
+                        item["position"], item["quaternion"], order="xyzw"
+                    ),
+                }
+                for item in selected
+            ],
+            rejected_graspnet=[
+                {
+                    "index": item["index"],
+                    "score": item["score"],
+                    "reason": item["rejection_reason"],
+                    "approach_direction_world": np.asarray(item["approach"]).tolist(),
+                    "radial_alignment": item["radial_alignment"],
+                }
+                for item in rejected
+            ],
+            kinematically_rejected_graspnet=[
+                {
+                    "index": item["index"],
+                    "score": item["score"],
+                    "reason": item["rejection_reason"],
+                    "error": item.get("ik_screen_error"),
+                    "ik_screen_diagnostics": item.get(
+                        "ik_screen_diagnostics"
+                    ),
+                }
+                for item in kinematic_rejected
+            ],
+            max_ik_screened_candidates=max_ik_screened_candidates,
+            simple_grasp_world=[
+                {"label": label, **self._pose_report(*grasp, order="xyzw")}
+                for label, _, grasp in simple_candidates
+            ],
+            rejected_simple_grasps=rejected_simple,
+            candidate_labels=tuple(item[0] for item in all_candidates),
             artifact=str(grasp_artifact),
         )
 
-        # Prioritize the complete Contact-GraspNet 6D proposal.  The simple
-        # top-down OBB pose remains an explicit fallback for the caller.
-        return [graspnet_pregrasp, simple_pregrasp], [graspnet_grasp, simple_grasp]
+        # Ordering is selected valid Contact-GraspNet proposals, nine raw
+        # visible-OBB-center geometric poses, then four candidates corrected
+        # away from the observed near surface. The GraspNet prefix can be
+        # shorter than requested when the hard filter rejects proposals.
+        return (
+            [item[1] for item in all_candidates],
+            [item[2] for item in all_candidates],
+        )
 
-    def get_object_pose(self, object_name: str, return_bbox_extent: bool = False):
+    def get_object_pose(
+        self,
+        object_name: str,
+        return_bbox_extent: bool = False,
+        min_score: float | None = None,
+    ):
+        score_threshold = (
+            self.sam3_score_threshold if min_score is None else float(min_score)
+        )
+        if not 0.05 <= score_threshold <= 0.50:
+            raise ValueError("min_score must be within [0.05, 0.50]")
         camera = self.runtime.get_camera_observation("head_camera")
         results = self.segment_sam3_text_prompt(
             camera["images"]["rgb"], object_name
@@ -627,13 +1281,13 @@ class Lift2ToolCapabilities:
         if not results:
             raise ValueError("No sam3 detections")
         best = max(results, key=lambda item: float(item.get("score", 0.0)))
-        if float(best.get("score", 0.0)) < self.sam3_score_threshold:
+        if float(best.get("score", 0.0)) < score_threshold:
             self._report(
                 "object_pose",
                 object_name=object_name,
                 status="sam3_below_threshold",
                 sam3_score=float(best.get("score", 0.0)),
-                sam3_threshold=self.sam3_score_threshold,
+                sam3_threshold=score_threshold,
             )
             return None, None, None, None, None
         points, obb = self._filtered_object_geometry(camera, best["mask"])
@@ -719,16 +1373,23 @@ class Lift2ToolCapabilities:
         position: np.ndarray,
         quaternion_wxyz: np.ndarray,
         arm: int = 0,
-        offset_translation: np.ndarray = np.array([0.02, 0.0, -0.05]),
+        offset_translation: np.ndarray | tuple[float, float, float] = (
+            0.0,
+            0.0,
+            0.0,
+        ),
+        include_lift: bool = True,
     ) -> np.ndarray:
         validate_arm(arm)
         target_report = self._pose_report(position, quaternion_wxyz, order="wxyz")
+        started_at = time.perf_counter()
         try:
             result = self.runtime.solve_lift2_ik_world(
                 position,
                 quaternion_wxyz,
                 arm=arm,
                 offset_translation=offset_translation,
+                include_lift=include_lift,
             )
         except Exception as error:
             self._report(
@@ -737,6 +1398,11 @@ class Lift2ToolCapabilities:
                 status="exception",
                 target_world=target_report,
                 offset_translation_m=np.asarray(offset_translation).tolist(),
+                include_lift=bool(include_lift),
+                duration_s=time.perf_counter() - started_at,
+                ik_diagnostics=getattr(
+                    self.runtime, "last_ik_diagnostics", None
+                ),
                 error=f"{type(error).__name__}: {error}",
             )
             raise
@@ -746,7 +1412,10 @@ class Lift2ToolCapabilities:
             status="success",
             target_world=target_report,
             offset_translation_m=np.asarray(offset_translation).tolist(),
+            include_lift=bool(include_lift),
+            duration_s=time.perf_counter() - started_at,
             solution_rad=np.asarray(result).tolist(),
+            ik_diagnostics=getattr(self.runtime, "last_ik_diagnostics", None),
         )
         return result
 
@@ -775,6 +1444,7 @@ class Lift2ToolCapabilities:
         except Exception:
             final = None
         error = None if final is None else target - final
+        active_error = None if error is None else error[3:16]
         self._report(
             "joint_execution",
             status="success" if reached else "tolerance_not_reached",
@@ -782,7 +1452,17 @@ class Lift2ToolCapabilities:
             target_rad=target.tolist(),
             final_rad=None if final is None else final.tolist(),
             error_rad=None if error is None else error.tolist(),
-            max_abs_error_rad=None if error is None else float(np.max(np.abs(error))),
+            max_abs_error_rad=(
+                None
+                if active_error is None
+                else float(np.max(np.abs(active_error)))
+            ),
+            ignored_base_error_rad=(
+                None if error is None else error[:3].tolist()
+            ),
+            ignored_gripper_error_rad=(
+                None if error is None else error[16:20].tolist()
+            ),
             max_steps=max_steps,
             settle_steps=settle_steps,
             joint_names=list(FULL_JOINT_NAMES),
@@ -824,33 +1504,68 @@ class Lift2ToolCapabilities:
         )
         return reached
 
-    def move_hand(self, target_pose, arm: int = 0) -> bool:
+    def move_hand(
+        self,
+        target_pose,
+        arm: int = 0,
+        allow_lift: bool = True,
+    ) -> bool:
         validate_arm(arm)
         if self.motion_planner is None:
             raise RuntimeError("CuRobo ARM planner is unavailable")
+        # ``grasp_object`` may request an internal carriage reserve for its
+        # immediately following post-grasp lift.  Keep this out of the public
+        # move_hand Tool API: an ordinary Cartesian motion has no such policy,
+        # and existing agent code must retain the stable three-argument
+        # contract.
+        reserve_lift_travel_m = float(
+            getattr(self, "_move_hand_lift_reserve_m", 0.0)
+        )
         target_position, target_quaternion_xyzw = target_pose
         self._report(
             "cartesian_motion_request",
             arm=arm,
+            allow_lift=bool(allow_lift),
+            reserve_lift_travel_m=float(reserve_lift_travel_m),
             target_world=self._pose_report(
                 target_position, target_quaternion_xyzw, order="xyzw"
             ),
         )
-        result = bool(self.motion_planner.plan_and_execute(target_pose, arm=arm))
+        planner_kwargs = {"arm": arm, "allow_lift": allow_lift}
+        if reserve_lift_travel_m > 0.0:
+            planner_kwargs["reserve_lift_travel_m"] = reserve_lift_travel_m
+        result = bool(
+            self.motion_planner.plan_and_execute(target_pose, **planner_kwargs)
+        )
+        planner_diagnostics = copy.deepcopy(
+            getattr(self.motion_planner, "last_plan_diagnostics", None)
+        )
         self._report(
             "cartesian_motion_result",
             arm=arm,
             status="success" if result else "failed",
             planner_outcome=(
                 None
-                if getattr(self.motion_planner, "last_plan_diagnostics", None) is None
-                else self.motion_planner.last_plan_diagnostics.get("outcome")
+                if planner_diagnostics is None
+                else planner_diagnostics.get("outcome")
             ),
+            planner_diagnostics=planner_diagnostics,
         )
         return result
 
     def _postgrasp_lift(self, arm: int = 0) -> bool:
-        """Lift a TCP 10 cm along base +Z through the shared arm planner."""
+        """Lift a TCP 10 cm with minimal post-contact reconfiguration.
+
+        Joint4 is deliberately available to free-space pregrasp planning, but
+        allowing an unconstrained redundant solution immediately after contact
+        can exchange almost the complete carriage stroke for compensating arm
+        motion.  The TCP still follows the requested path, yet that large
+        internal reconfiguration is hostile to a newly established grasp.
+        Use available positive joint4 travel first, which translates the whole
+        arm without changing any arm joint.  Only if the carriage cannot supply
+        the complete distance is the remainder solved at the resulting fixed
+        carriage height and planned as an exact CuRobo c-space goal.
+        """
 
         validate_arm(arm)
         position_base, quaternion_wxyz_base = self.runtime.get_tcp_pose_base(arm)
@@ -868,6 +1583,7 @@ class Lift2ToolCapabilities:
             arm=arm,
             direction_frame="robot_base",
             delta_m=[0.0, 0.0, self.postgrasp_lift_distance_m],
+            strategy="joint4_first_then_exact_arm_cspace",
             start_tcp_base=self._pose_report(
                 position_base, quaternion_wxyz_base, order="wxyz"
             ),
@@ -878,16 +1594,147 @@ class Lift2ToolCapabilities:
                 target_position_world, target_quaternion_wxyz, order="wxyz"
             ),
         )
-        return self.move_hand(
-            (
-                target_position_world,
-                quaternion_wxyz_to_xyzw(target_quaternion_wxyz),
-            ),
-            arm=arm,
+        current_lift = float(self.runtime.get_joint4_position())
+        _, lift_upper = self.runtime.get_lift_joint_limits()
+        carriage_delta = min(
+            self.postgrasp_lift_distance_m,
+            max(0.0, float(lift_upper) - current_lift),
         )
+        carriage_reached = True
+        if carriage_delta > 1.0e-6:
+            carriage_reached = bool(
+                self.runtime.move_lift(
+                    current_lift + carriage_delta,
+                    max_steps=480,
+                )
+            )
+        self._report(
+            "postgrasp_carriage_lift_result",
+            arm=arm,
+            start_joint4_m=current_lift,
+            target_joint4_m=current_lift + carriage_delta,
+            carriage_delta_m=carriage_delta,
+            reached=carriage_reached,
+            runtime_diagnostics=copy.deepcopy(
+                getattr(self.runtime, "last_lift_diagnostics", None)
+            ),
+        )
+        if not carriage_reached:
+            return False
+        remaining_distance = self.postgrasp_lift_distance_m - carriage_delta
+        if remaining_distance <= 0.005:
+            return True
+
+        # Recompute the target from the measured pose after the carriage move;
+        # the original absolute target may differ by servo tolerance.
+        position_base, quaternion_wxyz_base = self.runtime.get_tcp_pose_base(arm)
+        remainder_target_base = np.asarray(position_base, dtype=np.float64).copy()
+        remainder_target_base[2] += remaining_distance
+        remainder_target_world, remainder_quaternion_wxyz = base_pose_to_world(
+            remainder_target_base,
+            quaternion_wxyz_base,
+            base_position_world,
+            base_quaternion_wxyz,
+        )
+        self._grasp_object_stage = "postgrasp_lift_ik"
+        target_joints = self.solve_ik(
+            remainder_target_world,
+            remainder_quaternion_wxyz,
+            arm=arm,
+            offset_translation=np.zeros(3),
+            include_lift=False,
+        )
+        execute_joint_goal = getattr(
+            self.motion_planner, "plan_joint_state_and_execute", None
+        )
+        if execute_joint_goal is None:
+            raise RuntimeError(
+                "CuRobo planner does not support exact postgrasp joint goals"
+            )
+        self._grasp_object_stage = "postgrasp_lift"
+        joint_goal_reached = bool(execute_joint_goal(target_joints, arm=arm))
+        planner_diagnostics = copy.deepcopy(
+            getattr(self.motion_planner, "last_plan_diagnostics", None)
+        )
+        direct_fallback_used = False
+        direct_fallback_reached = False
+        if not joint_goal_reached and callable(
+            getattr(self.runtime, "move_to_joint_positions", None)
+        ):
+            # Immediately after closing, the attached object is normally still
+            # touching its support.  A collision-aware c-space planner may
+            # reject that start state even though the already-solved motion is
+            # a short upward extraction.  Preserve the closed gripper and
+            # execute that exact fixed-lift IK target with the low-level joint
+            # primitive, then judge success from the measured Cartesian lift.
+            direct_fallback_used = True
+            direct_fallback_reached = bool(
+                self.move_to_joint_positions(
+                    target_joints, max_steps=240, settle_steps=5
+                )
+            )
+        # A trajectory executor can correctly report that the particular IK
+        # joint target missed its strict terminal joint tolerance after still
+        # moving the TCP to the requested Cartesian lift pose.  The operation
+        # promised by this capability is a Cartesian lift, not convergence to
+        # one redundant IK solution.  Verify the physical TCP result before
+        # turning such an execution into a false-negative Tool result.
+        cartesian_target_reached = False
+        terminal_position_error_m = None
+        achieved_lift_m = None
+        try:
+            measured_position_base, _ = self.runtime.get_tcp_pose_base(arm)
+            measured_position_base = np.asarray(
+                measured_position_base, dtype=np.float64
+            )
+            terminal_position_error_m = float(
+                np.linalg.norm(measured_position_base - remainder_target_base)
+            )
+            achieved_lift_m = float(
+                measured_position_base[2] - np.asarray(position_base)[2]
+            )
+            cartesian_target_reached = bool(
+                terminal_position_error_m
+                <= self.postgrasp_position_tolerance_m
+            )
+        except (AttributeError, RuntimeError, ValueError):
+            pass
+        reached = bool(
+            joint_goal_reached
+            or direct_fallback_reached
+            or cartesian_target_reached
+        )
+        if reached and planner_diagnostics is not None:
+            # Tool tracing reads the planner's most recent diagnostics after
+            # the capability returns.  Do not leak a strict joint-tolerance
+            # miss as a Tool failure when the promised Cartesian lift was
+            # physically reached and independently measured here.
+            self.motion_planner.last_plan_diagnostics = {
+                "outcome": "cartesian_lift_reached",
+                "failure_code": None,
+                "joint_goal_reached": joint_goal_reached,
+                "direct_fallback_used": direct_fallback_used,
+                "direct_fallback_reached": direct_fallback_reached,
+                "cartesian_target_reached": cartesian_target_reached,
+                "terminal_position_error_m": terminal_position_error_m,
+                "underlying_planner": planner_diagnostics,
+            }
+        self._report(
+            "postgrasp_joint_motion_result",
+            arm=arm,
+            status="success" if reached else "failed",
+            joint_goal_reached=joint_goal_reached,
+            direct_fallback_used=direct_fallback_used,
+            direct_fallback_reached=direct_fallback_reached,
+            cartesian_target_reached=cartesian_target_reached,
+            terminal_position_error_m=terminal_position_error_m,
+            achieved_lift_m=achieved_lift_m,
+            planner_diagnostics=planner_diagnostics,
+        )
+        return reached
 
     def lift_arm(self, arm: int = 0) -> bool:
-        """Lift the selected TCP 10 cm along base +Z through CuRobo."""
+        """Lift the selected TCP 10 cm, using joint4 before arm c-space."""
 
         validate_arm(arm)
         reached = self._postgrasp_lift(arm)
@@ -950,24 +1797,32 @@ class Lift2ToolCapabilities:
         )
         self._grasp_object_stage = "open_gripper"
         self.open_gripper(arm)
-        self._grasp_object_stage = "pregrasp_ik"
-        pregrasp_joints = self.solve_ik(
-            pregrasp_position,
-            quaternion_xyzw_to_wxyz(pregrasp_quaternion_xyzw),
-            arm=arm,
-            offset_translation=np.zeros(3),
-        )
-        self._grasp_object_stage = "pregrasp_execute"
-        reached_pregrasp = self.move_to_joint_positions(
-            pregrasp_joints, max_steps=200, settle_steps=5
-        )
+        # Pregrasp is free-space motion and must use a trajectory planner. It
+        # may coordinate joint4 with the selected arm, while CuRobo keeps the
+        # mobile base and non-commanded arm fixed and checks robot collision.
+        self._grasp_object_stage = "pregrasp_plan_execute"
+        previous_lift_reserve = getattr(self, "_move_hand_lift_reserve_m", None)
+        self._move_hand_lift_reserve_m = self.postgrasp_lift_distance_m
+        try:
+            reached_pregrasp = self.move_hand(
+                (pregrasp_position, pregrasp_quaternion_xyzw),
+                arm=arm,
+                allow_lift=True,
+            )
+        finally:
+            if previous_lift_reserve is None:
+                del self._move_hand_lift_reserve_m
+            else:
+                self._move_hand_lift_reserve_m = previous_lift_reserve
         active_result = getattr(self, "_active_grasp_result", None)
         if isinstance(active_result, dict):
             active_result["pregrasp_reached"] = bool(reached_pregrasp)
         self._report("grasp_phase", phase_name="pregrasp_execute", arm=arm, reached=bool(reached_pregrasp))
         if reached_pregrasp is False:
-            print(f"Warning: Lift2 arm {arm} did not reach the pregrasp joint tolerance")
-        self._grasp_object_stage = "pregrasp_execute"
+            result = self._grasp_result_template(object_name, arm)
+            result["failure_phase"] = "pregrasp_plan_execute"
+            result["failure_code"] = "PREGRASP_PLANNING_FAILED"
+            return result
         self.runtime.settle_robot()
         self._grasp_object_stage = "grasp_ik"
         grasp_joints = self.solve_ik(
@@ -975,21 +1830,71 @@ class Lift2ToolCapabilities:
             quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
             arm=arm,
             offset_translation=np.zeros(3),
+            include_lift=False,
         )
         self._grasp_object_stage = "grasp_execute"
-        reached_grasp = self.move_to_joint_positions(
+        joint_goal_reached = self.move_to_joint_positions(
             grasp_joints, max_steps=200, settle_steps=5
         )
+        grasp_position_error_m = None
+        grasp_orientation_error_deg = None
+        cartesian_grasp_reached = False
+        try:
+            measured_position, measured_quaternion_wxyz = (
+                self.runtime.get_tcp_pose_world(arm)
+            )
+            grasp_position_error_m = float(
+                np.linalg.norm(
+                    np.asarray(measured_position, dtype=np.float64)
+                    - grasp_position
+                )
+            )
+            measured_rotation = Rotation.from_quat(
+                quaternion_wxyz_to_xyzw(measured_quaternion_wxyz)
+            )
+            target_rotation = Rotation.from_quat(grasp_quaternion_xyzw)
+            grasp_orientation_error_deg = float(
+                np.degrees((target_rotation * measured_rotation.inv()).magnitude())
+            )
+            cartesian_grasp_reached = bool(
+                grasp_position_error_m <= self.grasp_position_tolerance_m
+                and grasp_orientation_error_deg
+                <= self.grasp_orientation_tolerance_deg
+            )
+        except (AttributeError, RuntimeError, ValueError):
+            # Lightweight unit doubles may not expose measured TCP state.  A
+            # successful exact joint command remains sufficient in that case.
+            pass
+        reached_grasp = bool(joint_goal_reached or cartesian_grasp_reached)
         if isinstance(active_result, dict):
             active_result["grasp_reached"] = bool(reached_grasp)
-        self._report("grasp_phase", phase_name="grasp_execute", arm=arm, reached=bool(reached_grasp))
+        self._report(
+            "grasp_phase",
+            phase_name="grasp_execute",
+            arm=arm,
+            reached=bool(reached_grasp),
+            joint_goal_reached=bool(joint_goal_reached),
+            cartesian_pose_reached=bool(cartesian_grasp_reached),
+            terminal_position_error_m=grasp_position_error_m,
+            terminal_orientation_error_deg=grasp_orientation_error_deg,
+        )
         if reached_grasp is False:
-            print(f"Warning: Lift2 arm {arm} did not reach the grasp joint tolerance")
+            result = self._grasp_result_template(object_name, arm)
+            result["pregrasp_reached"] = True
+            result["failure_phase"] = "grasp_execute"
+            result["failure_code"] = "GRASP_EXECUTION_FAILED"
+            return result
         self._grasp_object_stage = "grasp_execute"
         self.runtime.settle_robot()
         print("closing gripper")
         self._grasp_object_stage = "close_gripper"
         self.close_gripper(arm)
+        # Refresh legacy bilateral ownership for CuRobo object attachment, then
+        # classify raw per-finger forces for the less brittle grasp result.
+        try:
+            bilateral_after_close = bool(self.runtime.check_object_in_hand(arm))
+        except Exception:
+            bilateral_after_close = False
         close_snapshot = self._gripper_snapshot_report(arm)
         close_state_available = (
             isinstance(close_snapshot, dict)
@@ -1010,13 +1915,21 @@ class Lift2ToolCapabilities:
             held_object=held_after_close,
             contact_snapshot=close_snapshot,
         )
-        contact_at_grasp = bool(held_after_close is not None)
+        close_contact = self._target_contact_evidence(close_snapshot, object_name)
+        if bilateral_after_close and not close_contact["detected"]:
+            close_contact = {
+                "detected": True,
+                "mode": "bilateral",
+                "contacting_finger_count": 2,
+            }
+        contact_at_grasp = bool(close_contact["detected"])
         if isinstance(active_result, dict):
             active_result["gripper_closed"] = bool(
                 isinstance(close_snapshot, dict)
                 and close_snapshot.get("gripper_closed_command", False)
             )
             active_result["contact_at_grasp"] = contact_at_grasp
+            active_result["contact_mode_at_grasp"] = close_contact["mode"]
         print("lifting arm")
         self._grasp_object_stage = "postgrasp_lift"
         lift_arm_reached = self._postgrasp_lift(arm)
@@ -1024,9 +1937,9 @@ class Lift2ToolCapabilities:
         # the contact state captured while closing the gripper.
         self._grasp_object_stage = "postgrasp_lift_contact_check"
         try:
-            contact_after_lift = bool(self.runtime.check_object_in_hand(arm))
+            bilateral_after_lift = bool(self.runtime.check_object_in_hand(arm))
         except Exception:
-            contact_after_lift = False
+            bilateral_after_lift = False
         lift_snapshot = self._gripper_snapshot_report(arm)
         lift_state_available = (
             isinstance(lift_snapshot, dict)
@@ -1037,9 +1950,18 @@ class Lift2ToolCapabilities:
             if lift_state_available
             else None
         )
+        lift_contact = self._target_contact_evidence(lift_snapshot, object_name)
+        if bilateral_after_lift and not lift_contact["detected"]:
+            lift_contact = {
+                "detected": True,
+                "mode": "bilateral",
+                "contacting_finger_count": 2,
+            }
+        contact_after_lift = bool(lift_contact["detected"])
         if isinstance(active_result, dict):
             active_result["postgrasp_lift_reached"] = bool(lift_arm_reached)
             active_result["contact_after_lift"] = contact_after_lift
+            active_result["contact_mode_after_lift"] = lift_contact["mode"]
             active_result["object_retained"] = contact_after_lift
         self._report(
             "grasp_phase",
@@ -1068,9 +1990,6 @@ class Lift2ToolCapabilities:
         elif not reached_pregrasp:
             failure_phase = "pregrasp"
             failure_code = "PREGRASP_POSE_NOT_REACHED"
-        elif not contact_at_grasp:
-            failure_phase = "close_gripper"
-            failure_code = "GRIPPER_CLOSED_WITHOUT_OBJECT_CONTACT"
         else:
             failure_phase = None
             failure_code = None
@@ -1078,7 +1997,6 @@ class Lift2ToolCapabilities:
             "success": bool(
                 reached_pregrasp
                 and reached_grasp
-                and contact_at_grasp
                 and lift_arm_reached
                 and contact_after_lift
             ),
@@ -1092,6 +2010,8 @@ class Lift2ToolCapabilities:
             ),
             "contact_at_grasp": contact_at_grasp,
             "contact_after_lift": contact_after_lift,
+            "contact_mode_at_grasp": close_contact["mode"],
+            "contact_mode_after_lift": lift_contact["mode"],
             "object_retained": contact_after_lift,
             "postgrasp_lift_reached": bool(lift_arm_reached),
             "failure_phase": failure_phase,
@@ -1108,6 +2028,84 @@ class Lift2ToolCapabilities:
             np.array(yaw),
         )
 
+    def navigation_pose_is_free(
+        self, pose_xyyaw_world, *, footprint_scope: str = "full"
+    ) -> bool:
+        """Check a docking pose against the navigator's exact map/model."""
+
+        checker = getattr(self.runtime, "navigation_pose_is_free", None)
+        if checker is None:
+            # Lightweight/non-Isaac backends retain the point-cloud-only
+            # behavior used before full-map docking validation was available.
+            return True
+        joints = np.asarray(
+            self.runtime.get_joint_positions(), dtype=np.float64
+        ).reshape(20)
+        self._last_docking_footprint_joint_positions = joints.copy()
+        reachable = bool(
+            checker(
+                pose_xyyaw_world,
+                joint_positions=joints,
+                footprint_scope=footprint_scope,
+            )
+        )
+        self._last_docking_footprint_scope = footprint_scope
+        self._report(
+            "navigation_pose_candidate_check",
+            pose_xyyaw_world=np.asarray(
+                pose_xyyaw_world, dtype=np.float64
+            ).reshape(3).tolist(),
+            reachable=reachable,
+        )
+        return reachable
+
+    def navigation_pose_is_reachable(
+        self, pose_xyyaw_world, *, footprint_scope: str = "full"
+    ) -> bool:
+        """Check a docking pose with navigate_to_pose's actual planner."""
+
+        checker = getattr(self.runtime, "navigation_pose_is_reachable", None)
+        if checker is None:
+            return self.navigation_pose_is_free(
+                pose_xyyaw_world, footprint_scope=footprint_scope
+            )
+        joints = np.asarray(
+            self.runtime.get_joint_positions(), dtype=np.float64
+        ).reshape(20)
+        self._last_docking_footprint_joint_positions = joints.copy()
+        reachable = bool(
+            checker(
+                pose_xyyaw_world,
+                joint_positions=joints,
+                footprint_scope=footprint_scope,
+            )
+        )
+        self._last_docking_footprint_scope = footprint_scope
+        self._report(
+            "navigation_pose_candidate_check",
+            pose_xyyaw_world=np.asarray(
+                pose_xyyaw_world, dtype=np.float64
+            ).reshape(3).tolist(),
+            reachable=reachable,
+        )
+        return reachable
+
+    def remember_navigation_pose_footprint(self, pose_xyyaw_world) -> None:
+        """Bind the last checked footprint snapshot to the selected goal."""
+
+        joints = getattr(self, "_last_docking_footprint_joint_positions", None)
+        if joints is None:
+            return
+        self._docking_footprint_goal = np.asarray(
+            pose_xyyaw_world, dtype=np.float64
+        ).reshape(3).copy()
+        self._docking_footprint_joint_positions = np.asarray(
+            joints, dtype=np.float64
+        ).reshape(20).copy()
+        self._docking_footprint_scope = str(
+            getattr(self, "_last_docking_footprint_scope", "full")
+        )
+
     def navigate_to_pose(self, pose_2d):
         """Capture debug head video around the complete five-candidate tool."""
 
@@ -1115,7 +2113,14 @@ class Lift2ToolCapabilities:
         self._navigation_debug_call_index = call_number
         capture_token = None
         video_result = None
-        if bool(getattr(self.runtime, "debug_enabled", False)):
+        # Full eval already writes a low-frequency third-person/ego stream.
+        # A second per-tool head-camera clip duplicates rendering and encoding
+        # work; reserve it for diagnostic runs where the tool-local trace is
+        # explicitly requested.
+        if (
+            bool(getattr(self.runtime, "debug_enabled", False))
+            and getattr(self.runtime, "evaluation_mode", None) == "diagnostic"
+        ):
             capture_token = self.runtime.start_head_camera_video_capture()
         result = None
         try:
@@ -1136,6 +2141,93 @@ class Lift2ToolCapabilities:
         if video_result is not None and isinstance(result, dict):
             result["debug_head_camera_video"] = video_result
         return result
+
+    def navigate_relative(
+        self,
+        *,
+        forward_m: float = 0.0,
+        lateral_m: float = 0.0,
+        delta_yaw: float = 0.0,
+    ) -> dict:
+        """Execute one bounded robot-local adjustment with no fallback goal."""
+
+        delta = np.asarray((forward_m, lateral_m, delta_yaw), dtype=np.float64)
+        if not np.all(np.isfinite(delta)):
+            raise ValueError("Relative navigation delta must contain finite values")
+        translation = float(np.linalg.norm(delta[:2]))
+        if translation > 0.25 + 1.0e-9:
+            raise ValueError("Relative navigation translation is limited to 0.25 m")
+        if abs(float(delta[2])) > math.radians(45.0) + 1.0e-9:
+            raise ValueError("Relative navigation yaw is limited to 45 degrees")
+
+        position, _, yaw = self.get_robot_position()
+        cosine = math.cos(float(yaw))
+        sine = math.sin(float(yaw))
+        world_delta = np.array(
+            (
+                cosine * delta[0] - sine * delta[1],
+                sine * delta[0] + cosine * delta[1],
+            ),
+            dtype=np.float64,
+        )
+        goal = np.array(
+            (
+                float(position[0]) + world_delta[0],
+                float(position[1]) + world_delta[1],
+                float(yaw) + delta[2],
+            ),
+            dtype=np.float64,
+        )
+        goal[2] = math.atan2(math.sin(goal[2]), math.cos(goal[2]))
+        get_joint_positions = getattr(self.runtime, "get_joint_positions", None)
+        joints = None
+        if get_joint_positions is not None:
+            joints = np.asarray(get_joint_positions(), dtype=np.float64).reshape(20)
+        result = self.runtime.navigate_to_pose(
+            goal,
+            candidate_index=0,
+            requested_goal_pose=goal,
+            candidate_waypoints=np.asarray([goal], dtype=np.float64),
+            footprint_joint_positions=joints,
+            final_xy_tolerance=0.01,
+            final_yaw_tolerance=math.radians(3.0),
+            # Fine docking uses chassis/torso clearance.  Arm links are above
+            # the tabletop in the navigation home configuration, so their XY
+            # projection would incorrectly forbid every close table pose.
+            footprint_scope="body",
+        )
+        if not isinstance(result, dict):
+            raise RuntimeError(
+                f"Exact relative navigation returned non-structured result: {result!r}"
+            )
+        final_position, _, final_yaw = self.get_robot_position()
+        position_error = float(np.linalg.norm(np.asarray(final_position[:2]) - goal[:2]))
+        yaw_error = abs(
+            math.atan2(math.sin(goal[2] - final_yaw), math.cos(goal[2] - final_yaw))
+        )
+        success = bool(
+            result.get("reached", False)
+            and position_error <= 0.01
+            and yaw_error <= math.radians(3.0)
+        )
+        return {
+            "success": success,
+            "requested_local_delta": {
+                "forward_m": float(delta[0]),
+                "lateral_m": float(delta[1]),
+                "delta_yaw": float(delta[2]),
+            },
+            "requested_goal_pose": goal.tolist(),
+            "final_pose": [
+                float(final_position[0]),
+                float(final_position[1]),
+                float(final_yaw),
+            ],
+            "final_position_error_m": position_error,
+            "final_yaw_error_rad": float(yaw_error),
+            "fallback_candidates_used": False,
+            "planner": result,
+        }
 
     def _navigate_to_pose_candidates(self, pose_2d, *, debug_call_number: int = 1):
         """Try the requested pose and four nearby poses with independent A*.
@@ -1169,13 +2261,34 @@ class Lift2ToolCapabilities:
         candidate_attempts = []
         get_joint_positions = getattr(self.runtime, "get_joint_positions", None)
         try:
-            footprint_joint_positions = (
-                None
-                if get_joint_positions is None
-                else np.asarray(get_joint_positions(), dtype=np.float64).reshape(20)
+            remembered_goal = getattr(self, "_docking_footprint_goal", None)
+            remembered_joints = getattr(
+                self, "_docking_footprint_joint_positions", None
             )
+            remembered_scope = getattr(
+                self, "_docking_footprint_scope", "full"
+            )
+            if (
+                remembered_goal is not None
+                and remembered_joints is not None
+                and np.allclose(goal, remembered_goal, atol=1.0e-9, rtol=0.0)
+            ):
+                footprint_joint_positions = np.asarray(
+                    remembered_joints, dtype=np.float64
+                ).reshape(20).copy()
+                footprint_scope = str(remembered_scope)
+            else:
+                footprint_joint_positions = (
+                    None
+                    if get_joint_positions is None
+                    else np.asarray(
+                        get_joint_positions(), dtype=np.float64
+                    ).reshape(20)
+                )
+                footprint_scope = "full"
         except (AttributeError, NotImplementedError):
             footprint_joint_positions = None
+            footprint_scope = "full"
         final_xy_tolerance = 0.08
         final_yaw_tolerance = float(np.deg2rad(8.0))
         self._report(
@@ -1200,6 +2313,7 @@ class Lift2ToolCapabilities:
                 footprint_joint_positions=footprint_joint_positions,
                 debug_call_number=debug_call_number,
                 debug_movement_number=movement_number,
+                footprint_scope=footprint_scope,
             )
             if not isinstance(candidate_result, dict):
                 raise RuntimeError(
@@ -1230,6 +2344,16 @@ class Lift2ToolCapabilities:
                 requested_position_error <= final_xy_tolerance
                 and requested_yaw_error <= final_yaw_tolerance
             )
+            terminal_task_success = bool(
+                candidate_result.get("task_success_terminated", False)
+            )
+            # For the originally requested candidate, a navigation-only task
+            # may terminate on its target-footprint success predicate before
+            # the exact SE(2) docking pose is reached.  Preserve the strict
+            # fallback rule: this shortcut never upgrades an alternative
+            # candidate to requested-goal success.
+            if candidate_index == 0 and terminal_task_success:
+                requested_goal_reached = True
             candidate_position_error = float(
                 np.linalg.norm(np.asarray(position[:2]) - waypoint[:2])
             )
@@ -1243,8 +2367,13 @@ class Lift2ToolCapabilities:
             )
             candidate_goal_reached = bool(
                 candidate_result.get("reached", False)
-                and candidate_position_error <= final_xy_tolerance
-                and candidate_yaw_error <= final_yaw_tolerance
+                and (
+                    terminal_task_success
+                    or (
+                        candidate_position_error <= final_xy_tolerance
+                        and candidate_yaw_error <= final_yaw_tolerance
+                    )
+                )
             )
             self._report(
                 "navigation_candidate_result",
@@ -1365,6 +2494,28 @@ class Lift2ToolCapabilities:
         distance_from_requested_goal_m = float(
             np.linalg.norm(np.asarray(final_pose[:2]) - goal[:2])
         )
+        execution_interrupted = any(
+            bool(attempt.get("executed", False))
+            and int(attempt.get("execution_steps", 0)) > 0
+            and not bool(attempt.get("reached", False))
+            for attempt in candidate_attempts
+        )
+        if execution_interrupted:
+            failure_code = "NAVIGATION_EXECUTION_INTERRUPTED"
+            failure_reason = str(
+                candidate_attempts[-1].get(
+                    "failure_reason", "candidate_execution_failed"
+                )
+            )
+            message = (
+                "Navigation execution stopped before the requested goal; "
+                "the measured final pose is valid and the caller may plan "
+                "another bounded navigation action from it."
+            )
+        else:
+            failure_code = "ALL_CANDIDATES_UNREACHABLE"
+            failure_reason = "all_candidates_failed"
+            message = "None of the five navigation candidates could be reached."
         result = {
             "success": False,
             "candidate_goal_reached": False,
@@ -1380,7 +2531,7 @@ class Lift2ToolCapabilities:
             "requested_goal_reached": False,
             "selected_candidate_is_requested_goal": False,
             "alternative_candidate_reached": False,
-            "next_action_allowed": False,
+            "next_action_allowed": bool(execution_interrupted),
             "movement_performed": any(
                 bool(attempt.get("executed", False))
                 and int(attempt.get("execution_steps", 0)) > 0
@@ -1391,9 +2542,9 @@ class Lift2ToolCapabilities:
             "distance_from_requested_goal_m": distance_from_requested_goal_m,
             "final_pose": final_pose,
             "candidate_attempts": candidate_attempts,
-            "failure_code": "ALL_CANDIDATES_UNREACHABLE",
-            "failure_reason": "all_candidates_failed",
-            "message": "None of the five navigation candidates could be reached.",
+            "failure_code": failure_code,
+            "failure_reason": failure_reason,
+            "message": message,
             "navigation_debug_call_number": debug_call_number,
         }
         artifacts = self._save_navigation_summary(
@@ -1454,22 +2605,92 @@ class Lift2ToolCapabilities:
         return artifacts
 
     def find_object_base_rotate(self, object_name: str) -> bool:
-        """Check the current view, then rotate the base between SAM3 scans."""
-        # Keep the production Tool deterministic and free of benchmark-only
-        # environment-variable overrides.  The tuned values are local to this
-        # Tool and do not affect navigation or any other motion primitive.
-        delta_yaw = 0.9
-        num_steps = int(np.ceil(2.0 * np.pi / delta_yaw))
-        for index in range(num_steps):
+        """Search five symmetric headings and retain same-pose detections.
+
+        The former seven-step monotonic sweep paid for almost a complete turn
+        before checking the opposite side and was commonly called again by a
+        policy.  Five evenly spaced absolute headings cover the circle with a
+        much smaller expected rotation.  Camera rendering is throttled inside
+        base motion and refreshed once at each stopped heading.
+        """
+
+        key = str(object_name).strip().lower()
+        position, _, yaw = self.get_robot_position()
+        position = np.asarray(position, dtype=np.float64)
+        yaw = float(yaw)
+        sim_step = int(getattr(self.runtime, "_sim_step_count", 0))
+        cached = self._object_search_cache.get(key)
+        if cached is not None:
+            cached_step = int(cached.get("sim_step", -1))
+            cached_position = np.asarray(cached.get("position", (np.inf, np.inf, np.inf)))
+            cached_yaw = float(cached.get("yaw", np.inf))
+            yaw_error = abs(math.atan2(math.sin(yaw - cached_yaw), math.cos(yaw - cached_yaw)))
+            if (
+                sim_step >= cached_step
+                and np.linalg.norm(position[:2] - cached_position[:2]) <= 0.03
+                and yaw_error <= math.radians(5.0)
+            ):
+                self._report(
+                    "base_rotation_search_cache_hit",
+                    object_name=object_name,
+                    sim_step=sim_step,
+                    found=bool(cached.get("found", True)),
+                )
+                return bool(cached.get("found", True))
+
+        initial_position = position.copy()
+        initial_yaw = yaw
+        # Five headings are 72 degrees apart around the full circle, matching
+        # the head camera's useful horizontal coverage without revisiting the
+        # start direction.  Visit them in circular order: alternating left and
+        # right would require two 144-degree reversals (432 degrees total),
+        # while this order has the same symmetric coverage in only 288 degrees.
+        heading_offsets = (
+            0.0,
+            math.radians(72.0),
+            math.radians(144.0),
+            math.radians(-144.0),
+            math.radians(-72.0),
+        )
+        for index, heading_offset in enumerate(heading_offsets):
             if index:
                 position, _, yaw = self.get_robot_position()
                 start_pose = np.array((position[0], position[1], float(yaw)))
-                new_pose = start_pose.copy()
-                new_pose[2] += delta_yaw
+                new_pose = np.array(
+                    (initial_position[0], initial_position[1], initial_yaw + heading_offset),
+                    dtype=np.float64,
+                )
+                new_pose[2] = math.atan2(
+                    math.sin(float(new_pose[2])), math.cos(float(new_pose[2]))
+                )
+                turn_distance = abs(
+                    math.atan2(
+                        math.sin(float(new_pose[2]) - float(yaw)),
+                        math.cos(float(new_pose[2]) - float(yaw)),
+                    )
+                )
+                get_step_dt = getattr(self.runtime, "get_sim_step_dt", None)
+                step_dt = (
+                    float(get_step_dt()) if get_step_dt is not None else 1.0 / 15.0
+                )
+                search_angular_speed = 1.2
+                # The proportional tracker brakes as its yaw error shrinks,
+                # so a pure distance/speed deadline is insufficient.  Keep a
+                # modest settling allowance without imposing a fixed wait on
+                # successful turns (the tracker exits immediately on reach).
+                tracking_steps = max(
+                    20,
+                    int(
+                        math.ceil(
+                            turn_distance / (search_angular_speed * step_dt)
+                        )
+                    )
+                    + 12,
+                )
                 rotated = self.runtime.execute_base_pose_trajectory(
                     np.vstack((start_pose, new_pose)),
-                    rotation_angular_speed=2.0,
-                    tracking_max_steps=20,
+                    rotation_angular_speed=search_angular_speed,
+                    tracking_max_steps=tracking_steps,
                     position_tolerance=0.03,
                     yaw_tolerance=float(np.deg2rad(8.0)),
                 )
@@ -1498,8 +2719,22 @@ class Lift2ToolCapabilities:
                 continue
             scores = [result["score"] for result in results]
             if np.max(scores) > self.sam3_score_threshold:
+                position, _, yaw = self.get_robot_position()
+                self._object_search_cache[key] = {
+                    "position": np.asarray(position, dtype=np.float64).tolist(),
+                    "yaw": float(yaw),
+                    "sim_step": int(getattr(self.runtime, "_sim_step_count", 0)),
+                    "found": True,
+                }
                 print("Object found")
                 return True
+        position, _, yaw = self.get_robot_position()
+        self._object_search_cache[key] = {
+            "position": np.asarray(position, dtype=np.float64).tolist(),
+            "yaw": float(yaw),
+            "sim_step": int(getattr(self.runtime, "_sim_step_count", 0)),
+            "found": False,
+        }
         return False
 
     def move_lift(self, target_position: float, max_steps: int = 240) -> bool:

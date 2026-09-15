@@ -4,15 +4,19 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import concurrent.futures
 from datetime import datetime, timezone
 import hashlib
 import json
 import os
 import re
+import selectors
 import signal
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +25,171 @@ TRIAL_PATTERN = re.compile(
     r"^trial_(?P<trial>\d+)_sandboxrc_(?P<sandbox>-?\d+)_"
     r"reward_(?P<reward>-?\d+(?:\.\d+)?)_taskcompleted_(?P<completed>[01])$"
 )
+PERSISTENT_RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
+_RESIDENT_LOCAL = threading.local()
+_RESIDENT_PROCESSES: set[subprocess.Popen[str]] = set()
+_RESIDENT_LOCK = threading.Lock()
+
+
+class _ResidentReplayExecutor:
+    """One reusable Isaac process owned by one candidate worker thread."""
+
+    def __init__(self, *, cwd: Path) -> None:
+        self.cwd = cwd
+        self.process: subprocess.Popen[str] | None = None
+
+    def _start(self) -> subprocess.Popen[str]:
+        if self.process is not None and self.process.poll() is None:
+            return self.process
+        self.process = subprocess.Popen(
+            [sys.executable, "-m", "policies.aspire_family.persistent_evaluate"],
+            cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, bufsize=1,
+            start_new_session=True,
+        )
+        with _RESIDENT_LOCK:
+            _RESIDENT_PROCESSES.add(self.process)
+        return self.process
+
+    def close(self, *, force: bool = False) -> None:
+        process = self.process
+        self.process = None
+        if process is None:
+            return
+        with _RESIDENT_LOCK:
+            _RESIDENT_PROCESSES.discard(process)
+        if process.poll() is not None:
+            return
+        if not force and process.stdin is not None:
+            try:
+                process.stdin.close()
+                process.wait(timeout=10)
+                return
+            except (BrokenPipeError, subprocess.TimeoutExpired):
+                pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+
+    def run(
+        self, command: list[str], *, log, timeout_seconds: int
+    ) -> subprocess.CompletedProcess[str]:
+        deadline = time.monotonic() + max(1, int(timeout_seconds))
+        request_id = hashlib.sha256(
+            (json.dumps(command) + str(time.time_ns())).encode()
+        ).hexdigest()
+        request = {
+            "request_id": request_id,
+            "command": command,
+            "max_attempts": int(os.environ.get("ASPIRE_MAX_TRIAL_ATTEMPTS", "1")),
+        }
+        recycled = False
+        while True:
+            process = self._start()
+            assert process.stdin is not None and process.stdout is not None
+            try:
+                process.stdin.write(json.dumps(request, sort_keys=True) + "\n")
+                process.stdin.flush()
+            except BrokenPipeError:
+                self.close(force=True)
+                if recycled:
+                    return subprocess.CompletedProcess(command, 1)
+                recycled = True
+                continue
+            selector = selectors.DefaultSelector()
+            selector.register(process.stdout, selectors.EVENT_READ)
+            stdout_buffer = bytearray()
+            response: dict[str, Any] | None = None
+            try:
+                while response is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        self.close(force=True)
+                        raise subprocess.TimeoutExpired(command, timeout_seconds)
+                    events = selector.select(timeout=min(0.5, remaining))
+                    if not events:
+                        if process.poll() is not None:
+                            return subprocess.CompletedProcess(command, process.returncode or 1)
+                        continue
+                    # TextIOWrapper.readline() can prefetch the result line
+                    # together with ordinary Kit output.  The result then sits
+                    # in Python's private buffer while select() waits forever
+                    # for new fd readiness.  Consume the pipe fd directly and
+                    # split complete lines ourselves.
+                    chunk = os.read(process.stdout.fileno(), 64 * 1024)
+                    if not chunk:
+                        return subprocess.CompletedProcess(
+                            command, process.poll() or 1
+                        )
+                    stdout_buffer.extend(chunk)
+                    while b"\n" in stdout_buffer:
+                        raw_line, _, remainder = stdout_buffer.partition(b"\n")
+                        stdout_buffer[:] = remainder
+                        line = raw_line.decode("utf-8", errors="replace") + "\n"
+                        if line.startswith(PERSISTENT_RESULT_PREFIX):
+                            candidate = json.loads(
+                                line[len(PERSISTENT_RESULT_PREFIX):]
+                            )
+                            if candidate.get("request_id") == request_id:
+                                response = candidate
+                                break
+                        else:
+                            log.write(line)
+                            log.flush()
+            finally:
+                selector.close()
+            if response.get("status") == "recycle":
+                self.close(force=False)
+                if recycled:
+                    return subprocess.CompletedProcess(command, 1)
+                recycled = True
+                continue
+            if response.get("fatal"):
+                self.close(force=False)
+            return subprocess.CompletedProcess(
+                command, int(response.get("returncode") or 0)
+                if response.get("status") == "succeeded" else 1,
+            )
+
+
+def _resident_executor(cwd: Path) -> _ResidentReplayExecutor:
+    executor = getattr(_RESIDENT_LOCAL, "executor", None)
+    if executor is None:
+        executor = _ResidentReplayExecutor(cwd=cwd)
+        _RESIDENT_LOCAL.executor = executor
+    return executor
+
+
+def _close_resident_executors() -> None:
+    with _RESIDENT_LOCK:
+        processes = list(_RESIDENT_PROCESSES)
+        _RESIDENT_PROCESSES.clear()
+    for process in processes:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                continue
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+
+
+atexit.register(_close_resident_executors)
 
 
 def _sha256(path: Path) -> str:
@@ -276,6 +445,14 @@ def _run_candidate_process(
     command: list[str], *, cwd: Path, log, timeout_seconds: int | None
 ) -> subprocess.CompletedProcess[str]:
     """Run one candidate in its own process group and enforce its hard timeout."""
+    if (
+        timeout_seconds is not None
+        and len(command) >= 2
+        and Path(command[1]).name == "run_frozen_program.py"
+    ):
+        return _resident_executor(cwd).run(
+            command, log=log, timeout_seconds=timeout_seconds
+        )
     # Keep the no-timeout path as a normal ``subprocess.run`` call.  Besides
     # avoiding needless process-group setup for standalone users, this keeps
     # the helper straightforward to replace in controller/fault-injection
@@ -624,6 +801,12 @@ def main() -> int:
         parser.error("--parallel-workers must be >= 1")
     if args.seed_timeout_seconds < 1:
         parser.error("--seed-timeout-seconds must be >= 1")
+
+    # Original ASPIRE's bulk EvoSearch path clears buffered keyframes under
+    # --no-highlights.  This evaluator is also used for held-out validation,
+    # where media must not flow back into development.  Selected diagnostic
+    # replays use run_frozen_program.py directly and retain the default.
+    os.environ["ASPIRE_CAPTURE_KEYFRAMES"] = "0"
 
     candidates = discover_candidates(iteration_dir)
     if len(candidates) != args.expected_candidates:

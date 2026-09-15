@@ -95,6 +95,23 @@ def test_enqueue_requeues_only_managed_worker_shutdown_interruption(tmp_path: Pa
     assert terminal.error == "ordinary failure"
 
 
+def test_enqueue_requeues_and_refunds_transient_database_lock_failure(tmp_path: Path):
+    queue = SimulationQueue(tmp_path / "queue.db", allowed_roots=[tmp_path])
+    job = _job(tmp_path, "locked", job_key="stable")
+    record = queue.enqueue(job)
+    leased = queue.lease_next("worker")
+    assert leased is not None and leased.attempt == 1
+    queue.complete_failed(
+        record.job_id, "worker", leased.lease_token, "database is locked"
+    )
+
+    resumed = queue.enqueue(job)
+    assert resumed.status == "queued"
+    assert resumed.attempt == 0
+    retry = queue.lease_next("worker-2")
+    assert retry is not None and retry.attempt == 1
+
+
 def test_campaign_namespaces_isolate_concurrent_claims(tmp_path: Path):
     queue_a = SimulationQueue(
         tmp_path / "queue.db", allowed_roots=[tmp_path],
@@ -140,6 +157,19 @@ def test_worker_pools_only_lease_their_own_jobs_and_allow_parallelism(tmp_path: 
     assert leased_b is not None and leased_b.job.job_id == only_b.job_id
     assert queue_a.lease_next("worker-a-3") is None
     assert queue_b.lease_next("worker-b-2") is None
+
+
+def test_idle_lease_check_does_not_compete_for_sqlite_writer(tmp_path: Path):
+    queue = SimulationQueue(tmp_path / "queue.db", allowed_roots=[tmp_path])
+    blocker = sqlite3.connect(tmp_path / "queue.db", isolation_level=None)
+    blocker.execute("BEGIN IMMEDIATE")
+    started = time.monotonic()
+    try:
+        assert queue.lease_next("idle-worker") is None
+    finally:
+        blocker.rollback()
+        blocker.close()
+    assert time.monotonic() - started < 1.0
 
 
 def test_job_timing_metrics_are_persisted(tmp_path: Path):

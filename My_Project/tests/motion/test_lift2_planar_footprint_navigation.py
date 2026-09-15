@@ -84,7 +84,7 @@ def test_navigation_reserves_a_separate_stop_confirmation_budget():
         ROOT / "robolab/core/runtime/isaac_lift2.py"
     ).read_text(encoding="utf-8")
 
-    assert "movement_max_steps = max(24, path_steps + yaw_steps + 6)" in source
+    assert "movement_max_steps = max(48, path_steps + yaw_steps + 12)" in source
     assert "stop_confirmation_max_steps = 5" in source
     assert "stop_confirmation_required_steps = 3" in source
     assert "for step_index in range(movement_max_steps):" in source
@@ -155,6 +155,44 @@ def test_se2_planner_finds_a_complete_footprint_safe_route_around_wall():
     assert result.sweep.collision_free
     assert any(row < 3 or row >= 9 for row, _ in result.cells)
     assert result.length > 0.70
+
+
+def test_se2_planner_can_escape_only_the_measured_start_overlap():
+    grid = _grid(size=12)
+    footprint = PlanarFootprint(
+        (
+            np.array(
+                [
+                    [-0.04, -0.04],
+                    [0.04, -0.04],
+                    [0.04, 0.04],
+                    [-0.04, 0.04],
+                ],
+                dtype=np.float64,
+            ),
+        )
+    )
+    start = (0.25, 0.55, 0.0)
+    goal = (0.85, 0.55, 0.0)
+    grid.occupied[grid.world_to_grid(start)] = True
+
+    with pytest.raises(ValueError, match="Start footprint overlaps"):
+        plan_footprint_path(grid, footprint, start, goal)
+
+    result = plan_footprint_path(
+        grid,
+        footprint,
+        start,
+        goal,
+        FootprintPlanningConfig(
+            yaw_bins=12,
+            allow_start_overlap_escape=True,
+        ),
+    )
+
+    assert result.sweep.collision_free
+    assert result.start_cell == grid.world_to_grid(start)
+    assert result.goal_cell == grid.world_to_grid(goal)
 
 
 def test_se2_planner_rejects_raw_grid_disconnection_before_pose_expansion(

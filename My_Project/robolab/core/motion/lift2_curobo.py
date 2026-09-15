@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import copy
 from pathlib import Path
 import threading
 import time
@@ -20,12 +21,16 @@ from .frames import (
     world_pose_to_base,
 )
 from .lift2_model import ARM_JOINT_NAMES, FULL_JOINT_NAMES, validate_arm
-from .trajectory_executor import Lift2TrajectoryExecutor
+from .trajectory_executor import Lift2TrajectoryExecutor, densify_joint_trajectory
 
 
 ACTIVE_ARM_JOINT_NAMES = (
     *ARM_JOINT_NAMES[0],
     *ARM_JOINT_NAMES[1],
+)
+ACTIVE_MOTION_JOINT_NAMES = (
+    "joint4",
+    *ACTIVE_ARM_JOINT_NAMES,
 )
 LOCKED_JOINT_INDICES = {
     "joint1": 0,
@@ -88,12 +93,19 @@ class Lift2ArmMotionPlanner:
     # Repeating it made CuRobo take its reduced goalset TrajOpt path and could
     # discard feasible IK seeds before trajectory optimization.
     batch_size = 1
-    max_planning_attempts = 100
-    max_attempts_per_batch = 10
-    timeout_s = 60.0
+    # Agent tools call this planner frequently.  A small CUDA-parallel seed
+    # batch and a bounded retry are enough after sample_grasp_pose has already
+    # screened the target for collision-aware IK feasibility.  The previous
+    # 128/12 seed configuration with ten serial plan_pose retries routinely
+    # consumed most of a 600 s policy budget under multi-worker contention.
+    max_planning_attempts = 2
+    max_attempts_per_batch = 2
+    timeout_s = 15.0
     attachment_scale = 0.8
     attachment_spheres = 16
     auxiliary_arm_hold_tolerance = 0.005
+    terminal_position_tolerance_m = 0.03
+    terminal_orientation_tolerance_deg = 5.0
 
     def __init__(
         self,
@@ -112,9 +124,9 @@ class Lift2ArmMotionPlanner:
         self._lock = threading.RLock()
         self.last_plan_diagnostics: dict[str, Any] | None = None
         actual_joint_names = tuple(planner.joint_names)
-        if actual_joint_names != ACTIVE_ARM_JOINT_NAMES:
+        if actual_joint_names != ACTIVE_MOTION_JOINT_NAMES:
             raise ValueError(
-                "Lift2 CuRobo ARM cspace must contain only both 6DoF arms; "
+                "Lift2 CuRobo cspace must contain joint4 and both 6DoF arms; "
                 f"got {actual_joint_names}"
             )
         if tuple(planner.tool_frames) != TOOL_FRAMES:
@@ -175,13 +187,13 @@ class Lift2ArmMotionPlanner:
             collision_cache=None,
             self_collision_check=True,
             device_cfg=device_cfg,
-            num_ik_seeds=128,
-            num_trajopt_seeds=12,
+            num_ik_seeds=32,
+            num_trajopt_seeds=4,
             optimizer_collision_activation_distance=0.001,
             use_cuda_graph=True,
             max_batch_size=1,
             max_goalset=3,
-            interpolation_dt=0.01,
+            interpolation_dt=0.05,
             interpolation_buffer_size=4000,
             trajopt_transition_model=trajopt_transition,
             trajopt_optimizer_configs=[trajopt_optimizer],
@@ -251,11 +263,11 @@ class Lift2ArmMotionPlanner:
             zip(FULL_JOINT_NAMES, np.asarray(full_joint_positions).reshape(20), strict=True)
         )
         positions = np.asarray(
-            [mapping[name] for name in ACTIVE_ARM_JOINT_NAMES], dtype=np.float32
+            [mapping[name] for name in ACTIVE_MOTION_JOINT_NAMES], dtype=np.float32
         )
         tensor = self.device_cfg.to_device(positions).view(1, -1).repeat(repeat, 1)
         return JointState.from_position(
-            tensor, joint_names=list(ACTIVE_ARM_JOINT_NAMES)
+            tensor, joint_names=list(ACTIVE_MOTION_JOINT_NAMES)
         )
 
     def _validate_active_start_state(self, state: Any) -> None:
@@ -327,12 +339,17 @@ class Lift2ArmMotionPlanner:
         self.planner.update_tool_pose_criteria(criteria)
         return goal
 
-    def _configure_auxiliary_arm_hold(self, arm: int) -> tuple[int, ...]:
+    def _configure_auxiliary_arm_hold(
+        self, arm: int, *, allow_lift: bool
+    ) -> tuple[int, ...]:
         """Hold the non-commanded arm in the unified 12-DoF arm model."""
 
-        auxiliary_indices = tuple(range(6, 12)) if arm == 0 else tuple(range(0, 6))
-        mask = np.zeros(len(ACTIVE_ARM_JOINT_NAMES), dtype=np.float32)
+        # Planner order is joint4, left arm, right arm.
+        auxiliary_indices = tuple(range(7, 13)) if arm == 0 else tuple(range(1, 7))
+        mask = np.zeros(len(ACTIVE_MOTION_JOINT_NAMES), dtype=np.float32)
         mask[list(auxiliary_indices)] = 1.0
+        if not allow_lift:
+            mask[0] = 1.0
         self.planner.update_joint_position_tracking_mask(
             mask,
             non_terminal_weight_factor=1.0,
@@ -453,12 +470,12 @@ class Lift2ArmMotionPlanner:
             )
         if len(set(returned_names)) != len(returned_names):
             raise RuntimeError("CuRobo trajectory contains duplicate joint names")
-        missing = [name for name in ACTIVE_ARM_JOINT_NAMES if name not in returned_names]
+        missing = [name for name in ACTIVE_MOTION_JOINT_NAMES if name not in returned_names]
         if missing:
             raise RuntimeError(
                 f"CuRobo trajectory is missing required ARM joints: {missing}"
             )
-        active_indices = [returned_names.index(name) for name in ACTIVE_ARM_JOINT_NAMES]
+        active_indices = [returned_names.index(name) for name in ACTIVE_MOTION_JOINT_NAMES]
         selected = selected[:, active_indices]
         return np.asarray(selected, dtype=np.float64)
 
@@ -516,12 +533,124 @@ class Lift2ArmMotionPlanner:
             # Diagnostics must never replace the tool's normal False result.
             return {"error": f"{type(error).__name__}: {error}"}
 
+    def check_pose_ik(
+        self,
+        target_pose: tuple[np.ndarray, np.ndarray],
+        arm: int = 0,
+        *,
+        allow_lift: bool = True,
+        reserve_lift_travel_m: float = 0.0,
+    ) -> bool:
+        """Check CuRobo IK feasibility without planning or robot motion.
+
+        This is intentionally narrower than :meth:`plan_and_execute`: it is a
+        bounded candidate-screening primitive that applies the same locked
+        joints, selected/auxiliary arm criteria, joint limits, and CuRobo
+        collision-aware IK solver, but never creates or executes a trajectory.
+        """
+
+        arm = validate_arm(arm)
+        reserve_lift_travel_m = float(reserve_lift_travel_m)
+        if reserve_lift_travel_m < 0.0:
+            raise ValueError("reserve_lift_travel_m must be non-negative")
+        if reserve_lift_travel_m > 0.0 and not allow_lift:
+            raise ValueError("reserve_lift_travel_m requires allow_lift=True")
+        with self._lock:
+            started = self._clock()
+            full_state = np.asarray(
+                self.runtime.get_joint_positions(), dtype=np.float64
+            ).reshape(20)
+            self._sync_locked_joint_values(full_state)
+            current_state = self._active_joint_state(full_state)
+            self._validate_active_start_state(current_state)
+            goal = self._goal(target_pose, arm)
+            self._configure_auxiliary_arm_hold(arm, allow_lift=allow_lift)
+            try:
+                result = self.planner.ik_solver.solve_pose(
+                    goal,
+                    return_seeds=self.planner.ik_solver.config.num_seeds,
+                    current_state=current_state,
+                )
+                success_value = getattr(result, "success", None)
+                success_mask = (
+                    None
+                    if success_value is None
+                    else success_value.detach().cpu().numpy().astype(bool)
+                )
+                reserved_lift_upper = None
+                solution_lift_positions = None
+                if reserve_lift_travel_m > 0.0:
+                    lift_lower, lift_upper = self.runtime.get_lift_joint_limits()
+                    reserved_lift_upper = max(
+                        float(lift_lower),
+                        float(lift_upper) - reserve_lift_travel_m,
+                    )
+                    solution = getattr(result, "solution", None)
+                    solution_positions = getattr(solution, "position", solution)
+                    if (
+                        solution_positions is not None
+                        and hasattr(solution_positions, "detach")
+                    ):
+                        solution_lift_positions = (
+                            solution_positions.detach().cpu().numpy()[..., 0]
+                        )
+                        success_mask = success_mask & (
+                            solution_lift_positions <= reserved_lift_upper + 1.0e-6
+                        )
+                feasible = bool(
+                    success_mask is not None and np.any(success_mask)
+                )
+                diagnostics = {
+                    "arm": arm,
+                    "allow_lift": bool(allow_lift),
+                    "reserve_lift_travel_m": reserve_lift_travel_m,
+                    "reserved_lift_upper_m": reserved_lift_upper,
+                    "solution_lift_positions_m": (
+                        None
+                        if solution_lift_positions is None
+                        else solution_lift_positions.tolist()
+                    ),
+                    "ik_success": feasible,
+                    "elapsed_s": self._clock() - started,
+                    "result_type": type(result).__name__,
+                }
+                for field in (
+                    "position_error", "rotation_error", "cspace_error",
+                    "feasible", "seed_cost",
+                ):
+                    value = getattr(result, field, None)
+                    if value is not None and hasattr(value, "detach"):
+                        diagnostics[field] = value.detach().cpu().numpy().tolist()
+                self.last_ik_screen_diagnostics = diagnostics
+                return feasible
+            except Exception as error:
+                self.last_ik_screen_diagnostics = {
+                    "arm": arm,
+                    "allow_lift": bool(allow_lift),
+                    "ik_success": False,
+                    "elapsed_s": self._clock() - started,
+                    "error": f"{type(error).__name__}: {error}",
+                }
+                return False
+            finally:
+                self._restore_tool_pose_criteria()
+
     def plan_and_execute(
-        self, target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0
+        self,
+        target_pose: tuple[np.ndarray, np.ndarray],
+        arm: int = 0,
+        *,
+        allow_lift: bool = True,
+        reserve_lift_travel_m: float = 0.0,
     ) -> bool:
         """Plan self/attachment-aware unified motion and execute it."""
 
         arm = validate_arm(arm)
+        reserve_lift_travel_m = float(reserve_lift_travel_m)
+        if reserve_lift_travel_m < 0.0:
+            raise ValueError("reserve_lift_travel_m must be non-negative")
+        if reserve_lift_travel_m > 0.0 and not allow_lift:
+            raise ValueError("reserve_lift_travel_m requires allow_lift=True")
         with self._lock:
             start = self._clock()
             diagnostics: dict[str, Any] = {
@@ -569,6 +698,8 @@ class Lift2ArmMotionPlanner:
                 ).reshape(20).tolist(),
                 active_tool_frame=TOOL_FRAMES[arm],
                 auxiliary_tool_frame=TOOL_FRAMES[1 - arm],
+                allow_lift=bool(allow_lift),
+                reserve_lift_travel_m=reserve_lift_travel_m,
             )
             if hasattr(self.runtime, "get_joint_control_snapshot"):
                 try:
@@ -601,23 +732,39 @@ class Lift2ArmMotionPlanner:
                     minimum_margin = np.minimum(lower_margin, upper_margin)
                     minimum_index = int(np.argmin(minimum_margin))
                     diagnostics["active_joint_limits"] = {
-                        "joint_names": list(ACTIVE_ARM_JOINT_NAMES),
+                        "joint_names": list(ACTIVE_MOTION_JOINT_NAMES),
                         "lower_rad": limits[0].tolist(),
                         "upper_rad": limits[1].tolist(),
                         "lower_margin_rad": lower_margin.tolist(),
                         "upper_margin_rad": upper_margin.tolist(),
                         "minimum_margin_rad": float(minimum_margin[minimum_index]),
-                        "minimum_margin_joint": ACTIVE_ARM_JOINT_NAMES[minimum_index],
+                        "minimum_margin_joint": ACTIVE_MOTION_JOINT_NAMES[minimum_index],
                     }
             except Exception as error:
                 diagnostics["joint_limit_diagnostic_error"] = (
                     f"{type(error).__name__}: {error}"
                 )
             goal = self._goal(target_pose, arm)
-            auxiliary_indices = self._configure_auxiliary_arm_hold(arm)
+            auxiliary_indices = self._configure_auxiliary_arm_hold(
+                arm, allow_lift=allow_lift
+            )
             auxiliary_start = (
                 current_single.position.detach().cpu().numpy()[0, list(auxiliary_indices)]
             )
+            lift_start = float(current_single.position.detach().cpu().numpy()[0, 0])
+            goal_state = self._active_joint_state(full_state)
+            reserved_lift_upper = None
+            if reserve_lift_travel_m > 0.0:
+                lift_lower, lift_upper = self.runtime.get_lift_joint_limits()
+                reserved_lift_upper = max(
+                    float(lift_lower), float(lift_upper) - reserve_lift_travel_m
+                )
+                preferred_lift = min(lift_start, reserved_lift_upper)
+                goal_state.position[..., 0] = preferred_lift
+                diagnostics.update(
+                    reserved_lift_upper_m=reserved_lift_upper,
+                    preferred_terminal_lift_m=preferred_lift,
+                )
             trajectory = None
             try:
                 with self._held_attachment(arm, current_single, diagnostics):
@@ -627,7 +774,7 @@ class Lift2ArmMotionPlanner:
                             current_state,
                             max_attempts=1,
                             enable_graph_attempt=self.max_attempts_per_batch + 1,
-                            goal_state=current_single,
+                            goal_state=goal_state,
                         )
                         attempt = {
                             "index": attempt_index + 1,
@@ -706,6 +853,27 @@ class Lift2ArmMotionPlanner:
                             )
                         trajectory = self._successful_trajectory(result)
                         if trajectory is not None:
+                            terminal_lift = float(trajectory[-1, 0])
+                            attempt["terminal_lift_m"] = terminal_lift
+                            if (
+                                reserved_lift_upper is not None
+                                and terminal_lift > reserved_lift_upper + 1.0e-4
+                            ):
+                                # The reserve is a preference, not a reachability
+                                # constraint.  High shelf/table targets may require
+                                # nearly the full carriage stroke.  Rejecting an
+                                # otherwise exact, collision-checked pregrasp here
+                                # makes those objects categorically unreachable,
+                                # even though the post-grasp lift already uses the
+                                # available joint4 travel first and plans the
+                                # remaining Cartesian displacement with the arm.
+                                attempt["lift_reserve_satisfied"] = False
+                                attempt["lift_reserve_shortfall_m"] = float(
+                                    terminal_lift - reserved_lift_upper
+                                )
+                            elif reserved_lift_upper is not None:
+                                attempt["lift_reserve_satisfied"] = True
+                        if trajectory is not None:
                             auxiliary_error = float(
                                 np.max(
                                     np.abs(
@@ -716,6 +884,8 @@ class Lift2ArmMotionPlanner:
                             )
                             attempt["auxiliary_arm_max_error"] = auxiliary_error
                             trajectory[:, list(auxiliary_indices)] = auxiliary_start[None, :]
+                            if not allow_lift:
+                                trajectory[:, 0] = lift_start
                             validator = getattr(
                                 self.planner,
                                 "validate_self_collision_trajectory",
@@ -790,7 +960,7 @@ class Lift2ArmMotionPlanner:
             diagnostics["trajectory_shape"] = list(trajectory.shape)
             diagnostics["trajectory"] = {
                 "waypoint_count": int(len(trajectory)),
-                "joint_names": list(ACTIVE_ARM_JOINT_NAMES),
+                "joint_names": list(ACTIVE_MOTION_JOINT_NAMES),
                 "start_joint_positions_rad": trajectory[0].tolist(),
                 "end_joint_positions_rad": trajectory[-1].tolist(),
                 "max_adjacent_joint_delta_rad": (
@@ -799,10 +969,21 @@ class Lift2ArmMotionPlanner:
                     else float(np.max(np.abs(np.diff(trajectory, axis=0))))
                 ),
             }
-            executed = self.executor.execute(trajectory, ACTIVE_ARM_JOINT_NAMES)
+            planning_finished = self._clock()
+            diagnostics["planning_elapsed_s"] = planning_finished - start
+            executed = self.executor.execute(trajectory, ACTIVE_MOTION_JOINT_NAMES)
+            diagnostics["execution_elapsed_s"] = self._clock() - planning_finished
+            diagnostics["execution_diagnostics"] = copy.deepcopy(
+                getattr(
+                    self.runtime,
+                    "last_active_joint_trajectory_diagnostics",
+                    None,
+                )
+            )
             diagnostics["outcome"] = (
                 "success" if executed else "trajectory_execution_failed"
             )
+            diagnostics["trajectory_executor_joint_goal_reached"] = bool(executed)
             diagnostics["failure_code"] = (
                 None if executed else "TRAJECTORY_EXECUTION_FAILED"
             )
@@ -830,11 +1011,182 @@ class Lift2ArmMotionPlanner:
                     diagnostics["controller_after_error"] = (
                         f"{type(error).__name__}: {error}"
                     )
-            return executed
+            # Production runtimes expose a direct measured world TCP pose.
+            # Lightweight planner unit doubles may only provide base-frame FK;
+            # retain their historical execution-only semantics.
+            terminal_reached = bool(
+                not hasattr(self.runtime, "get_tcp_pose_world")
+                or (
+                    diagnostics["terminal_position_error_m"]
+                    <= self.terminal_position_tolerance_m
+                    and diagnostics["terminal_orientation_error_deg"]
+                    <= self.terminal_orientation_tolerance_deg
+                )
+            )
+            diagnostics["terminal_pose_reached"] = terminal_reached
+            if terminal_reached:
+                diagnostics["outcome"] = "success"
+                diagnostics["failure_code"] = None
+            elif executed:
+                diagnostics["outcome"] = "terminal_pose_not_reached"
+                diagnostics["failure_code"] = "TERMINAL_POSE_NOT_REACHED"
+            return terminal_reached
+
+    def plan_joint_state_and_execute(
+        self,
+        target_full_joint_positions: np.ndarray,
+        arm: int = 0,
+    ) -> bool:
+        """Plan to an exact arm configuration while holding lift/other arm.
+
+        This is used for contact-sensitive motions after a Cartesian target has
+        first been solved with a fixed carriage height.  Planning in c-space
+        avoids the redundant Cartesian solver exchanging the full joint4
+        stroke for compensating arm motion while still retaining CuRobo's
+        trajectory and self/attachment collision checks.
+        """
+
+        arm = validate_arm(arm)
+        target_full = np.asarray(target_full_joint_positions, dtype=np.float64).reshape(20)
+        if not np.all(np.isfinite(target_full)):
+            raise ValueError("Lift2 CuRobo joint goal contains NaN or infinity")
+        with self._lock:
+            started = self._clock()
+            current_full = np.asarray(self.runtime.get_joint_positions(), dtype=np.float64)
+            current_state = self._active_joint_state(current_full)
+            target_state = self._active_joint_state(target_full)
+            self._validate_active_start_state(current_state)
+            self._validate_active_start_state(target_state)
+            current_active = current_state.position.detach().cpu().numpy()[0]
+            target_active = target_state.position.detach().cpu().numpy()[0]
+            hold_indices = (
+                0,
+                *(range(7, 13) if arm == 0 else range(1, 7)),
+            )
+            # The target must already preserve joint4 and the auxiliary arm;
+            # reject caller mistakes instead of silently changing semantics.
+            hold_error = float(
+                np.max(np.abs(target_active[list(hold_indices)] - current_active[list(hold_indices)]))
+            )
+            diagnostics: dict[str, Any] = {
+                "arm": arm,
+                "mode": "exact_joint_goal",
+                "outcome": "planning",
+                "held_joint_names": [ACTIVE_MOTION_JOINT_NAMES[i] for i in hold_indices],
+                "held_joint_target_error_rad": hold_error,
+                "start_joint_positions_rad": current_active.tolist(),
+                "target_joint_positions_rad": target_active.tolist(),
+            }
+            self.last_plan_diagnostics = diagnostics
+            if hold_error > 1.0e-4:
+                diagnostics.update(
+                    outcome="invalid_joint_goal",
+                    failure_code="HELD_JOINT_TARGET_CHANGED",
+                    elapsed_s=self._clock() - started,
+                )
+                return False
+
+            trajectory = None
+            with self._held_attachment(arm, current_state, diagnostics):
+                result = self.planner.plan_cspace(
+                    target_state,
+                    current_state,
+                    max_attempts=self.max_attempts_per_batch,
+                    enable_graph_attempt=self.max_attempts_per_batch + 1,
+                )
+                diagnostics["cspace_result_type"] = type(result).__name__
+                diagnostics["cspace_status"] = (
+                    None if result is None else getattr(result, "status", None)
+                )
+                if result is not None and getattr(result, "success", None) is not None:
+                    diagnostics["cspace_success"] = (
+                        result.success.detach().cpu().numpy().astype(bool).tolist()
+                    )
+                trajectory = self._successful_trajectory(result)
+                if trajectory is None:
+                    # An exact IK endpoint is already available here. TrajOpt can
+                    # still fail to converge for a short, ordinary retreat from
+                    # contact, especially at a joint4 limit.  A dense straight
+                    # c-space segment is a useful deterministic fallback, but it
+                    # is accepted only when the same CuRobo self/attachment
+                    # collision validator approves the complete segment.
+                    linear = densify_joint_trajectory(
+                        np.vstack((current_active, target_active)),
+                        max_inter_distance=0.01,
+                    )
+                    validator = getattr(
+                        self.planner, "validate_self_collision_trajectory", None
+                    )
+                    if validator is not None:
+                        valid, validation = validator(linear)
+                        diagnostics["linear_fallback_validation"] = validation
+                        diagnostics["linear_fallback_valid"] = bool(valid)
+                        if valid:
+                            trajectory = linear
+                            diagnostics["trajectory_source"] = (
+                                "collision_validated_linear_cspace_fallback"
+                            )
+                    else:
+                        diagnostics["linear_fallback_valid"] = False
+                        diagnostics["linear_fallback_reason"] = (
+                            "collision_validator_unavailable"
+                        )
+            if trajectory is None:
+                diagnostics.update(
+                    outcome="planning_failed",
+                    failure_code="CUROBO_CSPACE_PLANNING_FAILED",
+                    elapsed_s=self._clock() - started,
+                )
+                return False
+
+            diagnostics.setdefault("trajectory_source", "curobo_trajopt")
+
+            # C-space optimization should already satisfy these goals. Freeze
+            # contact-sensitive held joints exactly and reject any collision
+            # introduced by that numerical cleanup.
+            trajectory[:, list(hold_indices)] = current_active[list(hold_indices)]
+            validator = getattr(self.planner, "validate_self_collision_trajectory", None)
+            if validator is not None:
+                valid, validation = validator(trajectory)
+                diagnostics["frozen_trajectory_validation"] = validation
+                if not valid:
+                    diagnostics.update(
+                        outcome="frozen_trajectory_collision",
+                        failure_code="CUROBO_FROZEN_TRAJECTORY_COLLISION_REJECTED",
+                        elapsed_s=self._clock() - started,
+                    )
+                    return False
+            diagnostics["trajectory"] = {
+                "waypoint_count": int(len(trajectory)),
+                "joint_names": list(ACTIVE_MOTION_JOINT_NAMES),
+                "start_joint_positions_rad": trajectory[0].tolist(),
+                "end_joint_positions_rad": trajectory[-1].tolist(),
+            }
+            executed = self.executor.execute(trajectory, ACTIVE_MOTION_JOINT_NAMES)
+            diagnostics["execution_diagnostics"] = copy.deepcopy(
+                getattr(
+                    self.runtime,
+                    "last_active_joint_trajectory_diagnostics",
+                    None,
+                )
+            )
+            final_full = np.asarray(self.runtime.get_joint_positions(), dtype=np.float64)
+            final_active = self._active_joint_state(final_full).position.detach().cpu().numpy()[0]
+            terminal_error = float(np.max(np.abs(final_active - target_active)))
+            reached = bool(executed and terminal_error <= 0.02)
+            diagnostics.update(
+                outcome="success" if reached else "terminal_joint_goal_not_reached",
+                failure_code=None if reached else "TERMINAL_JOINT_GOAL_NOT_REACHED",
+                terminal_max_joint_error_rad=terminal_error,
+                final_joint_positions_rad=final_active.tolist(),
+                elapsed_s=self._clock() - started,
+            )
+            return reached
 
 
 __all__ = [
     "ACTIVE_ARM_JOINT_NAMES",
+    "ACTIVE_MOTION_JOINT_NAMES",
     "ATTACHMENT_LINKS",
     "Lift2ArmMotionPlanner",
     "TOOL_FRAMES",

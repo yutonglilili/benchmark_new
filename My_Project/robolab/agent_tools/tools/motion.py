@@ -21,9 +21,16 @@ def solve_ik(
     position: np.ndarray,
     quaternion_wxyz: np.ndarray,
     arm: int = 0,
-    offset_translation: np.ndarray = np.array([0.02, 0.0, -0.05]),
+    offset_translation: np.ndarray | tuple[float, float, float] = (0.0, 0.0, 0.0),
+    include_lift: bool = True,
 ) -> np.ndarray:
-    return ctx.motion.solve_ik(position, quaternion_wxyz, arm, offset_translation)
+    return ctx.motion.solve_ik(
+        position,
+        quaternion_wxyz,
+        arm,
+        offset_translation,
+        include_lift,
+    )
 
 
 def move_to_joint_positions(
@@ -32,6 +39,12 @@ def move_to_joint_positions(
     max_steps: int = 20,
     settle_steps: int = 10,
 ) -> bool:
+    """Execute joint4 and arm entries from a complete 20D IK target.
+
+    Base and gripper entries are state placeholders and remain under their
+    dedicated navigation and gripper tools.  A held object's closing force is
+    therefore preserved across direct IK execution.
+    """
     return bool(
         ctx.motion.move_to_joint_positions(
             target_joint_positions, max_steps=max_steps, settle_steps=settle_steps
@@ -51,11 +64,14 @@ def goto_home_joint_position(
 
 
 def move_hand(
-    ctx: ToolContext, target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0
+    ctx: ToolContext,
+    target_pose: tuple[np.ndarray, np.ndarray],
+    arm: int = 0,
+    allow_lift: bool = True,
 ) -> bool:
     """Plan and execute one world-frame XYZ/XYZW TCP target."""
 
-    success = bool(ctx.motion.move_hand(target_pose, arm))
+    success = bool(ctx.motion.move_hand(target_pose, arm, allow_lift))
     ctx.runtime.settle_robot()
     return success
 
@@ -68,7 +84,13 @@ DEFINITIONS = (
     definition(
         "lift2.solve_ik@1",
         solve_ik,
-        summary="Solve one arm IK and return a complete 20D target.",
+        summary=(
+            "Solve one arm IK with current-state warm start and deterministic "
+            "multi-start recovery, then return a complete 20D target. This is "
+            "a read-only IK query: it does not plan a trajectory or move the robot. "
+            "include_lift=True jointly solves the selected arm and joint4 while "
+            "keeping the mobile base fixed."
+        ),
         side_effect="read",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
         required_capabilities=("lift2_ik",),
@@ -96,7 +118,11 @@ DEFINITIONS = (
     definition(
         "lift2.move_hand@1",
         move_hand,
-        summary="Collision-aware motion to a world XYZ/XYZW TCP target.",
+        summary=(
+            "Collision-aware motion to a world XYZ/XYZW TCP target. By default "
+            "CuRobo may coordinate joint4 with the selected arm while the base "
+            "and other arm remain fixed; set allow_lift=False to lock joint4."
+        ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
         required_capabilities=("curobo_arm_planner", "trajectory_execution"),

@@ -8,6 +8,7 @@ from hashlib import sha256
 import inspect
 import json
 import logging
+from pathlib import Path
 import time
 from types import MappingProxyType
 from typing import Any
@@ -28,6 +29,11 @@ logger = logging.getLogger("robolab.tools")
 
 
 def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
+    # This is a Boolean observation, not an action acknowledgement. ``False``
+    # means the gripper is empty (which is the expected post-release state),
+    # so preserve it in the trace without classifying the Tool call as failed.
+    if tool_id.endswith("check_object_in_hand@1"):
+        return None
     if result is False:
         return "returned_false", "TOOL_RETURNED_FALSE"
     if (
@@ -121,7 +127,9 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(capability_events, list) and capability_events:
         last_event = capability_events[-1]
         if isinstance(last_event, Mapping):
-            summary["diagnostic_phase"] = last_event.get("phase")
+            summary["diagnostic_phase"] = (
+                last_event.get("phase_name") or last_event.get("phase")
+            )
             for key in (
                 "status",
                 "target_world",
@@ -129,6 +137,10 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
                 "object_name",
                 "sam3_score",
                 "sam3_threshold",
+                "terminal_position_error_m",
+                "terminal_orientation_error_deg",
+                "joint_goal_reached",
+                "cartesian_pose_reached",
             ):
                 if key in last_event:
                     summary[key] = last_event[key]
@@ -394,7 +406,21 @@ class BoundToolPool:
             logger.warning("Tool returned failure: %s", tool_id)
         return result
 
-    def begin_episode(self) -> None:
+    def begin_episode(
+        self,
+        *,
+        output_dir: str | None = None,
+        diagnostic_level: str | None = None,
+    ) -> None:
+        """Start a clean episode and optionally retarget its trace sink."""
+        if output_dir is not None:
+            level = diagnostic_level or self._context.diagnostic_level
+            self._context.diagnostic_output_dir = Path(output_dir).expanduser().resolve()
+            self._context.diagnostic_level = level
+            self._trace_writer = ToolTraceWriter(
+                self._context.diagnostic_output_dir,
+                level=level,
+            )
         self._context.episode.reset()
 
     def mark_terminated(self) -> None:

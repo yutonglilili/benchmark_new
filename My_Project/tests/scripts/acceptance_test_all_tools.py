@@ -43,6 +43,8 @@ TOOL_ORDER = (
     "lift2.point_prompt_molmo@1",
     "lift2.navigate_to_pose@1",
     "lift2.get_navigation_pose@1",
+    "lift2.measure_surface_clearance@1",
+    "lift2.navigate_relative@1",
     "lift2.get_sam3_mask@1",
     "lift2.get_object_pose@1",
     "lift2.sample_grasp_pose@1",
@@ -92,8 +94,18 @@ REQUIRED_LOGIC = {
     "get_navigation_pose": (
         "ConvexHull",
         "np.median",
-        "_current_lift2_footprint",
+        "_current_lift2_body_footprint",
         "_nearest_point_cloud_docking_pose",
+    ),
+    "measure_surface_clearance": (
+        "_current_lift2_body_footprint",
+        "support_distance",
+        "arms_and_grippers_excluded",
+    ),
+    "navigate_relative": (
+        "world_delta",
+        "Relative navigation translation is limited",
+        "fallback_candidates_used",
     ),
     "get_sam3_mask": ("segment_sam3_text_prompt", "max(results", "sum()"),
     "get_object_pose": ("segment_sam3_text_prompt", "_filtered_object_geometry", "decompose_pose_matrix"),
@@ -109,7 +121,7 @@ REQUIRED_LOGIC = {
     "open_gripper": ("command_gripper", "1.0", "max_steps=100"),
     "close_gripper": ("command_gripper", "0.0", "max_steps=100"),
     "check_object_in_hand": ("check_object_in_hand",),
-    "grasp_object": ("_require_single_grasp_pair", "pregrasp_joints", "grasp_joints", "close_gripper", "lift_arm"),
+    "grasp_object": ("_require_single_grasp_pair", "pregrasp_plan_execute", "grasp_joints", "close_gripper", "_postgrasp_lift"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
     "navigate_to_pose": ("NAVIGATION_CANDIDATE_OFFSET", "offsets =", "runtime.navigate_to_pose"),
     "find_object_base_rotate": ("delta_yaw = 0.9", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
@@ -226,7 +238,11 @@ def source_audit(registry) -> dict[str, Any]:
         wrapper_path = Path(inspect.getsourcefile(definition.implementation) or "")
         wrapper_node, wrapper_text = _method_node(wrapper_path, name)
         wrapper_params = _parameters(wrapper_node, drop_first=True)
-        owner_path = wrapper_path if name == "get_navigation_pose" else CAPABILITY_SOURCE
+        owner_path = (
+            wrapper_path
+            if name in {"get_navigation_pose", "measure_surface_clearance"}
+            else CAPABILITY_SOURCE
+        )
         owner_lookup_name = (
             "_navigate_to_pose_candidates" if name == "navigate_to_pose" else name
         )
@@ -705,6 +721,23 @@ class AcceptanceRunner:
         )
         return {"input_table": table, "input_object": obj, "output_xyyaw": value}
 
+    def test_measure_surface_clearance(self):
+        position, _, _ = self.tools["get_robot_position"]()
+        x, y = float(position[0]), float(position[1])
+        surface = np.array(
+            [
+                [x + 0.50, y - 0.50, 0.8],
+                [x + 1.00, y - 0.50, 0.8],
+                [x + 1.00, y + 0.50, 0.8],
+                [x + 0.50, y + 0.50, 0.8],
+            ]
+        )
+        value = self.tools["measure_surface_clearance"](surface)
+        _assert(value.get("success") is True, f"clearance measurement failed: {value}")
+        _assert(np.isfinite(value["body_clearance_m"]), "clearance is not finite")
+        _assert(value["arms_and_grippers_excluded"] is True, "wrong footprint model")
+        return value
+
     def test_get_sam3_mask(self):
         value = self.tools["get_sam3_mask"](self.settings.object_name)
         self.require_component("sam3")
@@ -729,7 +762,10 @@ class AcceptanceRunner:
         self.require_component("sam3")
         self.require_component("contact_graspnet")
         _assert(isinstance(pregrasps, list) and isinstance(grasps, list), "grasp candidates are not paired lists")
-        _assert(len(pregrasps) == len(grasps) == 2, "model output must contain GraspNet then simple paired candidates")
+        _assert(
+            len(pregrasps) == len(grasps) >= 6,
+            "model output must contain at least one GraspNet and five geometric paired candidates",
+        )
         for pregrasp, grasp in zip(pregrasps, grasps, strict=True):
             _assert(_pose_ok(pregrasp) and _pose_ok(grasp), "invalid grasp pose structure")
             _assert(np.linalg.norm(np.asarray(pregrasp[0]) - np.asarray(grasp[0])) >= 0.05, "pregrasp has no approach clearance")
@@ -1356,6 +1392,15 @@ class AcceptanceRunner:
         locks = self.locked(before, after, allow_base=True)
         return {"target": target, "final_position": after["base_position"], "navigation_calls": self.tracer.count("lift2_runtime", "navigate_to_pose"), "locks": locks}
 
+    def test_navigate_relative(self):
+        before = self.state()
+        result = self.tools["navigate_relative"](0.10, 0.0, 0.0)
+        after = self.state()
+        _assert(result.get("success") is True, f"relative navigation failed: {result}")
+        _assert(result.get("fallback_candidates_used") is False, "relative navigation used fallback")
+        _assert(np.linalg.norm(after["base_position"][:2] - before["base_position"][:2]) >= 0.06, "relative navigation produced no meaningful motion")
+        return {"result": result, "locks": self.locked(before, after, allow_base=True)}
+
     def test_find_object_base_rotate(self):
         before = self.state()
         setup_yaw = before["base_yaw"] + np.pi
@@ -1685,6 +1730,8 @@ def main() -> int:
             "lift2.segment_sam3_point_prompt@1": runner.test_segment_sam3_point_prompt,
             "lift2.point_prompt_molmo@1": runner.test_point_prompt_molmo,
             "lift2.get_navigation_pose@1": runner.test_get_navigation_pose,
+            "lift2.measure_surface_clearance@1": runner.test_measure_surface_clearance,
+            "lift2.navigate_relative@1": runner.test_navigate_relative,
             "lift2.get_sam3_mask@1": runner.test_get_sam3_mask,
             "lift2.get_object_pose@1": runner.test_get_object_pose,
             "lift2.sample_grasp_pose@1": runner.test_sample_grasp_pose,

@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,31 @@ for p in (PROJECT_ROOT, ASPIRE_ROOT):
         sys.path.insert(0, str(p))
 
 from robolab.benchmark.aspire_protocol import ASPIRE_PROTOCOL_CHOICES
+
+
+_APP_LAUNCHER_FIELDS = (
+    "headless", "livestream", "enable_cameras", "xr", "device", "cpu",
+    "verbose", "info", "experience", "rendering_mode", "kit_args",
+    "anim_recording_enabled", "anim_recording_start_time",
+    "anim_recording_stop_time",
+)
+
+
+def _app_launcher_namespace(args: argparse.Namespace) -> argparse.Namespace:
+    """Copy only public parser fields understood by Isaac Lab's launcher.
+
+    ``device_explicit`` is an AppLauncher-internal dictionary key, not an
+    argparse option in Isaac Lab 2.2 / Isaac Sim 5.0.  Requiring it on the
+    evaluator namespace makes every native frozen replay fail before Kit is
+    started.
+    """
+    return argparse.Namespace(
+        **{
+            key: getattr(args, key)
+            for key in _APP_LAUNCHER_FIELDS
+            if hasattr(args, key)
+        }
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -433,43 +459,72 @@ def main(argv: list[str] | None = None) -> None:
                 f"({args.total_trials} != {len(args.instance_ids)})"
             )
 
-    from robolab.agent_tools import (
-        create_default_registry,
-        read_literal_agent_tools,
-        resolve_tool_selection,
-    )
-    from .tool_profile import ASPIRE_LIFT2_PROFILE
-
-    tool_ids = resolve_tool_selection(
-        read_literal_agent_tools(args.task_file),
-        ASPIRE_LIFT2_PROFILE,
-        create_default_registry(),
-    )
-
-    base_output_dir, run_output_dir = _resolve_output_dirs(args)
-    run_output_dir.mkdir(parents=True, exist_ok=True)
-    from policies.agent_tool_preflight import write_agent_preflight_report
-
-    preflight_report = (
-        run_output_dir / "preflight_report.json"
-        if args.preflight_report is None
-        else args.preflight_report.expanduser().resolve()
-    )
-    write_agent_preflight_report(
-        preflight_report,
-        task_file=args.task_file,
-        service_config=args.service_config,
-        model=args.model,
-        evaluation_mode=args.evaluation_mode,
-        instance_ids=args.instance_ids,
-    )
-    print(f"[ASPIRE] Tool API preflight: {preflight_report}", flush=True)
-
-    # Isaac must be launched before constructing the RoboLab low-level env.
+    # Launch Kit before importing the project tool registry.  Several tool
+    # modules transitively import CUDA/Omniverse packages; loading those first
+    # can leave Kit's CUDA device discovery in an invalid state and make
+    # SimulationApp segfault during startup.
     args.enable_cameras = True
     from isaaclab.app import AppLauncher
-    app_launcher = AppLauncher(args)
+
+    # Do not pass the evaluator's complete argparse namespace into Kit.  Isaac
+    # Sim 5.0 interprets some unrelated project fields as launcher settings
+    # and may segfault in SimulationApp._start_app.  Keep the evaluator args
+    # intact for the runtime and provide AppLauncher only its own contract.
+    launcher_args = _app_launcher_namespace(args)
+    # Kit also reparses the process argv internally.  In particular, its own
+    # ``--config-path`` flag collides with this evaluator's ASPIRE YAML flag;
+    # handing Kit that YAML made the native startup code segfault.  AppLauncher
+    # already has all intended settings in ``launcher_args``, so hide project
+    # CLI arguments only for SimulationApp construction.
+    process_argv = sys.argv[:]
+    sys.argv[:] = [sys.argv[0]]
+    try:
+        app_launcher = AppLauncher(launcher_args)
+    finally:
+        sys.argv[:] = process_argv
     simulation_app = app_launcher.app
+
+    try:
+        from robolab.agent_tools import (
+            create_default_registry,
+            read_literal_agent_tools,
+            resolve_tool_selection,
+        )
+        from .tool_profile import ASPIRE_LIFT2_PROFILE
+
+        tool_ids = resolve_tool_selection(
+            read_literal_agent_tools(args.task_file),
+            ASPIRE_LIFT2_PROFILE,
+            create_default_registry(),
+        )
+
+        base_output_dir, run_output_dir = _resolve_output_dirs(args)
+        run_output_dir.mkdir(parents=True, exist_ok=True)
+        from policies.agent_tool_preflight import write_agent_preflight_report
+
+        preflight_report = (
+            run_output_dir / "preflight_report.json"
+            if args.preflight_report is None
+            else args.preflight_report.expanduser().resolve()
+        )
+        write_agent_preflight_report(
+            preflight_report,
+            task_file=args.task_file,
+            service_config=args.service_config,
+            model=args.model,
+            evaluation_mode=args.evaluation_mode,
+            instance_ids=args.instance_ids,
+        )
+        print(f"[ASPIRE] Tool API preflight: {preflight_report}", flush=True)
+    except BaseException:
+        # ``SimulationApp.close()`` may terminate Kit before Python gets a
+        # chance to render the active exception.  Emit it first so startup
+        # failures cannot masquerade as a clean, artifact-free exit.
+        traceback.print_exc(file=sys.stderr)
+        try:
+            simulation_app.close()
+        finally:
+            raise
 
     print(f"[ASPIRE] Base output directory: {base_output_dir}", flush=True)
     print(f"[ASPIRE] Final output directory: {run_output_dir}", flush=True)

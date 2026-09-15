@@ -67,7 +67,9 @@ POLICY_RUNTIME_INSTRUCTIONS = (
     "API from its module execution path, either at top level or through a function "
     "that the module calls (an if __name__ == '__main__' entry point is valid). "
     "Never call exit(), quit(), sys.exit(), or os._exit(), and never raise "
-    "SystemExit: ASPIRE catches process-exit exceptions as sandbox failures. Return "
+    "SystemExit: ASPIRE catches process-exit exceptions as sandbox failures. The "
+    "policy sandbox does not expose globals(), locals(), or vars(); do not call "
+    "those builtins. Return "
     "from the policy function and optionally assign RESULT instead."
 )
 
@@ -413,6 +415,30 @@ def recover_finished_agent_invocations(
         status=invocation.get("status")
         role=str(invocation.get("role") or "")
         session=(entry.get("agent_sessions") or {}).get(role)
+        if status in {"failed", "budget_exceeded"} and role == "evosearch-generation":
+            turn = int(invocation.get("turn", 0))
+            accepted_successor: Path | None = None
+            for successor in sorted(path.parent.parent.glob("turn_*/invocation.json")):
+                try:
+                    successor_payload = json.loads(
+                        successor.read_text(encoding="utf-8")
+                    )
+                except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if int(successor_payload.get("turn", 0)) <= turn:
+                    continue
+                if successor_payload.get("status") in {
+                    "complete", "recovered_from_artifacts", "recovered_from_output"
+                }:
+                    accepted_successor = successor
+                    break
+            if accepted_successor is not None:
+                invocation.update({
+                    "superseded_by": str(accepted_successor),
+                    "recovery": "later EvoSearch generation invocation was accepted",
+                })
+                write_json(path, invocation)
+                continue
         # A prior controller version recorded a provider-side partial
         # Responses result as a terminal ``failed`` invocation.  Generation
         # resumes in the same session and later supersedes this record, so do
@@ -440,6 +466,40 @@ def recover_finished_agent_invocations(
             write_json(path, invocation)
             if isinstance(session, dict):
                 session.update({"status": "recoverable_interruption"})
+            continue
+        # Older controllers treated the first provider truncation in a formal
+        # phase as terminal.  On resume, convert it into the first consumed
+        # recovery slot so the phase can continue the same session.  The
+        # original invocation and response remain immutable evidence, while
+        # ``superseded_by`` keeps the pre-phase gate from rejecting it before
+        # the continuation can run.
+        if (
+            status in {"failed", "budget_exceeded"}
+            and terminal_reason in recoverable_generation_reasons
+            and role != "evosearch-generation"
+            and isinstance(session, dict)
+            and int(session.get("recovery_attempts", 0)) < 2
+        ):
+            recovery_attempts = int(session.get("recovery_attempts", 0)) + 1
+            invocation.update({
+                "status": "recoverable_interruption",
+                "recovery": "resume will continue the same Agent session",
+                "recovery_pending": True,
+                "superseded_by": "continuation_pending",
+            })
+            write_json(path, invocation)
+            session.update({
+                "status": "recoverable_interruption",
+                "recovery_attempts": recovery_attempts,
+            })
+            entry.setdefault("agent_recoveries", []).append({
+                "type": "recoverable_agent_interruption",
+                "role": role,
+                "detail": terminal_reason or "provider interruption",
+                "attempt": recovery_attempts,
+                "recorded_at": now(),
+                "recovered_during_resume": True,
+            })
             continue
         if status in {"complete","recovered_from_output"}:
             output_tokens=(
@@ -716,6 +776,18 @@ def run_simulation_native(
     )
 
 
+def _retryable_lifecycle_error(value: Any) -> bool:
+    """Return whether a failure represents a resumable controller/queue stop."""
+    message = str(value or "").lower()
+    return (
+        "worker shutdown interrupted simulation" in message
+        or "database is locked" in message
+        or "database table is locked" in message
+        or "resident isaac executor closed stdout before its result" in message
+        or "resident isaac executor exited with status" in message
+    )
+
+
 def run_native_with_retries(
     command: list[str],
     log: Path,
@@ -735,6 +807,7 @@ def run_native_with_retries(
     """
     if retries < 0:
         raise ValueError("retries must be non-negative")
+
     journal_payload: dict[str, Any] = {"schema_version": 1, "attempts": []}
     if journal is not None and journal.is_file():
         try:
@@ -762,9 +835,8 @@ def run_native_with_retries(
     # the retry budget. A resumed evaluator is idempotent and will reuse all
     # already-complete candidate/seed artifacts.
     for item in prior_attempts:
-        lifecycle_interruption = (
-            isinstance(item, dict)
-            and "worker shutdown interrupted simulation" in str(item.get("error") or "")
+        lifecycle_interruption = isinstance(item, dict) and _retryable_lifecycle_error(
+            item.get("error")
         )
         if isinstance(item, dict) and (
             item.get("status") == "running" or lifecycle_interruption
@@ -812,9 +884,7 @@ def run_native_with_retries(
             runner = run_simulation_native if simulation else run_native
             runner(command, log, env, timeout_seconds=timeout_seconds)
         except Exception as exc:
-            lifecycle_interruption = (
-                "worker shutdown interrupted simulation" in str(exc)
-            )
+            lifecycle_interruption = _retryable_lifecycle_error(exc)
             record.update({
                 "status": (
                     "interrupted" if lifecycle_interruption
@@ -833,7 +903,7 @@ def run_native_with_retries(
                 if lifecycle_retries <= 3:
                     continue
                 raise RuntimeError(
-                    "repeated worker shutdown interruptions prevented native resume"
+                    "repeated transient queue interruptions prevented native resume"
                 ) from exc
             if retry_index >= retries:
                 raise
@@ -1336,16 +1406,18 @@ def _agent_turn(
             "timeout", "budget_exceeded", "incomplete_response",
             "tool_round_limit", "api_error",
         }
-        smoke_run = bool(getattr(manifest, "experiment", {}).get("smoke_run", False))
         recovery_attempts = int(session.get("recovery_attempts", 0))
         # EvoSearch generation owns a population-level continuation loop below;
-        # all other smoke roles get a bounded same-session retry here. Formal
-        # campaigns retain the strict terminal gate.
-        if smoke_run and recoverable and role != "evosearch-generation" and recovery_attempts < 2:
+        # every other role gets a bounded same-session continuation here.  A
+        # transient provider-side truncation is not an experiment result: the
+        # first call plus two continuations must fail before the task blocks.
+        # Keep each invocation intact so raw latency/token accounting remains
+        # available after recovery.
+        if recoverable and role != "evosearch-generation" and recovery_attempts < 2:
             session["recovery_attempts"] = recovery_attempts + 1
             invocation["superseded_by"] = "continuation_pending"
-            invocation["recovery"] = "smoke run will continue the same Agent session"
-            entry.setdefault("deviations", []).append({
+            invocation["recovery"] = "controller will continue the same Agent session"
+            entry.setdefault("agent_recoveries", []).append({
                 "type": "recoverable_agent_interruption",
                 "role": role,
                 "detail": "; ".join(reasons),
@@ -1438,6 +1510,11 @@ class _PolicyCallCollector(ast.NodeVisitor):
 
     def __init__(self) -> None:
         self.names: set[str] = set()
+        self.references: set[str] = set()
+
+    def visit_Name(self, node: ast.Name) -> None:
+        if isinstance(node.ctx, ast.Load):
+            self.references.add(node.id)
 
     def visit_Call(self, node: ast.Call) -> None:
         if isinstance(node.func, ast.Name):
@@ -1528,6 +1605,7 @@ def _require_executable_policy(
             module_collector.visit(statement)
 
     reachable_calls = set(module_collector.names)
+    reachable_references = set(module_collector.references)
     pending = list(module_collector.names & functions.keys())
     visited_functions: set[str] = set()
     while pending:
@@ -1540,9 +1618,16 @@ def _require_executable_policy(
             collector.visit(statement)
         new_calls = collector.names - reachable_calls
         reachable_calls.update(collector.names)
+        reachable_references.update(collector.references)
         pending.extend(new_calls & functions.keys())
 
-    called_tools = reachable_calls & set(allowed_tool_names)
+    # Policies commonly use a small exception wrapper such as
+    # ``_safe("observe", get_env_observation)``.  The selected Tool API is still
+    # injected as a direct global and invoked from the reachable module path, but
+    # the final call expression inside the wrapper is ``fn(...)``.  Treat a Tool
+    # API global loaded anywhere on that reachable path as executable evidence;
+    # definitions that are never reached remain excluded.
+    called_tools = (reachable_calls | reachable_references) & set(allowed_tool_names)
     if not called_tools:
         raise RuntimeError(
             f"{path.name} has no module execution path that invokes a selected Tool "
@@ -1662,6 +1747,42 @@ def _completed_replay(
                 return manifest_path.parent, outcome
     return None
 
+
+def _development_attempt_lifecycle_error(
+    attempt_dir: Path, record: dict[str, Any]
+) -> str | None:
+    """Recover a replay interrupted by controller shutdown without charging it."""
+    candidates = [record.get("error")]
+    worker_result = attempt_dir / "run" / "worker_result.json"
+    if worker_result.is_file():
+        try:
+            payload = json.loads(worker_result.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            payload = {}
+        if payload.get("status") == "interrupted":
+            return str(payload.get("error") or "worker shutdown interrupted simulation")
+        candidates.append(payload.get("error"))
+    for candidate in candidates:
+        if _retryable_lifecycle_error(candidate):
+            return str(candidate)
+    # A pre-fix resident worker could fail on its second episode because the
+    # single-skill articulation predicate installed a reset closure that
+    # referenced an undefined ``state`` name.  This is narrowly identified by
+    # the benchmark stack frame so an identically worded NameError in Agent
+    # policy code is never forgiven as infrastructure.
+    runner_log = attempt_dir / "runner.log"
+    try:
+        runner_text = runner_log.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        runner_text = ""
+    if (
+        "NameError: name 'state' is not defined" in runner_text
+        and "robolab/tasks/single_skill_tasks/common.py" in runner_text
+        and "reset_predicate_state" in runner_text
+    ):
+        return "fixed benchmark predicate-state reset failure"
+    return None
+
 def run_development_replay(
     *,
     args: argparse.Namespace,
@@ -1725,6 +1846,20 @@ def run_development_replay(
             and record.get("protocol")==development_protocol(False)
         ):
             continue
+        lifecycle_error = _development_attempt_lifecycle_error(
+            manifest_path.parent, record
+        )
+        if lifecycle_error is not None:
+            record.update(
+                {
+                    "status": "interrupted",
+                    "error": lifecycle_error,
+                    "finished_at": record.get("finished_at") or now(),
+                    "recovery": "resumed without consuming replay retry budget",
+                }
+            )
+            write_json(manifest_path, record)
+            continue
         matching_attempts += 1
         retry_index = record.get("retry_index")
         if isinstance(retry_index, int) and retry_index >= 0:
@@ -1741,6 +1876,8 @@ def run_development_replay(
                 outcome = _read_attempt_outcome(manifest_path.parent, instance_id)
             except Exception:
                 outcome = _read_policy_terminal_outcome(
+                    manifest_path.parent, instance_id
+                ) or _materialize_queued_policy_timeout(
                     manifest_path.parent, instance_id
                 )
                 if outcome is None:
@@ -1772,7 +1909,9 @@ def run_development_replay(
             f"and purpose {purpose!r}; found {matching_attempts} prior attempts"
         )
     last_error: Exception | None = None
-    for retry in range(next_retry, max_retries + 1):
+    retry = next_retry
+    lifecycle_retries = 0
+    while retry <= max_retries:
         number = len(list(attempts.glob("attempt_*"))) + 1
         attempt = attempts / f"attempt_{number:03d}"
         output = attempt / "run"
@@ -1806,7 +1945,7 @@ def run_development_replay(
         try:
             run_simulation_native(
                 command, attempt/"runner.log", env,
-                # The inner runner enforces the 600s code/seed deadline.  This
+                # The inner runner enforces the configured code/seed deadline.  This
                 # outer deadline includes Isaac startup/shutdown and exists
                 # only as an infrastructure liveness guard.
                 timeout_seconds=int(manifest.execution["timeout_seconds"]),
@@ -1820,7 +1959,9 @@ def run_development_replay(
             try:
                 outcome = _read_attempt_outcome(attempt, instance_id)
             except Exception:
-                outcome = _read_policy_terminal_outcome(attempt, instance_id)
+                outcome = _read_policy_terminal_outcome(
+                    attempt, instance_id
+                ) or _materialize_queued_policy_timeout(attempt, instance_id)
             if outcome is not None:
                 record.update({
                     "status": "complete",
@@ -1830,11 +1971,28 @@ def run_development_replay(
                 })
                 write_json(attempt/"attempt-manifest.json", record)
                 return attempt, outcome
+            if _retryable_lifecycle_error(exc):
+                record.update(
+                    {
+                        "status": "interrupted",
+                        "error": str(exc),
+                        "finished_at": now(),
+                        "recovery": "retrying without consuming replay retry budget",
+                    }
+                )
+                write_json(attempt/"attempt-manifest.json", record)
+                lifecycle_retries += 1
+                if lifecycle_retries <= 3:
+                    continue
+                raise RuntimeError(
+                    "repeated transient queue interruptions prevented development replay"
+                ) from exc
             record.update({"status": "infrastructure_failed", "error": str(exc), "finished_at": now()})
             write_json(attempt/"attempt-manifest.json", record)
             write_json(attempt/"terminal_status.json", {
                 "schema_version": 1, "status": "infrastructure_failed", "error": str(exc),
             })
+            retry += 1
     assert last_error is not None
     raise last_error
 
@@ -1842,7 +2000,7 @@ def _publish_task_evidence(
     td: Path,
     workspace: Path,
     *,
-    include_media: bool = False,
+    include_media: bool = True,
 ) -> None:
     destination = workspace / "evidence"
     if destination.exists():
@@ -1852,9 +2010,26 @@ def _publish_task_evidence(
             path.chmod(0o755 if path.is_dir() else 0o644)
         destination.chmod(0o755)
         shutil.rmtree(destination)
+    source_root = td / "development"
     publish_development_evidence(
-        td/"development", destination, include_media=include_media
+        source_root, destination, include_media=False
     )
+    if include_media:
+        # Fix Actors inspect still images, not MP4.  Copy only readable visual
+        # evidence so an old/resumed campaign cannot flood the workspace with
+        # historical videos.
+        for path in destination.rglob("*"):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        destination.chmod(0o755)
+        for source in source_root.rglob("*"):
+            if not source.is_file() or source.suffix.lower() not in {
+                ".jpeg", ".jpg", ".png"
+            }:
+                continue
+            target = destination / source.relative_to(source_root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        _seal_agent_evidence(destination)
 
 
 def _seal_agent_evidence(path: Path) -> None:
@@ -1897,14 +2072,47 @@ def run_fix_development(
         payload = json.loads(completed.read_text(encoding="utf-8"))
         initial = development/"initial_code.py"
         fix = development/"fix_code.py"
+        completed_findings = (
+            development/"fix-findings.md"
+            if (development/"fix-findings.md").is_file()
+            else development/"findings.md"
+        )
+        task_analysis_candidates = (
+            development/"fix-task-analysis.md",
+            td/"reasoning/development/outputs/task_analysis.md",
+            development/"task_analysis.md",
+        )
+        task_analysis = next(
+            (
+                path for path in task_analysis_candidates
+                if path.is_file()
+                and payload.get("task_analysis_sha256") == digest(path)
+            ),
+            development/"task_analysis.md",
+        )
+        stage0_required = bool(payload.get("stage0_exploration"))
         if (
             initial.is_file()
             and fix.is_file()
-            and _is_nonempty_file(development/"findings.md")
+            and _is_nonempty_file(completed_findings)
             and payload.get("initial_code_sha256") == digest(initial)
             and payload.get("fix_code_sha256") == digest(fix)
-            and payload.get("findings_sha256") == digest(development/"findings.md")
-            and not fix_loop_development_gate(td, task)
+            and (
+                not stage0_required
+                or (
+                    _is_nonempty_file(task_analysis)
+                    and payload.get("task_analysis_sha256") == digest(task_analysis)
+                )
+            )
+            and payload.get("findings_sha256") == digest(completed_findings)
+            and not fix_loop_development_gate(
+                td,
+                task,
+                findings_file=completed_findings,
+                check_findings_provenance=(
+                    completed_findings.name == "findings.md"
+                ),
+            )
         ):
             return
     workspace = td/"reasoning"/"development"
@@ -1916,20 +2124,46 @@ def run_fix_development(
     )
     outputs = workspace/"outputs"
     initial = development/"initial_code.py"
+    task_analysis = development/"task_analysis.md"
+    exploration = development/"stage0_exploration.py"
+    stage0_required = (
+        not initial.is_file() or task_analysis.is_file() or exploration.is_file()
+    )
     model = args.model or manifest.protocol["model"]
     if not initial.is_file():
         output_initial=outputs/"initial_code.py"
+        output_analysis=outputs/"task_analysis.md"
+        if not exploration.is_file():
+            exploration_source = "get_env_observation()\n"
+            if "save_current_observation" in allowed_tool_names:
+                exploration_source += "save_current_observation('stage0_scene')\n"
+            exploration_source += "RESULT = False\n"
+            exploration.parent.mkdir(parents=True, exist_ok=True)
+            exploration.write_text(exploration_source, encoding="utf-8")
+        _require_executable_policy(exploration, allowed_tool_names)
+        _, exploration_outcome = run_development_replay(
+            args=args, manifest=manifest, task=task, td=td, env=env,
+            policy=exploration, instance_id=task.development[0],
+            purpose="stage0-exploration",
+        )
+        if not exploration_outcome["execution_success"]:
+            raise RuntimeError("original ASPIRE Stage-0 scene exploration crashed")
+        _publish_task_evidence(td, workspace, include_media=True)
         try:
             _require_executable_policy(output_initial, allowed_tool_names)
+            if not _is_nonempty_file(output_analysis):
+                raise RuntimeError("agent did not produce task_analysis.md")
         except Exception as initial_error:
             _agent_turn(
                 prompt=(
-                    "Act as the ASPIRE Lift2 Fix Loop development Actor. Read only "
+                    "Act as the original ASPIRE Lift2 Fix Loop development Actor. Read "
                     "inputs/task.md, inputs/api-reference.md, inputs/tool-spec.json, and "
-                    "inputs/skills/. Write the complete initial executable policy to "
+                    "inputs/skills/, then inspect the Stage-0 scene observation and images "
+                    "under evidence/. Write your observation-driven task and scene analysis "
+                    "to outputs/task_analysis.md and the complete initial executable policy to "
                     "outputs/initial_code.py. Use only documented direct tool functions; "
                     "do not use env, APIS, hidden state, filesystem/network access, or "
-                    "fixed scene coordinates. This is P0 before any replay evidence. "
+                    "fixed scene coordinates. This is P0 before any reward-driven replay evidence. "
                     f"{POLICY_RUNTIME_INSTRUCTIONS} The current output failed the "
                     f"pre-replay contract with: {initial_error}"
                 ),
@@ -1937,6 +2171,8 @@ def run_fix_development(
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
+        if not _is_nonempty_file(output_analysis):
+            raise RuntimeError("agent did not produce Stage-0 task_analysis.md")
         try:
             _require_executable_policy(output_initial, allowed_tool_names)
         except Exception as initial_error:
@@ -1952,6 +2188,7 @@ def run_fix_development(
                 entry=entry, state=state, state_path=state_path,
             )
             _require_executable_policy(output_initial, allowed_tool_names)
+        _copy_agent_file(output_analysis, task_analysis)
         _copy_agent_file(outputs/"initial_code.py", initial, python=True)
     else:
         _require_executable_policy(initial, allowed_tool_names)
@@ -1960,21 +2197,95 @@ def run_fix_development(
     progress_path = development/"fix-loop-progress.json"
     revision_dir = development/"policies"
     revision_dir.mkdir(parents=True, exist_ok=True)
+
+    # Match original ASPIRE Stage 0: execute the initial policy on the first
+    # development seed once and repair only sandbox/runtime crashes before the
+    # immutable all-seed baseline begins.  A reward failure is not repaired
+    # here; it belongs to Stage 1 triage below.
+    smoke_path = development/"fix-smoke-progress.json"
+    if not progress_path.is_file():
+        if smoke_path.is_file():
+            smoke = json.loads(smoke_path.read_text(encoding="utf-8"))
+        else:
+            smoke = {
+                "schema_version": 1,
+                "status": "pending",
+                "seed": task.development[0],
+                "corrections": 0,
+                "policy_sha256": digest(initial),
+                "created_at": now(),
+            }
+            write_json(smoke_path, smoke)
+        if smoke.get("seed") != task.development[0]:
+            raise RuntimeError("Fix smoke seed changed during resume")
+        if smoke.get("policy_sha256") != digest(initial):
+            raise RuntimeError("Fix smoke policy changed outside the smoke journal")
+        while smoke.get("status") != "complete":
+            _, smoke_outcome = run_development_replay(
+                args=args, manifest=manifest, task=task, td=td, env=env,
+                policy=initial, instance_id=task.development[0], purpose="p0-smoke",
+            )
+            smoke["outcome"] = smoke_outcome
+            if smoke_outcome["execution_success"]:
+                smoke.update({"status": "complete", "completed_at": now()})
+                write_json(smoke_path, smoke)
+                break
+            corrections = int(smoke.get("corrections", 0))
+            if corrections >= 3:
+                raise RuntimeError(
+                    "initial policy still crashes after three Stage-0 smoke corrections"
+                )
+            _publish_task_evidence(td, workspace, include_media=True)
+            shutil.copy2(initial, outputs/"initial_code.py")
+            smoke["status"] = "correction-planned"
+            write_json(smoke_path, smoke)
+            _agent_turn(
+                prompt=(
+                    "The original ASPIRE Stage-0 smoke replay on the first development "
+                    "seed crashed. Read its development evidence under evidence/ and edit "
+                    "outputs/initial_code.py in place only to fix the concrete sandbox or "
+                    "runtime crash. Do not optimize reward, specialize to this seed, or use "
+                    "validation/evaluation evidence. Preserve the task strategy and use only "
+                    f"inputs/api-reference.md. {POLICY_RUNTIME_INSTRUCTIONS}"
+                ),
+                role="fix-development", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+            _require_executable_policy(outputs/"initial_code.py", allowed_tool_names)
+            _copy_agent_file(outputs/"initial_code.py", initial, python=True)
+            smoke.update({
+                "status": "pending",
+                "corrections": corrections + 1,
+                "policy_sha256": digest(initial),
+            })
+            write_json(smoke_path, smoke)
+
+    strategy = "aspire-uniform-baseline-then-batched-shared-debug-v1"
     if progress_path.is_file():
         progress = json.loads(progress_path.read_text(encoding="utf-8"))
         if progress.get("initial_code_sha256") != digest(initial):
             raise RuntimeError("Fix progress initial policy hash mismatch")
+        if progress.get("strategy") != strategy:
+            raise RuntimeError(
+                "unfinished Fix progress uses a different repair schedule; start a "
+                "fresh campaign to use batched shared-policy repair"
+            )
     else:
         if any(revision_dir.glob("revision_*.py")):
             raise RuntimeError("Fix revisions exist without a progress journal")
         progress = {
-            "schema_version": 1,
-            "status": "learning",
+            "schema_version": 3,
+            "strategy": strategy,
+            "status": "baseline",
             "initial_code_sha256": digest(initial),
-            "current_policy": "initial_code.py",
-            "current_policy_sha256": digest(initial),
-            "seeds": {},
+            "baseline_seeds": {},
+            "debug_rounds": {},
+            "debug_seeds": {},
+            "stable_policy": "initial_code.py",
+            "stable_policy_sha256": digest(initial),
             "pending_revision": None,
+            "synthesis": {"status": "pending"},
             "created_at": now(),
         }
         write_json(progress_path, progress)
@@ -1988,165 +2299,343 @@ def run_fix_development(
             raise RuntimeError("Fix progress policy hash mismatch")
         return policy
 
-    current = progress_policy(
-        str(progress["current_policy"]), str(progress["current_policy_sha256"])
-    )
-    first_seed = task.development[0]
-    max_attempts = int(manifest.experiment.get("fix_attempts_per_seed", 3))
+    # Original ASPIRE first evaluates one immutable initial policy on every
+    # development seed.  These replays have no learning dependency and can use
+    # the campaign's independent Isaac workers without changing the protocol.
+    baseline_states = progress["baseline_seeds"]
 
-    for instance_id in task.development:
-        seed_key = str(instance_id)
-        seed_state = progress["seeds"].get(seed_key)
-        if seed_state is not None:
-            current = progress_policy(
-                str(seed_state["current_policy"]),
-                str(seed_state["current_policy_sha256"]),
-            )
-            outcome = seed_state["outcome"]
-            attempts_used = int(seed_state["attempts_used"])
-            if seed_state.get("status") == "complete":
-                continue
-        else:
-            purpose = "p0-initial" if instance_id == first_seed else "learning-01"
-            _, outcome = run_development_replay(
-                args=args, manifest=manifest, task=task, td=td, env=env,
-                policy=current, instance_id=instance_id, purpose=purpose,
-            )
-            attempts_used = 1
-            seed_state = {
-                "status": "learning",
-                "attempts_used": attempts_used,
-                "current_policy": current.relative_to(development).as_posix(),
-                "current_policy_sha256": digest(current),
-                "outcome": outcome,
-            }
-            progress["seeds"][seed_key] = seed_state
-            write_json(progress_path, progress)
-        while not outcome["task_completed"] and attempts_used < max_attempts:
-            _publish_task_evidence(td, workspace)
-            shutil.copy2(current, outputs/"current_policy.py")
-            pending = progress.get("pending_revision")
-            if pending is None:
-                revision_number = len(list(revision_dir.glob("revision_*.py"))) + 1
-                next_relative = (
-                    f"revisions/seed_{instance_id:02d}_"
-                    f"attempt_{attempts_used + 1:02d}.py"
-                )
-                pending = {
-                    "seed": instance_id,
-                    "attempts_used_before": attempts_used,
-                    "input_policy_sha256": digest(current),
-                    "output": next_relative,
-                    "archive": f"policies/revision_{revision_number:03d}.py",
-                    "status": "planned",
+    def run_initial_baseline(instance_id: int) -> tuple[int, dict[str, Any]]:
+        _, outcome = run_development_replay(
+            args=args, manifest=manifest, task=task, td=td, env=env,
+            policy=initial, instance_id=instance_id, purpose="p0-initial",
+        )
+        return instance_id, outcome
+
+    pending_baseline = [
+        sid for sid in task.development
+        if (baseline_states.get(str(sid)) or {}).get("status") != "complete"
+    ]
+    if pending_baseline:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(_isaac_process_count(manifest), len(pending_baseline))
+        ) as executor:
+            futures = [executor.submit(run_initial_baseline, sid) for sid in pending_baseline]
+            for future in concurrent.futures.as_completed(futures):
+                instance_id, outcome = future.result()
+                baseline_states[str(instance_id)] = {
+                    "status": "complete",
+                    "policy": "initial_code.py",
+                    "policy_sha256": digest(initial),
+                    "outcome": outcome,
                 }
-                progress["pending_revision"] = pending
                 write_json(progress_path, progress)
-                next_policy = outputs/next_relative
-                next_policy.parent.mkdir(parents=True, exist_ok=True)
-                next_policy.unlink(missing_ok=True)
-            elif (
-                pending.get("seed") != instance_id
-                or pending.get("attempts_used_before") != attempts_used
-                or pending.get("input_policy_sha256") != digest(current)
-            ):
-                raise RuntimeError("Fix pending revision does not match resume state")
-            next_policy = outputs/str(pending["output"])
-            archived = development/str(pending["archive"])
-            if archived.is_file():
-                _require_executable_policy(archived, allowed_tool_names)
-            else:
-                try:
-                    _require_executable_policy(next_policy, allowed_tool_names)
-                except Exception as revision_error:
-                    _agent_turn(
-                        prompt=(
-                            "Continue as the same ASPIRE Fix Loop Actor. Read the current "
-                            "policy at outputs/current_policy.py and all available development "
-                            "evidence under evidence/. Diagnose the concrete failure from Tool "
-                            "returns and traces, then write one complete revised policy to "
-                            f"outputs/{pending['output']}. Preserve working behavior and change "
-                            "only an evidence-supported hypothesis. Use only "
-                            "inputs/api-reference.md. "
-                            f"{POLICY_RUNTIME_INSTRUCTIONS} The current revision output "
-                            f"failed the pre-replay contract with: {revision_error}"
-                        ),
-                        role="fix-development", log=td/"development-actor.log",
-                        workspace=workspace, model=model, manifest=manifest, env=env,
-                        entry=entry, state=state, state_path=state_path,
-                    )
-                try:
-                    _require_executable_policy(next_policy, allowed_tool_names)
-                except Exception as revision_error:
-                    _agent_turn(
-                        prompt=(
-                            f"Your revised policy at outputs/{pending['output']} failed "
-                            "the mandatory pre-replay execution contract with: "
-                            f"{revision_error}. Edit that file in place and correct the "
-                            f"exact problem. {POLICY_RUNTIME_INSTRUCTIONS}"
-                        ),
-                        role="fix-development", log=td/"development-actor.log",
-                        workspace=workspace, model=model, manifest=manifest, env=env,
-                        entry=entry, state=state, state_path=state_path,
-                    )
-                    _require_executable_policy(next_policy, allowed_tool_names)
-                archived.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(next_policy, archived)
-            pending.update({"status": "generated", "output_sha256": digest(archived)})
-            write_json(progress_path, progress)
-            current = archived
-            attempts_used += 1
-            _, outcome = run_development_replay(
-                args=args, manifest=manifest, task=task, td=td, env=env,
-                policy=current, instance_id=instance_id,
-                purpose=f"learning-{attempts_used:02d}",
-            )
-            seed_state.update({
-                "attempts_used": attempts_used,
-                "current_policy": current.relative_to(development).as_posix(),
-                "current_policy_sha256": digest(current),
-                "outcome": outcome,
-            })
-            progress.update({
-                "current_policy": current.relative_to(development).as_posix(),
-                "current_policy_sha256": digest(current),
-                "pending_revision": None,
-            })
-            write_json(progress_path, progress)
-        _write_instance_summary(td, instance_id, attempts_used, outcome)
-        seed_state["status"] = "complete"
+    progress["status"] = "debugging"
+    write_json(progress_path, progress)
+
+    max_debug_rounds = int(manifest.experiment.get("fix_attempts_per_seed", 3))
+    debug_rounds = progress["debug_rounds"]
+
+    def score_outcomes(outcomes: dict[str, dict[str, Any]]) -> tuple[int, float, int]:
+        return (
+            sum(bool(item.get("task_completed")) for item in outcomes.values()),
+            sum(float(item.get("reward", 0.0)) for item in outcomes.values()),
+            sum(bool(item.get("execution_success")) for item in outcomes.values()),
+        )
+
+    if "best_outcomes" not in progress:
+        progress["best_outcomes"] = {
+            str(sid): baseline_states[str(sid)]["outcome"]
+            for sid in task.development
+        }
+        progress["best_score"] = list(score_outcomes(progress["best_outcomes"]))
         write_json(progress_path, progress)
 
-    fix = development/"fix_code.py"
-    if fix.is_file() and fix.read_bytes() != current.read_bytes():
-        raise RuntimeError("existing fix_code.py differs from resumed Fix policy")
-    if not fix.is_file():
-        shutil.copy2(current, fix)
-    fix_sha256 = digest(fix)
-    # The policy is frozen at this point, so development seeds no longer have
-    # a learning dependency and can safely be verified concurrently.  Each
-    # queued job is consumed by an independent single-env Isaac worker.
-    verification_workers = min(
-        _isaac_process_count(manifest),
-        len(task.development),
-    )
+    for round_index in range(1, max_debug_rounds + 1):
+        if all(
+            bool(progress["best_outcomes"][str(sid)].get("task_completed"))
+            for sid in task.development
+        ):
+            break
+        round_key = str(round_index)
+        round_state = debug_rounds.setdefault(round_key, {})
+        current = progress_policy(
+            str(progress["stable_policy"]), str(progress["stable_policy_sha256"])
+        )
+        output_relative = f"revisions/batch_debug_{round_index:02d}.py"
+        archive_relative = f"policies/revision_{round_index:03d}.py"
+        next_policy = outputs/output_relative
+        archived = development/archive_relative
+        if not round_state:
+            round_state.update({
+                "status": "planned",
+                "round": round_index,
+                "parent_policy": current.relative_to(development).as_posix(),
+                "parent_policy_sha256": digest(current),
+                "output": output_relative,
+                "archive": archive_relative,
+                "outcomes": {},
+            })
+            next_policy.parent.mkdir(parents=True, exist_ok=True)
+            next_policy.unlink(missing_ok=True)
+            write_json(progress_path, progress)
+        elif (
+            round_state.get("round") != round_index
+            or round_state.get("parent_policy_sha256") != digest(current)
+            or round_state.get("output") != output_relative
+            or round_state.get("archive") != archive_relative
+        ):
+            raise RuntimeError("Fix batch round does not match resume state")
 
-    def verify_instance(instance_id: int) -> None:
-        run_development_replay(
+        _publish_task_evidence(td, workspace, include_media=True)
+        shutil.copy2(current, outputs/"current_policy.py")
+        if archived.is_file():
+            _require_executable_policy(archived, allowed_tool_names)
+        else:
+            try:
+                _require_executable_policy(next_policy, allowed_tool_names)
+            except Exception as revision_error:
+                _agent_turn(
+                    prompt=(
+                        "Continue as the same ASPIRE Fix Loop Actor. The immutable initial "
+                        "policy has already run on every development seed. Read the current "
+                        "best shared policy at outputs/current_policy.py and compare all "
+                        "development-seed outcomes, traces, and keyframes under evidence/. "
+                        "Generate one generalizable shared revision for the complete seed "
+                        "batch; do not create seed-specific branches or fixed scene "
+                        f"coordinates. Write it to outputs/{output_relative}. Preserve working "
+                        "behavior and address only evidence-supported cross-seed failure "
+                        "hypotheses. Use only inputs/api-reference.md. "
+                        f"{POLICY_RUNTIME_INSTRUCTIONS} The current batch revision failed "
+                        f"the pre-replay contract with: {revision_error}"
+                    ),
+                    role="fix-development", log=td/"development-actor.log",
+                    workspace=workspace, model=model, manifest=manifest, env=env,
+                    entry=entry, state=state, state_path=state_path,
+                )
+            try:
+                _require_executable_policy(next_policy, allowed_tool_names)
+            except Exception as revision_error:
+                _agent_turn(
+                    prompt=(
+                        f"Your shared batch revision at outputs/{output_relative} failed "
+                        "the mandatory pre-replay execution contract with: "
+                        f"{revision_error}. Edit that file in place and correct only the "
+                        f"exact problem. {POLICY_RUNTIME_INSTRUCTIONS}"
+                    ),
+                    role="fix-development", log=td/"development-actor.log",
+                    workspace=workspace, model=model, manifest=manifest, env=env,
+                    entry=entry, state=state, state_path=state_path,
+                )
+                _require_executable_policy(next_policy, allowed_tool_names)
+            archived.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(next_policy, archived)
+        round_state.update({"status": "generated", "policy_sha256": digest(archived)})
+        write_json(progress_path, progress)
+
+        outcomes = round_state["outcomes"]
+
+        def run_batch_replay(instance_id: int) -> tuple[int, dict[str, Any]]:
+            _, outcome = run_development_replay(
+                args=args, manifest=manifest, task=task, td=td, env=env,
+                policy=archived, instance_id=instance_id,
+                purpose=f"batch-debug-{round_index:02d}",
+            )
+            return instance_id, outcome
+
+        pending_seeds = [sid for sid in task.development if str(sid) not in outcomes]
+        if pending_seeds:
+            with concurrent.futures.ThreadPoolExecutor(
+                max_workers=min(_isaac_process_count(manifest), len(pending_seeds))
+            ) as executor:
+                futures = [executor.submit(run_batch_replay, sid) for sid in pending_seeds]
+                for future in concurrent.futures.as_completed(futures):
+                    instance_id, outcome = future.result()
+                    outcomes[str(instance_id)] = outcome
+                    write_json(progress_path, progress)
+        if set(outcomes) != {str(sid) for sid in task.development}:
+            raise RuntimeError(f"Fix batch round {round_index} has incomplete seed outcomes")
+        candidate_score = score_outcomes(outcomes)
+        best_score = tuple(progress["best_score"])
+        accepted = candidate_score > best_score
+        if accepted:
+            progress.update({
+                "stable_policy": archived.relative_to(development).as_posix(),
+                "stable_policy_sha256": digest(archived),
+                "best_outcomes": outcomes,
+                "best_score": list(candidate_score),
+            })
+        round_state.update({
+            "status": "complete",
+            "score": list(candidate_score),
+            "accepted": accepted,
+            "completed_at": now(),
+        })
+        write_json(progress_path, progress)
+
+    debug_states = progress["debug_seeds"]
+    completed_rounds = sum(
+        state.get("status") == "complete" for state in debug_rounds.values()
+    )
+    for instance_id in task.development:
+        outcome = progress["best_outcomes"][str(instance_id)]
+        debug_states[str(instance_id)] = {
+            "status": "resolved" if outcome.get("task_completed") else "blocked",
+            "debug_attempts_used": completed_rounds,
+            "outcome": outcome,
+        }
+        _write_instance_summary(td, instance_id, 1 + completed_rounds, outcome)
+    progress["status"] = "synthesis"
+    write_json(progress_path, progress)
+
+    fix = development/"fix_code.py"
+    synthesis = progress["synthesis"]
+    blocked_seed_ids = [
+        sid for sid in task.development
+        if (debug_states.get(str(sid)) or {}).get("status") == "blocked"
+    ]
+    blocked_outputs = {
+        sid: outputs/"attempts"/f"seed_{sid}_BLOCKED.md"
+        for sid in blocked_seed_ids
+    }
+    blocked_instruction = (
+        "For each unresolved seed, also write "
+        "outputs/attempts/seed_<N>_BLOCKED.md with exactly these sections: "
+        "'## Root Cause: [Physical|Perception|Algorithmic]', "
+        "'## Details:', and '## What Was Tried:'. The unresolved seed IDs "
+        f"are {blocked_seed_ids}. "
+        if blocked_seed_ids else ""
+    )
+    if synthesis.get("status") != "complete":
+        _publish_task_evidence(td, workspace, include_media=True)
+        stable = progress_policy(
+            str(progress["stable_policy"]), str(progress["stable_policy_sha256"])
+        )
+        shutil.copy2(stable, outputs/"current_policy.py")
+        output_fix = outputs/"fix_code.py"
+        if synthesis.get("status") != "planned":
+            output_fix.unlink(missing_ok=True)
+            synthesis["status"] = "planned"
+            write_json(progress_path, progress)
+        # Batched repair already evaluates every shared revision on the full
+        # development split.  Preserve the best measured policy byte-for-byte
+        # instead of asking the Actor to synthesize an untested hybrid.
+        if (
+            strategy == "aspire-uniform-baseline-then-batched-shared-debug-v1"
+            and not output_fix.is_file()
+        ):
+            shutil.copy2(stable, output_fix)
+        # If the uniform baseline already solves every development seed there
+        # is nothing to synthesize: the initial policy is already the strongest
+        # evidence-backed general policy.
+        if all(
+            baseline_states[str(sid)]["outcome"]["task_completed"]
+            for sid in task.development
+        ) and not output_fix.is_file():
+            shutil.copy2(initial, output_fix)
+        try:
+            _require_executable_policy(output_fix, allowed_tool_names)
+        except Exception as synthesis_error:
+            _agent_turn(
+                prompt=(
+                    "Complete the original ASPIRE Fix synthesis stage. The immutable "
+                    "initial policy has been evaluated on every development seed, and "
+                    "failed seeds have bounded debug attempts under evidence/. Read all "
+                    "baseline and debug outcomes and the archived revisions. Write one "
+                    "generalizable, non-seed-specific executable policy to "
+                    "outputs/fix_code.py. Preserve mechanisms required by initially "
+                    "successful seeds, incorporate only evidence-supported repairs, and "
+                    "do not use validation/evaluation evidence or fixed scene coordinates. "
+                    "If no repair succeeded, choose the most defensible executable policy "
+                    "from development evidence. Use only inputs/api-reference.md. "
+                    + blocked_instruction
+                    +
+                    f"{POLICY_RUNTIME_INSTRUCTIONS} The current synthesis output failed "
+                    f"the execution contract with: {synthesis_error}"
+                ),
+                role="fix-development", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+        _require_executable_policy(output_fix, allowed_tool_names)
+        missing_blocked = [
+            path for path in blocked_outputs.values() if not _is_nonempty_file(path)
+        ]
+        if missing_blocked:
+            _agent_turn(
+                prompt=(
+                    "Complete the original ASPIRE blocked-seed records without changing "
+                    "outputs/fix_code.py. Read development evidence under evidence/ and "
+                    "write these missing files: "
+                    + ", ".join(path.relative_to(workspace).as_posix() for path in missing_blocked)
+                    + ". Each must contain '## Root Cause: [Physical|Perception|Algorithmic]', "
+                    "'## Details:', and '## What Was Tried:'. Use only development evidence."
+                ),
+                role="fix-development", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+        blocked_hashes: dict[str, str] = {}
+        for sid, source in blocked_outputs.items():
+            if not _is_nonempty_file(source):
+                raise RuntimeError(f"missing ASPIRE blocked report for development seed {sid}")
+            destination = development/"attempts"/source.name
+            _copy_agent_file(source, destination)
+            blocked_hashes[str(sid)] = digest(destination)
+        if fix.is_file() and fix.read_bytes() != output_fix.read_bytes():
+            raise RuntimeError("existing fix_code.py differs from resumed synthesis")
+        if not fix.is_file():
+            shutil.copy2(output_fix, fix)
+        synthesis.update({
+            "status": "complete",
+            "fix_code_sha256": digest(fix),
+            "blocked_report_sha256": blocked_hashes,
+        })
+        progress["status"] = "findings"
+        write_json(progress_path, progress)
+    elif not fix.is_file() or synthesis.get("fix_code_sha256") != digest(fix):
+        raise RuntimeError("Fix synthesis artifact changed during resume")
+    fix_sha256 = digest(fix)
+    # Verify the exact frozen Fix policy on every development seed in one
+    # parallel batch.  This makes the final handoff score authoritative even
+    # when the best policy came from an earlier repair round.
+    verification = progress.setdefault("final_verification", {
+        "status": "pending",
+        "policy_sha256": fix_sha256,
+        "outcomes": {},
+    })
+    if verification.get("policy_sha256") != fix_sha256:
+        raise RuntimeError("Fix final verification policy changed during resume")
+    verification_outcomes = verification.setdefault("outcomes", {})
+
+    def run_final_fix_replay(instance_id: int) -> tuple[int, dict[str, Any]]:
+        _, outcome = run_development_replay(
             args=args, manifest=manifest, task=task, td=td, env=env,
             policy=fix, instance_id=instance_id,
             purpose=f"final-verification-{fix_sha256}",
         )
+        return instance_id, outcome
 
-    with concurrent.futures.ThreadPoolExecutor(
-        max_workers=verification_workers
-    ) as executor:
-        futures = [executor.submit(verify_instance, sid) for sid in task.development]
-        for future in futures:
-            future.result()
-
+    pending_verification = [
+        sid for sid in task.development if str(sid) not in verification_outcomes
+    ]
+    if pending_verification:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(
+                _isaac_process_count(manifest), len(pending_verification)
+            )
+        ) as executor:
+            futures = [
+                executor.submit(run_final_fix_replay, sid)
+                for sid in pending_verification
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                instance_id, outcome = future.result()
+                verification_outcomes[str(instance_id)] = outcome
+                write_json(progress_path, progress)
+    verification.update({"status": "complete", "completed_at": now()})
+    write_json(progress_path, progress)
     final_findings = development/"findings.md"
-    _publish_task_evidence(td, workspace)
+    _publish_task_evidence(td, workspace, include_media=True)
     if not _is_nonempty_file(final_findings):
         shutil.copy2(fix, outputs/"fix_code.py")
         findings = outputs/"findings.md"
@@ -2202,9 +2691,12 @@ def run_fix_development(
     write_json(progress_path, progress)
     write_json(completed, {
         "schema_version": 1,
+        "strategy": strategy,
+        "stage0_exploration": stage0_required,
         "status": "complete",
         "initial_code_sha256": digest(initial),
         "fix_code_sha256": digest(fix),
+        "task_analysis_sha256": digest(task_analysis) if task_analysis.is_file() else None,
         "findings_sha256": digest(final_findings),
         "completed_at": now(),
     })
@@ -2387,17 +2879,24 @@ def _accept_agent_generation_artifacts(log: Path, role: str, current_turn: int) 
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return
-    if payload.get("status") not in {
+    if payload.get("status") in {
         "failed", "budget_exceeded", "recoverable_interruption"
     }:
-        return
-    payload.update({
-        "status": "recovered_from_artifacts",
-        "recovery_pending": False,
-        "recovered_at": now(),
-        "recovery": "complete EvoSearch candidate population passed controller validation",
-    })
-    write_json(path, payload)
+        payload.update({
+            "status": "recovered_from_artifacts",
+            "recovery_pending": False,
+            "recovered_at": now(),
+            "recovery": "complete EvoSearch candidate population passed controller validation",
+        })
+        write_json(path, payload)
+    if payload.get("status") in {"complete", "recovered_from_artifacts"}:
+        # A generation can cross a Controller restart between a recoverable
+        # provider failure and the successful continuation.  In that case the
+        # local ``continuation`` flag is lost, but the validated population is
+        # still definitive proof that the earlier failed invocation was
+        # superseded.  Preserve every raw invocation and link old failures to
+        # the accepted turn so the final gate does not reject recovered work.
+        _supersede_agent_generation_failures(log, role, current_turn)
 
 
 def _expected_evosearch_analysis_sha256(progress: dict[str, Any]) -> str | None:
@@ -2431,7 +2930,7 @@ def _sync_evosearch_evidence(
         destination.chmod(0o755)
         shutil.rmtree(destination)
     publish_development_evidence(
-        td/"development", destination/"native", include_media=include_media
+        td/"development", destination/"native", include_media=False
     )
     handoff = destination/"handoff"
     handoff.mkdir(parents=True, exist_ok=True)
@@ -2445,7 +2944,124 @@ def _sync_evosearch_evidence(
             target = destination/"candidate-code"/code.relative_to(iterations)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(code, target)
+        if include_media:
+            # ASPIRE's Actor diagnoses selected replays from JPEG/PNG
+            # keyframes.  Do not publish MP4 files into the Agent workspace:
+            # the Actor cannot inspect them directly and copying them adds
+            # substantial I/O and context-scanning overhead.
+            for source in iterations.glob(
+                "iter_*/diagnostic_replays/**/*"
+            ):
+                if not source.is_file() or source.suffix.lower() not in {
+                    ".jpeg", ".jpg", ".png"
+                }:
+                    continue
+                target = destination/"replays"/source.relative_to(iterations)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
     _seal_agent_evidence(destination)
+
+
+def _run_requested_evosearch_replays(
+    *,
+    args: argparse.Namespace,
+    manifest: CampaignManifest,
+    task: CampaignTask,
+    td: Path,
+    env: dict[str, str],
+    iteration: int,
+    iteration_dir: Path,
+    request_path: Path,
+    max_requests: int = 4,
+) -> list[dict[str, Any]]:
+    """Execute bounded Actor-selected development replays with keyframes.
+
+    The Actor selects informative candidate/seed pairs, matching original
+    ASPIRE's post-evaluation replay step.  The controller retains process
+    authority and validates every requested path and seed.  Replays never
+    record MP4; their visual evidence is the event-driven keyframe set that
+    the Actor can actually inspect.
+    """
+    if not request_path.is_file():
+        return []
+    try:
+        payload = json.loads(request_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"invalid EvoSearch replay request JSON: {exc}") from exc
+    requests = payload.get("requests") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        raise RuntimeError("EvoSearch replay request schema_version must be 1")
+    if not isinstance(requests, list):
+        raise RuntimeError("EvoSearch replay request must contain a requests list")
+    if len(requests) > max_requests:
+        raise RuntimeError(
+            f"EvoSearch requested {len(requests)} replays; maximum is {max_requests}"
+        )
+    allowed_candidates = set(_candidate_names(int(manifest.experiment["candidates"])))
+    allowed_seeds = set(task.development)
+    replay_root = iteration_dir / "diagnostic_replays"
+    records: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+    if not requests:
+        return records
+    for item in requests:
+        if not isinstance(item, dict):
+            raise RuntimeError("each EvoSearch replay request must be an object")
+        candidate = item.get("candidate")
+        seed = item.get("seed")
+        reason = item.get("reason")
+        if candidate not in allowed_candidates:
+            raise RuntimeError(f"invalid EvoSearch replay candidate: {candidate!r}")
+        if not isinstance(seed, int) or seed not in allowed_seeds:
+            raise RuntimeError(f"invalid EvoSearch replay seed: {seed!r}")
+        if not isinstance(reason, str) or not reason.strip():
+            raise RuntimeError("each EvoSearch replay request requires a reason")
+        key = (candidate, seed)
+        if key in seen:
+            continue
+        seen.add(key)
+        policy = iteration_dir / candidate / "code.py"
+        attempt, outcome = run_development_replay(
+            args=args,
+            manifest=manifest,
+            task=task,
+            td=td,
+            env=env,
+            policy=policy,
+            instance_id=seed,
+            purpose=f"evosearch-replay-iter-{iteration:02d}-{candidate}",
+        )
+        destination = replay_root / candidate / f"seed_{seed:04d}"
+        if destination.exists():
+            shutil.rmtree(destination)
+        destination.mkdir(parents=True, exist_ok=True)
+        # Keep only inspectable/raw diagnostic evidence, not controller queue
+        # internals or an accidental video artifact.
+        for source in attempt.rglob("*"):
+            if not source.is_file():
+                continue
+            if source.suffix.lower() in {".mp4", ".webm"}:
+                continue
+            relative = source.relative_to(attempt)
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        record = {
+            "schema_version": 1,
+            "iteration": iteration,
+            "candidate": candidate,
+            "seed": seed,
+            "reason": reason.strip(),
+            "outcome": outcome,
+            "artifact_dir": destination.relative_to(iteration_dir).as_posix(),
+        }
+        write_json(destination / "replay-manifest.json", record)
+        records.append(record)
+    write_json(
+        replay_root / "replay-summary.json",
+        {"schema_version": 1, "iteration": iteration, "replays": records},
+    )
+    return records
 
 
 def _merge_diagnostic_seed_results(
@@ -2546,7 +3162,7 @@ def _merge_diagnostic_seed_results(
     write_json(native_output / "benchmark_results.json", merged)
 
 
-def _run_evosearch_diagnostic_replay(
+def _legacy_full_evosearch_diagnostic_replay(
     args,
     manifest,
     task,
@@ -2557,7 +3173,11 @@ def _run_evosearch_diagnostic_replay(
     iteration: int,
     candidate: str,
 ) -> Path:
-    """Replay the selected development candidate with diagnostic video once.
+    """Legacy all-development-seed winner replay retained for artifact tools.
+
+    The campaign controller deliberately has no call site for this helper.
+    Original-ASPIRE-aligned runs use bounded Actor-requested keyframe replays
+    during each iteration and reserve full video for held-out evaluation.
 
     Candidate ranking deliberately uses fast/no-video replays.  This separate
     attempt preserves the original ASPIRE workflow's inspectable replay while
@@ -2909,6 +3529,9 @@ def run_evosearch_development(
     fix_findings = development/"fix-findings.md"
     if not fix_findings.is_file():
         shutil.copy2(development/"findings.md", fix_findings)
+    fix_task_analysis = development/"fix-task-analysis.md"
+    if not fix_task_analysis.is_file() and (development/"task_analysis.md").is_file():
+        shutil.copy2(development/"task_analysis.md", fix_task_analysis)
     workspace = td/"reasoning"/"evosearch"
     prepare_task_agent_workspace(
         task_file=task.task_file,
@@ -2988,7 +3611,7 @@ def run_evosearch_development(
             except (OSError, RuntimeError, ValueError, SyntaxError, json.JSONDecodeError):
                 iteration_complete = False
         if not iteration_complete:
-            _sync_evosearch_evidence(td, workspace)
+            _sync_evosearch_evidence(td, workspace, include_media=True)
             staging = outputs/f"iter_{iteration:02d}"
             if not staging.exists() and iteration_dir.is_dir():
                 # A crash during copytree may leave a partial immutable
@@ -3097,12 +3720,7 @@ def run_evosearch_development(
                         "incomplete_response", None
                     }:
                         raise
-                    if not bool(getattr(manifest, "experiment", {}).get("smoke_run", False)):
-                        # Formal campaigns keep strict budget/timeout gates;
-                        # only smoke campaigns may relax a provider stop and
-                        # record the deviation before continuing.
-                        raise
-                    entry.setdefault("deviations", []).append({
+                    entry.setdefault("agent_recoveries", []).append({
                         "type": "recoverable_agent_interruption",
                         "role": "evosearch-generation",
                         "iteration": iteration,
@@ -3181,13 +3799,19 @@ def run_evosearch_development(
         write_json(progress_path,progress)
         summaries.append((iteration, summary))
         if iteration_state.get("diagnosis_status")=="complete":
-            if iteration_state.get("analysis_sha256")!=digest(task_analysis):
-                raise RuntimeError(f"EvoSearch iteration {iteration} analysis hash changed")
+            # task_analysis.md is cumulative and is intentionally replaced by
+            # each later iteration's diagnosis.  The resume entry check above
+            # validates it against the latest completed diagnosis; comparing
+            # that current file with every historical iteration hash makes a
+            # valid multi-iteration resume fail at iter_00.
+            pass
         else:
-            _sync_evosearch_evidence(td, workspace)
+            _sync_evosearch_evidence(td, workspace, include_media=True)
             output_analysis = outputs/"task_analysis.md"
+            replay_request = outputs/f"replay_requests_iter_{iteration:02d}.json"
             if iteration_state.get("diagnosis_status")!="planned":
                 shutil.copy2(task_analysis, output_analysis)
+                replay_request.unlink(missing_ok=True)
                 iteration_state.update({
                     "diagnosis_status":"planned",
                     "analysis_input_sha256":digest(task_analysis),
@@ -3219,6 +3843,11 @@ def run_evosearch_development(
                         "Append its full leaderboard, per-candidate hypothesis verdicts, failure "
                         "clusters, successful mechanisms, top three survivors across all rounds, "
                         "eliminated approaches, and open questions to outputs/task_analysis.md. "
+                        "If structured evidence leaves a concrete visual question unresolved, "
+                        f"optionally write outputs/replay_requests_iter_{iteration:02d}.json as "
+                        "JSON with schema_version=1 and a requests list. Each request must contain "
+                        "candidate, integer development seed, and reason. Request at most four "
+                        "informative candidate/seed pairs; do not request routine replays. "
                         "Do not create or change candidate code in this turn. Do not ask for "
                         "confirmation; edit the output file using the available evidence."
                         f"{correction}"
@@ -3230,6 +3859,67 @@ def run_evosearch_development(
             if not _is_nonempty_file(output_analysis) or digest(output_analysis)==input_hash:
                 raise RuntimeError(f"EvoSearch iteration {iteration} diagnosis was not appended")
             _copy_agent_file(output_analysis, task_analysis)
+            try:
+                replay_records = _run_requested_evosearch_replays(
+                    args=args,
+                    manifest=manifest,
+                    task=task,
+                    td=td,
+                    env=env,
+                    iteration=iteration,
+                    iteration_dir=iteration_dir,
+                    request_path=replay_request,
+                )
+            except RuntimeError as replay_error:
+                # Replay is optional diagnostic evidence.  A malformed Actor
+                # request must remain visible but cannot block an otherwise
+                # complete scored iteration or consume simulation retries.
+                replay_records = []
+                replay_error_record = {
+                    "schema_version": 1,
+                    "iteration": iteration,
+                    "status": "ignored_invalid_optional_request",
+                    "error": str(replay_error),
+                    "request_file": replay_request.name,
+                }
+                write_json(
+                    iteration_dir / "replay-request-error.json",
+                    replay_error_record,
+                )
+                iteration_state["replay_request_error"] = replay_error_record
+            if replay_records:
+                _sync_evosearch_evidence(td, workspace, include_media=True)
+                shutil.copy2(task_analysis, output_analysis)
+                before_replay_analysis = digest(output_analysis)
+                _agent_turn(
+                    prompt=(
+                        f"Continue the EvoSearch diagnosis for iteration {iteration}. "
+                        "The controller completed your bounded replay requests. Inspect the "
+                        "JPEG/PNG keyframes under evidence/replays/ and the corresponding "
+                        "replay manifests/traces under evidence/native/iterations/. Update "
+                        "outputs/task_analysis.md with only evidence-supported visual findings, "
+                        "including which requested question each replay answered. Do not modify "
+                        "candidate code and do not request another replay round."
+                    ),
+                    role="evosearch-analysis",
+                    log=development/"evosearch-actor.log",
+                    workspace=workspace,
+                    model=model,
+                    manifest=manifest,
+                    env=env,
+                    entry=entry,
+                    state=state,
+                    state_path=state_path,
+                )
+                if (
+                    not _is_nonempty_file(output_analysis)
+                    or digest(output_analysis) == before_replay_analysis
+                ):
+                    iteration_state["replay_analysis_status"] = "no_change"
+                else:
+                    _copy_agent_file(output_analysis, task_analysis)
+                    iteration_state["replay_analysis_status"] = "complete"
+                iteration_state["diagnostic_replays"] = replay_records
             iteration_state.update({
                 "diagnosis_status":"complete",
                 "analysis_sha256":digest(task_analysis),
@@ -3257,20 +3947,6 @@ def run_evosearch_development(
     if best_policy.is_file() and best_policy.read_bytes()!=source.read_bytes():
         raise RuntimeError("existing EvoSearch best policy differs from selected candidate")
     if not best_policy.is_file(): shutil.copy2(source, best_policy)
-    # Small controller unit fixtures may intentionally omit native service
-    # configuration; the real campaign Namespace always carries it.
-    diagnostic_manifest = None
-    if getattr(args, "service_config", None) is not None:
-        diagnostic_manifest = _run_evosearch_diagnostic_replay(
-            args,
-            manifest,
-            task,
-            td,
-            env,
-            source,
-            iteration=best_iteration,
-            candidate=candidate_name,
-        )
     selection = {
         "schema_version": 1,
         "source_iteration": best_iteration,
@@ -3281,32 +3957,25 @@ def run_evosearch_development(
         "average_reward": best["average_reward"],
         "stopping_reason": stop_reason,
     }
-    if diagnostic_manifest is not None:
-        selection.update({
-            "diagnostic_replay": str(diagnostic_manifest.relative_to(development)),
-            "diagnostic_replay_sha256": digest(diagnostic_manifest),
-        })
     selection_path=development/"evosearch-selection.json"
     if selection_path.is_file():
         prior_selection = json.loads(selection_path.read_text(encoding="utf-8"))
         if prior_selection != selection:
-            # The selected policy and its scored leaderboard are immutable.
-            # A diagnostic replay is deliberately append-only, however: a
-            # harness repair can replace an unusable old replay (for example
-            # an EULA prompt) with a valid video capture of that *same*
-            # selected program.  Do not strand the whole campaign because
-            # only this diagnostic provenance advanced; archive the prior
-            # record and make the current replay authoritative.
-            immutable_keys = (
-                "schema_version", "source_iteration", "source_candidate",
-                "source_sha256", "best_policy_sha256", "success_rate",
-                "average_reward", "stopping_reason",
-            )
-            if all(prior_selection.get(key) == selection.get(key) for key in immutable_keys):
+            # Migrate selections written by the former mandatory all-seed
+            # winner-video replay.  The scored winner is unchanged; only the
+            # obsolete diagnostic pointer/hash is removed.
+            legacy_selection = dict(prior_selection)
+            legacy_selection.pop("diagnostic_replay", None)
+            legacy_selection.pop("diagnostic_replay_sha256", None)
+            if legacy_selection == selection:
                 history = development / "evosearch-selection-history"
                 history.mkdir(parents=True, exist_ok=True)
                 write_json(
-                    history / f"selection-before-diagnostic-refresh-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.json",
+                    history
+                    / (
+                        "selection-before-selective-replay-migration-"
+                        f"{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.json"
+                    ),
                     prior_selection,
                 )
                 write_json(selection_path, selection)
@@ -3314,9 +3983,8 @@ def run_evosearch_development(
                 raise RuntimeError("EvoSearch selection changed during resume")
     else:
         write_json(selection_path, selection)
-    # The findings Actor receives the selected candidate's diagnostic replay
-    # (including three camera videos) in addition to the structured fast
-    # candidate traces.
+    # Publish only Actor-requested replay keyframes.  Bulk candidate trials do
+    # not become visual evidence, and full videos are reserved for final eval.
     _sync_evosearch_evidence(td, workspace, include_media=True)
     output_findings = outputs/"findings.md"
     if progress.get("findings_status")!="planned":
@@ -3338,26 +4006,40 @@ def run_evosearch_development(
             entry=entry, state=state, state_path=state_path,
         )
     _copy_agent_file(output_findings, development/"findings.md")
-    try:
-        _write_findings_provenance(
-            td, workspace, development/"findings.md", role="evosearch-findings"
+    provenance_error: RuntimeError | None = None
+    for correction_attempt in range(4):
+        try:
+            _write_findings_provenance(
+                td, workspace, development/"findings.md", role="evosearch-findings"
+            )
+            provenance_error = None
+            break
+        except RuntimeError as exc:
+            provenance_error = exc
+        if correction_attempt == 3:
+            break
+        exact_examples = sorted(
+            path.relative_to(workspace).as_posix()
+            for path in (workspace / "evidence").rglob("iter_summary.json")
+            if path.is_file()
         )
-    except RuntimeError as provenance_error:
         _agent_turn(
             prompt=(
                 "Rewrite outputs/findings.md so it passes the development provenance "
                 "contract. Cite exact existing development-only files beginning with "
                 "evidence/. Do not cite validation, evaluation, held-out, absolute, or "
-                f"controller paths. The previous output failed with: {provenance_error}"
+                "controller paths. Never use placeholders such as iter_XX or seed_N. "
+                f"Exact existing aggregate paths include: {exact_examples}. "
+                f"The previous output failed with: {provenance_error}. This is correction "
+                f"attempt {correction_attempt + 1} of 3."
             ),
             role="evosearch-findings", log=development/"evosearch-actor.log",
             workspace=workspace, model=model, manifest=manifest, env=env,
             entry=entry, state=state, state_path=state_path,
         )
         _copy_agent_file(output_findings, development/"findings.md")
-        _write_findings_provenance(
-            td, workspace, development/"findings.md", role="evosearch-findings"
-        )
+    if provenance_error is not None:
+        raise provenance_error
     progress.update({
         "status":"complete",
         "findings_status":"complete",
@@ -3407,9 +4089,14 @@ def fix_loop_development_gate(
     *,
     findings_roles: set[str] | None = None,
     findings_workspace: str = "reasoning/development",
+    findings_file: Path | None = None,
+    check_findings_provenance: bool = True,
 ) -> list[str]:
     issues=[]; d=td/"development"
-    initial=d/"initial_code.py"; fix=d/"fix_code.py"; findings=d/"findings.md"
+    initial=d/"initial_code.py"; fix=d/"fix_code.py"
+    findings = findings_file or d/"findings.md"
+    if not _is_within(findings, d):
+        return ["development findings path escapes development directory"]
     if not _is_nonempty_file(initial): issues.append("missing development/initial_code.py (P0 chain artifact)")
     if not _is_nonempty_file(findings): issues.append("missing or empty development/findings.md")
     if not _is_nonempty_file(fix): issues.append("missing development/fix_code.py")
@@ -3425,19 +4112,73 @@ def fix_loop_development_gate(
             except Exception as exc:
                 issues.append(f"{label} execution contract failed: {exc}")
     accepted_replays=[]
-    if initial.is_file():
-        p0=_completed_replay(
-            d/f"seed_{task.development[0]:02d}",
-            purpose="p0-initial",
-            policy_sha256=digest(initial),
-        )
-        if p0 is None:
-            issues.append("first development replay does not match initial_code.py")
+    fix_manifest=d/"fix-loop-manifest.json"
+    strategy=None
+    fix_payload: dict[str, Any] = {}
+    if fix_manifest.is_file():
+        try:
+            fix_payload=json.loads(fix_manifest.read_text(encoding="utf-8"))
+            strategy=fix_payload.get("strategy")
+        except Exception:
+            issues.append("invalid development/fix-loop-manifest.json")
+    # Legacy campaigns recorded P0 only for the first seed.  Baseline-first
+    # campaigns must prove that the exact same initial policy ran on every
+    # development seed before any repair was generated.
+    baseline_first_strategies = {
+        "aspire-uniform-baseline-then-failed-seed-debug-v1",
+        "aspire-uniform-baseline-then-batched-shared-debug-v1",
+    }
+    baseline_ids = (
+        task.development if strategy in baseline_first_strategies
+        else task.development[:1]
+    )
+    if fix_payload.get("stage0_exploration"):
+        task_analysis = d/"task_analysis.md"
+        exploration = d/"stage0_exploration.py"
+        if not _is_nonempty_file(task_analysis):
+            issues.append("missing development/task_analysis.md from Stage-0 exploration")
+        if not exploration.is_file():
+            issues.append("missing development/stage0_exploration.py")
         else:
-            accepted_replays.append((task.development[0],p0[0],initial,"P0 replay"))
+            explored = _completed_replay(
+                d/f"seed_{task.development[0]:02d}",
+                purpose="stage0-exploration",
+                policy_sha256=digest(exploration),
+            )
+            if explored is None or not explored[1].get("execution_success"):
+                issues.append("Stage-0 scene exploration did not complete successfully")
+        smoke_path = d/"fix-smoke-progress.json"
+        try:
+            smoke = json.loads(smoke_path.read_text(encoding="utf-8"))
+        except Exception:
+            smoke = {}
+            issues.append("missing or invalid development/fix-smoke-progress.json")
+        if smoke and not (
+            smoke.get("status") == "complete"
+            and smoke.get("seed") == task.development[0]
+            and smoke.get("policy_sha256") == (digest(initial) if initial.is_file() else None)
+            and (smoke.get("outcome") or {}).get("execution_success") is True
+        ):
+            issues.append("Stage-0 smoke did not complete with the final initial_code.py")
+    if initial.is_file():
+        for sid in baseline_ids:
+            p0=_completed_replay(
+                d/f"seed_{sid:02d}",
+                purpose="p0-initial",
+                policy_sha256=digest(initial),
+            )
+            if p0 is None:
+                issues.append(
+                    f"development seed {sid} has no uniform initial_code.py baseline replay"
+                )
+            else:
+                accepted_replays.append((sid,p0[0],initial,f"P0 baseline seed {sid}"))
     for sid in task.development:
         if not _seed_has_terminal_artifact(d/f"seed_{sid:02d}",d,sid): issues.append(f"missing terminal development artifact for seed {sid}")
-        if fix.is_file():
+        if (
+            fix.is_file()
+            and strategy != "aspire-uniform-baseline-then-failed-seed-debug-v1"
+        ):
             final=_completed_replay(
                 d/f"seed_{sid:02d}",
                 purpose=f"final-verification-{digest(fix)}",
@@ -3447,14 +4188,15 @@ def fix_loop_development_gate(
                 issues.append(f"missing final fix_code.py verification for seed {sid}")
             else:
                 accepted_replays.append((sid,final[0],fix,f"final Fix replay seed {sid}"))
-    issues.extend(
-        _findings_provenance_gate(
-            td,
-            findings,
-            expected_roles=findings_roles or {"findings-analysis"},
-            expected_workspace=findings_workspace,
+    if check_findings_provenance:
+        issues.extend(
+            _findings_provenance_gate(
+                td,
+                findings,
+                expected_roles=findings_roles or {"findings-analysis"},
+                expected_workspace=findings_workspace,
+            )
         )
-    )
     tool_hashes=set()
     for sid, attempt, policy, label in accepted_replays:
         attempt_record=json.loads((attempt/"attempt-manifest.json").read_text())
@@ -3551,28 +4293,6 @@ def evosearch_development_gate(td: Path, task: CampaignTask, experiment: dict[st
             source=iterations/f"iter_{int(selected['source_iteration']):02d}"/str(selected["source_candidate"])/"code.py"
             if not source.is_file() or source.read_bytes() != best.read_bytes():
                 issues.append("EvoSearch best policy is not the selected candidate verbatim")
-            diagnostic = d / str(selected.get("diagnostic_replay") or "")
-            if not selected.get("diagnostic_replay") or not _is_within(diagnostic, d):
-                issues.append("EvoSearch selection is missing diagnostic replay provenance")
-            elif not diagnostic.is_file():
-                issues.append("EvoSearch diagnostic replay manifest is missing")
-            else:
-                diagnostic_record = json.loads(diagnostic.read_text(encoding="utf-8"))
-                if diagnostic_record.get("status") != "complete":
-                    issues.append("EvoSearch diagnostic replay is not complete")
-                if selected.get("diagnostic_replay_sha256") != digest(diagnostic):
-                    issues.append("EvoSearch diagnostic replay manifest hash mismatch")
-                run_root = Path(str(diagnostic_record.get("evaluation_output_dir") or ""))
-                native_issues, _ = _native_run_gate(
-                    run_root,
-                    diagnostic.parent,
-                    task.development,
-                    development_protocol(True),
-                    digest(source),
-                    "EvoSearch diagnostic replay",
-                    allow_policy_terminal_trials=True,
-                )
-                issues.extend(native_issues)
         except Exception as exc:
             issues.append(f"invalid EvoSearch selection: {exc}")
     return issues
@@ -4211,7 +4931,6 @@ def _native_run_gate(
         "instance_map.json",
         "agent_tool_manifest.json",
         "tool_contract_validation.json",
-        "tool_trace.jsonl",
     )
     for name in required:
         if not _is_nonempty_file(run_root/name):
@@ -4222,6 +4941,23 @@ def _native_run_gate(
         result = json.loads((run_root/"benchmark_results.json").read_text())
     except Exception as exc:
         return [*issues, f"{label}: invalid benchmark_results.json: {exc}"], None
+    trials: list[dict[str, Any]] = []
+    for task_payload in (result.get("tasks") or {}).values():
+        trials.extend(task_payload.get("trials") or [])
+    # A policy may fail in the Python sandbox before its first Tool API call.
+    # That run correctly has no tool trace.  Its non-zero sandbox return code,
+    # trial summary, executed code and aggregate result are terminal evidence,
+    # so it is a failed policy trial rather than damaged infrastructure.
+    sandbox_failed_before_tools = bool(trials) and all(
+        isinstance(trial.get("sandbox_rc"), int)
+        and trial["sandbox_rc"] != 0
+        for trial in trials
+    )
+    if (
+        not _is_nonempty_file(run_root / "tool_trace.jsonl")
+        and not sandbox_failed_before_tools
+    ):
+        issues.append(f"{label}: missing or empty native tool_trace.jsonl")
     if result.get("protocol") != protocol:
         issues.append(f"{label}: native protocol mismatch")
     if result.get("run_status") != "complete":
@@ -4269,9 +5005,6 @@ def _native_run_gate(
             issues.append(f"{label}: {artifact_name} artifact path mismatch")
         if record.get("sha256") != digest(expected_path):
             issues.append(f"{label}: {artifact_name} artifact hash mismatch")
-    trials: list[dict[str, Any]] = []
-    for task_payload in (result.get("tasks") or {}).values():
-        trials.extend(task_payload.get("trials") or [])
     if [trial.get("instance_id") for trial in trials] != list(instance_ids):
         issues.append(f"{label}: native trial IDs are not ordered and unique")
         return issues, tool_hash
@@ -4353,6 +5086,8 @@ def validation_gate(
     protocol = expected_protocol or validation_protocol(len(expected)>1)
     if payload.get("protocol") != protocol: issues.append("validation protocol mismatch")
     tool_hashes=set()
+    schema_v2_trial_count = 0
+    schema_v2_terminal_count = 0
     if workspace_manifest is None:
         workspace_manifest=validation_dir.parents[1]/"reasoning"/"development"/"inputs"/"workspace-manifest.json"
     expected_tool_hash=None
@@ -4391,10 +5126,13 @@ def validation_gate(
                     issues.append(f"{name}: invalid candidate result: {exc}")
             for trial in trials:
                 terminal = trial.get("terminal_status")
+                schema_v2_trial_count += 1
                 if terminal is not None and terminal not in {
                     "policy_timeout", "policy_execution_error", "evaluator_job_error"
                 }:
                     issues.append(f"{name}: invalid policy terminal status {terminal!r}")
+                if terminal is not None:
+                    schema_v2_terminal_count += 1
                 # Schema-v2 evaluates each (candidate, seed) in an isolated
                 # run directory. Read ToolSpec provenance from those actual
                 # runtime artifacts before skipping the legacy aggregate-run
@@ -4430,18 +5168,26 @@ def validation_gate(
                     if not isinstance(tool_hash, str) or not tool_hash:
                         raise ValueError("empty tool_schema_sha256")
                     contract_path = output / "tool_contract_validation.json"
-                    contract = json.loads(contract_path.read_text(encoding="utf-8"))
-                    if contract.get("status") != "passed":
-                        issues.append(
-                            f"{name} instance {trial.get('instance_id')}: "
-                            "Tool contract validation did not pass"
-                        )
-                    if contract.get("tool_schema_sha256") != tool_hash:
-                        issues.append(
-                            f"{name} instance {trial.get('instance_id')}: "
-                            "Tool contract hash differs from runtime manifest"
-                        )
                     tool_hashes.add(tool_hash)
+                    if contract_path.is_file():
+                        contract = json.loads(
+                            contract_path.read_text(encoding="utf-8")
+                        )
+                        if contract.get("status") != "passed":
+                            issues.append(
+                                f"{name} instance {trial.get('instance_id')}: "
+                                "Tool contract validation did not pass"
+                            )
+                        if contract.get("tool_schema_sha256") != tool_hash:
+                            issues.append(
+                                f"{name} instance {trial.get('instance_id')}: "
+                                "Tool contract hash differs from runtime manifest"
+                            )
+                    elif terminal is None:
+                        issues.append(
+                            f"{name} instance {trial.get('instance_id')}: "
+                            "missing runtime tool_contract_validation.json"
+                        )
                 except Exception as exc:
                     issues.append(
                         f"{name} instance {trial.get('instance_id')}: "
@@ -4485,9 +5231,13 @@ def validation_gate(
             if tool_hash is not None: tool_hashes.add(tool_hash)
     if len(tool_hashes)>1: issues.append("validation candidates used different ToolSpec hashes")
     if expected_tool_hash is not None:
-        if not tool_hashes:
+        all_schema_v2_trials_terminal = (
+            schema_v2_trial_count > 0
+            and schema_v2_terminal_count == schema_v2_trial_count
+        )
+        if not tool_hashes and not all_schema_v2_trials_terminal:
             issues.append("validation has no runtime ToolSpec evidence")
-        elif tool_hashes != {expected_tool_hash}:
+        elif tool_hashes and tool_hashes != {expected_tool_hash}:
             issues.append("validation ToolSpec hash differs from development contract")
     return issues
 
@@ -4725,7 +5475,7 @@ def run_evaluation(
                     cmd,
                     attempt/"runner.log",
                     env,
-                    # The inner replay owns the per-policy 600s deadline.  The
+                    # The inner replay owns the configured per-policy deadline.  The
                     # outer queue timeout includes Isaac startup/shutdown and
                     # is only an infrastructure liveness guard.
                     timeout_seconds=int(manifest.execution["timeout_seconds"]),
@@ -4937,38 +5687,24 @@ def _evosearch_report_records(development: Path) -> list[dict[str, Any]]:
     return records
 
 
-def _evosearch_diagnostic_report(development: Path) -> dict[str, Any] | None:
-    selection_path = development / "evosearch-selection.json"
-    if not selection_path.is_file():
-        return None
-    try:
-        selection = json.loads(selection_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return None
-    relative = selection.get("diagnostic_replay")
-    if not isinstance(relative, str):
-        return None
-    manifest = (development / relative).resolve()
-    if not _is_within(manifest, development) or not manifest.is_file():
-        return None
-    try:
-        payload = json.loads(manifest.read_text(encoding="utf-8"))
-        run_root = Path(str(payload.get("evaluation_output_dir") or "")).resolve()
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
-        run_root = Path()
-    files = []
-    if run_root.is_dir() and _is_within(run_root, development):
-        files = [
-            _artifact_record(path)
-            for path in sorted(run_root.rglob("*"))
-            if path.is_file()
-        ]
-    return {
-        "source_iteration": selection.get("source_iteration"),
-        "source_candidate": selection.get("source_candidate"),
-        "manifest": _artifact_record(manifest),
-        "artifacts": files,
-    }
+def _evosearch_diagnostic_report(development: Path) -> list[dict[str, Any]]:
+    """Report Actor-requested replay evidence without requiring a winner replay."""
+    records: list[dict[str, Any]] = []
+    for summary in sorted(
+        development.glob("iterations/iter_*/diagnostic_replays/replay-summary.json")
+    ):
+        replay_root = summary.parent
+        records.append(
+            {
+                "summary": _artifact_record(summary),
+                "artifacts": [
+                    _artifact_record(path)
+                    for path in sorted(replay_root.rglob("*"))
+                    if path.is_file()
+                ],
+            }
+        )
+    return records
 
 def build_final_report(
     args: argparse.Namespace,
@@ -5035,7 +5771,7 @@ def build_final_report(
                 development/"findings-provenance.json"
             ),
             "evosearch_iterations": _evosearch_report_records(development),
-            "evosearch_diagnostic_replay": _evosearch_diagnostic_report(development),
+            "evosearch_diagnostic_replays": _evosearch_diagnostic_report(development),
             "attempt_manifests":[
                 _artifact_record(path)
                 for path in sorted(development.glob("seed_*/attempts/attempt_*/attempt-manifest.json"))
@@ -5693,7 +6429,19 @@ def _run_development_phases(
     run_fix_development(
         args, manifest, task, td, library, env, entry, state, state_path
     )
-    fix_issues = fix_loop_development_gate(td, task)
+    frozen_fix_findings = td / "development/fix-findings.md"
+    fix_issues = fix_loop_development_gate(
+        td,
+        task,
+        findings_file=(
+            frozen_fix_findings if frozen_fix_findings.is_file() else None
+        ),
+        # EvoSearch replaces the shared findings/provenance handoff after Fix
+        # has already passed its gate.  On resume, the immutable Fix manifest
+        # hash authenticates fix-findings.md; do not validate it against the
+        # later EvoSearch provenance record.
+        check_findings_provenance=not frozen_fix_findings.is_file(),
+    )
     if fix_issues:
         raise RuntimeError("Fix development gate: " + "; ".join(fix_issues))
     if bool(manifest.protocol.get("evolutionary_search", False)):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,13 @@ class Lift2RuntimeFacade:
     def get_joint_positions(self):
         return self.__backend.get_joint_positions()
 
+    def get_joint4_position(self) -> float:
+        return float(self.__backend.get_joint4_position())
+
+    def get_lift_joint_limits(self) -> tuple[float, float]:
+        lower, upper = self.__backend.get_lift_joint_limits()
+        return float(lower), float(upper)
+
     def get_home_arm_joint_positions(self, arm: int):
         return self.__backend.get_home_arm_joint_positions(arm)
 
@@ -75,10 +83,10 @@ class Lift2RuntimeFacade:
         joint_names,
         *,
         tolerance: float = 0.01,
-        waypoint_hold_steps: int = 4,
+        waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
-        max_execution_s: float = 60.0,
-        max_waypoints: int = 200,
+        max_execution_s: float = 40.0,
+        max_waypoints: int = 24,
     ) -> bool:
         return bool(
             self.__backend.execute_active_joint_trajectory(
@@ -99,6 +107,16 @@ class Lift2RuntimeFacade:
     def get_last_arm_motion_diagnostics(self):
         method = getattr(self.__backend, "get_last_arm_motion_diagnostics", None)
         return None if method is None else method()
+
+    @property
+    def last_active_joint_trajectory_diagnostics(self):
+        return getattr(
+            self.__backend, "last_active_joint_trajectory_diagnostics", None
+        )
+
+    @property
+    def last_lift_diagnostics(self):
+        return getattr(self.__backend, "last_lift_diagnostics", None)
 
     def command_gripper(self, arm: int, fraction: float, **kwargs) -> bool:
         return bool(self.__backend.command_gripper(arm, fraction, **kwargs))
@@ -127,6 +145,18 @@ class Lift2RuntimeFacade:
     def move_lift(self, target_position: float, **kwargs) -> bool:
         return bool(self.__backend.move_lift(target_position, **kwargs))
 
+    def navigation_pose_is_free(self, pose_xyyaw_world, **kwargs) -> bool:
+        return bool(
+            self.__backend.navigation_pose_is_free(pose_xyyaw_world, **kwargs)
+        )
+
+    def navigation_pose_is_reachable(self, pose_xyyaw_world, **kwargs) -> bool:
+        return bool(
+            self.__backend.navigation_pose_is_reachable(
+                pose_xyyaw_world, **kwargs
+            )
+        )
+
     def navigate_to_pose(
         self,
         pose_xyyaw_world,
@@ -137,6 +167,9 @@ class Lift2RuntimeFacade:
         footprint_joint_positions=None,
         debug_call_number: int | None = None,
         debug_movement_number: int | None = None,
+        final_xy_tolerance: float = 0.08,
+        final_yaw_tolerance: float = math.radians(8.0),
+        footprint_scope: str = "full",
     ):
         """Plan and execute one agent-tool candidate with independent A*."""
 
@@ -148,6 +181,9 @@ class Lift2RuntimeFacade:
             footprint_joint_positions=footprint_joint_positions,
             debug_call_number=debug_call_number,
             debug_movement_number=debug_movement_number,
+            final_xy_tolerance=final_xy_tolerance,
+            final_yaw_tolerance=final_yaw_tolerance,
+            footprint_scope=footprint_scope,
         )
 
     def save_navigation_call_overview(self, path, **kwargs):

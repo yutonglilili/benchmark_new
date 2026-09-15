@@ -10,8 +10,12 @@ import math
 import os
 import random
 import shutil
+import sys
+import traceback
 from pathlib import Path
 from typing import Any, Iterable
+
+import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +92,7 @@ def _world_pose(stage, path: str, Gf, Usd, UsdGeom) -> dict[str, Any]:
     prim = stage.GetPrimAtPath(path)
     if not prim.IsValid():
         raise ValueError(f"missing prim: {path}")
-    matrix = UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim)
+    matrix = UsdGeom.XformCache().GetLocalToWorldTransform(prim)
     transform = Gf.Transform(matrix)
     return {
         "position": [float(v) for v in transform.GetTranslation()],
@@ -276,14 +280,219 @@ def _aabb_overlap(a, b, clearance: float) -> bool:
     )
 
 
+def _mesh_horizontal_surfaces(
+    stage, path: str, UsdGeom
+) -> list[tuple[float, np.ndarray]]:
+    """Return the usable horizontal faces of a collision mesh.
+
+    A single furniture collision mesh can contain a work surface plus a raised
+    rim or backsplash.  Its world AABB top is therefore not necessarily the
+    surface supporting an object.  Keep every non-degenerate horizontal face;
+    the caller selects the face height nearest the object's bottom.
+    """
+    prim = stage.GetPrimAtPath(path)
+    if not prim.IsA(UsdGeom.Mesh):
+        return []
+    mesh = UsdGeom.Mesh(prim)
+    points = mesh.GetPointsAttr().Get()
+    counts = mesh.GetFaceVertexCountsAttr().Get()
+    indices = mesh.GetFaceVertexIndicesAttr().Get()
+    if not points or not counts or not indices:
+        return []
+    matrix = UsdGeom.XformCache().GetLocalToWorldTransform(prim)
+    local = np.asarray(points, dtype=np.float64)
+    # Gf matrices use row-vector convention (translation in the final row).
+    # Transforming large furniture meshes point-by-point in Python dominates
+    # seed generation, while the equivalent homogeneous array multiply is
+    # both exact and orders of magnitude faster.
+    homogeneous = np.concatenate(
+        (local, np.ones((len(local), 1), dtype=np.float64)), axis=1
+    )
+    transformed = homogeneous @ np.asarray(matrix, dtype=np.float64)
+    world = transformed[:, :3] / transformed[:, 3:4]
+    planar_tolerance_m = 0.002
+    surfaces: list[tuple[float, np.ndarray]] = []
+    counts_array = np.asarray(counts, dtype=np.int64)
+    indices_array = np.asarray(indices, dtype=np.int64)
+    if len(counts_array) and np.all(counts_array == counts_array[0]):
+        face_width = int(counts_array[0])
+        if face_width >= 3 and len(indices_array) == len(counts_array) * face_width:
+            faces = indices_array.reshape((-1, face_width))
+            face_world = world[faces]
+            planar = np.ptp(face_world[:, :, 2], axis=1) <= planar_tolerance_m
+            face_xy = face_world[:, :, :2]
+            twice_area = np.abs(
+                np.sum(
+                    face_xy[:, :, 0] * np.roll(face_xy[:, :, 1], -1, axis=1)
+                    - face_xy[:, :, 1] * np.roll(face_xy[:, :, 0], -1, axis=1),
+                    axis=1,
+                )
+            )
+            usable = np.flatnonzero(planar & (twice_area > 1e-8))
+            return [
+                (float(np.mean(face_world[index, :, 2])), face_xy[index])
+                for index in usable
+            ]
+    offset = 0
+    for count_value in counts:
+        count = int(count_value)
+        face_indices = [int(value) for value in indices[offset : offset + count]]
+        offset += count
+        if count < 3:
+            continue
+        face_world = world[face_indices]
+        if float(np.ptp(face_world[:, 2])) > planar_tolerance_m:
+            continue
+        face_xy = face_world[:, :2]
+        # Vertical/degenerate faces may have constant Z after triangulation but
+        # no usable horizontal area.
+        twice_area = abs(
+            float(
+                np.dot(face_xy[:, 0], np.roll(face_xy[:, 1], -1))
+                - np.dot(face_xy[:, 1], np.roll(face_xy[:, 0], -1))
+            )
+        )
+        if twice_area <= 1e-8:
+            continue
+        surfaces.append((float(np.mean(face_world[:, 2])), face_xy))
+    return surfaces
+
+
+def _mesh_top_polygons(stage, path: str, UsdGeom) -> list[np.ndarray]:
+    """Return polygons on the highest horizontal surface (compatibility helper)."""
+    surfaces = _mesh_horizontal_surfaces(stage, path, UsdGeom)
+    if not surfaces:
+        return []
+    top_z = max(height for height, _ in surfaces)
+    return [polygon for height, polygon in surfaces if abs(height - top_z) <= 0.002]
+
+
+def _support_polygons_near_height(
+    surfaces: list[tuple[float, np.ndarray]], object_bottom_z: float
+) -> list[tuple[float, np.ndarray]]:
+    """Select support faces below, but not penetrating, an object bottom."""
+    return [
+        (object_bottom_z - height, polygon)
+        for height, polygon in surfaces
+        if -0.002 <= object_bottom_z - height <= 0.05
+    ]
+
+
+def _inside_polygon(point: np.ndarray, polygon: np.ndarray) -> bool:
+    inside = False
+    previous = polygon[-1]
+    for current in polygon:
+        crosses = (current[1] > point[1]) != (previous[1] > point[1])
+        if crosses:
+            x_crossing = (
+                (previous[0] - current[0])
+                * (point[1] - current[1])
+                / (previous[1] - current[1])
+                + current[0]
+            )
+            if point[0] < x_crossing:
+                inside = not inside
+        previous = current
+    return inside
+
+
+def _inside_polygon_union(point: np.ndarray, polygons: list[np.ndarray]) -> bool:
+    return any(_inside_polygon(point, polygon) for polygon in polygons)
+
+
+def _mesh_top_boundary_segments(
+    polygons: list[np.ndarray],
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Return physical boundary segments of a top-face polygon union."""
+    if not polygons:
+        return []
+
+    candidate_edges: dict[
+        tuple[tuple[float, float], tuple[float, float]],
+        tuple[np.ndarray, np.ndarray],
+    ] = {}
+    for face_xy in polygons:
+        count = len(face_xy)
+        for index in range(count):
+            first = tuple(float(value) for value in np.round(face_xy[index], 6))
+            second = tuple(float(value) for value in np.round(face_xy[(index + 1) % count], 6))
+            if first == second:
+                continue
+            key = (first, second) if first < second else (second, first)
+            candidate_edges[key] = (
+                np.asarray(first, dtype=np.float64),
+                np.asarray(second, dtype=np.float64),
+            )
+
+    # Meshes exported as adjacent boxes duplicate vertices at internal seams.
+    # Edge multiplicity alone labels those seams as boundaries.  Keep an edge
+    # only when its two sides differ in union occupancy.
+    boundary = []
+    for start, end in candidate_edges.values():
+        delta = end - start
+        length = float(np.linalg.norm(delta))
+        if length <= 1e-9:
+            continue
+        normal = np.asarray([-delta[1], delta[0]], dtype=np.float64) / length
+        midpoint = (start + end) * 0.5
+        epsilon = min(0.003, length * 0.1)
+        if _inside_polygon_union(midpoint + normal * epsilon, polygons) != _inside_polygon_union(
+            midpoint - normal * epsilon, polygons
+        ):
+            boundary.append((start, end))
+    return boundary
+
+
+def _nearest_boundary_clearance(
+    center_xy: np.ndarray,
+    half_extent_xy: np.ndarray,
+    segments: list[tuple[np.ndarray, np.ndarray]],
+) -> tuple[float, float] | None:
+    """Return center distance and conservative AABB clearance to a boundary."""
+    best: tuple[float, float] | None = None
+    for start, end in segments:
+        delta = end - start
+        denominator = float(np.dot(delta, delta))
+        if denominator <= 1e-12:
+            continue
+        fraction = float(np.clip(np.dot(center_xy - start, delta) / denominator, 0.0, 1.0))
+        nearest = start + fraction * delta
+        inward = center_xy - nearest
+        distance = float(np.linalg.norm(inward))
+        if distance <= 1e-12:
+            projected_radius = float(np.linalg.norm(half_extent_xy))
+        else:
+            direction = inward / distance
+            projected_radius = float(np.dot(np.abs(direction), half_extent_xy))
+        clearance = distance - projected_radius
+        if best is None or distance < best[0]:
+            best = (distance, clearance)
+    return best
+
+
 def _under(path: str, root: str) -> bool:
     return path == root or path.startswith(root.rstrip("/") + "/")
 
 
-def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> dict[str, Any]:
-    """Return conservative AABB support coverage for a randomized entity."""
+def _support_coverage(
+    stage,
+    path: str,
+    Usd,
+    UsdGeom,
+    UsdPhysics,
+    *,
+    metric_path: str | None = None,
+    geometry_cache: dict[
+        str, list[tuple[float, np.ndarray]]
+    ] | None = None,
+    collision_prims: list[tuple[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Return support coverage plus edge metrics for an entity or child anchor."""
     entity_box = _aabb(stage, path, Usd, UsdGeom)
     lower, upper = entity_box
+    metric_lower, metric_upper = (
+        entity_box if metric_path is None else _aabb(stage, metric_path, Usd, UsdGeom)
+    )
     inset = 0.2
     probes = [
         ((lower[0] + upper[0]) * 0.5, (lower[1] + upper[1]) * 0.5),
@@ -296,10 +505,30 @@ def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> dict[str, A
         Usd.TimeCode.Default(),
         [UsdGeom.Tokens.default_, UsdGeom.Tokens.render, UsdGeom.Tokens.proxy],
     )
+    if collision_prims is not None and not collision_prims:
+        collision_prims.extend(
+            (str(prim.GetPath()), prim)
+            for prim in stage.TraverseAll()
+            if UsdPhysics.CollisionAPI(prim)
+        )
+    collision_iterable = collision_prims
+    if collision_iterable is None:
+        collision_iterable = [
+            (str(prim.GetPath()), prim)
+            for prim in stage.TraverseAll()
+            if UsdPhysics.CollisionAPI(prim)
+        ]
+    def mesh_surfaces(candidate_path: str) -> list[tuple[float, np.ndarray]]:
+        if geometry_cache is not None and candidate_path in geometry_cache:
+            return geometry_cache[candidate_path]
+        surfaces = _mesh_horizontal_surfaces(stage, candidate_path, UsdGeom)
+        if geometry_cache is not None:
+            geometry_cache[candidate_path] = surfaces
+        return surfaces
+
     candidates = []
-    for prim in stage.TraverseAll():
-        candidate_path = str(prim.GetPath())
-        if _under(candidate_path, path) or not UsdPhysics.CollisionAPI(prim):
+    for candidate_path, prim in collision_iterable:
+        if _under(candidate_path, path):
             continue
         try:
             box = cache.ComputeWorldBound(prim).ComputeAlignedBox()
@@ -309,26 +538,123 @@ def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> dict[str, A
             )
         except Exception:
             continue
+        # A support face must lie no more than 5 cm below the object bottom
+        # (or 2 mm above it for numeric tolerance).  Reject vertically distant
+        # colliders before inspecting their mesh faces.
+        if candidate[0][2] > lower[2] + 0.002 or candidate[1][2] < lower[2] - 0.05:
+            continue
+        if not any(
+            candidate[0][0] - 1e-5 <= x <= candidate[1][0] + 1e-5
+            and candidate[0][1] - 1e-5 <= y <= candidate[1][1] + 1e-5
+            for x, y in probes
+        ):
+            continue
+        surfaces = mesh_surfaces(candidate_path)
+        if surfaces:
+            nearby = _support_polygons_near_height(surfaces, lower[2])
+            if nearby:
+                closest_gap = min((gap for gap, _ in nearby), key=abs)
+                candidates.append(
+                    (candidate_path, candidate, closest_gap, [polygon for _, polygon in nearby])
+                )
+            continue
         gap = lower[2] - candidate[1][2]
-        if -0.05 <= gap <= 0.05:
-            candidates.append((candidate_path, candidate, gap))
+        # Analytic/non-mesh colliders have no face data, so their AABB top is
+        # the exact support plane.  Retain the strict penetration guard.
+        if -0.002 <= gap <= 0.05:
+            candidates.append((candidate_path, candidate, gap, []))
 
     covered = []
     supporting_paths = set()
     for x, y in probes:
-        matches = [
-            (candidate_path, gap)
-            for candidate_path, box, gap in candidates
-            if box[0][0] - 1e-5 <= x <= box[1][0] + 1e-5
-            and box[0][1] - 1e-5 <= y <= box[1][1] + 1e-5
-        ]
+        matches = []
+        probe = np.asarray([x, y], dtype=np.float64)
+        for candidate_path, box, gap, polygons in candidates:
+            if not (
+                box[0][0] - 1e-5 <= x <= box[1][0] + 1e-5
+                and box[0][1] - 1e-5 <= y <= box[1][1] + 1e-5
+            ):
+                continue
+            if polygons and not _inside_polygon_union(probe, polygons):
+                continue
+            matches.append((candidate_path, gap))
         covered.append(bool(matches))
         supporting_paths.update(candidate_path for candidate_path, _ in matches)
+    supporting_boxes = [
+        box for candidate_path, box, _, _ in candidates
+        if candidate_path in supporting_paths
+    ]
+    metric_center = np.array(
+        [
+            (metric_lower[0] + metric_upper[0]) * 0.5,
+            (metric_lower[1] + metric_upper[1]) * 0.5,
+        ],
+        dtype=np.float64,
+    )
+    individual_edge_distances = []
+    individual_edge_clearances = []
+    half_extent = np.asarray(
+        [(metric_upper[0] - metric_lower[0]) * 0.5, (metric_upper[1] - metric_lower[1]) * 0.5],
+        dtype=np.float64,
+    )
+    for candidate_path, box, _, polygons in candidates:
+        if candidate_path not in supporting_paths:
+            continue
+        segments = _mesh_top_boundary_segments(polygons)
+        boundary = _nearest_boundary_clearance(
+            metric_center,
+            half_extent,
+            segments,
+        )
+        if boundary is not None:
+            individual_edge_distances.append(boundary[0])
+            individual_edge_clearances.append(boundary[1])
+            continue
+        lower_xy = np.asarray(box[0][:2], dtype=np.float64)
+        upper_xy = np.asarray(box[1][:2], dtype=np.float64)
+        outside = np.maximum(
+            np.maximum(lower_xy - metric_center, metric_center - upper_xy), 0.0
+        )
+        if np.any(outside > 0.0):
+            distance = float(np.linalg.norm(outside))
+            individual_edge_distances.append(distance)
+            individual_edge_clearances.append(distance - float(np.linalg.norm(half_extent)))
+        else:
+            distances = np.r_[metric_center - lower_xy, upper_xy - metric_center]
+            nearest_axis = int(np.argmin(distances)) % 2
+            individual_edge_distances.append(float(np.min(distances)))
+            individual_edge_clearances.append(float(np.min(distances)) - float(half_extent[nearest_axis]))
+    if supporting_boxes:
+        support_lower = [
+            min(box[0][axis] for box in supporting_boxes) for axis in range(3)
+        ]
+        support_upper = [
+            max(box[1][axis] for box in supporting_boxes) for axis in range(3)
+        ]
+        horizontal_aabb_clearance_m = (
+            min(individual_edge_clearances) if individual_edge_clearances else -math.inf
+        )
+        center = [
+            (metric_lower[axis] + metric_upper[axis]) * 0.5 for axis in range(3)
+        ]
+        center_to_nearest_support_edge_m = (
+            min(individual_edge_distances) if individual_edge_distances else math.inf
+        )
+    else:
+        horizontal_aabb_clearance_m = -math.inf
+        center_to_nearest_support_edge_m = math.inf
     return {
         "supported": all(covered),
         "probe_coverage": covered,
+        "support_entity_path": path,
         "supporting_colliders": sorted(supporting_paths),
         "bottom_z_m": lower[2],
+        "metric_path": metric_path or path,
+        "metric_center_to_nearest_support_collider_edge_m": (
+            min(individual_edge_distances) if individual_edge_distances else math.inf
+        ),
+        "horizontal_aabb_clearance_m": horizontal_aabb_clearance_m,
+        "center_to_nearest_support_edge_m": center_to_nearest_support_edge_m,
     }
 
 
@@ -425,6 +751,16 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
     linked = group == "correlated_pick_place"
     lateral_only = bool(randomization.get("container_lateral_only", False))
     lateral_only_paths = set(randomization.get("container_lateral_only_paths", []))
+    rejection_counts = {
+        "unsupported": 0,
+        "below_minimum_edge_clearance": 0,
+        "above_maximum_center_to_edge": 0,
+        "interaction_anchor_out_of_range": 0,
+        "pair_overlap": 0,
+    }
+    last_support: dict[str, Any] = {}
+    support_geometry_cache: dict[str, list[tuple[float, np.ndarray]]] = {}
+    collision_prims: list[tuple[str, Any]] = []
 
     def sample_container(path, base_pose):
         if lateral_only or path in lateral_only_paths:
@@ -477,14 +813,106 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         for path, state in states.items():
             _set_world_pose(stage, path, state, Gf, Sdf, Usd, UsdGeom)
 
+        # Cached support faces are in world coordinates.  Invalidate only
+        # colliders below roots moved by this sampling attempt; the rest of the
+        # house is static and reparsing all of it for every rejected proposal
+        # makes seed construction needlessly quadratic.
+        for cached_path in list(support_geometry_cache):
+            if any(_under(cached_path, moved_path) for moved_path in paths):
+                support_geometry_cache.pop(cached_path, None)
+
+        constrained_targets = set(task.get("edge_constrained_static_targets", []))
+        support_paths = list(dict.fromkeys(dynamic_bodies + list(constrained_targets)))
         support = {
-            path: _support_coverage(stage, path, Usd, UsdGeom, UsdPhysics)
-            for path in dynamic_bodies
+            path: _support_coverage(
+                stage,
+                path,
+                Usd,
+                UsdGeom,
+                UsdPhysics,
+                geometry_cache=support_geometry_cache,
+                collision_prims=collision_prims,
+            )
+            for path in support_paths
         }
-        if not all(result["supported"] for result in support.values()):
+        object_cfg = randomization["ordinary_object"]
+        minimum_edge_clearance = float(
+            object_cfg.get("minimum_support_edge_clearance_m", 0.0)
+        )
+        maximum_center_to_edge = float(
+            object_cfg.get("maximum_center_to_support_edge_m", math.inf)
+        )
+        last_support = support
+        for result in support.values():
+            if not result["supported"]:
+                rejection_counts["unsupported"] += 1
+            if result["horizontal_aabb_clearance_m"] < minimum_edge_clearance:
+                rejection_counts["below_minimum_edge_clearance"] += 1
+            if result["center_to_nearest_support_edge_m"] > maximum_center_to_edge:
+                rejection_counts["above_maximum_center_to_edge"] += 1
+        if not all(
+            result["supported"]
+            and result["horizontal_aabb_clearance_m"] >= minimum_edge_clearance
+            and result["center_to_nearest_support_edge_m"] <= maximum_center_to_edge
+            for result in support.values()
+        ):
             continue
         for path, result in support.items():
             states[path]["support"] = result
+
+        interaction_cfg = randomization.get("interaction_anchor", object_cfg)
+        interaction_minimum = float(
+            interaction_cfg.get("minimum_support_edge_clearance_m", 0.0)
+        )
+        interaction_maximum = float(
+            interaction_cfg.get("maximum_center_to_support_edge_m", math.inf)
+        )
+        # Joint rebasing is authored after root sampling and can move a child
+        # handle by a few centimetres even at a nominally closed initial state.
+        # Reserve that amount during root sampling; the composed-seed validator
+        # still enforces the user-facing 0.20 m limit on the final geometry.
+        interaction_sampling_maximum = max(
+            interaction_minimum, interaction_maximum - 0.03
+        )
+        interaction_ok = True
+        for target in task["articulated_targets"]:
+            anchor = target.get("tabletop_interaction_anchor")
+            # Close tasks intentionally start with the articulated part open.
+            # Its handle may have swept well beyond the support edge even when
+            # the appliance itself is correctly installed.  Constraining that
+            # transient world position would bias joint-state sampling and, for
+            # a normal microwave door, make the task geometrically impossible.
+            if not anchor or group.startswith("close_"):
+                continue
+            root = target["asset_root"]
+            # Opening a door expands the articulated root AABB beyond the
+            # tabletop even though the appliance's fixed body remains fully
+            # supported.  Probe that fixed footprint, while measuring the
+            # separately supplied handle/interaction anchor against the same
+            # supporting collision boundary.
+            support_entity = next(iter(target.get("fixed_bodies", ())), root)
+            result = _support_coverage(
+                stage,
+                support_entity,
+                Usd,
+                UsdGeom,
+                UsdPhysics,
+                metric_path=anchor,
+                geometry_cache=support_geometry_cache,
+                collision_prims=collision_prims,
+            )
+            if not (
+                result["metric_center_to_nearest_support_collider_edge_m"]
+                >= interaction_minimum
+                and result["metric_center_to_nearest_support_collider_edge_m"]
+                <= interaction_sampling_maximum
+            ):
+                rejection_counts["interaction_anchor_out_of_range"] += 1
+                interaction_ok = False
+                break
+            states[root]["interaction_support"] = result
+        if not interaction_ok:
+            continue
 
         if linked or len(paths) < 2:
             return states
@@ -499,7 +927,20 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         )
         if not overlapping:
             return states
-    raise RuntimeError(f"{task['task_id']}: could not sample a collision-free task layout")
+        rejection_counts["pair_overlap"] += 1
+    compact_support = {
+        path: {
+            "supported": result["supported"],
+            "horizontal_aabb_clearance_m": result["horizontal_aabb_clearance_m"],
+            "center_to_nearest_support_edge_m": result["center_to_nearest_support_edge_m"],
+            "supporting_colliders": result["supporting_colliders"],
+        }
+        for path, result in last_support.items()
+    }
+    raise RuntimeError(
+        f"{task['task_id']}: could not sample a valid task layout after 500 attempts; "
+        f"rejections={rejection_counts}; last_support={compact_support}"
+    )
 
 
 def _sample_joint_states(stage, task, group, rng, config, modules):
@@ -637,10 +1078,17 @@ def _author_physics_scene(stage, config, Sdf) -> dict[str, Any]:
 def _build_seed_layer(base_scene, layer_path, task, group, seed_id, config, modules):
     Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics = modules
     layer_path.parent.mkdir(parents=True, exist_ok=True)
-    if layer_path.exists():
-        layer_path.unlink()
-    layer = Sdf.Layer.CreateNew(str(layer_path))
-    layer.subLayerPaths = [Path(os.path.relpath(base_scene, layer_path.parent)).as_posix()]
+    # Never truncate a valid seed before its replacement is complete.  USD's
+    # first Save() writes only the layer header; an exception later in sampling
+    # used to leave that 91-byte header at the final path while Isaac's fast
+    # shutdown could make the failed command look successful.
+    temporary_path = layer_path.with_name(
+        f".{layer_path.stem}.{os.getpid()}.tmp.usda"
+    )
+    if temporary_path.exists():
+        temporary_path.unlink()
+    layer = Sdf.Layer.CreateNew(str(temporary_path))
+    layer.subLayerPaths = [Path(os.path.relpath(base_scene, temporary_path.parent)).as_posix()]
     layer.defaultPrim = "root"
     # USD stage orientation metadata is stage-root metadata.  It is not safe
     # to rely on the sublayer's upAxis/metersPerUnit when this seed layer is
@@ -660,6 +1108,11 @@ def _build_seed_layer(base_scene, layer_path, task, group, seed_id, config, modu
     rng_seed = _stable_rng_seed(config["protocol_version"], task["task_id"], seed_id)
     rng = random.Random(rng_seed)
     physics_scene = _author_physics_scene(stage, config, Sdf)
+    # Articulated interaction anchors (drawer fronts, handles, doors) move with
+    # the sampled joint state.  Author that state before validating randomized
+    # root placement; otherwise the 3--20 cm edge constraint is checked on the
+    # closed/default handle pose and can become false once the door is opened.
+    joint_states = _sample_joint_states(stage, task, group, rng, config, modules)
     root_states = _sample_root_states(
         stage,
         task,
@@ -669,10 +1122,22 @@ def _build_seed_layer(base_scene, layer_path, task, group, seed_id, config, modu
         float(config["validation"]["pair_clearance_m"]),
         modules,
     )
-    joint_states = _sample_joint_states(stage, task, group, rng, config, modules)
+    # Root randomization moves each recorded joint body in world space after
+    # _sample_joint_states captured it.  Refresh only that diagnostic snapshot;
+    # limits and authored joint values remain unchanged.
+    for state in joint_states.values():
+        state["body1_pose"] = _world_pose(
+            stage, state["body1"], Gf, Usd, UsdGeom
+        )
     navigation = _sample_navigation(stage, group, rng, config["randomization"]["navigation_start"], modules)
     lighting = _sample_lighting(stage, rng, config["randomization"]["lighting"], modules)
     layer.Save()
+    # Drop stages before replacing the file so no USD layer registry entry can
+    # subsequently flush stale content back onto the destination.
+    stage = None
+    source_stage = None
+    layer = None
+    os.replace(temporary_path, layer_path)
     return {
         "seed_id": seed_id,
         "rng_seed": rng_seed,
@@ -715,7 +1180,16 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
         records = []
         for seed_id, partition, split_index in schedule:
             layer_path = seed_root / partition / f"seed_{seed_id:04d}.usda"
-            record = _build_seed_layer(base_scene, layer_path, task, group, seed_id, config, modules)
+            try:
+                record = _build_seed_layer(
+                    base_scene, layer_path, task, group, seed_id, config, modules
+                )
+            except BaseException:
+                for temporary_path in layer_path.parent.glob(
+                    f".{layer_path.stem}.*.tmp.usda"
+                ):
+                    temporary_path.unlink(missing_ok=True)
+                raise
             record.update({"partition": partition, "partition_index": split_index})
             records.append(record)
         manifest = {
@@ -744,6 +1218,33 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
         })
         print(f"[seed-build] {task['task_id']}: {len(records)} seeds ({group})")
 
+    if selected:
+        # A targeted rebuild must not replace the global catalogue with only
+        # the selected subset.  Reconstruct it from every complete manifest so
+        # downstream campaign discovery continues to see all 50 tasks.
+        rebuilt = {item["task_id"]: item for item in summary["tasks"]}
+        for raw_task in catalog["tasks"]:
+            task_id = raw_task["task_id"]
+            if task_id in rebuilt:
+                continue
+            manifest_path = (
+                scene_root / Path(raw_task["source"]).stem / "seeds" / "manifest.json"
+            )
+            if not manifest_path.is_file():
+                continue
+            manifest = _load_json(manifest_path)
+            rebuilt[task_id] = {
+                "task_id": task_id,
+                "task_name": manifest["task_name"],
+                "task_group": manifest["task_group"],
+                "manifest": _project_path(manifest_path),
+                "num_seeds": int(manifest["num_seeds"]),
+            }
+        summary["tasks"] = [
+            rebuilt[raw_task["task_id"]]
+            for raw_task in catalog["tasks"]
+            if raw_task["task_id"] in rebuilt
+        ]
     summary["num_tasks"] = len(summary["tasks"])
     summary["num_seeds"] = sum(item["num_seeds"] for item in summary["tasks"])
     _write_json(scene_root / "seed_catalog.json", summary)
@@ -757,8 +1258,54 @@ def main() -> None:
     parser.add_argument("--clean", action="store_true")
     args = parser.parse_args()
     config_path = _resolve(args.config)
-    summary = build(config_path, set(args.task or []) or None, args.clean)
-    print(f"[seed-build] complete: {summary['num_tasks']} tasks, {summary['num_seeds']} fixed seeds")
+    app = None
+    failure: BaseException | None = None
+    try:
+        try:
+            from pxr import Usd  # noqa: F401
+        except ModuleNotFoundError:
+            os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
+            from isaacsim import SimulationApp
+            app = SimulationApp({"headless": True})
+        try:
+            summary = build(config_path, set(args.task or []) or None, args.clean)
+            print(
+                f"[seed-build] complete: {summary['num_tasks']} tasks, "
+                f"{summary['num_seeds']} fixed seeds",
+                flush=True,
+            )
+        except BaseException as exc:
+            # Print before SimulationApp.close(): Kit fast shutdown can swallow
+            # an exception that is still unwinding and return status 0.
+            failure = exc
+            traceback.print_exc()
+            try:
+                failed_config = _load_json(config_path)
+                _write_json(
+                    _resolve(failed_config["scene_root"]) / "seed_build_failure.json",
+                    {
+                        "config": _project_path(config_path),
+                        "selected_tasks": list(args.task or []),
+                        "exception_type": type(exc).__name__,
+                        "exception": str(exc),
+                        "traceback": traceback.format_exc(),
+                    },
+                )
+            except Exception:
+                traceback.print_exc()
+    finally:
+        if app is not None:
+            if failure is None:
+                app.close()
+            else:
+                # SimulationApp.close() performs a fast process shutdown and
+                # reports status 0 even while a Python exception is unwinding.
+                # A failed seed build must be machine-detectable by callers.
+                sys.stdout.flush()
+                sys.stderr.flush()
+                os._exit(1)
+    if failure is not None:
+        raise failure
 
 
 if __name__ == "__main__":

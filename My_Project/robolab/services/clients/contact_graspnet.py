@@ -48,6 +48,10 @@ class ContactGraspNetClient:
             "z_range": [0.2, 2.0] if z_range is None else z_range,
             "forward_passes": forward_passes,
             "max_retries": max_retries,
+            # The service is serialized and snapshots/restores global RNG
+            # state, so repeated calls on the same observation return the same
+            # ordered candidates without perturbing other model code.
+            "rng_seed": 0,
         }
         try:
             response = self.session.post(

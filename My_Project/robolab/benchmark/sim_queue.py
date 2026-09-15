@@ -8,24 +8,29 @@ input is content-addressed before a job can run.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import random
 import re
 import secrets
 import sqlite3
+import stat
 import tempfile
 import time
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Iterator, Mapping
 from uuid import uuid4
 
 
 STATUSES = frozenset({"queued", "leased", "running", "succeeded", "failed", "timed_out"})
 ACTIVE_STATUSES = ("leased", "running")
 QUEUE_SCHEMA_VERSION = 2
+_SQLITE_BUSY_TIMEOUT_MS = 5_000
+_SQLITE_WRITE_RETRY_SECONDS = 60.0
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$")
 _SECRET_KEY_RE = re.compile(
     r"(?:^|[_\-.])(api[_\-.]?key|access[_\-.]?key|secret|password|passwd|token|credential|authorization|cookie|private[_\-.]?key)(?:$|[_\-.])",
@@ -456,21 +461,100 @@ class SimulationQueue:
             raise PathPolicyError(f"queue database path contains a symlink: {self.db_path}")
         for suffix in ("", "-journal", "-wal", "-shm"):
             candidate = Path(f"{self.db_path}{suffix}")
-            if candidate.is_symlink():
+            # One lstat avoids a startup race in which SQLite removes a WAL or
+            # SHM sibling between separate exists()/is_file() calls.  A file
+            # disappearing after lstat is harmless; SQLite will reopen it.
+            try:
+                metadata = candidate.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(metadata.st_mode):
                 raise PathPolicyError(f"queue database file contains a symlink: {candidate}")
-            if candidate.exists() and not candidate.is_file():
+            if not stat.S_ISREG(metadata.st_mode):
                 raise PathPolicyError(f"queue database file must be regular: {candidate}")
-        conn = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
+        conn = sqlite3.connect(
+            self.db_path,
+            timeout=_SQLITE_BUSY_TIMEOUT_MS / 1000.0,
+            isolation_level=None,
+        )
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA busy_timeout=30000")
+        conn.execute(f"PRAGMA busy_timeout={_SQLITE_BUSY_TIMEOUT_MS}")
         conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=FULL")
         return conn
 
+    @staticmethod
+    def _is_sqlite_busy(error: BaseException) -> bool:
+        if not isinstance(error, sqlite3.OperationalError):
+            return False
+        code = getattr(error, "sqlite_errorcode", None)
+        if isinstance(code, int) and (code & 0xFF) in {
+            sqlite3.SQLITE_BUSY,
+            sqlite3.SQLITE_LOCKED,
+        }:
+            return True
+        message = str(error).lower()
+        return "database is locked" in message or "database table is locked" in message
+
+    def _configure_journal_mode(self) -> None:
+        """Set WAL mode without making simultaneous worker startup fragile."""
+        deadline = time.monotonic() + _SQLITE_WRITE_RETRY_SECONDS
+        delay = 0.01
+        while True:
+            conn: sqlite3.Connection | None = None
+            try:
+                conn = self._connect()
+                conn.execute("PRAGMA journal_mode=WAL")
+                return
+            except sqlite3.OperationalError as error:
+                if not self._is_sqlite_busy(error) or time.monotonic() >= deadline:
+                    raise
+            finally:
+                if conn is not None:
+                    conn.close()
+            time.sleep(delay + random.uniform(0.0, delay))
+            delay = min(delay * 2.0, 0.5)
+
+    @contextmanager
+    def _write_connection(self) -> Iterator[sqlite3.Connection]:
+        """Wait fairly for SQLite's single writer instead of failing a job.
+
+        Each retry uses a fresh connection so a failed ``BEGIN IMMEDIATE``
+        cannot leave transaction state behind. Randomised backoff prevents a
+        pool of idle Isaac workers from repeatedly waking in lockstep.
+        """
+        deadline = time.monotonic() + _SQLITE_WRITE_RETRY_SECONDS
+        delay = 0.01
+        conn: sqlite3.Connection | None = None
+        while conn is None:
+            candidate: sqlite3.Connection | None = None
+            try:
+                candidate = self._connect()
+                candidate.execute("BEGIN IMMEDIATE")
+                conn = candidate
+            except sqlite3.OperationalError as error:
+                if candidate is not None:
+                    candidate.close()
+                if not self._is_sqlite_busy(error) or time.monotonic() >= deadline:
+                    raise
+                time.sleep(delay + random.uniform(0.0, delay))
+                delay = min(delay * 2.0, 0.5)
+            except Exception:
+                if candidate is not None:
+                    candidate.close()
+                raise
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def _initialize(self) -> None:
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        self._configure_journal_mode()
+        with self._write_connection() as conn:
             table = conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='simulation_jobs'"
             ).fetchone()
@@ -745,8 +829,7 @@ class SimulationQueue:
         now = time.time()
         encoded_hashes = _canonical(hashes)
         encoded_payload = _canonical(payload)
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             existing = conn.execute(
                 """SELECT * FROM simulation_jobs
                    WHERE job_id=? OR (campaign_id=? AND queue_namespace=? AND job_key=?)""",
@@ -789,17 +872,27 @@ class SimulationQueue:
                 # timeouts remain terminal and are returned unchanged.
                 if (
                     existing["status"] == "failed"
-                    and existing["error"] == "worker shutdown interrupted simulation"
+                    and (
+                        existing["error"] == "worker shutdown interrupted simulation"
+                        or self._is_sqlite_busy(
+                            sqlite3.OperationalError(existing["error"] or "")
+                        )
+                    )
                 ):
+                    refund_infrastructure_attempt = self._is_sqlite_busy(
+                        sqlite3.OperationalError(existing["error"] or "")
+                    )
                     conn.execute(
                         """UPDATE simulation_jobs SET status='queued', updated_at=?,
                            queued_at=?, leased_at=NULL, started_at=NULL,
                            finished_at=NULL, lease_owner=NULL, lease_token=NULL,
-                           lease_expires_at=NULL, error=NULL
+                           lease_expires_at=NULL, error=NULL,
+                           attempt=CASE WHEN ? AND attempt>0 THEN attempt-1 ELSE attempt END
                            WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
                         (
                             now,
                             now,
+                            refund_infrastructure_attempt,
                             existing["job_id"],
                             normalized.campaign_id,
                             normalized.queue_namespace,
@@ -918,8 +1011,7 @@ class SimulationQueue:
         if not selected or any(status not in {"succeeded", "failed", "timed_out"} for status in selected):
             raise ValueError("statuses must contain only terminal queue states")
         placeholders = ",".join("?" for _ in selected)
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             query = (
                 f"DELETE FROM simulation_jobs WHERE campaign_id=? AND queue_namespace=? "
                 f"AND status IN ({placeholders})"
@@ -1008,8 +1100,7 @@ class SimulationQueue:
 
     def recover_expired(self) -> int:
         now = time.time()
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             return self._recover_expired_locked(conn, now)
 
     def _verify_record_inputs(self, record: JobRecord) -> dict[str, str]:
@@ -1054,8 +1145,29 @@ class SimulationQueue:
         if isinstance(lease_seconds, bool) or not math.isfinite(duration) or duration <= 0:
             raise ValueError("lease_seconds must be positive")
         now = time.time()
+        # The common idle path is read-only. Previously every worker acquired
+        # a write reservation four times per second even when its pool had no
+        # work, starving real heartbeats on a shared multi-pool database.
         with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+            runnable = conn.execute(
+                """SELECT 1 FROM simulation_jobs
+                   WHERE campaign_id=? AND queue_namespace=? AND worker_pool_id=?
+                     AND (status='queued' OR (
+                         status IN ('leased','running')
+                         AND lease_expires_at IS NOT NULL
+                         AND lease_expires_at<=?
+                     ))
+                   LIMIT 1""",
+                (
+                    self.campaign_id,
+                    self.queue_namespace,
+                    self.worker_pool_id,
+                    now,
+                ),
+            ).fetchone()
+        if runnable is None:
+            return None
+        with self._write_connection() as conn:
             self._recover_expired_locked(conn, now)
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
@@ -1115,8 +1227,7 @@ class SimulationQueue:
         if status not in {"succeeded", "failed", "timed_out", "running"}:
             raise ValueError(status)
         now = time.time()
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
                    WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
@@ -1153,8 +1264,7 @@ class SimulationQueue:
 
     def start_running(self, job_id: str, owner: str, lease_token: str) -> JobRecord:
         now = time.time()
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
                    WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
@@ -1186,8 +1296,7 @@ class SimulationQueue:
         if isinstance(lease_seconds, bool) or not math.isfinite(duration) or duration <= 0:
             raise ValueError("lease_seconds must be positive")
         now = time.time()
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             row = conn.execute(
                 """SELECT status,lease_owner,lease_token,lease_expires_at
                    FROM simulation_jobs
@@ -1211,12 +1320,30 @@ class SimulationQueue:
                          artifacts: Mapping[str, str | Path] | Iterable[str | Path] | None = None) -> JobRecord:
         summary = _json_value(dict(result_summary or {}), context="result_summary")
         now = time.time()
-        with self._connect() as conn:
-            # Keep the exclusive writer lock through validation, hashing,
-            # result publication, and the terminal transition.  This prevents
-            # an expired worker racing a newly leased worker into the same
-            # task output directory.
-            conn.execute("BEGIN IMMEDIATE")
+        # Hashing can traverse many artifacts and perform substantial I/O. It
+        # must not monopolise SQLite's single writer while other workers need
+        # to refresh leases. The immutable job row is revalidated under the
+        # short publication transaction below before any state transition.
+        record = self.get(job_id)
+        if record is None:
+            raise KeyError(job_id)
+        if (
+            record.status not in ACTIVE_STATUSES
+            or record.lease_owner != owner
+            or record.lease_token != lease_token
+            or record.lease_expires_at is None
+            or record.lease_expires_at <= now
+        ):
+            raise LeaseError(f"invalid or expired lease for {job_id}")
+        artifact_hashes = self._hash_artifacts(record.output_dir, artifacts)
+        payload = {
+            "schema_version": 1,
+            "job_id": job_id,
+            "provenance": record.provenance,
+            "result_summary": summary,
+            "artifacts": artifact_hashes,
+        }
+        with self._write_connection() as conn:
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
                    WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",
@@ -1232,17 +1359,9 @@ class SimulationQueue:
                 or row["lease_expires_at"] <= now
             ):
                 raise LeaseError(f"invalid or expired lease for {job_id}")
-            # Use the row protected by the write lock, rather than the
-            # pre-lock snapshot returned by ``get``.
             locked_record = self._row_to_record(row)
-            artifact_hashes = self._hash_artifacts(locked_record.output_dir, artifacts)
-            payload = {
-                "schema_version": 1,
-                "job_id": job_id,
-                "provenance": locked_record.provenance,
-                "result_summary": summary,
-                "artifacts": artifact_hashes,
-            }
+            if locked_record.output_dir != record.output_dir:
+                raise IntegrityError(f"{job_id}: output_dir changed before publication")
             self._atomic_result_file(locked_record.output_dir, payload)
             conn.execute(
                 """UPDATE simulation_jobs SET status='succeeded', updated_at=?, lease_owner=NULL,
@@ -1322,8 +1441,7 @@ class SimulationQueue:
     ) -> JobRecord | None:
         """Atomically requeue an active job when its retry budget remains."""
         now = time.time()
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with self._write_connection() as conn:
             row = conn.execute(
                 """SELECT * FROM simulation_jobs
                    WHERE job_id=? AND campaign_id=? AND queue_namespace=?""",

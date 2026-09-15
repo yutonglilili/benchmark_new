@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -306,6 +307,9 @@ class TraceLogger:
         self._buffered_keyframes: list[tuple[str, Image.Image]] = []
         self._buffered_arrays: list[tuple[str, Any]] = []
         self._env: BaseEnv | None = None
+        self._capture_keyframes = os.environ.get(
+            "ASPIRE_CAPTURE_KEYFRAMES", "1"
+        ).strip().lower() not in {"0", "false", "no", "off"}
 
     def set_env(self, env: BaseEnv) -> None:
         """Store env reference for querying robot state after gripper actions."""
@@ -364,9 +368,14 @@ class TraceLogger:
             except Exception:
                 pass  # Don't break tracing if env query fails
 
-        # Buffer keyframes for key functions
+        # Buffer keyframes only for ASPIRE scene exploration and selected
+        # diagnostic replays.  Bulk EvoSearch/validation still retain the full
+        # structured trace, but avoid copying and JPEG/NPY encoding media that
+        # no Actor will inspect.
         keyframe_saved = False
-        if func_name == "get_env_observation" and isinstance(result, tuple) and len(result) >= 2:
+        if not self._capture_keyframes:
+            pass
+        elif func_name == "get_env_observation" and isinstance(result, tuple) and len(result) >= 2:
             rgb, depth = result[:2]
             if isinstance(rgb, np.ndarray):
                 self._last_rgb = rgb.copy()
@@ -432,6 +441,47 @@ class TraceLogger:
     def save(self, output_dir: str | Path) -> Path:
         """Write trace.json and buffered keyframes to the given directory."""
         out_dir = Path(output_dir)
+
+        # A no-video diagnostic still needs the terminal scene state.  Capture
+        # one final observation directly from the environment so the Actor can
+        # distinguish "motion never started" from "motion finished in the
+        # wrong place" without an expensive MP4 replay.
+        if self._capture_keyframes and self._env is not None:
+            terminal_frame_saved = False
+            try:
+                observation = self._env.get_observation()
+                if isinstance(observation, dict):
+                    for camera_name in (
+                        "agentview",
+                        "robot0_robotview",
+                        "robot0_eye_in_hand",
+                    ):
+                        camera = observation.get(camera_name)
+                        if not isinstance(camera, dict):
+                            continue
+                        images = camera.get("images")
+                        rgb = images.get("rgb") if isinstance(images, dict) else None
+                        if isinstance(rgb, np.ndarray):
+                            self._buffered_keyframes.append(
+                                (
+                                    f"final_obs_{camera_name}.jpg",
+                                    Image.fromarray(rgb),
+                                )
+                            )
+                            terminal_frame_saved = True
+            except Exception:
+                # Trace persistence must remain best-effort and must never
+                # change the policy's scored outcome.
+                pass
+            if not terminal_frame_saved:
+                try:
+                    rgb = self._env.render(mode="rgb_array")
+                    if isinstance(rgb, np.ndarray):
+                        self._buffered_keyframes.append(
+                            ("final_obs_agentview.jpg", Image.fromarray(rgb))
+                        )
+                except Exception:
+                    pass
 
         # Save buffered keyframes
         keyframes_dir = out_dir / "keyframes"

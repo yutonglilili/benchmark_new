@@ -99,6 +99,46 @@ def _report_artifacts(child_root: Path, task_id: str) -> dict[str, Any]:
     }
 
 
+def _reconcile_completed_child(
+    child: dict[str, Any], task_id: str
+) -> bool:
+    """Adopt a child that completed outside the parent controller.
+
+    A failed parallel parent may be resumed after an individual child was
+    repaired and resumed on its own. Re-launching that already-complete child
+    is unnecessary and can make its completion audit reject later bookkeeping
+    changes. The durable child state plus its validated report bundle are the
+    source of truth here.
+    """
+    child_root = Path(child["root"])
+    state_path = child_root / "controller-state.json"
+    if not state_path.is_file() or state_path.is_symlink():
+        return False
+    try:
+        child_state = json.loads(state_path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    task_state = (child_state.get("tasks") or {}).get(task_id) or {}
+    completed = child_state.get("status") == "complete" or (
+        child_state.get("status") == "blocked"
+        and task_state.get("status") == "blocked"
+        and task_state.get("resume_status") == "complete"
+        and task_state.get("finished_at") is not None
+    )
+    if not completed:
+        return False
+    _report_artifacts(child_root, task_id)
+    child.update({
+        "status": "complete",
+        "returncode": 0,
+        "reconciled_from_child_state": True,
+    })
+    finished_at = child_state.get("finished_at") or task_state.get("finished_at")
+    if finished_at is not None:
+        child["child_finished_at"] = finished_at
+    return True
+
+
 def _write_aggregate_report(
     root: Path,
     manifest_path: Path,
@@ -527,6 +567,8 @@ def main(argv: list[str] | None = None) -> int:
         pending = []
         for task in manifest.tasks:
             child_state = state["children"][task.task_id]
+            if child_state.get("status") != "complete":
+                _reconcile_completed_child(child_state, task.task_id)
             if child_state.get("status") == "complete":
                 _report_artifacts(Path(child_state["root"]), task.task_id)
             else:

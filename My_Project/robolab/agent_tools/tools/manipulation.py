@@ -43,20 +43,27 @@ DEFINITIONS = (
         grasp_object,
         summary=(
             "Execute one explicitly selected pregrasp/grasp pose pair with the "
-            "selected arm: open the gripper, move to pregrasp, move to grasp, "
-            "close the gripper, then automatically perform a collision-aware "
-            "post-grasp lift of 10 cm along robot-base +Z while preserving TCP "
-            "orientation. Return a result dictionary containing success, phase "
+            "selected arm: open the gripper, use CuRobo with joint4 enabled to "
+            "move to pregrasp, use fixed-lift IK for the short grasp approach, "
+            "close the gripper, then automatically lift 10 cm along robot-base "
+            "+Z using joint4 first so the closed arm configuration stays fixed; "
+            "any distance beyond joint4 travel uses an exact CuRobo c-space "
+            "arm plan. Return a result dictionary containing success, phase "
             "flags, object_name, failure_phase, and failure_code. success is "
-            "True only when pregrasp and grasp are reached, bilateral contact "
-            "is detected at grasp and after lift, and the post-grasp lift reaches "
-            "its target. Contact alone does not prove that the object was lifted. "
+            "True only when pregrasp and grasp are reached, target contact is "
+            "retained after the post-grasp lift, and that lift reaches its target. "
             "When success is False, do not transport or place the object; inspect "
             "failure_phase and failure_code."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.grasp_object",
-        required_capabilities=("lift2_ik", "joint_execution", "gripper"),
+        required_capabilities=(
+            "lift2_ik",
+            "joint_execution",
+            "curobo_arm_planner",
+            "trajectory_execution",
+            "gripper",
+        ),
     ),
     definition(
         "lift2.open_gripper@1",

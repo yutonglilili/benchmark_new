@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -14,6 +15,7 @@ from robolab.services.servers.sam3_server import (
     _select_text_candidates,
     create_app,
 )
+from robolab.services.servers.contact_graspnet_server import _request_rng
 
 
 def test_health_contract_records_protocol_and_model_revision():
@@ -22,6 +24,23 @@ def test_health_contract_records_protocol_and_model_revision():
         "protocol_version": "1",
         "model_revision": "revision",
     }
+
+
+def test_contact_graspnet_request_rng_is_repeatable_and_restores_state():
+    torch = pytest.importorskip("torch")
+    np.random.seed(2718)
+    random_before = np.random.get_state()
+    with _request_rng(42):
+        first_numpy = np.random.random(4)
+        first_torch = torch.rand(4)
+    random_after = np.random.get_state()
+
+    assert random_before[0] == random_after[0]
+    np.testing.assert_array_equal(random_before[1], random_after[1])
+    assert random_before[2:] == random_after[2:]
+    with _request_rng(42):
+        np.testing.assert_array_equal(np.random.random(4), first_numpy)
+        torch.testing.assert_close(torch.rand(4), first_torch)
 
 
 def test_project_servers_have_no_capx_imports():

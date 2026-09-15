@@ -214,10 +214,32 @@ class Lift2ToolSession:
             supervisor.stop()
             raise
 
-    def begin_episode(self) -> None:
+    def begin_episode(
+        self,
+        *,
+        output_dir: str | Path | None = None,
+        evaluation_mode: str | None = None,
+    ) -> None:
         if self._closed:
             raise RuntimeError("Lift2 tool session is closed")
-        self.bound_tools.begin_episode()
+        run_dir = None
+        if output_dir is not None:
+            run_dir = Path(output_dir).expanduser().resolve()
+            run_dir.mkdir(parents=True, exist_ok=True)
+            target = run_dir / "agent_tool_manifest.json"
+            if self.manifest_path.resolve() != target.resolve():
+                target.write_bytes(self.manifest_path.read_bytes())
+        # These are episode-local diagnostic buffers/counters. Keeping them
+        # across resident jobs would grow memory and make artifact numbering
+        # depend on which policies previously occupied the worker.
+        if hasattr(self.capabilities, "_diagnostic_events"):
+            self.capabilities._diagnostic_events.clear()
+        if hasattr(self.capabilities, "_navigation_debug_call_index"):
+            self.capabilities._navigation_debug_call_index = 0
+        self.bound_tools.begin_episode(
+            output_dir=None if run_dir is None else str(run_dir),
+            diagnostic_level=evaluation_mode,
+        )
 
     def mark_terminated(self) -> None:
         self.bound_tools.mark_terminated()

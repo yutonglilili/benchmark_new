@@ -164,7 +164,7 @@ def main() -> int:
         for index, (pregrasp, grasp) in enumerate(zip(pregrasps, grasps, strict=True)):
             pregrasp = (np.asarray(pregrasp[0], dtype=np.float64), np.asarray(pregrasp[1], dtype=np.float64))
             grasp = (np.asarray(grasp[0], dtype=np.float64), np.asarray(grasp[1], dtype=np.float64))
-            candidate_type = "graspnet_6d" if index == 0 else "simple_topdown"
+            candidate_type = f"sample_grasp_pose_candidate_{index}"
             # Every public candidate is already a Lift2 gripper-center TCP
             # pose.  Contact-GraspNet is converted before this point, so both
             # candidate types use the same physical Lift2 forward axis.

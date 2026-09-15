@@ -392,15 +392,9 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
         smoke_run = experiment.get("smoke_run", False)
         if not isinstance(smoke_run, bool):
             raise TypeError("experiment.smoke_run must be a boolean")
-        max_iterations = _require_int(
+        _require_int(
             experiment, "max_iterations", minimum=1, section="experiment"
         )
-        expected_iterations = 1 if smoke_run else 5
-        if max_iterations != expected_iterations:
-            raise ValueError(
-                f"experiment.max_iterations must be {expected_iterations} for "
-                f"{'an EvoSearch smoke run' if smoke_run else 'ASPIRE EvoSearch'}"
-            )
         threshold = experiment.get("success_threshold")
         if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0 < threshold <= 1:
             raise ValueError("experiment.success_threshold must be a number in (0, 1]")

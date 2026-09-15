@@ -10,6 +10,7 @@ import functools
 import io
 import os
 from pathlib import Path
+import random
 import sys
 from typing import Any
 
@@ -32,6 +33,7 @@ class PlanRequest(BaseModel):
     z_range: list[float] | None = None
     forward_passes: int = 2
     max_retries: int = 10
+    rng_seed: int = 0
 
 
 def _encode_array(array: np.ndarray) -> str:
@@ -73,7 +75,36 @@ def _pose_matrix(position: np.ndarray, quaternion_wxyz: np.ndarray) -> np.ndarra
     return result
 
 
+@contextlib.contextmanager
+def _request_rng(seed: int):
+    """Make one serialized inference reproducible without leaking RNG state."""
+
+    import torch
+
+    numpy_state = np.random.get_state()
+    python_state = random.getstate()
+    cuda_devices = [torch.cuda.current_device()] if torch.cuda.is_available() else []
+    try:
+        np.random.seed(int(seed))
+        random.seed(int(seed))
+        with torch.random.fork_rng(devices=cuda_devices):
+            torch.manual_seed(int(seed))
+            if cuda_devices:
+                torch.cuda.manual_seed(int(seed))
+            yield
+    finally:
+        np.random.set_state(numpy_state)
+        random.setstate(python_state)
+
+
 def _predict(estimator: Any, request: PlanRequest) -> tuple[np.ndarray, ...]:
+    with _request_rng(request.rng_seed):
+        return _predict_deterministic(estimator, request)
+
+
+def _predict_deterministic(
+    estimator: Any, request: PlanRequest
+) -> tuple[np.ndarray, ...]:
     depth = _decode_array(request.depth_base64)
     intrinsics = _decode_array(request.cam_K_base64)
     segmap = _decode_array(request.segmap_base64)

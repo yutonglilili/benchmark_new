@@ -41,8 +41,8 @@ class _Capabilities:
     def segment_sam3_text_prompt(self, rgb, text_prompt):
         return [{"label": text_prompt, "mask": np.ones((2, 2), dtype=bool)}]
 
-    def move_hand(self, target_pose, arm=0):
-        self.motion_calls.append((target_pose, arm))
+    def move_hand(self, target_pose, arm=0, allow_lift=True):
+        self.motion_calls.append((target_pose, arm, allow_lift))
         return True
 
     def settle_robot(self):
@@ -98,7 +98,7 @@ def test_capx_and_plain_python_adapters_expose_same_callables_and_results():
     target = (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
     assert capx.functions()["move_hand"](target, arm=1)
     assert plain.call("move_hand", target, arm=1)
-    assert capability.motion_calls == [(target, 1), (target, 1)]
+    assert capability.motion_calls == [(target, 1, True), (target, 1, True)]
 
 
 def test_adapters_fail_closed_for_unselected_tool():
@@ -137,7 +137,7 @@ def test_capx_docs_are_derived_from_project_specs():
     )
     docs = api.combined_doc()
     assert docs == render_bound_tool_docs(pool)
-    assert "move_hand(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0)" in docs
+    assert "move_hand(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0, allow_lift: 'bool' = True)" in docs
     assert "Collision-aware motion" in docs
 
 

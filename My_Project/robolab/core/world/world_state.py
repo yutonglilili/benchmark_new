@@ -31,7 +31,7 @@ except ImportError:
     from isaaclab_physx.assets import DeformableObject
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.sensors.frame_transformer.frame_transformer import FrameTransformer
-from isaaclab.utils.math import transform_points
+from isaaclab.utils.math import quat_apply_inverse, transform_points
 from isaacsim.core.prims import XFormPrim
 from pxr import Gf, Usd, UsdGeom
 
@@ -195,34 +195,43 @@ class WorldState:
 
         prim = self._get_prim(body_name, env_id=0)
 
-        # Get local corners and centroid at origin (no world pose applied)
-        local_corners_gf, local_centroid_gf = usd_utils.get_bbox(prim)
-
-        # Convert to torch tensors on device
-        local_corners = torch.tensor(
-            [[c[0], c[1], c[2]] for c in local_corners_gf],
+        # USD bounds are authored in the stage/world frame.  Convert them back
+        # with the live physics root pose exactly once.  Using the authored USD
+        # prim inverse here is unsafe for referenced assets containing
+        # resetXformStack descendants, and was the source of the double
+        # translation in navigation/task predicates.
+        world_corners_gf, world_centroid_gf = usd_utils.get_world_bbox(prim)
+        world_corners = torch.tensor(
+            [[c[0], c[1], c[2]] for c in world_corners_gf],
             dtype=torch.float32, device=self.env.device
-        )  # (8, 3)
-        local_centroid = torch.tensor(
-            [local_centroid_gf[0], local_centroid_gf[1], local_centroid_gf[2]],
+        )
+        world_centroid = torch.tensor(
+            [world_centroid_gf[0], world_centroid_gf[1], world_centroid_gf[2]],
             dtype=torch.float32, device=self.env.device
-        )  # (3,)
+        )
+        root_pos, root_quat = self.get_pose(
+            body_name, is_relative=False, env_id=0
+        )
+        local_corners = quat_apply_inverse(
+            root_quat.unsqueeze(0).expand(world_corners.shape[0], -1),
+            world_corners - root_pos.unsqueeze(0),
+        )
+        local_centroid = quat_apply_inverse(
+            root_quat.unsqueeze(0),
+            (world_centroid - root_pos).unsqueeze(0),
+        ).squeeze(0)
 
-        # get_bbox now uses ComputeWorldBound + world_xform.GetInverse(), so
-        # corners and centroid are already in the prim's own local frame.
-        # No env_origin correction needed.
-
-        # Get local AABB and dimensions
-        lower, upper = usd_utils.get_aabb(prim)
-        scale = usd_utils.get_scale(prim)
-        scale_np = np.array([scale[0], scale[1], scale[2]])
-        dimensions = (upper - lower) * scale_np
+        lower_t = local_corners.amin(dim=0)
+        upper_t = local_corners.amax(dim=0)
+        lower = lower_t.detach().cpu().numpy()
+        upper = upper_t.detach().cpu().numpy()
+        dimensions = upper - lower
 
         self._local_geometry_cache[body_name] = {
             'corners': local_corners,         # (8, 3) torch on device
             'centroid': local_centroid,        # (3,) torch on device
-            'aabb_lower': lower * scale_np,   # (3,) np
-            'aabb_upper': upper * scale_np,   # (3,) np
+            'aabb_lower': lower,              # (3,) np
+            'aabb_upper': upper,              # (3,) np
             'dimensions': dimensions,         # (3,) np
         }
         return self._local_geometry_cache[body_name]

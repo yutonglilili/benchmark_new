@@ -13,6 +13,10 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
+from build_single_skill_seeds import _support_coverage as _mesh_support_coverage
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline.json"
@@ -49,8 +53,21 @@ def _aabb(stage, path: str, Usd, UsdGeom):
     return ([float(value) for value in box.GetMin()], [float(value) for value in box.GetMax()])
 
 
-def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> list[bool]:
+def _support_coverage(
+    stage,
+    path: str,
+    Usd,
+    UsdGeom,
+    UsdPhysics,
+    *,
+    metric_path: str | None = None,
+) -> dict[str, Any]:
     lower, upper = _aabb(stage, path, Usd, UsdGeom)
+    metric_lower, metric_upper = (
+        (lower, upper)
+        if metric_path is None
+        else _aabb(stage, metric_path, Usd, UsdGeom)
+    )
     inset = 0.2
     probes = [
         ((lower[0] + upper[0]) * 0.5, (lower[1] + upper[1]) * 0.5),
@@ -71,7 +88,7 @@ def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> list[bool]:
         gap = lower[2] - candidate[1][2]
         if -0.05 <= gap <= 0.05:
             boxes.append(candidate)
-    return [
+    covered = [
         any(
             box[0][0] - 1e-5 <= x <= box[1][0] + 1e-5
             and box[0][1] - 1e-5 <= y <= box[1][1] + 1e-5
@@ -79,6 +96,67 @@ def _support_coverage(stage, path: str, Usd, UsdGeom, UsdPhysics) -> list[bool]:
         )
         for x, y in probes
     ]
+    matched_boxes = [
+        box
+        for box in boxes
+        if any(
+            box[0][0] - 1e-5 <= x <= box[1][0] + 1e-5
+            and box[0][1] - 1e-5 <= y <= box[1][1] + 1e-5
+            for x, y in probes
+        )
+    ]
+    if not matched_boxes:
+        return {
+            "probe_coverage": covered,
+            "supported": all(covered),
+            "metric_path": metric_path or path,
+            "metric_center_to_nearest_support_collider_edge_m": math.inf,
+            "horizontal_aabb_clearance_m": -math.inf,
+            "center_to_nearest_support_edge_m": math.inf,
+        }
+    support_lower = [
+        min(box[0][axis] for box in matched_boxes) for axis in range(3)
+    ]
+    support_upper = [
+        max(box[1][axis] for box in matched_boxes) for axis in range(3)
+    ]
+    center = [
+        (metric_lower[axis] + metric_upper[axis]) * 0.5 for axis in range(3)
+    ]
+    center_xy = np.asarray(center[:2], dtype=np.float64)
+    individual_edge_distances = []
+    for box in matched_boxes:
+        lower_xy = np.asarray(box[0][:2], dtype=np.float64)
+        upper_xy = np.asarray(box[1][:2], dtype=np.float64)
+        outside = np.maximum(
+            np.maximum(lower_xy - center_xy, center_xy - upper_xy), 0.0
+        )
+        if np.any(outside > 0.0):
+            individual_edge_distances.append(float(np.linalg.norm(outside)))
+        else:
+            individual_edge_distances.append(
+                float(np.min(np.r_[center_xy - lower_xy, upper_xy - center_xy]))
+            )
+    return {
+        "probe_coverage": covered,
+        "supported": all(covered),
+        "metric_path": metric_path or path,
+        "metric_center_to_nearest_support_collider_edge_m": min(
+            individual_edge_distances
+        ),
+        "horizontal_aabb_clearance_m": min(
+            metric_lower[0] - support_lower[0],
+            support_upper[0] - metric_upper[0],
+            metric_lower[1] - support_lower[1],
+            support_upper[1] - metric_upper[1],
+        ),
+        "center_to_nearest_support_edge_m": min(
+            center[0] - support_lower[0],
+            support_upper[0] - center[0],
+            center[1] - support_lower[1],
+            support_upper[1] - center[1],
+        ),
+    }
 
 
 def _quat_error_deg(left: list[float], right: list[float]) -> float:
@@ -190,9 +268,65 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
                     errors.append(f"container yaw jitter exceeds configured range: {path}")
         expected_support = state.get("support", {}).get("probe_coverage")
         if expected_support is not None:
-            actual_support = _support_coverage(stage, path, Usd, UsdGeom, UsdPhysics)
-            if expected_support != actual_support or not all(actual_support):
+            actual_support = _mesh_support_coverage(
+                stage, path, Usd, UsdGeom, UsdPhysics
+            )
+            actual_coverage = actual_support["probe_coverage"]
+            if expected_support != actual_coverage or not all(actual_coverage):
                 errors.append(f"randomized dynamic root is not fully supported by collision geometry: {path}")
+            object_cfg = config["randomization"]["ordinary_object"]
+            minimum_clearance = float(
+                object_cfg.get("minimum_support_edge_clearance_m", 0.0)
+            )
+            maximum_center_distance = float(
+                object_cfg.get("maximum_center_to_support_edge_m", math.inf)
+            )
+            if actual_support["horizontal_aabb_clearance_m"] < minimum_clearance - 1e-6:
+                errors.append(f"randomized dynamic root is too close to a support edge: {path}")
+            if actual_support["center_to_nearest_support_edge_m"] > maximum_center_distance + 1e-6:
+                errors.append(f"randomized dynamic root is too far from every support edge: {path}")
+        expected_interaction = state.get("interaction_support")
+        if expected_interaction is not None:
+            metric_path = str(expected_interaction["metric_path"])
+            support_entity_path = str(
+                expected_interaction.get("support_entity_path", path)
+            )
+            actual_interaction = _mesh_support_coverage(
+                stage,
+                support_entity_path,
+                Usd,
+                UsdGeom,
+                UsdPhysics,
+                metric_path=metric_path,
+            )
+            interaction_cfg = config["randomization"]["interaction_anchor"]
+            # ``support_entity_path`` is a reference body used to identify the
+            # tabletop collider whose boundary defines the interaction
+            # distance.  It is not necessarily required to fit wholly inside
+            # that collider: built-in appliances can intentionally overhang a
+            # counter, and an opened articulated door expands the root AABB.
+            # The ordinary-object support check above remains strict.  Here we
+            # validate the actual handle/interaction point against the same
+            # collider boundary, matching the seed builder's acceptance rule.
+            if not actual_interaction["supporting_colliders"]:
+                errors.append(
+                    f"interaction anchor has no tabletop reference collider: {metric_path}"
+                )
+            interaction_distance = actual_interaction[
+                "metric_center_to_nearest_support_collider_edge_m"
+            ]
+            if interaction_distance < float(
+                interaction_cfg["minimum_support_edge_clearance_m"]
+            ) - 1e-6:
+                errors.append(
+                    f"interaction anchor is too close to a support edge: {metric_path}"
+                )
+            if interaction_distance > float(
+                interaction_cfg["maximum_center_to_support_edge_m"]
+            ) + 1e-6:
+                errors.append(
+                    f"interaction anchor is too far from every support edge: {metric_path}"
+                )
 
     for path, state in record["joint_states"].items():
         state_name = "linear" if state["joint_type"] == "prismatic" else "angular"
@@ -459,7 +593,13 @@ def main() -> int:
     timeline = None
     try:
         if args.skip_play:
-            from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics
+            try:
+                from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics
+            except ModuleNotFoundError:
+                os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
+                from isaacsim import SimulationApp
+                app = SimulationApp({"headless": True})
+                from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics
         else:
             os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
             from isaacsim import SimulationApp

@@ -89,7 +89,7 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
     }
     env = SimpleNamespace(
         get_camera_observation=lambda name: camera,
-        save_grasp_debug=lambda *args: None,
+        save_grasp_debug=lambda *args, **kwargs: None,
         get_base_pose_world=lambda: (
             np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0]), 0.0
         ),
@@ -100,13 +100,18 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
         {"mask": np.ones((4, 4), dtype=bool), "score": 1.0}
     ]
     object_obb = SimpleNamespace(
-        center=np.array([0.4, 0.5, 0.6]), extent=np.array([0.06, 0.06, 0.06])
+        center=np.array([0.2034, 0.2, 0.8]),
+        extent=np.array([0.06, 0.06, 0.06]),
+        R=np.eye(3),
     )
     api._filtered_object_geometry = lambda camera, mask: (
         np.zeros((20, 3)),
         object_obb,
     )
     grasp_camera = np.eye(4)[None]
+    grasp_camera[0, :3, :3] = Rotation.from_euler(
+        "y", 90.0, degrees=True
+    ).as_matrix()
     grasp_camera[0, :3, 3] = [0.1, 0.2, 0.8]
     api._plan_grasp = lambda depth, intrinsics, segmentation: (
         grasp_camera,
@@ -115,26 +120,94 @@ def test_sample_grasp_pose_prioritizes_full_graspnet_pose_then_simple_fallback()
 
     pregrasps, grasps = api.sample_grasp_pose("apple")
 
-    assert len(pregrasps) == len(grasps) == 2
+    assert len(pregrasps) == len(grasps) == 15
     # The highest-scoring Contact-GraspNet transform becomes a complete Lift2
     # TCP pose: position and orientation come from the same rigid transform.
-    np.testing.assert_allclose(grasps[0][0], np.array([0.1, 0.2, 0.9034]))
+    np.testing.assert_allclose(grasps[0][0], object_obb.center)
     graspnet_rotation = Rotation.from_quat(grasps[0][1]).as_matrix()
     graspnet_approach = graspnet_rotation @ LIFT2_TCP_APPROACH_AXIS
     np.testing.assert_allclose(
-        pregrasps[0][0], grasps[0][0] - graspnet_approach * 0.10
+        pregrasps[0][0], grasps[0][0] - graspnet_approach * 0.06
     )
-    # The second pair is the explicit OBB top-down fallback.
+    # GraspNet is followed by nine raw-center poses and five visibility-centered
+    # variants shifted horizontally away from the camera.
     np.testing.assert_allclose(grasps[1][0], object_obb.center)
     simple_rotation = Rotation.from_quat(grasps[1][1]).as_matrix()
     simple_approach = simple_rotation @ LIFT2_TCP_APPROACH_AXIS
     simple_opening = simple_rotation @ np.array([0.0, 1.0, 0.0])
-    np.testing.assert_allclose(simple_approach, np.array([0.0, 0.0, -1.0]))
-    np.testing.assert_allclose(simple_opening, np.array([-1.0, 0.0, 0.0]))
+    assert simple_approach[0] > 0.0
+    assert simple_approach[2] < 0.0
+    np.testing.assert_allclose(simple_opening[2], 0.0, atol=1.0e-12)
     np.testing.assert_allclose(
-        pregrasps[1][0], grasps[1][0] - simple_approach * 0.10
+        pregrasps[1][0], grasps[1][0] - simple_approach * 0.06
     )
     np.testing.assert_allclose(pregrasps[1][1], grasps[1][1])
+    topdown_approach = Rotation.from_quat(grasps[4][1]).apply(
+        LIFT2_TCP_APPROACH_AXIS
+    )
+    np.testing.assert_allclose(topdown_approach, [0.0, 0.0, -1.0], atol=1.0e-12)
+    topdown_opening = Rotation.from_quat(grasps[4][1]).apply(
+        np.array([0.0, 1.0, 0.0])
+    )
+    np.testing.assert_allclose(topdown_opening, [1.0, 0.0, 0.0], atol=1.0e-12)
+    away_xy = object_obb.center[:2] / np.linalg.norm(object_obb.center[:2])
+    np.testing.assert_allclose(
+        grasps[-3][0][:2], object_obb.center[:2] + 0.015 * away_xy
+    )
+    np.testing.assert_allclose(grasps[-3][0][2], object_obb.center[2])
+    assert grasps[-1][0][2] > object_obb.center[2]
+    for pregrasp, grasp in zip(pregrasps, grasps, strict=True):
+        approach = Rotation.from_quat(grasp[1]).apply(LIFT2_TCP_APPROACH_AXIS)
+        np.testing.assert_allclose(pregrasp[0], grasp[0] - 0.06 * approach)
+
+
+def test_sample_grasp_pose_searches_beyond_unreachable_top_twelve():
+    camera = {
+        "images": {
+            "rgb": np.zeros((4, 4, 3), dtype=np.uint8),
+            "depth": np.ones((4, 4, 1), dtype=np.float32),
+        },
+        "intrinsics": np.eye(3),
+        "pose_mat": np.eye(4),
+    }
+    env = SimpleNamespace(
+        get_camera_observation=lambda name: camera,
+        save_grasp_debug=lambda *args, **kwargs: None,
+        get_base_pose_world=lambda: (
+            np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0]), 0.0
+        ),
+    )
+    api = _api_without_service_clients(env)
+    api.segment_sam3_text_prompt = lambda rgb, name: [
+        {"mask": np.ones((4, 4), dtype=bool), "score": 1.0}
+    ]
+    object_obb = SimpleNamespace(
+        center=np.array([0.2034, 0.2, 0.8]),
+        extent=np.array([0.06, 0.06, 0.06]),
+        R=np.eye(3),
+    )
+    api._filtered_object_geometry = lambda camera, mask: (
+        np.zeros((20, 3)), object_obb
+    )
+    pose = np.eye(4)
+    pose[:3, :3] = Rotation.from_euler("y", 90.0, degrees=True).as_matrix()
+    pose[:3, 3] = [0.1, 0.2, 0.8]
+    api._plan_grasp = lambda *args: (
+        np.repeat(pose[None], 20, axis=0),
+        np.linspace(1.0, 0.8, 20),
+    )
+    calls = []
+    api.motion_planner = SimpleNamespace(
+        check_pose_ik=lambda *args, **kwargs: calls.append(1) or len(calls) == 13,
+        last_ik_screen_diagnostics={"ik_success": False},
+    )
+
+    pregrasps, grasps = api.sample_grasp_pose("apple", graspnet_top_k=1)
+
+    # Thirteen checks locate the first reachable GraspNet proposal, followed
+    # by fourteen checks which reject every known-infeasible geometric pose.
+    assert len(calls) == 27
+    assert len(pregrasps) == len(grasps) == 1
 
 
 def test_sample_grasp_pose_uses_project_fallback_and_score_failure():
@@ -147,7 +220,10 @@ def test_sample_grasp_pose_uses_project_fallback_and_score_failure():
         "pose_mat": np.eye(4),
     }
     api = _api_without_service_clients(
-        SimpleNamespace(get_camera_observation=lambda name: camera)
+        SimpleNamespace(
+            get_camera_observation=lambda name: camera,
+            save_grasp_debug=lambda *args, **kwargs: None,
+        )
     )
     api._filtered_object_geometry = lambda camera, mask: (
         np.zeros((20, 3)),
@@ -159,7 +235,7 @@ def test_sample_grasp_pose_uses_project_fallback_and_score_failure():
     api._plan_grasp = lambda *args: (np.empty((0, 4, 4)), np.empty(0))
 
     pregrasps, grasps = api.sample_grasp_pose("apple")
-    assert len(pregrasps) == len(grasps) == 1
+    assert len(pregrasps) == len(grasps) == 14
 
     api.segment_sam3_text_prompt = lambda rgb, name: [
         {"mask": np.ones((4, 4), dtype=bool), "score": 0.09}
@@ -205,7 +281,7 @@ def test_api_groups_only_expose_their_task_selected_capabilities():
         registry.definition(tool_id).spec.public_name
         for tool_id in selected
     }
-    assert len(apple_plate_names) == 26
+    assert len(apple_plate_names) == 28
     assert apple_plate_names == {
         registry.definition(tool_id).spec.public_name for tool_id in registry.ids
     }
@@ -276,6 +352,152 @@ def test_navigation_pose_uses_project_point_cloud_contract():
 
     with pytest.raises(IndexError, match="too many indices"):
         get_navigation_pose(None, np.array([0.0, 0.0, 0.8]), object_points)
+
+
+def test_docking_pose_rejects_candidates_occupied_in_full_navigation_map():
+    from robolab.agent_tools.tools.navigation import (
+        _nearest_point_cloud_docking_pose,
+    )
+
+    footprint = SimpleNamespace(
+        radius=0.0,
+        collides=lambda _grid, _pose: False,
+    )
+    calls = []
+
+    def full_map_pose_is_free(pose):
+        calls.append(pose)
+        return len(calls) >= 2
+
+    base_xy, _ = _nearest_point_cloud_docking_pose(
+        np.array(
+            [
+                [-0.5, -0.5],
+                [0.5, -0.5],
+                [0.5, 0.5],
+                [-0.5, 0.5],
+            ]
+        ),
+        np.array([0.5, 0.0]),
+        np.array([1.0, 0.0]),
+        np.array([0.35, 0.0]),
+        footprint,
+        full_map_pose_is_free=full_map_pose_is_free,
+    )
+
+    assert len(calls) == 2
+    np.testing.assert_allclose(base_xy, [0.52, 0.0])
+
+
+def test_target_radial_docking_prefers_current_side_and_then_cardinal_sides():
+    from robolab.agent_tools.tools.navigation import _target_radial_docking_pose
+
+    calls = []
+
+    def reachable(pose):
+        calls.append(pose)
+        # Reject the current-side ray, accept the next (left) ray.
+        return len(calls) == 2
+
+    base_xy, yaw = _target_radial_docking_pose(
+        np.array([1.0, 2.0]),
+        np.array([2.0, 2.0]),
+        reachable,
+        minimum_radius=0.30,
+        max_search_distance=0.30,
+    )
+
+    np.testing.assert_allclose(base_xy, [1.0, 2.30])
+    assert yaw == pytest.approx(-np.pi / 2.0)
+    assert len(calls) == 2
+
+
+def test_navigation_pose_uses_radial_fallback_for_concave_support(monkeypatch):
+    import robolab.agent_tools.tools.navigation as navigation_tools
+
+    calls = []
+    ctx = SimpleNamespace(
+        navigation=SimpleNamespace(
+            get_robot_position=lambda: (
+                np.array([0.0, -1.0, 0.0]),
+                np.array([0.0, 0.0, 0.0, 1.0]),
+                0.0,
+            ),
+            navigation_pose_is_reachable=lambda pose, **kwargs: calls.append(
+                (pose, kwargs)
+            )
+            or True,
+            remember_navigation_pose_footprint=lambda pose: None,
+        ),
+        runtime=None,
+    )
+    monkeypatch.setattr(
+        navigation_tools,
+        "_current_lift2_body_footprint",
+        lambda _ctx: SimpleNamespace(radius=0.4),
+    )
+    monkeypatch.setattr(
+        navigation_tools,
+        "_nearest_point_cloud_docking_pose",
+        lambda *args, **kwargs: (_ for _ in ()).throw(ValueError("convex hull blocked")),
+    )
+
+    pose = navigation_tools.get_navigation_pose(
+        ctx,
+        np.array(
+            [
+                [-0.5, -0.5, 0.8],
+                [0.5, -0.5, 0.8],
+                [0.5, 0.5, 0.8],
+                [-0.5, 0.5, 0.8],
+            ]
+        ),
+        np.array([[0.0, 0.0, 0.85], [0.01, 0.01, 0.86]]),
+    )
+
+    assert calls
+    assert pose[1] < 0.0
+    assert all(kwargs["footprint_scope"] == "body" for _, kwargs in calls)
+
+
+def test_bound_navigation_pose_always_consults_full_navigation_map(monkeypatch):
+    import robolab.agent_tools.tools.navigation as navigation_tools
+
+    footprint = SimpleNamespace(
+        radius=0.0,
+        collides=lambda _grid, _pose: False,
+    )
+    calls = []
+    ctx = SimpleNamespace(
+        navigation=SimpleNamespace(
+            navigation_pose_is_reachable=lambda pose, **kwargs: calls.append(
+                (pose, kwargs)
+            )
+            or True,
+        ),
+        runtime=None,
+    )
+    monkeypatch.setattr(
+        navigation_tools,
+        "_current_lift2_body_footprint",
+        lambda _ctx: footprint,
+    )
+
+    navigation_tools.get_navigation_pose(
+        ctx,
+        np.array(
+            [
+                [-0.5, -0.5, 0.8],
+                [0.5, -0.5, 0.8],
+                [0.5, 0.5, 0.8],
+                [-0.5, 0.5, 0.8],
+            ]
+        ),
+        np.array([[0.35, 0.0, 0.85], [0.36, 0.01, 0.86]]),
+    )
+
+    assert calls
+    assert all(kwargs["footprint_scope"] == "body" for _, kwargs in calls)
 
 
 def test_bridge_rewrites_lift_action_to_episode_target():
@@ -357,7 +579,7 @@ def test_bridge_step_once_holds_episode_lift_target_on_every_step():
     assert stepped_actions[0][0, 1].item() == pytest.approx(0.45)
 
 
-def test_arm_trajectory_does_not_reanchor_locked_joint4_target():
+def test_arm_trajectory_executes_planned_joint4_target():
     bridge = object.__new__(RoboLabLift2Env)
     bridge._torch = torch
     bridge._action = torch.zeros((1, 13), dtype=torch.float32)
@@ -375,9 +597,10 @@ def test_arm_trajectory_does_not_reanchor_locked_joint4_target():
         [0.0, 0.0, 0.0, 0.456, *([0.0] * 16)], dtype=np.float64
     )
 
-    assert bridge.execute_active_joint_trajectory(
-        np.zeros((1, 12), dtype=np.float64),
+    assert not bridge.execute_active_joint_trajectory(
+        np.array([[0.42, *([0.0] * 12)]], dtype=np.float64),
         (
+            "joint4",
             "left_joint11", "left_joint12", "left_joint13",
             "left_joint14", "left_joint15", "left_joint16",
             "right_joint21", "right_joint22", "right_joint23",
@@ -386,8 +609,10 @@ def test_arm_trajectory_does_not_reanchor_locked_joint4_target():
         waypoint_hold_steps=1,
         final_settle_steps=0,
     )
-    assert bridge._lift_target == pytest.approx(0.45)
-    assert bridge._action[0, 0].item() == pytest.approx(0.45)
+    # The mocked measured state does not track the command, so final tolerance
+    # is false, but the commanded lift target is still the trajectory target.
+    assert bridge._lift_target == pytest.approx(0.42)
+    assert bridge._action[0, 0].item() == pytest.approx(0.42)
 
 
 @pytest.mark.parametrize(
@@ -415,7 +640,13 @@ def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
     bridge.command_gripper(arm=0, fraction=opening_fraction)
 
     assert len(stepped_commands) == 100
-    assert all(command == pytest.approx(native_command) for command in stepped_commands)
+    if opening_fraction == 1.0:
+        assert all(command == pytest.approx(native_command) for command in stepped_commands)
+    else:
+        assert stepped_commands[:16] == pytest.approx(
+            [0.2] * 4 + [0.4] * 4 + [0.6] * 4 + [0.8] * 4
+        )
+        assert all(command == pytest.approx(1.0) for command in stepped_commands[16:])
 
 
 def test_bridge_move_lift_updates_real_platform_target_and_waits_for_measurement():
@@ -580,10 +811,15 @@ def test_get_object_pose_matches_project_threshold_and_obb_contract():
         extent=np.array([0.2, 0.1, 0.05]),
     )
     points = np.arange(60, dtype=np.float64).reshape(20, 3)
+    api._filtered_object_geometry = lambda camera, selected: (points, obb)
+    lowered = api.get_object_pose("apple", min_score=0.08)
+    np.testing.assert_allclose(lowered[0], obb.center)
+    with pytest.raises(ValueError, match="min_score"):
+        api.get_object_pose("apple", min_score=0.01)
+
     api.segment_sam3_text_prompt = lambda rgb, name: [
         {"mask": mask, "score": 0.9}
     ]
-    api._filtered_object_geometry = lambda camera, selected: (points, obb)
 
     position, quaternion, extent, result_points, result_obb = api.get_object_pose(
         "apple", return_bbox_extent=True
@@ -667,7 +903,9 @@ def test_move_hand_accepts_xyzw_and_delegates_only_to_curobo():
     api = _api_without_service_clients(env)
     calls = {}
     api.motion_planner = SimpleNamespace(
-        plan_and_execute=lambda target, arm: calls.update(target=target, arm=arm)
+        plan_and_execute=lambda target, arm, allow_lift: calls.update(
+            target=target, arm=arm, allow_lift=allow_lift
+        )
         or True
     )
     target = (
@@ -680,6 +918,7 @@ def test_move_hand_accepts_xyzw_and_delegates_only_to_curobo():
     assert success
     assert calls["target"] is target
     assert calls["arm"] == 1
+    assert calls["allow_lift"] is True
 
 
 def test_check_object_in_hand_requires_close_and_two_finger_contact():
@@ -719,15 +958,49 @@ def test_move_to_joint_positions_rejects_direct_base_joint_changes():
         bridge.move_to_joint_positions(target)
 
 
-def test_move_to_joint_positions_rejects_direct_joint4_changes():
+def test_move_to_joint_positions_accepts_direct_joint4_changes():
     bridge = object.__new__(RoboLabLift2Env)
-    bridge._action = torch.zeros((1, 20), dtype=torch.float32)
+    bridge._torch = torch
+    bridge._kinematics = SimpleNamespace(lift_limits=(0.0, 0.46))
+    bridge._action = torch.zeros((1, 15), dtype=torch.float32)
+    bridge._action[0, 13] = 1.0
+    bridge._action[0, 14] = 0.0
+    bridge._last_terminated = False
+    bridge._last_truncated = False
+    bridge.env = SimpleNamespace(device="cpu")
+    bridge.schema = SimpleNamespace(
+        terms={"lift": "lift"},
+        arm_term=lambda arm: arm,
+        gripper_term=lambda arm: f"{arm}_gripper",
+    )
+    slices = {
+        "lift": slice(0, 1), "left": slice(1, 7), "right": slice(7, 13),
+        "left_gripper": slice(13, 14), "right_gripper": slice(14, 15),
+    }
+    bridge._term_slice = lambda name, expected_dim: slices[name]
+    bridge._gripper_closed_command = {0: False, 1: False}
+    bridge._object_in_hand = {0: None, 1: None}
+    bridge._detect_grasped_object = lambda arm: None
+    bridge._step_once = lambda: None
+    bridge._settle_robot = lambda: None
     bridge.get_joint_positions = lambda: np.zeros(20, dtype=np.float64)
     target = np.zeros(20, dtype=np.float64)
     target[3] = 0.1
+    target[16:20] = (0.04, 0.04, 0.0, 0.0)
 
-    with pytest.raises(ValueError, match="move_lift"):
-        bridge.move_to_joint_positions(target)
+    assert not bridge.move_to_joint_positions(target, max_steps=1, settle_steps=1)
+    assert bridge._lift_target == pytest.approx(0.1)
+    assert bridge._action[0, 13].item() == pytest.approx(1.0)
+    assert bridge._action[0, 14].item() == pytest.approx(0.0)
+    assert bridge._gripper_closed_command == {0: False, 1: False}
+
+    target[3] = float(np.float32(0.46))
+    assert not bridge.move_to_joint_positions(target, max_steps=1, settle_steps=1)
+    assert bridge._lift_target == pytest.approx(0.46)
+
+    target[3] = 0.461
+    with pytest.raises(ValueError, match="joint4 target must be within"):
+        bridge.move_to_joint_positions(target, max_steps=1, settle_steps=1)
 
 
 def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
@@ -737,15 +1010,19 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
     api.open_gripper = lambda arm: events.append(("open", arm))
     api.close_gripper = lambda arm: events.append(("close", arm))
     api._postgrasp_lift = lambda arm: events.append(("lift", arm)) or True
+    api.move_hand = lambda target, arm, allow_lift: events.append(
+        ("move_hand", arm, allow_lift)
+    ) or True
     ik_calls = []
 
-    def solve(position, quaternion, arm, offset_translation):
+    def solve(position, quaternion, arm, offset_translation, include_lift):
         ik_calls.append(
             (
                 np.asarray(position).copy(),
                 np.asarray(quaternion).copy(),
                 arm,
                 np.asarray(offset_translation).copy(),
+                include_lift,
             )
         )
         return np.full(20, len(ik_calls), dtype=np.float64)
@@ -775,17 +1052,15 @@ def test_grasp_object_executes_one_explicit_pregrasp_then_grasp_pair():
 
     assert result["success"] is False
     assert result["postgrasp_lift_reached"] is True
-    assert len(ik_calls) == 2
-    np.testing.assert_allclose(ik_calls[0][0], pregrasp[0])
-    np.testing.assert_allclose(ik_calls[0][1], [1.0, 0.0, 0.0, 0.0])
+    assert len(ik_calls) == 1
+    np.testing.assert_allclose(ik_calls[0][0], grasp[0])
     np.testing.assert_array_equal(ik_calls[0][3], [0.0, 0.0, 0.0])
-    np.testing.assert_allclose(ik_calls[1][0], grasp[0])
-    np.testing.assert_array_equal(ik_calls[1][3], [0.0, 0.0, 0.0])
+    assert ik_calls[0][4] is False
     assert events == [
         ("open", 0),
-        ("move", 1.0, 200, 5),
+        ("move_hand", 0, True),
         "settle",
-        ("move", 2.0, 200, 5),
+        ("move", 1.0, 200, 5),
         "settle",
         ("close", 0),
         ("lift", 0),
@@ -919,6 +1194,9 @@ def test_public_signatures_match_project_contract_defaults():
     assert tuple(inspect.signature(Lift2ControlApi.sample_grasp_pose).parameters) == (
         "self",
         "object_name",
+        "pregrasp_distance_m",
+        "graspnet_top_k",
+        "grasp_depth_adjustment_m",
     )
     assert "retreat_distance" not in inspect.signature(
         Lift2ControlApi.sample_grasp_pose
@@ -934,9 +1212,10 @@ def test_public_signatures_match_project_contract_defaults():
         "quaternion_wxyz",
         "arm",
         "offset_translation",
+        "include_lift",
     )
     np.testing.assert_allclose(
-        solve_parameters["offset_translation"].default, [0.02, 0.0, -0.05]
+        solve_parameters["offset_translation"].default, [0.0, 0.0, 0.0]
     )
     move_parameters = inspect.signature(
         Lift2ControlApi.move_to_joint_positions
@@ -947,6 +1226,7 @@ def test_public_signatures_match_project_contract_defaults():
         "self",
         "target_pose",
         "arm",
+        "allow_lift",
     )
     names = {
         item["public_name"] for item in create_default_registry().manifest()
@@ -1272,6 +1552,37 @@ def test_navigation_all_candidates_unreachable_has_complete_failure_result():
     np.testing.assert_allclose(result["final_pose"], start)
     assert result["navigation_progress_m"] == pytest.approx(0.0)
     assert len(result["candidate_attempts"]) == 5
+
+
+def test_navigation_interrupted_execution_is_retriable_not_all_unreachable():
+    state = np.array([1.0, 2.0, 0.4], dtype=np.float64)
+
+    def navigate(candidate, **kwargs):
+        state[:2] += (0.03, -0.02)
+        return {
+            "planned": True,
+            "executed": True,
+            "reached": False,
+            "execution_steps": 7,
+            "failure_reason": "path_tracking_deviation",
+            "candidate_index": kwargs["candidate_index"],
+        }
+
+    api = _api_without_service_clients(SimpleNamespace(navigate_to_pose=navigate))
+    api.get_robot_position = lambda: (
+        np.array([state[0], state[1], 0.0]),
+        np.array([0.0, 0.0, 0.0, 1.0]),
+        np.asarray(state[2]),
+    )
+
+    result = api.navigate_to_pose(np.array([1.2, 2.1, 0.4]))
+
+    assert not result["success"]
+    assert result["failure_code"] == "NAVIGATION_EXECUTION_INTERRUPTED"
+    assert result["failure_reason"] == "path_tracking_deviation"
+    assert result["next_action_allowed"]
+    assert result["movement_performed"]
+    assert len(result["candidate_attempts"]) == 1
 
 
 def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):

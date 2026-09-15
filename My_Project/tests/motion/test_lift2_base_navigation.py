@@ -110,6 +110,9 @@ def test_runtime_facade_routes_navigation_to_agent_tool_backend_without_curobo()
         "footprint_joint_positions": None,
         "debug_call_number": None,
         "debug_movement_number": None,
+        "final_xy_tolerance": 0.08,
+        "final_yaw_tolerance": pytest.approx(0.13962634015954636),
+        "footprint_scope": "full",
     })]
 
 

@@ -45,13 +45,13 @@ def _require_pxr():
         from isaacsim import SimulationApp
 
         app = SimulationApp({"headless": True})
-        from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics
+        from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
     except ModuleNotFoundError as exc:
         raise RuntimeError(
             "Isaac Sim Python is required. Run scripts/optimize_all_single_skill_tasks.sh "
             "or set ISAAC_SIM_PYTHON to the Isaac Sim interpreter."
         ) from exc
-    return app, Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics
+    return app, Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 
 def _expand_task(manifest: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
@@ -151,7 +151,21 @@ def _block_invalid_mass(prim, UsdPhysics, stats: Counter[str], warnings: list[st
             warnings.append(f"blocked invalid {label} on {prim.GetPath()}: {value}")
 
 
-def _fix_dynamic_colliders(stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhysics, stats, warnings):
+def _fix_dynamic_colliders(
+    stage,
+    dynamic_roots,
+    movable_bodies,
+    free_object_approximation,
+    UsdGeom,
+    UsdPhysics,
+    stats,
+    warnings,
+):
+    if free_object_approximation not in VALID_DYNAMIC_APPROXIMATIONS:
+        raise ValueError(
+            "graspable_object_physics.collision_approximation must be one of "
+            f"{sorted(VALID_DYNAMIC_APPROXIMATIONS)}, got {free_object_approximation!r}"
+        )
     for prim in stage.TraverseAll():
         path = str(prim.GetPath())
         if not prim.IsValid() or not prim.IsActive() or not prim.IsA(UsdGeom.Mesh):
@@ -164,10 +178,10 @@ def _fix_dynamic_colliders(stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhy
         mesh_collision = UsdPhysics.MeshCollisionAPI(prim)
         approximation = mesh_collision.GetApproximationAttr().Get() if mesh_collision else None
         is_free_object = not any(_under(path, root) for root in movable_bodies)
-        if is_free_object and approximation != "convexHull":
+        if is_free_object and approximation != free_object_approximation:
             mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(prim)
-            mesh_collision.CreateApproximationAttr().Set("convexHull")
-            stats["free_object_collision_hulls_authored"] += 1
+            mesh_collision.CreateApproximationAttr().Set(free_object_approximation)
+            stats["free_object_collision_approximations_authored"] += 1
         elif approximation not in VALID_DYNAMIC_APPROXIMATIONS:
             mesh_collision = UsdPhysics.MeshCollisionAPI.Apply(prim)
             mesh_collision.CreateApproximationAttr().Set("convexHull")
@@ -176,6 +190,107 @@ def _fix_dynamic_colliders(stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhy
                 f"changed unsupported dynamic Mesh approximation on {path}: "
                 f"{approximation!r} -> 'convexHull'"
             )
+
+
+def _normalize_free_object_physics(
+    stage,
+    dynamic_roots,
+    movable_bodies,
+    profile,
+    UsdGeom,
+    UsdPhysics,
+    UsdShade,
+    stats,
+):
+    """Apply one reproducible contact policy to every free grasp object.
+
+    Source assets mix explicit food masses, default PhysX density, and metal
+    material density (7850 kg/m^3). Those authoring differences can dominate
+    grasp retention. A body-level density keeps mass proportional to collision
+    volume, while a physics-only material preserves all visual materials.
+    """
+
+    if not profile:
+        return
+    density = float(profile["density_kg_m3"])
+    minimum_mass = float(profile["minimum_mass_kg"])
+    maximum_mass = float(profile["maximum_mass_kg"])
+    static_friction = float(profile["static_friction"])
+    dynamic_friction = float(profile["dynamic_friction"])
+    restitution = float(profile["restitution"])
+    if density <= 0.0:
+        raise ValueError("graspable_object_physics.density_kg_m3 must be positive")
+    if not 0.0 < minimum_mass <= maximum_mass:
+        raise ValueError(
+            "graspable object mass bounds must satisfy 0 < minimum <= maximum"
+        )
+    if static_friction < 0.0 or dynamic_friction < 0.0:
+        raise ValueError("graspable object friction must be non-negative")
+    if not 0.0 <= restitution <= 1.0:
+        raise ValueError("graspable object restitution must be in [0, 1]")
+
+    eligible_prims = []
+    for prim in stage.TraverseAll():
+        path = str(prim.GetPath())
+        if not any(_under(path, root) for root in dynamic_roots):
+            continue
+        if any(_under(path, root) for root in movable_bodies):
+            continue
+        rigid = UsdPhysics.RigidBodyAPI(prim)
+        collision = UsdPhysics.CollisionAPI(prim)
+        if (
+            rigid and rigid.GetRigidBodyEnabledAttr().Get() is not False
+        ) or (
+            collision and collision.GetCollisionEnabledAttr().Get() is not False
+        ):
+            eligible_prims.append(prim)
+    if not eligible_prims:
+        return
+
+    material = UsdShade.Material.Define(
+        # Keep the target inside the scene's default prim. The complete scene
+        # is referenced below /World/envs/env_*/scene at runtime, and USD drops
+        # relationship targets that escape the reference scope.
+        stage, "/root/RoboLabBenchmarkPhysics/GraspObjectMaterial"
+    )
+    material_api = UsdPhysics.MaterialAPI.Apply(material.GetPrim())
+    material_api.CreateStaticFrictionAttr().Set(static_friction)
+    material_api.CreateDynamicFrictionAttr().Set(dynamic_friction)
+    material_api.CreateRestitutionAttr().Set(restitution)
+    bbox_cache = UsdGeom.BBoxCache(
+        0.0, ["default", "render", "proxy"], useExtentsHint=True
+    )
+
+    for prim in eligible_prims:
+        rigid = UsdPhysics.RigidBodyAPI(prim)
+        if rigid and rigid.GetRigidBodyEnabledAttr().Get() is not False:
+            mass_api = UsdPhysics.MassAPI.Apply(prim)
+            # PhysX 5.0 does not reliably derive descendant-mesh volume when
+            # density is authored on this parent Xform: it can expose the raw
+            # density value as kilograms (for example a 500 kg drinks can).
+            # Author an explicit, reproducible mass from the composed visual
+            # world AABB and clamp extreme asset geometry. Explicit mass wins
+            # over any payload density and is what the runtime actually uses.
+            world_box = bbox_cache.ComputeWorldBound(prim).ComputeAlignedBox()
+            extent = world_box.GetMax() - world_box.GetMin()
+            aabb_volume_m3 = math.prod(max(0.0, float(value)) for value in extent)
+            normalized_mass = min(
+                maximum_mass,
+                max(minimum_mass, density * aabb_volume_m3),
+            )
+            mass_api.CreateMassAttr().Set(normalized_mass)
+            mass_api.CreateDensityAttr().Set(density)
+            stats["free_object_density_normalized"] += 1
+            stats["free_object_mass_normalized"] += 1
+        collision = UsdPhysics.CollisionAPI(prim)
+        if collision and collision.GetCollisionEnabledAttr().Get() is not False:
+            binding = UsdShade.MaterialBindingAPI.Apply(prim)
+            binding.Bind(
+                material,
+                bindingStrength=UsdShade.Tokens.strongerThanDescendants,
+                materialPurpose="physics",
+            )
+            stats["free_object_physics_material_bindings"] += 1
 
 
 def _is_structural_mesh(path: str, prim, UsdGeom) -> bool:
@@ -467,7 +582,17 @@ def _rewrite_assets(stage, rewrites, task_dir, Sdf, stats, warnings):
 
 
 def _author_optimization(
-    stage, allow, rewrites, task_dir, Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics
+    stage,
+    allow,
+    rewrites,
+    task_dir,
+    physics_profile,
+    Gf,
+    PhysxSchema,
+    Sdf,
+    UsdGeom,
+    UsdPhysics,
+    UsdShade,
 ):
     stats: Counter[str] = Counter()
     warnings: list[str] = []
@@ -523,8 +648,28 @@ def _author_optimization(
         if path not in allowed_articulations:
             _remove_non_target_articulation_api(prim, PhysxSchema, UsdPhysics, stats)
 
+    free_object_approximation = (
+        physics_profile or {}
+    ).get("collision_approximation", "convexHull")
     _fix_dynamic_colliders(
-        stage, dynamic_roots, movable_bodies, UsdGeom, UsdPhysics, stats, warnings
+        stage,
+        dynamic_roots,
+        movable_bodies,
+        free_object_approximation,
+        UsdGeom,
+        UsdPhysics,
+        stats,
+        warnings,
+    )
+    _normalize_free_object_physics(
+        stage,
+        dynamic_roots,
+        movable_bodies,
+        physics_profile,
+        UsdGeom,
+        UsdPhysics,
+        UsdShade,
+        stats,
     )
     _ensure_structural_colliders(stage, UsdGeom, UsdPhysics, stats, warnings)
     _flatten_free_dynamic_bodies(
@@ -605,7 +750,7 @@ keeping the door dynamic, collidable, joint-driven, and physically pushable.
 
 
 def _build_one(manifest, task, source_dir, output_dir, modules):
-    Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics = modules
+    Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade = modules
     expanded = _expand_task(manifest, task)
     allow = _task_allowlists(expanded)
     source_path = source_dir / expanded["source"]
@@ -640,11 +785,13 @@ def _build_one(manifest, task, source_dir, output_dir, modules):
         allow,
         manifest.get("asset_rewrites", []),
         task_dir,
+        manifest.get("graspable_object_physics"),
         Gf,
         PhysxSchema,
         Sdf,
         UsdGeom,
         UsdPhysics,
+        UsdShade,
     )
     after = _count_stage(stage, UsdGeom, UsdPhysics)
 
@@ -673,6 +820,10 @@ def _build_one(manifest, task, source_dir, output_dir, modules):
         "changes": stats,
         "warnings": warnings,
     }
+    if stats.get("free_object_density_normalized", 0):
+        report["graspable_object_physics"] = manifest.get(
+            "graspable_object_physics"
+        )
     _write_json(task_dir / "task_manifest.json", expanded)
     _write_json(task_dir / "physics_report.json", report)
     return report
@@ -700,13 +851,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--task", action="append", help="Only build the selected Task_XX; repeatable")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Override manifest output_dir (used to rebuild the compact evaluation tree).",
+    )
     parser.add_argument("--clean", action="store_true", help="Remove the output directory before a full build")
     args = parser.parse_args()
 
     manifest_path = _resolve_project_path(args.manifest)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     source_dir = _resolve_project_path(manifest["source_dir"])
-    output_dir = _resolve_project_path(manifest["output_dir"])
+    output_dir = (
+        _resolve_project_path(args.output_dir)
+        if args.output_dir is not None
+        else _resolve_project_path(manifest["output_dir"])
+    )
     _validate_manifest_coverage(manifest, source_dir)
 
     selected = set(args.task or [])
@@ -717,7 +877,7 @@ def main() -> int:
     if args.clean and not selected and output_dir.exists():
         shutil.rmtree(output_dir)
 
-    app, Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics = _require_pxr()
+    app, Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade = _require_pxr()
     results = []
     failures = []
     summary = None
@@ -729,7 +889,7 @@ def main() -> int:
                     task,
                     source_dir,
                     output_dir,
-                    (Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics),
+                    (Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade),
                 )
                 results.append(report)
                 print(

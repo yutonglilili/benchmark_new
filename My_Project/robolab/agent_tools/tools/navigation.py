@@ -41,6 +41,21 @@ def _current_lift2_footprint(ctx: ToolContext):
     return _lift2_footprint_model().build(joints)
 
 
+def _current_lift2_body_footprint(ctx: ToolContext):
+    """Return only the chassis/torso footprint (arms and grippers excluded)."""
+
+    from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
+
+    joints = np.zeros(len(FULL_JOINT_NAMES), dtype=np.float64)
+    navigation = None if ctx is None else getattr(ctx, "navigation", None)
+    get_joints = getattr(navigation, "get_current_joint_positions", None)
+    if get_joints is not None:
+        joints = np.asarray(get_joints(), dtype=np.float64).reshape(
+            len(FULL_JOINT_NAMES)
+        )
+    return _lift2_footprint_model().build_body(joints)
+
+
 def _nearest_point_cloud_docking_pose(
     table_polygon: np.ndarray,
     best_edge_point: np.ndarray,
@@ -50,8 +65,9 @@ def _nearest_point_cloud_docking_pose(
     *,
     resolution: float = NAVIGATION_GRID_RESOLUTION,
     max_search_distance: float = DOCKING_MAX_SEARCH_DISTANCE,
+    full_map_pose_is_free=None,
 ) -> tuple[np.ndarray, float]:
-    """Find the closest footprint-free pose using only the support point cloud."""
+    """Find the closest pose free in both support and navigation maps."""
 
     from robolab.core.navigation.agent_tool.occupancy_grid import OccupancyGrid
 
@@ -75,13 +91,73 @@ def _nearest_point_cloud_docking_pose(
         base_xy = best_edge_point + outward * (index * resolution)
         delta_x, delta_y = object_xy - base_xy
         yaw = float(np.arctan2(delta_y, delta_x))
-        if not footprint.collides(
-            grid, (float(base_xy[0]), float(base_xy[1]), yaw)
-        ):
+        pose = (float(base_xy[0]), float(base_xy[1]), yaw)
+        support_free = not footprint.collides(grid, pose)
+        navigation_free = bool(
+            support_free
+            and (
+                full_map_pose_is_free is None
+                or full_map_pose_is_free(pose)
+            )
+        )
+        if support_free and navigation_free:
             return base_xy, yaw
     raise ValueError(
         "No point-cloud-derived Lift2 docking pose is footprint-free within "
         f"{max_search_distance:.2f}m of the selected support edge"
+    )
+
+
+def _target_radial_docking_pose(
+    object_xy: np.ndarray,
+    reference_base_xy: np.ndarray,
+    full_map_pose_is_free,
+    *,
+    resolution: float = NAVIGATION_GRID_RESOLUTION,
+    minimum_radius: float = 0.28,
+    max_search_distance: float = DOCKING_MAX_SEARCH_DISTANCE,
+) -> tuple[np.ndarray, float]:
+    """Find a reachable object-facing pose without convexifying the support.
+
+    A convex hull is a useful fast path for ordinary rectangular tables, but
+    it erases the accessible inner boundary of L/U-shaped counters.  This
+    fallback samples a small, deterministic set of rays around the target and
+    delegates both collision and path reachability to the exact navigator.
+    The ray facing the robot's current side is preferred, followed by left,
+    right, opposite, and the four diagonals.
+    """
+
+    object_xy = np.asarray(object_xy, dtype=np.float64).reshape(2)
+    toward_base = np.asarray(reference_base_xy, dtype=np.float64).reshape(2) - object_xy
+    norm = float(np.linalg.norm(toward_base))
+    if norm < 1.0e-8:
+        toward_base = np.array([1.0, 0.0], dtype=np.float64)
+    else:
+        toward_base /= norm
+    left = np.array([-toward_base[1], toward_base[0]], dtype=np.float64)
+    raw_directions = (
+        toward_base,
+        left,
+        -left,
+        -toward_base,
+        toward_base + left,
+        toward_base - left,
+        -toward_base + left,
+        -toward_base - left,
+    )
+    directions = tuple(direction / np.linalg.norm(direction) for direction in raw_directions)
+    radius = float(minimum_radius)
+    while radius <= float(max_search_distance) + 1.0e-9:
+        for direction in directions:
+            base_xy = object_xy + direction * radius
+            yaw = float(np.arctan2(object_xy[1] - base_xy[1], object_xy[0] - base_xy[0]))
+            pose = (float(base_xy[0]), float(base_xy[1]), yaw)
+            if bool(full_map_pose_is_free(pose)):
+                return base_xy, yaw
+        radius += float(resolution)
+    raise ValueError(
+        "No target-radial Lift2 docking pose is reachable within "
+        f"{max_search_distance:.2f}m of the target"
     )
 
 
@@ -204,8 +280,12 @@ def get_navigation_pose(
         takes the median target-object center, computes the table point cloud's
         XY convex hull, selects the hull edge nearest the object, and searches
         outward on a 0.02 m grid, up to 0.80 m from that edge, for the closest
-        pose whose current Lift2 planar footprint does not overlap the support
-        point-cloud grid.
+        pose whose Lift2 chassis/torso footprint overlaps neither the support
+        point-cloud grid nor the navigator's full scene occupancy grid. If a
+        concave or partial support observation makes that hull-derived pose
+        unreachable, a bounded target-radial search checks robot-facing, side,
+        opposite, and diagonal approaches with the same exact planner. Arms
+        and grippers are excluded from docking clearance.
 
     Notes:
         Pass the segmented point clouds at tuple index 3, not the OBB centers at
@@ -252,14 +332,67 @@ def get_navigation_pose(
     else:
         outward = normal_two
 
-    footprint = _current_lift2_footprint(ctx)
-    base_xy, yaw = _nearest_point_cloud_docking_pose(
-        table_polygon,
-        best_edge_point,
-        outward,
-        object_xy,
-        footprint,
-    )
+    # Docking is defined by chassis/torso clearance.  Using the complete
+    # instantaneous arm projection makes this geometric primitive depend on
+    # whether an arm happens to be carrying an object above the tabletop.
+    # Manipulation plans arm motion separately, so use the stable body
+    # footprint and carry that exact scope into navigate_to_pose.
+    footprint = _current_lift2_body_footprint(ctx)
+    # A bound benchmark tool must never silently fall back to the local
+    # support-only map: that is precisely how get_navigation_pose could return
+    # a pose which navigate_to_pose immediately rejected.  ``ctx=None`` is
+    # retained only for the pure geometry/unit-test entry point.
+    full_map_check_count = 0
+
+    def full_map_pose_is_free(pose):
+        nonlocal full_map_check_count
+        full_map_check_count += 1
+        return ctx.navigation.navigation_pose_is_reachable(
+            pose, footprint_scope="body"
+        )
+
+    full_map_checker = None if ctx is None else full_map_pose_is_free
+    docking_mode = "support_hull_edge"
+    try:
+        base_xy, yaw = _nearest_point_cloud_docking_pose(
+            table_polygon,
+            best_edge_point,
+            outward,
+            object_xy,
+            footprint,
+            full_map_pose_is_free=full_map_checker,
+        )
+    except ValueError as hull_error:
+        if full_map_checker is None:
+            raise
+        base_position, _, _ = ctx.navigation.get_robot_position()
+        try:
+            base_xy, yaw = _target_radial_docking_pose(
+                object_xy,
+                np.asarray(base_position, dtype=np.float64)[:2],
+                full_map_checker,
+            )
+        except ValueError as radial_error:
+            raise ValueError(
+                f"{hull_error}; radial fallback also failed: {radial_error}"
+            ) from radial_error
+        docking_mode = "target_radial_fallback"
+    if ctx is not None and full_map_check_count == 0:
+        raise RuntimeError("Full navigation map was not consulted for docking pose")
+    if ctx is not None:
+        remember = getattr(
+            ctx.navigation, "remember_navigation_pose_footprint", None
+        )
+        if remember is not None:
+            remember((float(base_xy[0]), float(base_xy[1]), yaw))
+        report = getattr(ctx.navigation, "_report", None)
+        if callable(report):
+            report(
+                "navigation_pose_selection",
+                docking_mode=docking_mode,
+                full_map_check_count=full_map_check_count,
+                selected_pose_xyyaw=[float(base_xy[0]), float(base_xy[1]), float(yaw)],
+            )
     _save_navigation_pose_debug(
         ctx,
         table_xy,
@@ -277,6 +410,99 @@ def get_robot_position(
     ctx: ToolContext,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return ctx.navigation.get_robot_position()
+
+
+def measure_surface_clearance(
+    ctx: ToolContext,
+    P_surface: np.ndarray,
+    surface_kind: str = "tabletop_edge",
+) -> dict:
+    """Measure body clearance to a segmented support or vertical obstacle.
+
+    This is an observation-only geometry primitive.  It does not move the
+    lift, base, head, or arms and it does not invoke a perception service.
+    The caller supplies the current world-frame segmented point cloud.
+    """
+
+    from scipy.spatial import ConvexHull, QhullError
+
+    kind = str(surface_kind).strip().lower()
+    if kind not in {"tabletop_edge", "vertical_front"}:
+        raise ValueError(
+            "surface_kind must be 'tabletop_edge' or 'vertical_front'"
+        )
+    points = np.asarray(P_surface, dtype=np.float64)
+    if points.ndim != 2 or points.shape[1] != 3:
+        raise ValueError(
+            f"P_surface must be a world-frame array shaped (N, 3), got {points.shape}"
+        )
+    points = points[np.all(np.isfinite(points), axis=1)]
+    if len(points) < 3:
+        raise ValueError("P_surface needs at least three finite points")
+    xy = points[:, :2]
+    try:
+        polygon = xy[ConvexHull(xy).vertices]
+    except QhullError as exc:
+        raise ValueError("P_surface has no stable XY boundary") from exc
+
+    position, _, yaw = ctx.navigation.get_robot_position()
+    base_xy = np.asarray(position[:2], dtype=np.float64)
+    best_distance = np.inf
+    best_edge_index = -1
+    best_edge_point = None
+    for index in range(len(polygon)):
+        edge_point = _closest_point_on_segment(
+            base_xy, polygon[index], polygon[(index + 1) % len(polygon)]
+        )
+        distance = float(np.linalg.norm(base_xy - edge_point))
+        if distance < best_distance:
+            best_distance = distance
+            best_edge_index = index
+            best_edge_point = edge_point
+    if best_edge_point is None or best_distance <= 1.0e-6:
+        raise ValueError("Robot base is on or inside an ambiguous surface boundary")
+
+    outward = (base_xy - best_edge_point) / best_distance
+    toward_surface = -outward
+    body_footprint = _current_lift2_body_footprint(ctx)
+    body_extent = body_footprint.support_distance(toward_surface, yaw=float(yaw))
+    body_clearance = best_distance - body_extent
+    edge_start = polygon[best_edge_index]
+    edge_end = polygon[(best_edge_index + 1) % len(polygon)]
+    return {
+        "success": True,
+        "surface_kind": kind,
+        "body_clearance_m": float(body_clearance),
+        "base_center_to_surface_boundary_m": float(best_distance),
+        "body_extent_toward_surface_m": float(body_extent),
+        "surface_boundary_point_world_xy": best_edge_point.tolist(),
+        "surface_edge_world_xy": [edge_start.tolist(), edge_end.tolist()],
+        "outward_normal_world_xy": outward.tolist(),
+        "recommended_forward_direction_world_xy": toward_surface.tolist(),
+        "base_pose_world_xyyaw": [
+            float(base_xy[0]),
+            float(base_xy[1]),
+            float(yaw),
+        ],
+        "point_count": int(len(points)),
+        "measurement_model": "segmented_xy_convex_hull_to_chassis_torso_footprint",
+        "arms_and_grippers_excluded": True,
+    }
+
+
+def navigate_relative(
+    ctx: ToolContext,
+    forward_m: float = 0.0,
+    lateral_m: float = 0.0,
+    delta_yaw: float = 0.0,
+) -> dict:
+    """Execute one exact robot-local base adjustment without fallback poses."""
+
+    return ctx.navigation.navigate_relative(
+        forward_m=forward_m,
+        lateral_m=lateral_m,
+        delta_yaw=delta_yaw,
+    )
 
 
 def find_object_base_rotate(ctx: ToolContext, object_name: str) -> bool:
@@ -319,10 +545,13 @@ DEFINITIONS = (
             "counter'); apple=get_object_pose('apple'); goal="
             "get_navigation_pose(table[3], apple[3]). Returns world-frame "
             "(x, y, yaw). It uses only those point clouds plus the Lift2 self "
-            "model: median object center, table XY convex hull, nearest hull "
-            "edge, and the closest outward pose on a 0.02 m grid (at most "
-            "0.80 m from the edge) whose planar Lift2 footprint does not "
-            "overlap the support grid. It does not read scene USD."
+            "model: median object center and a 0.02 m docking search. It first "
+            "tries the nearest convex-hull edge; for concave/partial supports "
+            "it falls back to a bounded target-radial search over robot-facing, "
+            "side, opposite, and diagonal approaches. Every returned pose is "
+            "checked by navigate_to_pose's exact full-scene planner within "
+            "0.80 m. Arms and grippers are excluded, and the same body "
+            "footprint is reused by the paired navigate_to_pose call."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
     ),
@@ -332,6 +561,35 @@ DEFINITIONS = (
         summary="Return base world XYZ, XYZW quaternion, and yaw.",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
         required_capabilities=("base_state",),
+    ),
+    definition(
+        "lift2.measure_surface_clearance@1",
+        measure_surface_clearance,
+        summary=(
+            "Observation-only fine-docking primitive. Given a segmented "
+            "world-frame surface point cloud P_surface shaped (N,3), report "
+            "the signed clearance from its nearest XY boundary to the Lift2 "
+            "chassis/torso collision footprint; arms and grippers are excluded. "
+            "surface_kind is 'tabletop_edge' or 'vertical_front'. The tool "
+            "does not move any joint and does not call a vision model."
+        ),
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.measure_surface_clearance",
+        required_capabilities=("base_state",),
+    ),
+    definition(
+        "lift2.navigate_relative@1",
+        navigate_relative,
+        summary=(
+            "Make one exact bounded base adjustment in the robot's current "
+            "local frame: +forward_m is forward, +lateral_m is left, and "
+            "+delta_yaw turns left. Translation is limited to 0.25 m and yaw "
+            "to 45 degrees per call. It uses the same full-scene 2 cm "
+            "occupancy map and Lift2 footprint as navigate_to_pose, tries no "
+            "fallback candidates, and succeeds only at the requested target."
+        ),
+        side_effect="robot_motion",
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_relative",
+        required_capabilities=("base_motion", "base_state"),
     ),
     definition(
         "lift2.find_object_base_rotate@1",

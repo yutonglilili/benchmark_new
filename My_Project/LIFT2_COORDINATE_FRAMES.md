@@ -194,8 +194,16 @@ grasps[i]    = (position_W, quaternion_XYZW_W_E)
 
 | 候选 | 原始输入帧 | 转换 | 最终 grasp | pregrasp |
 | --- | --- | --- | --- | --- |
-| Contact-GraspNet 6D | `T_C_G` | `T_W_E = T_W_C * T_C_G * T_G_E_fixed` | `T_W_E` | 从最终 `R_W_E[:, +X]` 反向退 `0.10 m` |
-| OBB simple top-down | object OBB center in `W` | 构造使 `R_W_E[:, +X] = [0,0,-1]_W` 的 TCP rotation | `T_W_E` | 从同一个 `R_W_E[:, +X]` 反向退 `0.10 m` |
+| Contact-GraspNet 6D | `T_C_G` | `T_W_E = T_W_C * T_C_G * T_G_E_fixed` | `T_W_E`，再按可选 `grasp_depth_adjustment_m` 沿 `+X_E` 微调 | 从最终 `R_W_E[:, +X]` 反向退可配置距离 |
+| OBB geometric | object OBB center in `W` | 构造指定 approach/opening 轴的 TCP rotation | 观测中心或 visibility-corrected center，再按同一可选深度微调 | 从同一个 `R_W_E[:, +X]` 反向退可配置距离 |
+
+`grasp_depth_adjustment_m` 限制在 `[-0.02, 0.04] m`。正值沿接近方向继续插入，负值退出；它只改变候选 TCP 的最终深度，不替 agent 选择候选或执行动作。
+
+GraspNet 成功时，Tool 返回顺序固定为：完整 6D 最优候选、OBB simple
+top-down、围绕 Lift2 TCP local `+X` 接近轴旋转 `+90°` 的候选、围绕同一
+轴旋转 `-90°` 的候选。后两者使用右乘局部旋转
+`R_W_E_variant = R_W_E_best * R_X(±90°)`，因此抓取点、接近方向和
+pregrasp 位置均不变，只有 local `+Y` 夹爪开口方向改变。
 
 两条路线禁止各自采用不同 TCP approach 轴。Contact-GraspNet 的 `+Z` 只存在于其原始 `G` frame；完成 `T_G_E_fixed` 映射后，所有后续 pregrasp、IK、CuRobo 和执行逻辑只认识 Lift2 TCP 的 local `+X`。
 

@@ -30,10 +30,11 @@ class Lift2TrajectoryExecutor:
         self,
         runtime,
         max_inter_distance: float = 0.01,
-        waypoint_hold_steps: int = 2,
+        waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
-        max_execution_s: float = 60.0,
-        max_waypoints: int = 200,
+        max_execution_s: float = 40.0,
+        max_waypoints: int = 24,
+        terminal_tolerance_rad: float = 0.02,
     ) -> None:
         self.runtime = runtime
         self.max_inter_distance = float(max_inter_distance)
@@ -41,6 +42,7 @@ class Lift2TrajectoryExecutor:
         self.final_settle_steps = int(final_settle_steps)
         self.max_execution_s = float(max_execution_s)
         self.max_waypoints = int(max_waypoints)
+        self.terminal_tolerance_rad = float(terminal_tolerance_rad)
         if self.waypoint_hold_steps < 1:
             raise ValueError("waypoint_hold_steps must be positive")
         if self.final_settle_steps < 0:
@@ -49,6 +51,8 @@ class Lift2TrajectoryExecutor:
             raise ValueError("max_execution_s must be positive")
         if self.max_waypoints < 2:
             raise ValueError("max_waypoints must be at least 2")
+        if self.terminal_tolerance_rad <= 0:
+            raise ValueError("terminal_tolerance_rad must be positive")
 
     def execute(self, positions: np.ndarray, joint_names: tuple[str, ...]) -> bool:
         return bool(
@@ -59,6 +63,7 @@ class Lift2TrajectoryExecutor:
                 final_settle_steps=self.final_settle_steps,
                 max_execution_s=self.max_execution_s,
                 max_waypoints=self.max_waypoints,
+                tolerance=self.terminal_tolerance_rad,
             )
         )
 

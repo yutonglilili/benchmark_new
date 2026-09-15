@@ -17,8 +17,11 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial.transform import Rotation
 
 from robolab.core.motion.frames import (
+    CONTACT_GRASP_GRIPPER_DEPTH,
+    CONTACT_GRASP_TO_LIFT2_TCP,
     base_pose_to_world,
     decompose_pose_matrix,
+    invert_transform,
     pose_matrix,
     world_pose_to_base,
 )
@@ -218,6 +221,7 @@ class IsaacLift2Runtime:
         self._agent_navigation_footprint_model = None
         self._agent_navigation_footprint_cache_key = None
         self._agent_navigation_footprint_cache = None
+        self._prepared_navigation_plan = None
         self._last_navigation_plan_diagnostics: dict[str, Any] | None = None
         env_limit = int(getattr(env, "max_episode_length", 999999))
         self.max_steps = int(max_steps) if max_steps is not None else env_limit
@@ -228,6 +232,26 @@ class IsaacLift2Runtime:
         self._stream_retain_turn_frames = False
         self._stream_buffer_start_index = 0
         self._video_frame_count = 0
+        # Base motion is long and camera rendering dominates wall time.  While
+        # the base is moving we keep physics/control at the normal rate but
+        # refresh and record cameras at a low, deterministic cadence.  A fresh
+        # frame is forced as soon as motion ends, before the next perception
+        # tool reads the camera.
+        self._base_motion_render_depth = 0
+        self._base_motion_capture_step = 0
+        self._base_motion_camera_period_s = float(
+            os.environ.get("ROBOLAB_BASE_MOTION_CAMERA_PERIOD_S", "0.4")
+        )
+        self._base_motion_video_stride = max(
+            1,
+            int(
+                round(
+                    self._base_motion_camera_period_s
+                    / max(float(getattr(env, "step_dt", 1.0 / 15.0)), 1.0e-6)
+                )
+            ),
+        )
+        self._base_motion_saved_camera_periods: dict[str, float] = {}
         self._video_frame_buffers: dict[str, list[np.ndarray]] = {
             "rgb": [],
             "ego": [],
@@ -248,6 +272,7 @@ class IsaacLift2Runtime:
         self._head_video_capture_index = 0
         self._head_video_captures: dict[int, list[np.ndarray]] = {}
         self._gripper_closed_command = {0: False, 1: False}
+        self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
         self._object_in_hand = {0: None, 1: None}
         self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs"))
         self._termination_callback = None
@@ -325,15 +350,22 @@ class IsaacLift2Runtime:
                 action[:, term_slice] = robot.data.joint_pos[:, joint_ids]
 
         # Public tools use an opening fraction (0=closed, 1=open), while the
-        # RoboLab binary action uses 0=open and 1=closed.
-        for arm in self.schema.arms:
+        # Lift2 action consumes a close fraction (0=open, 1=closed).
+        for arm_index, arm in enumerate(self.schema.arms):
             gripper_name = self.schema.gripper_term(arm)
+            commanded_opening = getattr(
+                self, "_gripper_opening_fraction_command", {}
+            ).get(arm_index)
+            if commanded_opening is not None:
+                action[:, self._term_slice(gripper_name, 1)] = 1.0 - float(
+                    commanded_opening
+                )
+                continue
             term = self.env.action_manager.get_term(gripper_name)
             joint_ids = getattr(term, "_joint_ids", None)
             if joint_ids is not None:
                 opening = robot.data.joint_pos[:, joint_ids].mean(dim=1, keepdim=True)
-                max_open = max(float(opening.abs().max().item()), 0.044)
-                opening_fraction = (opening / max_open).clamp(0.0, 1.0)
+                opening_fraction = (opening / 0.04).clamp(0.0, 1.0)
                 action[:, self._term_slice(gripper_name, 1)] = 1.0 - opening_fraction
         if self._lift_target is not None:
             action[:, self._term_slice(self.schema.terms["lift"], 1)] = float(
@@ -503,6 +535,12 @@ class IsaacLift2Runtime:
     def get_joint4_position(self) -> float:
         return float(self._robot_joint_configuration()["joint4"])
 
+    def get_lift_joint_limits(self) -> tuple[float, float]:
+        """Return the modeled joint4 travel limits in meters."""
+
+        lower, upper = self._kinematics.lift_limits
+        return float(lower), float(upper)
+
     def get_arm_joint_positions(self, arm: int) -> np.ndarray:
         arm = validate_arm(arm)
         configuration = self._robot_joint_configuration()
@@ -562,6 +600,7 @@ class IsaacLift2Runtime:
         *,
         arm: int,
         offset_translation: np.ndarray | None = None,
+        include_lift: bool = True,
     ) -> np.ndarray:
         """Solve one arm and return a complete 20-joint Lift2 target."""
 
@@ -581,13 +620,30 @@ class IsaacLift2Runtime:
         # rotation correction).
         target_base[:3, 3] -= target_base[:3, :3] @ offset
         target = self.get_joint_positions()
-        solution = self._kinematics.solve(
-            arm,
-            target_base,
-            self.get_arm_joint_positions(arm),
-            self.get_joint4_position(),
-        )
+        try:
+            if include_lift:
+                solution, lift_solution = self._kinematics.solve_arm_and_lift(
+                    arm,
+                    target_base,
+                    self.get_arm_joint_positions(arm),
+                    self.get_joint4_position(),
+                )
+            else:
+                solution = self._kinematics.solve(
+                    arm,
+                    target_base,
+                    self.get_arm_joint_positions(arm),
+                    self.get_joint4_position(),
+                )
+                lift_solution = self.get_joint4_position()
+        finally:
+            # Preserve every raw IK attempt for benchmark diagnostics without
+            # changing the public ndarray return contract.
+            self.last_ik_diagnostics = getattr(
+                self._kinematics, "last_solve_diagnostics", None
+            )
         arm_slice = slice(4, 10) if arm == 0 else slice(10, 16)
+        target[3] = lift_solution
         target[arm_slice] = solution
         return target
 
@@ -597,10 +653,18 @@ class IsaacLift2Runtime:
         grasp_scores: np.ndarray,
         intrinsics: np.ndarray,
         segmentation: np.ndarray,
+        *,
+        additional_grasp_poses_world: np.ndarray | None = None,
+        additional_labels: tuple[str, ...] | list[str] = (),
+        camera_observation: dict[str, Any] | None = None,
     ) -> Path:
-        """Save the top five projected grasps plus base-frame 6D context."""
+        """Save raw and augmented grasps as physical Lift2 TCP projections."""
 
-        camera = self._camera_observation(self._primary_camera_name)
+        camera = (
+            self._camera_observation(self._primary_camera_name)
+            if camera_observation is None
+            else camera_observation
+        )
         rgb = camera["images"]["rgb"]
         output_dir = self._debug_output_dir("grasp_debug")
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -615,19 +679,87 @@ class IsaacLift2Runtime:
             segmentation,
         )
 
+        raw_grasps_camera = np.asarray(
+            grasp_poses_camera, dtype=np.float64
+        ).reshape(-1, 4, 4)
+        grasp_to_tcp = np.eye(4, dtype=np.float64)
+        grasp_to_tcp[:3, :3] = CONTACT_GRASP_TO_LIFT2_TCP
+        grasp_to_tcp[:3, 3] = np.array(
+            [0.0, 0.0, CONTACT_GRASP_GRIPPER_DEPTH], dtype=np.float64
+        )
+        raw_tcp_camera = raw_grasps_camera @ grasp_to_tcp
+
+        additional_world = (
+            np.empty((0, 4, 4), dtype=np.float64)
+            if additional_grasp_poses_world is None
+            else np.asarray(
+                additional_grasp_poses_world, dtype=np.float64
+            ).reshape(-1, 4, 4)
+        )
+        labels = tuple(str(label) for label in additional_labels)
+        if len(additional_world) != len(labels):
+            raise ValueError(
+                "Expected one label per additional grasp pose, got "
+                f"{len(additional_world)} poses and {len(labels)} labels"
+            )
+        camera_from_world = invert_transform(camera["pose_mat_world"])
+        additional_camera = camera_from_world[None] @ additional_world
+
         image = render_grasp_candidates(
             rgb,
-            grasp_poses_camera,
+            raw_tcp_camera,
             grasp_scores,
             intrinsics,
             segmentation=segmentation,
             camera_to_base=camera["pose_mat_base"],
             target_object_name=target_name,
             target_object_pose_wxyz=target_pose,
+            additional_poses_camera=additional_camera,
+            additional_labels=labels,
             top_k=5,
         )
         image.save(image_path)
-        print(f"[RoboLab/Lift2Tools] Saved GraspNet top-5 pose image: {image_path}")
+        sidecar_path = output_dir / f"{stem}.json"
+        sidecar_path.write_text(
+            json.dumps(
+                {
+                    "image": str(image_path),
+                    "pose_convention": "T_parent_child",
+                    "camera_frame": "ROS optical: +X right, +Y down, +Z forward",
+                    "tcp_frame": "Lift2 gripper_center: +X approach, +Y opening",
+                    "intrinsics": np.asarray(intrinsics, dtype=np.float64).tolist(),
+                    "transform_world_camera": np.asarray(
+                        camera["pose_mat_world"], dtype=np.float64
+                    ).tolist(),
+                    "transform_base_camera": np.asarray(
+                        camera["pose_mat_base"], dtype=np.float64
+                    ).tolist(),
+                    "graspnet_raw_grasp_camera": raw_grasps_camera.tolist(),
+                    "graspnet_tcp_camera": raw_tcp_camera.tolist(),
+                    "graspnet_scores": np.asarray(
+                        grasp_scores, dtype=np.float64
+                    ).reshape(-1).tolist(),
+                    "additional_labels": list(labels),
+                    "additional_tcp_world": additional_world.tolist(),
+                    "additional_tcp_camera": additional_camera.tolist(),
+                    "colors_rgb": {
+                        "graspnet_best": [255, 48, 48],
+                        "graspnet_other": [48, 136, 255],
+                        "simple": [46, 204, 113],
+                        "+90": [255, 145, 36],
+                        "-90": [255, 190, 48],
+                    },
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(
+            "[RoboLab/Lift2Tools] Saved unified grasp candidate image: "
+            f"{image_path} (metadata: {sidecar_path})"
+        )
         return image_path
 
     def _debug_output_dir(self, name: str) -> Path:
@@ -813,6 +945,7 @@ class IsaacLift2Runtime:
         if hasattr(self.env, "reset_eval_state"):
             self.env.reset_eval_state()
         self._gripper_closed_command = {0: False, 1: False}
+        self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
         self._object_in_hand = {0: None, 1: None}
         self._last_obs, info = self.env.reset(seed=seed, options=options)
         self._last_reward = 0.0
@@ -825,6 +958,7 @@ class IsaacLift2Runtime:
         self._agent_navigation_map_error = None
         self._agent_navigation_footprint_cache_key = None
         self._agent_navigation_footprint_cache = None
+        self._prepared_navigation_plan = None
         self._last_navigation_plan_diagnostics = None
         self._last_arm_motion_diagnostics = None
         self._head_video_captures.clear()
@@ -853,6 +987,54 @@ class IsaacLift2Runtime:
             and (self._last_terminated or self._last_truncated)
         ):
             self._termination_callback()
+        in_base_motion = self._base_motion_render_depth > 0
+        if in_base_motion:
+            self._base_motion_capture_step += 1
+        capture_motion_frame = (
+            not in_base_motion
+            or self._base_motion_capture_step % self._base_motion_video_stride == 0
+        )
+        if self._record_frames and capture_motion_frame:
+            self._record_frame()
+        if self._head_video_captures and capture_motion_frame:
+            self._record_head_video_frame()
+
+    def _begin_base_motion_camera_throttle(self) -> None:
+        """Reduce RTX refresh/record frequency during continuous base motion."""
+
+        self._base_motion_render_depth += 1
+        if self._base_motion_render_depth != 1:
+            return
+        self._base_motion_capture_step = 0
+        self._base_motion_saved_camera_periods = {}
+        for name, sensor in self.env.scene.sensors.items():
+            cfg = getattr(sensor, "cfg", None)
+            if cfg is None or not hasattr(cfg, "update_period"):
+                continue
+            old_period = float(cfg.update_period)
+            self._base_motion_saved_camera_periods[str(name)] = old_period
+            cfg.update_period = max(old_period, self._base_motion_camera_period_s)
+
+    def _end_base_motion_camera_throttle(self) -> None:
+        """Restore camera cadence and make the next observation a fresh one."""
+
+        if self._base_motion_render_depth <= 0:
+            return
+        self._base_motion_render_depth -= 1
+        if self._base_motion_render_depth != 0:
+            return
+        for name, old_period in self._base_motion_saved_camera_periods.items():
+            sensor = self.env.scene.sensors.get(name)
+            if sensor is None:
+                continue
+            sensor.cfg.update_period = old_period
+            outdated = getattr(sensor, "_is_outdated", None)
+            if outdated is not None:
+                outdated[:] = True
+        self._base_motion_saved_camera_periods = {}
+        # Preserve a complete low-frequency final-eval video and guarantee the
+        # terminal state is represented even when the motion used fewer steps
+        # than the recording stride.
         if self._record_frames:
             self._record_frame()
         if self._head_video_captures:
@@ -1026,6 +1208,18 @@ class IsaacLift2Runtime:
             if force_norms.ndim == 2 and force_norms.shape[0] >= 2
             else np.asarray([], dtype=np.int64)
         )
+        close_fraction = None
+        target_opening_m = None
+        if self._action is not None:
+            close_fraction = float(
+                self._action[
+                    0,
+                    self._term_slice(
+                        self.schema.gripper_term(self._arm_name(arm)), 1
+                    ),
+                ].item()
+            )
+            target_opening_m = 0.04 * (1.0 - close_fraction)
         return {
             "arm": arm,
             "sim_step": int(self._sim_step_count),
@@ -1040,6 +1234,8 @@ class IsaacLift2Runtime:
                 for index in bilateral_indices
             ],
             "gripper_closed_command": bool(self._gripper_closed_command[arm]),
+            "gripper_close_fraction_command": close_fraction,
+            "gripper_target_opening_m": target_opening_m,
             "tracked_object_in_hand": self._object_in_hand[arm],
         }
 
@@ -1055,13 +1251,37 @@ class IsaacLift2Runtime:
         opening_fraction = float(np.clip(fraction, 0.0, 1.0))
         opening = opening_fraction >= 0.5
         self._gripper_closed_command[arm] = not opening
+        if not hasattr(self, "_gripper_opening_fraction_command"):
+            self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
+        self._gripper_opening_fraction_command[arm] = opening_fraction
         if opening:
             self._object_in_hand[arm] = None
+        # A full-force open-to-closed step can kick an off-center object out of
+        # the aperture before the second finger establishes contact.  Ramp the
+        # position target over a few simulation frames, then retain the exact
+        # fully-closed target for all subsequent robot motion.
+        ramp_steps = 0
+        if not opening and opening_fraction <= 1.0e-6 and max_steps >= 20:
+            for intermediate_opening in (0.8, 0.6, 0.4, 0.2):
+                self._gripper_opening_fraction_command[arm] = (
+                    intermediate_opening
+                )
+                self._action[
+                    :, self._term_slice(self.schema.gripper_term(arm_name), 1)
+                ] = 1.0 - intermediate_opening
+                for _ in range(4):
+                    self._step_once()
+                    ramp_steps += 1
+                    if self._last_terminated or self._last_truncated:
+                        break
+                if self._last_terminated or self._last_truncated:
+                    break
+            self._gripper_opening_fraction_command[arm] = opening_fraction
         native_binary_command = 1.0 - opening_fraction
         self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = (
             native_binary_command
         )
-        for _ in range(max_steps):
+        for _ in range(max(0, max_steps - ramp_steps)):
             self._step_once()
             positions = self._gripper_joint_positions(arm)
             if opening and np.all(positions >= 0.038):
@@ -1070,13 +1290,22 @@ class IsaacLift2Runtime:
                 grasped = self._detect_grasped_object(arm)
                 if grasped is not None:
                     self._object_in_hand[arm] = grasped
-                    # Keep the close target active for about one second after
-                    # first bilateral contact so the grasp can settle.
+                    # Keep the full close target active.  This matches the
+                    # original Lift2 scripted/teleoperation controller and is
+                    # appropriate now that each finger has a flat contact pad:
+                    # the drive continues to provide holding force throughout
+                    # later arm/base motion instead of freezing the aperture
+                    # at the first, potentially very light, contact frame.
                     for _ in range(15):
                         self._step_once()
                         if self._last_terminated or self._last_truncated:
                             break
-                    return True
+                    # Do one settled read so a transient first contact cannot
+                    # make close_gripper report a grasp that was already lost.
+                    settled_grasp = self._detect_grasped_object(arm)
+                    self._object_in_hand[arm] = settled_grasp
+                    if settled_grasp is not None:
+                        return True
                 if np.all(positions <= 0.002):
                     return True
             if self._last_terminated or self._last_truncated:
@@ -1160,12 +1389,16 @@ class IsaacLift2Runtime:
     ) -> bool:
         """Execute one complete 20-joint target in the public joint order.
 
-        The first three values are measured wheel joints and joint4 is the
-        shared lift. Callers must not move either through this arm helper;
-        use navigate_to_pose for the base and move_lift for the platform.
+        The first three values are measured wheel joints and the final four
+        values are measured gripper joints.  Both groups remain fixed; joint4
+        and either/both arms may be commanded together.  In particular, a
+        complete target returned by lift-inclusive solve_ik must not turn a
+        contact-deformed finger position into an implicit open command.
         """
 
         joints = np.asarray(joints, dtype=np.float64).reshape(len(FULL_JOINT_NAMES))
+        if not np.all(np.isfinite(joints)):
+            raise ValueError("Lift2 joint target contains NaN or infinity")
         if max_steps <= 0:
             raise ValueError("max_steps must be positive")
         if settle_steps <= 0:
@@ -1178,15 +1411,26 @@ class IsaacLift2Runtime:
                 "Do not move Lift2 base joints with move_to_joint_positions; "
                 "use navigate_to_pose"
             )
-        if not np.isclose(joints[3], current[3], atol=tolerance, rtol=0.0):
+        lift_lower, lift_upper = self._kinematics.lift_limits
+        requested_lift = float(joints[3])
+        limit_roundoff_tolerance = 1.0e-6
+        if not (
+            lift_lower - limit_roundoff_tolerance
+            <= requested_lift
+            <= lift_upper + limit_roundoff_tolerance
+        ):
             raise ValueError(
-                "Do not move Lift2 joint4 with move_to_joint_positions; "
-                "use move_lift"
+                f"joint4 target must be within [{lift_lower}, {lift_upper}] m, "
+                f"got {requested_lift}"
             )
+        # CuRobo stores limits in float32, so an exact modeled upper bound can
+        # round to 0.4600000083.  Clamp only values already proven to be within
+        # numerical tolerance; materially invalid public targets still raise.
+        joints = joints.copy()
+        joints[3] = np.clip(requested_lift, lift_lower, lift_upper)
         expected = joints.copy()
-        expected[3] = current[3]
-        self._lift_target = float(current[3])
-        self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = current[3]
+        self._lift_target = float(joints[3])
+        self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = joints[3]
         for arm, joint_slice in ((0, slice(4, 10)), (1, slice(10, 16))):
             arm_name = self._arm_name(arm)
             self._action[:, self._term_slice(self.schema.arm_term(arm_name), 6)] = (
@@ -1196,21 +1440,15 @@ class IsaacLift2Runtime:
                     device=self.env.device,
                 )
             )
-        for arm, joint_slice in ((0, slice(16, 18)), (1, slice(18, 20))):
-            target_opening = float(np.mean(joints[joint_slice]))
-            opening = target_opening >= 0.02
-            native_command = 0.0 if opening else 1.0
-            self._gripper_closed_command[arm] = not opening
-            if opening:
-                self._object_in_hand[arm] = None
-            self._action[:, self._term_slice(
-                self.schema.gripper_term(self._arm_name(arm)), 1
-            )] = native_command
-        self._hold_fixed_lift()
+        # ``settle_steps`` is a final verification period, not an instruction
+        # to inject that many extra simulation steps at regular intervals.
+        # The old periodic use could almost double every direct IK execution.
+        best_error = float("inf")
+        last_progress_step = 0
+        stall_window_steps = min(max_steps, max(20, 3 * int(settle_steps)))
+        progress_epsilon = min(1.0e-4, tolerance * 0.1)
         for index in range(max_steps):
             self._step_once()
-            if index % settle_steps == 0:
-                self._settle_robot()
             for arm in (0, 1):
                 if (
                     self._gripper_closed_command[arm]
@@ -1219,13 +1457,30 @@ class IsaacLift2Runtime:
                     self._object_in_hand[arm] = self._detect_grasped_object(arm)
             measured = self.get_joint_positions()
             # Base wheel positions evolve with physics and are not a target of
-            # this API. Compare all directly controllable Lift2 joints.
-            if np.max(np.abs(measured[3:] - expected[3:])) <= tolerance:
-                return True
+            # this API. Grippers retain their dedicated command and are also
+            # excluded from this joint4/arm convergence test.
+            active_error = float(
+                np.max(np.abs(measured[3:16] - expected[3:16]))
+            )
+            if active_error <= tolerance:
+                self._settle_robot(settle_steps)
+                settled = self.get_joint_positions()
+                return bool(
+                    np.max(np.abs(settled[3:16] - expected[3:16]))
+                    <= tolerance
+                )
+            if active_error < best_error - progress_epsilon:
+                best_error = active_error
+                last_progress_step = index + 1
+            elif index + 1 - last_progress_step >= stall_window_steps:
+                break
             if self._last_terminated or self._last_truncated:
                 break
         return bool(
-            np.max(np.abs(self.get_joint_positions()[3:] - expected[3:])) <= tolerance
+            np.max(
+                np.abs(self.get_joint_positions()[3:16] - expected[3:16])
+            )
+            <= tolerance
         )
 
     def move_arm_to_joint_positions(
@@ -1341,22 +1596,25 @@ class IsaacLift2Runtime:
         joint_names: tuple[str, ...],
         *,
         tolerance: float = 0.01,
-        waypoint_hold_steps: int = 4,
+        waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
-        max_execution_s: float = 60.0,
-        max_waypoints: int = 200,
+        max_execution_s: float = 40.0,
+        max_waypoints: int = 24,
     ) -> bool:
         """Execute a private CuRobo trajectory without changing public APIs.
 
         CuRobo waypoints are position targets, not instantaneous state writes.
-        Holding each target for several environment steps gives the joint
-        position controller time to track it before advancing to the next
-        waypoint. A short final hold makes the returned state measurement
-        meaningful instead of sampling immediately after the last command.
+        Stream the collision-checked trajectory at the simulator control rate
+        and reserve convergence waiting for the terminal target.  Waiting up
+        to eight extra physics/render steps at every dense intermediate point
+        made free-space motions take tens of seconds without improving their
+        final Cartesian accuracy.  The bounded waypoint cap preserves the
+        path while keeping execution usable by long-horizon agent programs.
         """
 
         trajectory = np.asarray(positions, dtype=np.float64)
         expected_names = (
+            "joint4",
             *ARM_JOINT_NAMES[0],
             *ARM_JOINT_NAMES[1],
         )
@@ -1366,7 +1624,7 @@ class IsaacLift2Runtime:
             )
         if trajectory.ndim != 2 or trajectory.shape[1] != len(expected_names):
             raise ValueError(
-                f"CuRobo trajectory must have shape (N, 12), got {trajectory.shape}"
+                f"CuRobo trajectory must have shape (N, 13), got {trajectory.shape}"
             )
         if len(trajectory) == 0 or not np.all(np.isfinite(trajectory)):
             raise ValueError("CuRobo trajectory must contain finite waypoints")
@@ -1378,68 +1636,127 @@ class IsaacLift2Runtime:
             raise ValueError("max_execution_s must be positive")
         if max_waypoints < 2:
             raise ValueError("max_waypoints must be at least 2")
+        original_waypoint_count = int(len(trajectory))
         if len(trajectory) > max_waypoints:
             indices = np.linspace(0, len(trajectory) - 1, max_waypoints, dtype=np.int64)
             trajectory = trajectory[indices]
         started = time.perf_counter()
+        held_state = getattr(self, "_object_in_hand", {})
+        held_at_start = (
+            (held_state.get(0), held_state.get(1))
+            if isinstance(held_state, dict)
+            else tuple(held_state)
+        )
+        contact_samples: list[dict[str, Any]] = []
+        executed_waypoint_count = 0
+
+        def finish(success: bool, outcome: str) -> bool:
+            measured = self.get_joint_positions()
+            active = np.concatenate(
+                ([measured[3]], measured[4:10], measured[10:16])
+            )
+            self.last_active_joint_trajectory_diagnostics = {
+                "success": bool(success),
+                "outcome": outcome,
+                "elapsed_s": time.perf_counter() - started,
+                "original_waypoint_count": original_waypoint_count,
+                "commanded_waypoint_count": int(len(trajectory)),
+                "waypoint_count": int(len(trajectory)),
+                "executed_waypoint_count": int(executed_waypoint_count),
+                "terminal_max_joint_error_rad": float(
+                    np.max(np.abs(active - trajectory[-1]))
+                ),
+                "terminal_tolerance_rad": float(tolerance),
+                "held_objects_at_start": list(held_at_start),
+                "contact_samples": contact_samples,
+            }
+            return bool(success)
+
+        def sample_held_objects(waypoint_index: int) -> None:
+            rigid_objects = getattr(getattr(self.env, "scene", None), "rigid_objects", {})
+            for arm, expected_name in enumerate(held_at_start):
+                if expected_name is None:
+                    continue
+                observed_name = self._detect_grasped_object(arm)
+                rigid_object = rigid_objects.get(expected_name)
+                root_position = None
+                root_linear_velocity = None
+                mass_kg = None
+                if rigid_object is not None:
+                    root_position = _to_numpy(
+                        rigid_object.data.root_pos_w[0, :3]
+                    ).astype(np.float64).tolist()
+                    root_velocity_data = getattr(
+                        rigid_object.data, "root_lin_vel_w", None
+                    )
+                    if root_velocity_data is not None:
+                        root_linear_velocity = _to_numpy(
+                            root_velocity_data[0, :3]
+                        ).astype(np.float64).tolist()
+                    physx_view = getattr(rigid_object, "root_physx_view", None)
+                    if physx_view is not None:
+                        mass_kg = float(
+                            _to_numpy(physx_view.get_masses()).reshape(-1)[0]
+                        )
+                contact_samples.append(
+                    {
+                        "waypoint_index": int(waypoint_index),
+                        "arm": arm,
+                        "expected_object": expected_name,
+                        "observed_object": observed_name,
+                        "bilateral_contact": observed_name == expected_name,
+                        "object_root_position_world_m": root_position,
+                        "object_root_linear_velocity_world_m_s": root_linear_velocity,
+                        "object_mass_kg": mass_kg,
+                    }
+                )
+
         if self._action is None:
             self._action = self._make_hold_action()
-        # Keep the existing shared-lift target during arm-only motion. It is
-        # established after reset and may only be changed by move_lift; sampling
-        # a new measured value for every arm plan would let small tracking
-        # errors ratchet joint4 away from its locked position.
         for waypoint_index, waypoint in enumerate(trajectory):
             if time.perf_counter() - started > max_execution_s:
-                return False
-            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = self._lift_target
+                return finish(False, "wall_clock_timeout_before_waypoint")
+            self._lift_target = float(waypoint[0])
+            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = waypoint[0]
             self._action[:, self._term_slice(self.schema.arm_term("left"), 6)] = (
                 self._torch.as_tensor(
-                    waypoint[0:6], dtype=self._torch.float32, device=self.env.device
+                    waypoint[1:7], dtype=self._torch.float32, device=self.env.device
                 )
             )
             self._action[:, self._term_slice(self.schema.arm_term("right"), 6)] = (
                 self._torch.as_tensor(
-                    waypoint[6:12], dtype=self._torch.float32, device=self.env.device
+                    waypoint[7:13], dtype=self._torch.float32, device=self.env.device
                 )
             )
             for _ in range(waypoint_hold_steps):
                 self._step_once()
                 if self._last_terminated or self._last_truncated:
-                    return False
-            # Give a lagging controller a bounded opportunity to catch up
-            # before advancing, while the global wall-clock guard prevents
-            # an unreachable target from blocking the episode indefinitely.
-            for _ in range(8):
-                measured = self.get_joint_positions()
-                tracking_error = np.max(
-                    np.abs(np.concatenate((measured[4:10], measured[10:16])) - waypoint)
-                )
-                if tracking_error <= 0.05:
-                    break
-                if time.perf_counter() - started > max_execution_s:
-                    return False
-                self._step_once()
-                if self._last_terminated or self._last_truncated:
-                    return False
+                    return finish(False, "environment_terminated_during_waypoint")
+            executed_waypoint_count = waypoint_index + 1
             if waypoint_index % 20 == 0 or waypoint_index == len(trajectory) - 1:
+                sample_held_objects(waypoint_index)
                 measured = self.get_joint_positions()
-                error = np.max(np.abs(np.concatenate((measured[4:10], measured[10:16])) - waypoint))
+                error = np.max(np.abs(np.concatenate(([measured[3]], measured[4:10], measured[10:16])) - waypoint))
                 print(
                     f"[Lift2Trajectory] waypoint={waypoint_index + 1}/{len(trajectory)} "
                     f"elapsed={time.perf_counter() - started:.1f}s max_joint_error={error:.4f}",
                     flush=True,
                 )
             if time.perf_counter() - started > max_execution_s:
-                return False
+                return finish(False, "wall_clock_timeout_after_waypoint")
         for _ in range(final_settle_steps):
             if time.perf_counter() - started > max_execution_s:
-                return False
+                return finish(False, "wall_clock_timeout_during_final_settle")
             self._step_once()
             if self._last_terminated or self._last_truncated:
-                return False
+                return finish(False, "environment_terminated_during_final_settle")
         measured = self.get_joint_positions()
-        reached = np.concatenate((measured[4:10], measured[10:16]))
-        return bool(np.max(np.abs(reached - trajectory[-1])) <= tolerance)
+        reached = np.concatenate(([measured[3]], measured[4:10], measured[10:16]))
+        success = bool(np.max(np.abs(reached - trajectory[-1])) <= tolerance)
+        return finish(
+            success,
+            "success" if success else "terminal_tolerance_not_reached",
+        )
 
     def move_lift(
         self,
@@ -1447,6 +1764,7 @@ class IsaacLift2Runtime:
         *,
         max_steps: int = 240,
         tolerance: float = 0.01,
+        max_target_step_m: float | None = None,
     ) -> bool:
         """Move joint4, which raises or lowers the complete dual-arm platform."""
 
@@ -1455,6 +1773,8 @@ class IsaacLift2Runtime:
             raise ValueError("Lift target must be finite")
         if max_steps <= 0:
             raise ValueError("max_steps must be positive")
+        if max_target_step_m is not None and max_target_step_m <= 0.0:
+            raise ValueError("max_target_step_m must be positive when provided")
 
         robot = self.env.scene["robot"]
         try:
@@ -1473,15 +1793,114 @@ class IsaacLift2Runtime:
 
         if self._action is None:
             self._action = self._make_hold_action()
+        executed_steps = 0
+        start = float(self.get_joint_positions()[3])
+        held_state = getattr(self, "_object_in_hand", {})
+        held_at_start = (
+            (held_state.get(0), held_state.get(1))
+            if isinstance(held_state, dict)
+            else tuple(held_state)
+        )
+        contact_samples: list[dict[str, Any]] = []
+
+        def sample_lift_contact(step_index: int) -> None:
+            rigid_objects = getattr(
+                getattr(self.env, "scene", None), "rigid_objects", {}
+            )
+            for arm, expected_name in enumerate(held_at_start):
+                if expected_name is None:
+                    continue
+                observed_name = self._detect_grasped_object(arm)
+                rigid_object = rigid_objects.get(expected_name)
+                root_position = None
+                root_linear_velocity = None
+                mass_kg = None
+                if rigid_object is not None:
+                    root_position = _to_numpy(
+                        rigid_object.data.root_pos_w[0, :3]
+                    ).astype(np.float64).tolist()
+                    root_velocity_data = getattr(
+                        rigid_object.data, "root_lin_vel_w", None
+                    )
+                    if root_velocity_data is not None:
+                        root_linear_velocity = _to_numpy(
+                            root_velocity_data[0, :3]
+                        ).astype(np.float64).tolist()
+                    physx_view = getattr(rigid_object, "root_physx_view", None)
+                    if physx_view is not None:
+                        mass_kg = float(
+                            _to_numpy(physx_view.get_masses()).reshape(-1)[0]
+                        )
+                contact_samples.append(
+                    {
+                        "step_index": int(step_index),
+                        "arm": arm,
+                        "expected_object": expected_name,
+                        "observed_object": observed_name,
+                        "bilateral_contact": observed_name == expected_name,
+                        "object_root_position_world_m": root_position,
+                        "object_root_linear_velocity_world_m_s": root_linear_velocity,
+                        "object_mass_kg": mass_kg,
+                    }
+                )
+
+        def finish_lift(success: bool) -> bool:
+            # Keep diagnostics on the same public state path used by the
+            # convergence loop above.  Besides avoiding a second articulation
+            # read, this preserves compatibility with lightweight runtimes
+            # that implement the public 20-joint API without exposing
+            # IsaacLab's private ``robot.data.joint_pos`` tensor.
+            final_position = float(self.get_joint_positions()[3])
+            commanded_target = None
+            if self._action is not None:
+                commanded_target = float(
+                    self._action[
+                        0, self._term_slice(self.schema.terms["lift"], 1)
+                    ].item()
+                )
+            self.last_lift_diagnostics = {
+                "success": bool(success),
+                "start_joint4_m": start,
+                "target_joint4_m": target,
+                "final_joint4_m": final_position,
+                "commanded_joint4_m": commanded_target,
+                "executed_steps": executed_steps,
+                "held_objects_at_start": list(held_at_start),
+                "contact_samples": contact_samples,
+            }
+            return bool(success)
+
+        if max_target_step_m is not None:
+            ramp_steps = max(
+                1, int(np.ceil(abs(target - start) / float(max_target_step_m)))
+            )
+            if ramp_steps >= max_steps:
+                raise ValueError(
+                    "max_steps is too small for the requested lift target ramp"
+                )
+            for step_index in range(1, ramp_steps + 1):
+                intermediate = start + (target - start) * (step_index / ramp_steps)
+                self._lift_target = intermediate
+                self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = (
+                    intermediate
+                )
+                self._step_once()
+                executed_steps += 1
+                if step_index == 1 or step_index % 10 == 0 or step_index == ramp_steps:
+                    sample_lift_contact(step_index)
+                if self._last_terminated or self._last_truncated:
+                    return finish_lift(False)
         self._lift_target = target
         self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = target
-        for _ in range(max_steps):
+        for _ in range(max_steps - executed_steps):
             self._step_once()
             if abs(float(self.get_joint_positions()[3]) - target) <= tolerance:
-                return True
+                return finish_lift(True)
             if self._last_terminated or self._last_truncated:
                 break
-        return abs(float(self.get_joint_positions()[3]) - target) <= tolerance
+        return finish_lift(
+            abs(float(self.get_joint_positions()[3]) - target) <= tolerance
+        )
 
     def _agent_navigation_map(self):
         """Build the agent-tool map once per reset and cache the result."""
@@ -1528,7 +1947,7 @@ class IsaacLift2Runtime:
         disk_hit = isinstance(cache_metadata, dict) and cache_metadata.get("status") == "hit"
         return grid, records, bool(disk_hit)
 
-    def _agent_navigation_footprint(self, joint_positions=None):
+    def _agent_navigation_footprint(self, joint_positions=None, *, body_only=False):
         """Build or reuse the Lift2 self-model footprint for one Tool call."""
 
         from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
@@ -1537,7 +1956,7 @@ class IsaacLift2Runtime:
             self.get_joint_positions() if joint_positions is None else joint_positions,
             dtype=np.float64,
         ).reshape(len(FULL_JOINT_NAMES))
-        cache_key = tuple(np.round(joints, decimals=8).tolist())
+        cache_key = (bool(body_only), *np.round(joints, decimals=8).tolist())
         if (
             self._agent_navigation_footprint_cache is not None
             and cache_key == self._agent_navigation_footprint_cache_key
@@ -1545,7 +1964,11 @@ class IsaacLift2Runtime:
             return self._agent_navigation_footprint_cache
         if self._agent_navigation_footprint_model is None:
             self._agent_navigation_footprint_model = Lift2FootprintModel()
-        footprint = self._agent_navigation_footprint_model.build(joints)
+        footprint = (
+            self._agent_navigation_footprint_model.build_body(joints)
+            if body_only
+            else self._agent_navigation_footprint_model.build(joints)
+        )
         self._agent_navigation_footprint_cache_key = cache_key
         self._agent_navigation_footprint_cache = footprint
         return footprint
@@ -1553,6 +1976,120 @@ class IsaacLift2Runtime:
     def _agent_navigation_origin(self) -> np.ndarray:
         origin = self.env.scene.env_origins[0]
         return _to_numpy(origin).astype(np.float64, copy=False)[:2]
+
+    def navigation_pose_is_free(
+        self,
+        pose_xyyaw_world,
+        *,
+        joint_positions=None,
+        footprint_scope: str = "full",
+    ) -> bool:
+        """Use the navigator grid/footprint with one-cell docking clearance."""
+
+        pose = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
+        if not np.all(np.isfinite(pose)):
+            raise ValueError("Navigation pose must contain finite x, y and yaw")
+        grid, _, _ = self._agent_navigation_map()
+        if footprint_scope not in {"full", "body"}:
+            raise ValueError("footprint_scope must be 'full' or 'body'")
+        footprint = self._agent_navigation_footprint(
+            joint_positions, body_only=footprint_scope == "body"
+        )
+        local_pose = (
+            float(pose[0] - self._agent_navigation_origin()[0]),
+            float(pose[1] - self._agent_navigation_origin()[1]),
+            float(pose[2]),
+        )
+        # A pose exactly tangent to an occupied cell can flip classification
+        # after tiny controller/joint settling differences between the two
+        # Tool calls.  Require one grid cell of translational clearance and a
+        # half-bin yaw clearance.  This is still the navigator's exact map and
+        # footprint, and costs only ten collision-mask lookups per candidate.
+        margin = float(grid.resolution)
+        yaw_margin = math.pi / 36.0
+        checks = (
+            local_pose,
+            (local_pose[0] + margin, local_pose[1], local_pose[2]),
+            (local_pose[0] - margin, local_pose[1], local_pose[2]),
+            (local_pose[0], local_pose[1] + margin, local_pose[2]),
+            (local_pose[0], local_pose[1] - margin, local_pose[2]),
+            (local_pose[0], local_pose[1], local_pose[2] + yaw_margin),
+            (local_pose[0], local_pose[1], local_pose[2] - yaw_margin),
+        )
+        return all(
+            grid.in_bounds(grid.world_to_grid(check[:2], clamp=False))
+            and not footprint.collides(grid, check)
+            for check in checks
+        )
+
+    def navigation_pose_is_reachable(
+        self,
+        pose_xyyaw_world,
+        *,
+        joint_positions=None,
+        footprint_scope: str = "full",
+    ) -> bool:
+        """Validate a proposed docking pose with the actual SE(2) planner."""
+
+        from robolab.core.navigation.agent_tool.se2_planner import (
+            FootprintPlanningConfig,
+            plan_footprint_path,
+        )
+
+        pose = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
+        if not self.navigation_pose_is_free(
+            pose,
+            joint_positions=joint_positions,
+            footprint_scope=footprint_scope,
+        ):
+            return False
+        grid, _, _ = self._agent_navigation_map()
+        footprint = self._agent_navigation_footprint(
+            joint_positions, body_only=footprint_scope == "body"
+        )
+        origin_xy = self._agent_navigation_origin()
+        start_position_world, _, start_yaw = self.get_base_pose_world()
+        start = (
+            float(start_position_world[0] - origin_xy[0]),
+            float(start_position_world[1] - origin_xy[1]),
+            float(start_yaw),
+        )
+        goal = (
+            float(pose[0] - origin_xy[0]),
+            float(pose[1] - origin_xy[1]),
+            float(pose[2]),
+        )
+        try:
+            planned = plan_footprint_path(
+                grid,
+                footprint,
+                start,
+                goal,
+                FootprintPlanningConfig(
+                    yaw_bins=36,
+                    allow_diagonal=True,
+                    prevent_corner_cutting=True,
+                    allow_start_overlap_escape=True,
+                ),
+            )
+        except ValueError:
+            return False
+        self._prepared_navigation_plan = {
+            "goal_world": pose.copy(),
+            "start_world": np.array(
+                [start_position_world[0], start_position_world[1], start_yaw],
+                dtype=np.float64,
+            ),
+            "joint_positions": np.asarray(
+                self.get_joint_positions()
+                if joint_positions is None
+                else joint_positions,
+                dtype=np.float64,
+            ).reshape(20).copy(),
+            "footprint_scope": footprint_scope,
+            "planned": planned,
+        }
+        return True
 
     @staticmethod
     def _navigation_angle_error(target: float, current: float) -> float:
@@ -1939,6 +2476,9 @@ class IsaacLift2Runtime:
         footprint_joint_positions=None,
         debug_call_number: int | None = None,
         debug_movement_number: int | None = None,
+        final_xy_tolerance: float = 0.08,
+        final_yaw_tolerance: float = math.radians(8.0),
+        footprint_scope: str = "full",
     ) -> dict[str, Any]:
         """Prevalidate and execute one candidate using the Lift2 planar model."""
 
@@ -1956,6 +2496,14 @@ class IsaacLift2Runtime:
         goal_world = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
         if not np.all(np.isfinite(goal_world)):
             raise ValueError("Navigation goal must contain finite world x, y and yaw")
+        final_xy_tolerance = float(final_xy_tolerance)
+        final_yaw_tolerance = float(final_yaw_tolerance)
+        if not math.isfinite(final_xy_tolerance) or final_xy_tolerance <= 0.0:
+            raise ValueError("final_xy_tolerance must be finite and positive")
+        if not math.isfinite(final_yaw_tolerance) or final_yaw_tolerance <= 0.0:
+            raise ValueError("final_yaw_tolerance must be finite and positive")
+        if footprint_scope not in {"full", "body"}:
+            raise ValueError("footprint_scope must be 'full' or 'body'")
         requested_goal = (
             goal_world.copy()
             if requested_goal_pose is None
@@ -2003,7 +2551,7 @@ class IsaacLift2Runtime:
         initial_yaw_error = abs(
             self._navigation_angle_error(float(goal_world[2]), start_yaw)
         )
-        if initial_distance <= 0.08 and initial_yaw_error <= math.radians(8.0):
+        if initial_distance <= final_xy_tolerance and initial_yaw_error <= final_yaw_tolerance:
             diagnostics.update(
                 planned=True,
                 executed=False,
@@ -2054,7 +2602,8 @@ class IsaacLift2Runtime:
 
         try:
             footprint = self._agent_navigation_footprint(
-                footprint_joint_positions
+                footprint_joint_positions,
+                body_only=footprint_scope == "body",
             )
         except Exception as exc:
             diagnostics.update(
@@ -2094,18 +2643,63 @@ class IsaacLift2Runtime:
                 )
             return diagnostics
 
-        try:
-            planned = plan_footprint_path(
-                grid,
-                footprint,
-                (float(start_xy[0]), float(start_xy[1]), float(start_yaw)),
-                (float(goal_xy[0]), float(goal_xy[1]), float(goal_world[2])),
-                FootprintPlanningConfig(
-                    yaw_bins=36,
-                    allow_diagonal=True,
-                    prevent_corner_cutting=True,
-                ),
+        prepared = getattr(self, "_prepared_navigation_plan", None)
+        prepared_matches = bool(
+            isinstance(prepared, dict)
+            and np.allclose(
+                goal_world,
+                prepared.get("goal_world"),
+                atol=1.0e-9,
+                rtol=0.0,
             )
+            and np.allclose(
+                np.array(
+                    [start_position_world[0], start_position_world[1], start_yaw]
+                ),
+                prepared.get("start_world"),
+                atol=1.0e-6,
+                rtol=0.0,
+            )
+            and (
+                footprint_joint_positions is None
+                or np.allclose(
+                    footprint_joint_positions,
+                    prepared.get("joint_positions"),
+                    atol=1.0e-6,
+                    rtol=0.0,
+                )
+            )
+            and prepared.get("footprint_scope", "full") == footprint_scope
+        )
+        try:
+            start_pose_local = (
+                float(start_xy[0]),
+                float(start_xy[1]),
+                float(start_yaw),
+            )
+            start_overlap_cell_count = footprint.overlap_cell_count(
+                grid, start_pose_local
+            )
+            diagnostics.update(
+                start_footprint_overlap_cell_count=start_overlap_cell_count,
+                start_overlap_escape_enabled=True,
+                start_overlap_escape_used=start_overlap_cell_count > 0,
+            )
+            if prepared_matches:
+                planned = prepared["planned"]
+            else:
+                planned = plan_footprint_path(
+                    grid,
+                    footprint,
+                    start_pose_local,
+                    (float(goal_xy[0]), float(goal_xy[1]), float(goal_world[2])),
+                    FootprintPlanningConfig(
+                        yaw_bins=36,
+                        allow_diagonal=True,
+                        prevent_corner_cutting=True,
+                        allow_start_overlap_escape=True,
+                    ),
+                )
         except Exception as exc:
             failure_reason = self._navigation_planning_failure_reason(exc)
             diagnostics.update(
@@ -2123,6 +2717,7 @@ class IsaacLift2Runtime:
 
         diagnostics.update(
             planned=True,
+            prepared_plan_reused=prepared_matches,
             map_cache_hit=map_cache_hit,
             start_pose=[float(start_position_world[0]), float(start_position_world[1]), float(start_yaw)],
             start_cell=list(planned.start_cell),
@@ -2135,6 +2730,7 @@ class IsaacLift2Runtime:
             num_path_waypoints=len(planned.waypoints_xy),
             planning_time_s=float(planned.planning_time_s),
             footprint_radius_m=float(footprint.radius),
+            footprint_scope=footprint_scope,
             sweep_collision_free=bool(planned.sweep.collision_free),
             sweep_sampled_pose_count=int(planned.sweep.sampled_pose_count),
             sweep_overlap_cell_count=int(planned.sweep.overlap_cell_count),
@@ -2150,8 +2746,8 @@ class IsaacLift2Runtime:
         # Lift2 base implementation remain unchanged; only this follower's
         # command schedule is affected.
         follower_config = WaypointFollowerConfig(
-            linear_speed=0.40,
-            angular_speed=0.8,
+            linear_speed=0.60,
+            angular_speed=1.1,
             max_linear_acceleration=4.0,
             max_angular_acceleration=5.0,
             step_dt=self.get_sim_step_dt(),
@@ -2159,8 +2755,8 @@ class IsaacLift2Runtime:
             # 0.12 m tolerance could skip multiple 0.05 m SE(2) states and cut
             # a corner outside the route that was swept before execution.
             waypoint_tolerance=max(0.01, grid.resolution * 0.4),
-            final_xy_tolerance=0.08,
-            final_yaw_tolerance=math.radians(8.0),
+            final_xy_tolerance=final_xy_tolerance,
+            final_yaw_tolerance=final_yaw_tolerance,
             linear_gain=1.5,
             angular_gain=2.0,
             orient_to_path=False,
@@ -2169,7 +2765,7 @@ class IsaacLift2Runtime:
         # threshold identical.  A smaller rotation used to be omitted from
         # the command profile while success still required the stricter
         # 5-degree bound, which could only end in a timeout.
-        stop_yaw_tolerance = math.radians(5.0)
+        stop_yaw_tolerance = min(math.radians(5.0), final_yaw_tolerance)
         # The planner path is retained verbatim for collision/debug artifacts,
         # but execution does not need to stop at every collinear grid cell.
         execution_waypoints = self._compress_navigation_waypoints(
@@ -2201,7 +2797,13 @@ class IsaacLift2Runtime:
         # single budget could be exhausted by the step that first entered the
         # 5 cm / 5 degree stop band, leaving no frames in which to prove that
         # the base had actually settled.
-        movement_max_steps = max(24, path_steps + yaw_steps + 6)
+        # Short fine-docking motions spend a larger fraction of their time
+        # overcoming the wheel hold drive and settling than cruising.  A
+        # 24-step floor expired about 8 mm before a 2 cm goal band on real
+        # Lift2 physics.  Raising only the *maximum* step budget does not slow
+        # successful motions because the measured-pose loop still exits as
+        # soon as confirmation succeeds.
+        movement_max_steps = max(48, path_steps + yaw_steps + 12)
         stop_confirmation_max_steps = 5
         stop_confirmation_required_steps = 3
         max_steps = movement_max_steps + stop_confirmation_max_steps
@@ -2271,6 +2873,31 @@ class IsaacLift2Runtime:
                     "length": 0.0, "cruise": 0.0, "dyaw": dyaw,
                     "target_yaw": float(rhs[2]),
                 })
+        # A planner may represent one in-place turn as several same-position
+        # yaw waypoints.  Execute that as one continuous rotation so the base
+        # does not repeatedly brake and re-accelerate (which is both slow and
+        # unnecessarily harsh on a grasped payload).
+        merged_segments: list[dict[str, Any]] = []
+        for segment in segments:
+            if (
+                merged_segments
+                and segment["kind"] == "rotate"
+                and merged_segments[-1]["kind"] == "rotate"
+                and np.linalg.norm(segment["start"] - merged_segments[-1]["end"])
+                <= 1.0e-6
+            ):
+                merged_segments[-1]["end"] = segment["end"]
+                merged_segments[-1]["dyaw"] += segment["dyaw"]
+                merged_segments[-1]["target_yaw"] = segment["target_yaw"]
+            else:
+                merged_segments.append(segment)
+        segments = merged_segments
+        holding_payload = any(
+            value is not None
+            for value in getattr(self, "_object_in_hand", {}).values()
+        )
+        translation_ramp_steps = 5 if holding_payload else 3
+        angular_ramp_steps = 6 if holding_payload else 3
         command_plan_steps = sum(
             max(1, int(math.ceil(max(
                 seg["length"] / max(seg["cruise"], 1.0e-6),
@@ -2278,7 +2905,23 @@ class IsaacLift2Runtime:
             ) / max(follower_config.step_dt, 1.0e-6))))
             for seg in segments
         )
+        # ``path_steps`` above assumes the nominal 0.6 m/s cruise speed, while
+        # collision-safe corners deliberately use 0.2--0.3 m/s and the first
+        # two frames of each segment use a payload-friendly acceleration ramp.
+        # Budget from the actual fixed segment profile so increasing cruise
+        # speed cannot shorten the deadline below the executable trajectory.
+        # This is only a ceiling; successful motion still exits immediately.
+        movement_max_steps = max(
+            movement_max_steps,
+            command_plan_steps
+            + max(translation_ramp_steps, angular_ramp_steps) * len(segments)
+            + 12,
+        )
+        max_steps = movement_max_steps + stop_confirmation_max_steps
         diagnostics["command_plan_steps"] = command_plan_steps
+        diagnostics["holding_payload"] = holding_payload
+        diagnostics["translation_ramp_steps"] = translation_ramp_steps
+        diagnostics["angular_ramp_steps"] = angular_ramp_steps
         diagnostics["movement_max_steps"] = movement_max_steps
         diagnostics["stop_confirmation_max_steps"] = stop_confirmation_max_steps
         diagnostics["stop_confirmation_required_steps"] = (
@@ -2293,10 +2936,11 @@ class IsaacLift2Runtime:
         execution_started = time.perf_counter()
         executed_steps = 0
         execution_error: Exception | None = None
-        # The contractual 8 cm tolerance is an outer acceptance bound, not a
-        # braking trigger.  Stop confirmation uses a stricter 5 cm inner band;
-        # leaving the outer band cancels confirmation and can never be success.
-        stop_xy_tolerance = 0.05
+        # The normal 8 cm contract stops inside a stricter 5 cm band.  Exact
+        # relative motions can request a tighter contract, in which case the
+        # braking/confirmation threshold must tighten with it instead of
+        # reporting ``reached`` several centimetres outside the request.
+        stop_xy_tolerance = min(0.05, final_xy_tolerance)
         stable_steps = 0
         motion_within_tolerance = False
         stop_confirmed = False
@@ -2304,10 +2948,13 @@ class IsaacLift2Runtime:
         stop_confirmation_steps = 0
         segment_index = 0
         segment_step = 0
-        # The old hard 12 cm minimum allowed the base to leave a narrow
-        # swept route and still continue.  Use a footprint/grid-scaled bound
-        # with a 4 cm floor; this is a tracking guard, not a collision check.
-        path_deviation_tolerance = max(0.04, min(0.075, float(grid.resolution) * 1.5))
+        # Keep a narrow safety guard, but allow the controller one useful
+        # correction band before aborting.  A held payload can produce just
+        # over 4 cm of transient lateral drift even on a collision-free route.
+        path_deviation_tolerance = max(
+            0.06, min(0.075, float(grid.resolution) * 3.0)
+        )
+        self._begin_base_motion_camera_throttle()
         try:
             for step_index in range(movement_max_steps):
                 # Kept as a compatibility marker for the navigation contract
@@ -2340,20 +2987,85 @@ class IsaacLift2Runtime:
                         if seg["kind"] == "translate":
                             delta = np.asarray(current_xy) - seg["start"]
                             along = float(delta[0] * seg["ux"] + delta[1] * seg["uy"])
-                            cross = abs(float(delta[0] * seg["uy"] - delta[1] * seg["ux"]))
+                            signed_cross = float(
+                                delta[0] * seg["uy"]
+                                - delta[1] * seg["ux"]
+                            )
+                            cross = abs(signed_cross)
                             if cross > path_deviation_tolerance:
                                 diagnostics["failure_reason"] = "path_tracking_deviation"
                                 diagnostics["failure_code"] = "PATH_TRACKING_DEVIATION"
                                 break
                             remaining = seg["length"] - along
-                            if remaining <= max(0.025, float(grid.resolution) * 0.5):
+                            # A route segment is not complete merely because
+                            # its along-track remainder is inside one coarse
+                            # grid-cell fraction.  In particular, the last
+                            # segment of an exact relative move may request a
+                            # 2 cm final tolerance; the old 2.5 cm floor then
+                            # exhausted ``segments`` while the measured base
+                            # was still outside the goal band and all later
+                            # iterations sent zero velocity.  Keep waypoint
+                            # progression tighter than the requested stop
+                            # band so the independent confirmation phase can
+                            # actually be entered.
+                            segment_completion_tolerance = min(
+                                0.01, max(0.002, final_xy_tolerance * 0.5)
+                            )
+                            if remaining <= segment_completion_tolerance:
                                 segment_index += 1
                                 segment_step = 0
                                 continue
                             # Fixed cruise/approach profile; no dynamic gain or
                             # acceleration solve is performed here.
-                            speed = seg["cruise"] if remaining > 0.08 else min(seg["cruise"], 0.15)
-                            vx_w, vy_w = seg["ux"] * speed, seg["uy"] * speed
+                            if remaining > 0.18:
+                                speed = seg["cruise"]
+                            elif remaining > 0.07:
+                                speed = min(seg["cruise"], 0.28)
+                            else:
+                                speed = min(seg["cruise"], 0.15)
+                            # A short open-loop ramp avoids applying a 0.6 m/s
+                            # command discontinuity to a held object while
+                            # costing only two reduced-speed control frames.
+                            speed *= min(
+                                1.0,
+                                (segment_step + 1) / translation_ramp_steps,
+                            )
+                            if segment_index == len(segments) - 1:
+                                # Remove accumulated cross-track error at the
+                                # final pose.  The correction remains inside
+                                # the already enforced swept-route deviation
+                                # bound and avoids a diagonal residual after
+                                # the along-track component has converged.
+                                goal_delta = goal_world[:2] - current_world[:2]
+                                goal_distance = float(np.linalg.norm(goal_delta))
+                                if goal_distance > 1.0e-9:
+                                    vx_w, vy_w = (
+                                        goal_delta / goal_distance * speed
+                                    ).tolist()
+                                else:
+                                    vx_w = vy_w = 0.0
+                            else:
+                                # Correct measured cross-track drift instead
+                                # of repeatedly commanding the original path
+                                # tangent.  The correction is bounded so it
+                                # cannot turn a segment into a corner-cutting
+                                # shortcut outside the swept route.
+                                left_x, left_y = -seg["uy"], seg["ux"]
+                                correction = float(
+                                    np.clip(
+                                        signed_cross / 0.10,
+                                        -0.5,
+                                        0.5,
+                                    )
+                                )
+                                direction_x = seg["ux"] + correction * left_x
+                                direction_y = seg["uy"] + correction * left_y
+                                direction_norm = max(
+                                    math.hypot(direction_x, direction_y),
+                                    1.0e-9,
+                                )
+                                vx_w = speed * direction_x / direction_norm
+                                vy_w = speed * direction_y / direction_norm
                             wz = 0.0
                             break
                         # Rotation segment: fixed angular profile with a short
@@ -2364,12 +3076,33 @@ class IsaacLift2Runtime:
                             segment_index += 1
                             segment_step = 0
                             continue
+                        absolute_yaw_error = abs(yaw_error_segment)
+                        if absolute_yaw_error > math.radians(20.0):
+                            angular_speed = follower_config.angular_speed
+                        elif absolute_yaw_error > math.radians(10.0):
+                            angular_speed = min(follower_config.angular_speed, 0.75)
+                        elif absolute_yaw_error > math.radians(5.0):
+                            angular_speed = min(follower_config.angular_speed, 0.40)
+                        else:
+                            angular_speed = min(follower_config.angular_speed, 0.20)
                         wz = math.copysign(
-                            min(follower_config.angular_speed,
-                                0.35 if abs(yaw_error_segment) < math.radians(10.0) else follower_config.angular_speed),
+                            angular_speed
+                            * min(1.0, (segment_step + 1) / angular_ramp_steps),
                             yaw_error_segment,
                         )
-                        vx_w, vy_w = 0.0, 0.0
+                        # Wheel contact can translate the holonomic base by a
+                        # few centimetres during an in-place turn.  Apply a
+                        # small measured-position hold correction so exact
+                        # relative rotations still enter their XY stop band.
+                        position_error = np.asarray(seg["end"]) - np.asarray(current_xy)
+                        position_error_norm = float(np.linalg.norm(position_error))
+                        if position_error_norm > 1.0e-6:
+                            hold_speed = min(0.08, position_error_norm * 2.0)
+                            vx_w, vy_w = (
+                                position_error / position_error_norm * hold_speed
+                            ).tolist()
+                        else:
+                            vx_w = vy_w = 0.0
                         break
                     else:
                         vx_w = vy_w = wz = 0.0
@@ -2491,16 +3224,29 @@ class IsaacLift2Runtime:
                 except Exception as exc:
                     if execution_error is None:
                         execution_error = exc
+            self._end_base_motion_camera_throttle()
 
         final_world, _, final_yaw = self.get_base_pose_world()
         distance_to_goal = float(np.linalg.norm(final_world[:2] - goal_world[:2]))
         yaw_error = abs(self._navigation_angle_error(float(goal_world[2]), final_yaw))
-        reached = bool(
-            distance_to_goal <= stop_xy_tolerance
-            and yaw_error <= stop_yaw_tolerance
-            and stop_confirmed
-            and not self._last_terminated
+        # Navigation-only tasks can terminate as soon as their target-footprint
+        # predicate becomes true, before the exact docking pose and the normal
+        # three-step stop confirmation.  Treat that terminal success as a
+        # successful execution; time-limit truncation remains a failure.
+        task_success_terminated = bool(
+            self._last_terminated
             and not self._last_truncated
+            and self.task_completed()
+        )
+        reached = bool(
+            task_success_terminated
+            or (
+                distance_to_goal <= stop_xy_tolerance
+                and yaw_error <= stop_yaw_tolerance
+                and stop_confirmed
+                and not self._last_terminated
+                and not self._last_truncated
+            )
         )
         if execution_error is not None:
             reached = False
@@ -2537,6 +3283,7 @@ class IsaacLift2Runtime:
             stop_confirmation_steps=stop_confirmation_steps,
             stop_confirmation_max_steps=stop_confirmation_max_steps,
             stop_confirmation_required_steps=stop_confirmation_required_steps,
+            task_success_terminated=task_success_terminated,
             stop_xy_tolerance=stop_xy_tolerance,
             stop_yaw_tolerance=stop_yaw_tolerance,
         )
@@ -2748,21 +3495,25 @@ class IsaacLift2Runtime:
             raise ValueError("position_tolerance must be a finite positive number")
         if not np.isfinite(yaw_tolerance) or yaw_tolerance <= 0.0:
             raise ValueError("yaw_tolerance must be a finite positive number")
-        for waypoint_index, waypoint in enumerate(trajectory, start=1):
-            if not self._track_base_pose_waypoint(
-                waypoint,
-                position_tolerance=position_tolerance,
-                yaw_tolerance=yaw_tolerance,
-                max_steps=tracking_max_steps,
-                rotation_angular_speed=rotation_angular_speed,
-            ):
-                print(
-                    "[RoboLab/Lift2Tools] CuRobo BASE execution failed at "
-                    f"waypoint {waypoint_index}/{len(trajectory)}: "
-                    f"{waypoint.tolist()}"
-                )
-                return False
-        return True
+        self._begin_base_motion_camera_throttle()
+        try:
+            for waypoint_index, waypoint in enumerate(trajectory, start=1):
+                if not self._track_base_pose_waypoint(
+                    waypoint,
+                    position_tolerance=position_tolerance,
+                    yaw_tolerance=yaw_tolerance,
+                    max_steps=tracking_max_steps,
+                    rotation_angular_speed=rotation_angular_speed,
+                ):
+                    print(
+                        "[RoboLab/Lift2Tools] CuRobo BASE execution failed at "
+                        f"waypoint {waypoint_index}/{len(trajectory)}: "
+                        f"{waypoint.tolist()}"
+                    )
+                    return False
+            return True
+        finally:
+            self._end_base_motion_camera_throttle()
 
     def get_sim_step_dt(self) -> float:
         """Return the actual environment action-step duration in seconds."""
