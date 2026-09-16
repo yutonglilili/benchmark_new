@@ -80,6 +80,8 @@ class ApplePlateTask(Task):
         "lift2.get_current_eef_pose@1",
         "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1",
+        "lift2.get_room_context@1",
+        "lift2.get_room_navigation_route@1",
         "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1",
         "lift2.measure_surface_clearance@1",

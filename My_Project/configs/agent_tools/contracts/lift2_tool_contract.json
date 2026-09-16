@@ -121,6 +121,17 @@
       "quaternion": "xyzw",
       "returns": "world position, quaternion, yaw"
     },
+    "get_room_context": {
+      "returns": "current room, exact 2 cm occupancy-map image with robot marker, base pose, and all fixed transfer/observation destinations",
+      "rooms": ["kitchen", "living_room", "dining_room", "bedroom"],
+      "behavior": "observation only; uses the same cached runtime occupancy grid as navigate_to_pose"
+    },
+    "get_room_navigation_route": {
+      "parameters": ["destination"],
+      "returns": "route id, source/destination rooms, fixed world-frame goal, SE(2) waypoints, path length, and route-map image",
+      "behavior": "plan only with navigate_to_pose's exact 2 cm map and current Lift2 body footprint on an 8-bin coarse-room yaw lattice with continuous swept-path validation; perform no motion; its result can be passed directly to navigate_to_pose and reuses the prepared plan",
+      "failure_semantics": "distinguish a fixed goal that collides from a collision-free goal in a physically disconnected map component; never return a fabricated or wall-crossing route"
+    },
     "measure_surface_clearance": {
       "parameters": ["P_surface", "surface_kind"],
       "surface_kind_default": "tabletop_edge",
@@ -135,10 +146,11 @@
       "behavior": "convert one robot-local delta to a world-frame goal, use the same full-scene 0.02 m occupancy map and current Lift2 footprint as navigate_to_pose, try exactly one goal with no fallback candidates, and report success only within 0.01 m and 3 degrees"
     },
     "find_object_base_rotate": {
-      "yaw_increment_radians": 0.9,
-      "scan_count": 7,
-      "rotation_angular_speed_radians_per_second": 1.0,
-      "tracking_max_steps": 45,
+      "heading_offsets_degrees": [0, 72, 144, -144, -72],
+      "scan_count": 5,
+      "rotation_angular_speed_radians_per_second": 1.2,
+      "tracking_max_steps": "angular path length plus 12 settling steps, minimum 20",
+      "cache": "reuse positive or negative result while base translation is within 0.03 m and yaw within 5 degrees",
       "sam_score_threshold": "strictly greater than 0.1",
       "returns": "bool"
     },

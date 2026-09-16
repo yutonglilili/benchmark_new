@@ -39,6 +39,13 @@ class Lift2RuntimeFacade:
             or evaluation_mode in {"diagnostic", "full"}
         )
 
+    @property
+    def evaluation_mode(self) -> str | None:
+        """Expose the artifact mode without exposing the simulation backend."""
+
+        value = getattr(self.__backend, "evaluation_mode", None)
+        return str(value) if value is not None else None
+
     def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
         return self.__backend.get_camera_observation(camera_name)
 
@@ -157,6 +164,12 @@ class Lift2RuntimeFacade:
             )
         )
 
+    def get_room_context(self):
+        return self.__backend.get_room_context()
+
+    def get_room_navigation_route(self, destination: str):
+        return self.__backend.get_room_navigation_route(destination)
+
     def navigate_to_pose(
         self,
         pose_xyyaw_world,
@@ -226,7 +239,8 @@ class Lift2RuntimeFacade:
         return self.__backend.get_navigation_collision_meshes()
 
     def get_sim_step_dt(self) -> float:
-        return float(self.__backend.get_sim_step_dt())
+        method = getattr(self.__backend, "get_sim_step_dt", None)
+        return float(method()) if method is not None else 1.0 / 15.0
 
     def set_sam3_mask(self, image):
         return self.__backend.set_sam3_mask(image)

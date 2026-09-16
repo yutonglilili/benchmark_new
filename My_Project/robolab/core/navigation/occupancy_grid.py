@@ -209,9 +209,31 @@ class OccupancyGrid:
                 radius = max(3, scale * 2)
                 color = tuple(point.get("color", (0, 80, 255)))
                 draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
+                yaw = point.get("yaw")
+                if yaw is not None:
+                    arrow_length = max(14, scale * 8)
+                    tip_x = x + arrow_length * math.cos(float(yaw))
+                    tip_y = y - arrow_length * math.sin(float(yaw))
+                    draw.line((x, y, tip_x, tip_y), fill=color, width=max(2, scale))
+                    head = max(5, scale * 3)
+                    left = float(yaw) + 2.55
+                    right = float(yaw) - 2.55
+                    draw.polygon(
+                        (
+                            (tip_x, tip_y),
+                            (tip_x + head * math.cos(left), tip_y - head * math.sin(left)),
+                            (tip_x + head * math.cos(right), tip_y - head * math.sin(right)),
+                        ),
+                        fill=color,
+                    )
                 label = point.get("label")
                 if label:
-                    draw.text((x + radius + 2, y - radius), str(label), fill=color)
+                    label_offset = point.get("label_offset", (radius + 2, -radius))
+                    draw.text(
+                        (x + float(label_offset[0]), y + float(label_offset[1])),
+                        str(label),
+                        fill=color,
+                    )
 
         self._draw_legend(draw)
         pil.save(path)

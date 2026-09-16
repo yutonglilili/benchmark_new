@@ -119,6 +119,11 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
     # Codex home; silently falling back to ~/.codex makes resume and provider
     # selection depend on the wrong account.
     oauth_payload = None
+    api_key = str(
+        configured.get("ASPIRE_OPENAI_API_KEY")
+        or configured.get("OPENAI_API_KEY")
+        or ""
+    ).strip()
     # A browser ChatGPT OAuth cache is represented by separate project .env
     # fields. It must take precedence over any stale auth.json under CODEX_HOME
     # and is materialized only in the per-session temporary home below.
@@ -157,6 +162,12 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
                 str(oauth_payload["tokens"]["refresh_token"]).encode("utf-8")
             ).digest()
         )
+    elif api_key:
+        # Keep the provider API key out of the project and role workspace.
+        # Its digest only separates runtime homes belonging to different
+        # credentials; the key itself is materialized below with mode 0600.
+        identity.update(b"\0api-key-env\0")
+        identity.update(hashlib.sha256(api_key.encode("utf-8")).digest())
     elif auth_file.is_file():
         identity.update(auth_file.read_bytes())
     # Keep credentials outside the task tree.  The runtime directory is
@@ -194,6 +205,13 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
         if not preserve_existing:
             _write_oauth_auth_file(private_home, configured)
         chatgpt_auth_cache = True
+    elif api_key:
+        private_auth.write_text(
+            json.dumps({"OPENAI_API_KEY": api_key}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        private_auth.chmod(0o600)
+        chatgpt_auth_cache = False
     elif auth_file.is_file() and not configured.get("CODEX_ACCESS_TOKEN"):
         if auth_file.resolve() != private_auth.resolve():
             shutil.copy2(auth_file, private_auth)
@@ -284,9 +302,12 @@ def inspect_codex_configuration(
             "access_token_env" if configured.get("CODEX_ACCESS_TOKEN")
             else "oauth_env" if oauth_complete
             else "oauth_env_invalid" if oauth_present
+            else "environment" if (
+                configured.get("ASPIRE_OPENAI_API_KEY")
+                or configured.get("OPENAI_API_KEY")
+            )
             else "auth.json_chatgpt" if auth_path.is_file() and auth_kind == "chatgpt"
             else "auth.json" if auth_path.is_file()
-            else "environment" if configured.get("OPENAI_API_KEY")
             else "missing"
         ),
         "access_token_env": bool(configured.get("CODEX_ACCESS_TOKEN")),
@@ -344,9 +365,10 @@ def probe_codex_authentication(
     probe_home: Path | None = None
     probe_tmp: tempfile.TemporaryDirectory[str] | None = None
     try:
-        if metadata["auth_source"] == "oauth_env":
+        if metadata["auth_source"] in {"oauth_env", "environment"}:
             # Never ask the CLI to read or refresh the user's shared home during
-            # preflight. The generated file is removed immediately afterwards.
+            # preflight. OAuth fields or a project-scoped provider API key are
+            # materialized in a private home and removed immediately afterwards.
             probe_tmp = tempfile.TemporaryDirectory(prefix="aspire-codex-probe-")
             probe_workspace = Path(probe_tmp.name) / "workspace"
             probe_workspace.mkdir()
@@ -1028,6 +1050,7 @@ def run_codex_cli_agent(
     response_ids: list[str] = []
     terminal_status = "failed"
     stderr = ""
+    session_recovery_note = ""
     returned_session_id = session_id
     try:
         current = _SESSION_REGISTRY.get(workspace)
@@ -1036,19 +1059,52 @@ def run_codex_cli_agent(
         ):
             if current is not None:
                 current.close()
-                _cleanup_private_codex_home(current.private_home)
-            current = _CodexAppServerSession(
-                workspace=workspace,
-                private_home=private_home,
-                temp_dir=temp_dir,
-                model=model,
-                reasoning_effort=reasoning_effort,
-                executable=executable,
-                environment=configured,
-                thread_id=session_id,
-                dynamic_tools=dynamic_tools,
-                tool_handler=tool_handler,
-            )
+                # The private home is deterministic per role workspace. This
+                # call already refreshed that same directory above; deleting
+                # it while replacing a session would make the next app-server
+                # fail before startup. Only remove an actually different,
+                # stale runtime home.
+                if current.private_home.resolve() != private_home.resolve():
+                    _cleanup_private_codex_home(current.private_home)
+            session_kwargs = {
+                "workspace": workspace,
+                "private_home": private_home,
+                "temp_dir": temp_dir,
+                "model": model,
+                "reasoning_effort": reasoning_effort,
+                "executable": executable,
+                "environment": configured,
+                "dynamic_tools": dynamic_tools,
+                "tool_handler": tool_handler,
+            }
+            try:
+                current = _CodexAppServerSession(
+                    **session_kwargs,
+                    thread_id=session_id,
+                )
+            except RuntimeError as exc:
+                detail = str(exc).lower()
+                if not session_id or not (
+                    "thread/resume" in detail
+                    and (
+                        "no rollout found" in detail
+                        or "thread not found" in detail
+                        or "unknown thread" in detail
+                    )
+                ):
+                    raise
+                # Some OpenAI-compatible relays do not retain Codex thread
+                # state indefinitely. The Controller prompt and role
+                # workspace are authoritative, so continue in a fresh remote
+                # thread without discarding any local evidence or artifacts.
+                session_recovery_note = (
+                    f"remote session {session_id} was unavailable; "
+                    "continued in a fresh thread\n"
+                )
+                current = _CodexAppServerSession(
+                    **session_kwargs,
+                    thread_id=None,
+                )
             _SESSION_REGISTRY[workspace] = current
         result = current.turn(
             prompt.rstrip()
@@ -1061,7 +1117,7 @@ def run_codex_cli_agent(
         usage.update(result.get("usage") or {})
         response_ids = [str(value) for value in result.get("response_ids", [])]
         terminal_status = str(result.get("terminal_status") or "completed")
-        stderr = str(result.get("stderr") or "")
+        stderr = session_recovery_note + str(result.get("stderr") or "")
     except TimeoutError:
         terminal_status = "timeout"
         current = _SESSION_REGISTRY.pop(workspace, None)

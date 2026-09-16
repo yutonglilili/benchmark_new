@@ -836,6 +836,142 @@ def test_resume_continues_formal_fix_after_first_incomplete_response(tmp_path):
     ) == []
 
 
+def test_resume_recovers_provider_account_403_without_live_retry(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/fix-development/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "fix-development",
+                "turn": 1,
+                "status": "failed",
+                "agent_result": {
+                    "is_error": True,
+                    "terminal_reason": "cli_error",
+                    "usage": {"output_tokens": 0},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    invocation.with_name("response.json").write_text(
+        json.dumps(
+            {
+                "result": (
+                    "Codex app-server turn ended with status failed: "
+                    "unexpected status 403 Forbidden: 余额不足"
+                )
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "agent_sessions": {
+            "fix-development": {
+                "started_once": True,
+                "turns": 1,
+                "status": "failed",
+            }
+        }
+    }
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 65536
+    ) == []
+    recovered = json.loads(invocation.read_text())
+    assert recovered["status"] == "recoverable_interruption"
+    assert recovered["superseded_by"] == "continuation_pending"
+    assert entry["agent_sessions"]["fix-development"]["recovery_attempts"] == 1
+    assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+
+def test_resume_recovers_missing_relay_thread_record(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/fix-development/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps({
+            "schema_version": 3,
+            "role": "fix-development",
+            "turn": 1,
+            "status": "failed",
+            "agent_result": {
+                "is_error": True,
+                "terminal_reason": "cli_error",
+                "usage": {"output_tokens": 0},
+            },
+        }),
+        encoding="utf-8",
+    )
+    invocation.with_name("response.json").write_text(
+        json.dumps({
+            "result": (
+                "Codex app-server thread/resume failed: no rollout found "
+                "for thread id expired"
+            )
+        }),
+        encoding="utf-8",
+    )
+    entry = {"agent_sessions": {"fix-development": {
+        "started_once": True,
+        "turns": 1,
+        "status": "failed",
+        "recovery_attempts": 1,
+    }}}
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 65536
+    ) == []
+    recovered = json.loads(invocation.read_text())
+    assert recovered["status"] == "recoverable_interruption"
+    assert recovered["superseded_by"] == "continuation_pending"
+    assert entry["agent_sessions"]["fix-development"]["recovery_attempts"] == 2
+
+
+def test_resume_recovers_missing_private_codex_home(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/evosearch-generation/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps({
+            "schema_version": 3,
+            "role": "evosearch-generation",
+            "turn": 1,
+            "status": "failed",
+            "agent_result": {
+                "is_error": True,
+                "terminal_reason": "cli_error",
+                "usage": {"output_tokens": 0},
+            },
+        }),
+        encoding="utf-8",
+    )
+    invocation.with_name("response.json").write_text(
+        json.dumps({
+            "result": (
+                'Codex app-server exited unexpectedly: CODEX_HOME points to '
+                '"/tmp/missing", but that path does not exist'
+            )
+        }),
+        encoding="utf-8",
+    )
+    entry = {"agent_sessions": {"evosearch-generation": {
+        "started_once": True, "turns": 1, "status": "failed",
+    }}}
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 65536
+    ) == []
+    recovered = json.loads(invocation.read_text())
+    assert recovered["status"] == "recoverable_interruption"
+    assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+
 def test_smoke_resume_recovers_generation_budget_stop_until_artifacts_validate(tmp_path):
     invocation = (
         tmp_path / "agent-invocations/evosearch-generation/turn_001/invocation.json"

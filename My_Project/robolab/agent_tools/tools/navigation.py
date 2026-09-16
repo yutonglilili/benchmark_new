@@ -412,6 +412,18 @@ def get_robot_position(
     return ctx.navigation.get_robot_position()
 
 
+def get_room_context(ctx: ToolContext) -> dict:
+    """Identify the current room and save the exact occupancy-map floorplan."""
+
+    return ctx.navigation.get_room_context()
+
+
+def get_room_navigation_route(ctx: ToolContext, destination: str) -> dict:
+    """Plan a route to a fixed room transfer or observation point."""
+
+    return ctx.navigation.get_room_navigation_route(destination)
+
+
 def measure_surface_clearance(
     ctx: ToolContext,
     P_surface: np.ndarray,
@@ -560,6 +572,31 @@ DEFINITIONS = (
         get_robot_position,
         summary="Return base world XYZ, XYZW quaternion, and yaw.",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
+        required_capabilities=("base_state",),
+    ),
+    definition(
+        "lift2.get_room_context@1",
+        get_room_context,
+        summary=(
+            "Return the current semantic room (kitchen, living_room, "
+            "dining_room, or bedroom), all named fixed destinations, and a "
+            "saved floorplan image made from navigate_to_pose's exact 2 cm "
+            "occupancy grid with the robot marked. This tool only observes."
+        ),
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_context",
+        required_capabilities=("base_state",),
+    ),
+    definition(
+        "lift2.get_room_navigation_route@1",
+        get_room_navigation_route,
+        summary=(
+            "Plan a collision-checked route from the current base pose to a "
+            "named fixed destination such as 'kitchen.transfer' or "
+            "'living_room.observation_1'. Returns the world-frame goal, route "
+            "waypoints, distance, and route map but performs no motion. Pass "
+            "the returned mapping directly to navigate_to_pose to execute it."
+        ),
+        conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_navigation_route",
         required_capabilities=("base_state",),
     ),
     definition(

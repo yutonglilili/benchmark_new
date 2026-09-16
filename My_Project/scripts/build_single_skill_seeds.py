@@ -745,7 +745,16 @@ def _entities(stage, task: dict[str, Any], UsdPhysics) -> tuple[list[str], list[
 def _sample_root_states(stage, task, group, rng, randomization, clearance, modules):
     Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics = modules
     containers, articulated, dynamic_bodies = _entities(stage, task, UsdPhysics)
-    objects = dynamic_bodies
+    # Navigation targets are landmarks, not manipulation variables.  Moving a
+    # small round landmark (for example Task47's apple) can place it on a
+    # sloped dish and make it roll during an otherwise unrelated navigation
+    # episode; moving a cabinet or table is equally inappropriate.  Navigation
+    # diversity comes from the base start and lighting, so preserve every
+    # landmark at its authored, validated pose.
+    if group == "navigation":
+        containers, articulated, objects = [], [], []
+    else:
+        objects = dynamic_bodies
     paths = list(dict.fromkeys(containers + articulated + objects))
     base = {path: _world_pose(stage, path, Gf, Usd, UsdGeom) for path in paths}
     linked = group == "correlated_pick_place"
@@ -767,7 +776,8 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
             return _sample_container_lateral(rng, randomization["articulated_asset"], base_pose, Gf)
         return _sample_container(rng, randomization["articulated_asset"])
 
-    for _ in range(500):
+    max_sampling_attempts = 40 if task.get("accessible_layouts") else 500
+    for _ in range(max_sampling_attempts):
         states: dict[str, dict[str, Any]] = {}
         if linked:
             targets = articulated or list(task.get("static_targets", []))
@@ -813,6 +823,85 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         for path, state in states.items():
             _set_world_pose(stage, path, state, Gf, Sdf, Usd, UsdGeom)
 
+        # Benchmark v8 places interaction entities relative to a declared,
+        # robot-accessible support edge.  A small jitter around an authored
+        # pose is not sufficient: an object can be close to the back/side edge
+        # of a counter while remaining more than a metre from the edge the
+        # robot can actually approach (the old Task07 failure).  Each layout
+        # moves the declared group together and leaves yaw randomization intact.
+        accessible_layout_ok = True
+        for layout in task.get("accessible_layouts", ()):
+            anchor_path = str(layout["anchor_path"])
+            anchor_box = _aabb(stage, anchor_path, Usd, UsdGeom)
+            anchor_center = np.asarray(
+                [(anchor_box[0][0] + anchor_box[1][0]) * 0.5,
+                 (anchor_box[0][1] + anchor_box[1][1]) * 0.5],
+                dtype=np.float64,
+            )
+            jitter = np.asarray(layout.get("jitter_xy_m", (0.0, 0.0)), dtype=np.float64)
+            desired = np.asarray(layout["target_center_xy"], dtype=np.float64)
+            desired += np.asarray(
+                [rng.uniform(-float(jitter[0]), float(jitter[0])),
+                 rng.uniform(-float(jitter[1]), float(jitter[1]))],
+                dtype=np.float64,
+            )
+            translation = desired - anchor_center
+            move_roots = tuple(str(item) for item in layout["move_roots"])
+            moved = []
+            for path, state in states.items():
+                if not any(_under(path, root) for root in move_roots):
+                    continue
+                state["position_world_m"][0] += float(translation[0])
+                state["position_world_m"][1] += float(translation[1])
+                state["position_delta_m"] = [
+                    state["position_world_m"][axis] - base[path]["position"][axis]
+                    for axis in range(3)
+                ]
+                state["accessible_layout"] = {
+                    "anchor_path": anchor_path,
+                    "target_center_xy": desired.tolist(),
+                    "interaction_edge_xy": layout["interaction_edge_xy"],
+                }
+                _set_world_pose(stage, path, state, Gf, Sdf, Usd, UsdGeom)
+                moved.append(path)
+            if not moved:
+                raise ValueError(
+                    f"{task['task_id']} accessible layout did not match any randomized root: "
+                    f"{move_roots}"
+                )
+            # Validate against the declared approachable edge, never against
+            # the nearest arbitrary edge of the support mesh.
+            updated_box = _aabb(stage, anchor_path, Usd, UsdGeom)
+            updated_center = np.asarray(
+                [(updated_box[0][0] + updated_box[1][0]) * 0.5,
+                 (updated_box[0][1] + updated_box[1][1]) * 0.5],
+                dtype=np.float64,
+            )
+            updated_half_extent = np.asarray(
+                [(updated_box[1][0] - updated_box[0][0]) * 0.5,
+                 (updated_box[1][1] - updated_box[0][1]) * 0.5],
+                dtype=np.float64,
+            )
+            edge = np.asarray(layout["interaction_edge_xy"], dtype=np.float64)
+            metric = _nearest_boundary_clearance(
+                updated_center, updated_half_extent, [(edge[0], edge[1])]
+            )
+            minimum = float(randomization["ordinary_object"]["minimum_support_edge_clearance_m"])
+            maximum = float(randomization["ordinary_object"]["maximum_center_to_support_edge_m"])
+            if metric is None or metric[1] < minimum or metric[0] > maximum:
+                rejection_counts["interaction_anchor_out_of_range"] += 1
+                accessible_layout_ok = False
+                break
+            for path in moved:
+                states[path]["accessible_edge"] = {
+                    "anchor_path": anchor_path,
+                    "edge_world_xy": edge.tolist(),
+                    "center_distance_m": float(metric[0]),
+                    "aabb_clearance_m": float(metric[1]),
+                }
+        if not accessible_layout_ok:
+            continue
+
         # Cached support faces are in world coordinates.  Invalidate only
         # colliders below roots moved by this sampling attempt; the rest of the
         # house is static and reparsing all of it for every rejected proposal
@@ -822,7 +911,30 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
                 support_geometry_cache.pop(cached_path, None)
 
         constrained_targets = set(task.get("edge_constrained_static_targets", []))
-        support_paths = list(dict.fromkeys(dynamic_bodies + list(constrained_targets)))
+        declared_layout_roots = {
+            str(root)
+            for layout in task.get("accessible_layouts", ())
+            for root in layout.get("move_roots", ())
+        }
+        # Declared layouts are checked against their explicit accessible edge
+        # above and later by composed-stage physics playback. Avoid reparsing
+        # complex container meshes (plates/baskets) for every seed; that old
+        # path could take minutes per candidate and still measured the wrong,
+        # nearest arbitrary support edge.
+        support_paths = [
+            path
+            for path in dict.fromkeys(dynamic_bodies + list(constrained_targets))
+            if not any(
+                _under(path, root) or _under(root, path)
+                for root in declared_layout_roots
+            )
+        ]
+        if group == "navigation":
+            # Navigation targets are semantic landmarks, not manipulation
+            # contacts. Their stability is checked by Isaac playback; parsing
+            # a complex bowl/apple support mesh for every seed adds minutes
+            # without validating any navigation-specific property.
+            support_paths = []
         support = {
             path: _support_coverage(
                 stage,
@@ -846,14 +958,19 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         for result in support.values():
             if not result["supported"]:
                 rejection_counts["unsupported"] += 1
-            if result["horizontal_aabb_clearance_m"] < minimum_edge_clearance:
+            if group != "navigation" and result["horizontal_aabb_clearance_m"] < minimum_edge_clearance:
                 rejection_counts["below_minimum_edge_clearance"] += 1
-            if result["center_to_nearest_support_edge_m"] > maximum_center_to_edge:
+            if group != "navigation" and result["center_to_nearest_support_edge_m"] > maximum_center_to_edge:
                 rejection_counts["above_maximum_center_to_edge"] += 1
         if not all(
             result["supported"]
-            and result["horizontal_aabb_clearance_m"] >= minimum_edge_clearance
-            and result["center_to_nearest_support_edge_m"] <= maximum_center_to_edge
+            and (
+                group == "navigation"
+                or (
+                    result["horizontal_aabb_clearance_m"] >= minimum_edge_clearance
+                    and result["center_to_nearest_support_edge_m"] <= maximum_center_to_edge
+                )
+            )
             for result in support.values()
         ):
             continue
@@ -938,7 +1055,8 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         for path, result in last_support.items()
     }
     raise RuntimeError(
-        f"{task['task_id']}: could not sample a valid task layout after 500 attempts; "
+        f"{task['task_id']}: could not sample a valid task layout after "
+        f"{max_sampling_attempts} attempts; "
         f"rejections={rejection_counts}; last_support={compact_support}"
     )
 

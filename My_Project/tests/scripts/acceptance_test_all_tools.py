@@ -60,6 +60,8 @@ TOOL_ORDER = (
     "lift2.close_gripper@1",
     "lift2.check_object_in_hand@1",
     "lift2.get_robot_position@1",
+    "lift2.get_room_context@1",
+    "lift2.get_room_navigation_route@1",
     "lift2.find_object_base_rotate@1",
     "lift2.save_current_observation@1",
     "lift2.write_video@1",
@@ -123,8 +125,10 @@ REQUIRED_LOGIC = {
     "check_object_in_hand": ("check_object_in_hand",),
     "grasp_object": ("_require_single_grasp_pair", "pregrasp_plan_execute", "grasp_joints", "close_gripper", "_postgrasp_lift"),
     "get_robot_position": ("get_base_pose_world", "quaternion_wxyz_to_xyzw"),
+    "get_room_context": ("get_room_context",),
+    "get_room_navigation_route": ("get_room_navigation_route",),
     "navigate_to_pose": ("NAVIGATION_CANDIDATE_OFFSET", "offsets =", "runtime.navigate_to_pose"),
-    "find_object_base_rotate": ("delta_yaw = 0.9", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
+    "find_object_base_rotate": ("heading_offsets =", "search_angular_speed = 1.2", "execute_base_pose_trajectory", "segment_sam3_text_prompt"),
     "save_current_observation": ("save_current_observation",),
     "write_video": ("get_video_frames", "left_wrist", "right_wrist", "imageio.get_writer"),
     "move_lift": ("move_lift", "max_steps=max_steps"),
@@ -1375,6 +1379,22 @@ class AcceptanceRunner:
         _assert(np.allclose(value[0], raw_position) and np.allclose(value[1], np.asarray(raw_wxyz)[[1, 2, 3, 0]]) and np.allclose(value[2], raw_yaw), "base pose differs from runtime or quaternion is not XYZW")
         return {"position": value[0], "quaternion_xyzw": value[1], "yaw": value[2]}
 
+    def test_get_room_context(self):
+        value = self.tools["get_room_context"]()
+        _assert(value.get("success") is True, f"room context failed: {value}")
+        _assert(value.get("current_room") in {"kitchen", "living_room", "dining_room", "bedroom"}, f"invalid room context: {value}")
+        _assert(Path(value["map_image"]).is_file(), "room context did not save its map")
+        return value
+
+    def test_get_room_navigation_route(self):
+        context = self.tools["get_room_context"]()
+        destination = f"{context['current_room']}.transfer"
+        value = self.tools["get_room_navigation_route"](destination)
+        _assert(value.get("success") is True, f"room route failed: {value}")
+        _assert(Path(value["route_image"]).is_file(), "room route did not save its map")
+        _assert(len(value.get("waypoints_world_xyyaw", ())) >= 1, "room route has no waypoints")
+        return value
+
     def test_navigate_to_pose(self):
         before = self.state()
         target = (
@@ -1747,6 +1767,8 @@ def main() -> int:
             "lift2.close_gripper@1": runner.test_close_gripper,
             "lift2.check_object_in_hand@1": runner.test_check_object_in_hand,
             "lift2.get_robot_position@1": runner.test_get_robot_position,
+            "lift2.get_room_context@1": runner.test_get_room_context,
+            "lift2.get_room_navigation_route@1": runner.test_get_room_navigation_route,
             "lift2.navigate_to_pose@1": runner.test_navigate_to_pose,
             "lift2.find_object_base_rotate@1": runner.test_find_object_base_rotate,
             "lift2.save_current_observation@1": runner.test_save_current_observation,

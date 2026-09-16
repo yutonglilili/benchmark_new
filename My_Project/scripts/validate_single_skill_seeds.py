@@ -164,6 +164,21 @@ def _quat_error_deg(left: list[float], right: list[float]) -> float:
     return math.degrees(2.0 * math.acos(min(1.0, max(-1.0, dot))))
 
 
+def _declared_edge_metric(stage, anchor_path: str, edge_xy, Usd, UsdGeom):
+    lower, upper = _aabb(stage, anchor_path, Usd, UsdGeom)
+    center = np.asarray(((lower[0] + upper[0]) * 0.5, (lower[1] + upper[1]) * 0.5))
+    half = np.asarray(((upper[0] - lower[0]) * 0.5, (upper[1] - lower[1]) * 0.5))
+    start, end = np.asarray(edge_xy, dtype=np.float64)
+    delta = end - start
+    fraction = float(np.clip(np.dot(center - start, delta) / np.dot(delta, delta), 0.0, 1.0))
+    nearest = start + fraction * delta
+    vector = center - nearest
+    distance = float(np.linalg.norm(vector))
+    direction = vector / max(distance, 1.0e-12)
+    clearance = distance - float(np.dot(np.abs(direction), half))
+    return distance, clearance
+
+
 def _world_pose(stage, path: str, Gf, Usd, UsdGeom) -> dict[str, list[float]] | None:
     prim = stage.GetPrimAtPath(path)
     if not prim.IsValid():
@@ -247,7 +262,7 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
         # that decomposition floor during the composed-stage check.
         if _quat_error_deg(actual["quaternion_wxyz"], state["quaternion_wxyz"]) > 0.05:
             errors.append(f"root orientation does not match manifest: {path}")
-        if group != "correlated_pick_place":
+        if group != "correlated_pick_place" and "accessible_layout" not in state:
             is_articulated = path in articulated_roots
             # The manifest carries the sampled value; validate each root against
             # the sampler used for its entity class.  Articulated and ordinary
@@ -266,6 +281,25 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
             else:
                 if abs(float(state["yaw_delta_deg"])) > articulated_yaw_limit + 1e-6:
                     errors.append(f"container yaw jitter exceeds configured range: {path}")
+        declared_edge = state.get("accessible_edge")
+        if declared_edge is not None:
+            distance, clearance = _declared_edge_metric(
+                stage,
+                str(declared_edge["anchor_path"]),
+                declared_edge["edge_world_xy"],
+                Usd,
+                UsdGeom,
+            )
+            minimum = float(config["randomization"]["ordinary_object"]["minimum_support_edge_clearance_m"])
+            maximum = float(config["randomization"]["ordinary_object"]["maximum_center_to_support_edge_m"])
+            if clearance < minimum - 1.0e-6:
+                errors.append(f"interaction entity is too close to its robot-accessible edge: {path}")
+            if distance > maximum + 1.0e-6:
+                errors.append(f"interaction entity is too far from its robot-accessible edge: {path}")
+            if abs(distance - float(declared_edge["center_distance_m"])) > 2.0e-5:
+                errors.append(f"accessible-edge distance does not match manifest: {path}")
+            if abs(clearance - float(declared_edge["aabb_clearance_m"])) > 2.0e-5:
+                errors.append(f"accessible-edge clearance does not match manifest: {path}")
         expected_support = state.get("support", {}).get("probe_coverage")
         if expected_support is not None:
             actual_support = _mesh_support_coverage(
@@ -281,9 +315,9 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
             maximum_center_distance = float(
                 object_cfg.get("maximum_center_to_support_edge_m", math.inf)
             )
-            if actual_support["horizontal_aabb_clearance_m"] < minimum_clearance - 1e-6:
+            if group != "navigation" and actual_support["horizontal_aabb_clearance_m"] < minimum_clearance - 1e-6:
                 errors.append(f"randomized dynamic root is too close to a support edge: {path}")
-            if actual_support["center_to_nearest_support_edge_m"] > maximum_center_distance + 1e-6:
+            if group != "navigation" and actual_support["center_to_nearest_support_edge_m"] > maximum_center_distance + 1e-6:
                 errors.append(f"randomized dynamic root is too far from every support edge: {path}")
         expected_interaction = state.get("interaction_support")
         if expected_interaction is not None:

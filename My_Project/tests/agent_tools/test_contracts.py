@@ -76,7 +76,7 @@ def test_every_definition_has_context_hidden_from_public_signature():
 def test_task_tools_are_readable_without_importing_isaac():
     registry = create_default_registry()
     selected = read_literal_agent_tools("robolab/tasks/apple_plate.py")
-    assert len(selected) == 28
+    assert len(selected) == 30
     assert "lift2.move_hand@1" in selected
     assert set(selected) == set(registry.ids)
 

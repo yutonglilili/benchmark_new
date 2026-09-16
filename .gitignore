@@ -88,5 +88,9 @@ RoboLab/lift2_teleop/web/key.pem
 # Local Git-history backups
 **/*.bundle
 
+# Local experiment/asset archives and interrupted seed-writer temporaries.
+/My_Project/history/
+**/.seed_*.tmp.usda
+
 # Temporary Hugging Face PR snapshots.
 My_Project/lh_benchmark_pr*/

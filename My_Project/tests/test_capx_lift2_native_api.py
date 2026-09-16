@@ -281,7 +281,7 @@ def test_api_groups_only_expose_their_task_selected_capabilities():
         registry.definition(tool_id).spec.public_name
         for tool_id in selected
     }
-    assert len(apple_plate_names) == 28
+    assert len(apple_plate_names) == 30
     assert apple_plate_names == {
         registry.definition(tool_id).spec.public_name for tool_id in registry.ids
     }
@@ -1299,7 +1299,7 @@ def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
     assert lift_calls == [1]
 
 
-def test_find_object_base_rotate_uses_project_threshold_and_increment():
+def test_find_object_base_rotate_uses_symmetric_headings_and_project_threshold():
     camera = {"images": {"rgb": np.zeros((2, 2, 3), dtype=np.uint8)}}
     state = {"yaw": 0.2, "detections": 0}
     trajectories = []
@@ -1332,11 +1332,14 @@ def test_find_object_base_rotate_uses_project_threshold_and_increment():
 
     assert api.find_object_base_rotate("apple")
     assert len(trajectories) == 1
-    assert np.allclose(trajectories[0], [[1.0, 2.0, 0.2], [1.0, 2.0, 1.1]])
+    assert np.allclose(
+        trajectories[0],
+        [[1.0, 2.0, 0.2], [1.0, 2.0, 0.2 + np.deg2rad(72.0)]],
+    )
     assert trajectory_options == [
         {
-            "rotation_angular_speed": 2.0,
-            "tracking_max_steps": 20,
+            "rotation_angular_speed": 1.2,
+            "tracking_max_steps": 28,
             "position_tolerance": 0.03,
             "yaw_tolerance": np.deg2rad(8.0),
         }
@@ -1603,6 +1606,8 @@ def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
     backend = SimpleNamespace(
         navigate_to_pose=navigate,
         viser_debug=True,
+        debug_enabled=True,
+        evaluation_mode="diagnostic",
         output_dir=tmp_path,
         start_head_camera_video_capture=lambda: captures.append("start") or 7,
         finish_head_camera_video_capture=lambda token, path: (

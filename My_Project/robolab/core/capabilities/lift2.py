@@ -2028,6 +2028,12 @@ class Lift2ToolCapabilities:
             np.array(yaw),
         )
 
+    def get_room_context(self) -> dict[str, Any]:
+        return self.runtime.get_room_context()
+
+    def get_room_navigation_route(self, destination: str) -> dict[str, Any]:
+        return self.runtime.get_room_navigation_route(destination)
+
     def navigation_pose_is_free(
         self, pose_xyyaw_world, *, footprint_scope: str = "full"
     ) -> bool:
@@ -2108,6 +2114,30 @@ class Lift2ToolCapabilities:
 
     def navigate_to_pose(self, pose_2d):
         """Capture debug head video around the complete five-candidate tool."""
+
+        if isinstance(pose_2d, dict):
+            if not bool(pose_2d.get("success", False)):
+                raise ValueError("Cannot execute an unsuccessful room route")
+            try:
+                route = pose_2d
+                pose_2d = route["goal_pose_world_xyyaw"]
+            except KeyError as exc:
+                raise ValueError("Route mapping lacks goal_pose_world_xyyaw") from exc
+            # Preserve the exact body-footprint snapshot used to produce the
+            # fixed room route.  This makes the backend's prepared plan match
+            # on the immediately following execution instead of silently
+            # replanning with the larger arm-inclusive footprint.
+            route_joints = route.get("footprint_joint_positions")
+            if route_joints is not None:
+                self._docking_footprint_goal = np.asarray(
+                    pose_2d, dtype=np.float64
+                ).reshape(3).copy()
+                self._docking_footprint_joint_positions = np.asarray(
+                    route_joints, dtype=np.float64
+                ).reshape(20).copy()
+                self._docking_footprint_scope = str(
+                    route.get("footprint_scope", "body")
+                )
 
         call_number = int(getattr(self, "_navigation_debug_call_index", 0)) + 1
         self._navigation_debug_call_index = call_number
@@ -2619,7 +2649,14 @@ class Lift2ToolCapabilities:
         position = np.asarray(position, dtype=np.float64)
         yaw = float(yaw)
         sim_step = int(getattr(self.runtime, "_sim_step_count", 0))
-        cached = self._object_search_cache.get(key)
+        # Some lightweight/adapted runtimes construct the capability object
+        # without invoking its concrete initializer.  Keep caching optional
+        # instead of making object search fail before its first camera query.
+        cache = getattr(self, "_object_search_cache", None)
+        if cache is None:
+            cache = {}
+            self._object_search_cache = cache
+        cached = cache.get(key)
         if cached is not None:
             cached_step = int(cached.get("sim_step", -1))
             cached_position = np.asarray(cached.get("position", (np.inf, np.inf, np.inf)))
@@ -2720,7 +2757,7 @@ class Lift2ToolCapabilities:
             scores = [result["score"] for result in results]
             if np.max(scores) > self.sam3_score_threshold:
                 position, _, yaw = self.get_robot_position()
-                self._object_search_cache[key] = {
+                cache[key] = {
                     "position": np.asarray(position, dtype=np.float64).tolist(),
                     "yaw": float(yaw),
                     "sim_step": int(getattr(self.runtime, "_sim_step_count", 0)),
@@ -2729,7 +2766,7 @@ class Lift2ToolCapabilities:
                 print("Object found")
                 return True
         position, _, yaw = self.get_robot_position()
-        self._object_search_cache[key] = {
+        cache[key] = {
             "position": np.asarray(position, dtype=np.float64).tolist(),
             "yaw": float(yaw),
             "sim_step": int(getattr(self.runtime, "_sim_step_count", 0)),

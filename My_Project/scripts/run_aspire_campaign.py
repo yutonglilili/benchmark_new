@@ -448,15 +448,71 @@ def recover_finished_agent_invocations(
         terminal_reason = str(
             ((invocation.get("agent_result") or {}).get("terminal_reason")) or ""
         )
+        agent_result = invocation.get("agent_result") or {}
+        response_result: Any = ""
+        response_path = path.with_name("response.json")
+        if response_path.is_file():
+            try:
+                response_payload = json.loads(response_path.read_text(encoding="utf-8"))
+                response_result = response_payload.get("result") or ""
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                # The normal invocation gate will report malformed response
+                # artifacts; recovery classification must remain best-effort.
+                response_result = ""
+        provider_error_text = " ".join(
+            [
+                *(str(agent_result.get(key) or "") for key in ("result", "stderr")),
+                str(response_result),
+            ]
+        ).lower()
+        # Account-side 402/403 failures are not useful to retry immediately:
+        # credentials or balance must first be fixed outside the Controller.
+        # An explicit campaign resume is that recovery boundary, so allow the
+        # failed invocation to be superseded then while retaining the original
+        # provider response for accounting and diagnosis.
+        provider_account_interruption = (
+            terminal_reason == "cli_error"
+            and (
+                "402 payment required" in provider_error_text
+                or "403 forbidden" in provider_error_text
+                or "余额不足" in provider_error_text
+                or "insufficient balance" in provider_error_text
+                or "insufficient credit" in provider_error_text
+            )
+        )
+        provider_session_interruption = (
+            terminal_reason == "cli_error"
+            and (
+                "no rollout found" in provider_error_text
+                or "thread not found" in provider_error_text
+                or "unknown thread" in provider_error_text
+            )
+        )
+        local_session_interruption = (
+            terminal_reason == "cli_error"
+            and "codex_home points to" in provider_error_text
+            and "does not exist" in provider_error_text
+        )
         recoverable_generation_reasons = {
             "budget_exceeded", "timeout", "tool_round_limit", "api_error",
             "incomplete_response", "",
         }
         if (
             status in {"failed", "budget_exceeded"}
-            and terminal_reason in recoverable_generation_reasons
+            and (
+                terminal_reason in recoverable_generation_reasons
+                or provider_account_interruption
+                or provider_session_interruption
+                or local_session_interruption
+            )
             and role == "evosearch-generation"
-            and (terminal_reason == "incomplete_response" or allow_generation_recovery)
+            and (
+                terminal_reason == "incomplete_response"
+                or allow_generation_recovery
+                or provider_account_interruption
+                or provider_session_interruption
+                or local_session_interruption
+            )
         ):
             invocation.update({
                 "status": "recoverable_interruption",
@@ -475,7 +531,12 @@ def recover_finished_agent_invocations(
         # the continuation can run.
         if (
             status in {"failed", "budget_exceeded"}
-            and terminal_reason in recoverable_generation_reasons
+            and (
+                terminal_reason in recoverable_generation_reasons
+                or provider_account_interruption
+                or provider_session_interruption
+                or local_session_interruption
+            )
             and role != "evosearch-generation"
             and isinstance(session, dict)
             and int(session.get("recovery_attempts", 0)) < 2

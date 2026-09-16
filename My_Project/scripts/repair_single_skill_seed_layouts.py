@@ -1,60 +1,88 @@
 #!/usr/bin/env python3
-"""Repair wall-facing furniture translations in selected seed manifests.
+"""Deterministically rebuild invalid v8 seed layouts from declarations.
 
-The bedside tables in Tasks 24/31/32/36 sit against the room's -X wall.  A
-negative X sample moves them into that wall, so only that component is reset;
-Y, yaw, articulated joint states, and lighting remain unchanged.
+Repairs never patch USDA text. A task is regenerated with the versioned seed
+builder, after which the independent validator checks composition and physics.
 """
+
 from __future__ import annotations
-import argparse, hashlib, json, re
+
+import argparse
+import json
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-TASKS = {
-    24: "Task_24_open_drawerB2",
-    31: "Task_31_open_doorA1",
-    32: "Task_32_open_doorA2",
-    36: "Task_36_close_doorA1",
-}
 
-def sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CONFIG = ROOT / "configs/benchmark/single_skill_seed_pipeline_24.json"
+
+
+def _manifest_needs_rebuild(path: Path, protocol: str, seed_count: int) -> bool:
+    if not path.is_file():
+        return True
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return True
+    if payload.get("protocol_version") != protocol:
+        return True
+    seeds = payload.get("seeds") or []
+    if int(payload.get("num_seeds", -1)) != seed_count or len(seeds) != seed_count:
+        return True
+    for record in seeds:
+        for state in (record.get("root_states") or {}).values():
+            edge = state.get("accessible_edge")
+            if edge is None:
+                continue
+            if float(edge["aabb_clearance_m"]) < 0.03 - 1.0e-6:
+                return True
+            if float(edge["center_distance_m"]) > 0.20 + 1.0e-6:
+                return True
+    return False
+
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", nargs="+", type=int, default=sorted(TASKS))
-    ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
-    for n in args.tasks:
-        task = TASKS[n]
-        mpath = ROOT / "assets/optimized_single_skill_tasks" / task / "seeds/manifest.json"
-        manifest = json.loads(mpath.read_text())
-        changed = 0
-        for entry in manifest["seeds"]:
-            state = next(iter(entry["root_states"].values()))
-            delta = state.get("position_delta_m")
-            if not delta or delta[0] >= 0:
-                continue
-            old = float(delta[0]); delta[0] = 0.0
-            state["position_world_m"][0] = float(state["position_world_m"][0]) - old
-            if args.dry_run:
-                changed += 1; continue
-            rel = entry["scene_usd"]
-            p = ROOT / rel
-            txt = p.read_text()
-            # Replace only the furniture root's translate in this override.
-            root_name = next(iter(entry["root_states"])).split("/")[-1]
-            pat = re.compile(r"(over \"" + re.escape(root_name) + r"\"\s*\{.*?double3 xformOp:translate = \()[^)]*(\))", re.S)
-            pos = state["position_world_m"]
-            txt2, count = pat.subn(lambda m: m.group(1) + ", ".join(f"{float(x):.15g}" for x in pos) + m.group(2), txt, count=1)
-            if count != 1:
-                raise RuntimeError(f"could not locate root translation in {p}")
-            p.write_text(txt2)
-            entry["scene_sha256"] = sha(p)
-            changed += 1
-        if not args.dry_run:
-            mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=True) + "\n")
-        print(f"{task}: repaired {changed} negative-X seeds" + (" (dry run)" if args.dry_run else ""))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--task", action="append", help="force rebuild of one Task_XX")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    config_path = args.config.resolve()
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    catalog_path = (ROOT / config["task_catalog"]).resolve()
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    scene_root = (ROOT / config["scene_root"]).resolve()
+    expected = sum(int(value) for value in config["partitions"].values())
+    forced = set(args.task or ())
+    selected: set[str] = set()
+    for task in catalog["tasks"]:
+        task_id = task["task_id"]
+        manifest = scene_root / Path(task["source"]).stem / "seeds" / "manifest.json"
+        if task_id in forced or _manifest_needs_rebuild(
+            manifest, config["protocol_version"], expected
+        ):
+            selected.add(task_id)
+    if not selected:
+        print("[seed-repair] no invalid layouts found")
+        return
+    print(f"[seed-repair] rebuild: {', '.join(sorted(selected))}")
+    if args.dry_run:
+        return
+    try:
+        from pxr import Usd  # noqa: F401
+    except ModuleNotFoundError:
+        os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
+        from isaacsim import SimulationApp
+        app = SimulationApp({"headless": True})
+    else:
+        app = None
+    try:
+        from scripts.build_single_skill_seeds import build
+        build(config_path, selected, clean=True)
+    finally:
+        if app is not None:
+            app.close()
+
 
 if __name__ == "__main__":
     main()

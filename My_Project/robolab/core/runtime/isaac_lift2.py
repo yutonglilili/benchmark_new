@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import os
 import time
@@ -2028,6 +2029,7 @@ class IsaacLift2Runtime:
         *,
         joint_positions=None,
         footprint_scope: str = "full",
+        yaw_bins: int = 36,
     ) -> bool:
         """Validate a proposed docking pose with the actual SE(2) planner."""
 
@@ -2066,7 +2068,7 @@ class IsaacLift2Runtime:
                 start,
                 goal,
                 FootprintPlanningConfig(
-                    yaw_bins=36,
+                    yaw_bins=int(yaw_bins),
                     allow_diagonal=True,
                     prevent_corner_cutting=True,
                     allow_start_overlap_escape=True,
@@ -2090,6 +2092,147 @@ class IsaacLift2Runtime:
             "planned": planned,
         }
         return True
+
+    def get_room_context(self) -> dict[str, Any]:
+        """Return the semantic room and the navigator's exact occupancy map."""
+
+        from robolab.core.navigation.agent_tool.room_graph import (
+            classify_room,
+            load_room_config,
+            world_destinations,
+        )
+
+        config = load_room_config()
+        grid, _, cache_hit = self._agent_navigation_map()
+        origin_xy = self._agent_navigation_origin()
+        position, _, yaw = self.get_base_pose_world()
+        local_xy = np.asarray(position[:2], dtype=np.float64) - origin_xy
+        current_room = classify_room(local_xy, config)
+        output_path = Path(self.output_dir) / "room_navigation" / "current_room_map.png"
+        destinations = world_destinations(config, origin_xy)
+        overlays = [{
+            "xy": local_xy.tolist(),
+            "yaw": float(yaw),
+            "color": (220, 35, 35),
+            "label": f"robot ({current_room or 'outside'})",
+        }]
+        colors = {
+            "kitchen": (230, 125, 20),
+            "living_room": (40, 130, 220),
+            "dining_room": (40, 165, 85),
+            "bedroom": (145, 75, 190),
+        }
+        seen_xy: dict[tuple[float, float], int] = {}
+        for room_name, room in config["rooms"].items():
+            for point_name, pose in room["points"].items():
+                xy_key = (round(float(pose[0]), 4), round(float(pose[1]), 4))
+                overlap_index = seen_xy.get(xy_key, 0)
+                seen_xy[xy_key] = overlap_index + 1
+                overlays.append({
+                    "xy": pose[:2],
+                    "yaw": float(pose[2]),
+                    "color": colors[room_name],
+                    "label": f"{room_name}.{point_name}",
+                    "label_offset": (8, -8 - 16 * overlap_index),
+                })
+        grid.render_debug(output_path, overlay_points=overlays)
+        return {
+            "success": True,
+            "current_room": current_room,
+            "base_pose_world_xyyaw": [float(position[0]), float(position[1]), float(yaw)],
+            "map_image": str(output_path),
+            "map_resolution_m": float(grid.resolution),
+            "map_origin_world_xy": (np.asarray(grid.origin_xy) + origin_xy).tolist(),
+            "map_size_xy": list(grid.size_xy),
+            "destinations_world_xyyaw": destinations,
+            "rooms": list(config["rooms"]),
+            "map_cache_hit": bool(cache_hit),
+        }
+
+    def get_room_navigation_route(self, destination: str) -> dict[str, Any]:
+        """Plan, cache, and visualize a footprint-safe route to a fixed point."""
+
+        from robolab.core.navigation.agent_tool.room_graph import (
+            classify_room,
+            load_room_config,
+            normalize_destination,
+        )
+
+        config = load_room_config()
+        room_name, point_name = normalize_destination(destination, config)
+        origin_xy = self._agent_navigation_origin()
+        goal = np.asarray(config["rooms"][room_name]["points"][point_name], dtype=np.float64)
+        goal[:2] += origin_xy
+        start_position, _, start_yaw = self.get_base_pose_world()
+        goal_is_free = self.navigation_pose_is_free(goal, footprint_scope="body")
+        reachable = bool(
+            goal_is_free
+            and self.navigation_pose_is_reachable(
+                goal,
+                footprint_scope="body",
+                # These are coarse room-transfer/observation routes rather
+                # than close manipulation docks.  A 45-degree lattice keeps
+                # the exact continuous footprint sweep while avoiding the 36-bin state
+                # explosion on long routes across the apartment.
+                yaw_bins=8,
+            )
+        )
+        if not reachable:
+            current_local = np.asarray(start_position[:2], dtype=np.float64) - origin_xy
+            return {
+                "success": False,
+                "destination": f"{room_name}.{point_name}",
+                "source_room": classify_room(current_local, config),
+                "destination_room": room_name,
+                "goal_pose_world_xyyaw": goal.tolist(),
+                "goal_pose_collision_free": bool(goal_is_free),
+                "failure_code": (
+                    "FIXED_ROOM_DESTINATION_IN_COLLISION"
+                    if not goal_is_free
+                    else "NO_COLLISION_FREE_ROOM_ROUTE"
+                ),
+            }
+        prepared = self._prepared_navigation_plan
+        planned = prepared["planned"]
+        waypoints_world = [
+            [float(x + origin_xy[0]), float(y + origin_xy[1]), float(yaw)]
+            for x, y, yaw in planned.waypoints_xyyaw
+        ]
+        route_key = json.dumps({
+            "start": prepared["start_world"].tolist(),
+            "goal": goal.tolist(),
+            "destination": f"{room_name}.{point_name}",
+        }, sort_keys=True).encode("utf-8")
+        route_id = hashlib.sha256(route_key).hexdigest()[:16]
+        grid, _, _ = self._agent_navigation_map()
+        route_image = Path(self.output_dir) / "room_navigation" / f"route_{route_id}.png"
+        stride = max(1, len(planned.path_xy) // 120)
+        overlays = [
+            {"xy": xy, "color": (35, 105, 220), "label": None}
+            for xy in planned.path_xy[::stride]
+        ]
+        overlays.extend((
+            {"xy": planned.path_xy[0], "color": (25, 165, 80), "label": "start"},
+            {"xy": planned.path_xy[-1], "color": (220, 45, 45), "label": f"{room_name}.{point_name}"},
+        ))
+        grid.render_debug(route_image, overlay_points=overlays)
+        current_local = np.asarray(start_position[:2], dtype=np.float64) - origin_xy
+        return {
+            "success": True,
+            "route_id": route_id,
+            "destination": f"{room_name}.{point_name}",
+            "source_room": classify_room(current_local, config),
+            "destination_room": room_name,
+            "goal_pose_world_xyyaw": goal.tolist(),
+            "waypoints_world_xyyaw": waypoints_world,
+            "path_length_m": float(planned.length),
+            "route_image": str(route_image),
+            "map_resolution_m": float(grid.resolution),
+            "footprint_scope": "body",
+            "footprint_joint_positions": prepared["joint_positions"].tolist(),
+            "planner_yaw_bins": 8,
+            "planner": "same_2cm_se2_footprint_planner_as_navigate_to_pose",
+        }
 
     @staticmethod
     def _navigation_angle_error(target: float, current: float) -> float:

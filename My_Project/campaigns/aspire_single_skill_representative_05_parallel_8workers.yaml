@@ -60,7 +60,7 @@ scheduler:
 protocol:
   fix_loop: true
   evolutionary_search: true
-  model: deepseek-v4-flash
+  model: gpt-5.5
   max_tokens: 20480
   reasoning_effort: low
   agent_budgets:

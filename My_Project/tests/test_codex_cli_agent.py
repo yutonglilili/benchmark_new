@@ -163,6 +163,87 @@ def test_cli_agent_resume_uses_recorded_session_without_changing_workspace(monke
     assert _FakeSession.instances[-1].thread_id == "prior-id"
 
 
+def test_cli_agent_falls_back_to_fresh_thread_when_relay_lost_resume(monkeypatch, tmp_path: Path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    attempted_thread_ids = []
+
+    class ExpiredResumeSession(_FakeSession):
+        def __init__(self, **kwargs):
+            attempted_thread_ids.append(kwargs.get("thread_id"))
+            if kwargs.get("thread_id"):
+                raise RuntimeError(
+                    "Codex app-server thread/resume failed: no rollout found for thread id prior-id"
+                )
+            super().__init__(**kwargs)
+
+    monkeypatch.setattr(codex_cli_agent, "_CodexAppServerSession", ExpiredResumeSession)
+    codex_cli_agent.close_codex_cli_sessions()
+    rc, payload = codex_cli_agent.run_codex_cli_agent(
+        prompt="continue from workspace artifacts",
+        model="gpt-5.5",
+        reasoning_effort="low",
+        workspace=workspace,
+        response_path=tmp_path / "response.json",
+        log_path=tmp_path / "agent.log",
+        timeout_seconds=10,
+        max_output_tokens=20,
+        session_id="prior-id",
+    )
+
+    assert rc == 0
+    assert attempted_thread_ids == ["prior-id", None]
+    assert payload["session_id"] == "thread-1"
+    assert "continued in a fresh thread" in payload["stderr"]
+
+
+def test_cli_agent_session_replacement_keeps_refreshed_same_private_home(monkeypatch, tmp_path: Path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    removed = []
+
+    class ExistingSession(_FakeSession):
+        pass
+
+    old = ExistingSession(
+        workspace=workspace,
+        private_home=workspace / ".codex-runtime",
+        temp_dir=workspace / ".tmp",
+        environment={},
+        executable="codex",
+        thread_id="old-thread",
+    )
+    old.private_home.mkdir()
+    codex_cli_agent._SESSION_REGISTRY[workspace.resolve()] = old
+    monkeypatch.setattr(codex_cli_agent, "_CodexAppServerSession", _FakeSession)
+    monkeypatch.setattr(
+        codex_cli_agent,
+        "_prepare_private_codex_home",
+        lambda _workspace, _environment: old.private_home,
+    )
+    monkeypatch.setattr(
+        codex_cli_agent,
+        "_cleanup_private_codex_home",
+        lambda path: removed.append(path),
+    )
+
+    rc, payload = codex_cli_agent.run_codex_cli_agent(
+        prompt="new role",
+        model="gpt-5.5",
+        reasoning_effort="low",
+        workspace=workspace,
+        response_path=tmp_path / "response.json",
+        log_path=tmp_path / "agent.log",
+        timeout_seconds=10,
+        max_output_tokens=20,
+        session_id="new-thread",
+    )
+
+    assert rc == 0
+    assert payload["session_id"] == "new-thread"
+    assert removed == []
+
+
 def test_cli_agent_uses_explicit_codex_home_without_leaking_secret(monkeypatch, tmp_path: Path):
     source_home = tmp_path / "source-codex"
     source_home.mkdir()
@@ -278,6 +359,53 @@ def test_oauth_env_is_materialized_in_private_home_only(tmp_path: Path):
     assert not (workspace / "auth.json").exists()
 
 
+def test_aspire_api_key_uses_custom_provider_without_persisting_in_workspace(
+    tmp_path: Path,
+):
+    source_home = tmp_path / "source-codex"
+    source_home.mkdir()
+    (source_home / "auth.json").write_text(
+        json.dumps({
+            "auth_mode": "chatgpt",
+            "OPENAI_API_KEY": None,
+            "tokens": {
+                "access_token": "stale-access",
+                "refresh_token": "stale-refresh",
+                "account_id": "stale-account",
+            },
+        }),
+        encoding="utf-8",
+    )
+    (source_home / "config.toml").write_text(
+        'model_provider = "rightcode"\n'
+        '[model_providers.rightcode]\n'
+        'base_url = "https://rightapi.invalid/codex/v1"\n'
+        'wire_api = "responses"\n'
+        'requires_openai_auth = true\n',
+        encoding="utf-8",
+    )
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    configured = {
+        "CODEX_HOME": str(source_home),
+        "ASPIRE_OPENAI_API_KEY": "rightcode-secret",
+    }
+
+    private_home = codex_cli_agent._prepare_private_codex_home(
+        workspace, configured
+    )
+
+    auth = json.loads((private_home / "auth.json").read_text(encoding="utf-8"))
+    assert auth == {"OPENAI_API_KEY": "rightcode-secret"}
+    assert "rightcode" in (private_home / "config.toml").read_text(encoding="utf-8")
+    assert not (workspace / "auth.json").exists()
+    metadata = codex_cli_agent.inspect_codex_configuration({
+        "CODEX_HOME": str(source_home),
+        "ASPIRE_OPENAI_API_KEY": "rightcode-secret",
+    })
+    assert metadata["auth_source"] == "environment"
+
+
 def test_oauth_env_is_hidden_from_codex_child_environment(monkeypatch, tmp_path: Path):
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -335,3 +463,40 @@ def test_inspect_and_probe_oauth_env_use_ephemeral_home(monkeypatch, tmp_path: P
     assert observed["has_auth"] is True
     assert observed["oauth_names"] == []
     assert not Path(observed["home"]).exists()
+
+
+def test_probe_project_api_key_uses_ephemeral_custom_provider_home(
+    monkeypatch, tmp_path: Path
+):
+    source_home = tmp_path / "source-codex"
+    source_home.mkdir()
+    (source_home / "config.toml").write_text(
+        'model_provider = "rightcode"\n'
+        '[model_providers.rightcode]\n'
+        'base_url = "https://rightapi.invalid/codex/v1"\n'
+        'wire_api = "responses"\n'
+        'requires_openai_auth = true\n',
+        encoding="utf-8",
+    )
+    environment = {
+        "CODEX_HOME": str(source_home),
+        "ASPIRE_OPENAI_API_KEY": "rightcode-secret",
+    }
+    observed = {}
+
+    def fake_run(command, *, env, **_kwargs):
+        home = Path(env["CODEX_HOME"])
+        observed["command"] = command
+        observed["home"] = home
+        observed["auth"] = json.loads((home / "auth.json").read_text())
+        observed["config"] = (home / "config.toml").read_text()
+        return SimpleNamespace(returncode=0, stdout="Logged in\n", stderr="")
+
+    monkeypatch.setattr(codex_cli_agent.subprocess, "run", fake_run)
+    result = codex_cli_agent.probe_codex_authentication(environment=environment)
+
+    assert result == {"status": "passed", "auth_source": "environment"}
+    assert observed["command"][-2:] == ["login", "status"]
+    assert observed["auth"] == {"OPENAI_API_KEY": "rightcode-secret"}
+    assert "rightcode" in observed["config"]
+    assert not observed["home"].exists()
