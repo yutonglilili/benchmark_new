@@ -62,7 +62,10 @@ RIGHT_WRIST_CAMERA_PARENT = "right_link26"
 HEAD_CAMERA_PARENT = "body4"
 
 DEFAULT_LIFT_JOINT_POSITION = 0.1
-GRIPPER_OPEN = 0.04
+# Match the authored prismatic-joint upper limit.  Stopping at 40 mm per
+# finger leaves wide objects touching the added inner contact pads even after
+# an open command, so a subsequent wrist retreat can drag a placed object.
+GRIPPER_OPEN = 0.044
 GRIPPER_CLOSE = 0.0
 LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "6.0"))
 LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "4.0"))
@@ -151,7 +154,7 @@ _LEFT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{LEFT_WRIST_CAMERA_PARENT}/left_wrist_camera",
     height=480,
     width=640,
-    data_types=["rgb"],
+    data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
@@ -168,7 +171,7 @@ _RIGHT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{RIGHT_WRIST_CAMERA_PARENT}/right_wrist_camera",
     height=480,
     width=640,
-    data_types=["rgb"],
+    data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_WRIST_CAMERA_SPAWN,
@@ -185,7 +188,7 @@ _HEAD_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{HEAD_CAMERA_PARENT}/head_camera",
     height=480,
     width=640,
-    data_types=["rgb"],
+    data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
     spawn=_LIFT2_HEAD_CAMERA_SPAWN,

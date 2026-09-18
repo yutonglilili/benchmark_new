@@ -129,6 +129,10 @@ def test_prepare_campaign_imports_snapshot_as_writable_working_library(tmp_path)
     payload["initial_skill_snapshot"] = make_snapshot(tmp_path / "snapshot")
     snapshot_skill = tmp_path / "snapshot/skill.md"
     snapshot_skill.chmod(0o444)
+    (tmp_path / "snapshot/snapshot-manifest.json").chmod(0o444)
+    # Real wave snapshots freeze the directory itself, so unlinking a copied
+    # source manifest before making the destination writable must still work.
+    (tmp_path / "snapshot").chmod(0o555)
     manifest_path = tmp_path / "manifest.yaml"
     manifest_path.write_text(yaml.safe_dump(payload), encoding="utf-8")
     campaign = tmp_path / "campaign"
@@ -155,6 +159,42 @@ def test_prepare_campaign_imports_snapshot_as_writable_working_library(tmp_path)
         (campaign / "skill-library/source-snapshot.json").read_text(encoding="utf-8")
     )
     assert source["snapshot_id"] == "library_012"
+
+
+def test_prepare_campaign_recovers_partial_readonly_snapshot_copy(tmp_path):
+    import shutil
+
+    payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
+    payload["initial_skill_snapshot"] = make_snapshot(tmp_path / "snapshot")
+    for item in (tmp_path / "snapshot").iterdir():
+        item.chmod(0o444)
+    (tmp_path / "snapshot").chmod(0o555)
+    manifest_path = tmp_path / "manifest.yaml"
+    manifest_path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+    campaign = tmp_path / "campaign"
+    working = campaign / "skill-library/working"
+    working.parent.mkdir(parents=True)
+    shutil.copytree(tmp_path / "snapshot", working)
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/prepare_aspire_campaign.py"),
+            str(manifest_path),
+            str(campaign),
+            "--service-config",
+            str(ROOT / "configs/agent_tools/services_remote_models.yaml"),
+            "--resume",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert not (working / "snapshot-manifest.json").exists()
+    assert (working / "skill.md").stat().st_mode & 0o200
+    assert (campaign / "protocol-manifest.json").is_file()
 
 
 def test_manifest_requires_every_partition_for_a_runnable_campaign(tmp_path):

@@ -135,18 +135,18 @@ def _joint_axis_world(stage, joint) -> tuple[float, float, float]:
         raise ValueError(f"Joint body0 {body0_paths[0]} is not present in the scene")
 
     matrix = UsdGeom.XformCache().GetLocalToWorldTransform(body0)
-    rotation = matrix.ExtractRotationMatrix()
-    columns = [
-        Gf.Vec3d(rotation[0][index], rotation[1][index], rotation[2][index])
-        for index in range(3)
-    ]
-    lengths = [column.GetLength() for column in columns]
+    # Gf uses row-vector transforms. Taking matrix columns applies the
+    # inverse rotation and mixes nonuniform scale into the joint direction.
+    # Transform each basis vector using Gf itself, then remove its scale.
+    basis = [matrix.TransformDir(Gf.Vec3d(*(1.0 if i == j else 0.0 for j in range(3))))
+             for i in range(3)]
+    lengths = [vector.GetLength() for vector in basis]
     if any(length <= 1e-9 for length in lengths):
         raise ValueError(f"Body0 {body0_paths[0]} has a degenerate world transform")
 
     world = Gf.Vec3d(0.0)
-    for index, column in enumerate(columns):
-        world += (column / lengths[index]) * axis_joint[index]
+    for index, vector in enumerate(basis):
+        world += (vector / lengths[index]) * axis_joint[index]
     if world.GetLength() <= 1e-9:
         raise ValueError(f"Joint {joint.GetPath()} resolved to a zero-length world axis")
     world = world.GetNormalized()

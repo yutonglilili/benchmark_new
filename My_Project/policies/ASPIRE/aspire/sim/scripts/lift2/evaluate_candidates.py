@@ -26,9 +26,19 @@ TRIAL_PATTERN = re.compile(
     r"reward_(?P<reward>-?\d+(?:\.\d+)?)_taskcompleted_(?P<completed>[01])$"
 )
 PERSISTENT_RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
-_RESIDENT_LOCAL = threading.local()
+PERSISTENT_EVENT_PREFIX = "__ROBOLAB_PERSISTENT_EVENT__="
 _RESIDENT_PROCESSES: set[subprocess.Popen[str]] = set()
 _RESIDENT_LOCK = threading.Lock()
+_POLICY_RESULT_GRACE_SECONDS = 120
+_RESIDENT_STARTUP_TIMEOUT_SECONDS = 600
+
+
+class ResidentInfrastructureError(RuntimeError):
+    """The resident failed before the policy execution boundary."""
+
+
+class ResidentInfrastructureTimeout(ResidentInfrastructureError):
+    """The resident did not reach the policy execution boundary in time."""
 
 
 class _ResidentReplayExecutor:
@@ -81,9 +91,13 @@ class _ResidentReplayExecutor:
             process.wait()
 
     def run(
-        self, command: list[str], *, log, timeout_seconds: int
+        self,
+        command: list[str],
+        *,
+        log,
+        timeout_seconds: int,
+        startup_timeout_seconds: int = _RESIDENT_STARTUP_TIMEOUT_SECONDS,
     ) -> subprocess.CompletedProcess[str]:
-        deadline = time.monotonic() + max(1, int(timeout_seconds))
         request_id = hashlib.sha256(
             (json.dumps(command) + str(time.time_ns())).encode()
         ).hexdigest()
@@ -95,6 +109,10 @@ class _ResidentReplayExecutor:
         recycled = False
         while True:
             process = self._start()
+            startup_deadline = time.monotonic() + max(
+                1, int(startup_timeout_seconds)
+            )
+            policy_deadline: float | None = None
             assert process.stdin is not None and process.stdout is not None
             try:
                 process.stdin.write(json.dumps(request, sort_keys=True) + "\n")
@@ -109,15 +127,32 @@ class _ResidentReplayExecutor:
             selector.register(process.stdout, selectors.EVENT_READ)
             stdout_buffer = bytearray()
             response: dict[str, Any] | None = None
+            trial_started = False
             try:
                 while response is None:
+                    deadline = (
+                        startup_deadline
+                        if policy_deadline is None
+                        else policy_deadline
+                    )
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         self.close(force=True)
+                        if policy_deadline is None:
+                            raise ResidentInfrastructureTimeout(
+                                "resident Isaac startup/scene preparation exceeded "
+                                f"{startup_timeout_seconds}s before trial_started"
+                            )
                         raise subprocess.TimeoutExpired(command, timeout_seconds)
                     events = selector.select(timeout=min(0.5, remaining))
                     if not events:
                         if process.poll() is not None:
+                            if not trial_started:
+                                self.close(force=True)
+                                raise ResidentInfrastructureError(
+                                    "resident Isaac exited before trial_started "
+                                    f"with status {process.returncode}"
+                                )
                             return subprocess.CompletedProcess(command, process.returncode or 1)
                         continue
                     # TextIOWrapper.readline() can prefetch the result line
@@ -127,6 +162,11 @@ class _ResidentReplayExecutor:
                     # split complete lines ourselves.
                     chunk = os.read(process.stdout.fileno(), 64 * 1024)
                     if not chunk:
+                        if not trial_started:
+                            self.close(force=True)
+                            raise ResidentInfrastructureError(
+                                "resident Isaac closed stdout before trial_started"
+                            )
                         return subprocess.CompletedProcess(
                             command, process.poll() or 1
                         )
@@ -142,6 +182,20 @@ class _ResidentReplayExecutor:
                             if candidate.get("request_id") == request_id:
                                 response = candidate
                                 break
+                        elif line.startswith(PERSISTENT_EVENT_PREFIX):
+                            event = json.loads(
+                                line[len(PERSISTENT_EVENT_PREFIX):]
+                            )
+                            if (
+                                event.get("request_id") == request_id
+                                and event.get("event") == "trial_started"
+                            ):
+                                trial_started = True
+                                policy_deadline = time.monotonic() + max(
+                                    1, int(timeout_seconds)
+                                ) + _POLICY_RESULT_GRACE_SECONDS
+                            log.write(line)
+                            log.flush()
                         else:
                             log.write(line)
                             log.flush()
@@ -155,18 +209,15 @@ class _ResidentReplayExecutor:
                 continue
             if response.get("fatal"):
                 self.close(force=False)
+            if response.get("status") != "succeeded" and not trial_started:
+                raise ResidentInfrastructureError(
+                    "resident Isaac failed before trial_started: "
+                    + str(response.get("error") or response.get("status"))
+                )
             return subprocess.CompletedProcess(
                 command, int(response.get("returncode") or 0)
                 if response.get("status") == "succeeded" else 1,
             )
-
-
-def _resident_executor(cwd: Path) -> _ResidentReplayExecutor:
-    executor = getattr(_RESIDENT_LOCAL, "executor", None)
-    if executor is None:
-        executor = _ResidentReplayExecutor(cwd=cwd)
-        _RESIDENT_LOCAL.executor = executor
-    return executor
 
 
 def _close_resident_executors() -> None:
@@ -442,7 +493,12 @@ def _write_json(path: Path, value: dict[str, Any]) -> None:
 
 
 def _run_candidate_process(
-    command: list[str], *, cwd: Path, log, timeout_seconds: int | None
+    command: list[str],
+    *,
+    cwd: Path,
+    log,
+    timeout_seconds: int | None,
+    resident_executor: _ResidentReplayExecutor | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run one candidate in its own process group and enforce its hard timeout."""
     if (
@@ -450,9 +506,14 @@ def _run_candidate_process(
         and len(command) >= 2
         and Path(command[1]).name == "run_frozen_program.py"
     ):
-        return _resident_executor(cwd).run(
-            command, log=log, timeout_seconds=timeout_seconds
-        )
+        executor = resident_executor or _ResidentReplayExecutor(cwd=cwd)
+        try:
+            return executor.run(
+                command, log=log, timeout_seconds=timeout_seconds
+            )
+        finally:
+            if resident_executor is None:
+                executor.close(force=False)
     # Keep the no-timeout path as a normal ``subprocess.run`` call.  Besides
     # avoiding needless process-group setup for standalone users, this keeps
     # the helper straightforward to replace in controller/fault-injection
@@ -538,6 +599,7 @@ def _evaluate_one_seed(
     task_file: Path,
     service_config: Path,
     runner: Path,
+    resident_executor: _ResidentReplayExecutor | None = None,
 ) -> dict[str, Any]:
     """Evaluate one isolated ``(candidate, seed)`` job without aborting a wave.
 
@@ -627,6 +689,7 @@ def _evaluate_one_seed(
                 cwd=iteration_dir,
                 log=log,
                 timeout_seconds=args.seed_timeout_seconds,
+                resident_executor=resident_executor,
             )
         except subprocess.TimeoutExpired as error:
             message = (
@@ -661,6 +724,17 @@ def _evaluate_one_seed(
             })
             _write_json(attempt / "trial-result.json", trial)
             return trial
+        except ResidentInfrastructureError as error:
+            message = str(error)
+            log.write(f"\n{message}\n")
+            attempt_record.update(
+                status="infrastructure_failed",
+                command_returncode=None,
+                error=message,
+                finished_at=_now(),
+            )
+            _write_json(attempt_manifest, attempt_record)
+            raise
     try:
         result = _candidate_summary(
             candidate,
@@ -683,19 +757,45 @@ def _evaluate_one_seed(
             finished_at=_now(),
         )
     except Exception as error:
+        # ASPIRE's watchdog writes this marker before delivering a
+        # KeyboardInterrupt.  When the interrupt lands just after the inner
+        # trial wrapper returns (most often while unwinding a CUDA/Kit call),
+        # the resident reports a non-zero process result without a benchmark
+        # summary.  That is still a policy timeout, not an execution error.
+        # Preserve the distinction because diagnosis and aggregate timing
+        # statistics consume this terminal status.
+        runner_text = (
+            log_path.read_text(encoding="utf-8", errors="replace")
+            if log_path.is_file()
+            else ""
+        )
+        watchdog_timeout = "soft timeout after" in runner_text
+        terminal_status = (
+            "policy_timeout" if watchdog_timeout else "policy_execution_error"
+        )
+        terminal_error = (
+            f"native replay timed out after {args.seed_timeout_seconds}s for "
+            f"{candidate} instance {instance_id}"
+            if watchdog_timeout
+            else str(error)
+        )
         attempt_record.update(
-            status="policy_execution_error",
+            status=terminal_status,
             command_returncode=getattr(completed, "returncode", None),
-            error=str(error),
+            error=terminal_error,
             finished_at=_now(),
         )
         trial = _terminal_trial(
-            instance_id, status="policy_execution_error", error=str(error),
+            instance_id,
+            status=terminal_status,
+            error=terminal_error,
             artifact_dir=output_root,
         )
         _write_json(attempt / "terminal_status.json", {
-            "schema_version": 1, "status": "policy_execution_error",
-            "error": str(error), "recorded_at": _now(),
+            "schema_version": 1,
+            "status": "timeout" if watchdog_timeout else terminal_status,
+            "error": terminal_error,
+            "recorded_at": _now(),
         })
     trial.update({
         "attempt_manifest": str(attempt_manifest.resolve()),
@@ -743,6 +843,71 @@ def _assemble_candidate_result(
     }
 
 
+def _evaluate_seed_bundle(
+    instance_id: int,
+    candidates: dict[str, Path],
+    *,
+    args: argparse.Namespace,
+    passthrough: list[str],
+    iteration_dir: Path,
+    task_file: Path,
+    service_config: Path,
+    runner: Path,
+) -> list[tuple[str, dict[str, Any]]]:
+    """Load one seed once, then evaluate every candidate via environment reset.
+
+    A bundle owns exactly one resident process.  This makes worker-to-seed
+    affinity explicit instead of relying on ThreadPoolExecutor scheduling.
+    Scene construction is therefore paid once per seed, while candidates are
+    isolated by the normal per-trial reset in ``persistent_evaluate``.
+    """
+
+    resident = _ResidentReplayExecutor(cwd=iteration_dir)
+    results: list[tuple[str, dict[str, Any]]] = []
+    try:
+        candidate_items = list(candidates.items())
+        for candidate_index, (candidate, code_path) in enumerate(candidate_items):
+            # Infrastructure startup failure is not a scored policy outcome.
+            # Recreate the resident once and repeat the still-unexecuted job.
+            for infrastructure_attempt in range(2):
+                try:
+                    trial = _evaluate_one_seed(
+                        candidate,
+                        code_path,
+                        instance_id,
+                        args=args,
+                        passthrough=passthrough,
+                        iteration_dir=iteration_dir,
+                        task_file=task_file,
+                        service_config=service_config,
+                        runner=runner,
+                        resident_executor=resident,
+                    )
+                    results.append((candidate, trial))
+                    break
+                except ResidentInfrastructureError:
+                    resident.close(force=True)
+                    if infrastructure_attempt == 1:
+                        message = (
+                            "resident infrastructure failed twice before policy "
+                            f"execution for seed {instance_id}"
+                        )
+                        for pending_candidate, _ in candidate_items[candidate_index:]:
+                            results.append((
+                                pending_candidate,
+                                _terminal_trial(
+                                    instance_id,
+                                    status="evaluator_infrastructure_error",
+                                    error=message,
+                                    artifact_dir=None,
+                                ),
+                            ))
+                        return results
+    finally:
+        resident.close(force=False)
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iteration-dir", type=Path, required=True)
@@ -762,8 +927,9 @@ def main() -> int:
         type=int,
         default=1,
         help=(
-            "Number of independent single-env Isaac (candidate, seed) jobs to "
-            "run concurrently on the visible GPU."
+            "Number of seed-affine single-env Isaac residents to run "
+            "concurrently on the visible GPU; each resident evaluates every "
+            "candidate sequentially with an environment reset between jobs."
         ),
     )
     parser.add_argument(
@@ -819,37 +985,53 @@ def main() -> int:
         raise FileExistsError(summary_path)
 
     runner = Path(__file__).with_name("run_frozen_program.py")
-    # Submit seed-major so the first wave gives every candidate evidence on
-    # seeds 1..N before later seeds begin. The executor dynamically balances
-    # individual jobs; no worker is permanently tied to a slow candidate.
-    jobs = [
-        (candidate, code_path, instance_id)
-        for instance_id in args.instance_ids
-        for candidate, code_path in candidates.items()
-    ]
-    worker_count = min(args.parallel_workers, len(jobs))
+    # One future owns one seed and one resident Isaac process.  Each future
+    # evaluates all candidates sequentially on that seed, resetting the same
+    # environment between candidates.  With four seeds/four workers this is
+    # the intended one-seed-per-worker layout and avoids rebuilding every seed
+    # in every worker.
+    worker_count = min(args.parallel_workers, len(args.instance_ids))
     trials_by_candidate: dict[str, list[dict[str, Any]]] = {
         candidate: [] for candidate in candidates
     }
     with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as executor:
-        futures = [
+        futures = {
             executor.submit(
-                _evaluate_one_seed, candidate, code_path, instance_id,
-                args=args, passthrough=passthrough, iteration_dir=iteration_dir,
-                task_file=task_file, service_config=service_config, runner=runner,
-            )
-            for candidate, code_path, instance_id in jobs
-        ]
-        for (candidate, _code_path, instance_id), future in zip(jobs, futures):
+                _evaluate_seed_bundle,
+                instance_id,
+                candidates,
+                args=args,
+                passthrough=passthrough,
+                iteration_dir=iteration_dir,
+                task_file=task_file,
+                service_config=service_config,
+                runner=runner,
+            ): instance_id
+            for instance_id in args.instance_ids
+        }
+        for future in concurrent.futures.as_completed(futures):
+            instance_id = futures[future]
             try:
-                trials_by_candidate[candidate].append(future.result())
+                for candidate, trial in future.result():
+                    trials_by_candidate[candidate].append(trial)
             except Exception as error:
-                # A harness exception is still isolated to this seed. Preserve
-                # it as raw terminal evidence and allow all other jobs to run.
-                trials_by_candidate[candidate].append(_terminal_trial(
-                    instance_id, status="evaluator_job_error", error=str(error),
-                    artifact_dir=None,
-                ))
+                # A seed resident failure must not abort the other seed
+                # bundles.  It is recorded as infrastructure evidence for
+                # every candidate not completed on this seed, never as a
+                # policy timeout.
+                completed = {
+                    candidate
+                    for candidate, trials in trials_by_candidate.items()
+                    if any(t["instance_id"] == instance_id for t in trials)
+                }
+                for candidate in candidates:
+                    if candidate not in completed:
+                        trials_by_candidate[candidate].append(_terminal_trial(
+                            instance_id,
+                            status="evaluator_infrastructure_error",
+                            error=str(error),
+                            artifact_dir=None,
+                        ))
 
     results = []
     for candidate, code_path in candidates.items():
@@ -867,10 +1049,11 @@ def main() -> int:
         "task_file": str(task_file),
         "instance_ids": list(args.instance_ids),
         "candidate_count": len(ranked),
+        "configured_parallel_workers": args.parallel_workers,
         "parallel_workers": worker_count,
         "seed_timeout_seconds": args.seed_timeout_seconds,
-        "scheduling_unit": "candidate_seed",
-        "scheduling_order": "seed_major_fifo",
+        "scheduling_unit": "seed_bundle",
+        "scheduling_order": "one_resident_per_seed_candidates_sequential",
         "ranking_rule": [
             "success_rate_desc",
             "average_reward_desc",

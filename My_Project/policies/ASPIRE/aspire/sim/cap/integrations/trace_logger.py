@@ -388,7 +388,15 @@ class TraceLogger:
 
         elif func_name == "get_observation" and isinstance(result, dict):
             self._observation_count += 1
-            for cam_name in ("agentview", "robot0_robotview", "robot0_eye_in_hand"):
+            for cam_name in (
+                "head_camera",
+                "left_wrist_camera",
+                "right_wrist_camera",
+                # Preserve upstream suites that use the original names.
+                "agentview",
+                "robot0_robotview",
+                "robot0_eye_in_hand",
+            ):
                 if cam_name in result and "images" in result[cam_name]:
                     rgb = result[cam_name]["images"].get("rgb")
                     if rgb is not None:
@@ -452,6 +460,9 @@ class TraceLogger:
                 observation = self._env.get_observation()
                 if isinstance(observation, dict):
                     for camera_name in (
+                        "head_camera",
+                        "left_wrist_camera",
+                        "right_wrist_camera",
                         "agentview",
                         "robot0_robotview",
                         "robot0_eye_in_hand",

@@ -299,7 +299,8 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
     assert attempt["auxiliary_arm_frozen_error"] == 0.0
 
 
-def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
+@pytest.mark.parametrize('drift', [5.0e-5, 4.5e-4, 9.0e-4])
+def test_start_state_clamps_tiny_physics_drift_at_hard_limit(drift):
     planner = _Planner([])
     limits = torch.stack((torch.zeros(13), torch.ones(13)))
     planner.kinematics = SimpleNamespace(
@@ -311,7 +312,7 @@ def test_start_state_clamps_tiny_physics_drift_at_hard_limit():
         _Runtime(), planner, device_cfg=DeviceCfg(device="cpu"), executor=_Executor()
     )
     state = SimpleNamespace(position=torch.zeros((1, 13)))
-    state.position[0, 7] = -5.0e-5
+    state.position[0, 7] = -drift
 
     wrapper._validate_active_start_state(state)
 

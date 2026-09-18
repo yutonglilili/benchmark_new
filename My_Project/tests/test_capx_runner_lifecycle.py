@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -11,6 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 CAPX_ROOT = ROOT / "policies/cap-x"
 if str(CAPX_ROOT) not in sys.path:
     sys.path.insert(0, str(CAPX_ROOT))
+
+# Runner lifecycle tests need only the abstract task/API packages. CaP-X's
+# package initializers eagerly import every optional simulator, real-robot,
+# Robosuite, LIBERO, JAX, and PyRoKi integration; the formal Lift2 evaluator
+# deliberately installs the same minimal namespaces before importing runner.
+for package_name, package_path in {
+    "capx.envs.simulators": CAPX_ROOT / "capx/envs/simulators",
+    "capx.envs.tasks": CAPX_ROOT / "capx/envs/tasks",
+    "capx.integrations": CAPX_ROOT / "capx/integrations",
+}.items():
+    if package_name not in sys.modules:
+        package = ModuleType(package_name)
+        package.__package__ = package_name
+        package.__path__ = [str(package_path)]
+        sys.modules[package_name] = package
 
 from capx.envs import runner
 from capx.utils.parallel_eval import run_parallel_with_setup

@@ -12,7 +12,7 @@ from robolab.tasks.single_skill_tasks import common
 SCENE_PATH = common.task_scene("Task_07_cup_opened_cabinet")
 
 MOVABLE = {
-    "cup": "/root/kitchen/model_Cup_B0CYL5PSR3_Orange_69323/E_Cup_B0CYL5PSR3_Orange001_2"
+    "cup": "/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323/E_Cup_B0CMPB8FNY_LavaBurst001_2"
 }
 TARGETS = {"cabinet": "/root/kitchen/model_sliding_door_2/E_body_1"}
 

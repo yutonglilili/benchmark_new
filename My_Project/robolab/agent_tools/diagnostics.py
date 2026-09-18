@@ -128,7 +128,7 @@ def summarize_result(tool_id: str, result: Any) -> Any:
 
 
 def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
-    """Best-effort state capture; diagnostic failures never affect a tool call."""
+    """Capture the complete public robot state without simulator ground truth."""
 
     snapshot: dict[str, Any] = {}
     capability = getattr(context, "motion", None)
@@ -140,19 +140,30 @@ def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
         )
     except Exception as error:
         snapshot["joint_state_error"] = f"{type(error).__name__}: {error}"
-    if arm is not None:
+    try:
+        position, quaternion, yaw = capability.get_robot_position()
+        snapshot["base_world"] = {
+            **pose_record(position, quaternion, order="xyzw"),
+            "yaw_rad": float(yaw),
+        }
+    except Exception as error:
+        snapshot["base_world_error"] = f"{type(error).__name__}: {error}"
+    snapshot["selected_arm"] = arm
+    snapshot["arms"] = {}
+    for current_arm in (0, 1):
+        arm_snapshot: dict[str, Any] = {}
         try:
-            snapshot["tcp_world"] = pose_record(
-                *capability.get_current_eef_pose(arm), order="xyzw"
+            arm_snapshot["tcp_world"] = pose_record(
+                *capability.get_current_eef_pose(current_arm), order="xyzw"
             )
         except Exception as error:
-            snapshot["tcp_world_error"] = f"{type(error).__name__}: {error}"
+            arm_snapshot["tcp_world_error"] = f"{type(error).__name__}: {error}"
         try:
-            snapshot["tcp_base"] = pose_record(
-                *capability.get_robot_relative_eef_pose(arm), order="xyzw"
+            arm_snapshot["tcp_base"] = pose_record(
+                *capability.get_robot_relative_eef_pose(current_arm), order="xyzw"
             )
         except Exception as error:
-            snapshot["tcp_base_error"] = f"{type(error).__name__}: {error}"
+            arm_snapshot["tcp_base_error"] = f"{type(error).__name__}: {error}"
         runtime = getattr(capability, "runtime", None)
         reader = (
             None
@@ -161,9 +172,48 @@ def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
         )
         if reader is not None:
             try:
-                snapshot["gripper"] = json_safe(reader(arm))
+                raw = reader(current_arm)
+                # Contact object names and internal sensor names are simulator
+                # bookkeeping, not public observations.  Keep measured
+                # finger/command values and aggregate force/contact evidence,
+                # never simulator object-slot identities.
+                if isinstance(raw, Mapping):
+                    allowed = {
+                        key: raw.get(key)
+                        for key in (
+                            "arm",
+                            "sim_step",
+                            "force_threshold",
+                            "finger_joint_positions_rad",
+                            "gripper_closed_command",
+                            "gripper_close_fraction_command",
+                            "gripper_target_opening_m",
+                        )
+                        if key in raw
+                    }
+                    raw_forces = raw.get("force_norms_by_finger_and_object")
+                    if raw_forces is not None:
+                        try:
+                            forces = np.asarray(raw_forces, dtype=np.float64)
+                            if forces.ndim == 2:
+                                allowed["finger_contact_force_norm_max"] = (
+                                    np.max(forces, axis=1).tolist()
+                                    if forces.shape[1]
+                                    else [0.0] * forces.shape[0]
+                                )
+                        except (TypeError, ValueError):
+                            pass
+                    bilateral = raw.get("bilateral_contact_indices")
+                    if isinstance(bilateral, (list, tuple, np.ndarray)):
+                        allowed["bilateral_contact_count"] = len(bilateral)
+                    arm_snapshot["gripper"] = json_safe(allowed)
+                else:
+                    arm_snapshot["gripper"] = json_safe(raw)
             except Exception as error:
-                snapshot["gripper_state_error"] = f"{type(error).__name__}: {error}"
+                arm_snapshot["gripper_state_error"] = (
+                    f"{type(error).__name__}: {error}"
+                )
+        snapshot["arms"][str(current_arm)] = arm_snapshot
     return snapshot
 
 

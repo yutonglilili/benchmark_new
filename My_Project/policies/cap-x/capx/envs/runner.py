@@ -40,7 +40,7 @@ from capx.utils.video_utils import _write_video
 # ---------------------------------------------------------------------------
 
 TRIAL_TIMEOUT_SECONDS = 1000
-MAX_TRIAL_RETRIES = 1
+MAX_TRIAL_RETRIES = 3
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +214,7 @@ def _run_trial_with_retries(
     for attempt in range(MAX_TRIAL_RETRIES):
         try:
             is_last_attempt = attempt == MAX_TRIAL_RETRIES - 1
-            return _run_single_trial_with_timeout(
+            summary = _run_single_trial_with_timeout(
                 env=env,
                 trial=trial,
                 args=args,
@@ -223,6 +223,8 @@ def _run_trial_with_retries(
                 timeout_s=TRIAL_TIMEOUT_SECONDS,
                 raise_on_timeout=not is_last_attempt,
             )
+            summary.attempts = attempt + 1
+            return summary
         except TimeoutError:
             print(f"Trial {trial} timed out (attempt {attempt + 1}/{MAX_TRIAL_RETRIES}). Retrying...")
 
@@ -240,6 +242,7 @@ def _run_trial_with_retries(
         num_regenerations=0,
         num_finishes=0,
         num_code_blocks=0,
+        attempts=MAX_TRIAL_RETRIES,
     )
 
 

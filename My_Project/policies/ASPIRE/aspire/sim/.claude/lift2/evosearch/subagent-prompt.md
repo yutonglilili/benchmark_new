@@ -90,10 +90,12 @@ survivor.
 
 ## Step 3: Diagnose And Evolve
 
-For each candidate, inspect both success and failure evidence: structured
-result, summary, Tool trace, debug artifacts, keyframes, video, stdout/stderr,
-and instance map. Compare failure phases and project Tool return values rather
-than relying only on reward.
+For each candidate, inspect both success and failure evidence. Start with the
+leaderboard, `trial-summary.json`, compact `trace.json`, and bounded keyframes.
+Read raw operation manifests, synchronized head/left-wrist/right-wrist RGB-D,
+or depth/mask/point-cloud arrays only when compact evidence leaves a concrete
+question unresolved. Operator video is not Agent evidence. Compare failure
+phases and Tool returns rather than relying only on reward.
 
 Append to `task-analysis.md`:
 
@@ -109,8 +111,9 @@ its parent and one primary change. At least one candidate must explore a new
 strategy family when progress stalls. Evaluate on the exact same development
 IDs and repeat.
 
-Stop only when the approved success threshold is reached or five full
-iterations complete. Never change the threshold, K, IDs, or denominator.
+Run exactly the configured number of full iterations. Report success thresholds
+as metrics, but never use them to suppress or stop mandatory EvoSearch. Never
+change K, iteration count, IDs, or denominator.
 
 ## Step 4: Best Candidate And Findings
 
@@ -138,7 +141,7 @@ ITERATIONS: <count>
 BEST: <iteration/candidate, successes/denominator, average reward>
 BEST POLICY: <path / sha256>
 FINDINGS: <path>
-STOPPING REASON: <threshold|max-iterations|infrastructure-stop|invalid>
+STOPPING REASON: <max-iterations|infrastructure-stop|invalid>
 ```
 
 Do not run validation or evaluation, select the final Fix-versus-Evo winner,

@@ -49,6 +49,19 @@ class Lift2RuntimeFacade:
     def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
         return self.__backend.get_camera_observation(camera_name)
 
+    def capture_public_observation(self) -> dict[str, Any]:
+        """Capture synchronized public RGB-D observations from all cameras."""
+
+        return self.__backend.capture_public_observation()
+
+    def get_public_observation_revision(self) -> int:
+        """Return the physics-step revision used for evidence de-duplication."""
+
+        method = getattr(self.__backend, "get_public_observation_revision", None)
+        if method is not None:
+            return int(method())
+        return int(getattr(self.__backend, "_sim_step_count", -1))
+
     def get_joint_positions(self):
         return self.__backend.get_joint_positions()
 
@@ -130,6 +143,19 @@ class Lift2RuntimeFacade:
 
     def check_object_in_hand(self, arm: int) -> bool:
         return bool(self.__backend.check_object_in_hand(arm))
+
+    def establish_grasp_retention(self, arm: int, object_name: str):
+        """Forward verified post-lift retention to the concrete runtime."""
+
+        return self.__backend.establish_grasp_retention(arm, object_name)
+
+    def prepare_grasp_retention(self, arm: int, object_name: str) -> None:
+        self.__backend.prepare_grasp_retention(arm, object_name)
+
+    def release_grasp_retention(self, arm: int) -> bool:
+        """Release a retained payload; no silent backend fallback is allowed."""
+
+        return bool(self.__backend.release_grasp_retention(arm))
 
     def get_gripper_diagnostic_snapshot(self, arm: int):
         method = getattr(self.__backend, "get_gripper_diagnostic_snapshot", None)

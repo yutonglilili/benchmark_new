@@ -894,7 +894,27 @@ def _run_single_trial(
         # Record frame index before step
         frame_start = env.get_video_frame_count() if recording_frames else 0
 
-        obs_next, reward, terminated, truncated, info_step = env.step(code)
+        execution_active_event = (
+            partial_artifacts.get("execution_active_event")
+            if partial_artifacts is not None
+            else None
+        )
+        if execution_active_event is not None:
+            execution_active_event.set()
+        try:
+            obs_next, reward, terminated, truncated, info_step = env.step(code)
+        finally:
+            if execution_active_event is not None:
+                execution_active_event.clear()
+
+        # Frozen benchmark policies contain one pre-generated code block and
+        # no multi-turn model decision.  Their execution budget ends when
+        # env.step returns; result serialization and video encoding must not
+        # turn an already successful episode into a policy timeout.
+        if partial_artifacts is not None and config.get("use_oracle_code") and not multi_turn_prompt:
+            complete_event = partial_artifacts.get("execution_complete_event")
+            if complete_event is not None:
+                complete_event.set()
 
         if recording_frames and hasattr(env, "finish_streaming_video_turn"):
             env.finish_streaming_video_turn()
@@ -1000,6 +1020,10 @@ def _run_single_trial(
             )
 
     print("Code blocks done")
+    if partial_artifacts is not None:
+        complete_event = partial_artifacts.get("execution_complete_event")
+        if complete_event is not None:
+            complete_event.set()
 
     # --- 5. Build final summary ---
     final_code = _annotate_code_blocks(code_blocks, code_block_metadata)
@@ -1009,8 +1033,18 @@ def _run_single_trial(
         partial_artifacts["final_code"] = final_code
         partial_artifacts["num_code_blocks"] = num_code_blocks
 
-    # Override sandbox_rc for terminated-episode stderr
-    if "executing action in terminated episode" in info_step["stderr"]:
+    # A valid task completion freezes robot motion immediately.  Policies may
+    # still contain a harmless retreat command after the action that satisfied
+    # the terminal predicate; do not misclassify that post-success command as
+    # a policy execution failure.  Keep all other exceptions untouched.
+    terminated_motion_markers = (
+        "executing action in terminated episode",
+        "Robot motion is disabled after termination",
+    )
+    if (
+        info_step.get("task_completed")
+        and any(marker in info_step["stderr"] for marker in terminated_motion_markers)
+    ):
         sandbox_rc_override = 0
     if sandbox_rc_override is not None:
         info_step["sandbox_rc"] = sandbox_rc_override

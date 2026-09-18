@@ -68,9 +68,10 @@ separate protocol.
   path; definitions without a called entry point are invalid before replay.
   Policies return normally and never terminate the executor with `exit`,
   `quit`, `sys.exit`, `os._exit`, or `SystemExit`.
-- Run one Isaac process at a time unless the preflight explicitly proves an
-  isolated multi-process setup. Preserve every success, failure, timeout, and
-  infrastructure error.
+- The Controller may use the manifest's isolated persistent Isaac workers for
+  independent baseline/verification jobs. Fix learning itself remains ordered:
+  one long-lived task Actor advances through failed development seeds.
+  Preserve every success, failure, timeout, and infrastructure error.
 
 ## Preflight
 
@@ -141,17 +142,26 @@ a new attempt directory and run exactly one allowed instance:
   --headless
 ```
 
-Inspect only allowed evidence from that attempt: native summary, Tool trace,
-keyframes/debug artifacts, video, stdout/stderr, structured result, and
-`agent_tool_manifest.json`. Diagnose the failure before modifying the next code
-block. Stop on task completion or fixed budget exhaustion.
+Inspect only allowed evidence from that attempt. Start with the deterministic
+mode-invariant `trial-summary.json`, compact `trace.json`, and bounded keyframes.
+Read operation manifests, synchronized head/left-wrist/right-wrist RGB-D, or
+referenced public arrays only when compact evidence leaves a concrete question
+unresolved. Operator videos remain human-facing artifacts. Diagnose the failure
+before modifying the next code block. An externally interrupted Tool is sealed
+as an `interrupted` failed operation; it never blocks the campaign merely
+because it could not return normally.
 
 ## Stage 1: Development And Skill Acquisition
 
-For each selected task and development instance, dispatch an isolated Actor
-with `stage1-skill-acquisition-prompt.md`. The Actor may reuse its reasoning and
-policy only across development instances assigned to the same Stage 1 job when
-the approved manifest/budget says so. It must write `findings.md` containing:
+For each selected task, dispatch one isolated, long-lived Fix Actor with
+`stage1-skill-acquisition-prompt.md`. The same provider conversation and
+workspace perform Stage-0 scene analysis, generate the initial policy, observe
+the immutable baseline on every development seed, and debug only failed seeds
+in manifest order. Each failed seed receives at most
+`fix_attempts_per_seed` revisions (three in the formal campaign); successful
+repairs become the shared policy carried to later seeds. Seed-specific branches
+and fixed scene coordinates are forbidden. The same Actor writes `findings.md`
+containing:
 
 - root causes and eliminated hypotheses;
 - exact code patterns supported by named attempt evidence;

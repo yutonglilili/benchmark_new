@@ -63,7 +63,7 @@ A successful IK result is not proof that execution reached the target. Use the
 earliest applicable evidence:
 
 - boolean/structured return from the motion Tool;
-- Tool trace target, reached status, terminal position/orientation error, and
+- Agent Evidence operation target, reached status, terminal position/orientation error, and
   start/final TCP state;
 - `get_current_eef_pose` after motion when selected;
 - before/after segmentation, pose, or saved-observation artifacts when selected;
@@ -88,5 +88,5 @@ hypothesis rather than only scalar offsets:
 6. a two-phase partial displacement followed by re-observation.
 
 Do not mark an approach family eliminated until at least one relevant
-reconfiguration has been tested or the Tool trace proves the public API cannot
+reconfiguration has been tested or the Agent Evidence operation record proves the public API cannot
 reach it. Record every tested corridor and counterexample in `task-analysis.md`.

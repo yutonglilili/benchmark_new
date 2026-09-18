@@ -619,7 +619,7 @@ DEFINITIONS = (
         summary=(
             "Make one exact bounded base adjustment in the robot's current "
             "local frame: +forward_m is forward, +lateral_m is left, and "
-            "+delta_yaw turns left. Translation is limited to 0.25 m and yaw "
+            "+delta_yaw turns left. Translation is limited to 1 m and yaw "
             "to 45 degrees per call. It uses the same full-scene 2 cm "
             "occupancy map and Lift2 footprint as navigate_to_pose, tries no "
             "fallback candidates, and succeeds only at the requested target."

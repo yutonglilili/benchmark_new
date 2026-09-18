@@ -10,7 +10,8 @@ Every project robot-motion Tool is synchronous from the generated program's
 point of view. Excessive `move_hand`, `move_to_joint_positions`, navigation,
 lift, or gripper calls consume simulator and Actor budgets and create more
 failure surfaces. Candidate efficiency must therefore be measured from the
-run-local Tool trace, not inferred from source line count or stdout.
+run-local Agent Evidence operation index, not inferred from source line count
+or stdout.
 
 ## Reference Arm-Motion Budget
 

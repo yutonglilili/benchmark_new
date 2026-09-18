@@ -18,9 +18,8 @@ python policies/capx_family/evaluate_lift2.py \
 ```
 
 手写文件必须是纯 Python 源码，不要包含 Markdown code fence。运行时任务
-声明的 Lift2 tools 会直接注入全局命名空间，例如 `get_object_pose`、
-`solve_ik`、`move_hand`、`move_to_joint_positions`、`open_gripper` 等；
-`numpy` 等第三方包需要在文件中自行导入。
+声明的 Lift2 tools 会直接注入全局命名空间；准确签名、语义和边界只维护在
+根目录 `AGENT_TOOL_API.md`。`numpy` 等第三方包需要在文件中自行导入。
 
 输出仍然位于 `outputs/capx_<task>/.../run_<timestamp>/`，可查看
 `benchmark_results.json`、`summaries.txt`、`tool_trace.jsonl`、

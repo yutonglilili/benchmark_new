@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
+
 from robolab.benchmark import openai_workspace_agent as agent
 
 
@@ -137,6 +139,51 @@ def test_workspace_tools_reject_traversal_writes_and_symlink_reads(tmp_path):
     assert allowed_write["ok"] is True
     assert (workspace / "outputs" / "policy.py").read_text() == "RESULT = True\n"
     assert (workspace / "inputs" / "task.md").read_text() == "public\n"
+
+
+def test_read_array_is_bounded_and_restricted_to_agent_evidence(tmp_path):
+    workspace = tmp_path / "workspace"
+    evidence = workspace / "evidence" / "run" / "agent_evidence" / "operations"
+    evidence.mkdir(parents=True)
+    array_path = evidence / "depth.npy"
+    np.save(array_path, np.arange(24, dtype=np.float32).reshape(4, 6))
+    outside = workspace / "inputs"
+    outside.mkdir()
+    np.save(outside / "forbidden.npy", np.ones(2))
+
+    result = json.loads(
+        agent.execute_workspace_tool(
+            workspace,
+            "read_array",
+            json.dumps(
+                {
+                    "path": str(array_path.relative_to(workspace)),
+                    "array_name": None,
+                    "selection": [[1, 3], [2, 5]],
+                    "max_values": 10,
+                }
+            ),
+        )
+    )
+    assert result["ok"] is True
+    assert result["shape"] == [2, 3]
+    assert result["values"] == [[8.0, 9.0, 10.0], [14.0, 15.0, 16.0]]
+
+    forbidden = json.loads(
+        agent.execute_workspace_tool(
+            workspace,
+            "read_array",
+            json.dumps(
+                {
+                    "path": "inputs/forbidden.npy",
+                    "array_name": None,
+                    "selection": None,
+                    "max_values": 10,
+                }
+            ),
+        )
+    )
+    assert forbidden["ok"] is False
 
 
 def test_responses_function_call_loop_writes_output_and_records_usage(tmp_path):

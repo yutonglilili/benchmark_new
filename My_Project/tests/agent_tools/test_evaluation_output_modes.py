@@ -31,7 +31,7 @@ def _event(*, failed: bool = False):
     }
 
 
-def test_fast_trace_keeps_success_minimal_and_failure_diagnostics(tmp_path):
+def test_fast_operator_trace_keeps_success_minimal_and_failure_diagnostics(tmp_path):
     writer = ToolTraceWriter(tmp_path, level="fast")
     success_path = writer.write(_event())
     success = json.loads(success_path.read_text())
@@ -47,7 +47,7 @@ def test_fast_trace_keeps_success_minimal_and_failure_diagnostics(tmp_path):
     assert "attempts" not in failure["planner"]
 
 
-def test_diagnostic_trace_is_condensed_and_full_trace_is_complete(tmp_path):
+def test_diagnostic_operator_trace_is_condensed_and_full_trace_is_complete(tmp_path):
     diagnostic = ToolTraceWriter(tmp_path / "diagnostic", level="diagnostic")
     diagnostic_event = json.loads(diagnostic.write(_event()).read_text())
     assert "state_before" in diagnostic_event

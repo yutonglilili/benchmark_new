@@ -149,15 +149,26 @@ class RoboLabLift2LowLevel(BaseEnv):
         reset_options["instance_id"] = instance_id
         obs, info = self._backend.reset(seed=instance_id, options=reset_options)
         if self._config.seed_file is not None:
-            from robolab.benchmark import apply_seed_result, load_seed_result
+            from robolab.benchmark import (
+                apply_seed_result,
+                load_seed_result,
+                resolve_seed_scene,
+            )
             if self._config.seed_id is None:
                 raise ValueError("seed_file requires seed_id")
             result = load_seed_result(self._config.seed_file, self._config.seed_id)
-            apply_seed_result(self._backend.env, result, env_id=0)
-            # Refresh observations after writing the deterministic root pose.
-            obs = self._backend.get_observation()
+            seed_scene = resolve_seed_scene(self._config.seed_file, self._config.seed_id)
+            if seed_scene is None:
+                # Legacy schema-v1 manifests store pose deltas rather than one
+                # immutable USD per seed.
+                apply_seed_result(self._backend.env, result, env_id=0)
+                obs = self._backend.get_observation()
             info = dict(info)
-            info.update({"benchmark_seed_id": self._config.seed_id, "benchmark_seed_file": self._config.seed_file})
+            info.update({
+                "benchmark_seed_id": self._config.seed_id,
+                "benchmark_seed_file": self._config.seed_file,
+                "benchmark_seed_scene": None if seed_scene is None else str(seed_scene),
+            })
         self._tool_session.begin_episode()
         mapped_trial = int(seed if trial is None else trial)
         self._write_instance_map(mapped_trial, instance_id)

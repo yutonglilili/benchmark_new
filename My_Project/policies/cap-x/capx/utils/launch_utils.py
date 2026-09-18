@@ -64,6 +64,7 @@ class TrialSummary:
     num_regenerations: int = 0
     num_finishes: int = 0
     num_code_blocks: int = 0
+    attempts: int = 1
 
 
 def run_server_proc(api_cfg) -> multiprocessing.Process:
@@ -158,6 +159,21 @@ def _load_config(args: LaunchArgs) -> tuple[Any, dict[str, Any], list]:
         else configs_dict.get("web_ui_port", 8200),
         "save_multiturn_prompts": configs_dict.get("save_multiturn_prompts", False),
         "benchmark_task_name": configs_dict.get("benchmark_task_name", "unnamed_task"),
+        "benchmark_seed_file": configs_dict.get("benchmark_seed_file"),
+        "benchmark_seed_id": configs_dict.get("benchmark_seed_id"),
+        "benchmark_seed_scene": configs_dict.get("benchmark_seed_scene"),
+        "model_provider": configs_dict.get("model_provider", "chat_completions"),
+        "model_account_channel": configs_dict.get(
+            "model_account_channel", "unspecified"
+        ),
+        "evolve_skill_library": bool(
+            configs_dict.get("evolve_skill_library", False)
+        ),
+        "skill_library_path": configs_dict.get("skill_library_path"),
+        "reasoning_effort": configs_dict.get(
+            "reasoning_effort", getattr(args, "reasoning_effort", None)
+        ),
+        "max_tokens": configs_dict.get("max_tokens", getattr(args, "max_tokens", None)),
     }
 
     return env_factory, merged_config, api_servers
@@ -597,6 +613,7 @@ def _print_and_save_summary(
                 "num_code_blocks": int(summary.num_code_blocks),
                 "num_regenerations": int(summary.num_regenerations),
                 "num_finishes": int(summary.num_finishes),
+                "attempts": int(summary.attempts),
                 "code_path": summary.code_path,
             }
             for summary in summaries
@@ -632,6 +649,25 @@ def _print_and_save_summary(
         benchmark_result["tasks"][task_name].update(
             execution_success_count=success_count,
             execution_success_rate=success_rate,
+        )
+        benchmark_result.update(
+            model_provider=config.get("model_provider"),
+            model_account_channel=config.get("model_account_channel"),
+            reasoning_effort=config.get("reasoning_effort"),
+            max_tokens=config.get("max_tokens"),
+            ensemble_mode=(
+                "multi_model_3x3"
+                if config.get("use_multimodel")
+                else "single_model_9_sample"
+                if config.get("use_parallel_ensemble")
+                else "single_sample"
+            ),
+            skill_evolution=False,
+            benchmark_seed={
+                "seed_file": config.get("benchmark_seed_file"),
+                "seed_id": config.get("benchmark_seed_id"),
+                "seed_scene": config.get("benchmark_seed_scene"),
+            },
         )
         manifest_path = artifact_candidates["agent_tool_manifest"]
         if manifest_path.is_file():

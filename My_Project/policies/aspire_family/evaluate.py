@@ -539,6 +539,8 @@ def main(argv: list[str] | None = None) -> None:
     profile = {
         "evaluation_mode": args.evaluation_mode,
         "record_video": bool(getattr(args, "record_video", False)),
+        "agent_evidence_schema_version": 1,
+        "agent_evidence_mode_invariant": True,
         "agent_observation_cameras": ["head_camera", "left_wrist_camera", "right_wrist_camera"],
         "recorded_video_cameras": [
             "head_camera",

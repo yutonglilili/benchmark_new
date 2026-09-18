@@ -2,7 +2,7 @@
 """Prepare a fresh ASPIRE campaign tree; never starts a trial or service."""
 from __future__ import annotations
 
-import argparse, hashlib, json, shutil, sys
+import argparse, hashlib, json, shutil, sys, tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -55,11 +55,18 @@ def main() -> int:
     if root.exists() and any(root.iterdir()) and not args.resume:
         raise SystemExit(f"campaign root is non-empty; pass --resume explicitly: {root}")
     root.mkdir(parents=True, exist_ok=True)
+    protocol_path = root / "protocol-manifest.json"
     prior_entries = [
         path for path in root.iterdir()
         if path.name not in {"controller.lock", "preflight-report.json"}
     ]
-    if args.resume and prior_entries and not (root / "protocol-manifest.json").is_file():
+    partial_skill_prepare = (
+        args.resume
+        and not protocol_path.is_file()
+        and bool(prior_entries)
+        and {path.name for path in prior_entries} <= {"skill-library"}
+    )
+    if args.resume and prior_entries and not protocol_path.is_file() and not partial_skill_prepare:
         raise SystemExit("cannot resume campaign without protocol-manifest.json")
     project = PROJECT_ROOT
     # Copy inputs once. Resume must prove the immutable campaign contract is
@@ -73,17 +80,37 @@ def main() -> int:
     skill_dst = root / "skill-library" / "working"
     if not skill_dst.exists():
         skill_dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(skill_src, skill_dst)
-        # A snapshot manifest describes the immutable source directory.  It is
-        # provenance, not mutable skill content for the next campaign.
-        (skill_dst / "snapshot-manifest.json").unlink(missing_ok=True)
+        # Frozen snapshots intentionally have read-only files *and directories*.
+        # Build a writable copy in a sibling staging directory, remove the
+        # source-only manifest there, validate it, and publish atomically.
+        with tempfile.TemporaryDirectory(
+            prefix=".working-prepare-", dir=skill_dst.parent
+        ) as temporary:
+            staged = Path(temporary) / "working"
+            shutil.copytree(skill_src, staged)
+            make_tree_writable(staged)
+            # A snapshot manifest describes the immutable source directory. It
+            # is provenance, not mutable skill content for the next campaign.
+            (staged / "snapshot-manifest.json").unlink(missing_ok=True)
+            if (
+                manifest.initial_skill_snapshot is not None
+                and snapshot_content_sha256(staged)
+                != manifest.initial_skill_snapshot.content_tree_sha256
+            ):
+                raise RuntimeError("copied initial skill snapshot content hash mismatch")
+            staged.replace(skill_dst)
+    elif partial_skill_prepare:
+        # Recover roots produced by the old non-atomic implementation, which
+        # could fail after copytree while trying to unlink a manifest inside a
+        # read-only copied directory.
         make_tree_writable(skill_dst)
+        (skill_dst / "snapshot-manifest.json").unlink(missing_ok=True)
         if (
             manifest.initial_skill_snapshot is not None
             and snapshot_content_sha256(skill_dst)
             != manifest.initial_skill_snapshot.content_tree_sha256
         ):
-            raise RuntimeError("copied initial skill snapshot content hash mismatch")
+            raise RuntimeError("partially copied initial skill snapshot content hash mismatch")
     source_record = (
         {
             "kind": "campaign_snapshot",
@@ -132,7 +159,6 @@ def main() -> int:
         "experiment": manifest.experiment,
         "initial_skill_snapshot": source_record,
     }
-    protocol_path = root / "protocol-manifest.json"
     campaign_manifest_path = root / "manifest.yaml"
     if protocol_path.exists() or campaign_manifest_path.exists():
         if not args.resume or not protocol_path.is_file() or not campaign_manifest_path.is_file():

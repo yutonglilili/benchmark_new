@@ -104,6 +104,20 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
         raise ValueError("Lift2 wave execution requires envs_per_process: 1")
     _positive_int(execution, "retries", minimum=0)
 
+    evolution = _mapping(payload, "evolution")
+    if evolution.get("fix_loop") is not True:
+        raise ValueError("ASPIRE wave evaluation requires fix_loop: true")
+    if evolution.get("fix_mode") != "failed_seed_repair":
+        raise ValueError("ASPIRE wave evaluation requires fix_mode: failed_seed_repair")
+    if evolution.get("evolutionary_search") is not True:
+        raise ValueError("ASPIRE wave evaluation requires evolutionary_search: true")
+    if evolution.get("run_exact_iterations") is not True:
+        raise ValueError("ASPIRE wave evaluation requires run_exact_iterations: true")
+    if _positive_int(evolution, "candidates") != 8:
+        raise ValueError("ASPIRE EvoSearch requires exactly 8 candidates")
+    _positive_int(evolution, "fix_attempts_per_seed")
+    _positive_int(evolution, "max_iterations")
+
     selected = _mapping(_mapping(payload, "seed_protocol"), "selected_instances")
     if set(selected) != set(PARTITIONS):
         raise ValueError("seed_protocol.selected_instances must define all three partitions")
@@ -122,7 +136,7 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
         raise ValueError("waves must be a non-empty list")
     waves: list[AspireWave] = []
     task_ids: list[str] = []
-    expected_input = "empty"
+    expected_input = "repository_seed"
     for index, raw_wave in enumerate(raw_waves, start=1):
         if not isinstance(raw_wave, dict):
             raise TypeError(f"wave {index} must be a mapping")
@@ -188,10 +202,10 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
     skill_library = _mapping(payload, "skill_library")
     expected_library = {
         "mode": "cumulative_between_waves",
-        "initial_snapshot": "empty",
+        "initial_snapshot": "repository_seed",
         "wave_barrier": "strict",
         "within_wave_visibility": "prior_wave_snapshot_only",
-        "merge_after_wave": "verified_promotions_in_manifest_order",
+        "merge_after_wave": "campaign_long_skill_curator",
         "conflict_policy": "promotion_review_required",
         "snapshot_after_each_wave": True,
         "final_snapshot_frozen": True,

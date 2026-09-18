@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import hashlib
 import atexit
+import fcntl
 import os
 import select
 import shutil
@@ -42,6 +43,43 @@ _CODEX_OAUTH_ENV = {
     "CODEX_OAUTH_LAST_REFRESH",
 }
 _CODEX_RUNTIME_ROOT = Path(tempfile.gettempdir()) / "aspire-codex-runtime"
+
+
+def _acquire_provider_slot(configured: Mapping[str, str]):
+    """Queue cross-process Agent turns behind provider-scoped flock slots."""
+    raw_limit = str(configured.get("ASPIRE_AGENT_MAX_CONCURRENCY") or "").strip()
+    if not raw_limit:
+        return None
+    try:
+        limit = max(1, int(raw_limit))
+    except ValueError as exc:
+        raise ValueError("ASPIRE_AGENT_MAX_CONCURRENCY must be an integer") from exc
+    base_url = str(
+        configured.get("ASPIRE_OPENAI_BASE_URL")
+        or configured.get("OPENAI_BASE_URL")
+        or "default-provider"
+    )
+    provider_id = hashlib.sha256(base_url.encode("utf-8")).hexdigest()[:16]
+    lock_root = _CODEX_RUNTIME_ROOT / "provider-slots" / provider_id
+    lock_root.mkdir(parents=True, exist_ok=True)
+    while True:
+        for slot in range(limit):
+            handle = (lock_root / f"slot-{slot:02d}.lock").open("a+")
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return handle
+            except BlockingIOError:
+                handle.close()
+        time.sleep(0.25)
+
+
+def _release_provider_slot(handle: Any) -> None:
+    if handle is None:
+        return
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
 
 
 def _oauth_environment_payload(configured: Mapping[str, str]) -> dict[str, Any] | None:
@@ -487,6 +525,7 @@ class _CodexAppServerSession:
         thread_id: str | None = None,
         dynamic_tools: list[dict[str, Any]] | None = None,
         tool_handler: Callable[[str, str], str | list[dict[str, str]]] | None = None,
+        disable_builtin_tools: bool = False,
     ) -> None:
         self.workspace = workspace
         self.private_home = private_home
@@ -502,6 +541,7 @@ class _CodexAppServerSession:
         self.thread_id: str | None = thread_id
         self.dynamic_tools = list(dynamic_tools or [])
         self.tool_handler = tool_handler
+        self.disable_builtin_tools = bool(disable_builtin_tools)
         command = [
             executable,
             "app-server",
@@ -530,7 +570,7 @@ class _CodexAppServerSession:
             "--config",
             "include_environment_context=false",
         ]
-        if self.dynamic_tools:
+        if self.dynamic_tools or self.disable_builtin_tools:
             # Every ASPIRE role uses only Controller-provided dynamic tools.
             # Codex's built-in shell consults user-home helper paths and would
             # conflict with the benchmark's Landlock workspace boundary.
@@ -753,14 +793,23 @@ class _CodexAppServerSession:
             }
         )
 
-    def turn(self, prompt: str, *, timeout: float) -> dict[str, Any]:
+    def turn(
+        self,
+        prompt: str,
+        *,
+        timeout: float,
+        input_items: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         if not self.thread_id:
             raise RuntimeError("Codex app-server thread has not been initialized")
+        turn_input = input_items or [{"type": "text", "text": prompt}]
+        if not turn_input or any(not isinstance(item, dict) for item in turn_input):
+            raise ValueError("Codex turn input must be a non-empty list of objects")
         result = self._request(
             "turn/start",
             {
                 "threadId": self.thread_id,
-                "input": [{"type": "text", "text": prompt}],
+                "input": turn_input,
                 "model": self.model,
                 "effort": self.reasoning_effort,
                 "approvalPolicy": "never",
@@ -904,6 +953,17 @@ def close_codex_cli_sessions() -> None:
         _cleanup_private_codex_home(session.private_home)
 
 
+def close_codex_cli_session(workspace: Path) -> None:
+    """Close one workspace-scoped app-server session and its private auth copy."""
+
+    resolved = workspace.expanduser().resolve()
+    session = _SESSION_REGISTRY.pop(resolved, None)
+    if session is None:
+        return
+    session.close()
+    _cleanup_private_codex_home(session.private_home)
+
+
 atexit.register(close_codex_cli_sessions)
 
 
@@ -996,10 +1056,15 @@ def run_codex_cli_agent(
     executable: str = "codex",
     dynamic_tools: list[dict[str, Any]] | None = None,
     tool_handler: Callable[[str, str], str | list[dict[str, str]]] | None = None,
+    input_items: list[dict[str, Any]] | None = None,
+    disable_builtin_tools: bool = False,
+    max_transient_attempts: int = 3,
 ) -> tuple[int, dict[str, Any]]:
     """Run one Controller-triggered turn on a persistent isolated CLI session."""
 
     started = time.monotonic()
+    if max_transient_attempts < 1:
+        raise ValueError("max_transient_attempts must be positive")
     workspace = workspace.expanduser().resolve()
     if not workspace.is_dir():
         raise FileNotFoundError(workspace)
@@ -1052,6 +1117,7 @@ def run_codex_cli_agent(
     stderr = ""
     session_recovery_note = ""
     returned_session_id = session_id
+    provider_slot = _acquire_provider_slot(configured)
     try:
         current = _SESSION_REGISTRY.get(workspace)
         if current is None or current.process.poll() is not None or (
@@ -1076,6 +1142,7 @@ def run_codex_cli_agent(
                 "environment": configured,
                 "dynamic_tools": dynamic_tools,
                 "tool_handler": tool_handler,
+                "disable_builtin_tools": disable_builtin_tools,
             }
             try:
                 current = _CodexAppServerSession(
@@ -1106,18 +1173,91 @@ def run_codex_cli_agent(
                     thread_id=None,
                 )
             _SESSION_REGISTRY[workspace] = current
-        result = current.turn(
+        turn_prompt = (
             prompt.rstrip()
             + f"\n\nController constraint: keep the final response and reasoning within "
-            f"{int(max_output_tokens)} output tokens.\n",
-            timeout=max(1, int(timeout_seconds)),
+            f"{int(max_output_tokens)} output tokens.\n"
         )
-        returned_session_id = current.thread_id
-        result_text = str(result.get("text") or "")
-        usage.update(result.get("usage") or {})
-        response_ids = [str(value) for value in result.get("response_ids", [])]
-        terminal_status = str(result.get("terminal_status") or "completed")
-        stderr = session_recovery_note + str(result.get("stderr") or "")
+        # OpenAI-compatible relays can occasionally close a Responses stream
+        # before response.completed even though the app-server and thread are
+        # still healthy. Retrying that transport failure on the same thread is
+        # safe: the failed turn is terminal and produced no atomic response.
+        # Keep one wall-clock deadline and preserve usage/response IDs from
+        # every transport attempt so accounting remains conservative.
+        turn_deadline = time.monotonic() + max(1, int(timeout_seconds))
+        retry_notes: list[str] = []
+        for turn_attempt in range(1, max_transient_attempts + 1):
+            remaining = (
+                max(1, int(timeout_seconds))
+                if turn_attempt == 1
+                else max(1, int(turn_deadline - time.monotonic()))
+            )
+            effective_input = input_items
+            if effective_input is not None:
+                effective_input = [dict(item) for item in effective_input]
+                effective_input.append({
+                    "type": "text",
+                    "text": (
+                        "Controller constraint: keep the final response and reasoning "
+                        f"within {int(max_output_tokens)} output tokens."
+                    ),
+                })
+            if effective_input is None:
+                result = current.turn(turn_prompt, timeout=remaining)
+            else:
+                result = current.turn(
+                    turn_prompt,
+                    timeout=remaining,
+                    input_items=effective_input,
+                )
+            returned_session_id = current.thread_id
+            result_text = str(result.get("text") or "")
+            attempt_usage = result.get("usage") or {}
+            for key in usage:
+                usage[key] += int(attempt_usage.get(key) or 0)
+            response_ids.extend(
+                str(value) for value in result.get("response_ids", [])
+            )
+            terminal_status = str(result.get("terminal_status") or "completed")
+            attempt_stderr = str(result.get("stderr") or "")
+            transient_detail = f"{terminal_status}\n{attempt_stderr}".lower()
+            transient = terminal_status == "failed" and any(
+                marker in transient_detail
+                for marker in (
+                    "stream disconnected before completion",
+                    "stream closed before response.completed",
+                    "connection reset",
+                    "connection refused",
+                    "connection closed",
+                    "bad gateway",
+                    "gateway timeout",
+                    "service unavailable",
+                    "status 502 bad gateway",
+                    "status 503 service unavailable",
+                    "status 504 gateway timeout",
+                    "429 too many requests",
+                    "http 429",
+                    "http 502",
+                    "http 503",
+                    "http 504",
+                )
+            )
+            if not transient or turn_attempt == max_transient_attempts:
+                stderr = (
+                    session_recovery_note
+                    + "".join(retry_notes)
+                    + attempt_stderr
+                )
+                break
+            retry_notes.append(
+                f"transient provider stream failure on turn attempt "
+                f"{turn_attempt}/{max_transient_attempts}; retrying the same thread\n"
+            )
+            if time.monotonic() >= turn_deadline:
+                terminal_status = "timeout"
+                stderr = session_recovery_note + "".join(retry_notes)
+                break
+            time.sleep(min(2 ** (turn_attempt - 1), 4))
     except TimeoutError:
         terminal_status = "timeout"
         current = _SESSION_REGISTRY.pop(workspace, None)
@@ -1131,6 +1271,8 @@ def run_codex_cli_agent(
         if current is not None:
             current.close()
             _cleanup_private_codex_home(current.private_home)
+    finally:
+        _release_provider_slot(provider_slot)
     return _make_payload(
         model=model,
         started=started,
@@ -1148,6 +1290,7 @@ def run_codex_cli_agent(
 
 
 __all__ = [
+    "close_codex_cli_session",
     "close_codex_cli_sessions",
     "inspect_codex_configuration",
     "probe_codex_authentication",

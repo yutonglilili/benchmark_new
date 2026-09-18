@@ -55,7 +55,7 @@ def test_trace_logger_saves_terminal_frame_without_video(tmp_path, monkeypatch):
     assert (tmp_path / "keyframes/final_obs_agentview.jpg").is_file()
 
 
-def test_evosearch_publishes_only_requested_replay_images(tmp_path):
+def test_evosearch_never_publishes_mode_dependent_replay_images(tmp_path):
     task_dir = tmp_path / "task"
     development = task_dir / "development"
     workspace = task_dir / "reasoning" / "evosearch"
@@ -80,12 +80,12 @@ def test_evosearch_publishes_only_requested_replay_images(tmp_path):
     )
 
     evidence_files = [path for path in (workspace / "evidence").rglob("*") if path.is_file()]
-    assert any(path.name == "selected.jpg" for path in evidence_files)
+    assert not any(path.name == "selected.jpg" for path in evidence_files)
     assert not any(path.name == "bulk.jpg" for path in evidence_files)
     assert not any(path.suffix == ".mp4" for path in evidence_files)
 
 
-def test_fix_evidence_publishes_keyframes_but_not_video(tmp_path):
+def test_fix_evidence_excludes_legacy_mode_dependent_media_and_trace(tmp_path):
     task_dir = tmp_path / "task"
     development = task_dir / "development"
     workspace = task_dir / "reasoning" / "development"
@@ -101,8 +101,8 @@ def test_fix_evidence_publishes_keyframes_but_not_video(tmp_path):
     )
 
     evidence_files = [path for path in (workspace / "evidence").rglob("*") if path.is_file()]
-    assert any(path.name == "observation.jpg" for path in evidence_files)
-    assert any(path.name == "trace.json" for path in evidence_files)
+    assert not any(path.name == "observation.jpg" for path in evidence_files)
+    assert not any(path.name == "trace.json" for path in evidence_files)
     assert not any(path.suffix == ".mp4" for path in evidence_files)
 
 

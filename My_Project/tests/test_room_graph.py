@@ -31,6 +31,14 @@ def test_room_config_contains_only_benchmark_rooms_and_valid_points():
     assert np.allclose(living_transfer[:2], dining_transfer[:2])
     assert np.isclose(living_transfer[2], np.pi / 2)
     assert np.isclose(dining_transfer[2], 0.0)
+    assert np.allclose(
+        config["rooms"]["living_room"]["points"]["observation_1"],
+        [1.5, 1.5, np.pi],
+    )
+    assert np.allclose(
+        config["rooms"]["living_room"]["points"]["observation_2"],
+        [-1.2, 1.9, -np.pi / 2],
+    )
 
 
 def test_room_aliases_and_world_origin_translation():

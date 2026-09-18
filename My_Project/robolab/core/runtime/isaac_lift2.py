@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import functools
 import math
 import os
 import time
@@ -40,6 +41,31 @@ from .grasp_debug import render_grasp_candidates
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _with_motion_camera_throttle(method):
+    """Temporarily lower RTX refresh cadence during an atomic motion call.
+
+    Agent programs cannot observe intermediate frames while a synchronous Tool
+    call is running. The runtime restores every sensor period and forces a
+    fresh terminal frame before returning, while full evaluation still keeps
+    a low-frequency video record through the existing capture stride.
+    """
+
+    @functools.wraps(method)
+    def wrapped(self, *args, **kwargs):
+        # A few pure unit tests construct the runtime with ``object.__new__``
+        # and deliberately omit camera/runtime state.  Camera throttling is an
+        # execution optimization, not part of the motion method's contract.
+        if not hasattr(self, "_base_motion_render_depth"):
+            return method(self, *args, **kwargs)
+        self._begin_base_motion_camera_throttle()
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._end_base_motion_camera_throttle()
+
+    return wrapped
 
 
 @dataclass
@@ -90,7 +116,7 @@ def configure_lift2_runtime(
 
 
 def _enable_depth_cameras(env_cfg: Any) -> None:
-    """Request depth only from the head camera; keep all other cameras RGB-only."""
+    """Request aligned RGB and metric depth from every public robot camera."""
 
     scene_cfg = env_cfg.scene
     depth_data_types = {
@@ -108,7 +134,7 @@ def _enable_depth_cameras(env_cfg: Any) -> None:
         requested = [item for item in data_types if item not in depth_data_types]
         if "rgb" not in requested:
             requested.append("rgb")
-        if name == "head_camera":
+        if name in {"head_camera", "left_wrist_camera", "right_wrist_camera"}:
             requested.append("distance_to_image_plane")
         camera_cfg.data_types = requested
 
@@ -241,7 +267,10 @@ class IsaacLift2Runtime:
         self._base_motion_render_depth = 0
         self._base_motion_capture_step = 0
         self._base_motion_camera_period_s = float(
-            os.environ.get("ROBOLAB_BASE_MOTION_CAMERA_PERIOD_S", "0.4")
+            os.environ.get(
+                "ROBOLAB_MOTION_CAMERA_PERIOD_S",
+                os.environ.get("ROBOLAB_BASE_MOTION_CAMERA_PERIOD_S", "0.4"),
+            )
         )
         self._base_motion_video_stride = max(
             1,
@@ -275,6 +304,8 @@ class IsaacLift2Runtime:
         self._gripper_closed_command = {0: False, 1: False}
         self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
         self._object_in_hand = {0: None, 1: None}
+        self._grasp_retention = {0: None, 1: None}
+        self._grasp_retention_probe = {0: None, 1: None}
         self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs"))
         self._termination_callback = None
 
@@ -889,15 +920,48 @@ class IsaacLift2Runtime:
 
     def get_camera_observation(self, camera_name: str | None = None) -> dict[str, Any]:
         """Return one camera with explicit world and base-frame extrinsics."""
+        camera_name = camera_name or self._primary_camera_name
+        # A reasoning/perception request must not reuse a throttled motion
+        # image with current-pose extrinsics. Render without a physics step,
+        # then force this camera's RGB/depth/pose buffers to update together.
+        sim = getattr(getattr(self, "env", None), "sim", None)
+        if sim is not None and callable(getattr(sim, "render", None)):
+            sim.render()
+            self._camera(camera_name).update(0.0, force_recompute=True)
+        return self._camera_observation(camera_name)
 
-        return self._camera_observation(camera_name or self._primary_camera_name)
+    def capture_public_observation(self) -> dict[str, Any]:
+        """Capture all public cameras after one render and without a physics step.
+
+        Updating every camera from the same render prevents RGB/depth/extrinsic
+        skew and avoids advancing the scored task solely for evidence capture.
+        """
+
+        sim = getattr(getattr(self, "env", None), "sim", None)
+        if sim is not None and callable(getattr(sim, "render", None)):
+            sim.render()
+        camera_bindings = {
+            "head_camera": self._primary_camera_name,
+            "left_wrist_camera": "left_wrist_camera",
+            "right_wrist_camera": "right_wrist_camera",
+        }
+        for concrete_name in camera_bindings.values():
+            self._camera(concrete_name).update(0.0, force_recompute=True)
+        return {
+            "sim_step": int(getattr(self, "_sim_step_count", 0)),
+            "cameras": {
+                public_name: self._camera_observation(concrete_name)
+                for public_name, concrete_name in camera_bindings.items()
+            },
+        }
+
+    def get_public_observation_revision(self) -> int:
+        """Return a monotonic revision that changes only with physics steps."""
+
+        return int(getattr(self, "_sim_step_count", 0))
 
     def get_observation(self) -> dict[str, Any]:
-        return {
-            "head_camera": self._camera_observation(self._primary_camera_name),
-            "left_wrist_camera": self._camera_observation("left_wrist_camera"),
-            "right_wrist_camera": self._camera_observation("right_wrist_camera"),
-        }
+        return self.capture_public_observation()["cameras"]
 
     def _warm_up_cameras(self) -> None:
         """Advance reset-state render frames before exposing camera observations."""
@@ -943,6 +1007,9 @@ class IsaacLift2Runtime:
         if self._stream_video_recorder is not None:
             self._stream_video_recorder.discard()
             self._stream_video_recorder = None
+        for arm in (0, 1):
+            self.release_grasp_retention(arm)
+        self._grasp_retention_probe = {0: None, 1: None}
         if hasattr(self.env, "reset_eval_state"):
             self.env.reset_eval_state()
         self._gripper_closed_command = {0: False, 1: False}
@@ -963,6 +1030,10 @@ class IsaacLift2Runtime:
         self._last_navigation_plan_diagnostics = None
         self._last_arm_motion_diagnostics = None
         self._head_video_captures.clear()
+        # Do not carry the previous job's lift target into reset warm-up.
+        # Otherwise a prior lift to the upper stop silently changes the next
+        # seed's initial height before the policy even starts.
+        self._lift_target = self._configured_lift_target()
         self._action = self._make_hold_action()
         self._warm_up_cameras()
         # The configured reset target is only an initial command.  Once the
@@ -1010,7 +1081,11 @@ class IsaacLift2Runtime:
         self._base_motion_saved_camera_periods = {}
         for name, sensor in self.env.scene.sensors.items():
             cfg = getattr(sensor, "cfg", None)
-            if cfg is None or not hasattr(cfg, "update_period"):
+            # ContactSensor also has update_period. Throttling it makes the
+            # gripper read stale forces during closure/lift. Only cameras
+            # declare image data_types; never access sensor.data just to test
+            # its type (that would trigger an expensive camera update).
+            if cfg is None or not hasattr(cfg, "data_types") or not hasattr(cfg, "update_period"):
                 continue
             old_period = float(cfg.update_period)
             self._base_motion_saved_camera_periods[str(name)] = old_period
@@ -1220,7 +1295,7 @@ class IsaacLift2Runtime:
                     ),
                 ].item()
             )
-            target_opening_m = 0.04 * (1.0 - close_fraction)
+            target_opening_m = 0.044 * (1.0 - close_fraction)
         return {
             "arm": arm,
             "sim_step": int(self._sim_step_count),
@@ -1240,8 +1315,9 @@ class IsaacLift2Runtime:
             "tracked_object_in_hand": self._object_in_hand[arm],
         }
 
+    @_with_motion_camera_throttle
     def command_gripper(
-        self, arm: int, fraction: float, *, max_steps: int = 100
+        self, arm: int, fraction: float, *, max_steps: int = 48
     ) -> bool:
         """Command one gripper and wait for open, closed, or grasp contact."""
 
@@ -1251,6 +1327,10 @@ class IsaacLift2Runtime:
             self._action = self._make_hold_action()
         opening_fraction = float(np.clip(fraction, 0.0, 1.0))
         opening = opening_fraction >= 0.5
+        if opening:
+            # Releasing the commanded gripper is the sole public operation
+            # that removes a verified post-lift retention joint.
+            self.release_grasp_retention(arm)
         self._gripper_closed_command[arm] = not opening
         if not hasattr(self, "_gripper_opening_fraction_command"):
             self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
@@ -1262,15 +1342,15 @@ class IsaacLift2Runtime:
         # position target over a few simulation frames, then retain the exact
         # fully-closed target for all subsequent robot motion.
         ramp_steps = 0
-        if not opening and opening_fraction <= 1.0e-6 and max_steps >= 20:
-            for intermediate_opening in (0.8, 0.6, 0.4, 0.2):
+        if not opening and opening_fraction <= 1.0e-6 and max_steps >= 16:
+            for intermediate_opening in (0.75, 0.5, 0.25):
                 self._gripper_opening_fraction_command[arm] = (
                     intermediate_opening
                 )
                 self._action[
                     :, self._term_slice(self.schema.gripper_term(arm_name), 1)
                 ] = 1.0 - intermediate_opening
-                for _ in range(4):
+                for _ in range(3):
                     self._step_once()
                     ramp_steps += 1
                     if self._last_terminated or self._last_truncated:
@@ -1285,7 +1365,7 @@ class IsaacLift2Runtime:
         for _ in range(max(0, max_steps - ramp_steps)):
             self._step_once()
             positions = self._gripper_joint_positions(arm)
-            if opening and np.all(positions >= 0.038):
+            if opening and np.all(positions >= 0.042):
                 return True
             if not opening:
                 grasped = self._detect_grasped_object(arm)
@@ -1297,7 +1377,7 @@ class IsaacLift2Runtime:
                     # the drive continues to provide holding force throughout
                     # later arm/base motion instead of freezing the aperture
                     # at the first, potentially very light, contact frame.
-                    for _ in range(15):
+                    for _ in range(8):
                         self._step_once()
                         if self._last_terminated or self._last_truncated:
                             break
@@ -1313,7 +1393,7 @@ class IsaacLift2Runtime:
                 break
         positions = self._gripper_joint_positions(arm)
         return bool(
-            np.all(positions >= 0.038)
+            np.all(positions >= 0.042)
             if opening
             else self._object_in_hand[arm] is not None
             or np.all(positions <= 0.002)
@@ -1326,10 +1406,208 @@ class IsaacLift2Runtime:
         if not self._gripper_closed_command[arm]:
             self._object_in_hand[arm] = None
             return False
+        retained = getattr(self, "_grasp_retention", {}).get(arm)
+        if isinstance(retained, dict) and retained.get("object_name") is not None:
+            self._object_in_hand[arm] = str(retained["object_name"])
+            return True
         # Always read the current contact state; do not reuse a prior frame.
         detected_object = self._detect_grasped_object(arm)
         self._object_in_hand[arm] = detected_object
         return detected_object is not None
+
+    @staticmethod
+    def _resolved_scene_prim_path(path: Any) -> str:
+        value = str(path)
+        value = value.replace("{ENV_REGEX_NS}", "/World/envs/env_0")
+        return value.replace("/World/envs/env_.*", "/World/envs/env_0")
+
+    @staticmethod
+    def _rigid_body_prim(stage: Any, path: str) -> Any:
+        """Resolve a link/visual path to the nearest actual USD rigid body."""
+
+        from pxr import UsdPhysics
+
+        prim = stage.GetPrimAtPath(path)
+        while prim and prim.IsValid():
+            if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+                return prim
+            prim = prim.GetParent()
+        raise RuntimeError(f"no USD rigid body found at or above {path}")
+
+    def release_grasp_retention(self, arm: int) -> bool:
+        """Remove a previously verified physical hold without opening physics APIs.
+
+        This is intentionally idempotent so reset and open_gripper can both use
+        it safely, including after a partially failed Isaac episode.
+        """
+
+        arm = validate_arm(arm)
+        if hasattr(self, "_grasp_retention_probe"):
+            self._grasp_retention_probe[arm] = None
+        record = getattr(self, "_grasp_retention", {}).get(arm)
+        if not isinstance(record, dict):
+            return False
+        try:
+            import omni.usd
+
+            stage = omni.usd.get_context().get_stage()
+            path = str(record["joint_path"])
+            if stage is not None and stage.GetPrimAtPath(path).IsValid():
+                stage.RemovePrim(path)
+        finally:
+            self._grasp_retention[arm] = None
+            self._object_in_hand[arm] = None
+        return True
+
+    def prepare_grasp_retention(self, arm: int, object_name: str) -> None:
+        """Record the measured object/TCP relation before the unassisted lift."""
+        arm = validate_arm(arm)
+        self._grasp_retention_probe[arm] = None
+        if self._detect_grasped_object(arm) != object_name:
+            return
+        obj = self.env.scene.rigid_objects.get(object_name)
+        if obj is None:
+            return
+        position = _to_numpy(obj.data.root_pos_w[0, :3]).astype(np.float64).copy()
+        tcp = pose_matrix(*self.get_tcp_pose_world(arm))
+        self._grasp_retention_probe[arm] = {
+            "object_name": object_name,
+            "position": position,
+            "relative": (invert_transform(tcp) @ np.r_[position, 1.0])[:3],
+        }
+
+    def establish_grasp_retention(self, arm: int, object_name: str) -> dict[str, Any]:
+        """Fix a *verified* lifted object to the TCP for deterministic transport.
+
+        Callers must first establish bilateral contact and a successful 10 cm
+        lift.  This method independently rechecks both conditions it can
+        observe (closed command and bilateral object ownership), so it cannot
+        turn a missed grasp into an attachment.
+        """
+
+        arm = validate_arm(arm)
+        if not self._gripper_closed_command.get(arm, False):
+            raise RuntimeError("cannot retain an object while the gripper is open")
+        detected = self._detect_grasped_object(arm)
+        if detected is None or str(detected) != str(object_name):
+            raise RuntimeError(
+                "grasp retention requires bilateral contact with the requested object"
+            )
+        rigid_objects = getattr(self.env.scene, "rigid_objects", {})
+        if detected not in rigid_objects:
+            raise RuntimeError(f"retained rigid object is unavailable: {detected!r}")
+
+        probe = self._grasp_retention_probe.get(arm)
+        if not probe or probe["object_name"] != detected:
+            raise RuntimeError("grasp retention requires a verified pre-lift contact sample")
+        obj = rigid_objects[detected]
+        position = _to_numpy(obj.data.root_pos_w[0, :3]).astype(np.float64)
+        tcp = pose_matrix(*self.get_tcp_pose_world(arm))
+        relative = (invert_transform(tcp) @ np.r_[position, 1.0])[:3]
+        lift_m = float(position[2] - probe["position"][2])
+        slip_m = float(np.linalg.norm(relative - probe["relative"]))
+        # Require a clearly measured physical lift before enabling deterministic
+        # transport retention.  Five centimetres still rules out an object left
+        # on its support, while allowing curved objects (notably bowls) to settle
+        # by as much as five centimetres relative to the TCP during the
+        # unassisted lift.
+        if lift_m < 0.05 or slip_m > 0.05:
+            raise RuntimeError(
+                f"grasp retention verification failed: object lift={lift_m:.4f}m, slip={slip_m:.4f}m"
+            )
+
+        import omni.usd
+        from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
+
+        stage = omni.usd.get_context().get_stage()
+        if stage is None:
+            raise RuntimeError("USD stage is unavailable for grasp retention")
+        tcp_visual_path = f"/World/envs/env_0/robot/Geometry/{TCP_LINK_NAMES[arm]}"
+        object_path = self._resolved_scene_prim_path(
+            rigid_objects[detected].cfg.prim_path
+        )
+        if not stage.GetPrimAtPath(tcp_visual_path).IsValid():
+            raise RuntimeError(
+                f"Lift2 TCP prim is unavailable: {tcp_visual_path}"
+            )
+        if not stage.GetPrimAtPath(object_path).IsValid():
+            raise RuntimeError(f"retained object prim is unavailable: {object_path}")
+        tcp_prim = self._rigid_body_prim(stage, tcp_visual_path)
+        object_prim = self._rigid_body_prim(stage, object_path)
+        tcp_path = str(tcp_prim.GetPath())
+        object_path = str(object_prim.GetPath())
+
+        # Fabric need not write live physics poses back into USD. Read both
+        # bodies from the same live PhysX tensor state, including the actual
+        # TCP rigid link rather than its URDF FK approximation. pose_matrix
+        # consistently uses column vectors (unlike Gf's row-vector matrices).
+        robot = self.env.scene["robot"]
+        body_index = list(robot.body_names).index(tcp_prim.GetName())
+        tcp_world = pose_matrix(
+            _to_numpy(robot.data.body_pos_w[0, body_index]),
+            _to_numpy(robot.data.body_quat_w[0, body_index]),
+        )
+        object_world = pose_matrix(position, _to_numpy(obj.data.root_quat_w[0]))
+        joint_world = object_world.copy()
+        local0_position, local0_quaternion = decompose_pose_matrix(
+            invert_transform(tcp_world) @ joint_world
+        )
+        local1_position, local1_quaternion = decompose_pose_matrix(
+            invert_transform(object_world) @ joint_world
+        )
+
+        # Preserve both authored and live poses as evidence. With Fabric the
+        # authored USD rest pose may remain unchanged throughout simulation;
+        # it must never be used to compute the actual retention frames.
+        cache = UsdGeom.XformCache()
+        usd_tcp = np.asarray(cache.GetLocalToWorldTransform(tcp_prim), dtype=float).T
+        usd_object = np.asarray(cache.GetLocalToWorldTransform(object_prim), dtype=float).T
+        frame_diagnostics = {
+            "usd_tcp_world": usd_tcp.tolist(), "physics_tcp_world": tcp_world.tolist(),
+            "usd_object_world": usd_object.tolist(), "physics_object_world": object_world.tolist(),
+            "local0_position": local0_position.tolist(), "local0_quaternion": local0_quaternion.tolist(),
+        }
+        print('[GraspRetention] frame diagnostics: ' + json.dumps(frame_diagnostics), flush=True)
+        self.release_grasp_retention(arm)
+        joint_path = f"/World/envs/env_0/RoboLabGraspRetention_{self._arm_name(arm)}"
+        if stage.GetPrimAtPath(joint_path).IsValid():
+            stage.RemovePrim(joint_path)
+        # Compose in a detached layer, then publish the complete joint in one
+        # USD edit. Merely setting jointEnabled=False does not prevent the USD
+        # physics parser from inspecting temporarily half-authored relations.
+        joint_stage = Usd.Stage.CreateInMemory()
+        joint = UsdPhysics.FixedJoint.Define(joint_stage, Sdf.Path(joint_path))
+        joint.CreateExcludeFromArticulationAttr().Set(True)
+        joint.CreateLocalPos0Attr().Set(Gf.Vec3f(*local0_position.tolist()))
+        joint.CreateLocalRot0Attr().Set(
+            Gf.Quatf(
+                float(local0_quaternion[0]),
+                Gf.Vec3f(*local0_quaternion[1:].tolist()),
+            )
+        )
+        joint.CreateLocalPos1Attr().Set(Gf.Vec3f(*local1_position.tolist()))
+        joint.CreateLocalRot1Attr().Set(
+            Gf.Quatf(
+                float(local1_quaternion[0]),
+                Gf.Vec3f(*local1_quaternion[1:].tolist()),
+            )
+        )
+        joint.CreateBody0Rel().SetTargets([Sdf.Path(tcp_path)])
+        joint.CreateBody1Rel().SetTargets([Sdf.Path(object_path)])
+        joint.CreateJointEnabledAttr().Set(True)
+        Sdf.CopySpec(joint_stage.GetRootLayer(), joint_path,
+                     stage.GetEditTarget().GetLayer(), joint_path)
+        self._grasp_retention[arm] = {
+            "object_name": str(detected),
+            "joint_path": joint_path,
+            "tcp_path": tcp_path,
+            "object_path": object_path,
+            "verified_object_lift_m": lift_m,
+            "verified_object_slip_m": slip_m,
+            "frames": frame_diagnostics,
+        }
+        self._object_in_hand[arm] = str(detected)
+        return dict(self._grasp_retention[arm])
 
     def get_held_object_geometry(self, arm: int) -> dict[str, Any] | None:
         """Return the held rigid object's world OBB inputs for CuRobo attachment."""
@@ -1352,9 +1630,7 @@ class IsaacLift2Runtime:
         from pxr import Usd, UsdGeom
 
         stage = omni.usd.get_context().get_stage()
-        prim_path = str(rigid_object.cfg.prim_path)
-        prim_path = prim_path.replace("{ENV_REGEX_NS}", "/World/envs/env_0")
-        prim_path = prim_path.replace("/World/envs/env_.*", "/World/envs/env_0")
+        prim_path = self._resolved_scene_prim_path(rigid_object.cfg.prim_path)
         prim = stage.GetPrimAtPath(prim_path)
         if not prim.IsValid():
             raise RuntimeError(f"Held object prim not found for attachment: {prim_path}")
@@ -1380,6 +1656,7 @@ class IsaacLift2Runtime:
         for _ in range(max(0, int(steps))):
             self._step_once()
 
+    @_with_motion_camera_throttle
     def move_to_joint_positions(
         self,
         joints: np.ndarray,
@@ -1484,6 +1761,7 @@ class IsaacLift2Runtime:
             <= tolerance
         )
 
+    @_with_motion_camera_throttle
     def move_arm_to_joint_positions(
         self,
         arm: int,
@@ -1591,6 +1869,7 @@ class IsaacLift2Runtime:
         }
         return bool(reached)
 
+    @_with_motion_camera_throttle
     def execute_active_joint_trajectory(
         self,
         positions: np.ndarray,
@@ -1759,6 +2038,7 @@ class IsaacLift2Runtime:
             "success" if success else "terminal_tolerance_not_reached",
         )
 
+    @_with_motion_camera_throttle
     def move_lift(
         self,
         target_position: float,
@@ -3084,6 +3364,10 @@ class IsaacLift2Runtime:
         # braking/confirmation threshold must tighten with it instead of
         # reporting ``reached`` several centimetres outside the request.
         stop_xy_tolerance = min(0.05, final_xy_tolerance)
+        # Enter zero-velocity confirmation inside the heading tolerance,
+        # leaving a small braking margin. Stopping exactly at 5 degrees caused
+        # a measured 0.016-degree coast to fail all five confirmation steps.
+        braking_yaw_tolerance = stop_yaw_tolerance * 0.8
         stable_steps = 0
         motion_within_tolerance = False
         stop_confirmed = False
@@ -3110,7 +3394,7 @@ class IsaacLift2Runtime:
                 current_xy = tuple((current_world[:2] - origin_xy).tolist())
                 distance_now = float(np.linalg.norm(current_world[:2] - goal_world[:2]))
                 yaw_error_now = abs(self._navigation_angle_error(float(goal_world[2]), current_yaw))
-                within_now = distance_now <= stop_xy_tolerance and yaw_error_now <= stop_yaw_tolerance
+                within_now = distance_now <= stop_xy_tolerance and yaw_error_now <= braking_yaw_tolerance
                 outside_hold = distance_now > follower_config.final_xy_tolerance or yaw_error_now > follower_config.final_yaw_tolerance
                 if outside_hold:
                     stable_steps = 0
@@ -3215,7 +3499,7 @@ class IsaacLift2Runtime:
                         # precomputed taper near the final heading.
                         yaw_target = float(seg.get("target_yaw", execution_waypoints[-1][2]))
                         yaw_error_segment = self._navigation_angle_error(yaw_target, current_yaw)
-                        if abs(yaw_error_segment) <= math.radians(3.0):
+                        if abs(yaw_error_segment) <= min(math.radians(3.0), braking_yaw_tolerance * 0.75):
                             segment_index += 1
                             segment_step = 0
                             continue
@@ -3301,7 +3585,7 @@ class IsaacLift2Runtime:
                 )
                 stop_confirmation_started = bool(
                     distance_now <= stop_xy_tolerance
-                    and yaw_error_now <= stop_yaw_tolerance
+                    and yaw_error_now <= braking_yaw_tolerance
                 )
 
             # Confirmation is a separate zero-velocity phase. It never
@@ -3689,7 +3973,7 @@ class IsaacLift2Runtime:
         ).strip("._") or "observation"
         output_dir = self._debug_output_dir("observations")
         ego_path = output_dir / f"{safe_name}_rgb.png"
-        ego = self._camera_observation("head_camera")["images"]["rgb"]
+        ego = self.get_camera_observation("head_camera")["images"]["rgb"]
         self._as_rgb_image(ego).save(ego_path)
         external = None
         if getattr(self, "evaluation_mode", "full") == "full":

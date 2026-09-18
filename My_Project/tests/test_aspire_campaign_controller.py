@@ -351,6 +351,42 @@ def test_native_gate_accepts_missing_tool_trace_for_sandbox_failure(tmp_path):
     assert not any("tool_trace.jsonl" in issue for issue in issues)
 
 
+def test_native_gate_rejects_invalid_declared_agent_evidence(monkeypatch, tmp_path):
+    policy = tmp_path / "policy.py"
+    policy.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    attempt = tmp_path / "attempts" / "attempt_001"
+    run = attempt / "oracle" / "run"
+    _write_native_result(run, policy, 1, "aspire_fix_loop")
+    (run / "evaluation_profile.json").write_text(
+        json.dumps(
+            {
+                "evaluation_mode": "fast",
+                "record_video": False,
+                "debug_artifacts": False,
+                "agent_evidence_schema_version": 1,
+                "agent_evidence_mode_invariant": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        controller,
+        "validate_agent_evidence",
+        lambda _root: ["unindexed operation manifest"],
+    )
+
+    issues, _ = controller._native_run_gate(
+        run,
+        attempt,
+        (1,),
+        "aspire_fix_loop",
+        controller.digest(policy),
+        "marked run",
+    )
+
+    assert any("invalid Agent evidence: unindexed operation" in issue for issue in issues)
+
+
 @pytest.mark.parametrize(
     "source,error",
     [
@@ -589,6 +625,61 @@ def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
     )
     assert first["status"] == "failed"
     assert first["superseded_by"].endswith("turn_002/invocation.json")
+
+
+def test_fix_and_findings_roles_share_one_persistent_actor_session(
+    monkeypatch, tmp_path
+):
+    calls = []
+
+    def fake_run_openai_workspace_agent(
+        *_args, response_path, role_root, session_id, turn, **_kwargs
+    ):
+        calls.append((role_root, session_id, turn))
+        payload = {
+            "type": "result",
+            "is_error": False,
+            "terminal_reason": "completed",
+            "result": "done",
+            "session_id": session_id,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+            "session_history": [],
+        }
+        response_path.parent.mkdir(parents=True, exist_ok=True)
+        response_path.write_text(json.dumps(payload), encoding="utf-8")
+        return 0, payload
+
+    monkeypatch.setattr(
+        controller, "run_openai_workspace_agent", fake_run_openai_workspace_agent
+    )
+    manifest = SimpleNamespace(
+        protocol={"max_tokens": 32768, "reasoning_effort": "low"},
+        execution={"timeout_seconds": 30},
+        experiment={"smoke_run": False},
+    )
+    state = {"tasks": {"task": {}}}
+    entry = state["tasks"]["task"]
+    for role in ("fix-development", "findings-analysis"):
+        controller._agent_turn(
+            prompt="continue actor work",
+            role=role,
+            log=tmp_path / f"{role}.log",
+            workspace=tmp_path,
+            model="gpt-5.5",
+            manifest=manifest,
+            env={"ASPIRE_AGENT_PROVIDER": "openai_responses"},
+            entry=entry,
+            state=state,
+            state_path=tmp_path / "state.json",
+        )
+
+    assert calls[0][0] == calls[1][0] == tmp_path / "agent-session-history/fix-actor"
+    assert calls[0][1] == calls[1][1]
+    assert [call[2] for call in calls] == [1, 2]
+    assert (
+        entry["agent_sessions"]["fix-development"]
+        is entry["agent_sessions"]["findings-analysis"]
+    )
 
 
 def test_agent_turn_snapshots_workspace_outputs(monkeypatch, tmp_path):
@@ -886,6 +977,105 @@ def test_resume_recovers_provider_account_403_without_live_retry(tmp_path):
     assert recovered["superseded_by"] == "continuation_pending"
     assert entry["agent_sessions"]["fix-development"]["recovery_attempts"] == 1
     assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+
+def test_resume_recovers_provider_503_transport_failure(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/fix-development/turn_001/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "role": "fix-development",
+                "turn": 1,
+                "status": "failed",
+                "agent_result": {
+                    "is_error": True,
+                    "terminal_reason": "cli_error",
+                    "usage": {"output_tokens": 0},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    invocation.with_name("response.json").write_text(
+        json.dumps(
+            {
+                "result": (
+                    "Codex app-server turn ended with status failed: "
+                    "unexpected status 503 Service Unavailable"
+                )
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "agent_sessions": {
+            "fix-development": {
+                "started_once": True,
+                "turns": 1,
+                "status": "failed",
+            }
+        }
+    }
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 65536
+    ) == []
+    recovered = json.loads(invocation.read_text())
+    assert recovered["status"] == "recoverable_interruption"
+    assert recovered["superseded_by"] == "continuation_pending"
+    assert entry["agent_sessions"]["fix-development"]["recovery_attempts"] == 1
+    assert controller.agent_invocation_gate(tmp_path, 65536) == []
+
+
+def test_evosearch_generation_treats_provider_429_as_recoverable():
+    assert controller._is_recoverable_evosearch_generation_result({
+        "terminal_reason": "cli_error",
+        "result": (
+            "Codex app-server turn ended with status failed: exceeded retry "
+            "limit, last status: 429 Too Many Requests"
+        ),
+    })
+    assert not controller._is_recoverable_evosearch_generation_result({
+        "terminal_reason": "cli_error",
+        "result": "invalid request: malformed tool schema",
+    })
+
+
+def test_resume_keeps_transport_429_recoverable_after_two_continuations(tmp_path):
+    invocation = (
+        tmp_path / "agent-invocations/evosearch-analysis/turn_003/invocation.json"
+    )
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text(json.dumps({
+        "schema_version": 3,
+        "role": "evosearch-analysis",
+        "turn": 3,
+        "status": "failed",
+        "agent_result": {
+            "is_error": True,
+            "terminal_reason": "cli_error",
+            "usage": {"output_tokens": 0},
+        },
+    }), encoding="utf-8")
+    invocation.with_name("response.json").write_text(json.dumps({
+        "result": "exceeded retry limit, last status: 429 Too Many Requests",
+    }), encoding="utf-8")
+    entry = {"agent_sessions": {"evosearch-analysis": {
+        "started_once": True,
+        "turns": 3,
+        "status": "failed",
+        "recovery_attempts": 2,
+    }}}
+
+    assert controller.recover_finished_agent_invocations(
+        tmp_path, entry, 16384
+    ) == []
+    assert json.loads(invocation.read_text())["status"] == "recoverable_interruption"
+    assert entry["agent_sessions"]["evosearch-analysis"]["recovery_attempts"] == 3
 
 
 def test_resume_recovers_missing_relay_thread_record(tmp_path):
@@ -1984,6 +2174,54 @@ def test_evaluation_uses_manifest_retry_budget_and_preserves_failed_attempt(
     ] == ["infrastructure_failed", "complete"]
 
 
+def test_evaluation_worker_lifecycle_failure_does_not_consume_retry_budget(
+    monkeypatch, tmp_path
+):
+    task_dir = tmp_path / "task"
+    winner = task_dir / "frozen/winner-policy.py"
+    winner.parent.mkdir(parents=True)
+    winner.write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    task = SimpleNamespace(
+        evaluation=(7,), task_file=tmp_path / "task.py", seed_file=None
+    )
+    manifest = SimpleNamespace(
+        protocol={"evolutionary_search": False},
+        execution={"retries": 0, "timeout_seconds": 10},
+    )
+    calls = 0
+
+    def fake_run(command, _log, _env, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError(
+                "queued simulation abc ended as failed: "
+                "resident Isaac executor closed stdout before its result"
+            )
+        output = Path(command[command.index("--output-dir") + 1])
+        _write_native_result(output, winner, 7, "aspire_heldout")
+
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    controller.run_evaluation(
+        Namespace(service_config=tmp_path / "services.yaml"),
+        manifest,
+        task,
+        tmp_path,
+        task_dir,
+        {},
+        winner,
+    )
+
+    attempts = sorted((task_dir / "evaluation/seed_07/attempts").glob("attempt_*"))
+    records = [
+        json.loads((attempt / "attempt-manifest.json").read_text())
+        for attempt in attempts
+    ]
+    assert calls == 2
+    assert [record["status"] for record in records] == ["interrupted", "complete"]
+    assert [record["retry_index"] for record in records] == [0, 0]
+
+
 def test_evaluation_records_queue_timeout_as_terminal_trial(monkeypatch, tmp_path):
     task_dir = tmp_path / "task"
     winner = task_dir / "frozen/winner-policy.py"
@@ -2518,14 +2756,14 @@ def test_development_evidence_is_allowlisted_and_paths_are_sanitized(tmp_path):
     (source / "video.mp4").write_bytes(b"video")
     destination = tmp_path / "workspace-evidence"
 
-    assert publish_development_evidence(source, destination) == 3
+    assert publish_development_evidence(source, destination) == 1
     rendered = (destination / "benchmark_results.json").read_text(encoding="utf-8")
     assert "/secret" not in rendered
     assert "task_file" not in rendered
     assert "service_config" not in rendered
     assert not (destination / "aspire_task_config.yaml").exists()
-    assert (destination / "tool_trace.jsonl").is_file()
-    assert (destination / "video.mp4").read_bytes() == b"video"
+    assert not (destination / "tool_trace.jsonl").exists()
+    assert not (destination / "video.mp4").exists()
     assert destination.stat().st_mode & 0o222 == 0
     assert (destination / "benchmark_results.json").stat().st_mode & 0o222 == 0
 
@@ -2537,9 +2775,9 @@ def test_semantic_evidence_can_exclude_binary_media(tmp_path):
     (source / "tool_trace.jsonl").write_text("{}\n", encoding="utf-8")
     (source / "video.mp4").write_bytes(b"video")
     destination = tmp_path / "workspace-evidence"
-    assert publish_development_evidence(source, destination, include_media=False) == 2
+    assert publish_development_evidence(source, destination, include_media=False) == 1
     assert (destination / "summary.txt").is_file()
-    assert (destination / "tool_trace.jsonl").is_file()
+    assert not (destination / "tool_trace.jsonl").exists()
     assert not (destination / "video.mp4").exists()
     assert destination.stat().st_mode & 0o222 == 0
 
@@ -2964,6 +3202,144 @@ def test_promotion_resume_recovers_write_before_applied_record(
     assert (root / "promotions/lift2/apple_plate/review-summary.json").is_file()
 
 
+def test_promotion_review_retries_when_agent_completes_without_artifact(
+    monkeypatch, tmp_path
+):
+    root = tmp_path / "campaign"
+    task_dir = root / "tasks" / "apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    (development / "findings.md").write_text("No reusable finding.\n", encoding="utf-8")
+    (development / "fix_code.py").write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    library = root / "skill-library" / "working"
+    library.mkdir(parents=True)
+
+    def fake_prepare(**kwargs):
+        workspace = kwargs["workspace"]
+        for name in ("inputs", "evidence", "outputs"):
+            (workspace / name).mkdir(parents=True, exist_ok=True)
+        return {}
+
+    prompts = []
+
+    def fake_agent_turn(**kwargs):
+        prompts.append(kwargs["prompt"])
+        if len(prompts) == 2:
+            (kwargs["workspace"] / "outputs/promotion-review.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "task_id": "apple_plate",
+                        "decisions": [
+                            {
+                                "decision": "reject",
+                                "target_skill": None,
+                                "content": None,
+                                "evidence": [],
+                                "reason": "No reusable evidence.",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+    monkeypatch.setattr(controller, "prepare_task_agent_workspace", fake_prepare)
+    monkeypatch.setattr(controller, "publish_development_evidence", lambda *args, **kwargs: None)
+    monkeypatch.setattr(controller, "_seal_agent_evidence", lambda *args, **kwargs: None)
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(controller, "run_native", lambda *args, **kwargs: None)
+
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        execution={"timeout_seconds": 10},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+    )
+    state = {"tasks": {"apple_plate": {}}}
+    payload = controller.run_promotion_review(
+        Namespace(model=None), manifest, task, root, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, root / "controller-state.json",
+    )
+
+    assert payload["decisions"][0]["decision"] == "reject"
+    assert len(prompts) == 2
+    assert "still missing" in prompts[1]
+    assert (task_dir / "promotion-review.json").is_file()
+
+
+def test_promotion_review_retries_invalid_evidence_path(monkeypatch, tmp_path):
+    root = tmp_path / "campaign"
+    task_dir = root / "tasks" / "apple_plate"
+    development = task_dir / "development"
+    development.mkdir(parents=True)
+    (development / "findings.md").write_text("Reusable finding.\n", encoding="utf-8")
+    (development / "fix_code.py").write_text(EXECUTABLE_POLICY, encoding="utf-8")
+    library = root / "skill-library" / "working"
+    library.mkdir(parents=True)
+
+    def fake_prepare(**kwargs):
+        workspace = kwargs["workspace"]
+        for name in ("inputs", "evidence", "outputs"):
+            (workspace / name).mkdir(parents=True, exist_ok=True)
+        return {}
+
+    prompts = []
+
+    def fake_agent_turn(**kwargs):
+        prompts.append(kwargs["prompt"])
+        evidence = (
+            "evidence/handoff/missing.md"
+            if len(prompts) == 1
+            else "evidence/handoff/findings.md"
+        )
+        (kwargs["workspace"] / "outputs/promotion-review.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "task_id": "apple_plate",
+                    "decisions": [
+                        {
+                            "decision": "promote",
+                            "target_skill": "apple.md",
+                            "content": "reusable content\n",
+                            "evidence": [evidence],
+                            "reason": "Supported.",
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(controller, "prepare_task_agent_workspace", fake_prepare)
+    monkeypatch.setattr(controller, "publish_development_evidence", lambda *args, **kwargs: None)
+    monkeypatch.setattr(controller, "_seal_agent_evidence", lambda *args, **kwargs: None)
+    monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
+    monkeypatch.setattr(controller, "run_native", lambda *args, **kwargs: None)
+
+    manifest = SimpleNamespace(
+        protocol={"instruction_type": "default", "model": "gpt-5.5"},
+        execution={"timeout_seconds": 10},
+    )
+    task = SimpleNamespace(
+        task_id="apple_plate",
+        task_file=ROOT / "robolab/tasks/apple_plate.py",
+    )
+    state = {"tasks": {"apple_plate": {}}}
+    payload = controller.run_promotion_review(
+        Namespace(model=None), manifest, task, root, task_dir, library, {},
+        state["tasks"]["apple_plate"], state, root / "controller-state.json",
+    )
+
+    assert payload["decisions"][0]["evidence"] == ["evidence/handoff/findings.md"]
+    assert len(prompts) == 2
+    assert "invalid promotion evidence path" in prompts[1]
+    assert (library / "apple.md").read_text(encoding="utf-8") == "reusable content\n"
+
+
 def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
     monkeypatch, tmp_path
 ):
@@ -3023,7 +3399,7 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
                 "execution_success": True,
                 "reward": 0.0,
             }
-        if purpose == "batch-debug-01":
+        if purpose == "failed-seed-01-attempt-01":
             learning_calls += 1
             if learning_calls == 1:
                 raise RuntimeError("injected crash after revision generation")
@@ -3043,7 +3419,7 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
     progress = json.loads(
         (development / "fix-loop-progress.json").read_text(encoding="utf-8")
     )
-    assert progress["debug_rounds"]["1"]["status"] == "generated"
+    assert progress["debug_rounds"]["seed_01_attempt_01"]["status"] == "generated"
     assert revision_turns == 1
 
     controller.run_fix_development(
@@ -3186,7 +3562,7 @@ def test_fix_corrects_nonexecuting_initial_policy_before_replay(monkeypatch, tmp
     ) == EXECUTABLE_POLICY
 
 
-def test_fix_uses_uniform_baseline_then_shared_batch_repair(monkeypatch, tmp_path):
+def test_fix_uses_uniform_baseline_then_original_failed_seed_repair(monkeypatch, tmp_path):
     task_dir = tmp_path / "tasks/apple_plate"
     development = task_dir / "development"
     development.mkdir(parents=True)
@@ -3210,7 +3586,7 @@ def test_fix_uses_uniform_baseline_then_shared_batch_repair(monkeypatch, tmp_pat
     def fake_replay(**kwargs):
         calls.append((kwargs["purpose"], kwargs["instance_id"], controller.digest(kwargs["policy"])))
         purpose = kwargs["purpose"]
-        completed = purpose.startswith("batch-debug-") or purpose.startswith(
+        completed = purpose.startswith("failed-seed-") or purpose.startswith(
             "final-verification-"
         )
         if purpose == "p0-smoke":
@@ -3252,9 +3628,10 @@ def test_fix_uses_uniform_baseline_then_shared_batch_repair(monkeypatch, tmp_pat
     baseline = [call for call in calls if call[0] == "p0-initial"]
     assert {sid for _, sid, _ in baseline} == {1, 2, 3}
     assert {policy_hash for _, _, policy_hash in baseline} == {controller.digest(initial)}
-    batch_calls = [call for call in calls if call[0] == "batch-debug-01"]
-    assert {sid for _, sid, _ in batch_calls} == {1, 2, 3}
-    assert len({policy_hash for _, _, policy_hash in batch_calls}) == 1
+    repair_calls = [call for call in calls if "attempt-" in call[0]]
+    assert [sid for _, sid, _ in repair_calls] == [1]
+    carry_calls = [call for call in calls if call[0].endswith("carry-forward")]
+    assert [sid for _, sid, _ in carry_calls] == [3]
 
 
 def test_fix_stage0_smoke_repairs_only_execution_crash(monkeypatch, tmp_path):
@@ -3802,16 +4179,12 @@ def test_fake_campaign_runs_all_controller_phases(
             encoding="utf-8",
         )
 
-    def fake_report(args, manifest, task, td, library, env, entry, state, state_path):
-        (td / "final-report.md").write_text("# Final report\n", encoding="utf-8")
-
     monkeypatch.setattr(controller, "run_fix_development", fake_fix)
     monkeypatch.setattr(controller, "run_evosearch_development", fake_evosearch)
     monkeypatch.setattr(controller, "run_promotion_review", fake_promotion)
     monkeypatch.setattr(controller, "freeze_library", fake_freeze)
     monkeypatch.setattr(controller, "make_validation", fake_validation)
     monkeypatch.setattr(controller, "run_evaluation", fake_evaluation)
-    monkeypatch.setattr(controller, "run_final_report_agent", fake_report)
     monkeypatch.setattr(
         controller,
         "build_preflight_report",
@@ -3892,3 +4265,46 @@ def test_fake_campaign_runs_all_controller_phases(
     )
     assert blocked["status"] == "blocked"
     assert blocked["tasks"]["apple_plate"]["status"] == "blocked"
+
+
+def test_isolated_wave_defers_promotion_to_campaign_curator(monkeypatch, tmp_path):
+    root = tmp_path / "campaign"
+    td = root / "tasks/task_a"
+    (td / "development").mkdir(parents=True)
+    (td / "development/findings.md").write_text(
+        "# Findings\nReusable navigation behavior.\n", encoding="utf-8"
+    )
+    library = root / "skill-library/working"
+    library.mkdir(parents=True)
+    (library / "navigation.md").write_text("# Navigation\n", encoding="utf-8")
+    monkeypatch.setattr(
+        controller,
+        "_agent_turn",
+        lambda **_kwargs: pytest.fail("isolated wave must not run a task promotion Agent"),
+    )
+    payload = controller.run_promotion_review(
+        SimpleNamespace(model=None),
+        SimpleNamespace(
+            scheduler={"skill_sharing": "isolated"},
+            execution={"timeout_seconds": 30},
+            protocol={"model": "test"},
+        ),
+        SimpleNamespace(task_id="task_a"),
+        root,
+        td,
+        library,
+        {},
+        {},
+        {},
+        tmp_path / "state.json",
+    )
+
+    assert payload["decisions"] == []
+    assert payload["disposition"] == "deferred_to_campaign_skill_curator"
+    records = list(
+        (root / "promotions/lift2/skill_promotions").glob("*/record.json")
+    )
+    assert len(records) == 1
+    assert controller.promotion_gate(
+        root, td, SimpleNamespace(task_id="task_a"), library
+    ) == []

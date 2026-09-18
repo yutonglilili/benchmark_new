@@ -14,6 +14,7 @@ from types import MappingProxyType
 from typing import Any
 
 from .context import ToolContext
+from .agent_evidence import AgentEvidenceRecorder
 from .contracts import ToolDefinition, ToolSpec
 from .diagnostics import (
     ToolTraceWriter,
@@ -248,6 +249,11 @@ class BoundToolPool:
                 level=context.diagnostic_level,
             )
         )
+        self._agent_evidence = (
+            None
+            if context.diagnostic_output_dir is None
+            else AgentEvidenceRecorder(context.diagnostic_output_dir)
+        )
         self._callables = MappingProxyType(
             {
                 registry.definition(tool_id).spec.public_name: _BoundCallable(
@@ -301,15 +307,35 @@ class BoundToolPool:
                 diagnostic_cursor = diagnostics_source.diagnostic_cursor()
             except Exception:
                 diagnostic_cursor = None
-        capture_state = (
-            self._context.diagnostic_level != "fast"
-            or definition.spec.side_effect == "robot_motion"
-        )
-        before = (
-            state_snapshot(self._context, arm)
-            if operation_id and capture_state
-            else {}
-        )
+        # Agent state evidence is mode-invariant.  The artifact mode may only
+        # affect separate human-facing videos and visual debug products.
+        capture_state = operation_id is not None
+        before = state_snapshot(self._context, arm) if capture_state else {}
+        if (
+            self._agent_evidence is not None
+            and operation_id is not None
+        ):
+            self._agent_evidence.begin_operation(
+                operation_id=operation_id,
+                tool_id=tool_id,
+                public_name=definition_name,
+                side_effect=definition.spec.side_effect,
+                arguments=bound.arguments,
+                context=self._context,
+                state_before=before,
+            )
+            setattr(
+                diagnostics_source,
+                "_agent_evidence_phase_callback",
+                lambda phase, details: self._agent_evidence.capture_phase(
+                    phase,
+                    {
+                        **details,
+                        "robot_state": state_snapshot(self._context, arm),
+                    },
+                    self._context,
+                ),
+            )
         planner_object = getattr(self._context.motion, "motion_planner", None)
         planner_diagnostics_before = (
             None
@@ -402,6 +428,23 @@ class BoundToolPool:
                         )
                 except Exception:
                     logger.exception("Failed to write tool trace: %s", operation_id)
+                finally:
+                    setattr(
+                        diagnostics_source,
+                        "_agent_evidence_phase_callback",
+                        None,
+                    )
+                if self._agent_evidence is not None:
+                    try:
+                        self._agent_evidence.finish_operation(
+                            event=event,
+                            raw_result=None if caught_error is not None else result,
+                            context=self._context,
+                        )
+                    except Exception:
+                        logger.exception(
+                            "Failed to write Agent evidence: %s", operation_id
+                        )
         if result is False and definition.spec.side_effect == "robot_motion":
             logger.warning("Tool returned failure: %s", tool_id)
         return result
@@ -420,6 +463,9 @@ class BoundToolPool:
             self._trace_writer = ToolTraceWriter(
                 self._context.diagnostic_output_dir,
                 level=level,
+            )
+            self._agent_evidence = AgentEvidenceRecorder(
+                self._context.diagnostic_output_dir
             )
         self._context.episode.reset()
 

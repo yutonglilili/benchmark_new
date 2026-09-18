@@ -398,6 +398,9 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
         threshold = experiment.get("success_threshold")
         if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0 < threshold <= 1:
             raise ValueError("experiment.success_threshold must be a number in (0, 1]")
+        run_exact_iterations = experiment.get("run_exact_iterations", False)
+        if not isinstance(run_exact_iterations, bool):
+            raise TypeError("experiment.run_exact_iterations must be a boolean")
 
 
 def load_campaign_manifest(path: str | Path) -> CampaignManifest:

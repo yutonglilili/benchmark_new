@@ -23,6 +23,17 @@ def load_seed_result(path: str | Path, seed_id: int) -> dict[str, Any]:
     raise KeyError(f"seed_id={seed_id} is not present in {path}")
 
 
+def _resolve_manifest_path(manifest_path: Path, declared: str) -> Path:
+    candidate = Path(declared).expanduser()
+    if candidate.is_absolute():
+        return candidate.resolve()
+    candidates = [parent / candidate for parent in manifest_path.parents]
+    return next(
+        (item.resolve() for item in candidates if item.is_file()),
+        candidates[-1].resolve(),
+    )
+
+
 def resolve_seed_scene(path: str | Path, seed_id: int) -> Path | None:
     """Resolve and verify a v2 seed's frozen scene USD.
 
@@ -39,13 +50,7 @@ def resolve_seed_scene(path: str | Path, seed_id: int) -> Path | None:
     if payload.get("schema_version") != 2 or not isinstance(declared, str):
         return None
 
-    scene = Path(declared).expanduser()
-    if not scene.is_absolute():
-        # Generated paths are project-root relative.  Find the nearest parent
-        # that resolves the declared path instead of relying on process cwd.
-        candidates = [parent / scene for parent in manifest_path.parents]
-        scene = next((candidate for candidate in candidates if candidate.is_file()), candidates[-1])
-    scene = scene.resolve()
+    scene = _resolve_manifest_path(manifest_path, declared)
     if not scene.is_file():
         raise FileNotFoundError(f"seed {seed_id} scene USD does not exist: {scene}")
 
@@ -63,18 +68,47 @@ def resolve_seed_scene(path: str | Path, seed_id: int) -> Path | None:
 def validate_seed_for_task(path: str | Path, seed_id: int, *, task_scene: str | Path) -> dict[str, Any]:
     """Load one seed and fail closed if it belongs to another scene."""
     manifest_path = Path(path).expanduser().resolve()
+    payload = load_seed_manifest(manifest_path)
     result = load_seed_result(manifest_path, seed_id)
     expected = Path(task_scene).expanduser().resolve()
-    declared = load_seed_manifest(manifest_path).get("scene_usd")
+    declared = (
+        payload.get("base_scene_usd")
+        if payload.get("schema_version") == 2
+        else payload.get("scene_usd")
+    )
     if declared:
-        declared_path = Path(declared)
-        if not declared_path.is_absolute():
-            # Generated manifests live under <project>/configs/benchmark/seeds.
-            declared_path = (manifest_path.parents[3] / declared_path).resolve()
-        if declared_path != expected:
+        if not isinstance(declared, str):
+            raise TypeError("seed manifest scene path must be a string")
+        declared_path = _resolve_manifest_path(manifest_path, declared)
+        selected_scene = (
+            resolve_seed_scene(manifest_path, seed_id)
+            if payload.get("schema_version") == 2
+            else None
+        )
+        accepted_scenes = {declared_path}
+        if selected_scene is not None:
+            accepted_scenes.add(selected_scene)
+        if expected not in accepted_scenes:
             raise ValueError(
-                f"Seed manifest scene mismatch: {declared_path} != task scene {expected}"
+                "Seed manifest scene mismatch: task scene "
+                f"{expected} is neither base scene {declared_path} nor selected "
+                f"seed scene {selected_scene}"
             )
+        if not declared_path.is_file():
+            raise FileNotFoundError(f"seed manifest base scene does not exist: {declared_path}")
+        expected_base_sha = payload.get("base_scene_sha256")
+        if payload.get("schema_version") == 2:
+            if not isinstance(expected_base_sha, str) or len(expected_base_sha) != 64:
+                raise ValueError(f"schema-v2 seed manifest has no valid base_scene_sha256: {manifest_path}")
+            actual_base_sha = hashlib.sha256(declared_path.read_bytes()).hexdigest()
+            if actual_base_sha != expected_base_sha:
+                raise ValueError(
+                    f"seed manifest base scene SHA-256 mismatch: "
+                    f"{actual_base_sha} != {expected_base_sha}"
+                )
+    if payload.get("schema_version") == 2:
+        # Also verifies the selected immutable seed scene and its digest.
+        resolve_seed_scene(manifest_path, seed_id)
     return result
 
 
