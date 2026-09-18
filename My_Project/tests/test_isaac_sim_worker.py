@@ -58,6 +58,63 @@ def test_resident_soft_timeout_exit_is_scored_as_policy_timeout(
     assert "soft timeout after 300s" in (tmp_path / "runner.log").read_text()
 
 
+def test_resident_unexpected_eof_recycles_and_resends_once(monkeypatch, tmp_path: Path):
+    queue = SimulationQueue(tmp_path / "queue.db", allowed_roots=[tmp_path])
+    worker = IsaacSimulationWorker(
+        queue, owner_id="resident-recycle-worker", allowed_roots=[tmp_path]
+    )
+    dead = subprocess.Popen(
+        [sys.executable, "-c", "pass"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    )
+    responder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import json,sys; "
+                "request=json.loads(sys.stdin.readline()); "
+                "print('__ROBOLAB_PERSISTENT_RESULT__='+json.dumps({"
+                "'request_id':request['request_id'],'status':'succeeded',"
+                "'returncode':0,'error':None}),flush=True)"
+            ),
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    )
+    processes = iter((dead, responder))
+
+    def start(*_args, **_kwargs):
+        proc = next(processes)
+        worker._persistent_proc = proc
+        return proc
+
+    monkeypatch.setattr(worker, "_start_persistent_executor", start)
+    context = JobContext(
+        job_id="job", owner="owner", token=None, job={}, record={},
+        attempt=0, max_attempts=1,
+    )
+    result = worker._execute_resident_replay(
+        context,
+        [sys.executable, str(_TRUSTED_ENTRYPOINTS[1])],
+        cwd=tmp_path,
+        log_path=tmp_path / "runner.log",
+        timeout=5.0,
+        child_env={},
+    )
+
+    assert result.status == "succeeded"
+    assert result.returncode == 0
+    worker._stop_persistent_executor(force=True)
+
+
 def _queue_job(
     tmp_path: Path,
     command: list[str],

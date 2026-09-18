@@ -48,6 +48,8 @@ EXPECTED_TOOL_IDS = {
     "lift2.save_current_observation@1",
     "lift2.write_video@1",
     "lift2.move_lift@1",
+    "lift2.get_room_context@1",
+    "lift2.get_room_navigation_route@1",
 }
 
 

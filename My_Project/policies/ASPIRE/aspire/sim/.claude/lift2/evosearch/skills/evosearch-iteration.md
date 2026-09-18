@@ -15,7 +15,7 @@ task analysis from permitted evidence
   -> inspect complete success and failure evidence
   -> rank and retain top three mechanisms
   -> update hypotheses and generate K=8 descendants
-  -> stop at approved threshold or five complete iterations
+  -> complete exactly the manifest's fixed iteration count
 ```
 
 Never write candidates before `task-analysis.md`, select from incomplete
@@ -43,7 +43,7 @@ For later iterations:
   execution reaches the policy; never depend on a `tools` object or leave only
   uncalled function definitions.
 
-Each candidate docstring must make its hypothesis falsifiable from Tool traces
+Each candidate docstring must make its hypothesis falsifiable from Agent Evidence operation records
 or structured returns.
 
 ## Evaluation Directory
@@ -59,8 +59,8 @@ iter_NN/
   trace-analysis.md
 ```
 
-`evaluate_candidates.py` runs candidates sequentially by default because Lift2
-uses one Isaac process. It records code hashes, requested instance order,
+The Controller dispatches independent candidate/seed jobs across the manifest's
+persistent Isaac workers. It records code hashes, requested instance order,
 actual `instance_map.json`, task completion, reward, execution status, log, and
 artifact paths. A nonzero command or missing trial remains an error; never
 remove it from the denominator.
@@ -146,7 +146,7 @@ No candidate regeneration or debugging occurs after development.
 - Every candidate used the same ordered development IDs.
 - All results and failures remain in the denominator.
 - Each next population follows documented evidence and parents.
-- Stopping follows the frozen threshold/max-iteration rule.
+- Every configured iteration completed; success thresholds are metrics only.
 - Best policy and findings contain source paths and hashes.
 - No validation/evaluation artifact was accessed.
 - No backend or unselected Tool API was used.

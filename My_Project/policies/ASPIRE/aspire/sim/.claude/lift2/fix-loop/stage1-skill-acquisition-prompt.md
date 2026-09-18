@@ -5,7 +5,8 @@ only development instances `<DEVELOPMENT_INSTANCE_IDS>`. Your private Stage 1
 directory is `<ACTOR_DIR>`, the campaign working skills are read-only to you,
 the service config is `<SERVICE_CONFIG>`, and fixed limits are `<BUDGETS>`.
 
-Follow all of `INSTRUCTIONS.md` and `../api-reference.md`. Generated programs
+Follow all of `INSTRUCTIONS.md` and the run workspace's generated
+`inputs/api-reference.md`. Generated programs
 may call only functions documented in the run-local project Tool manifest.
 Native ASPIRE executes each complete policy with `exec()` using
 `__name__ == "__main__"`; every allowed Tool API function is injected directly
@@ -24,18 +25,23 @@ approved Stage 1 assignment.
 
 Process the entire ordered assignment in one Actor session; do not return to
 the Coordinator after the first instance or after the first failed replay.
-For each development instance:
+First generate one initial policy from the fixed Stage-0 head and wrist scene
+snapshots. The Controller evaluates that exact policy on every development
+instance before any repair. Then process only failed instances in manifest
+order:
 
 1. Start from observation-supported task analysis; do not read simulator assets
    or ground truth.
 2. Build `policy.py` in small `# Code block N` sections.
 3. Replay only that instance with `scripts/lift2/run_frozen_program.py`, using
    a new `attempt_NNN/` path every time.
-4. Inspect only that attempt's native summary, structured result, Tool trace,
-   keyframes/debug images, video, stdout/stderr, and Tool manifest.
+4. Inspect the attempt's `trial-summary.json`, compact `trace.json`, and bounded
+   keyframes first. Read raw operation manifests, synchronized three-camera
+   RGB-D, and public arrays only for an unresolved question. Operator video is
+   not reasoning evidence.
 5. State a failure hypothesis before revising the next block. Preserve behavior
    already supported by successful instances.
-6. Stop that instance only on success or its fixed budget exhaustion, write
+6. Stop that instance only on success or three failed repair replays, write
    `instance-summary.md`, and immediately continue with the next assigned
    instance. A failed replay is not a reason to terminate the assignment.
 

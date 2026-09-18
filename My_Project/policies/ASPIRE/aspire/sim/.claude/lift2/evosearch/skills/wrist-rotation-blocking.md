@@ -18,7 +18,7 @@ Suspect arm-body blocking when:
 
 - `solve_ik` succeeds but `move_to_joint_positions` returns false;
 - `move_hand` reports planner/execution failure for a reachable-looking TCP;
-- Tool trace final TCP differs materially from its target, especially in Z;
+- Agent Evidence operation state shows final TCP differs materially from its target, especially in Z;
 - the gripper path appears clear but a forearm, wrist base, other arm, mobile
   base, shelf, wall, or clutter occupies the approach corridor;
 - the object remains uncontacted after nominal approach motion.
@@ -49,7 +49,7 @@ resulting public trace shows pose drift or joint-execution failure.
 
 ## When Not To Use It
 
-- the Tool trace says perception/frame/quaternion input is wrong;
+- the Agent Evidence operation record says perception/frame/quaternion input is wrong;
 - the obstacle is directly in the gripper/TCP path;
 - the task's Tool allow-list does not include the required state/motion Tools;
 - the only supporting evidence came from validation or held-out evaluation.

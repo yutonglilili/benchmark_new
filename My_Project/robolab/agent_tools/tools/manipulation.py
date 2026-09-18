@@ -85,11 +85,9 @@ DEFINITIONS = (
         "lift2.check_object_in_hand@1",
         check_object_in_hand,
         summary=(
-            "Read the current gripper contact sensors and return whether both "
-            "fingers currently contact the same object. This is a fresh check "
-            "and does not use a previous contact result; it returns only a "
-            "boolean and does not identify the object. Contact does not prove "
-            "that the object has been lifted from a surface."
+            "Return whether the selected gripper has an active verified grasp "
+            "hold or both fingers currently contact the same object. Returns "
+            "only a boolean; contact alone does not prove a successful lift."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_object_in_hand",
         required_capabilities=("contact_state",),

@@ -10,7 +10,7 @@ Read, in order:
 1. `../../../../AGENTS.md`
 2. `../../CLAUDE.md`
 3. `../CLAUDE.md`
-4. `../api-reference.md`
+4. the run workspace's generated `inputs/api-reference.md`
 5. `INSTRUCTIONS.md`
 6. `clean-task-slate.md`
 

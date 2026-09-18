@@ -422,9 +422,10 @@ configs/agent_tools/services_remote_models.yaml
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
 - GPT server：外部服务，只供 CaP-X 和 `aspire_native` baseline；ASPIRE
   Fix/Evo/transfer Controller 不访问 `8110`。配置 Codex access token 后，policy
-  生成 Actor、findings、EvoSearch 分析、promotion 和 final report 全部使用本机
-  `codex app-server`，每个 role workspace 保持一个由 Controller 驱动的常驻
-  session，并读取隔离 `CODEX_HOME` 的 provider/auth 配置。本机禁用了
+  生成 Actor、findings、EvoSearch 分析和 Skill Curator 使用本机
+  `codex app-server`。任务内 Fix、任务内 Evo 和 campaign Skill Curator 分别保持由
+  Controller 驱动的长期 session，并读取隔离 `CODEX_HOME` 的 provider/auth 配置；
+  final report 不调用模型。本机禁用了
   bubblewrap 所需的 unprivileged user namespace，因此 Codex 内层使用
 `danger-full-access`；实际文件系统边界仍由 app-server 启动前安装、且由 command
 tool 子进程继承的 Landlock policy 强制执行。
@@ -442,6 +443,9 @@ curl http://127.0.0.1:8123/v1/models
 ### 10.3 共同 Tool API 预检
 
 CaP-X 和 ASPIRE 都必须使用当前任务 `task.agent_tools` 选择的项目 Tool API。正式 evaluator 会自动检查一次；首次 smoke 或修改任务工具后，先单独运行：
+
+完整且唯一的人工维护 Tool API 说明见根目录 `AGENT_TOOL_API.md`；运行时会从
+同一注册表生成 task-scoped API reference 和 manifest，不要另建 Tool 清单。
 
 ```bash
 cd /home/lyt/benchmark_new/My_Project
@@ -633,9 +637,15 @@ bash scripts/set_cpu_performance.sh
 
 该脚本只修改当前主机的频率策略，不会由 Controller 在运行中隐式修改系统设置。
 
-Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复；policy Actor
-负责代码生成，语义 Codex roles 负责 trace/findings 分析、promotion 和最终报告，
-promotion reviewer 负责可迁移知识的语义提炼。
+Controller 负责阶段切换、native replay、artifact gate、freeze 和恢复。每个任务的
+Fix development、失败诊断、修复、综合和 findings 复用同一个长期 Fix Actor 会话；
+每个任务的 EvoSearch 分析、整代候选生成、逐代诊断和 findings 复用同一个长期 Evo
+Actor 会话。细分 role 名仅用于预算和 provenance，不会创建新的对话记忆。
+wave 内的任务只提交 Fix/Evo findings 和完整 development 证据，不各自修改共享 skill；
+每个 wave 结束后，由跨 wave 保持同一会话的 campaign-long Skill Curator 统一审阅、去重、
+去除 task/seed 常量并更新分类 skill 文件。下一波只读取这个经过审计并冻结的累计
+snapshot，不直接机械合并并行任务对同一文件的修改。最终 Markdown 报告由 Controller
+从已审计的 JSON 确定性渲染，不额外调用 Agent。
 
 Fix/Evo/transfer 的 `protocol.model` 固定为 `gpt-5.5`。Preflight 在 API-key 路径执行
 一次不含任务信息的最小 Responses 请求；在 token 路径执行 `codex login status` 认证
@@ -650,7 +660,7 @@ tools（read/write/edit/glob/grep/image），不启用 Codex 内置 shell；这�
 
 `protocol.max_tokens` 是旧 manifest 的兼容默认值；正式 campaign 应使用
 `protocol.agent_budgets` 和 `protocol.agent_timeouts` 为 `fix-development`、
-`evosearch-generation`、分析、promotion 和报告角色分别设限。Controller 从
+`evosearch-generation`、分析和 `skill-curator` 角色分别设限。Controller 从
 Responses/Codex usage 记录实际 input/output/cache/reasoning tokens；正式运行中
 实际 output 超限仍会将 invocation 和 campaign 标为 blocked。smoke 运行遇到可恢复的
 timeout/budget stop 时，会保留已写 artifact，从同一 Actor session 续写有限次数，
@@ -683,7 +693,14 @@ policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/SKILL.md
 policies/ASPIRE/aspire/sim/.claude/lift2/evosearch/INSTRUCTIONS.md
 ```
 
-EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、trace feedback、top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。候选批量评测固定使用 `fast + no-record-video`；选出代表性候选后，Controller 只额外执行一次 `diagnostic + record-video` development replay，并把三路观测视频及结构化结果交给 findings Agent。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller 调用的 native 执行原语。
+EvoSearch 要求完整保留 K=8 候选、同一 development 集合评测、紧凑 trace feedback、
+top-survivor evolution、validation winner selection、freeze 和 held-out evaluation。
+正式 wave campaign 的每个任务必须执行 manifest 固定的完整代数，success threshold
+只作为报告指标，不能跳过或提前结束搜索。每个 trial 都生成模式无关的
+`trial-summary.json`、`trace.json` 和有限关键帧；长期 Evo Actor 只有在这些材料无法
+解释问题时才申请或下钻完整三相机 RGB-D operation evidence。最终 evaluation 仍保存
+人类查看的完整视频。`evaluate_candidates.py` 和 `run_frozen_program.py` 只是 Controller
+调用的 native 执行原语。
 
 candidate evaluator 对每个 native replay 执行 manifest 中的单 trial hard timeout；
 EvoSearch 和 validation wrapper 按 `execution.retries` 重试，并分别写入

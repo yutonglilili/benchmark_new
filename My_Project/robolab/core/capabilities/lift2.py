@@ -147,6 +147,7 @@ class Lift2ToolCapabilities:
         self.molmo_point = molmo_point
         self.motion_planner = motion_planner
         self._diagnostic_events: list[dict[str, Any]] = []
+        self._agent_evidence_phase_callback = None
         self._navigation_debug_call_index = 0
         self._object_search_cache: dict[str, dict[str, Any]] = {}
 
@@ -164,6 +165,9 @@ class Lift2ToolCapabilities:
             events = []
             self._diagnostic_events = events
         events.append({"phase": phase, **details})
+        callback = getattr(self, "_agent_evidence_phase_callback", None)
+        if callable(callback):
+            callback(phase, details)
 
     @staticmethod
     def _pose_report(position: Any, quaternion: Any, *, order: str) -> dict[str, Any]:
@@ -293,15 +297,11 @@ class Lift2ToolCapabilities:
             else None
         )
         best_score = 0.0 if best is None else float(best.get("score", 0.0))
-        masks = (
-            [
-                result["mask"]
-                for result in results
-                if result.get("score", 0.0) > 0.05
-            ]
-            if debug_enabled
-            else []
-        )
+        masks = [
+            result["mask"]
+            for result in results
+            if result.get("score", 0.0) > 0.05
+        ]
         artifacts = None
         if debug_enabled:
             accepted_mask = (
@@ -340,15 +340,11 @@ class Lift2ToolCapabilities:
             else None
         )
         best_score = 0.0 if best is None else float(best.get("score", 0.0))
-        masks = (
-            [
-                result["mask"]
-                for result in results
-                if result.get("score", 0.0) > 0.05
-            ]
-            if debug_enabled
-            else []
-        )
+        masks = [
+            result["mask"]
+            for result in results
+            if result.get("score", 0.0) > 0.05
+        ]
         artifacts = None
         if debug_enabled:
             accepted_mask = (
@@ -700,7 +696,10 @@ class Lift2ToolCapabilities:
             "contact_mode_at_grasp": "unknown",
             "contact_mode_after_lift": "unknown",
             "object_retained": False,
+            "retention_established": False,
             "postgrasp_lift_reached": False,
+            "phase_durations_s": {},
+            "total_duration_s": None,
             "failure_phase": None,
             "failure_code": None,
             "error": None,
@@ -727,6 +726,8 @@ class Lift2ToolCapabilities:
             return "POSTGRASP_LIFT_FAILED"
         if stage == "postgrasp_lift_contact_check":
             return "CONTACT_CHECK_FAILED"
+        if stage == "grasp_retention":
+            return "GRASP_RETENTION_FAILED"
         # Preserve a useful distinction for direct callers that trigger an IK
         # implementation which raises before the stage marker is updated.
         message = str(error).lower()
@@ -740,6 +741,7 @@ class Lift2ToolCapabilities:
         """Execute a grasp and *always* return the documented result mapping."""
 
         result = self._grasp_result_template(object_name, arm)
+        started_at = time.perf_counter()
         self._active_grasp_result = result
         self._grasp_object_stage = "validate_arm"
         try:
@@ -749,7 +751,10 @@ class Lift2ToolCapabilities:
             if isinstance(value, dict):
                 # Older success/failure paths predate the error fields.  Fill
                 # them in here so every return has one stable schema.
+                measured_phases = dict(result.get("phase_durations_s") or {})
                 result.update(value)
+                measured_phases.update(result.get("phase_durations_s") or {})
+                result["phase_durations_s"] = measured_phases
                 for key, default in self._grasp_result_template(object_name, arm).items():
                     result.setdefault(key, default)
                 return result
@@ -775,6 +780,9 @@ class Lift2ToolCapabilities:
             )
             return result
         finally:
+            result["total_duration_s"] = round(
+                time.perf_counter() - started_at, 6
+            )
             self._active_grasp_result = None
             self._grasp_object_stage = None
 
@@ -1621,15 +1629,13 @@ class Lift2ToolCapabilities:
         )
         if not carriage_reached:
             return False
-        remaining_distance = self.postgrasp_lift_distance_m - carriage_delta
-        if remaining_distance <= 0.005:
-            return True
-
-        # Recompute the target from the measured pose after the carriage move;
-        # the original absolute target may differ by servo tolerance.
+        # Keep the original measured TCP + 10 cm goal. Subtracting the
+        # commanded carriage travel from the remaining distance accumulates
+        # carriage tracking error and can report a materially shorter lift.
         position_base, quaternion_wxyz_base = self.runtime.get_tcp_pose_base(arm)
-        remainder_target_base = np.asarray(position_base, dtype=np.float64).copy()
-        remainder_target_base[2] += remaining_distance
+        remainder_target_base = target_position_base.copy()
+        if np.linalg.norm(np.asarray(position_base) - remainder_target_base) <= 0.005:
+            return True
         remainder_target_world, remainder_quaternion_wxyz = base_pose_to_world(
             remainder_target_base,
             quaternion_wxyz_base,
@@ -1710,7 +1716,8 @@ class Lift2ToolCapabilities:
             # miss as a Tool failure when the promised Cartesian lift was
             # physically reached and independently measured here.
             self.motion_planner.last_plan_diagnostics = {
-                "outcome": "cartesian_lift_reached",
+                "outcome": "success",
+                "completion_method": "cartesian_lift_reached",
                 "failure_code": None,
                 "joint_goal_reached": joint_goal_reached,
                 "direct_fallback_used": direct_fallback_used,
@@ -1744,12 +1751,12 @@ class Lift2ToolCapabilities:
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
-        reached = self.runtime.command_gripper(arm, 1.0, max_steps=100)
+        reached = self.runtime.command_gripper(arm, 1.0, max_steps=48)
         self._report("gripper", arm=arm, command="open", runtime_result=bool(reached))
 
     def close_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
-        reached = self.runtime.command_gripper(arm, 0.0, max_steps=100)
+        reached = self.runtime.command_gripper(arm, 0.0, max_steps=48)
         contact_snapshot = self._gripper_snapshot_report(arm)
         self._report(
             "gripper",
@@ -1796,13 +1803,20 @@ class Lift2ToolCapabilities:
             pregrasp_pose, grasp_pose
         )
         self._grasp_object_stage = "open_gripper"
+        phase_started = time.perf_counter()
         self.open_gripper(arm)
+        active_result = getattr(self, "_active_grasp_result", None)
+        if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["open_gripper"] = round(
+                time.perf_counter() - phase_started, 6
+            )
         # Pregrasp is free-space motion and must use a trajectory planner. It
         # may coordinate joint4 with the selected arm, while CuRobo keeps the
         # mobile base and non-commanded arm fixed and checks robot collision.
         self._grasp_object_stage = "pregrasp_plan_execute"
         previous_lift_reserve = getattr(self, "_move_hand_lift_reserve_m", None)
         self._move_hand_lift_reserve_m = self.postgrasp_lift_distance_m
+        phase_started = time.perf_counter()
         try:
             reached_pregrasp = self.move_hand(
                 (pregrasp_position, pregrasp_quaternion_xyzw),
@@ -1816,6 +1830,9 @@ class Lift2ToolCapabilities:
                 self._move_hand_lift_reserve_m = previous_lift_reserve
         active_result = getattr(self, "_active_grasp_result", None)
         if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["pregrasp_plan_execute"] = round(
+                time.perf_counter() - phase_started, 6
+            )
             active_result["pregrasp_reached"] = bool(reached_pregrasp)
         self._report("grasp_phase", phase_name="pregrasp_execute", arm=arm, reached=bool(reached_pregrasp))
         if reached_pregrasp is False:
@@ -1825,6 +1842,7 @@ class Lift2ToolCapabilities:
             return result
         self.runtime.settle_robot()
         self._grasp_object_stage = "grasp_ik"
+        phase_started = time.perf_counter()
         grasp_joints = self.solve_ik(
             grasp_position,
             quaternion_xyzw_to_wxyz(grasp_quaternion_xyzw),
@@ -1832,10 +1850,19 @@ class Lift2ToolCapabilities:
             offset_translation=np.zeros(3),
             include_lift=False,
         )
+        if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["grasp_ik"] = round(
+                time.perf_counter() - phase_started, 6
+            )
         self._grasp_object_stage = "grasp_execute"
+        phase_started = time.perf_counter()
         joint_goal_reached = self.move_to_joint_positions(
             grasp_joints, max_steps=200, settle_steps=5
         )
+        if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["grasp_execute"] = round(
+                time.perf_counter() - phase_started, 6
+            )
         grasp_position_error_m = None
         grasp_orientation_error_deg = None
         cartesian_grasp_reached = False
@@ -1888,7 +1915,12 @@ class Lift2ToolCapabilities:
         self.runtime.settle_robot()
         print("closing gripper")
         self._grasp_object_stage = "close_gripper"
+        phase_started = time.perf_counter()
         self.close_gripper(arm)
+        if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["close_gripper"] = round(
+                time.perf_counter() - phase_started, 6
+            )
         # Refresh legacy bilateral ownership for CuRobo object attachment, then
         # classify raw per-finger forces for the less brittle grasp result.
         try:
@@ -1931,8 +1963,16 @@ class Lift2ToolCapabilities:
             active_result["contact_at_grasp"] = contact_at_grasp
             active_result["contact_mode_at_grasp"] = close_contact["mode"]
         print("lifting arm")
+        prepare_retention = getattr(self.runtime, "prepare_grasp_retention", None)
+        if bilateral_after_close and held_after_close is not None and prepare_retention is not None:
+            prepare_retention(arm, str(held_after_close))
         self._grasp_object_stage = "postgrasp_lift"
+        phase_started = time.perf_counter()
         lift_arm_reached = self._postgrasp_lift(arm)
+        if isinstance(active_result, dict):
+            active_result["phase_durations_s"]["postgrasp_lift"] = round(
+                time.perf_counter() - phase_started, 6
+            )
         # Re-read the sensor after lifting instead of inferring retention from
         # the contact state captured while closing the gripper.
         self._grasp_object_stage = "postgrasp_lift_contact_check"
@@ -1958,11 +1998,33 @@ class Lift2ToolCapabilities:
                 "contacting_finger_count": 2,
             }
         contact_after_lift = bool(lift_contact["detected"])
+        retention_established = False
+        # Preserve completed physical phases even when the independent
+        # retention verification below rejects attachment.
         if isinstance(active_result, dict):
             active_result["postgrasp_lift_reached"] = bool(lift_arm_reached)
             active_result["contact_after_lift"] = contact_after_lift
             active_result["contact_mode_after_lift"] = lift_contact["mode"]
             active_result["object_retained"] = contact_after_lift
+        # Attachment requires a baseline for the SAME object before lifting.
+        # A unilateral close can become a valid bilateral physical grasp on
+        # lift; it must not trigger an attachment call with no baseline.
+        retention_eligible = (
+            bilateral_after_close
+            and held_after_close is not None
+            and held_after_lift == held_after_close
+        )
+        if lift_arm_reached and bilateral_after_lift and retention_eligible:
+            self._grasp_object_stage = "grasp_retention"
+            retention = getattr(self.runtime, "establish_grasp_retention", None)
+            if retention is not None:
+                retention(arm, str(held_after_lift))
+                retention_established = True
+        elif lift_arm_reached and contact_after_lift:
+            self._report("grasp_retention_skipped", arm=arm,
+                         reason="no_matching_bilateral_pre_lift_contact")
+        if isinstance(active_result, dict):
+            active_result["retention_established"] = retention_established
         self._report(
             "grasp_phase",
             phase_name="postgrasp_lift",
@@ -2013,6 +2075,7 @@ class Lift2ToolCapabilities:
             "contact_mode_at_grasp": close_contact["mode"],
             "contact_mode_after_lift": lift_contact["mode"],
             "object_retained": contact_after_lift,
+            "retention_established": retention_established,
             "postgrasp_lift_reached": bool(lift_arm_reached),
             "failure_phase": failure_phase,
             "failure_code": failure_code,
@@ -2168,8 +2231,6 @@ class Lift2ToolCapabilities:
                 video_result = self.runtime.finish_head_camera_video_capture(
                     capture_token, video_path
                 )
-        if video_result is not None and isinstance(result, dict):
-            result["debug_head_camera_video"] = video_result
         return result
 
     def navigate_relative(
@@ -2185,8 +2246,8 @@ class Lift2ToolCapabilities:
         if not np.all(np.isfinite(delta)):
             raise ValueError("Relative navigation delta must contain finite values")
         translation = float(np.linalg.norm(delta[:2]))
-        if translation > 0.25 + 1.0e-9:
-            raise ValueError("Relative navigation translation is limited to 0.25 m")
+        if translation > 1.0 + 1.0e-9:
+            raise ValueError("Relative navigation translation is limited to 1.0 m")
         if abs(float(delta[2])) > math.radians(45.0) + 1.0e-9:
             raise ValueError("Relative navigation yaw is limited to 45 degrees")
 
@@ -2209,6 +2270,21 @@ class Lift2ToolCapabilities:
             dtype=np.float64,
         )
         goal[2] = math.atan2(math.sin(goal[2]), math.cos(goal[2]))
+        self._report(
+            "navigation_request",
+            request_type="robot_relative_adjustment",
+            requested_local_delta={
+                "forward_m": float(delta[0]),
+                "lateral_m": float(delta[1]),
+                "delta_yaw": float(delta[2]),
+            },
+            robot_start_xyyaw=[
+                float(position[0]),
+                float(position[1]),
+                float(yaw),
+            ],
+            requested_goal_xyyaw=goal.tolist(),
+        )
         get_joint_positions = getattr(self.runtime, "get_joint_positions", None)
         joints = None
         if get_joint_positions is not None:
@@ -2239,6 +2315,17 @@ class Lift2ToolCapabilities:
             result.get("reached", False)
             and position_error <= 0.01
             and yaw_error <= math.radians(3.0)
+        )
+        self._report(
+            "navigation_candidate_result",
+            request_type="robot_relative_adjustment",
+            candidate_index=0,
+            candidate_xyyaw=goal.tolist(),
+            candidate_goal_reached=success,
+            candidate_position_error_m=position_error,
+            candidate_yaw_error_rad=yaw_error,
+            requested_goal_reached=success,
+            planner=result,
         )
         return {
             "success": success,
@@ -2506,8 +2593,6 @@ class Lift2ToolCapabilities:
                     result,
                     debug_call_number=debug_call_number,
                 )
-                if artifacts:
-                    result["navigation_debug_artifacts"] = artifacts
                 return result
         final_position, _, final_yaw = self.get_robot_position()
         final_pose = [
@@ -2583,8 +2668,6 @@ class Lift2ToolCapabilities:
             result,
             debug_call_number=debug_call_number,
         )
-        if artifacts:
-            result["navigation_debug_artifacts"] = artifacts
         return result
 
     def _save_navigation_summary(
@@ -2775,7 +2858,40 @@ class Lift2ToolCapabilities:
         return False
 
     def move_lift(self, target_position: float, max_steps: int = 240) -> bool:
-        return self.runtime.move_lift(target_position, max_steps=max_steps)
+        try:
+            start_position = float(self.runtime.get_joint4_position())
+        except (AttributeError, NotImplementedError):
+            start_position = None
+        self._report(
+            "platform_lift_request",
+            start_joint4_m=start_position,
+            target_joint4_m=float(target_position),
+            max_steps=int(max_steps),
+        )
+        reached = bool(
+            self.runtime.move_lift(target_position, max_steps=max_steps)
+        )
+        try:
+            final_position = float(self.runtime.get_joint4_position())
+        except (AttributeError, NotImplementedError):
+            final_position = None
+        self._report(
+            "platform_lift_result",
+            status="success" if reached else "tolerance_not_reached",
+            start_joint4_m=start_position,
+            target_joint4_m=float(target_position),
+            final_joint4_m=final_position,
+            error_m=(
+                None
+                if final_position is None
+                else float(target_position) - final_position
+            ),
+            max_steps=int(max_steps),
+            runtime_diagnostics=copy.deepcopy(
+                getattr(self.runtime, "last_lift_diagnostics", None)
+            ),
+        )
+        return reached
 
     def settle_robot(self) -> None:
         self.runtime.settle_robot()

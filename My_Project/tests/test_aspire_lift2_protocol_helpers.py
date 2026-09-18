@@ -192,7 +192,10 @@ def test_candidate_main_parallel_workers_write_one_ranked_summary(
         ("candidate_A", 1), ("candidate_B", 1),
         ("candidate_A", 2), ("candidate_B", 2),
     ]
-    assert summary["parallel_workers"] == 4
+    # Parallelism is capped by the number of seed-affine resident bundles.
+    assert summary["configured_parallel_workers"] == 4
+    assert summary["parallel_workers"] == 2
+    assert summary["scheduling_unit"] == "seed_bundle"
     assert summary["best_candidate"] == "candidate_B"
 
 
@@ -233,6 +236,56 @@ def test_candidate_seed_timeout_is_scored_without_stopping_other_jobs(
         trial["terminal_status"] == "policy_timeout"
         for item in summary["candidates"] for trial in item["trials"]
     )
+
+
+def test_candidate_watchdog_interrupt_is_classified_as_policy_timeout(
+    monkeypatch, tmp_path
+):
+    module = _load_script("evaluate_candidates")
+    candidate = tmp_path / "candidate_A"
+    candidate.mkdir()
+    code = candidate / "code.py"
+    code.write_text("RESULT = True\n", encoding="utf-8")
+    task_file = tmp_path / "task.py"
+    task_file.write_text("TASK = True\n", encoding="utf-8")
+    services = tmp_path / "services.yaml"
+    services.write_text("services: []\n", encoding="utf-8")
+
+    def interrupted(_command, *, log, **_kwargs):
+        log.write("Trial 1: soft timeout after 180s, interrupting worker\n")
+        log.flush()
+        return module.subprocess.CompletedProcess(["runner"], 1)
+
+    monkeypatch.setattr(module, "_run_candidate_process", interrupted)
+    args = SimpleNamespace(
+        seed_file=None,
+        protocol="aspire_evosearch_development",
+        evaluation_mode="fast",
+        retry_eula_terminal=False,
+        resume=False,
+        seed_timeout_seconds=180,
+    )
+
+    trial = module._evaluate_one_seed(
+        "candidate_A",
+        code,
+        1,
+        args=args,
+        passthrough=[],
+        iteration_dir=tmp_path,
+        task_file=task_file,
+        service_config=services,
+        runner=tmp_path / "runner.py",
+    )
+
+    assert trial["terminal_status"] == "policy_timeout"
+    manifest = json.loads(
+        (
+            candidate
+            / "evaluation_attempts/seed_0001/attempt_001/attempt-manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert manifest["status"] == "policy_timeout"
 
 
 def test_candidate_parser_uses_native_oracle_replay_output_directory(tmp_path):

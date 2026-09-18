@@ -616,11 +616,11 @@ def test_arm_trajectory_executes_planned_joint4_target():
 
 
 @pytest.mark.parametrize(
-    ("opening_fraction", "native_command"),
-    [(1.0, 0.0), (0.0, 1.0)],
+    ("opening_fraction", "native_command", "expected_steps"),
+    [(1.0, 0.0, 48), (0.0, 1.0, 48)],
 )
 def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
-    opening_fraction, native_command
+    opening_fraction, native_command, expected_steps
 ):
     bridge = object.__new__(RoboLabLift2Env)
     bridge._action = torch.zeros((1, 1), dtype=torch.float32)
@@ -639,14 +639,14 @@ def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
 
     bridge.command_gripper(arm=0, fraction=opening_fraction)
 
-    assert len(stepped_commands) == 100
+    assert len(stepped_commands) == expected_steps
     if opening_fraction == 1.0:
         assert all(command == pytest.approx(native_command) for command in stepped_commands)
     else:
-        assert stepped_commands[:16] == pytest.approx(
-            [0.2] * 4 + [0.4] * 4 + [0.6] * 4 + [0.8] * 4
+        assert stepped_commands[:9] == pytest.approx(
+            [0.25] * 3 + [0.5] * 3 + [0.75] * 3
         )
-        assert all(command == pytest.approx(1.0) for command in stepped_commands[16:])
+        assert all(command == pytest.approx(1.0) for command in stepped_commands[9:])
 
 
 def test_bridge_move_lift_updates_real_platform_target_and_waits_for_measurement():
@@ -1295,8 +1295,23 @@ def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
     assert api.close_gripper(0) is None
     assert api.lift_arm(1) is True
 
-    assert gripper_calls == [(1, 1.0, 100), (0, 0.0, 100)]
+    assert gripper_calls == [(1, 1.0, 48), (0, 0.0, 48)]
     assert lift_calls == [1]
+
+
+def test_runtime_facade_forwards_grasp_retention_without_silent_fallback():
+    calls = []
+    backend = SimpleNamespace(
+        establish_grasp_retention=lambda arm, name: calls.append(
+            ("retain", arm, name)
+        ) or {"object_name": name},
+        release_grasp_retention=lambda arm: calls.append(("release", arm)) or True,
+    )
+    runtime = Lift2RuntimeFacade(backend)
+
+    assert runtime.establish_grasp_retention(0, "can") == {"object_name": "can"}
+    assert runtime.release_grasp_retention(0) is True
+    assert calls == [("retain", 0, "can"), ("release", 0)]
 
 
 def test_find_object_base_rotate_uses_symmetric_headings_and_project_threshold():
@@ -1635,9 +1650,11 @@ def test_navigate_to_pose_debug_captures_complete_head_video(tmp_path):
     assert second["success"]
     assert result["navigation_debug_call_number"] == 1
     assert second["navigation_debug_call_number"] == 2
-    assert result["debug_head_camera_video"]["token"] == 7
-    assert result["debug_head_camera_video"]["frame_count"] == 12
-    assert result["debug_head_camera_video"]["path"].endswith(
+    # The operator video is still produced, but cannot make the public Tool
+    # return differ between fast, diagnostic, and full execution.
+    assert "debug_head_camera_video" not in result
+    assert "debug_head_camera_video" not in second
+    assert finished_paths[0].endswith(
         "navigation_debug/navigate_to_pose_call_001_head_camera.mp4"
     )
     assert finished_paths[1].endswith(
@@ -1678,3 +1695,57 @@ def test_move_lift_is_only_platform_api_and_forwards_real_bridge():
     )
     assert api.move_lift(0.55, max_steps=123)
     assert calls == [(0.55, 123)]
+
+
+def test_motion_camera_throttle_keeps_contact_sampling_fresh_and_restores_nested_calls():
+    runtime = object.__new__(RoboLabLift2Env)
+    camera = SimpleNamespace(cfg=SimpleNamespace(data_types=['rgb'], update_period=0.0), _is_outdated=np.array([False]))
+    contact = SimpleNamespace(cfg=SimpleNamespace(update_period=0.0))
+    runtime.env = SimpleNamespace(scene=SimpleNamespace(sensors={'head': camera, 'contact': contact}))
+    runtime._base_motion_render_depth = 0
+    runtime._base_motion_camera_period_s = 0.4
+    runtime._record_frames = False
+    runtime._head_video_captures = {}
+    runtime._begin_base_motion_camera_throttle()
+    runtime._begin_base_motion_camera_throttle()
+    assert camera.cfg.update_period == 0.4
+    assert contact.cfg.update_period == 0.0
+    runtime._end_base_motion_camera_throttle()
+    assert camera.cfg.update_period == 0.4
+    runtime._end_base_motion_camera_throttle()
+    assert camera.cfg.update_period == 0.0
+    assert camera._is_outdated[0]
+    assert contact.cfg.update_period == 0.0
+
+
+def test_explicit_camera_read_renders_without_advancing_physics():
+    runtime = object.__new__(RoboLabLift2Env)
+    events = []
+    camera = SimpleNamespace(update=lambda dt, **kwargs: events.append(('update',dt,kwargs)))
+    runtime.env = SimpleNamespace(sim=SimpleNamespace(render=lambda: events.append('render')))
+    runtime._camera = lambda name: camera
+    runtime._camera_observation = lambda name: events.append(('read',name)) or {'fresh':True}
+    assert runtime.get_camera_observation('head_camera') == {'fresh':True}
+    assert events == ['render',('update',0.0,{'force_recompute':True}),('read','head_camera')]
+
+
+@pytest.mark.parametrize(
+    'rise, slip',
+    [(0.0, 0.0), (0.049, 0.0), (0.1, 0.051)],
+)
+def test_retention_rejects_object_left_on_table_or_slipping_before_loading_usd(rise, slip):
+    runtime = object.__new__(RoboLabLift2Env)
+    pos = np.array([[0.5, 0.0, 0.8]])
+    obj = SimpleNamespace(data=SimpleNamespace(root_pos_w=pos))
+    runtime.env = SimpleNamespace(scene=SimpleNamespace(rigid_objects={'can': obj}))
+    runtime._gripper_closed_command = {0: True}
+    runtime._grasp_retention_probe = {0: None}
+    runtime._detect_grasped_object = lambda arm: 'can'
+    tcp = np.array([0.5, 0.0, 0.8])
+    runtime.get_tcp_pose_world = lambda arm: (tcp, np.array([1., 0., 0., 0.]))
+    runtime.prepare_grasp_retention(0, 'can')
+    pos[0, 2] += rise
+    pos[0, 0] += slip
+    tcp[2] += 0.1
+    with pytest.raises(RuntimeError, match='verification failed'):
+        runtime.establish_grasp_retention(0, 'can')

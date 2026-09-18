@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+import numpy as np
 from openai import OpenAI
 
 from robolab.benchmark.campaign_manifest import ASPIRE_AGENT_MODEL
@@ -19,6 +20,7 @@ from robolab.benchmark.campaign_manifest import ASPIRE_AGENT_MODEL
 
 MAX_TEXT_CHARS = 250_000
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
+MAX_ARRAY_BYTES = 256 * 1024 * 1024
 MAX_LIST_RESULTS = 500
 MAX_GREP_RESULTS = 300
 MAX_TOOL_ROUNDS = 64
@@ -30,6 +32,9 @@ Do not infer or request any parent-project path, hidden state, shell, network, e
 or data that the Controller did not explicitly place in this workspace. Validation,
 evaluation, and held-out facts may be used only when present in the workspace for the
 requested reporting role. Complete the requested artifact before replying.
+When evidence/agent-evidence-catalog.json exists, treat it as the authoritative
+mode-invariant Tool evidence index. Inspect relevant operation manifests and head,
+left-wrist, and right-wrist observations before diagnosing motion or perception.
 """
 
 
@@ -58,6 +63,39 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
+        "name": "read_array",
+        "description": (
+            "Read a safe NumPy NPY/NPZ Agent-evidence array. Returns metadata, "
+            "statistics, and values for bounded selections."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "array_name": {"type": ["string", "null"]},
+                "selection": {
+                    "type": ["array", "null"],
+                    "items": {
+                        "anyOf": [
+                            {"type": "integer"},
+                            {
+                                "type": "array",
+                                "items": {"type": ["integer", "null"]},
+                                "minItems": 2,
+                                "maxItems": 3,
+                            },
+                        ]
+                    },
+                },
+                "max_values": {"type": "integer", "minimum": 1, "maximum": 2048},
+            },
+            "required": ["path", "array_name", "selection", "max_values"],
             "additionalProperties": False,
         },
         "strict": True,
@@ -197,6 +235,93 @@ def _dispatch_tool(
             {"type": "input_text", "text": _text_output({"ok": True, "path": str(arguments["path"])})},
             {"type": "input_image", "image_url": f"data:{mime};base64,{data}", "detail": "high"},
         ]
+
+    if name == "read_array":
+        path = _safe_path(workspace, str(arguments["path"]))
+        if (
+            not path.is_file()
+            or path.suffix.lower() not in {".npy", ".npz"}
+            or path.stat().st_size > MAX_ARRAY_BYTES
+        ):
+            raise ValueError("array is missing, unsupported, or exceeds the read limit")
+        if "agent_evidence" not in path.relative_to(workspace).parts:
+            raise PermissionError("read_array is restricted to Agent evidence")
+        array_name = arguments.get("array_name")
+        selection = arguments.get("selection")
+        max_values = arguments.get("max_values")
+        if not isinstance(max_values, int) or isinstance(max_values, bool):
+            raise TypeError("max_values must be an integer")
+        loaded = np.load(path, allow_pickle=False, mmap_mode="r" if path.suffix == ".npy" else None)
+        try:
+            if isinstance(loaded, np.lib.npyio.NpzFile):
+                names = list(loaded.files)
+                if array_name is None:
+                    return _text_output(
+                        {"ok": True, "path": str(arguments["path"]), "arrays": names}
+                    )
+                if array_name not in loaded.files:
+                    raise ValueError(f"array_name must be one of {names}")
+                array = np.asarray(loaded[array_name])
+            else:
+                if array_name is not None:
+                    raise ValueError("array_name must be null for NPY files")
+                array = np.asarray(loaded)
+            if selection is not None:
+                if not isinstance(selection, list) or len(selection) > array.ndim:
+                    raise ValueError("selection must be null or have at most one item per axis")
+                indices = []
+                for item in selection:
+                    if isinstance(item, bool):
+                        raise TypeError("boolean array indices are forbidden")
+                    if isinstance(item, int):
+                        indices.append(item)
+                    elif isinstance(item, list) and 2 <= len(item) <= 3:
+                        start, stop = item[:2]
+                        step = item[2] if len(item) == 3 else None
+                        if any(
+                            value is not None and (
+                                not isinstance(value, int) or isinstance(value, bool)
+                            )
+                            for value in (start, stop, step)
+                        ):
+                            raise TypeError("slice values must be integers or null")
+                        indices.append(slice(start, stop, step))
+                    else:
+                        raise TypeError("each selection item must be an integer or [start, stop, step]")
+                indices.extend(slice(None) for _ in range(array.ndim - len(indices)))
+                array = np.asarray(array[tuple(indices)])
+            finite = (
+                array[np.isfinite(array)]
+                if np.issubdtype(array.dtype, np.number)
+                else np.asarray([], dtype=np.float64)
+            )
+            result: dict[str, Any] = {
+                "ok": True,
+                "path": str(arguments["path"]),
+                "array_name": array_name,
+                "shape": list(array.shape),
+                "dtype": str(array.dtype),
+                "size": int(array.size),
+            }
+            if finite.size:
+                result["statistics"] = {
+                    "finite_count": int(finite.size),
+                    "min": float(np.min(finite)),
+                    "max": float(np.max(finite)),
+                    "mean": float(np.mean(finite)),
+                }
+            if array.size <= max_values:
+                result["values"] = array.tolist()
+            else:
+                result["values_omitted"] = (
+                    f"selection contains {array.size} values; refine selection to "
+                    f"at most {max_values}"
+                )
+            return _text_output(result)
+        finally:
+            close = getattr(loaded, "close", None)
+            if callable(close):
+                close()
 
     if name == "write_file":
         path = _safe_path(workspace, str(arguments["path"]), writable=True)

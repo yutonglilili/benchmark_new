@@ -780,12 +780,14 @@ def _build_one(manifest, task, source_dir, output_dir, modules):
     layer.subLayerPaths = [str(source_path.resolve())]
     stage = Usd.Stage.Open(layer, Usd.Stage.LoadAll)
     _copy_stage_metadata(source, stage, UsdGeom)
+    physics_profile = dict(manifest.get("graspable_object_physics") or {})
+    physics_profile.update(task.get("graspable_object_physics_override") or {})
     stats, warnings, joint_states = _author_optimization(
         stage,
         allow,
         manifest.get("asset_rewrites", []),
         task_dir,
-        manifest.get("graspable_object_physics"),
+        physics_profile,
         Gf,
         PhysxSchema,
         Sdf,
@@ -821,9 +823,7 @@ def _build_one(manifest, task, source_dir, output_dir, modules):
         "warnings": warnings,
     }
     if stats.get("free_object_density_normalized", 0):
-        report["graspable_object_physics"] = manifest.get(
-            "graspable_object_physics"
-        )
+        report["graspable_object_physics"] = physics_profile
     _write_json(task_dir / "task_manifest.json", expanded)
     _write_json(task_dir / "physics_report.json", report)
     return report

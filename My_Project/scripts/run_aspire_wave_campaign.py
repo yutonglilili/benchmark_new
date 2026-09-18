@@ -7,13 +7,16 @@ import argparse
 import fcntl
 import hashlib
 import json
+import os
 import re
+import signal
 import shutil
 import subprocess
 import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import yaml
@@ -122,6 +125,9 @@ def materialize_wave_manifest(
             "max_iterations": evolution["max_iterations"],
             "smoke_run": evolution["smoke_run"],
             "success_threshold": evolution["success_threshold"],
+            "run_exact_iterations": bool(
+                evolution.get("run_exact_iterations", False)
+            ),
         },
     }
     if input_snapshot is not None:
@@ -156,18 +162,39 @@ def _run_wave_child(
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("a", encoding="utf-8", buffering=1) as stream:
         stream.write(f"[{base.now()}] launch: {command}\n")
-        completed = subprocess.run(
+        process = subprocess.Popen(
             command,
             cwd=PROJECT_ROOT,
             stdout=stream,
             stderr=subprocess.STDOUT,
-            check=False,
+            start_new_session=True,
         )
-        stream.write(f"[{base.now()}] exit: {completed.returncode}\n")
-    if completed.returncode != 0:
+        try:
+            returncode = process.wait()
+        finally:
+            if process.poll() is None:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
+        stream.write(f"[{base.now()}] exit: {returncode}\n")
+    if returncode != 0:
         raise RuntimeError(
-            f"wave child controller exited {completed.returncode}; see {log_path}"
+            f"wave child controller exited {returncode}; see {log_path}"
         )
+
+
+def _raise_on_termination(signum: int, _frame: Any) -> None:
+    """Route service-manager termination through normal cleanup/finally paths."""
+    raise KeyboardInterrupt(f"received signal {signum}")
 
 
 def _completed_task_snapshots(
@@ -233,10 +260,6 @@ def _content_files(path: Path) -> dict[str, Path]:
     return files
 
 
-def _file_hashes(path: Path) -> dict[str, str]:
-    return {relative: file_sha256(item) for relative, item in _content_files(path).items()}
-
-
 def _make_writable(path: Path) -> None:
     if not path.exists():
         return
@@ -245,21 +268,155 @@ def _make_writable(path: Path) -> None:
     path.chmod(0o755)
 
 
-def merge_wave_snapshots(
+def _seal_tree(path: Path) -> None:
+    for item in path.rglob("*"):
+        item.chmod(0o555 if item.is_dir() else 0o444)
+    path.chmod(0o555)
+
+
+def _prepare_curator_workspace(
     *,
     root: Path,
     wave: AspireWave,
     wave_index: int,
+    campaign_root: Path,
+    base_library: Path,
+) -> Path:
+    """Build one immutable, evidence-complete workspace for a wave review."""
+    workspace = root / "reasoning" / "skill-curator" / f"wave_{wave_index:03d}_{wave.wave_id}"
+    inputs = workspace / "inputs"
+    evidence = workspace / "evidence" / "tasks"
+    outputs = workspace / "outputs"
+    if not inputs.exists():
+        (inputs / "skills").parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(base_library, inputs / "skills")
+        (inputs / "skills" / "snapshot-manifest.json").unlink(missing_ok=True)
+        base.write_json(
+            inputs / "wave.json",
+            {
+                "schema_version": 1,
+                "wave_id": wave.wave_id,
+                "wave_index": wave_index,
+                "task_ids": [task["task_id"] for task in wave.tasks],
+                "base_skill_content_sha256": snapshot_content_sha256(base_library),
+            },
+        )
+        _seal_tree(inputs)
+    evidence.mkdir(parents=True, exist_ok=True)
+    for task in wave.tasks:
+        task_id = str(task["task_id"])
+        task_root = campaign_root / "children" / task_id / "tasks" / task_id
+        target = evidence / task_id
+        sentinel = target / "curator-evidence-manifest.json"
+        if sentinel.is_file():
+            continue
+        if target.exists():
+            _make_writable(target)
+            shutil.rmtree(target)
+        target.mkdir(parents=True)
+        for relative in (
+            "development/findings.md",
+            "development/findings-provenance.json",
+            "promotion-review.json",
+        ):
+            source = task_root / relative
+            if source.is_file():
+                destination = target / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+        # Preserve the compact-first evidence protocol used by the task
+        # Actors.  Raw manifests remain available only as the indexed fallback.
+        base.publish_development_evidence(
+            task_root / "development", target / "native", include_media=False
+        )
+        base.write_json(
+            sentinel,
+            {
+                "schema_version": 1,
+                "task_id": task_id,
+                "findings_sha256": (
+                    file_sha256(target / "development/findings.md")
+                    if (target / "development/findings.md").is_file()
+                    else None
+                ),
+            },
+        )
+        _seal_tree(target)
+    _seal_tree(workspace / "evidence")
+    outputs.mkdir(parents=True, exist_ok=True)
+    return workspace
+
+
+def _read_curator_update(
+    path: Path,
+    *,
+    workspace: Path,
+    wave: AspireWave,
+    base_content_sha256: str,
+) -> dict[str, Any]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise RuntimeError(f"invalid skill curator output: {exc}") from exc
+    if (
+        not isinstance(payload, dict)
+        or payload.get("schema_version") != 1
+        or payload.get("wave_id") != wave.wave_id
+        or payload.get("base_skill_content_sha256") != base_content_sha256
+        or payload.get("task_ids") != [task["task_id"] for task in wave.tasks]
+        or not isinstance(payload.get("decisions"), list)
+    ):
+        raise RuntimeError("skill curator output does not match the wave contract")
+    seen_targets: set[str] = set()
+    for index, decision in enumerate(payload["decisions"]):
+        if not isinstance(decision, dict) or decision.get("decision") not in {
+            "promote", "reject"
+        }:
+            raise RuntimeError(f"invalid curator decision {index}")
+        if decision["decision"] == "reject":
+            continue
+        target = decision.get("target_skill")
+        if (
+            not isinstance(target, str)
+            or not target.endswith(".md")
+            or Path(target).is_absolute()
+            or ".." in Path(target).parts
+            or Path(target).parts[0] == "promotions"
+            or target in seen_targets
+        ):
+            raise RuntimeError(f"invalid or duplicate curated skill target {target!r}")
+        seen_targets.add(target)
+        content = decision.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise RuntimeError(f"curator decision {index} has no complete skill content")
+        citations = decision.get("evidence")
+        if not isinstance(citations, list) or not citations:
+            raise RuntimeError(f"curator decision {index} has no evidence citations")
+        for citation in citations:
+            if not isinstance(citation, str) or Path(citation).is_absolute():
+                raise RuntimeError(f"invalid curator evidence citation {citation!r}")
+            source = (workspace / citation).resolve()
+            if workspace.resolve() not in source.parents or not source.is_file():
+                raise RuntimeError(f"missing curator evidence citation {citation!r}")
+    return payload
+
+
+def curate_wave_snapshot(
+    *,
+    manifest: AspireWaveManifest,
+    root: Path,
+    state: dict[str, Any],
+    state_path: Path,
+    wave: AspireWave,
+    wave_index: int,
+    campaign_root: Path,
     base_library: Path,
     input_snapshot: SkillSnapshotReference | None,
     task_snapshots: list[tuple[str, SkillSnapshotReference]],
 ) -> SkillSnapshotReference:
+    """Run the campaign-long Skill Curator and publish an audited snapshot."""
     snapshots_root = root / "skill-library" / "snapshots"
     destination = snapshots_root / f"wave_{wave_index:03d}_{wave.output_skill_snapshot}"
-    source_records = [
-        {"task_id": task_id, **skill_snapshot_reference_to_dict(reference)}
-        for task_id, reference in task_snapshots
-    ]
     parent_record = (
         skill_snapshot_reference_to_dict(input_snapshot)
         if input_snapshot is not None
@@ -269,39 +426,118 @@ def merge_wave_snapshots(
             "content_tree_sha256": snapshot_content_sha256(REPOSITORY_SKILLS),
         }
     )
+    source_records = [
+        {"task_id": task_id, **skill_snapshot_reference_to_dict(reference)}
+        for task_id, reference in task_snapshots
+    ]
     if destination.is_dir():
-        reference = _snapshot_reference(destination)
-        manifest_payload = json.loads(
+        payload = json.loads(
             (destination / "snapshot-manifest.json").read_text(encoding="utf-8")
         )
         if (
-            manifest_payload.get("source_wave") != wave.wave_id
-            or manifest_payload.get("parent") != parent_record
-            or manifest_payload.get("task_snapshots") != source_records
+            payload.get("source_wave") != wave.wave_id
+            or payload.get("parent") != parent_record
+            or payload.get("task_snapshots") != source_records
+            or payload.get("merge_policy") != "campaign_long_skill_curator"
         ):
-            raise RuntimeError(f"published wave snapshot provenance changed: {destination}")
-        return reference
+            raise RuntimeError(f"published curated snapshot provenance changed: {destination}")
+        return _snapshot_reference(destination)
 
-    base_hashes = _file_hashes(base_library)
-    touched: dict[str, tuple[str | None, str]] = {}
-    operations: list[tuple[str, str | None, Path | None, str]] = []
-    for task_id, reference in task_snapshots:
-        child_files = _content_files(reference.path)
-        child_hashes = {name: file_sha256(path) for name, path in child_files.items()}
-        for relative in sorted(set(base_hashes) | set(child_hashes)):
-            before = base_hashes.get(relative)
-            after = child_hashes.get(relative)
-            if before == after:
-                continue
-            previous = touched.get(relative)
-            if previous is not None and previous[0] != after:
-                raise RuntimeError(
-                    "wave skill merge conflict for "
-                    f"{relative}: {previous[1]} and {task_id} produced different results"
-                )
-            if previous is None:
-                touched[relative] = (after, task_id)
-                operations.append((relative, after, child_files.get(relative), task_id))
+    workspace = _prepare_curator_workspace(
+        root=root,
+        wave=wave,
+        wave_index=wave_index,
+        campaign_root=campaign_root,
+        base_library=base_library,
+    )
+    output = workspace / "outputs" / "skill-update.json"
+    base_hash = snapshot_content_sha256(base_library)
+    update: dict[str, Any] | None = None
+    if output.is_file():
+        try:
+            update = _read_curator_update(
+                output,
+                workspace=workspace,
+                wave=wave,
+                base_content_sha256=base_hash,
+            )
+        except RuntimeError:
+            update = None
+    agent = manifest.payload["agent"]
+    execution = manifest.payload["execution"]
+    budgets = dict(agent["agent_budgets"])
+    timeouts = dict(agent["agent_timeouts"])
+    budgets["skill-curator"] = int(
+        budgets.get("skill-curator", budgets.get("promotion-review", agent["max_tokens"]))
+    )
+    timeouts["skill-curator"] = int(
+        timeouts.get(
+            "skill-curator",
+            timeouts.get("promotion-review", execution["task_timeout_seconds"]),
+        )
+    )
+    adapter = SimpleNamespace(
+        protocol={
+            "model": agent["model"],
+            "reasoning_effort": agent["reasoning_effort"],
+            "max_tokens": agent["max_tokens"],
+            "agent_budgets": budgets,
+            "agent_timeouts": timeouts,
+        },
+        execution={"timeout_seconds": execution["task_timeout_seconds"]},
+    )
+    curator_entry = state.setdefault("skill_curator", {})
+    prompt = (
+        "Continue as the single campaign-long ASPIRE Skill Curator. Read the complete "
+        "current library in inputs/skills and every task's development findings, per-task "
+        "review, compact trace, and cited raw development evidence under evidence/tasks. "
+        "Validation and held-out evaluation are intentionally unavailable. Consolidate "
+        "only task-agnostic, evidence-supported knowledge into the shared categorized "
+        "skill library; do not preserve task IDs, seed-specific coordinates, object poses, "
+        "or one-off policy code as skills. Write outputs/skill-update.json only. The exact "
+        f"schema is {{\"schema_version\":1,\"wave_id\":\"{wave.wave_id}\","
+        f"\"base_skill_content_sha256\":\"{base_hash}\",\"task_ids\":"
+        f"{json.dumps([task['task_id'] for task in wave.tasks])},\"decisions\":["
+        "{\"decision\":\"promote\"|\"reject\",\"target_skill\":"
+        "\"relative/category.md\"|null,\"content\":\"complete replacement file\"|null,"
+        "\"evidence\":[\"workspace-relative evidence paths\"],\"reason\":\"...\"}]}. "
+        "Promoted targets must be Markdown files outside promotions/, each target may occur "
+        "once, and every promotion needs concrete evidence citations. Preserve useful prior "
+        "knowledge when replacing an existing file. Do not merely describe a plan."
+    )
+    correction = prompt
+    last_error = "skill-update.json is missing"
+    for _ in range(3):
+        if update is not None:
+            break
+        base._agent_turn(
+            prompt=correction,
+            role="skill-curator",
+            log=root / "skill-curator.log",
+            workspace=workspace,
+            model=agent["model"],
+            manifest=adapter,
+            env=dict(os.environ),
+            entry=curator_entry,
+            state=state,
+            state_path=state_path,
+        )
+        try:
+            update = _read_curator_update(
+                output,
+                workspace=workspace,
+                wave=wave,
+                base_content_sha256=base_hash,
+            )
+        except RuntimeError as exc:
+            last_error = str(exc)
+            correction = (
+                f"The skill-update.json artifact is missing or invalid: {exc}. Replace it "
+                "now with the exact schema from the preceding request; write the artifact, "
+                "not an explanation."
+            )
+    if update is None:
+        raise RuntimeError(f"Skill Curator failed to produce a valid update: {last_error}")
 
     snapshots_root.mkdir(parents=True, exist_ok=True)
     staging = destination.with_name(destination.name + ".tmp")
@@ -311,22 +547,27 @@ def merge_wave_snapshots(
     shutil.copytree(base_library, staging)
     _make_writable(staging)
     (staging / "snapshot-manifest.json").unlink(missing_ok=True)
-    merged_operations = []
-    for relative, after, source, task_id in operations:
-        target = staging / relative
-        if after is None:
-            target.unlink(missing_ok=True)
-            action = "delete"
-        else:
-            if source is None:
-                raise RuntimeError(f"missing merge source for {relative}")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
-            action = "add" if relative not in base_hashes else "modify"
-        merged_operations.append(
-            {"path": relative, "action": action, "sha256": after, "source_task": task_id}
+    operations: list[dict[str, Any]] = []
+    for decision in update["decisions"]:
+        if decision["decision"] != "promote":
+            continue
+        target_name = decision["target_skill"]
+        target = staging / target_name
+        before = file_sha256(target) if target.is_file() else None
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(decision["content"], encoding="utf-8")
+        operations.append(
+            {
+                "path": target_name,
+                "action": "modify" if before else "add",
+                "before_sha256": before,
+                "sha256": file_sha256(target),
+                "evidence": decision["evidence"],
+                "reason": decision.get("reason", ""),
+            }
         )
-    content_hash = snapshot_content_sha256(staging)
+    update_copy = root / "skill-library" / "curation" / f"wave_{wave_index:03d}_{wave.wave_id}.json"
+    base.write_json(update_copy, update)
     snapshot_manifest = {
         "schema_version": 1,
         "snapshot_id": wave.output_skill_snapshot,
@@ -334,15 +575,17 @@ def merge_wave_snapshots(
         "source_tasks": [task_id for task_id, _ in task_snapshots],
         "parent": parent_record,
         "task_snapshots": source_records,
-        "merge_policy": "verified_three_way_manifest_order",
-        "merged_operations": merged_operations,
-        "content_tree_sha256": content_hash,
+        "merge_policy": "campaign_long_skill_curator",
+        "curator_update": {
+            "path": str(update_copy),
+            "sha256": file_sha256(update_copy),
+        },
+        "curated_operations": operations,
+        "content_tree_sha256": snapshot_content_sha256(staging),
         "created_at": base.now(),
     }
     base.write_json(staging / "snapshot-manifest.json", snapshot_manifest)
-    for item in staging.rglob("*"):
-        item.chmod(0o555 if item.is_dir() else 0o444)
-    staging.chmod(0o555)
+    _seal_tree(staging)
     staging.replace(destination)
     return _snapshot_reference(destination)
 
@@ -395,6 +638,7 @@ def _write_final_report(
 
 
 def main(argv: list[str] | None = None) -> int:
+    signal.signal(signal.SIGTERM, _raise_on_termination)
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--experiment-root", type=Path)
@@ -526,10 +770,14 @@ def main(argv: list[str] | None = None) -> int:
                 resolved, campaign_root, input_snapshot
             )
             base_library = input_snapshot.path if input_snapshot is not None else REPOSITORY_SKILLS
-            output_snapshot = merge_wave_snapshots(
+            output_snapshot = curate_wave_snapshot(
+                manifest=manifest,
                 root=root,
+                state=state,
+                state_path=state_path,
                 wave=wave,
                 wave_index=index,
+                campaign_root=campaign_root,
                 base_library=base_library,
                 input_snapshot=input_snapshot,
                 task_snapshots=task_snapshots,

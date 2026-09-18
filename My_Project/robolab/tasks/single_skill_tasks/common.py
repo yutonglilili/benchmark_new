@@ -507,7 +507,16 @@ def into_container(
     require_released: bool = True,
     env_id: int | None = None,
 ):
-    """Object inside an open-top container (plate, box, drawer, basket)."""
+    """Object settled inside an open-top container and no longer held.
+
+    The shared convex-hull predicate deliberately removes the top faces of an
+    open container, making its accepted volume unbounded above the rim.  That
+    behavior is useful for approach reasoning but is too permissive for a
+    terminal benchmark condition: merely releasing an object high above the
+    target used to end the episode before its landing was observed.  Bound the
+    terminal volume at the rim (with the configured geometry allowance) and
+    require the object to have settled.
+    """
 
     result = object_in_container(
         env,
@@ -518,6 +527,21 @@ def into_container(
         require_gripper_detached=False,
         env_id=env_id,
     )
+    world = get_world(env)
+    container_centroid, half_extents, quaternion, single = _oriented_box(
+        world, container, env_id
+    )
+    object_centroid = _bounds(world, object, env_id)[2]
+    if single:
+        object_centroid = object_centroid.unsqueeze(0)
+    object_local = _rotate_by_quat_inverse(
+        object_centroid - container_centroid, quaternion
+    )
+    below_rim_allowance = object_local[..., 2] <= (
+        half_extents[..., 2] + tolerance
+    )
+    result = _and(result, below_rim_allowance)
+    result = _and(result, _slow_enough(world, object, STATIONARY_SPEED, env_id))
     if require_released:
         result = _and(result, released(env, object=object, env_id=env_id))
     return _finish(result, env_id)
@@ -551,6 +575,11 @@ def into_container_below_rim(
     if single:
         below_rim = below_rim.unsqueeze(0)
     result = _and(inside, below_rim)
+    # Match the terminal semantics of ``into_container``.  A released object
+    # can briefly cross the cabinet/drawer volume while it is still falling;
+    # that transient frame must not terminate the episode as a successful
+    # placement.
+    result = _and(result, _slow_enough(world, object, STATIONARY_SPEED, env_id))
     if require_released:
         result = _and(result, released(env, object=object, env_id=env_id))
     return _finish(result, env_id)

@@ -231,6 +231,7 @@ class IsaacSimulationWorker:
     def __init__(self, queue: Any, *, owner_id: str, allowed_roots: Iterable[str | Path],
                  lease_seconds: float = 300.0, poll_seconds: float = 1.0,
                  shutdown_grace_seconds: float = 10.0,
+                 resident_idle_seconds: float = 30.0,
                  parent_pid: int | None = None,
                  allowed_entrypoints: Iterable[str | Path] | None = None,
                  health_path: str | Path | None = None) -> None:
@@ -240,15 +241,18 @@ class IsaacSimulationWorker:
             lease_value = float(lease_seconds)
             poll_value = float(poll_seconds)
             grace_value = float(shutdown_grace_seconds)
+            resident_idle_value = float(resident_idle_seconds)
         except (TypeError, ValueError) as exc:
             raise ValueError("lease/poll/shutdown values are invalid") from exc
         if (
             not math.isfinite(lease_value)
             or not math.isfinite(poll_value)
             or not math.isfinite(grace_value)
+            or not math.isfinite(resident_idle_value)
             or lease_value <= 0
             or poll_value < 0
             or grace_value <= 0
+            or resident_idle_value < 0
         ):
             raise ValueError("lease/poll/shutdown values are invalid")
         self.queue = queue
@@ -257,6 +261,7 @@ class IsaacSimulationWorker:
         self.lease_seconds = lease_value
         self.poll_seconds = poll_value
         self.shutdown_grace_seconds = grace_value
+        self.resident_idle_seconds = resident_idle_value
         if parent_pid is not None and (isinstance(parent_pid, bool) or int(parent_pid) <= 1):
             raise ValueError("parent_pid must be a process id greater than 1")
         self.parent_pid = None if parent_pid is None else int(parent_pid)
@@ -676,44 +681,59 @@ class IsaacSimulationWorker:
                         )
                         if not events:
                             if proc.poll() is not None:
+                                returncode = proc.returncode
+                                self._stop_persistent_executor(force=True)
                                 if self.stop_event.is_set():
                                     return ExecutionResult(
-                                        "interrupted", proc.returncode,
+                                        "interrupted", returncode,
                                         time.monotonic() - started,
                                         "worker shutdown interrupted simulation",
                                     )
                                 if policy_timeout_seconds is not None:
                                     return ExecutionResult(
-                                        "timed_out", proc.returncode,
+                                        "timed_out", returncode,
                                         time.monotonic() - started,
                                         "policy execution soft timeout after "
                                         f"{policy_timeout_seconds}s; resident executor "
                                         "exited before emitting its result",
                                     )
+                                if recycle_count < 1:
+                                    recycle_count += 1
+                                    break
                                 return ExecutionResult(
-                                    "failed", proc.returncode,
+                                    "failed", returncode,
                                     time.monotonic() - started,
-                                    f"resident Isaac executor exited with status {proc.returncode}",
+                                    f"resident Isaac executor exited with status {returncode}",
                                 )
                             continue
                         chunk = os.read(proc.stdout.fileno(), 64 * 1024)
                         if not chunk:
+                            returncode = proc.poll()
+                            # EOF can race process-state publication: keeping
+                            # this Popen object lets every following queue job
+                            # redispatch to an already-dead stdout stream.
+                            # Clear/reap it immediately, and give one fresh
+                            # resident process the still-unreported request.
+                            self._stop_persistent_executor(force=True)
                             if self.stop_event.is_set():
                                 return ExecutionResult(
-                                    "interrupted", proc.poll(),
+                                    "interrupted", returncode,
                                     time.monotonic() - started,
                                     "worker shutdown interrupted simulation",
                                 )
                             if policy_timeout_seconds is not None:
                                 return ExecutionResult(
-                                    "timed_out", proc.poll(),
+                                    "timed_out", returncode,
                                     time.monotonic() - started,
                                     "policy execution soft timeout after "
                                     f"{policy_timeout_seconds}s; resident executor "
                                     "closed stdout before emitting its result",
                                 )
+                            if recycle_count < 1:
+                                recycle_count += 1
+                                break
                             return ExecutionResult(
-                                "failed", proc.poll(), time.monotonic() - started,
+                                "failed", returncode, time.monotonic() - started,
                                 "resident Isaac executor closed stdout before its result",
                             )
                         stdout_buffer.extend(chunk)
@@ -738,6 +758,11 @@ class IsaacSimulationWorker:
                     selector.close()
                     with self._active_lock:
                         self._active_proc = None
+
+                # The resident died without a structured response and was
+                # recycled above.  Re-enter the outer loop and resend once.
+                if response is None:
+                    continue
 
                 status = str(response.get("status"))
                 if status == "recycle":
@@ -827,6 +852,11 @@ class IsaacSimulationWorker:
                 summary["error"] = _safe_error(result.error)
             self._write_worker_summary(output_dir, summary)
             return result
+        # An aggregate evaluator owns its own bounded resident pool.  Never
+        # keep this queue worker's previous single-replay Isaac process alive
+        # underneath it, otherwise one configured worker becomes two GPU
+        # processes for the entire EvoSearch/validation job.
+        self._stop_persistent_executor(force=False)
         try:
             with log_path.open("a", encoding="utf-8", buffering=1) as log:
                 log.write(f"\n[{time.time():.3f}] worker launch job={context.job_id} attempt={context.attempt}\n")
@@ -940,6 +970,7 @@ class IsaacSimulationWorker:
         self._write_health("starting")
         watchdog: threading.Thread | None = None
         idle_wait = self.poll_seconds
+        last_job_finished_at = time.monotonic()
         if self.parent_pid is not None:
             watchdog = threading.Thread(
                 target=self._watch_parent, name="parent-watchdog", daemon=True
@@ -951,8 +982,19 @@ class IsaacSimulationWorker:
                 if once or self.stop_event.is_set():
                     break
                 if had_job:
+                    last_job_finished_at = time.monotonic()
                     idle_wait = self.poll_seconds
                 else:
+                    persistent = self._persistent_proc
+                    if (
+                        persistent is not None
+                        and persistent.poll() is None
+                        and time.monotonic() - last_job_finished_at
+                        >= self.resident_idle_seconds
+                    ):
+                        # Release CUDA/RTX state while the Actor reasons or a
+                        # sibling worker runs an aggregate seed-bundle job.
+                        self._stop_persistent_executor(force=False)
                     self.stop_event.wait(idle_wait)
                     idle_wait = min(2.0, max(self.poll_seconds, idle_wait * 1.5))
         finally:
@@ -991,6 +1033,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--lease-seconds", type=float, default=300.0)
     parser.add_argument("--poll-seconds", type=float, default=1.0)
     parser.add_argument("--shutdown-grace-seconds", type=float, default=10.0)
+    parser.add_argument(
+        "--resident-idle-seconds",
+        type=float,
+        default=30.0,
+        help="release an idle resident Isaac child after this many seconds",
+    )
     parser.add_argument("--parent-pid", type=int, default=None, help="controller PID; worker exits when it disappears")
     parser.add_argument("--health-file", type=Path, default=None, help="optional atomic worker health JSON path")
     parser.add_argument("--once", action="store_true", help="process at most one job and exit")
@@ -1013,7 +1061,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         worker_pool_id=args.worker_pool_id,
         lease_seconds=args.lease_seconds,
     )
-    worker = IsaacSimulationWorker(queue, owner_id=owner_id, allowed_roots=roots, lease_seconds=args.lease_seconds, poll_seconds=args.poll_seconds, shutdown_grace_seconds=args.shutdown_grace_seconds, parent_pid=args.parent_pid, allowed_entrypoints=_TRUSTED_ENTRYPOINTS, health_path=args.health_file)
+    worker = IsaacSimulationWorker(queue, owner_id=owner_id, allowed_roots=roots, lease_seconds=args.lease_seconds, poll_seconds=args.poll_seconds, shutdown_grace_seconds=args.shutdown_grace_seconds, resident_idle_seconds=args.resident_idle_seconds, parent_pid=args.parent_pid, allowed_entrypoints=_TRUSTED_ENTRYPOINTS, health_path=args.health_file)
     signal.signal(signal.SIGTERM, worker.request_stop)
     signal.signal(signal.SIGINT, worker.request_stop)
     return worker.run(once=args.once)

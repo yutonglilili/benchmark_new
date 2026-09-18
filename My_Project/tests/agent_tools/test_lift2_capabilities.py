@@ -35,8 +35,11 @@ def test_exact_relative_navigation_transforms_local_delta_and_uses_no_fallback()
     assert calls[0][1]["final_xy_tolerance"] == pytest.approx(0.01)
     assert result["success"] is False  # fake runtime did not update measured pose
     assert result["fallback_candidates_used"] is False
-    with pytest.raises(ValueError, match="0.25 m"):
-        capability.navigate_relative(forward_m=0.26)
+    capability.navigate_relative(forward_m=1.0)
+    with pytest.raises(ValueError, match="1.0 m"):
+        capability.navigate_relative(forward_m=1.01)
+    with pytest.raises(ValueError, match="1.0 m"):
+        capability.navigate_relative(forward_m=0.8, lateral_m=0.8)
 
 
 def test_postgrasp_lift_accepts_cartesian_goal_when_joint_goal_is_strictly_missed():
@@ -69,6 +72,28 @@ def test_postgrasp_lift_accepts_cartesian_goal_when_joint_goal_is_strictly_misse
     assert event["joint_goal_reached"] is False
     assert event["cartesian_target_reached"] is True
     assert event["terminal_position_error_m"] == pytest.approx(0.002)
+    assert planner.last_plan_diagnostics['outcome'] == 'success'
+    assert planner.last_plan_diagnostics['completion_method'] == 'cartesian_lift_reached'
+
+
+def test_postgrasp_lift_does_not_accumulate_carriage_tracking_error():
+    samples = iter([0.80, 0.82, 0.90])
+    goals = []
+    runtime = SimpleNamespace(
+        get_tcp_pose_base=lambda arm: (np.array([0.2, 0., next(samples)]), np.array([1., 0., 0., 0.])),
+        get_base_pose_world=lambda: (np.zeros(3), np.array([1., 0., 0., 0.]), 0.),
+        get_joint4_position=lambda: 0.40,
+        get_lift_joint_limits=lambda: (0., 0.46),
+        move_lift=lambda *args, **kwargs: True,
+    )
+    planner = SimpleNamespace(plan_joint_state_and_execute=lambda *args, **kwargs: True,
+                              last_plan_diagnostics=None)
+    capability = _cap(runtime, motion_planner=planner)
+    capability.solve_ik = lambda pos, *args, **kwargs: goals.append(pos.copy()) or np.zeros(20)
+    assert capability._postgrasp_lift(0) is True
+    # Carriage commanded 6 cm but physically moved 2 cm: the arm must supply
+    # the actual remaining 8 cm, not just the nominal remaining 4 cm.
+    np.testing.assert_allclose(goals[0], [0.2, 0., 0.90])
 
 
 def test_observation_depth_and_pose_contracts_are_project_owned():
@@ -309,6 +334,84 @@ def test_grasp_object_accepts_retained_unilateral_target_contact():
     assert result["contact_mode_at_grasp"] == "unilateral"
     assert result["contact_mode_after_lift"] == "unilateral"
     assert "lift" in events
+
+
+def test_grasp_object_establishes_retention_only_after_bilateral_postlift_contact():
+    retained = []
+    runtime = SimpleNamespace(
+        settle_robot=lambda: None,
+        check_object_in_hand=lambda arm: True,
+        establish_grasp_retention=lambda arm, name: retained.append((arm, name)),
+    )
+    capability = _cap(runtime)
+    capability.open_gripper = lambda arm: None
+    capability.close_gripper = lambda arm: None
+    capability.move_hand = lambda *args, **kwargs: True
+    capability.solve_ik = lambda *args, **kwargs: np.zeros(20)
+    capability.move_to_joint_positions = lambda *args, **kwargs: True
+    capability._postgrasp_lift = lambda arm: True
+    capability._gripper_snapshot_report = lambda arm: {
+        "gripper_closed_command": True,
+        "tracked_object_in_hand": "apple",
+    }
+    pose = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
+
+    result = capability.grasp_object(pose, pose, "apple", arm=0)
+
+    assert result["success"] is True
+    assert result["retention_established"] is True
+    assert retained == [(0, "apple")]
+    assert result["total_duration_s"] is not None
+    assert set(result["phase_durations_s"]) >= {
+        "open_gripper",
+        "pregrasp_plan_execute",
+        "grasp_ik",
+        "grasp_execute",
+        "close_gripper",
+        "postgrasp_lift",
+    }
+
+    def reject_retention(*args):
+        raise RuntimeError("object did not pass measured lift verification")
+
+    runtime.establish_grasp_retention = reject_retention
+    rejected = capability.grasp_object(pose, pose, "apple", arm=0)
+    assert rejected["success"] is False
+    assert rejected["failure_code"] == "GRASP_RETENTION_FAILED"
+    assert rejected["postgrasp_lift_reached"] is True
+    assert rejected["contact_after_lift"] is True
+    assert rejected["retention_established"] is False
+
+
+def test_grasp_object_unilateral_close_then_bilateral_lift_skips_attachment():
+    contacts = iter([False, True])
+    retained = []
+    runtime = SimpleNamespace(
+        settle_robot=lambda: None,
+        check_object_in_hand=lambda arm: next(contacts),
+        establish_grasp_retention=lambda *args: retained.append(args),
+    )
+    capability = _cap(runtime)
+    capability.open_gripper = lambda arm: None
+    capability.close_gripper = lambda arm: None
+    capability.move_hand = lambda *args, **kwargs: True
+    capability.solve_ik = lambda *args, **kwargs: np.zeros(20)
+    capability.move_to_joint_positions = lambda *args, **kwargs: True
+    capability._postgrasp_lift = lambda arm: True
+    snapshots = iter([
+        {"gripper_closed_command": True, "tracked_object_in_hand": None,
+         "force_threshold": .1, "contact_object_names": ["cup"],
+         "force_norms_by_finger_and_object": [[1.], [0.]]},
+        {"gripper_closed_command": True, "tracked_object_in_hand": "cup"},
+    ])
+    capability._gripper_snapshot_report = lambda arm: next(snapshots)
+    pose = (np.array([.1, .1, .8]), np.array([0., 0., 0., 1.]))
+    result = capability.grasp_object(pose, pose, "cup", arm=0)
+    assert result["success"] is True
+    assert result["contact_mode_at_grasp"] == "unilateral"
+    assert result["contact_after_lift"] is True
+    assert result["retention_established"] is False
+    assert retained == []
 
 
 def test_grasp_object_lifts_even_when_close_contact_is_absent():

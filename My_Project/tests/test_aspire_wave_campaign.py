@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-
-import pytest
+from types import SimpleNamespace
 
 from robolab.benchmark.aspire_wave_manifest import AspireWave, load_wave_manifest
 from robolab.benchmark.campaign_manifest import load_campaign_manifest
@@ -53,6 +52,9 @@ def test_single_skill_manifest_is_four_waves_with_four_workers_and_180s_timeout(
     assert len(manifest.tasks) == 24
     assert manifest.payload["execution"]["isaac_processes_per_task"] == 4
     assert manifest.payload["execution"]["seed_timeout_seconds"] == 180
+    assert manifest.payload["evolution"]["fix_mode"] == "failed_seed_repair"
+    assert manifest.payload["evolution"]["evolutionary_search"] is True
+    assert manifest.payload["evolution"]["run_exact_iterations"] is True
 
     resolved = wave_runner.materialize_wave_manifest(
         manifest,
@@ -68,64 +70,105 @@ def test_single_skill_manifest_is_four_waves_with_four_workers_and_180s_timeout(
     assert flat.scheduler["agent_workers"] == 6
     assert flat.scheduler["skill_sharing"] == "isolated"
     assert flat.scheduler["strategy"] == "fifo"
+    assert flat.experiment["run_exact_iterations"] is True
+    repository_skills = ROOT / "policies/ASPIRE/aspire/sim/.claude/lift2/skills"
+    assert {
+        "localize.md", "navigation.md", "grasp.md", "transport.md",
+        "manipulation.md", "motion-efficiency.md",
+    } <= {path.name for path in repository_skills.glob("*.md")}
 
 
-def test_wave_merge_combines_independent_deltas_and_records_sources(tmp_path):
-    base = _snapshot(tmp_path / "base", "base", {"README.md": "base\n"})
-    first = _snapshot(
-        tmp_path / "first", "first",
-        {"README.md": "base\n", "skills/first.md": "first\n"},
+def test_campaign_long_curator_publishes_evidence_backed_snapshot(monkeypatch, tmp_path):
+    base_snapshot = _snapshot(tmp_path / "base", "base", {"navigation.md": "# Old\n"})
+    task_snapshot = _snapshot(
+        tmp_path / "task", "task", {"navigation.md": "# Old\n"}
     )
-    second = _snapshot(
-        tmp_path / "second", "second",
-        {"README.md": "base\n", "skills/second.md": "second\n"},
+    wave = AspireWave(
+        "wave_test",
+        "mixed",
+        "repository_seed",
+        "curated",
+        ({"task_id": "task_a"},),
     )
-    wave = AspireWave("wave_test", "test", "base", "merged", tuple())
+    workspace = tmp_path / "workspace"
+    evidence = workspace / "evidence/tasks/task_a"
+    evidence.mkdir(parents=True)
+    (evidence / "findings.md").write_text("navigation finding\n", encoding="utf-8")
+    (workspace / "outputs").mkdir(parents=True)
 
-    merged = wave_runner.merge_wave_snapshots(
-        root=tmp_path / "run",
-        wave=wave,
-        wave_index=1,
-        base_library=base.path,
-        input_snapshot=base,
-        task_snapshots=[("task_a", first), ("task_b", second)],
+    monkeypatch.setattr(
+        wave_runner,
+        "_prepare_curator_workspace",
+        lambda **_kwargs: workspace,
     )
 
-    assert (merged.path / "skills/first.md").read_text() == "first\n"
-    assert (merged.path / "skills/second.md").read_text() == "second\n"
-    payload = json.loads((merged.path / "snapshot-manifest.json").read_text())
-    assert payload["source_tasks"] == ["task_a", "task_b"]
-    assert [item["source_task"] for item in payload["merged_operations"]] == [
-        "task_a", "task_b"
-    ]
-
-    # Publishing is idempotent and validates the original provenance.
-    resumed = wave_runner.merge_wave_snapshots(
-        root=tmp_path / "run",
-        wave=wave,
-        wave_index=1,
-        base_library=base.path,
-        input_snapshot=base,
-        task_snapshots=[("task_a", first), ("task_b", second)],
-    )
-    assert resumed.content_tree_sha256 == merged.content_tree_sha256
-
-
-def test_wave_merge_rejects_different_edits_to_the_same_skill(tmp_path):
-    base = _snapshot(tmp_path / "base", "base", {"shared.md": "base\n"})
-    first = _snapshot(tmp_path / "first", "first", {"shared.md": "one\n"})
-    second = _snapshot(tmp_path / "second", "second", {"shared.md": "two\n"})
-    wave = AspireWave("wave_test", "test", "base", "merged", tuple())
-
-    with pytest.raises(RuntimeError, match="merge conflict"):
-        wave_runner.merge_wave_snapshots(
-            root=tmp_path / "run",
-            wave=wave,
-            wave_index=1,
-            base_library=base.path,
-            input_snapshot=base,
-            task_snapshots=[("task_a", first), ("task_b", second)],
+    def fake_agent_turn(**kwargs):
+        entry = kwargs["entry"]
+        session = entry.setdefault("agent_sessions", {}).setdefault(
+            "skill-curator", {"session_id": "curator", "turns": 0}
         )
+        session["turns"] += 1
+        (workspace / "outputs/skill-update.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "wave_id": "wave_test",
+                    "base_skill_content_sha256": snapshot_content_sha256(
+                        base_snapshot.path
+                    ),
+                    "task_ids": ["task_a"],
+                    "decisions": [
+                        {
+                            "decision": "promote",
+                            "target_skill": "navigation.md",
+                            "content": "# Curated navigation\n",
+                            "evidence": ["evidence/tasks/task_a/findings.md"],
+                            "reason": "supported",
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(wave_runner.base, "_agent_turn", fake_agent_turn)
+    manifest = SimpleNamespace(
+        payload={
+            "agent": {
+                "model": "test",
+                "reasoning_effort": "low",
+                "max_tokens": 100,
+                "agent_budgets": {"skill-curator": 100},
+                "agent_timeouts": {"skill-curator": 30},
+            },
+            "execution": {"task_timeout_seconds": 60},
+        }
+    )
+    state: dict = {}
+    state_path = tmp_path / "state.json"
+    state_path.write_text("{}", encoding="utf-8")
+    curated = wave_runner.curate_wave_snapshot(
+        manifest=manifest,
+        root=tmp_path / "run",
+        state=state,
+        state_path=state_path,
+        wave=wave,
+        wave_index=1,
+        campaign_root=tmp_path / "campaign",
+        base_library=base_snapshot.path,
+        input_snapshot=base_snapshot,
+        task_snapshots=[("task_a", task_snapshot)],
+    )
+
+    assert (curated.path / "navigation.md").read_text() == "# Curated navigation\n"
+    snapshot_manifest = json.loads(
+        (curated.path / "snapshot-manifest.json").read_text()
+    )
+    assert snapshot_manifest["merge_policy"] == "campaign_long_skill_curator"
+    assert snapshot_manifest["curated_operations"][0]["evidence"] == [
+        "evidence/tasks/task_a/findings.md"
+    ]
+    assert state["skill_curator"]["agent_sessions"]["skill-curator"]["turns"] == 1
 
 
 def test_wave_controller_enforces_barriers_and_resumes_without_rerunning(
@@ -189,6 +232,24 @@ def test_wave_controller_enforces_barriers_and_resumes_without_rerunning(
         )
 
     monkeypatch.setattr(wave_runner, "_run_wave_child", fake_wave_child)
+    def fake_curator(**kwargs):
+        files = {
+            relative: path.read_text(encoding="utf-8")
+            for relative, path in wave_runner._content_files(
+                kwargs["base_library"]
+            ).items()
+        }
+        for _, reference in kwargs["task_snapshots"]:
+            for relative, path in wave_runner._content_files(reference.path).items():
+                files[relative] = path.read_text(encoding="utf-8")
+        return _snapshot(
+            kwargs["root"] / "skill-library/snapshots"
+            / f"wave_{kwargs['wave_index']:03d}_{kwargs['wave'].output_skill_snapshot}",
+            kwargs["wave"].output_skill_snapshot,
+            files,
+        )
+
+    monkeypatch.setattr(wave_runner, "curate_wave_snapshot", fake_curator)
     service = ROOT / "configs/agent_tools/services_remote_models.yaml"
     args = [
         str(MANIFEST), "--experiment-root", str(root),

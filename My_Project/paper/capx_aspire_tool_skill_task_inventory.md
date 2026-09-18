@@ -1,5 +1,8 @@
 # CaP-X 与 ASPIRE：Tool、Skill、导航规划与仿真 Benchmark 代码调查
 
+> 范围说明：本文是对两个上游原版仓库的历史/研究调查，不是当前 RoboLab Lift2
+> Agent Tool API 声明。当前项目唯一权威声明见根目录 `AGENT_TOOL_API.md`。
+
 ## 1. 范围、方法与统计口径
 
 本报告只调查两个原版代码库及配套论文：

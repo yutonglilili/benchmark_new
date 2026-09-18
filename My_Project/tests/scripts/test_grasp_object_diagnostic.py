@@ -44,6 +44,8 @@ TOOL_IDS = (
 
 
 def _jsonable(value: Any) -> Any:
+    if all(hasattr(value, name) for name in ("center", "extent", "R")):
+        return {name: np.asarray(getattr(value, name)).tolist() for name in ("center", "extent", "R")}
     if isinstance(value, np.ndarray):
         return value.tolist()
     if isinstance(value, np.generic):
@@ -92,7 +94,7 @@ def _pose_record(
 
 
 class GraspDiagnostic:
-    def __init__(self, backend: Any, session: Any, tools: dict[str, Callable[..., Any]], output_dir: Path, object_name: str) -> None:
+    def __init__(self, backend: Any, session: Any, tools: dict[str, Callable[..., Any]], output_dir: Path, object_name: str, seed: int = 1) -> None:
         self.backend = backend
         self.session = session
         self.runtime = session.runtime
@@ -100,6 +102,7 @@ class GraspDiagnostic:
         self.tools = tools
         self.output_dir = output_dir
         self.object_name = object_name
+        self.seed = int(seed)
         self.stages: list[dict[str, Any]] = []
         self._targets: dict[str, tuple[np.ndarray, np.ndarray]] = {}
 
@@ -194,6 +197,7 @@ class GraspDiagnostic:
         original_postgrasp_lift = caps._postgrasp_lift
         original_move_hand = caps.move_hand
         move_count = 0
+        in_postgrasp_lift = False
 
         def open_hook(arm: int = 0):
             result = original_open(arm)
@@ -218,7 +222,12 @@ class GraspDiagnostic:
             return result
 
         def postgrasp_lift_hook(arm: int = 0):
-            result = original_postgrasp_lift(arm)
+            nonlocal in_postgrasp_lift
+            in_postgrasp_lift = True
+            try:
+                result = original_postgrasp_lift(arm)
+            finally:
+                in_postgrasp_lift = False
             entry = self.snapshot("after_lift_arm")
             planner = getattr(caps, "motion_planner", None)
             entry["curobo_plan_diagnostics"] = copy.deepcopy(
@@ -227,12 +236,16 @@ class GraspDiagnostic:
             entry["lift_command_succeeded"] = bool(result)
             return result
 
-        def move_hand_hook(target_pose, arm: int = 0):
-            # In grasp_object this is the CuRobo postgrasp lift target.  Record
-            # the public world command and its instantaneous base conversion
-            # before planning, without replacing or modifying the command.
-            self.snapshot("before_lift_curobo_plan", target=target_pose)
-            return original_move_hand(target_pose, arm)
+        def move_hand_hook(target_pose, arm: int = 0, **kwargs):
+            # Record both the pregrasp and postgrasp CuRobo calls while
+            # preserving the current public signature (notably allow_lift).
+            label = (
+                "before_lift_curobo_plan"
+                if in_postgrasp_lift
+                else "before_pregrasp_curobo_plan"
+            )
+            self.snapshot(label, target=target_pose)
+            return original_move_hand(target_pose, arm=arm, **kwargs)
 
         caps.open_gripper = open_hook
         caps.move_to_joint_positions = move_hook
@@ -331,7 +344,7 @@ class GraspDiagnostic:
         candidate_type = f"sample_grasp_pose_candidate_{index}"
         candidate_dir = self.output_dir / f"candidate_{index:02d}_{candidate_type}"
         candidate_dir.mkdir(parents=True, exist_ok=True)
-        self.backend.reset(seed=1)
+        self.backend.reset(seed=self.seed)
         self.backend.enable_video_capture(True, clear=True, wrist_camera=True)
         self.session.begin_episode()
         self.snapshot("before_grasp_object")
@@ -387,6 +400,12 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--object-name", default="apple")
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument(
+        "--candidate-index",
+        type=int,
+        default=None,
+        help="Run only one sampled candidate (default: run every candidate).",
+    )
     parser.add_argument("--registration-decimation", type=int, default=8)
     parser.add_argument("--renderer", choices=("realtime", "pathtracing"), default="realtime")
     parser.add_argument("--rendering-type", choices=("performance", "balanced", "quality"), default=None)
@@ -432,8 +451,21 @@ def main() -> int:
         pregrasps, grasps = tools["sample_grasp_pose"](args.object_name)
         if not pregrasps or not grasps or len(pregrasps) != len(grasps):
             raise RuntimeError("sample_grasp_pose did not return aligned grasp candidates")
-        diagnostic = GraspDiagnostic(backend, session, tools, output_dir, args.object_name)
-        reports = [diagnostic.run_candidate(index, pregrasp, grasp) for index, (pregrasp, grasp) in enumerate(zip(pregrasps, grasps))]
+        diagnostic = GraspDiagnostic(
+            backend, session, tools, output_dir, args.object_name, seed=args.seed
+        )
+        indexed_candidates = list(enumerate(zip(pregrasps, grasps)))
+        if args.candidate_index is not None:
+            if not 0 <= args.candidate_index < len(indexed_candidates):
+                raise ValueError(
+                    f"candidate index {args.candidate_index} is outside "
+                    f"[0, {len(indexed_candidates) - 1}]"
+                )
+            indexed_candidates = [indexed_candidates[args.candidate_index]]
+        reports = [
+            diagnostic.run_candidate(index, pregrasp, grasp)
+            for index, (pregrasp, grasp) in indexed_candidates
+        ]
         summary = {"output_dir": output_dir, "object_name": args.object_name, "arm": 0, "results": reports}
         _write_json(output_dir / "summary.json", summary)
         print(f"Diagnostic complete: {output_dir}")

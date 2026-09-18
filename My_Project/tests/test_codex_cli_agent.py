@@ -136,6 +136,68 @@ def test_cli_agent_fails_closed_when_reported_output_exceeds_budget(monkeypatch,
     assert "budget exceeded" in payload["result"]
 
 
+def test_cli_agent_retries_transient_incomplete_provider_stream(monkeypatch, tmp_path: Path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+
+    class TransientSession(_FakeSession):
+        def turn(self, prompt, *, timeout):
+            self.turns.append((prompt, timeout))
+            if len(self.turns) < 3:
+                return {
+                    "text": "",
+                    "usage": {
+                        "input_tokens": 2,
+                        "output_tokens": 1,
+                        "thinking_tokens": 1,
+                    },
+                    "response_ids": [f"failed-{len(self.turns)}"],
+                    "terminal_status": "failed",
+                    "stderr": (
+                        "stream disconnected before completion: "
+                        "stream closed before response.completed"
+                    ),
+                }
+            return {
+                "text": "recovered",
+                "usage": {
+                    "input_tokens": 3,
+                    "output_tokens": 2,
+                    "thinking_tokens": 0,
+                },
+                "response_ids": ["completed-3"],
+                "terminal_status": "completed",
+                "stderr": "",
+            }
+
+    monkeypatch.setattr(codex_cli_agent, "_CodexAppServerSession", TransientSession)
+    monkeypatch.setattr(codex_cli_agent.time, "sleep", lambda _seconds: None)
+    codex_cli_agent.close_codex_cli_sessions()
+    rc, payload = codex_cli_agent.run_codex_cli_agent(
+        prompt="write code",
+        model="gpt-5.5",
+        reasoning_effort="low",
+        workspace=workspace,
+        response_path=tmp_path / "response.json",
+        log_path=tmp_path / "agent.log",
+        timeout_seconds=30,
+        max_output_tokens=20,
+    )
+
+    assert rc == 0
+    assert payload["result"] == "recovered"
+    assert payload["usage"]["input_tokens"] == 7
+    assert payload["usage"]["output_tokens"] == 4
+    assert payload["usage"]["output_tokens_details"] == {"thinking_tokens": 2}
+    assert payload["provider_response_ids"] == [
+        "failed-1",
+        "failed-2",
+        "completed-3",
+    ]
+    assert payload["stderr"].count("retrying the same thread") == 2
+    assert len(TransientSession.instances[-1].turns) == 3
+
+
 def test_cli_agent_resume_uses_recorded_session_without_changing_workspace(monkeypatch, tmp_path: Path):
     workspace = tmp_path / "workspace"
     workspace.mkdir()

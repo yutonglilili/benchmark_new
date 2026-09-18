@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import hashlib
 import atexit
+import fcntl
 import os
 import select
 import shutil
@@ -42,6 +43,43 @@ _CODEX_OAUTH_ENV = {
     "CODEX_OAUTH_LAST_REFRESH",
 }
 _CODEX_RUNTIME_ROOT = Path(tempfile.gettempdir()) / "aspire-codex-runtime"
+
+
+def _acquire_provider_slot(configured: Mapping[str, str]):
+    """Queue cross-process Agent turns behind provider-scoped flock slots."""
+    raw_limit = str(configured.get("ASPIRE_AGENT_MAX_CONCURRENCY") or "").strip()
+    if not raw_limit:
+        return None
+    try:
+        limit = max(1, int(raw_limit))
+    except ValueError as exc:
+        raise ValueError("ASPIRE_AGENT_MAX_CONCURRENCY must be an integer") from exc
+    base_url = str(
+        configured.get("ASPIRE_OPENAI_BASE_URL")
+        or configured.get("OPENAI_BASE_URL")
+        or "default-provider"
+    )
+    provider_id = hashlib.sha256(base_url.encode("utf-8")).hexdigest()[:16]
+    lock_root = _CODEX_RUNTIME_ROOT / "provider-slots" / provider_id
+    lock_root.mkdir(parents=True, exist_ok=True)
+    while True:
+        for slot in range(limit):
+            handle = (lock_root / f"slot-{slot:02d}.lock").open("a+")
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return handle
+            except BlockingIOError:
+                handle.close()
+        time.sleep(0.25)
+
+
+def _release_provider_slot(handle: Any) -> None:
+    if handle is None:
+        return
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
 
 
 def _oauth_environment_payload(configured: Mapping[str, str]) -> dict[str, Any] | None:
@@ -1052,6 +1090,7 @@ def run_codex_cli_agent(
     stderr = ""
     session_recovery_note = ""
     returned_session_id = session_id
+    provider_slot = _acquire_provider_slot(configured)
     try:
         current = _SESSION_REGISTRY.get(workspace)
         if current is None or current.process.poll() is not None or (
@@ -1106,18 +1145,74 @@ def run_codex_cli_agent(
                     thread_id=None,
                 )
             _SESSION_REGISTRY[workspace] = current
-        result = current.turn(
+        turn_prompt = (
             prompt.rstrip()
             + f"\n\nController constraint: keep the final response and reasoning within "
-            f"{int(max_output_tokens)} output tokens.\n",
-            timeout=max(1, int(timeout_seconds)),
+            f"{int(max_output_tokens)} output tokens.\n"
         )
-        returned_session_id = current.thread_id
-        result_text = str(result.get("text") or "")
-        usage.update(result.get("usage") or {})
-        response_ids = [str(value) for value in result.get("response_ids", [])]
-        terminal_status = str(result.get("terminal_status") or "completed")
-        stderr = session_recovery_note + str(result.get("stderr") or "")
+        # OpenAI-compatible relays can occasionally close a Responses stream
+        # before response.completed even though the app-server and thread are
+        # still healthy. Retrying that transport failure on the same thread is
+        # safe: the failed turn is terminal and produced no atomic response.
+        # Keep one wall-clock deadline and preserve usage/response IDs from
+        # every transport attempt so accounting remains conservative.
+        turn_deadline = time.monotonic() + max(1, int(timeout_seconds))
+        retry_notes: list[str] = []
+        for turn_attempt in range(1, 4):
+            remaining = (
+                max(1, int(timeout_seconds))
+                if turn_attempt == 1
+                else max(1, int(turn_deadline - time.monotonic()))
+            )
+            result = current.turn(turn_prompt, timeout=remaining)
+            returned_session_id = current.thread_id
+            result_text = str(result.get("text") or "")
+            attempt_usage = result.get("usage") or {}
+            for key in usage:
+                usage[key] += int(attempt_usage.get(key) or 0)
+            response_ids.extend(
+                str(value) for value in result.get("response_ids", [])
+            )
+            terminal_status = str(result.get("terminal_status") or "completed")
+            attempt_stderr = str(result.get("stderr") or "")
+            transient_detail = f"{terminal_status}\n{attempt_stderr}".lower()
+            transient = terminal_status == "failed" and any(
+                marker in transient_detail
+                for marker in (
+                    "stream disconnected before completion",
+                    "stream closed before response.completed",
+                    "connection reset",
+                    "connection refused",
+                    "connection closed",
+                    "bad gateway",
+                    "gateway timeout",
+                    "service unavailable",
+                    "status 502 bad gateway",
+                    "status 503 service unavailable",
+                    "status 504 gateway timeout",
+                    "429 too many requests",
+                    "http 429",
+                    "http 502",
+                    "http 503",
+                    "http 504",
+                )
+            )
+            if not transient or turn_attempt == 3:
+                stderr = (
+                    session_recovery_note
+                    + "".join(retry_notes)
+                    + attempt_stderr
+                )
+                break
+            retry_notes.append(
+                f"transient provider stream failure on turn attempt "
+                f"{turn_attempt}/3; retrying the same thread\n"
+            )
+            if time.monotonic() >= turn_deadline:
+                terminal_status = "timeout"
+                stderr = session_recovery_note + "".join(retry_notes)
+                break
+            time.sleep(min(2 ** (turn_attempt - 1), 4))
     except TimeoutError:
         terminal_status = "timeout"
         current = _SESSION_REGISTRY.pop(workspace, None)
@@ -1131,6 +1226,8 @@ def run_codex_cli_agent(
         if current is not None:
             current.close()
             _cleanup_private_codex_home(current.private_home)
+    finally:
+        _release_provider_slot(provider_slot)
     return _make_payload(
         model=model,
         started=started,

@@ -1,7 +1,7 @@
 # Lift2 EvoSearch Trace Diagnosis
 
-Use the run-local Tool trace and structured returns. Tool names are
-task-selected; do not assume every entry below is present.
+Use run-local Agent Evidence operation manifests and structured returns. Tool
+names are task-selected; do not assume every entry below is present.
 
 | Signal | Interpretation to test |
 |---|---|
@@ -14,7 +14,7 @@ task-selected; do not assume every entry below is present.
 | navigation candidate differs from requested goal | fallback reached, requested docking not proven |
 | task incomplete after successful commands | policy omitted goal verification or final interaction |
 
-Compare state and artifacts immediately before and after the earliest divergent
-Tool call. Separate infrastructure errors from policy failures, but preserve
-both records. Never infer success from stdout, a nonempty grasp, or a planned
-trajectory alone.
+Compare state, synchronized camera observations, and public result artifacts
+immediately before, during, and after the earliest divergent Tool call. Separate
+infrastructure errors from policy failures, but preserve both records. Never
+infer success from stdout, a nonempty grasp, or a planned trajectory alone.

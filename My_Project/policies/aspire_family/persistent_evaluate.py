@@ -23,6 +23,7 @@ from . import evaluate as evaluation
 
 
 RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
+EVENT_PREFIX = "__ROBOLAB_PERSISTENT_EVENT__="
 
 
 def _frozen_parser() -> argparse.ArgumentParser:
@@ -310,7 +311,14 @@ class ResidentLift2Evaluator:
             sys.argv = original
         self.multi_turn_prompt = self.env_factory["cfg"].get("multi_turn_prompt", None)
 
-    def run(self, frozen: argparse.Namespace, passthrough: list[str], max_attempts: int) -> None:
+    def run(
+        self,
+        frozen: argparse.Namespace,
+        passthrough: list[str],
+        max_attempts: int,
+        *,
+        request_id: str,
+    ) -> None:
         requested_fingerprint = fingerprint(frozen, passthrough)
         if requested_fingerprint[:2] + requested_fingerprint[3:] != self.fingerprint:
             raise RuntimeError("PERSISTENT_FINGERPRINT_CHANGED")
@@ -331,6 +339,8 @@ class ResidentLift2Evaluator:
         profile = {
             "evaluation_mode": args.evaluation_mode,
             "record_video": bool(args.record_video),
+            "agent_evidence_schema_version": 1,
+            "agent_evidence_mode_invariant": True,
             "agent_observation_cameras": [
                 "head_camera", "left_wrist_camera", "right_wrist_camera"
             ],
@@ -379,6 +389,22 @@ class ResidentLift2Evaluator:
             use_oracle_code=True, record_video=bool(args.record_video),
         )
         summary = None
+        # The supervising process must not charge Kit startup, USD loading, or
+        # scene reconstruction against the policy's execution budget.  Emit a
+        # per-request readiness boundary immediately before the timed trial.
+        print(
+            EVENT_PREFIX
+            + json.dumps(
+                {
+                    "request_id": request_id,
+                    "event": "trial_started",
+                    "instance_id": frozen.instance_ids[0],
+                    "scene": None if self.scene is None else str(self.scene),
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
         for attempt in range(1, max(1, int(max_attempts)) + 1):
             summary = _run_single_trial_with_timeout(
                 self.env, 1, launch_args, config, self.multi_turn_prompt,
@@ -419,7 +445,12 @@ def main() -> int:
                 frozen, passthrough = parse_frozen_command(list(request["command"]))
                 if resident is None:
                     resident = ResidentLift2Evaluator(frozen, passthrough)
-                resident.run(frozen, passthrough, int(request.get("max_attempts") or 1))
+                resident.run(
+                    frozen,
+                    passthrough,
+                    int(request.get("max_attempts") or 1),
+                    request_id=request_id,
+                )
                 response = {"request_id": request_id, "status": "succeeded", "returncode": 0}
             except RuntimeError as exc:
                 if str(exc) == "PERSISTENT_FINGERPRINT_CHANGED":

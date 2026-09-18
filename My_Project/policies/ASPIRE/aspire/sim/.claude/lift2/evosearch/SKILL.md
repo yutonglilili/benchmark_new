@@ -5,7 +5,7 @@ description: Run complete ASPIRE Evolutionary Search, validation selection, and 
 
 # Lift2 Fix Loop Plus Evolutionary Search
 
-Read `../CLAUDE.md`, `../api-reference.md`, this directory's
+Read `../CLAUDE.md`, the run workspace's generated `inputs/api-reference.md`, this directory's
 `INSTRUCTIONS.md`, `clean-task-slate.md`, `subagent-prompt.md`, and every
 companion module listed by `skills/README.md`.
 

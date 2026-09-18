@@ -13,4 +13,7 @@ General pipeline:
 4. Execute and inspect structured motion/grasp return values.
 5. Verify current contact/task evidence instead of assuming command success.
 
-No campaign-specific skill has been promoted in the repository seed.
+The repository seed also provides task-agnostic localization, navigation,
+grasping, transport, articulated-manipulation, and motion-efficiency guidance.
+Campaign-specific knowledge is added only through development-evidence-backed
+promotion.

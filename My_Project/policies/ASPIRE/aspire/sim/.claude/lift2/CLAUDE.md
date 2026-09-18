@@ -1,8 +1,11 @@
 # RoboLab Lift2 Suite Guide
 
 This suite runs the vendored ASPIRE architecture on project-owned RoboLab
-Lift2 tasks. Read this file, `api-reference.md`, and the selected experiment's
-`INSTRUCTIONS.md` and `SKILL.md` before starting services, actors, or trials.
+Lift2 tasks. Read this file and the selected experiment's `INSTRUCTIONS.md`
+and `SKILL.md` before starting services, actors, or trials. The only
+human-maintained API declaration is the project-root `AGENT_TOOL_API.md`;
+each private Agent workspace receives its exact task-scoped derivative as
+`inputs/api-reference.md` and `inputs/tool-spec.json`.
 
 Use `policies/ASPIRE/aspire/sim` as the ASPIRE protocol/runbook working root.
 The Lift2 launcher is a My_Project module, so execute each approved launcher

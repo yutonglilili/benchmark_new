@@ -31,6 +31,11 @@ from robolab.benchmark.campaign_manifest import load_campaign_manifest
 from scripts import run_aspire_campaign as base
 
 
+def _raise_on_termination(signum: int, _frame: Any) -> None:
+    """Turn SIGTERM into an exception so the controller's finally block runs."""
+    raise KeyboardInterrupt(f"received signal {signum}")
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -445,6 +450,7 @@ def _launch_worker(manifest, root: Path, env: dict[str, str]):
 
 
 def main(argv: list[str] | None = None) -> int:
+    signal.signal(signal.SIGTERM, _raise_on_termination)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--campaign-root", type=Path)
@@ -631,7 +637,12 @@ def main(argv: list[str] | None = None) -> int:
                     "--service-config",
                     str(args.service_config.resolve()),
                 ]
-                if (child_root / "controller-state.json").is_file():
+                # Preparation can be interrupted after immutable inputs or a
+                # skill snapshot were materialized but before the child wrote
+                # controller-state.json.  Any non-empty root must therefore
+                # enter the validated resume path instead of being rejected as
+                # an attempted fresh run.
+                if child_root.exists() and any(child_root.iterdir()):
                     command.append("--resume")
                 if args.model is not None:
                     command.extend(["--model", args.model])
@@ -680,6 +691,20 @@ def main(argv: list[str] | None = None) -> int:
             if active:
                 time.sleep(0.25)
 
+        # A child can be repaired and completed by an independent resume while
+        # this parent is still waiting for its other active children.  Re-read
+        # every non-complete child at the wave barrier so an earlier non-zero
+        # process exit does not permanently poison an otherwise complete wave.
+        # The child's validated controller state and final-report bundle remain
+        # the source of truth; incomplete or invalid children still fail.
+        for task in manifest.tasks:
+            child_state = state["children"][task.task_id]
+            if child_state.get("status") != "complete":
+                _reconcile_completed_child(child_state, task.task_id)
+        failure_seen = any(
+            child.get("status") != "complete"
+            for child in state["children"].values()
+        )
         state["status"] = "failed" if failure_seen else "complete"
         state["finished_at"] = time.time()
         _write_json(state_path, state)

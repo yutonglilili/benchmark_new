@@ -196,7 +196,9 @@ def main() -> int:
             },
         )
 
-        diagnostic = GraspDiagnostic(backend, session, tools, output_dir, args.object_name)
+        diagnostic = GraspDiagnostic(
+            backend, session, tools, output_dir, args.object_name, seed=args.seed
+        )
         reports = []
         for pregrasp, grasp, plan in candidates:
             # An infeasible target is still reported, but execution would only

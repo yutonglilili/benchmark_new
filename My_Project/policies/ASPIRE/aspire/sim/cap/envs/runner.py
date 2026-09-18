@@ -19,6 +19,7 @@ import os
 import signal
 import sys
 import threading
+import time
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -290,7 +291,7 @@ def _run_single_trial_with_timeout(
     timeout_s: float,
     raise_on_timeout: bool = False,
 ) -> TrialSummary:
-    """Run a single trial with a soft wall-clock timeout.
+    """Run a single trial with a cumulative policy-execution timeout.
 
     When the deadline elapses, a watchdog thread raises KeyboardInterrupt in
     the worker's main thread via _thread.interrupt_main(). The trial catches
@@ -307,16 +308,51 @@ def _run_single_trial_with_timeout(
     timeout_seconds = max(1, int(timeout_s))
     timed_out = threading.Event()
     cancel = threading.Event()
+    execution_active = threading.Event()
+    execution_complete = threading.Event()
 
     def _watchdog() -> None:
-        if not cancel.wait(timeout_seconds):
-            print(f"Trial {trial}: soft timeout after {timeout_seconds}s, interrupting worker")
-            timed_out.set()
-            _thread.interrupt_main()
+        # Charge only time spent inside env.step(code). Reset, observation
+        # preparation, model calls, replay feedback, and artifact/video I/O
+        # are infrastructure work. Multi-turn trials may enter env.step more
+        # than once, so accumulate active intervals instead of keeping one
+        # wall-clock deadline running between code blocks.
+        remaining = float(timeout_seconds)
+        while not execution_complete.is_set() and not cancel.is_set():
+            if not execution_active.wait(0.05):
+                continue
+            active_started = time.monotonic()
+            while execution_active.is_set() and not execution_complete.is_set():
+                if cancel.is_set():
+                    return
+                elapsed = time.monotonic() - active_started
+                if elapsed >= remaining:
+                    timed_out.set()
+                    print(
+                        f"Trial {trial}: soft timeout after {timeout_seconds}s "
+                        "of policy code execution, interrupting worker",
+                        flush=True,
+                    )
+                    _thread.interrupt_main()
+                    return
+                execution_complete.wait(min(0.05, remaining - elapsed))
+            remaining -= time.monotonic() - active_started
+            if remaining <= 0.0 and not execution_complete.is_set():
+                timed_out.set()
+                print(
+                    f"Trial {trial}: soft timeout after {timeout_seconds}s "
+                    "of policy code execution, interrupting worker",
+                    flush=True,
+                )
+                _thread.interrupt_main()
+                return
 
     watchdog = threading.Thread(target=_watchdog, daemon=True)
     watchdog.start()
-    partial_artifacts: dict[str, Any] = {}
+    partial_artifacts: dict[str, Any] = {
+        "execution_active_event": execution_active,
+        "execution_complete_event": execution_complete,
+    }
     try:
         return _run_single_trial(
             env, trial, args, config, multi_turn_prompt, partial_artifacts=partial_artifacts
@@ -325,7 +361,9 @@ def _run_single_trial_with_timeout(
         if not timed_out.is_set():
             raise
         signal.alarm(0)
-        exc = TimeoutError(f"Trial {trial} exceeded {timeout_seconds}s wall-clock limit")
+        exc = TimeoutError(
+            f"Trial {trial} exceeded {timeout_seconds}s policy-code execution limit"
+        )
         if raise_on_timeout:
             raise exc from None
         try:

@@ -32,7 +32,9 @@ and promotion reasoning remain Agent work.
 - Complete the Lift2 suite preflight and wait for approval.
 - Validate a manifest with nonempty development, validation, and evaluation
   partitions for every selected task.
-- Confirm a Fix Loop policy/winner and its frozen contract exist.
+- Confirm the completed Fix Loop policy, analysis, findings, and development
+  evidence exist. Freezing occurs only after EvoSearch and development-only
+  skill promotion finish.
 - Freeze model, prompts, K, iteration/replay/token/time budgets, service config,
   evaluation mode, ToolSpec schema, output root, and stopping criteria.
 - Use one Isaac process at a time by default. Services are externally owned.
@@ -81,9 +83,11 @@ prior candidate evaluations.
 
 ## Phase 1: Task Analysis And Initial Population
 
-Dispatch one isolated EvoSearch Actor per task using `subagent-prompt.md`. The
-Actor reads the task instruction, project API docs, frozen skills, Fix Loop
-policy and development evidence allowed by the campaign. Before writing code it
+Dispatch one isolated, long-lived EvoSearch Actor per task using
+`subagent-prompt.md`. Its provider conversation and workspace persist through
+analysis, every population generation, every diagnosis/replay, final selection,
+and findings. The Actor reads the task instruction, project API docs, current
+wave skill snapshot, Fix Loop policy and development evidence. Before writing code it
 creates `task-analysis.md` covering object/task geometry, likely failure
 stages, unresolved hypotheses, and forbidden information.
 
@@ -120,10 +124,11 @@ Evaluate every candidate on exactly the same ordered development instance list:
 ```
 
 The helper only executes frozen programs and aggregates artifacts. The Actor
-must read `iter_summary.json`, failed and successful Tool traces, summaries,
-keyframes, videos, and structured returns; then append a leaderboard,
-eliminated hypotheses, surviving hypotheses, and open questions to
-`task-analysis.md`.
+first reads `iter_summary.json`, compact trial summaries/traces, and selected
+success/failure keyframes. It reads full Agent Evidence operation manifests,
+synchronized three-camera observations, and arrays only for unresolved
+questions; then it appends a leaderboard, eliminated hypotheses, surviving
+hypotheses, and open questions to `task-analysis.md`.
 
 For each next iteration:
 
@@ -136,10 +141,10 @@ For each next iteration:
    instances.
 5. Never fit instance IDs, fixed coordinates, mask ordering, or hidden state.
 
-Stop after a candidate reaches the approved success threshold or after five
-completed iterations. A plateau does not silently shrink the fixed iteration
-budget; use remaining iterations for structurally different approaches unless
-the approved protocol explicitly defines an earlier terminal condition.
+Run exactly the manifest's `max_iterations` completed iterations. Success
+thresholds are reported as metrics but never suppress EvoSearch or terminate a
+formal task early. A plateau does not shrink the fixed iteration budget; use
+remaining iterations for structurally different approaches.
 
 Save the highest development-success candidate as `evosearch_best_code.py`.
 Ties are resolved by average reward, fewer execution errors, fewer replays/tool
