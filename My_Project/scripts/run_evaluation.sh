@@ -22,7 +22,7 @@ COMMAND=(
     "${EVAL_PYTHON}" scripts/evaluate.py
     --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
-    --model "${GPT_MODEL:-gpt-5.4}"
+    --model "${GPT_MODEL:-gpt-5.5}"
     --server-url "${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
 )
 
@@ -35,9 +35,14 @@ case "${ARCHITECTURE:-capx}" in
         COMMAND+=(
             --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --ensemble-mode "${ENSEMBLE_MODE:-single}"
+            --model-provider "${CAPX_MODEL_PROVIDER:-codex_cli}"
+            --reasoning-effort "${REASONING_EFFORT:-medium}"
+            --max-tokens "${MAX_TOKENS:-20480}"
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --headless
         )
+        [[ -n "${CAPX_CODEX_HOME:-}" ]] && export CAPX_CODEX_HOME
+        [[ -n "${CAPX_ACCOUNT_CHANNEL:-}" ]] && export CAPX_ACCOUNT_CHANNEL
         if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then
             if [[ -z "${SEED_FILE:-}" || -z "${SEED_ID:-}" ]]; then
                 echo "SEED_FILE and SEED_ID must be set together" >&2

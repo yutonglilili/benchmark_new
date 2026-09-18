@@ -76,7 +76,16 @@ parser.add_argument(
     type=_existing_file,
     default=str(PROJECT_ROOT / "configs/agent_tools/services.yaml"),
 )
-parser.add_argument("--model", default="google/gemini-3.1-pro-preview")
+parser.add_argument("--model", default="gpt-5.5")
+parser.add_argument(
+    "--model-provider",
+    choices=("codex_cli", "chat_completions"),
+    default="codex_cli",
+    help=(
+        "Model transport. codex_cli uses the same isolated Codex channel as "
+        "ASPIRE, with all model-side tools disabled."
+    ),
+)
 parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
 parser.add_argument("--api-key", default=None)
 parser.add_argument(
@@ -158,6 +167,8 @@ if args_cli.seed_file is not None and args_cli.total_trials not in (None, 1):
     parser.error("seed replay currently supports exactly one trial; omit --total-trials or use --total-trials 1")
 if args_cli.seed_file is not None and args_cli.total_trials is None:
     args_cli.total_trials = 1
+if args_cli.seed_file is not None and args_cli.instance_ids is None:
+    args_cli.instance_ids = [int(args_cli.seed_id)]
 if args_cli.instance_ids is not None:
     if len(set(args_cli.instance_ids)) != len(args_cli.instance_ids):
         parser.error("--instance-ids must not contain duplicates")
@@ -171,6 +182,18 @@ if args_cli.instance_ids is not None:
         )
     args_cli.total_trials = len(args_cli.instance_ids)
 args_cli.enable_cameras = True
+
+# A schema-v2 seed is a complete immutable USD, not a pose patch.  Resolve and
+# verify it before importing the task module or registering its scene class.
+RESOLVED_SEED_SCENE: Path | None = None
+if args_cli.seed_file is not None:
+    from robolab.benchmark import resolve_seed_scene
+
+    RESOLVED_SEED_SCENE = resolve_seed_scene(args_cli.seed_file, args_cli.seed_id)
+if RESOLVED_SEED_SCENE is None:
+    os.environ.pop("ROBOLAB_TASK_SCENE_USD", None)
+else:
+    os.environ["ROBOLAB_TASK_SCENE_USD"] = str(RESOLVED_SEED_SCENE)
 
 
 def _static_task_agent_tools(task_file: str) -> tuple[str, ...]:
@@ -237,6 +260,9 @@ args_cli.output_dir = str(CAPX_BASE_OUTPUT_DIR)
 os.environ["CAPX_OUTPUT_DIR"] = str(CAPX_BASE_OUTPUT_DIR)
 os.environ["LYT_OUTPUT_DIR"] = str(RUN_OUTPUT_DIR)
 os.environ["LYT_EVALUATION_MODE"] = args_cli.evaluation_mode
+os.environ["CAPX_PROVIDER_ARTIFACT_DIR"] = str(
+    RUN_OUTPUT_DIR / "provider_invocations"
+)
 print(f"[RoboLab/CaP-X] Unified output directory: {RUN_OUTPUT_DIR}")
 print(f"[RoboLab/CaP-X] Evaluation output mode: {args_cli.evaluation_mode}")
 profile = {
@@ -321,6 +347,17 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     config = OmegaConf.load(config_path)
     config.env.cfg.apis = ["Lift2ToolPoolApi"]
     config.benchmark_task_name = Path(args_cli.task_file).stem
+    config.benchmark_seed_file = args_cli.seed_file
+    config.benchmark_seed_id = args_cli.seed_id
+    config.benchmark_seed_scene = (
+        None if RESOLVED_SEED_SCENE is None else str(RESOLVED_SEED_SCENE)
+    )
+    config.model_provider = args_cli.model_provider
+    config.model_account_channel = os.environ.get(
+        "CAPX_ACCOUNT_CHANNEL", "unspecified"
+    )
+    config.reasoning_effort = args_cli.reasoning_effort
+    config.max_tokens = args_cli.max_tokens
     config.evolve_skill_library = False
     config.skill_library_path = None
     if args_cli.total_trials is not None:
@@ -366,7 +403,14 @@ def _register_model_capabilities(model: str) -> None:
     unchanged, but let CaP-X know that this alias supports visual input.
     """
 
-    from capx.llm.client import VLM_MODELS
+    from capx.llm.client import GPT_MODELS, VLM_MODELS
+
+    if model in {"gpt-5.5", "openai/gpt-5.5"}:
+        if model not in GPT_MODELS:
+            GPT_MODELS.append(model)
+        if model not in VLM_MODELS:
+            VLM_MODELS.append(model)
+        return
 
     if model in VLM_MODELS:
         return
@@ -378,6 +422,24 @@ def _register_model_capabilities(model: str) -> None:
             f"[RoboLab/CaP-X] Registered VLM alias: "
             f"{model!r} -> {canonical_model!r}"
         )
+
+
+def _configure_model_provider() -> None:
+    """Bind CaP-X model calls to the selected transport before trial imports."""
+
+    if args_cli.model_provider != "codex_cli":
+        return
+    if args_cli.ensemble_mode != "single":
+        parser.error("codex_cli final protocol supports only --ensemble-mode single")
+    from capx.llm import client
+    from policies.capx_family.codex_provider import query_codex_cli
+
+    client.query_model = query_codex_cli
+    client._query_model = query_codex_cli
+    print(
+        "[RoboLab/CaP-X] Model provider: codex_cli "
+        "(isolated completion turns; all model-side tools disabled)"
+    )
 
 
 def _configure_ensemble() -> bool:
@@ -438,6 +500,7 @@ def main() -> None:
         args_cli.visual_differencing_server_url or args_cli.server_url
     )
     _register_model_capabilities(visual_differencing_model)
+    _configure_model_provider()
     use_multimodel = _configure_ensemble()
 
     from capx.envs.launch import LaunchArgs, main as run_capx
@@ -457,7 +520,21 @@ def main() -> None:
     task_file = str(Path(args_cli.task_file).resolve())
     task_class = load_task_from_file(task_file)
     if args_cli.seed_file is not None:
-        from robolab.benchmark import validate_seed_for_task
+        from robolab.benchmark import load_seed_manifest, validate_seed_for_task
+        seed_manifest = load_seed_manifest(args_cli.seed_file)
+        manifest_task_name = seed_manifest.get("task_name")
+        expected_task_name = Path(task_file).stem
+        if (
+            seed_manifest.get("schema_version") == 2
+            and (
+                not isinstance(manifest_task_name, str)
+                or manifest_task_name.casefold() != expected_task_name.casefold()
+            )
+        ):
+            raise ValueError(
+                f"seed manifest task_name mismatch: {manifest_task_name!r} "
+                f"!= {expected_task_name!r}"
+            )
         task_scene = getattr(task_class, "SCENE_PATH", None)
         if task_scene is None:
             task_scene = getattr(task_class, "scene_path", None)
@@ -477,6 +554,9 @@ def main() -> None:
     )
     env_cfg_type = generated[Path(task_file).stem]
 
+    object_prim_paths = getattr(task_class, "object_prim_paths", {})
+    if not isinstance(object_prim_paths, dict):
+        raise TypeError("task object_prim_paths must be a mapping")
     configure_lift2_runtime(
         env_cfg_type,
         device=args_cli.device,
@@ -484,6 +564,8 @@ def main() -> None:
         renderer=args_cli.renderer,
         rendering_mode=args_cli.rendering_type,
         evaluation_mode=args_cli.evaluation_mode,
+        dynamic_object_names=tuple(object_prim_paths),
+        dynamic_object_prim_paths=tuple(object_prim_paths.values()),
     )
     configure_tool_session(
         task_tool_ids,

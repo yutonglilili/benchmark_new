@@ -525,6 +525,7 @@ class _CodexAppServerSession:
         thread_id: str | None = None,
         dynamic_tools: list[dict[str, Any]] | None = None,
         tool_handler: Callable[[str, str], str | list[dict[str, str]]] | None = None,
+        disable_builtin_tools: bool = False,
     ) -> None:
         self.workspace = workspace
         self.private_home = private_home
@@ -540,6 +541,7 @@ class _CodexAppServerSession:
         self.thread_id: str | None = thread_id
         self.dynamic_tools = list(dynamic_tools or [])
         self.tool_handler = tool_handler
+        self.disable_builtin_tools = bool(disable_builtin_tools)
         command = [
             executable,
             "app-server",
@@ -568,7 +570,7 @@ class _CodexAppServerSession:
             "--config",
             "include_environment_context=false",
         ]
-        if self.dynamic_tools:
+        if self.dynamic_tools or self.disable_builtin_tools:
             # Every ASPIRE role uses only Controller-provided dynamic tools.
             # Codex's built-in shell consults user-home helper paths and would
             # conflict with the benchmark's Landlock workspace boundary.
@@ -791,14 +793,23 @@ class _CodexAppServerSession:
             }
         )
 
-    def turn(self, prompt: str, *, timeout: float) -> dict[str, Any]:
+    def turn(
+        self,
+        prompt: str,
+        *,
+        timeout: float,
+        input_items: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         if not self.thread_id:
             raise RuntimeError("Codex app-server thread has not been initialized")
+        turn_input = input_items or [{"type": "text", "text": prompt}]
+        if not turn_input or any(not isinstance(item, dict) for item in turn_input):
+            raise ValueError("Codex turn input must be a non-empty list of objects")
         result = self._request(
             "turn/start",
             {
                 "threadId": self.thread_id,
-                "input": [{"type": "text", "text": prompt}],
+                "input": turn_input,
                 "model": self.model,
                 "effort": self.reasoning_effort,
                 "approvalPolicy": "never",
@@ -942,6 +953,17 @@ def close_codex_cli_sessions() -> None:
         _cleanup_private_codex_home(session.private_home)
 
 
+def close_codex_cli_session(workspace: Path) -> None:
+    """Close one workspace-scoped app-server session and its private auth copy."""
+
+    resolved = workspace.expanduser().resolve()
+    session = _SESSION_REGISTRY.pop(resolved, None)
+    if session is None:
+        return
+    session.close()
+    _cleanup_private_codex_home(session.private_home)
+
+
 atexit.register(close_codex_cli_sessions)
 
 
@@ -1034,10 +1056,15 @@ def run_codex_cli_agent(
     executable: str = "codex",
     dynamic_tools: list[dict[str, Any]] | None = None,
     tool_handler: Callable[[str, str], str | list[dict[str, str]]] | None = None,
+    input_items: list[dict[str, Any]] | None = None,
+    disable_builtin_tools: bool = False,
+    max_transient_attempts: int = 3,
 ) -> tuple[int, dict[str, Any]]:
     """Run one Controller-triggered turn on a persistent isolated CLI session."""
 
     started = time.monotonic()
+    if max_transient_attempts < 1:
+        raise ValueError("max_transient_attempts must be positive")
     workspace = workspace.expanduser().resolve()
     if not workspace.is_dir():
         raise FileNotFoundError(workspace)
@@ -1115,6 +1142,7 @@ def run_codex_cli_agent(
                 "environment": configured,
                 "dynamic_tools": dynamic_tools,
                 "tool_handler": tool_handler,
+                "disable_builtin_tools": disable_builtin_tools,
             }
             try:
                 current = _CodexAppServerSession(
@@ -1158,13 +1186,30 @@ def run_codex_cli_agent(
         # every transport attempt so accounting remains conservative.
         turn_deadline = time.monotonic() + max(1, int(timeout_seconds))
         retry_notes: list[str] = []
-        for turn_attempt in range(1, 4):
+        for turn_attempt in range(1, max_transient_attempts + 1):
             remaining = (
                 max(1, int(timeout_seconds))
                 if turn_attempt == 1
                 else max(1, int(turn_deadline - time.monotonic()))
             )
-            result = current.turn(turn_prompt, timeout=remaining)
+            effective_input = input_items
+            if effective_input is not None:
+                effective_input = [dict(item) for item in effective_input]
+                effective_input.append({
+                    "type": "text",
+                    "text": (
+                        "Controller constraint: keep the final response and reasoning "
+                        f"within {int(max_output_tokens)} output tokens."
+                    ),
+                })
+            if effective_input is None:
+                result = current.turn(turn_prompt, timeout=remaining)
+            else:
+                result = current.turn(
+                    turn_prompt,
+                    timeout=remaining,
+                    input_items=effective_input,
+                )
             returned_session_id = current.thread_id
             result_text = str(result.get("text") or "")
             attempt_usage = result.get("usage") or {}
@@ -1197,7 +1242,7 @@ def run_codex_cli_agent(
                     "http 504",
                 )
             )
-            if not transient or turn_attempt == 3:
+            if not transient or turn_attempt == max_transient_attempts:
                 stderr = (
                     session_recovery_note
                     + "".join(retry_notes)
@@ -1206,7 +1251,7 @@ def run_codex_cli_agent(
                 break
             retry_notes.append(
                 f"transient provider stream failure on turn attempt "
-                f"{turn_attempt}/3; retrying the same thread\n"
+                f"{turn_attempt}/{max_transient_attempts}; retrying the same thread\n"
             )
             if time.monotonic() >= turn_deadline:
                 terminal_status = "timeout"
@@ -1245,6 +1290,7 @@ def run_codex_cli_agent(
 
 
 __all__ = [
+    "close_codex_cli_session",
     "close_codex_cli_sessions",
     "inspect_codex_configuration",
     "probe_codex_authentication",

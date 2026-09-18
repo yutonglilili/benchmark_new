@@ -6502,14 +6502,22 @@ def final_report_gate(td: Path, task: CampaignTask, evolutionary_search: bool) -
         issues.append("final report is missing a valid Agent token budget")
     else:
         configured_budgets = protocol_payload.get("agent_budgets")
+        # ``build_final_report`` records usage with ``agent_budgets(manifest)``,
+        # which expands the manifest's overrides with the controller defaults
+        # for roles that were not explicitly configured.  Reconstruct that
+        # same effective map here.  Passing only the raw manifest overrides
+        # made otherwise valid reports fail whenever a default-only role (for
+        # example promotion-review or final-report) was present in the map.
+        effective_budgets = None
+        if isinstance(configured_budgets, dict):
+            effective_budgets = dict(DEFAULT_AGENT_BUDGETS)
+            effective_budgets.update(
+                {str(key): int(value) for key, value in configured_budgets.items()}
+            )
         expected_usage=summarize_agent_usage(
             td,
             max_output_tokens,
-            role_budgets=(
-                {str(key): int(value) for key, value in configured_budgets.items()}
-                if isinstance(configured_budgets, dict)
-                else None
-            ),
+            role_budgets=effective_budgets,
         )
         if report.get("agent_usage")!=expected_usage:
             issues.append("final report Agent usage summary mismatch")

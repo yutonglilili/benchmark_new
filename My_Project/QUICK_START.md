@@ -379,9 +379,9 @@ proxy 不保存 key，但 shell 环境和 `.env` 仍属于敏感信息。
 - 其他尚未同时具备 task、优化 scene、success predicate 和 seed manifest
   的任务仍按固定场景处理，不能报告 held-out 泛化结果。
 
-资产分支同时提供了 single-skill 固定 seed pipeline。该 pipeline 为每个任务生成
-development 16、validation 8、evaluation 24，共 48 个固定 USD seed，保存在
-`assets/optimized_single_skill_tasks/<Task_Name>/seeds/`，并由同目录的
+当前 24 个 single-skill 任务使用 schema-v2 固定 seed pipeline。每个任务包含
+development 4、validation 4、evaluation 8，共 16 个固定 USD seed，保存在
+`assets/optimized_sinle_skill_tasks_small/<Task_Name>/seeds/`，并由同目录的
 `manifest.json` 描述。seed 不是运行时重新采样；需要复现时直接加载对应的
 `seed_XXXX.usda`，不要在 reset 中再次随机化。
 
@@ -420,8 +420,10 @@ configs/agent_tools/services_remote_models.yaml
 - Contact-GraspNet：`external`，通过本机 `8115` SSH tunnel；
 - Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
-- GPT server：外部服务，只供 CaP-X 和 `aspire_native` baseline；ASPIRE
-  Fix/Evo/transfer Controller 不访问 `8110`。配置 Codex access token 后，policy
+- GPT server：仅供显式选择 `CAPX_MODEL_PROVIDER=chat_completions` 的兼容运行和
+  `aspire_native` baseline；正式 CaP-X 使用 `/home/lyt/.codex-yli` 的 ChatGPT OAuth
+  官方直连，ASPIRE Fix/Evo/transfer 保持其独立配置；二者都通过本机
+  `codex app-server`，不访问 `8110`。配置 Codex 登录后，policy
   生成 Actor、findings、EvoSearch 分析和 Skill Curator 使用本机
   `codex app-server`。任务内 Fix、任务内 Evo 和 campaign Skill Curator 分别保持由
   Controller 驱动的长期 session，并读取隔离 `CODEX_HOME` 的 provider/auth 配置；
@@ -430,8 +432,8 @@ configs/agent_tools/services_remote_models.yaml
 `danger-full-access`；实际文件系统边界仍由 app-server 启动前安装、且由 command
 tool 子进程继承的 Landlock policy 强制执行。
 
-用户负责先启动外部服务。运行 Fix/Evo/transfer 前确认后三项；运行 CaP-X 或
-`aspire_native` 时还必须确认第一项：
+用户负责先启动外部服务。正式 CaP-X 和 Fix/Evo/transfer 确认后三项；只有
+`chat_completions` 兼容运行或 `aspire_native` 才需要确认第一项：
 
 ```bash
 curl http://127.0.0.1:8110/health
@@ -470,8 +472,11 @@ cd /home/lyt/benchmark_new/My_Project
 ARCHITECTURE=capx \
 TASK_FILE=robolab/tasks/apple_plate.py \
 INSTANCE_IDS=1 \
-GPT_MODEL=gpt-5.4 \
-GPT_SERVER_URL=http://127.0.0.1:8110/chat/completions \
+GPT_MODEL=gpt-5.5 \
+CAPX_MODEL_PROVIDER=codex_cli \
+CAPX_CODEX_HOME=/home/lyt/.codex-yli \
+REASONING_EFFORT=medium \
+MAX_TOKENS=20480 \
 SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
 ENSEMBLE_MODE=single \
 EVALUATION_MODE=fast \
@@ -479,7 +484,12 @@ OUTPUT_DIR=outputs/capx_apple_plate_smoke \
 bash scripts/run_evaluation.sh
 ```
 
-`ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径。`ENSEMBLE_MODE=multi` 进入其原生三模型分支，并需要提供该分支要求的其他模型参数。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。代码生成、多轮、视觉/图像/视频反馈、ensemble、trial、trace、视频和 summary 路径仍然保留。
+`ENSEMBLE_MODE=single` 进入 CaP-X 原生 CaP-Agent0 单模型 ensemble 路径：并发生成
+9 个候选，再由同一模型综合一次，只有综合后的代码进入环境执行。Codex 渠道不提供
+temperature 控制，因此 0.1–0.9 仅作为原生候选槽位标签保存在请求 provenance 中，
+不会伪装成已经应用的采样温度。`ENSEMBLE_MODE=multi` 仅用于兼容的三模型分支，
+不属于本次最终协议。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。
+代码生成、多轮、图像差分、ensemble、trial、trace、视频和 summary 路径仍然保留。
 
 ### 10.4.1 使用指定 benchmark seed 做单次评测
 
@@ -503,6 +513,47 @@ bash scripts/run_evaluation.sh
 ```
 
 `SEED_FILE` 与 `SEED_ID` 必须同时设置；seed replay 当前只接入 CaP-X 单环境单次评测，不改变 agent 或 tool 配置。
+
+### 10.4.2 CaP-X 24 任务最终评测
+
+最终协议由 `campaigns/capx_single_skill_24_final.yaml` 冻结：24 个 single-skill
+任务、evaluation seed 9–16、GPU 2/3/4/5、`gpt-5.5` medium、单模型 9 候选加一次
+综合、10 个多轮代码块上限、最多 3 次 timeout trial 尝试、关闭 skill evolution，
+并使用 `full` 记录模式。每张 GPU 同时启动当前任务的 8 个独立 seed 进程；必须等这
+8 个进程全部终止后，该 GPU 才从共享队列获取下一个任务。没有固定分波。
+
+先做不会启动 Isaac 或模型请求的严格预检：
+
+```bash
+cd /home/lyt/benchmark_new/My_Project
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  scripts/run_capx_final_campaign.py --preflight-only
+```
+
+预检通过后启动；中断后必须指定相同目录并使用 `--resume`：
+
+```bash
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  scripts/run_capx_final_campaign.py \
+  --campaign-root outputs/capx_single_skill_24_final_gpt55_run1
+
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  scripts/run_capx_final_campaign.py \
+  --campaign-root outputs/capx_single_skill_24_final_gpt55_run1 \
+  --resume
+```
+
+Controller 只把写出完整 `benchmark_results.json` 和 completion flag、且通过模型、
+provider、seed USD、instance ID、ensemble、attempt 等全部协议校验的进程计为完成。
+任务本身失败是有效评测结果；进程异常或结果缺失属于基础设施失败，不会被自动重跑。
+正式 CaP-X 不继承 `ASPIRE_AGENT_MAX_CONCURRENCY`；只有显式设置独立的
+`CAPX_CODEX_MAX_CONCURRENCY` 才会限制模型请求并发。
+
+本机正式配置使用 `CAPX_CODEX_HOME=/home/lyt/.codex-yli`。该目录必须通过
+`CODEX_HOME=/home/lyt/.codex-yli codex login --device-auth` 登录 ChatGPT，且
+`config.toml` 不得设置自定义 `model_provider` 或中转 `base_url`。CaP-X 会移除继承的
+OpenAI API key、中转 URL、automation token 和项目 OAuth 变量，只使用该目录的
+ChatGPT OAuth 登录态；这一覆盖不会改变 ASPIRE 的 `CODEX_HOME`。
 
 ### 10.5 ASPIRE native 单场景完整 Agent smoke
 
