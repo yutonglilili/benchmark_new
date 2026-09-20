@@ -17,6 +17,7 @@ class _ToolSessionConfig:
     output_dir: str
     device: str
     evaluation_mode: str
+    record_agent_evidence: bool
     instance_ids: tuple[int, ...] | None = None
     preflight_report: str | None = None
     seed_file: str | None = None
@@ -33,6 +34,7 @@ def configure_tool_session(
     output_dir: str,
     device: str,
     evaluation_mode: str = "full",
+    record_agent_evidence: bool = True,
     instance_ids: tuple[int, ...] | None = None,
     preflight_report: str | None = None,
     seed_file: str | None = None,
@@ -54,6 +56,7 @@ def configure_tool_session(
         output_dir=str(output_dir),
         device=str(device),
         evaluation_mode=str(evaluation_mode),
+        record_agent_evidence=bool(record_agent_evidence),
         instance_ids=normalized_instances,
         preflight_report=(
             None if preflight_report is None else str(preflight_report)
@@ -83,6 +86,7 @@ class RoboLabLift2LowLevel(BaseEnv):
                 service_config=_TOOL_SESSION_CONFIG.service_config,
                 device=_TOOL_SESSION_CONFIG.device,
                 evaluation_mode=_TOOL_SESSION_CONFIG.evaluation_mode,
+                record_agent_evidence=_TOOL_SESSION_CONFIG.record_agent_evidence,
             )
             if self._config.preflight_report is not None:
                 from robolab.eval.agent_preflight import (

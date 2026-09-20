@@ -19,6 +19,11 @@ from tqdm import tqdm
 
 from capx.envs.configs.instantiate import instantiate
 from capx.envs.tasks.base import CodeExecutionEnvBase
+from capx.envs.timeouts import (
+    TrialTimeout,
+    clear_trial_timeout,
+    mark_trial_timed_out,
+)
 from capx.envs.trial import (
     _annotate_code_blocks,
     _build_log_lines,
@@ -210,10 +215,20 @@ def _run_trial_with_retries(
     config: dict[str, Any],
     multi_turn_prompt: str | None,
 ) -> TrialSummary:
-    """Attempt a trial up to MAX_TRIAL_RETRIES times, retrying on timeout."""
-    for attempt in range(MAX_TRIAL_RETRIES):
+    """Attempt a trial up to the configured timeout-attempt limit."""
+    configured_attempts = config.get("max_trial_attempts")
+    if configured_attempts is None:
+        max_attempts = MAX_TRIAL_RETRIES
+    else:
+        if isinstance(configured_attempts, bool) or not isinstance(configured_attempts, int):
+            raise TypeError("max_trial_attempts must be an integer")
+        if configured_attempts < 1:
+            raise ValueError("max_trial_attempts must be at least 1")
+        max_attempts = configured_attempts
+
+    for attempt in range(max_attempts):
         try:
-            is_last_attempt = attempt == MAX_TRIAL_RETRIES - 1
+            is_last_attempt = attempt == max_attempts - 1
             summary = _run_single_trial_with_timeout(
                 env=env,
                 trial=trial,
@@ -225,8 +240,9 @@ def _run_trial_with_retries(
             )
             summary.attempts = attempt + 1
             return summary
-        except TimeoutError:
-            print(f"Trial {trial} timed out (attempt {attempt + 1}/{MAX_TRIAL_RETRIES}). Retrying...")
+        except TrialTimeout:
+            if not is_last_attempt:
+                print(f"Trial {trial} timed out (attempt {attempt + 1}/{max_attempts}). Retrying...")
 
     # All retries exhausted
     return TrialSummary(
@@ -236,13 +252,13 @@ def _run_trial_with_retries(
         terminated=False,
         truncated=True,
         sandbox_rc=1,
-        log=f"Trial {trial} failed after {MAX_TRIAL_RETRIES} timeout retries",
+        log=f"Trial {trial} failed after {max_attempts} timeout attempt(s)",
         task_completed=False,
         code_path=None,
         num_regenerations=0,
         num_finishes=0,
         num_code_blocks=0,
-        attempts=MAX_TRIAL_RETRIES,
+        attempts=max_attempts,
     )
 
 
@@ -304,17 +320,26 @@ def _run_single_trial_with_timeout(
     def _timeout_handler(signum: int, frame) -> None:  # type: ignore[override]
         nonlocal timed_out
         timed_out = True
-        raise TimeoutError(f"Trial {trial} exceeded {timeout_seconds} seconds")
+        message = f"Trial {trial} exceeded {timeout_seconds} seconds"
+        mark_trial_timed_out(message)
+        raise TrialTimeout(message)
 
     previous_handler = signal.signal(signal.SIGALRM, _timeout_handler)
+    clear_trial_timeout()
     signal.alarm(timeout_seconds)
     partial_artifacts: dict[str, Any] = {}
     try:
-        return _run_single_trial(
+        summary = _run_single_trial(
             env, trial, args, config, multi_turn_prompt, partial_artifacts=partial_artifacts
         )
+        # A generated program would have to catch BaseException explicitly to
+        # swallow TrialTimeout.  Do not accept its eventual return as a valid
+        # completion if that happens.
+        if timed_out:
+            raise TrialTimeout(f"Trial {trial} exceeded {timeout_seconds} seconds")
+        return summary
     except BaseException as exc:
-        is_timeout = timed_out or isinstance(exc, TimeoutError)
+        is_timeout = timed_out or isinstance(exc, (TrialTimeout, TimeoutError))
         try:
             import requests as _requests
             is_timeout = is_timeout or isinstance(exc, _requests.exceptions.Timeout)
@@ -324,13 +349,14 @@ def _run_single_trial_with_timeout(
         if not is_timeout:
             raise
         if raise_on_timeout:
-            raise TimeoutError(f"Trial {trial} timed out") from exc
+            raise TrialTimeout(f"Trial {trial} timed out") from exc
 
         print(f"Trial {trial} timed out after {timeout_seconds} seconds")
         return _build_timeout_summary(trial, timeout_seconds, partial_artifacts, config, exc)
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous_handler)
+        clear_trial_timeout()
         # The normal trial path drains the frame buffer after writing its
         # videos.  If anything escaped before that point (LLM/API failure,
         # timeout, Ctrl-C, simulator exception, etc.), preserve the frames

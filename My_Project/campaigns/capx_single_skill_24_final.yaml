@@ -7,7 +7,7 @@ task_count: 24
 protocol:
   provider: codex_cli
   account_channel: chatgpt_oauth_official
-  codex_home: /home/lyt/.codex-yli
+  codex_home: /home/lyt/.codex
   model: gpt-5.5
   reasoning_effort: medium
   max_tokens: 20480
@@ -29,15 +29,19 @@ seed_protocol:
   verify_seed_scene_hash: true
 
 execution:
-  gpu_ids: [2, 3, 4, 5]
-  tasks_parallel: 4
+  gpu_ids: [4, 5]
+  tasks_parallel: 2
   seed_processes_per_task: 8
   envs_per_process: 1
   capx_internal_workers: 1
   seed_process_timeout_seconds: 10800
   infrastructure_retries: 0
-  evaluation_mode: full
+  # Match ASPIRE's separation of agent evidence from operator artifacts:
+  # retain agent-readable RGB-D evidence and the three public observation videos,
+  # while third-person and tool-debug media stay off.
+  evaluation_mode: fast
   record_video: true
+  record_agent_evidence: true
   dynamic_task_queue: true
   waves: false
 

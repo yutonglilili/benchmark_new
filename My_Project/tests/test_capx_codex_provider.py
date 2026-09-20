@@ -27,6 +27,22 @@ def test_capx_home_override_removes_all_generic_provider_credentials(tmp_path: P
     assert not codex_provider._CAPX_CREDENTIAL_ENV.intersection(environment)
 
 
+def test_proxy_home_requires_api_key_and_endpoint(tmp_path: Path):
+    home = tmp_path / "codex-home"
+    home.mkdir()
+    (home / "auth.json").write_text('{"OPENAI_API_KEY":"proxy-key"}')
+    (home / "config.toml").write_text(
+        'model_provider = "openai"\nopenai_base_url = "http://proxy.test"\n'
+    )
+    environment = codex_provider.capx_codex_environment({
+        "CAPX_CODEX_HOME": str(home),
+        "CAPX_ACCOUNT_CHANNEL": "codex_proxy",
+        "OPENAI_BASE_URL": "https://wrong.test",
+    })
+    assert environment["CODEX_HOME"] == str(home.resolve())
+    assert "OPENAI_BASE_URL" not in environment
+
+
 def test_messages_to_codex_input_preserves_roles_text_and_images():
     inputs = codex_provider.messages_to_codex_input([
         {"role": "system", "content": "system prompt"},

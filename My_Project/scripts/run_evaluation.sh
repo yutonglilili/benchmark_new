@@ -3,7 +3,11 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-[[ -f "${PROJECT_ROOT}/.env" ]] && set -a && source "${PROJECT_ROOT}/.env" && set +a
+if [[ "${ROBOLAB_ENV_LOADED:-0}" != "1" && -f "${PROJECT_ROOT}/.env" ]]; then
+    set -a
+    source "${PROJECT_ROOT}/.env"
+    set +a
+fi
 
 cd "${PROJECT_ROOT}"
 
@@ -18,16 +22,27 @@ if ! "${EVAL_PYTHON}" -c 'import sys; raise SystemExit(0 if sys.version_info[:2]
     exit 2
 fi
 
+CAPX_PROVIDER="${CAPX_MODEL_PROVIDER:-codex_cli}"
+if [[ "${CAPX_PROVIDER}" == "qwen" ]]; then
+    EVAL_MODEL="${QWEN_MODEL:-qwen3.7-plus}"
+    EVAL_SERVER_URL="${QWEN_BASE_URL:-${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}}"
+    EVAL_API_KEY="${DASHSCOPE_API_KEY:-${QWEN_API_KEY:-}}"
+else
+    EVAL_MODEL="${GPT_MODEL:-gpt-5.5}"
+    EVAL_SERVER_URL="${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
+    EVAL_API_KEY="${GPT_SERVER_API_KEY:-}"
+fi
+
 COMMAND=(
     "${EVAL_PYTHON}" scripts/evaluate.py
     --architecture "${ARCHITECTURE:-capx}"
     --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
-    --model "${GPT_MODEL:-gpt-5.5}"
-    --server-url "${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
+    --model "${EVAL_MODEL}"
+    --server-url "${EVAL_SERVER_URL}"
 )
 
-if [[ -n "${GPT_SERVER_API_KEY:-}" ]]; then
-    COMMAND+=(--api-key "${GPT_SERVER_API_KEY}")
+if [[ -n "${EVAL_API_KEY}" && "${CAPX_PROVIDER}" != "qwen" ]]; then
+    COMMAND+=(--api-key "${EVAL_API_KEY}")
 fi
 
 case "${ARCHITECTURE:-capx}" in
@@ -35,12 +50,26 @@ case "${ARCHITECTURE:-capx}" in
         COMMAND+=(
             --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --ensemble-mode "${ENSEMBLE_MODE:-single}"
-            --model-provider "${CAPX_MODEL_PROVIDER:-codex_cli}"
+            --model-provider "${CAPX_PROVIDER}"
             --reasoning-effort "${REASONING_EFFORT:-medium}"
+            --temperature "${TEMPERATURE:-1.0}"
             --max-tokens "${MAX_TOKENS:-20480}"
+            --max-trial-attempts "${MAX_TRIAL_ATTEMPTS:-3}"
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --headless
         )
+        case "${RECORD_VIDEO:-}" in
+            1|true|TRUE|yes|YES) COMMAND+=(--record-video) ;;
+            0|false|FALSE|no|NO) COMMAND+=(--no-record-video) ;;
+            "") ;;
+            *) echo "RECORD_VIDEO must be true or false" >&2; exit 2 ;;
+        esac
+        case "${RECORD_AGENT_EVIDENCE:-}" in
+            1|true|TRUE|yes|YES) COMMAND+=(--record-agent-evidence) ;;
+            0|false|FALSE|no|NO) COMMAND+=(--no-record-agent-evidence) ;;
+            "") ;;
+            *) echo "RECORD_AGENT_EVIDENCE must be true or false" >&2; exit 2 ;;
+        esac
         [[ -n "${CAPX_CODEX_HOME:-}" ]] && export CAPX_CODEX_HOME
         [[ -n "${CAPX_ACCOUNT_CHANNEL:-}" ]] && export CAPX_ACCOUNT_CHANNEL
         if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then

@@ -58,6 +58,9 @@ class LaunchArgs:
     max_tokens: int = 2048 * 10
     """Maximum number of tokens to generate in the model response."""
 
+    max_trial_attempts: int | None = None
+    """Maximum timeout attempts per trial; 1 disables timeout retries."""
+
     reasoning_effort: str = "medium"
     """Effort level for reasoning models (if applicable). Options: minimal, low, medium, high."""
 

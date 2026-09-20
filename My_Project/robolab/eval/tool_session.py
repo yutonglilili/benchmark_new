@@ -95,6 +95,7 @@ class Lift2ToolSession:
         service_config: str | Path = DEFAULT_SERVICE_CONFIG,
         device: str = "cuda:0",
         evaluation_mode: str = "full",
+        record_agent_evidence: bool = True,
         registry=None,
         supervisor_factory: Callable[..., ServiceSupervisor] = ServiceSupervisor,
         planner_factory: Callable[..., Any] = Lift2ArmMotionPlanner.create,
@@ -160,6 +161,7 @@ class Lift2ToolSession:
                 platform=capabilities,
                 diagnostic_output_dir=run_dir,
                 diagnostic_level=evaluation_mode,
+                record_agent_evidence=record_agent_evidence,
             )
             pool = registry.bind(selected, context)
             manifest = {
@@ -190,6 +192,7 @@ class Lift2ToolSession:
                     if planner is not None or navigation_planner is not None
                     else None
                 ),
+                "record_agent_evidence": bool(record_agent_evidence),
             }
             manifest_path = run_dir / "agent_tool_manifest.json"
             manifest_path.write_text(

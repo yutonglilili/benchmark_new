@@ -146,6 +146,23 @@ def test_session_begin_episode_preserves_bound_function_identity(tmp_path):
     session.close()
 
 
+def test_session_can_disable_aspire_agent_evidence_without_disabling_trace(tmp_path):
+    session = Lift2ToolSession.create(
+        _Backend(),
+        ("lift2.get_env_observation@1",),
+        output_dir=tmp_path,
+        record_agent_evidence=False,
+        supervisor_factory=_Supervisor,
+    )
+    session.bound_tools.functions()["get_env_observation"]()
+
+    manifest = json.loads(session.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["record_agent_evidence"] is False
+    assert not (tmp_path / "agent_evidence").exists()
+    assert list((tmp_path / "tool_trace").glob("*.json"))
+    session.close()
+
+
 def test_navigation_tool_does_not_require_curobo_base_planner(tmp_path):
     planner = _Planner()
     planner.last_plan_diagnostics = {"outcome": "not_called"}

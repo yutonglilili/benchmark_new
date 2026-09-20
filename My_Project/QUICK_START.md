@@ -104,6 +104,12 @@ GPT_MODEL=gpt-5.4
 GPT_SERVER_URL=https://api.openai.com/v1/chat/completions
 GPT_SERVER_API_KEY= # only needed for CaP-X/aspire_native API-key runs
 
+# 可选：直接用 Qwen/DashScope 评测 CaP-X。Key 只放在本机 .env，不要提交。
+CAPX_MODEL_PROVIDER=qwen
+QWEN_MODEL=qwen3.7-plus
+QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+DASHSCOPE_API_KEY=
+
 OPENAI_BASE_URL=https://api.openai.com/v1
 OPENAI_API_KEY=<可选：Platform API key；ChatGPT access token 不填这里>
 
@@ -421,7 +427,7 @@ configs/agent_tools/services_remote_models.yaml
 - Molmo：`external`，通过本机 `8123` SSH tunnel；
 - CuRobo：在 Lift2 Tool Session 评测进程内创建，不运行独立 server；
 - GPT server：仅供显式选择 `CAPX_MODEL_PROVIDER=chat_completions` 的兼容运行和
-  `aspire_native` baseline；正式 CaP-X 使用 `/home/lyt/.codex-yli` 的 ChatGPT OAuth
+  `aspire_native` baseline；正式 CaP-X 使用 `/home/lyt/.codex` 的 ChatGPT OAuth
   官方直连，ASPIRE Fix/Evo/transfer 保持其独立配置；二者都通过本机
   `codex app-server`，不访问 `8110`。配置 Codex 登录后，policy
   生成 Actor、findings、EvoSearch 分析和 Skill Curator 使用本机
@@ -474,7 +480,7 @@ TASK_FILE=robolab/tasks/apple_plate.py \
 INSTANCE_IDS=1 \
 GPT_MODEL=gpt-5.5 \
 CAPX_MODEL_PROVIDER=codex_cli \
-CAPX_CODEX_HOME=/home/lyt/.codex-yli \
+CAPX_CODEX_HOME=/home/lyt/.codex \
 REASONING_EFFORT=medium \
 MAX_TOKENS=20480 \
 SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
@@ -490,6 +496,28 @@ temperature 控制，因此 0.1–0.9 仅作为原生候选槽位标签保存在
 不会伪装成已经应用的采样温度。`ENSEMBLE_MODE=multi` 仅用于兼容的三模型分支，
 不属于本次最终协议。CaP-X 在本项目中固定关闭技能积累；RL 和 Web UI 不属于评测范围。
 代码生成、多轮、图像差分、ensemble、trial、trace、视频和 summary 路径仍然保留。
+
+若要比较 Qwen，可复用完全相同的 CaP-X 单场景入口，只替换模型通道：
+
+```bash
+CAPX_MODEL_PROVIDER=qwen \
+QWEN_MODEL=qwen3.7-plus \
+QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1 \
+DASHSCOPE_API_KEY=<你的Key> \
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=1 \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_apple_plate_qwen_smoke \
+bash scripts/run_evaluation.sh
+```
+
+API Key 更推荐写入项目根目录 `.env` 的 `DASHSCOPE_API_KEY`，这样命令行不会显示
+完整密钥。Qwen 的 `/v1` 基地址会由入口自动补成 `/chat/completions`。上面的 24 任务
+最终评测控制器仍然是冻结的 Codex 协议；Qwen 对比应使用本入口逐任务运行并用相同的
+seed/成功判定汇总，不能直接对 Codex final campaign 的协议结果混合统计。
 
 ### 10.4.1 使用指定 benchmark seed 做单次评测
 
@@ -517,9 +545,15 @@ bash scripts/run_evaluation.sh
 ### 10.4.2 CaP-X 24 任务最终评测
 
 最终协议由 `campaigns/capx_single_skill_24_final.yaml` 冻结：24 个 single-skill
-任务、evaluation seed 9–16、GPU 2/3/4/5、`gpt-5.5` medium、单模型 9 候选加一次
+任务、evaluation seed 9–16、GPU 4/5、`gpt-5.5` medium、单模型 9 候选加一次
 综合、10 个多轮代码块上限、最多 3 次 timeout trial 尝试、关闭 skill evolution，
-并使用 `full` 记录模式。每张 GPU 同时启动当前任务的 8 个独立 seed 进程；必须等这
+并使用 ASPIRE 开发/重放采用的 `fast + no-record-video` 仿真设置。头部和左右腕部
+公开观察仍供运行中的 CaP-X 使用，且同步 RGB-D、相机标定和工具阶段信息继续保存为
+可供后续 agent 使用的 `agent_evidence`。正式产物保存头部、左腕和右腕三路公开观察
+视频，不保存两路第三人称视频，也不保存 SAM3、物体位姿和导航诊断图。生成代码、
+模型响应、provider token usage、成功判定、紧凑工具 trace、seed 与协议哈希仍完整
+保留。每张 GPU
+同时启动当前任务的 8 个独立 seed 进程；必须等这
 8 个进程全部终止后，该 GPU 才从共享队列获取下一个任务。没有固定分波。
 
 先做不会启动 Isaac 或模型请求的严格预检：
@@ -549,8 +583,8 @@ provider、seed USD、instance ID、ensemble、attempt 等全部协议校验的�
 正式 CaP-X 不继承 `ASPIRE_AGENT_MAX_CONCURRENCY`；只有显式设置独立的
 `CAPX_CODEX_MAX_CONCURRENCY` 才会限制模型请求并发。
 
-本机正式配置使用 `CAPX_CODEX_HOME=/home/lyt/.codex-yli`。该目录必须通过
-`CODEX_HOME=/home/lyt/.codex-yli codex login --device-auth` 登录 ChatGPT，且
+本机正式配置使用 `CAPX_CODEX_HOME=/home/lyt/.codex`。该目录必须通过
+`CODEX_HOME=/home/lyt/.codex codex login --device-auth` 登录 ChatGPT，且
 `config.toml` 不得设置自定义 `model_provider` 或中转 `base_url`。CaP-X 会移除继承的
 OpenAI API key、中转 URL、automation token 和项目 OAuth 变量，只使用该目录的
 ChatGPT OAuth 登录态；这一覆盖不会改变 ASPIRE 的 `CODEX_HOME`。

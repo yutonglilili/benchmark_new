@@ -287,6 +287,17 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
                     lines.append(f"{key} = {json.dumps(value)}")
             target_config.write_text("\n".join(lines) + "\n", encoding="utf-8")
             target_config.chmod(0o600)
+        elif provider_id in (None, "openai") and isinstance(raw.get("openai_base_url"), str):
+            # The built-in OpenAI provider can be pointed at a compatible
+            # relay without creating a separate model_providers entry.
+            target_config.write_text(
+                "openai_base_url = " + json.dumps(raw["openai_base_url"]) + "\n"
+                "disable_response_storage = true\n",
+                encoding="utf-8",
+            )
+            target_config.chmod(0o600)
+        elif target_config.exists():
+            target_config.unlink()
     elif target_config.exists():
         target_config.unlink()
     configured["CODEX_HOME"] = str(private_home)
@@ -367,6 +378,8 @@ def inspect_codex_configuration(
                 result["base_url"] = provider.get("base_url")
                 result["wire_api"] = provider.get("wire_api")
                 result["requires_openai_auth"] = provider.get("requires_openai_auth")
+            elif provider_id in (None, "openai") and isinstance(raw.get("openai_base_url"), str):
+                result["base_url"] = raw["openai_base_url"]
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
             result["config_error"] = f"{type(exc).__name__}: {exc}"
     if result["base_url"] is None and result["auth_source"] in {
