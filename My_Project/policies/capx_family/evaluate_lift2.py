@@ -55,6 +55,51 @@ def _existing_file(value: str) -> str:
     return str(path.resolve())
 
 
+DEFAULT_MODEL = "gpt-5.5"
+DEFAULT_SERVER_URL = "http://127.0.0.1:8110/chat/completions"
+QWEN_DEFAULT_MODEL = "qwen3.7-plus"
+QWEN_DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+
+
+def _qwen_chat_completions_url(base_url: str) -> str:
+    """Convert DashScope's documented ``/v1`` base URL to a POST endpoint."""
+
+    endpoint = base_url.rstrip("/")
+    if endpoint.endswith("/chat/completions"):
+        return endpoint
+    return f"{endpoint}/chat/completions"
+
+
+def _configure_cli_provider_defaults() -> None:
+    """Resolve provider-specific defaults before output paths and Isaac start."""
+
+    if args_cli.model_provider == "qwen":
+        args_cli.model = (
+            args_cli.model
+            or os.environ.get("QWEN_MODEL")
+            or QWEN_DEFAULT_MODEL
+        )
+        qwen_base_url = (
+            args_cli.server_url
+            or os.environ.get("QWEN_BASE_URL")
+            or os.environ.get("DASHSCOPE_BASE_URL")
+            or QWEN_DEFAULT_BASE_URL
+        )
+        args_cli.server_url = _qwen_chat_completions_url(qwen_base_url)
+        args_cli.api_key = args_cli.api_key or os.environ.get(
+            "DASHSCOPE_API_KEY"
+        ) or os.environ.get("QWEN_API_KEY")
+        if args_cli.code_file is None and not args_cli.api_key:
+            parser.error(
+                "Qwen requires an API key. Export DASHSCOPE_API_KEY (or "
+                "QWEN_API_KEY), or pass --api-key."
+            )
+        return
+
+    args_cli.model = args_cli.model or DEFAULT_MODEL
+    args_cli.server_url = args_cli.server_url or DEFAULT_SERVER_URL
+
+
 parser = argparse.ArgumentParser(description="Evaluate CaP-X on one RoboLab Lift2 task.")
 parser.add_argument("--task-file", type=_existing_file, required=True)
 parser.add_argument(
@@ -76,18 +121,30 @@ parser.add_argument(
     type=_existing_file,
     default=str(PROJECT_ROOT / "configs/agent_tools/services.yaml"),
 )
-parser.add_argument("--model", default="gpt-5.5")
+parser.add_argument(
+    "--model",
+    default=None,
+    help="Model name. Qwen mode defaults to QWEN_MODEL or qwen3.7-plus.",
+)
 parser.add_argument(
     "--model-provider",
-    choices=("codex_cli", "chat_completions"),
+    choices=("codex_cli", "chat_completions", "qwen"),
     default="codex_cli",
     help=(
-        "Model transport. codex_cli uses the same isolated Codex channel as "
-        "ASPIRE, with all model-side tools disabled."
+        "Model transport. qwen uses DashScope's OpenAI-compatible endpoint; "
+        "codex_cli uses the isolated Codex channel."
     ),
 )
-parser.add_argument("--server-url", default="http://127.0.0.1:8110/chat/completions")
-parser.add_argument("--api-key", default=None)
+parser.add_argument(
+    "--server-url",
+    default=None,
+    help="Chat Completions URL; Qwen mode accepts its documented /v1 base URL.",
+)
+parser.add_argument(
+    "--api-key",
+    default=None,
+    help="API key override. Prefer DASHSCOPE_API_KEY in the environment.",
+)
 parser.add_argument(
     "--visual-differencing-model",
     default=None,
@@ -118,6 +175,12 @@ parser.add_argument(
 parser.add_argument("--temperature", type=float, default=1.0)
 parser.add_argument("--max-tokens", type=int, default=20480)
 parser.add_argument("--reasoning-effort", default="medium")
+parser.add_argument(
+    "--max-trial-attempts",
+    type=int,
+    default=None,
+    help="Maximum timeout attempts per trial; use 1 to disable timeout retries.",
+)
 parser.add_argument("--total-trials", type=int, default=None)
 parser.add_argument(
     "--instance-ids",
@@ -152,6 +215,21 @@ parser.add_argument(
     default="fast",
     help="Output recording profile only; does not change agent observations or tools.",
 )
+parser.add_argument(
+    "--record-video",
+    action=argparse.BooleanOptionalAction,
+    default=True,
+    help="Persist operator-facing MP4 files; independent of agent observations.",
+)
+parser.add_argument(
+    "--record-agent-evidence",
+    action=argparse.BooleanOptionalAction,
+    default=True,
+    help=(
+        "Persist the RGB-D evidence tree consumed by ASPIRE repair/evolution. "
+        "CaP-X does not read this tree during its native multi-turn loop."
+    ),
+)
 
 # Importing and launching Isaac must precede the RoboLab and CaP-X runtime imports.
 import cv2  # noqa: E402, F401
@@ -161,6 +239,7 @@ AppLauncher.add_app_launcher_args(parser)
 args_cli, unknown_args = parser.parse_known_args()
 if unknown_args:
     parser.error("Unrecognized arguments: " + " ".join(unknown_args))
+_configure_cli_provider_defaults()
 if (args_cli.seed_file is None) != (args_cli.seed_id is None):
     parser.error("--seed-file and --seed-id must be provided together")
 if args_cli.seed_file is not None and args_cli.total_trials not in (None, 1):
@@ -272,15 +351,20 @@ profile = {
         "left_wrist_camera",
         "right_wrist_camera",
     ],
-    "recorded_video_cameras": [
+    "record_video": bool(args_cli.record_video),
+    "recorded_video_cameras": ([
         "head_camera",
         "left_wrist_camera",
         "right_wrist_camera",
         *(["over_shoulder_left_camera", "egocentric_mirrored_camera"] if args_cli.evaluation_mode == "full" else []),
-    ],
+    ] if args_cli.record_video else []),
     "tool_trace_level": args_cli.evaluation_mode,
     "debug_artifacts": args_cli.evaluation_mode in {"diagnostic", "full"},
-    "third_person_video": args_cli.evaluation_mode == "full",
+    "third_person_video": bool(
+        args_cli.record_video and args_cli.evaluation_mode == "full"
+    ),
+    "agent_evidence": bool(args_cli.record_agent_evidence),
+    "visual_feedback_files": False,
 }
 (RUN_OUTPUT_DIR / "evaluation_profile.json").write_text(
     json.dumps(profile, indent=2, sort_keys=True) + "\n",
@@ -360,6 +444,10 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     config.max_tokens = args_cli.max_tokens
     config.evolve_skill_library = False
     config.skill_library_path = None
+    config.record_video = bool(args_cli.record_video)
+    # CaP-X consumes these images from memory during the same trial. Separate
+    # PNG copies are operator diagnostics and duplicate prompt/input records.
+    config.save_visual_feedback_artifacts = False
     if args_cli.total_trials is not None:
         config.trials = args_cli.total_trials
     if args_cli.code_file is not None:
@@ -412,6 +500,15 @@ def _register_model_capabilities(model: str) -> None:
             VLM_MODELS.append(model)
         return
 
+    # DashScope model IDs are not prefixed with ``openai/``.  Qwen's
+    # compatible endpoint accepts the same multimodal message shape used by
+    # CaP-X, so register the selected alias before trial.py validates the
+    # image-differencing model.
+    if model.casefold().startswith("qwen"):
+        if model not in VLM_MODELS:
+            VLM_MODELS.append(model)
+        return
+
     if model in VLM_MODELS:
         return
 
@@ -428,6 +525,11 @@ def _configure_model_provider() -> None:
     """Bind CaP-X model calls to the selected transport before trial imports."""
 
     if args_cli.model_provider != "codex_cli":
+        if args_cli.model_provider == "qwen":
+            print(
+                "[RoboLab/CaP-X] Model provider: qwen "
+                f"(DashScope OpenAI-compatible endpoint; model={args_cli.model})"
+            )
         return
     if args_cli.ensemble_mode != "single":
         parser.error("codex_cli final protocol supports only --ensemble-mode single")
@@ -573,6 +675,7 @@ def main() -> None:
         output_dir=str(RUN_OUTPUT_DIR),
         device=args_cli.device,
         evaluation_mode=args_cli.evaluation_mode,
+        record_agent_evidence=args_cli.record_agent_evidence,
         instance_ids=(
             None
             if args_cli.instance_ids is None
@@ -605,6 +708,7 @@ def main() -> None:
         model="manual" if args_cli.code_file is not None else args_cli.model,
         temperature=args_cli.temperature,
         max_tokens=args_cli.max_tokens,
+        max_trial_attempts=args_cli.max_trial_attempts,
         reasoning_effort=args_cli.reasoning_effort,
         api_key=args_cli.api_key,
         visual_differencing_model=visual_differencing_model,

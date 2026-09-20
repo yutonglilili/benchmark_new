@@ -22,10 +22,13 @@ def test_final_manifest_freezes_the_complete_protocol(loaded_manifest):
     assert loaded_manifest["protocol"] == campaign.EXPECTED_PROTOCOL
     assert len(loaded_manifest["_tasks"]) == 24
     assert sum(len(task["seeds"]) for task in loaded_manifest["_tasks"]) == 192
-    assert loaded_manifest["execution"]["gpu_ids"] == [2, 3, 4, 5]
+    assert loaded_manifest["execution"]["gpu_ids"] == [4, 5]
+    assert loaded_manifest["execution"]["tasks_parallel"] == 2
     assert loaded_manifest["execution"]["seed_processes_per_task"] == 8
     assert loaded_manifest["execution"]["capx_internal_workers"] == 1
     assert loaded_manifest["execution"]["waves"] is False
+    assert loaded_manifest["execution"]["record_video"] is True
+    assert loaded_manifest["execution"]["record_agent_evidence"] is True
 
 
 def test_controller_maps_one_physical_gpu_and_all_frozen_parameters(
@@ -43,15 +46,21 @@ def test_controller_maps_one_physical_gpu_and_all_frozen_parameters(
     assert env["GPT_MODEL"] == "gpt-5.5"
     assert env["CAPX_MODEL_PROVIDER"] == "codex_cli"
     assert env["CAPX_ACCOUNT_CHANNEL"] == "chatgpt_oauth_official"
-    assert env["CAPX_CODEX_HOME"] == "/home/lyt/.codex-yli"
+    assert env["CAPX_CODEX_HOME"] == "/home/lyt/.codex"
     assert env["REASONING_EFFORT"] == "medium"
     assert env["MAX_TOKENS"] == "20480"
-    assert env["EVALUATION_MODE"] == "full"
+    assert env["EVALUATION_MODE"] == "fast"
+    assert env["RECORD_VIDEO"] == "true"
+    assert env["RECORD_AGENT_EVIDENCE"] == "true"
 
 
 def test_result_validation_accepts_task_failure_but_rejects_protocol_drift(
-    loaded_manifest, tmp_path: Path
+    loaded_manifest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
+    monkeypatch.setattr(campaign, "validate_agent_evidence", lambda _path: [])
+    monkeypatch.setattr(
+        campaign, "seal_interrupted_agent_evidence", lambda _path: None
+    )
     task = loaded_manifest["_tasks"][0]
     seed_id = 9
     result_dir = tmp_path / "result"
@@ -67,11 +76,23 @@ def test_result_validation_accepts_task_failure_but_rejects_protocol_drift(
         path = result_dir / f"{name}.json"
         content = (
             {
-                "evaluation_mode": "full",
-                "third_person_video": True,
-                "recorded_video_cameras": ["head", "left", "right", "over", "ego"],
+                "evaluation_mode": "fast",
+                "record_video": True,
+                "agent_evidence": True,
+                "visual_feedback_files": False,
+                "third_person_video": False,
+                "recorded_video_cameras": [
+                    "head_camera", "left_wrist_camera", "right_wrist_camera"
+                ],
             }
             if name == "evaluation_profile"
+            else {
+                "record_video": True,
+                "save_visual_feedback_artifacts": False,
+            }
+            if name == "task_config"
+            else {"record_agent_evidence": True}
+            if name == "agent_tool_manifest"
             else {"name": name}
         )
         path.write_text(json.dumps(content), encoding="utf-8")
@@ -79,8 +100,13 @@ def test_result_validation_accepts_task_failure_but_rejects_protocol_drift(
             "path": str(path),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
-    (result_dir / "trial" / "video.mp4").parent.mkdir()
-    (result_dir / "trial" / "video.mp4").write_bytes(b"video")
+    (result_dir / "trial").mkdir()
+    for name in (
+        "video_combined_ego.mp4",
+        "video_combined_left_wrist.mp4",
+        "video_combined_right_wrist.mp4",
+    ):
+        (result_dir / "trial" / name).write_bytes(b"video")
     (result_dir / "trial" / "ensemble_candidates.txt").write_text(
         "nine candidates", encoding="utf-8"
     )
@@ -104,6 +130,18 @@ def test_result_validation_accepts_task_failure_but_rejects_protocol_drift(
         (response_dir / "response.json").write_text(json.dumps({
             "provider": "codex_cli", "is_error": False
         }), encoding="utf-8")
+    interrupted_dir = result_dir / "provider_invocations" / "request_interrupted"
+    interrupted_dir.mkdir(parents=True)
+    (interrupted_dir / "request.json").write_text(json.dumps({
+        "provider": "codex_cli",
+        "account_channel": "chatgpt_oauth_official",
+        "model": "gpt-5.5",
+        "reasoning_effort": "medium",
+        "max_output_tokens": 20480,
+        "tools_enabled": False,
+        "temperature_applied": False,
+        "requested_temperature_label": 0.1,
+    }), encoding="utf-8")
     payload = {
         "architecture": "capx",
         "protocol": "cap_agent0",
@@ -139,6 +177,7 @@ def test_result_validation_accepts_task_failure_but_rejects_protocol_drift(
     )
     assert validated["task_completed"] is False
     assert validated["attempts"] == 3
+    assert validated["interrupted_provider_requests"] == 1
 
     payload["tasks"][task["task_file"].stem]["trials"][0]["attempts"] = 4
     result_path.write_text(json.dumps(payload), encoding="utf-8")
@@ -177,7 +216,7 @@ def test_task_bundle_launches_all_eight_seed_processes_on_one_gpu(
             "reward": 0.0,
             "attempts": 1,
             "provider_requests": 10,
-            "videos": 1,
+            "videos": 3,
             "ensemble_artifact_sets": 1,
             "provider_usage": {
                 "input_tokens": 1,

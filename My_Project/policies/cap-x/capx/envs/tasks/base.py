@@ -1,4 +1,5 @@
 import contextlib
+import functools
 import io
 import sys
 import traceback
@@ -12,6 +13,7 @@ from gymnasium import Env, spaces
 from capx.envs.base import BaseEnv, ObsType, get_env
 from capx.envs.configs.instantiate import instantiate as cfg_instantiate
 from capx.envs.configs.loader import DictLoader
+from capx.envs.timeouts import TrialTimeout, raise_if_trial_timed_out
 from capx.integrations.base_api import ApiBase, get_api
 
 
@@ -79,8 +81,30 @@ class SimpleExecutor:
         try:
             exec(code, g, g)
             return {"ok": True, "result": g.get("RESULT")}
+        except TrialTimeout:
+            raise
         except BaseException as exc:  # defensive; propagate minimal info
             return {"ok": False, "error": repr(exc)}
+
+
+def _guard_trial_timeout(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Re-raise a swallowed SIGALRM timeout after an exposed tool returns."""
+
+    @functools.wraps(function)
+    def guarded(*args: Any, **kwargs: Any) -> Any:
+        raise_if_trial_timed_out()
+        try:
+            result = function(*args, **kwargs)
+        except BaseException:
+            # Isaac/Kit callback boundaries can catch the asynchronous signal
+            # exception.  If the watchdog fired, its result takes precedence
+            # over any secondary tool error raised while unwinding.
+            raise_if_trial_timed_out()
+            raise
+        raise_if_trial_timed_out()
+        return result
+
+    return guarded
 
 
 class CodeExecutionEnvBase(Env):
@@ -171,7 +195,7 @@ class CodeExecutionEnvBase(Env):
         # Ensure API helper functions remain bound/current
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():
-                self._exec_globals[fn_name] = fn
+                self._exec_globals[fn_name] = _guard_trial_timeout(fn)
 
         stdout_buffer = io.StringIO()
         tee_out = Tee(sys.stdout, stdout_buffer)
@@ -184,6 +208,8 @@ class CodeExecutionEnvBase(Env):
                 contextlib.redirect_stderr(tee_err),
             ):
                 exec(code, self._exec_globals, self._exec_globals)
+        except TrialTimeout:
+            raise
         except BaseException:  # defensive; propagate minimal info
             ok = False
             # Always print full traceback to the redirected stderr (tee -> console and buffer)
@@ -214,7 +240,7 @@ class CodeExecutionEnvBase(Env):
         # Bind helper functions from APIs into the global namespace for convenience
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():
-                g[fn_name] = fn
+                g[fn_name] = _guard_trial_timeout(fn)
         self._exec_globals = g
 
     def _build_low_level(

@@ -171,6 +171,34 @@ def test_campaign_long_curator_publishes_evidence_backed_snapshot(monkeypatch, t
     assert state["skill_curator"]["agent_sessions"]["skill-curator"]["turns"] == 1
 
 
+def test_curator_workspace_accepts_sealed_campaign_snapshot(tmp_path):
+    base_snapshot = _snapshot(
+        tmp_path / "base", "base", {"navigation.md": "# Navigation\n"}
+    )
+    wave_runner._seal_tree(base_snapshot.path)
+    wave = AspireWave("wave_02", "mixed", "wave_01", "wave_02", ())
+    partial_inputs = (
+        tmp_path / "run/reasoning/skill-curator/wave_002_wave_02/inputs"
+    )
+    (partial_inputs / "skills").mkdir(parents=True)
+    (partial_inputs / "skills/stale.md").write_text("partial\n", encoding="utf-8")
+    wave_runner._seal_tree(partial_inputs)
+
+    workspace = wave_runner._prepare_curator_workspace(
+        root=tmp_path / "run",
+        wave=wave,
+        wave_index=2,
+        campaign_root=tmp_path / "campaign",
+        base_library=base_snapshot.path,
+    )
+
+    copied = workspace / "inputs/skills"
+    assert (copied / "navigation.md").read_text() == "# Navigation\n"
+    assert not (copied / "stale.md").exists()
+    assert not (copied / "snapshot-manifest.json").exists()
+    assert copied.stat().st_mode & 0o222 == 0
+
+
 def test_wave_controller_enforces_barriers_and_resumes_without_rerunning(
     monkeypatch, tmp_path
 ):

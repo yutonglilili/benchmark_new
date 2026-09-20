@@ -158,6 +158,9 @@ def _load_config(args: LaunchArgs) -> tuple[Any, dict[str, Any], list]:
         if getattr(args, "web_ui_port", None) is not None
         else configs_dict.get("web_ui_port", 8200),
         "save_multiturn_prompts": configs_dict.get("save_multiturn_prompts", False),
+        "save_visual_feedback_artifacts": configs_dict.get(
+            "save_visual_feedback_artifacts", True
+        ),
         "benchmark_task_name": configs_dict.get("benchmark_task_name", "unnamed_task"),
         "benchmark_seed_file": configs_dict.get("benchmark_seed_file"),
         "benchmark_seed_id": configs_dict.get("benchmark_seed_id"),
@@ -174,6 +177,11 @@ def _load_config(args: LaunchArgs) -> tuple[Any, dict[str, Any], list]:
             "reasoning_effort", getattr(args, "reasoning_effort", None)
         ),
         "max_tokens": configs_dict.get("max_tokens", getattr(args, "max_tokens", None)),
+        "max_trial_attempts": (
+            args.max_trial_attempts
+            if getattr(args, "max_trial_attempts", None) is not None
+            else configs_dict.get("max_trial_attempts")
+        ),
     }
 
     return env_factory, merged_config, api_servers
@@ -471,8 +479,9 @@ def _save_trial_artifacts(
             except Exception as e:
                 print(f"Error saving multi_turn_prompt_{i}: {e}")
             i += 1
-    for i, img in enumerate(visual_feedback_imgs):
-        img.save(trial_dir / f"visual_feedback_{i:02d}.png")
+    if config.get("save_visual_feedback_artifacts", True):
+        for i, img in enumerate(visual_feedback_imgs):
+            img.save(trial_dir / f"visual_feedback_{i:02d}.png")
 
     return code_path
 

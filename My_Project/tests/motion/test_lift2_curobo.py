@@ -299,6 +299,41 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
     assert attempt["auxiliary_arm_frozen_error"] == 0.0
 
 
+def test_auxiliary_boundary_joint_is_released_without_freeing_other_joints():
+    planner = _Planner([])
+    limits = torch.stack(
+        (
+            torch.zeros(len(ACTIVE_MOTION_JOINT_NAMES)),
+            torch.ones(len(ACTIVE_MOTION_JOINT_NAMES)),
+        )
+    )
+    planner.kinematics = SimpleNamespace(
+        config=SimpleNamespace(
+            get_joint_limits=lambda: SimpleNamespace(position=limits)
+        )
+    )
+    runtime = _Runtime()
+    for full_index in (10, 11, 12, 13, 14, 15):
+        runtime.joints[full_index] = 0.5
+    runtime.joints[11] = 0.0005  # right_joint22, just above its lower stop
+    wrapper = Lift2ArmMotionPlanner(
+        runtime,
+        planner,
+        device_cfg=DeviceCfg(device="cpu"),
+        executor=_Executor(),
+    )
+
+    released = wrapper._relax_auxiliary_boundary_tracking(
+        tuple(range(7, 13)), runtime.joints
+    )
+
+    assert released == ["right_joint22"]
+    mask, _ = planner.joint_tracking_masks[-1]
+    assert mask[7] == 1.0
+    assert mask[8] == 0.0
+    assert np.all(mask[9:] == 1.0)
+
+
 @pytest.mark.parametrize('drift', [5.0e-5, 4.5e-4, 9.0e-4])
 def test_start_state_clamps_tiny_physics_drift_at_hard_limit(drift):
     planner = _Planner([])

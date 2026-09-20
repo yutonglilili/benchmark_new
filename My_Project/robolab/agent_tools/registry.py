@@ -251,7 +251,10 @@ class BoundToolPool:
         )
         self._agent_evidence = (
             None
-            if context.diagnostic_output_dir is None
+            if (
+                context.diagnostic_output_dir is None
+                or not context.record_agent_evidence
+            )
             else AgentEvidenceRecorder(context.diagnostic_output_dir)
         )
         self._callables = MappingProxyType(
@@ -464,8 +467,10 @@ class BoundToolPool:
                 self._context.diagnostic_output_dir,
                 level=level,
             )
-            self._agent_evidence = AgentEvidenceRecorder(
-                self._context.diagnostic_output_dir
+            self._agent_evidence = (
+                AgentEvidenceRecorder(self._context.diagnostic_output_dir)
+                if self._context.record_agent_evidence
+                else None
             )
         self._context.episode.reset()
 

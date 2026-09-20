@@ -29,8 +29,8 @@ def open_gripper(ctx: ToolContext, arm: int = 0) -> None:
     ctx.manipulation.open_gripper(arm)
 
 
-def close_gripper(ctx: ToolContext, arm: int = 0) -> None:
-    ctx.manipulation.close_gripper(arm)
+def close_gripper(ctx: ToolContext, arm: int = 0) -> bool:
+    return bool(ctx.manipulation.close_gripper(arm))
 
 
 def check_object_in_hand(ctx: ToolContext, arm: int = 0) -> bool:
@@ -76,7 +76,11 @@ DEFINITIONS = (
     definition(
         "lift2.close_gripper@1",
         close_gripper,
-        summary="Close the selected gripper.",
+        summary=(
+            "Close the selected gripper and return whether closure produced "
+            "a stable valid contact (or reached the empty closed position); "
+            "false means the contact was released as invalid."
+        ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.close_gripper",
         required_capabilities=("gripper",),

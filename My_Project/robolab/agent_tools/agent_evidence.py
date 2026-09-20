@@ -743,6 +743,49 @@ def seal_interrupted_agent_evidence(
     """
     root = Path(root).resolve()
     index_path = root / "evidence-index.jsonl"
+    # A hard policy deadline can also land inside ``_capture_observation``:
+    # camera files are written first and observation.json is the commit
+    # marker.  Such an uncommitted directory is not Agent evidence and must
+    # not poison an otherwise valid completed trial.  Preserve it next to the
+    # evidence tree for operator forensics, but only when no committed Tool
+    # manifest references it.  Referenced partial observations remain a hard
+    # integrity failure.
+    observation_references: set[str] = set()
+    for manifest_path in sorted((root / "operations").glob("*/manifest.json")):
+        try:
+            manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        observation_references.update(_walk_observation_references(manifest_payload))
+    observations_root = root / "observations"
+    if observations_root.is_dir():
+        for observation_dir in sorted(observations_root.glob("obs_*")):
+            if not observation_dir.is_dir() or (observation_dir / "observation.json").is_file():
+                continue
+            relative = observation_dir.relative_to(root).as_posix()
+            if any(
+                reference == f"{relative}/observation.json"
+                or reference.startswith(f"{relative}/")
+                for reference in observation_references
+            ):
+                continue
+            archive_root = root.with_name(root.name + "-interrupted-partials")
+            target = archive_root / "observations" / observation_dir.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            suffix = 1
+            while target.exists():
+                target = target.with_name(f"{observation_dir.name}_{suffix:02d}")
+                suffix += 1
+            observation_dir.replace(target)
+            _atomic_json(
+                target / "partial-evidence.json",
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "status": "interrupted_before_observation_commit",
+                    "original_path": relative,
+                    "archived_at": _utc_now(),
+                },
+            )
     indexed: set[str] = set()
     if index_path.is_file():
         for line in index_path.read_text(encoding="utf-8").splitlines():

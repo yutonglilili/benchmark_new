@@ -55,6 +55,7 @@ class ToolContext:
     episode: EpisodeState = field(default_factory=EpisodeState)
     diagnostic_output_dir: Path | None = None
     diagnostic_level: str = "full"
+    record_agent_evidence: bool = True
 
     def revoke(self) -> None:
         self.episode.revoke()

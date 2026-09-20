@@ -128,6 +128,18 @@ class Lift2RuntimeFacade:
         method = getattr(self.__backend, "get_last_arm_motion_diagnostics", None)
         return None if method is None else method()
 
+    def get_last_joint_motion_diagnostics(self):
+        method = getattr(self.__backend, "get_last_joint_motion_diagnostics", None)
+        return None if method is None else method()
+
+    def get_last_motion_contact_diagnostics(self):
+        method = getattr(
+            self.__backend, "get_last_motion_contact_diagnostics", None
+        )
+        if method is None:
+            return {"peak": None, "overload": None}
+        return method()
+
     @property
     def last_active_joint_trajectory_diagnostics(self):
         return getattr(

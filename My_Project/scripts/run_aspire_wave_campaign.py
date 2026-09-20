@@ -287,12 +287,25 @@ def _prepare_curator_workspace(
     inputs = workspace / "inputs"
     evidence = workspace / "evidence" / "tasks"
     outputs = workspace / "outputs"
-    if not inputs.exists():
+    input_manifest = inputs / "wave.json"
+    if not input_manifest.is_file():
+        # A controller interruption may leave a partial read-only copy before
+        # wave.json is committed.  Treat that missing sentinel as an
+        # incomplete transaction and rebuild it deterministically on resume.
+        if inputs.exists():
+            _make_writable(inputs)
+            shutil.rmtree(inputs)
         (inputs / "skills").parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(base_library, inputs / "skills")
+        # Published snapshots are deliberately sealed read-only.  copytree
+        # preserves those modes, so the copied directory must be made writable
+        # before removing its provenance manifest from the Agent-visible skill
+        # content.  This first appears from wave 2 onward because wave 1 starts
+        # from the repository seed, which has no snapshot manifest.
+        _make_writable(inputs / "skills")
         (inputs / "skills" / "snapshot-manifest.json").unlink(missing_ok=True)
         base.write_json(
-            inputs / "wave.json",
+            input_manifest,
             {
                 "schema_version": 1,
                 "wave_id": wave.wave_id,

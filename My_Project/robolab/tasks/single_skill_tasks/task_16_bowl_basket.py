@@ -13,7 +13,7 @@ from robolab.tasks.single_skill_tasks import common
 SCENE_PATH = common.task_scene("Task_16_bowl_basket")
 
 MOVABLE = {
-    "bowl": "/root/kitchen/model_WoodenBowl_69323/E_Kitchen_ADTIR_Balanda_Bowl001_2"
+    "bowl": "/root/kitchen/model_WoodenBowl_69323/E_Bowl_B07YZ5XG5T_Green001_2"
 }
 TARGETS = {
     "box": "/root/kitchen/model_pinkstoragebox/E_body_7",

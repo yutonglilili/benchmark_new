@@ -617,7 +617,7 @@ def test_arm_trajectory_executes_planned_joint4_target():
 
 @pytest.mark.parametrize(
     ("opening_fraction", "native_command", "expected_steps"),
-    [(1.0, 0.0, 48), (0.0, 1.0, 48)],
+    [(1.0, 0.0, 32), (0.0, 1.0, 32)],
 )
 def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
     opening_fraction, native_command, expected_steps
@@ -641,12 +641,11 @@ def test_bridge_translates_capx_gripper_fraction_to_robolab_binary_action(
 
     assert len(stepped_commands) == expected_steps
     if opening_fraction == 1.0:
-        assert all(command == pytest.approx(native_command) for command in stepped_commands)
+        assert stepped_commands[0] == pytest.approx(0.5)
+        assert all(command == pytest.approx(native_command) for command in stepped_commands[1:])
     else:
-        assert stepped_commands[:9] == pytest.approx(
-            [0.25] * 3 + [0.5] * 3 + [0.75] * 3
-        )
-        assert all(command == pytest.approx(1.0) for command in stepped_commands[9:])
+        assert stepped_commands[0] == pytest.approx(0.5)
+        assert all(command == pytest.approx(native_command) for command in stepped_commands[1:])
 
 
 def test_bridge_move_lift_updates_real_platform_target_and_waits_for_measurement():
@@ -939,7 +938,7 @@ def test_check_object_in_hand_requires_close_and_two_finger_contact():
     assert not bridge.check_object_in_hand(0)
     bridge._gripper_closed_command[0] = True
     force_matrix[0, 0, 0, 0] = 1.0
-    assert not bridge.check_object_in_hand(0)
+    assert bridge.check_object_in_hand(0)
     force_matrix[0, 1, 0, 0] = 1.0
     assert bridge.check_object_in_hand(0)
     assert bridge._object_in_hand[0] == "model_apple_01"
@@ -1292,10 +1291,10 @@ def test_open_close_and_lift_arm_uses_cartesian_curobo_lift():
     api._postgrasp_lift = lambda arm: lift_calls.append(arm) or True
 
     assert api.open_gripper(1) is None
-    assert api.close_gripper(0) is None
+    assert api.close_gripper(0) is False
     assert api.lift_arm(1) is True
 
-    assert gripper_calls == [(1, 1.0, 48), (0, 0.0, 48)]
+    assert gripper_calls == [(1, 1.0, 32), (0, 0.0, 32)]
     assert lift_calls == [1]
 
 

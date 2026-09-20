@@ -66,6 +66,15 @@ def capx_codex_environment(
     resolved_home = Path(capx_home).expanduser().resolve()
     if not resolved_home.is_dir():
         raise FileNotFoundError(f"CAPX_CODEX_HOME does not exist: {resolved_home}")
+    if configured.get("CAPX_ACCOUNT_CHANNEL") == "codex_proxy":
+        import tomllib
+
+        auth_file = resolved_home / "auth.json"
+        config_file = resolved_home / "config.toml"
+        auth = json.loads(auth_file.read_text(encoding="utf-8"))
+        config = tomllib.loads(config_file.read_text(encoding="utf-8"))
+        if not auth.get("OPENAI_API_KEY") or not config.get("openai_base_url"):
+            raise RuntimeError("codex_proxy requires an API key and openai_base_url in CAPX_CODEX_HOME")
     # A dedicated authenticated home is authoritative. Remove generic relay,
     # API-key, access-token, and project OAuth variables so none can override
     # its ChatGPT auth.json or reintroduce a custom endpoint.

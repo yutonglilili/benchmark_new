@@ -468,6 +468,30 @@ def test_aspire_api_key_uses_custom_provider_without_persisting_in_workspace(
     assert metadata["auth_source"] == "environment"
 
 
+def test_builtin_provider_proxy_endpoint_is_copied_to_private_home(tmp_path: Path):
+    source = tmp_path / "source-codex"
+    source.mkdir()
+    (source / "auth.json").write_text('{"OPENAI_API_KEY":"proxy-secret"}')
+    (source / "config.toml").write_text(
+        'model_provider = "openai"\n'
+        'model = "gpt-5.6-sol"\n'
+        'openai_base_url = "http://proxy.test:8080"\n'
+    )
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+
+    home = codex_cli_agent._prepare_private_codex_home(
+        workspace, {"CODEX_HOME": str(source)}
+    )
+
+    config = (home / "config.toml").read_text()
+    assert 'openai_base_url = "http://proxy.test:8080"' in config
+    assert "gpt-5.6-sol" not in config
+    assert not (workspace / "auth.json").exists()
+    metadata = codex_cli_agent.inspect_codex_configuration({"CODEX_HOME": str(source)})
+    assert metadata["base_url"] == "http://proxy.test:8080"
+
+
 def test_oauth_env_is_hidden_from_codex_child_environment(monkeypatch, tmp_path: Path):
     workspace = tmp_path / "workspace"
     workspace.mkdir()

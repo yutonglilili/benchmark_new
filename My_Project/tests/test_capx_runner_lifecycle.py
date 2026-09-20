@@ -28,6 +28,12 @@ for package_name, package_path in {
         sys.modules[package_name] = package
 
 from capx.envs import runner
+from capx.envs.tasks.base import CodeExecutionEnvBase, SimpleExecutor, _guard_trial_timeout
+from capx.envs.timeouts import (
+    TrialTimeout,
+    clear_trial_timeout,
+    mark_trial_timed_out,
+)
 from capx.utils.parallel_eval import run_parallel_with_setup
 
 
@@ -42,6 +48,92 @@ class _FakeEnv:
     def get_video_frames(self, *, clear: bool = False):
         self.frame_reads += 1
         return [object()]
+
+
+def _raise_trial_timeout() -> None:
+    raise TrialTimeout("budget expired")
+
+
+def test_trial_timeout_bypasses_generated_exception_handler():
+    executor = SimpleExecutor(env=object(), apis={"timeout": _raise_trial_timeout})
+
+    with pytest.raises(TrialTimeout, match="budget expired"):
+        executor.run(
+            "try:\n"
+            "    APIS['timeout']()\n"
+            "except Exception:\n"
+            "    RESULT = 'swallowed'\n"
+        )
+
+
+def test_code_execution_boundary_propagates_trial_timeout():
+    env = object.__new__(CodeExecutionEnvBase)
+    env.cfg = SimpleNamespace(expose_backend_globals=False)
+    env._apis = {}
+    env._exec_globals = {"raise_trial_timeout": _raise_trial_timeout}
+    env._get_observation = lambda: {}
+
+    with pytest.raises(TrialTimeout, match="budget expired"):
+        env._exec_user_code("raise_trial_timeout()")
+
+
+def test_tool_boundary_reraises_timeout_swallowed_by_simulator():
+    def simulator_callback() -> str:
+        mark_trial_timed_out("budget expired in simulator")
+        try:
+            raise TrialTimeout("caught by internal callback")
+        except BaseException:
+            return "incorrectly continued"
+
+    try:
+        with pytest.raises(TrialTimeout, match="budget expired in simulator"):
+            _guard_trial_timeout(simulator_callback)()
+    finally:
+        clear_trial_timeout()
+
+
+def test_signal_timeout_escapes_generated_exception_handler(monkeypatch):
+    def generated_program(*_args, **_kwargs):
+        try:
+            while True:
+                pass
+        except Exception:
+            return SimpleNamespace(trial=1)
+
+    monkeypatch.setattr(runner, "_run_single_trial", generated_program)
+
+    with pytest.raises(TrialTimeout, match="Trial 1 timed out"):
+        runner._run_single_trial_with_timeout(
+            env=_FakeEnv(),
+            trial=1,
+            args=SimpleNamespace(),
+            config={"record_video": False},
+            multi_turn_prompt=None,
+            timeout_s=1,
+            raise_on_timeout=True,
+        )
+
+
+def test_timeout_cannot_be_accepted_after_baseexception_handler(monkeypatch):
+    def generated_program(*_args, **_kwargs):
+        try:
+            while True:
+                pass
+        except BaseException:
+            return SimpleNamespace(trial=1)
+
+    monkeypatch.setattr(runner, "_run_single_trial", generated_program)
+
+    with pytest.raises(TrialTimeout, match="Trial 1 timed out"):
+        runner._run_single_trial_with_timeout(
+            env=_FakeEnv(),
+            trial=1,
+            args=SimpleNamespace(),
+            config={"record_video": False},
+            multi_turn_prompt=None,
+            timeout_s=1,
+            raise_on_timeout=True,
+        )
 
 
 def test_completed_trial_video_skips_fallback_frame_read(monkeypatch, tmp_path):

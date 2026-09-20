@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import signal
 import subprocess
@@ -44,12 +45,16 @@ from robolab.benchmark.codex_cli_agent import (  # noqa: E402
     probe_codex_authentication,
 )
 from policies.capx_family.codex_provider import capx_codex_environment  # noqa: E402
+from robolab.agent_tools.agent_evidence import (  # noqa: E402
+    seal_interrupted_agent_evidence,
+    validate_agent_evidence,
+)
 
 
 EXPECTED_PROTOCOL = {
     "provider": "codex_cli",
     "account_channel": "chatgpt_oauth_official",
-    "codex_home": "/home/lyt/.codex-yli",
+    "codex_home": "/home/lyt/.codex",
     "model": "gpt-5.5",
     "reasoning_effort": "medium",
     "max_tokens": 20480,
@@ -64,7 +69,7 @@ EXPECTED_PROTOCOL = {
     "max_trial_attempts": 3,
 }
 EXPECTED_SEEDS = tuple(range(9, 17))
-EXPECTED_GPUS = (2, 3, 4, 5)
+EXPECTED_GPUS = (4, 5)
 TERMINAL_SEED_STATUSES = {"complete"}
 PROTOCOL_SOURCE_PATHS = {
     "campaign_controller": PROJECT_ROOT / "scripts/run_capx_final_campaign.py",
@@ -78,6 +83,8 @@ PROTOCOL_SOURCE_PATHS = {
     "capx_llm_client": PROJECT_ROOT / "policies/cap-x/capx/llm/client.py",
     "capx_launch": PROJECT_ROOT / "policies/cap-x/capx/envs/launch.py",
     "capx_runner": PROJECT_ROOT / "policies/cap-x/capx/envs/runner.py",
+    "capx_executor": PROJECT_ROOT / "policies/cap-x/capx/envs/tasks/base.py",
+    "capx_timeouts": PROJECT_ROOT / "policies/cap-x/capx/envs/timeouts.py",
     "capx_trial": PROJECT_ROOT / "policies/cap-x/capx/envs/trial.py",
     "capx_launch_utils": PROJECT_ROOT / "policies/cap-x/capx/utils/launch_utils.py",
     "capx_lift2_simulator": (
@@ -172,13 +179,14 @@ def load_manifest(path: Path) -> dict[str, Any]:
         raise TypeError("execution must be a mapping")
     exact_execution = {
         "gpu_ids": list(EXPECTED_GPUS),
-        "tasks_parallel": 4,
+        "tasks_parallel": len(EXPECTED_GPUS),
         "seed_processes_per_task": 8,
         "envs_per_process": 1,
         "capx_internal_workers": 1,
         "infrastructure_retries": 0,
-        "evaluation_mode": "full",
+        "evaluation_mode": "fast",
         "record_video": True,
+        "record_agent_evidence": True,
         "dynamic_task_queue": True,
         "waves": False,
     }
@@ -466,15 +474,22 @@ def _result_dir(root: Path, task_id: str, model: str, seed_id: int) -> Path:
     return root / "tasks" / task_id / model.replace("/", "_") / f"seed_{seed_id:04d}"
 
 
-def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+def _validate_run_artifacts(
+    result_dir: Path, result: dict[str, Any], account_channel: str = "chatgpt_oauth_official"
+) -> dict[str, Any]:
     profile_path = result_dir / "evaluation_profile.json"
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     if (
-        profile.get("evaluation_mode") != "full"
-        or profile.get("third_person_video") is not True
-        or len(profile.get("recorded_video_cameras") or ()) != 5
+        profile.get("evaluation_mode") != "fast"
+        or profile.get("record_video") is not True
+        or profile.get("agent_evidence") is not True
+        or profile.get("visual_feedback_files") is not False
+        or profile.get("third_person_video") is not False
+        or profile.get("recorded_video_cameras") != [
+            "head_camera", "left_wrist_camera", "right_wrist_camera"
+        ]
     ):
-        raise RuntimeError("result did not use the frozen full recording profile")
+        raise RuntimeError("result did not use the frozen artifact-minimal profile")
 
     artifact_records = result.get("artifacts")
     required_artifacts = {
@@ -498,12 +513,56 @@ def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[st
         if not path.is_file() or path.is_symlink() or digest != _sha256(path):
             raise RuntimeError(f"artifact {name} is missing or has a digest mismatch")
 
+    tool_manifest_path = Path(artifact_records["agent_tool_manifest"]["path"])
+    tool_manifest = json.loads(tool_manifest_path.read_text(encoding="utf-8"))
+    if tool_manifest.get("record_agent_evidence") is not True:
+        raise RuntimeError("runtime tool manifest disabled agent evidence")
+    task_config_path = Path(artifact_records["task_config"]["path"])
+    task_config = yaml.safe_load(task_config_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(task_config, dict)
+        or task_config.get("record_video") is not True
+        or task_config.get("save_visual_feedback_artifacts") is not False
+    ):
+        raise RuntimeError("runtime CaP-X config enabled operator artifacts")
+
     videos = [
         path for path in result_dir.rglob("*.mp4")
         if path.is_file() and not path.is_symlink() and path.stat().st_size > 0
     ]
-    if not videos:
-        raise RuntimeError("full evaluation produced no non-empty video")
+    video_camera_patterns = {
+        "head": re.compile(
+            r"^(?:prelude|turn_\d+|video_turn_\d+|video_combined)_ego\.mp4$"
+        ),
+        "left_wrist": re.compile(
+            r"^(?:prelude|turn_\d+|video_turn_\d+|video_combined)_left_wrist\.mp4$"
+        ),
+        "right_wrist": re.compile(
+            r"^(?:prelude|turn_\d+|video_turn_\d+|video_combined)_right_wrist\.mp4$"
+        ),
+    }
+    for camera_name, pattern in video_camera_patterns.items():
+        if not any(pattern.fullmatch(path.name) for path in videos):
+            raise RuntimeError(f"missing non-empty {camera_name} observation video")
+    unexpected_videos = [
+        path for path in videos
+        if not any(
+            pattern.fullmatch(path.name)
+            for pattern in video_camera_patterns.values()
+        )
+    ]
+    if unexpected_videos:
+        raise RuntimeError("evaluation produced non-observation video streams")
+    evidence_root = result_dir / "agent_evidence"
+    # A controller restart can leave an operation manifest written before its
+    # index record. ASPIRE seals those interrupted records before validation;
+    # use the same recovery contract for resumable CaP-X runs.
+    seal_interrupted_agent_evidence(evidence_root)
+    evidence_issues = validate_agent_evidence(evidence_root)
+    if evidence_issues:
+        raise RuntimeError(
+            "agent evidence is incomplete: " + "; ".join(evidence_issues[:5])
+        )
     candidate_files = [
         path for path in result_dir.rglob("ensemble_candidates.txt")
         if path.is_file() and path.stat().st_size > 0
@@ -517,6 +576,7 @@ def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[st
 
     successful_temperature_labels: list[float] = []
     request_count = 0
+    interrupted_request_count = 0
     provider_usage = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
     for request_path in sorted((result_dir / "provider_invocations").glob(
         "request_*/request.json"
@@ -524,7 +584,7 @@ def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[st
         request = json.loads(request_path.read_text(encoding="utf-8"))
         if (
             request.get("provider") != "codex_cli"
-            or request.get("account_channel") != "chatgpt_oauth_official"
+            or request.get("account_channel") != account_channel
             or request.get("model") != "gpt-5.5"
             or request.get("reasoning_effort") != "medium"
             or request.get("max_output_tokens") != 20480
@@ -533,6 +593,13 @@ def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[st
         ):
             raise RuntimeError(f"provider request protocol mismatch: {request_path}")
         response_path = request_path.parent / "workspace" / "outputs" / "response.json"
+        if not response_path.is_file():
+            # Preserve a request directory left by controller interruption, but
+            # do not treat it as a completed provider call or charge its absent
+            # usage record. Complete calls still have to satisfy the frozen
+            # candidate/synthesis protocol below.
+            interrupted_request_count += 1
+            continue
         response = json.loads(response_path.read_text(encoding="utf-8"))
         request_count += 1
         usage = response.get("usage") or {}
@@ -559,6 +626,7 @@ def _validate_run_artifacts(result_dir: Path, result: dict[str, Any]) -> dict[st
         raise RuntimeError("too few successful provider requests for candidate synthesis")
     return {
         "provider_requests": request_count,
+        "interrupted_provider_requests": interrupted_request_count,
         "videos": len(videos),
         "ensemble_artifact_sets": min(len(candidate_files), len(synthesis_files)),
         "provider_usage": provider_usage,
@@ -606,7 +674,9 @@ def _validate_result(
     attempts = trial.get("attempts")
     if isinstance(attempts, bool) or not isinstance(attempts, int) or not 1 <= attempts <= 3:
         raise RuntimeError("result attempts must be in [1, 3]")
-    artifact_counts = _validate_run_artifacts(result_dir, result)
+    artifact_counts = _validate_run_artifacts(
+        result_dir, result, protocol["account_channel"]
+    )
     return {
         "path": str(result_path),
         "sha256": _sha256(result_path),
@@ -626,6 +696,7 @@ class CampaignController:
         self.lock = threading.RLock()
         self.stop = threading.Event()
         self.active: dict[tuple[str, int], subprocess.Popen[str]] = {}
+        self.base_environment = _configured_environment()
 
     def save(self) -> None:
         with self.lock:
@@ -656,8 +727,12 @@ class CampaignController:
     def _command_environment(
         self, task: dict[str, Any], seed_id: int, gpu_id: int, output_base: Path
     ) -> dict[str, str]:
-        env = os.environ.copy()
+        # Load project defaults once, then let the frozen manifest win. The
+        # shell launcher skips re-sourcing .env so it cannot silently replace
+        # SERVICE_CONFIG or another campaign-owned value.
+        env = self.base_environment.copy()
         env.update({
+            "ROBOLAB_ENV_LOADED": "1",
             "ARCHITECTURE": "capx",
             "TASK_FILE": str(task["task_file"]),
             "GPT_MODEL": self.manifest["protocol"]["model"],
@@ -668,7 +743,9 @@ class CampaignController:
             "CAPX_CODEX_HOME": self.manifest["protocol"]["codex_home"],
             "REASONING_EFFORT": self.manifest["protocol"]["reasoning_effort"],
             "MAX_TOKENS": str(self.manifest["protocol"]["max_tokens"]),
-            "EVALUATION_MODE": "full",
+            "EVALUATION_MODE": "fast",
+            "RECORD_VIDEO": "true",
+            "RECORD_AGENT_EVIDENCE": "true",
             "SEED_FILE": str(task["seed_file"]),
             "SEED_ID": str(seed_id),
             "INSTANCE_IDS": str(seed_id),
@@ -893,8 +970,28 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--campaign-root", type=Path)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--resume-after-controller-fix",
+        action="store_true",
+        help=(
+            "Allow an audited resume only when campaign_controller is the sole "
+            "changed protocol source; task assets and the frozen manifest must match."
+        ),
+    )
+    parser.add_argument(
+        "--resume-after-timeout-fix",
+        action="store_true",
+        help=(
+            "Resume after the audited CaP-X trial-timeout propagation fix; "
+            "affected completed seeds must first be reset for reevaluation."
+        ),
+    )
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args(argv)
+    if args.resume_after_controller_fix and not args.resume:
+        parser.error("--resume-after-controller-fix requires --resume")
+    if args.resume_after_timeout_fix and not args.resume:
+        parser.error("--resume-after-timeout-fix requires --resume")
     manifest = load_manifest(args.manifest)
     preflight = build_preflight(manifest)
     if args.preflight_only:
@@ -928,8 +1025,56 @@ def main(argv: list[str] | None = None) -> int:
         if not preflight_path.is_file() or preflight_path.is_symlink():
             raise SystemExit("--resume requires an existing preflight-report.json")
         original_preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
-        if original_preflight.get("source_sha256") != preflight.get("source_sha256"):
-            raise SystemExit("resume protocol source hashes differ from the original campaign")
+        original_sources = original_preflight.get("source_sha256") or {}
+        current_sources = preflight.get("source_sha256") or {}
+        if original_sources != current_sources:
+            changed_sources = sorted(
+                key
+                for key in set(original_sources) | set(current_sources)
+                if original_sources.get(key) != current_sources.get(key)
+            )
+            controller_only = (
+                args.resume_after_controller_fix
+                and changed_sources == ["campaign_controller"]
+            )
+            timeout_fix_sources = {
+                "campaign_controller", "capx_executor", "capx_runner", "capx_timeouts"
+            }
+            timeout_fix = (
+                args.resume_after_timeout_fix
+                and set(changed_sources).issubset(timeout_fix_sources)
+                and bool(
+                    set(changed_sources)
+                    & {"capx_executor", "capx_runner", "capx_timeouts"}
+                )
+            )
+            if not (controller_only or timeout_fix):
+                raise SystemExit(
+                    "resume protocol source hashes differ from the original campaign"
+                )
+            if timeout_fix:
+                revision_reason = (
+                    "prevent the 1000-second trial watchdog from being swallowed by "
+                    "agent-generated Exception handlers; rerun affected seeds"
+                )
+            else:
+                revision_reason = (
+                    "accept finalized three-camera video filenames during result "
+                    "validation; evaluation protocol and policy execution unchanged"
+                )
+            revision = {
+                "recorded_at": _now(),
+                "reason": revision_reason,
+                "changed_sources": changed_sources,
+                "before": {
+                    key: original_sources.get(key) for key in changed_sources
+                },
+                "after": {key: current_sources.get(key) for key in changed_sources},
+            }
+            with (root / "protocol-revisions.jsonl").open(
+                "a", encoding="utf-8"
+            ) as stream:
+                stream.write(json.dumps(revision, sort_keys=True) + "\n")
         if original_preflight.get("task_asset_sha256") != preflight.get(
             "task_asset_sha256"
         ):

@@ -86,6 +86,65 @@ def is_openrouter_model(model: str) -> bool:
     return model.startswith("openrouter/") or model in OPENROUTER_MODELS
 
 
+def _is_qwen_request(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> bool:
+    """Identify requests that should use the shared Qwen provider queue."""
+    provider = os.getenv("CAPX_MODEL_PROVIDER", "").strip().lower()
+    model = str(getattr(args, "model", "")).strip().lower()
+    return (
+        provider == "qwen"
+        or model.startswith("qwen")
+        or "dashscope.aliyuncs.com" in server_url.lower()
+    )
+
+
+def _request_timeout_seconds(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> int:
+    """Return the HTTP timeout, with a Qwen-only override for pilot runs."""
+    default = 200
+    if not _is_qwen_request(args, server_url):
+        return default
+    raw = os.getenv("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS must be a positive integer") from exc
+    if value < 1:
+        raise ValueError("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS must be a positive integer")
+    return value
+
+
+def _qwen_enable_thinking() -> bool:
+    """Read Qwen's explicit thinking switch (disabled by default for CaP-X).
+
+    Qwen3 returns ``reasoning_content`` when thinking is enabled.  CaP-X needs
+    executable code quickly and does not use a hidden reasoning trace for its
+    ensemble candidates, so the pilot opts out unless explicitly requested.
+    """
+    raw = os.getenv("CAPX_QWEN_ENABLE_THINKING", "false").strip().lower()
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    if raw in {"0", "false", "no", "off", ""}:
+        return False
+    raise ValueError("CAPX_QWEN_ENABLE_THINKING must be true or false")
+
+
+def _qwen_thinking_budget() -> int:
+    """Return the maximum Qwen reasoning budget for thinking-mode requests."""
+    raw = os.getenv("CAPX_QWEN_THINKING_BUDGET", "2048").strip()
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError("CAPX_QWEN_THINKING_BUDGET must be a positive integer") from exc
+    if value < 1:
+        raise ValueError("CAPX_QWEN_THINKING_BUDGET must be a positive integer")
+    return value
+
+
+def _qwen_reasoning_effort() -> str:
+    return os.getenv("CAPX_QWEN_REASONING_EFFORT", "").strip().lower()
+
+
 @dataclass
 class ModelQueryArgs:
     """Arguments for querying a model."""
@@ -236,46 +295,74 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
             "max_tokens": args.max_tokens,
             "messages": prompt,
         }
+    if _is_qwen_request(args, server_url):
+        payload.pop("max_tokens", None)
+        payload["max_completion_tokens"] = args.max_tokens
+        effort = _qwen_reasoning_effort()
+        if effort:
+            payload["reasoning_effort"] = effort
+            payload["enable_thinking"] = True
+            payload.pop("thinking_budget", None)
+        else:
+            enable_thinking = _qwen_enable_thinking()
+            payload["enable_thinking"] = enable_thinking
+            if enable_thinking:
+                payload["thinking_budget"] = _qwen_thinking_budget()
     headers = {"Content-Type": "application/json"}
     if args.api_key:
         headers["Authorization"] = f"Bearer {args.api_key}"
+    elif _is_qwen_request(args, server_url):
+        qwen_api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("QWEN_API_KEY")
+        if qwen_api_key:
+            headers["Authorization"] = f"Bearer {qwen_api_key}"
     elif os.getenv("OPENAI_API_KEY") is not None and args.model in GPT_MODELS:
         headers["Authorization"] = f"Bearer {os.getenv('OPENAI_API_KEY')}"
     start_time = time.time()
-
-    # keep calling until it works
-    response = requests.post(
-        server_url, headers=headers, data=json.dumps(payload), timeout=200
-    )
-    retry = 1
-    while response.status_code in [404, 500, 502, 503, 504]:
-        sleep_time = 240 + random.uniform(-90, 90)
-        print(f"Retry {retry}. Model query failed with status code {response.status_code}. Error: {response.text}. Retrying in {sleep_time} seconds...")
-        time.sleep(sleep_time)
-        response = requests.post(
-            server_url, headers=headers, data=json.dumps(payload), timeout=200
-        )
-        retry += 1
-
-    end_time = time.time()
-    print(f"Time taken to query model: {end_time - start_time:.2f} seconds")
-    response.raise_for_status()
-    body = response.json()
-    out = {}
-    if args.debug:
-        print(json.dumps(body, indent=2))
     try:
-        if args.model in GPT_MODELS and "codex" in args.model:
-            out["content"] = body["output_text"]
+        timeout_seconds = _request_timeout_seconds(args, server_url)
+        response = requests.post(
+            server_url, headers=headers, data=json.dumps(payload), timeout=timeout_seconds
+        )
+        retry = 1
+        while response.status_code in [404, 500, 502, 503, 504]:
+            sleep_time = 240 + random.uniform(-90, 90)
+            print(f"Retry {retry}. Model query failed with status code {response.status_code}. Error: {response.text}. Retrying in {sleep_time} seconds...")
+            time.sleep(sleep_time)
+            response = requests.post(
+                server_url, headers=headers, data=json.dumps(payload), timeout=timeout_seconds
+            )
+            retry += 1
+
+        end_time = time.time()
+        print(f"Time taken to query model: {end_time - start_time:.2f} seconds")
+        if response.status_code == 400:
+            # Preserve the provider's diagnostic.  DashScope commonly returns
+            # a useful context-length/parameter explanation for 27B requests;
+            # the generic requests.HTTPError hides it and makes a whole trial
+            # look like an unexplained model failure.
+            raise RuntimeError(
+                f"HTTP 400 from Qwen endpoint: {response.text[:2000]}"
+            )
+        response.raise_for_status()
+        body = response.json()
+        out = {}
+        if args.debug:
+            print(json.dumps(body, indent=2))
+        try:
+            if args.model in GPT_MODELS and "codex" in args.model:
+                out["content"] = body["output_text"]
+            else:
+                out["content"] = body["choices"][0]["message"]["content"]
+        except (KeyError, IndexError) as exc:
+            raise RuntimeError(f"Unexpected response format: {body}") from exc
+        if body.get("choices") is not None:
+            message = body.get("choices")[0].get("message") or {}
+            out["reasoning"] = message.get("reasoning") or message.get("reasoning_content")
         else:
-            out["content"] = body["choices"][0]["message"]["content"]
-    except (KeyError, IndexError) as exc:
-        raise RuntimeError(f"Unexpected response format: {body}") from exc
-    if body.get("choices") is not None:
-        out["reasoning"] = body.get("choices")[0].get("message").get("reasoning", None)
-    else:
-        out["reasoning"] = None
-    return out  # type: ignore[return-value]
+            out["reasoning"] = None
+        return out  # type: ignore[return-value]
+    except BaseException:
+        raise
 
 
 def query_model_streaming(
@@ -321,10 +408,27 @@ def query_model_streaming(
             "messages": prompt,
             "stream": True,
         }
+    if _is_qwen_request(args, args.server_url):
+        payload.pop("max_tokens", None)
+        payload["max_completion_tokens"] = args.max_tokens
+        effort = _qwen_reasoning_effort()
+        if effort:
+            payload["reasoning_effort"] = effort
+            payload["enable_thinking"] = True
+            payload.pop("thinking_budget", None)
+        else:
+            enable_thinking = _qwen_enable_thinking()
+            payload["enable_thinking"] = enable_thinking
+            if enable_thinking:
+                payload["thinking_budget"] = _qwen_thinking_budget()
 
     headers = {"Content-Type": "application/json"}
     if args.api_key:
         headers["Authorization"] = f"Bearer {args.api_key}"
+    elif _is_qwen_request(args, args.server_url):
+        qwen_api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("QWEN_API_KEY")
+        if qwen_api_key:
+            headers["Authorization"] = f"Bearer {qwen_api_key}"
     elif os.getenv("OPENAI_API_KEY") is not None and args.model in GPT_MODELS:
         headers["Authorization"] = f"Bearer {os.getenv('OPENAI_API_KEY')}"
 
@@ -353,7 +457,8 @@ def query_model_streaming(
             body = response.json()
             try:
                 full_content = body["choices"][0]["message"]["content"]
-                full_reasoning = body.get("choices", [{}])[0].get("message", {}).get("reasoning")
+                message = body.get("choices", [{}])[0].get("message", {})
+                full_reasoning = message.get("reasoning") or message.get("reasoning_content")
                 if full_reasoning:
                     print(f"Reasoning extracted ({len(full_reasoning)} chars)")
                 else:
@@ -399,7 +504,7 @@ def query_model_streaming(
                         yield {"type": "content_delta", "content": content_delta}
 
                     # Handle reasoning delta (some APIs support this)
-                    reasoning_delta = delta.get("reasoning", "")
+                    reasoning_delta = delta.get("reasoning") or delta.get("reasoning_content", "")
                     if reasoning_delta:
                         full_reasoning += reasoning_delta
                         yield {"type": "reasoning_delta", "content": reasoning_delta}

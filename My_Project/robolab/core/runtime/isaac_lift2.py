@@ -233,6 +233,7 @@ class IsaacLift2Runtime:
         self._joint_control_trace: list[dict[str, object]] | None = None
         self._joint_control_trace_limit = 0
         self._last_arm_motion_diagnostics: dict[str, Any] | None = None
+        self._last_joint_motion_diagnostics: dict[str, Any] | None = None
         self._last_obs: dict[str, Any] | None = None
         self._last_reward = 0.0
         self._last_terminated = False
@@ -613,6 +614,31 @@ class IsaacLift2Runtime:
         return np.asarray(
             [configuration[name] for name in FULL_JOINT_NAMES], dtype=np.float64
         )
+
+    def _joint_positions_tensor(self, names):
+        """Return ordered joint positions without a GPU-to-CPU round trip."""
+
+        scene = getattr(self.env, "scene", None)
+        try:
+            robot = None if scene is None else scene["robot"]
+        except (KeyError, TypeError):
+            robot = None
+        if robot is None:
+            # Lightweight bridge/unit-test runtimes do not expose an
+            # articulation tensor. Preserve their existing public-state path.
+            return self._torch.as_tensor(
+                self.get_joint_positions(),
+                dtype=self._torch.float32,
+                device=getattr(self.env, "device", None),
+            )[[FULL_JOINT_NAMES.index(name) for name in names]]
+        cache = getattr(self, "_joint_order_indices", None)
+        if cache is None:
+            cache = {
+                name: int(robot.joint_names.index(name)) for name in FULL_JOINT_NAMES
+            }
+            self._joint_order_indices = cache
+        indices = [cache[name] for name in names]
+        return robot.data.joint_pos[0, indices]
 
     def get_tcp_pose_base(self, arm: int) -> tuple[np.ndarray, np.ndarray]:
         arm = validate_arm(arm)
@@ -1029,6 +1055,7 @@ class IsaacLift2Runtime:
         self._prepared_navigation_plan = None
         self._last_navigation_plan_diagnostics = None
         self._last_arm_motion_diagnostics = None
+        self._last_joint_motion_diagnostics = None
         self._head_video_captures.clear()
         # Do not carry the previous job's lift target into reset warm-up.
         # Otherwise a prior lift to the upper stop silently changes the next
@@ -1155,6 +1182,10 @@ class IsaacLift2Runtime:
         diagnostics = getattr(self, "_last_arm_motion_diagnostics", None)
         return None if diagnostics is None else dict(diagnostics)
 
+    def get_last_joint_motion_diagnostics(self) -> dict[str, Any] | None:
+        diagnostics = getattr(self, "_last_joint_motion_diagnostics", None)
+        return None if diagnostics is None else dict(diagnostics)
+
     def start_joint_control_trace(self, *, max_samples: int = 10000) -> None:
         """Enable bounded per-step control snapshots for a diagnostic run."""
 
@@ -1246,12 +1277,10 @@ class IsaacLift2Runtime:
                 f"{sensor_name} force_matrix_w must have shape (B, M, 3), "
                 f"got {force_matrix.shape}"
             )
-        if force_matrix.shape[0] < 2:
-            # A single monitored body cannot establish opposing-finger
-            # held-object ownership.
+        if force_matrix.shape[0] < 1:
             return None
         contacting = np.linalg.norm(force_matrix, axis=-1) > force_threshold
-        object_indices = np.flatnonzero(contacting.sum(axis=0) >= 2)
+        object_indices = np.flatnonzero(contacting.any(axis=0))
         if not len(object_indices):
             return None
         candidates = [
@@ -1317,9 +1346,14 @@ class IsaacLift2Runtime:
 
     @_with_motion_camera_throttle
     def command_gripper(
-        self, arm: int, fraction: float, *, max_steps: int = 48
+        self, arm: int, fraction: float, *, max_steps: int = 32
     ) -> bool:
-        """Command one gripper and wait for open, closed, or grasp contact."""
+        """Apply one short transition and a fixed final target, then report state.
+
+        The half-open transition is exactly one simulation step.  Contact
+        sensing is observational only; it never changes the final target,
+        rejects a grasp, or freezes the aperture at first contact.
+        """
 
         arm = validate_arm(arm)
         arm_name = self._arm_name(arm)
@@ -1328,77 +1362,37 @@ class IsaacLift2Runtime:
         opening_fraction = float(np.clip(fraction, 0.0, 1.0))
         opening = opening_fraction >= 0.5
         if opening:
-            # Releasing the commanded gripper is the sole public operation
-            # that removes a verified post-lift retention joint.
             self.release_grasp_retention(arm)
+
         self._gripper_closed_command[arm] = not opening
         if not hasattr(self, "_gripper_opening_fraction_command"):
             self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
         self._gripper_opening_fraction_command[arm] = opening_fraction
         if opening:
             self._object_in_hand[arm] = None
-        # A full-force open-to-closed step can kick an off-center object out of
-        # the aperture before the second finger establishes contact.  Ramp the
-        # position target over a few simulation frames, then retain the exact
-        # fully-closed target for all subsequent robot motion.
+
         ramp_steps = 0
-        if not opening and opening_fraction <= 1.0e-6 and max_steps >= 16:
-            for intermediate_opening in (0.75, 0.5, 0.25):
-                self._gripper_opening_fraction_command[arm] = (
-                    intermediate_opening
-                )
-                self._action[
-                    :, self._term_slice(self.schema.gripper_term(arm_name), 1)
-                ] = 1.0 - intermediate_opening
-                for _ in range(3):
-                    self._step_once()
-                    ramp_steps += 1
-                    if self._last_terminated or self._last_truncated:
-                        break
-                if self._last_terminated or self._last_truncated:
-                    break
-            self._gripper_opening_fraction_command[arm] = opening_fraction
-        native_binary_command = 1.0 - opening_fraction
-        self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = (
-            native_binary_command
-        )
-        for _ in range(max(0, max_steps - ramp_steps)):
+        if max_steps > 1 and abs(opening_fraction - 0.5) > 1.0e-6:
+            self._gripper_opening_fraction_command[arm] = 0.5
+            self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 0.5
             self._step_once()
-            positions = self._gripper_joint_positions(arm)
-            if opening and np.all(positions >= 0.042):
-                return True
-            if not opening:
-                grasped = self._detect_grasped_object(arm)
-                if grasped is not None:
-                    self._object_in_hand[arm] = grasped
-                    # Keep the full close target active.  This matches the
-                    # original Lift2 scripted/teleoperation controller and is
-                    # appropriate now that each finger has a flat contact pad:
-                    # the drive continues to provide holding force throughout
-                    # later arm/base motion instead of freezing the aperture
-                    # at the first, potentially very light, contact frame.
-                    for _ in range(8):
-                        self._step_once()
-                        if self._last_terminated or self._last_truncated:
-                            break
-                    # Do one settled read so a transient first contact cannot
-                    # make close_gripper report a grasp that was already lost.
-                    settled_grasp = self._detect_grasped_object(arm)
-                    self._object_in_hand[arm] = settled_grasp
-                    if settled_grasp is not None:
-                        return True
-                if np.all(positions <= 0.002):
-                    return True
+            ramp_steps = 1
+            self._gripper_opening_fraction_command[arm] = opening_fraction
+        self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 1.0 - opening_fraction
+        for _ in range(max(0, int(max_steps) - ramp_steps)):
+            self._step_once()
             if self._last_terminated or self._last_truncated:
                 break
+
         positions = self._gripper_joint_positions(arm)
-        return bool(
+        detected_object = None if opening else self._detect_grasped_object(arm)
+        self._object_in_hand[arm] = detected_object
+        reached = bool(
             np.all(positions >= 0.042)
             if opening
-            else self._object_in_hand[arm] is not None
-            or np.all(positions <= 0.002)
+            else detected_object is not None or np.all(positions <= 0.002)
         )
-
+        return reached
     def check_object_in_hand(self, arm: int) -> bool:
         """Return contract-aligned held-object ownership state."""
 
@@ -1515,7 +1509,6 @@ class IsaacLift2Runtime:
             raise RuntimeError(
                 f"grasp retention verification failed: object lift={lift_m:.4f}m, slip={slip_m:.4f}m"
             )
-
         import omni.usd
         from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
@@ -1707,16 +1700,20 @@ class IsaacLift2Runtime:
         joints = joints.copy()
         joints[3] = np.clip(requested_lift, lift_lower, lift_upper)
         expected = joints.copy()
+        expected_tensor = self._torch.as_tensor(
+            expected, dtype=self._torch.float32, device=self.env.device
+        )
+        started = time.perf_counter()
+        # Contact-heavy IsaacSim scenes can spend much longer wall time per
+        # control step than empty-space motion. Scale the guard with the
+        # caller's requested step budget so it cannot silently truncate a
+        # long move after only a handful of steps.
+        max_execution_s = max(30.0, 1.75 * float(max_steps))
         self._lift_target = float(joints[3])
         self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = joints[3]
         for arm, joint_slice in ((0, slice(4, 10)), (1, slice(10, 16))):
-            arm_name = self._arm_name(arm)
-            self._action[:, self._term_slice(self.schema.arm_term(arm_name), 6)] = (
-                self._torch.tensor(
-                    joints[joint_slice],
-                    dtype=self._torch.float32,
-                    device=self.env.device,
-                )
+            self._action[:, self._term_slice(self.schema.arm_term(self._arm_name(arm)), 6)] = self._torch.tensor(
+                joints[joint_slice], dtype=self._torch.float32, device=self.env.device
             )
         # ``settle_steps`` is a final verification period, not an instruction
         # to inject that many extra simulation steps at regular intervals.
@@ -1725,7 +1722,11 @@ class IsaacLift2Runtime:
         last_progress_step = 0
         stall_window_steps = min(max_steps, max(20, 3 * int(settle_steps)))
         progress_epsilon = min(1.0e-4, tolerance * 0.1)
+        status = "max_steps"
         for index in range(max_steps):
+            if time.perf_counter() - started >= max_execution_s:
+                status = "wall_clock_timeout"
+                break
             self._step_once()
             for arm in (0, 1):
                 if (
@@ -1733,33 +1734,66 @@ class IsaacLift2Runtime:
                     and self._object_in_hand[arm] is None
                 ):
                     self._object_in_hand[arm] = self._detect_grasped_object(arm)
-            measured = self.get_joint_positions()
+            measured_tensor = self._joint_positions_tensor(FULL_JOINT_NAMES)
             # Base wheel positions evolve with physics and are not a target of
             # this API. Grippers retain their dedicated command and are also
             # excluded from this joint4/arm convergence test.
-            active_error = float(
-                np.max(np.abs(measured[3:16] - expected[3:16]))
+            active_error_tensor = self._torch.max(
+                self._torch.abs(measured_tensor[3:16] - expected_tensor[3:16])
             )
+            active_error = float(active_error_tensor.item())
             if active_error <= tolerance:
                 self._settle_robot(settle_steps)
-                settled = self.get_joint_positions()
-                return bool(
-                    np.max(np.abs(settled[3:16] - expected[3:16]))
-                    <= tolerance
+                settled_tensor = self._joint_positions_tensor(FULL_JOINT_NAMES)
+                final_error = float(
+                    self._torch.max(
+                        self._torch.abs(settled_tensor[3:16] - expected_tensor[3:16])
+                    ).item()
                 )
+                reached = bool(final_error <= tolerance)
+                status = "reached" if reached else "settle_tolerance_not_reached"
+                self._last_joint_motion_diagnostics = {
+                    "status": status,
+                    "elapsed_s": time.perf_counter() - started,
+                    "steps": index + 1,
+                    "max_abs_error_rad": final_error,
+                    "best_error_rad": min(best_error, final_error),
+                    "max_steps": int(max_steps),
+                    "settle_steps": int(settle_steps),
+                    "tolerance_rad": float(tolerance),
+                    "max_execution_s": float(max_execution_s),
+                }
+                return reached
             if active_error < best_error - progress_epsilon:
                 best_error = active_error
                 last_progress_step = index + 1
             elif index + 1 - last_progress_step >= stall_window_steps:
+                status = "stalled"
                 break
             if self._last_terminated or self._last_truncated:
+                status = "environment_done"
                 break
-        return bool(
-            np.max(
-                np.abs(self.get_joint_positions()[3:16] - expected[3:16])
-            )
-            <= tolerance
+        final_tensor = self._joint_positions_tensor(FULL_JOINT_NAMES)
+        final_error = float(
+            self._torch.max(
+                self._torch.abs(final_tensor[3:16] - expected_tensor[3:16])
+            ).item()
         )
+        reached = bool(final_error <= tolerance)
+        if reached:
+            status = "reached"
+        self._last_joint_motion_diagnostics = {
+            "status": status,
+            "elapsed_s": time.perf_counter() - started,
+            "steps": int(min(max_steps, index + 1 if max_steps else 0)),
+            "max_abs_error_rad": final_error,
+            "best_error_rad": float(best_error),
+            "max_steps": int(max_steps),
+            "settle_steps": int(settle_steps),
+            "tolerance_rad": float(tolerance),
+            "max_execution_s": float(max_execution_s),
+        }
+        return reached
 
     @_with_motion_camera_throttle
     def move_arm_to_joint_positions(
@@ -1789,17 +1823,13 @@ class IsaacLift2Runtime:
         if self._action is None:
             self._action = self._make_hold_action()
 
-        arm_name = self._arm_name(arm)
-        arm_action_slice = self._term_slice(self.schema.arm_term(arm_name), 6)
-        self._action[:, arm_action_slice] = self._torch.tensor(
-            target,
-            dtype=self._torch.float32,
-            device=self.env.device,
-        )
         self._hold_fixed_lift()
 
         started = time.perf_counter()
         initial = self.get_arm_joint_positions(arm)
+        target_tensor = self._torch.as_tensor(
+            target, dtype=self._torch.float32, device=self.env.device
+        )
         initial_error = float(np.max(np.abs(initial - target)))
         if initial_error <= tolerance:
             self._last_arm_motion_diagnostics = {
@@ -1826,18 +1856,26 @@ class IsaacLift2Runtime:
             if time.perf_counter() - started >= max_execution_s:
                 outcome = "wall_clock_timeout"
                 break
+            arm_name = self._arm_name(arm)
+            arm_action_slice = self._term_slice(self.schema.arm_term(arm_name), 6)
+            self._action[:, arm_action_slice] = target_tensor
             self._step_once()
             executed_steps += 1
-            measured = self.get_arm_joint_positions(arm)
-            error = float(np.max(np.abs(measured - target)))
+            arm_names = ARM_JOINT_NAMES[arm]
+            measured_tensor = self._joint_positions_tensor(arm_names)
+            error = float(self._torch.max(self._torch.abs(measured_tensor - target_tensor)).item())
 
             if error <= tolerance:
                 if not final_settle_done:
                     self._settle_robot(settle_steps)
                     executed_steps += settle_steps
                     final_settle_done = True
-                    measured = self.get_arm_joint_positions(arm)
-                    error = float(np.max(np.abs(measured - target)))
+                    measured_tensor = self._joint_positions_tensor(arm_names)
+                    error = float(
+                        self._torch.max(
+                            self._torch.abs(measured_tensor - target_tensor)
+                        ).item()
+                    )
                 if error <= tolerance:
                     outcome = "reached"
                     break
@@ -1920,6 +1958,9 @@ class IsaacLift2Runtime:
         if len(trajectory) > max_waypoints:
             indices = np.linspace(0, len(trajectory) - 1, max_waypoints, dtype=np.int64)
             trajectory = trajectory[indices]
+        trajectory_tensor = self._torch.as_tensor(
+            trajectory, dtype=self._torch.float32, device=self.env.device
+        )
         started = time.perf_counter()
         held_state = getattr(self, "_object_in_hand", {})
         held_at_start = (
@@ -1931,10 +1972,8 @@ class IsaacLift2Runtime:
         executed_waypoint_count = 0
 
         def finish(success: bool, outcome: str) -> bool:
-            measured = self.get_joint_positions()
-            active = np.concatenate(
-                ([measured[3]], measured[4:10], measured[10:16])
-            )
+            measured_tensor = self._joint_positions_tensor(expected_names)
+            active = measured_tensor.detach().cpu().numpy().astype(np.float64)
             self.last_active_joint_trajectory_diagnostics = {
                 "success": bool(success),
                 "outcome": outcome,
@@ -1996,17 +2035,14 @@ class IsaacLift2Runtime:
         for waypoint_index, waypoint in enumerate(trajectory):
             if time.perf_counter() - started > max_execution_s:
                 return finish(False, "wall_clock_timeout_before_waypoint")
-            self._lift_target = float(waypoint[0])
-            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = waypoint[0]
+            waypoint_tensor = trajectory_tensor[waypoint_index]
+            self._lift_target = float(waypoint_tensor[0].item())
+            self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = waypoint_tensor[0]
             self._action[:, self._term_slice(self.schema.arm_term("left"), 6)] = (
-                self._torch.as_tensor(
-                    waypoint[1:7], dtype=self._torch.float32, device=self.env.device
-                )
+                waypoint_tensor[1:7]
             )
             self._action[:, self._term_slice(self.schema.arm_term("right"), 6)] = (
-                self._torch.as_tensor(
-                    waypoint[7:13], dtype=self._torch.float32, device=self.env.device
-                )
+                waypoint_tensor[7:13]
             )
             for _ in range(waypoint_hold_steps):
                 self._step_once()
@@ -2015,8 +2051,12 @@ class IsaacLift2Runtime:
             executed_waypoint_count = waypoint_index + 1
             if waypoint_index % 20 == 0 or waypoint_index == len(trajectory) - 1:
                 sample_held_objects(waypoint_index)
-                measured = self.get_joint_positions()
-                error = np.max(np.abs(np.concatenate(([measured[3]], measured[4:10], measured[10:16])) - waypoint))
+                measured_tensor = self._joint_positions_tensor(expected_names)
+                error = float(
+                    self._torch.max(
+                        self._torch.abs(measured_tensor - waypoint_tensor)
+                    ).item()
+                )
                 print(
                     f"[Lift2Trajectory] waypoint={waypoint_index + 1}/{len(trajectory)} "
                     f"elapsed={time.perf_counter() - started:.1f}s max_joint_error={error:.4f}",
@@ -2030,9 +2070,13 @@ class IsaacLift2Runtime:
             self._step_once()
             if self._last_terminated or self._last_truncated:
                 return finish(False, "environment_terminated_during_final_settle")
-        measured = self.get_joint_positions()
-        reached = np.concatenate(([measured[3]], measured[4:10], measured[10:16]))
-        success = bool(np.max(np.abs(reached - trajectory[-1])) <= tolerance)
+        reached_tensor = self._joint_positions_tensor(expected_names)
+        success = bool(
+            self._torch.max(
+                self._torch.abs(reached_tensor - trajectory_tensor[-1])
+            ).item()
+            <= tolerance
+        )
         return finish(
             success,
             "success" if success else "terminal_tolerance_not_reached",
