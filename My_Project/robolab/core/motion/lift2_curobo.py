@@ -358,6 +358,42 @@ class Lift2ArmMotionPlanner:
         )
         return auxiliary_indices
 
+    def _relax_auxiliary_boundary_tracking(
+        self,
+        auxiliary_indices: tuple[int, ...],
+        full_joint_positions: np.ndarray,
+    ) -> list[str]:
+        """Do not pin auxiliary joints that are already on a hard stop.
+
+        CuRobo cannot satisfy an exact position-tracking target at a joint
+        limit while also finding a collision-free trajectory for the active
+        arm.  Only those boundary joints are released; the rest of the
+        auxiliary arm remains position-tracked.
+        """
+        kinematics = getattr(self.planner, "kinematics", None)
+        if kinematics is None:
+            return []
+        limits = (
+            kinematics.config.get_joint_limits().position.detach().cpu().numpy()
+        )
+        mapping = dict(
+            zip(FULL_JOINT_NAMES, np.asarray(full_joint_positions).reshape(20), strict=True)
+        )
+        mask = np.zeros(len(ACTIVE_MOTION_JOINT_NAMES), dtype=np.float32)
+        mask[list(auxiliary_indices)] = 1.0
+        released: list[str] = []
+        for index in auxiliary_indices:
+            value = float(mapping[ACTIVE_MOTION_JOINT_NAMES[index]])
+            if min(value - float(limits[0, index]), float(limits[1, index]) - value) < 0.002:
+                mask[index] = 0.0
+                released.append(ACTIVE_MOTION_JOINT_NAMES[index])
+        if released:
+            self.planner.update_joint_position_tracking_mask(
+                mask,
+                non_terminal_weight_factor=1.0,
+            )
+        return released
+
     def _restore_tool_pose_criteria(self) -> None:
         from curobo.types import ToolPoseCriteria
 
@@ -750,11 +786,78 @@ class Lift2ArmMotionPlanner:
             auxiliary_indices = self._configure_auxiliary_arm_hold(
                 arm, allow_lift=allow_lift
             )
+            released_auxiliary_joints = self._relax_auxiliary_boundary_tracking(
+                auxiliary_indices, full_state
+            )
+            if released_auxiliary_joints:
+                diagnostics["auxiliary_boundary_tracking_released"] = (
+                    released_auxiliary_joints
+                )
             auxiliary_start = (
                 current_single.position.detach().cpu().numpy()[0, list(auxiliary_indices)]
             )
             lift_start = float(current_single.position.detach().cpu().numpy()[0, 0])
             goal_state = self._active_joint_state(full_state)
+            # A real robot can arrive at a modeled hard stop after contact.
+            # CuRobo's numerical IK seed is ill-conditioned at that exact
+            # boundary, even when the requested Cartesian motion points back
+            # into the legal workspace.  Nudge only the planner's private
+            # start state into the legal interior; the simulator state and
+            # all public joint limits remain unchanged.
+            try:
+                limits = (
+                    self.planner.kinematics.config.get_joint_limits()
+                    .position.detach().cpu().numpy()
+                )
+                inward_margin = 0.005
+                for index in range(len(ACTIVE_MOTION_JOINT_NAMES)):
+                    value = float(current_state.position[0, index].item())
+                    lower = float(limits[0, index])
+                    upper = float(limits[1, index])
+                    if value - lower < 0.002:
+                        current_state.position[0, index] = lower + inward_margin
+                        diagnostics.setdefault("planner_start_limit_release", []).append(
+                            {"joint": ACTIVE_MOTION_JOINT_NAMES[index], "delta_rad": inward_margin}
+                        )
+                    elif upper - value < 0.002:
+                        current_state.position[0, index] = upper - inward_margin
+                        diagnostics.setdefault("planner_start_limit_release", []).append(
+                            {"joint": ACTIVE_MOTION_JOINT_NAMES[index], "delta_rad": -inward_margin}
+                        )
+            except (AttributeError, RuntimeError, TypeError, ValueError, IndexError):
+                pass
+            # A held auxiliary arm can legitimately be parked on a hard
+            # stop (for example, a folded finger at 0 rad).  Asking CuRobo
+            # to keep that exact boundary value makes its IK seed singular
+            # even though the commanded arm has a valid solution.  Let the
+            # trajectory move the auxiliary joint a few milliradians into
+            # its legal interior; its tool-pose objective remains disabled,
+            # so this is only a numerical escape from the stop, not an
+            # uncontrolled auxiliary-arm motion.
+            try:
+                limits = (
+                    self.planner.kinematics.config.get_joint_limits()
+                    .position.detach().cpu().numpy()
+                )
+                inward_margin = 0.005
+                for index in auxiliary_indices:
+                    value = float(goal_state.position[0, index].item())
+                    lower = float(limits[0, index])
+                    upper = float(limits[1, index])
+                    if value - lower < 0.002:
+                        current_state.position[0, index] = lower + inward_margin
+                        goal_state.position[0, index] = lower + inward_margin
+                        diagnostics.setdefault("auxiliary_limit_release", []).append(
+                            {"joint": ACTIVE_MOTION_JOINT_NAMES[index], "delta_rad": inward_margin}
+                        )
+                    elif upper - value < 0.002:
+                        current_state.position[0, index] = upper - inward_margin
+                        goal_state.position[0, index] = upper - inward_margin
+                        diagnostics.setdefault("auxiliary_limit_release", []).append(
+                            {"joint": ACTIVE_MOTION_JOINT_NAMES[index], "delta_rad": -inward_margin}
+                        )
+            except (AttributeError, RuntimeError, TypeError, ValueError, IndexError):
+                pass
             reserved_lift_upper = None
             if reserve_lift_travel_m > 0.0:
                 lift_lower, lift_upper = self.runtime.get_lift_joint_limits()
@@ -767,6 +870,31 @@ class Lift2ArmMotionPlanner:
                     reserved_lift_upper_m=reserved_lift_upper,
                     preferred_terminal_lift_m=preferred_lift,
                 )
+            else:
+                # A carriage parked exactly at its upper stop leaves CuRobo
+                # no feasible seed for a mostly-horizontal held-object move.
+                # Release a small amount of carriage travel whenever the
+                # carriage is parked at its upper stop.  At that stop the
+                # arm may be unable to reach a placement target either above
+                # or below the current TCP because the remaining arm
+                # workspace is exhausted.  This is a planner precondition,
+                # not a hidden task lift: the Cartesian target remains
+                # authoritative and the arm compensates the 1 cm carriage
+                # change as part of the same trajectory.
+                try:
+                    lift_lower, lift_upper = self.runtime.get_lift_joint_limits()
+                    current_lift = float(lift_start)
+                    if current_lift >= float(lift_upper) - 0.002:
+                        safe_lift = max(float(lift_lower), float(lift_upper) - 0.01)
+                        goal_state.position[..., 0] = safe_lift
+                        diagnostics.update(
+                            automatic_lift_release_m=current_lift - safe_lift,
+                            automatic_lift_release_target_m=safe_lift,
+                        )
+                except (AttributeError, RuntimeError, TypeError, ValueError):
+                    # Diagnostics/preconditioning must never make a valid
+                    # Cartesian request fail on lightweight runtimes.
+                    pass
             trajectory = None
             try:
                 with self._held_attachment(arm, current_single, diagnostics):
@@ -940,10 +1068,43 @@ class Lift2ArmMotionPlanner:
                     for attempt in diagnostics["attempts"]
                 ):
                     diagnostics["failure_code"] = "CUROBO_IK_INFEASIBLE"
+                elif any(
+                    attempt.get("has_interpolated_trajectory")
+                    or attempt.get("has_joint_solution")
+                    for attempt in diagnostics["attempts"]
+                ):
+                    # CuRobo produced a candidate trajectory, but its success
+                    # mask rejected it.  Keep this distinct from IK failure:
+                    # the recovery path is to inspect limits/constraints or
+                    # retry from a safer carriage state, not to resample poses.
+                    diagnostics["failure_code"] = (
+                        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED"
+                    )
                 else:
                     diagnostics["failure_code"] = (
                         "CUROBO_PLANNING_FAILED_UNCLASSIFIED"
                     )
+                limits = diagnostics.get("active_joint_limits")
+                released_boundary_joints = set(
+                    diagnostics.get("auxiliary_boundary_tracking_released", [])
+                )
+                released_boundary_joints.update(
+                    item.get("joint")
+                    for item in diagnostics.get("planner_start_limit_release", [])
+                    if isinstance(item, dict) and item.get("joint")
+                )
+                if (
+                    diagnostics["failure_code"]
+                    in {
+                        "CUROBO_IK_INFEASIBLE",
+                        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED",
+                        "CUROBO_PLANNING_FAILED_UNCLASSIFIED",
+                    }
+                    and isinstance(limits, dict)
+                    and float(limits.get("minimum_margin_rad", 1.0)) < 0.002
+                    and limits.get("minimum_margin_joint") not in released_boundary_joints
+                ):
+                    diagnostics["failure_code"] = "CUROBO_START_AT_JOINT_LIMIT"
                 diagnostics["elapsed_s"] = self._clock() - start
                 diagnostics["ik_failure_probe"] = self._ik_failure_diagnostics(
                     goal, current_single

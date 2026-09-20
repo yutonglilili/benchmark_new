@@ -335,8 +335,7 @@ def test_grasp_object_accepts_retained_unilateral_target_contact():
     assert result["contact_mode_after_lift"] == "unilateral"
     assert "lift" in events
 
-
-def test_grasp_object_establishes_retention_only_after_bilateral_postlift_contact():
+def test_grasp_object_uses_persistent_physical_grip_without_attachment():
     retained = []
     runtime = SimpleNamespace(
         settle_robot=lambda: None,
@@ -359,8 +358,9 @@ def test_grasp_object_establishes_retention_only_after_bilateral_postlift_contac
     result = capability.grasp_object(pose, pose, "apple", arm=0)
 
     assert result["success"] is True
-    assert result["retention_established"] is True
-    assert retained == [(0, "apple")]
+    assert result["retention_established"] is False
+    assert result["retention_details"] is None
+    assert retained == []
     assert result["total_duration_s"] is not None
     assert set(result["phase_durations_s"]) >= {
         "open_gripper",
@@ -370,20 +370,6 @@ def test_grasp_object_establishes_retention_only_after_bilateral_postlift_contac
         "close_gripper",
         "postgrasp_lift",
     }
-
-    def reject_retention(*args):
-        raise RuntimeError("object did not pass measured lift verification")
-
-    runtime.establish_grasp_retention = reject_retention
-    rejected = capability.grasp_object(pose, pose, "apple", arm=0)
-    assert rejected["success"] is False
-    assert rejected["failure_code"] == "GRASP_RETENTION_FAILED"
-    assert rejected["postgrasp_lift_reached"] is True
-    assert rejected["contact_after_lift"] is True
-    assert rejected["retention_established"] is False
-
-
-def test_grasp_object_unilateral_close_then_bilateral_lift_skips_attachment():
     contacts = iter([False, True])
     retained = []
     runtime = SimpleNamespace(

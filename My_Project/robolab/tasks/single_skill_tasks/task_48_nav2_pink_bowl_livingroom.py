@@ -13,7 +13,7 @@ SCENE_PATH = common.task_scene("Task_48_nav2_pink_bowl_livingroom")
 
 MOVABLE = {}
 TARGETS = {
-    "target": "/root/kitchen/model_Bowl_B07YZ5XG5T_Pink_1_TU_69323/E_Bowl_B07YZ5XG5T_Pink_1_TU001_2"
+    "target": "/root/kitchen/model_Bowl_B07YZ5XG5T_Pink_1_TU_69323/E_Bowl_B07YZ5XG5T_Green001_2"
 }
 
 Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS, contact_sensors=False)

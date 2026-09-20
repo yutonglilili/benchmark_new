@@ -1,0 +1,37 @@
+schema_version: 1
+name: lift2_tool_stability_8tasks
+description: >-
+  Direct IsaacSim execution of the existing per-task manual programs.  This
+  suite isolates Lift2 tool/runtime and scene behavior; it does not evaluate
+  an agent's ability to write a policy.
+runner: tests/scripts/run_manual_single_skill.py
+mode:
+  oracle: true
+  grasp_mode: ik
+  seed: 1
+  code_budget_seconds: 360
+tasks:
+  - id: task_01_banana_plate
+    label: grasp_banana_to_plate
+    category: grasp_place
+  - id: task_15_fender_opened_basket
+    label: grasp_fanta_from_basket
+    category: grasp_extract
+  - id: task_07_cup_opened_cabinet
+    label: grasp_cup_to_open_cabinet
+    category: grasp_place
+  - id: task_25_open_airfryerA
+    label: open_airfryer
+    category: articulated_pull
+  - id: task_30_close_airfryerA
+    label: close_airfryer
+    category: articulated_push
+  - id: task_31_open_doorA1
+    label: open_cabinet_door
+    category: articulated_swing
+  - id: task_41_nav2_microwave
+    label: navigate_to_microwave
+    category: navigation
+  - id: task_48_nav2_pink_bowl_livingroom
+    label: cross_room_navigate_to_living_room
+    category: cross_room_navigation

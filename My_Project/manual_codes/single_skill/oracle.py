@@ -392,6 +392,16 @@ def install(backend, task_module, tools, record):
         return obj,joint,fixed,axis,anchor,grasp
 
     def articulate(phrase, amount, arm=0, direction=1., **kwargs):
+        if os.environ.get('ROBOLAB_ORACLE_VIOLENT_HANDLE_POKE') == '1':
+            # Test-only: move the chassis close enough that the ordinary arm
+            # can actually reach the fixture before commanding the deliberate
+            # 6 cm overrun.  Without this, the test only exercises IK failure.
+            violent_approach=.06 if task_id==21 else .12
+            approach=tools['navigate_relative'](forward_m=violent_approach)
+            record('oracle_violent_handle_base_approach', {
+                'forward_m': violent_approach,
+                'result': approach,
+            })
         if task_id == 30:
             # The generic navigation dock leaves the chassis about 52 cm from
             # the basket handle.  Closing requires another 11--16 cm of reach
@@ -405,7 +415,13 @@ def install(backend, task_module, tools, record):
             # already the closest collision-safe chassis pose.  That is not a
             # manipulation failure; continue with the arm from the safe dock.
         initial_obj,joint,_,axis,_,initial_grasp=joint_geometry()
-        initial_rotation=Rotation.from_quat(tc.to_xyzw(initial_obj['quaternion_wxyz']))
+        initial_position,initial_quaternion=world.get_pose(initial_obj['name'],env_id=0)
+        if hasattr(initial_position,'detach'):
+            initial_position=initial_position.detach().cpu().numpy()
+        if hasattr(initial_quaternion,'detach'):
+            initial_quaternion=initial_quaternion.detach().cpu().numpy()
+        initial_position=np.asarray(initial_position,dtype=float).copy()
+        initial_rotation=Rotation.from_quat(tc.to_xyzw(initial_quaternion))
         lower=float(joint.GetAttribute('physics:lowerLimit').Get())
         upper=float(joint.GetAttribute('physics:upperLimit').Get())
         reference=getattr(task_module,'REFERENCE',None)
@@ -478,8 +494,25 @@ def install(backend, task_module, tools, record):
                     # the same non-contacting arc.
                     jaw_axis=np.array([-forward[1],forward[0],0.])
                     grasp=grasp+.025*jaw_axis
-                if not revolute and task_id != 30:
+                # Drawer bars are clamped with the jaw axis rotated about the
+                # approach direction.  The air-fryer has a wide U-shaped
+                # handle: that rotation puts the open fingers *inside* the U,
+                # where opening wedges against its side posts.  Keep the
+                # native horizontal pose so the jaws close across the handle
+                # bar thickness instead of hooking its interior.
+                if not revolute and task_id not in (25,30):
                     q=tc.rotate_wxyz(q,forward,math.pi/2)
+                if os.environ.get('ROBOLAB_ORACLE_VIOLENT_HANDLE_POKE') == '1':
+                    # Test-only abuse case: retain the normal reachable jaw
+                    # orientation, but command the TCP six centimetres through
+                    # the handle/panel. This isolates rigid-body contact from
+                    # an unrelated orientation/IK failure.
+                    grasp=grasp+.06*forward
+                    record('oracle_violent_handle_poke', {
+                        'arm': candidate_arm,
+                        'overshoot_m': .06,
+                        'target': grasp.tolist(),
+                    })
                 remaining=delta
                 if revolute:
                     current_rotation=Rotation.from_quat(tc.to_xyzw(obj['quaternion_wxyz']))
@@ -597,24 +630,20 @@ def install(backend, task_module, tools, record):
                     if not contacted:
                         continue
                     if direction>0:
-                        tools['close_gripper'](arm=candidate_arm)
-                        contact=bool(tools['check_object_in_hand'](arm=candidate_arm))
+                        closed=bool(tools['close_gripper'](arm=candidate_arm))
+                        contact=closed and bool(
+                            tools['check_object_in_hand'](arm=candidate_arm))
                         record('oracle_handle_contact',{'arm':candidate_arm,'bilateral':contact,
                             'cycle':cycle,'object':obj['name']})
-                        if cycle and task_id in (31,33) and not contact:
-                            # After a chassis correction, do not apply an arc
-                            # through empty space.  Retry the live handle from
-                            # this same base pose; retreat_pending is already
-                            # clear, so a failed grasp cannot cause another
-                            # unsolicited base move.
+                        if not contact:
+                            # Never apply a pull/arc through an empty or
+                            # numerically rejected grasp.  close_gripper now
+                            # returns False after unloading asymmetric or
+                            # overloaded contact, so continuing here would let
+                            # an open fingertip hook the handle and manufacture
+                            # a false-positive articulation result.
                             holding_handle=False
                             continue
-                        # A thin drawer/door handle commonly produces only one
-                        # finger contact, so check_object_in_hand is not a
-                        # valid hard gate here.  The gripper has physically
-                        # reached the privileged handle point; keep it closed
-                        # and let measured joint motion + the task predicate
-                        # decide whether the manipulation worked.
                         holding_handle=True
                 elif revolute:
                     # Resume from the measured TCP/door state without opening
@@ -648,34 +677,52 @@ def install(backend, task_module, tools, record):
                     pose_index+=1
                     reached=contact_move(p,quat,candidate_arm,max_steps=80)
                     pos,rot=world.get_pose(obj['name'],env_id=0)
+                    if hasattr(pos,'detach'):
+                        pos=pos.detach().cpu().numpy()
                     if hasattr(rot,'detach'):
                         rot=rot.detach().cpu().numpy()
-                    live_rotation=Rotation.from_quat(tc.to_xyzw(rot))
-                    live_travelled=math.degrees(float(np.dot(
-                        (live_rotation*initial_rotation.inv()).as_rotvec(),axis)))
+                    if revolute:
+                        live_rotation=Rotation.from_quat(tc.to_xyzw(rot))
+                        live_travelled=math.degrees(float(np.dot(
+                            (live_rotation*initial_rotation.inv()).as_rotvec(),axis)))
+                        progress_unit='degrees'
+                        minimum_progress=1.0
+                        regression_tolerance=2.0
+                    else:
+                        # A prismatic drawer does not rotate.  The previous
+                        # generic branch measured its quaternion delta, always
+                        # observed ~0 degrees, and falsely declared a stall
+                        # after three otherwise successful pull waypoints.
+                        live_travelled=float(np.dot(
+                            np.asarray(pos,dtype=float)-initial_position,axis))
+                        progress_unit='metres'
+                        minimum_progress=.01
+                        regression_tolerance=.01
                     signed_progress=direction_sign*live_travelled
                     record('oracle_joint_progress',{'object':obj['name'],'position':pos.tolist(),
                         'quaternion_wxyz':rot.tolist(),'command_xyz':p.tolist(),'reached':reached,
                         'task_success':bool(backend.task_completed()),'cycle':cycle,
-                        'travelled_deg':live_travelled})
+                        'travelled':live_travelled,'travelled_unit':progress_unit})
                     if backend.task_completed():
                         return True
                     # Once the fingers have slipped off an opening door, later
                     # circular TCP targets can contact its back face and undo
                     # valid progress.  Preserve the best measured joint angle
                     # and reacquire from the live handle instead.
-                    if signed_progress < best_signed_progress-2.0:
+                    if signed_progress < best_signed_progress-regression_tolerance:
                         record('oracle_joint_regression_stop',{
-                            'cycle':cycle,'best_signed_progress_deg':best_signed_progress,
-                            'current_signed_progress_deg':signed_progress})
+                            'cycle':cycle,'best_signed_progress':best_signed_progress,
+                            'current_signed_progress':signed_progress,
+                            'progress_unit':progress_unit})
                         holding_handle=False
                         retreat_pending=True
                         break
                     best_signed_progress=max(best_signed_progress,signed_progress)
-                    if pose_index>=3 and best_signed_progress<1.0:
+                    if pose_index>=3 and best_signed_progress<minimum_progress:
                         record('oracle_joint_stall_stop',{
                             'cycle':cycle,'pose_index':pose_index,
-                            'signed_progress_deg':signed_progress})
+                            'signed_progress':signed_progress,
+                            'progress_unit':progress_unit})
                         holding_handle=False
                         break
                     if not reached:

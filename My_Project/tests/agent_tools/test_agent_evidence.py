@@ -272,6 +272,28 @@ def test_external_timeout_is_sealed_as_terminal_failed_tool_evidence(tmp_path):
     assert sealed_record["failure_code"] == "POLICY_EXECUTION_INTERRUPTED"
 
 
+def test_external_timeout_archives_unreferenced_partial_observation(tmp_path):
+    output = tmp_path / "attempt"
+    pool = _pool(output, "fast")
+    pool.functions()["_motion"](np.ones(3))
+    evidence = output / "agent_evidence"
+    partial = evidence / "observations/obs_999999"
+    (partial / "head_camera").mkdir(parents=True)
+    (partial / "head_camera/rgb.png").write_bytes(b"partial")
+
+    seal_interrupted_agent_evidence(evidence)
+
+    assert not partial.exists()
+    archived = (
+        output
+        / "agent_evidence-interrupted-partials/observations/obs_999999"
+    )
+    assert (archived / "head_camera/rgb.png").read_bytes() == b"partial"
+    record = json.loads((archived / "partial-evidence.json").read_text())
+    assert record["status"] == "interrupted_before_observation_commit"
+    assert validate_agent_evidence(evidence) == []
+
+
 def test_integrity_gate_rejects_missing_agent_evidence_artifact(tmp_path):
     source = tmp_path / "source"
     pool = _pool(source / "attempt", "full")

@@ -64,7 +64,7 @@
       "sequence": "open, collision-aware CuRobo pregrasp with arm+joint4, fixed-lift grasp IK and motion, close, contact check, 0.10 m robot-base +Z lift using joint4 first and exact fixed-lift CuRobo c-space for any remainder, post-lift contact check",
       "returns": "always a structured mapping (including expected validation, IK, motion, gripper, and contact-check failures) containing success, phase flags, retained-object state, failure_phase, failure_code, error, and exception_type; expected failures are not raised to the agent",
       "stable_fields": ["success", "object_name", "arm", "pregrasp_reached", "grasp_reached", "gripper_closed", "contact_at_grasp", "contact_after_lift", "contact_mode_at_grasp", "contact_mode_after_lift", "object_retained", "postgrasp_lift_reached", "failure_phase", "failure_code", "error", "exception_type"],
-      "success": "true only when both poses and the lift are reached and at least one finger still contacts the requested target after the lift; retention_established is stricter and requires matching bilateral contact before and after lifting plus physical lift/slip verification"
+      "success": "true only when both poses and the lift are reached and the requested target remains in physical finger contact after the lift; the gripper keeps its full-close target active until open_gripper, and no synthetic attachment is created"
     },
     "get_current_joint_positions": {
       "returns": "complete 20D Lift2 articulation state"
@@ -112,7 +112,7 @@
     "close_gripper": {
       "arm_default": 0,
       "maximum_steps": 48,
-      "returns": "None"
+      "returns": "bool; true only when the requested close completed with a stable, physically valid grasp contact (or reached the empty closed position); false when contact was lost, asymmetric, or numerically overloaded"
     },
     "check_object_in_hand": {
       "returns": "bool based on an active verified grasp hold or current opposing-finger contact with the same task object"

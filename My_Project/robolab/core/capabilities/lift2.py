@@ -126,7 +126,7 @@ class Lift2ToolCapabilities:
     # Direct pregrasp-to-grasp servoing may finish with a small Cartesian
     # residual even when the fingers still straddle a compact object. Permit
     # the physical close/contact test to make the final decision; this is not
-    # reported as grasp success unless bilateral contact survives the lift.
+    # reported as grasp success unless target contact survives the lift.
     grasp_position_tolerance_m = 0.04
     grasp_orientation_tolerance_deg = 5.0
 
@@ -1443,6 +1443,9 @@ class Lift2ToolCapabilities:
         reached = self.runtime.move_to_joint_positions(
             target, max_steps=max_steps, settle_steps=settle_steps
         )
+        motion_diagnostics = getattr(
+            self.runtime, "get_last_joint_motion_diagnostics", lambda: None
+        )()
         try:
             final = (
                 None
@@ -1455,7 +1458,11 @@ class Lift2ToolCapabilities:
         active_error = None if error is None else error[3:16]
         self._report(
             "joint_execution",
-            status="success" if reached else "tolerance_not_reached",
+            status=(
+                "success"
+                if reached
+                else (motion_diagnostics or {}).get("status", "tolerance_not_reached")
+            ),
             start_rad=None if start is None else start.tolist(),
             target_rad=target.tolist(),
             final_rad=None if final is None else final.tolist(),
@@ -1474,6 +1481,7 @@ class Lift2ToolCapabilities:
             max_steps=max_steps,
             settle_steps=settle_steps,
             joint_names=list(FULL_JOINT_NAMES),
+            execution_diagnostics=motion_diagnostics,
         )
         return reached
 
@@ -1751,12 +1759,12 @@ class Lift2ToolCapabilities:
 
     def open_gripper(self, arm: int = 0) -> None:
         validate_arm(arm)
-        reached = self.runtime.command_gripper(arm, 1.0, max_steps=48)
+        reached = self.runtime.command_gripper(arm, 1.0, max_steps=32)
         self._report("gripper", arm=arm, command="open", runtime_result=bool(reached))
 
-    def close_gripper(self, arm: int = 0) -> None:
+    def close_gripper(self, arm: int = 0) -> bool:
         validate_arm(arm)
-        reached = self.runtime.command_gripper(arm, 0.0, max_steps=48)
+        reached = self.runtime.command_gripper(arm, 0.0, max_steps=32)
         contact_snapshot = self._gripper_snapshot_report(arm)
         self._report(
             "gripper",
@@ -1774,6 +1782,7 @@ class Lift2ToolCapabilities:
             ),
             contact_snapshot=contact_snapshot,
         )
+        return bool(reached)
 
     def check_object_in_hand(self, arm: int = 0) -> bool:
         validate_arm(arm)
@@ -1921,12 +1930,8 @@ class Lift2ToolCapabilities:
             active_result["phase_durations_s"]["close_gripper"] = round(
                 time.perf_counter() - phase_started, 6
             )
-        # Refresh legacy bilateral ownership for CuRobo object attachment, then
-        # classify raw per-finger forces for the less brittle grasp result.
-        try:
-            bilateral_after_close = bool(self.runtime.check_object_in_hand(arm))
-        except Exception:
-            bilateral_after_close = False
+        # Contact is sampled only to report the physical outcome.  It does not
+        # modify the closing command or the finger target.
         close_snapshot = self._gripper_snapshot_report(arm)
         close_state_available = (
             isinstance(close_snapshot, dict)
@@ -1948,12 +1953,6 @@ class Lift2ToolCapabilities:
             contact_snapshot=close_snapshot,
         )
         close_contact = self._target_contact_evidence(close_snapshot, object_name)
-        if bilateral_after_close and not close_contact["detected"]:
-            close_contact = {
-                "detected": True,
-                "mode": "bilateral",
-                "contacting_finger_count": 2,
-            }
         contact_at_grasp = bool(close_contact["detected"])
         if isinstance(active_result, dict):
             active_result["gripper_closed"] = bool(
@@ -1963,9 +1962,6 @@ class Lift2ToolCapabilities:
             active_result["contact_at_grasp"] = contact_at_grasp
             active_result["contact_mode_at_grasp"] = close_contact["mode"]
         print("lifting arm")
-        prepare_retention = getattr(self.runtime, "prepare_grasp_retention", None)
-        if bilateral_after_close and held_after_close is not None and prepare_retention is not None:
-            prepare_retention(arm, str(held_after_close))
         self._grasp_object_stage = "postgrasp_lift"
         phase_started = time.perf_counter()
         lift_arm_reached = self._postgrasp_lift(arm)
@@ -1976,10 +1972,6 @@ class Lift2ToolCapabilities:
         # Re-read the sensor after lifting instead of inferring retention from
         # the contact state captured while closing the gripper.
         self._grasp_object_stage = "postgrasp_lift_contact_check"
-        try:
-            bilateral_after_lift = bool(self.runtime.check_object_in_hand(arm))
-        except Exception:
-            bilateral_after_lift = False
         lift_snapshot = self._gripper_snapshot_report(arm)
         lift_state_available = (
             isinstance(lift_snapshot, dict)
@@ -1991,40 +1983,21 @@ class Lift2ToolCapabilities:
             else None
         )
         lift_contact = self._target_contact_evidence(lift_snapshot, object_name)
-        if bilateral_after_lift and not lift_contact["detected"]:
-            lift_contact = {
-                "detected": True,
-                "mode": "bilateral",
-                "contacting_finger_count": 2,
-            }
         contact_after_lift = bool(lift_contact["detected"])
+        # Transport remains a rigid-contact result.  Do not create a synthetic
+        # fixed joint after grasping: the persistent zero-opening drive and pad
+        # friction must retain the object on their own.
         retention_established = False
-        # Preserve completed physical phases even when the independent
-        # retention verification below rejects attachment.
+        retention_details = None
+        # Preserve the measured physical outcome after the lift.
         if isinstance(active_result, dict):
             active_result["postgrasp_lift_reached"] = bool(lift_arm_reached)
             active_result["contact_after_lift"] = contact_after_lift
             active_result["contact_mode_after_lift"] = lift_contact["mode"]
             active_result["object_retained"] = contact_after_lift
-        # Attachment requires a baseline for the SAME object before lifting.
-        # A unilateral close can become a valid bilateral physical grasp on
-        # lift; it must not trigger an attachment call with no baseline.
-        retention_eligible = (
-            bilateral_after_close
-            and held_after_close is not None
-            and held_after_lift == held_after_close
-        )
-        if lift_arm_reached and bilateral_after_lift and retention_eligible:
-            self._grasp_object_stage = "grasp_retention"
-            retention = getattr(self.runtime, "establish_grasp_retention", None)
-            if retention is not None:
-                retention(arm, str(held_after_lift))
-                retention_established = True
-        elif lift_arm_reached and contact_after_lift:
-            self._report("grasp_retention_skipped", arm=arm,
-                         reason="no_matching_bilateral_pre_lift_contact")
         if isinstance(active_result, dict):
             active_result["retention_established"] = retention_established
+            active_result["retention_details"] = retention_details
         self._report(
             "grasp_phase",
             phase_name="postgrasp_lift",
@@ -2035,6 +2008,8 @@ class Lift2ToolCapabilities:
             ),
             held_object=held_after_lift,
             contact_snapshot=lift_snapshot,
+            retention_established=retention_established,
+            retention_details=retention_details,
         )
         if not lift_arm_reached:
             print(f"Warning: Lift2 arm {arm} could not execute the postgrasp lift")
