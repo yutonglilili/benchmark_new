@@ -26,6 +26,7 @@ from PIL import Image
 
 from capx.envs.configs.instantiate import instantiate
 from capx.envs.tasks.base import CodeExecutionEnvBase
+from capx.envs.timeouts import TRIAL_TIMEOUT_SECONDS
 
 from capx.llm.client import (
     VLM_MODELS,
@@ -753,7 +754,7 @@ def _run_single_trial(
     import signal
     remaining = signal.alarm(0)  # cancel current alarm
     if remaining > 0:
-        signal.alarm(1000)  # restart fresh 1000s from now
+        signal.alarm(TRIAL_TIMEOUT_SECONDS)  # restart the configured budget
     obs["full_prompt"] = copy.deepcopy(obs["full_prompt"])
     _patch_libero_goal(env, obs)
 

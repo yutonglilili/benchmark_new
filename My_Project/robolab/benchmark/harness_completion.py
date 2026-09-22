@@ -1,0 +1,69 @@
+"""CAP-X completion contract executed by the shared official Harness agent.
+
+CAP-X owns candidate selection and feedback. Each independent completion gets
+an isolated official session: adding hidden memory or workspace tools here
+would change that algorithm. Its original system/text/images are preserved.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import time
+import uuid
+
+from robolab.benchmark.deepseek_harness_agent import run_deepseek_harness_agent
+
+
+def query_harness_completion(args, messages: list[dict]) -> dict:
+    if len(messages) != 2 or [m.get('role') for m in messages] != ['system', 'user']:
+        raise ValueError('Unsupported CAP-X message contract; refusing to flatten or drop history')
+    system = messages[0]['content']
+    if not isinstance(system, str):
+        raise ValueError('CAP-X system prompt must be text')
+    content = messages[1]['content']
+    if isinstance(content, str):
+        content = [{'type': 'text', 'text': content}]
+    if not isinstance(content, list) or not content:
+        raise ValueError('CAP-X content must be nonempty')
+    for block in content:
+        if block.get('type') == 'text' and isinstance(block.get('text'), str):
+            continue
+        if block.get('type') == 'image_url' and block.get('image_url', {}).get('url', '').startswith('data:image/'):
+            continue
+        raise ValueError('Unsupported CAP-X content; refusing lossy conversion')
+    root = os.environ.get('CAPX_HARNESS_ROOT')
+    if not root:
+        raise ValueError('CAPX_HARNESS_ROOT is required for durable audit records')
+    session = 'capx-' + uuid.uuid4().hex
+    role_root = Path(root).resolve() / session
+    role_root.mkdir(parents=True, exist_ok=False)
+    endpoint = args.server_url.rstrip('/')
+    if endpoint.endswith('/chat/completions'):
+        endpoint = endpoint[:-len('/chat/completions')]
+    env = dict(os.environ, HARNESS_BASE_URL=endpoint, QWEN_MAX_TOKENS=str(args.max_tokens))
+    if args.api_key:
+        env['ASPIRE_OPENAI_API_KEY'] = args.api_key
+    began = time.monotonic()
+    phase = getattr(args, 'query_phase', 'candidate')
+    timeout = int(env.get('CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS', '400')) if phase == 'synthesis' else int(env.get('CAPX_QWEN_REQUEST_TIMEOUT_SECONDS', '200'))
+    rc, payload = run_deepseek_harness_agent(
+        prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
+        workspace=role_root, role_root=role_root, turn=1, session_id=session,
+        timeout_seconds=timeout, request_timeout_seconds=timeout,
+        max_output_tokens=args.max_tokens, response_path=role_root / 'response.json',
+        log_path=role_root / 'runtime.log', environment=env,
+        completion_contract={'system_prompt': system, 'content': content, 'temperature': args.temperature})
+    if rc:
+        raise RuntimeError(f"Harness {payload['terminal_reason']}: {payload['result']} (audit: {role_root})")
+    elapsed = time.monotonic() - began
+    print(f'Time taken to query model via Harness: {elapsed:.2f} seconds', flush=True)
+    native_usage = payload['usage']
+    input_tokens, output_tokens = native_usage.get('input_tokens'), native_usage.get('output_tokens')
+    usage = {'prompt_tokens': input_tokens, 'completion_tokens': output_tokens,
+             'total_tokens': input_tokens + output_tokens if input_tokens is not None and output_tokens is not None else None,
+             'prompt_tokens_details': {'cached_tokens': native_usage.get('cache_read_input_tokens')}}
+    if payload.get('thinking_tokens_reported'):
+        usage['completion_tokens_details'] = {'reasoning_tokens': native_usage['output_tokens_details']['thinking_tokens']}
+    return {'content': payload['result'], 'reasoning': payload.get('reasoning'),
+            'usage': usage, 'elapsed_seconds': elapsed, 'finish_reason': 'stop',
+            'harness_session': session, 'harness_response': str(role_root / 'response.json')}

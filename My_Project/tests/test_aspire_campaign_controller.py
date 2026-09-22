@@ -2809,6 +2809,19 @@ def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_
         td, workspace, findings, role="findings-analysis"
     )
     assert provenance is not None and provenance.is_file()
+    # Stronger prompting must not turn shorthand into accepted evidence or
+    # permit one valid citation to mask another invalid citation.
+    original_findings = findings.read_text(encoding="utf-8")
+    for shorthand in (
+        "evidence/native/.../summary.txt",
+        "evidence/native/nonexistent.txt",
+    ):
+        findings.write_text(original_findings + f"Also see `{shorthand}`.\n", encoding="utf-8")
+        with pytest.raises(RuntimeError, match="missing workspace evidence"):
+            controller._write_findings_provenance(
+                td, workspace, findings, role="findings-analysis"
+            )
+    findings.write_text(original_findings, encoding="utf-8")
     assert controller._findings_provenance_gate(
         td, findings, expected_roles={"findings-analysis"},
         expected_workspace="reasoning/development",

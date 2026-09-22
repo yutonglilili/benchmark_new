@@ -284,6 +284,34 @@ def test_child_payload_pins_one_gpu_and_preserves_four_processes():
     assert child["execution"]["envs_per_process"] == 1
 
 
+def test_child_payload_pins_model_route_and_removes_parent_route_table():
+    source = {
+        "tasks": [],
+        "execution": {"gpu_ids": [0], "isaac_processes": 8, "envs_per_process": 1},
+        "scheduler": {},
+        "protocol": {
+            "model": "Qwen-primary",
+            "model_routes": [
+                {"base_url": "http://127.0.0.1:8000/v1", "model": "Qwen-primary"},
+                {"base_url": "http://127.0.0.1:8001/v1", "model": "Qwen-secondary"},
+            ],
+        },
+    }
+
+    child = parallel._child_payload(
+        source,
+        {"task_id": "sample"},
+        gpu_id=0,
+        model_route={
+            "base_url": "http://127.0.0.1:8001/v1",
+            "model": "Qwen-secondary",
+        },
+    )
+
+    assert child["protocol"]["model"] == "Qwen-secondary"
+    assert "model_routes" not in child["protocol"]
+
+
 def test_export_queue_records_preserves_campaign_rows(tmp_path: Path):
     database = tmp_path / "queue.db"
     connection = sqlite3.connect(database)

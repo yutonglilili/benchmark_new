@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Run one Qwen pilot model in parallel across the evaluation GPUs.
+"""Run Qwen CaP-X pilots across four evaluation GPUs and model endpoints.
 
-The pilot has 15 independent seed trials per model.  This controller gives
-each of GPUs 4 and 5 eight worker slots, waits for all trials of one model to
-finish, and only then starts the other model.  Each child is isolated to one
-CUDA device and one output directory.
+The default wave contains all eight evaluation seeds for five representative
+tasks (40 trials).  The controller gives each of GPUs 2, 3, 4, and 5 eight
+worker slots and can route each GPU slot to a different Qwen endpoint.  Each
+child is isolated to one CUDA device and one output directory.
 """
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import json
 import os
 from pathlib import Path
 import signal
@@ -22,9 +23,11 @@ from typing import Iterable
 
 _ACTIVE_PROCESSES: set[subprocess.Popen] = set()
 _ACTIVE_PROCESSES_LOCK = threading.Lock()
+_STOP_REQUESTED = threading.Event()
 
 
 def _terminate_active_processes() -> None:
+    _STOP_REQUESTED.set()
     with _ACTIVE_PROCESSES_LOCK:
         processes = list(_ACTIVE_PROCESSES)
     for process in processes:
@@ -38,12 +41,17 @@ def _terminate_active_processes() -> None:
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GPUS = tuple(int(x) for x in os.environ.get("CAPX_GPUS", "2,3,4,5").split(",") if x.strip())
 WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "8"))
+QWEN_ENDPOINTS = tuple(
+    value.strip()
+    for value in os.environ.get("CAPX_QWEN_ENDPOINTS", "").split(",")
+    if value.strip()
+)
+QWEN_SERVED_MODELS = tuple(
+    value.strip()
+    for value in os.environ.get("CAPX_QWEN_SERVED_MODELS", "").split(",")
+    if value.strip()
+)
 TASKS = (
-    (
-        "task_42_nav2_apple",
-        "robolab/tasks/single_skill_tasks/task_42_nav2_apple.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_42_nav2_apple/seeds/manifest.json",
-    ),
     (
         "task_01_banana_plate",
         "robolab/tasks/single_skill_tasks/task_01_banana_plate.py",
@@ -55,48 +63,76 @@ TASKS = (
         "assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/seeds/manifest.json",
     ),
     (
+        "task_25_open_airfryerA",
+        "robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py",
+        "assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/seeds/manifest.json",
+    ),
+    (
         "task_31_open_doorA1",
         "robolab/tasks/single_skill_tasks/task_31_open_doorA1.py",
         "assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/seeds/manifest.json",
-    ),
-    (
-        "task_26_close_drawerA1",
-        "robolab/tasks/single_skill_tasks/task_26_close_drawerA1.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_26_close_drawerA1/seeds/manifest.json",
     ),
     (
         "task_41_nav2_microwave",
         "robolab/tasks/single_skill_tasks/task_41_nav2_microwave.py",
         "assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/seeds/manifest.json",
     ),
-    (
-        "task_05_coke_opened_basket",
-        "robolab/tasks/single_skill_tasks/task_05_coke_opened_basket.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_05_coke_opened_basket/seeds/manifest.json",
-    ),
-    (
-        "task_25_open_airfryerA",
-        "robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/seeds/manifest.json",
-    ),
-    (
-        "task_30_close_airfryerA",
-        "robolab/tasks/single_skill_tasks/task_30_close_airfryerA.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_30_close_airfryerA/seeds/manifest.json",
-    ),
-    (
-        "task_28_close_drawerB1",
-        "robolab/tasks/single_skill_tasks/task_28_close_drawerB1.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_28_close_drawerB1/seeds/manifest.json",
-    ),
 )
-SEEDS = (9, 13, 16)
+SEEDS = tuple(
+    int(value)
+    for value in os.environ.get("CAPX_SEEDS", "9,10,11,12,13,14,15,16").split(",")
+    if value.strip()
+)
+
+_FATAL_LOG_MARKERS = (
+    "CUDA out of memory",
+    "CUDA error: out of memory",
+    "Terminated with error:",
+    "Read timed out",
+    "HTTP 400",
+    "HTTP 500",
+)
+
+
+def _validate_finished_job(
+    output_dir: Path, log_path: Path, seed_id: int
+) -> tuple[bool, str]:
+    """Reject evaluator failures that its shell wrapper reports as exit code 0."""
+    log_text = log_path.read_text(errors="ignore") if log_path.exists() else ""
+    matched = [marker for marker in _FATAL_LOG_MARKERS if marker in log_text]
+    if matched:
+        return False, f"fatal log marker: {matched[0]}"
+
+    # The native evaluator adds <served-model>/seed_<id> beside the runner's
+    # pilot-log directory, so search the task root and match the requested
+    # benchmark seed instead of assuming the result is below output_dir.
+    matches: list[Path] = []
+    invalid_results: list[str] = []
+    for result_path in output_dir.parent.rglob("benchmark_results.json"):
+        try:
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            invalid_results.append(f"{result_path}: {exc}")
+            continue
+        result_seed = (result.get("benchmark_seed") or {}).get("seed_id")
+        if result_seed != seed_id:
+            continue
+        if result.get("architecture") != "capx" or result.get("trial_count", 0) < 1:
+            invalid_results.append(f"{result_path}: incomplete CAP-X result")
+            continue
+        matches.append(result_path)
+    if len(matches) != 1:
+        detail = f"expected one seed-{seed_id} benchmark_results.json, found {len(matches)}"
+        if invalid_results:
+            detail += f"; invalid={invalid_results}"
+        return False, detail
+    return True, str(matches[0])
 
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", nargs="+", default=("qwen3.8-flash", "qwen3.8-27b"))
-    parser.add_argument("--output-root", default="outputs/capx_qwen_pilot_5x3")
+    parser.add_argument("--models", nargs="+", default=("Qwen3.8-27B",))
+    parser.add_argument("--output-root", default="outputs/capx_qwen_5_tasks")
     parser.add_argument("--service-config", default="configs/agent_tools/services_local_models.yaml")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
@@ -134,6 +170,8 @@ def _run_job(
     model: str,
     job: tuple[str, str, str, int, Path],
     gpu: int,
+    qwen_endpoint: str | None,
+    qwen_served_model: str | None,
     service_config: str,
     extra_args: Iterable[str],
     dry_run: bool,
@@ -143,10 +181,12 @@ def _run_job(
         output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "false")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "2048")
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "4096")
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "200")
-    model_max_tokens = "20480"
+    # Completion length is a model-serving parameter.  Keep the benchmark's
+    # original 20480-token default unless a capacity run explicitly overrides it.
+    model_max_tokens = os.environ.get("QWEN_MAX_TOKENS", "20480")
     env.update(
         {
             "ROBOLAB_ENV_LOADED": "1",
@@ -158,7 +198,7 @@ def _run_job(
             "SEED_ID": str(seed_id),
             "TOTAL_TRIALS": "1",
             "SERVICE_CONFIG": str(PROJECT_ROOT / service_config),
-            "MAX_TRIAL_ATTEMPTS": "1",
+            "MAX_TRIAL_ATTEMPTS": os.environ.get("CAPX_MAX_TRIAL_ATTEMPTS", "3"),
             "MAX_TOKENS": model_max_tokens,
             "TEMPERATURE": "1.0",
             "ENSEMBLE_MODE": "single",
@@ -178,10 +218,19 @@ def _run_job(
             "PRIVACY_CONSENT": "Y",
         }
     )
+    if qwen_endpoint is not None:
+        env["QWEN_BASE_URL"] = qwen_endpoint
+    if qwen_served_model is not None:
+        env["QWEN_MODEL"] = qwen_served_model
     command = ["bash", str(PROJECT_ROOT / "scripts/run_evaluation.sh"), "--device", "cuda:0"]
     command.extend(extra_args)
     log_path = output_dir / "pilot.log"
-    print(f"[qwen-pilot] START model={model} task={task_id} seed={seed_id} gpu={gpu}", flush=True)
+    print(
+        f"[qwen-pilot] START model={env['QWEN_MODEL']} endpoint="
+        f"{env.get('QWEN_BASE_URL', 'inherited')} task={task_id} "
+        f"seed={seed_id} gpu={gpu}",
+        flush=True,
+    )
     if dry_run:
         print("[qwen-pilot] DRY", " ".join(command), flush=True)
         return 0
@@ -197,6 +246,12 @@ def _run_job(
         )
         with _ACTIVE_PROCESSES_LOCK:
             _ACTIVE_PROCESSES.add(process)
+            stop_now = _STOP_REQUESTED.is_set()
+        if stop_now:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
         try:
             returncode = process.wait()
         except KeyboardInterrupt:
@@ -208,6 +263,16 @@ def _run_job(
         finally:
             with _ACTIVE_PROCESSES_LOCK:
                 _ACTIVE_PROCESSES.discard(process)
+    if returncode == 0:
+        valid, detail = _validate_finished_job(output_dir, log_path, seed_id)
+        if not valid:
+            print(
+                f"[qwen-pilot] INVALID model={model} task={task_id} seed={seed_id} "
+                f"gpu={gpu}: {detail}",
+                file=sys.stderr,
+                flush=True,
+            )
+            returncode = 2
     print(
         f"[qwen-pilot] END model={model} task={task_id} seed={seed_id} "
         f"gpu={gpu} returncode={returncode}",
@@ -225,14 +290,32 @@ def _run_model(
     selected_tasks: set[str] | None,
 ) -> int:
     jobs = _jobs(model, output_root, selected_tasks)
-    # Round-robin assignment keeps at most eight children on either GPU.
-    assignments = [(job, GPUS[index % len(GPUS)]) for index, job in enumerate(jobs)]
+    # Round-robin assignment keeps at most eight children on each GPU and its
+    # paired model endpoint.
+    assignments = []
+    for index, job in enumerate(jobs):
+        slot = index % len(GPUS)
+        assignments.append(
+            (
+                job,
+                GPUS[slot],
+                QWEN_ENDPOINTS[slot] if QWEN_ENDPOINTS else None,
+                QWEN_SERVED_MODELS[slot] if QWEN_SERVED_MODELS else None,
+            )
+        )
     failures: list[str] = []
     lock = threading.Lock()
 
-    def worker(item: tuple[tuple[str, str, str, int, Path], int]) -> int:
-        job, gpu = item
-        return _run_job(model, job, gpu, service_config, extra_args, dry_run)
+    def worker(
+        item: tuple[tuple[str, str, str, int, Path], int, str | None, str | None]
+    ) -> int:
+        if _STOP_REQUESTED.is_set():
+            return 143
+        job, gpu, endpoint, served_model = item
+        return _run_job(
+            model, job, gpu, endpoint, served_model,
+            service_config, extra_args, dry_run,
+        )
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(GPUS) * WORKERS_PER_GPU) as pool:
         futures = {pool.submit(worker, item): item for item in assignments}
@@ -260,11 +343,19 @@ def main() -> int:
     signal.signal(signal.SIGTERM, _handle_termination)
     signal.signal(signal.SIGHUP, _handle_termination)
     args = _parse_args()
+    if not GPUS:
+        raise SystemExit("CAPX_GPUS must contain at least one GPU")
+    if WORKERS_PER_GPU < 1:
+        raise SystemExit("CAPX_WORKERS_PER_GPU must be >= 1")
+    if QWEN_ENDPOINTS and len(QWEN_ENDPOINTS) != len(GPUS):
+        raise SystemExit("CAPX_QWEN_ENDPOINTS must contain one URL per CAPX_GPUS slot")
+    if QWEN_SERVED_MODELS and len(QWEN_SERVED_MODELS) != len(GPUS):
+        raise SystemExit("CAPX_QWEN_SERVED_MODELS must contain one name per CAPX_GPUS slot")
+    if bool(QWEN_ENDPOINTS) != bool(QWEN_SERVED_MODELS):
+        raise SystemExit("CAPX_QWEN_ENDPOINTS and CAPX_QWEN_SERVED_MODELS must be set together")
     output_root = (PROJECT_ROOT / args.output_root).resolve()
-    if not os.environ.get("DASHSCOPE_API_KEY") and not os.environ.get("QWEN_API_KEY"):
-        raise SystemExit("Set DASHSCOPE_API_KEY or QWEN_API_KEY before starting the pilot")
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "false")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "2048")
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "4096")
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "200")
     selected_tasks = set(args.tasks) if args.tasks else None
@@ -276,13 +367,19 @@ def main() -> int:
     for model in args.models:
         print(
             f"[qwen-pilot] MODEL WAVE model={model} thinking={qwen_thinking} "
-            f"thinking_budget={qwen_thinking_budget} "
+            f"thinking_budget={qwen_thinking_budget if not qwen_reasoning_effort else 'provider-controlled'} "
             f"reasoning_effort={qwen_reasoning_effort or 'unset'} "
-            f"request_timeout_seconds={qwen_timeout} provider_concurrency=unbounded "
-            f"ensemble_parallel_requests_per_trial=9 trials_parallel=15 "
-            f"max_completion_tokens=20480 "
-            f"max_trial_attempts=1 temperature=1.0 "
-            f"gpus={GPUS} workers_per_gpu={WORKERS_PER_GPU}",
+            f"request_timeout_seconds={qwen_timeout} "
+            f"provider_concurrency={len(GPUS) * WORKERS_PER_GPU} "
+            f"ensemble_temperatures={os.environ.get('CAPX_SINGLE_ENSEMBLE_TEMPERATURES', '0.1..0.9')} "
+            f"ensemble_parallel_requests_per_trial="
+            f"{os.environ.get('CAPX_SINGLE_ENSEMBLE_PARALLELISM', '9')} "
+            f"multiturn_limit={os.environ.get('CAPX_MULTITURN_LIMIT', '10')} "
+            f"trials_parallel={len(GPUS) * WORKERS_PER_GPU} "
+            f"max_completion_tokens={os.environ.get('QWEN_MAX_TOKENS', '20480')} "
+            f"max_trial_attempts={os.environ.get('CAPX_MAX_TRIAL_ATTEMPTS', '3')} "
+            f"gpus={GPUS} workers_per_gpu={WORKERS_PER_GPU} "
+            f"endpoints={QWEN_ENDPOINTS or ('inherited',)}",
             flush=True,
         )
         if _run_model(

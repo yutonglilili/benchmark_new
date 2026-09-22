@@ -1,5 +1,13 @@
 """Timeout signals shared by the CaP-X trial runner and code executor."""
 
+import os
+
+
+# Keep the initial watchdog and its post-reset rearm on the same budget.
+TRIAL_TIMEOUT_SECONDS = int(os.environ.get("CAPX_TRIAL_TIMEOUT_SECONDS", "1500"))
+if TRIAL_TIMEOUT_SECONDS < 1:
+    raise ValueError("CAPX_TRIAL_TIMEOUT_SECONDS must be positive")
+
 
 class TrialTimeout(BaseException):
     """Uncatchable-by-default signal that aborts the current trial attempt.

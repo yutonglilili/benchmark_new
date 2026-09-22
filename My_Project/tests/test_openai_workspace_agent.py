@@ -72,6 +72,7 @@ def _run(
     tmp_path: Path,
     responses: list[FakeResponse],
     *,
+    model: str = "gpt-5.5",
     turn: int = 1,
     session_id: str = "session-1",
     max_output_tokens: int = 100,
@@ -81,7 +82,7 @@ def _run(
     factory, api, client_kwargs = _client_factory(responses)
     result = agent.run_openai_workspace_agent(
         prompt=f"turn {turn}",
-        model="gpt-5.5",
+        model=model,
         reasoning_effort="medium",
         workspace=tmp_path / "workspace",
         role_root=role_root,
@@ -259,12 +260,76 @@ def test_responses_function_call_loop_writes_output_and_records_usage(tmp_path):
     assert api.calls[0]["model"] == "gpt-5.5"
     assert api.calls[0]["store"] is False
     assert api.calls[0]["parallel_tool_calls"] is False
+    assert "extra_body" not in api.calls[0]
     assert api.calls[1]["max_output_tokens"] == 16
     function_output = api.calls[1]["input"][-1]
     assert function_output["type"] == "function_call_output"
     assert json.loads(function_output["output"])["ok"] is True
     assert client_kwargs["api_key"] == "test-key"
     assert client_kwargs["base_url"] == "https://openai.invalid/v1"
+
+
+def test_qwen_textual_function_call_loop_is_normalized_and_thinking_is_hidden(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    textual_call = """private reasoning
+</think>
+
+<tool_call>
+<function=write_file>
+<parameter=content>
+RESULT = True
+</parameter>
+<parameter=path>
+outputs/policy.py
+</parameter>
+</function>
+</tool_call>"""
+    responses = [
+        FakeResponse("qwen-1", output=[], output_text=textual_call, output_tokens=12),
+        FakeResponse(
+            "qwen-2",
+            output=[],
+            output_text="verified the artifact\n</think>\n\nDone.",
+            output_tokens=5,
+        ),
+    ]
+
+    (returncode, payload), api, _, _ = _run(
+        tmp_path, responses, model="Qwen3.8-27B-FP8-gpu6-mm"
+    )
+
+    assert returncode == 0
+    assert payload["result"] == "Done."
+    assert (workspace / "outputs" / "policy.py").read_text() == "RESULT = True"
+    assert payload["api_calls"][0]["function_calls"] == [
+        {
+            "name": "write_file",
+            "call_id": "call_text_qwen-1_1",
+            "arguments_bytes": len(
+                json.dumps(
+                    {"content": "RESULT = True", "path": "outputs/policy.py"},
+                    ensure_ascii=False,
+                ).encode("utf-8")
+            ),
+        }
+    ]
+    second_history = api.calls[1]["input"]
+    assert second_history[1]["type"] == "function_call"
+    assert second_history[2]["type"] == "function_call_output"
+    assert all("<tool_call>" not in json.dumps(item) for item in second_history)
+    assert api.calls[0]["extra_body"] == {
+        "chat_template_kwargs": {"enable_thinking": True}
+    }
+
+
+def test_qwen_request_cap_does_not_replace_total_agent_budget(tmp_path):
+    responses = [FakeResponse('q1', output=[], output_text='Done.', output_tokens=10)]
+    (_, payload), api, _, _ = _run(tmp_path, responses, model='Qwen-test', max_output_tokens=65536)
+    assert api.calls[0]['max_output_tokens'] == 20480
+    assert api.calls[0]['extra_body']['chat_template_kwargs']['enable_thinking'] is True
+    assert payload['terminal_reason'] == 'completed'
+    assert payload['api_calls'][0]['max_output_tokens'] == 20480
 
 
 def test_responses_session_continues_from_prior_atomic_history(tmp_path):

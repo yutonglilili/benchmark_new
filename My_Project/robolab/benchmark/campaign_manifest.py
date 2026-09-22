@@ -37,6 +37,7 @@ PROTOCOL_FIELDS = {
     "fix_loop",
     "evolutionary_search",
     "model",
+    "model_routes",
     "max_tokens",
     "reasoning_effort",
     # Optional per-role limits.  ``max_tokens`` remains the compatibility
@@ -357,6 +358,34 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
     for key in ("model", "reasoning_effort"):
         if not isinstance(protocol[key], str) or not protocol[key].strip():
             raise ValueError(f"protocol.{key} must be a non-empty string")
+    model_routes = protocol.get("model_routes")
+    if model_routes is not None:
+        if not isinstance(model_routes, list) or not model_routes:
+            raise ValueError("protocol.model_routes must be a non-empty list")
+        seen_base_urls: set[str] = set()
+        for index, route in enumerate(model_routes):
+            if not isinstance(route, dict) or set(route) != {"base_url", "model"}:
+                raise ValueError(
+                    f"protocol.model_routes[{index}] must contain only base_url and model"
+                )
+            base_url = route["base_url"]
+            route_model = route["model"]
+            if (
+                not isinstance(base_url, str)
+                or not re.fullmatch(r"https?://[^\s]+", base_url)
+                or not isinstance(route_model, str)
+                or not route_model.strip()
+            ):
+                raise ValueError(
+                    f"protocol.model_routes[{index}] requires a valid HTTP base_url and model"
+                )
+            if base_url in seen_base_urls:
+                raise ValueError("protocol.model_routes base_url values must be unique")
+            seen_base_urls.add(base_url)
+        if protocol["model"] != model_routes[0]["model"]:
+            raise ValueError(
+                "protocol.model must match protocol.model_routes[0].model"
+            )
     if protocol["reasoning_effort"] not in {
         "none",
         "low",

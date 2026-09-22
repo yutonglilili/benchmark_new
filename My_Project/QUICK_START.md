@@ -519,6 +519,54 @@ API Key 更推荐写入项目根目录 `.env` 的 `DASHSCOPE_API_KEY`，这样�
 最终评测控制器仍然是冻结的 Codex 协议；Qwen 对比应使用本入口逐任务运行并用相同的
 seed/成功判定汇总，不能直接对 Codex final campaign 的协议结果混合统计。
 
+当前代码的 Qwen 默认值就是本机 power3 转发后的单卡 FP8 服务：模型
+`Qwen3.8-27B-FP8-gpu3`、地址 `http://127.0.0.1:8000/v1`，不需要 API key。显式运行 smoke
+时可以这样写：
+
+```bash
+CAPX_MODEL_PROVIDER=qwen \
+QWEN_MODEL=Qwen3.8-27B-FP8-gpu3 \
+QWEN_BASE_URL=http://power3:8000/v1 \
+ARCHITECTURE=capx \
+TASK_FILE=robolab/tasks/apple_plate.py \
+INSTANCE_IDS=1 \
+SERVICE_CONFIG=configs/agent_tools/services_remote_models.yaml \
+ENSEMBLE_MODE=single \
+EVALUATION_MODE=fast \
+OUTPUT_DIR=outputs/capx_apple_plate_qwen_power3_smoke \
+bash scripts/run_evaluation.sh
+```
+
+入口会自动访问 `http://power3:8000/v1/chat/completions`。本地 vLLM 路径默认发送
+`max_tokens`；若服务要求 DashScope 风格字段，可设置
+`CAPX_QWEN_TOKEN_FIELD=max_completion_tokens`。如果 power3 只能通过 SSH 到达，先做
+端口转发（例如 `ssh -L 8000:127.0.0.1:8000 <power3>`），然后将 `QWEN_BASE_URL` 改为
+`http://127.0.0.1:8000/v1`。
+
+当前容量配置使用本地转发端口 8000–8003 对应四个单卡实例，每个实例
+`max_num_seqs=8`。五任务、evaluation seed 9–16、4 GPU × 每 GPU 8 worker 的
+CaP-X 入口为：
+
+```bash
+bash scripts/run_capx_qwen_pilot.sh
+```
+
+该入口默认关闭 Qwen thinking、每个综合结果限制 8192 token，并把四个 GPU slot
+分别路由到四个端口。四个实例均启用视觉编码器（每个请求最多累计 16 张证据图）；
+ASPIRE 清单会把每个持久任务 Agent 固定路由到其中一个端点，并自动关闭 Qwen
+内联 thinking。对应清单是
+`campaigns/aspire_qwen_low_5tasks_4gpu_8workers.yaml`，启动前可先执行：
+
+```bash
+ASPIRE_OPENAI_BASE_URL=http://127.0.0.1:8001/v1 \
+ASPIRE_OPENAI_API_KEY=local \
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python \
+  scripts/run_aspire_parallel_campaign.py \
+  campaigns/aspire_qwen_low_5tasks_4gpu_8workers.yaml \
+  --service-config configs/agent_tools/services_local_models.yaml \
+  --preflight-only
+```
+
 ### 10.4.1 使用指定 benchmark seed 做单次评测
 
 沿用同一个 `scripts/run_evaluation.sh` 启动入口时，通过环境变量选择一个离线 seed。指定 seed 后只允许运行一次 trial：

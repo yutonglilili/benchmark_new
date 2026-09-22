@@ -1,0 +1,73 @@
+schema_version: 1
+suite: lift2
+# Resource-constrained task diagnostic, NOT 4x8 capacity acceptance.
+# Retain full Fix/EvoSearch protocol and phase budgets. These two task assets
+# contain 16 seeds, so use disjoint 4 development / 4 validation / 8 evaluation.
+tasks:
+  - task_id: task_01_banana_plate
+    category: place
+    task_file: robolab/tasks/single_skill_tasks/task_01_banana_plate.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/seeds/manifest.json
+    instances: &instances
+      development: [1, 2, 3, 4]
+      validation: [5, 6, 7, 8]
+      evaluation: [9, 10, 11, 12, 13, 14, 15, 16]
+  - task_id: task_41_nav2_microwave
+    category: navigation
+    task_file: robolab/tasks/single_skill_tasks/task_41_nav2_microwave.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/seeds/manifest.json
+    instances: *instances
+execution:
+  gpu_ids: [1, 2]
+  isaac_processes: 2
+  envs_per_process: 1
+  max_parallel_jobs: 2
+  timeout_seconds: 1800
+  seed_timeout_seconds: 300
+  retries: 0
+scheduler:
+  backend: sqlite
+  agent_workers: 2
+  queue_path: outputs/queues/aspire-qwen-128k-two-task-diagnostic.db
+  poll_interval_seconds: 0.25
+  lease_seconds: 300
+  skill_sharing: isolated
+  strategy: one_per_category
+  category_order: [place, navigation]
+protocol:
+  fix_loop: true
+  evolutionary_search: true
+  model: Qwen3.8-27B-FP8-gpu6-mm
+  model_routes:
+    - base_url: http://127.0.0.1:8001/v1
+      model: Qwen3.8-27B-FP8-gpu6-mm
+    - base_url: http://127.0.0.1:8002/v1
+      model: Qwen3.8-27B-FP8-gpu7
+  max_tokens: 20480
+  reasoning_effort: medium
+  agent_budgets:
+    fix-development: 65536
+    findings-analysis: 65536
+    evosearch-analysis: 65536
+    evosearch-generation: 65536
+    evosearch-findings: 65536
+    promotion-review: 65536
+    final-report: 65536
+    zero-shot-report: 65536
+  agent_timeouts:
+    fix-development: 1800
+    findings-analysis: 1200
+    evosearch-analysis: 1200
+    evosearch-generation: 1800
+    evosearch-findings: 1200
+    promotion-review: 1200
+    final-report: 1200
+    zero-shot-report: 1200
+experiment:
+  fix_attempts_per_seed: 3
+  candidates: 8
+  max_iterations: 3
+  smoke_run: false
+  success_threshold: 1.0

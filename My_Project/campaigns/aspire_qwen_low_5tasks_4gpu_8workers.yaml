@@ -1,0 +1,107 @@
+schema_version: 1
+suite: lift2
+
+# Qwen production candidate for the five representative Lift2 tasks.  The
+# parallel controller assigns one task to each GPU and starts eight
+# seed-affine, single-environment Isaac residents on that GPU.  With five
+# tasks and four GPUs, the fifth task begins as soon as its deterministic GPU
+# slot is released.
+tasks:
+  - task_id: task_01_banana_plate
+    category: place
+    task_file: robolab/tasks/single_skill_tasks/task_01_banana_plate.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/seeds/manifest.json
+    instances: &all_instances
+      development: [1, 2, 3, 4]
+      validation: [5, 6, 7, 8]
+      evaluation: [9, 10, 11, 12, 13, 14, 15, 16]
+  - task_id: task_16_bowl_basket
+    category: take_out
+    task_file: robolab/tasks/single_skill_tasks/task_16_bowl_basket.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/seeds/manifest.json
+    instances: *all_instances
+  - task_id: task_25_open_airfryerA
+    category: prismatic
+    task_file: robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/seeds/manifest.json
+    instances: *all_instances
+  - task_id: task_31_open_doorA1
+    category: revolute
+    task_file: robolab/tasks/single_skill_tasks/task_31_open_doorA1.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/seeds/manifest.json
+    instances: *all_instances
+  - task_id: task_41_nav2_microwave
+    category: navigation
+    task_file: robolab/tasks/single_skill_tasks/task_41_nav2_microwave.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/seeds/manifest.json
+    instances: *all_instances
+
+execution:
+  gpu_ids: [2, 3, 4, 5]
+  isaac_processes: 8
+  envs_per_process: 1
+  max_parallel_jobs: 4
+  timeout_seconds: 1800
+  seed_timeout_seconds: 300
+  retries: 0
+
+scheduler:
+  backend: sqlite
+  agent_workers: 4
+  queue_path: outputs/queues/aspire-qwen-low-5tasks-4gpu-8workers.db
+  poll_interval_seconds: 0.25
+  lease_seconds: 300
+  skill_sharing: isolated
+  strategy: one_per_category
+  category_order: [place, take_out, prismatic, revolute, navigation]
+
+protocol:
+  fix_loop: true
+  evolutionary_search: true
+  # This is the single-GPU multimodal deployment.  It permits up to sixteen
+  # accumulated evidence images in a long workspace-agent request.
+  model: Qwen3.8-27B-FP8-gpu6-mm
+  # The parallel parent keeps every task's persistent Agent on one fixed
+  # endpoint, while distributing concurrent tasks across all four models.
+  model_routes:
+    - base_url: http://127.0.0.1:8001/v1
+      model: Qwen3.8-27B-FP8-gpu6-mm
+    - base_url: http://127.0.0.1:8000/v1
+      model: Qwen3.8-27B-FP8-gpu3
+    - base_url: http://127.0.0.1:8002/v1
+      model: Qwen3.8-27B-FP8-gpu7
+    - base_url: http://127.0.0.1:8003/v1
+      model: Qwen3.8-27B-FP8-gpu5
+  max_tokens: 32768
+  reasoning_effort: low
+  agent_budgets:
+    fix-development: 65536
+    findings-analysis: 65536
+    evosearch-analysis: 65536
+    evosearch-generation: 98304
+    evosearch-findings: 65536
+    promotion-review: 32768
+    final-report: 32768
+    zero-shot-report: 32768
+  agent_timeouts:
+    fix-development: 1800
+    findings-analysis: 1200
+    evosearch-analysis: 1200
+    evosearch-generation: 1800
+    evosearch-findings: 1200
+    promotion-review: 1200
+    final-report: 1200
+    zero-shot-report: 1200
+
+experiment:
+  fix_attempts_per_seed: 1
+  candidates: 8
+  max_iterations: 1
+  smoke_run: true
+  success_threshold: 1.0
+  run_exact_iterations: true

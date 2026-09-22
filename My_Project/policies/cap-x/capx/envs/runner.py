@@ -20,6 +20,7 @@ from tqdm import tqdm
 from capx.envs.configs.instantiate import instantiate
 from capx.envs.tasks.base import CodeExecutionEnvBase
 from capx.envs.timeouts import (
+    TRIAL_TIMEOUT_SECONDS,
     TrialTimeout,
     clear_trial_timeout,
     mark_trial_timed_out,
@@ -44,7 +45,6 @@ from capx.utils.video_utils import _write_video
 # Constants
 # ---------------------------------------------------------------------------
 
-TRIAL_TIMEOUT_SECONDS = 1000
 MAX_TRIAL_RETRIES = 3
 
 

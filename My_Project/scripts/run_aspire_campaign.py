@@ -50,8 +50,25 @@ from robolab.benchmark.codex_cli_agent import (
     probe_codex_authentication,
     run_codex_cli_agent,
 )
+from robolab.benchmark.deepseek_harness_agent import (
+    run_deepseek_harness_agent,
+    probe_deepseek_harness,
+)
 
 LIFT2 = PROJECT_ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2"
+FINDINGS_CITATION_INSTRUCTIONS = (
+    " Evidence citation requirements apply to the entire report, including tables, "
+    "parentheses, examples, and repeated citations. Before citing a file, use the "
+    "workspace tools to locate and read that existing development evidence file. "
+    "Copy its complete workspace-relative path starting with evidence/ verbatim. "
+    "Never abbreviate a cited path with ... or …, wildcard/glob characters, brace "
+    "ranges, placeholders, or an omitted prefix; repeat the full path each time. "
+    "A directory is not a file citation. Audit every citation before writing the "
+    "final report, not only the first path named in a validation error. If evidence "
+    "cannot be located, explicitly state the limitation instead of inventing a path "
+    "or presenting an unsupported claim as established. Do not change policies or "
+    "create evidence files to make citations pass."
+)
 TERMINAL_ARTIFACT_NAMES = frozenset({
     "benchmark_results.json", "trace.json", "result.json", "terminal_status.json",
 })
@@ -128,9 +145,9 @@ def _agent_provider(environment: dict[str, str]) -> str:
     """Resolve the campaign Agent backend, with an explicit override."""
 
     provider = str(environment.get("ASPIRE_AGENT_PROVIDER") or "auto").strip().lower()
-    if provider not in {"auto", "codex_cli", "openai_responses"}:
+    if provider not in {"auto", "codex_cli", "openai_responses", "deepseek_harness"}:
         raise ValueError(
-            "ASPIRE_AGENT_PROVIDER must be one of: auto, codex_cli, openai_responses"
+            "ASPIRE_AGENT_PROVIDER must be one of: auto, codex_cli, openai_responses, deepseek_harness"
         )
     return provider
 
@@ -140,7 +157,7 @@ def _use_codex_cli(role: str, environment: dict[str, str]) -> bool:
     provider = _agent_provider(environment)
     if provider == "codex_cli":
         return True
-    if provider == "openai_responses":
+    if provider in {"openai_responses", "deepseek_harness"}:
         return False
     auth_source = inspect_codex_configuration(environment).get("auth_source")
     if (
@@ -1296,7 +1313,11 @@ def build_preflight_report(
         issues.append(f"invalid service config: {exc}")
     selected_model=getattr(args,"model",None) or manifest.protocol["model"]
     reasoning_effort=manifest.protocol.get("reasoning_effort","medium")
-    if not use_cli_preflight:
+    if configured_environment.get("ASPIRE_AGENT_PROVIDER") == "deepseek_harness":
+        model_probe = probe_deepseek_harness(model=selected_model, environment=configured_environment)
+        if model_probe.get("status") != "passed":
+            issues.append(f"DeepSeek Harness preflight failed: {model_probe.get('error')}")
+    elif not use_cli_preflight:
         model_probe=probe_openai_responses(
             model=selected_model,
             reasoning_effort=reasoning_effort,
@@ -1367,6 +1388,8 @@ def build_preflight_report(
     source_paths=protocol_source_paths()
     for name,path in source_paths.items():
         if not path.is_file(): issues.append(f"missing required source {name}: {path}")
+    harness_preflight = configured_environment.get("ASPIRE_AGENT_PROVIDER") == "deepseek_harness"
+    selected_provider = "deepseek_harness" if harness_preflight else "codex_cli" if use_cli_preflight else "openai_responses"
     return {
         "schema_version":1,
         "status":"passed" if not issues else "failed",
@@ -1376,12 +1399,12 @@ def build_preflight_report(
             # With a Codex access token the policy Actor also uses app-server
             # dynamic tools; an API key keeps the legacy direct Responses path
             # for compatibility.
-            "provider":"codex_cli" if use_cli_preflight else "openai_responses",
+            "provider":selected_provider,
             "provider_selection": _agent_provider(configured_environment),
-            "task_actor_provider":"codex_cli_dynamic_tools" if use_cli_preflight else "openai_responses",
+            "task_actor_provider":"codex_cli_dynamic_tools" if use_cli_preflight else selected_provider,
             "task_actor_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS],
             "task_actor_shell_tool": False,
-            "semantic_agent_provider": "codex_cli" if use_cli_preflight else "openai_responses",
+            "semantic_agent_provider": selected_provider,
             "semantic_agent_roles":sorted(SEMANTIC_AGENT_ROLES),
             "semantic_agent_dynamic_tools": [str(tool["name"]) for tool in WORKSPACE_TOOLS],
             "semantic_agent_cli":{
@@ -1409,6 +1432,13 @@ def build_preflight_report(
             "model_probe":model_probe,
             "agent_budgets": agent_budgets(manifest),
             "agent_timeouts": agent_timeouts(manifest),
+            **({"harness": {
+                "extra_context_tool": "read_tool_output",
+                "builtin_shell": False, "builtin_network_tools": False,
+                "subagents": False, "workspace_authority": "controller_owned_tools",
+                "os_sandbox_claimed": False,
+                "session_store": "isolated_by_workspace_and_actor",
+            }} if harness_preflight else {}),
         },
         "agent_filesystem_boundary":{
             "cwd_only":True,
@@ -1465,6 +1495,7 @@ def _agent_turn(
     # Platform API key requirement; API-key environments retain the Responses
     # implementation for compatibility.
     use_codex_cli = _use_codex_cli(role, env)
+    use_harness = _agent_provider(env) == "deepseek_harness"
     sessions = entry.setdefault("agent_sessions", {})
     session_role = _agent_session_role(role)
     session = sessions.get(session_role) or sessions.get(role)
@@ -1485,7 +1516,7 @@ def _agent_turn(
     invocation={
         "schema_version":3,"role":role,"turn":turn_number,
         "session_id":session["session_id"],"resume":resumed,
-        "provider":"codex_cli" if use_codex_cli else "openai_responses",
+        "provider":"deepseek_harness" if use_harness else "codex_cli" if use_codex_cli else "openai_responses",
         "model":model,"reasoning_effort":manifest.protocol["reasoning_effort"],
         "max_output_tokens":agent_budget(manifest, role),
         "timeout_seconds":agent_timeout(manifest, role),
@@ -1518,7 +1549,8 @@ def _agent_turn(
             ),
         )
     else:
-        rc,payload = run_openai_workspace_agent(
+        workspace_agent = run_deepseek_harness_agent if use_harness else run_openai_workspace_agent
+        rc,payload = workspace_agent(
             prompt=prompt,
             model=model,
             reasoning_effort=manifest.protocol["reasoning_effort"],
@@ -2899,6 +2931,7 @@ def run_fix_development(
                     "proposed skill targets or no promotion. Never cite validation/evaluation "
                     "paths or absolute controller paths. "
                     "Do not change either policy and do not infer facts absent from development evidence."
+                    + FINDINGS_CITATION_INSTRUCTIONS
                 ),
                 role="findings-analysis", log=td/"findings-agent.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
@@ -2917,6 +2950,7 @@ def run_fix_development(
                 "workspace-relative paths beginning with evidence/. Do not cite any "
                 "validation, evaluation, held-out, absolute, or controller path. The "
                 f"previous output failed with: {provenance_error}"
+                + FINDINGS_CITATION_INSTRUCTIONS
             ),
             role="findings-analysis", log=td/"findings-agent.log",
             workspace=workspace, model=model, manifest=manifest, env=env,
@@ -4292,6 +4326,7 @@ def run_evosearch_development(
                 "limitations/counterexamples, reusable public-API patterns with exact "
                 "workspace-relative evidence/ paths (at least one), and proposed skill "
                 "targets or no promotion. Never cite validation/evaluation or absolute paths."
+                + FINDINGS_CITATION_INSTRUCTIONS
             ),
             role="evosearch-findings", log=development/"evosearch-actor.log",
             workspace=workspace, model=model, manifest=manifest, env=env,
@@ -4324,6 +4359,7 @@ def run_evosearch_development(
                 f"Exact existing aggregate paths include: {exact_examples}. "
                 f"The previous output failed with: {provenance_error}. This is correction "
                 f"attempt {correction_attempt + 1} of 3."
+                + FINDINGS_CITATION_INSTRUCTIONS
             ),
             role="evosearch-findings", log=development/"evosearch-actor.log",
             workspace=workspace, model=model, manifest=manifest, env=env,

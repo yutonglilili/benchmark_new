@@ -293,13 +293,22 @@ def _export_queue_records(
 
 
 def _child_payload(
-    source: dict[str, Any], task: dict[str, Any], *, gpu_id: int
+    source: dict[str, Any],
+    task: dict[str, Any],
+    *,
+    gpu_id: int,
+    model_route: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     payload = dict(source)
     payload["tasks"] = [task]
     execution = dict(payload.get("execution") or {})
     execution["gpu_ids"] = [int(gpu_id)]
     payload["execution"] = execution
+    if model_route is not None:
+        protocol = dict(payload.get("protocol") or {})
+        protocol["model"] = model_route["model"]
+        protocol.pop("model_routes", None)
+        payload["protocol"] = protocol
     scheduler = dict(payload.get("scheduler") or {})
     scheduler["backend"] = "sqlite"
     scheduler["skill_sharing"] = "isolated"
@@ -411,11 +420,19 @@ def _prepare_children(
     children: dict[str, dict[str, Any]] = {}
     manifest_dir = root / "child-manifests"
     gpu_ids = [int(item) for item in raw["execution"]["gpu_ids"]]
+    model_routes = list((raw.get("protocol") or {}).get("model_routes") or [])
     for task_index, raw_task in enumerate(raw["tasks"]):
         task_id = str(raw_task["task_id"])
         gpu_id = gpu_ids[task_index % len(gpu_ids)]
         child_manifest = manifest_dir / f"{task_id}.yaml"
-        payload = _child_payload(raw, raw_task, gpu_id=gpu_id)
+        model_route = (
+            dict(model_routes[task_index % len(model_routes)])
+            if model_routes
+            else None
+        )
+        payload = _child_payload(
+            raw, raw_task, gpu_id=gpu_id, model_route=model_route
+        )
         child_scheduler = dict(payload.get("scheduler") or {})
         child_scheduler.update(namespace_ids)
         # Child controllers share the durable queue namespace but own isolated
@@ -439,6 +456,10 @@ def _prepare_children(
             "task_id": task_id,
             "gpu_id": gpu_id,
             "isaac_processes": int(payload["execution"]["isaac_processes"]),
+            "model": payload["protocol"]["model"],
+            "model_base_url": (
+                model_route["base_url"] if model_route is not None else None
+            ),
         }
     return children
 
@@ -477,6 +498,9 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.model is not None and args.model != manifest.protocol["model"]:
         raise SystemExit("--model must match the model pinned by the manifest")
+    model_routes = list(manifest.protocol.get("model_routes") or [])
+    if model_routes and args.model is not None:
+        raise SystemExit("--model cannot override a manifest with protocol.model_routes")
     raw_root = (
         args.campaign_root
         or PROJECT_ROOT / "outputs" / f"parallel_{manifest_path.stem}_{time.strftime('%Y%m%d-%H%M%S')}"
@@ -497,6 +521,26 @@ def main(argv: list[str] | None = None) -> int:
         "campaign_root": str(root),
         "scheduler": dict(scheduler),
     })
+    if model_routes:
+        route_probes = []
+        for index, route in enumerate(model_routes):
+            route_environment = dict(os.environ)
+            route_environment["ASPIRE_OPENAI_BASE_URL"] = route["base_url"]
+            probe = base.probe_openai_responses(
+                model=route["model"],
+                reasoning_effort=manifest.protocol["reasoning_effort"],
+                timeout_seconds=min(120, manifest.execution["timeout_seconds"]),
+                environment=route_environment,
+            )
+            probe.update({"route_index": index, "base_url": route["base_url"]})
+            route_probes.append(probe)
+            if probe.get("status") != "passed":
+                preflight["issues"].append(
+                    f"model route {index} failed availability probe: "
+                    f"{probe.get('error', 'unknown error')}"
+                )
+        preflight["agent_backend"]["model_route_probes"] = route_probes
+        preflight["status"] = "failed" if preflight["issues"] else "passed"
     if args.preflight_only:
         print(json.dumps(preflight, indent=2, sort_keys=True))
         return 0 if preflight["status"] == "passed" else 2
@@ -628,6 +672,10 @@ def main(argv: list[str] | None = None) -> int:
                 log_path.parent.mkdir(parents=True, exist_ok=True)
                 child_env = dict(env)
                 child_env["ASPIRE_PARALLEL_PARENT_ROOT"] = str(root)
+                if child.get("model_base_url"):
+                    child_env["ASPIRE_OPENAI_BASE_URL"] = str(
+                        child["model_base_url"]
+                    )
                 command = [
                     sys.executable,
                     str(PROJECT_ROOT / "scripts/run_aspire_campaign.py"),
@@ -666,6 +714,8 @@ def main(argv: list[str] | None = None) -> int:
                     "wave_id": namespace_ids["wave_id"],
                     "gpu_id": gpu_id,
                     "isaac_processes": int(manifest.execution["isaac_processes"]),
+                    "model": child["model"],
+                    "model_base_url": child.get("model_base_url"),
                 })
                 state["children"][task_id]["started_at"] = time.time()
                 _write_json(state_path, state)

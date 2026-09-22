@@ -96,6 +96,33 @@ def test_manifest_does_not_assume_seed_846(tmp_path):
     assert task.evaluation == (901, 902, 1001)
 
 
+def test_manifest_accepts_distinct_model_routes(tmp_path):
+    payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
+    payload["protocol"]["model"] = "Qwen-primary"
+    payload["protocol"]["model_routes"] = [
+        {"base_url": "http://127.0.0.1:8000/v1", "model": "Qwen-primary"},
+        {"base_url": "http://127.0.0.1:8001/v1", "model": "Qwen-secondary"},
+    ]
+    path = tmp_path / "routes.yaml"
+    path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    manifest = load_campaign_manifest(path)
+
+    assert manifest.protocol["model_routes"][1]["model"] == "Qwen-secondary"
+
+
+def test_manifest_rejects_model_routes_whose_primary_model_differs(tmp_path):
+    payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
+    payload["protocol"]["model_routes"] = [
+        {"base_url": "http://127.0.0.1:8000/v1", "model": "other"}
+    ]
+    path = tmp_path / "bad-routes.yaml"
+    path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="model_routes\\[0\\]\\.model"):
+        load_campaign_manifest(path)
+
+
 def test_manifest_accepts_verified_initial_skill_snapshot(tmp_path):
     payload = complete_manifest(ROOT / "robolab/tasks/apple_plate.py")
     payload["initial_skill_snapshot"] = make_snapshot(tmp_path / "snapshot")

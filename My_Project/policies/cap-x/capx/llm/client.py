@@ -145,6 +145,50 @@ def _qwen_reasoning_effort() -> str:
     return os.getenv("CAPX_QWEN_REASONING_EFFORT", "").strip().lower()
 
 
+def _qwen_token_field(server_url: str) -> str:
+    """Choose the completion-length field used by the Qwen endpoint.
+
+    DashScope documents ``max_completion_tokens`` while many local vLLM
+    OpenAI-compatible servers expose the older ``max_tokens`` field.  Allow
+    an explicit override and select the local-friendly field automatically.
+    """
+    configured = os.getenv("CAPX_QWEN_TOKEN_FIELD", "").strip().lower()
+    if configured in {"max_tokens", "max_completion_tokens"}:
+        return configured
+    if "dashscope.aliyuncs.com" in server_url.lower():
+        return "max_completion_tokens"
+    return "max_tokens"
+
+
+def _set_qwen_thinking(payload: dict[str, Any], server_url: str) -> None:
+    """Configure Qwen thinking using the provider's native request shape."""
+    effort = _qwen_reasoning_effort()
+    enable_thinking = _qwen_enable_thinking()
+    if effort:
+        payload["reasoning_effort"] = effort
+        enable_thinking = True
+    if "dashscope.aliyuncs.com" in server_url.lower():
+        payload["enable_thinking"] = enable_thinking
+        if enable_thinking and not effort:
+            payload["thinking_budget"] = _qwen_thinking_budget()
+    else:
+        # vLLM's Qwen chat template consumes this nested field.  Sending the
+        # DashScope top-level flag is ignored and causes hidden thinking text
+        # to leak into the completion consumed by CaP-X.
+        payload["chat_template_kwargs"] = {"enable_thinking": enable_thinking}
+        if enable_thinking and not effort:
+            payload["thinking_token_budget"] = _qwen_thinking_budget()
+
+
+def _split_qwen_inline_thinking(content: str) -> tuple[str, str | None]:
+    """Separate visible output from reasoning leaked by an unparsed vLLM response."""
+
+    if "</think>" not in content:
+        return content, None
+    reasoning, visible = content.rsplit("</think>", 1)
+    return visible.lstrip(), reasoning.strip() or None
+
+
 @dataclass
 class ModelQueryArgs:
     """Arguments for querying a model."""
@@ -156,6 +200,7 @@ class ModelQueryArgs:
     max_tokens: int = 4096
     reasoning_effort: str = "medium"
     debug: bool = False
+    query_phase: str = "candidate"
 
 
 def collapse_text_image_inputs(messages: list[dict]) -> list[dict]:
@@ -246,6 +291,10 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
         Model response content
     """
 
+    if os.getenv("CAPX_AGENT_PROVIDER") == "deepseek_harness":
+        from robolab.benchmark.harness_completion import query_harness_completion
+        return query_harness_completion(args, prompt)
+
     # Route OpenRouter models to the OpenRouter proxy server
     if is_openrouter_model(args.model):
         server_url = OPENROUTER_SERVER_URL
@@ -297,17 +346,8 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
         }
     if _is_qwen_request(args, server_url):
         payload.pop("max_tokens", None)
-        payload["max_completion_tokens"] = args.max_tokens
-        effort = _qwen_reasoning_effort()
-        if effort:
-            payload["reasoning_effort"] = effort
-            payload["enable_thinking"] = True
-            payload.pop("thinking_budget", None)
-        else:
-            enable_thinking = _qwen_enable_thinking()
-            payload["enable_thinking"] = enable_thinking
-            if enable_thinking:
-                payload["thinking_budget"] = _qwen_thinking_budget()
+        payload[_qwen_token_field(server_url)] = args.max_tokens
+        _set_qwen_thinking(payload, server_url)
     headers = {"Content-Type": "application/json"}
     if args.api_key:
         headers["Authorization"] = f"Bearer {args.api_key}"
@@ -324,7 +364,11 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
             server_url, headers=headers, data=json.dumps(payload), timeout=timeout_seconds
         )
         retry = 1
-        while response.status_code in [404, 500, 502, 503, 504]:
+        # Local Qwen errors must surface within the request deadline; the
+        # benchmark's existing trial retry policy handles failures.  The
+        # legacy unbounded 150–330s retry sleep cannot meet a 200s SLA.
+        while (not _is_qwen_request(args, server_url)
+               and response.status_code in [404, 500, 502, 503, 504]):
             sleep_time = 240 + random.uniform(-90, 90)
             print(f"Retry {retry}. Model query failed with status code {response.status_code}. Error: {response.text}. Retrying in {sleep_time} seconds...")
             time.sleep(sleep_time)
@@ -345,7 +389,9 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
             )
         response.raise_for_status()
         body = response.json()
-        out = {}
+        out = {"usage": body.get("usage"),
+               "elapsed_seconds": end_time - start_time,
+               "finish_reason": (body.get("choices") or [{}])[0].get("finish_reason")}
         if args.debug:
             print(json.dumps(body, indent=2))
         try:
@@ -360,6 +406,12 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
             out["reasoning"] = message.get("reasoning") or message.get("reasoning_content")
         else:
             out["reasoning"] = None
+        if _is_qwen_request(args, server_url):
+            out["content"], inline_reasoning = _split_qwen_inline_thinking(
+                str(out["content"] or "")
+            )
+            if not out["reasoning"]:
+                out["reasoning"] = inline_reasoning
         return out  # type: ignore[return-value]
     except BaseException:
         raise
@@ -383,6 +435,15 @@ def query_model_streaming(
     Yields:
         Partial response chunks as they arrive
     """
+    if os.getenv("CAPX_AGENT_PROVIDER") == "deepseek_harness":
+        # The runtime streams and persists events; CAP-X receives the complete
+        # validated response, as in its existing non-SSE fallback.
+        result = query_model(args, prompt)
+        if result.get("reasoning"):
+            yield {"type": "reasoning_delta", "content": result["reasoning"]}
+        yield {"type": "content_delta", "content": result["content"]}
+        yield {"type": "done", "content": result["content"], "reasoning": result.get("reasoning")}
+        return
     if args.model in GPT_MODELS:
         payload = {
             "model": args.model,
@@ -410,17 +471,8 @@ def query_model_streaming(
         }
     if _is_qwen_request(args, args.server_url):
         payload.pop("max_tokens", None)
-        payload["max_completion_tokens"] = args.max_tokens
-        effort = _qwen_reasoning_effort()
-        if effort:
-            payload["reasoning_effort"] = effort
-            payload["enable_thinking"] = True
-            payload.pop("thinking_budget", None)
-        else:
-            enable_thinking = _qwen_enable_thinking()
-            payload["enable_thinking"] = enable_thinking
-            if enable_thinking:
-                payload["thinking_budget"] = _qwen_thinking_budget()
+        payload[_qwen_token_field(args.server_url)] = args.max_tokens
+        _set_qwen_thinking(payload, args.server_url)
 
     headers = {"Content-Type": "application/json"}
     if args.api_key:
@@ -668,6 +720,7 @@ def query_model_ensemble(
         api_key=args.api_key,
         temperature=0.2,
         max_tokens=args.max_tokens,
+        query_phase="synthesis",
     )
     final = query_model(synth_args, synthesis_prompt)
 
@@ -717,7 +770,9 @@ def query_single_model_ensemble(
         )
         try:
             result = query_model(query_args, copy.deepcopy(prompt))
-            return {"model": model, "temp": temp, "content": result["content"], "ok": True}
+            return {"model": model, "temp": temp, "content": result["content"], "ok": True,
+                    "usage": result.get("usage"), "finish_reason": result.get("finish_reason"),
+                    "elapsed_seconds": result.get("elapsed_seconds")}
         except Exception as e:
             error_msg = str(e)
             print(f"[Single Model Ensemble] {model} temp={temp} FAILED: {error_msg}")
@@ -828,6 +883,7 @@ def query_single_model_ensemble(
         api_key=args.api_key,
         temperature=0.2,
         max_tokens=args.max_tokens,
+        query_phase="synthesis",
     )
     final = query_model(synth_args, synthesis_prompt)
 
@@ -843,6 +899,9 @@ def query_single_model_ensemble(
     return {
         "content": final["content"],
         "reasoning": final.get("reasoning"),
+        "usage": final.get("usage"),
+        "finish_reason": final.get("finish_reason"),
+        "elapsed_seconds": final.get("elapsed_seconds"),
         "all_responses": responses,
         "ensemble_candidates_txt": candidates_txt,
         "ensemble_synthesis_txt": synthesis_txt,

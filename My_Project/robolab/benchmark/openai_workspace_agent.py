@@ -8,6 +8,7 @@ import json
 import mimetypes
 import os
 import re
+import shutil
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -16,6 +17,7 @@ import numpy as np
 from openai import OpenAI
 
 from robolab.benchmark.campaign_manifest import ASPIRE_AGENT_MODEL
+from robolab.benchmark.context_compaction import ResponsesContextManager
 
 
 MAX_TEXT_CHARS = 250_000
@@ -32,10 +34,20 @@ Do not infer or request any parent-project path, hidden state, shell, network, e
 or data that the Controller did not explicitly place in this workspace. Validation,
 evaluation, and held-out facts may be used only when present in the workspace for the
 requested reporting role. Complete the requested artifact before replying.
+For a large existing code artifact that must be preserved, use copy_file to make the
+required output copy first, then use edit_file for the small verified changes. Do not
+reconstruct unchanged source code by emitting it in a new write_file call.
 When evidence/agent-evidence-catalog.json exists, treat it as the authoritative
 mode-invariant Tool evidence index. Inspect relevant operation manifests and head,
 left-wrist, and right-wrist observations before diagnosing motion or perception.
 """
+
+
+_TEXT_TOOL_BLOCK = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.DOTALL)
+_TEXT_TOOL_FUNCTION = re.compile(r"<function=([^>\n]+)>\s*(.*?)\s*</function>", re.DOTALL)
+_TEXT_TOOL_PARAMETER = re.compile(
+    r"<parameter=([^>\n]+)>\s*(.*?)\s*</parameter>", re.DOTALL
+)
 
 
 WORKSPACE_TOOLS: list[dict[str, Any]] = [
@@ -117,6 +129,25 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
     },
     {
         "type": "function",
+        "name": "copy_file",
+        "description": (
+            "Copy an existing workspace file byte-for-byte to a destination below outputs/. "
+            "Use this before edit_file when most of a large code artifact is unchanged. "
+            "The source remains read-only and both paths must stay inside this workspace."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string"},
+                "destination": {"type": "string"},
+            },
+            "required": ["source", "destination"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
         "name": "edit_file",
         "description": "Replace exact text in an existing UTF-8 file below outputs/.",
         "parameters": {
@@ -161,6 +192,84 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
         "strict": True,
     },
 ]
+
+
+def _strip_textual_thinking(text: str) -> str:
+    """Return the visible answer from Qwen-style inline thinking output."""
+
+    if "</think>" not in text:
+        return text
+    return text.rsplit("</think>", 1)[1].lstrip()
+
+
+def _tool_property_types(name: str) -> dict[str, set[str]]:
+    for tool in WORKSPACE_TOOLS:
+        if tool.get("name") != name:
+            continue
+        properties = tool.get("parameters", {}).get("properties", {})
+        result: dict[str, set[str]] = {}
+        for key, schema in properties.items():
+            declared = schema.get("type") if isinstance(schema, dict) else None
+            values = declared if isinstance(declared, list) else [declared]
+            result[str(key)] = {str(value) for value in values if value is not None}
+        return result
+    return {}
+
+
+def _decode_textual_parameter(value: str, expected_types: set[str]) -> Any:
+    value = value.strip()
+    # File contents, paths, patterns, and other string arguments must remain
+    # text even when they happen to contain valid JSON.
+    if "string" in expected_types:
+        return value
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value
+
+
+def _textual_function_calls(text: str, response_id: str) -> list[dict[str, Any]]:
+    """Normalize tool calls emitted as text by vLLM without a tool parser."""
+
+    calls: list[dict[str, Any]] = []
+    for index, match in enumerate(_TEXT_TOOL_BLOCK.finditer(text), start=1):
+        block = match.group(1).strip()
+        name: str | None = None
+        arguments: dict[str, Any] | None = None
+        try:
+            payload = json.loads(block)
+        except json.JSONDecodeError:
+            payload = None
+        if isinstance(payload, dict):
+            candidate_name = payload.get("name") or payload.get("function")
+            candidate_arguments = payload.get("arguments") or payload.get("parameters")
+            if isinstance(candidate_name, str) and isinstance(candidate_arguments, dict):
+                name = candidate_name.strip()
+                arguments = candidate_arguments
+        if name is None:
+            function = _TEXT_TOOL_FUNCTION.fullmatch(block)
+            if function is None:
+                continue
+            name = function.group(1).strip()
+            property_types = _tool_property_types(name)
+            arguments = {
+                parameter.group(1).strip(): _decode_textual_parameter(
+                    parameter.group(2),
+                    property_types.get(parameter.group(1).strip(), set()),
+                )
+                for parameter in _TEXT_TOOL_PARAMETER.finditer(function.group(2))
+            }
+        if not name or arguments is None:
+            continue
+        calls.append(
+            {
+                "type": "function_call",
+                "name": name,
+                "arguments": json.dumps(arguments, ensure_ascii=False),
+                "call_id": f"call_text_{response_id}_{index}",
+            }
+        )
+    return calls
 
 
 def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
@@ -333,6 +442,23 @@ def _dispatch_tool(
         temporary.write_text(content, encoding="utf-8")
         temporary.replace(path)
         return _text_output({"ok": True, "path": str(arguments["path"]), "chars": len(content)})
+
+    if name == "copy_file":
+        source = _safe_path(workspace, str(arguments["source"]))
+        destination = _safe_path(workspace, str(arguments["destination"]), writable=True)
+        if not source.is_file():
+            raise FileNotFoundError(source.name)
+        resolved_source = source.resolve(strict=True)
+        resolved_workspace = workspace.resolve()
+        if resolved_source != resolved_workspace and resolved_workspace not in resolved_source.parents:
+            raise PermissionError("source escapes the task workspace")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_name(destination.name + ".tmp")
+        shutil.copyfile(resolved_source, temporary)
+        temporary.replace(destination)
+        return _text_output({"ok": True, "source": str(arguments["source"]),
+                             "path": str(arguments["destination"]),
+                             "bytes": destination.stat().st_size})
 
     if name == "edit_file":
         path = _safe_path(workspace, str(arguments["path"]), writable=True)
@@ -553,6 +679,7 @@ def run_openai_workspace_agent(
     configured = os.environ if environment is None else environment
     api_key = configured.get("ASPIRE_OPENAI_API_KEY") or configured.get("OPENAI_API_KEY")
     base_url = configured.get("ASPIRE_OPENAI_BASE_URL") or configured.get("OPENAI_BASE_URL")
+    context_manager = None
 
     def finish(result: str, *, error: bool, reason: str) -> tuple[int, dict[str, Any]]:
         payload = _agent_payload(
@@ -567,6 +694,9 @@ def run_openai_workspace_agent(
             is_error=error,
             terminal_reason=reason,
         )
+        if context_manager is not None:
+            payload["context_compactions"] = context_manager.events
+            payload["context_compaction_calls"] = context_manager.summary_calls
         _atomic_json(response_path, payload)
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with log_path.open("a", encoding="utf-8") as stream:
@@ -581,6 +711,12 @@ def run_openai_workspace_agent(
         )
     try:
         client = client_factory(api_key=api_key, base_url=base_url, timeout=timeout_seconds, max_retries=0)
+        if model.casefold().startswith("qwen") and configured.get("QWEN_CONTEXT_COUNTER_URL"):
+            context_manager = ResponsesContextManager(
+                counter_url=configured["QWEN_CONTEXT_COUNTER_URL"], base_url=base_url,
+                model=model, instructions=SYSTEM_INSTRUCTIONS, tools=WORKSPACE_TOOLS,
+                client=client, archive_root=role_root / "context-archives",
+                session_id=session_id, deadline=deadline, effort=reasoning_effort)
         for _ in range(MAX_TOOL_ROUNDS):
             remaining_seconds = deadline - time.monotonic()
             remaining_tokens = max_output_tokens - totals["output_tokens"]
@@ -591,16 +727,37 @@ def run_openai_workspace_agent(
             request_started_at = time.time()
             request_started = time.monotonic()
             try:
+                request_kwargs: dict[str, Any] = {
+                    "model": model,
+                    "instructions": SYSTEM_INSTRUCTIONS,
+                    "input": history,
+                    "tools": WORKSPACE_TOOLS,
+                    "parallel_tool_calls": False,
+                    "reasoning": {"effort": reasoning_effort},
+                    "max_output_tokens": remaining_tokens,
+                    "store": False,
+                    "timeout": max(1.0, remaining_seconds),
+                }
+                # Use the same thinking policy as the CAP-X model endpoint.
+                # The server's native parser separates reasoning from tools.
+                if model.casefold().startswith("qwen"):
+                    request_kwargs["extra_body"] = {
+                        "chat_template_kwargs": {"enable_thinking": True}
+                    }
+                    per_request_limit = int(configured.get("QWEN_MAX_TOKENS", "20480"))
+                    if per_request_limit < 1:
+                        raise ValueError("QWEN_MAX_TOKENS must be positive")
+                    request_kwargs["max_output_tokens"] = min(remaining_tokens, per_request_limit)
+                    request_kwargs["timeout"] = min(200, max(1.0, remaining_seconds))
+                    if context_manager is not None:
+                        history = context_manager.admit(history, request_kwargs["max_output_tokens"])
+                        request_kwargs["input"] = history
+                        remaining_seconds = deadline - time.monotonic()
+                        if remaining_seconds <= 0:
+                            raise TimeoutError("Agent deadline reached during context admission")
+                        request_kwargs["timeout"] = min(200, remaining_seconds)
                 response = client.responses.create(
-                    model=model,
-                    instructions=SYSTEM_INSTRUCTIONS,
-                    input=history,
-                    tools=WORKSPACE_TOOLS,
-                    parallel_tool_calls=False,
-                    reasoning={"effort": reasoning_effort},
-                    max_output_tokens=remaining_tokens,
-                    store=False,
-                    timeout=max(1.0, remaining_seconds),
+                    **request_kwargs
                 )
             except Exception as exc:
                 api_calls.append(
@@ -614,7 +771,7 @@ def run_openai_workspace_agent(
                         ),
                         "model": model,
                         "reasoning_effort": reasoning_effort,
-                        "max_output_tokens": remaining_tokens,
+                        "max_output_tokens": request_kwargs["max_output_tokens"],
                         "status": "error",
                         "error_type": type(exc).__name__,
                         "error": str(exc),
@@ -623,6 +780,20 @@ def run_openai_workspace_agent(
                 raise
             response_ids.append(str(response.id))
             current = _usage_dict(response)
+            structured_calls = [
+                item
+                for item in [_dump(raw) for raw in response.output]
+                if item.get("type") == "function_call"
+            ]
+            textual_calls = (
+                []
+                if structured_calls
+                else _textual_function_calls(
+                    str(getattr(response, "output_text", "") or ""),
+                    str(response.id),
+                )
+            )
+            calls = structured_calls or textual_calls
             api_calls.append(
                 {
                     "schema_version": 1,
@@ -636,7 +807,7 @@ def run_openai_workspace_agent(
                     "reasoning_effort": reasoning_effort,
                     "response_id": str(response.id),
                     "status": str(getattr(response, "status", None) or "unknown"),
-                    "max_output_tokens": remaining_tokens,
+                    "max_output_tokens": request_kwargs["max_output_tokens"],
                     "usage": current,
                     "output_item_types": [
                         str(getattr(item, "type", "unknown"))
@@ -644,24 +815,25 @@ def run_openai_workspace_agent(
                     ],
                     "function_calls": [
                         {
-                            "name": str(call.name),
-                            "call_id": str(call.call_id),
+                            "name": str(call["name"]),
+                            "call_id": str(call["call_id"]),
                             "arguments_bytes": len(
-                                str(call.arguments).encode("utf-8")
+                                str(call["arguments"]).encode("utf-8")
                             ),
                         }
-                        for call in response.output
-                        if getattr(call, "type", None) == "function_call"
+                        for call in calls
                     ],
                 }
             )
             for key, value in current.items():
                 totals[key] += value
             output_items = [_dump(item) for item in response.output]
-            history.extend(output_items)
+            # Do not retain duplicated XML when it has been normalized into a
+            # function call. The normalized call and output are sufficient
+            # context for the next Responses turn.
+            history.extend(textual_calls if textual_calls else output_items)
             if totals["output_tokens"] > max_output_tokens:
                 return finish("Agent exceeded output token budget", error=True, reason="budget_exceeded")
-            calls = [item for item in response.output if getattr(item, "type", None) == "function_call"]
             if not calls:
                 if getattr(response, "status", None) not in {None, "completed"}:
                     return finish(
@@ -669,14 +841,21 @@ def run_openai_workspace_agent(
                         error=True,
                         reason="incomplete_response",
                     )
-                text = str(getattr(response, "output_text", "") or "Agent completed requested workspace edits.")
+                text = _strip_textual_thinking(
+                    str(
+                        getattr(response, "output_text", "")
+                        or "Agent completed requested workspace edits."
+                    )
+                )
                 return finish(text, error=False, reason="completed")
             for call in calls:
-                tool_output = execute_workspace_tool(workspace, str(call.name), str(call.arguments))
+                tool_output = execute_workspace_tool(
+                    workspace, str(call["name"]), str(call["arguments"])
+                )
                 history.append(
                     {
                         "type": "function_call_output",
-                        "call_id": str(call.call_id),
+                        "call_id": str(call["call_id"]),
                         "output": tool_output,
                     }
                 )
@@ -686,10 +865,15 @@ def run_openai_workspace_agent(
 
 
 def probe_openai_responses(
-    *, model: str, reasoning_effort: str, timeout_seconds: int = 120
+    *,
+    model: str,
+    reasoning_effort: str,
+    timeout_seconds: int = 120,
+    environment: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    api_key = os.environ.get("ASPIRE_OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    base_url = os.environ.get("ASPIRE_OPENAI_BASE_URL") or os.environ.get("OPENAI_BASE_URL")
+    configured = os.environ if environment is None else environment
+    api_key = configured.get("ASPIRE_OPENAI_API_KEY") or configured.get("OPENAI_API_KEY")
+    base_url = configured.get("ASPIRE_OPENAI_BASE_URL") or configured.get("OPENAI_BASE_URL")
     if not api_key or not base_url:
         return {
             "status": "failed",
@@ -698,12 +882,19 @@ def probe_openai_responses(
         }
     try:
         client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout_seconds, max_retries=0)
+        request_kwargs: dict[str, Any] = {
+            "model": model,
+            "input": "Reply with exactly READY.",
+            "reasoning": {"effort": reasoning_effort},
+            "max_output_tokens": 256,
+            "store": False,
+        }
+        if model.casefold().startswith("qwen"):
+            request_kwargs["extra_body"] = {
+                "chat_template_kwargs": {"enable_thinking": True}
+            }
         response = client.responses.create(
-            model=model,
-            input="Reply with exactly READY.",
-            reasoning={"effort": reasoning_effort},
-            max_output_tokens=256,
-            store=False,
+            **request_kwargs
         )
         usage = _usage_dict(response)
         response_status = str(response.status)

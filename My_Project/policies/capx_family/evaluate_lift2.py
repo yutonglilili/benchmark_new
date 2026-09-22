@@ -57,8 +57,10 @@ def _existing_file(value: str) -> str:
 
 DEFAULT_MODEL = "gpt-5.5"
 DEFAULT_SERVER_URL = "http://127.0.0.1:8110/chat/completions"
-QWEN_DEFAULT_MODEL = "qwen3.7-plus"
-QWEN_DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+# Default to the currently deployed local service.  Cloud DashScope remains
+# selectable by setting QWEN_BASE_URL and DASHSCOPE_API_KEY.
+QWEN_DEFAULT_MODEL = "Qwen3.8-27B"
+QWEN_DEFAULT_BASE_URL = "http://127.0.0.1:8000/v1"
 
 
 def _qwen_chat_completions_url(base_url: str) -> str:
@@ -89,11 +91,9 @@ def _configure_cli_provider_defaults() -> None:
         args_cli.api_key = args_cli.api_key or os.environ.get(
             "DASHSCOPE_API_KEY"
         ) or os.environ.get("QWEN_API_KEY")
-        if args_cli.code_file is None and not args_cli.api_key:
-            parser.error(
-                "Qwen requires an API key. Export DASHSCOPE_API_KEY (or "
-                "QWEN_API_KEY), or pass --api-key."
-            )
+        # API keys are required by DashScope but commonly omitted by a local
+        # vLLM/OpenAI-compatible server (for example power3:8000).  The
+        # transport adds Authorization only when a key is actually supplied.
         return
 
     args_cli.model = args_cli.model or DEFAULT_MODEL
@@ -124,7 +124,7 @@ parser.add_argument(
 parser.add_argument(
     "--model",
     default=None,
-    help="Model name. Qwen mode defaults to QWEN_MODEL or qwen3.7-plus.",
+    help="Model name. Qwen mode defaults to QWEN_MODEL or Qwen3.8-27B.",
 )
 parser.add_argument(
     "--model-provider",

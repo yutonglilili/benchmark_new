@@ -1,0 +1,50 @@
+schema_version: 1
+architecture: capx
+suite: lift2
+stage: qwen_pilot_smoke
+
+# Five representative tasks: banana placement, bowl grasp, air-fryer opening,
+# cabinet-door opening, and navigation to the microwave.
+tasks:
+  - task_id: task_01_banana_plate
+    task_file: robolab/tasks/single_skill_tasks/task_01_banana_plate.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/seeds/manifest.json
+  - task_id: task_16_bowl_basket
+    task_file: robolab/tasks/single_skill_tasks/task_16_bowl_basket.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/seeds/manifest.json
+  - task_id: task_25_open_airfryerA
+    task_file: robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/seeds/manifest.json
+  - task_id: task_31_open_doorA1
+    task_file: robolab/tasks/single_skill_tasks/task_31_open_doorA1.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/seeds/manifest.json
+  - task_id: task_41_nav2_microwave
+    task_file: robolab/tasks/single_skill_tasks/task_41_nav2_microwave.py
+    scene_usd: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/scene.usda
+    seed_file: assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/seeds/manifest.json
+
+execution:
+  gpu_ids: [2, 3, 4, 5]
+  workers_per_gpu: 4
+  total_workers: 16
+  seeds: [9, 13, 16]
+  service_config: configs/agent_tools/services_local_models.yaml
+
+model:
+  provider: qwen
+  name: Qwen3.8-27B
+  base_url: http://127.0.0.1:8000/v1
+  api_key_required: false
+  max_model_len: 32768
+  max_tokens: 20480
+  temperature: 1.0
+  enable_thinking: true
+  thinking_budget: 4096
+  reasoning_effort: medium
+  ensemble_mode: single
+  image_differencing: true
+  video_differencing: false

@@ -1,0 +1,25 @@
+{
+  "pools": {
+    "aspire": [
+      {
+        "base_url": "http://172.31.0.119:8104/v1",
+        "model": "Qwen3.8-27B-FP8-abB-mtp3-gpu6"
+      },
+      {
+        "base_url": "http://172.31.0.119:8105/v1",
+        "model": "Qwen3.8-27B-FP8-abB-mtp3-gpu7"
+      }
+    ],
+    "capx": [
+      {
+        "base_url": "http://172.31.0.119:8104/v1",
+        "model": "Qwen3.8-27B-FP8-abB-mtp3-gpu6"
+      },
+      {
+        "base_url": "http://172.31.0.119:8105/v1",
+        "model": "Qwen3.8-27B-FP8-abB-mtp3-gpu7"
+      }
+    ]
+  },
+  "max_inflight_per_backend": 32
+}

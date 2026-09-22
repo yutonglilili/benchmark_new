@@ -23,10 +23,16 @@ if ! "${EVAL_PYTHON}" -c 'import sys; raise SystemExit(0 if sys.version_info[:2]
 fi
 
 CAPX_PROVIDER="${CAPX_MODEL_PROVIDER:-codex_cli}"
+DEFAULT_MAX_TOKENS="20480"
 if [[ "${CAPX_PROVIDER}" == "qwen" ]]; then
-    EVAL_MODEL="${QWEN_MODEL:-qwen3.7-plus}"
-    EVAL_SERVER_URL="${QWEN_BASE_URL:-${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}}"
+    # Local power3/vLLM is the default; DashScope remains selectable through
+    # QWEN_BASE_URL or DASHSCOPE_BASE_URL.
+    EVAL_MODEL="${QWEN_MODEL:-Qwen3.8-27B-FP8-gpu3}"
+    EVAL_SERVER_URL="${QWEN_BASE_URL:-${DASHSCOPE_BASE_URL:-http://127.0.0.1:8000/v1}}"
     EVAL_API_KEY="${DASHSCOPE_API_KEY:-${QWEN_API_KEY:-}}"
+    # The current Qwen3.8-27B-FP8 deployment exposes a 262k context window;
+    # keep completion bounded so one runaway worker cannot monopolize it.
+    DEFAULT_MAX_TOKENS="${QWEN_MAX_TOKENS:-20480}"
 else
     EVAL_MODEL="${GPT_MODEL:-gpt-5.5}"
     EVAL_SERVER_URL="${GPT_SERVER_URL:-https://api.openai.com/v1/chat/completions}"
@@ -53,7 +59,7 @@ case "${ARCHITECTURE:-capx}" in
             --model-provider "${CAPX_PROVIDER}"
             --reasoning-effort "${REASONING_EFFORT:-medium}"
             --temperature "${TEMPERATURE:-1.0}"
-            --max-tokens "${MAX_TOKENS:-20480}"
+            --max-tokens "${MAX_TOKENS:-${DEFAULT_MAX_TOKENS}}"
             --max-trial-attempts "${MAX_TRIAL_ATTEMPTS:-3}"
             --evaluation-mode "${EVALUATION_MODE:-fast}"
             --headless
