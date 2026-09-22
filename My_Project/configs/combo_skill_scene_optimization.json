@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "source_dir": "assets/combo_skills_tasks",
+  "output_dir": "assets/optimized_combo_skill_tasks",
+  "freeze_unlisted_physics": true,
+  "preserve_authored_collisions": true,
+  "graspable_object_physics": {
+    "collision_approximation": "convexDecomposition",
+    "density_kg_m3": 500.0,
+    "minimum_mass_kg": 0.05,
+    "maximum_mass_kg": 0.5,
+    "static_friction": 1.5,
+    "dynamic_friction": 1.2,
+    "restitution": 0.0
+  },
+  "asset_rewrites": [],
+  "profiles": {
+    "drawer_a": {
+      "asset_root": "/root/kitchen/model_drawer",
+      "fixed_bodies": ["/root/kitchen/model_drawer/E_body_43"],
+      "movable_bodies": ["/root/kitchen/model_drawer/E_drawer_59"],
+      "joints": ["/root/kitchen/model_drawer/E_drawer_59/PrismaticJoint_drawer_down"]
+    },
+    "coffee_table_drawer": {
+      "asset_root": "/root/furnished_living_and_dining/living_coffee_table",
+      "fixed_bodies": ["/root/furnished_living_and_dining/living_coffee_table/E_tea_table_1"],
+      "movable_bodies": ["/root/furnished_living_and_dining/living_coffee_table/E_drawer1_30"],
+      "joints": ["/root/furnished_living_and_dining/living_coffee_table/E_drawer1_30/PrismaticJoint_tea_table_003_down5"]
+    },
+    "door_b": {
+      "asset_root": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm",
+      "bake_root_scale_for_rigid_children": true,
+      "fixed_bodies": ["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_MUSKEN_bedside_table_brown_45x58cm_4"],
+      "movable_bodies": ["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7"],
+      "joints": ["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7/RevoluteJoint_middle"]
+    },
+    "sliding_cabinet": {
+      "asset_root": "/root/kitchen/model_sliding_door_2",
+      "fixed_bodies": ["/root/kitchen/model_sliding_door_2/E_body_1"],
+      "movable_bodies": ["/root/kitchen/model_sliding_door_2/E_door_2_15"],
+      "joints": ["/root/kitchen/model_sliding_door_2/E_door_2_15/PrismaticJoint_sliding_door_2_left"]
+    },
+    "microwave_a": {
+      "asset_root": "/root/kitchen/model_microwave_3",
+      "tabletop_interaction_anchor": "/root/kitchen/model_microwave_3/E_door_10/E_handle_12",
+      "fixed_bodies": ["/root/kitchen/model_microwave_3/E_body_3"],
+      "movable_bodies": ["/root/kitchen/model_microwave_3/E_door_10"],
+      "joints": ["/root/kitchen/model_microwave_3/E_door_10/RevoluteJoint_microwave_3_left"]
+    }
+  },
+  "tasks": [
+    {"task_id":"Task_25","source":"Task_25_drawer_apple_basket.usda","dynamic_objects":["/root/kitchen/model_apple_003_69323"],"static_targets":["/root/kitchen/model_plate"],"edge_constrained_static_targets":["/root/kitchen/model_plate"],"articulated_profiles":["drawer_a"],"skip_support_validation":true},
+    {"task_id":"Task_26","source":"Task_26_door_bbottle.usda","dynamic_objects":["/root/kitchen/model_drink064"],"static_targets":[],"articulated_profiles":["door_b"],"skip_support_validation":true},
+    {"task_id":"Task_27","source":"Task_27_banana_redbull_plate_basket.usda","dynamic_objects":["/root/kitchen/model_Banana_A_69323","/root/kitchen/model_drink065"],"static_targets":["/root/kitchen/model_pinkstoragebox","/root/kitchen/model_plate"],"edge_constrained_static_targets":["/root/kitchen/model_pinkstoragebox","/root/kitchen/model_plate"],"articulated_profiles":[],"skip_support_validation":true},
+    {"task_id":"Task_28","source":"Task_28_snack_captainer.usda","dynamic_objects":["/root/kitchen/model_snack030","/root/kitchen/model_drink092"],"distractor_objects":["/root/kitchen/model_drink092"],"static_targets":["/root/kitchen/model_sliding_door_2"],"articulated_profiles":[],"skip_support_validation":true},
+    {"task_id":"Task_29","source":"Task_29_potato_plate_microwave.usda","dynamic_objects":["/root/kitchen/model_sweet_potato_004_69323"],"static_targets":[],"articulated_profiles":["microwave_a"],"skip_support_validation":true},
+    {"task_id":"Task_30","source":"Task_30_fenda_desk.usda","dynamic_objects":["/root/second_room/model_drink016"],"static_targets":[],"articulated_profiles":[],"skip_support_validation":true},
+    {"task_id":"Task_31","source":"Task_31_biscuit_table.usda","dynamic_objects":["/root/kitchen/model_snack032","/root/kitchen/model_Orange_A_69323","/root/kitchen/model_drink016"],"distractor_objects":["/root/kitchen/model_Orange_A_69323","/root/kitchen/model_drink016"],"pose_fixed_objects":["/root/kitchen/model_Orange_A_69323","/root/kitchen/model_drink016"],"static_targets":["/root/living_room/model_redtray"],"edge_constrained_static_targets":["/root/living_room/model_redtray"],"articulated_profiles":[],"skip_support_validation":true},
+    {"task_id":"Task_32","source":"Task_32_drawer_snack_drawer.usda","dynamic_objects":["/root/kitchen/model_snack025"],"static_targets":[],"pose_fixed_articulated":["/root/furnished_living_and_dining/living_coffee_table"],"pose_follow_objects":{"/root/kitchen/model_snack025/E_snack_1":"/root/kitchen/model_drawer"},"articulated_profiles":["drawer_a","coffee_table_drawer"],"skip_support_validation":true},
+    {"task_id":"Task_33","source":"Task_33_table_drink_snack_door.usda","dynamic_objects":["/root/living_room/model_snack030","/root/living_room/model_drink059"],"static_targets":[],"articulated_profiles":["door_b"],"skip_support_validation":true},
+    {"task_id":"Task_34","source":"Task_34_fenda_redbull_trashcan.usda","dynamic_objects":["/root/second_room/model_drink065","/root/living_room/model_drink016"],"static_targets":["/root/kitchen/model_pressthetrashcan1"],"articulated_profiles":[],"skip_support_validation":true}
+  ]
+}

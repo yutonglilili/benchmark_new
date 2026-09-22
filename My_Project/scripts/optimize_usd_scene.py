@@ -375,6 +375,12 @@ def _process(
             stage.SetDefaultPrim(stage.GetPrimAtPath(source_default_path))
     if stage is None or not stage.GetDefaultPrim():
         raise RuntimeError("Failed to compose optimization stage")
+    # Author stage metadata through UsdGeom before exporting.  Sdf.Layer no
+    # longer exposes SetField in the USD version bundled with Isaac Sim 5.0.
+    # Keeping these metrics in the override layer preserves the source scene's
+    # coordinate convention when it is opened on its own.
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.GetStageUpAxis(source_stage))
+    UsdGeom.SetStageMetersPerUnit(stage, UsdGeom.GetStageMetersPerUnit(source_stage))
 
     stats: Counter[str] = Counter()
     matched: list[dict[str, Any]] = []
@@ -418,7 +424,10 @@ def _process(
             _, nearest_rule = max(ancestors, key=lambda item: len(str(item[0].GetPath())))
             # Keep only a dynamic exception below a non-dynamic parent. Once
             # that exception root is kept, its own descendants are suppressed.
-            if rule.action != "dynamic" or nearest_rule.action == "dynamic":
+            if rule.action != "dynamic" and not (
+                rule.action == "visual_only"
+                and nearest_rule.action in {"static_proxy", "articulated"}
+            ) or nearest_rule.action == "dynamic":
                 continue
         matches.append((prim, rule))
         matched.append({
@@ -496,9 +505,6 @@ def _process(
             if exported_layer is None:
                 raise RuntimeError(f"Failed to reopen exported layer: {output_path}")
             exported_layer.subLayerPaths = [Path(relative_input).as_posix()]
-            exported_layer.Save()
-            exported_layer.SetField("upAxis", "Z")
-            exported_layer.SetField("metersPerUnit", 1.0)
             exported_layer.Save()
     return report
 

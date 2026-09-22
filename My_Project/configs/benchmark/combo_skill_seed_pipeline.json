@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "protocol_version": "combo_skill_seed_v1",
+  "task_catalog": "configs/combo_skill_scene_optimization.json",
+  "scene_root": "assets/optimized_combo_skill_tasks",
+  "partitions": {"development": 4, "validation": 4, "evaluation": 8},
+  "randomization": {
+    "ordinary_object": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0, "minimum_support_edge_clearance_m": 0.03, "maximum_center_to_support_edge_m": 0.20},
+    "articulated_asset": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
+    "interaction_anchor": {"minimum_support_edge_clearance_m": 0.03, "maximum_center_to_support_edge_m": 0.20},
+    "open_task_initial_state": {"prismatic_opening_m": [0.0, 0.025], "revolute_opening_deg": [0.0, 8.0], "closed_success_threshold_m": 0.03, "closed_success_threshold_deg": 10.0},
+    "close_task_initial_state": {"opening_fraction": [0.35, 0.85]},
+    "navigation_start": {"prim_path": "/root/lift2_mount_bbox", "xy_jitter_m": 0.1, "yaw_jitter_deg": 30.0},
+    "lighting": {"intensity_scale": [0.8, 1.2], "color_temperature_k": [4500.0, 7000.0]}
+  },
+  "articulation_profiles": {
+    "drawer_a": {"joint_type":"prismatic", "closed_limit":"upper"},
+    "door_b": {"joint_type":"revolute", "closed_limit":"lower", "close_opening_fraction":[0.35,0.68]},
+    "sliding_cabinet": {"joint_type":"prismatic", "closed_limit":"upper"},
+    "microwave_a": {"joint_type":"revolute", "closed_limit":"upper"}
+  },
+  "task_groups": {
+    "open_correlated": [25,25],
+    "open_independent_door": [26,26],
+    "independent": [27,28],
+    "independent_mid": [29,29],
+    "independent_late": [30,32],
+    "open_independent_door_late": [33,33],
+    "independent_final": [34,34]
+  },
+  "validation": {"gpu_collision_stack_size_bytes":268435456,"gravity_direction":[0.0,0.0,-1.0],"gravity_magnitude_m_s2":9.81,"pair_clearance_m":0.01,"maximum_dynamic_drop_m":0.05,"maximum_fixed_drift_m":0.002,"maximum_fixed_rotation_deg":0.5,"physics_sample_seed_ids":[1,5,9,16],"physics_play_frames":90}
+}
