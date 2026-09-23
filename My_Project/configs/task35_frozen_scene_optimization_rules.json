@@ -1,0 +1,9 @@
+{
+  "visual_only": [
+    "(?i)^/root/.*/model_(?:light|desk_lamp|floor_lamp|lamp)(?:/|$)",
+    "(?i)\\b(?:wall art|wall mirror|canvas|photography|mural)\\b"
+  ],
+  "static_proxy": [
+    "^/root(?:/|$)"
+  ]
+}

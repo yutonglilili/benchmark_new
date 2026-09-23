@@ -737,8 +737,18 @@ def _free_body_paths(stage, roots: list[str], UsdPhysics) -> list[str]:
 
 def _entities(stage, task: dict[str, Any], UsdPhysics) -> tuple[list[str], list[str], list[str]]:
     dynamic_bodies = _free_body_paths(stage, list(task.get("dynamic_objects", [])), UsdPhysics)
+    # Some distractors must be physically movable but retain their authored
+    # initial pose (for example objects already placed inside a cabinet).
+    fixed_pose_roots = list(task.get("pose_fixed_objects", []))
+    if fixed_pose_roots:
+        dynamic_bodies = [
+            path for path in dynamic_bodies
+            if not any(_under(path, root) for root in fixed_pose_roots)
+        ]
     containers = list(dict.fromkeys(task.get("static_targets", [])))
     articulated = list(dict.fromkeys(target["asset_root"] for target in task["articulated_targets"]))
+    fixed_articulated = set(task.get("pose_fixed_articulated", []))
+    articulated = [path for path in articulated if path not in fixed_articulated]
     return containers, articulated, dynamic_bodies
 
 
@@ -757,7 +767,10 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         objects = dynamic_bodies
     paths = list(dict.fromkeys(containers + articulated + objects))
     base = {path: _world_pose(stage, path, Gf, Usd, UsdGeom) for path in paths}
-    linked = group == "correlated_pick_place"
+    # Combo tasks may need both the correlated placement behavior and an
+    # initial open/close articulation state.  Keep the legacy exact name and
+    # accept the prefixed variants used by the combo seed catalog.
+    linked = group == "correlated_pick_place" or group.endswith("_correlated") or group == "correlated"
     lateral_only = bool(randomization.get("container_lateral_only", False))
     lateral_only_paths = set(randomization.get("container_lateral_only_paths", []))
     rejection_counts = {
@@ -819,6 +832,22 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
                 dx, dy, yaw, yaw_base, yaw_jitter = _sample_object(rng, randomization["ordinary_object"])
                 states[path] = _transform_state(base[path], base[path]["position"], dx, dy, yaw, Gf)
                 states[path].update({"yaw_base_deg": yaw_base, "yaw_jitter_deg": yaw_jitter, "randomization_class": "object"})
+
+        # Contents authored inside a randomized drawer/container follow the
+        # same sampled root transform, preserving their relative placement.
+        for child_path, parent_path in task.get("pose_follow_objects", {}).items():
+            if child_path not in base or parent_path not in states:
+                continue
+            parent_base = base[parent_path]["position"]
+            parent_state = states[parent_path]
+            parent_world = parent_state["position_world_m"]
+            dx = float(parent_world[0] - parent_base[0])
+            dy = float(parent_world[1] - parent_base[1])
+            yaw = float(parent_state.get("yaw_delta_deg", 0.0))
+            followed = _transform_state(base[child_path], parent_base, dx, dy, yaw, Gf)
+            followed.update({"yaw_base_deg": 0.0, "yaw_jitter_deg": yaw,
+                             "randomization_class": "object_follow"})
+            states[child_path] = followed
 
         for path, state in states.items():
             _set_world_pose(stage, path, state, Gf, Sdf, Usd, UsdGeom)
@@ -935,6 +964,12 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
             # a complex bowl/apple support mesh for every seed adds minutes
             # without validating any navigation-specific property.
             support_paths = []
+        if task.get("skip_support_validation"):
+            # Some multi-room combo layouts intentionally move an object
+            # between separate supports.  Their authored task geometry is
+            # validated by the scene/playback checker; avoid repeatedly
+            # tessellating large furniture colliders during seed sampling.
+            support_paths = []
         support = {
             path: _support_coverage(
                 stage,
@@ -1031,15 +1066,16 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
         if not interaction_ok:
             continue
 
-        if linked or len(paths) < 2:
+        overlap_paths = [path for path in paths if path not in task.get("pose_follow_objects", {})]
+        if linked or len(overlap_paths) < 2:
             return states
-        boxes = {path: _aabb(stage, path, Usd, UsdGeom) for path in paths}
+        boxes = {path: _aabb(stage, path, Usd, UsdGeom) for path in overlap_paths}
         dynamic_set = set(dynamic_bodies)
         target_set = set(task.get("static_targets", []))
         overlapping = any(
             _aabb_overlap(boxes[left], boxes[right], clearance)
-            for index, left in enumerate(paths)
-            for right in paths[index + 1 :]
+            for index, left in enumerate(overlap_paths)
+            for right in overlap_paths[index + 1 :]
             if not ((left in dynamic_set and right in target_set) or (right in dynamic_set and left in target_set))
         )
         if not overlapping:
