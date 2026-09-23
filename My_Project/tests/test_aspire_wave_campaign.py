@@ -15,7 +15,7 @@ from scripts import run_aspire_wave_campaign as wave_runner
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "campaigns/aspire_single_skill_24_waves.yaml"
+MANIFEST = ROOT / "campaigns/archive/20260923/aspire_single_skill_24_waves.yaml"
 
 
 def _snapshot(path: Path, snapshot_id: str, files: dict[str, str]):
@@ -66,6 +66,7 @@ def test_single_skill_manifest_is_four_waves_with_four_workers_and_180s_timeout(
     flat = load_campaign_manifest(resolved)
     assert len(flat.tasks) == 6
     assert flat.execution["isaac_processes"] == 4
+    assert flat.execution["cuda_mps"] is False
     assert flat.execution["seed_timeout_seconds"] == 180
     assert flat.scheduler["agent_workers"] == 6
     assert flat.scheduler["skill_sharing"] == "isolated"
@@ -293,3 +294,21 @@ def test_wave_controller_enforces_barriers_and_resumes_without_rerunning(
 
     assert wave_runner.main([*args, "--resume"]) == 0
     assert len(launches) == 4
+
+
+def test_formal_qwen_waves_use_shared_fix_and_current_deadlines(tmp_path):
+    manifest = load_wave_manifest(ROOT / "campaigns/archive/20260923/aspire_single_skill_24_waves_harness_qwen.yaml")
+    resolved = wave_runner.materialize_wave_manifest(manifest, manifest.waves[0], root=tmp_path,
+        output=tmp_path/"formal.yaml", input_snapshot=None)
+    flat = load_campaign_manifest(resolved)
+    assert flat.experiment["fix_strategy"] == "shared_batch"
+    assert flat.experiment["fix_rounds"] == 3
+    assert flat.execution["seed_timeout_seconds"] == 300
+    assert flat.execution["isaac_processes"] == 8
+    assert flat.execution["cuda_mps"] is True
+    assert flat.protocol["agent_timeouts"]["evosearch-generation"] == 900
+    entry = {}
+    first = wave_runner.base._report_stage_deadline(entry, {}, "skill-curator:wave01")
+    second = wave_runner.base._report_stage_deadline(entry, {}, "skill-curator:wave02")
+    assert first is not second
+    assert first["limit_seconds"] == second["limit_seconds"] == 900

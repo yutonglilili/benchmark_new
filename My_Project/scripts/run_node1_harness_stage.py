@@ -24,8 +24,8 @@ TASKS = ['task_01_banana_plate', 'task_16_bowl_basket', 'task_41_nav2_microwave'
 
 
 def prepare_manifest(output, workers, task_ids=None):
-    baseline = yaml.safe_load((ROOT / 'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
-    catalog = yaml.safe_load((ROOT / 'campaigns/aspire_qwen_low_5tasks_actual.yaml').read_text())
+    baseline = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
+    catalog = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_qwen_low_5tasks_actual.yaml').read_text())
     manifest = copy.deepcopy(baseline)
     lookup = {task['task_id']: task for task in catalog['tasks']}
     manifest['tasks'] = [copy.deepcopy(lookup[name]) for name in (TASKS if task_ids is None else task_ids)]
@@ -67,8 +67,8 @@ def main():
     env.update(PATH='/home/lyt/.nvm/versions/node/v22.23.2/bin:' + env.get('PATH', ''),
         PYTHONUNBUFFERED='1', ROBOLAB_ENV_LOADED='1',
         ASPIRE_DSH_BIN='/home/lyt/.local/share/qwen-harness-20260921/node_modules/.bin/dsh',
-        SAM3_BASE_URL='http://127.0.0.1:18114', CONTACT_GRASPNET_BASE_URL='http://127.0.0.1:18115',
-        MOLMO_BASE_URL='http://127.0.0.1:18122/v1', QWEN_MAX_TOKENS='20480')
+        SAM3_BASE_URL='http://127.0.0.1:8114', CONTACT_GRASPNET_BASE_URL='http://127.0.0.1:8115',
+        MOLMO_BASE_URL='http://127.0.0.1:8123/v1', QWEN_MAX_TOKENS='20480')
     if args.architecture == 'aspire':
         manifest = prepare_manifest(output, args.workers)
         env.update(ASPIRE_AGENT_PROVIDER='deepseek_harness', ASPIRE_OPENAI_BASE_URL='http://127.0.0.1:8104/v1',
@@ -96,7 +96,7 @@ def main():
               'perception': 'node4 via loopback SSH forwards', 'scope': 'staged diagnostic, not a completed capacity claim'}
     if args.launch:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        for port in [18114, 18115, 18122]:
+        for port in [8114, 8115, 8123]:
             with opener.open(f'http://127.0.0.1:{port}/health', timeout=10) as response:
                 if json.load(response)['status'] != 'ok':
                     raise RuntimeError('Perception tunnel unhealthy')

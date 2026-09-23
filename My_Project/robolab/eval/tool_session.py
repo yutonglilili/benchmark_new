@@ -20,6 +20,7 @@ from robolab.core.capabilities import Lift2ToolCapabilities
 from robolab.core.motion.lift2_base_curobo import Lift2BaseMotionPlanner
 from robolab.core.motion.lift2_curobo import Lift2ArmMotionPlanner
 from robolab.core.runtime import Lift2RuntimeFacade
+from robolab.eval.runtime_contract import runtime_contract
 from robolab.services import ServiceSupervisor, load_service_specs
 from robolab.services.clients import ContactGraspNetClient, MolmoClient, Sam3Client
 
@@ -43,6 +44,14 @@ TOOL_CONTRACT_FILE = (
     PROJECT_ROOT / "configs/agent_tools/contracts/lift2_tool_contract.json"
 )
 LIFT2_TOOL_IMPLEMENTATION_FILES = (
+    PROJECT_ROOT / "robolab/eval/tool_session.py",
+    PROJECT_ROOT / "robolab/eval/runtime_contract.py",
+    PROJECT_ROOT / "robolab/core/sensors/contact_sensor_utils.py",
+    PROJECT_ROOT / "robolab/registrations/full_scene.py",
+    PROJECT_ROOT / "robolab/robots/lift2.py",
+    *(sorted((PROJECT_ROOT / "robolab/registrations/routes").rglob("*.py"))),
+    *(sorted((PROJECT_ROOT / "robolab/core/environments").rglob("*.py"))),
+    *(sorted((PROJECT_ROOT / "robolab/core/task").rglob("*.py"))),
     *(sorted((PROJECT_ROOT / "robolab/agent_tools").glob("*.py"))),
     *(sorted((PROJECT_ROOT / "robolab/agent_tools/tools").glob("*.py"))),
     PROJECT_ROOT / "robolab/core/capabilities/lift2.py",
@@ -166,6 +175,7 @@ class Lift2ToolSession:
             pool = registry.bind(selected, context)
             manifest = {
                 "manifest_version": 2,
+                "runtime_contract": runtime_contract(backend, evaluation_mode=evaluation_mode),
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "tool_ids": list(selected),
                 "tool_contracts": registry.manifest(selected),

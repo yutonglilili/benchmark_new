@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--task", action="append", help="Limit to a Task_XX for a staged check")
     args = parser.parse_args()
-    campaign = yaml.safe_load((ROOT / "campaigns/aspire_single_skill_24_waves.yaml").read_text())
+    campaign = yaml.safe_load((ROOT / "campaigns/archive/20260923/aspire_single_skill_24_waves.yaml").read_text())
     entries = [entry for wave in campaign["waves"] for entry in wave["tasks"]]
     assert len(entries) == 24
     if args.task:

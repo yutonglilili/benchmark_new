@@ -5,7 +5,7 @@ from scripts.prepare_harness_stage import ROOT, prepare
 
 
 def test_stage_changes_scope_but_not_protocol_or_experiment(tmp_path):
-    baseline_path = ROOT / 'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml'
+    baseline_path = ROOT / 'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml'
     before = hashlib.sha256(baseline_path.read_bytes()).hexdigest()
     baseline = yaml.safe_load(baseline_path.read_text())
     stage = yaml.safe_load(prepare(tmp_path / 'stage', 1).read_text())

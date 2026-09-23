@@ -457,3 +457,21 @@ def test_openai_model_probe_rejects_incomplete_response(monkeypatch):
 
     assert result["status"] == "failed"
     assert result["response_status"] == "incomplete"
+
+
+def test_bash_uses_controller_python_with_numpy_despite_foreign_path(tmp_path, monkeypatch):
+    import sys
+    import shlex
+    monkeypatch.setenv('PATH', '/usr/bin:/bin')
+    command = 'python3 -c ' + shlex.quote(
+        'import sys,json,numpy as np; '
+        'np.save("outputs/check.npy", np.array([2,3])); '
+        'print(json.dumps({"executable":sys.executable,"sum":int(np.load("outputs/check.npy",allow_pickle=False).sum())}))'
+    )
+    (tmp_path / 'outputs').mkdir()
+    result = json.loads(agent.execute_workspace_tool(tmp_path, 'bash', json.dumps(
+        {'command':command,'timeout_seconds':10})))
+    assert result['ok'], result
+    value = json.loads(result['stdout'])
+    assert Path(value['executable']).resolve() == Path(sys.executable).resolve()
+    assert value['sum'] == 5

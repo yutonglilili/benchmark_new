@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--oracle', action='store_true')
     parser.add_argument('--grasp-mode', choices=('atomic','ik'), default='atomic')
     args = parser.parse_args()
-    campaign = yaml.safe_load((ROOT/'campaigns/aspire_single_skill_24_waves.yaml').read_text())
+    campaign = yaml.safe_load((ROOT/'campaigns/archive/20260923/aspire_single_skill_24_waves.yaml').read_text())
     selected = [task['task_id'] for wave in campaign['waves'] for task in wave['tasks']]
     tasks = args.tasks or selected
     if any(task not in selected for task in tasks):

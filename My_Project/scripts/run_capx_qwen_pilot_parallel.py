@@ -10,6 +10,7 @@ child is isolated to one CUDA device and one output directory.
 from __future__ import annotations
 
 import argparse
+import atexit
 import concurrent.futures
 import json
 import os
@@ -18,6 +19,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from typing import Iterable
 
 
@@ -37,8 +39,21 @@ def _terminate_active_processes() -> None:
             except ProcessLookupError:
                 pass
 
+    for process in processes:
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+from robolab.benchmark.cuda_mps import MpsPool, gpu_environment
+
 GPUS = tuple(int(x) for x in os.environ.get("CAPX_GPUS", "2,3,4,5").split(",") if x.strip())
 WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "8"))
 QWEN_ENDPOINTS = tuple(
@@ -99,7 +114,12 @@ def _validate_finished_job(
 ) -> tuple[bool, str]:
     """Reject evaluator failures that its shell wrapper reports as exit code 0."""
     log_text = log_path.read_text(errors="ignore") if log_path.exists() else ""
-    matched = [marker for marker in _FATAL_LOG_MARKERS if marker in log_text]
+    markers = _FATAL_LOG_MARKERS
+    if (output_dir / "stage-status.json").exists():
+        # A bounded round may recover from a model request timeout; its final
+        # result is authoritative. CUDA/process failures remain infrastructure errors.
+        markers = _FATAL_LOG_MARKERS[:3]
+    matched = [marker for marker in markers if marker in log_text]
     if matched:
         return False, f"fatal log marker: {matched[0]}"
 
@@ -180,10 +200,10 @@ def _run_job(
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
-    qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "false")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "4096")
-    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "").strip()
-    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "200")
+    qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
+    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "medium").strip()
+    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     # Completion length is a model-serving parameter.  Keep the benchmark's
     # original 20480-token default unless a capacity run explicitly overrides it.
     model_max_tokens = os.environ.get("QWEN_MAX_TOKENS", "20480")
@@ -207,7 +227,7 @@ def _run_job(
             "CAPX_QWEN_THINKING_BUDGET": qwen_thinking_budget,
             "CAPX_QWEN_REASONING_EFFORT": qwen_reasoning_effort,
             "REASONING_EFFORT": qwen_reasoning_effort or "medium",
-            "EVALUATION_MODE": "fast",
+            "EVALUATION_MODE": env.get("ROBOLAB_BENCHMARK_EVALUATION_MODE", "fast"),
             "RECORD_VIDEO": "true",
             "RECORD_AGENT_EVIDENCE": "true",
             "OUTPUT_DIR": str(output_dir),
@@ -218,6 +238,11 @@ def _run_job(
             "PRIVACY_CONSENT": "Y",
         }
     )
+    if env.get("CAPX_BOUNDED_ROUNDS") == "1":
+        env["CAPX_STAGE_STATUS"] = str(output_dir / "stage-status.json")
+    env.setdefault("CAPX_AGENT_PROVIDER", "deepseek_harness")
+    env.setdefault("CAPX_HARNESS_ROOT", str(output_dir / "harness-requests"))
+    env = gpu_environment(env, gpu)
     if qwen_endpoint is not None:
         env["QWEN_BASE_URL"] = qwen_endpoint
     if qwen_served_model is not None:
@@ -253,7 +278,24 @@ def _run_job(
             except ProcessLookupError:
                 pass
         try:
-            returncode = process.wait()
+            if env.get("CAPX_BOUNDED_ROUNDS") != "1":
+                returncode = process.wait()
+            else:
+                startup_deadline = time.time() + 900
+                while process.poll() is None:
+                    status_file = Path(env["CAPX_STAGE_STATUS"])
+                    status = json.loads(status_file.read_text()) if status_file.exists() else {}
+                    deadline = status.get("deadline", startup_deadline)
+                    # Ten seconds are teardown allowance, never another code or
+                    # request budget. If native work cannot unwind, end this seed.
+                    if (status.get("status") == "running" or not status) and time.time() > deadline + 10:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait()
+                        (output_dir / "infrastructure-failure.json").write_text(json.dumps({"reason": "phase failed to stop", "stage": status}))
+                        break
+                    try: process.wait(timeout=1)
+                    except subprocess.TimeoutExpired: pass
+                returncode = process.returncode
         except KeyboardInterrupt:
             try:
                 os.killpg(process.pid, signal.SIGTERM)
@@ -340,6 +382,7 @@ def main() -> int:
         _terminate_active_processes()
         raise SystemExit(128 + signum)
 
+    signal.signal(signal.SIGINT, _handle_termination)
     signal.signal(signal.SIGTERM, _handle_termination)
     signal.signal(signal.SIGHUP, _handle_termination)
     args = _parse_args()
@@ -354,20 +397,25 @@ def main() -> int:
     if bool(QWEN_ENDPOINTS) != bool(QWEN_SERVED_MODELS):
         raise SystemExit("CAPX_QWEN_ENDPOINTS and CAPX_QWEN_SERVED_MODELS must be set together")
     output_root = (PROJECT_ROOT / args.output_root).resolve()
-    qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "false")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", "4096")
-    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "").strip()
-    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "200")
+    qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
+    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "medium").strip()
+    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     selected_tasks = set(args.tasks) if args.tasks else None
     if selected_tasks:
         known_tasks = {task_id for task_id, _, _ in TASKS}
         unknown = selected_tasks - known_tasks
         if unknown:
             raise SystemExit(f"Unknown task IDs: {sorted(unknown)}")
+    if not args.dry_run and os.environ.get("CAPX_CUDA_MPS", "1") == "1":
+        mps = MpsPool(GPUS, output_root / "mps")
+        os.environ.update(mps.environment(dict(os.environ)))
+        # Registered after MPS so clients stop before their controller.
+        atexit.register(_terminate_active_processes)
     for model in args.models:
         print(
             f"[qwen-pilot] MODEL WAVE model={model} thinking={qwen_thinking} "
-            f"thinking_budget={qwen_thinking_budget if not qwen_reasoning_effort else 'provider-controlled'} "
+            f"thinking_budget={qwen_thinking_budget} "
             f"reasoning_effort={qwen_reasoning_effort or 'unset'} "
             f"request_timeout_seconds={qwen_timeout} "
             f"provider_concurrency={len(GPUS) * WORKERS_PER_GPU} "
@@ -396,4 +444,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1" and os.environ.get("ROBOLAB_ALLOW_LEGACY_LAUNCH") != "1":
+        raise SystemExit("Legacy entry disabled. Use scripts/benchmark.py run --architecture aspire|capx; historical reproduction requires ROBOLAB_ALLOW_LEGACY_LAUNCH=1.")
     raise SystemExit(main())

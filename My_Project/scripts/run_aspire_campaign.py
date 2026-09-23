@@ -282,6 +282,10 @@ def agent_budget(manifest: CampaignManifest | Any, role: str) -> int:
 def agent_timeout(manifest: CampaignManifest | Any, role: str) -> int:
     protocol = getattr(manifest, "protocol", {}) or {}
     configured = protocol.get("agent_timeouts")
+    if role == "fix-development":
+        return min(480, int(configured.get(role, 480))) if isinstance(configured, dict) else 480
+    if role == "evosearch-generation":
+        return min(600, int(configured.get(role, 600))) if isinstance(configured, dict) else 600
     if isinstance(configured, dict) and isinstance(configured.get(role), int):
         return int(configured[role])
     execution = getattr(manifest, "execution", {}) or {}
@@ -307,6 +311,7 @@ def protocol_source_paths() -> dict[str, Path]:
     aspire_sim = PROJECT_ROOT / "policies/ASPIRE/aspire/sim"
     return {
         "campaign_controller": Path(__file__).resolve(),
+        "cuda_mps_launcher": PROJECT_ROOT / "robolab/benchmark/cuda_mps.py",
         "protocol_labels": PROJECT_ROOT / "robolab/benchmark/aspire_protocol.py",
         "campaign_manifest_loader": PROJECT_ROOT / "robolab/benchmark/campaign_manifest.py",
         "campaign_preparer": PROJECT_ROOT / "scripts/prepare_aspire_campaign.py",
@@ -378,6 +383,32 @@ def write_json(path: Path, value: Any) -> None:
 
 def task_dir(root: Path, task: CampaignTask) -> Path: return root / "tasks" / task.task_id
 
+def _accounted_output_tokens(payload):
+    """Return measured usage or a verifiable conservative interrupted-stream cap."""
+    if not isinstance(payload, dict):
+        return None
+    measured = (payload.get('usage') or {}).get('output_tokens')
+    if type(measured) is int and measured >= 0:
+        return measured
+    upper = payload.get('output_tokens_upper_bound')
+    calls = payload.get('api_calls') or []
+    if type(upper) is not int or upper < 0 or not (payload.get('finalization') or {}).get('triggered'):
+        return None
+    total = 0
+    main = [call for call in calls if call.get('purpose') != 'compaction']
+    if not main:
+        return None
+    for call in main:
+        used = (call.get('usage') or {}).get('outputTokens')
+        if type(used) is int and used > 0:
+            total += used
+        elif call.get('finalization_interrupted') and type(call.get('max_tokens')) is int and call['max_tokens'] > 0:
+            total += call['max_tokens']
+        else:
+            return None
+    return upper if total == upper else None
+
+
 def _agent_result_metadata(
     payload: dict[str, Any] | None, max_output_tokens: int
 ) -> dict[str, Any]:
@@ -392,13 +423,14 @@ def _agent_result_metadata(
     usage=raw_usage if isinstance(raw_usage,dict) else {}
     output_tokens=usage.get("output_tokens")
     measured=isinstance(output_tokens,int) and not isinstance(output_tokens,bool) and output_tokens>=0
+    accounted = _accounted_output_tokens(payload)
     budget_status=(
-        "within_budget" if measured and output_tokens<=max_output_tokens
-        else "exceeded" if measured
+        "within_budget" if accounted is not None and accounted<=max_output_tokens
+        else "exceeded" if accounted is not None
         else "unverifiable"
     )
     return {
-        "usage_status":"measured" if measured else "unavailable",
+        "usage_status":"measured" if measured else "bounded" if accounted is not None else "unavailable",
         "budget_status":budget_status,
         "budget_scope":"controller_invocation_aggregate_output_tokens",
         "agent_result":{
@@ -406,6 +438,7 @@ def _agent_result_metadata(
                 "type","provider","subtype","is_error","stop_reason","terminal_reason",
                 "duration_ms","duration_api_ms","num_turns","total_cost_usd",
                 "session_id","provider_response_ids","usage","modelUsage",
+                "output_tokens_upper_bound","finalization","api_calls",
             ) if key in payload
         },
     }
@@ -449,9 +482,7 @@ def agent_invocation_gate(
                 issues.append(f"Agent invocation {path} has terminal status {status}")
         budget = _invocation_budget(invocation, max_output_tokens, role_budgets)
         budget_status=invocation.get("budget_status")
-        output_tokens=((invocation.get("agent_result") or {}).get("usage") or {}).get(
-            "output_tokens"
-        )
+        output_tokens=_accounted_output_tokens(invocation.get("agent_result"))
         if not invocation.get("superseded_by") and (budget_status=="exceeded" or (
             isinstance(output_tokens,int)
             and not isinstance(output_tokens,bool)
@@ -469,7 +500,7 @@ def agent_invocation_gate(
             and status in {"complete","recovered_from_output"}
             and not isinstance(output_tokens,int)
         ):
-            issues.append(f"Agent invocation {path} has no measured output usage")
+            issues.append(f"Agent invocation {path} has no measured or bounded output usage")
         if status=="running" and response.is_file():
             try:
                 payload=json.loads(response.read_text(encoding="utf-8"))
@@ -511,7 +542,7 @@ def recover_finished_agent_invocations(
         session=(entry.get("agent_sessions") or {}).get(
             _agent_session_role(role)
         ) or (entry.get("agent_sessions") or {}).get(role)
-        if status in {"failed", "budget_exceeded"} and role == "evosearch-generation":
+        if status in {"failed", "budget_exceeded"}:
             turn = int(invocation.get("turn", 0))
             accepted_successor: Path | None = None
             for successor in sorted(path.parent.parent.glob("turn_*/invocation.json")):
@@ -531,7 +562,7 @@ def recover_finished_agent_invocations(
             if accepted_successor is not None:
                 invocation.update({
                     "superseded_by": str(accepted_successor),
-                    "recovery": "later EvoSearch generation invocation was accepted",
+                    "recovery": "later invocation of this role was accepted",
                 })
                 write_json(path, invocation)
                 continue
@@ -671,13 +702,9 @@ def recover_finished_agent_invocations(
             })
             continue
         if status in {"complete","recovered_from_output"}:
-            output_tokens=(
-                ((invocation.get("agent_result") or {}).get("usage") or {}).get(
-                    "output_tokens"
-                )
-            )
+            output_tokens=_accounted_output_tokens(invocation.get("agent_result"))
             if not isinstance(output_tokens,int) or isinstance(output_tokens,bool):
-                issues.append(f"Agent invocation {path} has no measured output usage")
+                issues.append(f"Agent invocation {path} has no measured or bounded output usage")
                 continue
             if isinstance(session,dict) and int(session.get("turns",0))<int(
                 invocation.get("turn",0)
@@ -720,8 +747,8 @@ def recover_finished_agent_invocations(
             continue
         budget = _invocation_budget(invocation, max_output_tokens, role_budgets)
         metadata=_agent_result_metadata(payload,budget)
-        if metadata["usage_status"]!="measured":
-            issues.append(f"Agent response {response} has no measured output usage")
+        if metadata["usage_status"] not in {"measured", "bounded"}:
+            issues.append(f"Agent response {response} has no measured or bounded output usage")
             continue
         status=(
             "budget_exceeded" if metadata["budget_status"]=="exceeded"
@@ -1092,6 +1119,9 @@ def run_native_with_retries(
             write_json(journal, journal_payload)
         return
 
+from robolab.benchmark.cuda_mps import MpsPool, gpu_environment
+
+
 def env_for(args: argparse.Namespace, manifest: CampaignManifest, root: Path) -> dict[str,str]:
     e=os.environ.copy(); e["PYTHONPATH"]=f"{PROJECT_ROOT/'policies/ASPIRE'}:{PROJECT_ROOT}"+(f":{e['PYTHONPATH']}" if e.get('PYTHONPATH') else "")
     # These jobs are fully headless and may be started by a queue worker with
@@ -1459,6 +1489,44 @@ def build_preflight_report(
         },
     }
 
+def _report_stage_deadline(entry, env, stage):
+    """Persist one wall-clock deadline across report continuations and resume."""
+    limits = json.loads(env.get("ASPIRE_REPORT_STAGE_LIMITS", "{}"))
+    limit = limits.get(stage, limits.get(stage.split(":", 1)[0]))
+    # Formal report budgets cannot be enlarged by stale launch environments.
+    if stage in {"findings-analysis", "blocked-report"} or stage.startswith("evosearch-analysis"):
+        limit = min(limit, 480) if type(limit) is int and limit > 0 else 480
+    elif stage.split(":", 1)[0] == "evosearch-findings":
+        limit = min(limit, 600) if type(limit) is int and limit > 0 else 600
+    elif stage.split(":", 1)[0] in {"promotion-review", "skill-curator"}:
+        limit = min(limit, 900) if type(limit) is int and limit > 0 else 900
+    elif stage.startswith("fix-development"):
+        cap = 300 if ":smoke-" in stage else 480
+        limit = min(limit, cap) if type(limit) is int and limit > 0 else cap
+    elif stage.startswith("evosearch-generation"):
+        limit = min(limit, 600) if type(limit) is int and limit > 0 else 600
+    if limit is None:
+        return None
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:
+        raise ValueError("report stage limit must be a positive number of seconds")
+    record = entry.setdefault("report_stage_deadlines", {}).setdefault(stage, {
+        "started_at_epoch": time.time(), "limit_seconds": limit,
+        "deadline_epoch": time.time() + limit,
+    })
+    if record["limit_seconds"] != limit:
+        raise RuntimeError("report stage budget changed during resume")
+    return record
+
+
+def _agent_invocation_deadline(record):
+    """All corrective calls share five minutes, within the parent stage budget."""
+    if record.get("invocations", 0):
+        record.setdefault("correction_deadline_epoch", min(
+            record["deadline_epoch"], time.time() + 300))
+    record["invocations"] = record.get("invocations", 0) + 1
+    return min(record["deadline_epoch"], record.get("correction_deadline_epoch", record["deadline_epoch"]))
+
+
 def _agent_turn(
     *,
     prompt: str,
@@ -1471,13 +1539,40 @@ def _agent_turn(
     entry: dict[str, Any],
     state: dict[str, Any],
     state_path: Path,
+    _recovery_request: str | None = None,
+    report_stage: str | None = None,
 ) -> None:
+    stage = report_stage or role
+    report_deadline = _report_stage_deadline(entry, env, stage)
+    effective_timeout = agent_timeout(manifest, role)
+    if report_deadline is not None:
+        invocation_deadline = _agent_invocation_deadline(report_deadline)
+        remaining = invocation_deadline - time.time()
+        write_json(state_path, state)
+        if remaining <= 0:
+            report_deadline["status"] = "deadline_reached"
+            write_json(state_path, state)
+            # Existing artifacts must still pass every downstream content/hash
+            # gate. Exhaustion never manufactures a completed report.
+            return
+        effective_timeout = max(1, int(remaining))
+        env = {**env, "ASPIRE_REPORT_DEADLINE_EPOCH": str(invocation_deadline),
+               "HARNESS_STAGE_LIMIT_SECONDS": str(report_deadline["limit_seconds"])}
+        prompt = (f"This stage invocation has {int(remaining)} seconds remaining, including its corrections. "
+                  "Write a concise evidence-backed draft to the required output files immediately, "
+                  "then improve it with local edits. Do not run simulations. "
+                  + ("Save complete executable code and required manifests early; edit only the "
+                     "requested policy/candidate files. " if role in {"fix-development", "evosearch-generation"}
+                     and stage != "blocked-report" else "Do not change policy code. ") +
+                  "During the final 10% of the stage budget stop new investigation and finish the files using "
+                  "already-read evidence. State unresolved causes as unknown; never invent evidence.\n\n" + prompt)
+    original_request = prompt if _recovery_request is None else _recovery_request
     evidence_catalogs = sorted(
         path.relative_to(workspace).as_posix()
         for path in (workspace / "evidence").rglob("agent-evidence-catalog.json")
         if path.is_file()
     ) if (workspace / "evidence").is_dir() else []
-    if evidence_catalogs:
+    if evidence_catalogs and _recovery_request is None:
         prompt = (
             "Agent-evidence protocol: the following catalog(s) index "
             "mode-invariant development evidence: "
@@ -1519,7 +1614,7 @@ def _agent_turn(
         "provider":"deepseek_harness" if use_harness else "codex_cli" if use_codex_cli else "openai_responses",
         "model":model,"reasoning_effort":manifest.protocol["reasoning_effort"],
         "max_output_tokens":agent_budget(manifest, role),
-        "timeout_seconds":agent_timeout(manifest, role),
+        "timeout_seconds":effective_timeout, "report_stage": stage if report_deadline else None,
         "prompt":str(prompt_path),"prompt_sha256":digest(prompt_path),
         "workspace":str(workspace),"started_at":now(),"status":"running",
     }
@@ -1533,7 +1628,7 @@ def _agent_turn(
             model=model,
             reasoning_effort=manifest.protocol["reasoning_effort"],
             workspace=workspace,
-            timeout_seconds=agent_timeout(manifest, role),
+            timeout_seconds=effective_timeout,
             max_output_tokens=agent_budget(manifest, role),
             session_id=session.get("cli_session_id"),
             response_path=response_path,
@@ -1558,7 +1653,7 @@ def _agent_turn(
             role_root=session_history_root,
             turn=turn_number,
             session_id=session["session_id"],
-            timeout_seconds=agent_timeout(manifest, role),
+            timeout_seconds=effective_timeout,
             max_output_tokens=agent_budget(manifest, role),
             response_path=response_path,
             log_path=log,
@@ -1570,6 +1665,16 @@ def _agent_turn(
             )
             history_response.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(response_path, history_response)
+    if use_harness and report_deadline is not None and payload:
+        excluded = max(0., float(payload.get('admission_excluded_seconds', 0.)))
+        report_deadline['deadline_epoch'] += excluded
+        report_deadline['admission_excluded_seconds'] = report_deadline.get('admission_excluded_seconds', 0.) + excluded
+        if 'correction_deadline_epoch' in report_deadline:
+            report_deadline['correction_deadline_epoch'] += excluded
+        invocation_deadline += excluded
+        invocation['admission_excluded_seconds'] = excluded
+        invocation['active_seconds'] = payload.get('active_seconds')
+        write_json(state_path, state)
     try:
         output_snapshot = _snapshot_agent_outputs(workspace, invocation_dir)
     except Exception as exc:
@@ -1586,7 +1691,7 @@ def _agent_turn(
     metadata=_agent_result_metadata(payload,agent_budget(manifest, role))
     agent_error=bool(payload and payload.get("is_error"))
     budget_exceeded=metadata["budget_status"]=="exceeded"
-    usage_unavailable=metadata["usage_status"]!="measured"
+    usage_unavailable=metadata["usage_status"] not in {"measured", "bounded"}
     failed=rc!=0 or payload is None or agent_error or budget_exceeded or usage_unavailable
     status=(
         "budget_exceeded" if budget_exceeded
@@ -1606,6 +1711,13 @@ def _agent_turn(
         invocation["response"]=_artifact_record(response_path)
     write_json(invocation_dir/"invocation.json",invocation)
     write_json(state_path, state)
+    if failed and report_deadline is not None and time.time() >= invocation_deadline - 1:
+        invocation["status"] = "report_deadline_reached"
+        report_deadline["status"] = "deadline_reached"
+        invocation["report_artifacts_require_validation"] = True
+        write_json(invocation_dir/"invocation.json", invocation)
+        write_json(state_path, state)
+        return
     if failed:
         reasons=[]
         if rc: reasons.append(f"exit {rc}")
@@ -1665,7 +1777,10 @@ def _agent_turn(
                 "inspect existing outputs and complete the requested artifact. Preserve valid files and do not restart completed work."
             )
             _agent_turn(
-                prompt=prompt + continuation_prompt,
+                # The prior request and tool history remain in this task's
+                # single Fix Loop session. Send only a short continuation
+                # instruction; the full task prompt is not duplicated.
+                prompt=continuation_prompt,
                 role=role,
                 log=log,
                 workspace=workspace,
@@ -1675,6 +1790,8 @@ def _agent_turn(
                 entry=entry,
                 state=state,
                 state_path=state_path,
+                _recovery_request=original_request,
+                report_stage=report_stage,
             )
             continuation_turn = int(
                 (entry.get("agent_sessions") or {}).get(
@@ -2150,8 +2267,17 @@ def run_development_replay(
     while retry <= max_retries:
         number = len(list(attempts.glob("attempt_*"))) + 1
         attempt = attempts / f"attempt_{number:03d}"
+        # Different candidates may replay the same seed concurrently. Reserve
+        # the attempt directory atomically before publishing its manifest.
+        while True:
+            try:
+                attempt.mkdir()
+                break
+            except FileExistsError:
+                number += 1
+                attempt = attempts / f"attempt_{number:03d}"
         output = attempt / "run"
-        output.mkdir(parents=True)
+        output.mkdir()
         command = [
             sys.executable, str(LIFT2/"run_frozen_program.py"),
             "--task-file", str(task.task_file),
@@ -2162,7 +2288,7 @@ def run_development_replay(
             *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
             "--protocol", development_protocol(False),
             "--evaluation-mode", "fast",
-            "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
+            "--seed-timeout-seconds", str(min(_seed_timeout_seconds(manifest), int(env.get("ASPIRE_EXPLORATION_EXECUTION_SECONDS", "180"))) if purpose == "stage0-exploration" else _seed_timeout_seconds(manifest)),
             "--no-record-video",
             "--headless",
         ]
@@ -2259,6 +2385,37 @@ def _publish_task_evidence(
     _seal_agent_evidence(destination)
 
 
+def _fix_evidence_hint(workspace: Path, instance_id: int, seed_state: dict[str, Any]) -> str:
+    """Point to the scored replay, never Stage-0 exploration for the same seed."""
+    outcome = seed_state.get("outcome") or {}
+    result = outcome.get("benchmark_results")
+    if not result and outcome.get("terminal_artifact"):
+        parts = Path(outcome["terminal_artifact"]).parts
+        marker = f"seed_{instance_id:02d}"
+        if marker in parts:
+            attempt = workspace/"evidence"/Path(*parts[parts.index(marker):-1])
+            paths = [p.relative_to(workspace).as_posix() for p in
+                     [attempt/"terminal_status.json", *sorted(attempt.rglob("trial-summary.json")),
+                      *sorted(attempt.rglob("trace.json"))] if p.is_file()]
+            if paths:
+                return "Current timed-out replay evidence: " + ", ".join(paths) + "."
+    if not result:
+        return "Start with the current failed replay; Stage-0 exploration is not a policy trial."
+    parts = Path(result).parts
+    marker = f"seed_{instance_id:02d}"
+    if marker not in parts:
+        return ""
+    relative = Path(*parts[parts.index(marker):-1]) / "agent_evidence"
+    root = workspace / "evidence" / relative
+    paths = [
+        (root / name).relative_to(workspace).as_posix()
+        for name in ("trial-summary.json", "trace.json", "keyframes")
+        if (root / name).exists()
+    ]
+    return ("Current failed replay evidence: " + ", ".join(paths) +
+            ". Read these first; older trials and Stage-0 exploration are background only.") if paths else ""
+
+
 def _seal_agent_evidence(path: Path) -> None:
     """Make controller-published evidence read-only for CLI semantic roles."""
     if not path.exists():
@@ -2281,6 +2438,114 @@ def _write_instance_summary(
         encoding="utf-8",
     )
 
+SHARED_FIX_STRATEGY = "aspire-uniform-baseline-then-batched-shared-debug-v1"
+PER_SEED_FIX_STRATEGY = "aspire-uniform-baseline-then-failed-seed-debug-v1"
+
+
+def _fix_strategy(manifest: CampaignManifest) -> str:
+    mode = manifest.experiment.get("fix_strategy", "per_seed")
+    if mode not in {"per_seed", "shared_batch"}:
+        raise ValueError("fix_strategy must be per_seed or shared_batch")
+    return SHARED_FIX_STRATEGY if mode == "shared_batch" else PER_SEED_FIX_STRATEGY
+
+
+def _run_shared_fix_rounds(*, progress, progress_path, development, seed_ids,
+                          max_rounds, workers, repair, replay):
+    """One immutable candidate per round, scored on the entire development split.
+
+    Only the controller thread writes the journal. A timeout is a seed outcome;
+    an infrastructure exception preserves other finished seeds and interrupts the
+    round. Resume validates the candidate and retries only missing seed records.
+    """
+    if type(max_rounds) is not int or not 1 <= max_rounds <= 3:
+        raise ValueError("shared Fix requires 1..3 task-level rounds")
+    keys = {str(sid) for sid in seed_ids}
+
+    def score(outcomes):
+        if set(outcomes) != keys:
+            raise RuntimeError("Shared Fix score requires every development seed")
+        return (sum(bool(o.get("task_completed")) for o in outcomes.values()),
+                sum(float(o.get("reward", 0.0)) for o in outcomes.values()),
+                sum(bool(o.get("execution_success")) for o in outcomes.values()))
+
+    if "best_outcomes" not in progress:
+        progress["best_outcomes"] = {k: v["outcome"] for k, v in progress["baseline_seeds"].items()}
+        progress["best_score"] = list(score(progress["best_outcomes"]))
+        progress["best_replay_purpose"] = "p0-initial"
+    rounds = progress.setdefault("shared_rounds", {})
+    if progress.get("max_shared_rounds", max_rounds) != max_rounds:
+        raise RuntimeError("Shared Fix round budget changed during resume")
+    progress["max_shared_rounds"] = max_rounds
+    write_json(progress_path, progress)
+    for number in range(1, max_rounds + 1):
+        key = f"round_{number:02d}"
+        if rounds.get(key, {}).get("status") == "complete":
+            continue
+        if all(o.get("task_completed") for o in progress["best_outcomes"].values()):
+            break
+        row = rounds.setdefault(key, {
+            "status": "planned", "parent_policy": progress["stable_policy"],
+            "parent_policy_sha256": progress["stable_policy_sha256"],
+            "archive": f"policies/shared_round_{number:02d}.py", "outcomes": {},
+            "purpose": f"shared-round-{number:02d}",
+        })
+        write_json(progress_path, progress)
+        parent = development / row["parent_policy"]
+        candidate = development / row["archive"]
+        for path in (parent, candidate):
+            if not _is_within(path, development):
+                raise RuntimeError("Shared Fix policy path escapes development directory")
+        if digest(parent) != row["parent_policy_sha256"]:
+            raise RuntimeError("Shared Fix parent policy changed during resume")
+        if row["status"] == "planned":
+            # The controller publishes this archive atomically only after a
+            # completed, validated Agent turn. Recover that small commit window
+            # without asking the Agent to produce the same revision again.
+            if not candidate.is_file():
+                repair(parent, candidate, number, progress["best_outcomes"])
+            _require_python(candidate)
+            row.update(status="generated", policy_sha256=digest(candidate))
+            write_json(progress_path, progress)
+        if digest(candidate) != row["policy_sha256"]:
+            raise RuntimeError("Shared Fix candidate changed during resume")
+        missing = [sid for sid in seed_ids if str(sid) not in row["outcomes"]]
+        errors = []
+        if missing:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(missing))) as executor:
+                futures = {executor.submit(replay, candidate, sid, row["purpose"]): sid for sid in missing}
+                for future in concurrent.futures.as_completed(futures):
+                    sid = futures[future]
+                    try:
+                        outcome = future.result()
+                    except Exception as exc:
+                        errors.append(exc)
+                        row.setdefault("infrastructure_errors", {})[str(sid)] = str(exc)
+                    else:
+                        row["outcomes"][str(sid)] = outcome
+                        row.get("infrastructure_errors", {}).pop(str(sid), None)
+                    write_json(progress_path, progress)
+            if errors:
+                raise RuntimeError("Shared Fix replay incomplete; resume missing seeds") from errors[0]
+        if digest(candidate) != row["policy_sha256"]:
+            raise RuntimeError("Shared Fix candidate changed during replay")
+        current_score = score(row["outcomes"])
+        # Never combine per-seed successes from different policy versions.
+        # Equal scores prefer the newer repair so incremental edits can build.
+        if current_score >= tuple(progress["best_score"]):
+            progress.update(stable_policy=row["archive"], stable_policy_sha256=row["policy_sha256"],
+                            best_outcomes=dict(row["outcomes"]), best_score=list(current_score),
+                            best_replay_purpose=row["purpose"])
+        row.update(status="complete", score=list(current_score), completed_at=now())
+        write_json(progress_path, progress)
+    progress["debug_seeds"] = {
+        k: {"status": "resolved" if outcome.get("task_completed") else "blocked",
+            "outcome": outcome, "policy": progress["stable_policy"],
+            "policy_sha256": progress["stable_policy_sha256"]}
+        for k, outcome in progress["best_outcomes"].items()
+    }
+    write_json(progress_path, progress)
+
+
 def run_fix_development(
     args: argparse.Namespace,
     manifest: CampaignManifest,
@@ -2292,11 +2557,18 @@ def run_fix_development(
     state: dict[str, Any],
     state_path: Path,
 ) -> None:
+    strategy = _fix_strategy(manifest)
     development = td/"development"
+    existing_progress = development/"fix-loop-progress.json"
+    if existing_progress.is_file():
+        if json.loads(existing_progress.read_text()).get("strategy") != strategy:
+            raise RuntimeError("Fix strategy changed; use a fresh campaign directory")
     allowed_tool_names = _task_tool_names(task)
     completed = development/"fix-loop-manifest.json"
     if completed.is_file():
         payload = json.loads(completed.read_text(encoding="utf-8"))
+        if payload.get("strategy", PER_SEED_FIX_STRATEGY) != strategy:
+            raise RuntimeError("Fix strategy changed; use a fresh campaign directory")
         initial = development/"initial_code.py"
         fix = development/"fix_code.py"
         completed_findings = (
@@ -2342,6 +2614,8 @@ def run_fix_development(
             )
         ):
             return
+    if env.get("ASPIRE_REQUIRE_IMPORTED_FIX") == "1":
+        raise RuntimeError("Imported Fix handoff failed validation; refusing to restart Fix")
     workspace = td/"reasoning"/"development"
     prepare_task_agent_workspace(
         task_file=task.task_file,
@@ -2395,7 +2669,7 @@ def run_fix_development(
                     f"{POLICY_RUNTIME_INSTRUCTIONS} The current output failed the "
                     f"pre-replay contract with: {initial_error}"
                 ),
-                role="fix-development", log=td/"development-actor.log",
+                role="fix-development", report_stage="fix-development:initial", log=td/"development-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
@@ -2411,7 +2685,7 @@ def run_fix_development(
                     "place and correct that exact problem without using any replay "
                     f"evidence. {POLICY_RUNTIME_INSTRUCTIONS}"
                 ),
-                role="fix-development", log=td/"development-actor.log",
+                role="fix-development", report_stage="fix-development:initial", log=td/"development-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
@@ -2476,7 +2750,7 @@ def run_fix_development(
                     "validation/evaluation evidence. Preserve the task strategy and use only "
                     f"inputs/api-reference.md. {POLICY_RUNTIME_INSTRUCTIONS}"
                 ),
-                role="fix-development", log=td/"development-actor.log",
+                role="fix-development", report_stage=f"fix-development:smoke-{corrections:02d}", log=td/"development-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
@@ -2489,7 +2763,6 @@ def run_fix_development(
             })
             write_json(smoke_path, smoke)
 
-    strategy = "aspire-uniform-baseline-then-failed-seed-debug-v1"
     if progress_path.is_file():
         progress = json.loads(progress_path.read_text(encoding="utf-8"))
         if progress.get("initial_code_sha256") != digest(initial):
@@ -2497,10 +2770,10 @@ def run_fix_development(
         if progress.get("strategy") != strategy:
             raise RuntimeError(
                 "unfinished Fix progress uses a different repair schedule; start a "
-                "fresh campaign to use the original per-failed-seed Fix loop"
+                "fresh campaign when changing Fix strategy"
             )
     else:
-        if any(revision_dir.glob("revision_*.py")):
+        if any(revision_dir.glob("revision_*.py")) or any(revision_dir.glob("shared_round_*.py")):
             raise RuntimeError("Fix revisions exist without a progress journal")
         progress = {
             "schema_version": 4,
@@ -2560,207 +2833,319 @@ def run_fix_development(
     progress["status"] = "debugging"
     write_json(progress_path, progress)
 
-    max_debug_attempts = int(manifest.experiment.get("fix_attempts_per_seed", 3))
-    debug_rounds = progress["debug_rounds"]
+    if strategy == SHARED_FIX_STRATEGY:
+        max_rounds = manifest.experiment.get("fix_rounds", 3)
 
-    def score_outcomes(outcomes: dict[str, dict[str, Any]]) -> tuple[int, float, int]:
-        return (
-            sum(bool(item.get("task_completed")) for item in outcomes.values()),
-            sum(float(item.get("reward", 0.0)) for item in outcomes.values()),
-            sum(bool(item.get("execution_success")) for item in outcomes.values()),
-        )
-
-    if "best_outcomes" not in progress:
-        progress["best_outcomes"] = {
-            str(sid): baseline_states[str(sid)]["outcome"]
-            for sid in task.development
-        }
-        progress["best_score"] = list(score_outcomes(progress["best_outcomes"]))
-        write_json(progress_path, progress)
-
-    # Original ASPIRE now advances through failed development seeds with one
-    # persistent Fix Actor.  Each repair is replayed only on the seed being
-    # diagnosed, up to ``fix_attempts_per_seed`` times.  Successful repairs
-    # become the shared policy carried into later failed seeds; no seed-specific
-    # branch is permitted in policy code.
-    debug_states = progress["debug_seeds"]
-    revision_number = len(list(revision_dir.glob("revision_*.py")))
-    for instance_id in task.development:
-        seed_key = str(instance_id)
-        baseline_outcome = baseline_states[seed_key]["outcome"]
-        seed_state = debug_states.setdefault(seed_key, {
-            "status": "resolved" if baseline_outcome.get("task_completed") else "pending",
-            "attempts": [],
-            "outcome": baseline_outcome,
-        })
-        if seed_state.get("status") in {"resolved", "blocked"}:
-            continue
-
-        current = progress_policy(
-            str(progress["stable_policy"]), str(progress["stable_policy_sha256"])
-        )
-        # A repair learned on an earlier seed may already solve this seed.
-        # Check it once before asking the Actor for another revision.
-        if current != initial and not seed_state.get("carry_forward_checked"):
-            _, carry_outcome = run_development_replay(
-                args=args, manifest=manifest, task=task, td=td, env=env,
-                policy=current, instance_id=instance_id,
-                purpose=f"failed-seed-{instance_id:02d}-carry-forward",
-            )
-            seed_state.update({
-                "carry_forward_checked": True,
-                "carry_forward_policy": current.relative_to(development).as_posix(),
-                "carry_forward_policy_sha256": digest(current),
-                "outcome": carry_outcome,
-            })
-            if carry_outcome.get("task_completed"):
-                seed_state["status"] = "resolved"
-                progress["best_outcomes"][seed_key] = carry_outcome
-                write_json(progress_path, progress)
-                _write_instance_summary(td, instance_id, 1, carry_outcome)
-                continue
-            write_json(progress_path, progress)
-
-        attempts = seed_state.setdefault("attempts", [])
-        for attempt_index in range(len(attempts) + 1, max_debug_attempts + 1):
-            if seed_state.get("working_policy"):
-                current = progress_policy(
-                    str(seed_state["working_policy"]),
-                    str(seed_state["working_policy_sha256"]),
-                )
-            else:
-                current = progress_policy(
-                    str(progress["stable_policy"]),
-                    str(progress["stable_policy_sha256"]),
-                )
-            round_key = f"seed_{instance_id:02d}_attempt_{attempt_index:02d}"
-            round_state = debug_rounds.setdefault(round_key, {})
-            output_relative = (
-                f"revisions/seed_{instance_id:02d}_attempt_{attempt_index:02d}.py"
-            )
-            next_policy = outputs/output_relative
-            if not round_state:
-                revision_number += 1
-                archive_relative = f"policies/revision_{revision_number:03d}.py"
-                round_state.update({
-                    "status": "planned",
-                    "seed": instance_id,
-                    "attempt": attempt_index,
-                    "parent_policy": current.relative_to(development).as_posix(),
-                    "parent_policy_sha256": digest(current),
-                    "output": output_relative,
-                    "archive": archive_relative,
-                })
-                next_policy.parent.mkdir(parents=True, exist_ok=True)
-                next_policy.unlink(missing_ok=True)
-                write_json(progress_path, progress)
-            archive_relative = str(round_state["archive"])
-            archived = development/archive_relative
-
+        def repair_shared(parent, candidate, number, outcomes):
             _publish_task_evidence(td, workspace, include_media=True)
-            shutil.copy2(current, outputs/"current_policy.py")
-            if not archived.is_file():
-                last_revision_error: Exception | None = None
-                for artifact_attempt in range(3):
-                    try:
-                        _require_executable_policy(next_policy, allowed_tool_names)
-                    except Exception as revision_error:
-                        last_revision_error = revision_error
-                    else:
-                        last_revision_error = None
-                        break
-                    if artifact_attempt == 0:
-                        artifact_prompt = (
-                            "Continue as the same original ASPIRE Fix Loop Actor. The immutable "
-                            "initial policy has run on every development seed. Diagnose the "
-                            f"current failed seed {instance_id} using its compact trial summary, "
-                            "trace, and keyframes under evidence/; inspect raw operation evidence "
-                            "only if those compact artifacts leave a concrete question unresolved. "
-                            "Read outputs/current_policy.py and write one generalizable revision to "
-                            f"outputs/{output_relative}. This is repair attempt {attempt_index} of "
-                            f"{max_debug_attempts} for this seed. Preserve behavior learned on prior "
-                            "seeds; never branch on seed IDs or fixed scene coordinates. Use only "
-                            f"inputs/api-reference.md. {POLICY_RUNTIME_INSTRUCTIONS}"
-                        )
-                    else:
-                        artifact_prompt = (
-                            "Your preceding Fix turn completed without producing the required "
-                            f"executable artifact outputs/{output_relative}. Create or replace that "
-                            "exact file now. Do not merely inspect evidence, narrate progress, or "
-                            "return a plan. Preserve the evidence-supported repair and correct "
-                            f"this artifact error: {last_revision_error}. "
-                            f"{POLICY_RUNTIME_INSTRUCTIONS}"
-                        )
-                    _agent_turn(
-                        prompt=artifact_prompt,
-                        role="fix-development", log=td/"development-actor.log",
-                        workspace=workspace, model=model, manifest=manifest, env=env,
-                        entry=entry, state=state, state_path=state_path,
-                    )
-                if last_revision_error is not None:
-                    raise RuntimeError(
-                        f"Fix Agent did not produce a valid outputs/{output_relative} "
-                        f"after 3 artifact turns: {last_revision_error}"
-                    )
-                _require_executable_policy(next_policy, allowed_tool_names)
-                archived.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(next_policy, archived)
-            _require_executable_policy(archived, allowed_tool_names)
-            if round_state.get("policy_sha256") not in {None, digest(archived)}:
-                raise RuntimeError("Fix failed-seed revision hash mismatch")
-            round_state.update({
-                "status": "generated",
-                "policy_sha256": digest(archived),
+            shutil.copy2(parent, outputs/"current_policy.py")
+            relative = f"revisions/shared_round_{number:02d}.py"
+            working = outputs/relative
+            working.parent.mkdir(parents=True, exist_ok=True)
+            if not working.exists():
+                shutil.copy2(parent, working)
+            summary = []
+            for sid in task.development:
+                outcome = outcomes[str(sid)]
+                summary.append({
+                    "seed": sid, "task_completed": outcome.get("task_completed"),
+                    "execution_success": outcome.get("execution_success"),
+                    "reward": outcome.get("reward"), "error": outcome.get("error"),
+                    "evidence": _fix_evidence_hint(workspace, sid, {"outcome": outcome}),
+                })
+            write_json(outputs/"shared_fix_summary.json", {
+                "round": number, "max_rounds": max_rounds,
+                "parent_policy_sha256": digest(parent), "seeds": summary,
+                "previous_rounds": {
+                    key: {"status": row["status"], "score": row.get("score"),
+                          "seeds": {sid: {"success": result.get("task_completed"),
+                                          "error": result.get("error"),
+                                          "evidence": _fix_evidence_hint(workspace, int(sid), {"outcome": result})}
+                                    for sid, result in row.get("outcomes", {}).items()}}
+                    for key, row in progress.get("shared_rounds", {}).items()
+                },
             })
+            _agent_turn(
+                prompt=(
+                    f"Shared Fix round {number} of {max_rounds} for the entire task. "
+                    "Read outputs/shared_fix_summary.json first. Diagnose the common failures "
+                    "across ALL development seeds, preserving successful behavior. Read compact "
+                    "trial summaries and relevant trace sections; inspect only the keyframes or "
+                    "raw arrays needed for a concrete question. Do not load all raw evidence. "
+                    f"Edit the existing single shared policy outputs/{relative} in place with "
+                    "edit_file; do not regenerate unchanged code. outputs/current_policy.py is "
+                    "the measured best parent. Never branch on seed IDs or fixed scene coordinates. "
+                    "Use only inputs/api-reference.md. Do a syntax check, then return immediately; "
+                    "the Controller freezes this policy and runs every development seed in parallel. "
+                    "Do not run mock robot tests. Bash python3 provides real NumPy; use "
+                    "numpy.load(..., allow_pickle=False) or read_array for NPY evidence. "
+                    + POLICY_RUNTIME_INSTRUCTIONS
+                ),
+                role="fix-development", report_stage=f"fix-development:shared-round-{number:02d}", log=td/"development-actor.log",
+                workspace=workspace, model=model, manifest=manifest, env=env,
+                entry=entry, state=state, state_path=state_path,
+            )
+            _require_executable_policy(working, allowed_tool_names)
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            temporary = candidate.with_suffix(".tmp")
+            shutil.copy2(working, temporary)
+            temporary.replace(candidate)
+
+        def replay_shared(policy, sid, purpose):
+            return run_development_replay(
+                args=args, manifest=manifest, task=task, td=td, env=env,
+                policy=policy, instance_id=sid, purpose=purpose,
+            )[1]
+
+        _run_shared_fix_rounds(
+            progress=progress, progress_path=progress_path, development=development,
+            seed_ids=task.development, max_rounds=max_rounds,
+            workers=_isaac_process_count(manifest), repair=repair_shared, replay=replay_shared,
+        )
+        debug_states = progress["debug_seeds"]
+        for sid in task.development:
+            _write_instance_summary(td, sid, 1 + len(progress.get("shared_rounds", {})),
+                                    debug_states[str(sid)]["outcome"])
+    else:
+        max_debug_attempts = int(manifest.experiment.get("fix_attempts_per_seed", 3))
+        debug_rounds = progress["debug_rounds"]
+
+        def score_outcomes(outcomes: dict[str, dict[str, Any]]) -> tuple[int, float, int]:
+            return (
+                sum(bool(item.get("task_completed")) for item in outcomes.values()),
+                sum(float(item.get("reward", 0.0)) for item in outcomes.values()),
+                sum(bool(item.get("execution_success")) for item in outcomes.values()),
+            )
+
+        if "best_outcomes" not in progress:
+            progress["best_outcomes"] = {
+                str(sid): baseline_states[str(sid)]["outcome"]
+                for sid in task.development
+            }
+            progress["best_score"] = list(score_outcomes(progress["best_outcomes"]))
             write_json(progress_path, progress)
 
-            if not isinstance(round_state.get("outcome"), dict):
-                _, outcome = run_development_replay(
-                    args=args, manifest=manifest, task=task, td=td, env=env,
-                    policy=archived, instance_id=instance_id,
-                    purpose=(
-                        f"failed-seed-{instance_id:02d}-attempt-{attempt_index:02d}"
-                    ),
-                )
-                round_state["outcome"] = outcome
-            outcome = round_state["outcome"]
-            round_state.update({"status": "complete", "completed_at": now()})
-            attempt_record = {
-                "attempt": attempt_index,
-                "policy": archive_relative,
-                "policy_sha256": digest(archived),
-                "outcome": outcome,
-            }
-            if len(attempts) < attempt_index:
-                attempts.append(attempt_record)
-            elif attempts[attempt_index - 1] != attempt_record:
-                raise RuntimeError("Fix failed-seed attempt journal changed during resume")
-            seed_state["outcome"] = outcome
-            seed_state.update({
-                "working_policy": archive_relative,
-                "working_policy_sha256": digest(archived),
+        # Original ASPIRE now advances through failed development seeds with one
+        # persistent Fix Actor.  Each repair is replayed only on the seed being
+        # diagnosed, up to ``fix_attempts_per_seed`` times.  Successful repairs
+        # become the shared policy carried into later failed seeds; no seed-specific
+        # branch is permitted in policy code.
+        debug_states = progress["debug_seeds"]
+        # Planned revisions reserve an archive name even before generation finishes.
+        # Include those reservations when resuming, so the next attempt cannot reuse
+        # an archive and accidentally skip its own Agent repair.
+        revision_names = [path.name for path in revision_dir.glob("revision_*.py")]
+        revision_names.extend(Path(item["archive"]).name for item in debug_rounds.values()
+                              if item.get("archive"))
+        revision_number = max((int(match.group(1)) for name in revision_names
+                               if (match := re.fullmatch(r"revision_(\d+)\.py", name))),
+                              default=0)
+        for instance_id in task.development:
+            seed_key = str(instance_id)
+            baseline_outcome = baseline_states[seed_key]["outcome"]
+            seed_state = debug_states.setdefault(seed_key, {
+                "status": "resolved" if baseline_outcome.get("task_completed") else "pending",
+                "attempts": [],
+                "outcome": baseline_outcome,
             })
-            progress["best_outcomes"][seed_key] = outcome
-            if outcome.get("task_completed"):
-                seed_state["status"] = "resolved"
-                progress.update({
-                    "stable_policy": archive_relative,
-                    "stable_policy_sha256": digest(archived),
+            if seed_state.get("status") in {"resolved", "blocked"}:
+                continue
+
+            current = progress_policy(
+                str(progress["stable_policy"]), str(progress["stable_policy_sha256"])
+            )
+            # A repair learned on an earlier seed may already solve this seed.
+            # Check it once before asking the Actor for another revision.
+            if current != initial and not seed_state.get("carry_forward_checked"):
+                _, carry_outcome = run_development_replay(
+                    args=args, manifest=manifest, task=task, td=td, env=env,
+                    policy=current, instance_id=instance_id,
+                    purpose=f"failed-seed-{instance_id:02d}-carry-forward",
+                )
+                seed_state.update({
+                    "carry_forward_checked": True,
+                    "carry_forward_policy": current.relative_to(development).as_posix(),
+                    "carry_forward_policy_sha256": digest(current),
+                    "outcome": carry_outcome,
+                })
+                if carry_outcome.get("task_completed"):
+                    seed_state["status"] = "resolved"
+                    progress["best_outcomes"][seed_key] = carry_outcome
+                    write_json(progress_path, progress)
+                    _write_instance_summary(td, instance_id, 1, carry_outcome)
+                    continue
+                write_json(progress_path, progress)
+
+            attempts = seed_state.setdefault("attempts", [])
+            for attempt_index in range(len(attempts) + 1, max_debug_attempts + 1):
+                if seed_state.get("working_policy"):
+                    current = progress_policy(
+                        str(seed_state["working_policy"]),
+                        str(seed_state["working_policy_sha256"]),
+                    )
+                else:
+                    current = progress_policy(
+                        str(progress["stable_policy"]),
+                        str(progress["stable_policy_sha256"]),
+                    )
+                round_key = f"seed_{instance_id:02d}_attempt_{attempt_index:02d}"
+                round_state = debug_rounds.setdefault(round_key, {})
+                output_relative = (
+                    f"revisions/seed_{instance_id:02d}_attempt_{attempt_index:02d}.py"
+                )
+                next_policy = outputs/output_relative
+                if not round_state:
+                    revision_number += 1
+                    archive_relative = f"policies/revision_{revision_number:03d}.py"
+                    round_state.update({
+                        "status": "planned",
+                        "seed": instance_id,
+                        "attempt": attempt_index,
+                        "parent_policy": current.relative_to(development).as_posix(),
+                        "parent_policy_sha256": digest(current),
+                        "output": output_relative,
+                        "archive": archive_relative,
+                    })
+                    next_policy.parent.mkdir(parents=True, exist_ok=True)
+                    next_policy.unlink(missing_ok=True)
+                    write_json(progress_path, progress)
+                archive_relative = str(round_state["archive"])
+                archived = development/archive_relative
+
+                _publish_task_evidence(td, workspace, include_media=True)
+                shutil.copy2(current, outputs/"current_policy.py")
+                if not archived.is_file():
+                    last_revision_error: Exception | None = None
+                    for artifact_attempt in range(3):
+                        try:
+                            _require_executable_policy(next_policy, allowed_tool_names)
+                            if round_state.get("edit_pending"):
+                                raise RuntimeError("working copy still requires the requested Agent edit")
+                        except Exception as revision_error:
+                            last_revision_error = revision_error
+                        else:
+                            last_revision_error = None
+                            break
+                        if artifact_attempt == 0:
+                            # Seed only after the completion check above. A plain
+                            # parent copy must never count as a completed repair.
+                            # Preserve partial edits on recovery/resume.
+                            if not next_policy.exists():
+                                round_state["edit_pending"] = True
+                                write_json(progress_path, progress)
+                                shutil.copy2(current, next_policy)
+                            evidence_hint = _fix_evidence_hint(workspace, instance_id, seed_state)
+                            artifact_prompt = (
+                                "Continue as the same original ASPIRE Fix Loop Actor. The immutable "
+                                "initial policy has run on every development seed. Diagnose the "
+                                f"current failed seed {instance_id} using its compact trial summary, "
+                                f"trace, and keyframes under evidence/. {evidence_hint} Inspect raw operation evidence "
+                                "only if those compact artifacts leave a concrete question unresolved. "
+                                f"Edit the existing working copy outputs/{output_relative} in place. "
+                                "Use read_file on relevant line ranges and edit_file for targeted changes; "
+                                "do not regenerate unchanged code or overwrite existing partial edits. "
+                                "outputs/current_policy.py is the unchanged parent reference. "
+                                "Bash python3 now provides real NumPy. Do not reuse earlier "
+                                "/tmp/shim, fake NumPy, manual NPY parsers, or mock robot tests. "
+                                "After targeted edits and a syntax check, return immediately; "
+                                "the Controller will run the real Isaac replay. "
+                                f"This is repair attempt {attempt_index} of "
+                                f"{max_debug_attempts} for this seed. Preserve behavior learned on prior "
+                                "seeds; never branch on seed IDs or fixed scene coordinates. Use only "
+                                f"inputs/api-reference.md. {POLICY_RUNTIME_INSTRUCTIONS}"
+                            )
+                        else:
+                            artifact_prompt = (
+                                "Your preceding Fix turn completed without producing the required "
+                                f"executable artifact outputs/{output_relative}. Create or replace that "
+                                "exact file now. Do not merely inspect evidence, narrate progress, or "
+                                "return a plan. Preserve the evidence-supported repair and correct "
+                                f"this artifact error: {last_revision_error}. "
+                                f"{POLICY_RUNTIME_INSTRUCTIONS}"
+                            )
+                        round_state["edit_pending"] = True
+                        write_json(progress_path, progress)
+                        _agent_turn(
+                            prompt=artifact_prompt,
+                            role="fix-development", report_stage=f"fix-development:seed-{instance_id}:round-{attempt_index}", log=td/"development-actor.log",
+                            workspace=workspace, model=model, manifest=manifest, env=env,
+                            entry=entry, state=state, state_path=state_path,
+                        )
+                        round_state["edit_pending"] = False
+                        write_json(progress_path, progress)
+                        # Validate the final allowed turn too, without requiring
+                        # an extra loop iteration to observe its output.
+                        try:
+                            _require_executable_policy(next_policy, allowed_tool_names)
+                        except Exception as revision_error:
+                            last_revision_error = revision_error
+                        else:
+                            last_revision_error = None
+                            break
+                    if last_revision_error is not None:
+                        raise RuntimeError(
+                            f"Fix Agent did not produce a valid outputs/{output_relative} "
+                            f"after 3 artifact turns: {last_revision_error}"
+                        )
+                    _require_executable_policy(next_policy, allowed_tool_names)
+                    archived.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(next_policy, archived)
+                _require_executable_policy(archived, allowed_tool_names)
+                if round_state.get("policy_sha256") not in {None, digest(archived)}:
+                    raise RuntimeError("Fix failed-seed revision hash mismatch")
+                round_state.update({
+                    "status": "generated",
+                    "policy_sha256": digest(archived),
                 })
                 write_json(progress_path, progress)
-                break
-            write_json(progress_path, progress)
 
-        if seed_state.get("status") != "resolved":
-            seed_state["status"] = "blocked"
-        seed_state["debug_attempts_used"] = len(seed_state.get("attempts", []))
-        write_json(progress_path, progress)
-        _write_instance_summary(
-            td,
-            instance_id,
-            1 + len(seed_state.get("attempts", [])),
-            seed_state["outcome"],
-        )
+                if not isinstance(round_state.get("outcome"), dict):
+                    _, outcome = run_development_replay(
+                        args=args, manifest=manifest, task=task, td=td, env=env,
+                        policy=archived, instance_id=instance_id,
+                        purpose=(
+                            f"failed-seed-{instance_id:02d}-attempt-{attempt_index:02d}"
+                        ),
+                    )
+                    round_state["outcome"] = outcome
+                outcome = round_state["outcome"]
+                round_state.update({"status": "complete", "completed_at": now()})
+                attempt_record = {
+                    "attempt": attempt_index,
+                    "policy": archive_relative,
+                    "policy_sha256": digest(archived),
+                    "outcome": outcome,
+                }
+                if len(attempts) < attempt_index:
+                    attempts.append(attempt_record)
+                elif attempts[attempt_index - 1] != attempt_record:
+                    raise RuntimeError("Fix failed-seed attempt journal changed during resume")
+                seed_state["outcome"] = outcome
+                seed_state.update({
+                    "working_policy": archive_relative,
+                    "working_policy_sha256": digest(archived),
+                })
+                progress["best_outcomes"][seed_key] = outcome
+                if outcome.get("task_completed"):
+                    seed_state["status"] = "resolved"
+                    progress.update({
+                        "stable_policy": archive_relative,
+                        "stable_policy_sha256": digest(archived),
+                    })
+                    write_json(progress_path, progress)
+                    break
+                write_json(progress_path, progress)
+
+            if seed_state.get("status") != "resolved":
+                seed_state["status"] = "blocked"
+            seed_state["debug_attempts_used"] = len(seed_state.get("attempts", []))
+            write_json(progress_path, progress)
+            _write_instance_summary(
+                td,
+                instance_id,
+                1 + len(seed_state.get("attempts", [])),
+                seed_state["outcome"],
+            )
     progress["status"] = "synthesis"
     write_json(progress_path, progress)
 
@@ -2829,7 +3214,7 @@ def run_fix_development(
                     f"{POLICY_RUNTIME_INSTRUCTIONS} The current synthesis output failed "
                     f"the execution contract with: {synthesis_error}"
                 ),
-                role="fix-development", log=td/"development-actor.log",
+                role="fix-development", report_stage="fix-development:synthesis", log=td/"development-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
@@ -2847,10 +3232,12 @@ def run_fix_development(
                     + ". Each must contain '## Root Cause: [Physical|Perception|Algorithmic]', "
                     "'## Details:', and '## What Was Tried:'. Use only development evidence."
                 ),
-                role="fix-development", log=td/"development-actor.log",
+                role="fix-development", report_stage="blocked-report", log=td/"development-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
+        if strategy == SHARED_FIX_STRATEGY and digest(output_fix) != progress["stable_policy_sha256"]:
+            raise RuntimeError("Shared Fix reporting changed the selected measured policy")
         blocked_hashes: dict[str, str] = {}
         for sid, source in blocked_outputs.items():
             if not _is_nonempty_file(source):
@@ -2872,12 +3259,15 @@ def run_fix_development(
     elif not fix.is_file() or synthesis.get("fix_code_sha256") != digest(fix):
         raise RuntimeError("Fix synthesis artifact changed during resume")
     fix_sha256 = digest(fix)
+    verification_purpose = (progress["best_replay_purpose"] if strategy == SHARED_FIX_STRATEGY
+                            else f"final-verification-{fix_sha256}")
     # Verify the exact frozen Fix policy on every development seed in one
     # parallel batch.  This makes the final handoff score authoritative even
     # when the best policy came from an earlier repair round.
     verification = progress.setdefault("final_verification", {
         "status": "pending",
         "policy_sha256": fix_sha256,
+        "purpose": verification_purpose,
         "outcomes": {},
     })
     if verification.get("policy_sha256") != fix_sha256:
@@ -2888,7 +3278,7 @@ def run_fix_development(
         _, outcome = run_development_replay(
             args=args, manifest=manifest, task=task, td=td, env=env,
             policy=fix, instance_id=instance_id,
-            purpose=f"final-verification-{fix_sha256}",
+            purpose=verification_purpose,
         )
         return instance_id, outcome
 
@@ -2971,6 +3361,7 @@ def run_fix_development(
     write_json(completed, {
         "schema_version": 1,
         "strategy": strategy,
+        "verification_purpose": verification_purpose,
         "stage0_exploration": stage0_required,
         "status": "complete",
         "initial_code_sha256": digest(initial),
@@ -3251,10 +3642,13 @@ def _run_requested_evosearch_replays(
     event-driven three-camera RGB-D operation record that the Actor can
     actually inspect.
     """
-    if not request_path.is_file():
+    replay_root = iteration_dir / "diagnostic_replays"
+    frozen_request = replay_root / "requests.json"
+    source_request = frozen_request if frozen_request.is_file() else request_path
+    if not source_request.is_file():
         return []
     try:
-        payload = json.loads(request_path.read_text(encoding="utf-8"))
+        payload = json.loads(source_request.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"invalid EvoSearch replay request JSON: {exc}") from exc
     requests = payload.get("requests") if isinstance(payload, dict) else None
@@ -3262,6 +3656,7 @@ def _run_requested_evosearch_replays(
         raise RuntimeError("EvoSearch replay request schema_version must be 1")
     if not isinstance(requests, list):
         raise RuntimeError("EvoSearch replay request must contain a requests list")
+    max_requests = min(max_requests, 4)
     if len(requests) > max_requests:
         raise RuntimeError(
             f"EvoSearch requested {len(requests)} replays; maximum is {max_requests}"
@@ -3271,8 +3666,7 @@ def _run_requested_evosearch_replays(
     replay_root = iteration_dir / "diagnostic_replays"
     records: list[dict[str, Any]] = []
     seen: set[tuple[str, int]] = set()
-    if not requests:
-        return records
+    validated = []
     for item in requests:
         if not isinstance(item, dict):
             raise RuntimeError("each EvoSearch replay request must be an object")
@@ -3289,6 +3683,15 @@ def _run_requested_evosearch_replays(
         if key in seen:
             continue
         seen.add(key)
+        validated.append((candidate, seed, reason.strip()))
+    # Validate the entire batch before executing anything. Freeze even an empty
+    # list so resume or a later analysis cannot append a second replay round.
+    replay_root.mkdir(parents=True, exist_ok=True)
+    if not frozen_request.is_file():
+        write_json(frozen_request, payload)
+
+    def execute(item):
+        candidate, seed, reason = item
         policy = iteration_dir / candidate / "code.py"
         attempt, outcome = run_development_replay(
             args=args,
@@ -3325,7 +3728,13 @@ def _run_requested_evosearch_replays(
             "artifact_dir": destination.relative_to(iteration_dir).as_posix(),
         }
         write_json(destination / "replay-manifest.json", record)
-        records.append(record)
+        return record
+
+    if validated:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(4, _isaac_process_count(manifest), len(validated))
+        ) as executor:
+            records = list(executor.map(execute, validated))
     write_json(
         replay_root / "replay-summary.json",
         {"schema_version": 1, "iteration": iteration, "replays": records},
@@ -3687,7 +4096,8 @@ def _evaluate_evo_iteration(
             *( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),
             "--protocol", development_protocol(True),
             "--expected-candidates", str(manifest.experiment["candidates"]),
-            "--parallel-workers", str(manifest.execution.get("isaac_processes", 1)),
+            "--parallel-workers", str(_isaac_process_count(manifest)),
+            "--gpu-ids", *(str(gpu) for gpu in manifest.execution["gpu_ids"]),
             "--evaluation-mode", "fast",
             "--no-record-video",
             "--seed-timeout-seconds", str(_seed_timeout_seconds(manifest)),
@@ -3698,7 +4108,7 @@ def _evaluate_evo_iteration(
         total_trials = manifest.experiment["candidates"] * len(task.development)
         # This is only a controller liveness guard. Individual policy trials
         # have their own isolated deadline inside evaluate_candidates.py.
-        timeout = _seed_timeout_seconds(manifest) * max(1, total_trials)
+        timeout = int(float(env.get("ASPIRE_CANDIDATE_BATCH_WATCHDOG_FACTOR", "2")) * _seed_timeout_seconds(manifest) * max(1, total_trials))
         evaluation_journal = iteration_dir / "evaluation-attempt.json"
         if retry_eula_terminal and evaluation_journal.is_file():
             # A previous EULA-repair resume on older queue code could fail
@@ -3848,7 +4258,8 @@ def run_evosearch_development(
                     "shortcuts, and candidate strategy families. Write only "
                     "outputs/task_analysis.md. Do not create candidates yet."
                 ),
-                role="evosearch-analysis", log=development/"evosearch-actor.log",
+                role="evosearch-analysis", report_stage="evosearch-analysis:initial",
+                log=development/"evosearch-actor.log",
                 workspace=workspace, model=model, manifest=manifest, env=env,
                 entry=entry, state=state, state_path=state_path,
             )
@@ -3972,7 +4383,9 @@ def run_evosearch_development(
                             "Tool API and do not evaluate candidates yourself. "
                             f"{POLICY_RUNTIME_INSTRUCTIONS}{correction}"
                         ),
-                        role="evosearch-generation", log=development/"evosearch-actor.log",
+                        role="evosearch-generation",
+                        report_stage=f"evosearch-generation:iter-{iteration:02d}",
+                        log=development/"evosearch-actor.log",
                         workspace=workspace, model=model, manifest=manifest, env=env,
                         entry=entry, state=state, state_path=state_path,
                     )
@@ -4169,12 +4582,16 @@ def run_evosearch_development(
                         f"optionally write outputs/replay_requests_iter_{iteration:02d}.json as "
                         "JSON with schema_version=1 and a requests list. Each request must contain "
                         "candidate, integer development seed, and reason. Request at most four "
-                        "informative candidate/seed pairs; do not request routine replays. "
+                        "informative candidate/seed pairs in ONE complete batch; the controller "
+                        "will freeze this list and execute it concurrently. No later additions "
+                        "or second replay batch are allowed. Do not request routine replays. "
                         "Do not create or change candidate code in this turn. Do not ask for "
                         "confirmation; edit the output file using the available evidence."
                         f"{correction}"
                     ),
-                    role="evosearch-analysis", log=development/"evosearch-actor.log",
+                    role="evosearch-analysis",
+                    report_stage=f"evosearch-analysis:iter-{iteration:02d}:initial",
+                    log=development/"evosearch-actor.log",
                     workspace=workspace, model=model, manifest=manifest, env=env,
                     entry=entry, state=state, state_path=state_path,
                 )
@@ -4224,6 +4641,7 @@ def run_evosearch_development(
                         "candidate code and do not request another replay round."
                     ),
                     role="evosearch-analysis",
+                    report_stage=f"evosearch-analysis:iter-{iteration:02d}:post-replay",
                     log=development/"evosearch-actor.log",
                     workspace=workspace,
                     model=model,
@@ -4507,9 +4925,17 @@ def fix_loop_development_gate(
             fix.is_file()
             and strategy != "aspire-uniform-baseline-then-failed-seed-debug-v1"
         ):
+            purpose = fix_payload.get("verification_purpose", f"final-verification-{digest(fix)}")
+            if strategy == SHARED_FIX_STRATEGY and not (
+                purpose == "p0-initial" or re.fullmatch(r"shared-round-0[1-3]", str(purpose))
+            ):
+                issues.append("invalid shared Fix verification purpose")
+                continue
+            if strategy != SHARED_FIX_STRATEGY:
+                purpose = f"final-verification-{digest(fix)}"
             final=_completed_replay(
                 d/f"seed_{sid:02d}",
-                purpose=f"final-verification-{digest(fix)}",
+                purpose=purpose,
                 policy_sha256=digest(fix),
             )
             if final is None:
@@ -5020,7 +5446,7 @@ def make_validation(args, manifest, task, root, td, env):
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             reusable = False
     if not reusable:
-        cmd=[sys.executable,str(LIFT2/"evaluate_candidates.py"),"--iteration-dir",str(idir),"--task-file",str(task.task_file),"--instance-ids",*[str(x) for x in task.validation],"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--expected-candidates",str(len(expected)),"--parallel-workers",str(manifest.execution.get("isaac_processes",1)),"--evaluation-mode","fast","--no-record-video","--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--resume","--headless"]
+        cmd=[sys.executable,str(LIFT2/"evaluate_candidates.py"),"--iteration-dir",str(idir),"--task-file",str(task.task_file),"--instance-ids",*[str(x) for x in task.validation],"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--expected-candidates",str(len(expected)),"--parallel-workers",str(_isaac_process_count(manifest)),"--gpu-ids",*[str(gpu) for gpu in manifest.execution["gpu_ids"]],"--evaluation-mode","fast","--no-record-video","--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--resume","--headless"]
         timeout=manifest.execution["timeout_seconds"]*len(expected)*len(task.validation)
         run_native_with_retries(
             cmd,
@@ -5971,7 +6397,7 @@ def run_evaluation(
             # Held-out evaluation is the only replay phase that retains media.
             # Fast mode omits the two diagnostic viewport cameras while still
             # recording the three public observation streams: head and wrists.
-            cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode","fast","--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--record-video","--headless"]
+            cmd=[sys.executable,str(LIFT2/"run_frozen_program.py"),"--task-file",str(task.task_file),"--replay-code",str(policy),"--instance-ids",str(sid),"--output-dir",str(out),"--service-config",str(Path(args.service_config).resolve()),*( [] if task.seed_file is None else ["--seed-file",str(task.seed_file)] ),"--protocol",protocol,"--evaluation-mode",env.get("ROBOLAB_BENCHMARK_EVALUATION_MODE", "fast"),"--seed-timeout-seconds",str(_seed_timeout_seconds(manifest)),"--record-video","--headless"]
             try:
                 run_simulation_native(
                     cmd,
@@ -6918,7 +7344,8 @@ def _start_simulation_worker(
     process = subprocess.Popen(
         command,
         cwd=PROJECT_ROOT,
-        env={**env, "PYTHONUNBUFFERED": "1"},
+        env=gpu_environment({**env, "PYTHONUNBUFFERED": "1"},
+            manifest.execution["gpu_ids"][worker_index % len(manifest.execution["gpu_ids"])]),
         stdout=stream,
         stderr=subprocess.STDOUT,
         text=True,
@@ -6991,6 +7418,8 @@ def _run_development_phases(
     )
     if fix_issues:
         raise RuntimeError("Fix development gate: " + "; ".join(fix_issues))
+    if env.get("ASPIRE_STOP_AFTER_FIX") == "1":
+        return
     if bool(manifest.protocol.get("evolutionary_search", False)):
         run_evosearch_development(
             args, manifest, task, td, library, env, entry, state, state_path
@@ -7066,6 +7495,13 @@ def main()->int:
         write_json(preflight_path,preflight)
     subprocess.run([sys.executable,str(PROJECT_ROOT/"scripts/prepare_aspire_campaign.py"),str(manifest.path),str(root),"--service-config",str(args.service_config),"--model",model,"--resume"],check=True)
     campaign_env = env_for(args, manifest, root)
+    if manifest.execution.get("cuda_mps", False):
+        if len(manifest.execution["gpu_ids"]) != 1:
+            raise RuntimeError("MPS task controllers require exactly one GPU per task")
+        if campaign_env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
+            raise RuntimeError("cuda_mps requires campaign-owned simulation workers")
+        mps = MpsPool(manifest.execution["gpu_ids"], root / "mps")
+        campaign_env = mps.environment(campaign_env)
     simulation_workers = _start_simulation_workers(manifest, root, campaign_env)
     if simulation_workers:
         time.sleep(0.2)
@@ -7135,7 +7571,7 @@ def main()->int:
             if entry.get("status")!="complete":
                 entry["status"]="complete"; write_json(state_path,state)
             continue
-        env=env_for(args,manifest,root)
+        env=dict(campaign_env)
         env["ASPIRE_TASK_ID"] = task.task_id
         env["ASPIRE_SIM_PHASE"] = "campaign"
         if task.scene_usd is not None:
@@ -7179,6 +7615,12 @@ def main()->int:
                 )
             except Exception as exc:
                 _block(entry,str(exc)); state["status"]="blocked"; write_json(state_path,state); print(f"{task.task_id}: {exc}",file=sys.stderr); return 2
+            if env.get("ASPIRE_STOP_AFTER_FIX") == "1":
+                entry.update(status="fix_complete", finished_at=now())
+                state.update(status="stopped_after_fix", finished_at=now())
+                write_json(state_path, state)
+                print(f"{task.task_id}: Fix handoff complete; requested stop before EvoSearch")
+                return 0
             entry.update({"status":"development_complete","findings":str(td/"development"/"findings.md")}); write_json(state_path,state)
         issues=development_gate(td,task,manifest)
         if issues:
@@ -7292,4 +7734,7 @@ def main()->int:
         state.update({"status":"complete","finished_at":now()}); write_json(state_path,state)
     return 0
 
-if __name__=="__main__": raise SystemExit(main())
+if __name__ == "__main__":
+    if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1" and os.environ.get("ROBOLAB_ALLOW_LEGACY_LAUNCH") != "1":
+        raise SystemExit("Legacy entry disabled. Use scripts/benchmark.py run --architecture aspire|capx; historical reproduction requires ROBOLAB_ALLOW_LEGACY_LAUNCH=1.")
+    raise SystemExit(main())

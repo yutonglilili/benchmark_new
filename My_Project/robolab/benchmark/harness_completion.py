@@ -7,6 +7,7 @@ would change that algorithm. Its original system/text/images are preserved.
 from __future__ import annotations
 
 import os
+import math
 from pathlib import Path
 import time
 import uuid
@@ -41,18 +42,41 @@ def query_harness_completion(args, messages: list[dict]) -> dict:
     if endpoint.endswith('/chat/completions'):
         endpoint = endpoint[:-len('/chat/completions')]
     env = dict(os.environ, HARNESS_BASE_URL=endpoint, QWEN_MAX_TOKENS=str(args.max_tokens))
+    # CAP-X's explicit per-run budget must reach the same transport as ASPIRE.
+    env['DSH_QWEN_THINKING_BUDGET'] = env.get(
+        'CAPX_QWEN_THINKING_BUDGET', env.get('DSH_QWEN_THINKING_BUDGET', '8192'))
     if args.api_key:
         env['ASPIRE_OPENAI_API_KEY'] = args.api_key
     began = time.monotonic()
     phase = getattr(args, 'query_phase', 'candidate')
-    timeout = int(env.get('CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS', '400')) if phase == 'synthesis' else int(env.get('CAPX_QWEN_REQUEST_TIMEOUT_SECONDS', '200'))
+    # Opt-in matched-serving experiments; native CAP-X temperatures remain the default.
+    temperature = float(env.get('CAPX_HARNESS_TEMPERATURE', args.temperature))
+    if not math.isfinite(temperature) or not 0 <= temperature <= 2:
+        raise ValueError('CAPX_HARNESS_TEMPERATURE must be finite and within [0, 2]')
+    request_timeout = env.get('CAPX_QWEN_REQUEST_TIMEOUT_SECONDS', env.get('DSH_REQUEST_TIMEOUT_SECONDS', '400'))
+    timeout = int(env.get('CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS', request_timeout)) if phase == 'synthesis' else int(request_timeout)
+    deadline = float(env.get('CAPX_ROUND_DEADLINE_EPOCH', '0') or 0)
+    if deadline or env.get('CAPX_ACTIVE_BUDGET_FILE'):
+        if env.get('CAPX_ACTIVE_BUDGET_FILE'):
+            from robolab.benchmark.active_budget import ActiveBudget
+            phase_state = ActiveBudget(env['CAPX_ACTIVE_BUDGET_FILE']).snapshot()
+            remaining = phase_state['remaining_seconds']
+            env['HARNESS_STAGE_LIMIT_SECONDS'] = str(phase_state['limit_seconds'])
+        else:
+            remaining = deadline - time.time()
+        if remaining <= 0:
+            raise TimeoutError('CAP-X generation round deadline exhausted')
+        timeout = min(timeout, remaining)
     rc, payload = run_deepseek_harness_agent(
         prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
         workspace=role_root, role_root=role_root, turn=1, session_id=session,
         timeout_seconds=timeout, request_timeout_seconds=timeout,
-        max_output_tokens=args.max_tokens, response_path=role_root / 'response.json',
+        max_output_tokens=2 * args.max_tokens, response_path=role_root / 'response.json',
+        cancel_event=getattr(args, 'cancel_event', None),
         log_path=role_root / 'runtime.log', environment=env,
-        completion_contract={'system_prompt': system, 'content': content, 'temperature': args.temperature})
+        completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature})
+    if rc and payload.get('terminal_reason') == 'timeout':
+        raise TimeoutError(f"Harness timeout: {payload.get('result')} (audit: {role_root})")
     if rc:
         raise RuntimeError(f"Harness {payload['terminal_reason']}: {payload['result']} (audit: {role_root})")
     elapsed = time.monotonic() - began

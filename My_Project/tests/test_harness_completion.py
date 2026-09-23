@@ -7,6 +7,8 @@ from robolab.benchmark import harness_completion as completion
 
 def test_completion_sessions_isolated_and_contract_preserved(tmp_path, monkeypatch):
     monkeypatch.setenv('CAPX_HARNESS_ROOT', str(tmp_path))
+    monkeypatch.setenv('CAPX_QWEN_THINKING_BUDGET', '6144')
+    monkeypatch.setenv('DSH_QWEN_THINKING_BUDGET', '8192')
     calls = []
     def fake(**kwargs):
         calls.append(kwargs)
@@ -22,8 +24,9 @@ def test_completion_sessions_isolated_and_contract_preserved(tmp_path, monkeypat
     assert calls[0]['completion_contract'] == {
         'system_prompt': 'original', 'content': [{'type': 'text', 'text': 'observation'}], 'temperature': 0.7}
     assert calls[0]['environment']['HARNESS_BASE_URL'] == 'http://localhost:8000/v1'
-    assert calls[0]['timeout_seconds'] == 200
-    assert calls[0]['request_timeout_seconds'] == 200
+    assert calls[0]['environment']['DSH_QWEN_THINKING_BUDGET'] == '6144'
+    assert calls[0]['timeout_seconds'] == 400
+    assert calls[0]['request_timeout_seconds'] == 400
     args.query_phase = 'synthesis'
     completion.query_harness_completion(args, prompt)
     assert calls[-1]['timeout_seconds'] == 400
@@ -38,21 +41,21 @@ def test_completion_rejects_history_loss_and_does_not_fallback(tmp_path, monkeyp
     assert not list(tmp_path.iterdir())
 
 
-def test_synthesis_idle_deadline_does_not_change_default_provider_deadline(tmp_path):
+def test_provider_idle_watchdog_allows_admission_wait_before_transport_deadline(tmp_path):
     from robolab.benchmark.deepseek_harness_agent import build_patch
     def provider(timeout):
         rows = build_patch(home=tmp_path, modules=tmp_path, endpoint='http://localhost/v1',
                            model='qwen', max_tokens=20480, request_timeout_ms=timeout)
         return next(item for row in rows for item in row.get('insert', [])
                     if item['id'] == 'qwen-provider')['config']['providers']['qwen-local']
-    assert provider(400000)['streamIdleTimeoutMs'] == 400000
-    assert provider(200000)['streamIdleTimeoutMs'] == 200000
+    assert provider(400000)['streamIdleTimeoutMs'] == 1300000
+    assert provider(200000)['streamIdleTimeoutMs'] == 1100000
 
 
 def test_node1_stage_preserves_architecture_budgets(tmp_path):
     import yaml
     from scripts.run_node1_harness_stage import prepare_manifest, ROOT
-    baseline = yaml.safe_load((ROOT / 'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
+    baseline = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
     for workers in [1, 2, 8]:
         output = tmp_path / str(workers)
         output.mkdir()

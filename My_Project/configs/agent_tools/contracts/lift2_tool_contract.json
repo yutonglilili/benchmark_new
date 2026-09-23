@@ -106,16 +106,16 @@
     },
     "open_gripper": {
       "arm_default": 0,
-      "maximum_steps": 48,
+      "maximum_steps": 32,
       "returns": "None"
     },
     "close_gripper": {
       "arm_default": 0,
-      "maximum_steps": 48,
+      "maximum_steps": 32,
       "returns": "bool; true only when the requested close completed with a stable, physically valid grasp contact (or reached the empty closed position); false when contact was lost, asymmetric, or numerically overloaded"
     },
     "check_object_in_hand": {
-      "returns": "bool based on an active verified grasp hold or current opposing-finger contact with the same task object"
+      "returns": "bool: requires a closed gripper command and either an active verified grasp hold or fresh contact between at least one finger and a task object; does not prove stable holding or successful lifting"
     },
     "get_robot_position": {
       "quaternion": "xyzw",

@@ -40,6 +40,7 @@ from robolab.benchmark import (  # noqa: E402
     resolve_seed_scene,
     validate_seed_for_task,
 )
+from robolab.benchmark.cuda_mps import MpsPool, gpu_environment
 from robolab.benchmark.codex_cli_agent import (  # noqa: E402
     inspect_codex_configuration,
     probe_codex_authentication,
@@ -73,6 +74,7 @@ EXPECTED_GPUS = (4, 5)
 TERMINAL_SEED_STATUSES = {"complete"}
 PROTOCOL_SOURCE_PATHS = {
     "campaign_controller": PROJECT_ROOT / "scripts/run_capx_final_campaign.py",
+    "cuda_mps_launcher": PROJECT_ROOT / "robolab/benchmark/cuda_mps.py",
     "evaluation_wrapper": PROJECT_ROOT / "scripts/run_evaluation.sh",
     "architecture_router": PROJECT_ROOT / "scripts/evaluate.py",
     "capx_lift2_evaluator": PROJECT_ROOT / "policies/capx_family/evaluate_lift2.py",
@@ -757,7 +759,7 @@ class CampaignController:
             "ACCEPT_EULA": "Y",
             "PRIVACY_CONSENT": "Y",
         })
-        return env
+        return gpu_environment(env, gpu_id)
 
     def run_task(self, task: dict[str, Any], gpu_id: int) -> None:
         task_id = task["task_id"]
@@ -966,7 +968,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "manifest", type=Path,
-        nargs="?", default=Path("campaigns/capx_single_skill_24_final.yaml")
+        nargs="?", default=Path("campaigns/archive/20260923/capx_single_skill_24_final.yaml")
     )
     parser.add_argument("--campaign-root", type=Path)
     parser.add_argument("--resume", action="store_true")
@@ -1131,13 +1133,22 @@ def main(argv: list[str] | None = None) -> int:
         threading.Thread(target=gpu_worker, args=(gpu,), name=f"capx-gpu-{gpu}")
         for gpu in EXPECTED_GPUS
     ]
+    mps = None
     try:
+        if os.environ.get("CAPX_CUDA_MPS", "1") == "1" and not work.empty():
+            mps = MpsPool(EXPECTED_GPUS, root / "mps")
+            controller.base_environment = mps.environment(controller.base_environment)
         for thread in threads:
             thread.start()
         for thread in threads:
             thread.join()
     finally:
         controller.terminate_children()
+        for thread in threads:
+            if thread.ident is not None:
+                thread.join()
+        if mps is not None:
+            mps.close()
         for signum, handler in previous_handlers.items():
             signal.signal(signum, handler)
     complete = controller.finalize()
@@ -1147,4 +1158,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1" and os.environ.get("ROBOLAB_ALLOW_LEGACY_LAUNCH") != "1":
+        raise SystemExit("Legacy entry disabled. Use scripts/benchmark.py run --architecture aspire|capx; historical reproduction requires ROBOLAB_ALLOW_LEGACY_LAUNCH=1.")
     raise SystemExit(main())

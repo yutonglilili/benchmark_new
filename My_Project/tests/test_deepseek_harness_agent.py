@@ -27,7 +27,9 @@ def test_tools_keep_original_workspace_authority(tmp_path):
         assert json.loads(r)['ok'] is False
     r = dispatch_tool(workspace, archive, 'write_file', {'path': 'inputs/x', 'content': 'no'})
     assert json.loads(r)['ok'] is False
-    assert json.loads(dispatch_tool(workspace, archive, 'bash', {'command': 'id'}))['ok'] is False
+    bash = json.loads(dispatch_tool(workspace, archive, 'bash', {'command': 'pwd', 'timeout_seconds': 5}))
+    assert bash['ok'] is True
+    assert bash['stdout'].strip() == str(workspace)
 
 
 def test_large_result_can_be_recovered_without_loss_or_cross_session_access(tmp_path):
@@ -65,3 +67,14 @@ def test_copy_file_preserves_bytes_and_restricts_destination(tmp_path):
     denied = json.loads(dispatch_tool(workspace, archive, "copy_file", {
         "source": "inputs/policy.py", "destination": "inputs/overwrite.py"}))
     assert denied["ok"] is False
+
+
+def test_large_write_requires_copy_then_edit(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    archive = tmp_path / "archive"
+    result = json.loads(dispatch_tool(workspace, archive, "write_file", {
+        "path": "outputs/policy.py", "content": "x" * 32769
+    }))
+    assert result["ok"] is False
+    assert "copy_file" in result["error"]

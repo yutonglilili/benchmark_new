@@ -920,7 +920,7 @@ def test_move_hand_accepts_xyzw_and_delegates_only_to_curobo():
     assert calls["allow_lift"] is True
 
 
-def test_check_object_in_hand_requires_close_and_two_finger_contact():
+def test_check_object_in_hand_requires_close_and_fresh_any_finger_contact():
     bridge = object.__new__(RoboLabLift2Env)
     bridge._gripper_closed_command = {0: False, 1: False}
     bridge._object_in_hand = {0: None, 1: None}
@@ -942,6 +942,9 @@ def test_check_object_in_hand_requires_close_and_two_finger_contact():
     force_matrix[0, 1, 0, 0] = 1.0
     assert bridge.check_object_in_hand(0)
     assert bridge._object_in_hand[0] == "model_apple_01"
+    force_matrix[:] = 0.0
+    assert not bridge.check_object_in_hand(0)
+    assert bridge._object_in_hand[0] is None
     bridge._gripper_closed_command[0] = False
     assert not bridge.check_object_in_hand(0)
 
@@ -996,6 +999,14 @@ def test_move_to_joint_positions_accepts_direct_joint4_changes():
     target[3] = float(np.float32(0.46))
     assert not bridge.move_to_joint_positions(target, max_steps=1, settle_steps=1)
     assert bridge._lift_target == pytest.approx(0.46)
+
+    # A closed gripper must not trigger implicit ownership reads in a motion loop.
+    bridge._gripper_closed_command[0] = True
+    def unexpected_contact(arm):
+        raise AssertionError("ordinary joint motion queried contact")
+    bridge._detect_grasped_object = unexpected_contact
+    assert not bridge.move_to_joint_positions(target, max_steps=1, settle_steps=1)
+    assert bridge._object_in_hand[0] is None
 
     target[3] = 0.461
     with pytest.raises(ValueError, match="joint4 target must be within"):
@@ -1748,3 +1759,31 @@ def test_retention_rejects_object_left_on_table_or_slipping_before_loading_usd(r
     tcp[2] += 0.1
     with pytest.raises(RuntimeError, match='verification failed'):
         runtime.establish_grasp_retention(0, 'can')
+
+
+def test_contact_snapshot_uses_current_forces_not_cached_ownership():
+    bridge = object.__new__(RoboLabLift2Env)
+    bridge._gripper_closed_command = {0: True, 1: False}
+    bridge._object_in_hand = {0: "old_object", 1: None}
+    bridge._action = None
+    bridge._sim_step_count = 9
+    bridge._gripper_joint_positions = lambda arm: np.zeros(2)
+    bridge.env_cfg = SimpleNamespace(contact_object_list=["apple"])
+    forces = np.zeros((1, 2, 1, 3), dtype=np.float32)
+    bridge.env = SimpleNamespace(scene=SimpleNamespace(sensors={
+        "left_gripper__all_objs": SimpleNamespace(data=SimpleNamespace(force_matrix_w=forces))}))
+    assert bridge.get_gripper_diagnostic_snapshot(0)["tracked_object_in_hand"] is None
+    forces[0, 0, 0, 0] = 1.0
+    snapshot = bridge.get_gripper_diagnostic_snapshot(0)
+    assert snapshot["tracked_object_in_hand"] == "apple"
+    assert snapshot["bilateral_contact_objects"] == []
+    forces[0, 1, 0, 0] = 1.0
+    assert bridge.get_gripper_diagnostic_snapshot(0)["bilateral_contact_objects"] == ["apple"]
+    assert bridge._object_in_hand[0] == "old_object"  # observation has no ownership side effect
+
+
+def test_motion_contact_trace_is_explicit_opt_in(monkeypatch):
+    monkeypatch.delenv("ROBOLAB_TRACE_MOTION_CONTACT", raising=False)
+    assert not RoboLabLift2Env._contact_trace_enabled()
+    monkeypatch.setenv("ROBOLAB_TRACE_MOTION_CONTACT", "1")
+    assert RoboLabLift2Env._contact_trace_enabled()

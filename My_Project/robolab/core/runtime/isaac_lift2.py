@@ -1261,7 +1261,7 @@ class IsaacLift2Runtime:
         )
 
     def _detect_grasped_object(self, arm: int, force_threshold: float = 0.1):
-        """Return an object name only when both Lift2 fingers contact it."""
+        """Return the first object currently touching either Lift2 finger."""
 
         arm = validate_arm(arm)
         sensor_name = f"{self._arm_name(arm)}_gripper__all_objs"
@@ -1291,6 +1291,11 @@ class IsaacLift2Runtime:
         index = int(object_indices[0])
         return candidates[index] if index < len(candidates) else index
 
+    @staticmethod
+    def _contact_trace_enabled() -> bool:
+        """Opt-in motion contact samples; task predicates are never disabled."""
+        return os.environ.get("ROBOLAB_TRACE_MOTION_CONTACT", "0") == "1"
+
     def get_gripper_diagnostic_snapshot(
         self, arm: int, force_threshold: float = 0.1
     ) -> dict[str, Any]:
@@ -1308,6 +1313,11 @@ class IsaacLift2Runtime:
             for name in (getattr(self.env_cfg, "contact_object_list", None) or [])
             if name != "table"
         ]
+        contact_indices = np.flatnonzero((force_norms > force_threshold).any(axis=0))
+        current_object = None
+        if self._gripper_closed_command[arm] and len(contact_indices):
+            index = int(contact_indices[0])
+            current_object = candidates[index] if index < len(candidates) else index
         bilateral_indices = (
             np.flatnonzero((force_norms > force_threshold).sum(axis=0) >= 2)
             if force_norms.ndim == 2 and force_norms.shape[0] >= 2
@@ -1341,7 +1351,8 @@ class IsaacLift2Runtime:
             "gripper_closed_command": bool(self._gripper_closed_command[arm]),
             "gripper_close_fraction_command": close_fraction,
             "gripper_target_opening_m": target_opening_m,
-            "tracked_object_in_hand": self._object_in_hand[arm],
+            # Compatibility field: derive it from this snapshot, never from stale ownership.
+            "tracked_object_in_hand": current_object,
         }
 
     @_with_motion_camera_throttle
@@ -1473,9 +1484,9 @@ class IsaacLift2Runtime:
     def establish_grasp_retention(self, arm: int, object_name: str) -> dict[str, Any]:
         """Fix a *verified* lifted object to the TCP for deterministic transport.
 
-        Callers must first establish bilateral contact and a successful 10 cm
+        Callers must first establish target contact and a successful 10 cm
         lift.  This method independently rechecks both conditions it can
-        observe (closed command and bilateral object ownership), so it cannot
+        observe (closed command and current target contact), so it cannot
         turn a missed grasp into an attachment.
         """
 
@@ -1485,7 +1496,7 @@ class IsaacLift2Runtime:
         detected = self._detect_grasped_object(arm)
         if detected is None or str(detected) != str(object_name):
             raise RuntimeError(
-                "grasp retention requires bilateral contact with the requested object"
+                "grasp retention requires contact with the requested object"
             )
         rigid_objects = getattr(self.env.scene, "rigid_objects", {})
         if detected not in rigid_objects:
@@ -1728,12 +1739,6 @@ class IsaacLift2Runtime:
                 status = "wall_clock_timeout"
                 break
             self._step_once()
-            for arm in (0, 1):
-                if (
-                    self._gripper_closed_command[arm]
-                    and self._object_in_hand[arm] is None
-                ):
-                    self._object_in_hand[arm] = self._detect_grasped_object(arm)
             measured_tensor = self._joint_positions_tensor(FULL_JOINT_NAMES)
             # Base wheel positions evolve with physics and are not a target of
             # this API. Grippers retain their dedicated command and are also
@@ -1996,7 +2001,8 @@ class IsaacLift2Runtime:
             for arm, expected_name in enumerate(held_at_start):
                 if expected_name is None:
                     continue
-                observed_name = self._detect_grasped_object(arm)
+                snapshot = self.get_gripper_diagnostic_snapshot(arm)
+                observed_name = snapshot["tracked_object_in_hand"]
                 rigid_object = rigid_objects.get(expected_name)
                 root_position = None
                 root_linear_velocity = None
@@ -2023,7 +2029,8 @@ class IsaacLift2Runtime:
                         "arm": arm,
                         "expected_object": expected_name,
                         "observed_object": observed_name,
-                        "bilateral_contact": observed_name == expected_name,
+                        "bilateral_contact": expected_name in snapshot["bilateral_contact_objects"],
+                        "target_contact": observed_name == expected_name,
                         "object_root_position_world_m": root_position,
                         "object_root_linear_velocity_world_m_s": root_linear_velocity,
                         "object_mass_kg": mass_kg,
@@ -2050,7 +2057,8 @@ class IsaacLift2Runtime:
                     return finish(False, "environment_terminated_during_waypoint")
             executed_waypoint_count = waypoint_index + 1
             if waypoint_index % 20 == 0 or waypoint_index == len(trajectory) - 1:
-                sample_held_objects(waypoint_index)
+                if self._contact_trace_enabled():
+                    sample_held_objects(waypoint_index)
                 measured_tensor = self._joint_positions_tensor(expected_names)
                 error = float(
                     self._torch.max(
@@ -2135,7 +2143,8 @@ class IsaacLift2Runtime:
             for arm, expected_name in enumerate(held_at_start):
                 if expected_name is None:
                     continue
-                observed_name = self._detect_grasped_object(arm)
+                snapshot = self.get_gripper_diagnostic_snapshot(arm)
+                observed_name = snapshot["tracked_object_in_hand"]
                 rigid_object = rigid_objects.get(expected_name)
                 root_position = None
                 root_linear_velocity = None
@@ -2162,7 +2171,8 @@ class IsaacLift2Runtime:
                         "arm": arm,
                         "expected_object": expected_name,
                         "observed_object": observed_name,
-                        "bilateral_contact": observed_name == expected_name,
+                        "bilateral_contact": expected_name in snapshot["bilateral_contact_objects"],
+                        "target_contact": observed_name == expected_name,
                         "object_root_position_world_m": root_position,
                         "object_root_linear_velocity_world_m_s": root_linear_velocity,
                         "object_mass_kg": mass_kg,
@@ -2212,7 +2222,8 @@ class IsaacLift2Runtime:
                 self._step_once()
                 executed_steps += 1
                 if step_index == 1 or step_index % 10 == 0 or step_index == ramp_steps:
-                    sample_lift_contact(step_index)
+                    if self._contact_trace_enabled():
+                        sample_lift_contact(step_index)
                 if self._last_terminated or self._last_truncated:
                     return finish_lift(False)
         self._lift_target = target

@@ -22,7 +22,7 @@ PROJECT=Path(__file__).resolve().parents[1]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--template',type=Path,default=PROJECT/'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml')
+    p.add_argument('--template',type=Path,default=PROJECT/'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml')
     p.add_argument('--layout',default='0:3,1:5,2:5,3:5,4:5,5:5,7:4')
     p.add_argument('--output',type=Path,required=True)
     mode=p.add_mutually_exclusive_group()

@@ -81,7 +81,7 @@ def main() -> int:
     args = parser.parse_args()
 
     campaign = yaml.safe_load(
-        (ROOT / "campaigns/aspire_single_skill_24_waves.yaml").read_text()
+        (ROOT / "campaigns/archive/20260923/aspire_single_skill_24_waves.yaml").read_text()
     )
     entries = {
         entry["task_id"]: entry

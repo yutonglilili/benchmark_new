@@ -10,7 +10,7 @@ from robolab.benchmark.seed_manifest import resolve_seed_scene
 from scripts import run_capx_final_campaign as campaign
 
 
-MANIFEST = campaign.PROJECT_ROOT / "campaigns/capx_single_skill_24_final.yaml"
+MANIFEST = campaign.PROJECT_ROOT / "campaigns/archive/20260923/capx_single_skill_24_final.yaml"
 
 
 @pytest.fixture(scope="module")
@@ -234,3 +234,19 @@ def test_task_bundle_launches_all_eight_seed_processes_on_one_gpu(
     assert {int(env["SEED_ID"]) for env in launches} == set(range(9, 17))
     assert all(env["INSTANCE_IDS"] == env["SEED_ID"] for env in launches)
     assert state["tasks"][task["task_id"]]["status"] == "complete"
+
+
+def test_controller_preserves_per_gpu_mps_binding(loaded_manifest, tmp_path):
+    controller = campaign.CampaignController(
+        loaded_manifest, tmp_path, campaign._new_state(loaded_manifest)
+    )
+    controller.base_environment['ROBOLAB_MPS_GPU_MAP'] = json.dumps({
+        '3': {'uuid': 'GPU-test-3', 'pipe': '/tmp/test-mps-3', 'log': '/tmp/test-log-3'},
+        '5': {'uuid': 'GPU-test-5', 'pipe': '/tmp/test-mps-5', 'log': '/tmp/test-log-5'},
+    })
+    task = loaded_manifest['_tasks'][0]
+    for gpu in [3, 5]:
+        env = controller._command_environment(task, 9, gpu, tmp_path / f'gpu-{gpu}')
+        assert env['CUDA_VISIBLE_DEVICES'] == f'GPU-test-{gpu}'
+        assert env['CUDA_MPS_PIPE_DIRECTORY'] == f'/tmp/test-mps-{gpu}'
+        assert env['CUDA_MPS_LOG_DIRECTORY'] == f'/tmp/test-log-{gpu}'

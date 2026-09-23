@@ -10,12 +10,15 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import queue
 import re
 import selectors
 import signal
 import subprocess
 import sys
 import threading
+
+from robolab.benchmark.cuda_mps import gpu_environment
 import time
 from pathlib import Path
 from typing import Any
@@ -44,8 +47,9 @@ class ResidentInfrastructureTimeout(ResidentInfrastructureError):
 class _ResidentReplayExecutor:
     """One reusable Isaac process owned by one candidate worker thread."""
 
-    def __init__(self, *, cwd: Path) -> None:
+    def __init__(self, *, cwd: Path, gpu_id: str | None = None) -> None:
         self.cwd = cwd
+        self.gpu_id = gpu_id
         self.process: subprocess.Popen[str] | None = None
 
     def _start(self) -> subprocess.Popen[str]:
@@ -56,6 +60,8 @@ class _ResidentReplayExecutor:
             cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, bufsize=1,
             start_new_session=True,
+            env=gpu_environment(dict(os.environ), self.gpu_id)
+            if self.gpu_id is not None else None,
         )
         with _RESIDENT_LOCK:
             _RESIDENT_PROCESSES.add(self.process)
@@ -853,6 +859,7 @@ def _evaluate_seed_bundle(
     task_file: Path,
     service_config: Path,
     runner: Path,
+    gpu_id: str | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
     """Load one seed once, then evaluate every candidate via environment reset.
 
@@ -862,7 +869,7 @@ def _evaluate_seed_bundle(
     isolated by the normal per-trial reset in ``persistent_evaluate``.
     """
 
-    resident = _ResidentReplayExecutor(cwd=iteration_dir)
+    resident = _ResidentReplayExecutor(cwd=iteration_dir, gpu_id=gpu_id)
     results: list[tuple[str, dict[str, Any]]] = []
     try:
         candidate_items = list(candidates.items())
@@ -908,6 +915,33 @@ def _evaluate_seed_bundle(
     return results
 
 
+def _evaluate_seed_with_gpu(gpu_slots, instance_id, candidates, **kwargs):
+    # Hold a resident slot until its bundle closes. Slots may share a GPU;
+    # --parallel-workers, not physical GPU count, bounds active residents.
+    gpu_id = gpu_slots.get()
+    try:
+        return _evaluate_seed_bundle(instance_id, candidates, gpu_id=gpu_id, **kwargs)
+    finally:
+        gpu_slots.put(gpu_id)
+
+
+def _candidate_seed_bundles(instance_ids, candidates, parallel_workers):
+    """Partition every candidate/seed pair once, retaining resident seed affinity.
+
+    Four seeds and eight workers yield two residents per seed, each executing
+    four of eight candidates. GPU count does not constrain resident count.
+    """
+    count = min(parallel_workers, len(instance_ids) * len(candidates))
+    items = list(candidates.items())
+    bundles = []
+    for index, seed in enumerate(instance_ids):
+        parts = min(len(items), max(1, count // len(instance_ids)
+                                   + (index < count % len(instance_ids))))
+        for part in range(parts):
+            bundles.append((seed, dict(items[part::parts])))
+    return count, bundles
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iteration-dir", type=Path, required=True)
@@ -922,6 +956,8 @@ def main() -> int:
         default="diagnostic",
     )
     parser.add_argument("--expected-candidates", type=int, default=8)
+    parser.add_argument("--gpu-ids", nargs="+", default=None,
+                        help="Physical GPUs; residents are assigned round-robin, including multiple per GPU.")
     parser.add_argument(
         "--parallel-workers",
         type=int,
@@ -965,6 +1001,8 @@ def main() -> int:
         parser.error("--instance-ids must not contain duplicates")
     if args.parallel_workers < 1:
         parser.error("--parallel-workers must be >= 1")
+    if args.gpu_ids is not None and len(set(args.gpu_ids)) != len(args.gpu_ids):
+        parser.error("--gpu-ids must not contain duplicates")
     if args.seed_timeout_seconds < 1:
         parser.error("--seed-timeout-seconds must be >= 1")
 
@@ -985,32 +1023,33 @@ def main() -> int:
         raise FileExistsError(summary_path)
 
     runner = Path(__file__).with_name("run_frozen_program.py")
-    # One future owns one seed and one resident Isaac process.  Each future
-    # evaluates all candidates sequentially on that seed, resetting the same
-    # environment between candidates.  With four seeds/four workers this is
-    # the intended one-seed-per-worker layout and avoids rebuilding every seed
-    # in every worker.
-    worker_count = min(args.parallel_workers, len(args.instance_ids))
+    worker_count, bundles = _candidate_seed_bundles(
+        list(args.instance_ids), candidates, args.parallel_workers,
+    )
+    gpu_slots = queue.Queue()
+    for index in range(worker_count):
+        gpu_slots.put(args.gpu_ids[index % len(args.gpu_ids)] if args.gpu_ids else None)
     trials_by_candidate: dict[str, list[dict[str, Any]]] = {
         candidate: [] for candidate in candidates
     }
     with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as executor:
         futures = {
             executor.submit(
-                _evaluate_seed_bundle,
+                _evaluate_seed_with_gpu,
+                gpu_slots,
                 instance_id,
-                candidates,
+                bundle_candidates,
                 args=args,
                 passthrough=passthrough,
                 iteration_dir=iteration_dir,
                 task_file=task_file,
                 service_config=service_config,
                 runner=runner,
-            ): instance_id
-            for instance_id in args.instance_ids
+            ): (instance_id, bundle_candidates)
+            for instance_id, bundle_candidates in bundles
         }
         for future in concurrent.futures.as_completed(futures):
-            instance_id = futures[future]
+            instance_id, bundle_candidates = futures[future]
             try:
                 for candidate, trial in future.result():
                     trials_by_candidate[candidate].append(trial)
@@ -1024,7 +1063,7 @@ def main() -> int:
                     for candidate, trials in trials_by_candidate.items()
                     if any(t["instance_id"] == instance_id for t in trials)
                 }
-                for candidate in candidates:
+                for candidate in bundle_candidates:
                     if candidate not in completed:
                         trials_by_candidate[candidate].append(_terminal_trial(
                             instance_id,
@@ -1051,9 +1090,10 @@ def main() -> int:
         "candidate_count": len(ranked),
         "configured_parallel_workers": args.parallel_workers,
         "parallel_workers": worker_count,
+        "gpu_ids": args.gpu_ids,
         "seed_timeout_seconds": args.seed_timeout_seconds,
-        "scheduling_unit": "seed_bundle",
-        "scheduling_order": "one_resident_per_seed_candidates_sequential",
+        "scheduling_unit": "candidate_seed_bundle",
+        "scheduling_order": "seed_affine_candidate_shards",
         "ranking_rule": [
             "success_rate_desc",
             "average_reward_desc",

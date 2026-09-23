@@ -352,6 +352,8 @@ def test_grasp_object_uses_persistent_physical_grip_without_attachment():
     capability._gripper_snapshot_report = lambda arm: {
         "gripper_closed_command": True,
         "tracked_object_in_hand": "apple",
+        "contact_object_names": ["apple"],
+        "force_norms_by_finger_and_object": [[1.0], [1.0]],
     }
     pose = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
@@ -388,7 +390,9 @@ def test_grasp_object_uses_persistent_physical_grip_without_attachment():
         {"gripper_closed_command": True, "tracked_object_in_hand": None,
          "force_threshold": .1, "contact_object_names": ["cup"],
          "force_norms_by_finger_and_object": [[1.], [0.]]},
-        {"gripper_closed_command": True, "tracked_object_in_hand": "cup"},
+        {"gripper_closed_command": True, "tracked_object_in_hand": "cup",
+         "contact_object_names": ["cup"],
+         "force_norms_by_finger_and_object": [[1.0], [0.0]]},
     ])
     capability._gripper_snapshot_report = lambda arm: next(snapshots)
     pose = (np.array([.1, .1, .8]), np.array([0., 0., 0., 1.]))
@@ -479,6 +483,8 @@ def test_grasp_object_accepts_small_cartesian_residual_before_closing():
     capability._gripper_snapshot_report = lambda arm: {
         "gripper_closed_command": True,
         "tracked_object_in_hand": "apple",
+        "contact_object_names": ["apple"],
+        "force_norms_by_finger_and_object": [[1.0], [1.0]],
     }
     pose = (target, np.array([0.0, 0.0, 0.0, 1.0]))
 
@@ -540,3 +546,14 @@ def test_grasp_object_converts_motion_exception_and_preserves_progress():
     assert result["exception_type"] == "RuntimeError"
     assert result["pregrasp_reached"] is True
     assert events == ["open", "settle"]
+
+
+def test_contact_evidence_ignores_stale_ownership_and_counts_real_fingers():
+    capability = _cap(SimpleNamespace())
+    snapshot = {"tracked_object_in_hand": "apple", "contact_object_names": ["apple"],
+                "force_norms_by_finger_and_object": [[1.0], [0.0]]}
+    evidence = capability._target_contact_evidence(snapshot, "apple")
+    assert evidence == {"detected": True, "mode": "unilateral", "contacting_finger_count": 1}
+    snapshot["force_norms_by_finger_and_object"] = [[0.0], [0.0]]
+    assert not capability._target_contact_evidence(snapshot, "apple")["detected"]
+    assert not capability._target_contact_evidence({"tracked_object_in_hand": "apple"}, "apple")["detected"]

@@ -1,0 +1,86 @@
+# Shared Fix: at most 3 rounds per TASK, not per seed.
+schema_version: 1
+suite: lift2
+tasks:
+- task_id: task_01_banana_plate
+  category: place
+  task_file: robolab/tasks/single_skill_tasks/task_01_banana_plate.py
+  scene_usd: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/scene.usda
+  seed_file: assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/seeds/manifest.json
+  instances:
+    development:
+    - 1
+    - 2
+    - 3
+    - 4
+    validation:
+    - 5
+    - 6
+    - 7
+    - 8
+    evaluation:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+execution:
+  gpu_ids:
+  - 0
+  isaac_processes: 8
+  cuda_mps: true
+  envs_per_process: 1
+  max_parallel_jobs: 1
+  timeout_seconds: 14400
+  seed_timeout_seconds: 300
+  retries: 0
+scheduler:
+  backend: sqlite
+  agent_workers: 1
+  queue_path: outputs/queues/aspire-shared-fix-task01-mtp3.db
+  poll_interval_seconds: 0.25
+  lease_seconds: 300
+  skill_sharing: isolated
+  strategy: one_per_category
+  category_order:
+  - place
+  - navigation
+protocol:
+  fix_loop: true
+  evolutionary_search: true
+  model: Qwen3.8-27B-FP8
+  max_tokens: 20480
+  reasoning_effort: medium
+  agent_budgets:
+    fix-development: 65536
+    findings-analysis: 65536
+    evosearch-analysis: 65536
+    evosearch-generation: 65536
+    evosearch-findings: 65536
+    promotion-review: 65536
+    final-report: 65536
+    zero-shot-report: 65536
+  agent_timeouts:
+    fix-development: 600
+    findings-analysis: 600
+    evosearch-analysis: 600
+    evosearch-generation: 900
+    evosearch-findings: 900
+    promotion-review: 900
+    final-report: 1200
+    zero-shot-report: 1200
+experiment:
+  candidates: 8
+  max_iterations: 3
+  smoke_run: false
+  success_threshold: 1.0
+  fix_strategy: shared_batch
+  fix_rounds: 3
+outputs:
+  root_template: outputs/aspire_shared_fix_task01_mtp3/results
+  preserve_raw_agent_usage: true
+  preserve_tool_traces: true
+  preserve_seed_results: true

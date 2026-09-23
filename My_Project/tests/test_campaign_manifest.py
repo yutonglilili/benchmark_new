@@ -72,7 +72,7 @@ def make_snapshot(path: Path) -> dict[str, str]:
 
 
 def test_load_apple_plate_manifest():
-    manifest = load_campaign_manifest(ROOT / "campaigns/aspire_apple_plate.yaml")
+    manifest = load_campaign_manifest(ROOT / "campaigns/archive/20260923/aspire_apple_plate.yaml")
     task = manifest.tasks[0]
     assert task.task_id == "apple_plate"
     assert task.development == (1, 2, 3, 4, 5, 6, 7, 8)
@@ -598,3 +598,26 @@ def test_prepare_resume_contract_ignores_preflight_provenance_only():
 
     assert resume_protocol_contract(first) == resume_protocol_contract(controller_repaired)
     assert resume_protocol_contract(first) != resume_protocol_contract(changed_execution)
+
+
+@pytest.mark.parametrize('rounds', [0, 4, True, 1.5])
+def test_shared_fix_rejects_invalid_task_round_budget(tmp_path, rounds):
+    task_file = tmp_path/'task.py'
+    task_file.write_text('pass\n')
+    m = complete_manifest(task_file)
+    m['experiment'].update(fix_strategy='shared_batch', fix_rounds=rounds)
+    path = tmp_path/'campaign.yaml'
+    path.write_text(yaml.safe_dump(m))
+    with pytest.raises(ValueError, match='fix_rounds'):
+        load_campaign_manifest(path)
+
+
+def test_shared_fix_manifest_preserves_explicit_strategy(tmp_path):
+    task_file=tmp_path/'task.py';task_file.write_text('pass\n')
+    m=complete_manifest(task_file)
+    m['experiment'].pop('fix_attempts_per_seed')
+    m['experiment'].update(fix_strategy='shared_batch', fix_rounds=3)
+    path=tmp_path/'campaign.yaml';path.write_text(yaml.safe_dump(m))
+    manifest=load_campaign_manifest(path)
+    assert manifest.experiment['fix_strategy']=='shared_batch'
+    assert manifest.experiment['fix_rounds']==3

@@ -64,6 +64,26 @@ def tool(name, arguments):
         'finish': 'tool_calls'}
 
 
+@pytest.mark.parametrize('budget', [8192, 6144])
+def test_capx_matched_parameters_reach_wire(tmp_path, model_server, monkeypatch, budget):
+    from types import SimpleNamespace
+    from robolab.benchmark.harness_completion import query_harness_completion
+    endpoint, requests, replies = model_server
+    monkeypatch.setenv('CAPX_HARNESS_ROOT', str(tmp_path / 'capx'))
+    monkeypatch.setenv('CAPX_HARNESS_TEMPERATURE', '1.0')
+    monkeypatch.setenv('DSH_QWEN_THINKING_BUDGET', str(budget))
+    monkeypatch.setenv('CAPX_QWEN_REQUEST_TIMEOUT_SECONDS', '400')
+    replies.append({'delta': {'content': 'print(42)'}})
+    args = SimpleNamespace(model='qwen-test', server_url=endpoint, api_key=None,
+                           reasoning_effort='medium', max_tokens=20480, temperature=0.2)
+    query_harness_completion(args, [{'role': 'system', 'content': 'Generate code'},
+                                    {'role': 'user', 'content': 'Print 42'}])
+    assert requests[0]['temperature'] == 1.0
+    assert requests[0]['max_tokens'] == 20480
+    assert requests[0]['thinking_token_budget'] == budget
+    assert requests[0]['reasoning_effort'] == 'medium'
+
+
 def run(tmp_path, endpoint, turn=1, prompt='perform test', extra_environment=None):
     workspace = tmp_path / 'workspace'
     workspace.mkdir(exist_ok=True)
@@ -316,3 +336,164 @@ def test_native_compaction_preserves_recent_turn_and_logs_summary(tmp_path, mode
     assert 'Checkpoint: keep private marker HISTORY-KEEP-123.' in json.dumps(requests[-1]['messages'])
     assert 'RECENT-KEEP-456' in json.dumps(requests[-1]['messages'])
     assert 'compaction/summary' in (tmp_path / 'result-2.events.jsonl').read_text()
+
+
+def test_report_finalize_instruction_reaches_model(tmp_path, model_server):
+    endpoint, requests, replies = model_server
+    replies.append({'delta': {'content': 'Report saved.'}})
+    rc, payload = run(tmp_path, endpoint, extra_environment={
+        'ASPIRE_REPORT_DEADLINE_EPOCH': str(time.time() + 25),
+        'HARNESS_STAGE_LIMIT_SECONDS': '480',
+    })
+    assert rc == 0, payload
+    assert 'FINALIZE NOW' in json.dumps(requests[0]['messages'])
+    assert 'complete executable code and manifests' in json.dumps(requests[0]['messages'])
+
+
+def test_report_hard_deadline_cancels_request(tmp_path, model_server):
+    endpoint, requests, replies = model_server
+    replies.append({'delay': 8, 'delta': {'content': 'Too late'}})
+    began = time.monotonic()
+    rc, payload = run(tmp_path, endpoint, extra_environment={
+        'ASPIRE_REPORT_DEADLINE_EPOCH': str(time.time() + 5),
+    })
+    assert rc != 0
+    assert time.monotonic() - began < 12
+    assert payload['terminal_reason'] in {'timeout', 'api_error', 'adapter_error'}
+
+
+def test_finalize_window_saves_artifact_and_expired_resume_sends_no_request(tmp_path, model_server):
+    endpoint, requests, replies = model_server
+    replies.extend([tool('write_file', {'path':'outputs/final.py','content':'RESULT = True\n'}),
+                    {'delta': {'content': 'Saved.'}}])
+    deadline = time.time() + 25
+    rc, payload = run(tmp_path, endpoint, extra_environment={
+        'ASPIRE_REPORT_DEADLINE_EPOCH': str(deadline), 'HARNESS_STAGE_LIMIT_SECONDS':'480'})
+    assert rc == 0, payload
+    assert time.time() < deadline
+    assert (tmp_path/'workspace/outputs/final.py').read_text() == 'RESULT = True\n'
+    assert 'FINALIZE NOW' in json.dumps(requests[0]['messages'])
+    request_count = len(requests)
+    rc, payload = run(tmp_path, endpoint, turn=2, extra_environment={
+        'ASPIRE_REPORT_DEADLINE_EPOCH': str(time.time() - 1)})
+    assert rc != 0
+    assert len(requests) == request_count
+    assert (tmp_path/'workspace/outputs/final.py').read_text() == 'RESULT = True\n'
+
+
+def test_capx_round_remaining_deadline_cancels_real_harness(tmp_path, model_server, monkeypatch):
+    from types import SimpleNamespace
+    from robolab.benchmark.harness_completion import query_harness_completion
+    endpoint, requests, replies = model_server
+    monkeypatch.setenv('CAPX_HARNESS_ROOT',str(tmp_path/'bounded'))
+    monkeypatch.setenv('CAPX_QWEN_REQUEST_TIMEOUT_SECONDS','300')
+    monkeypatch.setenv('CAPX_ROUND_DEADLINE_EPOCH',str(time.time()+2.5))
+    replies.append({'delta':{'content':'late answer'},'delay':6})
+    args=SimpleNamespace(model='qwen-test',server_url=endpoint,api_key=None,
+        reasoning_effort='medium',max_tokens=20480,temperature=1.)
+    start=time.monotonic()
+    with pytest.raises(TimeoutError):
+        query_harness_completion(args,[{'role':'system','content':'write code'}, {'role':'user','content':'test'}])
+    assert time.monotonic()-start<9
+    assert not adapter._CHILDREN
+
+
+@pytest.mark.parametrize('slow', [False, True])
+def test_admission_wait_does_not_consume_request_or_stage_budget(tmp_path, model_server, slow):
+    from robolab.benchmark.harness_model_pool import ModelPools, make_server
+    endpoint, requests, replies = model_server
+    class QueuedPool(ModelPools):
+        def acquire(self, pool, timeout=200, request_seconds=None):
+            time.sleep(3)  # Longer than both inference and stage budgets.
+            return super().acquire(pool, timeout, request_seconds)
+    pools=QueuedPool({'test':[{'base_url':endpoint,'model':'qwen-test'}]})
+    server=make_server(pools)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    workspace=tmp_path/'workspace';workspace.mkdir()
+    if slow:
+        replies.append({'delay':3,'delta':{'content':'Too late'}})
+    else:
+        replies.extend([tool('write_file',{'path':'outputs/proof.txt','content':'saved'}),
+                        {'delay':.2,'delta':{'content':'Done'}}])
+    began=time.monotonic()
+    try:
+        rc,payload=adapter.run_deepseek_harness_agent(prompt='write proof',model='qwen-test',reasoning_effort='medium',
+            workspace=workspace,role_root=tmp_path/'history',turn=1,session_id='admission-test',
+            timeout_seconds=2,max_output_tokens=65536,response_path=tmp_path/'result.json',log_path=tmp_path/'runtime.log',
+            request_timeout_seconds=1.5,
+            environment={'ASPIRE_DSH_BIN':os.environ['ASPIRE_DSH_BIN'],'ASPIRE_OPENAI_BASE_URL':endpoint,
+                'DSH_MODEL_POOL_URL':f'http://127.0.0.1:{server.server_port}','DSH_MODEL_POOL_NAME':'test',
+                'ASPIRE_REPORT_DEADLINE_EPOCH':str(time.time()+2)})
+        assert bool(rc)==slow,payload
+        assert len(requests)==(1 if slow else 2)
+        assert payload['admission_excluded_seconds'] >= (3 if slow else 6)
+        assert time.monotonic()-began < 15
+        assert not pools.leases
+        if not slow:assert (workspace/'outputs/proof.txt').read_text()=='saved'
+    finally:
+        server.shutdown();server.server_close()
+
+
+def test_parallel_capx_completions_share_active_budget_without_charging_queue(tmp_path,model_server,monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+    from robolab.benchmark.active_budget import ActiveBudget
+    from robolab.benchmark.harness_model_pool import ModelPools,make_server
+    from robolab.benchmark.harness_completion import query_harness_completion
+    endpoint,requests,replies=model_server
+    class QueuedPool(ModelPools):
+        def acquire(self,pool,timeout=200,request_seconds=None):
+            time.sleep(3)
+            return super().acquire(pool,timeout,request_seconds)
+    pools=QueuedPool({'test':[{'base_url':endpoint,'model':'qwen-test'}]},per_backend=1)
+    server=make_server(pools);threading.Thread(target=server.serve_forever,daemon=True).start()
+    phase=ActiveBudget(tmp_path/'phase.json');phase.initialize(2)
+    for key,value in {'CAPX_ACTIVE_BUDGET_FILE':str(phase.path),'CAPX_ROUND_DEADLINE_EPOCH':str(time.time()+2),
+                      'CAPX_HARNESS_ROOT':str(tmp_path/'capx'),'CAPX_QWEN_REQUEST_TIMEOUT_SECONDS':'300',
+                      'DSH_MODEL_POOL_URL':f'http://127.0.0.1:{server.server_port}','DSH_MODEL_POOL_NAME':'test'}.items():
+        monkeypatch.setenv(key,value)
+    replies.extend([{'delay':.2,'delta':{'content':'ok'}} for _ in range(2)])
+    args=SimpleNamespace(model='qwen-test',server_url=endpoint,api_key=None,reasoning_effort='medium',max_tokens=20480,temperature=.2)
+    def query(_):return query_harness_completion(args,[{'role':'system','content':'test system'},{'role':'user','content':'test'}])
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:results=list(executor.map(query,range(2)))
+        assert len(results)==len(requests)==2
+        state=phase.snapshot()
+        assert state['started'] and state['used_seconds']<2 and not state['requests']
+        assert not pools.leases
+    finally:server.shutdown();server.server_close()
+
+
+@pytest.mark.parametrize('completion', [False, True])
+def test_last_ten_percent_performs_one_bounded_finalization(tmp_path,model_server,completion):
+    endpoint,requests,replies=model_server
+    replies.append({'delay':10,'delta':{'content':'incomplete investigation'}})
+    if completion:
+        replies.append({'delta':{'content':'```python\nRESULT = True\n```'}})
+    else:
+        replies.extend([tool('write_file',{'path':'outputs/final.py','content':'RESULT = True\n'}),
+                        {'delta':{'content':'Saved.'}}])
+    workspace=tmp_path/'workspace';workspace.mkdir()
+    began=time.monotonic()
+    rc,payload=adapter.run_deepseek_harness_agent(prompt='write a complete result',model='qwen-test',reasoning_effort='medium',
+        workspace=workspace,role_root=tmp_path/'history',turn=1,session_id='finalization-test',
+        timeout_seconds=8,max_output_tokens=65536,response_path=tmp_path/'result.json',log_path=tmp_path/'runtime.log',
+        request_timeout_seconds=8,
+        completion_contract={'system_prompt':'Return complete Python code','content':[{'type':'text','text':'write a result'}],'temperature':.2} if completion else None,
+        environment={'ASPIRE_DSH_BIN':os.environ['ASPIRE_DSH_BIN'],'ASPIRE_OPENAI_BASE_URL':endpoint})
+    assert rc==0,payload
+    assert payload['finalization']=={'fraction':.1,'triggered':True}
+    assert payload['active_seconds']<8.3
+    assert time.monotonic()-began<15
+    assert 'FINALIZE NOW' in json.dumps(requests[1]['messages'])
+    assert len(requests)==(2 if completion else 3)
+    assert payload['usage']['output_tokens'] is None  # No invented cancelled-stream usage.
+    from scripts.run_aspire_campaign import _agent_result_metadata,agent_invocation_gate
+    metadata=_agent_result_metadata(payload,65536)
+    assert metadata['usage_status']=='bounded' and metadata['budget_status']=='within_budget'
+    record=tmp_path/'audit/agent-invocations/test/turn_001/invocation.json'
+    record.parent.mkdir(parents=True)
+    record.write_text(json.dumps({'schema_version':3,'status':'complete','max_output_tokens':65536,**metadata}))
+    assert not agent_invocation_gate(tmp_path/'audit',65536)
+    if completion:assert 'RESULT = True' in payload['result']
+    else:assert (workspace/'outputs/final.py').read_text()=='RESULT = True\n'

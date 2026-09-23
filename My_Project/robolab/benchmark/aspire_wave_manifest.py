@@ -88,6 +88,8 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
         raise ValueError("execution.tasks_per_wave must equal wave_size")
     if _positive_int(execution, "tasks_parallel") != wave_size:
         raise ValueError("execution.tasks_parallel must equal wave_size")
+    if "cuda_mps" in execution and not isinstance(execution["cuda_mps"], bool):
+        raise ValueError("execution.cuda_mps must be a boolean")
     gpu_ids = execution.get("gpu_ids")
     if not isinstance(gpu_ids, list) or len(gpu_ids) < wave_size:
         raise ValueError("execution.gpu_ids must provide one GPU per task in a wave")
@@ -107,8 +109,11 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
     evolution = _mapping(payload, "evolution")
     if evolution.get("fix_loop") is not True:
         raise ValueError("ASPIRE wave evaluation requires fix_loop: true")
-    if evolution.get("fix_mode") != "failed_seed_repair":
-        raise ValueError("ASPIRE wave evaluation requires fix_mode: failed_seed_repair")
+    if evolution.get("fix_mode") not in {"failed_seed_repair", "shared_batch"}:
+        raise ValueError("ASPIRE wave evaluation requires a supported fix_mode")
+    if evolution.get("fix_mode") == "shared_batch":
+        if not 1 <= _positive_int(evolution, "fix_rounds") <= 3:
+            raise ValueError("shared Fix requires 1..3 task-level rounds")
     if evolution.get("evolutionary_search") is not True:
         raise ValueError("ASPIRE wave evaluation requires evolutionary_search: true")
     if evolution.get("run_exact_iterations") is not True:
@@ -166,8 +171,8 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
             raise ValueError(f"wave {wave_id} has invalid output_skill_snapshot")
         expected_input = output_name
         raw_tasks = raw_wave["tasks"]
-        if not isinstance(raw_tasks, list) or len(raw_tasks) != wave_size:
-            raise ValueError(f"wave {wave_id} must contain exactly {wave_size} tasks")
+        if not isinstance(raw_tasks, list) or not 1 <= len(raw_tasks) <= wave_size:
+            raise ValueError(f"wave {wave_id} must contain 1..{wave_size} tasks")
         tasks: list[dict[str, Any]] = []
         for raw_task in raw_tasks:
             if not isinstance(raw_task, dict) or set(raw_task) != TASK_FIELDS:

@@ -5,7 +5,7 @@ import torch
 from isaaclab.sensors import ContactSensor, ContactSensorCfg
 
 
-def create_contact_sensor_cfg(entity_1, entity_2, update_period=0.0, history_length=6, debug_vis=False):
+def create_contact_sensor_cfg(entity_1, entity_2, update_period=0.0, history_length=0, debug_vis=False):
         return ContactSensorCfg(
             prim_path=entity_1,
             update_period=update_period,
@@ -16,7 +16,7 @@ def create_contact_sensor_cfg(entity_1, entity_2, update_period=0.0, history_len
 
 
 def create_batch_contact_sensor_cfg(entity_prim_path: str, filter_prim_paths: list[str],
-                                     update_period=0.0, history_length=6, debug_vis=False):
+                                     update_period=0.0, history_length=0, debug_vis=False):
     """
     Create a contact sensor that monitors contacts between one entity and multiple filter entities.
 
@@ -55,6 +55,8 @@ def create_contact_sensors(env_cfg):
         env_cfg: Environment configuration containing scene, contact_gripper, and contact_object_list
     """
 
+    # Contact data is refreshed on read by IsaacLab. Keep physics and task
+    # predicate cadence unchanged; unused history would force every-substep reads.
     scene = env_cfg.scene
     if env_cfg.contact_object_list is None or env_cfg.contact_gripper is None:
         return

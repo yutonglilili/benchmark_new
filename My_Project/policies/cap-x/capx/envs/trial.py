@@ -743,6 +743,10 @@ def _run_single_trial(
         5. Save artifacts (code, logs, per-turn videos, combined video) and return a TrialSummary.
     """
     trial_start_time = time.time()
+    execution_timing = None
+    if os.environ.get("CAPX_CODE_TIMING_ROOT"):
+        from robolab.benchmark.capx_execution_timing import ExecutionTiming
+        execution_timing = ExecutionTiming(trial)
 
     use_video_diff = config.get("use_video_differencing", False)
     use_wrist = config.get("use_wrist_camera", False)
@@ -906,7 +910,12 @@ def _run_single_trial(
         # Record frame index before step
         frame_start = env.get_video_frame_count() if recording_frames else 0
 
-        obs_next, reward, terminated, truncated, info_step = env.step(code)
+        if execution_timing is None:
+            obs_next, reward, terminated, truncated, info_step = env.step(code)
+        else:
+            obs_next, reward, terminated, truncated, info_step = execution_timing.step(
+                env, code, code_block_idx, code_block_metadata[code_block_idx - 1]["generation"]
+            )
 
         if recording_frames and hasattr(env, "finish_streaming_video_turn"):
             env.finish_streaming_video_turn()
@@ -981,6 +990,8 @@ def _run_single_trial(
                     * len(new_blocks)
                 )
                 num_regenerations += 1
+                if execution_timing is not None:
+                    execution_timing.record("regenerate", count=num_regenerations)
                 if partial_artifacts is not None:
                     partial_artifacts["num_regenerations"] = num_regenerations
 

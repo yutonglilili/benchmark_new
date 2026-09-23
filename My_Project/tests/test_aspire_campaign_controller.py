@@ -566,7 +566,11 @@ def test_agent_turn_records_usage_and_fails_closed_over_budget(monkeypatch, tmp_
     assert controller.agent_invocation_gate(tmp_path, 10)
 
 
-def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
+@pytest.mark.parametrize("mode", ["native", "checkpoint"])
+def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path, mode):
+    prompts = []
+    (tmp_path / "evidence").mkdir()
+    (tmp_path / "evidence/agent-evidence-catalog.json").write_text("{}")
     payloads = [
         {
             "type": "result",
@@ -587,6 +591,7 @@ def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
     ]
 
     def fake_run_openai_workspace_agent(*_args, response_path, **_kwargs):
+        prompts.append(_kwargs["prompt"])
         payload = payloads.pop(0)
         response_path.write_text(json.dumps(payload), encoding="utf-8")
         return (1 if payload["is_error"] else 0), payload
@@ -611,13 +616,16 @@ def test_formal_agent_turn_continues_incomplete_response(monkeypatch, tmp_path):
         workspace=tmp_path,
         model="deepseek-v4-flash",
         manifest=manifest,
-        env={"ASPIRE_AGENT_PROVIDER": "openai_responses"},
+        env={"ASPIRE_AGENT_PROVIDER": "openai_responses", "ASPIRE_HARNESS_RECOVERY_MODE": mode},
         entry=entry,
         state=state,
         state_path=tmp_path / "state.json",
     )
 
     assert payloads == []
+    assert "Agent-evidence protocol" in prompts[0]
+    assert "Agent-evidence protocol" not in prompts[1]
+    assert prompts[1].count("write the artifact") == 0
     assert entry["agent_sessions"]["findings-analysis"]["turns"] == 2
     assert entry["agent_sessions"]["findings-analysis"]["status"] == "complete"
     first = json.loads(
@@ -1651,8 +1659,9 @@ def test_development_resume_adopts_complete_result_after_outer_timeout(
     assert record["status"] == "complete"
 
 
+@pytest.mark.parametrize("purpose,expected", [("p0-initial", "600"), ("stage0-exploration", "180")])
 def test_development_replay_separates_seed_deadline_from_outer_liveness_guard(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, purpose, expected
 ):
     task_dir = tmp_path / "task"
     policy = task_dir / "development/initial_code.py"
@@ -1674,12 +1683,12 @@ def test_development_replay_separates_seed_deadline_from_outer_liveness_guard(
         ),
         task=SimpleNamespace(task_file=tmp_path / "task.py", seed_file=None),
         td=task_dir, env={}, policy=policy, instance_id=1,
-        purpose="p0-initial",
+        purpose=purpose,
     )
 
     command = observed["command"]
     assert observed["outer_timeout"] == 1800
-    assert command[command.index("--seed-timeout-seconds") + 1] == "600"
+    assert command[command.index("--seed-timeout-seconds") + 1] == expected
 
 
 def test_development_replay_records_policy_timeout_as_failed_trial(
@@ -2502,7 +2511,8 @@ def test_evaluation_refuses_to_overwrite_a_different_frozen_winner(tmp_path):
         )
 
 
-def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path):
+@pytest.mark.parametrize("workers,expected_workers", [(3,3),(4,4),(8,8)])
+def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path, workers, expected_workers):
     iteration = tmp_path / "iterations" / "iter_00"
     iteration.mkdir(parents=True)
     (iteration / "iter_summary.json").write_text("{not-json", encoding="utf-8")
@@ -2511,6 +2521,9 @@ def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path):
     def fake_wrapper(command, _log, _env, **_kwargs):
         nonlocal calls
         calls += 1
+        assert command[command.index("--parallel-workers") + 1] == str(expected_workers)
+        index = command.index("--gpu-ids")
+        assert command[index + 1:index + 4] == ["5", "6", "7"]
         names = controller._candidate_names(8)
         payload = {
             "schema_version": 1,
@@ -2536,7 +2549,7 @@ def test_evosearch_restarts_when_summary_is_malformed(monkeypatch, tmp_path):
         Namespace(service_config=tmp_path / "services.yaml"),
         SimpleNamespace(
             experiment={"candidates": 8},
-            execution={"timeout_seconds": 10, "retries": 1},
+            execution={"timeout_seconds": 10, "retries": 1, "gpu_ids": [5, 6, 7], "isaac_processes": workers},
         ),
         SimpleNamespace(task_file=tmp_path / "task.py", development=(1,), seed_file=None),
         iteration,
@@ -3353,8 +3366,9 @@ def test_promotion_review_retries_invalid_evidence_path(monkeypatch, tmp_path):
     assert (library / "apple.md").read_text(encoding="utf-8") == "reusable content\n"
 
 
+@pytest.mark.parametrize("failure_point", ["planned", "generated"])
 def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, failure_point
 ):
     task_dir = tmp_path / "tasks" / "apple_plate"
     development = task_dir / "development"
@@ -3397,6 +3411,8 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
         match = re.search(r"outputs/(revisions/[^ ]+\.py)", prompt)
         assert match is not None
         revision_turns += 1
+        if failure_point == "planned" and revision_turns == 1:
+            raise KeyboardInterrupt("injected crash before revision generation")
         output = workspace / "outputs" / match.group(1)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(EXECUTABLE_POLICY, encoding="utf-8")
@@ -3414,8 +3430,9 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
             }
         if purpose == "failed-seed-01-attempt-01":
             learning_calls += 1
-            if learning_calls == 1:
+            if failure_point == "generated" and learning_calls == 1:
                 raise RuntimeError("injected crash after revision generation")
+            return tmp_path, {"task_completed": False, "execution_success": True, "reward": 0.0}
         return tmp_path, {
             "task_completed": True,
             "execution_success": True,
@@ -3425,21 +3442,24 @@ def test_fix_resume_reuses_generated_revision_instead_of_reinvoking_agent(
     monkeypatch.setattr(controller, "_agent_turn", fake_agent_turn)
     monkeypatch.setattr(controller, "run_development_replay", fake_replay)
 
-    with pytest.raises(RuntimeError, match="injected crash"):
+    with pytest.raises((RuntimeError, KeyboardInterrupt), match="injected crash"):
         controller.run_fix_development(
             args, manifest, task, task_dir, library, {}, entry, state, state_path
         )
     progress = json.loads(
         (development / "fix-loop-progress.json").read_text(encoding="utf-8")
     )
-    assert progress["debug_rounds"]["seed_01_attempt_01"]["status"] == "generated"
+    assert progress["debug_rounds"]["seed_01_attempt_01"]["status"] == failure_point
     assert revision_turns == 1
 
     controller.run_fix_development(
         args, manifest, task, task_dir, library, {}, entry, state, state_path
     )
 
-    assert revision_turns == 1
+    assert revision_turns == (3 if failure_point == "planned" else 2)
+    progress = json.loads((development / "fix-loop-progress.json").read_text())
+    archives = [item["archive"] for item in progress["debug_rounds"].values()]
+    assert len(archives) == len(set(archives)) == 2
     assert (development / "fix_code.py").read_text(encoding="utf-8") == (
         EXECUTABLE_POLICY
     )
@@ -3621,6 +3641,9 @@ def test_fix_uses_uniform_baseline_then_original_failed_seed_repair(monkeypatch,
             } == {1, 2, 3}
             relative = re.search(r"outputs/(revisions/[^ ]+\.py)", prompt).group(1)
             destination = outputs / relative
+            assert destination.is_file(), "controller must prepare the editable parent copy"
+            assert destination.read_text() == (outputs / "current_policy.py").read_text()
+            assert "edit_file" in prompt
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(EXECUTABLE_POLICY, encoding="utf-8")
         elif "outputs/findings.md" in prompt:
@@ -4321,3 +4344,456 @@ def test_isolated_wave_defers_promotion_to_campaign_curator(monkeypatch, tmp_pat
     assert controller.promotion_gate(
         root, td, SimpleNamespace(task_id="task_a"), library
     ) == []
+
+
+def _shared_fixture(tmp_path):
+    d = tmp_path / 'development'
+    d.mkdir()
+    (d / 'initial_code.py').write_text(EXECUTABLE_POLICY)
+    failed = {'task_completed': False, 'execution_success': True, 'reward': 0.0}
+    p = {'stable_policy': 'initial_code.py',
+         'stable_policy_sha256': controller.digest(d / 'initial_code.py'),
+         'baseline_seeds': {str(s): {'outcome': dict(failed)} for s in range(1, 5)}}
+    return d, p, failed
+
+
+def test_shared_fix_parallel_replay_and_no_cross_policy_success_union(tmp_path):
+    import threading
+    d, p, failed = _shared_fixture(tmp_path)
+    barrier = threading.Barrier(4)
+    repairs, calls = [], []
+    successes = {1: {1, 2}, 2: {3}, 3: {3, 4}}
+
+    def repair(parent, candidate, number, outcomes):
+        repairs.append((number, parent.name))
+        candidate.parent.mkdir(exist_ok=True)
+        candidate.write_text(EXECUTABLE_POLICY + f'\n# round {number}\n')
+
+    def replay(policy, sid, purpose):
+        barrier.wait(timeout=5)  # fails if the supposed parallel batch is serial
+        number = int(purpose.rsplit('-', 1)[1])
+        calls.append((number, sid, controller.digest(policy)))
+        ok = sid in successes[number]
+        return {**failed, 'task_completed': ok, 'reward': float(ok)}
+
+    controller._run_shared_fix_rounds(progress=p, progress_path=d/'progress.json',
+        development=d, seed_ids=(1, 2, 3, 4), max_rounds=3, workers=4,
+        repair=repair, replay=replay)
+    assert len(repairs) == 3
+    assert repairs[2][1] == 'shared_round_01.py'  # round 2 regressed, not selected
+    assert len(calls) == 12
+    assert all(len({h for n, _, h in calls if n == r}) == 1 for r in (1, 2, 3))
+    assert sum(o['task_completed'] for o in p['best_outcomes'].values()) == 2
+    assert {k for k,v in p['debug_seeds'].items() if v['status']=='resolved'} == {'3','4'}
+    assert p['stable_policy'] == 'policies/shared_round_03.py'
+
+
+@pytest.mark.parametrize('tamper', [False, True])
+def test_shared_fix_resume_only_missing_seed_without_regeneration(tmp_path, tamper):
+    d, p, failed = _shared_fixture(tmp_path)
+    repairs, calls = [], []
+    crash = True
+
+    def repair(parent, candidate, number, outcomes):
+        repairs.append(number)
+        candidate.parent.mkdir(exist_ok=True)
+        candidate.write_text(EXECUTABLE_POLICY)
+
+    def replay(policy, sid, purpose):
+        calls.append(sid)
+        if crash and sid == 2:
+            raise RuntimeError('injected simulator infrastructure failure')
+        return {**failed, 'task_completed': True, 'reward': 1.0}
+
+    kwargs = dict(progress=p, progress_path=d/'progress.json', development=d,
+                  seed_ids=(1,2,3,4), max_rounds=3, workers=4, repair=repair, replay=replay)
+    with pytest.raises(RuntimeError, match='replay incomplete'):
+        controller._run_shared_fix_rounds(**kwargs)
+    assert set(p['shared_rounds']['round_01']['outcomes']) == {'1','3','4'}
+    crash = False
+    kwargs['progress'] = json.loads((d/'progress.json').read_text())
+    if tamper:
+        (d/'policies/shared_round_01.py').write_text(EXECUTABLE_POLICY+'\n# changed\n')
+        with pytest.raises(RuntimeError, match='candidate changed'):
+            controller._run_shared_fix_rounds(**kwargs)
+    else:
+        controller._run_shared_fix_rounds(**kwargs)
+        assert calls.count(2) == 2 and len(calls) == 5
+        assert len(kwargs['progress']['shared_rounds']) == 1  # early stop at 4/4
+    assert repairs == [1]
+
+
+def test_shared_fix_timeout_is_recorded_without_aborting_other_seeds(tmp_path):
+    d, p, failed = _shared_fixture(tmp_path)
+    def repair(parent, candidate, number, outcomes):
+        candidate.parent.mkdir(exist_ok=True)
+        candidate.write_text(EXECUTABLE_POLICY)
+    def replay(policy, sid, purpose):
+        if sid == 2:
+            return {**failed, 'execution_success': False, 'terminal_status': 'policy_timeout'}
+        return {**failed, 'task_completed': True, 'reward': 1.0}
+    controller._run_shared_fix_rounds(progress=p, progress_path=d/'progress.json',
+        development=d, seed_ids=(1,2,3,4), max_rounds=1, workers=4, repair=repair, replay=replay)
+    assert len(p['shared_rounds']['round_01']['outcomes']) == 4
+    assert p['debug_seeds']['2']['status'] == 'blocked'
+    assert p['best_score'][0] == 3
+
+
+def test_shared_fix_full_controller_freezes_measured_policy_and_reuses_replays(monkeypatch, tmp_path):
+    td = tmp_path/'tasks/apple_plate'
+    d = td/'development'
+    d.mkdir(parents=True)
+    (d/'initial_code.py').write_text(EXECUTABLE_POLICY)
+    library = tmp_path/'skill-library/working'
+    library.mkdir(parents=True)
+    (library/'base.md').write_text('skill\n')
+    manifest = SimpleNamespace(protocol={'instruction_type':'default','model':'gpt-5.5'},
+        experiment={'fix_attempts_per_seed':3,'fix_strategy':'shared_batch','fix_rounds':3},
+        execution={'isaac_processes':4})
+    task = SimpleNamespace(task_id='apple_plate', task_file=ROOT/'robolab/tasks/apple_plate.py',
+                           development=(1,2,3,4))
+    state = {'tasks': {'apple_plate': {}}}
+    repairs, actual_replays, cache = [], [], {}
+    def agent(**kw):
+        prompt=kw['prompt']; out=kw['workspace']/'outputs'
+        if 'Shared Fix round' in prompt:
+            summary=json.loads((out/'shared_fix_summary.json').read_text())
+            assert len(summary['seeds']) == 4
+            repairs.append(prompt)
+            (out/'revisions/shared_round_01.py').write_text(EXECUTABLE_POLICY+'\n# shared repair\n')
+        elif 'outputs/findings.md' in prompt:
+            (out/'findings.md').write_text('findings\n')
+        else:
+            raise AssertionError('unexpected synthesis/new code request: '+prompt)
+    def replay(**kw):
+        key=(kw['purpose'],kw['instance_id'],controller.digest(kw['policy']))
+        if key not in cache:
+            actual_replays.append(key)
+            success=kw['purpose'].startswith('shared-round') or kw['instance_id']==2
+            cache[key]=(tmp_path,{'task_completed':success,'execution_success':True,'reward':float(success)})
+        return cache[key]
+    monkeypatch.setattr(controller,'_agent_turn',agent)
+    monkeypatch.setattr(controller,'run_development_replay',replay)
+    args=(Namespace(model=None),manifest,task,td,library,{},state['tasks']['apple_plate'],state,tmp_path/'state.json')
+    controller.run_fix_development(*args)
+    assert len(repairs)==1
+    shared=[x for x in actual_replays if x[0].startswith('shared-round')]
+    assert {x[1] for x in shared}=={1,2,3,4} and len(shared)==4
+    assert not any(x[0].startswith('final-verification') for x in actual_replays)
+    assert (d/'fix_code.py').read_bytes()==(d/'policies/shared_round_01.py').read_bytes()
+    saved=json.loads((d/'fix-loop-manifest.json').read_text())
+    assert saved['verification_purpose']=='shared-round-01'
+    controller.run_fix_development(*args)
+    assert len(repairs)==1
+    manifest.experiment['fix_strategy']='per_seed'
+    with pytest.raises(RuntimeError,match='strategy changed'):
+        controller.run_fix_development(*args)
+
+
+def test_simulation_workers_pin_distinct_physical_gpus(monkeypatch, tmp_path):
+    captured, cleanup = [], []
+    def spawn(command, **kwargs):
+        captured.append(kwargs['env']['CUDA_VISIBLE_DEVICES'])
+        return SimpleNamespace(pid=123, poll=lambda: 0)
+    monkeypatch.setattr(controller.subprocess, 'Popen', spawn)
+    monkeypatch.setattr(controller.atexit, 'register', cleanup.append)
+    manifest=SimpleNamespace(execution={'gpu_ids':[0,1,2,5]},
+        scheduler={'backend':'sqlite','queue_path':str(tmp_path/'queue.db')})
+    for index in range(4):
+        controller._start_simulation_worker(manifest,tmp_path,{'CUDA_VISIBLE_DEVICES':'0,1,2,5'},worker_index=index)
+    assert captured==['0','1','2','5']
+    for close in cleanup:close()
+
+
+def test_shared_fix_all_success_baseline_needs_no_repair(tmp_path):
+    d,p,failed=_shared_fixture(tmp_path)
+    for row in p['baseline_seeds'].values():
+        row['outcome'].update(task_completed=True,reward=1.0)
+    def forbidden(*args):raise AssertionError('already solved baseline must not run a repair')
+    controller._run_shared_fix_rounds(progress=p,progress_path=d/'progress.json',
+        development=d,seed_ids=(1,2,3,4),max_rounds=3,workers=4,repair=forbidden,replay=forbidden)
+    assert p['stable_policy']=='initial_code.py'
+    assert p['best_replay_purpose']=='p0-initial'
+    assert p['shared_rounds']=={}
+
+
+@pytest.mark.parametrize('purpose', ['shared-round-02', 'heldout-evaluation'])
+def test_shared_fix_gate_requires_actual_selected_policy_replay(monkeypatch,tmp_path,purpose):
+    td=tmp_path/'task';d=td/'development';d.mkdir(parents=True)
+    for name in ['initial_code.py','fix_code.py']:(d/name).write_text(EXECUTABLE_POLICY)
+    (d/'findings.md').write_text('findings')
+    (d/'fix-loop-manifest.json').write_text(json.dumps({
+        'strategy':controller.SHARED_FIX_STRATEGY,'verification_purpose':purpose}))
+    task=SimpleNamespace(task_id='apple_plate',task_file=ROOT/'robolab/tasks/apple_plate.py',development=(1,2,3,4))
+    queries=[]
+    def replay_lookup(seed_dir,**kw):
+        queries.append(kw)
+        return None  # journal alone cannot fabricate successful replay evidence
+    monkeypatch.setattr(controller,'_completed_replay',replay_lookup)
+    issues=controller.fix_loop_development_gate(td,task,check_findings_provenance=False)
+    if purpose=='shared-round-02':
+        assert sum('missing final fix_code.py verification' in x for x in issues)==4
+        selected=[q for q in queries if q['purpose']==purpose]
+        assert len(selected)==4
+        assert all(q['policy_sha256']==controller.digest(d/'fix_code.py') for q in selected)
+    else:
+        assert any('invalid shared Fix verification purpose' in x for x in issues)
+        assert all(q['purpose']=='p0-initial' for q in queries)
+
+
+def test_fix_timeout_hint_points_to_current_attempt_not_stage0(tmp_path):
+    attempt=tmp_path/'evidence/seed_02/attempts/attempt_007'
+    evidence=attempt/'oracle/run/agent_evidence';evidence.mkdir(parents=True)
+    (attempt/'terminal_status.json').write_text('{"status":"policy_timeout"}')
+    (evidence/'trace.json').write_text('{}')
+    hint=controller._fix_evidence_hint(tmp_path,2,{'outcome':{
+        'terminal_artifact':'/controller/development/seed_02/attempts/attempt_007/terminal_status.json'}})
+    assert 'evidence/seed_02/attempts/attempt_007/terminal_status.json' in hint
+    assert 'evidence/seed_02/attempts/attempt_007/oracle/run/agent_evidence/trace.json' in hint
+    assert '/controller' not in hint
+
+
+def test_shared_fix_resume_after_atomic_archive_does_not_regenerate(tmp_path):
+    d,p,failed=_shared_fixture(tmp_path)
+    repairs=[]
+    def repair(parent,candidate,number,outcomes):
+        repairs.append(number)
+        candidate.parent.mkdir(exist_ok=True)
+        candidate.write_text(EXECUTABLE_POLICY)
+        raise KeyboardInterrupt('crash after validated archive publish')
+    def replay(policy,sid,purpose):
+        return {**failed,'task_completed':True,'reward':1.0}
+    kwargs=dict(progress=p,progress_path=d/'progress.json',development=d,
+                seed_ids=(1,2,3,4),max_rounds=3,workers=4,repair=repair,replay=replay)
+    with pytest.raises(KeyboardInterrupt):controller._run_shared_fix_rounds(**kwargs)
+    kwargs['progress']=json.loads((d/'progress.json').read_text())
+    controller._run_shared_fix_rounds(**kwargs)
+    assert repairs==[1]
+    assert kwargs['progress']['best_score'][0]==4
+
+
+def test_report_stage_deadline_is_shared_by_retries_and_resume(monkeypatch):
+    entry = {}
+    env = {'ASPIRE_REPORT_STAGE_LIMITS': '{"blocked-report": 600, "findings-analysis": 900}'}
+    monkeypatch.setattr(controller.time, 'time', lambda: 1000)
+    first = controller._report_stage_deadline(entry, env, 'blocked-report')
+    assert first['deadline_epoch'] == 1480
+    monkeypatch.setattr(controller.time, 'time', lambda: 1700)
+    resumed = json.loads(json.dumps(entry))
+    assert controller._report_stage_deadline(resumed, env, 'blocked-report')['deadline_epoch'] == 1480
+    assert controller._report_stage_deadline(resumed, env, 'fix-development')['limit_seconds'] == 480
+    assert controller._report_stage_deadline(resumed, env, 'findings-analysis')['deadline_epoch'] == 2180
+    with pytest.raises(RuntimeError, match='budget changed'):
+        controller._report_stage_deadline(entry, {'ASPIRE_REPORT_STAGE_LIMITS': '{"blocked-report": 400}'}, 'blocked-report')
+
+
+def test_stop_after_fix_never_enters_evolution(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    calls = []
+    monkeypatch.setattr(controller, 'run_fix_development', lambda *a: calls.append('fix'))
+    monkeypatch.setattr(controller, 'fix_loop_development_gate', lambda *a, **k: [])
+    monkeypatch.setattr(controller, 'run_evosearch_development', lambda *a: calls.append('evo'))
+    controller._run_development_phases(None, SimpleNamespace(protocol={'evolutionary_search': True}), None,
+        tmp_path, tmp_path, {'ASPIRE_STOP_AFTER_FIX': '1'}, {}, {}, tmp_path/'state.json')
+    assert calls == ['fix']
+
+
+def test_old_analysis_failure_does_not_consume_new_recovery_budget(tmp_path):
+    root = tmp_path / 'agent-invocations/evosearch-analysis'
+    for turn, status in [(2, 'failed'), (3, 'complete')]:
+        p = root / f'turn_{turn:03d}' / 'invocation.json'
+        p.parent.mkdir(parents=True)
+        p.write_text(json.dumps({'schema_version': 3, 'role': 'evosearch-analysis',
+            'turn': turn, 'status': status, 'agent_result': {'terminal_reason': 'timeout' if turn == 2 else 'completed',
+            'usage': {'output_tokens': 10}}, 'max_output_tokens': 100}))
+    session = {'turns': 3, 'status': 'complete'}
+    entry = {'agent_sessions': {'evosearch-actor': session}}
+    assert controller.recover_finished_agent_invocations(tmp_path, entry, 100) == []
+    assert session.get('recovery_attempts', 0) == 0
+    failed = json.loads((root/'turn_002/invocation.json').read_text())
+    assert failed['superseded_by'].endswith('turn_003/invocation.json')
+    assert controller.agent_invocation_gate(tmp_path, 100) == []
+
+
+def test_formal_analysis_deadlines_are_per_iteration_and_phase(monkeypatch):
+    monkeypatch.setattr(controller.time, "time", lambda: 1000)
+    entry = {}
+    env = {"ASPIRE_REPORT_STAGE_LIMITS": '{"evosearch-analysis":1200,"findings-analysis":900}'}
+    stage = "evosearch-analysis:iter-00:initial"
+    assert controller._report_stage_deadline(entry, env, stage)["deadline_epoch"] == 1480
+    assert controller._report_stage_deadline(entry, env, "findings-analysis")["limit_seconds"] == 480
+    monkeypatch.setattr(controller.time, "time", lambda: 2000)
+    assert controller._report_stage_deadline(entry, env, stage)["deadline_epoch"] == 1480
+    for stage in ("evosearch-analysis:iter-00:post-replay", "evosearch-analysis:iter-01:initial"):
+        assert controller._report_stage_deadline(entry, env, stage)["deadline_epoch"] == 2480
+
+
+def test_diagnostic_replays_parallel_frozen_and_validated(monkeypatch, tmp_path):
+    import threading
+    barrier = threading.Barrier(4)
+    calls = []
+    def replay(**kw):
+        calls.append((kw["policy"].parent.name, kw["instance_id"]))
+        barrier.wait(timeout=5)
+        attempt = tmp_path / (kw["policy"].parent.name + "-attempt")
+        attempt.mkdir(exist_ok=True)
+        (attempt / "trace.json").write_text("{}")
+        return attempt, {"task_completed": False}
+    monkeypatch.setattr(controller, "run_development_replay", replay)
+    request = tmp_path / "requests.json"
+    payload = {"schema_version": 1, "requests": [
+        {"candidate": "candidate_"+c, "seed": 1, "reason": "inspect"} for c in "ABCD"]}
+    request.write_text(json.dumps(payload))
+    kwargs = dict(args=Namespace(), manifest=SimpleNamespace(execution={"isaac_processes":4}, experiment={"candidates":8}),
+                  task=SimpleNamespace(development=(1,2,3,4)), td=tmp_path, env={}, iteration=0,
+                  iteration_dir=tmp_path/"iteration", request_path=request)
+    result = controller._run_requested_evosearch_replays(**kwargs)
+    assert len(result) == 4 and set(calls) == {(f"candidate_{c}",1) for c in "ABCD"}
+    request.write_text(json.dumps({"schema_version":1,"requests":[]}))
+    assert len(controller._run_requested_evosearch_replays(**kwargs)) == 4
+    # Entire request is validated before starting any replay, including the cap.
+    kwargs["iteration_dir"] = tmp_path/"invalid"
+    payload["requests"].append({"candidate":"candidate_E", "seed":1,"reason":"extra"})
+    request.write_text(json.dumps(payload)); calls.clear()
+    with pytest.raises(RuntimeError, match="maximum is 4"):
+        controller._run_requested_evosearch_replays(**kwargs, max_requests=99)
+    assert calls == []
+    payload["requests"] = payload["requests"][:3] + [{"candidate":"candidate_D","seed":99,"reason":"invalid"}]
+    request.write_text(json.dumps(payload))
+    with pytest.raises(RuntimeError, match="invalid EvoSearch replay seed"):
+        controller._run_requested_evosearch_replays(**kwargs)
+    assert calls == []
+
+
+def test_concurrent_replays_same_seed_have_unique_attempts(monkeypatch, tmp_path):
+    import concurrent.futures
+    import threading
+    barrier = threading.Barrier(4)
+    policies = []
+    for i in range(4):
+        policy = tmp_path / f"policy{i}.py"
+        policy.write_text(f"RESULT = {i}\n")
+        policies.append(policy)
+    def fake_run(command, log, env, **kw):
+        barrier.wait(timeout=5)
+        policy = Path(command[command.index("--replay-code")+1])
+        _write_native_result(log.parent/"oracle/run", policy, 1, "aspire_fix_loop")
+    monkeypatch.setattr(controller, "run_simulation_native", fake_run)
+    def execute(i):
+        return controller.run_development_replay(
+            args=Namespace(service_config=tmp_path/"services.yaml"),
+            manifest=SimpleNamespace(execution={"retries":0,"timeout_seconds":1800,"seed_timeout_seconds":300}),
+            task=SimpleNamespace(task_file=tmp_path/"task.py", seed_file=None),
+            td=tmp_path, env={}, policy=policies[i], instance_id=1, purpose=f"candidate-{i}")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(execute, range(4)))
+    assert len({str(attempt) for attempt, _ in results}) == 4
+    for attempt, outcome in results:
+        assert outcome["task_completed"] is True
+        assert json.loads((attempt/"attempt-manifest.json").read_text())["status"] == "complete"
+
+
+@pytest.mark.parametrize("stage", ["evosearch-findings", "promotion-review", "skill-curator"])
+def test_final_analysis_budget_includes_corrections_and_resume(monkeypatch, stage):
+    monkeypatch.setattr(controller.time, "time", lambda: 1000)
+    entry = {}
+    env = {"ASPIRE_REPORT_STAGE_LIMITS": json.dumps({stage: 1200})}
+    first = controller._report_stage_deadline(entry, env, stage)
+    cap = 600 if stage == "evosearch-findings" else 900
+    assert first["limit_seconds"] == cap
+    assert first["deadline_epoch"] == 1000 + cap
+    monkeypatch.setattr(controller.time, "time", lambda: 1800)
+    resumed = json.loads(json.dumps(entry))
+    assert controller._report_stage_deadline(resumed, env, stage)["deadline_epoch"] == 1000 + cap
+    monkeypatch.setattr(controller.time, "time", lambda: 2100)
+    assert controller._report_stage_deadline(resumed, env, stage)["deadline_epoch"] == 1000 + cap
+
+
+def test_coding_budgets_are_independent_and_corrections_cannot_reset(monkeypatch):
+    monkeypatch.setattr(controller.time, "time", lambda: 1000)
+    entry = {}
+    initial = controller._report_stage_deadline(entry, {}, "fix-development:initial")
+    assert controller._agent_invocation_deadline(initial) == 1480
+    monkeypatch.setattr(controller.time, "time", lambda: 1100)
+    assert controller._agent_invocation_deadline(initial) == 1400
+    monkeypatch.setattr(controller.time, "time", lambda: 1350)
+    assert controller._agent_invocation_deadline(initial) == 1400
+    round1 = controller._report_stage_deadline(entry, {}, "fix-development:shared-round-01")
+    assert controller._agent_invocation_deadline(round1) == 1830
+    generation = controller._report_stage_deadline(entry, {}, "evosearch-generation:iter-00")
+    assert controller._agent_invocation_deadline(generation) == 1950
+    monkeypatch.setattr(controller.time, "time", lambda: 2200)
+    resumed = json.loads(json.dumps(generation))
+    assert controller._agent_invocation_deadline(resumed) == 1950
+    assert controller._report_stage_deadline(entry, {}, "evosearch-generation:iter-01")["deadline_epoch"] == 2800
+
+
+@pytest.mark.parametrize("stage", [
+    "fix-development:initial", "fix-development:shared-round-01",
+    "evosearch-generation:iter-00", "evosearch-analysis:iter-00:initial",
+    "evosearch-analysis:iter-00:post-replay", "findings-analysis",
+    "evosearch-findings", "promotion-review",
+])
+def test_expired_stage_cannot_call_any_agent_even_after_resume(monkeypatch, tmp_path, stage):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Expired stage must never start or resume an Agent")
+    monkeypatch.setattr(controller, "run_deepseek_harness_agent", forbidden)
+    monkeypatch.setattr(controller, "run_openai_workspace_agent", forbidden)
+    monkeypatch.setattr(controller, "run_codex_cli_agent", forbidden)
+    monkeypatch.setattr(controller.time, "time", lambda: 1000)
+    entry = {}
+    record = controller._report_stage_deadline(entry, {}, stage)
+    deadline = record["deadline_epoch"]
+    monkeypatch.setattr(controller.time, "time", lambda: deadline + 1)
+    entry = json.loads(json.dumps(entry))  # Restarted controller reads persisted state.
+    state = {"tasks": {"task": entry}}
+    artifact = tmp_path / "existing.py"
+    artifact.write_text("RESULT = True\n")
+    for _ in range(3):
+        controller._agent_turn(
+            prompt="Finish outputs", role=stage.split(":")[0], report_stage=stage,
+            log=tmp_path/"agent.log", workspace=tmp_path, model="test",
+            manifest=SimpleNamespace(protocol={}, execution={}), env={}, entry=entry,
+            state=state, state_path=tmp_path/"state.json")
+    assert artifact.read_text() == "RESULT = True\n"
+    assert entry["report_stage_deadlines"][stage]["deadline_epoch"] == deadline
+    assert entry["report_stage_deadlines"][stage]["status"] == "deadline_reached"
+    assert not (tmp_path/"agent-invocations").exists()
+
+
+def test_expired_correction_budget_cannot_use_remaining_parent_budget(monkeypatch, tmp_path):
+    monkeypatch.setattr(controller.time, "time", lambda: 1000)
+    entry = {}
+    stage = "evosearch-generation:iter-00"
+    record = controller._report_stage_deadline(entry, {}, stage)
+    controller._agent_invocation_deadline(record)
+    monkeypatch.setattr(controller.time, "time", lambda: 1050)
+    assert controller._agent_invocation_deadline(record) == 1350
+    monkeypatch.setattr(controller.time, "time", lambda: 1351)
+    def forbidden(*a, **k):
+        raise AssertionError("Correction budget expired even though stage has time left")
+    monkeypatch.setattr(controller, "run_deepseek_harness_agent", forbidden)
+    monkeypatch.setattr(controller, "run_openai_workspace_agent", forbidden)
+    monkeypatch.setattr(controller, "run_codex_cli_agent", forbidden)
+    controller._agent_turn(prompt="resume", role="evosearch-generation", report_stage=stage,
+        log=tmp_path/"agent.log", workspace=tmp_path, model="test",
+        manifest=SimpleNamespace(protocol={}, execution={}), env={}, entry=entry,
+        state={"entry":entry}, state_path=tmp_path/"state.json")
+    assert record["status"] == "deadline_reached"
+
+
+def test_finalization_token_bound_is_auditable_and_not_measured():
+    payload={'usage':{'output_tokens':None},'finalization':{'triggered':True},
+        'output_tokens_upper_bound':20500,
+        'api_calls':[{'purpose':'agent','finalization_interrupted':True,'max_tokens':20480,'usage':{}},
+                     {'purpose':'agent','usage':{'outputTokens':20}}]}
+    metadata=controller._agent_result_metadata(payload,65536)
+    assert metadata['usage_status']=='bounded'
+    assert metadata['budget_status']=='within_budget'
+    assert metadata['agent_result']['usage']['output_tokens'] is None
+    assert controller._agent_result_metadata(payload,20480)['budget_status']=='exceeded'
+    payload['output_tokens_upper_bound']=20
+    assert controller._agent_result_metadata(payload,65536)['budget_status']=='unverifiable'
+    payload['output_tokens_upper_bound']=20500
+    payload['api_calls'][0]['finalization_interrupted']=False
+    assert controller._agent_result_metadata(payload,65536)['usage_status']=='unavailable'

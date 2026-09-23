@@ -154,6 +154,8 @@ def _validate_execution(
     missing = EXECUTION_FIELDS - set(execution)
     if missing:
         raise ValueError(f"execution is missing required fields: {sorted(missing)}")
+    if "cuda_mps" in execution and not isinstance(execution["cuda_mps"], bool):
+        raise ValueError("execution.cuda_mps must be a boolean")
     gpu_ids = execution["gpu_ids"]
     if (
         not isinstance(gpu_ids, list)
@@ -411,9 +413,17 @@ def _validate_protocol(protocol: dict[str, Any], experiment: dict[str, Any]) -> 
     instruction_type = protocol.get("instruction_type", "default")
     if not isinstance(instruction_type, str) or not instruction_type.strip():
         raise ValueError("protocol.instruction_type must be a non-empty string")
-    _require_int(
-        experiment, "fix_attempts_per_seed", minimum=1, section="experiment"
-    )
+    fix_strategy = experiment.get("fix_strategy", "per_seed")
+    if fix_strategy not in ("per_seed", "shared_batch"):
+        raise ValueError("experiment.fix_strategy must be per_seed or shared_batch")
+    if fix_strategy == "shared_batch":
+        rounds = experiment.setdefault("fix_rounds", 3)
+        if type(rounds) is not int or not 1 <= rounds <= 3:
+            raise ValueError("experiment.fix_rounds must be an integer in 1..3")
+    elif "fix_rounds" in experiment:
+        raise ValueError("experiment.fix_rounds requires fix_strategy=shared_batch")
+    if fix_strategy == "per_seed" or "fix_attempts_per_seed" in experiment:
+        _require_int(experiment, "fix_attempts_per_seed", minimum=1, section="experiment")
 
     if protocol["evolutionary_search"]:
         if _require_int(experiment, "candidates", minimum=1, section="experiment") != 8:

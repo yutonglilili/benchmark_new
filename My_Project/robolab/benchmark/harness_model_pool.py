@@ -35,7 +35,7 @@ class ModelPools:
                 self.leases.pop(ident)
                 self.finished[(lease['pool'], 'lease_expired')] += 1
 
-    def acquire(self, pool, timeout=200):
+    def acquire(self, pool, timeout=200, request_seconds=None):
         if pool not in self.pools:
             raise ValueError('Unknown Harness model pool')
         started = time.monotonic()
@@ -49,7 +49,7 @@ class ModelPools:
                     if available:
                         index = min(available, key=lambda i: (active[(pool, i)], self.assigned[(pool, i)], i))
                         ident = uuid.uuid4().hex
-                        ttl = max(self.ttl, timeout + 15) if timeout > 200 else self.ttl
+                        ttl = max(self.ttl, (request_seconds if request_seconds is not None else timeout) + 15)
                         self.leases[ident] = {'pool': pool, 'index': index, 'expires': time.monotonic() + ttl}
                         self.assigned[(pool, index)] += 1
                         return {'lease_id': ident, 'pool': pool, 'backend_index': index,
@@ -111,13 +111,13 @@ def make_server(pools, port=0, event_path=None):
                 body = json.loads(self.rfile.read(size))
                 if self.path == '/lease':
                     timeout = body.get('timeout_seconds', 200)
-                    # Both architectures use the same Harness/Qwen service;
-                    # Aspire long-chain turns also need the approved 400 s
-                    # request deadline.  The caller still records the exact
-                    # deadline in its invocation/events audit.
-                    if timeout not in (200, 400):
+                    # Admission wait and admitted request lifetime are distinct.
+                    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 < timeout <= 900:
                         raise ValueError('Unsupported pool request deadline')
-                    lease = pools.acquire(body['pool'], timeout=timeout)
+                    request_seconds = body.get('request_seconds', timeout)
+                    if isinstance(request_seconds, bool) or not isinstance(request_seconds, (int, float)) or not 0 < request_seconds <= 900:
+                        raise ValueError('Unsupported inference deadline')
+                    lease = pools.acquire(body['pool'], timeout=timeout, request_seconds=request_seconds)
                     record({'event': 'acquire', **lease})
                     self.reply(200, lease)
                 elif self.path == '/release':

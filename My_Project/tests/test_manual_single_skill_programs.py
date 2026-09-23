@@ -17,7 +17,7 @@ import oracle
 
 def test_campaign_tasks_have_individual_manual_entries():
     selected = [task["task_id"] for wave in __import__("yaml").safe_load(
-        (ROOT / "campaigns/aspire_single_skill_24_waves.yaml").read_text()
+        (ROOT / "campaigns/archive/20260923/aspire_single_skill_24_waves.yaml").read_text()
     )["waves"] for task in wave["tasks"]]
     assert len(selected) == 24
     assert len(set(selected)) == 24

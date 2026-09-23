@@ -60,3 +60,24 @@ def test_into_container_rejects_released_object_high_above_rim(monkeypatch):
 def test_into_container_requires_settled_object(monkeypatch):
     assert _evaluate(monkeypatch, object_z=0.12, speed=0.0)
     assert not _evaluate(monkeypatch, object_z=0.12, speed=0.2)
+
+
+@pytest.mark.parametrize("left,right,expected", [(True, False, False), (False, True, False), (True, True, False), (False, False, True)])
+def test_container_success_requires_both_grippers_released_without_agent_query(monkeypatch, left, right, expected):
+    from robolab.core.task import conditionals
+    world = _World(object_z=0.0, speed=0.0)
+    contacts = {common.LEFT_GRIPPER: left, common.RIGHT_GRIPPER: right}
+    reads = []
+    def in_contact(obj, gripper, threshold, env_id=None):
+        reads.append(gripper)
+        return contacts[gripper]
+    world.in_contact = in_contact
+    monkeypatch.setattr(common, "get_world", lambda env: world)
+    monkeypatch.setattr(conditionals, "get_world", lambda env: world)
+    monkeypatch.setattr(common, "object_in_container", lambda *args, **kwargs: True)
+    result = common.into_container(object(), object="object", container="container", env_id=0)
+    assert bool(result) is expected
+    assert reads == [common.LEFT_GRIPPER, common.RIGHT_GRIPPER]
+    # A later check must observe release, without an agent/tool updating ownership.
+    contacts.update({common.LEFT_GRIPPER: False, common.RIGHT_GRIPPER: False})
+    assert common.into_container(object(), object="object", container="container", env_id=0)

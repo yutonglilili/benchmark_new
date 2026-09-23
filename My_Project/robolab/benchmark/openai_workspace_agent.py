@@ -9,6 +9,8 @@ import mimetypes
 import os
 import re
 import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -20,7 +22,10 @@ from robolab.benchmark.campaign_manifest import ASPIRE_AGENT_MODEL
 from robolab.benchmark.context_compaction import ResponsesContextManager
 
 
-MAX_TEXT_CHARS = 250_000
+# Keep individual file reads small enough that repeated tool rounds do not
+# push Qwen requests beyond the remote server's practical context window.
+MAX_TEXT_CHARS = 65_536
+MAX_WRITE_FILE_CHARS = 32_768
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_ARRAY_BYTES = 256 * 1024 * 1024
 MAX_LIST_RESULTS = 500
@@ -30,16 +35,25 @@ MAX_TOOL_ROUNDS = 64
 SYSTEM_INSTRUCTIONS = """You are the ASPIRE reasoning agent for one isolated task workspace.
 Use only the supplied workspace tools. Paths must be relative to the workspace. Read task,
 API, skill, and evidence files as needed. You may create or change files only below outputs/.
-Do not infer or request any parent-project path, hidden state, shell, network, environment,
+Do not infer or request any parent-project path, hidden state, network, environment,
 or data that the Controller did not explicitly place in this workspace. Validation,
 evaluation, and held-out facts may be used only when present in the workspace for the
 requested reporting role. Complete the requested artifact before replying.
+The supplied bash tool runs python/python3 from the Controller's Python environment,
+with real NumPy available. Use numpy.load(..., allow_pickle=False) or read_array for
+NPY evidence; never implement an NPY parser or a fake NumPy module.
+The Controller owns real Isaac replay. After an evidence-based policy edit, run a
+syntax check and return the artifact promptly. Do not create or debug mock robot
+APIs, fake physics, NumPy shims, or synthetic success tests. They do not validate
+robot behavior. Do not import /tmp/shim or reuse earlier mock-test files.
 For a large existing code artifact that must be preserved, use copy_file to make the
 required output copy first, then use edit_file for the small verified changes. Do not
 reconstruct unchanged source code by emitting it in a new write_file call.
 When evidence/agent-evidence-catalog.json exists, treat it as the authoritative
-mode-invariant Tool evidence index. Inspect relevant operation manifests and head,
-left-wrist, and right-wrist observations before diagnosing motion or perception.
+mode-invariant Tool evidence index. Start with the specific failed replay paths
+provided in the request: its compact summary, trace, and relevant keyframes.
+Read raw operation manifests and additional observations only to resolve a concrete
+question. Stage-0 scene exploration is not evidence of a policy replay failure.
 """
 
 
@@ -51,6 +65,21 @@ _TEXT_TOOL_PARAMETER = re.compile(
 
 
 WORKSPACE_TOOLS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "name": "bash",
+        "description": "Run a bounded Bash command from the task workspace and return stdout, stderr, and exit code.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "command": {"type": "string"},
+                "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 3600},
+            },
+            "required": ["command", "timeout_seconds"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
     {
         "type": "function",
         "name": "read_file",
@@ -115,7 +144,10 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
         "name": "write_file",
-        "description": "Write a complete UTF-8 file below outputs/.",
+        "description": (
+            "Write a complete UTF-8 file below outputs/. For an existing file larger than "
+            "32K, use copy_file first and then edit_file; do not rewrite the whole file."
+        ),
         "parameters": {
             "type": "object",
             "properties": {
@@ -311,6 +343,37 @@ def _text_output(value: Any) -> str:
 def _dispatch_tool(
     workspace: Path, name: str, arguments: dict[str, Any]
 ) -> str | list[dict[str, str]]:
+    if name == "bash":
+        command = arguments.get("command")
+        timeout_seconds = arguments.get("timeout_seconds", 120)
+        if not isinstance(command, str) or not command.strip():
+            raise ValueError("command must be a non-empty string")
+        if (not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool)
+                or not 1 <= timeout_seconds <= 3600):
+            raise ValueError("timeout_seconds must be an integer from 1 to 3600")
+        workspace = workspace.resolve(strict=True)
+        shell_env = {key: os.environ[key] for key in ("PATH", "LANG", "LC_ALL", "TZ") if key in os.environ}
+        shell_env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + shell_env.get("PATH", os.defpath)
+        shell_env["HOME"] = str(workspace)
+        try:
+            completed = subprocess.run(
+                ["bash", "--noprofile", "--norc", "-c", command],
+                cwd=workspace, env=shell_env, text=True, capture_output=True,
+                timeout=timeout_seconds, check=False,
+            )
+            return _text_output({
+                "ok": completed.returncode == 0, "command": command,
+                "returncode": completed.returncode,
+                "stdout": completed.stdout[-MAX_TEXT_CHARS:],
+                "stderr": completed.stderr[-MAX_TEXT_CHARS:],
+            })
+        except subprocess.TimeoutExpired as exc:
+            return _text_output({
+                "ok": False, "command": command, "returncode": None,
+                "stdout": (exc.stdout or "")[-MAX_TEXT_CHARS:],
+                "stderr": (exc.stderr or "")[-MAX_TEXT_CHARS:],
+                "error": f"bash timeout after {timeout_seconds}s",
+            })
     if name == "read_file":
         path = _safe_path(workspace, str(arguments["path"]))
         text = _read_text(path)
@@ -437,6 +500,11 @@ def _dispatch_tool(
         content = arguments["content"]
         if not isinstance(content, str):
             raise TypeError("content must be a string")
+        if len(content) > MAX_WRITE_FILE_CHARS:
+            raise ValueError(
+                "write_file is limited to 32768 characters; use copy_file first, "
+                "then edit_file for a large existing artifact"
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(content, encoding="utf-8")

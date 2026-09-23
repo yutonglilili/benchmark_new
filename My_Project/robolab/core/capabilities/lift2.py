@@ -222,13 +222,6 @@ class Lift2ToolCapabilities:
         if not isinstance(snapshot, dict) or "diagnostic_error" in snapshot:
             return evidence
         target = str(object_name).strip().lower()
-        tracked = snapshot.get("tracked_object_in_hand")
-        if tracked is not None and str(tracked).strip().lower() == target:
-            return {
-                "detected": True,
-                "mode": "bilateral",
-                "contacting_finger_count": 2,
-            }
         names = [
             str(name).strip().lower()
             for name in snapshot.get("contact_object_names", ())

@@ -38,8 +38,8 @@ def main() -> None:
     manifest_path = out / 'manifest.yaml'
     # Prepare from the catalog directly so one GPU can host a sequential task
     # group without increasing its Isaac worker count.
-    manifest = yaml.safe_load((ROOT / 'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
-    catalog = yaml.safe_load((ROOT / 'campaigns/aspire_qwen_low_5tasks_actual.yaml').read_text())
+    manifest = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml').read_text())
+    catalog = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_qwen_low_5tasks_actual.yaml').read_text())
     lookup = {task['task_id']: task for task in catalog['tasks']}
     lookup['task_21_open_drawerA1'] = {
         'task_id': 'task_21_open_drawerA1', 'category': 'prismatic',
@@ -74,14 +74,17 @@ def main() -> None:
         PYTHONUNBUFFERED='1', ROBOLAB_ENV_LOADED='1',
         ASPIRE_DSH_BIN='/home/lyt/.local/share/qwen-harness-20260921/node_modules/.bin/dsh',
         ASPIRE_AGENT_PROVIDER='deepseek_harness',
-        ASPIRE_OPENAI_BASE_URL=a.pool_url + '/v1', ASPIRE_OPENAI_API_KEY='local',
+        # The pool is a lease coordinator, not an OpenAI proxy.  Use one
+        # forwarded Qwen endpoint for model discovery; the Harness transport
+        # leases every inference request from DSH_MODEL_POOL_URL.
+        ASPIRE_OPENAI_BASE_URL='http://127.0.0.1:18000/v1', ASPIRE_OPENAI_API_KEY='local',
         DSH_MODEL_POOL_URL=a.pool_url, DSH_MODEL_POOL_NAME='aspire',
-        SAM3_BASE_URL='http://127.0.0.1:18114',
-        CONTACT_GRASPNET_BASE_URL='http://127.0.0.1:18115',
-        MOLMO_BASE_URL='http://127.0.0.1:18122/v1', QWEN_MAX_TOKENS='20480',
+        SAM3_BASE_URL='http://127.0.0.1:8114',
+        CONTACT_GRASPNET_BASE_URL='http://127.0.0.1:8115',
+        MOLMO_BASE_URL='http://127.0.0.1:8123/v1', QWEN_MAX_TOKENS='20480',
     )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for port in (18114, 18115, 18122):
+    for port in (8114, 8115, 8123):
         with opener.open(f'http://127.0.0.1:{port}/health', timeout=10) as r:
             if json.load(r).get('status') != 'ok':
                 raise RuntimeError(f'perception service unhealthy: {port}')

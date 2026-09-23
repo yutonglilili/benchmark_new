@@ -14,8 +14,8 @@ from robolab.benchmark.campaign_manifest import load_campaign_manifest
 
 
 def prepare(output: Path, gpu: int):
-    baseline_path = ROOT / 'campaigns/aspire_qwen_128k_two_task_diagnostic.yaml'
-    catalog_path = ROOT / 'campaigns/aspire_qwen_low_5tasks_actual.yaml'
+    baseline_path = ROOT / 'campaigns/archive/20260923/aspire_qwen_128k_two_task_diagnostic.yaml'
+    catalog_path = ROOT / 'campaigns/archive/20260923/aspire_qwen_low_5tasks_actual.yaml'
     baseline = yaml.safe_load(baseline_path.read_text())
     catalog = yaml.safe_load(catalog_path.read_text())
     payload = copy.deepcopy(baseline)

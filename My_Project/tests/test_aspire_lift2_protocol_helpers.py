@@ -188,14 +188,14 @@ def test_candidate_main_parallel_workers_write_one_ranked_summary(
 
     assert module.main() == 0
     summary = json.loads((tmp_path / "iter_summary.json").read_text())
-    assert calls == [
+    assert sorted(calls) == sorted([
         ("candidate_A", 1), ("candidate_B", 1),
         ("candidate_A", 2), ("candidate_B", 2),
-    ]
-    # Parallelism is capped by the number of seed-affine resident bundles.
+    ])
+    # Candidate/seed pairs can use more workers than the seed count.
     assert summary["configured_parallel_workers"] == 4
-    assert summary["parallel_workers"] == 2
-    assert summary["scheduling_unit"] == "seed_bundle"
+    assert summary["parallel_workers"] == 4
+    assert summary["scheduling_unit"] == "candidate_seed_bundle"
     assert summary["best_candidate"] == "candidate_B"
 
 
@@ -703,3 +703,128 @@ def test_complete_fix_loop_and_evosearch_protocol_files_are_present():
     ):
         assert forbidden_launcher not in fix_text
         assert forbidden_launcher not in evo_text
+
+
+def test_candidate_gpu_slots_are_exclusive_and_released_after_failure(monkeypatch):
+    import concurrent.futures
+    import queue
+    import threading
+    import time
+    module = _load_script('evaluate_candidates')
+    slots = queue.Queue()
+    for gpu in ['5', '6', '7']:
+        slots.put(gpu)
+    active = set()
+    seen = []
+    lock = threading.Lock()
+    barrier = threading.Barrier(3)
+
+    def fake_bundle(seed, candidates, *, gpu_id):
+        with lock:
+            assert gpu_id not in active
+            active.add(gpu_id)
+            seen.append((seed, gpu_id))
+        try:
+            if seed <= 3:
+                barrier.wait(timeout=5)
+            time.sleep(.01)
+            if seed == 2:
+                raise RuntimeError('infrastructure failure')
+            return seed
+        finally:
+            with lock:
+                active.remove(gpu_id)
+
+    monkeypatch.setattr(module, '_evaluate_seed_bundle', fake_bundle)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        fs = [executor.submit(module._evaluate_seed_with_gpu, slots, seed, {})
+              for seed in [1, 2, 3, 4]]
+        assert fs[0].result() == 1
+        with __import__('pytest').raises(RuntimeError, match='infrastructure'):
+            fs[1].result()
+        assert fs[2].result() == 3
+        assert fs[3].result() == 4
+    assert len(seen) == 4 and not active and slots.qsize() == 3
+    assert {gpu for seed, gpu in seen[:3]} == {'5', '6', '7'}
+
+
+def test_candidate_resident_pins_child_gpu_without_changing_parent(monkeypatch, tmp_path):
+    module = _load_script('evaluate_candidates')
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '6')
+    captured = {}
+    class Child:
+        pass
+    def fake_popen(*args, **kwargs):
+        captured.update(kwargs)
+        return Child()
+    monkeypatch.setattr(module.subprocess, 'Popen', fake_popen)
+    resident = module._ResidentReplayExecutor(cwd=tmp_path, gpu_id='7')
+    child = resident._start()
+    assert captured['env']['CUDA_VISIBLE_DEVICES'] == '7'
+    assert module.os.environ['CUDA_VISIBLE_DEVICES'] == '6'
+    module._RESIDENT_PROCESSES.discard(child)
+
+
+def test_eight_residents_share_one_gpu_and_cover_all_candidate_seed_pairs(monkeypatch, tmp_path):
+    import threading
+    module = _load_script('evaluate_candidates')
+    for label in 'ABCDEFGH':
+        directory = tmp_path / f'candidate_{label}'
+        directory.mkdir()
+        (directory / 'code.py').write_text('RESULT = True\n')
+    task = tmp_path / 'task.py'
+    task.write_text('TASK = True\n')
+    services = tmp_path / 'services.yaml'
+    services.write_text('services: []\n')
+    barrier = threading.Barrier(8)
+    lock = threading.Lock()
+    calls, residents = [], []
+
+    class Resident:
+        def __init__(self, cwd, gpu_id=None):
+            self.gpu_id = gpu_id
+            self.started = False
+            self.closed = False
+            residents.append(self)
+
+        def close(self, force=False):
+            self.closed = True
+
+    def evaluate(candidate, path, seed, resident_executor, **kwargs):
+        if not resident_executor.started:
+            resident_executor.started = True
+            barrier.wait(timeout=10)
+        with lock:
+            calls.append((candidate, seed, resident_executor.gpu_id))
+        return dict(trial=1, instance_id=seed, task_completed=True, reward=1.0,
+                    execution_success=True, sandbox_rc=0, artifact_dir=None)
+
+    monkeypatch.setattr(module, '_ResidentReplayExecutor', Resident)
+    monkeypatch.setattr(module, '_evaluate_one_seed', evaluate)
+    monkeypatch.setattr(module.sys, 'argv', [
+        'evaluate_candidates.py', '--iteration-dir', str(tmp_path),
+        '--task-file', str(task), '--instance-ids', '1', '2', '3', '4',
+        '--service-config', str(services), '--protocol', 'aspire_evosearch_development',
+        '--parallel-workers', '8', '--gpu-ids', '0',
+    ])
+    assert module.main() == 0
+    assert len(calls) == 32
+    assert set(calls) == {(f'candidate_{c}', seed, '0') for c in 'ABCDEFGH' for seed in range(1, 5)}
+    assert len(residents) == 8 and all(r.closed for r in residents)
+    summary = json.loads((tmp_path / 'iter_summary.json').read_text())
+    assert summary['parallel_workers'] == 8
+    assert all(c['trial_count'] == 4 for c in summary['candidates'])
+
+
+@pytest.mark.parametrize('workers', [1, 3, 4, 8, 12, 32, 64])
+def test_candidate_seed_partition_has_no_duplicates_or_missing_jobs(workers):
+    module = _load_script('evaluate_candidates')
+    candidates = {str(i): Path(str(i)) for i in range(8)}
+    count, bundles = module._candidate_seed_bundles([1, 2, 3, 4], candidates, workers)
+    pairs = [(seed, candidate) for seed, subset in bundles for candidate in subset]
+    assert count == min(workers, 32)
+    assert len(pairs) == 32
+    assert set(pairs) == {(seed, str(i)) for seed in range(1, 5) for i in range(8)}
+    if workers == 8:
+        assert len(bundles) == 8
+        assert all(len(subset) == 4 for _, subset in bundles)

@@ -1,0 +1,97 @@
+schema_version: 1
+tasks: configs/benchmark/tasks.yaml
+runtime:
+  gpu_ids:
+  - 0
+  - 1
+  - 2
+  - 5
+  - 6
+  - 7
+  reserved_gpu_ids:
+  - 3
+  - 4
+  workers_per_gpu: 8
+  evaluation_mode: fast
+  record_video: true
+  record_agent_evidence: true
+  cuda_mps: true
+  execution_seconds:
+    single_skill: 300
+    composed_skill: 600
+    final_task: 900
+model:
+  name: Qwen3.8-27B-FP8
+  provider: deepseek_harness
+  reasoning_effort: medium
+  thinking_budget: 8192
+  max_tokens: 20480
+  request_seconds: 300
+  queue_wait_seconds: 900
+  finalize_fraction: 0.1
+  max_inflight_per_backend: 8
+  endpoints:
+  - http://127.0.0.1:18000/v1
+  - http://127.0.0.1:18001/v1
+  - http://127.0.0.1:18002/v1
+  - http://127.0.0.1:18003/v1
+  - http://127.0.0.1:18004/v1
+  - http://127.0.0.1:18005/v1
+  - http://127.0.0.1:18006/v1
+  - http://127.0.0.1:18007/v1
+services:
+  config: configs/agent_tools/services_local_models.yaml
+  sam3: http://127.0.0.1:8114
+  contact_graspnet: http://127.0.0.1:8115
+  molmo: http://127.0.0.1:8123/v1
+deployment:
+  python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+  dsh: /home/lyt/.local/share/qwen-harness-20260921/node_modules/.bin/dsh
+  node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
+aspire:
+  exploration_execution_seconds: 180
+  candidate_batch_watchdog_factor: 2
+  evolution:
+    fix_loop: true
+    fix_mode: shared_batch
+    fix_rounds: 3
+    fix_attempts_per_seed: 3
+    evolutionary_search: true
+    candidates: 8
+    max_iterations: 3
+    success_threshold: 1.0
+    run_exact_iterations: true
+    smoke_run: false
+  skill_library:
+    mode: cumulative_between_waves
+    initial_snapshot: repository_seed
+    wave_barrier: strict
+    within_wave_visibility: prior_wave_snapshot_only
+    merge_after_wave: campaign_long_skill_curator
+    conflict_policy: promotion_review_required
+    snapshot_after_each_wave: true
+    final_snapshot_frozen: true
+  agent_budgets:
+    fix-development: 65536
+    findings-analysis: 65536
+    evosearch-analysis: 65536
+    evosearch-generation: 65536
+    evosearch-findings: 65536
+    skill-curator: 65536
+    zero-shot-report: 65536
+  agent_timeouts:
+    fix-development: 480
+    findings-analysis: 480
+    evosearch-analysis: 480
+    evosearch-generation: 600
+    evosearch-findings: 600
+    skill-curator: 900
+    zero-shot-report: 1200
+capx:
+  max_rounds: 10
+  initial_generation_seconds: 360
+  generation_seconds: 600
+  trial_attempts: 1
+  parallel_samples: 9
+  synthesis: true
+  image_differencing: true

@@ -12,6 +12,7 @@ import json
 import os
 import random
 import time
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -99,9 +100,9 @@ def _is_qwen_request(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> bo
 
 def _request_timeout_seconds(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> int:
     """Return the HTTP timeout, with a Qwen-only override for pilot runs."""
-    default = 200
+    default = 400
     if not _is_qwen_request(args, server_url):
-        return default
+        return 200
     raw = os.getenv("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "").strip()
     if not raw:
         return default
@@ -115,13 +116,8 @@ def _request_timeout_seconds(args: "LaunchArgs | ModelQueryArgs", server_url: st
 
 
 def _qwen_enable_thinking() -> bool:
-    """Read Qwen's explicit thinking switch (disabled by default for CaP-X).
-
-    Qwen3 returns ``reasoning_content`` when thinking is enabled.  CaP-X needs
-    executable code quickly and does not use a hidden reasoning trace for its
-    ensemble candidates, so the pilot opts out unless explicitly requested.
-    """
-    raw = os.getenv("CAPX_QWEN_ENABLE_THINKING", "false").strip().lower()
+    """Read the explicit Qwen thinking switch, enabled for matched evaluation."""
+    raw = os.getenv("CAPX_QWEN_ENABLE_THINKING", "true").strip().lower()
     if raw in {"1", "true", "yes", "on"}:
         return True
     if raw in {"0", "false", "no", "off", ""}:
@@ -131,7 +127,7 @@ def _qwen_enable_thinking() -> bool:
 
 def _qwen_thinking_budget() -> int:
     """Return the maximum Qwen reasoning budget for thinking-mode requests."""
-    raw = os.getenv("CAPX_QWEN_THINKING_BUDGET", "2048").strip()
+    raw = os.getenv("CAPX_QWEN_THINKING_BUDGET", os.getenv("DSH_QWEN_THINKING_BUDGET", "8192")).strip()
     try:
         value = int(raw)
     except ValueError as exc:
@@ -142,7 +138,7 @@ def _qwen_thinking_budget() -> int:
 
 
 def _qwen_reasoning_effort() -> str:
-    return os.getenv("CAPX_QWEN_REASONING_EFFORT", "").strip().lower()
+    return os.getenv("CAPX_QWEN_REASONING_EFFORT", "medium").strip().lower()
 
 
 def _qwen_token_field(server_url: str) -> str:
@@ -164,19 +160,18 @@ def _set_qwen_thinking(payload: dict[str, Any], server_url: str) -> None:
     """Configure Qwen thinking using the provider's native request shape."""
     effort = _qwen_reasoning_effort()
     enable_thinking = _qwen_enable_thinking()
-    if effort:
+    if effort and enable_thinking:
         payload["reasoning_effort"] = effort
-        enable_thinking = True
     if "dashscope.aliyuncs.com" in server_url.lower():
         payload["enable_thinking"] = enable_thinking
-        if enable_thinking and not effort:
+        if enable_thinking:
             payload["thinking_budget"] = _qwen_thinking_budget()
     else:
         # vLLM's Qwen chat template consumes this nested field.  Sending the
         # DashScope top-level flag is ignored and causes hidden thinking text
         # to leak into the completion consumed by CaP-X.
         payload["chat_template_kwargs"] = {"enable_thinking": enable_thinking}
-        if enable_thinking and not effort:
+        if enable_thinking:
             payload["thinking_token_budget"] = _qwen_thinking_budget()
 
 
@@ -201,6 +196,7 @@ class ModelQueryArgs:
     reasoning_effort: str = "medium"
     debug: bool = False
     query_phase: str = "candidate"
+    cancel_event: Any = None
 
 
 def collapse_text_image_inputs(messages: list[dict]) -> list[dict]:
@@ -493,7 +489,7 @@ def query_model_streaming(
         args.server_url,
         headers=headers,
         data=json.dumps(payload),
-        timeout=200,
+        timeout=_request_timeout_seconds(args, args.server_url),
         stream=True,
     ) as response:
         response.raise_for_status()
@@ -759,6 +755,14 @@ def query_single_model_ensemble(
         Dictionary containing synthesized content, reasoning, all responses, and text artifacts
     """
 
+    collection_stop = threading.Event()
+    phase_clock = None
+    if os.environ.get('CAPX_ACTIVE_BUDGET_FILE'):
+        from robolab.benchmark.active_budget import ActiveBudget
+        phase_clock = ActiveBudget(os.environ['CAPX_ACTIVE_BUDGET_FILE'])
+    finalize_fraction = float(os.environ.get('DSH_FINALIZE_FRACTION', '0.1'))
+    collection_cutoff = False
+
     def query_single(temp: float) -> dict:
         query_args = ModelQueryArgs(
             model=model,
@@ -767,6 +771,7 @@ def query_single_model_ensemble(
             temperature=temp,
             max_tokens=args.max_tokens,
             reasoning_effort=getattr(args, "reasoning_effort", "medium"),
+            cancel_event=collection_stop,
         )
         try:
             result = query_model(query_args, copy.deepcopy(prompt))
@@ -783,11 +788,20 @@ def query_single_model_ensemble(
     responses = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=9) as executor:
         futures = {executor.submit(query_single, t): t for t in temperatures}
-        for future in concurrent.futures.as_completed(futures):
-            resp = future.result()
-            responses.append(resp)
-            if resp['ok']:
-                print(f"[Single Model Ensemble] {resp['model']} temp={resp['temp']} ok={resp['ok']}")
+        pending = set(futures)
+        while pending:
+            if phase_clock and not collection_cutoff:
+                clock = phase_clock.snapshot()
+                if clock['remaining_seconds'] <= clock['limit_seconds'] * finalize_fraction:
+                    collection_cutoff = True
+                    collection_stop.set()
+            done, pending = concurrent.futures.wait(pending, timeout=.05,
+                return_when=concurrent.futures.FIRST_COMPLETED)
+            for future in done:
+                resp = future.result()
+                responses.append(resp)
+                if resp['ok']:
+                    print(f"[Single Model Ensemble] {resp['model']} temp={resp['temp']} ok={resp['ok']}")
 
     successful = [r for r in responses if r["ok"]]
     if not successful:
@@ -795,6 +809,8 @@ def query_single_model_ensemble(
         print("\n=== All single model ensemble queries failed. Errors: ===")
         for r in responses:
             print(f"  {r['model']} temp={r['temp']}: {r['content']}")
+        if collection_cutoff:
+            raise TimeoutError("No complete candidate before the final 10% synthesis window")
         raise RuntimeError("All single model ensemble queries failed")
 
     # Build synthesis prompt
@@ -903,6 +919,9 @@ def query_single_model_ensemble(
         "finish_reason": final.get("finish_reason"),
         "elapsed_seconds": final.get("elapsed_seconds"),
         "all_responses": responses,
+        "collection_cutoff": collection_cutoff,
+        "completed_candidates": len(successful),
+        "finalize_fraction": finalize_fraction,
         "ensemble_candidates_txt": candidates_txt,
         "ensemble_synthesis_txt": synthesis_txt,
     }

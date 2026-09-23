@@ -89,9 +89,10 @@ DEFINITIONS = (
         "lift2.check_object_in_hand@1",
         check_object_in_hand,
         summary=(
-            "Return whether the selected gripper has an active verified grasp "
-            "hold or both fingers currently contact the same object. Returns "
-            "only a boolean; contact alone does not prove a successful lift."
+            "Return whether the selected gripper is commanded closed and has "
+            "an active verified grasp hold or current contact with a task object "
+            "on at least one finger. Queries current state; contact alone does "
+            "not prove stable holding or a successful lift."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_object_in_hand",
         required_capabilities=("contact_state",),

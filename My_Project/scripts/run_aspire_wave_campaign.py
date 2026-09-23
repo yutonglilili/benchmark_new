@@ -90,17 +90,18 @@ def materialize_wave_manifest(
         "suite": "lift2",
         "tasks": [dict(task) for task in wave.tasks],
         "execution": {
-            "gpu_ids": list(execution["gpu_ids"][: execution["tasks_parallel"]]),
+            "gpu_ids": list(execution["gpu_ids"][: min(execution["tasks_parallel"], len(wave.tasks))]),
             "isaac_processes": execution["isaac_processes_per_task"],
+            "cuda_mps": execution.get("cuda_mps", False),
             "envs_per_process": execution["envs_per_process"],
-            "max_parallel_jobs": execution["tasks_parallel"],
+            "max_parallel_jobs": min(execution["tasks_parallel"], len(wave.tasks)),
             "timeout_seconds": execution["task_timeout_seconds"],
             "seed_timeout_seconds": execution["seed_timeout_seconds"],
             "retries": execution["retries"],
         },
         "scheduler": {
             "backend": "sqlite",
-            "agent_workers": scheduler["agent_workers_per_wave"],
+            "agent_workers": min(scheduler["agent_workers_per_wave"], len(wave.tasks)),
             "queue_path": str(_queue_path(root, manifest, wave)),
             "poll_interval_seconds": scheduler["poll_interval_seconds"],
             "lease_seconds": scheduler["lease_seconds"],
@@ -130,6 +131,8 @@ def materialize_wave_manifest(
             ),
         },
     }
+    if evolution.get("fix_mode") == "shared_batch":
+        flat["experiment"].update(fix_strategy="shared_batch", fix_rounds=evolution["fix_rounds"])
     if input_snapshot is not None:
         flat["initial_skill_snapshot"] = _reference_fields(input_snapshot)
     content = yaml.safe_dump(flat, sort_keys=False)
@@ -526,6 +529,7 @@ def curate_wave_snapshot(
         base._agent_turn(
             prompt=correction,
             role="skill-curator",
+            report_stage=f"skill-curator:{wave.wave_id}",
             log=root / "skill-curator.log",
             workspace=workspace,
             model=agent["model"],
@@ -830,4 +834,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1" and os.environ.get("ROBOLAB_ALLOW_LEGACY_LAUNCH") != "1":
+        raise SystemExit("Legacy entry disabled. Use scripts/benchmark.py run --architecture aspire|capx; historical reproduction requires ROBOLAB_ALLOW_LEGACY_LAUNCH=1.")
     raise SystemExit(main())
