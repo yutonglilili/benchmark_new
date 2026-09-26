@@ -92,7 +92,7 @@ LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "500.0"))
 # contact solver, visibly tunnelling through a small rigid object, or squeezing
 # a round object out of an imperfectly centred grasp.  With the USD joint's
 # 12-N authored limit these defaults cap each finger at 300 N.
-LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "6000.0"))
+LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "12000.0"))
 LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "400.0"))
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))

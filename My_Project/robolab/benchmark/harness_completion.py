@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import math
+import json
 from pathlib import Path
 import time
 import uuid
@@ -75,7 +76,19 @@ def query_harness_completion(args, messages: list[dict]) -> dict:
         cancel_event=getattr(args, 'cancel_event', None),
         log_path=role_root / 'runtime.log', environment=env,
         completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature})
-    if rc and payload.get('terminal_reason') == 'timeout':
+    # The transport reports its own request deadline as api_error/TIMEOUT.
+    # Preserve the timeout type so bounded trials consume the current round
+    # and continue the same scene, just as for the outer Harness deadline.
+    api_timeout = False
+    if rc and payload.get('terminal_reason') == 'api_error':
+        detail = payload.get('result')
+        if isinstance(detail, str):
+            try:
+                detail = json.loads(detail)
+            except (ValueError, TypeError):
+                detail = None
+        api_timeout = isinstance(detail, dict) and detail.get('code') == 'TIMEOUT'
+    if rc and (payload.get('terminal_reason') == 'timeout' or api_timeout):
         raise TimeoutError(f"Harness timeout: {payload.get('result')} (audit: {role_root})")
     if rc:
         raise RuntimeError(f"Harness {payload['terminal_reason']}: {payload['result']} (audit: {role_root})")

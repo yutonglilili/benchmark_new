@@ -33,10 +33,11 @@ def test_two_backend_admission_queues_until_release():
     pool.release(queued['lease_id'])
 
 
-def test_orphaned_lease_expires_instead_of_blocking_forever():
+def test_orphaned_lease_expires_instead_of_blocking_forever(monkeypatch):
     pool = ModelPools({'aspire': members(1)}, per_backend=1, lease_seconds=0.01)
-    pool.acquire('aspire')
-    time.sleep(0.02)
+    lease = pool.acquire('aspire')
+    expired_at = pool.leases[lease['lease_id']]['expires'] + 1
+    monkeypatch.setattr(time, 'monotonic', lambda: expired_at)
     pool.acquire('aspire', timeout=0.1)
     assert pool.metrics()['aspire']['finished']['lease_expired'] == 1
 

@@ -45,7 +45,7 @@ class SubtaskCompletionRecorderTerm(RecorderTerm):
             ]
             self._event_tracker = EventTracker(
                 num_envs=self._num_envs, device=device
-            )
+            ) if getattr(env.cfg, "subtask_event_tracking", True) else None
 
         # Per-env info tracking
         self.infos: list[dict] = [
@@ -109,7 +109,7 @@ class SubtaskCompletionRecorderTerm(RecorderTerm):
             per_env_intended=per_env_intended,
             frozen_mask=effective_frozen,
             verbose=robolab.constants.VERBOSE,
-        )
+        ) if self._event_tracker is not None else []
 
         # Step each non-frozen env's state machine with its filtered events
         status_list = []

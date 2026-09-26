@@ -216,6 +216,9 @@ def _run_trial_with_retries(
     multi_turn_prompt: str | None,
 ) -> TrialSummary:
     """Attempt a trial up to the configured timeout-attempt limit."""
+    if os.environ.get("CAPX_REPLAY_SOURCE"):
+        from capx.envs.replay_trial import run
+        return run(env, trial, args, config, multi_turn_prompt)
     if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
         from capx.envs.bounded_trial import run
         return run(env, trial, args, config, multi_turn_prompt)

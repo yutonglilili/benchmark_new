@@ -22,6 +22,14 @@ if ! "${EVAL_PYTHON}" -c 'import sys; raise SystemExit(0 if sys.version_info[:2]
     exit 2
 fi
 
+# A campaign-local barrier affects only future seeds, before any simulator is
+# created. Running seeds finish normally; the controller's watchdog sees a
+# refreshed waiting-stage deadline while the operator drains the campaign.
+if [[ "${CAPX_BOUNDED_ROUNDS:-0}" == "1" && -n "${OUTPUT_DIR:-}" && -n "${CAPX_STAGE_STATUS:-}" \
+      && -f "${OUTPUT_DIR}/../../../pause-new-seeds.json" ]]; then
+    "${EVAL_PYTHON}" -m robolab.benchmark.capx_launch_gate
+fi
+
 CAPX_PROVIDER="${CAPX_MODEL_PROVIDER:-codex_cli}"
 DEFAULT_MAX_TOKENS="20480"
 if [[ "${CAPX_PROVIDER}" == "qwen" ]]; then

@@ -45,6 +45,11 @@ def run_capx(config, root, resume):
     pilot._STOP_REQUESTED.clear()
     state_path=root/'capx-state.json'
     state=json.loads(state_path.read_text()) if resume and state_path.exists() else {'tasks':{}}
+    if resume:
+        from robolab.benchmark.capx_resume import prepare_resume
+        state=prepare_resume(config, root, state, pilot._validate_finished_job)
+        temporary=state_path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(state,indent=2));temporary.replace(state_path)
     guard=threading.Lock();pending=queue.Queue()
     for task in config['selected_tasks']: pending.put(task)
     def save():
@@ -90,6 +95,25 @@ def run_capx(config, root, resume):
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 
+def validate_resume_config(frozen, current, allowed_sources=()):
+    """Permit explicitly audited source repairs, never experiment changes."""
+    if frozen == current:
+        return {}
+    def experiment(config):
+        return {k: v for k, v in config.items()
+                if k not in {'source_sha256', 'config_sha256'}}
+    if experiment(frozen) != experiment(current):
+        raise RuntimeError('resolved experiment config differs; refusing resume')
+    before, after = frozen.get('source_sha256', {}), current.get('source_sha256', {})
+    if set(before) != set(after):
+        raise RuntimeError('source inventory differs; refusing resume')
+    changes = {path: {'before': before[path], 'after': after[path]}
+               for path in before if before[path] != after[path]}
+    if not changes or not set(changes).issubset(set(allowed_sources)):
+        raise RuntimeError('unapproved source changes; refusing resume')
+    return changes
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['plan','check','run','status'])
@@ -99,8 +123,11 @@ def main(argv=None):
     parser.add_argument('--gpus',type=int,nargs='+')
     parser.add_argument('--mode',choices=['fast','diagnostic','full'])
     parser.add_argument('--output',type=Path)
-    parser.add_argument('--resume',action='store_true')
+    parser.add_argument('--resume',action='store_true',help='Preserve completed results; CAP-X archives and retries incomplete/infrastructure-failed seeds')
+    parser.add_argument('--resume-source-repair', action='append', default=[], metavar='PATH',
+                        help='Explicit source-only repair allowed on resume; experiment budgets remain frozen')
     args=parser.parse_args(argv)
+    if args.resume_source_repair and not args.resume:parser.error('--resume-source-repair requires --resume')
     if args.action=='status':
         if not args.output:parser.error('status requires --output')
         print((args.output/'run.json').read_text());return 0
@@ -131,13 +158,25 @@ def main(argv=None):
     root.mkdir(parents=True,exist_ok=True)
     frozen=root/'resolved.json'
     if args.resume:
-        if not frozen.exists() or json.loads(frozen.read_text())!=cfg:raise RuntimeError('resolved config differs; refusing resume')
+        if not frozen.exists():raise RuntimeError('missing frozen config; refusing resume')
+        saved_cfg=json.loads(frozen.read_text())
+        repairs=validate_resume_config(saved_cfg,cfg,args.resume_source_repair)
+        if repairs:
+            with (root/'source-repair-resumes.jsonl').open('a') as audit:
+                audit.write(json.dumps({'time':time.time(),'changes':repairs,
+                    'frozen_config_sha256':saved_cfg['config_sha256'],
+                    'current_source_config_sha256':cfg['config_sha256']})+'\n')
+        cfg=saved_cfg  # Preserve manifests, fingerprints, budgets and completed artifacts.
     else:frozen.write_text(json.dumps(cfg,indent=2))
     record={'architecture':args.architecture,'config_sha256':cfg['config_sha256'],'status':'running','started_at':time.time(),'pid':os.getpid()}
     (root/'run.json').write_text(json.dumps(record,indent=2))
     env=environment(cfg,root)
     members=[{'base_url':u,'model':cfg['model']['name']} for u in cfg['model']['endpoints']]
-    server=make_server(ModelPools({'benchmark':members},cfg['model']['max_inflight_per_backend']),0,root/'model-pool-events.jsonl')
+    listener_path=root/'model-pool-listener.json'
+    listener=json.loads(listener_path.read_text()) if listener_path.exists() else {}
+    server=make_server(ModelPools({'benchmark':members},cfg['model']['max_inflight_per_backend']),
+                       int(listener.get('port',0)),root/'model-pool-events.jsonl')
+    listener_path.write_text(json.dumps({'port':server.server_address[1]},indent=2))
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     env['DSH_MODEL_POOL_URL']=f'http://127.0.0.1:{server.server_address[1]}'
     previous=dict(os.environ);os.environ.clear();os.environ.update(env)

@@ -169,6 +169,11 @@ def _validate_execution(
     if "seed_timeout_seconds" in execution:
         _require_int(execution, "seed_timeout_seconds", minimum=1, section="execution")
     _require_int(execution, "retries", minimum=0, section="execution")
+    if "tasks_per_gpu" in execution:
+        _require_int(execution, "tasks_per_gpu", minimum=1, section="execution")
+        if execution["tasks_per_gpu"] > 1 and (not execution.get("cuda_mps") or
+                execution["tasks_per_gpu"] * execution["isaac_processes"] > 8):
+            raise ValueError("shared GPUs require MPS and at most eight Isaac workers per GPU")
     # A parallel parent may expose several execution GPUs and assign one GPU
     # to each child task.  Each child still receives exactly one visible GPU.
     # Lift2's generated-code Tool API is scalar, so vectorized environments

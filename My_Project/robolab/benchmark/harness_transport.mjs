@@ -85,13 +85,24 @@ export function installExplicitBudgetTransport(emit) {
       if (released) return;
       released = true;
       if (!lease) { emit({ type: 'model_request_end', request_id: requestId }); return; }
-      try {
-        await originalFetch(poolURL + '/release', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ lease_id: lease.lease_id, status }), signal: AbortSignal.timeout(5000),
-        });
-      } catch (error) { emit({ type: 'pool_release_error', lease_id: lease.lease_id, error: String(error) }); }
-      emit({ type: 'model_request_end', request_id: requestId });
+      let acknowledged = false;
+      // Release is idempotent on the coordinator. Retry lost acknowledgements,
+      // using a fresh signal even when the inference request was cancelled.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const response = await originalFetch(poolURL + '/release', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ lease_id: lease.lease_id, status }), signal: AbortSignal.timeout(1500),
+          });
+          const reply = await response.json();
+          if (!response.ok || reply.ok !== true) throw new Error(`Release rejected: HTTP ${response.status}`);
+          acknowledged = true;
+          break;
+        } catch (error) {
+          emit({ type: 'pool_release_error', lease_id: lease.lease_id, attempt, error: String(error) });
+        }
+      }
+      emit({ type: 'model_request_end', request_id: requestId, lease_released: acknowledged });
     };
     try {
       const timeoutMs = request.onAdmitted?.(Date.now()-queuedAt)

@@ -9,6 +9,7 @@ from capx.envs import trial as native
 from capx.utils.launch_utils import TrialSummary
 from capx.llm.client import ModelQueryArgs
 from robolab.benchmark.capx_round_budget import PhaseTimeout, phase_budget
+from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress, flush_progress
 
 
 def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
@@ -19,8 +20,13 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     if not (1 <= limit <= 10 and generation_seconds > 0 and initial_generation_seconds > 0 and execution_seconds > 0):
         raise ValueError('invalid bounded CAP-X protocol')
     output = Path(config['output_dir']); output.mkdir(parents=True, exist_ok=True)
+    configure_progress(output, trial=trial, round=0, phase='reset')
     started = time.time()
     obs, _ = env.reset(options={'trial': trial}, seed=trial)
+    backend = getattr(env.low_level_env, '_backend', None)
+    recorder = getattr(getattr(backend, 'env', None), 'recorder_manager', None)
+    if recorder is not None and hasattr(recorder, 'set_episode_index'):
+        recorder.set_episode_index(0)
     obs['full_prompt'] = copy.deepcopy(obs['full_prompt'])
     native._patch_libero_goal(env, obs)
     use_video_diff = config.get('use_video_differencing', False)
@@ -46,6 +52,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
         timing = ExecutionTiming(trial)
 
     def persist():
+        latest = rounds[-1] if rounds else {}
+        flush_progress(round=latest.get('round', 0), phase=latest.get('status',
+                       'execution' if 'execution_started_at' in latest else 'generation'))
         (output/'bounded_rounds.json').write_text(json.dumps({'protocol': 'continuous_scene_v1',
             'max_rounds': limit, 'generation_seconds': generation_seconds, 'initial_generation_seconds': initial_generation_seconds, 'execution_seconds': execution_seconds,
             'rounds': rounds, 'attempts': 1, 'elapsed_seconds': time.time()-started}, indent=2))
@@ -132,6 +141,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     if recording and frames: native._save_turn_and_combined_videos(env, config, trial, info, reward, frames)
     else: native._save_trial_video(env, config, trial, info, reward, len(codes))
     persist()
+    from capx.envs.replay_trial import finalize_trajectory
+    finalize_trajectory(env, output)
+    flush_progress(phase='trial_finished')
     if partial_artifacts is not None: partial_artifacts['trial_video_saved'] = True
     return TrialSummary(trial=trial, success=info['sandbox_rc']==0, reward=reward, terminated=terminated,
         truncated=truncated, sandbox_rc=info['sandbox_rc'], log='\n'.join(log), task_completed=info.get('task_completed',False),

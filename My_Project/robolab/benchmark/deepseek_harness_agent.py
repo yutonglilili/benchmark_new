@@ -50,15 +50,43 @@ def _json(path: Path, value: Any) -> None:
     temp.replace(path)
 
 
-def stop_child(child: subprocess.Popen) -> None:
-    if child.poll() is None:
-        os.killpg(child.pid, signal.SIGTERM)
-        try:
-            child.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            os.killpg(child.pid, signal.SIGKILL)
-            child.wait(timeout=5)
+def _reap_child(child: subprocess.Popen) -> None:
+    # A killed process can remain in a kernel wait. Retain ownership until reaped.
+    child.wait()
     _CHILDREN.discard(child)
+
+
+def stop_child(child: subprocess.Popen) -> dict | None:
+    if child.poll() is None:
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(child.pid, sig)
+            except ProcessLookupError:
+                pass  # The child may exit between poll and signal.
+            try:
+                child.wait(timeout=5)
+                break
+            except subprocess.TimeoutExpired:
+                if sig == signal.SIGKILL:
+                    threading.Thread(target=_reap_child, args=(child,), daemon=True).start()
+                    return {"status": "reap_pending", "pid": child.pid,
+                            "error": "Child has not exited after SIGKILL and bounded wait"}
+    _CHILDREN.discard(child)
+    return None
+
+
+def _record_child_cleanup(child: subprocess.Popen, payload: dict) -> None:
+    try:
+        diagnostic = stop_child(child)
+    except Exception as exc:
+        diagnostic = {"status": "cleanup_error", "pid": child.pid,
+                      "error": f"{type(exc).__name__}: {exc}"}
+    if diagnostic:
+        payload["child_cleanup"] = diagnostic
+        # Preserve an existing timeout/error so cleanup cannot mask its cause.
+        if not payload.get("is_error"):
+            payload.update(is_error=True, terminal_reason="adapter_error",
+                           result=diagnostic["error"])
 
 
 @atexit.register
@@ -324,7 +352,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                         if phase_clock: phase_clock.update(ident, status)
                         if status == 'finished':
                             request_ids.discard(ident)
-                            admitted_leases.pop(ident, None)
+                            if message.get('lease_released', True):
+                                admitted_leases.pop(ident, None)
                     elif message["type"] == "tool":
                         if env.get("ASPIRE_REPORT_DEADLINE_EPOCH"):
                             remaining_stage = clock.snapshot()['remaining_seconds']
@@ -348,17 +377,23 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                        terminal_reason="timeout" if isinstance(exc, TimeoutError) else "adapter_error")
     finally:
         if child is not None:
-            stop_child(child)
+            _record_child_cleanup(child, payload)
         # Parent cancellation must not strand admitted slots until lease expiry.
         for lease_id in admitted_leases.values():
-            try:
-                request = urllib.request.Request(env['DSH_MODEL_POOL_URL']+'/release',
-                    data=json.dumps({'lease_id': lease_id, 'status': 'parent_cleanup'}).encode(),
-                    headers={'Content-Type': 'application/json'}, method='POST')
-                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2):
-                    pass
-            except Exception:
-                pass  # Coordinator TTL remains the final crash fallback.
+            for attempt in range(3):
+                try:
+                    request = urllib.request.Request(env['DSH_MODEL_POOL_URL']+'/release',
+                        data=json.dumps({'lease_id': lease_id, 'status': 'parent_cleanup'}).encode(),
+                        headers={'Content-Type': 'application/json'}, method='POST')
+                    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2):
+                        pass
+                    break
+                except Exception as exc:
+                    if attempt == 2:
+                        # Preserve the model result while making failed cleanup visible.
+                        payload.setdefault('pool_cleanup_errors', []).append({
+                            'lease_id': lease_id, 'attempts': 3,
+                            'error': f'{type(exc).__name__}: {exc}'})
         for ident in request_ids:
             clock.update(ident, 'finished')
             if phase_clock: phase_clock.update(ident, 'finished')

@@ -1,6 +1,8 @@
 """Timeout signals shared by the CaP-X trial runner and code executor."""
 
 import os
+import time
+from contextlib import contextmanager
 
 
 # Keep the initial watchdog and its post-reset rearm on the same budget.
@@ -20,7 +22,26 @@ class TrialTimeout(BaseException):
     """
 
 
+_simulation_step_depth = 0
+
+def in_simulation_step() -> bool:
+    return _simulation_step_depth > 0
+
+
 _pending_message: str | None = None
+_execution_deadline: tuple[float, str] | None = None
+
+
+@contextmanager
+def execution_deadline(deadline: float, message: str):
+    """Independent elapsed-time check; a lost/disarmed SIGALRM cannot disable it."""
+    global _execution_deadline
+    previous = _execution_deadline
+    _execution_deadline = (deadline, message)
+    try:
+        yield
+    finally:
+        _execution_deadline = previous
 
 
 def mark_trial_timed_out(message: str) -> None:
@@ -40,5 +61,29 @@ def clear_trial_timeout() -> None:
 def raise_if_trial_timed_out() -> None:
     """Raise at a safe Python boundary if SIGALRM was caught below it."""
 
+    if _execution_deadline is not None and time.monotonic() >= _execution_deadline[0]:
+        mark_trial_timed_out(_execution_deadline[1])
     if _pending_message is not None:
         raise TrialTimeout(_pending_message)
+
+
+def guard_simulation_step(step):
+    """Re-raise swallowed Kit callback timeouts at the outer Python boundary.
+
+    Install only on the CAP-X backend's environment step. This leaves actions,
+    physics settings and tool algorithms untouched.
+    """
+    from functools import wraps
+
+    @wraps(step)
+    def guarded(*args, **kwargs):
+        global _simulation_step_depth
+        raise_if_trial_timed_out()
+        _simulation_step_depth += 1
+        try:
+            return step(*args, **kwargs)
+        finally:
+            _simulation_step_depth -= 1
+            raise_if_trial_timed_out()
+
+    return guarded

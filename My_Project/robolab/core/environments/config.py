@@ -121,6 +121,9 @@ def generate_task_env_cfg(task_class: Task,
         observations = observations_cfg
         actions = actions_cfg
         subtasks = task_class.subtasks
+        # Legacy tabletop event diagnostics assume a single gripper/table.
+        # Tasks may disable these without disabling milestone recording.
+        subtask_event_tracking = getattr(task_class, "subtask_event_tracking", True)
         task_attributes = attributes
 
 

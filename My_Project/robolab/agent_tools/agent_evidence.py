@@ -248,6 +248,17 @@ class AgentEvidenceRecorder:
         if scalar is not None or value is None:
             return scalar
         if isinstance(value, np.ndarray):
+            if value.dtype.hasobject:
+                # Object arrays (including np.asarray(None)) cannot be saved
+                # without pickle. Preserve their public values recursively so
+                # evidence recording does not replace Tool argument handling.
+                return {"object_array": {
+                    "shape": list(value.shape),
+                    "values": self._externalize(
+                        value.tolist(), directory, stem,
+                        allow_public_artifacts=allow_public_artifacts,
+                    ),
+                }}
             return {"array": self._write_array(directory / f"{_slug(stem)}.npy", value)}
         if hasattr(value, "detach") and hasattr(value, "cpu"):
             try:
@@ -392,25 +403,36 @@ class AgentEvidenceRecorder:
         self._active_side_effect = side_effect
         self._phase_index = 0
         self._phase_records = []
-        operation_dir = self.operations_dir / operation_id
-        operation_dir.mkdir(parents=True, exist_ok=True)
-        before = self._capture_observation(context, operation_dir / "before")
-        self._before_snapshot = before
-        initial = {
-            "schema_version": SCHEMA_VERSION,
-            "operation_id": operation_id,
-            "tool_id": tool_id,
-            "public_name": public_name,
-            "side_effect": side_effect,
-            "started_at": _utc_now(),
-            "status": "running",
-            "arguments": self._externalize(arguments, operation_dir / "data", "argument"),
-            "state_before": state_before,
-            "observation_before": before,
-            "during": [],
-        }
-        _atomic_json(operation_dir / "manifest.json", initial)
-        return before
+        try:
+            operation_dir = self.operations_dir / operation_id
+            operation_dir.mkdir(parents=True, exist_ok=True)
+            before = self._capture_observation(context, operation_dir / "before")
+            self._before_snapshot = before
+            initial = {
+                "schema_version": SCHEMA_VERSION,
+                "operation_id": operation_id,
+                "tool_id": tool_id,
+                "public_name": public_name,
+                "side_effect": side_effect,
+                "started_at": _utc_now(),
+                "status": "running",
+                "arguments": self._externalize(arguments, operation_dir / "data", "argument"),
+                "state_before": state_before,
+                "observation_before": before,
+                "during": [],
+            }
+            _atomic_json(operation_dir / "manifest.json", initial)
+            return before
+        except BaseException:
+            self._reset_active_operation()
+            raise
+
+    def _reset_active_operation(self) -> None:
+        self._active_operation_id = None
+        self._active_side_effect = None
+        self._before_snapshot = None
+        self._phase_records = []
+        self._phase_index = 0
 
     def capture_phase(self, phase: str, details: Mapping[str, Any], context: Any) -> None:
         try:
@@ -465,85 +487,84 @@ class AgentEvidenceRecorder:
         operation_id = str(event["operation_id"])
         if self._active_operation_id != operation_id:
             raise RuntimeError("Agent evidence operation identity mismatch")
-        operation_dir = self.operations_dir / operation_id
-        # Read-only and artifact calls cannot advance the simulator.  Link the
-        # exact before observation instead of rendering and duplicating it.
-        if self._active_side_effect == "robot_motion":
-            after = self._capture_observation(context, operation_dir / "after")
-        else:
-            after = {
-                "status": "same_as_before",
-                "reference": (
-                    self._before_snapshot.get("manifest")
-                    or self._before_snapshot.get("reference")
-                )
-                if isinstance(self._before_snapshot, Mapping)
-                else None,
-                "complete": bool(
-                    isinstance(self._before_snapshot, Mapping)
-                    and self._before_snapshot.get("complete")
-                ),
-            }
-        initial_manifest = json.loads(
-            (operation_dir / "manifest.json").read_text(encoding="utf-8")
-        )
-        manifest = self._externalize(
-            dict(event), operation_dir / "data", "event"
-        )
-        manifest.update(
-            schema_version=SCHEMA_VERSION,
-            arguments=initial_manifest["arguments"],
-            result=self._externalize(
-                raw_result,
-                operation_dir / "data",
-                "result",
-                allow_public_artifacts=True,
-            ),
-            observation_before=self._before_snapshot,
-            during=self._phase_records,
-            observation_after=after,
-        )
-        required_observations = [self._before_snapshot, after]
-        required_observations.extend(
-            item.get("observation") for item in self._phase_records
-        )
-        observations_complete = all(
-            isinstance(item, Mapping) and bool(item.get("complete"))
-            for item in required_observations
-        )
-        completed_motion_has_phase = not (
-            self._active_side_effect == "robot_motion"
-            and event.get("status") != "exception"
-            and not self._phase_records
-        )
-        manifest["evidence_complete"] = bool(
-            observations_complete and completed_motion_has_phase
-        )
-        if not completed_motion_has_phase:
-            manifest["evidence_error"] = (
-                "robot_motion Tool returned without semantic phase evidence"
+        try:
+            operation_dir = self.operations_dir / operation_id
+            # Read-only and artifact calls cannot advance the simulator.  Link the
+            # exact before observation instead of rendering and duplicating it.
+            if self._active_side_effect == "robot_motion":
+                after = self._capture_observation(context, operation_dir / "after")
+            else:
+                after = {
+                    "status": "same_as_before",
+                    "reference": (
+                        self._before_snapshot.get("manifest")
+                        or self._before_snapshot.get("reference")
+                    )
+                    if isinstance(self._before_snapshot, Mapping)
+                    else None,
+                    "complete": bool(
+                        isinstance(self._before_snapshot, Mapping)
+                        and self._before_snapshot.get("complete")
+                    ),
+                }
+            initial_manifest = json.loads(
+                (operation_dir / "manifest.json").read_text(encoding="utf-8")
             )
-        manifest_path = operation_dir / "manifest.json"
-        _atomic_json(manifest_path, manifest)
-        self.root.mkdir(parents=True, exist_ok=True)
-        index_record = {
-            "schema_version": SCHEMA_VERSION,
-            "operation_id": operation_id,
-            "tool_id": event["tool_id"],
-            "status": event["status"],
-            "failure_code": event.get("failure_code"),
-            "evidence_complete": manifest["evidence_complete"],
-            "manifest": self._relative(manifest_path),
-        }
-        with self.index_path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(index_record, sort_keys=True) + "\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        self._active_operation_id = None
-        self._active_side_effect = None
-        self._before_snapshot = None
-        self._phase_records = []
-        return manifest_path
+            manifest = self._externalize(
+                dict(event), operation_dir / "data", "event"
+            )
+            manifest.update(
+                schema_version=SCHEMA_VERSION,
+                arguments=initial_manifest["arguments"],
+                result=self._externalize(
+                    raw_result,
+                    operation_dir / "data",
+                    "result",
+                    allow_public_artifacts=True,
+                ),
+                observation_before=self._before_snapshot,
+                during=self._phase_records,
+                observation_after=after,
+            )
+            required_observations = [self._before_snapshot, after]
+            required_observations.extend(
+                item.get("observation") for item in self._phase_records
+            )
+            observations_complete = all(
+                isinstance(item, Mapping) and bool(item.get("complete"))
+                for item in required_observations
+            )
+            completed_motion_has_phase = not (
+                self._active_side_effect == "robot_motion"
+                and event.get("status") != "exception"
+                and not self._phase_records
+            )
+            manifest["evidence_complete"] = bool(
+                observations_complete and completed_motion_has_phase
+            )
+            if not completed_motion_has_phase:
+                manifest["evidence_error"] = (
+                    "robot_motion Tool returned without semantic phase evidence"
+                )
+            manifest_path = operation_dir / "manifest.json"
+            _atomic_json(manifest_path, manifest)
+            self.root.mkdir(parents=True, exist_ok=True)
+            index_record = {
+                "schema_version": SCHEMA_VERSION,
+                "operation_id": operation_id,
+                "tool_id": event["tool_id"],
+                "status": event["status"],
+                "failure_code": event.get("failure_code"),
+                "evidence_complete": manifest["evidence_complete"],
+                "manifest": self._relative(manifest_path),
+            }
+            with self.index_path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(index_record, sort_keys=True) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            return manifest_path
+        finally:
+            self._reset_active_operation()
 
 
 def validate_agent_evidence(root: str | Path) -> list[str]:

@@ -303,6 +303,7 @@ def _child_payload(
     payload["tasks"] = [task]
     execution = dict(payload.get("execution") or {})
     execution["gpu_ids"] = [int(gpu_id)]
+    execution["tasks_per_gpu"] = 1
     payload["execution"] = execution
     if model_route is not None:
         protocol = dict(payload.get("protocol") or {})
@@ -385,11 +386,9 @@ def _pick_pending_task(
     def assigned_gpu(task_id: str) -> int:
         return gpu_ids[task_order[task_id] % len(gpu_ids)]
 
-    active_gpus = (
-        {assigned_gpu(task_id) for task_id in active}
-        if enforce_gpu_affinity
-        else set()
-    )
+    slots_per_gpu = execution.get("tasks_per_gpu", 1) if enforce_gpu_affinity else 1
+    active_gpus = {gpu: sum(assigned_gpu(task_id) == gpu for task_id in active)
+                   for gpu in gpu_ids} if enforce_gpu_affinity else {}
     active_categories = {
         _task_category(task_map[task_id]) for task_id in active
     }
@@ -397,7 +396,7 @@ def _pick_pending_task(
         (
             index
             for index, task_id in enumerate(pending)
-            if assigned_gpu(task_id) not in active_gpus
+            if active_gpus.get(assigned_gpu(task_id), 0) < slots_per_gpu
             and (
                 scheduler.get("strategy", "fifo") != "one_per_category"
                 or _task_category(task_map[task_id]) not in active_categories
@@ -609,11 +608,16 @@ def main(argv: list[str] | None = None) -> int:
     # Each child owns a task-specific pool on its assigned GPU.  This prevents
     # a shared consumer from moving one task's jobs across GPU slots.
     worker = None
+    shared_mps = None
     active: dict[str, subprocess.Popen[str]] = {}
     streams: dict[str, Any] = {}
     failure_seen = False
     raw_metrics_dir = root / "raw-metrics"
     try:
+        if manifest.execution.get("tasks_per_gpu", 1) > 1:
+            # One owner per physical GPU; isolated child queues share only MPS.
+            shared_mps = base.MpsPool(manifest.execution["gpu_ids"], root / "mps")
+            env = shared_mps.environment(env)
         pending = []
         for task in manifest.tasks:
             child_state = state["children"][task.task_id]
@@ -774,6 +778,8 @@ def main(argv: list[str] | None = None) -> int:
         for stream in streams.values():
             stream.close()
         _stop_process(worker)
+        if shared_mps is not None:
+            shared_mps.close()
         queue_path = Path(str(scheduler.get("queue_path"))).expanduser()
         if not queue_path.is_absolute():
             queue_path = PROJECT_ROOT / queue_path

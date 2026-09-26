@@ -170,8 +170,10 @@ def test_capx_qwen_child_uses_shared_harness_serving_defaults(monkeypatch, tmp_p
         monkeypatch.delenv(key, raising=False)
     captured = []
     class Process:
+        returncode = 0
         def __init__(self, *args, **kwargs): captured.append(kwargs['env'])
-        def wait(self): return 0
+        def wait(self, timeout=None): return 0
+        def poll(self): return self.returncode
     monkeypatch.setattr(pilot.subprocess, 'Popen', Process)
     monkeypatch.setattr(pilot, '_validate_finished_job', lambda *args: (True, 'ok'))
     monkeypatch.setattr(pilot, '_STOP_REQUESTED', __import__('threading').Event())

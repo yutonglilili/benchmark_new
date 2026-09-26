@@ -118,12 +118,12 @@ def make_server(pools, port=0, event_path=None):
                     if isinstance(request_seconds, bool) or not isinstance(request_seconds, (int, float)) or not 0 < request_seconds <= 900:
                         raise ValueError('Unsupported inference deadline')
                     lease = pools.acquire(body['pool'], timeout=timeout, request_seconds=request_seconds)
-                    record({'event': 'acquire', **lease})
                     self.reply(200, lease)
+                    record({'event': 'acquire', **lease})
                 elif self.path == '/release':
                     pools.release(body['lease_id'], body.get('status', 'completed'))
-                    record({'event': 'release', 'lease_id': body['lease_id'], 'status': body.get('status')})
                     self.reply(200, {'ok': True})
+                    record({'event': 'release', 'lease_id': body['lease_id'], 'status': body.get('status')})
                 else:
                     self.reply(404, {'error': 'unknown route'})
             except (BrokenPipeError, ConnectionResetError):
@@ -131,7 +131,11 @@ def make_server(pools, port=0, event_path=None):
                     pools.release(lease['lease_id'], 'client_disconnected')
             except (ValueError, KeyError, TimeoutError) as exc:
                 self.reply(400, {'error': str(exc)})
-    return ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    class PoolServer(ThreadingHTTPServer):
+        # Bursts include candidates, releases and health probes from all workers.
+        request_queue_size = 256
+
+    return PoolServer(('127.0.0.1', port), Handler)
 
 
 def main():

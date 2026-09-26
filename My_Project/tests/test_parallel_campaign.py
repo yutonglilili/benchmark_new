@@ -342,3 +342,16 @@ def test_export_queue_records_preserves_campaign_rows(tmp_path: Path):
     metadata = json.loads((output / "simulation_queue_export.json").read_text())
     assert metadata["job_count"] == 1
     assert metadata["jobs_sha256"] == _sha256(output / "simulation_jobs.jsonl")
+
+
+def test_shared_gpu_slots_admit_two_tasks_and_hold_the_third():
+    from types import SimpleNamespace
+    manifest=SimpleNamespace(execution={'gpu_ids':[0,7],'tasks_per_gpu':2},
+        tasks=tuple(SimpleNamespace(task_id=f't{i}',category=None) for i in range(6)))
+    active={};pending=[f't{i}' for i in range(6)]
+    for task,gpu in [('t0',0),('t1',7),('t2',0),('t3',7)]:
+        assert parallel._pick_pending_task(pending,active,manifest,{'strategy':'fifo'})==(task,gpu)
+        active[task]=object()
+    assert parallel._pick_pending_task(pending,active,manifest,{'strategy':'fifo'}) is None
+    del active['t0']
+    assert parallel._pick_pending_task(pending,active,manifest,{'strategy':'fifo'})==('t4',0)

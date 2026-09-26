@@ -41,6 +41,32 @@ def test_completion_rejects_history_loss_and_does_not_fallback(tmp_path, monkeyp
     assert not list(tmp_path.iterdir())
 
 
+@pytest.mark.parametrize('reason,result,expected', [
+    ('timeout', 'deadline reached', TimeoutError),
+    ('api_error', '{"message":"Request timed out.","code":"TIMEOUT"}', TimeoutError),
+    ('api_error', {'code': 'TIMEOUT'}, TimeoutError),
+    ('api_error', '{"message":"terminated","code":"TRANSPORT"}', RuntimeError),
+    ('api_error', '{"message":"TIMEOUT in prompt","code":"BAD_REQUEST"}', RuntimeError),
+    ('api_error', 'unstructured error', RuntimeError),
+])
+def test_completion_preserves_transport_timeout_type_without_retry(
+        tmp_path, monkeypatch, reason, result, expected):
+    monkeypatch.setenv('CAPX_HARNESS_ROOT', str(tmp_path))
+    calls = []
+    def fake(**kwargs):
+        calls.append(kwargs)
+        return 1, {'terminal_reason': reason, 'result': result}
+    monkeypatch.setattr(completion, 'run_deepseek_harness_agent', fake)
+    args = SimpleNamespace(model='Qwen-test', server_url='http://localhost:8000/v1',
+                           api_key=None, reasoning_effort='medium', max_tokens=20480, temperature=0.7)
+    with pytest.raises(expected) as error:
+        completion.query_harness_completion(args, [
+            {'role': 'system', 'content': 'original'}, {'role': 'user', 'content': 'observation'}])
+    assert type(error.value) is expected
+    assert 'audit:' in str(error.value)
+    assert len(calls) == 1
+
+
 def test_provider_idle_watchdog_allows_admission_wait_before_transport_deadline(tmp_path):
     from robolab.benchmark.deepseek_harness_agent import build_patch
     def provider(timeout):

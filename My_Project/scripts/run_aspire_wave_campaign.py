@@ -92,6 +92,7 @@ def materialize_wave_manifest(
         "execution": {
             "gpu_ids": list(execution["gpu_ids"][: min(execution["tasks_parallel"], len(wave.tasks))]),
             "isaac_processes": execution["isaac_processes_per_task"],
+            "tasks_per_gpu": execution.get("tasks_per_gpu", 1),
             "cuda_mps": execution.get("cuda_mps", False),
             "envs_per_process": execution["envs_per_process"],
             "max_parallel_jobs": min(execution["tasks_parallel"], len(wave.tasks)),
@@ -417,6 +418,28 @@ def _read_curator_update(
     return payload
 
 
+def _rolling_curator_workspace(root: Path, archived_workspace: Path) -> Path:
+    """Keep one Harness binding while retaining each review's immutable inputs."""
+    current = root / "reasoning/rolling-curator/current"
+    marker = current / "review-source.json"
+    source = str(archived_workspace.resolve())
+    if marker.is_file() and json.loads(marker.read_text()).get("source") == source:
+        return current
+    if current.exists():
+        _make_writable(current)
+        shutil.rmtree(current)
+    current.mkdir(parents=True)
+    for name in ("inputs", "evidence", "outputs"):
+        original = archived_workspace / name
+        if original.is_dir():
+            shutil.copytree(original, current / name)
+        else:
+            (current / name).mkdir()
+    # Commit the review identity last, so interrupted copies are rebuilt.
+    base.write_json(marker, {"source": source})
+    return current
+
+
 def curate_wave_snapshot(
     *,
     manifest: AspireWaveManifest,
@@ -466,7 +489,13 @@ def curate_wave_snapshot(
         campaign_root=campaign_root,
         base_library=base_library,
     )
+    agent_workspace = (_rolling_curator_workspace(root, workspace)
+                       if manifest.payload.get("skill_library", {}).get("mode") == "cumulative_on_task_completion"
+                       else workspace)
     output = workspace / "outputs" / "skill-update.json"
+    live_output = agent_workspace / "outputs" / "skill-update.json"
+    if agent_workspace != workspace and live_output.is_file():
+        shutil.copy2(live_output, output)
     base_hash = snapshot_content_sha256(base_library)
     update: dict[str, Any] | None = None
     if output.is_file():
@@ -531,7 +560,7 @@ def curate_wave_snapshot(
             role="skill-curator",
             report_stage=f"skill-curator:{wave.wave_id}",
             log=root / "skill-curator.log",
-            workspace=workspace,
+            workspace=agent_workspace,
             model=agent["model"],
             manifest=adapter,
             env=dict(os.environ),
@@ -539,6 +568,8 @@ def curate_wave_snapshot(
             state=state,
             state_path=state_path,
         )
+        if agent_workspace != workspace and live_output.is_file():
+            shutil.copy2(live_output, output)
         try:
             update = _read_curator_update(
                 output,
@@ -707,6 +738,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if root.exists() and any(root.iterdir()) and not args.resume:
         raise SystemExit(f"experiment root is non-empty; use --resume: {root}")
+
+    if manifest.payload["skill_library"]["mode"] == "cumulative_on_task_completion":
+        from scripts.run_aspire_rolling_campaign import run
+        return run(manifest, root, service_config, resume=args.resume)
 
     _prepare_root(manifest, root, service_config)
     lock = (root / "controller.lock").open("a+")

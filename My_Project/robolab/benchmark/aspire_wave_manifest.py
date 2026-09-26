@@ -91,8 +91,14 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
     if "cuda_mps" in execution and not isinstance(execution["cuda_mps"], bool):
         raise ValueError("execution.cuda_mps must be a boolean")
     gpu_ids = execution.get("gpu_ids")
-    if not isinstance(gpu_ids, list) or len(gpu_ids) < wave_size:
-        raise ValueError("execution.gpu_ids must provide one GPU per task in a wave")
+    slots = execution.get("tasks_per_gpu", 1)
+    if type(slots) is not int or slots < 1:
+        raise ValueError("execution.tasks_per_gpu must be a positive integer")
+    if not isinstance(gpu_ids, list) or not gpu_ids or len(gpu_ids) * slots < wave_size:
+        raise ValueError("execution.gpu_ids/tasks_per_gpu do not provide enough task slots")
+    if slots > 1 and (not execution.get("cuda_mps") or
+                      slots * execution.get("isaac_processes_per_task", 0) > 8):
+        raise ValueError("shared GPUs require MPS and at most eight Isaac workers per GPU")
     if any(isinstance(gpu, bool) or not isinstance(gpu, int) or gpu < 0 for gpu in gpu_ids):
         raise ValueError("execution.gpu_ids must contain non-negative integers")
     if len(gpu_ids) != len(set(gpu_ids)):
@@ -215,8 +221,14 @@ def load_wave_manifest(path: str | Path) -> AspireWaveManifest:
         "snapshot_after_each_wave": True,
         "final_snapshot_frozen": True,
     }
-    if skill_library != expected_library:
-        raise ValueError("skill_library does not match the supported deterministic wave protocol")
+    rolling_library = {
+        "mode": "cumulative_on_task_completion", "initial_snapshot": "repository_seed",
+        "update_trigger": "task_complete", "running_task_visibility": "frozen_at_start",
+        "merge": "campaign_long_skill_curator", "conflict_policy": "promotion_review_required",
+        "snapshot_after_each_task": True, "final_snapshot_frozen": True,
+    }
+    if skill_library not in (expected_library, rolling_library):
+        raise ValueError("skill_library does not match a supported scheduling protocol")
     return AspireWaveManifest(path=manifest_path, payload=payload, waves=tuple(waves))
 
 

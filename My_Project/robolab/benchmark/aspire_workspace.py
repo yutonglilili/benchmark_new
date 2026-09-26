@@ -5,9 +5,11 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import filecmp
+import os
 from pathlib import Path
 import re
 import shutil
+import tempfile
 from typing import Any
 
 from PIL import Image
@@ -112,17 +114,57 @@ def _write_text_if_changed(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def _copy_if_changed(source: Path, destination: Path) -> None:
-    if destination.is_file() and filecmp.cmp(source, destination, shallow=False):
+def _copy_if_changed(
+    source: Path, destination: Path, *, deduplicate_existing: bool = False
+) -> None:
+    if not deduplicate_existing and destination.is_file() and filecmp.cmp(source, destination, shallow=False):
         return
-    shutil.copy2(source, destination)
+    # Published media may share an immutable inode. Never overwrite it in place.
+    cache = next((p / ".media-cache" for p in destination.parents
+                  if p.name == "reasoning"), None)
+    fd, name = tempfile.mkstemp(prefix=".media-", dir=destination.parent)
+    os.close(fd)
+    temporary = Path(name)
+    try:
+        if cache is None:
+            shutil.copy2(source, temporary)
+        else:
+            data = source.read_bytes()
+            key = sha256(data).hexdigest()
+            blob = cache / key[:2] / key[2:]
+            blob.parent.mkdir(parents=True, exist_ok=True)
+            if not blob.exists():
+                cache_fd, cache_name = tempfile.mkstemp(prefix=".new-", dir=blob.parent)
+                staged = Path(cache_name)
+                try:
+                    with os.fdopen(cache_fd, "wb") as stream:
+                        stream.write(data)
+                    staged.chmod(0o444)
+                    try:
+                        os.link(staged, blob)
+                    except FileExistsError:
+                        pass
+                finally:
+                    staged.unlink(missing_ok=True)
+            temporary.unlink()
+            try:
+                os.link(blob, temporary)
+            except OSError:
+                # Filesystems without hardlinks retain the original copy behavior.
+                shutil.copy2(blob, temporary)
+        os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _make_tree_writable(path: Path) -> None:
     if not path.exists():
         return
     for item in path.rglob("*"):
-        item.chmod(0o755 if item.is_dir() else 0o644)
+        # Only directory write permission is needed to remove a tree. Changing
+        # file modes would also change other workspaces sharing cached media.
+        if item.is_dir():
+            item.chmod(0o755)
     path.chmod(0o755)
 
 
@@ -324,8 +366,15 @@ def _publish_stage0_entrypoint(destination: Path, root: Path) -> bool:
         if not source.is_file():
             continue
         target = stage0 / output_name
-        with Image.open(source) as image:
-            image.convert("RGB").save(target, format="JPEG", quality=92)
+        fd, name = tempfile.mkstemp(prefix=".stage0-", dir=stage0)
+        os.close(fd)
+        staged = Path(name)
+        try:
+            with Image.open(source) as image:
+                image.convert("RGB").save(staged, format="JPEG", quality=92)
+            _copy_if_changed(staged, target)
+        finally:
+            staged.unlink(missing_ok=True)
         copied[camera] = target.relative_to(destination).as_posix()
     _write_json(
         stage0 / "stage0-summary.json",
@@ -361,8 +410,28 @@ def publish_development_evidence(
         raise ValueError("evidence destination must not be inside its source")
     destination.mkdir(parents=True, exist_ok=True)
     copied = 0
+    # In-flight and infrastructure-abandoned attempts are not scored trials.
+    # A queued worker may still finish after its controller stops; never seal
+    # or publish that mutable tree as evidence for the next Agent turn.
+    excluded_attempts = set()
+    for manifest in source.rglob("attempt-manifest.json"):
+        try:
+            record = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if record.get("status") in {"running", "interrupted", "abandoned", "infrastructure_failed"}:
+            excluded_attempts.add(manifest.parent)
+    def excluded(path):
+        return any(parent in excluded_attempts for parent in (path, *path.parents))
+    for attempt in excluded_attempts:
+        stale = destination / attempt.relative_to(source)
+        if stale.is_dir():
+            # Only remove the published copy. Native forensic records remain.
+            for directory in [stale, *(x for x in stale.rglob("*") if x.is_dir())]:
+                directory.chmod(0o755)
+            shutil.rmtree(stale)
     agent_evidence_roots = sorted(
-        path for path in source.rglob("agent_evidence") if path.is_dir()
+        path for path in source.rglob("agent_evidence") if path.is_dir() and not excluded(path)
     )
     for evidence_root in agent_evidence_roots:
         seal_interrupted_agent_evidence(evidence_root)
@@ -373,7 +442,8 @@ def publish_development_evidence(
                 f"incomplete Agent evidence at {evidence_root}: {preview}"
             )
 
-    for item in sorted(candidate for candidate in source.rglob("*") if candidate.is_file()):
+    for item in sorted(candidate for candidate in source.rglob("*")
+                       if candidate.is_file() and not excluded(candidate)):
         relative = item.relative_to(source)
         is_agent_evidence = "agent_evidence" in relative.parts
         if (

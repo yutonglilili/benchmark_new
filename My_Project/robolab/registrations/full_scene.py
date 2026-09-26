@@ -106,7 +106,7 @@ def register_full_scene_envs(
             background_cfg=background_cfg,
             contact_gripper=route_parts["contact_gripper"],
             dt=1 / (60 * 2),
-            render_interval=max(1, int(decimation)),
+            render_interval=16,
             decimation=max(1, int(decimation)),
             seed=1,
         )

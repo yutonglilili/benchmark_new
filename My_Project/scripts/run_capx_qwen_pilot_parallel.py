@@ -28,6 +28,33 @@ _ACTIVE_PROCESSES_LOCK = threading.Lock()
 _STOP_REQUESTED = threading.Event()
 
 
+def _reap_stalled_process(process) -> None:
+    process.wait()
+    with _ACTIVE_PROCESSES_LOCK:
+        _ACTIVE_PROCESSES.discard(process)
+
+
+def _kill_stalled_process(process, output_dir, status) -> int:
+    # Persist the diagnosis BEFORE touching a possibly uninterruptible process.
+    failure = {"reason": "phase failed to stop", "stage": status,
+               "pid": process.pid, "observed_at": time.time()}
+    target = output_dir / "infrastructure-failure.json"
+    target.write_text(json.dumps(failure))
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass  # Exit between poll and kill is harmless.
+    try:
+        return process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        failure["cleanup"] = "reap_pending_after_sigkill"
+        target.write_text(json.dumps(failure))
+        # Do not reuse capacity while an unreaped worker may still own GPU state.
+        _STOP_REQUESTED.set()
+        threading.Thread(target=_reap_stalled_process, args=(process,), daemon=True).start()
+        return 124
+
+
 def _terminate_active_processes() -> None:
     _STOP_REQUESTED.set()
     with _ACTIVE_PROCESSES_LOCK:
@@ -47,7 +74,10 @@ def _terminate_active_processes() -> None:
                 os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            process.wait()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                threading.Thread(target=_reap_stalled_process, args=(process,), daemon=True).start()
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -197,6 +227,8 @@ def _run_job(
     dry_run: bool,
 ) -> int:
     task_id, task_file, seed_file, seed_id, output_dir = job
+    if _STOP_REQUESTED.is_set():
+        return 130
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
@@ -289,13 +321,12 @@ def _run_job(
                     # Ten seconds are teardown allowance, never another code or
                     # request budget. If native work cannot unwind, end this seed.
                     if (status.get("status") == "running" or not status) and time.time() > deadline + 10:
-                        os.killpg(process.pid, signal.SIGKILL)
-                        process.wait()
-                        (output_dir / "infrastructure-failure.json").write_text(json.dumps({"reason": "phase failed to stop", "stage": status}))
+                        returncode = _kill_stalled_process(process, output_dir, status)
                         break
                     try: process.wait(timeout=1)
                     except subprocess.TimeoutExpired: pass
-                returncode = process.returncode
+                if process.returncode is not None:
+                    returncode = process.returncode
         except KeyboardInterrupt:
             try:
                 os.killpg(process.pid, signal.SIGTERM)
@@ -304,7 +335,8 @@ def _run_job(
             raise
         finally:
             with _ACTIVE_PROCESSES_LOCK:
-                _ACTIVE_PROCESSES.discard(process)
+                if process.poll() is not None:
+                    _ACTIVE_PROCESSES.discard(process)
     if returncode == 0:
         valid, detail = _validate_finished_job(output_dir, log_path, seed_id)
         if not valid:

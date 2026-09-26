@@ -67,7 +67,13 @@ FINDINGS_CITATION_INSTRUCTIONS = (
     "final report, not only the first path named in a validation error. If evidence "
     "cannot be located, explicitly state the limitation instead of inventing a path "
     "or presenting an unsupported claim as established. Do not change policies or "
-    "create evidence files to make citations pass."
+    "create evidence files to make citations pass. Use substantive level-2 Markdown sections "
+    "covering every requested topic: Fix requires Root causes, Revisions, Cross-instance patterns, "
+    "Limitations, Reusable public-API patterns, Skill promotion; EvoSearch requires Iteration "
+    "leaderboards, Stopping reason, Winning hypothesis, Differences from Fix, Eliminated failures, "
+    "Limitations, Reusable public-API patterns, Skill promotion. Combined headings are allowed. "
+    "No draft titles, empty sections, TODO or placeholder sections. Where evidence is insufficient, "
+    "state what is unknown and why in that section; do not invent findings."
 )
 TERMINAL_ARTIFACT_NAMES = frozenset({
     "benchmark_results.json", "trace.json", "result.json", "terminal_status.json",
@@ -977,6 +983,7 @@ def _retryable_lifecycle_error(value: Any) -> bool:
     message = str(value or "").lower()
     return (
         "worker shutdown interrupted simulation" in message
+        or "simulation worker reported stopped while job was queued" in message
         or "database is locked" in message
         or "database table is locked" in message
         or "resident isaac executor closed stdout before its result" in message
@@ -1489,10 +1496,113 @@ def build_preflight_report(
         },
     }
 
-def _report_stage_deadline(entry, env, stage):
+def schedule_stage_recovery(entry, stage, *, seconds, authorization):
+    """Queue one explicitly authorized extension; preflight does not start its clock."""
+    if type(seconds) is not int or not 0 < seconds <= 900 or not authorization.strip():
+        raise ValueError("recovery requires 1..900 seconds and an authorization reference")
+    record = entry.get("report_stage_deadlines", {}).get(stage)
+    if record is None:
+        raise RuntimeError("cannot extend a stage that has not started")
+    request = {"seconds": seconds, "authorization": authorization}
+    previous = record.get("recovery_extension")
+    if previous:
+        if any(previous.get(k) != v for k, v in request.items()):
+            raise RuntimeError("stage already has an authorized recovery extension")
+        return  # Repeating the same request cannot buy more time.
+    if time.time() < min(record["deadline_epoch"], record.get("correction_deadline_epoch", float("inf"))):
+        raise RuntimeError("cannot extend an unexhausted stage")
+    record["recovery_extension"] = {**request, "status": "pending", "requested_at": now()}
+
+
+def _generation_recovery_available(entry):
+    for stage, record in entry.get("report_stage_deadlines", {}).items():
+        if not stage.startswith("evosearch-generation:"):
+            continue
+        if record.get("recovery_extension", {}).get("status") == "pending":
+            return True
+        if time.time() < min(record["deadline_epoch"],
+                             record.get("correction_deadline_epoch", float("inf"))):
+            return True
+    return False
+
+
+def _load_stage_recovery_requests(entry, task_id, env):
+    """Optional operator file, inherited by parallel child controllers."""
+    source = env.get("ASPIRE_STAGE_RECOVERY_REQUEST_FILE")
+    if not source:
+        return
+    payload = json.loads(Path(source).read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1 or not isinstance(payload.get("requests"), list):
+        raise ValueError("invalid stage recovery request file")
+    for request in payload["requests"]:
+        if request["task_id"] == task_id:
+            schedule_stage_recovery(entry, request["stage"], seconds=request["seconds"],
+                                    authorization=request["authorization"])
+
+
+def _check_harness_session_binding(entry, env, role, log, workspace, model):
+    if _agent_provider(env) != "deepseek_harness":
+        return
+    family = _agent_session_role(role)
+    binding_path = log.parent / "agent-session-history" / family / "harness/binding.json"
+    if not binding_path.is_file():
+        return  # First turn; adapter owns creating the binding under its lock.
+    binding = json.loads(binding_path.read_text(encoding="utf-8"))
+    sessions = entry.get("agent_sessions", {})
+    session = sessions.get(family) or sessions.get(role) or {}
+    expected = {"workspace": str(workspace.resolve()), "session_id": session.get("session_id"),
+                "model": model, "endpoint": env.get("HARNESS_BASE_URL") or
+                env.get("ASPIRE_OPENAI_BASE_URL") or env.get("OPENAI_BASE_URL")}
+    if env.get("DSH_MODEL_POOL_NAME"):
+        expected.update(pool=env["DSH_MODEL_POOL_NAME"], pool_coordinator=env.get("DSH_MODEL_POOL_URL"))
+    if any(binding.get(key) != value for key, value in expected.items()) or (
+            not env.get("DSH_MODEL_POOL_NAME") and "pool" in binding):
+        raise RuntimeError("Harness session identity/route mismatch before stage budget activation")
+
+
+def _activate_stage_recovery(record):
+    extension = record.get("recovery_extension", {})
+    if extension.get("status") != "pending":
+        return
+    started = time.time()
+    extension.update(status="active", started_at_epoch=started,
+                     previous_deadline_epoch=record["deadline_epoch"],
+                     previous_invocations=record.get("invocations", 0),
+                     previous_correction_deadline_epoch=record.get("correction_deadline_epoch"))
+    record.update(deadline_epoch=started + extension["seconds"], status="running", invocations=0)
+    record.pop("correction_deadline_epoch", None)
+
+
+def _handle_generation_no_progress(entry, env):
+    """Only CLI conversations can be rotated without replacing durable history."""
+    sessions = entry.setdefault("agent_sessions", {})
+    role = _agent_session_role("evosearch-generation")
+    session = sessions.get(role) or sessions.get("evosearch-generation") or {}
+    sessions[role] = sessions["evosearch-generation"] = session
+    if not _use_codex_cli("evosearch-generation", env) or _agent_provider(env) == "deepseek_harness":
+        return "retained_persistent_session"
+    session.pop("cli_session_id", None)
+    session.update(session_id=str(uuid.uuid4()), started_once=False,
+                   status="recoverable_interruption")
+    return "rotated_cli_session"
+
+
+def _report_stage_deadline(entry, env, stage, manifest=None):
     """Persist one wall-clock deadline across report continuations and resume."""
     limits = json.loads(env.get("ASPIRE_REPORT_STAGE_LIMITS", "{}"))
     limit = limits.get(stage, limits.get(stage.split(":", 1)[0]))
+    # Frozen manifest budgets govern actual stage deadlines, not merely the
+    # transport timeout (which is replaced below by the remaining stage time).
+    configured = (getattr(manifest, "protocol", {}) or {}).get("agent_timeouts", {})
+    family = stage.split(":", 1)[0]
+    specific = ("evosearch-analysis:post-replay"
+                if stage.startswith("evosearch-analysis:iter-") and stage.endswith(":post-replay")
+                else stage)
+    budget = configured.get(specific, configured.get(family))
+    if budget is not None:
+        if type(budget) is not int or budget <= 0:
+            raise ValueError("manifest stage timeout must be a positive integer")
+        limit = min(limit, budget) if type(limit) is int and limit > 0 else budget
     # Formal report budgets cannot be enlarged by stale launch environments.
     if stage in {"findings-analysis", "blocked-report"} or stage.startswith("evosearch-analysis"):
         limit = min(limit, 480) if type(limit) is int and limit > 0 else 480
@@ -1543,9 +1653,11 @@ def _agent_turn(
     report_stage: str | None = None,
 ) -> None:
     stage = report_stage or role
-    report_deadline = _report_stage_deadline(entry, env, stage)
+    _check_harness_session_binding(entry, env, role, log, workspace, model)
+    report_deadline = _report_stage_deadline(entry, env, stage, manifest)
     effective_timeout = agent_timeout(manifest, role)
     if report_deadline is not None:
+        _activate_stage_recovery(report_deadline)
         invocation_deadline = _agent_invocation_deadline(report_deadline)
         remaining = invocation_deadline - time.time()
         write_json(state_path, state)
@@ -2106,6 +2218,14 @@ def _development_attempt_lifecycle_error(
 ) -> str | None:
     """Recover a replay interrupted by controller shutdown without charging it."""
     candidates = [record.get("error")]
+    terminal = attempt_dir / "terminal_status.json"
+    if terminal.is_file():
+        try:
+            payload = json.loads(terminal.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            payload = {}
+        if payload.get("status") == "infrastructure_failed":
+            candidates.append(payload.get("error"))
     worker_result = attempt_dir / "run" / "worker_result.json"
     if worker_result.is_file():
         try:
@@ -2372,7 +2492,10 @@ def _publish_task_evidence(
         # Rebuilding the whole tree here used to duplicate large observation
         # payloads and invalidated the Actor's filesystem memory every turn.
         for path in destination.rglob("*"):
-            path.chmod(0o755 if path.is_dir() else 0o644)
+            if path.is_dir():
+                path.chmod(0o755)
+            elif path.suffix.lower() not in {".jpeg", ".jpg", ".png", ".npy", ".npz"}:
+                path.chmod(0o644)
         destination.chmod(0o755)
     source_root = td / "development"
     publish_development_evidence(
@@ -2544,6 +2667,31 @@ def _run_shared_fix_rounds(*, progress, progress_path, development, seed_ids,
         for k, outcome in progress["best_outcomes"].items()
     }
     write_json(progress_path, progress)
+
+
+def _write_shared_fix_summary(workspace, progress, *, seed_ids, max_rounds,
+                              parent, outcomes, number, phase):
+    def summarize(values):
+        return [{"seed": sid, "task_completed": values[str(sid)].get("task_completed"),
+                 "execution_success": values[str(sid)].get("execution_success"),
+                 "reward": values[str(sid)].get("reward"), "error": values[str(sid)].get("error"),
+                 "evidence": _fix_evidence_hint(workspace, sid, {"outcome": values[str(sid)]})}
+                for sid in seed_ids if str(sid) in values]
+    write_json(workspace / "outputs/shared_fix_summary.json", {
+        "schema_version": 2, "phase": phase, "round": number, "max_rounds": max_rounds,
+        "parent_policy_sha256": digest(parent), "seeds": summarize(outcomes),
+        "baseline_seeds": summarize({sid: row["outcome"] for sid, row in progress["baseline_seeds"].items()
+                                     if row.get("status") == "complete"}),
+        "previous_rounds": {
+            key: {"status": row["status"], "score": row.get("score"),
+                  "seeds": {sid: {"success": result.get("task_completed"),
+                                  "error": result.get("error"),
+                                  "evidence": _fix_evidence_hint(workspace, int(sid), {"outcome": result})}
+                            for sid, result in row.get("outcomes", {}).items()}}
+            for key, row in progress.get("shared_rounds", {}).items()},
+        "final_verification": progress.get("final_verification"),
+        "selected_policy": progress.get("stable_policy"),
+    })
 
 
 def run_fix_development(
@@ -2844,27 +2992,9 @@ def run_fix_development(
             working.parent.mkdir(parents=True, exist_ok=True)
             if not working.exists():
                 shutil.copy2(parent, working)
-            summary = []
-            for sid in task.development:
-                outcome = outcomes[str(sid)]
-                summary.append({
-                    "seed": sid, "task_completed": outcome.get("task_completed"),
-                    "execution_success": outcome.get("execution_success"),
-                    "reward": outcome.get("reward"), "error": outcome.get("error"),
-                    "evidence": _fix_evidence_hint(workspace, sid, {"outcome": outcome}),
-                })
-            write_json(outputs/"shared_fix_summary.json", {
-                "round": number, "max_rounds": max_rounds,
-                "parent_policy_sha256": digest(parent), "seeds": summary,
-                "previous_rounds": {
-                    key: {"status": row["status"], "score": row.get("score"),
-                          "seeds": {sid: {"success": result.get("task_completed"),
-                                          "error": result.get("error"),
-                                          "evidence": _fix_evidence_hint(workspace, int(sid), {"outcome": result})}
-                                    for sid, result in row.get("outcomes", {}).items()}}
-                    for key, row in progress.get("shared_rounds", {}).items()
-                },
-            })
+            _write_shared_fix_summary(workspace, progress, seed_ids=task.development,
+                                      max_rounds=max_rounds, parent=parent, outcomes=outcomes,
+                                      number=number, phase="revision")
             _agent_turn(
                 prompt=(
                     f"Shared Fix round {number} of {max_rounds} for the entire task. "
@@ -3303,6 +3433,10 @@ def run_fix_development(
     write_json(progress_path, progress)
     final_findings = development/"findings.md"
     _publish_task_evidence(td, workspace, include_media=True)
+    if strategy == SHARED_FIX_STRATEGY:
+        _write_shared_fix_summary(workspace, progress, seed_ids=task.development,
+                                  max_rounds=max_rounds, parent=fix, outcomes=verification_outcomes,
+                                  number=len(progress.get("shared_rounds", {})), phase="verified")
     if not _is_nonempty_file(final_findings):
         shutil.copy2(fix, outputs/"fix_code.py")
         findings = outputs/"findings.md"
@@ -3314,7 +3448,8 @@ def run_fix_development(
             _agent_turn(
                 prompt=(
                     "Finish the ASPIRE development handoff. Read outputs/initial_code.py, "
-                    "outputs/fix_code.py, and all development evidence under evidence/. Write "
+                    "outputs/fix_code.py, outputs/shared_fix_summary.json when present (the verified final "
+                    "summary is authoritative), and all development evidence under evidence/. Write "
                     "outputs/findings.md with root causes, successful and failed revisions, "
                     "cross-instance patterns, limitations/counterexamples, public-API reusable "
                     "patterns, exact workspace-relative evidence/ paths (at least one), and "
@@ -3436,15 +3571,15 @@ def _validate_generated_iteration(
     return records
 
 
-def _candidate_artifact_complete(
+def _candidate_artifact_error(
     iteration_dir: Path,
     name: str,
     *,
     iteration: int,
     fix_policy: Path,
     allowed_tool_names: frozenset[str] | set[str] | None,
-) -> bool:
-    """Return whether one candidate is complete enough to survive a resume.
+) -> str | None:
+    """Return the actual incomplete-artifact reason, or None when valid.
 
     Partial code or a missing manifest is intentionally treated as incomplete,
     not as a terminal generation failure. The strict population validator still
@@ -3454,7 +3589,7 @@ def _candidate_artifact_complete(
     code = candidate / "code.py"
     metadata = candidate / "candidate-manifest.json"
     if not code.is_file() or not metadata.is_file():
-        return False
+        return f"{name} missing code.py or candidate-manifest.json"
     try:
         if allowed_tool_names is None:
             _require_python(code)
@@ -3462,18 +3597,25 @@ def _candidate_artifact_complete(
             _require_executable_policy(code, allowed_tool_names)
         record = json.loads(metadata.read_text(encoding="utf-8"))
         if record.get("candidate") != name or record.get("iteration") != iteration:
-            return False
+            return f"{name} candidate identity/iteration mismatch"
         if any(
             not isinstance(record.get(key), str) or not record[key].strip()
             for key in ("parent", "hypothesis", "primary_change")
         ):
-            return False
+            return f"{name} missing nonempty parent, hypothesis, or primary_change"
         if iteration == 0 and name == "candidate_A":
             if code.read_bytes() != fix_policy.read_bytes() or record.get("parent") != "fix_code.py":
-                return False
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, SyntaxError, RuntimeError, ValueError):
-        return False
-    return True
+                return f"{name} must preserve the verbatim Fix baseline and fix_code.py parent"
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, SyntaxError, RuntimeError, ValueError) as exc:
+        return f"{name} {type(exc).__name__}: {exc}"
+    return None
+
+
+def _candidate_artifact_complete(iteration_dir, name, *, iteration, fix_policy, allowed_tool_names):
+    return _candidate_artifact_error(
+        iteration_dir, name, iteration=iteration, fix_policy=fix_policy,
+        allowed_tool_names=allowed_tool_names,
+    ) is None
 
 
 def _ensure_verbatim_fix_candidate(
@@ -3596,7 +3738,10 @@ def _sync_evosearch_evidence(
     destination = workspace/"evidence"
     if destination.exists():
         for path in destination.rglob("*"):
-            path.chmod(0o755 if path.is_dir() else 0o644)
+            if path.is_dir():
+                path.chmod(0o755)
+            elif path.suffix.lower() not in {".jpeg", ".jpg", ".png", ".npy", ".npz"}:
+                path.chmod(0o644)
         destination.chmod(0o755)
         # Do not delete prior iteration evidence.  EvoSearch is one persistent
         # conversation and its evidence namespace is deliberately append-only;
@@ -3646,9 +3791,13 @@ def _run_requested_evosearch_replays(
     frozen_request = replay_root / "requests.json"
     source_request = frozen_request if frozen_request.is_file() else request_path
     if not source_request.is_file():
-        return []
+        # Omitting the optional request is a final decision for this generation,
+        # not permission to append a new replay batch during later analysis.
+        replay_root.mkdir(parents=True, exist_ok=True)
+        write_json(frozen_request, {"schema_version": 1, "requests": []})
     try:
-        payload = json.loads(source_request.read_text(encoding="utf-8"))
+        payload = json.loads(source_request.read_text(encoding="utf-8")) if source_request.is_file() else {
+            "schema_version": 1, "requests": []}
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"invalid EvoSearch replay request JSON: {exc}") from exc
     requests = payload.get("requests") if isinstance(payload, dict) else None
@@ -4332,6 +4481,15 @@ def run_evosearch_development(
                 missing = [name for name in candidate_names if name not in complete]
                 if not missing:
                     break
+                stage_record = entry.get("report_stage_deadlines", {}).get(
+                    f"evosearch-generation:iter-{iteration:02d}", {})
+                if (stage_record and stage_record.get("recovery_extension", {}).get("status") != "pending"
+                        and time.time() >= min(stage_record["deadline_epoch"],
+                                              stage_record.get("correction_deadline_epoch", float("inf")))):
+                    iteration_state.update(status="blocked", blocked_reason="generation_stage_deadline",
+                                           missing_candidates=missing)
+                    write_json(progress_path, progress)
+                    raise RuntimeError(f"EvoSearch generation stage deadline exhausted; missing={missing}")
                 complete_before = set(complete)
                 correction = ""
                 invalid_existing = [
@@ -4339,9 +4497,13 @@ def run_evosearch_development(
                     if (staging / name).is_dir() and name in missing
                 ]
                 if invalid_existing:
+                    artifact_error = _candidate_artifact_error(
+                        staging, invalid_existing[0], iteration=iteration,
+                        fix_policy=fix_policy, allowed_tool_names=allowed_tool_names,
+                    )
                     correction = (
                         " Existing candidate validation failed with: "
-                        f"{invalid_existing[0]} candidate identity/iteration mismatch. "
+                        f"{artifact_error}. "
                         "Inspect and repair that artifact in place."
                     )
                 if generation_error is not None:
@@ -4446,19 +4608,13 @@ def run_evosearch_development(
                     # repeat the stale workspace view forever. Keep every raw
                     # invocation, but rotate only the CLI conversation while
                     # preserving the task workspace and completed candidates.
-                    generation_session = entry.setdefault(
-                        "agent_sessions", {}
-                    ).setdefault("evosearch-generation", {})
-                    generation_session.pop("cli_session_id", None)
-                    generation_session["session_id"] = str(uuid.uuid4())
-                    generation_session["started_once"] = False
-                    generation_session["status"] = "recoverable_interruption"
+                    rotation_action = _handle_generation_no_progress(entry, env)
                     entry.setdefault("agent_recoveries", []).append({
                         "type": "evosearch_population_no_progress",
                         "role": "evosearch-generation",
                         "iteration": iteration,
                         "missing": sorted(set(candidate_names) - complete_after),
-                        "action": "rotated_cli_session",
+                        "action": rotation_action,
                         "recorded_at": now(),
                     })
                     write_json(state_path, state)
@@ -4472,6 +4628,9 @@ def run_evosearch_development(
                         int(entry.get("agent_sessions", {}).get("evosearch-generation", {}).get("turns", 0)),
                     )
                 generation_error = None
+                if complete_after == set(candidate_names):
+                    break  # The last permitted turn may have completed the population.
+                missing = sorted(set(candidate_names) - complete_after)
             else:
                 raise RuntimeError(
                     "EvoSearch Actor did not complete the full candidate population "
@@ -5603,6 +5762,33 @@ _FINDINGS_FORBIDDEN_PATH = re.compile(
 )
 
 
+def _findings_has_forbidden_path(text: str) -> bool:
+    # A negative scope statement is prose, not a citation to a directory.
+    # Exempt only these complete statements: actual paths, even inside other
+    # negative statements, must still be rejected by the provenance gate.
+    text = re.sub(
+        r"\bNo\s+validation/evaluation(?:"
+        r"(?: or controller(?:-absolute)?)? paths are\s+cited\."
+        r"| evidence is\s+cited(?: here)?[.;])",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        r"\bNo\s+validation/evaluation\s+artifacts are\s+cited\.",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        r"\bNo\s+held-out/evaluation data exists in this workspace; all claims are development-only\.",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return _FINDINGS_FORBIDDEN_PATH.search(text) is not None
+
+
 def _findings_references(text: str, *, workspace: Path | None = None) -> list[str]:
     """Return exact evidence-file citations, ignoring prose directory ranges.
 
@@ -5611,9 +5797,25 @@ def _findings_references(text: str, *, workspace: Path | None = None) -> list[st
     provenance contract remains strict: it records and verifies the concrete
     files cited elsewhere in the document.
     """
+    if workspace is not None:
+        # A wrapped extension is unambiguous only when the joined file exists.
+        def join_extension(match):
+            value = match.group(1) + match.group(2)
+            target = (workspace / value).resolve()
+            return value if _is_within(target, workspace) and target.is_file() else match.group(0)
+        text = re.sub(r"(evidence/[A-Za-z0-9_./-]+\.)\n\s*(json|md|txt|jsonl)\b",
+                      join_extension, text)
     references: list[str] = []
     for match in _FINDINGS_EVIDENCE_REF.finditer(text):
         value = match.group(0).rstrip(".,:;`)]}>")
+        correction = re.match(
+            r"\s+is not a\s+path\s*[—-]\s*correct aggregate is\s+(evidence/[A-Za-z0-9_./-]+)",
+            text[match.end():],
+        )
+        if workspace is not None and correction:
+            replacement = (workspace / correction.group(1).rstrip(".,:;" )).resolve()
+            if _is_within(replacement, workspace) and replacement.is_file():
+                continue  # The later, explicitly corrected citation is still validated.
         # Brace/glob ranges are prose shorthand (for example seed_000{1..8}),
         # not a claim that the truncated prefix itself is an evidence file.
         if match.end() < len(text) and text[match.end()] in "{[*?":
@@ -5637,6 +5839,29 @@ def _findings_references(text: str, *, workspace: Path | None = None) -> list[st
         if value not in references:
             references.append(value)
     return references
+
+
+def _findings_content_issues(text, role, *, require_sections=True):
+    issues = []
+    # Reject unfinished declarations, not discussions of placeholders in code.
+    if re.search(r"(?im)^\s*#.*\bdraft\b|^\s*(?:[-*]\s*)?[(\[]?\s*(?:placeholder\b|TODO\b|TBD\b|待补充|待完善)", text):
+        issues.append("findings contains draft/placeholder content")
+    sections = list(re.finditer(r"(?m)^##\s+(.+)$", text))
+    for index, match in enumerate(sections):
+        end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
+        body = re.sub(r"(?m)^#+.*$", "", text[match.end():end])
+        if not re.search(r"[A-Za-z0-9\u4e00-\u9fff]", body):
+            issues.append(f"empty findings section: {match.group(1)}")
+    if require_sections:
+        headings = "\n".join(match.group(1).lower() for match in sections)
+        required = ([r"leaderboard|iteration.*result", r"stopping", r"winning|winner", r"differences.*fix",
+                     r"eliminated|retired"] if role == "evosearch-findings" else
+                    [r"root cause", r"revision", r"cross.instance"])
+        required += [r"limitation|counterexample", r"reusable|public.api", r"skill|promotion"]
+        for pattern in required:
+            if not re.search(pattern, headings):
+                issues.append(f"missing required findings section: {pattern}")
+    return issues
 
 
 def _write_findings_provenance(
@@ -5669,9 +5894,14 @@ def _write_findings_provenance(
         # findings always have a recorded invocation and remain strict.
         return None  # type: ignore[return-value]
     text = findings.read_text(encoding="utf-8")
+    content_issues = _findings_content_issues(text, role, require_sections=any(
+        (td / "development" / name).is_file()
+        for name in ("fix-loop-progress.json", "evosearch-progress.json")))
+    if content_issues:
+        raise RuntimeError("; ".join(content_issues))
     if _FINDINGS_ABSOLUTE_REF.search(text):
         raise RuntimeError("findings contains an absolute artifact path")
-    if _FINDINGS_FORBIDDEN_PATH.search(text):
+    if _findings_has_forbidden_path(text):
         raise RuntimeError("findings references validation/evaluation evidence")
     references = _findings_references(text, workspace=workspace)
     if not references:
@@ -5762,7 +5992,10 @@ def _findings_provenance_gate(
             issues.append(f"findings evidence hash mismatch: {relative}")
     try:
         text = findings.read_text(encoding="utf-8")
-        if _FINDINGS_ABSOLUTE_REF.search(text) or _FINDINGS_FORBIDDEN_PATH.search(text):
+        issues.extend(_findings_content_issues(text, payload.get("role"), require_sections=any(
+            (td / "development" / name).is_file()
+            for name in ("fix-loop-progress.json", "evosearch-progress.json"))))
+        if _FINDINGS_ABSOLUTE_REF.search(text) or _findings_has_forbidden_path(text):
             issues.append("findings text contains a forbidden validation/evaluation path")
         actual = _findings_references(text, workspace=workspace)
         declared = [item.get("path") for item in cited if isinstance(item, dict)]
@@ -7500,8 +7733,12 @@ def main()->int:
             raise RuntimeError("MPS task controllers require exactly one GPU per task")
         if campaign_env.get("ASPIRE_SIM_WORKER_EXTERNAL") == "1":
             raise RuntimeError("cuda_mps requires campaign-owned simulation workers")
-        mps = MpsPool(manifest.execution["gpu_ids"], root / "mps")
-        campaign_env = mps.environment(campaign_env)
+        if campaign_env.get("ASPIRE_PARALLEL_PARENT_ROOT") and campaign_env.get("ROBOLAB_MPS_GPU_MAP"):
+            # Parent owns and closes shared services after both tasks exit.
+            campaign_env = gpu_environment(campaign_env, manifest.execution["gpu_ids"][0])
+        else:
+            mps = MpsPool(manifest.execution["gpu_ids"], root / "mps")
+            campaign_env = mps.environment(campaign_env)
     simulation_workers = _start_simulation_workers(manifest, root, campaign_env)
     if simulation_workers:
         time.sleep(0.2)
@@ -7536,6 +7773,8 @@ def main()->int:
             manifest.tasks[task_index+1].task_id
             if task_index+1 < len(manifest.tasks) else None
         )
+        _load_stage_recovery_requests(entry, task.task_id, campaign_env)
+        write_json(state_path, state)
         recovery_issues = recover_finished_agent_invocations(
             td,
             entry,
@@ -7543,6 +7782,7 @@ def main()->int:
             role_budgets=agent_budgets(manifest),
             allow_generation_recovery=bool(
                 getattr(manifest, "experiment", {}).get("smoke_run", False)
+                or _generation_recovery_available(entry)
             ),
         )
         write_json(state_path,state)

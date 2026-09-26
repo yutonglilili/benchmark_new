@@ -2795,7 +2795,15 @@ def test_semantic_evidence_can_exclude_binary_media(tmp_path):
     assert destination.stat().st_mode & 0o222 == 0
 
 
-def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_path):
+@pytest.mark.parametrize("scope_statement", [
+    "No validation/evaluation or controller-absolute paths are\ncited.\n",
+    "No\nvalidation/evaluation or controller paths are cited.\n",
+    "No validation/evaluation evidence is cited here.\n",
+    "No validation/evaluation\nartifacts are cited.\n",
+    "No held-out/evaluation data exists in this workspace; all claims are development-only.\n",
+    "No validation/evaluation evidence is cited; every cited evidence path is a workspace-relative file path.\n",
+])
+def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_path, scope_statement):
     td = tmp_path / "tasks" / "apple_plate"
     workspace = td / "reasoning" / "development"
     evidence = workspace / "evidence" / "native"
@@ -2814,7 +2822,8 @@ def test_findings_provenance_records_development_evidence_and_rejects_drift(tmp_
     findings = td / "development" / "findings.md"
     findings.parent.mkdir(parents=True)
     findings.write_text(
-        "Root cause is documented in evidence/native/summary.txt.\n",
+        "Root cause is documented in evidence/native/summary.txt.\n"
+        + scope_statement,
         encoding="utf-8",
     )
 
@@ -2924,7 +2933,11 @@ def test_findings_provenance_ignores_angle_bracket_candidate_range(tmp_path):
     ]
 
 
-def test_findings_provenance_rejects_validation_references(tmp_path):
+@pytest.mark.parametrize("forbidden", [
+    "validation/summary.json", "evaluation/seed_09/result.json",
+    "validation/evaluation/result.json", "held-out/result.json",
+])
+def test_findings_provenance_rejects_validation_references(tmp_path, forbidden):
     td = tmp_path / "tasks" / "apple_plate"
     workspace = td / "reasoning" / "development"
     evidence = workspace / "evidence"
@@ -2942,7 +2955,9 @@ def test_findings_provenance_rejects_validation_references(tmp_path):
     findings = td / "development/findings.md"
     findings.parent.mkdir(parents=True)
     findings.write_text(
-        "The validation/summary.json result must not be used.\n",
+        "No validation/evaluation or controller-absolute paths are cited.\n"
+        "No validation/evaluation evidence is cited; scope statement only.\n"
+        f"The {forbidden} result must not be used.\n",
         encoding="utf-8",
     )
     with pytest.raises(RuntimeError, match="development evidence|validation/evaluation"):
@@ -3733,6 +3748,7 @@ def test_fix_stage0_smoke_repairs_only_execution_crash(monkeypatch, tmp_path):
 def test_evosearch_resume_reuses_generated_iteration_after_evaluator_crash(
     monkeypatch, tmp_path
 ):
+    monkeypatch.setattr(controller, "_EVOSEARCH_POPULATION_TURN_LIMIT", 2)
     task_dir = tmp_path / "tasks" / "apple_plate"
     development = task_dir / "development"
     development.mkdir(parents=True)
@@ -4462,6 +4478,13 @@ def test_shared_fix_full_controller_freezes_measured_policy_and_reuses_replays(m
             repairs.append(prompt)
             (out/'revisions/shared_round_01.py').write_text(EXECUTABLE_POLICY+'\n# shared repair\n')
         elif 'outputs/findings.md' in prompt:
+            summary = json.loads((out/'shared_fix_summary.json').read_text())
+            assert summary['phase'] == 'verified'
+            assert summary['previous_rounds']['round_01']['status'] == 'complete'
+            assert sum(row['task_completed'] for row in summary['baseline_seeds']) == 1
+            assert sum(row['task_completed'] for row in summary['seeds']) == 4
+            assert summary['final_verification']['status'] == 'complete'
+            assert summary['parent_policy_sha256'] == controller.digest(d/'fix_code.py')
             (out/'findings.md').write_text('findings\n')
         else:
             raise AssertionError('unexpected synthesis/new code request: '+prompt)
@@ -4797,3 +4820,278 @@ def test_finalization_token_bound_is_auditable_and_not_measured():
     payload['output_tokens_upper_bound']=20500
     payload['api_calls'][0]['finalization_interrupted']=False
     assert controller._agent_result_metadata(payload,65536)['usage_status']=='unavailable'
+
+
+def test_recovery_extension_starts_only_at_invocation_and_cannot_repeat(monkeypatch):
+    stage = 'evosearch-generation:iter-01'
+    monkeypatch.setattr(controller.time, 'time', lambda: 1000)
+    entry = {}
+    record = controller._report_stage_deadline(entry, {}, stage)
+    controller._agent_invocation_deadline(record)
+    monkeypatch.setattr(controller.time, 'time', lambda: 1700)
+    controller.schedule_stage_recovery(entry, stage, seconds=600, authorization='operator-001')
+    assert record['deadline_epoch'] == 1600
+    monkeypatch.setattr(controller.time, 'time', lambda: 9000)  # slow preflight/offline pause
+    resumed = json.loads(json.dumps(entry))
+    record = controller._report_stage_deadline(resumed, {}, stage)
+    assert record['deadline_epoch'] == 1600
+    controller._activate_stage_recovery(record)
+    assert controller._agent_invocation_deadline(record) == 9600
+    assert record['recovery_extension']['previous_deadline_epoch'] == 1600
+    monkeypatch.setattr(controller.time, 'time', lambda: 9700)
+    controller.schedule_stage_recovery(resumed, stage, seconds=600, authorization='operator-001')
+    controller._activate_stage_recovery(record)
+    assert record['deadline_epoch'] == 9600
+    with pytest.raises(RuntimeError, match='already has'):
+        controller.schedule_stage_recovery(resumed, stage, seconds=600, authorization='operator-002')
+
+
+def test_recovery_request_file_only_applies_to_named_task(monkeypatch, tmp_path):
+    monkeypatch.setattr(controller.time, 'time', lambda: 1000)
+    entry = {'report_stage_deadlines': {'evosearch-generation:iter-01':
+        {'deadline_epoch': 900, 'limit_seconds':600}}}
+    request = tmp_path/'request.json'
+    request.write_text(json.dumps({'schema_version':1, 'requests':[
+        {'task_id':'banana', 'stage':'evosearch-generation:iter-01',
+         'seconds':600, 'authorization':'operator-001'}]}))
+    env = {'ASPIRE_STAGE_RECOVERY_REQUEST_FILE':str(request)}
+    controller._load_stage_recovery_requests(entry, 'apple', env)
+    assert 'recovery_extension' not in entry['report_stage_deadlines']['evosearch-generation:iter-01']
+    controller._load_stage_recovery_requests(entry, 'banana', env)
+    assert entry['report_stage_deadlines']['evosearch-generation:iter-01']['recovery_extension']['status'] == 'pending'
+
+
+def test_no_progress_preserves_harness_identity_and_aliases():
+    session = {'session_id':'bound-id', 'turns':4, 'started_once':True}
+    entry = {'agent_sessions': {'evosearch-actor':session,
+                               'evosearch-generation':dict(session)}}
+    action = controller._handle_generation_no_progress(entry, {'ASPIRE_AGENT_PROVIDER':'deepseek_harness'})
+    assert action == 'retained_persistent_session'
+    assert session == {'session_id':'bound-id', 'turns':4, 'started_once':True}
+    assert entry['agent_sessions']['evosearch-generation'] is session
+
+
+def test_binding_failure_does_not_consume_pending_extension(monkeypatch, tmp_path):
+    stage = 'evosearch-generation:iter-01'
+    record = {'deadline_epoch': 10, 'limit_seconds':600,
+              'recovery_extension':{'status':'pending','seconds':600,'authorization':'operator'}}
+    entry = {'report_stage_deadlines':{stage:record},
+             'agent_sessions':{'evosearch-actor':{'session_id':'wrong', 'turns':3}}}
+    binding = tmp_path/'agent-session-history/evosearch-actor/harness/binding.json'
+    binding.parent.mkdir(parents=True)
+    binding.write_text(json.dumps({'workspace':str(tmp_path), 'session_id':'bound',
+                                   'model':'test','endpoint':'http://localhost'}))
+    with pytest.raises(RuntimeError, match='before stage budget activation'):
+        controller._agent_turn(prompt='resume', role='evosearch-generation', report_stage=stage,
+            log=tmp_path/'agent.log', workspace=tmp_path, model='test',
+            manifest=SimpleNamespace(protocol={},execution={}),
+            env={'ASPIRE_AGENT_PROVIDER':'deepseek_harness','HARNESS_BASE_URL':'http://localhost'},
+            entry=entry, state={'entry':entry},state_path=tmp_path/'state.json')
+    assert record['recovery_extension']['status'] == 'pending'
+    assert record['deadline_epoch'] == 10
+
+
+def _complete_findings_text():
+    return '\n'.join(f'## {heading}\nMeasured evidence supports this conclusion; uncertainties remain.\n'
+        for heading in ['Iteration leaderboards', 'Stopping reason', 'Winning hypothesis',
+                        'Differences from Fix', 'Eliminated failures', 'Limitations',
+                        'Reusable public-API patterns', 'Skill promotion'])
+
+
+@pytest.mark.parametrize('bad', [
+    '# Findings (draft v2)\n', '## Limitations\n(placeholder)\n',
+    '## Limitations\nTODO\n', '## Limitations\n',
+])
+def test_findings_rejects_unfinished_content_even_with_valid_other_sections(bad):
+    text = _complete_findings_text() + '\n' + bad
+    assert controller._findings_content_issues(text, 'evosearch-findings')
+
+
+def test_findings_requires_topics_but_accepts_explicit_unknowns():
+    text = _complete_findings_text()
+    assert controller._findings_content_issues(text, 'evosearch-findings') == []
+    assert controller._findings_content_issues('Evidence exists, but no substantive sections.', 'evosearch-findings')
+    assert controller._findings_content_issues(text.replace('Measured evidence supports this conclusion; uncertainties remain.',
+        'Unknown: evidence does not isolate this cause.'), 'evosearch-findings') == []
+
+
+def test_report_publication_and_resume_reject_draft_with_valid_evidence(tmp_path):
+    td = tmp_path/'task'
+    workspace = td/'reasoning/evosearch'
+    evidence = workspace/'evidence/native/result.json'
+    evidence.parent.mkdir(parents=True)
+    evidence.write_text('{"success": false}')
+    inputs = workspace/'inputs/workspace-manifest.json'
+    inputs.parent.mkdir()
+    inputs.write_text('{}')
+    invocation = td/'development/agent-invocations/evosearch-findings/turn_001/invocation.json'
+    invocation.parent.mkdir(parents=True)
+    invocation.write_text('{"status":"complete"}')
+    (td/'development/evosearch-progress.json').write_text('{}')
+    findings = td/'development/findings.md'
+    good = _complete_findings_text() + '\nSee evidence/native/result.json.\n'
+    findings.write_text(good)
+    provenance = controller._write_findings_provenance(td,workspace,findings,role='evosearch-findings')
+    gate = lambda: controller._findings_provenance_gate(td,findings,
+        expected_roles={'evosearch-findings'},expected_workspace='reasoning/evosearch')
+    assert gate() == []
+    findings.write_text(good + '\n## Open questions\n(placeholder)\n')
+    with pytest.raises(RuntimeError, match='placeholder'):
+        controller._write_findings_provenance(td,workspace,findings,role='evosearch-findings')
+    # Even a legacy certificate with matching hashes must not bless a draft on resume.
+    payload = json.loads(provenance.read_text())
+    payload['findings_sha256'] = controller.digest(findings)
+    provenance.write_text(json.dumps(payload))
+    assert any('placeholder' in issue for issue in gate())
+
+
+def test_expired_generation_stops_without_empty_recovery_turns(monkeypatch, tmp_path):
+    td = tmp_path/'tasks/apple_plate'
+    development = td/'development'
+    development.mkdir(parents=True)
+    (development/'fix_code.py').write_text(EXECUTABLE_POLICY)
+    (development/'findings.md').write_text('Fix findings.')
+    library = tmp_path/'library'
+    library.mkdir()
+    (library/'base.md').write_text('skill')
+    manifest = SimpleNamespace(protocol={'instruction_type':'default','model':'test'},
+        experiment={'candidates':8,'max_iterations':3,'success_threshold':0.8})
+    task = SimpleNamespace(task_id='apple_plate',task_file=ROOT/'robolab/tasks/apple_plate.py',development=(1,))
+    entry = {'report_stage_deadlines': {'evosearch-generation:iter-00':
+        {'deadline_epoch':0,'limit_seconds':600}}}
+    calls = []
+    def agent(**kw):
+        calls.append(kw['role'])
+        assert kw['role'] == 'evosearch-analysis'
+        (kw['workspace']/'outputs/task_analysis.md').write_text('initial analysis')
+    monkeypatch.setattr(controller,'_agent_turn',agent)
+    with pytest.raises(RuntimeError,match='generation stage deadline exhausted'):
+        controller.run_evosearch_development(Namespace(model=None),manifest,task,td,library,
+            {},entry,{'tasks':{'apple_plate':entry}},tmp_path/'state.json')
+    assert calls == ['evosearch-analysis']
+    progress = json.loads((development/'evosearch-progress.json').read_text())
+    blocked = progress['iterations']['0']
+    assert blocked['status'] == 'blocked'
+    assert len(blocked['missing_candidates']) == 8
+
+
+def test_generation_resume_uses_remaining_budget_without_granting_more(monkeypatch):
+    monkeypatch.setattr(controller.time,'time',lambda:1000)
+    record = {'deadline_epoch':1100,'limit_seconds':600,
+              'recovery_extension':{'status':'active','seconds':600}}
+    entry = {'report_stage_deadlines':{'evosearch-generation:iter-01':record}}
+    assert controller._generation_recovery_available(entry)
+    record['correction_deadline_epoch'] = 999
+    assert not controller._generation_recovery_available(entry)
+    record['recovery_extension']['status'] = 'pending'
+    assert controller._generation_recovery_available(entry)
+    assert record['deadline_epoch'] == 1100
+
+
+@pytest.mark.parametrize('stage,seconds', [
+    ('findings-analysis',300),('evosearch-analysis:initial',300),
+    ('evosearch-analysis:iter-00:initial',480),('evosearch-analysis:iter-03:post-replay',300),
+    ('evosearch-findings',480),('promotion-review',480),('skill-curator:completion_24',480),
+    ('evosearch-generation:iter-00',600),('fix-development:shared-round-01',480),
+])
+def test_manifest_limits_control_stage_deadline_and_resume(monkeypatch,stage,seconds):
+    monkeypatch.setattr(controller.time,'time',lambda:1000)
+    manifest=SimpleNamespace(protocol={'agent_timeouts':{
+        'findings-analysis':300,'evosearch-analysis':480,'evosearch-analysis:initial':300,
+        'evosearch-analysis:post-replay':300,'evosearch-findings':480,
+        'promotion-review':480,'skill-curator':480,'evosearch-generation':600,'fix-development':480}})
+    entry={}
+    record=controller._report_stage_deadline(entry,{},stage,manifest)
+    assert record['limit_seconds']==seconds and record['deadline_epoch']==1000+seconds
+    monkeypatch.setattr(controller.time,'time',lambda:1200)
+    assert controller._report_stage_deadline(entry,{},stage,manifest)['deadline_epoch']==1000+seconds
+
+
+def test_declining_diagnostic_batch_cannot_append_requests_later(monkeypatch,tmp_path):
+    def forbidden(**kw):raise AssertionError('No diagnostic replay was authorized')
+    monkeypatch.setattr(controller,'run_development_replay',forbidden)
+    request=tmp_path/'request.json'
+    args=dict(args=Namespace(),manifest=SimpleNamespace(execution={'isaac_processes':4},experiment={'candidates':8}),
+              task=SimpleNamespace(development=(1,2,3,4)),td=tmp_path,env={},iteration=0,
+              iteration_dir=tmp_path/'iter',request_path=request)
+    assert controller._run_requested_evosearch_replays(**args)==[]
+    request.write_text(json.dumps({'schema_version':1,'requests':[
+        {'candidate':'candidate_A','seed':1,'reason':'late request'}]}))
+    assert controller._run_requested_evosearch_replays(**args)==[]
+    assert json.loads((tmp_path/'iter/diagnostic_replays/requests.json').read_text())['requests']==[]
+
+
+def test_shorter_manifest_timeout_reaches_actual_agent_invocation(monkeypatch,tmp_path):
+    captured=[]
+    payload={'is_error':False,'terminal_reason':'completed','result':'done',
+             'usage':{'input_tokens':1,'output_tokens':1}}
+    def agent(**kw):
+        captured.append(kw)
+        kw['response_path'].write_text(json.dumps(payload))
+        return 0,payload
+    monkeypatch.setattr(controller,'run_openai_workspace_agent',agent)
+    monkeypatch.setattr(controller.time,'time',lambda:1000)
+    entry={}
+    controller._agent_turn(prompt='Write findings',role='findings-analysis',
+        log=tmp_path/'agent.log',workspace=tmp_path,model='test',
+        manifest=SimpleNamespace(protocol={'max_tokens':100,'reasoning_effort':'low',
+            'agent_timeouts':{'findings-analysis':300}},execution={'timeout_seconds':14400}),
+        env={'ASPIRE_AGENT_PROVIDER':'openai_responses'},entry=entry,
+        state={'tasks':{'task':entry}},state_path=tmp_path/'state.json')
+    assert captured[0]['timeout_seconds']==300
+    assert captured[0]['environment']['ASPIRE_REPORT_DEADLINE_EPOCH']=='1300'
+    assert captured[0]['environment']['HARNESS_STAGE_LIMIT_SECONDS']=='300'
+
+
+def test_queued_worker_shutdown_survives_abandoned_manifest(tmp_path):
+    (tmp_path / "terminal_status.json").write_text(json.dumps({
+        "status": "infrastructure_failed",
+        "error": "simulation worker reported stopped while job was queued"}))
+    assert controller._development_attempt_lifecycle_error(tmp_path, {
+        "status": "abandoned", "error": "expected one benchmark_results.json, found 0"
+    }) == "simulation worker reported stopped while job was queued"
+    (tmp_path / "terminal_status.json").write_text(json.dumps({
+        "status": "policy_timeout", "error": "policy execution soft timeout after 300s"}))
+    assert controller._development_attempt_lifecycle_error(tmp_path, {
+        "status": "abandoned", "error": "missing result"
+    }) is None
+
+
+def test_findings_references_resolves_wrapped_extension_and_explicit_correction(tmp_path):
+    from scripts.run_aspire_campaign import _findings_references
+    evidence = tmp_path / 'evidence'
+    evidence.mkdir()
+    (evidence / 'summary.json').write_text('{}')
+    text = ('evidence/wrong.json is not a\npath — correct aggregate is '
+            'evidence/summary.\n json')
+    assert _findings_references(text, workspace=tmp_path) == ['evidence/summary.json']
+    # A nonexistent correction must not hide the original missing citation.
+    (evidence / 'summary.json').unlink()
+    assert 'evidence/wrong.json' in _findings_references(text, workspace=tmp_path)
+    # A genuine citation to the same wrong file must still be checked.
+    (evidence / 'summary.json').write_text('{}')
+    assert 'evidence/wrong.json' in _findings_references(text + '\nSee evidence/wrong.json.', workspace=tmp_path)
+    # No repair of arbitrary missing filenames or traversal outside the workspace.
+    assert _findings_references('evidence/missing.\njson', workspace=tmp_path) == ['evidence/missing']
+    assert 'evidence/wrong.json' in _findings_references(
+        'evidence/wrong.json is not a path — correct aggregate is evidence/../../outside.json',
+        workspace=tmp_path)
+
+
+def test_candidate_artifact_error_reports_syntax_instead_of_identity(tmp_path):
+    from scripts.run_aspire_campaign import _candidate_artifact_error, _candidate_artifact_complete
+    candidate = tmp_path / 'candidate_H'
+    candidate.mkdir()
+    (candidate / 'code.py').write_text('def broken(:\n    pass\n')
+    (candidate / 'candidate-manifest.json').write_text(json.dumps({
+        'candidate': 'candidate_H', 'iteration': 1, 'parent': 'candidate_B@iter_00',
+        'hypothesis': 'test', 'primary_change': 'test',
+    }))
+    kwargs = dict(iteration=1, fix_policy=tmp_path/'fix.py', allowed_tool_names=None)
+    error = _candidate_artifact_error(tmp_path, 'candidate_H', **kwargs)
+    assert 'SyntaxError' in error and 'line 1' in error
+    assert 'identity/iteration mismatch' not in error
+    assert not _candidate_artifact_complete(tmp_path, 'candidate_H', **kwargs)
+    (candidate / 'code.py').write_text('RESULT = 1\n')
+    assert _candidate_artifact_error(tmp_path, 'candidate_H', **kwargs) is None
+    assert _candidate_artifact_complete(tmp_path, 'candidate_H', **kwargs)

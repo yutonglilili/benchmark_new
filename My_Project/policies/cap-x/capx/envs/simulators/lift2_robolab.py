@@ -76,6 +76,9 @@ class RoboLabLift2LowLevel(BaseEnv):
         from robolab.eval.tool_session import Lift2ToolSession
 
         self._backend = IsaacLift2Runtime(**kwargs)
+        from capx.envs.timeouts import guard_simulation_step
+
+        self._backend.env.step = guard_simulation_step(self._backend.env.step)
         self._config = _TOOL_SESSION_CONFIG
         self._instance_map: dict[int, int] = {}
         try:

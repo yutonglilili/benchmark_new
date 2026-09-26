@@ -29,8 +29,11 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None):
     if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(runtime[k] is True for k in ['record_video','record_agent_evidence','cuda_mps']):
         raise ValueError('benchmark requires a supported mode, key videos, evidence and MPS')
     if not 1<=runtime['workers_per_gpu']<=8: raise ValueError('workers_per_gpu must be 1..8')
-    if model['provider']!='deepseek_harness' or len(model['endpoints'])!=8 or len(set(model['endpoints']))!=8:
-        raise ValueError('benchmark requires the shared eight-replica Qwen Harness deployment')
+    tasks_per_gpu = config['aspire'].get('tasks_per_gpu', 1)
+    if type(tasks_per_gpu) is not int or not 1 <= tasks_per_gpu <= runtime['workers_per_gpu'] or runtime['workers_per_gpu'] % tasks_per_gpu:
+        raise ValueError('aspire.tasks_per_gpu must divide workers_per_gpu')
+    if model['provider']!='deepseek_harness' or not 1<=len(model['endpoints'])<=8 or len(set(model['endpoints']))!=len(model['endpoints']):
+        raise ValueError('benchmark requires 1..8 distinct Qwen Harness endpoints')
     if model['name']!='Qwen3.8-27B-FP8' or model['reasoning_effort'] not in ['medium','low']: raise ValueError('invalid Qwen model/effort')
     if not 1<=model['thinking_budget']<model['max_tokens']<=20480: raise ValueError('invalid model token budget')
     if not 0<model['request_seconds']<=600 or not 1<=model['max_inflight_per_backend']<=32: raise ValueError('invalid model request limits')
@@ -63,6 +66,9 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None):
         'robolab/benchmark/harness_runtime.mjs','robolab/benchmark/harness_transport.mjs',
         'robolab/benchmark/harness_model_pool.py',
         'scripts/run_aspire_campaign.py','scripts/run_aspire_wave_campaign.py',
+        'scripts/run_aspire_parallel_campaign.py','scripts/run_aspire_rolling_campaign.py',
+        'robolab/benchmark/aspire_wave_manifest.py',
+        'robolab/benchmark/campaign_manifest.py',
     ]
     config['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources}
     config['config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
@@ -97,7 +103,8 @@ def environment(config, output):
 
 def aspire_manifest(config):
     r=config['runtime'];m=config['model'];method=config['aspire'];tasks=config['selected_tasks']
-    size=min(len(r['gpu_ids']),len(tasks));seeds=config['seeds']
+    tasks_per_gpu=method.get('tasks_per_gpu',1)
+    size=min(len(r['gpu_ids'])*tasks_per_gpu,len(tasks));seeds=config['seeds']
     waves=[];previous='repository_seed'
     for offset in range(0,len(tasks),size):
         name=f'wave_{len(waves)+1:02d}'
@@ -106,7 +113,8 @@ def aspire_manifest(config):
         previous=name+'_final'
     return {'schema_version':1,'suite':'lift2','experiment_type':'aspire_single_skill_wave_evolution','stage':'unified_benchmark',
         'task_count':len(tasks),'wave_size':size,'seed_protocol':{'selected_instances':seeds},
-        'execution':{'gpu_ids':r['gpu_ids'],'tasks_per_wave':size,'tasks_parallel':size,'isaac_processes_per_task':r['workers_per_gpu'],
+        'execution':{'gpu_ids':r['gpu_ids'],'tasks_per_wave':size,'tasks_parallel':size,'isaac_processes_per_task':r['workers_per_gpu']//tasks_per_gpu,
+            'tasks_per_gpu':tasks_per_gpu,
             'cuda_mps':True,'envs_per_process':1,'seed_timeout_seconds':r['execution_seconds'][tasks[0]['tier']],
             'task_timeout_seconds':14400,'retries':0,'evaluation_mode':r['evaluation_mode'],'final_evaluation_video':r['record_video']},
         'agent':{'provider':m['provider'],'model':m['name'],'reasoning_effort':m['reasoning_effort'],'max_tokens':m['max_tokens'],

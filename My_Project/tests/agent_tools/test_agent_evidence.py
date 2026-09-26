@@ -379,3 +379,58 @@ def test_integrity_gate_rejects_empty_operation_index(tmp_path):
     assert "evidence index contains no Tool operations" in validate_agent_evidence(
         evidence
     )
+
+
+def test_object_array_arguments_do_not_poison_following_operation(tmp_path):
+    pool = _pool(tmp_path, "fast")
+    motion = pool.functions()["_motion"]
+    assert motion(np.asarray(None))["success"]
+    assert motion(np.array([1., 2., 3.]))["success"]
+    assert validate_agent_evidence(tmp_path / "agent_evidence") == []
+    manifests = sorted((tmp_path / "agent_evidence/operations").glob("*/manifest.json"))
+    argument = json.loads(manifests[0].read_text())["arguments"]["target"]
+    assert argument == {"object_array": {"shape": [], "values": None}}
+
+
+@pytest.mark.parametrize("failure_phase", ["begin", "finish"])
+def test_recording_failure_releases_active_operation(tmp_path, monkeypatch, failure_phase):
+    pool = _pool(tmp_path, "fast")
+    recorder = pool._agent_evidence
+    original = recorder._externalize
+    def fail(value, directory, stem, **kwargs):
+        if stem == ("argument" if failure_phase == "begin" else "result"):
+            raise OSError("synthetic evidence write failure")
+        return original(value, directory, stem, **kwargs)
+    monkeypatch.setattr(recorder, "_externalize", fail)
+    motion = pool.functions()["_motion"]
+    if failure_phase == "begin":
+        with pytest.raises(OSError, match="synthetic"):
+            motion(np.ones(3))
+    else:
+        assert motion(np.ones(3))["success"]
+    assert recorder._active_operation_id is None
+    monkeypatch.setattr(recorder, "_externalize", original)
+    assert motion(np.ones(3))["success"]
+    if failure_phase == "finish":
+        assert validate_agent_evidence(tmp_path / "agent_evidence")
+
+
+@pytest.mark.parametrize("status", ["running", "interrupted", "abandoned", "infrastructure_failed"])
+def test_unscored_attempt_is_not_sealed_or_published(tmp_path, status):
+    source = tmp_path / "development"
+    attempt = source / "seed_01/attempts/attempt_001"
+    native = attempt / "oracle/run"
+    pool = _pool(native, "fast")
+    pool.functions()["_motion"](np.ones(3))
+    (attempt / "attempt-manifest.json").write_text(json.dumps({"status": status}))
+    index = native / "agent_evidence/evidence-index.jsonl"
+    index.write_text(index.read_text() * 2)
+    original = index.read_bytes()
+    destination = tmp_path / "published"
+    stale = destination / attempt.relative_to(source)
+    stale.mkdir(parents=True)
+    (stale / "old.json").write_text('{}')
+    publish_development_evidence(source, destination)
+    assert not stale.exists()
+    assert index.read_bytes() == original
+    assert not list(destination.rglob("agent_evidence"))
