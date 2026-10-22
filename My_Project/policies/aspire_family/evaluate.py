@@ -18,6 +18,7 @@ import argparse
 import json
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -53,17 +54,30 @@ def _app_launcher_namespace(args: argparse.Namespace) -> argparse.Namespace:
     evaluator namespace makes every native frozen replay fail before Kit is
     started.
     """
-    return argparse.Namespace(
+    launcher = argparse.Namespace(
         **{
             key: getattr(args, key)
             for key in _APP_LAUNCHER_FIELDS
             if hasattr(args, key)
         }
     )
+    # Kit's path-stat cache retains FileNotFoundError tracebacks from imports,
+    # including completed planner construction frames and their CUDA tensors.
+    # Resident replays need those objects to die when a scene is closed.
+    from robolab.eval.runtime_setup import evaluation_kit_args
+    launcher.kit_args = evaluation_kit_args(getattr(launcher, 'kit_args', ''))
+    return launcher
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, result_architecture: str = 'aspire') -> argparse.ArgumentParser:
+    if result_architecture not in {'aspire', 'ours'}:
+        raise ValueError('unsupported result architecture')
+    protocols = ASPIRE_PROTOCOL_CHOICES
+    if result_architecture == 'ours':
+        from policies.ours.config import PROTOCOLS
+        protocols = PROTOCOLS
     parser = argparse.ArgumentParser(description="Evaluate ASPIRE on RoboLab.")
+    parser.set_defaults(result_architecture=result_architecture)
     parser.add_argument(
         "--config-path", type=Path,
         default=(
@@ -112,18 +126,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", default=None)
     parser.add_argument(
         "--protocol",
-        choices=ASPIRE_PROTOCOL_CHOICES,
-        default="aspire_native",
+        choices=protocols,
+        default="aspire_native" if result_architecture == 'aspire' else 'ours_heldout',
         help="Architecture protocol label used to isolate structured results.",
-    )
-    parser.add_argument(
-        "--preflight-report",
-        type=Path,
-        default=None,
-        help=(
-            "Path for the shared CaP-X/ASPIRE Tool API consistency report. "
-            "Defaults to preflight_report.json in the final run directory."
-        ),
     )
     parser.add_argument("--max-tokens", type=int, default=20480)
     parser.add_argument("--temperature", type=float, default=1.0)
@@ -175,6 +180,9 @@ def _prepare_config(
     from omegaconf import OmegaConf
 
     cfg = OmegaConf.load(args.config_path)
+    if cfg.env.cfg.prompt is None:
+        from robolab.eval.lift2_prompt import ASPIRE_CODE_PROMPT
+        cfg.env.cfg.prompt = ASPIRE_CODE_PROMPT
     if tool_ids is None:
         raise ValueError("ASPIRE Lift2 requires a task-selected tool allow-list")
     # Alternate configs may change native ASPIRE feature flags, but the formal
@@ -255,10 +263,10 @@ def _resolve_output_dirs(args: argparse.Namespace) -> tuple[Path, Path]:
         base = Path(args.output_dir).expanduser().resolve()
     else:
         task_stem = _safe_component(Path(args.task_file).stem if args.task_file else "lift2")
+        from robolab.benchmark.storage import OUTPUT_ROOT
         base = (
-            PROJECT_ROOT
-            / "outputs"
-            / f"aspire_{task_stem}"
+            OUTPUT_ROOT
+            / f"{getattr(args, 'result_architecture', 'aspire')}_{task_stem}"
             / f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         ).resolve()
     # Match aspire.sim.cap.envs.runner._setup_output_dir(), which rewrites the
@@ -266,6 +274,15 @@ def _resolve_output_dirs(args: argparse.Namespace) -> tuple[Path, Path]:
     model = "oracle" if args.replay_code is not None else _safe_component(args.model)
     final = (base.parent / model / base.name).resolve()
     return base, final
+
+
+def _kit_log_path(args: argparse.Namespace) -> Path:
+    """Keep each process's native log beside, outside, public trial evidence."""
+    base, run = _resolve_output_dirs(args)
+    # Resolve timestamp-based default output only once, before slow Kit startup.
+    args.output_dir = base
+    run.parent.mkdir(parents=True, exist_ok=True)
+    return run.parent / f"isaac-kit-{os.getpid()}.log"
 
 
 def _resolve_instruction(task_class: type, variant: str) -> str:
@@ -313,7 +330,6 @@ def _write_benchmark_results(
     task_name: str,
     run_output_dir: Path,
     generated_config: Path,
-    preflight_report: Path,
     elapsed_time_s: float,
     run_error: BaseException | None,
 ) -> Path:
@@ -340,6 +356,47 @@ def _write_benchmark_results(
         run_output_dir,
         instance_map=instance_map,
     )
+    if 'combo_skill_tasks' in args.task_file.parts and trials:
+        progress_path = run_output_dir / 'subtask_progress.json'
+        if not progress_path.is_file():
+            raise RuntimeError(f'Combination-task progress was not recorded: {progress_path}')
+        progress = json.loads(progress_path.read_text())
+        environments = progress['environments']
+        if len(trials) != 1 or len(environments) != 1:
+            raise RuntimeError('Combination-task progress must map to exactly one trial and environment')
+        trial = trials[0]
+        environment = environments[0]
+        scored = environment['scored_stages']
+        rows = environment['stages']
+        completed = sum(bool(rows[name]['completed']) for name in scored)
+        terminal_completed = sum(
+            bool(rows[name]['completed']) and
+            (not progress['stage_definitions'][name].get('final') or bool(rows[name]['current']))
+            for name in scored
+        )
+        if (not scored
+                or progress['task'].casefold() != task_name.casefold()
+                or str(progress['seed']) != str(trial['instance_id'])
+                or environment['env_id'] != 0
+                or environment['task_success'] is not trial['task_completed']
+                or len(scored) != len(set(scored))
+                or environment['completed'] != completed
+                or environment['terminal_completed'] != terminal_completed
+                or environment['total'] != len(scored)
+                or environment['fraction'] != round(completed / len(scored), 2)
+                or environment['score'] != round(terminal_completed / len(scored), 2)
+                or (trial['task_completed'] and terminal_completed != len(scored))):
+            raise RuntimeError('Combination-task progress differs from the native trial result')
+        trial['progress'] = {
+            'score': environment['score'],
+            'historical_fraction': environment['fraction'],
+            'completed': environment['completed'],
+            'terminal_completed': environment['terminal_completed'],
+            'total': environment['total'],
+            'stages': {name: {'completed': row['completed'], 'current': row['current']}
+                       for name, row in environment['stages'].items()},
+            'scored_stages': environment['scored_stages'],
+        }
     replay_code = getattr(args, "replay_code", None)
     if replay_code is not None:
         runtime_code = run_output_dir / "oracle_code.py"
@@ -354,6 +411,8 @@ def _write_benchmark_results(
             shutil.copy2(runtime_code, executed_code)
             trial["code_path"] = str(executed_code)
             trial["executed_code_sha256"] = file_sha256(executed_code)
+            if getattr(args, 'program_workspace', None) is not None:
+                trial['program_workspace'] = str(args.program_workspace)
     found_trials = {int(item["trial"]) for item in trials}
     for trial, instance_id in sorted(instance_map.items()):
         if trial not in found_trials:
@@ -375,11 +434,8 @@ def _write_benchmark_results(
 
     manifest_path = run_output_dir / "agent_tool_manifest.json"
     evaluation_profile_path = run_output_dir / "evaluation_profile.json"
-    validation_path = run_output_dir / "tool_contract_validation.json"
     artifact_paths = {
-        "preflight_report": _artifact_entry(preflight_report),
         "agent_tool_manifest": _artifact_entry(manifest_path),
-        "tool_contract_validation": _artifact_entry(validation_path),
         "task_config": _artifact_entry(generated_config),
         "evaluation_profile": _artifact_entry(evaluation_profile_path),
         "instance_map": _artifact_entry(instance_map_path),
@@ -398,7 +454,7 @@ def _write_benchmark_results(
         git_commit=git_commit,
         git_dirty=git_dirty,
         elapsed_time_s=elapsed_time_s,
-        architecture="aspire",
+        architecture=getattr(args, 'result_architecture', 'aspire'),
         protocol=args.protocol,
         artifacts=artifacts,
     )
@@ -464,6 +520,13 @@ def main(argv: list[str] | None = None) -> None:
     # can leave Kit's CUDA device discovery in an invalid state and make
     # SimulationApp segfault during startup.
     args.enable_cameras = True
+    # Persistent residents already own an experiment scope and a private /tmp
+    # mount. Standalone invocations need the same host storage setup before Kit.
+    if not os.environ.get('ROBOLAB_EXPERIMENT_STORAGE_DIR'):
+        from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
+        base, _ = _resolve_output_dirs(args)
+        args.output_dir = output_path(base)
+        os.environ.update(prepare_storage(storage_environment(args.output_dir)))
     from isaaclab.app import AppLauncher
 
     # Do not pass the evaluator's complete argparse namespace into Kit.  Isaac
@@ -477,12 +540,16 @@ def main(argv: list[str] | None = None) -> None:
     # already has all intended settings in ``launcher_args``, so hide project
     # CLI arguments only for SimulationApp construction.
     process_argv = sys.argv[:]
-    sys.argv[:] = [sys.argv[0]]
+    sys.argv[:] = [sys.argv[0], f"--/log/file={_kit_log_path(args)}"]
     try:
         app_launcher = AppLauncher(launcher_args)
     finally:
         sys.argv[:] = process_argv
     simulation_app = app_launcher.app
+    # SimulationApp installs a SIGINT handler that shuts down Kit. ASPIRE's
+    # policy watchdog uses interrupt_main() and must reach its KeyboardInterrupt
+    # handler to save the timed-out trial before the application is closed.
+    signal.signal(signal.SIGINT, signal.default_int_handler)
 
     try:
         from robolab.agent_tools import (
@@ -500,22 +567,6 @@ def main(argv: list[str] | None = None) -> None:
 
         base_output_dir, run_output_dir = _resolve_output_dirs(args)
         run_output_dir.mkdir(parents=True, exist_ok=True)
-        from policies.agent_tool_preflight import write_agent_preflight_report
-
-        preflight_report = (
-            run_output_dir / "preflight_report.json"
-            if args.preflight_report is None
-            else args.preflight_report.expanduser().resolve()
-        )
-        write_agent_preflight_report(
-            preflight_report,
-            task_file=args.task_file,
-            service_config=args.service_config,
-            model=args.model,
-            evaluation_mode=args.evaluation_mode,
-            instance_ids=args.instance_ids,
-        )
-        print(f"[ASPIRE] Tool API preflight: {preflight_report}", flush=True)
     except BaseException:
         # ``SimulationApp.close()`` may terminate Kit before Python gets a
         # chance to render the active exception.  Emit it first so startup
@@ -530,16 +581,18 @@ def main(argv: list[str] | None = None) -> None:
     print(f"[ASPIRE] Final output directory: {run_output_dir}", flush=True)
     # Keep project-owned traces and ASPIRE artifacts in one model-scoped root.
     os.environ["LYT_OUTPUT_DIR"] = str(run_output_dir)
+    os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(run_output_dir / 'public')
     os.environ["LYT_EVALUATION_MODE"] = args.evaluation_mode
     try:
         import robolab.constants as robolab_constants
         robolab_constants.set_output_dir(str(run_output_dir))
     except Exception as exc:
         print(f"[ASPIRE] Warning: unable to set RoboLab output directory: {exc}")
+    from robolab.agent_tools.agent_evidence import SCHEMA_VERSION as evidence_schema_version
     profile = {
         "evaluation_mode": args.evaluation_mode,
         "record_video": bool(getattr(args, "record_video", False)),
-        "agent_evidence_schema_version": 1,
+        "agent_evidence_schema_version": evidence_schema_version,
         "agent_evidence_mode_invariant": True,
         "agent_observation_cameras": ["head_camera", "left_wrist_camera", "right_wrist_camera"],
         "recorded_video_cameras": [
@@ -600,7 +653,6 @@ def main(argv: list[str] | None = None) -> None:
         instance_ids=(
             None if args.instance_ids is None else tuple(args.instance_ids)
         ),
-        preflight_report=str(preflight_report),
         seed_file=(None if args.seed_file is None else str(args.seed_file.resolve())),
     )
     register_env("robolab_lift2", RoboLabLift2LowLevel)
@@ -646,7 +698,6 @@ def main(argv: list[str] | None = None) -> None:
                     task_name=args.task_file.stem,
                     run_output_dir=run_output_dir,
                     generated_config=config_path,
-                    preflight_report=preflight_report,
                     elapsed_time_s=time.monotonic() - started_at,
                     run_error=run_error,
                 )

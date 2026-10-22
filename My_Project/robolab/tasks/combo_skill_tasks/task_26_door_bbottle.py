@@ -1,4 +1,4 @@
-"""Open the target cabinet, pick up the drink can from the counter, put it inside, and leave the cabinet door closed."""
+"""将可乐放到桌面上的柜子里，并关闭柜门。"""
 
 from dataclasses import dataclass
 
@@ -31,11 +31,13 @@ STAGES = {'open_door': {'kind': 'open',
                 'after': ['place_drink'],
                 'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('open_door', 'place_drink', 'close_door')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -64,7 +66,7 @@ class ComboTask26(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": 'Open the target cabinet, pick up the drink can from the counter, put it inside, and leave the cabinet door closed.'}
+    instruction = {"default": '将可乐放到桌面上的柜子里，并关闭柜门。'}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

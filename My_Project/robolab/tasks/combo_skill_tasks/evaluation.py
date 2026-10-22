@@ -106,7 +106,7 @@ def joint_open(world, object, fixed, reference, threshold):
         closed_q = q.new_tensor(reference["closed_quaternion"]).expand_as(q)
         angle = torch.rad2deg(2 * torch.acos(
             (local_q * closed_q).sum(-1).abs().clamp(0, 1)))
-        return angle >= threshold
+        return angle > threshold
     offset = local_pos - pos.new_tensor(reference["closed_position"])
     axis = pos.new_tensor(reference["axis"])
     travel = (offset * axis).sum(-1)

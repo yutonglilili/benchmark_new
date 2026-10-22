@@ -387,6 +387,8 @@ grasp_object(pregrasp_pose: tuple[np.ndarray, np.ndarray],
 - **失败/范围：** 常见 expected failure 被转换为 dict，不抛给 Agent；检查
   `failure_phase/code`。Tool 自动抬升，但不运输、不放置、不回 home。
 
+导航工具统一使用家具、家电、墙壁及可移动门/抽屉的2cm碰撞栅格。场景登记的自由可抓取小物体按完整子树排除，未抓取、持有、释放后均不进入导航障碍层，也不加入机器人导航轮廓。停靠、跨房间路径和执行遵循同一规则；机器人自身碰撞范围、仿真真实物理碰撞及任务成功判定不变。夹持接触丢失仍会停止本次导航。
+
 ### 4.22 `get_navigation_pose`
 
 ```python
@@ -456,7 +458,8 @@ get_room_navigation_route(destination: str) -> dict
 
 ```python
 navigate_relative(forward_m: float = 0.0, lateral_m: float = 0.0,
-                  delta_yaw: float = 0.0) -> dict
+                  delta_yaw: float = 0.0, *, final_xy_tolerance: float = 0.01,
+                  final_yaw_tolerance: float = 0.05235987755982989) -> dict
 ```
 
 - **Agent 可见说明：** “Make one exact bounded base adjustment in the robot's current local frame: +forward_m is forward, +lateral_m is left, and +delta_yaw turns left. Translation is limited to 1 m and yaw to 45 degrees per call. It uses the same full-scene 2 cm occupancy map and Lift2 footprint as navigate_to_pose, tries no fallback candidates, and succeeds only at the requested target.”
@@ -464,7 +467,9 @@ navigate_relative(forward_m: float = 0.0, lateral_m: float = 0.0,
 - **输出：** 结构化 dict，含 success、请求 local delta/world goal、final pose、位置/yaw 误差、
   `fallback_candidates_used=False` 及底层 planner 诊断。
 - **内部逻辑：** 用当前 yaw 把 local delta 变到 world；只规划/执行这一个 body-footprint goal。
-  success 要求 backend reached、位置误差 ≤1 cm、yaw 误差 ≤3°。
+  success 要求 backend reached，并满足调用者的端点位置和角度容差。默认仍为1 cm/3°；
+  可选 final_xy_tolerance 仅允许0.002–0.01米，final_yaw_tolerance仅允许0.25–3°对应的弧度。
+  参数只收紧端点到位要求，不承诺中间轨迹是门铰链圆弧；策略仍需分段并核对接触。
 - **范围：** robot motion；无 fallback，不绕障碍“试别的位置”。
 
 ### 4.27 `find_object_base_rotate`

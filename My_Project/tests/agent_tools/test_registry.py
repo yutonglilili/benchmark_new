@@ -93,10 +93,9 @@ def test_default_registry_is_the_exact_planned_catalogue():
 def test_lift_arm_registry_describes_cartesian_curobo_motion():
     spec = create_default_registry().definition("lift2.lift_arm@1").spec
 
-    assert spec.summary == (
-        "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while "
-        "preserving its orientation."
-    )
+    assert "10 cm TCP lift along robot-base +Z" in spec.summary
+    assert "joint4 travel first" in spec.summary
+    assert "not object elevation or stable holding" in spec.summary
     assert spec.required_capabilities == (
         "base_state",
         "curobo_arm_planner",
@@ -208,7 +207,7 @@ def test_move_hand_propagates_timeout_without_settle():
     assert capability.settle_calls == 0
 
 
-def test_sidecar_trace_preserves_false_return_and_writes_failure(tmp_path):
+def test_sidecar_trace_preserves_false_return_and_writes_failure(tmp_path, capsys):
     capability = _Capability()
     capability.move_result = False
     context = _context(capability)
@@ -229,9 +228,10 @@ def test_sidecar_trace_preserves_false_return_and_writes_failure(tmp_path):
     detail = json.loads((tmp_path / summaries[0]["artifact"]).read_text())
     assert detail["arguments"]["target_pose"][0] == [1.0, 2.0, 3.0]
     assert detail["result"] is False
+    assert "ToolTraceFailure" in capsys.readouterr().out
 
 
-def test_sidecar_trace_treats_empty_gripper_as_valid_observation(tmp_path):
+def test_sidecar_trace_treats_empty_gripper_as_valid_observation(tmp_path, capsys):
     capability = _Capability()
     context = _context(capability)
     context.diagnostic_output_dir = tmp_path
@@ -246,20 +246,62 @@ def test_sidecar_trace_treats_empty_gripper_as_valid_observation(tmp_path):
     assert summary["status"] == "completed"
     assert summary["failure_code"] is None
     assert detail["result"] is False
+    assert "ToolTraceFailure" not in capsys.readouterr().out
 
 
-def test_sidecar_trace_preserves_tool_exception(tmp_path):
+def test_grasp_trace_preserves_final_success_after_initial_contact_absence(tmp_path, capsys):
     capability = _Capability()
-    capability.move_error = RuntimeError("planning failed for test")
+    phases = [
+        {"phase": "grasp_phase", "phase_name": "close_gripper", "object_in_hand": False},
+        {"phase": "grasp_phase", "phase_name": "postgrasp_lift", "object_in_hand": True},
+    ]
+    capability.diagnostic_cursor = lambda: 0
+    capability.diagnostic_events_since = lambda cursor: phases
+    capability.grasp_object = lambda *args: {
+        "success": True, "contact_at_grasp": False, "contact_after_lift": True,
+        "object_retained": True, "failure_code": None,
+    }
+    context = _context(capability)
+    context.diagnostic_output_dir = tmp_path
+    pool = create_default_registry().bind(("lift2.grasp_object@1",), context)
+    pose = (np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0]))
+
+    result = pool.functions()["grasp_object"](pose, pose, "red apple", 0)
+
+    summary = json.loads((tmp_path / "tool_trace.jsonl").read_text().splitlines()[0])
+    assert result["success"] is True
+    assert result["contact_at_grasp"] is False
+    assert summary["status"] == "completed"
+    assert summary["failure_code"] is None
+    assert "ToolTraceFailure" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("error_type", [RuntimeError, KeyboardInterrupt, SystemExit])
+def test_sidecar_trace_preserves_tool_exception(tmp_path, error_type, capsys):
+    capability = _Capability()
+    capability.move_error = error_type("planning failed for test")
+    capability.diagnostic_cursor = lambda: 0
+    capability.diagnostic_events_since = lambda cursor: [
+        {"phase": "joint_motion_result", "status": "success"}
+    ]
     context = _context(capability)
     context.diagnostic_output_dir = tmp_path
     pool = create_default_registry().bind(("lift2.move_hand@1",), context)
 
-    with pytest.raises(RuntimeError, match="planning failed for test"):
+    with pytest.raises(error_type, match="planning failed for test"):
         pool.functions()["move_hand"]((np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])))
 
     summary = json.loads((tmp_path / "tool_trace.jsonl").read_text().splitlines()[0])
     detail = json.loads((tmp_path / summary["artifact"]).read_text())
     assert summary["status"] == "exception"
-    assert detail["exception"]["type"] == "RuntimeError"
+    assert detail["exception"]["type"] == error_type.__name__
     assert detail["exception"]["message"] == "planning failed for test"
+    failure_line = next(
+        line for line in capsys.readouterr().out.splitlines()
+        if line.startswith("[RoboLab/ToolTraceFailure] ")
+    )
+    failure = json.loads(failure_line.split("] ", 1)[1].rsplit(" artifact=", 1)[0])
+    assert failure["status"] == "exception"
+    assert failure["failure_code"] == "TOOL_EXCEPTION"
+    assert failure["diagnostic_phase"] == "joint_motion_result"
+    assert failure["diagnostic_status"] == "success"

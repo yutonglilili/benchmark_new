@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import copy
 import hashlib
 import functools
 import math
@@ -39,6 +40,8 @@ from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 from robolab.core.utils.video_utils import StreamingTurnVideoRecorder
 from .grasp_debug import render_grasp_candidates
 
+
+from robolab.constants import DEFAULT_OUTPUT_DIR
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -156,6 +159,7 @@ class IsaacLift2Runtime:
     """
 
     privileged = False
+    _execution_check = None
 
     def __init__(
         self,
@@ -166,6 +170,7 @@ class IsaacLift2Runtime:
         primary_camera: str = "head_camera",
         wrist_camera: str = "left_wrist_camera",
         camera_warmup_steps: int = 30,
+        preload_navigation: bool = False,
     ) -> None:
         if _LAUNCH_CONFIG is None:
             raise RuntimeError(
@@ -178,9 +183,19 @@ class IsaacLift2Runtime:
         import isaaclab.utils.math as math_utils
 
         from robolab.core.environments.runtime import create_env
+        from robolab.eval.runtime_setup import navigation_footprint_model
+
+        # Benchmark adapters opt in uniformly. General asset/physics probes
+        # retain lazy loading and do not pay for navigation they never use.
+        footprint_model = navigation_footprint_model() if preload_navigation else None
 
         env_cfg = _LAUNCH_CONFIG.env_cfg_type()
         _enable_depth_cameras(env_cfg)
+        # Tool callers obtain images explicitly through this runtime. The
+        # unused per-step image groups otherwise read every camera annotator
+        # (including depth) while executing arm/gripper motion.
+        env_cfg.observations.image_obs = None
+        env_cfg.observations.viewport_cam = None
         env, env_cfg = create_env(
             env_cfg,
             device=_LAUNCH_CONFIG.device,
@@ -239,14 +254,18 @@ class IsaacLift2Runtime:
         self._last_terminated = False
         self._last_truncated = False
         self._sim_step_count = 0
+        self._public_camera_frames: dict[str, dict[str, Any]] = {}
+        self._public_camera_frame_revision: int | None = None
         self._grasp_debug_index = 0
         self._sam3_debug_index = 0
         self._molmo_debug_index = 0
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
+        self._agent_navigation_static_layer = None
+        self._agent_navigation_map_revision = None
         self._navigation_cache_metadata: dict[str, Any] | None = None
         self._agent_navigation_map_error: str | None = None
-        self._agent_navigation_footprint_model = None
+        self._agent_navigation_footprint_model = footprint_model
         self._agent_navigation_footprint_cache_key = None
         self._agent_navigation_footprint_cache = None
         self._prepared_navigation_plan = None
@@ -307,11 +326,19 @@ class IsaacLift2Runtime:
         self._object_in_hand = {0: None, 1: None}
         self._grasp_retention = {0: None, 1: None}
         self._grasp_retention_probe = {0: None, 1: None}
-        self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs"))
+        self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", DEFAULT_OUTPUT_DIR))
         self._termination_callback = None
 
     def set_termination_callback(self, callback) -> None:
         self._termination_callback = callback
+
+    def set_execution_check(self, callback) -> None:
+        """Scope cooperative cancellation to execution, excluding reset/save."""
+        self._execution_check = callback
+
+    def _check_execution(self) -> None:
+        if self._execution_check is not None:
+            self._execution_check()
 
     def _action_term_slices(self) -> dict[str, slice]:
         slices: dict[str, slice] = {}
@@ -521,7 +548,27 @@ class IsaacLift2Runtime:
             _to_numpy(sensor.data.quat_w_ros[0]),
         )
 
-    def _camera_observation(self, camera_name: str) -> dict[str, Any]:
+    def _camera_rgb(self, camera_name: str) -> np.ndarray:
+        """Read only the RGB annotator from the latest rendered frame.
+
+        Camera.data/update refresh every configured annotator, including depth.
+        Bypass that refresh for RGB recording without marking RGB-D buffers fresh.
+        Perception requests retain their explicit, synchronized full update.
+        """
+        sensor = self._camera(camera_name)
+        # Lift2 uses TiledCamera with exactly one environment. Its RGBA tile
+        # is already the single camera image; only map this buffer to a tensor.
+        rgb = sensor._annotators["rgba"].get_data()
+        if not isinstance(rgb, np.ndarray):
+            import warp as wp
+            rgb = wp.to_torch(rgb)
+        rgb = rgb.reshape(sensor.cfg.height, sensor.cfg.width, 4)
+        from robolab.core.utils.camera_arrays import rgb_host
+        return rgb_host(rgb)
+
+    def _camera_observation(self, camera_name: str, *, rgb_only: bool = False) -> dict[str, Any]:
+        if rgb_only:
+            return {"images": {"rgb": self._camera_rgb(camera_name)}}
         sensor = self._camera(camera_name)
         output = sensor.data.output
         if "rgb" not in output:
@@ -531,19 +578,9 @@ class IsaacLift2Runtime:
             None,
         )
 
-        rgb = _to_numpy(output["rgb"][0])[..., :3]
-        if rgb.dtype != np.uint8:
-            scale = 255.0 if np.nanmax(rgb) <= 1.0 else 1.0
-            rgb = np.clip(rgb * scale, 0, 255).astype(np.uint8)
-        depth = None
-        if depth_key is not None:
-            depth = _to_numpy(output[depth_key][0]).astype(np.float32, copy=False)
-            if depth.ndim == 2:
-                depth = depth[..., None]
-            finite_depth = depth[np.isfinite(depth)]
-            if finite_depth.size:
-                depth[np.isposinf(depth)] = finite_depth.max()
-            depth[np.isneginf(depth)] = np.nan
+        from robolab.core.utils.camera_arrays import rgb_host, depth_host
+        rgb = rgb_host(output["rgb"][0])
+        depth = depth_host(output[depth_key][0]) if depth_key is not None else None
 
         intrinsics = _to_numpy(sensor.data.intrinsic_matrices[0]).astype(np.float64, copy=False)
         position_base, quaternion_base = self._camera_pose_base(sensor)
@@ -822,11 +859,17 @@ class IsaacLift2Runtime:
 
     def _debug_output_dir(self, name: str) -> Path:
         output_root = Path(
-            os.environ.get("LYT_OUTPUT_DIR", PROJECT_ROOT / "outputs")
+            os.environ.get("LYT_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
         )
         output_dir = output_root / name
         output_dir.mkdir(parents=True, exist_ok=True)
         return output_dir
+
+    def public_output_dir(self) -> Path:
+        """Files explicitly produced by public APIs, separate from operator debug state."""
+        path = Path(os.environ.get('ROBOLAB_PUBLIC_OUTPUT_DIR', str(Path(self.output_dir) / 'public')))
+        path.mkdir(parents=True, exist_ok=True)
+        return path
 
     @staticmethod
     def _as_rgb_image(image: Any) -> Image.Image:
@@ -947,36 +990,51 @@ class IsaacLift2Runtime:
     def get_camera_observation(self, camera_name: str | None = None) -> dict[str, Any]:
         """Return one camera with explicit world and base-frame extrinsics."""
         camera_name = camera_name or self._primary_camera_name
-        # A reasoning/perception request must not reuse a throttled motion
-        # image with current-pose extrinsics. Render without a physics step,
-        # then force this camera's RGB/depth/pose buffers to update together.
-        sim = getattr(getattr(self, "env", None), "sim", None)
-        if sim is not None and callable(getattr(sim, "render", None)):
-            sim.render()
-            self._camera(camera_name).update(0.0, force_recompute=True)
-        return self._camera_observation(camera_name)
+        return self._capture_camera_observations({camera_name: "rgbd"})[camera_name]
 
-    def capture_public_observation(self) -> dict[str, Any]:
+    def _capture_camera_observations(self, camera_payloads: dict[str, str]) -> dict[str, Any]:
+        """Share one rendered frame between evidence and perception per physics step."""
+        if self._public_camera_frame_revision != self._sim_step_count:
+            self._public_camera_frames = {}
+            sim = getattr(getattr(self, "env", None), "sim", None)
+            if sim is not None and callable(getattr(sim, "render", None)):
+                sim.render()
+            self._public_camera_frame_revision = self._sim_step_count
+        result = {}
+        for name, payload in camera_payloads.items():
+            frame = self._public_camera_frames.get(name)
+            if frame is None or (payload != "rgb" and "depth" not in frame["images"]):
+                if payload != "rgb":
+                    self._camera(name).update(0.0, force_recompute=True)
+                frame = copy.deepcopy(self._camera_observation(name, rgb_only=payload == "rgb"))
+                self._public_camera_frames[name] = frame
+            selected = {"images": {"rgb": frame["images"]["rgb"]}} if payload == "rgb" else frame
+            # Policy-local image edits must not change the shared recorded frame.
+            result[name] = copy.deepcopy(selected)
+        return result
+
+    def capture_public_observation(self, camera_payloads: dict[str, str] | None = None) -> dict[str, Any]:
         """Capture all public cameras after one render and without a physics step.
 
         Updating every camera from the same render prevents RGB/depth/extrinsic
         skew and avoids advancing the scored task solely for evidence capture.
         """
 
-        sim = getattr(getattr(self, "env", None), "sim", None)
-        if sim is not None and callable(getattr(sim, "render", None)):
-            sim.render()
         camera_bindings = {
             "head_camera": self._primary_camera_name,
             "left_wrist_camera": "left_wrist_camera",
             "right_wrist_camera": "right_wrist_camera",
         }
-        for concrete_name in camera_bindings.values():
-            self._camera(concrete_name).update(0.0, force_recompute=True)
+        selected = camera_payloads if camera_payloads is not None else {name: "rgbd" for name in camera_bindings}
+        camera_bindings = {name: camera_bindings[name] for name in selected}
+        frames = self._capture_camera_observations({
+            concrete_name: selected[public_name]
+            for public_name, concrete_name in camera_bindings.items()
+        })
         return {
             "sim_step": int(getattr(self, "_sim_step_count", 0)),
             "cameras": {
-                public_name: self._camera_observation(concrete_name)
+                public_name: frames[concrete_name]
                 for public_name, concrete_name in camera_bindings.items()
             },
         }
@@ -1042,12 +1100,16 @@ class IsaacLift2Runtime:
         self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
         self._object_in_hand = {0: None, 1: None}
         self._last_obs, info = self.env.reset(seed=seed, options=options)
+        self._public_camera_frames = {}
+        self._public_camera_frame_revision = None
         self._last_reward = 0.0
         self._last_terminated = False
         self._last_truncated = False
         self._sim_step_count = 0
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
+        self._agent_navigation_static_layer = None
+        self._agent_navigation_map_revision = None
         self._navigation_cache_metadata = None
         self._agent_navigation_map_error = None
         self._agent_navigation_footprint_cache_key = None
@@ -1212,6 +1274,7 @@ class IsaacLift2Runtime:
             self._joint_control_trace.append(self.get_joint_control_snapshot())
 
     def _step_once(self) -> None:
+        self._check_execution()
         # A terminated/truncated evaluation environment is frozen by design.
         # Do not advance physics after that point: feeding a zero position
         # action to a frozen environment would command joint4 toward zero and
@@ -1226,6 +1289,7 @@ class IsaacLift2Runtime:
             self._hold_fixed_base()
         self._hold_fixed_lift()
         self._update_step_result(self.env.step(self._action.clone()))
+        self._check_execution()
         self._capture_joint_control_trace()
 
     def _step_base_once(self) -> None:
@@ -1239,6 +1303,7 @@ class IsaacLift2Runtime:
             self._base_motion_enabled = previous
 
     def step(self, action):
+        self._check_execution()
         tensor = self._torch.as_tensor(action, dtype=self._torch.float32, device=self.env.device)
         if tensor.ndim == 1:
             tensor = tensor.unsqueeze(0)
@@ -1251,6 +1316,7 @@ class IsaacLift2Runtime:
         self._hold_fixed_lift()
         result = self.env.step(self._action)
         self._update_step_result(result)
+        self._check_execution()
         return self.get_observation(), self.compute_reward(), self._last_terminated, self._last_truncated, result[4]
 
     def _gripper_joint_positions(self, arm: int) -> np.ndarray:
@@ -1359,9 +1425,11 @@ class IsaacLift2Runtime:
     def command_gripper(
         self, arm: int, fraction: float, *, max_steps: int = 32
     ) -> bool:
-        """Apply one short transition and a fixed final target, then report state.
+        """Apply a bounded gripper command, then report measured state.
 
-        The half-open transition is exactly one simulation step.  Contact
+        A repeated full-open command keeps the aperture open and can finish
+        after three stable confirmation steps. Other commands retain the
+        one-step half-open transition and full settling interval. Contact
         sensing is observational only; it never changes the final target,
         rejects a grasp, or freezes the aperture at first contact.
         """
@@ -1372,6 +1440,19 @@ class IsaacLift2Runtime:
             self._action = self._make_hold_action()
         opening_fraction = float(np.clip(fraction, 0.0, 1.0))
         opening = opening_fraction >= 0.5
+        previous_fraction = getattr(self, "_gripper_opening_fraction_command", {}).get(arm)
+        repeated_full_open = bool(
+            opening_fraction == 1.0
+            and previous_fraction == 1.0
+            and not self._gripper_closed_command[arm]
+        )
+        if repeated_full_open:
+            positions = self._gripper_joint_positions(arm)
+            repeated_full_open = bool(
+                positions.shape == (2,)
+                and np.all(np.isfinite(positions))
+                and np.all(positions >= 0.042)
+            )
         if opening:
             self.release_grasp_retention(arm)
 
@@ -1383,17 +1464,28 @@ class IsaacLift2Runtime:
             self._object_in_hand[arm] = None
 
         ramp_steps = 0
-        if max_steps > 1 and abs(opening_fraction - 0.5) > 1.0e-6:
+        if not repeated_full_open and max_steps > 1 and abs(opening_fraction - 0.5) > 1.0e-6:
             self._gripper_opening_fraction_command[arm] = 0.5
             self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 0.5
             self._step_once()
             ramp_steps = 1
             self._gripper_opening_fraction_command[arm] = opening_fraction
         self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 1.0 - opening_fraction
-        for _ in range(max(0, int(max_steps) - ramp_steps)):
+        open_confirmation_stable = repeated_full_open
+        for step_index in range(max(0, int(max_steps) - ramp_steps)):
             self._step_once()
             if self._last_terminated or self._last_truncated:
                 break
+            if repeated_full_open:
+                positions = self._gripper_joint_positions(arm)
+                open_confirmation_stable = bool(
+                    open_confirmation_stable
+                    and positions.shape == (2,)
+                    and np.all(np.isfinite(positions))
+                    and np.all(positions >= 0.042)
+                )
+                if step_index >= 2 and open_confirmation_stable:
+                    break
 
         positions = self._gripper_joint_positions(arm)
         detected_object = None if opening else self._detect_grasped_object(arm)
@@ -1560,18 +1652,6 @@ class IsaacLift2Runtime:
             invert_transform(object_world) @ joint_world
         )
 
-        # Preserve both authored and live poses as evidence. With Fabric the
-        # authored USD rest pose may remain unchanged throughout simulation;
-        # it must never be used to compute the actual retention frames.
-        cache = UsdGeom.XformCache()
-        usd_tcp = np.asarray(cache.GetLocalToWorldTransform(tcp_prim), dtype=float).T
-        usd_object = np.asarray(cache.GetLocalToWorldTransform(object_prim), dtype=float).T
-        frame_diagnostics = {
-            "usd_tcp_world": usd_tcp.tolist(), "physics_tcp_world": tcp_world.tolist(),
-            "usd_object_world": usd_object.tolist(), "physics_object_world": object_world.tolist(),
-            "local0_position": local0_position.tolist(), "local0_quaternion": local0_quaternion.tolist(),
-        }
-        print('[GraspRetention] frame diagnostics: ' + json.dumps(frame_diagnostics), flush=True)
         self.release_grasp_retention(arm)
         joint_path = f"/World/envs/env_0/RoboLabGraspRetention_{self._arm_name(arm)}"
         if stage.GetPrimAtPath(joint_path).IsValid():
@@ -1608,7 +1688,6 @@ class IsaacLift2Runtime:
             "object_path": object_path,
             "verified_object_lift_m": lift_m,
             "verified_object_slip_m": slip_m,
-            "frames": frame_diagnostics,
         }
         self._object_in_hand[arm] = str(detected)
         return dict(self._grasp_retention[arm])
@@ -1624,29 +1703,26 @@ class IsaacLift2Runtime:
         if object_name not in rigid_objects:
             return None
         rigid_object = rigid_objects[object_name]
-        position = _to_numpy(rigid_object.data.root_pos_w[0, :3]).astype(np.float64)
         quaternion = _to_numpy(rigid_object.data.root_quat_w[0]).astype(np.float64)
-
-        # Bounds are queried only after Isaac is running and remain a private
-        # runtime detail. ComputeLocalBound preserves the object's root pose,
-        # which is separately supplied to CuRobo as WXYZ.
-        import omni.usd
-        from pxr import Usd, UsdGeom
-
-        stage = omni.usd.get_context().get_stage()
         prim_path = self._resolved_scene_prim_path(rigid_object.cfg.prim_path)
-        prim = stage.GetPrimAtPath(prim_path)
-        if not prim.IsValid():
-            raise RuntimeError(f"Held object prim not found for attachment: {prim_path}")
-        cache = UsdGeom.BBoxCache(
-            Usd.TimeCode.Default(),
-            [UsdGeom.Tokens.default_, UsdGeom.Tokens.render, UsdGeom.Tokens.proxy],
-            useExtentsHint=True,
-        )
-        dimensions = np.asarray(cache.ComputeLocalBound(prim).GetRange().GetSize())
-        if dimensions.shape != (3,) or not np.all(np.isfinite(dimensions)):
+
+        # Use the same scaled, rigid-local geometry as predicates and the
+        # navigation payload. A BBox3d range alone omits its transform matrix;
+        # it is neither a physical size nor a pose-centred attachment shape.
+        # WorldState applies the live root pose to its cached local centroid.
+        # Its single-env bbox is env-local; CuRobo attachment input is world.
+        from robolab.core.world.world_state import get_world
+        world = get_world(self.env)
+        dimensions = np.asarray(world.get_dimensions(object_name), dtype=np.float64)
+        _, centroid_env = world.get_bbox(object_name, env_id=0)
+        position = np.asarray(centroid_env, dtype=np.float64) + _to_numpy(
+            self.env.scene.env_origins[0]
+        ).astype(np.float64)
+        if (dimensions.shape != (3,) or not np.all(np.isfinite(dimensions))
+                or np.any(dimensions <= 0.0) or position.shape != (3,)
+                or not np.all(np.isfinite(position))):
             raise RuntimeError(
-                f"Held object {object_name!r} has invalid local bounds: {dimensions}"
+                f"Held object {object_name!r} has invalid shared OBB geometry"
             )
         return {
             "name": str(object_name),
@@ -2230,6 +2306,7 @@ class IsaacLift2Runtime:
         self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = target
         for _ in range(max_steps - executed_steps):
             self._step_once()
+            executed_steps += 1
             if abs(float(self.get_joint_positions()[3]) - target) <= tolerance:
                 return finish_lift(True)
             if self._last_terminated or self._last_truncated:
@@ -2238,19 +2315,81 @@ class IsaacLift2Runtime:
             abs(float(self.get_joint_positions()[3]) - target) <= tolerance
         )
 
-    def _agent_navigation_map(self):
-        """Build the agent-tool map once per reset and cache the result."""
+    def _navigation_carried_rigid_names(self):
+        from robolab.core.navigation.agent_tool.payload import carried_rigid_names, jointed_rigid_names
+        names = carried_rigid_names(self)
+        if not names:
+            return ()
+        jointed = getattr(self, '_navigation_jointed_rigid_names', None)
+        if jointed is None:
+            from robolab.core.world.world_state import get_world
+            world = get_world(self.env)
+            prims = {name: world._get_prim(name, env_id=0)
+                for name in self.env.scene.rigid_objects}
+            jointed = jointed_rigid_names(prims)
+            self._navigation_jointed_rigid_names = jointed
+        return tuple(name for name in names if name not in jointed)
 
-        if self._agent_navigation_grid is not None:
+    def _navigation_free_prop_filter(self):
+        """Registered free manipulation bodies, independent of grasp state.
+
+        Static receiving furniture is not in the contact-object registry.
+        Doors/drawers are registered too, so exclude joint-constrained bodies
+        from this filter before matching their entire mesh subtrees.
+        """
+        scene = getattr(getattr(self, 'env', None), 'scene', None)
+        registry = getattr(scene, 'rigid_objects', {})
+        candidates = set(getattr(getattr(self, 'env_cfg', None),
+                                 'contact_object_list', None) or ()) & set(registry)
+        candidates.discard('table')
+        if not candidates:
+            return (), ()
+        from robolab.core.world.world_state import get_world
+        from robolab.core.navigation.agent_tool.payload import jointed_rigid_names
+        world = get_world(self.env)
+        jointed = getattr(self, '_navigation_jointed_rigid_names', None)
+        if jointed is None:
+            jointed = jointed_rigid_names({name: world._get_prim(name, env_id=0)
+                                          for name in registry})
+            self._navigation_jointed_rigid_names = jointed
+        names = tuple(sorted(candidates - jointed))
+        paths = tuple(str(world._get_prim(name, env_id=0).GetPath()) for name in names)
+        return names, paths
+
+    def _navigation_payload_snapshot(self):
+        """Contact identity for retention monitoring, never a planar obstacle.
+
+        Free props are absent from navigation occupancy even after release.
+        Physical contacts remain simulated; this snapshot exposes no truth API.
+        """
+        names = self._navigation_carried_rigid_names()
+        return dict(revision=(getattr(self, '_sim_step_count', None), names),
+                    names=names, prim_paths=(), polygons=(), signature=(names,))
+
+    def _agent_navigation_map(self):
+        """Reuse static geometry and refresh movable obstacles before planning."""
+
+        payload = self._navigation_payload_snapshot()
+        excluded_names, excluded_paths = self._navigation_free_prop_filter()
+        revision = (getattr(self, '_sim_step_count', None), payload['signature'])
+        if (self._agent_navigation_grid is not None and (
+                not (self.dynamic_object_names or self.dynamic_object_prim_paths)
+                or (revision is not None and revision == getattr(
+                    self, '_agent_navigation_map_revision', None)))):
+            # Docking checks many candidate poses without advancing physics.
+            # Refresh once for that live state, not once per candidate pose.
             return self._agent_navigation_grid, self._agent_navigation_records, True
         if self._agent_navigation_map_error is not None:
             raise RuntimeError(self._agent_navigation_map_error)
 
         from robolab.core.navigation.agent_tool.runtime_map import (
             RuntimeNavigationMapConfig,
+            RuntimeNavigationStaticLayer,
             build_runtime_navigation_map,
         )
 
+        if getattr(self, '_agent_navigation_static_layer', None) is None:
+            self._agent_navigation_static_layer = RuntimeNavigationStaticLayer()
         try:
             grid, records = build_runtime_navigation_map(
                 self.env,
@@ -2261,20 +2400,37 @@ class IsaacLift2Runtime:
                     safety_margin=0.0,
                     persistent_cache_dir=os.environ.get(
                         "LYT_NAVIGATION_MAP_CACHE_DIR",
-                        str(PROJECT_ROOT / "outputs" / "navigation_cache"),
+                        "/data-training/lyt/outputs/navigation_cache",
                     ),
+                    static_seed_cache_dir=os.environ.get('LYT_NAVIGATION_MAP_CACHE_SEED_DIR'),
                     dynamic_object_names=self.dynamic_object_names,
                     dynamic_object_prim_paths=self.dynamic_object_prim_paths,
+                    excluded_object_names=excluded_names,
+                    excluded_object_prim_paths=excluded_paths,
                 ),
                 scene=self.scene_usd or str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
+                static_layer=self._agent_navigation_static_layer,
+                carried_object_names=payload['names'],
+                carried_object_prim_paths=payload['prim_paths'],
             )
         except Exception as exc:
             self._agent_navigation_map_error = (
                 f"{type(exc).__name__}: {exc}"
             )
             raise
+        previous = self._agent_navigation_grid
+        payload_changed = getattr(self, '_agent_navigation_map_payload_signature', None) != payload['signature']
+        if previous is not None and (payload_changed or (
+            not np.array_equal(previous.occupied, grid.occupied)
+            or not np.array_equal(previous.inflated, grid.inflated)
+        )):
+            # A route prepared before a door/drawer moved cannot certify the
+            # new occupancy. Unchanged grids keep the usual plan reuse.
+            self._prepared_navigation_plan = None
         self._agent_navigation_grid = grid
         self._agent_navigation_records = records
+        self._agent_navigation_map_revision = revision
+        self._agent_navigation_map_payload_signature = payload['signature']
         cache_value = grid.metadata.get("navigation_cache")
         self._navigation_cache_metadata = (
             dict(cache_value) if isinstance(cache_value, dict) else None
@@ -2283,7 +2439,7 @@ class IsaacLift2Runtime:
         disk_hit = isinstance(cache_metadata, dict) and cache_metadata.get("status") == "hit"
         return grid, records, bool(disk_hit)
 
-    def _agent_navigation_footprint(self, joint_positions=None, *, body_only=False):
+    def _agent_navigation_footprint(self, joint_positions=None, *, body_only=False, include_payload=None):
         """Build or reuse the Lift2 self-model footprint for one Tool call."""
 
         from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
@@ -2292,6 +2448,8 @@ class IsaacLift2Runtime:
             self.get_joint_positions() if joint_positions is None else joint_positions,
             dtype=np.float64,
         ).reshape(len(FULL_JOINT_NAMES))
+        # Compatibility argument is intentionally ignored: manipulation props
+        # never enlarge the navigation footprint, in either robot scope.
         cache_key = (bool(body_only), *np.round(joints, decimals=8).tolist())
         if (
             self._agent_navigation_footprint_cache is not None
@@ -2299,7 +2457,9 @@ class IsaacLift2Runtime:
         ):
             return self._agent_navigation_footprint_cache
         if self._agent_navigation_footprint_model is None:
-            self._agent_navigation_footprint_model = Lift2FootprintModel()
+            self._agent_navigation_footprint_model = Lift2FootprintModel(
+                check_execution=self._check_execution,
+            )
         footprint = (
             self._agent_navigation_footprint_model.build_body(joints)
             if body_only
@@ -2329,7 +2489,7 @@ class IsaacLift2Runtime:
         if footprint_scope not in {"full", "body"}:
             raise ValueError("footprint_scope must be 'full' or 'body'")
         footprint = self._agent_navigation_footprint(
-            joint_positions, body_only=footprint_scope == "body"
+            joint_positions, body_only=footprint_scope == "body", include_payload=True
         )
         local_pose = (
             float(pose[0] - self._agent_navigation_origin()[0]),
@@ -2368,6 +2528,8 @@ class IsaacLift2Runtime:
     ) -> bool:
         """Validate a proposed docking pose with the actual SE(2) planner."""
 
+        self._check_execution()
+
         from robolab.core.navigation.agent_tool.se2_planner import (
             FootprintPlanningConfig,
             plan_footprint_path,
@@ -2382,7 +2544,7 @@ class IsaacLift2Runtime:
             return False
         grid, _, _ = self._agent_navigation_map()
         footprint = self._agent_navigation_footprint(
-            joint_positions, body_only=footprint_scope == "body"
+            joint_positions, body_only=footprint_scope == "body", include_payload=True
         )
         origin_xy = self._agent_navigation_origin()
         start_position_world, _, start_yaw = self.get_base_pose_world()
@@ -2408,6 +2570,7 @@ class IsaacLift2Runtime:
                     prevent_corner_cutting=True,
                     allow_start_overlap_escape=True,
                 ),
+                check_execution=self._check_execution,
             )
         except ValueError:
             return False
@@ -2424,6 +2587,8 @@ class IsaacLift2Runtime:
                 dtype=np.float64,
             ).reshape(20).copy(),
             "footprint_scope": footprint_scope,
+            "payload_signature": self._navigation_payload_snapshot()['signature'],
+            "payload_included": False,
             "planned": planned,
         }
         return True
@@ -2443,7 +2608,7 @@ class IsaacLift2Runtime:
         position, _, yaw = self.get_base_pose_world()
         local_xy = np.asarray(position[:2], dtype=np.float64) - origin_xy
         current_room = classify_room(local_xy, config)
-        output_path = Path(self.output_dir) / "room_navigation" / "current_room_map.png"
+        output_path = self.public_output_dir() / "room_navigation" / "current_room_map.png"
         destinations = world_destinations(config, origin_xy)
         overlays = [{
             "xy": local_xy.tolist(),
@@ -2540,7 +2705,7 @@ class IsaacLift2Runtime:
         }, sort_keys=True).encode("utf-8")
         route_id = hashlib.sha256(route_key).hexdigest()[:16]
         grid, _, _ = self._agent_navigation_map()
-        route_image = Path(self.output_dir) / "room_navigation" / f"route_{route_id}.png"
+        route_image = self.public_output_dir() / "room_navigation" / f"route_{route_id}.png"
         stride = max(1, len(planned.path_xy) // 120)
         overlays = [
             {"xy": xy, "color": (35, 105, 220), "label": None}
@@ -2619,6 +2784,7 @@ class IsaacLift2Runtime:
             "environment_truncated": "NAVIGATION_EXECUTION_FAILED",
             "execution_timeout": "NAVIGATION_EXECUTION_FAILED",
             "stop_confirmation_timeout": "NAVIGATION_STOP_CONFIRMATION_FAILED",
+            "payload_contact_lost": "PAYLOAD_CONTACT_LOST",
         }.get(reason)
 
     @staticmethod
@@ -2962,8 +3128,6 @@ class IsaacLift2Runtime:
 
         from robolab.core.navigation.agent_tool.controller import (
             WaypointFollowerConfig,
-            WaypointFollowerState,
-            compute_pose_waypoint_command,
             estimate_navigation_steps,
         )
         from robolab.core.navigation.agent_tool.se2_planner import (
@@ -3065,6 +3229,12 @@ class IsaacLift2Runtime:
 
         try:
             grid, _, map_cache_hit = self._agent_navigation_map()
+            # Map refresh replaces the metadata dict. Report this planning
+            # snapshot, rather than the previous call's pre-grasp statistics.
+            current_cache = self._navigation_cache_metadata
+            diagnostics['navigation_cache'] = (
+                dict(current_cache) if isinstance(current_cache, dict) else None
+            )
         except Exception as exc:
             diagnostics.update(
                 failure_reason="map_build_failed",
@@ -3082,6 +3252,7 @@ class IsaacLift2Runtime:
             footprint = self._agent_navigation_footprint(
                 footprint_joint_positions,
                 body_only=footprint_scope == "body",
+                include_payload=True,
             )
         except Exception as exc:
             diagnostics.update(
@@ -3148,6 +3319,8 @@ class IsaacLift2Runtime:
                 )
             )
             and prepared.get("footprint_scope", "full") == footprint_scope
+            and prepared.get('payload_signature') == self._navigation_payload_snapshot()['signature']
+            and not prepared.get('payload_included', False)
         )
         try:
             start_pose_local = (
@@ -3177,6 +3350,7 @@ class IsaacLift2Runtime:
                         prevent_corner_cutting=True,
                         allow_start_overlap_escape=True,
                     ),
+                    check_execution=self._check_execution,
                 )
         except Exception as exc:
             failure_reason = self._navigation_planning_failure_reason(exc)
@@ -3206,7 +3380,7 @@ class IsaacLift2Runtime:
             path_cost=float(planned.cost),
             num_path_cells=len(planned.cells),
             num_path_waypoints=len(planned.waypoints_xy),
-            planning_time_s=float(planned.planning_time_s),
+            planning_time_s=time.perf_counter() - started,
             footprint_radius_m=float(footprint.radius),
             footprint_scope=footprint_scope,
             sweep_collision_free=bool(planned.sweep.collision_free),
@@ -3297,8 +3471,6 @@ class IsaacLift2Runtime:
         for seg_index, (lhs, rhs) in enumerate(
             zip(execution_waypoints, execution_waypoints[1:], strict=False)
         ):
-            if False:  # pragma: no cover - compatibility marker for audit
-                compute_pose_waypoint_command()
             dx = float(rhs[0] - lhs[0])
             dy = float(rhs[1] - lhs[1])
             distance = math.hypot(dx, dy)
@@ -3330,13 +3502,10 @@ class IsaacLift2Runtime:
                 # Large heading changes are executed as a separate in-place
                 # segment.  This avoids coupling world-frame translation with
                 # a 90-degree (or larger) yaw change on the holonomic base.
-                # Every meaningful waypoint yaw gets an explicit rotation
-                # segment.  Rotations below 3 degrees are within the normal
-                # final acceptance band and do not justify a separate motion
-                # phase; larger turns must be executed explicitly.  The
-                # rotate segment itself uses the same final tolerance for
-                # completion.
-                if abs(dyaw) > math.radians(3.0):
+                # Preserve the original 3-degree segment threshold for
+                # normal navigation, but honor a stricter requested endpoint.
+                # Otherwise sub-3-degree precision turns produce no commands.
+                if abs(dyaw) > min(math.radians(3.0), stop_yaw_tolerance):
                     segments[-1]["dyaw"] = 0.0
                     segments.append({
                         "kind": "rotate", "start": np.asarray(rhs[:2]),
@@ -3344,7 +3513,7 @@ class IsaacLift2Runtime:
                         "length": 0.0, "cruise": 0.0, "dyaw": dyaw,
                         "target_yaw": float(rhs[2]),
                     })
-            elif abs(dyaw) > math.radians(3.0):
+            elif abs(dyaw) > min(math.radians(3.0), stop_yaw_tolerance):
                 segments.append({
                     "kind": "rotate", "start": np.asarray(lhs[:2]),
                     "end": np.asarray(rhs[:2]), "ux": 0.0, "uy": 0.0,
@@ -3374,6 +3543,17 @@ class IsaacLift2Runtime:
             value is not None
             for value in getattr(self, "_object_in_hand", {}).values()
         )
+        carried_at_start = frozenset(self._navigation_payload_snapshot()['names'])
+        payload_changed = False
+        def payload_contact_changed():
+            nonlocal payload_changed
+            if carried_at_start and frozenset(self._navigation_carried_rigid_names()) != carried_at_start:
+                payload_changed = True
+                diagnostics['failure_reason'] = 'payload_contact_lost'
+                diagnostics['failure_code'] = 'PAYLOAD_CONTACT_LOST'
+                self._prepared_navigation_plan = None
+                return True
+            return False
         translation_ramp_steps = 5 if holding_payload else 3
         angular_ramp_steps = 6 if holding_payload else 3
         command_plan_steps = sum(
@@ -3439,12 +3619,8 @@ class IsaacLift2Runtime:
         self._begin_base_motion_camera_throttle()
         try:
             for step_index in range(movement_max_steps):
-                # Kept as a compatibility marker for the navigation contract
-                # audit; the branch is deliberately unreachable.  Runtime
-                # execution uses the fixed per-segment profile below and does
-                # not invoke the dynamic follower.
-                if False:  # pragma: no cover
-                    compute_pose_waypoint_command()
+                if payload_contact_changed():
+                    break
                 current_world, _, current_yaw = self.get_base_pose_world()
                 current_xy = tuple((current_world[:2] - origin_xy).tolist())
                 distance_now = float(np.linalg.norm(current_world[:2] - goal_world[:2]))
@@ -3491,9 +3667,13 @@ class IsaacLift2Runtime:
                             # band so the independent confirmation phase can
                             # actually be entered.
                             segment_completion_tolerance = min(
-                                0.01, max(0.002, final_xy_tolerance * 0.5)
+                                0.01, max(1.0e-6, final_xy_tolerance * 0.5)
                             )
-                            if remaining <= segment_completion_tolerance:
+                            strict_xy = final_xy_tolerance < 0.01
+                            close_to_segment_end = math.hypot(remaining, cross) <= segment_completion_tolerance
+                            if remaining <= segment_completion_tolerance and (
+                                not strict_xy or close_to_segment_end
+                            ):
                                 segment_index += 1
                                 segment_step = 0
                                 continue
@@ -3505,6 +3685,14 @@ class IsaacLift2Runtime:
                                 speed = min(seg["cruise"], 0.28)
                             else:
                                 speed = min(seg["cruise"], 0.15)
+                            # Millimetre endpoint requests need a measured
+                            # low-speed approach; the original 0.15 m/s floor
+                            # can overshoot a 6 mm request in one action step.
+                            endpoint_delta = np.asarray(seg["end"]) - np.asarray(current_xy)
+                            endpoint_distance = float(np.linalg.norm(endpoint_delta))
+                            precision_approach = strict_xy and endpoint_distance < 0.07
+                            if precision_approach:
+                                speed = min(speed, 2.0 * endpoint_distance)
                             # A short open-loop ramp avoids applying a 0.6 m/s
                             # command discontinuity to a held object while
                             # costing only two reduced-speed control frames.
@@ -3512,7 +3700,12 @@ class IsaacLift2Runtime:
                                 1.0,
                                 (segment_step + 1) / translation_ramp_steps,
                             )
-                            if segment_index == len(segments) - 1:
+                            if precision_approach and endpoint_distance > 1.0e-9:
+                                # This also corrects a small along-track
+                                # overshoot instead of exhausting the route
+                                # and sending zero velocity outside tolerance.
+                                vx_w, vy_w = (endpoint_delta / endpoint_distance * speed).tolist()
+                            elif segment_index == len(segments) - 1:
                                 # Remove accumulated cross-track error at the
                                 # final pose.  The correction remains inside
                                 # the already enforced swept-route deviation
@@ -3567,6 +3760,8 @@ class IsaacLift2Runtime:
                             angular_speed = min(follower_config.angular_speed, 0.40)
                         else:
                             angular_speed = min(follower_config.angular_speed, 0.20)
+                        if final_yaw_tolerance < math.radians(3.0):
+                            angular_speed = min(angular_speed, 2.0 * absolute_yaw_error)
                         wz = math.copysign(
                             angular_speed
                             * min(1.0, (segment_step + 1) / angular_ramp_steps),
@@ -3627,6 +3822,7 @@ class IsaacLift2Runtime:
             if (
                 execution_error is None
                 and diagnostics.get("failure_reason") != "path_tracking_deviation"
+                and not payload_changed
                 and not self._last_terminated
                 and not self._last_truncated
                 and not stop_confirmation_started
@@ -3652,6 +3848,8 @@ class IsaacLift2Runtime:
                 for confirmation_step in range(stop_confirmation_max_steps):
                     self._step_base_once()
                     executed_steps += 1
+                    if payload_contact_changed():
+                        break
                     stop_confirmation_steps = confirmation_step + 1
                     current_world, _, current_yaw = self.get_base_pose_world()
                     current_xy = tuple((current_world[:2] - origin_xy).tolist())
@@ -3708,6 +3906,17 @@ class IsaacLift2Runtime:
                         execution_error = exc
             self._end_base_motion_camera_throttle()
 
+        if carried_at_start and not self._last_terminated and not self._last_truncated:
+            payload_contact_changed()
+        if payload_changed:
+            # The braking command precedes occupancy refresh. The dropped
+            # body returns to the obstacle layer and stale routes stay invalid.
+            self._agent_navigation_map_revision = None
+            try:
+                self._agent_navigation_map()
+            except Exception as exc:
+                diagnostics['payload_map_refresh_error'] = f'{type(exc).__name__}: {exc}'
+
         final_world, _, final_yaw = self.get_base_pose_world()
         distance_to_goal = float(np.linalg.norm(final_world[:2] - goal_world[:2]))
         yaw_error = abs(self._navigation_angle_error(float(goal_world[2]), final_yaw))
@@ -3730,7 +3939,10 @@ class IsaacLift2Runtime:
                 and not self._last_truncated
             )
         )
-        if execution_error is not None:
+        if payload_changed:
+            reached = False
+            failure_reason = 'payload_contact_lost'
+        elif execution_error is not None:
             reached = False
             failure_reason = "execution_error"
             diagnostics["error"] = (
@@ -4026,10 +4238,12 @@ class IsaacLift2Runtime:
             character if character.isalnum() or character in "._-" else "_"
             for character in str(name)
         ).strip("._") or "observation"
-        output_dir = self._debug_output_dir("observations")
+        output_dir = self.public_output_dir() / 'observations'
+        output_dir.mkdir(parents=True, exist_ok=True)
         ego_path = output_dir / f"{safe_name}_rgb.png"
         ego = self.get_camera_observation("head_camera")["images"]["rgb"]
         self._as_rgb_image(ego).save(ego_path)
+        print(f"Saved public observation: {ego_path}")
         external = None
         if getattr(self, "evaluation_mode", "full") == "full":
             try:
@@ -4039,7 +4253,7 @@ class IsaacLift2Runtime:
             except RuntimeError:
                 external = None
         if external is not None:
-            external_path = output_dir / f"{safe_name}_external_rgb.png"
+            external_path = self._debug_output_dir('observations') / f"{safe_name}_external_rgb.png"
             self._as_rgb_image(external).save(external_path)
 
     def compute_reward(self) -> float:
@@ -4161,7 +4375,7 @@ class IsaacLift2Runtime:
         )
         if not active_tokens:
             return
-        frame = self._camera_observation("head_camera")["images"]["rgb"]
+        frame = self._camera_rgb("head_camera")
         frame = np.asarray(frame)[..., :3].astype(np.uint8, copy=True)
         for token in active_tokens:
             frames = self._head_video_captures.get(token)
@@ -4207,7 +4421,7 @@ class IsaacLift2Runtime:
             if "external_ego" in self._video_frame_buffers:
                 camera_names["external_ego"] = "egocentric_mirrored_camera"
         camera_frames = {
-            key: self._camera_observation(camera_name)["images"]["rgb"]
+            key: self._camera_rgb(camera_name)
             for key, camera_name in camera_names.items()
         }
         stream_recorder = getattr(self, "_stream_video_recorder", None)
@@ -4291,6 +4505,17 @@ class IsaacLift2Runtime:
             self._stream_video_recorder.discard()
             self._stream_video_recorder = None
         if hasattr(self.env, "close"):
+            from isaaclab.sensors import TiledCamera
+
+            # Replicator detach deletes prims and invokes their view callbacks.
+            # Do it while the scene still owns those views: env.close() drops
+            # the scene and runs cyclic GC, where weak callback targets may
+            # already be gone before TiledCamera.__del__ detaches annotators.
+            for sensor in self.env.scene.sensors.values():
+                if isinstance(sensor, TiledCamera):
+                    for annotator in sensor._annotators.values():
+                        annotator.detach(sensor.render_product_paths)
+                    sensor._annotators.clear()
             self.env.close()
 
 

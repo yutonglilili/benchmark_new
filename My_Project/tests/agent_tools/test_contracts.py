@@ -57,6 +57,8 @@ def test_navigation_and_molmo_parameter_names_match_project_contract():
         "forward_m",
         "lateral_m",
         "delta_yaw",
+        "final_xy_tolerance",
+        "final_yaw_tolerance",
     )
     assert tuple(_signature("lift2.point_prompt_molmo@1").parameters) == (
         "image",

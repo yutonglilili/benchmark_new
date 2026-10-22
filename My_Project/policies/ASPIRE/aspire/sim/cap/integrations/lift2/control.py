@@ -13,6 +13,10 @@ from robolab.agent_tools import render_bound_tool_docs, validate_profile_support
 class Lift2ToolPoolApi(ApiBase):
     """Expose exactly the task-selected RoboLab tools to generated code."""
 
+    # Isaac render() is the operator's shoulder camera in full mode. Public
+    # trace images must come from get_observation's head/wrist camera records.
+    render_is_public = False
+
     def __init__(self, env) -> None:
         super().__init__(env)
         getter = getattr(env, "get_tool_session", None)

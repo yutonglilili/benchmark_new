@@ -1,4 +1,4 @@
-"""Take the snack can out of the drawer on the kitchen dining table, put it inside the already open living-room coffee-table drawer, and leave the coffee-table drawer closed. Open the source drawer as needed; closing the source drawer is not required."""
+"""从餐桌上的抽屉里取出零食罐子，放到客厅茶几的开着的抽屉里，并关闭抽屉。"""
 
 from dataclasses import dataclass
 
@@ -37,10 +37,17 @@ STAGES = {'open_target': {'kind': 'open',
                  'object': 'snack',
                  'after': ['open_source', 'navigate_to_source_drawer'],
                  'near': 'navigate_to_source_drawer'},
+ 'close_source': {'kind': 'close',
+                  'object': 'source_drawer',
+                  'fixed': 'source_base',
+                  'tolerance': 0.02,
+                  'after': ['grasp_snack'],
+                  'final': True,
+                  'near': 'navigate_to_source_drawer'},
  'navigate_to_target_drawer_with_snack': {'kind': 'navigate',
                                           'object': 'target_drawer',
                                           'max_distance': 0.6,
-                                          'after': ['grasp_snack']},
+                                          'after': ['grasp_snack', 'close_source']},
  'place_snack': {'kind': 'place',
                  'object': 'snack',
                  'target': 'target_drawer',
@@ -59,11 +66,14 @@ STAGES = {'open_target': {'kind': 'open',
                   'final': True,
                   'near': 'navigate_to_target_drawer_with_snack'}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_source_drawer', 'open_source', 'close_source',
+                 'navigate_to_target_drawer_with_snack', 'place_snack', 'close_target')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -92,7 +102,7 @@ class ComboTask32(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Take the snack can out of the drawer on the kitchen dining table, put it inside the already open living-room coffee-table drawer, and leave the coffee-table drawer closed. Open the source drawer as needed; closing the source drawer is not required.'}
+    instruction = {'default': '从餐桌上的抽屉里取出零食罐子，放到客厅茶几的开着的抽屉里，并关闭抽屉。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

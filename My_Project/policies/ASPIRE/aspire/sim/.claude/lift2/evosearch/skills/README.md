@@ -7,6 +7,7 @@ project-owned search algorithm.
 - `evosearch-iteration.md`: population, evaluation, evidence analysis,
   survivor, iteration, selection, and isolation rules.
 - `trace-diagnosis.md`: project Agent Evidence signals used to test hypotheses.
+- `development-replay.md`: Evo-only replay/REPL commands, published with the live execution service; Fix receives recorded-evidence guidance only.
 - `motion-efficiency.md`: upstream motion-call budget and anti-patterns adapted
   to synchronous project Lift2 Tools.
 - `push-contact-tasks.md`: approach corridor, contact geometry, blocking, and

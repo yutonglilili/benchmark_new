@@ -9,15 +9,23 @@ policy.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from contextlib import contextmanager
+from contextvars import ContextVar
+import math
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import re
+import shutil
+import mimetypes
+import tempfile
+import zipfile
 from typing import Any, Mapping
 
 import numpy as np
 from PIL import Image
+from .evidence_profiles import profile_for, NONE
 
 
 CAMERA_NAMES = ("head_camera", "left_wrist_camera", "right_wrist_camera")
@@ -28,7 +36,7 @@ CAMERA_PAYLOAD_NAMES = (
     "extrinsics_world",
     "extrinsics_base",
 )
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PRIVILEGED_KEYS = frozenset(
     {
         "task_success_terminated",
@@ -66,33 +74,6 @@ PRIVILEGED_KEYS = frozenset(
     }
 )
 
-# These are semantic state transitions, not periodic simulator samples.  All
-# capability events remain in each Agent Evidence operation manifest; this set
-# determines where an additional synchronized visual observation is necessary.
-VISUAL_PHASES = frozenset(
-    {
-        "joint_execution",
-        "home_joint_execution",
-        "cartesian_motion_request",
-        "cartesian_motion_result",
-        "lift_target",
-        "postgrasp_carriage_lift_result",
-        "postgrasp_joint_motion_result",
-        "gripper",
-        "grasp_start",
-        "grasp_phase",
-        "grasp_failure",
-        "grasp_retention_skipped",
-        "navigation_request",
-        "navigation_candidate_result",
-        "base_rotation_search_step",
-        "base_rotation_search_cache_hit",
-        "platform_lift_request",
-        "platform_lift_result",
-    }
-)
-
-
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -102,19 +83,31 @@ def _slug(value: str) -> str:
     return cleaned.strip("._") or "phase"
 
 
+_verification_hashes = ContextVar("evidence_verification_hashes", default=None)
+
+
 def _sha256_file(path: Path) -> str:
+    cache = _verification_hashes.get()
+    stat = path.stat()
+    key = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    if cache is not None and key in cache:
+        return cache[key]
     digest = sha256()
     with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
-    return digest.hexdigest()
+    result = digest.hexdigest()
+    if cache is not None:
+        cache[key] = result
+    return result
 
 
 def _atomic_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
+    # Policies can iterate returned mappings; evidence must retain that order.
     temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(value, indent=2) + "\n", encoding="utf-8"
     )
     os.replace(temporary, path)
 
@@ -129,16 +122,34 @@ def _json_scalar(value: Any) -> Any:
     return None
 
 
+@contextmanager
+def _atomic_media_file(path: Path):
+    """Replacing a media path must never alter a sealed, shared inode."""
+    fd, name = tempfile.mkstemp(prefix=".media-", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            yield stream
+        # Published observations are immutable versions. Re-recording the same
+        # path replaces its inode, so Actor and frozen snapshots can share it.
+        temporary.chmod(0o444)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 class AgentEvidenceRecorder:
     """Persist complete public Tool evidence with immutable file references."""
 
     def __init__(self, output_dir: str | Path) -> None:
         self.run_dir = Path(output_dir).expanduser().resolve()
+        self.public_dir = Path(os.environ.get('ROBOLAB_PUBLIC_OUTPUT_DIR', str(self.run_dir / 'public'))).resolve()
         self.root = self.run_dir / "agent_evidence"
         self.operations_dir = self.root / "operations"
         self.index_path = self.root / "evidence-index.jsonl"
         self.observations_dir = self.root / "observations"
         self._active_operation_id: str | None = None
+        self._profile = NONE
         self._active_side_effect: str | None = None
         self._before_snapshot: dict[str, Any] | None = None
         self._phase_index = 0
@@ -162,6 +173,7 @@ class AgentEvidenceRecorder:
                     "mode_invariant": True,
                     "operator_artifact_mode_controls_agent_evidence": False,
                     "cameras": list(CAMERA_NAMES),
+                    "capture_policy": "explicit-per-tool-v2",
                     "camera_payload": [
                         "rgb",
                         "metric_depth",
@@ -182,12 +194,21 @@ class AgentEvidenceRecorder:
     def _write_array(self, path: Path, value: np.ndarray) -> dict[str, Any]:
         path.parent.mkdir(parents=True, exist_ok=True)
         array = np.asarray(value)
-        np.save(path, array, allow_pickle=False)
+        with _atomic_media_file(path) as stream:
+            if path.suffix == '.npz':
+                # Level 1 keeps the synchronous evidence path inexpensive;
+                # NPY inside ZIP preserves every float bit, including NaNs.
+                with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+                    with archive.open('depth.npy', 'w') as member:
+                        np.save(member, array, allow_pickle=False)
+            else:
+                np.save(stream, array, allow_pickle=False)
         return {
             "path": self._relative(path),
             "sha256": _sha256_file(path),
             "shape": list(array.shape),
             "dtype": str(array.dtype),
+            **({"array_name": "depth", "compression": "deflate-1-lossless"} if path.suffix == '.npz' else {}),
         }
 
     def _write_rgb(self, path: Path, value: np.ndarray) -> dict[str, Any]:
@@ -196,7 +217,8 @@ class AgentEvidenceRecorder:
         if array.ndim != 3 or array.shape[-1] < 3:
             raise ValueError(f"RGB image has invalid shape {array.shape}")
         rgb = np.asarray(array[..., :3], dtype=np.uint8)
-        Image.fromarray(rgb).save(path, format="PNG", compress_level=3)
+        with _atomic_media_file(path) as stream:
+            Image.fromarray(rgb).save(stream, format="PNG", compress_level=6)
         return {
             "path": self._relative(path),
             "sha256": _sha256_file(path),
@@ -218,31 +240,31 @@ class AgentEvidenceRecorder:
             if allow_public_artifacts and candidate.is_absolute():
                 try:
                     resolved = candidate.resolve(strict=True)
-                    resolved.relative_to(self.run_dir)
+                    if not (resolved.is_relative_to(self.run_dir) or resolved.is_relative_to(self.public_dir)):
+                        raise ValueError('not a public execution artifact')
                 except (OSError, ValueError):
                     resolved = None
-                if (
-                    resolved is not None
-                    and resolved.is_file()
-                    and resolved.suffix.lower() in {".jpeg", ".jpg", ".png", ".webp"}
-                ):
-                    target = directory / f"{_slug(stem)}.png"
+                if resolved is not None and resolved.is_file():
+                    target = directory / f"{_slug(stem)}{resolved.suffix}"
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    with Image.open(resolved) as source_image:
-                        public_image = source_image.convert("RGB")
-                        width, height = public_image.size
-                        public_image.save(target, format="PNG", compress_level=3)
-                    return {
-                        "public_file": {
-                            "path": self._relative(target),
-                            "sha256": _sha256_file(target),
-                            "shape": [height, width, 3],
-                            "dtype": "uint8",
-                            "media_type": "image/png",
-                        }
-                    }
-            if candidate.is_absolute():
-                return "<controller-artifact>"
+                    # Snapshot the writable tool artifact once. Publishing can
+                    # then share this sealed version without freezing the live
+                    # file or letting later saves alter historical evidence.
+                    with resolved.open("rb") as source, _atomic_media_file(target) as snapshot:
+                        shutil.copyfileobj(source, snapshot)
+                    metadata = {}
+                    if resolved.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}:
+                        with Image.open(target) as image:
+                            array = np.asarray(image)
+                            metadata = {'shape': list(array.shape), 'dtype': str(array.dtype)}
+                    return {"public_file": {
+                        **metadata,
+                        "source_path": (resolved.relative_to(self.run_dir).as_posix()
+                                        if resolved.is_relative_to(self.run_dir) else str(resolved)),
+                        "path": self._relative(target),
+                        "sha256": _sha256_file(target),
+                        "media_type": mimetypes.guess_type(target.name)[0] or "application/octet-stream",
+                    }}
             return text
         scalar = _json_scalar(value)
         if scalar is not None or value is None:
@@ -259,11 +281,13 @@ class AgentEvidenceRecorder:
                         allow_public_artifacts=allow_public_artifacts,
                     ),
                 }}
+            if value.dtype == np.uint8 and value.ndim == 3 and value.shape[-1] == 3:
+                return {"public_file": self._write_rgb(directory / f"{_slug(stem)}.png", value)}
             return {"array": self._write_array(directory / f"{_slug(stem)}.npy", value)}
         if hasattr(value, "detach") and hasattr(value, "cpu"):
             try:
                 array = value.detach().cpu().numpy()
-                return {"array": self._write_array(directory / f"{_slug(stem)}.npy", array)}
+                return self._externalize(array, directory, stem, allow_public_artifacts=allow_public_artifacts)
             except Exception:
                 pass
         if isinstance(value, Mapping):
@@ -293,6 +317,8 @@ class AgentEvidenceRecorder:
         return {"python_type": type(value).__name__}
 
     def _capture_observation(self, context: Any, directory: Path) -> dict[str, Any]:
+        if not self._profile.cameras:
+            return {"status": "not_requested", "complete": True}
         capability = getattr(context, "runtime", None)
         runtime = getattr(capability, "runtime", None)
         capture = getattr(runtime, "capture_public_observation", None)
@@ -313,6 +339,7 @@ class AgentEvidenceRecorder:
             revision is not None
             and self._last_observation_revision == revision
             and isinstance(self._last_observation, Mapping)
+            and self._last_observation.get("camera_payloads") == dict(self._profile.cameras)
             and self._last_observation.get("complete")
         ):
             return {
@@ -322,7 +349,7 @@ class AgentEvidenceRecorder:
                 "complete": True,
             }
         try:
-            observation = capture()
+            observation = capture(camera_payloads=dict(self._profile.cameras))
         except Exception as error:
             return {
                 "status": "capture_failed",
@@ -339,10 +366,11 @@ class AgentEvidenceRecorder:
             "captured_at": _utc_now(),
             "sim_step": observation.get("sim_step"),
             "cameras": {},
+            "camera_payloads": dict(self._profile.cameras),
             "complete": True,
         }
         cameras = observation.get("cameras", observation)
-        for camera_name in CAMERA_NAMES:
+        for camera_name, payload_mode in self._profile.cameras:
             camera = cameras.get(camera_name) if isinstance(cameras, Mapping) else None
             if not isinstance(camera, Mapping):
                 record["cameras"][camera_name] = {"error": "camera missing"}
@@ -354,10 +382,15 @@ class AgentEvidenceRecorder:
             camera_dir = directory / camera_name
             camera_record: dict[str, Any] = {}
             try:
-                if rgb is None or depth is None:
-                    raise ValueError("RGB or depth missing")
+                if rgb is None:
+                    raise ValueError("RGB missing")
                 camera_record["rgb"] = self._write_rgb(camera_dir / "rgb.png", rgb)
-                camera_record["depth"] = self._write_array(camera_dir / "depth.npy", depth)
+                if payload_mode == "rgb":
+                    record["cameras"][camera_name] = camera_record
+                    continue
+                if depth is None:
+                    raise ValueError("depth missing")
+                camera_record["depth"] = self._write_array(camera_dir / "depth.npz", depth)
                 intrinsics = camera.get("intrinsics")
                 pose_world = camera.get("pose_mat")
                 pose_base = camera.get("pose_mat_base")
@@ -401,12 +434,14 @@ class AgentEvidenceRecorder:
             raise RuntimeError("nested Agent evidence operations are not supported")
         self._active_operation_id = operation_id
         self._active_side_effect = side_effect
+        self._profile = profile_for(public_name)
         self._phase_index = 0
         self._phase_records = []
         try:
             operation_dir = self.operations_dir / operation_id
             operation_dir.mkdir(parents=True, exist_ok=True)
-            before = self._capture_observation(context, operation_dir / "before")
+            before = (self._capture_observation(context, operation_dir / "before")
+                      if self._profile.before else {"status": "not_requested", "complete": True})
             self._before_snapshot = before
             initial = {
                 "schema_version": SCHEMA_VERSION,
@@ -414,6 +449,7 @@ class AgentEvidenceRecorder:
                 "tool_id": tool_id,
                 "public_name": public_name,
                 "side_effect": side_effect,
+                "capture_profile": {"cameras": dict(self._profile.cameras), "before": self._profile.before, "after": self._profile.after, "phases": list(self._profile.phases)},
                 "started_at": _utc_now(),
                 "status": "running",
                 "arguments": self._externalize(arguments, operation_dir / "data", "argument"),
@@ -457,7 +493,7 @@ class AgentEvidenceRecorder:
             self._phase_index += 1
 
     def _capture_phase(self, phase: str, details: Mapping[str, Any], context: Any) -> None:
-        if self._active_operation_id is None or phase not in VISUAL_PHASES:
+        if self._active_operation_id is None or phase not in self._profile.phases:
             return
         operation_dir = self.operations_dir / self._active_operation_id
         index = self._phase_index
@@ -491,30 +527,20 @@ class AgentEvidenceRecorder:
             operation_dir = self.operations_dir / operation_id
             # Read-only and artifact calls cannot advance the simulator.  Link the
             # exact before observation instead of rendering and duplicating it.
-            if self._active_side_effect == "robot_motion":
+            if self._profile.after:
                 after = self._capture_observation(context, operation_dir / "after")
             else:
-                after = {
-                    "status": "same_as_before",
-                    "reference": (
-                        self._before_snapshot.get("manifest")
-                        or self._before_snapshot.get("reference")
-                    )
-                    if isinstance(self._before_snapshot, Mapping)
-                    else None,
-                    "complete": bool(
-                        isinstance(self._before_snapshot, Mapping)
-                        and self._before_snapshot.get("complete")
-                    ),
-                }
+                after = {"status": "not_requested", "complete": True}
             initial_manifest = json.loads(
                 (operation_dir / "manifest.json").read_text(encoding="utf-8")
             )
             manifest = self._externalize(
-                dict(event), operation_dir / "data", "event"
+                dict(event), operation_dir / "data", "event", allow_public_artifacts=True
             )
             manifest.update(
                 schema_version=SCHEMA_VERSION,
+                public_name=initial_manifest["public_name"],
+                capture_profile=initial_manifest["capture_profile"],
                 arguments=initial_manifest["arguments"],
                 result=self._externalize(
                     raw_result,
@@ -534,18 +560,7 @@ class AgentEvidenceRecorder:
                 isinstance(item, Mapping) and bool(item.get("complete"))
                 for item in required_observations
             )
-            completed_motion_has_phase = not (
-                self._active_side_effect == "robot_motion"
-                and event.get("status") != "exception"
-                and not self._phase_records
-            )
-            manifest["evidence_complete"] = bool(
-                observations_complete and completed_motion_has_phase
-            )
-            if not completed_motion_has_phase:
-                manifest["evidence_error"] = (
-                    "robot_motion Tool returned without semantic phase evidence"
-                )
+            manifest["evidence_complete"] = observations_complete
             manifest_path = operation_dir / "manifest.json"
             _atomic_json(manifest_path, manifest)
             self.root.mkdir(parents=True, exist_ok=True)
@@ -568,6 +583,14 @@ class AgentEvidenceRecorder:
 
 
 def validate_agent_evidence(root: str | Path) -> list[str]:
+    token = _verification_hashes.set({})
+    try:
+        return _validate_agent_evidence(root)
+    finally:
+        _verification_hashes.reset(token)
+
+
+def _validate_agent_evidence(root: str | Path) -> list[str]:
     """Return strict integrity issues for one ``agent_evidence`` directory."""
 
     root = Path(root).resolve()
@@ -578,7 +601,7 @@ def validate_agent_evidence(root: str | Path) -> list[str]:
     else:
         try:
             protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
-            if protocol.get("schema_version") != SCHEMA_VERSION:
+            if protocol.get("schema_version") not in {1, SCHEMA_VERSION}:
                 issues.append("unsupported protocol schema_version")
             if protocol.get("mode_invariant") is not True:
                 issues.append("protocol is not mode-invariant")
@@ -649,7 +672,7 @@ def validate_agent_evidence(root: str | Path) -> list[str]:
             issues.append(f"{operation_id}: manifest tool_id mismatch")
         if manifest.get("status") != record.get("status"):
             issues.append(f"{operation_id}: manifest status mismatch")
-        if manifest.get("schema_version") != SCHEMA_VERSION:
+        if manifest.get("schema_version") not in {1, SCHEMA_VERSION}:
             issues.append(f"{operation_id}: unsupported manifest schema_version")
         if bool(record.get("evidence_complete")) != bool(
             manifest.get("evidence_complete")
@@ -657,6 +680,20 @@ def validate_agent_evidence(root: str | Path) -> list[str]:
             issues.append(f"{operation_id}: index completeness mismatch")
         if not manifest.get("evidence_complete"):
             issues.append(f"{record.get('operation_id')}: evidence is incomplete")
+        if manifest.get("schema_version") == 2:
+            # Validate an archived observation against its recorded policy,
+            # not the policy currently installed in the reader's process.
+            profile = manifest.get("capture_profile")
+            if not isinstance(profile, dict) or not isinstance(profile.get("cameras"), dict) or not isinstance(profile.get("phases"), list) or any(type(profile.get(k)) is not bool for k in ("before", "after")):
+                issues.append(f"{operation_id}: invalid capture profile")
+                continue
+            for field, required in (("observation_before", profile["before"]), ("observation_after", profile["after"])):
+                value = manifest.get(field) or {}
+                if required == (value.get("status") == "not_requested"):
+                    issues.append(f"{operation_id}: {field} does not match Tool capture policy")
+            for item in manifest.get("during", []):
+                if item.get("phase") not in profile["phases"]:
+                    issues.append(f"{operation_id}: unexpected captured phase")
         for phase_name in ("observation_before", "observation_after"):
             phase = manifest.get(phase_name)
             if not isinstance(phase, Mapping) or not phase.get("complete"):
@@ -667,6 +704,7 @@ def validate_agent_evidence(root: str | Path) -> list[str]:
                     phase,
                     f"{operation_id}: {phase_name}",
                     issues,
+                    expected_cameras=profile["cameras"] if manifest.get("schema_version") == 2 else None,
                 )
         during = manifest.get("during")
         if not isinstance(during, list):
@@ -682,9 +720,11 @@ def validate_agent_evidence(root: str | Path) -> list[str]:
                 observation,
                 f"{operation_id}: during[{phase_index}]",
                 issues,
+                expected_cameras=profile["cameras"] if manifest.get("schema_version") == 2 else None,
             )
         if (
-            manifest.get("side_effect") == "robot_motion"
+            manifest.get("schema_version") == 1
+            and manifest.get("side_effect") == "robot_motion"
             and manifest.get("status") not in {"exception", "interrupted"}
             and not during
         ):
@@ -860,6 +900,8 @@ def seal_interrupted_agent_evidence(
             "evidence_complete": complete,
             "evidence_terminalization": "controller_sealed_external_interruption",
         })
+        if manifest.get("schema_version") == 2 and not (manifest.get("capture_profile") or {}).get("after"):
+            manifest["observation_after"] = {"status": "not_requested", "complete": True}
         _atomic_json(manifest_path, manifest)
         index_record = {
             "schema_version": SCHEMA_VERSION,
@@ -897,8 +939,13 @@ def _validate_observation_record(
     label: str,
     issues: list[str],
     seen_references: set[Path] | None = None,
+    expected_cameras: Mapping[str, str] | None = None,
 ) -> None:
     status = observation.get("status")
+    if status == "not_requested":
+        if expected_cameras is None:
+            issues.append(f"{label}: legacy evidence cannot omit observations")
+        return
     if status in {"reused", "same_as_before"}:
         reference = observation.get("reference")
         referenced = _safe_evidence_path(root, reference) if isinstance(reference, str) else None
@@ -924,6 +971,7 @@ def _validate_observation_record(
             f"{label} reference",
             issues,
             seen,
+            expected_cameras,
         )
         return
     if status != "captured":
@@ -935,14 +983,20 @@ def _validate_observation_record(
     if not isinstance(cameras, Mapping):
         issues.append(f"{label}: cameras missing")
         return
-    if set(cameras) != set(CAMERA_NAMES):
+    selected = observation.get("camera_payloads", {name: "rgbd" for name in CAMERA_NAMES})
+    if not isinstance(selected, Mapping) or any(name not in CAMERA_NAMES or mode not in {"rgb", "rgbd"} for name, mode in selected.items()):
+        issues.append(f"{label}: invalid camera selection")
+        return
+    if expected_cameras is not None and selected != expected_cameras:
+        issues.append(f"{label}: camera payloads differ from Tool capture policy")
+    if set(cameras) != set(selected):
         issues.append(f"{label}: camera set is incomplete or contains extras")
-    for camera_name in CAMERA_NAMES:
+    for camera_name, mode in selected.items():
         camera = cameras.get(camera_name)
         if not isinstance(camera, Mapping):
             issues.append(f"{label}: {camera_name} missing")
             continue
-        for payload_name in CAMERA_PAYLOAD_NAMES:
+        for payload_name in (("rgb",) if mode == "rgb" else CAMERA_PAYLOAD_NAMES):
             payload = camera.get(payload_name)
             if not (
                 isinstance(payload, Mapping)
@@ -980,11 +1034,31 @@ def _validate_artifact_metadata(
 ) -> None:
     expected_shape = tuple(record.get("shape", ()))
     expected_dtype = record.get("dtype")
+    # Generic public documents/videos have a content hash but no array schema.
+    if "shape" not in record:
+        return
     try:
         if artifact.suffix.lower() == ".npy":
             array = np.load(artifact, allow_pickle=False, mmap_mode="r")
             actual_shape = tuple(array.shape)
             actual_dtype = str(array.dtype)
+        elif artifact.suffix.lower() == ".npz":
+            # The complete archive hash was checked above. Shape and dtype
+            # only need the NPY header, not decompression of every pixel.
+            with zipfile.ZipFile(artifact) as archive:
+                member = str(record.get("array_name", "depth")) + ".npy"
+                info = archive.getinfo(member)
+                with archive.open(member) as stream:
+                    version = np.lib.format.read_magic(stream)
+                    if version == (1, 0):
+                        shape, _, dtype = np.lib.format.read_array_header_1_0(stream)
+                    elif version == (2, 0):
+                        shape, _, dtype = np.lib.format.read_array_header_2_0(stream)
+                    else:
+                        raise ValueError(f"unsupported NPY header {version}")
+                    if dtype.hasobject or stream.tell() + math.prod(shape) * dtype.itemsize != info.file_size:
+                        raise ValueError("unsafe or truncated depth array")
+                    actual_shape, actual_dtype = tuple(shape), str(dtype)
         elif artifact.suffix.lower() == ".png":
             with Image.open(artifact) as image:
                 width, height = image.size

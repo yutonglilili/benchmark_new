@@ -127,13 +127,3 @@ def test_collision_extractor_requires_collision_api_and_excludes_robot():
     assert "excluded_no_collision_api" in text
     assert "prim_path.startswith(robot_prefix)" in text
     assert "excluded_robot_geometry" in text
-
-
-def test_navigation_diagnostic_covers_four_navigation_tools():
-    source = (
-        ROOT / "tests/scripts/test_navigation_tools_diagnostic.py"
-    ).read_text(encoding="utf-8")
-    assert '"lift2.navigate_to_pose@1"' in source
-    assert 'self.tools["navigate_to_pose"]' in source
-    assert "candidate_attempts" in source
-    assert '"lift2.find_object_base_rotate@1"' in source

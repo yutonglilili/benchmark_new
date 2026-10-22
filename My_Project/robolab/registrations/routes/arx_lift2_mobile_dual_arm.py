@@ -14,6 +14,8 @@ from robolab.registrations.routes.arx_lift2_dual_arm_mounted import (
     find_lift2_mount_pose,
 )
 from robolab.robots.lift2 import (
+    LIFT2_CAMERA_HEIGHT,
+    LIFT2_CAMERA_WIDTH,
     LIFT2_LEFT_HEAD_RIGHT_CAMERAS,
     LIFT2_MOBILE_DUAL_ARM_JOINT_POSITION_SCHEMA,
     LIFT2_MOBILE_DUAL_ARM_ABSIK_SCHEMA,
@@ -101,8 +103,8 @@ def build_route(
                 local_target=camera_target,
                 robot_pos=robot_pos,
                 robot_rot=robot_rot,
-                height=360,
-                width=640,
+                height=LIFT2_CAMERA_HEIGHT,
+                width=LIFT2_CAMERA_WIDTH,
                 focal_length=18.0,
             )
         ]
@@ -114,8 +116,8 @@ def build_route(
                 local_target=camera_target,
                 robot_pos=robot_pos,
                 robot_rot=robot_rot,
-                height=360,
-                width=640,
+                height=LIFT2_CAMERA_HEIGHT,
+                width=LIFT2_CAMERA_WIDTH,
                 focal_length=20.0,
             )
         ]

@@ -80,6 +80,8 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
         execution_successes = sum(
             bool(trial.get("execution_success")) for trial in trials
         )
+        progress_scores = [float(trial['progress']['score']) if 'progress' in trial
+                           else float(bool(trial.get('task_completed'))) for trial in trials]
         normalized[task_name] = {
             **{key: value for key, value in task.items() if key != "trials"},
             "task_name": task_name,
@@ -88,6 +90,7 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "success_count": successes,
             "failure_count": count - successes,
             "success_rate": successes / count if count else 0.0,
+            "mean_progress_score": round(sum(progress_scores) / count, 2) if count else 0.0,
             "execution_success_count": execution_successes,
             "execution_success_rate": execution_successes / count if count else 0.0,
             "average_reward": (
@@ -104,6 +107,7 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
         for task in normalized.values()
         for trial in task["trials"]
     )
+    total_progress = sum(task['mean_progress_score'] * task['trial_count'] for task in normalized.values())
     return {
         "task_count": task_count,
         "trial_count": trial_count,
@@ -118,6 +122,7 @@ def _summarize_tasks(tasks: dict[str, dict[str, Any]]) -> dict[str, Any]:
             else 0.0
         ),
         "average_reward": total_reward / trial_count if trial_count else 0.0,
+        "mean_progress_score": round(total_progress / trial_count, 2) if trial_count else 0.0,
         "tasks": normalized,
     }
 
@@ -168,6 +173,7 @@ def aggregate_documents(documents: list[dict[str, Any]]) -> dict[str, Any]:
     total_reward = sum(
         group["average_reward"] * group["trial_count"] for group in group_summaries
     )
+    total_progress = sum(group['mean_progress_score'] * group['trial_count'] for group in group_summaries)
     result = {
         "schema_version": 2,
         "models": sorted(all_models),
@@ -191,6 +197,7 @@ def aggregate_documents(documents: list[dict[str, Any]]) -> dict[str, Any]:
             else 0.0
         ),
         "average_reward": total_reward / trial_count if trial_count else 0.0,
+        "mean_progress_score": round(total_progress / trial_count, 2) if trial_count else 0.0,
         "architectures": architectures,
     }
     # A per-run document has one architecture/protocol and keeps this alias for

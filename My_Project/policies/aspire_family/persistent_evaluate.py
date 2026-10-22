@@ -1,16 +1,20 @@
 """Resident Isaac evaluator used by durable simulation workers.
 
 The process owns one SimulationApp and one Lift2 environment.  Each request
-changes only policy/instance/output state and executes a normal ASPIRE trial;
-the trial begins with ``env.reset``.  A schema-v2 scene change is rejected so
-the supervising queue worker can recycle this process safely.
+changes policy/instance/output state and executes a normal ASPIRE trial;
+the trial begins with ``env.reset``. A schema-v2 scene change releases the old
+task environment before constructing the new one inside the same SimulationApp.
 """
 
 from __future__ import annotations
 
 import argparse
+import faulthandler
+import gc
 import json
 import os
+import signal
+import tempfile
 from pathlib import Path
 import sys
 import time
@@ -26,18 +30,27 @@ RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
 EVENT_PREFIX = "__ROBOLAB_PERSISTENT_EVENT__="
 
 
+def preparation_event(request_id: str, phase: str) -> None:
+    print(EVENT_PREFIX + json.dumps({'request_id': request_id, 'event': phase,
+                                    'time': time.time(), 'pid': os.getpid()}), flush=True)
+
+
 def _frozen_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--task-file", type=Path, required=True)
     parser.add_argument("--replay-code", type=Path, required=True)
+    parser.add_argument("--working-directory", type=Path)
+    parser.add_argument("--import-directory", type=Path)
     parser.add_argument("--instance-ids", type=int, nargs="+", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--service-config", type=Path, required=True)
     parser.add_argument("--seed-file", type=Path, default=None)
     parser.add_argument("--model", default="frozen-replay")
     parser.add_argument("--protocol", default="aspire_fix_loop")
+    parser.add_argument("--result-architecture", choices=('aspire', 'ours'), default='aspire')
     parser.add_argument("--evaluation-mode", default="diagnostic")
     parser.add_argument("--seed-timeout-seconds", type=int, default=600)
+    parser.add_argument("--capture-keyframes", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--headless", action="store_true")
     return parser
 
@@ -46,6 +59,12 @@ def parse_frozen_command(command: list[str]) -> tuple[argparse.Namespace, list[s
     if len(command) < 3 or Path(command[1]).name != "run_frozen_program.py":
         raise ValueError("persistent evaluator accepts only run_frozen_program.py")
     args, passthrough = _frozen_parser().parse_known_args(command[2:])
+    context_file = args.replay_code.with_name(args.replay_code.name + '.context.json')
+    if context_file.is_file():
+        context = json.loads(context_file.read_text())
+        for name in ('working_directory', 'import_directory'):
+            if getattr(args, name) is None:
+                setattr(args, name, Path(context[name]))
     if len(args.instance_ids) != 1:
         raise ValueError("persistent queue jobs must contain exactly one instance id")
     for path in (args.task_file, args.replay_code, args.service_config):
@@ -60,6 +79,24 @@ def scene_for(args: argparse.Namespace) -> Path | None:
     if args.seed_file is None:
         return None
     return resolve_seed_scene(args.seed_file, args.instance_ids[0])
+
+
+def program_context(args: argparse.Namespace, task_tmp: Path):
+    """Each replay can write its own files without modifying an evaluated version."""
+    source = args.working_directory
+    if source is None or source.stat().st_mode & 0o222:
+        return source, args.import_directory
+    # Link immutable inputs through their host mount, then execute through the
+    # task-visible /tmp mount. Linux rejects hardlinks across bind mounts even
+    # when they refer to the same underlying filesystem.
+    storage = Path(tempfile.mkdtemp(prefix='aspire-program-', dir=task_tmp))
+    from robolab.benchmark.aspire_execution import prepare_program_files
+    prepare_program_files(source, storage)
+    working = Path('/tmp') / storage.name
+    imports = args.import_directory
+    if imports is not None and imports.is_relative_to(source):
+        imports = working / imports.relative_to(source)
+    return working, imports
 
 
 def fingerprint(
@@ -101,14 +138,18 @@ def evaluator_args(args: argparse.Namespace, passthrough: list[str]) -> argparse
     process_argv = sys.argv[:]
     sys.argv[:] = [sys.argv[0], *argv]
     try:
-        parser = evaluation.build_parser()
+        architecture = getattr(args, 'result_architecture', 'aspire')
+        parser = (evaluation.build_parser() if architecture == 'aspire'
+                  else evaluation.build_parser(result_architecture=architecture))
     finally:
         sys.argv[:] = process_argv
     return parser.parse_args(argv)
 
 
 class ResidentLift2Evaluator:
-    def __init__(self, first_args: argparse.Namespace, passthrough: list[str]) -> None:
+    def __init__(self, first_args: argparse.Namespace, passthrough: list[str], task_tmp: Path) -> None:
+        self.task_tmp = task_tmp
+        os.environ["ASPIRE_CAPTURE_KEYFRAMES"] = "1" if first_args.capture_keyframes else "0"
         initial_fingerprint = fingerprint(first_args, passthrough)
         self.fingerprint = initial_fingerprint[:2] + initial_fingerprint[3:]
         self.scene = scene_for(first_args)
@@ -122,12 +163,16 @@ class ResidentLift2Evaluator:
 
         from isaaclab.app import AppLauncher
 
+        self.kit_log_path = evaluation._kit_log_path(self.args)
         process_argv = sys.argv[:]
-        sys.argv[:] = [sys.argv[0]]
+        sys.argv[:] = [sys.argv[0], f"--/log/file={self.kit_log_path}"]
         try:
             self.app = AppLauncher(evaluation._app_launcher_namespace(self.args)).app
         finally:
             sys.argv[:] = process_argv
+        # Keep ASPIRE's soft policy timeout inside the trial runner. Kit's
+        # SIGINT handler would shut down the application before results save.
+        signal.signal(signal.SIGINT, signal.default_int_handler)
 
         from robolab.agent_tools import (
             create_default_registry,
@@ -174,7 +219,11 @@ class ResidentLift2Evaluator:
         )
         _, first_run_dir = evaluation._resolve_output_dirs(self.args)
         first_run_dir.mkdir(parents=True, exist_ok=True)
+        from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress
+        os.environ['SEED_ID'] = str(first_args.instance_ids[0])
+        configure_progress(first_run_dir, seed=first_args.instance_ids[0], phase=first_args.protocol)
         os.environ["LYT_OUTPUT_DIR"] = str(first_run_dir)
+        os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(first_run_dir / 'public')
         os.environ["LYT_EVALUATION_MODE"] = self.args.evaluation_mode
         import robolab.constants as constants
         constants.set_output_dir(str(first_run_dir))
@@ -238,7 +287,19 @@ class ResidentLift2Evaluator:
         from aspire.sim.cap.utils.launch_utils import _load_config
         from omegaconf import OmegaConf
 
+        from omni.replicator.core.scripts.utils.viewport_manager import destroy_hydra_textures
+
+        self.env._init_exec_globals()
         close_active_lift2_envs()
+        # destroy() releases CuRobo graphs, but closed environments still own
+        # tensors through APIs, bound callbacks and runtime/session cycles.
+        # Drop that object graph before allocating the next scene's planners.
+        self.env = None
+        gc.collect()
+        # Camera deletion detaches annotators, but Replicator's process-global
+        # manager still owns the old scene's render products and GPU buffers.
+        # This resident owns one scene; release its products before replacing it.
+        destroy_hydra_textures()
         self.args = evaluator_args(frozen, passthrough)
         self.args.headless = True
         self.args.enable_cameras = True
@@ -271,7 +332,11 @@ class ResidentLift2Evaluator:
         )
         _, run_dir = evaluation._resolve_output_dirs(self.args)
         run_dir.mkdir(parents=True, exist_ok=True)
+        from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress
+        os.environ['SEED_ID'] = str(frozen.instance_ids[0])
+        configure_progress(run_dir, seed=frozen.instance_ids[0], phase=frozen.protocol)
         os.environ["LYT_OUTPUT_DIR"] = str(run_dir)
+        os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(run_dir / 'public')
         os.environ["LYT_EVALUATION_MODE"] = self.args.evaluation_mode
         import robolab.constants as constants
         constants.set_output_dir(str(run_dir))
@@ -315,31 +380,32 @@ class ResidentLift2Evaluator:
         self,
         frozen: argparse.Namespace,
         passthrough: list[str],
-        max_attempts: int,
         *,
         request_id: str,
     ) -> None:
+        self.inspection_session = None
+        print(f"[ASPIRE] Resident Isaac log: {self.kit_log_path}", flush=True)
         requested_fingerprint = fingerprint(frozen, passthrough)
         if requested_fingerprint[:2] + requested_fingerprint[3:] != self.fingerprint:
             raise RuntimeError("PERSISTENT_FINGERPRINT_CHANGED")
         requested_scene = scene_for(frozen)
         if requested_scene != self.scene:
+            preparation_event(request_id, 'scene_rebuild_started')
             self._rebuild_for_scene(frozen, passthrough)
+            preparation_event(request_id, 'scene_rebuild_finished')
+        os.environ["ASPIRE_CAPTURE_KEYFRAMES"] = "1" if frozen.capture_keyframes else "0"
         args = evaluator_args(frozen, passthrough)
         started = time.monotonic()
         base_dir, run_dir = evaluation._resolve_output_dirs(args)
         run_dir.mkdir(parents=True, exist_ok=True)
-        from policies.agent_tool_preflight import write_agent_preflight_report
-        preflight = run_dir / "preflight_report.json"
-        write_agent_preflight_report(
-            preflight, task_file=args.task_file, service_config=args.service_config,
-            model=args.model, evaluation_mode=args.evaluation_mode,
-            instance_ids=args.instance_ids,
-        )
+        from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress, flush_progress
+        os.environ['SEED_ID'] = str(frozen.instance_ids[0])
+        configure_progress(run_dir, seed=frozen.instance_ids[0], phase=frozen.protocol)
+        from robolab.agent_tools.agent_evidence import SCHEMA_VERSION as evidence_schema_version
         profile = {
             "evaluation_mode": args.evaluation_mode,
             "record_video": bool(args.record_video),
-            "agent_evidence_schema_version": 1,
+            "agent_evidence_schema_version": evidence_schema_version,
             "agent_evidence_mode_invariant": True,
             "agent_observation_cameras": [
                 "head_camera", "left_wrist_camera", "right_wrist_camera"
@@ -362,15 +428,21 @@ class ResidentLift2Evaluator:
         )
         generated = evaluation._prepare_config(args, self.tool_ids, run_dir)
         os.environ["LYT_OUTPUT_DIR"] = str(run_dir)
+        os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(run_dir / 'public')
         os.environ["LYT_EVALUATION_MODE"] = args.evaluation_mode
         import robolab.constants as constants
         constants.set_output_dir(str(run_dir))
         low = self.env.low_level_env
         low.configure_episode(
             instance_id=frozen.instance_ids[0], output_dir=str(run_dir),
-            evaluation_mode=args.evaluation_mode, preflight_report=str(preflight),
+            evaluation_mode=args.evaluation_mode,
             seed_file=None if args.seed_file is None else str(args.seed_file.resolve()),
         )
+        preparation_event(request_id, 'program_files_started')
+        self.env.execution_directory, self.env.import_directory = program_context(frozen, self.task_tmp)
+        self.env.execution_task_tmp = self.task_tmp
+        preparation_event(request_id, 'program_files_finished')
+        args.program_workspace = self.env.execution_directory
         self.env.oracle_code = args.replay_code.read_text(encoding="utf-8")
         from aspire.sim.cap.envs.launch import LaunchArgs
         from aspire.sim.cap.envs.runner import _run_single_trial_with_timeout
@@ -388,7 +460,6 @@ class ResidentLift2Evaluator:
             total_trials=1, num_workers=1, output_dir=str(run_dir),
             use_oracle_code=True, record_video=bool(args.record_video),
         )
-        summary = None
         # The supervising process must not charge Kit startup, USD loading, or
         # scene reconstruction against the policy's execution budget.  Emit a
         # per-request readiness boundary immediately before the timed trial.
@@ -405,53 +476,113 @@ class ResidentLift2Evaluator:
             ),
             flush=True,
         )
-        for attempt in range(1, max(1, int(max_attempts)) + 1):
+        try:
             summary = _run_single_trial_with_timeout(
                 self.env, 1, launch_args, config, self.multi_turn_prompt,
                 timeout_s=frozen.seed_timeout_seconds,
             )
-            if not summary.timed_out:
-                break
-            print(f"Trial 1: timeout on attempt {attempt}/{max_attempts}, retrying", flush=True)
-        assert summary is not None
+        finally:
+            flush_progress(phase=frozen.protocol, boundary='trial_finished')
         _print_and_save_summary([summary], launch_args, config, time.time() - (time.monotonic() - started))
-        from robolab.eval.agent_preflight import validate_runtime_tool_manifest
-        validate_runtime_tool_manifest(
-            architecture="aspire", preflight_report=preflight,
-            runtime_manifest=run_dir / "agent_tool_manifest.json",
-        )
         result = evaluation._write_benchmark_results(
             args=args, task_name=args.task_file.stem, run_output_dir=run_dir,
-            generated_config=generated, preflight_report=preflight,
+            generated_config=generated,
             elapsed_time_s=time.monotonic() - started, run_error=None,
         )
         print(f"[ASPIRE] Structured results: {result}", flush=True)
 
+    def inspect(self, frozen, passthrough, inspection, *, request_id):
+        """A real REPL over the existing code environment, without resetting each snippet."""
+        print(f"[ASPIRE] Resident Isaac log: {self.kit_log_path}", flush=True)
+        session = inspection['session']
+        if inspection['start']:
+            requested = fingerprint(frozen, passthrough)
+            if requested[:2] + requested[3:] != self.fingerprint:
+                raise RuntimeError('PERSISTENT_FINGERPRINT_CHANGED')
+            if scene_for(frozen) != self.scene:
+                self._rebuild_for_scene(frozen, passthrough)
+            args = evaluator_args(frozen, passthrough)
+            _, run_dir = evaluation._resolve_output_dirs(args)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            os.environ['LYT_OUTPUT_DIR'] = str(run_dir)
+            os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(run_dir / 'public')
+            os.environ['ASPIRE_CAPTURE_KEYFRAMES'] = '1'
+            import robolab.constants as constants
+            constants.set_output_dir(str(run_dir))
+            self.env.low_level_env.configure_episode(instance_id=frozen.instance_ids[0],
+                output_dir=str(run_dir), evaluation_mode=args.evaluation_mode,
+                seed_file=None if args.seed_file is None else str(args.seed_file.resolve()))
+            self.env.reset(options={'trial': 1}, seed=1)
+            self.inspection_session = session
+            self.inspection_seed = frozen.instance_ids[0]
+            self.inspection_root = run_dir
+        if getattr(self, 'inspection_session', None) != session or self.inspection_seed != frozen.instance_ids[0]:
+            raise RuntimeError('Inspection session is no longer live; explicitly start a new one')
+        print(EVENT_PREFIX + json.dumps({'request_id': request_id, 'event': 'trial_started'}), flush=True)
+        self.env.execution_directory = frozen.working_directory
+        self.env.import_directory = frozen.import_directory
+        self.env.execution_task_tmp = self.task_tmp
+        result = self.env._exec_user_code(frozen.replay_code.read_text())
+        # RESULT may be an array or another Python object. The REPL exposes its
+        # printed output; it never attempts to serialize the persistent namespace.
+        answer = {key: result[key] for key in ('ok', 'stdout', 'stderr')}
+        for api in self.env._apis.values():
+            if hasattr(api, 'get_trace_logger'):
+                api.get_trace_logger().save(self.inspection_root)
+        with (self.inspection_root / 'stdout.txt').open('a') as out:
+            out.write(answer['stdout'])
+        with (self.inspection_root / 'stderr.txt').open('a') as out:
+            out.write(answer['stderr'])
+        return answer
+
     def close(self) -> None:
         from aspire.sim.cap.envs.simulators.lift2_robolab import close_active_lift2_envs
         try:
+            self.env.close()
             close_active_lift2_envs()
         finally:
             self.app.close()
 
 
 def main() -> int:
+    # The controller can preserve the blocked Python/native call boundary before
+    # terminating this owned worker. No debugger or host-wide process inspection.
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+    faulthandler.register(signal.SIGUSR1, file=sys.stderr, all_threads=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--task-tmp', type=Path, required=True)
+    task_tmp = parser.parse_args().task_tmp.resolve()
+    from robolab.benchmark.landlock_exec import enter_task_tmp
+    # The simulator needs its owned MPS socket and campaign files. Publish only
+    # those exact mounts if they live under host /tmp; never expose host /tmp.
+    bindings = {task_tmp.parent: task_tmp.parent}
+    if os.environ.get('CUDA_MPS_PIPE_DIRECTORY'):
+        pipe = Path(os.environ['CUDA_MPS_PIPE_DIRECTORY'])
+        bindings[pipe] = pipe
+    enter_task_tmp(task_tmp, bindings)
+    os.environ['TMPDIR'] = '/tmp'
+    tempfile.tempdir = '/tmp'
     resident: ResidentLift2Evaluator | None = None
+    requests = sys.stdin
     try:
-        for line in sys.stdin:
+        for line in requests:
             request: dict[str, Any] = json.loads(line)
             request_id = str(request["request_id"])
+            # Policy code is non-interactive. Its exit()/quit() may close stdin;
+            # it must neither close nor consume the resident's request channel.
+            policy_stdin = open(os.devnull, 'r')
+            sys.stdin = policy_stdin
             try:
                 frozen, passthrough = parse_frozen_command(list(request["command"]))
                 if resident is None:
-                    resident = ResidentLift2Evaluator(frozen, passthrough)
-                resident.run(
-                    frozen,
-                    passthrough,
-                    int(request.get("max_attempts") or 1),
-                    request_id=request_id,
-                )
+                    preparation_event(request_id, 'application_startup_started')
+                    resident = ResidentLift2Evaluator(frozen, passthrough, task_tmp)
+                    preparation_event(request_id, 'application_startup_finished')
                 response = {"request_id": request_id, "status": "succeeded", "returncode": 0}
+                if 'inspection' in request:
+                    response['inspection'] = resident.inspect(frozen, passthrough, request['inspection'], request_id=request_id)
+                else:
+                    resident.run(frozen, passthrough, request_id=request_id)
             except RuntimeError as exc:
                 if str(exc) == "PERSISTENT_FINGERPRINT_CHANGED":
                     response = {"request_id": request_id, "status": "recycle"}
@@ -461,6 +592,9 @@ def main() -> int:
             except BaseException as exc:
                 traceback.print_exc()
                 response = {"request_id": request_id, "status": "failed", "returncode": 1, "error": f"{type(exc).__name__}: {exc}", "fatal": True}
+            finally:
+                sys.stdin = requests
+                policy_stdin.close()
             print(RESULT_PREFIX + json.dumps(response, sort_keys=True), flush=True)
             if response.get("status") == "recycle" or response.get("fatal"):
                 break

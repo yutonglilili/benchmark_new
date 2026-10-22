@@ -150,10 +150,16 @@ _LIFT2_HEAD_CAMERA_SPAWN = sim_utils.PinholeCameraCfg(
 # during long motion-tool calls.
 _LIFT2_CAMERA_UPDATE_PERIOD_S = 2.0 / 15.0
 
+# Native render-product size, shared by RGB and depth. Intrinsics are derived
+# by Isaac from this size and the camera optics; downstream consumers must use
+# those intrinsics and the returned array shape, not rescale recorded images.
+LIFT2_CAMERA_WIDTH = 160
+LIFT2_CAMERA_HEIGHT = 120
+
 _LEFT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{LEFT_WRIST_CAMERA_PARENT}/left_wrist_camera",
-    height=480,
-    width=640,
+    height=LIFT2_CAMERA_HEIGHT,
+    width=LIFT2_CAMERA_WIDTH,
     data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
@@ -169,8 +175,8 @@ _LEFT_WRIST_CAMERA = TiledCameraCfg(
 
 _RIGHT_WRIST_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{RIGHT_WRIST_CAMERA_PARENT}/right_wrist_camera",
-    height=480,
-    width=640,
+    height=LIFT2_CAMERA_HEIGHT,
+    width=LIFT2_CAMERA_WIDTH,
     data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,
@@ -186,8 +192,8 @@ _RIGHT_WRIST_CAMERA = TiledCameraCfg(
 
 _HEAD_CAMERA = TiledCameraCfg(
     prim_path=f"{{ENV_REGEX_NS}}/robot/Geometry/{HEAD_CAMERA_PARENT}/head_camera",
-    height=480,
-    width=640,
+    height=LIFT2_CAMERA_HEIGHT,
+    width=LIFT2_CAMERA_WIDTH,
     data_types=["rgb", "distance_to_image_plane"],
     update_period=_LIFT2_CAMERA_UPDATE_PERIOD_S,
     debug_vis=False,

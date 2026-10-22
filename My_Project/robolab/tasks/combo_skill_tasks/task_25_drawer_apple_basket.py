@@ -1,4 +1,4 @@
-"""Open drawer A, take out the apple, place it on the nearby plate, and leave drawer A closed. You may close the drawer before or after placing the apple."""
+"""从桌面上的抽屉里取出苹果并放到粉色盘子里，并关闭抽屉。"""
 
 from dataclasses import dataclass
 
@@ -32,11 +32,13 @@ STAGES = {'open_drawer': {'kind': 'open',
                   'after': ['grasp_apple'],
                   'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('open_drawer', 'place_apple', 'close_drawer')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -65,7 +67,7 @@ class ComboTask25(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": 'Open drawer A, take out the apple, place it on the nearby plate, and leave drawer A closed. You may close the drawer before or after placing the apple.'}
+    instruction = {"default": '从桌面上的抽屉里取出苹果并放到粉色盘子里，并关闭抽屉。'}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

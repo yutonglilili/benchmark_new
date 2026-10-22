@@ -131,26 +131,8 @@ case "${ARCHITECTURE:-capx}" in
             COMMAND+=(--total-trials "${TOTAL_TRIALS:-1}")
         fi
         ;;
-    pi0)
-        if [[ -n "${SEED_FILE:-}" || -n "${SEED_ID:-}" ]]; then
-            echo "SEED_FILE/SEED_ID replay is currently supported by ARCHITECTURE=capx only" >&2
-            exit 2
-        fi
-        # Pi0 has a different inference protocol; map the common trial/output
-        # settings to its native flags and do not pass LLM-only options.
-        COMMAND=(
-            "${EVAL_PYTHON}" scripts/evaluate.py
-            --architecture pi0
-            --task-file "${TASK_FILE:-robolab/tasks/apple_plate.py}"
-            --num-runs "${TOTAL_TRIALS:-1}"
-            --output-folder-name "${OUTPUT_DIR:-outputs/pi0_apple_plate}"
-            --policy "${POLICY:-pi05}"
-            --remote-host "${REMOTE_HOST:-localhost}"
-            --remote-port "${REMOTE_PORT:-8000}"
-        )
-        ;;
     *)
-        echo "Unsupported ARCHITECTURE=${ARCHITECTURE}; expected capx, aspire, or pi0" >&2
+        echo "Unsupported ARCHITECTURE=${ARCHITECTURE}; expected capx or aspire" >&2
         exit 2
         ;;
 esac

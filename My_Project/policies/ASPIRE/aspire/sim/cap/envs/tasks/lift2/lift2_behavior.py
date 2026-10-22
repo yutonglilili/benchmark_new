@@ -1,23 +1,33 @@
 """ASPIRE high-level code environment for project-owned Lift2 tasks."""
 
 from aspire.sim.cap.envs.tasks.base import CodeExecutionEnvBase
+from robolab.benchmark.policy_execution import PublicPolicyExecutionMixin
+from robolab.eval.lift2_prompt import ASPIRE_CODE_PROMPT as PROMPT
 
 
-PROMPT = """
-You control an ARX Lift2 mobile dual-arm robot. Complete the task by using only
-the functions documented below. The functions are already imported into the
-execution namespace. Import numpy, scipy, OpenCV, or other Python libraries
-explicitly if you need them. Tool calls can fail, so inspect their documented
-return values and use bounded retries or an alternative exposed tool. Return
-only executable Python code without Markdown code fences.
-"""
-
-
-class Lift2CodeEnv(CodeExecutionEnvBase):
+class Lift2CodeEnv(PublicPolicyExecutionMixin, CodeExecutionEnvBase):
     """Native ASPIRE code-execution environment over a Lift2 low-level env."""
 
     prompt = PROMPT
     oracle_code = None
+
+    def request_policy_timeout(self):
+        # An asynchronous SIGINT can land inside Kit's event loop and be
+        # swallowed there. The isolated Python process and synchronous physics
+        # boundaries both poll this event, outside Kit's callbacks.
+        self.policy_timeout_event.set()
+
+    def _check_policy_execution(self):
+        self._raise_if_policy_timed_out()
+
+    def step(self, action):
+        try:
+            return super().step(action)
+        finally:
+            # Trial code has no later turn. Interactive diagnostics call
+            # _exec_user_code directly and retain their interpreter instead.
+            self.close_policy_process()
+
 
 
 __all__ = ["Lift2CodeEnv"]

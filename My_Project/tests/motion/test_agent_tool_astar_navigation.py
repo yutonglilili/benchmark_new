@@ -21,6 +21,40 @@ from robolab.core.navigation.agent_tool.planner import (
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_thin_multipart_wall_preserves_doorway_in_navigation_map():
+    from robolab.core.navigation.agent_tool.map_builder import (
+        NavigationMapBuildConfig, _classify_record, build_navigation_grid_from_records,
+    )
+    config = NavigationMapBuildConfig(
+        scene='test', resolution=.02, robot_footprint_radius=.20,
+        safety_margin=0., map_padding=.50,
+    )
+    faces = [
+        [(0., 0.), (.06, 0.), (.06, 1.8), (0., 1.8)],
+        [(0., 2.6), (.06, 2.6), (.06, 4.88), (0., 4.88)],
+    ]
+    wall = _classify_record('wall', '/wall', (0., 0., .03),
+                            (.06, 4.88, 4.27), config, footprint_xy=faces)
+    grid = build_navigation_grid_from_records([wall], config)
+    path = plan_grid_path(grid, (-.30, 2.2), (.36, 2.2),
+                          PathPlanningConfig(snap_start_goal=False))
+    assert path.cells
+    assert grid.occupied[grid.world_to_grid((.03, 1.))]
+    assert not grid.occupied[grid.world_to_grid((.03, 2.2))]
+
+
+def test_compact_furniture_remains_conservative_in_navigation_map():
+    from robolab.core.navigation.agent_tool.map_builder import (
+        NavigationMapBuildConfig, _classify_record, build_navigation_grid_from_records,
+    )
+    config = NavigationMapBuildConfig(scene='test', resolution=.02)
+    furniture = _classify_record('cabinet', '/cabinet', (0., 0., .1),
+                                (.8, .6, 1.), config,
+                                footprint_xy=[[(0., 0.), (.1, 0.), (.1, .6), (0., .6)]])
+    grid = build_navigation_grid_from_records([furniture], config)
+    assert grid.occupied[grid.world_to_grid((.4, .3))]
+
+
 def _grid(occupied: np.ndarray) -> OccupancyGrid:
     grid = OccupancyGrid(
         resolution=1.0,

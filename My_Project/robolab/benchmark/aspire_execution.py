@@ -1,0 +1,709 @@
+"""ASPIRE trial execution and resource ownership; no research or model calls."""
+from __future__ import annotations
+import atexit
+import concurrent.futures
+import errno
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import selectors
+import signal
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from typing import Any
+from robolab.benchmark.cuda_mps import gpu_environment
+from robolab.benchmark.readonly_evidence import reference_bindings, snapshot_path_resolver, validate_program_context
+from robolab.benchmark.unified import source_manifest_sha256
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNNER = ROOT / "policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py"
+
+TRIAL_PATTERN = re.compile(
+    r"^trial_(?P<trial>\d+)_sandboxrc_(?P<sandbox>-?\d+)_"
+    r"reward_(?P<reward>-?\d+(?:\.\d+)?)_taskcompleted_(?P<completed>[01])$"
+)
+PERSISTENT_RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
+PERSISTENT_EVENT_PREFIX = "__ROBOLAB_PERSISTENT_EVENT__="
+_RESIDENT_PROCESSES: dict[subprocess.Popen[str], tempfile.TemporaryDirectory[str]] = {}
+_RESIDENT_LOCK = threading.Lock()
+_POLICY_RESULT_GRACE_SECONDS = 120
+_RESIDENT_STARTUP_TIMEOUT_SECONDS = 600
+# Reuse immutable copies across revisions while a campaign is running. Keys
+# include the exact source contents; mutable Actor files are never
+# themselves hardlinked into published snapshots.
+_FROZEN_FILES: dict[tuple, Path] = {}
+
+
+def _copy_snapshot_tree(source, destination, resolve, copy_file, *, ignore=(), ancestors=()):
+    source = resolve(source)
+    if source in ancestors:
+        raise OSError(errno.ELOOP, 'Directory symlink cycle in snapshot', str(source))
+    destination.mkdir()
+    for child in source.iterdir():
+        if child.name in ignore:
+            continue
+        resolved = resolve(child) if child.is_symlink() else child
+        target = destination / child.name
+        if resolved.is_dir():
+            _copy_snapshot_tree(resolved, target, resolve, copy_file,
+                                ignore=ignore, ancestors=(*ancestors, source))
+        else:
+            copy_file(resolved, target)
+    shutil.copystat(source, destination)
+
+
+def freeze(source: Path, destination: Path, *, snapshot: Path | None = None) -> Path:
+    """A published version is immutable; do not overwrite an evaluated program."""
+    workspace = next((p for p in source.parents if (p / 'inputs').is_dir() and (p / 'outputs').is_dir()), None)
+    resolve = snapshot_path_resolver(workspace) if workspace is not None else None
+    content = (resolve(source) if resolve else source).read_bytes()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists() and destination.read_bytes() != content:
+        raise ValueError(f'Published code changed: {destination}')
+    origin = source.with_name(source.name + '.context.json')
+    if resolve:
+        origin = resolve(origin)
+    context = json.loads(origin.read_text()) if origin.exists() else None
+    if context is not None and workspace is not None:
+        context = validate_program_context(workspace, context)
+    if context is None and workspace is not None:
+        # Mutable Actor files are copied once per revision/population. Published
+        # evidence is immutable (publication replaces files, never edits them),
+        # so its read-only data can be retained without recopying image arrays.
+        snapshot = snapshot or destination.parent / 'workspace'
+        if not snapshot.exists():
+            temporary = snapshot.with_name(snapshot.name + '.tmp')
+            if temporary.exists():
+                for path in (temporary, *temporary.rglob('*')):
+                    if path.is_dir() and not path.is_symlink():
+                        path.chmod(path.stat().st_mode | 0o700)
+                shutil.rmtree(temporary)
+            temporary.mkdir(parents=True)
+            copied_files = {}
+            for name in ('inputs', 'outputs', 'evidence'):
+                if not (workspace / name).exists():
+                    continue
+                def copy_file(src, dst):
+                    if name == 'evidence' and not Path(src).stat().st_mode & 0o222:
+                        return os.link(src, dst)
+                    info = Path(src).stat()
+                    # Timestamp granularity can hide same-size edits made in
+                    # one clock tick. Version identity must come from bytes.
+                    with Path(src).open('rb') as stream:
+                        content_sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
+                    key = (str(src), info.st_mode, content_sha256)
+                    frozen = _FROZEN_FILES.get(key)
+                    if frozen is not None and frozen.is_file():
+                        os.link(frozen, dst)
+                    else:
+                        shutil.copy2(src, dst)
+                    copied_files[key] = Path(dst).relative_to(temporary)
+                _copy_snapshot_tree(workspace / name, temporary / name, resolve, copy_file,
+                                    ignore=('__pycache__', '.bash', '.replay.sock'))
+            for path in temporary.rglob('*'):
+                path.chmod(path.stat().st_mode & 0o555)
+            temporary.chmod(0o555)
+            temporary.replace(snapshot)
+            _FROZEN_FILES.update({key: snapshot / relative for key, relative in copied_files.items()})
+        directory = source.parent.resolve()
+        if directory.is_relative_to(workspace.resolve()):
+            directory = snapshot.resolve() / directory.relative_to(workspace.resolve())
+        context = {'working_directory': str(snapshot.resolve()), 'import_directory': str(directory)}
+    if context is not None:
+        target = destination.with_name(destination.name + '.context.json')
+        if target.exists() and json.loads(target.read_text()) != context:
+            raise ValueError(f'Published execution context changed: {target}')
+        if not target.exists():
+            write_json(target, context)
+            target.chmod(0o444)
+    if not destination.exists():
+        temporary = destination.with_name(destination.name + '.tmp')
+        temporary.write_bytes(content)
+        temporary.chmod(0o444)
+        temporary.replace(destination)
+    return destination
+
+
+def prepare_program_files(source: Path, destination: Path) -> None:
+    """Share frozen inputs/evidence; copy writable files for each replay.
+
+    The two directory links refer to the saved version, never the live Actor
+    workspace. This avoids rebuilding its accumulated evidence tree per seed.
+    Output files retain independent inodes and normal writable paths.
+    """
+    destination.mkdir(parents=True, exist_ok=True)
+    for child in source.iterdir():
+        target = destination / child.name
+        if child.name in ('inputs', 'evidence') and child.is_dir():
+            target.symlink_to(child.resolve(), target_is_directory=True)
+        elif child.is_dir():
+            shutil.copytree(child, target)
+            for path in (target, *target.rglob('*')):
+                if path.is_dir():
+                    path.chmod(path.stat().st_mode | 0o700)
+                else:
+                    path.chmod(path.stat().st_mode | 0o600)
+        else:
+            shutil.copy2(child, target)
+            target.chmod(target.stat().st_mode | 0o600)
+
+
+
+class ResidentInfrastructureError(RuntimeError):
+    """The resident failed before the policy execution boundary."""
+
+
+class ResidentInfrastructureTimeout(ResidentInfrastructureError):
+    """The resident did not reach the policy execution boundary in time."""
+
+
+class ResidentReplayExecutor:
+    """One reusable Isaac process owned by one candidate worker thread."""
+
+    def __init__(self, *, cwd: Path, task_tmp: Path, gpu_id: str | None = None, cancel_event=None) -> None:
+        self.cancelled = cancel_event
+        self.cwd = cwd
+        self.gpu_id = gpu_id
+        self.task_tmp = task_tmp.resolve()
+        self.task_tmp.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.process: subprocess.Popen[str] | None = None
+
+    def _start(self) -> subprocess.Popen[str]:
+        if self.process is not None and self.process.poll() is None:
+            return self.process
+        if self.process is not None:
+            self.close(force=True)
+        with _RESIDENT_LOCK:
+            if self.cancelled is not None and self.cancelled.is_set():
+                raise InterruptedError("Campaign cancelled")
+            from robolab.benchmark.workspace_tools import _sandbox_directory
+            runtime = _sandbox_directory()
+            environment = dict(os.environ, ROBOLAB_POLICY_RUNTIME_DIR=runtime.name)
+            from robolab.eval.runtime_setup import NUMERIC_ENVIRONMENT
+            environment.update(NUMERIC_ENVIRONMENT)
+            if self.gpu_id is not None:
+                environment = gpu_environment(environment, self.gpu_id)
+            try:
+                self.process = subprocess.Popen(
+                    [sys.executable, "-m", "policies.aspire_family.persistent_evaluate", '--task-tmp', str(self.task_tmp)],
+                    cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, text=True, bufsize=1,
+                    start_new_session=True, env=environment,
+                )
+            except BaseException:
+                runtime.cleanup()
+                raise
+            _RESIDENT_PROCESSES[self.process] = runtime
+        return self.process
+
+    def close(self, *, force: bool = False) -> None:
+        process = self.process
+        self.process = None
+        if process is None:
+            return
+        with _RESIDENT_LOCK:
+            runtime = _RESIDENT_PROCESSES.pop(process, None)
+        try:
+            if process.poll() is not None:
+                return
+            if not force and process.stdin is not None:
+                try:
+                    # Closing stdin requests native teardown. Drain its diagnostic
+                    # output while waiting: an unread PIPE can block normal exit.
+                    process.communicate(timeout=10)
+                    return
+                except subprocess.TimeoutExpired:
+                    pass
+            try:
+                os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                process.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.communicate()
+        finally:
+            for pipe in (process.stdin, process.stdout, process.stderr):
+                if pipe is not None:
+                    pipe.close()
+            if runtime is not None:
+                runtime.cleanup()
+
+    def run(
+        self,
+        command: list[str],
+        *,
+        log,
+        timeout_seconds: int,
+        startup_timeout_seconds: int = _RESIDENT_STARTUP_TIMEOUT_SECONDS,
+        inspection: dict | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        request_id = hashlib.sha256(
+            (json.dumps(command) + str(time.time_ns())).encode()
+        ).hexdigest()
+        request = {
+            "request_id": request_id,
+            "command": command,
+        }
+        if inspection is not None:
+            request['inspection'] = inspection
+        recycled = False
+        while True:
+            process = self._start()
+            startup_deadline = time.monotonic() + max(
+                1, int(startup_timeout_seconds)
+            )
+            policy_deadline: float | None = None
+            assert process.stdin is not None and process.stdout is not None
+            try:
+                process.stdin.write(json.dumps(request, sort_keys=True) + "\n")
+                process.stdin.flush()
+            except BrokenPipeError:
+                self.close(force=True)
+                if recycled:
+                    return subprocess.CompletedProcess(command, 1)
+                recycled = True
+                continue
+            selector = selectors.DefaultSelector()
+            selector.register(process.stdout, selectors.EVENT_READ)
+            stdout_buffer = bytearray()
+            response: dict[str, Any] | None = None
+            trial_started = False
+            preparation_phase = 'request_sent'
+            try:
+                while response is None:
+                    deadline = (
+                        startup_deadline
+                        if policy_deadline is None
+                        else policy_deadline
+                    )
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        if process.poll() is None:
+                            # Preserve the actual blocking stack before cleanup;
+                            # either startup or result delivery has already
+                            # exceeded its deadline. Do not reset that deadline.
+                            try:
+                                process.send_signal(signal.SIGUSR1)
+                            except ProcessLookupError:
+                                pass
+                            diagnostic_deadline = time.monotonic() + .5
+                            while time.monotonic() < diagnostic_deadline:
+                                if not selector.select(timeout=max(0, diagnostic_deadline-time.monotonic())):
+                                    break
+                                chunk = os.read(process.stdout.fileno(), 64 * 1024)
+                                if not chunk:
+                                    break
+                                stdout_buffer.extend(chunk)
+                            if stdout_buffer:
+                                log.write(stdout_buffer.decode('utf-8', errors='replace'))
+                                log.flush()
+                        self.close(force=True)
+                        if policy_deadline is None:
+                            raise ResidentInfrastructureTimeout(
+                                "resident Isaac startup/scene preparation exceeded "
+                                f"{startup_timeout_seconds}s before trial_started; last phase: {preparation_phase}"
+                            )
+                        raise ResidentInfrastructureTimeout(
+                            "resident Isaac did not return a terminal result after "
+                            f"the {timeout_seconds}s policy deadline and result grace period"
+                        )
+                    events = selector.select(timeout=min(0.5, remaining))
+                    if not events:
+                        if process.poll() is not None:
+                            if not trial_started:
+                                self.close(force=True)
+                                raise ResidentInfrastructureError(
+                                    "resident Isaac exited before trial_started "
+                                    f"with status {process.returncode}"
+                                )
+                            return subprocess.CompletedProcess(command, process.returncode or 1)
+                        continue
+                    # TextIOWrapper.readline() can prefetch the result line
+                    # together with ordinary Kit output.  The result then sits
+                    # in Python's private buffer while select() waits forever
+                    # for new fd readiness.  Consume the pipe fd directly and
+                    # split complete lines ourselves.
+                    chunk = os.read(process.stdout.fileno(), 64 * 1024)
+                    if not chunk:
+                        if not trial_started:
+                            self.close(force=True)
+                            raise ResidentInfrastructureError(
+                                f"resident Isaac closed stdout before trial_started; exit={process.returncode}, phase={preparation_phase}"
+                            )
+                        return subprocess.CompletedProcess(
+                            command, process.poll() or 1
+                        )
+                    stdout_buffer.extend(chunk)
+                    while b"\n" in stdout_buffer:
+                        raw_line, _, remainder = stdout_buffer.partition(b"\n")
+                        stdout_buffer[:] = remainder
+                        line = raw_line.decode("utf-8", errors="replace") + "\n"
+                        if line.startswith(PERSISTENT_RESULT_PREFIX):
+                            candidate = json.loads(
+                                line[len(PERSISTENT_RESULT_PREFIX):]
+                            )
+                            if candidate.get("request_id") == request_id:
+                                response = candidate
+                                break
+                        elif line.startswith(PERSISTENT_EVENT_PREFIX):
+                            event = json.loads(
+                                line[len(PERSISTENT_EVENT_PREFIX):]
+                            )
+                            if event.get('request_id') == request_id:
+                                preparation_phase = event.get('event')
+                            if (
+                                event.get("request_id") == request_id
+                                and event.get("event") == "trial_started"
+                            ):
+                                trial_started = True
+                                policy_deadline = time.monotonic() + max(
+                                    1, int(timeout_seconds)
+                                ) + _POLICY_RESULT_GRACE_SECONDS
+                            log.write(line)
+                            log.flush()
+                        else:
+                            log.write(line)
+                            log.flush()
+            finally:
+                selector.close()
+            if response.get("status") == "recycle":
+                self.close(force=False)
+                if recycled:
+                    return subprocess.CompletedProcess(command, 1)
+                recycled = True
+                continue
+            if response.get("fatal"):
+                self.close(force=False)
+            if response.get("status") != "succeeded" and not trial_started:
+                raise ResidentInfrastructureError(
+                    "resident Isaac failed before trial_started: "
+                    + str(response.get("error") or response.get("status"))
+                )
+            return subprocess.CompletedProcess(
+                command, int(response.get("returncode") or 0)
+                if response.get("status") == "succeeded" else 1,
+                stdout=json.dumps(response.get('inspection')),
+            )
+
+
+def _close_resident_executors() -> None:
+    with _RESIDENT_LOCK:
+        processes = dict(_RESIDENT_PROCESSES)
+        _RESIDENT_PROCESSES.clear()
+    for process in processes:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+    # All workers receive cancellation before any wait. They share the existing
+    # grace period; a slow worker must not postpone notifying the rest of a wave.
+    deadline = time.monotonic() + 10
+    for process in processes:
+        try:
+            process.wait(timeout=max(0., deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    for process in processes:
+        process.wait()
+        runtime = processes[process]
+        if runtime is not None:
+            runtime.cleanup()
+
+
+atexit.register(_close_resident_executors)
+
+
+
+def write_json(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    # Cumulative evidence archives contain large arrays and random states.
+    # Whitespace repeats at every generation without adding information.
+    compact = path.name.endswith('archive.json')
+    temporary.write_text(json.dumps(value, ensure_ascii=False,
+                                   indent=None if compact else 2,
+                                   separators=(',', ':') if compact else None) + "\n")
+    temporary.replace(path)
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False) -> dict:
+    completed = [t for t in trials if t.get("status") == "complete"]
+    if combo_task and any('progress' not in trial for trial in completed):
+        raise ValueError('Completed combination-task trial is missing subtask progress')
+    done = {t["instance_id"] for t in completed}
+    successes = sum(bool(t["task_completed"]) for t in completed)
+    progress_scores = [t['progress']['score'] if 'progress' in t
+                       else float(bool(t['task_completed'])) for t in completed]
+    return {"trials": trials, "requested_instance_ids": seeds, "trial_count": len(completed),
+            "missing_seeds": [s for s in seeds if s not in done],
+            "complete": len(done) == len(seeds), "success_count": successes,
+            "success_rate": successes / len(completed) if completed else None,
+            "mean_progress_score": round(sum(progress_scores) / len(progress_scores), 2)
+                if progress_scores else None,
+            "reward_sum": sum(t.get("reward", 0.) for t in completed),
+            "execution_success_count": sum(bool(t.get("execution_success")) for t in completed)}
+
+
+class TrialExecutor:
+    """A task's GPU allocation; each worker owns one resident and /tmp scope."""
+    result_architecture = 'aspire'
+    evaluation_phases = frozenset({'aspire_heldout', 'aspire_evosearch_heldout',
+                                  'aspire_validation', 'aspire_zero_shot_transfer'})
+    def __init__(self, config: dict, task: dict, worker_gpus: list[int], *, task_tmp: Path, workspace: Path,
+                 evaluation_reference_workspaces: tuple[Path, ...] = ()):
+        self.config, self.task = config, task
+        self.source_manifest_sha256 = source_manifest_sha256(config)
+        self.task_tmp = task_tmp
+        self.workspace = workspace
+        self.evaluation_reference_workspaces = evaluation_reference_workspaces
+        self.evaluation_tmp_lock = threading.Lock()
+        self.cancelled = threading.Event()
+        self.residents = []
+        self.local = threading.local()
+        assignments = queue.Queue()
+        for gpu in worker_gpus:
+            assignments.put(gpu)
+        def bind_worker():
+            self.local.gpu = assignments.get_nowait()
+        self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker)
+        self.inspection_resident = None
+
+    def close(self):
+        self.pool.shutdown(wait=True, cancel_futures=True)
+        for resident in self.residents:
+            resident.close()
+
+    def _worker_resident(self, task_tmp: Path | None = None):
+        task_tmp = task_tmp or self.task_tmp
+        if hasattr(self.local, "resident") and self.local.resident_tmp != task_tmp:
+            if self.inspection_resident is self.local.resident:
+                self.inspection_resident = None
+            self.local.resident.close()
+            self.residents.remove(self.local.resident)
+            del self.local.resident
+        if not hasattr(self.local, "resident"):
+            self.local.resident = ResidentReplayExecutor(cwd=ROOT, task_tmp=task_tmp,
+                gpu_id=str(self.local.gpu), cancel_event=self.cancelled)
+            self.local.resident_tmp = task_tmp
+            self.residents.append(self.local.resident)
+        return self.local.resident
+
+    def _evaluation_tmp(self, output: Path) -> Path:
+        """Carry development dependencies forward without returning evaluation writes."""
+        destination = output / 'tmp'
+        with self.evaluation_tmp_lock:
+            if destination.exists():
+                return destination
+            temporary = output / 'tmp.preparing'
+            if temporary.exists():
+                for path in (temporary, *temporary.rglob('*')):
+                    if path.is_dir() and not path.is_symlink():
+                        path.chmod(path.stat().st_mode | 0o700)
+                shutil.rmtree(temporary)
+            immutable_copies = {}
+            # Fix and Evo share this task's /tmp. Old replay directories can
+            # still reference snapshots published to the earlier Fix Actor.
+            # Carry those existing public dependencies into evaluation without
+            # publishing them to a different Actor or accepting arbitrary links.
+            from robolab.benchmark.readonly_evidence import task_tmp_root
+            references = {}
+            for workspace in (*self.evaluation_reference_workspaces, self.workspace):
+                if task_tmp_root(workspace).resolve() != self.task_tmp.resolve():
+                    raise ValueError('Evaluation references must belong to the same task /tmp')
+                references.update(reference_bindings(workspace))
+            resolve = snapshot_path_resolver(self.workspace, additional_references=references)
+            published = tuple(references.values())
+            def copy_file(source, target):
+                info = Path(source).stat()
+                identity = (info.st_dev, info.st_ino)
+                # Repeated frozen evidence may have many development hardlinks.
+                # Copy its bytes once, then share only WITHIN the evaluation tree.
+                if not info.st_mode & 0o222 and identity in immutable_copies:
+                    return os.link(immutable_copies[identity], target)
+                result = shutil.copy2(source, target)
+                if not info.st_mode & 0o222:
+                    immutable_copies[identity] = target
+                return result
+            def copy_tree(source, target, ancestors=()):
+                source = resolve(source)
+                if source in ancestors:
+                    raise OSError(errno.ELOOP, 'Directory symlink cycle in snapshot', str(source))
+                target.mkdir()
+                program = source.parent == self.task_tmp and source.name.startswith('aspire-program-')
+                for child in source.iterdir():
+                    destination_child = target / child.name
+                    resolved = resolve(child) if child.is_symlink() else child
+                    if (program and child.name in ('inputs', 'evidence') and child.is_symlink()
+                            and any(resolved.is_relative_to(root) for root in published)
+                            and not resolved.stat().st_mode & 0o222):
+                        # These two paths point at frozen, read-only dependencies.
+                        # Other /tmp links are still copied by value, so writable
+                        # development dependencies cannot receive evaluation writes.
+                        destination_child.symlink_to(child.readlink(), target_is_directory=True)
+                    elif resolved.is_dir():
+                        copy_tree(resolved, destination_child, (*ancestors, source))
+                    else:
+                        copy_file(resolved, destination_child)
+                shutil.copystat(source, target)
+            if self.task_tmp.exists():
+                copy_tree(self.task_tmp, temporary)
+            else:
+                temporary.mkdir(parents=True)
+            temporary.replace(destination)
+        return destination
+
+    def inspect(self, code: Path, seed: int, output: Path, session: str, *, start: bool, phase: str) -> dict:
+        """Execute another snippet in the same public namespace and physical scene.
+
+        The Actor runs between scheduled evaluations, so reuse an idle resident
+        from this task's allocation instead of launching a second worker pool.
+        """
+        return self.pool.submit(self._inspect, code, seed, output, session, start=start, phase=phase).result()
+
+    def _inspect(self, code: Path, seed: int, output: Path, session: str, *, start: bool, phase: str) -> dict:
+        if start:
+            self.inspection_resident = self._worker_resident()
+        if self.inspection_resident is None:
+            raise RuntimeError('No live inspection session; start a new REPL')
+        output.mkdir(parents=True, exist_ok=True)
+        command = self._command(code, seed, output / 'run', phase, True)
+        began = time.monotonic()
+        with (output / 'runner.log').open('a') as log:
+            result = self.inspection_resident.run(command, log=log,
+                timeout_seconds=self.config['runtime']['execution_seconds'][self.task['tier']],
+                inspection={'session': session, 'start': start})
+        if result.returncode:
+            raise RuntimeError(f'Inspection worker failed; see {output / "runner.log"}')
+        answer = json.loads(result.stdout)
+        # Each snippet is one measured execution, not a new trial or seed score.
+        write_json(code.parent / 'inspection-execution.json', {
+            'session': session, 'seed': seed, 'phase': phase, 'execution_success': answer['ok'],
+            'execution_wall_seconds': time.monotonic() - began})
+        return answer
+
+    def _command(self, code, seed, base, phase, media):
+        record_video = self.config['runtime']['record_video'] and (
+            media or phase in {'aspire_heldout', 'aspire_evosearch_heldout', 'aspire_zero_shot_transfer'})
+        return [sys.executable, str(RUNNER),
+            '--task-file', str(ROOT / self.task['task_file']),
+            '--replay-code', str(code.resolve()), '--instance-ids', str(seed),
+            '--output-dir', str(base.resolve()), '--service-config', str(ROOT / self.config['services']['config']),
+            '--seed-file', str(ROOT / self.task['seed_file']), '--protocol', phase,
+            '--evaluation-mode', self.config['runtime']['evaluation_mode'],
+            '--seed-timeout-seconds', str(self.config['runtime']['execution_seconds'][self.task['tier']]), '--headless',
+            '--capture-keyframes' if media else '--no-capture-keyframes',
+            '--record-video' if record_video else '--no-record-video']
+
+    def _run(self, code: Path, seed: int, output: Path, phase: str, media: bool) -> dict:
+        if self.cancelled.is_set():
+            raise InterruptedError("Campaign cancelled")
+        identity = {"code_sha256": digest(code), "seed": seed, "phase": phase,
+                    "task_file_sha256": digest(ROOT / self.task["task_file"]),
+                    "seed_file_sha256": digest(ROOT / self.task["seed_file"]),
+                    "service_config_sha256": digest(ROOT / self.config["services"]["config"]),
+                    "execution_seconds": self.config["runtime"]["execution_seconds"][self.task["tier"]],
+                    "evaluation_mode": self.config["runtime"]["evaluation_mode"]}
+        context_path = code.with_name(code.name + '.context.json')
+        if context_path.exists():
+            identity['execution_context'] = json.loads(context_path.read_text())
+        output.mkdir(parents=True, exist_ok=True)
+        manifest = output / "manifest.json"
+        result = output / "trial-result.json"
+        if manifest.exists() and json.loads(manifest.read_text()) != identity:
+            raise ValueError(f"Trial code/config/seed identity changed: {output}")
+        if result.exists() and not manifest.exists():
+            raise ValueError(f"Trial result has no code/config/seed identity: {output}")
+        if result.exists():
+            prior = json.loads(result.read_text())
+            if prior["status"] == "complete":
+                if 'combo_skill_tasks' in Path(self.task['task_file']).parts and 'progress' not in prior:
+                    raise ValueError(f'Completed combination-task trial has no progress: {result}')
+                return prior
+        write_json(manifest, identity)
+        # An interrupted native process has no completed seed. Keep its files
+        # under its attempt, then resume only this missing seed.
+        attempts = output / "attempts"
+        attempts.mkdir(exist_ok=True)
+        attempt = attempts / f"{len(list(attempts.iterdir())) + 1:03d}"
+        attempt.mkdir()
+        base = attempt / "run"
+        command = self._command(code, seed, base, phase, media)
+        row = {"instance_id": seed, "artifact_dir": str(attempt), "status": "running",
+               "worker_gpu_id": self.local.gpu, 'started_at': time.time(),
+               'source_manifest_sha256': self.source_manifest_sha256}
+        started = time.monotonic()
+        try:
+            task_tmp = self._evaluation_tmp(output.parent.parent) if phase in self.evaluation_phases else self.task_tmp
+            resident = self._worker_resident(task_tmp)
+            row['workspace_preparation_seconds'] = time.monotonic() - started
+            with (attempt / "runner.log").open("w") as log:
+                rc = resident.run(command, log=log, timeout_seconds=identity["execution_seconds"]).returncode
+            native = base.parent / 'oracle' / base.name / 'benchmark_results.json'
+            data = json.loads(native.read_text())
+            trials = [trial for task in data["architectures"][self.result_architecture]["protocols"][phase]["tasks"].values() for trial in task["trials"]]
+            if len(trials) != 1 or trials[0]["instance_id"] != seed:
+                raise RuntimeError(f"Native seed mapping differs: {native}")
+            trial = trials[0]
+            if trial.get("missing_result"):
+                raise RuntimeError(f"Native evaluator has no terminal result for seed {seed}: {native}")
+            if trial.get("executed_code_sha256") != identity["code_sha256"]:
+                raise RuntimeError(f"Executed policy differs from submitted policy: {native}")
+            if 'combo_skill_tasks' in Path(self.task['task_file']).parts and 'progress' not in trial:
+                raise RuntimeError(f'Combination-task trial has no subtask progress: {native}')
+            row.update(trial, instance_id=seed, status="complete", native_result=str(native), returncode=rc)
+        except Exception as error:
+            row.update(status="infrastructure_error", error=f"{type(error).__name__}: {error}")
+        if row['status'] != 'complete' or not row.get('execution_success', False):
+            from robolab.agent_tools.agent_evidence import seal_interrupted_agent_evidence
+            for evidence in attempt.rglob('agent_evidence'):
+                if evidence.is_dir():
+                    seal_interrupted_agent_evidence(evidence)
+        row['execution_wall_seconds'] = time.monotonic() - started
+        row['finished_at'] = time.time()
+        write_json(attempt / 'execution-result.json', row)
+        write_json(result, row)
+        return row
+
+    def evaluate(self, codes: dict[str, Path], seeds: list[int], output: Path,
+                 phase: str, *, media: bool = False) -> dict:
+        if not codes:
+            raise FileNotFoundError("No candidate_*/code.py to evaluate")
+        # Deterministic candidate discovery order; concurrency does not add tie weights.
+        names = sorted(codes)
+        futures = {(name, seed): self.pool.submit(self._run, codes[name], seed,
+            output / name / f"seed_{seed:02d}", phase, media) for name in names for seed in seeds}
+        rows = []
+        for name in names:
+            row = summarize([futures[name, seed].result() for seed in seeds], seeds,
+                            combo_task='combo_skill_tasks' in Path(self.task['task_file']).parts)
+            row.update(candidate=name, code_path=str(codes[name]), code_sha256=digest(codes[name]))
+            write_json(output / name / "eval_results.json", row)
+            rows.append(row)
+        ranked = sorted(rows, key=lambda r: (
+            -(r['mean_progress_score'] if r['mean_progress_score'] is not None else -1.),
+            -(r['success_rate'] if r['success_rate'] is not None else -1.)))
+        summary = {"candidates": ranked, "candidate_count": len(rows), "requested_instance_ids": seeds,
+                   "best_candidate": ranked[0]["candidate"],
+                   "ranking_rule": "mean_progress_score_desc_then_task_success_rate_desc_stable"}
+        write_json(output / "iter_summary.json", summary)
+        return summary

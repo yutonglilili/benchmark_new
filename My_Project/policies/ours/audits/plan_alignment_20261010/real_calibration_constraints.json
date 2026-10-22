@@ -1,0 +1,119 @@
+{
+  "source_run": "outputs/ours_required_inner_v4_banana_20261010_verification8/ours/tasks/task_01_banana_plate",
+  "scoped_session_archive_end": true,
+  "note": "These are session-end archive statistics, not reconstructed exact earlier model-stage inputs. No labels or thresholds were changed.",
+  "rows": [
+    {
+      "outer": 1,
+      "tool_id": "t002",
+      "critic_status": "diagnostic_only",
+      "calibration_eligible": false,
+      "training": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 4,
+        "cases": 4
+      },
+      "calibration": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 4,
+        "cases": 3
+      }
+    },
+    {
+      "outer": 2,
+      "tool_id": "t002",
+      "critic_status": "diagnostic_only",
+      "calibration_eligible": false,
+      "training": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 1
+      },
+      "calibration": {
+        "groups": 2,
+        "labels": [
+          false,
+          true
+        ],
+        "executions": 2,
+        "cases": 1
+      }
+    },
+    {
+      "outer": 3,
+      "tool_id": "t002",
+      "critic_status": "diagnostic_only",
+      "calibration_eligible": false,
+      "training": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 1
+      },
+      "calibration": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 1
+      }
+    },
+    {
+      "outer": 4,
+      "tool_id": "t002",
+      "critic_status": "diagnostic_only",
+      "calibration_eligible": false,
+      "training": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 0
+      },
+      "calibration": {
+        "groups": 2,
+        "labels": [
+          false,
+          true
+        ],
+        "executions": 2,
+        "cases": 1
+      }
+    },
+    {
+      "outer": 5,
+      "tool_id": "t002",
+      "critic_status": "diagnostic_only",
+      "calibration_eligible": false,
+      "training": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 2
+      },
+      "calibration": {
+        "groups": 2,
+        "labels": [
+          false
+        ],
+        "executions": 2,
+        "cases": 1
+      }
+    }
+  ]
+}

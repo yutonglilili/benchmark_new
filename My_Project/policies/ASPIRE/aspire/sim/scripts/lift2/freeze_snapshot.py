@@ -52,12 +52,14 @@ def freeze_snapshot(
     inputs = [path.expanduser().resolve() for path in contract_inputs]
     if not source.is_dir() or not _tree_files(source):
         raise FileNotFoundError(f"working skill tree is missing or empty: {source}")
-    if destination.exists() and manifest_path.exists():
-        raise FileExistsError(f"frozen destination already exists: {destination}")
-    if destination.exists() and manifest_path.name != "frozen-manifest.json":
-        raise FileExistsError(f"frozen destination already exists: {destination}")
-    if manifest_path.exists() and not destination.exists():
-        raise FileExistsError(f"frozen manifest already exists: {manifest_path}")
+    if manifest_path.exists():
+        existing = json.loads(manifest_path.read_text())
+        files, tree_hash = _tree_manifest(destination)
+        if not destination.is_dir() or files != existing['frozen_files'] or tree_hash != existing['frozen_tree_sha256']:
+            raise RuntimeError("frozen skill tree does not match its manifest")
+        if _tree_manifest(source) != (files, tree_hash):
+            raise RuntimeError("working skills changed after freezing")
+        return existing
     for path in inputs:
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -76,7 +78,7 @@ def freeze_snapshot(
         if staged_files != source_files or staged_tree_sha256 != source_tree_sha256:
             raise RuntimeError("staged frozen skill tree differs from working source")
         for path in _tree_files(staging):
-            path.chmod(0o444)
+            path.chmod(path.stat().st_mode & 0o555)
         for path in sorted(
             (item for item in staging.rglob("*") if item.is_dir()),
             reverse=True,
@@ -89,7 +91,7 @@ def freeze_snapshot(
     if files != source_files or tree_sha256 != source_tree_sha256:
         raise RuntimeError("published frozen skill tree differs from working source")
     for path in _tree_files(destination):
-        path.chmod(0o444)
+        path.chmod(path.stat().st_mode & 0o555)
     for path in sorted(
         (item for item in destination.rglob("*") if item.is_dir()),
         reverse=True,
@@ -110,10 +112,9 @@ def freeze_snapshot(
         "metadata": dict(sorted((metadata or {}).items())),
     }
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    temporary = manifest_path.with_name(manifest_path.name + ".tmp")
+    temporary.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(manifest_path)
     return result
 
 

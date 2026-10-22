@@ -541,12 +541,9 @@ def get_bbox(body_prim: Usd.Prim, pos=None, quat=None, scalar_first=False):
     bbox_cache.Clear()
 
     # ComputeLocalBound is expressed in ``body_prim`` coordinates.  That is
-    # exactly the representation WorldState needs in order to cache geometry
-    # once and apply each environment's live root pose later.  Converting a
-    # world bound back through the authored USD transform is not equivalent for
-    # referenced assets containing resetXformStack descendants: their authored
-    # translation can survive the inverse and then be applied a second time by
-    # WorldState.get_bbox().
+    # a USD-local representation. WorldState uses get_rigid_local_bbox with
+    # child extents and the rigid root from one USD snapshot, preserving scale and
+    # resetXformStack descendants before applying a live physics pose once.
     #
     # The returned BBox3d matrix already includes descendant transforms and the
     # prim's authored scale.  Do not multiply by get_scale() again.
@@ -582,15 +579,53 @@ def get_bbox(body_prim: Usd.Prim, pos=None, quat=None, scalar_first=False):
     # return transformed_corners, transformed_centroid
 
 
+def get_rigid_local_bbox(body_prim: Usd.Prim):
+    """Bound geometry in the authored rigid root frame, including scale.
+
+    Transform each boundable's local extent before unioning. Inverting an
+    already world-aligned aggregate bound would enlarge rotated bodies and
+    make their cached shape depend on the authored root heading.
+    """
+    time_code = Usd.TimeCode.Default()
+    xforms = UsdGeom.XformCache(time_code)
+    bounds = UsdGeom.BBoxCache(time_code, includedPurposes=[UsdGeom.Tokens.default_])
+    root = xforms.GetLocalToWorldTransform(body_prim)
+    rotation = root.RemoveScaleShear().ExtractRotationQuat()
+    rigid = Gf.Matrix4d().SetRotate(Gf.Rotation(rotation))
+    rigid.SetTranslateOnly(root.ExtractTranslation())
+    inverse = rigid.GetInverse()
+    local_range = Gf.Range3d()
+    for prim in Usd.PrimRange(body_prim, Usd.TraverseInstanceProxies()):
+        if not prim.IsA(UsdGeom.Boundable):
+            continue
+        imageable = UsdGeom.Imageable(prim)
+        if (imageable.ComputePurpose() != UsdGeom.Tokens.default_
+                or imageable.ComputeVisibility() == UsdGeom.Tokens.invisible):
+            continue
+        bound = bounds.ComputeUntransformedBound(prim)
+        extent = bound.GetRange()
+        if extent.IsEmpty():
+            continue
+        matrix = bound.GetMatrix()
+        world = xforms.GetLocalToWorldTransform(prim)
+        for index in range(8):
+            point = matrix.Transform(extent.GetCorner(index))
+            local_range.UnionWith(inverse.Transform(world.Transform(point)))
+    if local_range.IsEmpty():
+        raise ValueError(f'No default-purpose visible USD geometry for {body_prim.GetPath()}')
+    return [local_range.GetCorner(index) for index in range(8)], local_range.GetMidpoint()
+
+
 def get_world_bbox(body_prim: Usd.Prim):
     """Return the authored USD bound in stage/world coordinates.
 
     This deliberately performs no inverse transform and no explicit scale.  A
     ``BBox3d`` matrix already carries all descendant transforms and scales.
-    Consumers that need rigid-body-local geometry should invert the *live*
-    physics root pose, rather than the authored prim transform: referenced
-    assets with ``resetXformStack`` descendants can otherwise retain an
-    authored translation and have it applied twice after a scene reset.
+    Use get_rigid_local_bbox for a rigid geometry cache. This aggregate world
+    bound can be aligned to world axes, so inverse-rotating its corners may
+    enlarge a rotated body's local shape. Never mix its USD snapshot with a
+    newer physics root pose. A live pose is applied only to cached local
+    geometry when querying current state.
     """
     bbox_cache = UsdGeom.BBoxCache(
         Usd.TimeCode.Default(), includedPurposes=[UsdGeom.Tokens.default_]

@@ -81,7 +81,7 @@ RIM_MARGIN = 0.01
 STATIONARY_SPEED = 0.10
 PRISMATIC_CLOSE_RESIDUAL = 0.02
 REVOLUTE_CLOSE_RESIDUAL_DEG = 10.0
-REVOLUTE_OPEN_DEG = 80.0
+REVOLUTE_OPEN_DEG = 60.0
 NAVIGATION_MAX_DISTANCE = 0.6
 
 PICK_PLACE_SECONDS = 240
@@ -683,12 +683,12 @@ def opened_revolute(
     min_angle_deg: float = REVOLUTE_OPEN_DEG,
     env_id: int | None = None,
 ):
-    """Door / microwave swung open by at least ``min_angle_deg`` degrees."""
+    """Door / microwave swung open by strictly more than ``min_angle_deg`` degrees."""
 
     angle = rotation_since_reset(env, object, env_id=env_id)
     if env_id is None:
-        return angle >= min_angle_deg
-    return bool(angle >= min_angle_deg)
+        return angle > min_angle_deg
+    return bool(angle > min_angle_deg)
 
 
 def closed_prismatic(

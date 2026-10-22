@@ -1,4 +1,4 @@
-"""Put both the chewing gum and the drink from the living room into the small blue cabinet on the kitchen counter. Either object may be moved first; open the door as needed."""
+"""将客厅茶几上的饮料和零食放到厨房湖蓝色柜子里，并关闭柜门。"""
 
 from dataclasses import dataclass
 
@@ -67,13 +67,22 @@ STAGES = {'navigate_to_cabinet': {'kind': 'navigate',
                            'grasp_drink',
                            'navigate_to_cabinet_with_drink'],
                  'final': True,
-                 'near': 'navigate_to_cabinet_with_drink'}}
+                 'near': 'navigate_to_cabinet_with_drink'},
+ 'close_door': {'kind': 'close',
+                'object': 'door',
+                'fixed': 'cabinet',
+                'tolerance': 10.0,
+                'after': ['place_snack', 'place_drink'],
+                'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_snack', 'navigate_to_cabinet', 'open_door',
+                 'place_drink', 'place_snack', 'close_door')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -102,7 +111,7 @@ class ComboTask33(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Put both the chewing gum and the drink from the living room into the small blue cabinet on the kitchen counter. Either object may be moved first; open the door as needed.'}
+    instruction = {'default': '将客厅茶几上的饮料和零食放到厨房湖蓝色柜子里，并关闭柜门。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

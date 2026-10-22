@@ -13,7 +13,6 @@ single-trial execution lives in :mod:`aspire.sim.cap.envs.trial`.
 
 from __future__ import annotations
 
-import _thread
 import functools
 import os
 import signal
@@ -34,6 +33,7 @@ from aspire.sim.cap.envs.trial import (
     _run_single_trial,
     _save_turn_and_combined_videos,
     _save_trial_video,
+    _save_trial_trace,
 )
 from aspire.sim.cap.utils.launch_utils import (
     TrialSummary,
@@ -293,8 +293,9 @@ def _run_single_trial_with_timeout(
 ) -> TrialSummary:
     """Run a single trial with a cumulative policy-execution timeout.
 
-    When the deadline elapses, a watchdog thread raises KeyboardInterrupt in
-    the worker's main thread via _thread.interrupt_main(). The trial catches
+    When the deadline elapses, the environment interrupts policy execution.
+    Lift2 checks cancellation at RPC and synchronous simulation boundaries;
+    in-process environments use a main-thread interrupt. The trial catches
     it, saves a failure-marked artifact folder via _build_timeout_summary,
     and returns a TrialSummary with success=False so the worker loop can
     proceed to the next trial. The worker process is never killed.
@@ -310,6 +311,7 @@ def _run_single_trial_with_timeout(
     cancel = threading.Event()
     execution_active = threading.Event()
     execution_complete = threading.Event()
+    env.policy_timeout_event = timed_out
 
     def _watchdog() -> None:
         # Charge only time spent inside env.step(code). Reset, observation
@@ -327,24 +329,22 @@ def _run_single_trial_with_timeout(
                     return
                 elapsed = time.monotonic() - active_started
                 if elapsed >= remaining:
-                    timed_out.set()
                     print(
                         f"Trial {trial}: soft timeout after {timeout_seconds}s "
                         "of policy code execution, interrupting worker",
                         flush=True,
                     )
-                    _thread.interrupt_main()
+                    env.request_policy_timeout()
                     return
                 execution_complete.wait(min(0.05, remaining - elapsed))
             remaining -= time.monotonic() - active_started
             if remaining <= 0.0 and not execution_complete.is_set():
-                timed_out.set()
                 print(
                     f"Trial {trial}: soft timeout after {timeout_seconds}s "
                     "of policy code execution, interrupting worker",
                     flush=True,
                 )
-                _thread.interrupt_main()
+                env.request_policy_timeout()
                 return
 
     watchdog = threading.Thread(target=_watchdog, daemon=True)
@@ -388,6 +388,8 @@ def _run_single_trial_with_timeout(
             )
     finally:
         cancel.set()
+        watchdog.join()
+        env.policy_timeout_event = None
 
 
 def _build_timeout_summary(
@@ -403,7 +405,10 @@ def _build_timeout_summary(
     code_block_metadata = pa.get("code_block_metadata", [])
     final_code = _annotate_code_blocks(code_blocks, code_block_metadata)
 
-    info_step = pa.get("info_step", {"sandbox_rc": 1, "stdout": "", "stderr": str(exc)})
+    env = pa.get("env")
+    info_step = dict(pa.get("info_step", {"sandbox_rc": 1, "stdout": "", "stderr": ""}))
+    info_step.update(getattr(env, "last_execution_output", {}))
+    info_step["sandbox_rc"] = 1
     if info_step.get("stderr") == "":
         info_step["stderr"] = str(exc)
     else:
@@ -436,7 +441,7 @@ def _build_timeout_summary(
         multiturn_ensemble_data=pa.get("multiturn_ensemble_data", []),
     )
 
-    env = pa.get("env")
+    _save_trial_trace(env, code_path)
     if env is not None:
         info_step["sandbox_rc"] = 1
         recording_frames = pa.get("recording_frames", False)

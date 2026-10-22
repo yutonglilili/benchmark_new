@@ -13,7 +13,7 @@ PACKAGE_DIR = str(PROJECT_ROOT)
 SOURCE_DIR = str(Path(__file__).resolve().parent)
 
 # Get children of package directory
-_configured_output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", os.path.join(PACKAGE_DIR, "output"))).expanduser()
+_configured_output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", f"/data-training/lyt/outputs/standalone_{datetime.now():%Y%m%d_%H%M%S}_{os.getpid()}")).expanduser()
 if not _configured_output_dir.is_absolute():
     _configured_output_dir = PROJECT_ROOT / _configured_output_dir
 DEFAULT_OUTPUT_DIR = str(_configured_output_dir.resolve())

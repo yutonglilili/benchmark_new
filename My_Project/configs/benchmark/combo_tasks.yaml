@@ -1,0 +1,56 @@
+schema_version: 1
+seeds:
+  development: [1, 2, 3, 4]
+  validation: [5, 6, 7, 8]
+  evaluation: [9, 10, 11, 12, 13, 14, 15, 16]
+tasks:
+- task_id: combo_25
+  task_file: robolab/tasks/combo_skill_tasks/task_25_drawer_apple_basket.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_26
+  task_file: robolab/tasks/combo_skill_tasks/task_26_door_bbottle.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_26_door_bbottle/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_26_door_bbottle/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_27
+  task_file: robolab/tasks/combo_skill_tasks/task_27_banana_redbull_plate_basket.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_27_banana_redbull_plate_basket/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_27_banana_redbull_plate_basket/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_28
+  task_file: robolab/tasks/combo_skill_tasks/task_28_snack_captainer.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_28_snack_captainer/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_28_snack_captainer/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_29
+  task_file: robolab/tasks/combo_skill_tasks/task_29_potato_plate_microwave.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_29_potato_plate_microwave/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_29_potato_plate_microwave/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_30
+  task_file: robolab/tasks/combo_skill_tasks/task_30_fenda_desk.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_30_fenda_desk/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_30_fenda_desk/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_31
+  task_file: robolab/tasks/combo_skill_tasks/task_31_biscuit_table.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_31_biscuit_table/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_31_biscuit_table/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_32
+  task_file: robolab/tasks/combo_skill_tasks/task_32_drawer_snack_drawer.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_33
+  task_file: robolab/tasks/combo_skill_tasks/task_33_table_drink_snack_door.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/seeds/manifest.json
+  tier: composed_skill
+- task_id: combo_34
+  task_file: robolab/tasks/combo_skill_tasks/task_34_fenda_redbull_trashcan.py
+  scene_usd: assets/optimized_combo_skill_tasks/Task_34_fenda_redbull_trashcan/scene.usda
+  seed_file: assets/optimized_combo_skill_tasks/Task_34_fenda_redbull_trashcan/seeds/manifest.json
+  tier: composed_skill

@@ -220,16 +220,16 @@ assets/optimized_tasks/<scene_id>/<task_id>/
 
 ## 7. 当前实现与入口
 
-当前 [scripts/optimize_single_skill_tasks.py](scripts/optimize_single_skill_tasks.py)
-是 50 个任务场景的新生成入口。旧的 [scripts/optimize_usd_scene.py](scripts/optimize_usd_scene.py)
-和 [scripts/build_task_scene.py](scripts/build_task_scene.py) 只保留给旧示例场景使用，不能作为本批任务的发布入口。
+当前 [scripts/assets/optimize_single_skill_tasks.py](scripts/assets/optimize_single_skill_tasks.py)
+是 50 个任务场景的新生成入口。旧的 [scripts/assets/optimize_usd_scene.py](scripts/assets/optimize_usd_scene.py)
+和 [scripts/assets/build_task_scene.py](scripts/assets/build_task_scene.py) 只保留给旧示例场景使用，不能作为本批任务的发布入口。
 
 当前生成器已经落实以下规则：
 
 1. `configs/single_skill_scene_optimization.json` 是 50 个任务的角色清单，字段包含动态目标、静态目标和任务家具 profile。
-2. `scripts/optimize_single_skill_tasks.py` 只把清单白名单作为 dynamic/joint 白名单，固定基座保留为 kinematic，其他刚体 API 移除、其他 joint deactivate。
+2. `scripts/assets/optimize_single_skill_tasks.py` 只把清单白名单作为 dynamic/joint 白名单，固定基座保留为 kinematic，其他刚体 API 移除、其他 joint deactivate。
 3. 任务关节会从源场景当前 body pose 计算 Joint State，并把该 pose 重基准为零点，平移限位区间；因此用户调整源 USD 后重新生成即可继承开度。
-4. `scripts/validate_single_skill_tasks.py` 检查 composed stage、依赖、碰撞数量、质量/近似、Joint State、固定基座漂移、动态目标坠穿和 Play 状态。
+4. `scripts/assets/validate_single_skill_tasks.py` 检查 composed stage、依赖、碰撞数量、质量/近似、Joint State、固定基座漂移、动态目标坠穿和 Play 状态。
 5. 外部材质路径已修复到仓库内 `assets/materials`；源场景和优化层都不依赖本机 Isaac Sim 安装路径。
 
 优化场景已经由上述入口生成到 `assets/optimized_single_skill_tasks`。发布前仍必须在源场景或角色清单变化后重新执行优化、seed 构建和验证。
@@ -247,10 +247,10 @@ assets/optimized_tasks/<scene_id>/<task_id>/
 当前批量命令为：
 
 ```bash
-scripts/optimize_all_single_skill_tasks.sh --clean
-scripts/build_all_single_skill_seeds.sh
-scripts/validate_all_single_skill_seeds.sh --skip-play
-scripts/validate_all_single_skill_seeds.sh --physics-samples-per-partition 1
+scripts/assets/optimize_all_single_skill_tasks.sh --clean
+scripts/assets/build_all_single_skill_seeds.sh
+scripts/assets/validate_all_single_skill_seeds.sh --skip-play
+scripts/assets/validate_all_single_skill_seeds.sh --physics-samples-per-partition 1
 ```
 
 物理验证入口会把 50 个任务拆成每批 5 个任务、每批独立启动 Isaac Sim，再汇总到
@@ -261,3 +261,35 @@ scripts/validate_all_single_skill_seeds.sh --physics-samples-per-partition 1
 ## 9. 当前仓库状态判断
 
 当前 50 个场景已经生成到 `assets/optimized_single_skill_tasks`，源动态刚体 2528 个降为 52 个，启用关节 2111 个降为 28 个，碰撞 prim 数保持 11107 不变。抓放任务中的盘子、篮子和桌面架已作为静态碰撞目标处理，只有被搬运的小物体保留 dynamic。对于 A2/B2 一类家具根节点非均匀缩放的场景，生成器会把根缩放下放到直接刚体 link 并补偿 link 平移，避免旋转门产生 PhysX 无法表示的 shear/ScaleOrientation，同时保留门的 dynamic、collider 和 RevoluteJoint。50 个任务的 2400 个 seed 已通过静态检查；按三分区各抽样一个 seed 的 150 个 Play 样本通过 150/150。
+
+## 10. 2026-10-15 独立几何优化版本（单 skill24 + 组合10）
+
+用户另行授权视觉与碰撞几何优化。原场景和外部资产继续只读；新版本位于
+`assets/geometry_optimized_20261015`，尚处于真实环境验证阶段，当前033评测没有切换资产。
+前面的“保留视觉Mesh”是原物理冻结流程的规则；本独立几何版本允许在误差验证后减面，不能静默覆盖原视觉数据。
+
+处理管线只有三个职责明确的入口：
+
+- `scripts/assets/geometry_pipeline.py`：纹理保留QEM减面，检查双向采样距离及坐标拓扑；未通过的网格仅做保持原逐面位置/法线/UV的索引压缩，仍不可压缩则保留原网格。生成共享几何、34个场景和544个seed override，不重采样任务布局。
+- `scripts/assets/bake_collision_geometry.py`：在独立IsaacSim中读取原生PhysX凸表示，保存显式凸包并验证重新加载后的形状。缓存键使用authored参数及缩放度量；原生默认值另作记录，避免未加载PhysxSchema的CPU USD与Isaac默认属性枚举不同导致错误匹配。
+- `scripts/assets/validate_geometry_assets_isaac.py`：加载完整机器人任务环境，执行reset/物理步进、检查刚体/机器人有限状态，记录三路RGB/深度，并与原资产同配置对照。每个进程只负责一个场景，避免反复替换stage造成RTX状态累积。
+
+成熟方法依据：[PyMeshLab纹理保留QEM](https://pymeshlab.readthedocs.io/en/latest/filter_list.html#meshing-decimation-quadric-edge-collapse-with-texture)、[BEHAVIOR资产转换与碰撞生成](https://behavior.stanford.edu/reference/utils/asset_conversion_utils.html)、[ManiSkill多凸包碰撞处理](https://maniskill.readthedocs.io/en/latest/user_guide/tutorials/custom_robots.html)。本轮优先导出已有PhysX形状，未直接用CoACD重新拟合替代原物理。
+
+重要约束：
+
+1. 视觉与碰撞分离；没有通过原生重加载对照的碰撞保留原始points/indices数组和近似配置，不能仅凭“几何表面相同”认定重排索引后的自动分解一定一致。
+2. 目前16组原生凸表示中14组通过微米级重加载检查；另外两组饮料/零食薄片重算差异最高约0.675毫米，已排除其烘焙替换并保留原碰撞，不能将其写成“全部通过”。
+3. 保持物理材质、关节、刚体层级和任务语义路径。凸包以隐藏proxy子节点承载；任务原路径保持不变。SDF未做未经交互验证的批量替换。仅保持原USD质量属性不足以保证自动推导的质心/惯量不变，详见下述动态质量分布验收。
+4. 新任务目录内`single_skill_tasks.json`、`combo_tasks.json`是可供后续benchmark配置引用的独立任务清单。默认配置和当前实验不改；发布前仍需完成全部真实环境及代表性交互检查。
+5. 新版本静态组合验证覆盖全部34场景、全部544个seed的目标/机器人初始变换，已通过。完整过程记录在`outputs/ours_asset_optimization_20261015`；`native_validation_queue.json`记录真实环境队列，未完成项不能按成功计入。
+
+### 动态质量分布验收与第二版
+
+第一版34/34完整机器人环境smoke通过后，重复检查发现组合29红薯的自动质心/惯量发生变化，第一版已标记`rejected_pending_native_mass_preservation`，没有发布给默认评测。不能用静态属性相同和凸表面接近代替原生动力学核对。
+
+`bake_collision_geometry.py --mass-properties-only`可直接导出原始PhysX的质量、主惯量、主轴和质心；`geometry_pipeline.py --mass-report`将原始动态质量分布显式写入MassAPI。中心位置按已验证的刚体缩放转换，显式主惯量不再次缩放；非米/kg、shear/reflection或seed缩放不匹配均拒绝，不推测修复。kinematic刚体保留原配置，不能拿其tensor默认质量与动态物体质量分布混用。
+
+第二版`assets/geometry_optimized_20261015_v2`保留相同减面结果及已核对的凸包二进制，用原始PhysX查询结果保留45个动态刚体记录（跨34任务计数）。未从惯量张量做特征分解或反推主轴。`validate_geometry_assets_isaac.py --expected-mass`在真实任务环境中逐动态刚体核对质量、完整惯量张量和质心；主轴符号或等价表示不作为独立的动力学变化判据。
+
+第二版34场景/544seed静态核对通过；首个组合29原生核对通过，静置终态位置/旋转与原版相同。其余真实环境与相同公开策略对照在`outputs/ours_asset_optimization_20261015/v2`继续运行，第二版仍未发布替换。原版baseline未改动，按相同scene路径和记录复用，避免重复跑未改变的原资产。

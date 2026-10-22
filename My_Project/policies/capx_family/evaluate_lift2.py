@@ -317,7 +317,8 @@ def _resolve_output_dirs() -> tuple[Path, Path]:
     else:
         task_dir = f"capx_{_safe_output_component(Path(args_cli.task_file).stem)}"
         run_dir = f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        capx_base_dir = (PROJECT_ROOT / "outputs" / task_dir / run_dir).resolve()
+        from robolab.benchmark.storage import OUTPUT_ROOT
+        capx_base_dir = (OUTPUT_ROOT / task_dir / run_dir).resolve()
 
     # Keep this identical to capx.envs.runner._setup_output_dir().
     # Hand-written runs are not associated with an LLM.  Keep their artifacts
@@ -334,6 +335,11 @@ def _resolve_output_dirs() -> tuple[Path, Path]:
 # RoboLab writes directly to RUN_OUTPUT_DIR.  Both therefore converge on the
 # same physical directory after CaP-X's native model-name insertion.
 CAPX_BASE_OUTPUT_DIR, RUN_OUTPUT_DIR = _resolve_output_dirs()
+if not os.environ.get('ROBOLAB_EXPERIMENT_STORAGE_DIR'):
+    from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
+    args_cli.output_dir = str(output_path(CAPX_BASE_OUTPUT_DIR))
+    CAPX_BASE_OUTPUT_DIR, RUN_OUTPUT_DIR = _resolve_output_dirs()
+    os.environ.update(prepare_storage(storage_environment(CAPX_BASE_OUTPUT_DIR)))
 RUN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 args_cli.output_dir = str(CAPX_BASE_OUTPUT_DIR)
 os.environ["CAPX_OUTPUT_DIR"] = str(CAPX_BASE_OUTPUT_DIR)
@@ -388,6 +394,8 @@ write_agent_preflight_report(
 )
 print(f"[RoboLab/CaP-X] Tool API preflight: {PREFLIGHT_REPORT_PATH}")
 
+from robolab.eval.runtime_setup import evaluation_kit_args
+args_cli.kit_args = evaluation_kit_args(args_cli.kit_args)
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
@@ -429,6 +437,9 @@ def _write_task_capx_config(config_path: str, tool_ids: tuple[str, ...]) -> str:
     from omegaconf import OmegaConf
 
     config = OmegaConf.load(config_path)
+    if config.env.cfg.prompt is None:
+        from robolab.eval.lift2_prompt import CAPX_CODE_PROMPT
+        config.env.cfg.prompt = CAPX_CODE_PROMPT
     config.env.cfg.apis = ["Lift2ToolPoolApi"]
     config.benchmark_task_name = Path(args_cli.task_file).stem
     config.benchmark_seed_file = args_cli.seed_file

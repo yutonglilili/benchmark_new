@@ -1,8 +1,7 @@
 # Lift2 System Pipeline
 
 The only legal control surface is the task-selected project Tool API rendered
-from the run-local `BoundToolPool`. Read `agent_tool_manifest.json` and the
-generated API documentation; do not assume a tool exists because another task
+from the run-local `BoundToolPool`. Read `inputs/api-reference.md` and `inputs/public-source/`; do not assume a tool exists because another task
 exposed it.
 
 General pipeline:

@@ -14,16 +14,8 @@ env:
     expose_backend_globals: false
     apis:
       - Lift2ToolPoolApi
-    prompt: |
-      You are controlling an ARX Lift2 mobile dual-arm robot with the APIs described below.
-      arm=0 selects the left 6DoF arm and left gripper; arm=1 selects the right 6DoF arm and right gripper.
-      The physical TCPs are left_gripper_center and right_gripper_center. get_current_eef_pose, get_robot_relative_eef_pose, get_robot_position, move_hand, sample_grasp_pose, and grasp_object use XYZW quaternions; solve_ik alone accepts WXYZ.
-      Grasp and placement poses use the same physical Lift2 TCP convention; preserve the grasp/current TCP quaternion when transporting and placing an object unless the task intentionally requires reorientation.
-      The mobile base uses absolute world (x, y, yaw) poses. get_current_joint_positions returns 20 joints in this order: joint1, joint2, joint3, joint4, left arm six, right arm six, left gripper two, right gripper two. joint4 is index 3 and is controlled only when the task exposes move_lift.
-      Goal: ${oc.env:CAPX_TASK_INSTRUCTION}
-      You may write python code comments for reasoning but ONLY write the executable Python code and do not write it in code fences.
-      After this code executes, you will be able to get a new observation of the environment and write new code to complete the task if needed.
-      The functions (APIs) below are already imported to the environment. If you want to use numpy, you need to import it explicitly.
+    # Native launcher binds the public prompt from robolab.eval.lift2_prompt.
+    prompt: null
     multi_turn_prompt: |
       The following code blocks were just executed:
       ```python

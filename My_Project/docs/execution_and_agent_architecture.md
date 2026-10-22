@@ -1,102 +1,32 @@
-# 执行层与 Agent 接口
+# 执行与 Agent 职责
 
-## 分层
+manual、ASPIRE、Ours、CAP-X 的公开 Lift2 工具共用同一运行时；方法层不覆盖
+持物识别、导航障碍过滤或 WorldState 几何缓存。当前共享修复的行为、缓存版本和
+新旧结果比较规则见 [共享导航与几何修复](../BENCHMARK_WORKFLOW.md#shared-navigation-geometry)。
+导航地图和机器人导航轮廓均排除自由可抓取小物体，门/抽屉等关节部件保留；
+持物识别仍用于接触丢失停止与手臂规划附件，不新增 agent 可调用的物体真值接口。
 
-```text
-robolab/tasks/*.py
-        │  scene / instruction / robot_profile / skill_plan / termination
-        ▼
-环境注册与创建
-  registrations/... + core/environments/runtime.py
-        │
-        ├── scripted_skill ── waypoint / IK / navigation ──► env.step
-        │
-        └── eval.run_episode ◄── Agent.act_batch ◄── pi0.5 / 本地模型 / 自定义 agent
-                                      │
-                                      └── 输出必须匹配 RobotActionSchema
-```
+单skill触发原生成功后，episode 标记为终止，后续运动工具会被拒绝。因此单skill
+成功只验证了成功发生前的执行前缀，不能证明 helper 在持续仿真中会正常返回或完成
+后续收尾。组合任务的中间阶段记录里程碑，只有最终成功才终止整个任务；复用
+单skill代码时，还需验证组件的公开反馈、停止条件、正常返回和持物/手臂交接。
+宿主可以记录原生阶段结果用于诊断，部署程序不能读取这些真值来决定动作。实现见
+[工具终止检查](../robolab/agent_tools/registry.py)、
+[终止回调绑定](../policies/ASPIRE/aspire/sim/cap/envs/simulators/lift2_robolab.py)和
+[组合阶段评估](../robolab/tasks/combo_skill_tasks/common.py)。
 
-- 任务层只声明“做什么”，不实现控制循环。
-- 环境层提供 Isaac Lab 的 `reset()`、`step(action)`、观测和 `RobotActionSchema`。
-- 执行层决定“动作从哪里来”：任务内置技能计划或可插拔 Agent。
-- 评测层统一负责 episode、并行环境、HDF5、视频、成功判定和结果汇总。
+|责任|所属实现|边界|
+|---|---|---|
+|入口与配置|`scripts/benchmark.py`、`robolab/benchmark/unified.py`|解析任务/服务/部署/方法配置，创建 MPS 和模型请求池，持有运行锁与取消信号。|
+|ASPIRE 方法|`robolab/benchmark/aspire.py`|决定阶段、prompt、三轮 Fix、五代 Evo、父代/最终选择、技能晋升时机；不处理 HTTP 重试或物理仿真细节。|
+|Agent 会话与工具|`agent_session.py`、`deepseek_harness_agent.py`、`harness_runtime.mjs`、`workspace_tools.py`|持久会话、阶段完成事实、工具调用、真实错误传递；Harness 原生压缩与连接重试。|
+|Provider 与传输|已安装 `dsh-llm-pi-ai`/`pi-ai`；`harness_transport.mjs`|provider 构造 Qwen 请求；传输只做副本准入、获配后计时、租约及 usage 观测，不重写 prompt/请求 JSON。|
+|物理执行|`aspire_execution.py`、原生 `run_frozen_program.py` / `persistent_evaluate.py`|代码版本、seed、worker/resident 生命周期，读取原生 benchmark_results；模型不可控制 GPU 或访问 held-out 执行。|
+|公开证据|`aspire_workspace.py`|只读任务/API 和指定公开源码副本，以及当前共享技能视图；发布公开 traces、summaries、RGB-D/关键帧，隔离私有几何与 predicate。独立文件副本，无 hardlink 相互覆盖。|
+|报告|`aspire_reports.py`|validation 选优和已授权缺失分支、实际分母、未知 usage 与并发时间统计；报告不倒逼研究重做。|
 
-## 脚本技能执行
+Actor 可以正常 Read/Write/Edit/Glob/Grep/Bash 和读图/数组；仅 outputs 可写。Bash 与文件工具使用同一 workspace 权限范围。`inputs/replay.py` 是公开回放命令，任务进程拥有真实执行服务；Agent 不需要手写请求 JSON。`--interactive` 返回 session ID，后续片段以该 ID 继续使用原变量与物理现场；新建会话才重置。workspace 恢复时刷新程序所有的静态参考文件，保留已有研究输出和历史。Fix/Evo 的任务会话独立且连续，共享技能只有 Coordinator 提交。
 
-正式 API 位于 `robolab.core.execution`：
+原有 wave、parallel、rolling ASPIRE 主控已移除。冻结迁移与三批实验保留用途并共用上述实现。旧单独 Responses Agent 及自写压缩循环没有正式调用者，已移除。其他研究工具不作为正式 ASPIRE 的失败回退路径。
 
-```python
-from robolab.core.execution import ScriptedSkillOptions, run_scripted_skill_episode
-
-result = run_scripted_skill_episode(
-    env,
-    env_cfg,
-    options=ScriptedSkillOptions(video_mode="all", headless=True),
-)
-```
-
-`run_scripted_skill_episode()` 读取 `env_cfg.skill_plan`，执行绝对 IK、夹爪、底盘、导航和 waypoint，并返回 `ScriptedSkillResult`。CLI `examples/execute_skill_plan.py` 只负责注册任务、创建环境、选择输出目录和调用该 API。
-
-数据输出集中在 `robolab.core.execution.artifacts`，目前包括传感器/viewport 视频和机器人状态 CSV。
-
-## Agent 接口
-
-任何模型或规划器只需实现 `robolab.eval.agent.Agent`：
-
-```python
-class MyAgent(Agent):
-    def act(self, observation, instruction, *, env_id=0):
-        action = my_model(observation, instruction)
-        return {"action": action, "viz": None}
-
-    def reset(self, *, env_id=None):
-        my_model.reset()
-```
-
-可选实现 `act_batch()` 来一次处理多个并行环境。评测循环会严格检查每个动作的长度是否等于环境 `action_manager.total_action_dim`。Agent 必须完成自己的观测预处理和动作空间适配，评测循环不会猜测或补齐动作。
-
-远程模型使用 `InferenceClient`。它实现了 Agent 接口，并进一步标准化：
-
-1. `_extract_observation()`：仿真观测转模型输入；
-2. `_pack_request()`：构造服务协议；
-3. `_query_server()`：调用模型服务；
-4. `_unpack_response()`：解析动作块；
-5. `_postprocess_chunk()`：映射到仿真动作空间。
-
-## pi0.5 与 Lift2
-
-入口：
-
-```bash
-python policies/pi0_family/evaluate_lift2.py \
-  --task-file robolab/tasks/bread_plate.py \
-  --policy pi05 \
-  --remote-host localhost \
-  --remote-port 8000
-```
-
-该入口使用 `joint_position` 环境动作模式。Lift2 动作为严格的 15 维：
-
-```text
-[lift(1), left_arm(6), left_gripper(1), right_arm(6), right_gripper(1)]
-```
-
-`Pi0DroidLift2Agent` 对接 DROID/pi0.5 服务：
-
-- 输入图像：第三人称相机和左腕相机；
-- 输入关节：Lift2 左臂 6D 映射到 DROID 7D，第七轴显式为 0；
-- 输入夹爪：两指位置取均值形成 1D；
-- 模型输出：DROID 8D，即 7 个臂关节和 1 个夹爪；
-- 仿真动作：采用前 6 个臂关节，丢弃无 Lift2 对应轴的第七关节；右臂、升降轴保持当前观测值。
-
-这是一套明确的兼容映射，不是运动学重定向。要评测双臂 pi0 模型，应使用 ALOHA 14D 适配器 `--policy pi0_aloha_tupperware`，或实现新的 Lift2 原生 Agent。
-
-## 接入新模型或 Agent
-
-1. 确定任务需要的 `RobotActionSchema.mode`：`joint_position`、`relative_ik` 或 `absolute_ik`。
-2. 在 `policies/<agent_name>/` 实现一个 `Agent`；远程服务建议继承 `InferenceClient`。
-3. 在该 policy 的薄入口中注册任务，并把相同 `action_mode` 传给 `register_full_scene_envs()`。
-4. 用 `run_evaluation(..., agent_factory=...)` 运行统一评测。
-5. 不在评测循环中加入模型特例；观测字段、动作维度、频率和坐标约定全部由 Agent 适配器负责。
-
-这样新增模型不会修改任务、环境运行时或评测统计代码。
+安装目录中的 provider/SDK 修改与版本见 `configs/harness/README.md`；只复制项目仓库不能自动获得这些部署依赖修改。

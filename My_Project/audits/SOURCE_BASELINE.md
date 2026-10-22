@@ -17,11 +17,4 @@ vendored native architecture. It must not replace ASPIRE's Coordinator/Actor,
 Fix Loop, or EvoSearch protocol.
 
 CaP-X architecture comparisons concern the native inference path. RL, Web UI,
-and skill accumulation are outside this benchmark scope. Known parameter
-differences are recorded, without automatic restoration, in
-`audits/capx_parameter_deltas.yaml`.
-
-The authoritative current runtime and acceptance boundaries are defined in
-`ASPIRE_AGENT_BENCHMARK_PLUGIN_ARCHITECTURE.md`; historical file-count and
-aggregate-tree hashes are intentionally not maintained as a second source of
-truth.
+and skill accumulation are outside this benchmark scope. Current execution parameters are defined by `configs/benchmark/default.yaml` and frozen in each run.

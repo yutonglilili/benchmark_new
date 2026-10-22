@@ -71,6 +71,9 @@ class _Planner:
     def destroy(self):
         self.destroyed = True
 
+    def begin_episode(self):
+        self.calls.clear()
+
 
 def test_session_derives_closure_writes_manifest_and_revokes(tmp_path):
     _Supervisor.instances.clear()

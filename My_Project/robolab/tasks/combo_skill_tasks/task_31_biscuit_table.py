@@ -1,4 +1,4 @@
-"""Take the biscuits from the open kitchen cupboard and put them on the white plate on the living-room coffee table."""
+"""将厨房台面上的饼干盒放到客厅的白色托盘上。"""
 
 from dataclasses import dataclass
 
@@ -33,11 +33,13 @@ STAGES = {'navigate_to_biscuit': {'kind': 'navigate',
                    'final': True,
                    'near': 'navigate_to_tray_with_biscuit'}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_biscuit', 'navigate_to_tray_with_biscuit', 'place_biscuit')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -66,7 +68,7 @@ class ComboTask31(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Take the biscuits from the open kitchen cupboard and put them on the white plate on the living-room coffee table.'}
+    instruction = {'default': '将厨房台面上的饼干盒放到客厅的白色托盘上。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

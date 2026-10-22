@@ -15,6 +15,27 @@ import tempfile
 import time
 
 MAP_KEY = "ROBOLAB_MPS_GPU_MAP"
+MPS_OWNER_ROOT = Path('/data-training/lyt/outputs/.runtime/mps-owners')
+
+
+def _legacy_mps_owner(gpu, uuid):
+    """Respect controllers launched before the shared ownership lock existed."""
+    for process in Path('/proc').iterdir():
+        if not process.name.isdigit():
+            continue
+        try:
+            if process.stat().st_uid != os.getuid():
+                continue
+            argv = (process/'cmdline').read_bytes().split(b'\0')
+            if not argv or Path(os.fsdecode(argv[0])).name != 'nvidia-cuda-mps-control' or b'-d' not in argv:
+                continue
+            env = dict(item.split(b'=', 1) for item in (process/'environ').read_bytes().split(b'\0') if b'=' in item)
+            visible = os.fsdecode(env.get(b'CUDA_VISIBLE_DEVICES', b''))
+            if visible in {str(gpu), uuid}:
+                return {'pid': int(process.name), 'pipe': os.fsdecode(env.get(b'CUDA_MPS_PIPE_DIRECTORY', b''))}
+        except (OSError, ValueError):
+            continue
+    return None
 
 
 def gpu_environment(env: dict[str, str], gpu: int | str) -> dict[str, str]:
@@ -71,12 +92,22 @@ class MpsPool:
         lock_dir.mkdir(mode=0o700, exist_ok=True)
         if lock_dir.is_symlink() or lock_dir.stat().st_uid != os.getuid():
             raise RuntimeError(f"Unsafe MPS directory: {lock_dir}")
-        lock = (lock_dir / f"{uuid}.lock").open("a")
+        # TMPDIR differs between experiments: a lock there cannot prevent two
+        # launchers from assigning four residents each to the same GPU.
+        owners = MPS_OWNER_ROOT / str(os.getuid())
+        owners.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if owners.is_symlink() or owners.stat().st_uid != os.getuid():
+            raise RuntimeError(f"Unsafe MPS ownership directory: {owners}")
+        lock = (owners / f"{uuid}.lock").open("a")
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             lock.close()
             raise RuntimeError(f"GPU {gpu} already has a RoboLab MPS owner") from None
+        legacy = _legacy_mps_owner(gpu, uuid)
+        if legacy is not None:
+            lock.close()
+            raise RuntimeError(f"GPU {gpu} already has an MPS controller: {legacy}")
         pipe = Path(tempfile.mkdtemp(prefix="p-", dir=lock_dir))
         log = self.root / f"gpu-{gpu}" / pipe.name
         record = {"uuid": uuid, "pipe": str(pipe), "log": str(log)}

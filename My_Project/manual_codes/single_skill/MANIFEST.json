@@ -1,0 +1,251 @@
+{
+  "format": "fixed-public-single-skill-v1",
+  "policy_seconds": 300,
+  "public_tools": 30,
+  "test_records_root": "/data-training/lyt/outputs/manual_single_skill_final_20261020",
+  "tasks": {
+    "task_01_banana_plate": {
+      "file": "task_01_banana_plate.py",
+      "sha256": "a7c1a89fb12810d975df7ed70bc3b6d923458b330ce4dd2a282f661580afa072",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_01_banana_plate/task.json"
+    },
+    "task_05_coke_opened_basket": {
+      "file": "task_05_coke_opened_basket.py",
+      "sha256": "28b4d3dd1049851f9a9286be3b7ae4d674673805d5f05e27b8b5cc0e544699b4",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_05_coke_opened_basket/task.json"
+    },
+    "task_07_cup_opened_cabinet": {
+      "file": "task_07_cup_opened_cabinet.py",
+      "sha256": "720afdf42db051f309b7410292f9780e02317f995bdf9125589a1c53247c7048",
+      "successes": 14,
+      "total": 16,
+      "failed_seeds": [
+        6,
+        12
+      ],
+      "source_version": "v134",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_07_cup_opened_cabinet/task.json"
+    },
+    "task_15_fender_opened_basket": {
+      "file": "task_15_fender_opened_basket.py",
+      "sha256": "6db411932de46e14108e393467afa7029cd4f930d906de59aee3e1eed3f92065",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v061",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_15_fender_opened_basket/task.json"
+    },
+    "task_16_bowl_basket": {
+      "file": "task_16_bowl_basket.py",
+      "sha256": "b6dcc6cc9da9ed4550ad65567bba2191ade0f443547ab84969003f438bf0d6aa",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        3
+      ],
+      "source_version": "v095",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_16_bowl_basket/task.json"
+    },
+    "task_19_cup_opened_drawer": {
+      "file": "task_19_cup_opened_drawer.py",
+      "sha256": "5f8c9213bb57aa8cdca556dddcf7c4d9431a2d535850893697d24b811e69db75",
+      "successes": 14,
+      "total": 16,
+      "failed_seeds": [
+        5,
+        13
+      ],
+      "source_version": "v132",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_19_cup_opened_drawer/task.json"
+    },
+    "task_21_open_drawerA1": {
+      "file": "task_21_open_drawerA1.py",
+      "sha256": "90195701fe968e73f49aafa57483a19ecd9c93a790ab587c982f54869ad0c20b",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_21_open_drawerA1/task.json"
+    },
+    "task_23_open_drawerB1": {
+      "file": "task_23_open_drawerB1.py",
+      "sha256": "cc3bdad1942ebe0d0fc15c6d61e2a5bbdeff5cad36fb0edb538feb861f11ac09",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        13
+      ],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_23_open_drawerB1/task.json"
+    },
+    "task_25_open_airfryerA": {
+      "file": "task_25_open_airfryerA.py",
+      "sha256": "fb1d303368ba3c0b358339fa2ee93f9fe43c629f3a43fc47844f2d2ddb55fafe",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v061",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_25_open_airfryerA/task.json"
+    },
+    "task_26_close_drawerA1": {
+      "file": "task_26_close_drawerA1.py",
+      "sha256": "4474417f58b043d4dcba6de366ba638a48da59f2a99db32192bfef2d3cc0b6a4",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_26_close_drawerA1/task.json"
+    },
+    "task_28_close_drawerB1": {
+      "file": "task_28_close_drawerB1.py",
+      "sha256": "6d8a9ff29a5ebaba6112c53e2cea0b7190789352335198dcf2a5651ee1522da4",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_28_close_drawerB1/task.json"
+    },
+    "task_30_close_airfryerA": {
+      "file": "task_30_close_airfryerA.py",
+      "sha256": "abb1ca5651607610972116525e092ef37dfa07066683996f6468b82e968e484e",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        9
+      ],
+      "source_version": "v103",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_30_close_airfryerA/task.json"
+    },
+    "task_31_open_doorA1": {
+      "file": "task_31_open_doorA1.py",
+      "sha256": "f8dacdbdd9266467ddcfd794b7628a467ba9e7cee43d9d75f26da7b743df973e",
+      "successes": 14,
+      "total": 16,
+      "failed_seeds": [
+        13,
+        16
+      ],
+      "source_version": "v109",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_31_open_doorA1/task.json"
+    },
+    "task_33_open_doorB1": {
+      "file": "task_33_open_doorB1.py",
+      "sha256": "2c1c2aefdba888c4817298d6ef124c03611fed1486947d53a8561f8b2a100890",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_33_open_doorB1/task.json"
+    },
+    "task_35_open_microwaveA": {
+      "file": "task_35_open_microwaveA.py",
+      "sha256": "da5cfbe63045795651c971b4554902ae67d6f7b8c4c9958d54e3a8529737abaf",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        12
+      ],
+      "source_version": "v093",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_35_open_microwaveA/task.json"
+    },
+    "task_36_close_doorA1": {
+      "file": "task_36_close_doorA1.py",
+      "sha256": "db56afe33f38327d54070cf73ab03ce4fb8671d6e95959b1a38c77d8b8d37f1b",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        9
+      ],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_36_close_doorA1/task.json"
+    },
+    "task_38_close_doorB1": {
+      "file": "task_38_close_doorB1.py",
+      "sha256": "1ca53736ef50ff42c5e6e49293fea5cc31e25f7ceb556305823bca978e8468f1",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        7
+      ],
+      "source_version": "v104",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_38_close_doorB1/task.json"
+    },
+    "task_40_close_microwaveA": {
+      "file": "task_40_close_microwaveA.py",
+      "sha256": "1a44203093d4d4271efb2b77df650fd367386bfce9cad77765644d0540d85d6e",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        11
+      ],
+      "source_version": "v100",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_40_close_microwaveA/task.json"
+    },
+    "task_41_nav2_microwave": {
+      "file": "task_41_nav2_microwave.py",
+      "sha256": "c6637f43977693d6b18e26c4446f84c6c1d1a43f4737c188065570ae0fc45f42",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v061",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_41_nav2_microwave/task.json"
+    },
+    "task_42_nav2_apple": {
+      "file": "task_42_nav2_apple.py",
+      "sha256": "92d4d3b33520c1fe706bbcb118bde63ce2e28e9ce1b7413ee68534f11cf0437c",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_42_nav2_apple/task.json"
+    },
+    "task_43_nav2_dining_table_with_drawer": {
+      "file": "task_43_nav2_dining_table_with_drawer.py",
+      "sha256": "3fd75d62f05e77ad080dc8181f0e70f0037dcd0025fd518aaf2a3e4d72013a16",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_43_nav2_dining_table_with_drawer/task.json"
+    },
+    "task_44_nav2_apple_in_drawer": {
+      "file": "task_44_nav2_apple_in_drawer.py",
+      "sha256": "32cf86597421f6df0e3065e1e9c76e1dc801a5759657f4420255c09e2c5f7895",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_44_nav2_apple_in_drawer/task.json"
+    },
+    "task_47_nav2_apple_dining_table": {
+      "file": "task_47_nav2_apple_dining_table.py",
+      "sha256": "01fc566400f437cc98003e5ebeee529ec7c9da49dd44ebfda07c9d6298807789",
+      "successes": 15,
+      "total": 16,
+      "failed_seeds": [
+        5
+      ],
+      "source_version": "v081",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_47_nav2_apple_dining_table/task.json"
+    },
+    "task_48_nav2_pink_bowl_livingroom": {
+      "file": "task_48_nav2_pink_bowl_livingroom.py",
+      "sha256": "ce0efe41ea286cef65bb67b354440839530c15998218aab14590371ee5cba295",
+      "successes": 16,
+      "total": 16,
+      "failed_seeds": [],
+      "source_version": "v050",
+      "test_record": "/data-training/lyt/outputs/manual_single_skill_final_20261020/tasks/task_48_nav2_pink_bowl_livingroom/task.json"
+    }
+  },
+  "selection_rule": "One complete original16 fixed program per task. All failed seeds retained; no per-seed version pooling.",
+  "optimization_stopped_by_user": true
+}

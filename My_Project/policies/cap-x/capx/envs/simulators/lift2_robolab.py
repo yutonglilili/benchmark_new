@@ -75,6 +75,7 @@ class RoboLabLift2LowLevel(BaseEnv):
         from robolab.core.runtime import IsaacLift2Runtime
         from robolab.eval.tool_session import Lift2ToolSession
 
+        kwargs['preload_navigation'] = True
         self._backend = IsaacLift2Runtime(**kwargs)
         from capx.envs.timeouts import guard_simulation_step
 
@@ -182,6 +183,9 @@ class RoboLabLift2LowLevel(BaseEnv):
         info = dict(info)
         info.update({"trial": mapped_trial, "instance_id": instance_id})
         return obs, info
+
+    def set_execution_check(self, callback) -> None:
+        self._backend.set_execution_check(callback)
 
     def step(self, action):
         return self._backend.step(action)

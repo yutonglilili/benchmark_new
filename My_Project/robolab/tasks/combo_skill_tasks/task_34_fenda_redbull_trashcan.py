@@ -1,4 +1,4 @@
-"""Throw the Red Bull can from the bedroom and the Fanta can from the living room into the dining-room trash can. Either object may be moved first."""
+"""将卧室和客厅桌面上的饮料瓶扔进餐厅餐桌旁的垃圾桶里。"""
 
 from dataclasses import dataclass
 
@@ -53,11 +53,13 @@ STAGES = {'navigate_to_fanta': {'kind': 'navigate',
                    'final': True,
                    'near': 'navigate_to_trashcan_with_redbull'}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_fanta', 'navigate_to_redbull', 'place_fanta', 'place_redbull')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -86,7 +88,7 @@ class ComboTask34(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Throw the Red Bull can from the bedroom and the Fanta can from the living room into the dining-room trash can. Either object may be moved first.'}
+    instruction = {'default': '将卧室和客厅桌面上的饮料瓶扔进餐厅餐桌旁的垃圾桶里。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

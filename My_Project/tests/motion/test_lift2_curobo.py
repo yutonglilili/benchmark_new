@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from contextlib import contextmanager
 
 import numpy as np
 import pytest
@@ -299,7 +300,8 @@ def test_planner_freezes_trajectory_that_moves_auxiliary_arm():
     assert attempt["auxiliary_arm_frozen_error"] == 0.0
 
 
-def test_auxiliary_boundary_joint_is_released_without_freeing_other_joints():
+@pytest.mark.parametrize('allow_lift', [True, False])
+def test_auxiliary_boundary_joint_is_released_without_freeing_other_joints(allow_lift):
     planner = _Planner([])
     limits = torch.stack(
         (
@@ -323,15 +325,85 @@ def test_auxiliary_boundary_joint_is_released_without_freeing_other_joints():
         executor=_Executor(),
     )
 
+    wrapper._configure_auxiliary_arm_hold(0, allow_lift=allow_lift)
     released = wrapper._relax_auxiliary_boundary_tracking(
-        tuple(range(7, 13)), runtime.joints
+        tuple(range(7, 13)), runtime.joints, allow_lift=allow_lift
     )
 
     assert released == ["right_joint22"]
     mask, _ = planner.joint_tracking_masks[-1]
+    assert mask[0] == float(not allow_lift)
     assert mask[7] == 1.0
     assert mask[8] == 0.0
     assert np.all(mask[9:] == 1.0)
+
+
+@pytest.mark.parametrize('allow_lift', [True, False])
+def test_upper_stop_preconditioning_preserves_a_fixed_lift_request(allow_lift):
+    result = _result([True, False, False])
+    lift_index = result.interpolated_trajectory.joint_names.index('joint4')
+    result.interpolated_trajectory.position[..., lift_index] = .46
+    planner = _Planner([result])
+    runtime = _Runtime()
+    runtime.joints[3] = .46
+    runtime.get_lift_joint_limits = lambda: (0., .46)
+    wrapper = Lift2ArmMotionPlanner(
+        runtime, planner, device_cfg=DeviceCfg(device='cpu'), executor=_Executor())
+    wrapper.plan_and_execute((np.zeros(3), np.array([0., 0., 0., 1.])),
+                             arm=0, allow_lift=allow_lift)
+    goal = planner.calls[0][2]['goal_state']
+    assert float(goal.position[0, 0]) == pytest.approx(.45 if allow_lift else .46)
+    assert ('automatic_lift_release_m' in wrapper.last_plan_diagnostics) == allow_lift
+
+
+@pytest.mark.parametrize('collision_free', [True, False])
+def test_fixed_lift_cartesian_drift_is_resolved_before_execution(collision_free):
+    from robolab.core.motion.lift2_model import Lift2Kinematics
+    from robolab.core.motion.frames import base_pose_to_world, decompose_pose_matrix
+
+    model = Lift2Kinematics()
+    runtime = _Runtime()
+    runtime.joints[3] = .15
+    runtime.joints[4:10] = LIFT2_NAVIGATION_ARM_HOME
+    runtime.joints[10:16] = LIFT2_NAVIGATION_ARM_HOME
+    runtime.get_tcp_pose_base = lambda arm: decompose_pose_matrix(model.forward(
+        arm, runtime.joints[4:10] if arm == 0 else runtime.joints[10:16], runtime.joints[3]))
+    target_arm = runtime.joints[4:10].copy(); target_arm[0] += .08
+    target_base = decompose_pose_matrix(model.forward(0, target_arm, runtime.joints[3]))
+    base_position, base_quaternion, _ = runtime.get_base_pose_world()
+    position, quaternion = base_pose_to_world(*target_base, base_position, base_quaternion)
+    target_pose = position, np.roll(quaternion, -1)
+    planner = _Planner([_result([True, False, False]), _result([True, False, False])])
+    cspace_goals = []
+    def plan_cspace(goal, current, **kwargs):
+        cspace_goals.append(goal.position.detach().cpu().numpy().copy())
+        path = torch.stack((current.position[0], goal.position[0])).reshape(1, 1, 2, 13)
+        return SimpleNamespace(success=torch.tensor([[True]]),
+            interpolated_trajectory=SimpleNamespace(position=path,
+                joint_names=list(ACTIVE_MOTION_JOINT_NAMES)),
+            js_solution=None, interpolated_last_tstep=torch.tensor([[1]]))
+    planner.plan_cspace = plan_cspace
+    checked = []
+    def validate(path):
+        checked.append(path.copy())
+        return collision_free, {'valid': collision_free}
+    planner.validate_self_collision_trajectory = validate
+    executor = _UpdatingExecutor(runtime)
+    wrapper = Lift2ArmMotionPlanner(runtime, planner, device_cfg=DeviceCfg(device='cpu'),
+        executor=executor)
+
+    assert wrapper.plan_and_execute(target_pose, arm=0, allow_lift=False) == collision_free
+    assert len(cspace_goals) == 1 and checked
+    assert cspace_goals[0][0, 0] == pytest.approx(.15)
+    for path in checked:
+        np.testing.assert_allclose(path[:, 0], .15)
+        np.testing.assert_allclose(path[:, 7:], np.tile(LIFT2_NAVIGATION_ARM_HOME, (len(path), 1)))
+    if collision_free:
+        assert len(executor.calls) == 1
+        assert wrapper.last_plan_diagnostics['terminal_position_error_m'] < .03
+        assert wrapper.last_plan_diagnostics['terminal_orientation_error_deg'] < 5.
+    else:
+        assert not executor.calls
 
 
 @pytest.mark.parametrize('drift', [5.0e-5, 4.5e-4, 9.0e-4])
@@ -535,3 +607,27 @@ def test_exact_cspace_rejects_linear_fallback_when_collision_invalid():
     diagnostics = wrapper.last_plan_diagnostics
     assert diagnostics["failure_code"] == "CUROBO_CSPACE_PLANNING_FAILED"
     assert diagnostics["linear_fallback_valid"] is False
+
+
+def test_exact_cspace_keeps_payload_installed_for_final_collision_validation():
+    planner = _Planner([None])
+    runtime = _Runtime(); executor = _UpdatingExecutor(runtime)
+    wrapper = Lift2ArmMotionPlanner(runtime, planner, device_cfg=DeviceCfg(device='cpu'),
+        executor=executor)
+    attached = [False]; validations = []
+    @contextmanager
+    def attachment(*args):
+        attached[0] = True
+        try:
+            yield
+        finally:
+            attached[0] = False
+    def validate(path):
+        assert attached[0], 'Final path must include the held payload in collision checks'
+        validations.append(path.copy())
+        return True, {'valid': True}
+    wrapper._held_attachment = attachment
+    planner.validate_self_collision_trajectory = validate
+    target = runtime.get_joint_positions(); target[4] = .12
+    assert wrapper.plan_joint_state_and_execute(target, arm=0)
+    assert len(validations) == 2 and not attached[0]

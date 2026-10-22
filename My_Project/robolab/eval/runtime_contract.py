@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import os
 
+SHARED_LIFT2_RUNTIME_REVISION = '2026-10-22-relative-navigation-precision-v2'
+
 
 def runtime_contract(backend, *, evaluation_mode: str) -> dict:
     env = getattr(backend, 'env', None)
@@ -23,6 +25,7 @@ def runtime_contract(backend, *, evaluation_mode: str) -> dict:
         }
     return {
         'schema_version': 1,
+        'shared_runtime_revision': SHARED_LIFT2_RUNTIME_REVISION,
         'evaluation_mode': evaluation_mode,
         'physics_dt': getattr(sim, 'dt', None),
         'decimation': getattr(cfg, 'decimation', None),
@@ -32,6 +35,9 @@ def runtime_contract(backend, *, evaluation_mode: str) -> dict:
         'sensors': sensor_settings,
         'motion_camera_period_s': getattr(backend, '_base_motion_camera_period_s', None),
         'trace_motion_contact': os.environ.get('ROBOLAB_TRACE_MOTION_CONTACT', '0') == '1',
+        'fixed_navigation_models_preloaded': getattr(backend, '_agent_navigation_footprint_model', None) is not None,
+        'python_hash_seed': os.environ.get('PYTHONHASHSEED'),
+        'episode_state_policy': 'clear_search_cache_and_reset_curobo_samplers',
         # This describes launch intent, not a claim that a live server accepted it.
         'mps_configured': bool(os.environ.get('CUDA_MPS_PIPE_DIRECTORY')),
         'cpu_thread_environment': {key: os.environ.get(key) for key in (

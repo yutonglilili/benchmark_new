@@ -40,6 +40,9 @@ class Sam3Client:
         try:
             response = self.session.post(
                 f"{self.handle.base_url}/segment",
+                # Robot actions leave the connection idle across the server's
+                # keep-alive deadline. Do not reuse that closing connection.
+                headers={"Connection": "close"},
                 json={
                     "image_base64": _encode_image(image),
                     "text_prompt": text_prompt,
@@ -77,6 +80,7 @@ class Sam3Client:
         try:
             response = self.session.post(
                 f"{self.handle.base_url}/segment_point",
+                headers={"Connection": "close"},
                 json={
                     "image_base64": _encode_image(image),
                     "point_coords": point_coords,

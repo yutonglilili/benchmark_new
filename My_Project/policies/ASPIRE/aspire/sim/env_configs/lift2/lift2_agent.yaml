@@ -10,12 +10,8 @@ env:
     expose_backend_globals: false
     apis:
       - Lift2ToolPoolApi
-    prompt: |
-      You control an ARX Lift2 mobile dual-arm robot. Use only the project
-      tools exposed below. arm=0 selects the left arm/gripper and arm=1 selects
-      the right arm/gripper. Follow every tool's documented coordinate and
-      quaternion convention, inspect failure returns, and keep retries bounded.
-      Write executable Python code only.
+    # Native launcher binds the public prompt from robolab.eval.lift2_prompt.
+    prompt: null
     multi_turn_prompt: |
       The following code blocks were just executed:
       ```python

@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import yaml
@@ -9,41 +10,87 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None):
+def source_manifest_sha256(config):
+    return hashlib.sha256(json.dumps(config['source_sha256'], sort_keys=True).encode()).hexdigest()
+
+
+def physical_gpu_ids(runtime):
+    return [gpu for group in runtime['gpu_groups'] for gpu in group]
+
+
+def worker_gpu_ids(runtime, group):
+    """One fixed physical GPU per worker; a group belongs to one task."""
+    return [gpu for gpu in group for _ in range(runtime['workers_per_task'] // len(group))]
+
+
+def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None):
     config = yaml.safe_load(Path(config_path).read_text())
-    if set(config) != {'schema_version','tasks','runtime','model','services','deployment','aspire','capx'} or config['schema_version'] != 1:
+    required = {'schema_version','tasks','runtime','model','services','deployment','aspire','capx'}
+    if not required <= set(config) or set(config) - required - {'ours'} or config['schema_version'] != 1:
         raise ValueError('unsupported benchmark configuration schema')
     catalog = yaml.safe_load((ROOT/config['tasks']).read_text())
     config = copy.deepcopy(config)
+    config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
     runtime, model = config['runtime'], config['model']
-    if architecture not in ('aspire','capx'): raise ValueError('unknown architecture')
+    if (runtime.get('navigation_cache_seed_dir') is not None
+            and not isinstance(runtime['navigation_cache_seed_dir'], str)):
+        raise ValueError('navigation_cache_seed_dir must be a path string or null')
+    if architecture not in ('aspire','aspire-transfer','capx','ours'): raise ValueError('unknown architecture')
+    if architecture != 'ours':
+        config.pop('ours', None)
     available = {t['task_id']:t for t in catalog['tasks']}
     ids = list(available) if tasks is None else tasks
     if not ids or len(ids)!=len(set(ids)) or set(ids)-available.keys(): raise ValueError('unknown/duplicate/empty task selection')
     selected = [copy.deepcopy(available[t]) for t in ids]
     if mode is not None: runtime['evaluation_mode'] = mode
-    runtime['gpu_ids'] = list(gpus if gpus is not None else runtime['gpu_ids'])
-    devices = runtime['gpu_ids']
+    if gpus is not None:
+        runtime['gpu_groups'] = [list(group) for group in gpus]
+    groups = runtime['gpu_groups']
+    if not groups or any(not isinstance(group, list) or not group for group in groups):
+        raise ValueError('gpu_groups must contain nonempty GPU lists')
+    devices = physical_gpu_ids(runtime)
     if not devices or len(set(devices))!=len(devices) or any(type(g)!=int or g<0 for g in devices): raise ValueError('invalid GPU selection')
-    if set(devices)&set(runtime['reserved_gpu_ids']): raise ValueError('selected GPU is reserved for perception services')
+    if set(devices)&set(runtime['reserved_gpu_ids']): raise ValueError('selected GPU is reserved')
     if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(runtime[k] is True for k in ['record_video','record_agent_evidence','cuda_mps']):
         raise ValueError('benchmark requires a supported mode, key videos, evidence and MPS')
-    if not 1<=runtime['workers_per_gpu']<=8: raise ValueError('workers_per_gpu must be 1..8')
-    tasks_per_gpu = config['aspire'].get('tasks_per_gpu', 1)
-    if type(tasks_per_gpu) is not int or not 1 <= tasks_per_gpu <= runtime['workers_per_gpu'] or runtime['workers_per_gpu'] % tasks_per_gpu:
-        raise ValueError('aspire.tasks_per_gpu must divide workers_per_gpu')
-    if model['provider']!='deepseek_harness' or not 1<=len(model['endpoints'])<=8 or len(set(model['endpoints']))!=len(model['endpoints']):
-        raise ValueError('benchmark requires 1..8 distinct Qwen Harness endpoints')
-    if model['name']!='Qwen3.8-27B-FP8' or model['reasoning_effort'] not in ['medium','low']: raise ValueError('invalid Qwen model/effort')
-    if not 1<=model['thinking_budget']<model['max_tokens']<=20480: raise ValueError('invalid model token budget')
-    if not 0<model['request_seconds']<=600 or not 1<=model['max_inflight_per_backend']<=32: raise ValueError('invalid model request limits')
-    if model['finalize_fraction'] != 0.1: raise ValueError('formal finalization reserve must be 10%')
-    if not 1 <= model['queue_wait_seconds'] <= 900: raise ValueError('invalid admission watchdog')
-    if not 1 <= config['capx']['initial_generation_seconds'] <= config['capx']['generation_seconds']: raise ValueError('invalid CAP-X generation budgets')
-    if not 1 <= config['aspire']['candidate_batch_watchdog_factor'] <= 4: raise ValueError('invalid candidate watchdog factor')
-    if not 1 <= config['aspire']['exploration_execution_seconds'] <= 300: raise ValueError('invalid exploration execution limit')
-    if config['capx']['trial_attempts']!=1 or not 1<=config['capx']['max_rounds']<=10: raise ValueError('CAP-X must use one continuous trial, at most ten rounds')
-    if config['capx']['parallel_samples']!=9 or config['capx']['synthesis'] is not True or config['capx']['image_differencing'] is not True: raise ValueError('unsupported CAP-X method profile')
+    workers = runtime['workers_per_task']
+    if type(workers) is not int or not 1 <= workers <= 8 or any(workers % len(group) for group in groups):
+        raise ValueError('workers_per_task must be 1..8 and divide evenly across each GPU group')
+    if model['provider'] not in ('deepseek_harness',):
+        raise ValueError('unsupported configured model provider')
+    if not model['name'] or not model['endpoints'] or len(set(model['endpoints'])) != len(model['endpoints']):
+        raise ValueError('model and distinct endpoints are required')
+    if (type(model['thinking_budget']) is not int
+            or not 0 <= model['thinking_budget'] < model['max_tokens'] < model['context_window']):
+        raise ValueError('model token capacities are inconsistent')
+    if type(model['session_affinity']) is not bool:
+        raise ValueError('session_affinity must be a boolean')
+    temperature = model.get('temperature', 1.0)
+    if type(temperature) not in (int, float) or not math.isfinite(temperature) or not 0 <= temperature <= 2:
+        raise ValueError('model.temperature must be finite and within [0, 2]')
+    if model['max_inflight_per_backend'] < 1:
+        raise ValueError('model concurrency must be positive')
+    from robolab.benchmark.deepseek_harness_agent import model_request_policy
+    model_request_policy(model)
+    if architecture in ('aspire', 'aspire-transfer'):
+        method = config['aspire']
+        if workers < 4:
+            raise ValueError('ASPIRE requires at least four seed workers per task')
+        if (method['fix_rounds'], method['candidates'], method['generations']) != (3, 8, 5):
+            raise ValueError('confirmed ASPIRE protocol is three shared Fix rounds, eight candidates, five generations')
+        if method['agent_timeout_seconds'] is not None or method['request_timeout_seconds'] is not None:
+            raise ValueError('ASPIRE must use the shared model time policy, not method-specific timeouts')
+    elif architecture == 'ours':
+        from policies.ours.config import resolve_method
+        config['ours'] = resolve_method(config.get('ours', {}))
+    else:
+        capx = config['capx']
+        if not 1 <= capx['initial_generation_seconds'] <= capx['generation_seconds']:
+            raise ValueError('invalid CAP-X generation budgets')
+        if capx['trial_attempts'] != 1 or not 1 <= capx['max_rounds'] <= 10:
+            raise ValueError('invalid CAP-X round configuration')
+        if capx['parallel_samples'] != 9 or capx['synthesis'] is not True or capx['image_differencing'] is not True:
+            raise ValueError('CAP-X protocol requires nine samples, synthesis and image differencing')
     seeds=catalog['seeds']; flat=[s for v in seeds.values() for s in v]
     if len(flat)!=len(set(flat)) or set(seeds)!={'development','validation','evaluation'}: raise ValueError('seed partitions must be disjoint')
     if any(not v or any(type(s)!=int or s<1 for s in v) for v in seeds.values()): raise ValueError('invalid seeds')
@@ -51,74 +98,144 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None):
         for key in ['task_file','scene_usd','seed_file']:
             if not (ROOT/task[key]).is_file(): raise FileNotFoundError(task[key])
         if task['tier'] not in runtime['execution_seconds']: raise ValueError('unknown task tier')
-    # An ASPIRE wave shares a replay execution limit. Mixed tiers must be
-    # scheduled as separate runs so the selected task's limit never changes.
-    if len({t['tier'] for t in selected})!=1: raise ValueError('select one task tier per run')
     config.update(architecture=architecture, selected_tasks=selected, seeds=seeds)
     config['task_assets']={t['task_id']:{k:hashlib.sha256((ROOT/t[k]).read_bytes()).hexdigest() for k in ['task_file','seed_file']} for t in selected}
-    sources = [
-        'scripts/benchmark.py','robolab/benchmark/unified.py','robolab/benchmark/cuda_mps.py',
-        'robolab/benchmark/active_budget.py','robolab/benchmark/capx_round_budget.py','policies/cap-x/capx/envs/bounded_trial.py',
-        'policies/cap-x/capx/llm/client.py',
-        'robolab/core/runtime/isaac_lift2.py','robolab/core/capabilities/lift2.py',
-        'robolab/core/sensors/contact_sensor_utils.py','robolab/eval/tool_session.py',
-        'robolab/benchmark/harness_completion.py','robolab/benchmark/deepseek_harness_agent.py',
-        'robolab/benchmark/harness_runtime.mjs','robolab/benchmark/harness_transport.mjs',
-        'robolab/benchmark/harness_model_pool.py',
-        'scripts/run_aspire_campaign.py','scripts/run_aspire_wave_campaign.py',
-        'scripts/run_aspire_parallel_campaign.py','scripts/run_aspire_rolling_campaign.py',
-        'robolab/benchmark/aspire_wave_manifest.py',
-        'robolab/benchmark/campaign_manifest.py',
-    ]
-    config['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources}
+    sources = ['scripts/benchmark.py', 'robolab/benchmark/unified.py',
+               'configs/harness/package.json', 'configs/harness/package-lock.json',
+               'configs/harness/packages/manifest.json',
+               'configs/harness/native/coreutils/manifest.json', 'configs/harness/native/coreutils/ls',
+               'configs/qwen/manifest.json', 'configs/qwen/deployment.json',
+               'requirements/qwen-runtime.txt',
+               'robolab/benchmark/deepseek_harness_agent.py', 'robolab/benchmark/workspace_tools.py',
+               'robolab/benchmark/agent_session.py',
+               'robolab/benchmark/harness_runtime.mjs', 'robolab/benchmark/harness_transport.mjs']
+    sources += [str(path.relative_to(ROOT)) for path in sorted((ROOT / 'configs/qwen/vllm').rglob('*.py'))]
+    # Shared runtime provenance has the same coverage in every architecture.
+    # In particular Cap-X must fingerprint the code it actually calls, too.
+    for directory in ('robolab/benchmark', 'robolab/agent_tools', 'robolab/core',
+                      'robolab/services', 'robolab/robots', 'robolab/eval',
+                      'robolab/registrations', 'robolab/tasks/single_skill_tasks',
+                      'robolab/tasks/combo_skill_tasks'):
+        sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*.py')))
+    sources += ['configs/agent_tools/contracts/lift2_tool_contract.json',
+                'configs/agent_tools/lift2_curobo.yaml',
+                config['services']['config'],
+                'policies/ASPIRE/aspire/sim/env_configs/lift2/lift2_agent.yaml',
+                'policies/capx_family/lift2_capx.yaml',
+                'assets/robots/ARX-lift2/curobo/robot.yaml',
+                'assets/robots/ARX-lift2/urdf/lift2.urdf']
+    if architecture == 'capx':
+        for directory in ('policies/capx_family', 'policies/cap-x/capx'):
+            sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*'))
+                           if path.is_file() and path.suffix in {'.py', '.yaml', '.md'})
+    if architecture in ('aspire', 'aspire-transfer'):
+        sources += ['robolab/benchmark/aspire.py', 'robolab/benchmark/aspire_execution.py',
+                    'robolab/benchmark/aspire_workspace.py', 'robolab/benchmark/agent_session.py',
+                    'robolab/benchmark/aspire_reports.py',
+                    'policies/ASPIRE/aspire/sim/scripts/libero/analyze_evosearch_traces.py',
+                    'policies/ASPIRE/aspire/sim/scripts/lift2/run_frozen_program.py',
+                    'policies/aspire_family/persistent_evaluate.py',
+                    'policies/aspire_family/evaluate.py']
+        sources += [str(path.relative_to(ROOT)) for path in sorted(
+            (ROOT / 'policies/ASPIRE/aspire/sim/.claude/lift2').rglob('*.md'))]
+    if architecture in ('aspire', 'aspire-transfer'):
+        for directory in ('robolab/benchmark', 'robolab/agent_tools', 'robolab/core', 'robolab/services', 'robolab/robots',
+                          'robolab/eval', 'robolab/registrations', 'policies/aspire_family',
+                          'policies/ASPIRE/aspire/sim/cap', 'policies/ASPIRE/aspire/sim/scripts/lift2'):
+            sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*.py')))
+        sources.append('configs/agent_tools/contracts/lift2_tool_contract.json')
+    sources = sorted(set(sources))
+    if architecture == 'ours':
+        for directory in ('policies/ours', 'policies/ours_family'):
+            sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*'))
+                           if p.is_file() and p.suffix in {'.py', '.md', '.yaml'})
+        sources += ['robolab/benchmark/aspire_execution.py', 'robolab/benchmark/aspire_workspace.py',
+                    'robolab/benchmark/readonly_evidence.py', 'robolab/benchmark/landlock_exec.py',
+                    'robolab/benchmark/policy_execution.py', 'policies/aspire_family/evaluate.py',
+                    'policies/aspire_family/persistent_evaluate.py',
+                    'robolab/benchmark/aspire_reports.py', 'robolab/eval/benchmark_results.py',
+                    'configs/agent_tools/contracts/lift2_tool_contract.json']
+        for directory in ('robolab/agent_tools', 'robolab/core', 'robolab/services', 'robolab/robots',
+                          'policies/ASPIRE/aspire/sim/cap'):
+            sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*.py')))
+    modules = Path(config['deployment']['dsh']).resolve().parents[3]
+    sources += [str(modules / name) for name in (
+        '@deepseek-ai/dsh-compaction-basic/lib/index.js',
+        '@deepseek-ai/dsh-compaction-basic/lib/types/types.d.ts',
+        '@deepseek-ai/dsh-compaction-basic/lib/types/region.d.ts',
+        '@deepseek-ai/dsh-llm/lib/types/types.d.ts',
+        '@deepseek-ai/dsh-llm-pi-ai/lib/index.js',
+        '@earendil-works/pi-ai/dist/api/simple-options.js', 'openai/client.js', 'openai/client.mjs')]
+    sources += ['robolab/benchmark/storage.py', 'robolab/constants.py']
+    config['source_sha256'] = {name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sorted(set(sources))}
+    if skill_library is not None:
+        source = Path(skill_library).resolve(strict=True)
+        if not source.is_dir(): raise ValueError('skill_library must be a directory')
+        config['initial_skills'] = str(source)
+        config['initial_skill_hashes'] = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(source.rglob('*')) if p.is_file()}
     config['config_sha256']=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
     return config
 
 
 def environment(config, output):
-    # Legacy run overrides must not silently change a resolved experiment.
-    env={k:v for k,v in os.environ.items() if not k.startswith(('ASPIRE_','CAPX_','DSH_','QWEN_','HARNESS_'))}
-    m=config['model'];s=config['services'];d=config['deployment']
-    env.update(ROBOLAB_BENCHMARK_ENTRY='1',ROBOLAB_BENCHMARK_EVALUATION_MODE=config['runtime']['evaluation_mode'],PYTHONPATH=f'{ROOT}/policies/ASPIRE:{ROOT}',PYTHONUNBUFFERED='1',ROBOLAB_ENV_LOADED='1',
-        PATH=d['node_bin']+os.pathsep+env.get('PATH',''),ASPIRE_DSH_BIN=d['dsh'],
-        ASPIRE_AGENT_PROVIDER='deepseek_harness',CAPX_AGENT_PROVIDER='deepseek_harness',
-        ASPIRE_OPENAI_BASE_URL=m['endpoints'][0],ASPIRE_OPENAI_API_KEY='local',
-        DSH_MODEL_POOL_NAME='benchmark',DSH_QWEN_THINKING_BUDGET=str(m['thinking_budget']),
-        DSH_FINALIZE_FRACTION=str(m['finalize_fraction']),DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']),DSH_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),QWEN_MAX_TOKENS=str(m['max_tokens']),
-        CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],CAPX_QWEN_ENABLE_THINKING='true',
-        CAPX_QWEN_THINKING_BUDGET=str(m['thinking_budget']),CAPX_QWEN_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),
-        CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS=str(m['request_seconds']),
-        CAPX_MAX_TRIAL_ATTEMPTS='1',CAPX_BOUNDED_ROUNDS='1',CAPX_MAX_CODE_ROUNDS=str(config['capx']['max_rounds']),
-        CAPX_GENERATION_SECONDS=str(config['capx']['generation_seconds']),
-        CAPX_INITIAL_GENERATION_SECONDS=str(config['capx']['initial_generation_seconds']),
-        CAPX_EXCLUDE_ADMISSION_WAIT='1',
-        ASPIRE_EXPLORATION_EXECUTION_SECONDS=str(config['aspire']['exploration_execution_seconds']),
-        ASPIRE_CANDIDATE_BATCH_WATCHDOG_FACTOR=str(config['aspire']['candidate_batch_watchdog_factor']),
-        CAPX_EXECUTION_SECONDS=str(config['runtime']['execution_seconds'][config['selected_tasks'][0]['tier']]),
-        SAM3_BASE_URL=s['sam3'],CONTACT_GRASPNET_BASE_URL=s['contact_graspnet'],MOLMO_BASE_URL=s['molmo'],
-        ROBOLAB_TRACE_MOTION_CONTACT='0',ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
-        OMNI_KIT_ACCEPT_EULA='YES',ACCEPT_EULA='Y',PRIVACY_CONSENT='Y')
+    """Resolve launch parameters once; method parameters never travel via hidden modes."""
+    env = dict(os.environ)
+    from robolab.eval.runtime_setup import NUMERIC_ENVIRONMENT
+    env.update(NUMERIC_ENVIRONMENT)
+    # Canonical campaigns use the versioned robot configuration. A previous
+    # manual/debug shell must not silently alter actuator gains, velocity
+    # limits or the robot URDF for only one architecture.
+    for key in tuple(env):
+        if key.startswith('ROBOLAB_LIFT2_'):
+            env.pop(key)
+    # The controller, model pool and forwarded perception services communicate
+    # on loopback. A shell's HTTP proxy must not intercept those connections.
+    bypass = ','.join(dict.fromkeys(filter(None, [
+        *env.get('NO_PROXY', '').split(','), *env.get('no_proxy', '').split(','),
+        'localhost', '127.0.0.1', '::1'])))
+    env.update(NO_PROXY=bypass, no_proxy=bypass)
+    m, s, d = config['model'], config['services'], config['deployment']
+    env.update(ROBOLAB_BENCHMARK_ENTRY='1',
+        ROBOLAB_BENCHMARK_EVALUATION_MODE=config['runtime']['evaluation_mode'],
+        PYTHONPATH=f'{ROOT}/policies/ASPIRE:{ROOT}', PYTHONUNBUFFERED='1', ROBOLAB_ENV_LOADED='1',
+        PATH=d['node_bin']+os.pathsep+env.get('PATH',''), ASPIRE_DSH_BIN=d['dsh'], HARNESS_DSH_BIN=d['dsh'],
+        ASPIRE_AGENT_PROVIDER=m['provider'], ASPIRE_OPENAI_BASE_URL=m['endpoints'][0],
+        HARNESS_BASE_URL=m['endpoints'][0],
+        HARNESS_MODEL_POLICY=json.dumps({k: m[k] for k in ('time_budget', 'closeout_thinking_token_budget', 'delivery_mode') if k in m}),
+        ASPIRE_OPENAI_API_KEY=env.get('ASPIRE_OPENAI_API_KEY','local'),
+        DSH_MODEL_POOL_NAME='benchmark', DSH_QWEN_THINKING_BUDGET=str(m['thinking_budget']),
+        DSH_POOL_AFFINITY='1' if m.get('session_affinity', False) else '0',
+        DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']), QWEN_MAX_TOKENS=str(m['max_tokens']),
+        QWEN_CONTEXT_WINDOW=str(m['context_window']),
+        SAM3_BASE_URL=s['sam3'], CONTACT_GRASPNET_BASE_URL=s['contact_graspnet'], MOLMO_BASE_URL=s['molmo'],
+        ROBOLAB_TRACE_MOTION_CONTACT='0', ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
+        OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y', PRIVACY_CONSENT='Y')
+    if (config['architecture'] in ('aspire', 'aspire-transfer', 'ours')
+            and m.get('delivery_mode', 'legacy') == 'progressive'):
+        # One source of truth for both methods; old diagnostic shell variables
+        # must not silently alter memory, persona placement or sampling.
+        env.update(DSH_BUDGET_GUIDANCE_MODE='stage_events',
+            DSH_WORKSPACE_INSTRUCTION_CHANNEL='system',
+            DSH_NORMALIZE_TOKENIZER_REASONING='1', DSH_QWEN_PRESERVE_THINKING='1',
+            DSH_RESEARCH_TEMPERATURE=str(m.get('temperature', 1.0)))
+    if config['architecture'] == 'capx':
+        c=config['capx']
+        env.update(CAPX_AGENT_PROVIDER=m['provider'], CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],
+            CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m['thinking_budget']),
+            CAPX_QWEN_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),
+            CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS=str(m['request_seconds']),
+            CAPX_MAX_TRIAL_ATTEMPTS='1', CAPX_BOUNDED_ROUNDS='1', CAPX_MAX_CODE_ROUNDS=str(c['max_rounds']),
+            CAPX_GENERATION_SECONDS=str(c['generation_seconds']), CAPX_INITIAL_GENERATION_SECONDS=str(c['initial_generation_seconds']),
+            CAPX_EXCLUDE_ADMISSION_WAIT='1')
+    from robolab.benchmark.storage import storage_environment
+    env.update(storage_environment(output))
+    seed_cache = config['runtime'].get('navigation_cache_seed_dir')
+    env.pop('LYT_NAVIGATION_MAP_CACHE_SEED_DIR', None)
+    if seed_cache:
+        if not isinstance(seed_cache, str):
+            raise ValueError('navigation_cache_seed_dir must be a path string or null')
+        seed_path = Path(seed_cache).expanduser()
+        env['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'] = str(
+            (seed_path if seed_path.is_absolute() else ROOT/seed_path).resolve())
     return env
-
-
-def aspire_manifest(config):
-    r=config['runtime'];m=config['model'];method=config['aspire'];tasks=config['selected_tasks']
-    tasks_per_gpu=method.get('tasks_per_gpu',1)
-    size=min(len(r['gpu_ids'])*tasks_per_gpu,len(tasks));seeds=config['seeds']
-    waves=[];previous='repository_seed'
-    for offset in range(0,len(tasks),size):
-        name=f'wave_{len(waves)+1:02d}'
-        waves.append({'wave_id':name,'skill_family':'mixed_foundation','input_skill_snapshot':previous,
-            'output_skill_snapshot':name+'_final','tasks':[{k:t[k] for k in ['task_id','task_file','scene_usd','seed_file']}|{'instances':seeds} for t in tasks[offset:offset+size]]})
-        previous=name+'_final'
-    return {'schema_version':1,'suite':'lift2','experiment_type':'aspire_single_skill_wave_evolution','stage':'unified_benchmark',
-        'task_count':len(tasks),'wave_size':size,'seed_protocol':{'selected_instances':seeds},
-        'execution':{'gpu_ids':r['gpu_ids'],'tasks_per_wave':size,'tasks_parallel':size,'isaac_processes_per_task':r['workers_per_gpu']//tasks_per_gpu,
-            'tasks_per_gpu':tasks_per_gpu,
-            'cuda_mps':True,'envs_per_process':1,'seed_timeout_seconds':r['execution_seconds'][tasks[0]['tier']],
-            'task_timeout_seconds':14400,'retries':0,'evaluation_mode':r['evaluation_mode'],'final_evaluation_video':r['record_video']},
-        'agent':{'provider':m['provider'],'model':m['name'],'reasoning_effort':m['reasoning_effort'],'max_tokens':m['max_tokens'],
-                 'agent_budgets':method['agent_budgets'],'agent_timeouts':method['agent_timeouts']},
-        'evolution':method['evolution'],'skill_library':method['skill_library'],
-        'scheduler':{'agent_workers_per_wave':size,'poll_interval_seconds':0.25,'lease_seconds':300},
-        'outputs':{'root_template':'outputs/benchmark_aspire_{timestamp}'},'waves':waves}

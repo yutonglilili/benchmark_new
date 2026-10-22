@@ -195,31 +195,19 @@ class WorldState:
 
         prim = self._get_prim(body_name, env_id=0)
 
-        # USD bounds are authored in the stage/world frame.  Convert them back
-        # with the live physics root pose exactly once.  Using the authored USD
-        # prim inverse here is unsafe for referenced assets containing
-        # resetXformStack descendants, and was the source of the double
-        # translation in navigation/task predicates.
-        world_corners_gf, world_centroid_gf = usd_utils.get_world_bbox(prim)
-        world_corners = torch.tensor(
-            [[c[0], c[1], c[2]] for c in world_corners_gf],
+        # Geometry and its rigid reference come from one USD snapshot. Each
+        # boundable is localized before unioning, preserving scale/reset-stack
+        # descendants without inflating a rotated world-aligned aggregate.
+        # get_bbox applies the live physics root pose only when querying.
+        local_corners_gf, local_centroid_gf = usd_utils.get_rigid_local_bbox(prim)
+        local_corners = torch.tensor(
+            [[c[0], c[1], c[2]] for c in local_corners_gf],
             dtype=torch.float32, device=self.env.device
         )
-        world_centroid = torch.tensor(
-            [world_centroid_gf[0], world_centroid_gf[1], world_centroid_gf[2]],
+        local_centroid = torch.tensor(
+            [local_centroid_gf[0], local_centroid_gf[1], local_centroid_gf[2]],
             dtype=torch.float32, device=self.env.device
         )
-        root_pos, root_quat = self.get_pose(
-            body_name, is_relative=False, env_id=0
-        )
-        local_corners = quat_apply_inverse(
-            root_quat.unsqueeze(0).expand(world_corners.shape[0], -1),
-            world_corners - root_pos.unsqueeze(0),
-        )
-        local_centroid = quat_apply_inverse(
-            root_quat.unsqueeze(0),
-            (world_centroid - root_pos).unsqueeze(0),
-        ).squeeze(0)
 
         lower_t = local_corners.amin(dim=0)
         upper_t = local_corners.amax(dim=0)

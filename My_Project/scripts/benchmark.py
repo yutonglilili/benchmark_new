@@ -2,46 +2,142 @@
 """Unified Lift2 benchmark: one task/model/runtime configuration, two methods."""
 import argparse
 import concurrent.futures
+from contextlib import ExitStack, contextmanager
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
 import queue
 import signal
+import socket
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
+from urllib.parse import urlsplit
 import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from robolab.benchmark.unified import resolve, environment, aspire_manifest
+from robolab.benchmark.unified import resolve, environment, physical_gpu_ids, worker_gpu_ids, source_manifest_sha256
+from robolab.benchmark.aspire_execution import write_json
 from robolab.benchmark.cuda_mps import MpsPool
 from robolab.benchmark.harness_model_pool import ModelPools, make_server
 
 
+def process_start_ticks(pid):
+    try:
+        return Path(f'/proc/{pid}/stat').read_text().rpartition(') ')[2].split()[19]
+    except FileNotFoundError:
+        return None
+
+
+def run_status(root):
+    record=json.loads((root/'run.json').read_text())
+    if record['status']=='running':
+        actual=process_start_ticks(record['pid'])
+        if actual is None or actual!=record.get('process_start_ticks'):
+            record.update(status='unknown', reason='Recorded owner cannot be verified; terminal outcome was not saved')
+    return record
+
+
+def resource_keys(config):
+    keys = {f'gpu:{gpu}' for gpu in physical_gpu_ids(config['runtime'])}
+    for endpoint in config['model']['endpoints']:
+        url = urlsplit(endpoint)
+        port = url.port or (443 if url.scheme == 'https' else 80)
+        # Paths/model names do not isolate capacity on the same server.
+        for address in socket.getaddrinfo(url.hostname, port, type=socket.SOCK_STREAM):
+            host = address[4][0]
+            keys.add(f'model:{host}:{port}')
+    return keys
+
+
+@contextmanager
+def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_dir=None):
+    """Keep the legacy default lock; explicitly isolate concurrent diagnostics.
+
+    The referenced live run must own the legacy flock. Per-resource locks also
+    protect against other new launchers, including after that legacy run exits.
+    SSH aliases/tunnels must represent distinct physical model deployments.
+    """
+    lock_path = lock_path or f'/tmp/robolab-benchmark-{os.getuid()}.lock'
+    resource_dir = Path(resource_dir or f'/tmp/robolab-benchmark-resources-{os.getuid()}')
+    with ExitStack() as stack:
+        lock = stack.enter_context(open(lock_path, 'a'))
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if concurrent_with is None:
+                raise RuntimeError('another unified benchmark is running; shared Qwen pool is reserved') from None
+            root = Path(concurrent_with).resolve()
+            record = run_status(root)
+            if record['status'] != 'running':
+                raise RuntimeError('concurrent run owner is not verifiably running')
+            stat = os.fstat(lock.fileno())
+            expected = (os.major(stat.st_dev), os.minor(stat.st_dev), stat.st_ino)
+            owners = set()
+            for line in Path('/proc/locks').read_text().splitlines():
+                fields = line.split()
+                if len(fields) < 8 or fields[1:4] != ['FLOCK', 'ADVISORY', 'WRITE']:
+                    continue
+                major, minor, inode = fields[5].split(':')
+                if (int(major, 16), int(minor, 16), int(inode)) == expected:
+                    owners.add(int(fields[4]))
+            if owners != {record['pid']}:
+                raise RuntimeError('referenced run does not own the active benchmark lock')
+            other = json.loads((root/'resolved.json').read_text())
+            other['runtime']['gpu_groups'] = record.get('gpu_groups', other['runtime']['gpu_groups'])
+            overlap = resource_keys(config) & resource_keys(other)
+            if overlap:
+                raise RuntimeError(f'concurrent benchmark resources overlap: {sorted(overlap)}')
+        resource_dir.mkdir(mode=0o700, exist_ok=True)
+        if resource_dir.is_symlink() or resource_dir.stat().st_uid != os.getuid():
+            raise RuntimeError('unsafe benchmark resource lock directory')
+        for key in sorted(resource_keys(config)):
+            path = resource_dir/(hashlib.sha256(key.encode()).hexdigest()+'.lock')
+            resource = stack.enter_context(path.open('a'))
+            try:
+                fcntl.flock(resource, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RuntimeError(f'benchmark resource is already reserved: {key}') from None
+        yield
+
+
 def check(config):
     from robolab.benchmark.deepseek_harness_agent import runtime_paths
-    runtime_paths(environment(config, ROOT/'outputs'))
+    from robolab.benchmark.storage import OUTPUT_ROOT
+    runtime_paths(environment(config, OUTPUT_ROOT/'.preflight'))
     if not Path(config['deployment']['python']).is_file(): raise FileNotFoundError('Isaac Python')
-    endpoints=[(u+'/models',config['model']['name']) for u in config['model']['endpoints']]
-    s=config['services'];endpoints += [(s['sam3']+'/health',None),(s['contact_graspnet']+'/health',None),(s['molmo'].removesuffix('/v1')+'/health',None)]
-    def probe(item):
-        url,model=item
-        opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        with opener.open(url,timeout=10) as response:
-            raw=response.read();payload=json.loads(raw) if raw else {"status":"ok"}
-        if model and model not in [x['id'] for x in payload.get('data',[])]: raise RuntimeError(f'model mismatch at {url}')
-        if not model and payload.get('status') not in ('ok','healthy'): raise RuntimeError(f'unhealthy service {url}')
-        return {'url':url,'status':'ok'}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=11) as pool:
-        return list(pool.map(probe,endpoints))
+    services = config['services']
+    endpoints = [(services['sam3'] + '/health', True), (services['contact_graspnet'] + '/health', True),
+                 (services['molmo'].removesuffix('/v1') + '/health', False)]
+    endpoints += [(url.rstrip('/') + '/models', 'model') for url in config['model']['endpoints']]
+    def probe(endpoint):
+        url, json_health = endpoint
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(url, timeout=10) as response:
+            # vLLM /health returns an empty HTTP 200; perception services return JSON.
+            if json_health == 'model':
+                models = json.load(response).get('data', [])
+                model = next((m for m in models if m.get('id') == config['model']['name']), None)
+                if model is None:
+                    raise RuntimeError(f'model endpoint {url} does not serve {config["model"]["name"]}')
+                capacity = model.get('max_model_len')
+                if capacity is not None and capacity < config['model']['context_window']:
+                    raise RuntimeError(f'model endpoint {url} context capacity {capacity} is below configured {config["model"]["context_window"]}')
+                return {'url': url, 'status': 'ok', 'model': model['id'], 'context_capacity': capacity}
+            if json_health and json.load(response).get('status') not in ('ok', 'healthy'):
+                raise RuntimeError(f'unhealthy service {url}')
+        return {'url': url, 'status': 'ok'}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(endpoints)) as pool:
+        return list(pool.map(probe, endpoints))
 
 
 def run_capx(config, root, resume):
-    from scripts import run_capx_qwen_pilot_parallel as pilot
+    from scripts.capx import run_capx_qwen_pilot_parallel as pilot
     pilot._STOP_REQUESTED.clear()
     state_path=root/'capx-state.json'
     state=json.loads(state_path.read_text()) if resume and state_path.exists() else {'tasks':{}}
@@ -54,12 +150,18 @@ def run_capx(config, root, resume):
     for task in config['selected_tasks']: pending.put(task)
     def save():
         tmp=state_path.with_suffix('.tmp');tmp.write_text(json.dumps(state,indent=2));tmp.replace(state_path)
-    def gpu_worker(gpu):
+    def gpu_worker(group):
+        worker_gpus = worker_gpu_ids(config['runtime'], group)
         while not pilot._STOP_REQUESTED.is_set():
             try:task=pending.get_nowait()
             except queue.Empty:return
             task_id=task['task_id']
+            assignments=queue.Queue()
+            for gpu in worker_gpus: assignments.put(gpu)
+            local=threading.local()
+            def bind_worker(): local.gpu=assignments.get_nowait()
             def seed_worker(seed):
+                gpu=local.gpu
                 key=f'{task_id}/seed_{seed}'
                 with guard:
                     if state['tasks'].get(key,{}).get('status')=='complete':
@@ -71,11 +173,12 @@ def run_capx(config, root, resume):
                     out=root/'capx'/task_id/f'seed_{seed}'
                     state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
                 job=(task_id,task['task_file'],task['seed_file'],seed,out)
-                rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False)
+                rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
+                    execution_seconds=config['runtime']['execution_seconds'][task['tier']])
                 with guard:
                     state['tasks'][key].update(status='complete' if rc==0 else 'infrastructure_failed',returncode=rc,finished_at=time.time());save()
             try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=config['runtime']['workers_per_gpu']) as pool:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker) as pool:
                     list(pool.map(seed_worker,config['seeds']['evaluation']))
             finally:pending.task_done()
     def stop(signum,frame):
@@ -84,10 +187,10 @@ def run_capx(config, root, resume):
     old={s:signal.signal(s,stop) for s in [signal.SIGTERM,signal.SIGINT]}
     pool=None
     try:
-        pool=MpsPool(config['runtime']['gpu_ids'],root/'mps')
+        pool=MpsPool(physical_gpu_ids(config['runtime']),root/'mps')
         os.environ.update(pool.environment(dict(os.environ)))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=len(config['runtime']['gpu_ids'])) as workers:
-            list(workers.map(gpu_worker,config['runtime']['gpu_ids']))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(config['runtime']['gpu_groups'])) as workers:
+            list(workers.map(gpu_worker,config['runtime']['gpu_groups']))
     finally:
         pilot._terminate_active_processes()
         if pool:pool.close()
@@ -95,117 +198,150 @@ def run_capx(config, root, resume):
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 
-def validate_resume_config(frozen, current, allowed_sources=()):
-    """Permit explicitly audited source repairs, never experiment changes."""
-    if frozen == current:
-        return {}
+def validate_resume_config(frozen, current):
+    """Resume the same implementation; changed code requires a new run."""
+    excluded = {'source_sha256', 'config_sha256', 'deployment'}
     def experiment(config):
-        return {k: v for k, v in config.items()
-                if k not in {'source_sha256', 'config_sha256'}}
+        values = {k:v for k,v in config.items() if k not in excluded}
+        if 'runtime' in values:
+            values['runtime'] = {k:v for k,v in values['runtime'].items()
+                                 if k not in {'gpu_groups', 'workers_per_task'}}
+        return values
     if experiment(frozen) != experiment(current):
-        raise RuntimeError('resolved experiment config differs; refusing resume')
+        raise RuntimeError('resolved experiment config differs; use a new run')
     before, after = frozen.get('source_sha256', {}), current.get('source_sha256', {})
-    if set(before) != set(after):
-        raise RuntimeError('source inventory differs; refusing resume')
-    changes = {path: {'before': before[path], 'after': after[path]}
-               for path in before if before[path] != after[path]}
-    if not changes or not set(changes).issubset(set(allowed_sources)):
-        raise RuntimeError('unapproved source changes; refusing resume')
-    return changes
+    changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
+    if changed or frozen.get('deployment') != current.get('deployment'):
+        raise RuntimeError(f'resolved source/deployment differs; use a new run: {changed[:8]}')
+    return {}
 
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['plan','check','run','status'])
-    parser.add_argument('--architecture',choices=['aspire','capx'])
+    parser.add_argument('--architecture',choices=['aspire','aspire-transfer','capx','ours'])
     parser.add_argument('--config',type=Path,default=ROOT/'configs/benchmark/default.yaml')
     parser.add_argument('--tasks',nargs='+')
-    parser.add_argument('--gpus',type=int,nargs='+')
+    parser.add_argument('--gpus',type=lambda value: [int(gpu) for gpu in value.split(',')],nargs='+',
+                        help='One GPU group per task slot, e.g. --gpus 0 1 5 6 7 3,4')
     parser.add_argument('--mode',choices=['fast','diagnostic','full'])
     parser.add_argument('--output',type=Path)
     parser.add_argument('--resume',action='store_true',help='Preserve completed results; CAP-X archives and retries incomplete/infrastructure-failed seeds')
-    parser.add_argument('--resume-source-repair', action='append', default=[], metavar='PATH',
-                        help='Explicit source-only repair allowed on resume; experiment budgets remain frozen')
+    parser.add_argument('--concurrent-with', type=Path,
+                        help='Live run owning the global lock; requires separate GPUs and model servers')
+    parser.add_argument('--skill-library', type=Path, help='Initial frozen skill directory; required for aspire-transfer')
     args=parser.parse_args(argv)
-    if args.resume_source_repair and not args.resume:parser.error('--resume-source-repair requires --resume')
     if args.action=='status':
         if not args.output:parser.error('status requires --output')
-        print((args.output/'run.json').read_text());return 0
+        print(json.dumps(run_status(args.output),indent=2));return 0
     if not args.architecture:parser.error('--architecture is required')
-    cfg=resolve(args.config,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode)
-    # Validate exactly the ASPIRE manifest that run will consume, also for CAP-X
-    # so task/seed mistakes cannot silently diverge between the two methods.
-    import tempfile
-    from robolab.benchmark.aspire_wave_manifest import load_wave_manifest
-    from scripts.run_aspire_wave_campaign import materialize_wave_manifest
-    with tempfile.TemporaryDirectory() as folder:
-        path=Path(folder)/'aspire.yaml';path.write_text(yaml.safe_dump(aspire_manifest(cfg),sort_keys=False))
-        manifest=load_wave_manifest(path)
-        for wave in manifest.waves:materialize_wave_manifest(manifest,wave,root=Path(folder),output=Path(folder)/(wave.wave_id+'.yaml'),input_snapshot=None)
+    cfg=resolve(args.config,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    current_config = cfg
+    if args.architecture == 'aspire-transfer' and not args.skill_library:
+        parser.error('aspire-transfer requires --skill-library')
     if args.action=='plan':
         print(json.dumps(cfg,indent=2));return 0
     health=check(cfg)
     if args.action=='check':print(json.dumps({'status':'passed','services':health},indent=2));return 0
     if sys.executable!=cfg['deployment']['python'] and Path(sys.executable).resolve()!=Path(cfg['deployment']['python']).resolve():
         raise RuntimeError('run requires deployment.python from the canonical config')
-    root=(args.output or ROOT/'outputs'/('benchmark_'+args.architecture+'_'+time.strftime('%Y%m%d-%H%M%S'))).resolve()
-    # One benchmark owns the shared Qwen pool at a time. Run both methods in
-    # separate invocations for a matched-load comparison.
-    lock=open(f'/tmp/robolab-benchmark-{os.getuid()}.lock','a')
-    try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    except BlockingIOError:raise RuntimeError('another unified benchmark is running; shared Qwen pool is reserved')
-    if root.exists() and any(root.iterdir()) and not args.resume:raise RuntimeError('output exists; use a fresh path or --resume')
-    root.mkdir(parents=True,exist_ok=True)
-    frozen=root/'resolved.json'
-    if args.resume:
-        if not frozen.exists():raise RuntimeError('missing frozen config; refusing resume')
-        saved_cfg=json.loads(frozen.read_text())
-        repairs=validate_resume_config(saved_cfg,cfg,args.resume_source_repair)
-        if repairs:
-            with (root/'source-repair-resumes.jsonl').open('a') as audit:
-                audit.write(json.dumps({'time':time.time(),'changes':repairs,
-                    'frozen_config_sha256':saved_cfg['config_sha256'],
-                    'current_source_config_sha256':cfg['config_sha256']})+'\n')
-        cfg=saved_cfg  # Preserve manifests, fingerprints, budgets and completed artifacts.
-    else:frozen.write_text(json.dumps(cfg,indent=2))
-    record={'architecture':args.architecture,'config_sha256':cfg['config_sha256'],'status':'running','started_at':time.time(),'pid':os.getpid()}
-    (root/'run.json').write_text(json.dumps(record,indent=2))
-    env=environment(cfg,root)
-    members=[{'base_url':u,'model':cfg['model']['name']} for u in cfg['model']['endpoints']]
-    listener_path=root/'model-pool-listener.json'
-    listener=json.loads(listener_path.read_text()) if listener_path.exists() else {}
-    server=make_server(ModelPools({'benchmark':members},cfg['model']['max_inflight_per_backend']),
-                       int(listener.get('port',0)),root/'model-pool-events.jsonl')
-    listener_path.write_text(json.dumps({'port':server.server_address[1]},indent=2))
-    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-    env['DSH_MODEL_POOL_URL']=f'http://127.0.0.1:{server.server_address[1]}'
-    previous=dict(os.environ);os.environ.clear();os.environ.update(env)
-    child=None
-    def terminate(signum,frame): raise KeyboardInterrupt(f'signal {signum}')
-    old_handlers={s:signal.signal(s,terminate) for s in [signal.SIGTERM,signal.SIGINT]}
-    try:
-        if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
-        else:
-            path=root/'aspire-manifest.yaml';path.write_text(yaml.safe_dump(aspire_manifest(cfg),sort_keys=False))
-            cmd=[sys.executable,str(ROOT/'scripts/run_aspire_wave_campaign.py'),str(path),'--experiment-root',str(root/'aspire'),'--service-config',str(ROOT/cfg['services']['config'])]
-            if args.resume:cmd.append('--resume')
-            with (root/'controller.log').open('a') as log:
-                child=subprocess.Popen(cmd,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-                rc=child.wait()
-        record.update(status='complete' if rc==0 else 'failed',returncode=rc)
-        return rc
-    except BaseException as exc:
-        record.update(status='interrupted' if isinstance(exc,KeyboardInterrupt) else 'failed',error=str(exc));raise
-    finally:
-        if child and child.poll() is None:
-            os.killpg(child.pid,signal.SIGTERM)
-            try:child.wait(timeout=30)
-            except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
-        server.shutdown();server.server_close();thread.join(timeout=5)
-        record['finished_at']=time.time();(root/'run.json').write_text(json.dumps(record,indent=2))
-        for s,h in old_handlers.items():signal.signal(s,h)
-        os.environ.clear();os.environ.update(previous)
-        lock.close()
-
+    from robolab.benchmark.storage import OUTPUT_ROOT, output_path, prepare_storage
+    root=output_path(args.output or OUTPUT_ROOT/('benchmark_'+args.architecture+'_'+time.strftime('%Y%m%d-%H%M%S')))
+    with benchmark_lease(cfg, args.concurrent_with):
+        if root.exists() and any(root.iterdir()) and not args.resume:raise RuntimeError('output exists; use a fresh path or --resume')
+        root.mkdir(parents=True,exist_ok=True)
+        frozen=root/'resolved.json'
+        if args.resume:
+            if not frozen.exists():raise RuntimeError('missing frozen config; refusing resume')
+            saved_cfg=json.loads(frozen.read_text())
+            repairs=validate_resume_config(saved_cfg,cfg)
+            gpu_groups=cfg['runtime']['gpu_groups']
+            workers=cfg['runtime']['workers_per_task']
+            previous_run=json.loads((root/'run.json').read_text())
+            previous_groups=previous_run.get('gpu_groups',saved_cfg['runtime']['gpu_groups'])
+            previous_workers=previous_run.get('workers_per_task',saved_cfg['runtime']['workers_per_task'])
+            allocation={'before':previous_groups,'after':gpu_groups}
+            previous_deployment = previous_run.get('deployment', saved_cfg['deployment'])
+            if repairs or previous_groups != gpu_groups or previous_workers != workers or previous_deployment != cfg['deployment']:
+                with (root/'source-repair-resumes.jsonl').open('a') as audit:
+                    audit.write(json.dumps({'time':time.time(),'changes':repairs,'gpu_groups':allocation,
+                        'workers_per_task':{'before':previous_workers,'after':workers},
+                        'deployment':{'before':previous_deployment,'after':cfg['deployment']},
+                        'frozen_config_sha256':saved_cfg['config_sha256'],
+                        'current_source_config_sha256':cfg['config_sha256']})+'\n')
+            # Hardware placement belongs to this invocation. Preserve the frozen
+            # experiment and seed identities while applying the requested allocation.
+            cfg=saved_cfg | {'runtime':saved_cfg['runtime'] | {'gpu_groups':gpu_groups,'workers_per_task':workers},
+                             'deployment':current_config['deployment'], 'source_sha256':current_config['source_sha256']}
+        else:write_json(frozen,cfg)
+        invocation_started=time.time()
+        started_at=json.loads((root/'run.json').read_text())['started_at'] if args.resume else invocation_started
+        record={'architecture':args.architecture,'config_sha256':cfg['config_sha256'],'status':'running',
+                'current_source_config_sha256':current_config['config_sha256'],
+                'source_sha256':current_config['source_sha256'],
+                'source_manifest_sha256':source_manifest_sha256(current_config),
+                'deployment':cfg['deployment'],
+                'started_at':started_at,'invocation_started_at':invocation_started,'pid':os.getpid(),
+                'gpu_groups':cfg['runtime']['gpu_groups'],'workers_per_task':cfg['runtime']['workers_per_task']}
+        record['process_start_ticks']=process_start_ticks(os.getpid())
+        if args.concurrent_with:
+            record['concurrent_with'] = str(args.concurrent_with.resolve())
+        write_json(root/'run.json',record)
+        with (root/'invocations.jsonl').open('a') as history:
+            history.write(json.dumps(record, sort_keys=True)+'\n')
+        try:
+            with ExitStack() as cleanup:
+                env=environment(cfg,root)
+                import tempfile
+                cleanup.callback(setattr, tempfile, 'tempdir', tempfile.tempdir)
+                prepare_storage(env)
+                members=[{'base_url':u,'model':cfg['model']['name']} for u in cfg['model']['endpoints']]
+                listener_path=root/'model-pool-listener.json'
+                listener=json.loads(listener_path.read_text()) if listener_path.exists() else {}
+                server=make_server(ModelPools({'benchmark':members},cfg['model']['max_inflight_per_backend']),
+                                   int(listener.get('port',0)),root/'model-pool-events.jsonl')
+                cleanup.callback(server.server_close)
+                write_json(listener_path,{'port':server.server_address[1]})
+                thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                cleanup.callback(thread.join, timeout=5)
+                cleanup.callback(server.shutdown)
+                env['DSH_MODEL_POOL_URL']=f'http://127.0.0.1:{server.server_address[1]}'
+                previous=dict(os.environ)
+                cleanup.callback(os.environ.update, previous)
+                cleanup.callback(os.environ.clear)
+                os.environ.clear();os.environ.update(env)
+                campaign=None
+                def terminate(signum,frame):
+                    if campaign is not None: campaign.cancel()
+                    raise KeyboardInterrupt(f'signal {signum}')
+                for sig in (signal.SIGTERM, signal.SIGINT):
+                    cleanup.callback(signal.signal, sig, signal.signal(sig, terminate))
+                if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
+                else:
+                    from robolab.benchmark.aspire import AspireCampaign, AspireTransfer
+                    mps=MpsPool(physical_gpu_ids(cfg['runtime']),root/'mps')
+                    try:
+                        os.environ.update(mps.environment(dict(os.environ)))
+                        if args.architecture == 'ours':
+                            from policies.ours.campaign import OursCampaign
+                            campaign=OursCampaign(cfg,root/'ours')
+                        else:
+                            campaign=(AspireTransfer if args.architecture == 'aspire-transfer' else AspireCampaign)(cfg,root/'aspire')
+                        rc=campaign.run()
+                    finally:
+                        from robolab.benchmark.aspire_execution import _close_resident_executors
+                        _close_resident_executors()
+                        mps.close()
+            record.update(status='complete' if rc==0 else 'failed',returncode=rc)
+            return rc
+        except BaseException as exc:
+            record.update(status='interrupted' if isinstance(exc,KeyboardInterrupt) else 'failed',error=str(exc));raise
+        finally:
+            record['finished_at']=time.time()
+            record['invocation_wall_seconds']=record['finished_at']-record['invocation_started_at']
+            record['wall_seconds_including_resume_gaps']=record['finished_at']-record['started_at']
+            write_json(root/'run.json',record)
+            with (root/'invocations.jsonl').open('a') as history:
+                history.write(json.dumps(record, sort_keys=True)+'\n')
 
 if __name__=='__main__':raise SystemExit(main())

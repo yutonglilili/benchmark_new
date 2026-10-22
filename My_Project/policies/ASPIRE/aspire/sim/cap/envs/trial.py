@@ -64,6 +64,17 @@ MULTITURN_LIMIT = 10
 # Shared formatting helpers
 # ---------------------------------------------------------------------------
 
+def _save_trial_trace(env, code_path):
+    """Persist the current API trace for both completed and interrupted trials."""
+    if code_path and hasattr(env, "_apis"):
+        from pathlib import Path as _Path
+        _trial_dir = _Path(code_path).parent
+        for _api in env._apis.values():
+            if hasattr(_api, "get_trace_logger"):
+                _api.get_trace_logger().save(_trial_dir)
+                _api.get_trace_logger().reset()
+
+
 def _annotate_code_blocks(
     code_blocks: list[str],
     code_block_metadata: list[dict[str, Any]],
@@ -899,6 +910,8 @@ def _run_single_trial(
             if partial_artifacts is not None
             else None
         )
+        if partial_artifacts is not None:
+            partial_artifacts["num_code_blocks"] = code_block_idx
         if execution_active_event is not None:
             execution_active_event.set()
         try:
@@ -906,6 +919,8 @@ def _run_single_trial(
         finally:
             if execution_active_event is not None:
                 execution_active_event.clear()
+
+        env._raise_if_policy_timed_out()
 
         # Frozen benchmark policies contain one pre-generated code block and
         # no multi-turn model decision.  Their execution budget ends when
@@ -1065,14 +1080,7 @@ def _run_single_trial(
         differencing_feedback_history=differencing_feedback_history,
     )
 
-    # Save trace.json from TracedApiMixin APIs
-    if code_path and hasattr(env, "_apis"):
-        from pathlib import Path as _Path
-        _trial_dir = _Path(code_path).parent
-        for _api in env._apis.values():
-            if hasattr(_api, "get_trace_logger"):
-                _api.get_trace_logger().save(_trial_dir)
-                _api.get_trace_logger().reset()
+    _save_trial_trace(env, code_path)
 
     # Save per-turn and combined videos
     if recording_frames and turn_frame_ranges:

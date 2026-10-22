@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from robolab.benchmark.landlock_exec import _install_policy
+from robolab.benchmark.readonly_evidence import reference_roots
 
 
 # Codex's workspace-write sandbox requires unprivileged user namespaces on
@@ -42,7 +43,12 @@ _CODEX_OAUTH_ENV = {
     "CODEX_OAUTH_ACCOUNT_ID",
     "CODEX_OAUTH_LAST_REFRESH",
 }
-_CODEX_RUNTIME_ROOT = Path(tempfile.gettempdir()) / "aspire-codex-runtime"
+from robolab.benchmark.storage import RUNTIME_ROOT
+_CODEX_RUNTIME_ROOT = RUNTIME_ROOT / "codex"
+
+
+def _codex_runtime_root(configured):
+    return Path(configured.get('ROBOLAB_CODEX_RUNTIME_DIR', _CODEX_RUNTIME_ROOT))
 
 
 def _acquire_provider_slot(configured: Mapping[str, str]):
@@ -60,6 +66,7 @@ def _acquire_provider_slot(configured: Mapping[str, str]):
         or "default-provider"
     )
     provider_id = hashlib.sha256(base_url.encode("utf-8")).hexdigest()[:16]
+    # Admission is shared across experiments, even when session data is private.
     lock_root = _CODEX_RUNTIME_ROOT / "provider-slots" / provider_id
     lock_root.mkdir(parents=True, exist_ok=True)
     while True:
@@ -211,7 +218,7 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
     # Keep credentials outside the task tree.  The runtime directory is
     # separately allowlisted for the CLI itself, while the task workspace and
     # its parents remain outside the model-visible filesystem root.
-    private_home = _CODEX_RUNTIME_ROOT / identity.hexdigest()[:24]
+    private_home = _codex_runtime_root(configured) / identity.hexdigest()[:24]
     private_home.mkdir(parents=True, exist_ok=True)
     private_home.chmod(0o700)
     # The runtime home is a separately allowlisted Landlock root. Its parent is
@@ -612,7 +619,7 @@ class _CodexAppServerSession:
             preexec_fn=lambda: _install_policy(
                 workspace,
                 private_rw_roots=(private_home, workspace / "outputs", temp_dir),
-                read_only_roots=(workspace,),
+                read_only_roots=(workspace, *reference_roots(workspace)),
             ),
         )
         self.command = command
@@ -952,7 +959,7 @@ def _cleanup_private_codex_home(home: Path) -> None:
     """Remove only Controller-created runtime homes, never a user CODEX_HOME."""
     try:
         resolved = home.resolve()
-        if resolved.parent == _CODEX_RUNTIME_ROOT.resolve():
+        if resolved.parent == _codex_runtime_root(os.environ).resolve():
             shutil.rmtree(resolved, ignore_errors=True)
     except OSError:
         return

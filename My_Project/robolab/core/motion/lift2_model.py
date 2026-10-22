@@ -324,8 +324,9 @@ class Lift2Kinematics:
 
         The mobile-base joints remain fixed.  Joint4 is a real prismatic
         degree of freedom and is optimized in the same pose residual as the
-        arm, with a rest-pose cost so it only moves when it materially improves
-        reachability.  The result is still a read-only kinematic query.
+        arm, with a rest-pose cost discouraging unnecessary joint travel. This
+        cost does not guarantee a fixed lift whenever an arm-only solution
+        exists. The result is still a read-only kinematic query.
         """
 
         self.last_solve_diagnostics = None

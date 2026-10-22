@@ -1,4 +1,4 @@
-"""Take the sweet potato from the dining table and put it inside the kitchen microwave. Open its door as needed; closing it is not required."""
+"""将红薯放进厨房的微波炉并关门。"""
 
 from dataclasses import dataclass
 
@@ -45,13 +45,22 @@ STAGES = {'navigate_to_potato': {'kind': 'navigate',
                             'open_microwave',
                             'navigate_to_microwave_with_potato'],
                   'final': True,
-                  'near': 'navigate_to_microwave_with_potato'}}
+                  'near': 'navigate_to_microwave_with_potato'},
+ 'close_microwave': {'kind': 'close',
+                     'object': 'door',
+                     'fixed': 'microwave',
+                     'tolerance': 10.0,
+                     'after': ['place_potato'],
+                     'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_potato', 'navigate_to_microwave', 'open_microwave',
+                 'place_potato', 'close_microwave')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -80,7 +89,7 @@ class ComboTask29(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Take the sweet potato from the dining table and put it inside the kitchen microwave. Open its door as needed; closing it is not required.'}
+    instruction = {'default': '将红薯放进厨房的微波炉并关门。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm", "articulation"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

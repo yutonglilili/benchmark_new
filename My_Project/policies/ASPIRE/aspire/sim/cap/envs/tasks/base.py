@@ -5,10 +5,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import contextlib
-import builtins
+import _thread
 import io
+import importlib
 import sys
 import traceback
+import threading
+from functools import wraps
+from pathlib import Path
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, SupportsFloat
@@ -20,41 +24,6 @@ from aspire.sim.cap.envs.base import BaseEnv, ObsType, get_env
 from aspire.sim.cap.envs.configs.instantiate import instantiate as cfg_instantiate
 from aspire.sim.cap.envs.configs.loader import DictLoader
 from aspire.sim.cap.integrations.base_api import ApiBase, get_api
-
-
-_POLICY_BLOCKED_IMPORTS = frozenset({
-    "os", "sys", "subprocess", "socket", "pathlib", "shutil", "glob",
-    "tempfile", "ctypes", "importlib", "pickle", "marshal", "shelve",
-    "requests", "urllib", "http", "ftplib", "telnetlib",
-})
-_POLICY_BLOCKED_BUILTINS = frozenset({
-    "open", "input", "eval", "exec", "compile", "breakpoint", "help",
-    "globals", "locals", "vars",
-})
-
-
-def _policy_import(
-    name: str,
-    globals: dict[str, Any] | None = None,
-    locals: dict[str, Any] | None = None,
-    fromlist: tuple[str, ...] = (),
-    level: int = 0,
-) -> Any:
-    """Allow numerical/vision libraries while denying filesystem/network escape paths."""
-    root = name.partition(".")[0]
-    if level != 0 or root in _POLICY_BLOCKED_IMPORTS:
-        raise ImportError(f"policy import is blocked: {name}")
-    return builtins.__import__(name, globals, locals, fromlist, level)
-
-
-def _policy_builtins() -> dict[str, Any]:
-    allowed = {
-        name: value
-        for name, value in vars(builtins).items()
-        if name not in _POLICY_BLOCKED_BUILTINS
-    }
-    allowed["__import__"] = _policy_import
-    return allowed
 
 
 class Tee(io.TextIOBase):
@@ -113,7 +82,6 @@ class SimpleExecutor:
     def run(self, code: str, *, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
         g: dict[str, Any] = {
             "__name__": "__main__",
-            "__builtins__": _policy_builtins(),
             "env": self._env,
             "APIS": self._apis,
             "INPUTS": inputs or {},
@@ -131,6 +99,7 @@ class CodeExecutionEnvBase(Env):
 
     prompt: str | None = None
     regenerate_prompt: str | None = None
+    policy_timeout_event: threading.Event | None = None
 
     def __init__(self, cfg: CodeExecEnvConfig) -> None:
         super().__init__()
@@ -194,7 +163,28 @@ class CodeExecutionEnvBase(Env):
             docs.append(f"\n{text.strip()}")
         return f"{self._task_prompt}\nAPIs:\n" + "\n".join(docs)
 
+    def request_policy_timeout(self) -> None:
+        self.policy_timeout_event.set()
+        _thread.interrupt_main()
+
+    def _raise_if_policy_timed_out(self) -> None:
+        if self.policy_timeout_event is not None and self.policy_timeout_event.is_set():
+            raise KeyboardInterrupt("Policy execution budget exhausted")
+
+    def _policy_api_function(self, fn: Callable) -> Callable:
+        @wraps(fn)
+        def call(*args, **kwargs):
+            self._raise_if_policy_timed_out()
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                # Isaac's async callbacks can catch the watchdog's interrupt.
+                # The trial-owned event survives it and stops the policy here.
+                self._raise_if_policy_timed_out()
+        return call
+
     def _exec_user_code(self, code: str) -> dict[str, Any]:
+        self.last_execution_output = {}
         obs = self._get_observation()
         # Update dynamic obs while retaining previously defined variables
         self._exec_globals["obs"] = obs
@@ -204,23 +194,50 @@ class CodeExecutionEnvBase(Env):
         # Ensure API helper functions remain bound/current
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():
-                self._exec_globals[fn_name] = fn
+                self._exec_globals[fn_name] = self._policy_api_function(fn)
 
         stdout_buffer = io.StringIO()
         tee_out = Tee(sys.stdout, stdout_buffer)
         stderr_buffer = io.StringIO()
         tee_err = Tee(sys.stderr, stderr_buffer)
         ok = True
+        directory = getattr(self, 'execution_directory', None)
+        import_directory = getattr(self, 'import_directory', None)
+        previous_path = sys.path[:]
+        previous_modules = set(sys.modules)
+        previous_bytecode = sys.dont_write_bytecode
+        sys.dont_write_bytecode = True
+        if import_directory is not None:
+            sys.path.insert(0, str(import_directory))
         try:
             with (
                 contextlib.redirect_stdout(tee_out),
                 contextlib.redirect_stderr(tee_err),
+                contextlib.chdir(directory) if directory is not None else contextlib.nullcontext(),
             ):
-                exec(code, self._exec_globals, self._exec_globals)
+                try:
+                    exec(code, self._exec_globals, self._exec_globals)
+                finally:
+                    self._raise_if_policy_timed_out()
+        except KeyboardInterrupt:
+            raise
         except BaseException:  # defensive; propagate minimal info
             ok = False
             # Always print full traceback to the redirected stderr (tee -> console and buffer)
             traceback.print_exc(file=tee_err)
+        finally:
+            self.last_execution_output = {
+                "stdout": stdout_buffer.getvalue(), "stderr": stderr_buffer.getvalue()}
+            sys.path[:] = previous_path
+            sys.dont_write_bytecode = previous_bytecode
+            roots = [Path(p).resolve() for p in (directory, import_directory) if p is not None]
+            local_names = (set(sys.modules) - previous_modules) | set(getattr(self, '_policy_modules', {}))
+            self._policy_modules = {}
+            for name in local_names:
+                module = sys.modules.get(name)
+                paths = [getattr(module, '__file__', None), *getattr(module, '__path__', ())]
+                if any(Path(p).resolve().is_relative_to(root) for p in paths if p for root in roots):
+                    self._policy_modules[name] = module
 
         return {
             "ok": ok,
@@ -234,9 +251,15 @@ class CodeExecutionEnvBase(Env):
         Initialize the persistent globals dictionary for user code execution.
         This is called at construction time and on reset to avoid leakage across episodes.
         """
+        # A resident simulator survives episodes; a policy's Python modules do
+        # not. REPL snippets keep their modules until the next scene reset.
+        for name, module in getattr(self, '_policy_modules', {}).items():
+            if sys.modules.get(name) is module:
+                del sys.modules[name]
+        self._policy_modules = {}
+        importlib.invalidate_caches()
         g: dict[str, Any] = {
             "__name__": "__main__",
-            "__builtins__": _policy_builtins(),
             # Populated per-step/reset; keep reference stable across execs
             "INPUTS": {},
             # Users can set and reuse RESULT across steps if desired
@@ -248,8 +271,9 @@ class CodeExecutionEnvBase(Env):
         # Bind helper functions from APIs into the global namespace for convenience
         for api in self._apis.values():
             for fn_name, fn in api.functions().items():
-                g[fn_name] = fn
+                g[fn_name] = self._policy_api_function(fn)
         self._exec_globals = g
+        self.last_execution_output = {}
 
     def _build_low_level(
         self, src: Env | str, privileged: bool = False, enable_render: bool = True, viser_debug: bool = False

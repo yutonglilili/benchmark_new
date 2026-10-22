@@ -8,7 +8,7 @@ upstream_source: .claude/libero/evosearch/skills/motion-efficiency.md
 
 Every project robot-motion Tool is synchronous from the generated program's
 point of view. Excessive `move_hand`, `move_to_joint_positions`, navigation,
-lift, or gripper calls consume simulator and Actor budgets and create more
+lift, or gripper calls consume simulator time and create more
 failure surfaces. Candidate efficiency must therefore be measured from the
 run-local Agent Evidence operation index, not inferred from source line count
 or stdout.
@@ -16,7 +16,7 @@ or stdout.
 ## Reference Arm-Motion Budget
 
 Retain the upstream starting discipline for ordinary pick/transport/place
-candidates unless the approved task analysis justifies another fixed budget:
+candidates; adapt the motion sequence to observed task geometry:
 
 | Phase | Target blocking arm motions |
 |---|---:|
@@ -57,15 +57,8 @@ cost as though it were identical to a single joint command.
 
 ## EvoSearch Use
 
-For every iteration, record per candidate:
-
-- total public Tool calls and blocking motion calls;
-- repeated calls with equivalent targets;
-- success/failure phase and elapsed time;
-- whether reducing calls changes the hypothesis rather than only formatting.
-
-Efficiency is a secondary analysis signal. Do not override the frozen
+Use trace call counts and elapsed time when diagnosing excessive motion; no
+additional per-candidate accounting document is required. Efficiency is a
+research signal. Do not override the frozen
 leaderboard/winner rule or choose an incomplete candidate because it is fast.
-When performance is otherwise tied under the approved protocol, preserve the
-upstream preference for the candidate that proves the task with fewer blocking
-motions.
+Leaderboard ties retain evaluator discovery order; motion count is research evidence, not an added selection weight.

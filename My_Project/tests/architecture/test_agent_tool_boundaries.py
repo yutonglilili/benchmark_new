@@ -125,8 +125,13 @@ def test_capx_config_does_not_own_project_model_servers():
 
 
 def test_project_runtime_and_service_config_do_not_reference_policies():
+    # Benchmark orchestration records policy source hashes; shared runtime,
+    # tools and services must remain independent of those policy packages.
     paths = [
-        *(ROOT / "robolab").rglob("*.py"),
+        *(ROOT / "robolab" / "core").rglob("*.py"),
+        *(ROOT / "robolab" / "agent_tools").rglob("*.py"),
+        *(ROOT / "robolab" / "services").rglob("*.py"),
+        *(ROOT / "robolab" / "eval").rglob("*.py"),
         *(ROOT / "configs").rglob("*.yaml"),
     ]
     violations = []

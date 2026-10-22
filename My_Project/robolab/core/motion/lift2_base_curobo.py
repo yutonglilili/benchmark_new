@@ -178,6 +178,12 @@ class Lift2BaseMotionPlanner:
         result._initialize_collision_world_cache()
         return result
 
+    def begin_episode(self) -> None:
+        """Restart CuRobo's private samplers for this episode."""
+        with self._lock:
+            self.planner.reset_seed()
+            self.last_plan_diagnostics = None
+
     def destroy(self) -> None:
         self._cached_collision_world = None
         self.planner.destroy()

@@ -1,0 +1,41 @@
+{
+  "baseline_files": 1555,
+  "observed_external_changes": [
+    {
+      "path": "robolab/benchmark/aspire.py",
+      "before": "cd5bd2520ea26ae040e7b7c43e93988cd1b48f62be00b37fb561a57c992321ee",
+      "after": "ec065ca970e2dba7507df66f9b1e2c582e95c2eb15427ac2b515abb67a4bd593"
+    },
+    {
+      "path": "robolab/benchmark/deepseek_harness_agent.py",
+      "before": "aca71c39e397bee6f09dd0dc4f8607aacf519d67478d4d4a737c0e6689e03e10",
+      "after": "687963ac3d3f1fd1d38960344d9c2fd6bb86c92aac720770fd49b12dbe2eb843"
+    },
+    {
+      "path": "robolab/benchmark/aspire_workspace.py",
+      "before": "d02db3ac6ce830b29955b5e4cd70d5116e26bfc8b0fdc6beaca2f1325c9f729a",
+      "after": "dc97660ca94ddc0bae0bb8da4965382742d398f949f05a50e567cceb62f3053e"
+    },
+    {
+      "path": "robolab/benchmark/agent_session.py",
+      "before": "5606a590fd9970b53f61234261634f53e1a32025a3872bdb89486bc5a35a87f6",
+      "after": "6183c8ebdd415579daeb73accff9dd88457e22ec98d71e9568b7e8fa4464b4b3"
+    },
+    {
+      "path": "configs/harness/README.md",
+      "before": "498902a1ef6262d0c8623569cd38c96cde70c1f08a78da60a99d17c12d51a259",
+      "after": "a569d398a5be8bd90a56f1b0daa0cd2705a5fb604233d841214b19c1b3335a4d"
+    },
+    {
+      "path": "configs/qwen/manifest.json",
+      "before": "8aa2ecb865a09bde3dea0470a66ae3112e683d8b792c9c9edea58244080c99b4",
+      "after": "97269dd6bf1badbfdaea2a298fb46f808ecbe1b9a0be0aae06e046ac1af6fdc5"
+    },
+    {
+      "path": "configs/qwen/deployment.json",
+      "before": "58a120dfbe05e976084d2483413a03b7215923dc52ed86bdfa1a44eb3f337097",
+      "after": "d94d3300be3c92519f3313f1201491f3e7aaf53c3d4404bbf52a0d3b0d7396cb"
+    }
+  ],
+  "note": "Protected changes occurred in parallel outside this task; not edited or reverted."
+}

@@ -19,7 +19,6 @@ class Lift2SuiteConfig:
     device: str
     evaluation_mode: str
     instance_ids: tuple[int, ...] | None = None
-    preflight_report: str | None = None
     seed_file: str | None = None
 
 
@@ -35,7 +34,6 @@ def configure_lift2_suite(
     device: str,
     evaluation_mode: str = "full",
     instance_ids: tuple[int, ...] | None = None,
-    preflight_report: str | None = None,
     seed_file: str | None = None,
 ) -> None:
     """Configure sessions and trial-to-instance mapping before env creation."""
@@ -57,9 +55,6 @@ def configure_lift2_suite(
         device=str(device),
         evaluation_mode=str(evaluation_mode),
         instance_ids=normalized_instances,
-        preflight_report=(
-            None if preflight_report is None else str(preflight_report)
-        ),
         seed_file=None if seed_file is None else str(seed_file),
     )
 
@@ -74,6 +69,7 @@ class RoboLabLift2LowLevel(BaseEnv):
         from robolab.eval.tool_session import Lift2ToolSession
 
         self._config = _SUITE_CONFIG
+        kwargs['preload_navigation'] = True
         self._backend = IsaacLift2Runtime(**kwargs)
         self.viser_debug = bool(kwargs.get("viser_debug", False))
         self._closed = False
@@ -87,17 +83,8 @@ class RoboLabLift2LowLevel(BaseEnv):
                 service_config=self._config.service_config,
                 device=self._config.device,
                 evaluation_mode=self._config.evaluation_mode,
+                execution_check=self._backend._check_execution,
             )
-            if self._config.preflight_report is not None:
-                from robolab.eval.agent_preflight import (
-                    validate_runtime_tool_manifest,
-                )
-
-                validate_runtime_tool_manifest(
-                    architecture="aspire",
-                    preflight_report=self._config.preflight_report,
-                    runtime_manifest=self._tool_session.manifest_path,
-                )
         except Exception:
             if hasattr(self, "_tool_session"):
                 self._tool_session.close()
@@ -109,24 +96,25 @@ class RoboLabLift2LowLevel(BaseEnv):
     def get_tool_session(self):
         return self._tool_session
 
+    def set_execution_check(self, callback) -> None:
+        self._backend.set_execution_check(callback)
+
     def configure_episode(
         self,
         *,
         instance_id: int,
         output_dir: str,
         evaluation_mode: str,
-        preflight_report: str | None = None,
         seed_file: str | None = None,
     ) -> None:
         """Retarget a resident environment to one queued replay.
 
         The complete scene USD is immutable for this environment lifetime;
-        the worker recycles its child before a different schema-v2 scene.
+        the resident evaluator rebuilds this environment for a different scene.
         """
         self._config.instance_ids = (int(instance_id),)
         self._config.output_dir = str(Path(output_dir).expanduser().resolve())
         self._config.evaluation_mode = str(evaluation_mode)
-        self._config.preflight_report = preflight_report
         self._config.seed_file = seed_file
         self._instance_map.clear()
         # Runtime-owned navigation/grasp diagnostics consult these fields

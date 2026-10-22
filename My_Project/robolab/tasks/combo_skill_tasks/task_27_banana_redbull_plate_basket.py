@@ -1,4 +1,4 @@
-"""Put the banana in the pink basket and the Red Bull can on the pink plate. Either object may be moved first."""
+"""将香蕉放到篮筐里，将红牛放到盘子里。"""
 
 from dataclasses import dataclass
 
@@ -27,11 +27,13 @@ STAGES = {'grasp_banana': {'kind': 'grasp', 'object': 'banana', 'after': []},
                    'after': ['grasp_redbull'],
                    'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('place_banana', 'place_redbull')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -60,7 +62,7 @@ class ComboTask27(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {"default": 'Put the banana in the pink basket and the Red Bull can on the pink plate. Either object may be moved first.'}
+    instruction = {"default": '将香蕉放到篮筐里，将红牛放到盘子里。'}
     episode_length_s: int = 600
     attributes = ["combo_skill", "pick_place", "mobile_base", "dual_arm"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

@@ -213,6 +213,12 @@ class Lift2ArmMotionPlanner:
         planner.warmup(enable_graph=False)
         return result
 
+    def begin_episode(self) -> None:
+        """Restart CuRobo's private samplers, independently of worker history."""
+        with self._lock:
+            self.planner.reset_seed()
+            self.last_plan_diagnostics = None
+
     def destroy(self) -> None:
         self.planner.destroy()
 
@@ -362,6 +368,8 @@ class Lift2ArmMotionPlanner:
         self,
         auxiliary_indices: tuple[int, ...],
         full_joint_positions: np.ndarray,
+        *,
+        allow_lift: bool = True,
     ) -> list[str]:
         """Do not pin auxiliary joints that are already on a hard stop.
 
@@ -381,6 +389,10 @@ class Lift2ArmMotionPlanner:
         )
         mask = np.zeros(len(ACTIVE_MOTION_JOINT_NAMES), dtype=np.float32)
         mask[list(auxiliary_indices)] = 1.0
+        # Updating auxiliary-arm tracking replaces the complete mask. Preserve
+        # an explicit fixed-lift request rather than freeing joint4 here.
+        if not allow_lift:
+            mask[0] = 1.0
         released: list[str] = []
         for index in auxiliary_indices:
             value = float(mapping[ACTIVE_MOTION_JOINT_NAMES[index]])
@@ -787,7 +799,7 @@ class Lift2ArmMotionPlanner:
                 arm, allow_lift=allow_lift
             )
             released_auxiliary_joints = self._relax_auxiliary_boundary_tracking(
-                auxiliary_indices, full_state
+                auxiliary_indices, full_state, allow_lift=allow_lift
             )
             if released_auxiliary_joints:
                 diagnostics["auxiliary_boundary_tracking_released"] = (
@@ -870,7 +882,7 @@ class Lift2ArmMotionPlanner:
                     reserved_lift_upper_m=reserved_lift_upper,
                     preferred_terminal_lift_m=preferred_lift,
                 )
-            else:
+            elif allow_lift:
                 # A carriage parked exactly at its upper stop leaves CuRobo
                 # no feasible seed for a mostly-horizontal held-object move.
                 # Release a small amount of carriage travel whenever the
@@ -1004,6 +1016,20 @@ class Lift2ArmMotionPlanner:
                             elif reserved_lift_upper is not None:
                                 attempt["lift_reserve_satisfied"] = True
                         if trajectory is not None:
+                            attempt["planned_lift_max_error_m"] = float(
+                                np.max(np.abs(trajectory[:, 0] - lift_start))
+                            )
+                            if (
+                                not allow_lift
+                                and attempt["planned_lift_max_error_m"] > 1.0e-3
+                            ):
+                                # Position tracking is a soft cost, not a hard
+                                # lock. Clamping a drifting Cartesian solution
+                                # afterwards changes its TCP goal. Re-solve that
+                                # goal with the real fixed-height arm kinematics.
+                                attempt["fixed_lift_cartesian_drift_rejected"] = True
+                                trajectory = None
+                                break
                             auxiliary_error = float(
                                 np.max(
                                     np.abs(
@@ -1048,6 +1074,10 @@ class Lift2ArmMotionPlanner:
             finally:
                 self._restore_tool_pose_criteria()
             if trajectory is None:
+                if not allow_lift:
+                    return self._plan_fixed_lift_pose_and_execute(
+                        target_pose, arm, diagnostics, start
+                    )
                 diagnostics["outcome"] = "planning_failed"
                 if any(
                     attempt.get("auxiliary_arm_hold_rejected")
@@ -1195,6 +1225,68 @@ class Lift2ArmMotionPlanner:
                 diagnostics["failure_code"] = "TERMINAL_POSE_NOT_REACHED"
             return terminal_reached
 
+    def _plan_fixed_lift_pose_and_execute(
+        self, target_pose, arm, diagnostics, started
+    ) -> bool:
+        """Keep a fixed-lift pose request fixed during IK and execution."""
+        from .lift2_model import Lift2Kinematics
+
+        full = np.asarray(self.runtime.get_joint_positions(), dtype=np.float64).reshape(20)
+        position_world = np.asarray(target_pose[0], dtype=np.float64).reshape(3)
+        quaternion_world = quaternion_xyzw_to_wxyz(target_pose[1])
+        base_position, base_quaternion, _ = self.runtime.get_base_pose_world()
+        position_base, quaternion_base = world_pose_to_base(
+            position_world, quaternion_world, base_position, base_quaternion
+        )
+        if not hasattr(self, "_fixed_lift_kinematics"):
+            self._fixed_lift_kinematics = Lift2Kinematics()
+        model = self._fixed_lift_kinematics
+        arm_slice = slice(4, 10) if arm == 0 else slice(10, 16)
+        diagnostics["fixed_lift_recovery"] = "fixed_height_ik_then_validated_cspace"
+        try:
+            target = full.copy()
+            target[arm_slice] = model.solve(
+                arm, pose_matrix(position_base, quaternion_base),
+                full[arm_slice], float(full[3]),
+                position_tolerance=self.terminal_position_tolerance_m,
+                orientation_tolerance_degrees=self.terminal_orientation_tolerance_deg,
+            )
+        except (ValueError, RuntimeError) as error:
+            diagnostics.update(
+                outcome="fixed_lift_ik_failed", failure_code="CUROBO_IK_INFEASIBLE",
+                fixed_lift_ik_error=str(error), elapsed_s=self._clock() - started,
+            )
+            return False
+        diagnostics["fixed_lift_ik_diagnostics"] = copy.deepcopy(model.last_solve_diagnostics)
+        try:
+            self.plan_joint_state_and_execute(target, arm=arm)
+            cspace = copy.deepcopy(self.last_plan_diagnostics)
+        finally:
+            self.last_plan_diagnostics = diagnostics
+        diagnostics["fixed_lift_cspace"] = cspace
+        final_position, final_quaternion = _tcp_pose_world(self.runtime, arm)
+        position_error = float(np.linalg.norm(position_world-final_position))
+        orientation_error = _orientation_error_deg(quaternion_world, final_quaternion)
+        # A rejected trajectory must never become successful just because the
+        # current pose happens to be close to the requested endpoint.
+        attempted = "trajectory" in cspace
+        reached = bool(
+            attempted and position_error <= self.terminal_position_tolerance_m
+            and orientation_error <= self.terminal_orientation_tolerance_deg
+        )
+        diagnostics.update(
+            outcome="success" if reached else cspace.get("outcome", "planning_failed"),
+            failure_code=None if reached else cspace.get("failure_code") or "TERMINAL_POSE_NOT_REACHED",
+            final_tcp_world=_pose_diagnostics(final_position, final_quaternion),
+            terminal_position_error_m=position_error,
+            terminal_orientation_error_deg=orientation_error,
+            terminal_pose_reached=reached,
+            elapsed_s=self._clock()-started,
+        )
+        if attempted and not reached:
+            diagnostics.update(outcome="terminal_pose_not_reached", failure_code="TERMINAL_POSE_NOT_REACHED")
+        return reached
+
     def plan_joint_state_and_execute(
         self,
         target_full_joint_positions: np.ndarray,
@@ -1310,7 +1402,10 @@ class Lift2ArmMotionPlanner:
             trajectory[:, list(hold_indices)] = current_active[list(hold_indices)]
             validator = getattr(self.planner, "validate_self_collision_trajectory", None)
             if validator is not None:
-                valid, validation = validator(trajectory)
+                # The first attachment context has ended. Validate the final
+                # frozen path with the held payload installed as well.
+                with self._held_attachment(arm, current_state, diagnostics):
+                    valid, validation = validator(trajectory)
                 diagnostics["frozen_trajectory_validation"] = validation
                 if not valid:
                     diagnostics.update(

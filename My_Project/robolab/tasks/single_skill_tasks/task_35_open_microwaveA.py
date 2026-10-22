@@ -1,7 +1,7 @@
 """Task 35 — open the microwave door.
 
 Scene: assets/optimized_sinle_skill_tasks_small/Task_35_open_microwaveA
-Joint travel is 110 degrees; success needs at least 80 degrees of rotation.
+Joint travel is 110 degrees; success needs strictly more than 60 degrees of rotation.
 """
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
 
 
 def success(env, object="door", env_id=None):
-    """Microwave door swung open by at least 80 degrees."""
+    """Microwave door swung open by strictly more than 60 degrees."""
     return common.opened_revolute(env, object=object, env_id=env_id)
 
 

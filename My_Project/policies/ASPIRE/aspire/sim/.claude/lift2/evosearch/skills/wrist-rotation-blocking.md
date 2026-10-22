@@ -28,20 +28,13 @@ unavailable planner, or gripper-tip collision before generating candidates.
 
 ## Reconfiguration Candidates
 
-Generate at least one applicable development candidate from this list:
-
-1. Solve the same contact position with a different valid TCP orientation and
-   verify the final pose through public Tool returns/trace.
-2. Approach from above, then descend, instead of sweeping laterally at contact
-   height.
-3. Select the other Lift2 arm and recompute all arm-dependent poses.
-4. Stage the shared lift or mobile base first when the task selected
-   `move_lift` or navigation Tools.
-5. If `solve_ik`, `get_current_joint_positions`, and
-   `move_to_joint_positions` are all selected, test a documented alternative
-   full 20D joint target for the selected arm. Preserve base, shared lift,
-   other arm, and gripper entries, respect the project fixed joint order, and
-   re-check the resulting TCP. Never reuse the original Franka index.
+There is no demonstrated Lift2 equivalent of adding pi/2 to the Franka's j[6]
+while preserving its TCP pose. Use the public Lift2 IK/motion interface to test
+a different valid wrist/TCP orientation for the blocked contact position, and
+verify the actual resulting pose. Do not treat this adaptation as a proven fix.
+If using a documented alternative full 20D joint target, preserve the base,
+other arm and gripper entries, account for any shared-lift change, and respect
+joint order and limits. Never reuse the original Franka joint index.
 
 Any direct-joint candidate must be a falsifiable alternative configuration,
 not an assertion that a wrist delta preserves TCP pose. Reject it if the
@@ -57,7 +50,7 @@ resulting public trace shows pose drift or joint-execution failure.
 ## Cross-Reference Rule
 
 When development trace evidence shows successful IK followed by blocked or
-off-target execution, add the approach to `task-analysis.md` under
+off-target execution, add the approach to `task_analysis.md` under
 `Blocked, untested reconfiguration`. Before eliminating it, test one relevant
 candidate above and record the exact instance, target, Tool return, terminal
 error, and artifact paths. Only development evidence may influence the next

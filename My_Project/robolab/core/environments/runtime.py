@@ -153,7 +153,7 @@ def create_env(scene: str | ManagerBasedEnvCfg,
         instruction_type: Which instruction variant to use when the task defines
             instruction as a dict (e.g., "default", "vague", "specific"). Ignored
             when instruction is a plain string. Defaults to "default".
-        policy: Policy backend name (e.g., "pi0", "gr00t"). Stored on env_cfg
+        policy: Policy backend name (e.g., "capx", "aspire"). Stored on env_cfg
             so downstream code (e.g., run_episode) can read it.
         renderer: RTX renderer mode, "realtime" (RaytracedLighting, default) or
             "pathtracing" (PathTracing). Default preserves IsaacLab behavior.

@@ -6,11 +6,11 @@
 2. 将场景专用物体放在其子目录；共享物体放入 `assets/objects/` 或 `assets/extwin/`。
 3. USD 引用必须相对当前 layer，例如 `@../objects/example/model.usd@`，禁止 `/home/...` 绝对路径。
 4. 完整场景需要一个 Lift2 mount prim；任务的 `RobotProfileCfg.mount_name` 必须与它同名。
-5. 运行 `python tools/validate_project.py` 检查本地引用。
+5. 使用 `scripts/assets/validate_single_skill_tasks.py` 和对应 seed 校验入口检查任务场景；优化要求见根目录 `USD_SCENE_OPTIMIZATION_PLAN.md`。
 
 ## 任务
 
-从 `robolab/tasks/bread_plate.py` 复制最小模板，并遵循以下规则：
+从 `robolab/tasks/apple_plate.py` 复制最小模板，并遵循以下规则：
 
 - 场景路径从 `robolab.constants` 导入；
 - Task 子类使用明确且唯一的类名；
@@ -26,7 +26,7 @@ from robolab.registrations.full_scene import (
     register_full_scene_envs,
 )
 
-register_full_scene_envs("robolab/tasks/bread_plate.py")
+register_full_scene_envs("robolab/tasks/apple_plate.py")
 ```
 
 ## 成功判定
@@ -39,5 +39,5 @@ register_full_scene_envs("robolab/tasks/bread_plate.py")
 
 - `robolab/robots/lift2.py`；
 - `lift2_teleop/control/lift2_mapper.py`；
-- `policies/pi0_family/*_adapter.py`；
-- HDF5 replay 与导出脚本。
+- `robolab/agent_tools/` 及 CAP-X、ASPIRE 的 Lift2 适配；
+- `lift2_teleop/replay_episodes.py` 和评测录像。

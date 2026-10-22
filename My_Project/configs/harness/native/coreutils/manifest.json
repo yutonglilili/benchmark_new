@@ -1,0 +1,15 @@
+{
+  "package": "coreutils",
+  "version": "8.32-4.1ubuntu1.4",
+  "architecture": "linux-x86_64",
+  "source_package_url": "https://archive.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_8.32-4.1ubuntu1.4.dsc",
+  "binary_package_url": "https://archive.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_8.32-4.1ubuntu1.4_amd64.deb",
+  "binary_package_sha512": "9dea3bd0d3ed5ed6d7c5d201b714fa422f230a38079f88771f94f3dae8160ee54262b11cc25afb9fac75887d800d2db38dac58bbc18f8a31c4ec09ebb0ae84d0",
+  "binary_member": "bin/ls",
+  "files": {
+    "copyright": "350c1a60923248396acdf5aa3d20cdd5156e82648b3411bf9dff3a16b1ce9c7e",
+    "ls": "f32928d242847a04a474f71e23e65e6e35414cd7fc2cf29aaba12e6b39a26442",
+    "GPL-3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "scope": "Unmodified GNU ls, read-only bind at /usr/bin/ls inside owned task namespaces only. Host executable and package installation untouched."
+}

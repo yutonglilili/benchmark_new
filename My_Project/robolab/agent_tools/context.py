@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 
 class EpisodeState:
@@ -36,7 +36,9 @@ class EpisodeState:
 
 class RuntimeCapability(Protocol):
     def get_env_observation(self) -> Any: ...
-    def capture_public_observation(self) -> dict[str, Any]: ...
+    def capture_public_observation(
+        self, camera_payloads: dict[str, str] | None = None
+    ) -> dict[str, Any]: ...
     def settle_robot(self) -> None: ...
     def save_current_observation(self, name: str) -> None: ...
     def write_video(self, name: str) -> None: ...
@@ -56,6 +58,7 @@ class ToolContext:
     diagnostic_output_dir: Path | None = None
     diagnostic_level: str = "full"
     record_agent_evidence: bool = True
+    execution_check: Callable[[], None] | None = None
 
     def revoke(self) -> None:
         self.episode.revoke()

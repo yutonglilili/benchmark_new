@@ -3,6 +3,7 @@
 
 import atexit
 import logging
+import os
 import shutil
 import subprocess
 import tempfile
@@ -206,7 +207,20 @@ class StreamingTurnVideoRecorder:
     def _concat_segments(self, segments: list[_VideoSegment], output_path: Path) -> None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         if len(segments) == 1:
-            shutil.copy2(segments[0].path, output_path)
+            # The completed segment and combined movie are identical. Keep
+            # both public names without storing the MP4 twice on one volume.
+            fd, name = tempfile.mkstemp(prefix=".video-", dir=output_path.parent)
+            os.close(fd)
+            temporary = Path(name)
+            try:
+                temporary.unlink()
+                try:
+                    os.link(segments[0].path, temporary)
+                except OSError:
+                    shutil.copy2(segments[0].path, temporary)
+                os.replace(temporary, output_path)
+            finally:
+                temporary.unlink(missing_ok=True)
             return
 
         import imageio_ffmpeg

@@ -1,0 +1,10 @@
+{
+  "source_skill": "outputs/ours_required_inner_v4_banana_20261010_verification8/ours/skill-library/working/task_01_banana_plate/5b4deb75ef5f4771",
+  "passed": true,
+  "core_files_verified": 8,
+  "reference_count": 1,
+  "moved_twice": true,
+  "original_skill_mutated": false,
+  "seconds": 1.533925523981452,
+  "scope": "Actual legacy skill copy; verifies package paths and frozen files, not a new task trial."
+}

@@ -133,7 +133,7 @@ def run_episode(env, env_cfg, episode, agent: Agent, *, headless=False, save_vid
             timer.start("policy_inference")
             # Infer actions for all active (non-frozen) envs in ONE call.
             # Batching-capable clients send a single request for every env
-            # needing a replan; the InferenceClient default is a serial
+            # needing a replan; the default Agent implementation is a serial
             # loop, so other policies behave exactly as before.
             actions = torch.zeros(env.num_envs, action_dim, device=env.device)
             last_viz = None

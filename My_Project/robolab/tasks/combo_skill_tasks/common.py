@@ -77,7 +77,7 @@ def prepare(scene_path, movable, targets, joints):
     return scene, refs
 
 
-def evaluate(env, *, task_key, stages, references):
+def evaluate(env, *, task_key, stages, references, score_stages=None):
     world = get_world(env)
     conditions = {}
     dependencies = {}
@@ -110,19 +110,21 @@ def evaluate(env, *, task_key, stages, references):
     guards = {name: conditions[spec["near"]] for name, spec in stages.items() if "near" in spec}
     return evaluation.progress(world, f"combo::{task_key}", conditions, dependencies,
                                final_names, env.episode_length_buf, guards,
-                               observer_factory=lambda: make_observer(task_key, stages))
+                               observer_factory=lambda: make_observer(task_key, stages, score_stages))
 
 
-def stage_success(env, *, stage, task_key, stages, references, env_id=None):
-    done, _ = evaluate(env, task_key=task_key, stages=stages, references=references)
+def stage_success(env, *, stage, task_key, stages, references, score_stages=None, env_id=None):
+    done, _ = evaluate(env, task_key=task_key, stages=stages, references=references,
+                       score_stages=score_stages)
     return bool(done[stage][env_id]) if env_id is not None else done[stage]
 
 
-def make_subtasks(success, task_key, stages, references):
+def make_subtasks(success, task_key, stages, references, score_stages=None):
     # Parallel named groups preserve independent-object ordering. Dependencies
     # are enforced by evaluate even when the optional recorder is disabled.
     conditions = {name: partial(stage_success, stage=name, task_key=task_key,
-                               stages=stages, references=references) for name in stages}
+                               stages=stages, references=references,
+                               score_stages=score_stages) for name in stages}
     conditions["final_state"] = success
     return [Subtask(name=task_key, conditions=conditions, logical="all")]
 

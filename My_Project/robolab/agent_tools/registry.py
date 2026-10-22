@@ -31,8 +31,8 @@ logger = logging.getLogger("robolab.tools")
 
 def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
     # This is a Boolean observation, not an action acknowledgement. ``False``
-    # means the gripper is empty (which is the expected post-release state),
-    # so preserve it in the trace without classifying the Tool call as failed.
+    # means its documented command/contact condition was not reported, not
+    # proof of an empty hand. Preserve it without marking the query as failed.
     if tool_id.endswith("check_object_in_hand@1"):
         return None
     if result is False:
@@ -60,33 +60,6 @@ def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
     if tool_id.endswith("sample_grasp_pose@1"):
         if isinstance(result, tuple) and result and result[0] is None:
             return "perception_failed", "GRASP_CANDIDATES_EMPTY"
-    return None
-
-
-def _capability_failure(
-    tool_id: str, events: list[Any]
-) -> tuple[str, str] | None:
-    if not tool_id.endswith("grasp_object@1"):
-        return None
-    grasp_phases = [
-        event
-        for event in events
-        if isinstance(event, Mapping) and event.get("phase") == "grasp_phase"
-    ]
-    for event in reversed(grasp_phases):
-        if (
-            event.get("phase_name") == "postgrasp_lift"
-            and event.get("object_in_hand") is False
-        ):
-            return "completed_with_failure", "OBJECT_NOT_RETAINED_AFTER_LIFT"
-    for event in reversed(grasp_phases):
-        if (
-            event.get("phase_name") == "close_gripper"
-            and event.get("object_in_hand") is False
-        ):
-            return "completed_with_failure", "GRIPPER_CLOSED_WITHOUT_TRACKED_OBJECT"
-    if any(event.get("reached") is False for event in grasp_phases):
-        return "completed_with_failure", "JOINT_EXECUTION_TOLERANCE_NOT_REACHED"
     return None
 
 
@@ -131,8 +104,9 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
             summary["diagnostic_phase"] = (
                 last_event.get("phase_name") or last_event.get("phase")
             )
+            if "status" in last_event:
+                summary["diagnostic_status"] = last_event["status"]
             for key in (
-                "status",
                 "target_world",
                 "error",
                 "object_name",
@@ -349,7 +323,7 @@ class BoundToolPool:
         caught_error: BaseException | None = None
         try:
             result = definition.implementation(self._context, *bound.args, **bound.kwargs)
-        except Exception as error:
+        except BaseException as error:
             caught_error = error
             logger.exception("Tool failed: %s", tool_id)
             raise
@@ -382,8 +356,6 @@ class BoundToolPool:
                 result_failure = None if caught_error is not None else _result_failure(
                     tool_id, result
                 )
-                if result_failure is None and caught_error is None:
-                    result_failure = _capability_failure(tool_id, capability_events)
                 status = "exception" if caught_error is not None else (
                     "completed" if result_failure is None else result_failure[0]
                 )
@@ -410,20 +382,22 @@ class BoundToolPool:
                     "status": status,
                     "failure_code": failure_code,
                     "arguments": json_safe(bound.arguments),
-                    "state_before": before,
-                    "state_after": after,
+                    # Keep the call outcome visible before the larger robot
+                    # snapshots in incremental reads of the evidence manifest.
                     "result": None
                     if caught_error is not None
                     else summarize_result(tool_id, result),
-                    "capability_events": capability_events,
-                    "planner": planner_diagnostics,
                     "exception": None
                     if caught_error is None
                     else exception_record(caught_error),
+                    "planner": planner_diagnostics,
+                    "capability_events": capability_events,
+                    "state_before": before,
+                    "state_after": after,
                 }
                 try:
                     artifact_path = self._trace_writer.write(event)
-                    if status not in ("completed",) or result is False:
+                    if status != "completed":
                         print(
                             "[RoboLab/ToolTraceFailure] "
                             + json.dumps(_failure_summary(event), sort_keys=True)

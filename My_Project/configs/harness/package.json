@@ -1,0 +1,22 @@
+{
+  "name": "aspire-harness-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.5-rc.2",
+    "@deepseek-ai/dsh-compaction-basic": "file:packages/deepseek-ai-dsh-compaction-basic-0.1.5-rc.2.tgz",
+    "@deepseek-ai/dsh-llm": "file:packages/deepseek-ai-dsh-llm-0.1.5-rc.2.tgz",
+    "@deepseek-ai/dsh-llm-pi-ai": "file:packages/deepseek-ai-dsh-llm-pi-ai-0.1.5-rc.2.tgz",
+    "@earendil-works/pi-ai": "file:packages/earendil-works-pi-ai-0.85.1.tgz",
+    "openai": "file:packages/openai-6.40.0.tgz",
+    "@deepseek-ai/dsh-agent-loop": "file:packages/deepseek-ai-dsh-agent-loop-0.1.5-rc.2.tgz"
+  },
+  "overrides": {
+    "@deepseek-ai/dsh-compaction-basic": "$@deepseek-ai/dsh-compaction-basic",
+    "@deepseek-ai/dsh-llm": "$@deepseek-ai/dsh-llm",
+    "@deepseek-ai/dsh-llm-pi-ai": "$@deepseek-ai/dsh-llm-pi-ai",
+    "@earendil-works/pi-ai": "$@earendil-works/pi-ai",
+    "openai": "$openai",
+    "@deepseek-ai/dsh-agent-loop": "$@deepseek-ai/dsh-agent-loop"
+  }
+}

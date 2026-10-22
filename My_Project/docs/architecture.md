@@ -27,11 +27,9 @@
 
 ## 推理边界
 
-`robolab/eval/agent.py` 定义统一 Agent 接口；评测循环只调用 `act_batch()`，并严格校验输出动作维度。`robolab/inference/websocket_policy.py` 内置 NumPy + MessagePack 编解码和 WebSocket 客户端。`policies/pi0_family` 负责把 Lift2 观测转换为模型协议，并把动作块转换为 Lift2 的 15 维 joint-position 动作。
+正式 CAP-X 和 ASPIRE 入口统一读取 `configs/benchmark/`，共享 Lift2 工具、仿真和成功判定。模型与感知服务通过各自客户端连接，方法适配位于 `policies/capx_family/` 与 `policies/aspire_family/`。
 
-模型权重与 GPU 模型服务可以位于另一台机器。客户端只依赖服务协议和 `ws://` / `wss://` 地址，不会向 `sys.path` 添加外部源码目录。认证可通过 `POLICY_API_KEY` 环境变量传入。
-
-脚本技能执行、pi0.5 动作映射和新 Agent 接入方式见 [execution_and_agent_architecture.md](execution_and_agent_architecture.md)。
+脚本技能和 Agent 接口见 [execution_and_agent_architecture.md](execution_and_agent_architecture.md)。
 
 ## 维护边界
 

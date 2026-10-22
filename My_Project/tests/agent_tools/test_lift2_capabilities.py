@@ -12,6 +12,52 @@ def _cap(runtime=None, **kwargs):
     return Lift2ToolCapabilities(runtime or SimpleNamespace(), **kwargs)
 
 
+def test_video_name_cannot_escape_owned_artifact_directory(tmp_path, monkeypatch):
+    from pathlib import Path
+    import contextlib
+    import robolab.core.capabilities.lift2 as module
+    public = tmp_path / 'public'
+    monkeypatch.setenv('ROBOLAB_PUBLIC_OUTPUT_DIR', str(public))
+    paths = []
+    @contextlib.contextmanager
+    def writer(path, **kwargs):
+        paths.append(Path(path))
+        yield SimpleNamespace(append_data=lambda frame: None)
+    monkeypatch.setattr(module.imageio, 'get_writer', writer)
+    runtime = SimpleNamespace(output_dir=tmp_path/'simulator',
+        get_video_frames=lambda **kwargs: {'ego': [np.zeros((120,160,3),dtype=np.uint8)]})
+    _cap(runtime).write_video('segment/../../../../outside')
+    assert len(paths) == 1 and paths[0].parent == public
+    assert paths[0].name.endswith('.mp4')
+
+
+@pytest.mark.parametrize("argument_kind", ["coordinates", "route"])
+def test_room_route_execution_preserves_planned_footprint(argument_kind):
+    goal = np.array([3.6, -3.5, 0.0])
+    joints = np.arange(20, dtype=float) / 20
+    route = {
+        "success": True,
+        "goal_pose_world_xyyaw": goal.tolist(),
+        "footprint_scope": "body",
+        "footprint_joint_positions": joints.tolist(),
+    }
+    calls = []
+    runtime = SimpleNamespace(
+        get_room_navigation_route=lambda destination: route,
+        get_base_pose_world=lambda: (np.r_[goal[:2], 0.0], np.array([1., 0., 0., 0.]), goal[2]),
+        get_joint_positions=lambda: np.zeros(20),
+        navigate_to_pose=lambda target, **kwargs: calls.append(kwargs) or {"reached": True},
+    )
+    capability = _cap(runtime)
+    returned = capability.get_room_navigation_route("kitchen")
+    argument = returned if argument_kind == "route" else tuple(returned["goal_pose_world_xyyaw"])
+    assert capability.navigate_to_pose(argument)["success"] is True
+    assert calls[0]["footprint_scope"] == "body"
+    np.testing.assert_array_equal(calls[0]["footprint_joint_positions"], joints)
+    capability.navigate_to_pose([3.7, -3.5, 0.0])
+    assert calls[1]["footprint_scope"] == "full"
+
+
 def test_exact_relative_navigation_transforms_local_delta_and_uses_no_fallback():
     calls = []
     runtime = SimpleNamespace(
@@ -128,13 +174,14 @@ def test_observation_depth_and_pose_contracts_are_project_owned():
     np.testing.assert_allclose(base_xyzw, world_xyzw)
 
 
-def test_sam3_and_molmo_calls_keep_project_shapes_and_debug_side_effects():
+@pytest.mark.parametrize("debug_enabled", [False, True])
+def test_sam3_and_molmo_calls_keep_project_shapes_and_debug_side_effects(debug_enabled):
     overlays = []
     molmo_overlays = []
     mask = np.zeros((3, 4), dtype=bool)
     mask[1, 2] = True
     runtime = SimpleNamespace(
-        debug_enabled=True,
+        debug_enabled=debug_enabled,
         get_camera_observation=lambda name: {
             "images": {"rgb": np.zeros((3, 4, 3), dtype=np.uint8)}
         },
@@ -163,15 +210,16 @@ def test_sam3_and_molmo_calls_keep_project_shapes_and_debug_side_effects():
         np.zeros((3, 4, 3), dtype=np.uint8), "apple"
     )
 
-    assert len(overlays) == 2
+    assert len(overlays) == (2 if debug_enabled else 0)
     assert all(raw.shape == (3, 4, 3) for raw, _ in overlays)
     assert all(overlay.shape == (3, 4, 3) for _, overlay in overlays)
     assert result == {"apple": (2, 1)}
     assert molmo_calls[0][1] == ["apple"]
     assert molmo_calls[0][0].size == (4, 3)
-    assert len(molmo_overlays) == 1
-    np.testing.assert_array_equal(molmo_overlays[0][1, 2], [255, 0, 0])
-    assert np.any(np.all(molmo_overlays[0] == [255, 0, 0], axis=-1))
+    assert len(molmo_overlays) == (1 if debug_enabled else 0)
+    if debug_enabled:
+        np.testing.assert_array_equal(molmo_overlays[0][1, 2], [255, 0, 0])
+        assert np.any(np.all(molmo_overlays[0] == [255, 0, 0], axis=-1))
 
 
 def test_direct_joint_motion_and_ik_never_call_motion_planner():
@@ -303,7 +351,8 @@ def test_grasp_sequence_executes_explicit_pair_then_private_curobo_lift():
     ]
 
 
-def test_grasp_object_accepts_retained_unilateral_target_contact():
+@pytest.mark.parametrize("object_label", ["apple", "red apple"])
+def test_grasp_object_accepts_retained_unilateral_contact(object_label):
     events = []
     snapshot = {
         "gripper_closed_command": True,
@@ -326,7 +375,7 @@ def test_grasp_object_accepts_retained_unilateral_target_contact():
     capability._gripper_snapshot_report = lambda arm: snapshot
     pose = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
-    result = capability.grasp_object(pose, pose, "apple", arm=0)
+    result = capability.grasp_object(pose, pose, object_label, arm=0)
 
     assert result["success"] is True
     assert result["contact_at_grasp"] is True
@@ -334,6 +383,52 @@ def test_grasp_object_accepts_retained_unilateral_target_contact():
     assert result["contact_mode_at_grasp"] == "unilateral"
     assert result["contact_mode_after_lift"] == "unilateral"
     assert "lift" in events
+
+@pytest.mark.parametrize("settled_contact", [False, True])
+def test_grasp_object_reports_contact_after_final_settling(settled_contact):
+    events = []
+    state = {"settles": 0}
+
+    def settle():
+        state["settles"] += 1
+        events.append("settle")
+
+    def snapshot(arm):
+        events.append("snapshot")
+        contact = settled_contact if state["settles"] == 3 else True
+        return {
+            "gripper_closed_command": True,
+            "tracked_object_in_hand": "apple" if contact else None,
+            "force_threshold": 0.1,
+            "contact_object_names": ["apple"],
+            "force_norms_by_finger_and_object": [[1.0 if contact else 0.0], [0.0]],
+        }
+
+    capability = _cap(SimpleNamespace(settle_robot=settle))
+    capability.open_gripper = lambda arm: events.append("open")
+    capability.close_gripper = lambda arm: events.append("close")
+    capability.move_hand = lambda *args, **kwargs: events.append("pregrasp") or True
+    capability.solve_ik = lambda *args, **kwargs: np.zeros(20)
+    capability.move_to_joint_positions = lambda *args, **kwargs: events.append("grasp") or True
+    capability._postgrasp_lift = lambda arm: events.append("lift") or True
+    capability._gripper_snapshot_report = snapshot
+    pose = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
+
+    result = capability.grasp_object(pose, pose, "apple", arm=0)
+
+    assert result["contact_at_grasp"] is True
+    assert result["success"] is settled_contact
+    assert result["contact_after_lift"] is settled_contact
+    assert result["object_retained"] is settled_contact
+    assert result["failure_code"] == (
+        None if settled_contact else "OBJECT_NOT_RETAINED_AFTER_LIFT"
+    )
+    assert state["settles"] == 3
+    assert events == [
+        "open", "pregrasp", "settle", "grasp", "settle", "close",
+        "snapshot", "lift", "settle", "snapshot",
+    ]
+
 
 def test_grasp_object_uses_persistent_physical_grip_without_attachment():
     retained = []
@@ -404,7 +499,8 @@ def test_grasp_object_uses_persistent_physical_grip_without_attachment():
     assert retained == []
 
 
-def test_grasp_object_lifts_even_when_close_contact_is_absent():
+@pytest.mark.parametrize('post_lift_contact', [False, True])
+def test_grasp_object_success_uses_post_lift_sample_not_continuous_retention(post_lift_contact):
     events = []
     empty_snapshot = {
         "gripper_closed_command": True,
@@ -424,14 +520,21 @@ def test_grasp_object_lifts_even_when_close_contact_is_absent():
     capability.solve_ik = lambda *args, **kwargs: np.zeros(20)
     capability.move_to_joint_positions = lambda *args, **kwargs: True
     capability._postgrasp_lift = lambda arm: events.append("lift") or True
-    capability._gripper_snapshot_report = lambda arm: empty_snapshot
+    lift_snapshot = dict(empty_snapshot)
+    if post_lift_contact:
+        lift_snapshot['force_norms_by_finger_and_object'] = [[1.0], [0.0]]
+    snapshots = iter([empty_snapshot, lift_snapshot])
+    capability._gripper_snapshot_report = lambda arm: next(snapshots)
     pose = (np.array([0.1, 0.1, 0.8]), np.array([0.0, 0.0, 0.0, 1.0]))
 
     result = capability.grasp_object(pose, pose, "apple", arm=0)
 
     assert events == ["lift"]
-    assert result["success"] is False
-    assert result["failure_code"] == "OBJECT_NOT_RETAINED_AFTER_LIFT"
+    assert result["contact_at_grasp"] is False
+    assert result["success"] is post_lift_contact
+    assert result["object_retained"] is post_lift_contact
+    assert result["retention_established"] is False
+    assert result["failure_code"] == (None if post_lift_contact else "OBJECT_NOT_RETAINED_AFTER_LIFT")
 
 
 def test_grasp_object_converts_ik_exception_to_structured_failure():
@@ -552,8 +655,69 @@ def test_contact_evidence_ignores_stale_ownership_and_counts_real_fingers():
     capability = _cap(SimpleNamespace())
     snapshot = {"tracked_object_in_hand": "apple", "contact_object_names": ["apple"],
                 "force_norms_by_finger_and_object": [[1.0], [0.0]]}
-    evidence = capability._target_contact_evidence(snapshot, "apple")
+    evidence = capability._contact_evidence(snapshot)
     assert evidence == {"detected": True, "mode": "unilateral", "contacting_finger_count": 1}
     snapshot["force_norms_by_finger_and_object"] = [[0.0], [0.0]]
-    assert not capability._target_contact_evidence(snapshot, "apple")["detected"]
-    assert not capability._target_contact_evidence({"tracked_object_in_hand": "apple"}, "apple")["detected"]
+    assert not capability._contact_evidence(snapshot)["detected"]
+    assert not capability._contact_evidence({"tracked_object_in_hand": "apple"})["detected"]
+
+
+def test_contact_evidence_requires_both_fingers_on_one_object_for_bilateral():
+    capability = _cap(SimpleNamespace())
+    separate = {"force_norms_by_finger_and_object": [[1.0, 0.0], [0.0, 1.0]]}
+    assert capability._contact_evidence(separate)["mode"] == "unilateral"
+    same = {"force_norms_by_finger_and_object": [[1.0, 0.0], [1.0, 0.0]]}
+    assert capability._contact_evidence(same)["mode"] == "bilateral"
+    assert not capability._contact_evidence(
+        {"force_norms_by_finger_and_object": [[], []]}
+    )["detected"]
+
+
+def _relative_endpoint_result(xy_error=0.0, yaw_error=0.0, **kwargs):
+    state = {'position': np.zeros(3), 'yaw': 0.0}
+    calls = []
+    def navigate(goal, **options):
+        calls.append(options)
+        state['position'] = np.r_[goal[:2] + [xy_error, 0.0], 0.0]
+        state['yaw'] = goal[2] + yaw_error
+        return {'reached': True}
+    runtime = SimpleNamespace(
+        get_base_pose_world=lambda: (state['position'], np.array([1., 0., 0., 0.]), state['yaw']),
+        navigate_to_pose=navigate,
+    )
+    # Exercise the registered public wrapper as well as the real capability.
+    from robolab.agent_tools.tools.navigation import navigate_relative
+    result = navigate_relative(SimpleNamespace(navigation=_cap(runtime)), forward_m=.02, **kwargs)
+    return result, calls
+
+
+def test_relative_navigation_default_tolerances_accept_original_endpoint():
+    result, calls = _relative_endpoint_result(.009, np.deg2rad(2.9))
+    assert result['success']
+    assert calls[0]['final_xy_tolerance'] == .01
+    assert calls[0]['final_yaw_tolerance'] == np.deg2rad(3.)
+
+
+def test_relative_navigation_strict_tolerances_reject_coarse_endpoint():
+    result, calls = _relative_endpoint_result(.009, np.deg2rad(2.9),
+        final_xy_tolerance=.002, final_yaw_tolerance=np.deg2rad(.25))
+    assert not result['success']
+    assert calls[0]['final_xy_tolerance'] == .002
+    assert calls[0]['final_yaw_tolerance'] == np.deg2rad(.25)
+    assert result['requested_tolerances'] == {'xy_m': .002, 'yaw_rad': np.deg2rad(.25)}
+
+
+def test_relative_navigation_strict_tolerances_accept_measured_endpoint():
+    result, _ = _relative_endpoint_result(.001, np.deg2rad(.2),
+        final_xy_tolerance=.002, final_yaw_tolerance=np.deg2rad(.25))
+    assert result['success'] and not result['fallback_candidates_used']
+
+
+@pytest.mark.parametrize('params', [
+    {'final_xy_tolerance': float('nan')}, {'final_xy_tolerance': .02},
+    {'final_xy_tolerance': .001}, {'final_yaw_tolerance': float('inf')},
+    {'final_yaw_tolerance': np.deg2rad(.1)}, {'final_yaw_tolerance': np.deg2rad(4.)},
+])
+def test_relative_navigation_invalid_tolerance_rejected_before_motion(params):
+    with pytest.raises(ValueError):
+        _relative_endpoint_result(**params)

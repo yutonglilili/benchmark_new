@@ -32,7 +32,7 @@ DEFAULT_EXCLUDE_PATTERNS = (
     r"\brobot\b",
 )
 
-OBSTACLE_POLICY_VERSION = "height_band_keep_small_v2"
+OBSTACLE_POLICY_VERSION = "height_band_keep_small_v3"
 
 
 @dataclass(frozen=True)
@@ -527,7 +527,11 @@ def _should_rasterize_compact_mesh_as_aabb(size: np.ndarray, config: NavigationM
     if config.compact_mesh_aabb_max_area <= 0.0:
         return False
     xy_area = float(max(0.0, size[0]) * max(0.0, size[1]))
-    return xy_area <= config.compact_mesh_aabb_max_area
+    # Area alone classifies long, thin multipart walls as compact and fills
+    # their doorways. Keep their face projections while retaining conservative
+    # bounding boxes for furniture whose two horizontal dimensions are small.
+    max_extent = float(np.sqrt(config.compact_mesh_aabb_max_area))
+    return xy_area <= config.compact_mesh_aabb_max_area and max(size[:2]) <= max_extent
 
 
 def _resolve_ascii_payload_path(scene_path: Path, payload: str) -> Path | None:

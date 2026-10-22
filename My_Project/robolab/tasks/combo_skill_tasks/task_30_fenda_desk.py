@@ -1,4 +1,4 @@
-"""Move the Fanta can in the bedroom onto the bedroom desk."""
+"""将床头柜上的芬达放到书桌上。"""
 
 from dataclasses import dataclass
 
@@ -31,11 +31,13 @@ STAGES = {'navigate_to_fanta': {'kind': 'navigate',
                  'final': True,
                  'near': 'navigate_to_desk_with_fanta'}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
+SCORED_STAGES = ('navigate_to_fanta', 'navigate_to_desk_with_fanta', 'place_fanta')
 
 
 def success(env, env_id=None):
     """All required milestones reached and all final placements valid now."""
-    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES)
+    _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
+                                score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
 
 
@@ -64,7 +66,7 @@ class ComboTask30(Task):
     skill_plan = []
     subtask_event_tracking = False
     terminations = common.make_terminations(success, {})
-    instruction = {'default': 'Navigate near each pickup object before grasping it, and near its destination before placing it. Move the Fanta can in the bedroom onto the bedroom desk.'}
+    instruction = {'default': '将床头柜上的芬达放到书桌上。'}
     episode_length_s: int = 600
     attributes = ["navigation", "combo_skill", "pick_place", "mobile_base", "dual_arm"]
-    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES)
+    subtasks = common.make_subtasks(success, TASK_KEY, STAGES, REFERENCES, SCORED_STAGES)

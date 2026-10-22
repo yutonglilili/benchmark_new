@@ -8,8 +8,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
+import cv2
 from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull, QhullError
 
@@ -158,27 +160,83 @@ class PlanarFootprint:
         grid: OccupancyGrid,
         pose_xyyaw: tuple[float, float, float] | np.ndarray,
     ) -> bool:
-        return self.overlap_cell_count(grid, pose_xyyaw) > 0
+        """Check occupancy without constructing the diagnostic overlap set."""
+
+        pose = np.asarray(pose_xyyaw, dtype=np.float64).reshape(3)
+        center_row, center_col = grid.world_to_grid(pose[:2], clamp=False)
+        offsets = self.occupied_offsets(grid.resolution, float(pose[2]))
+        rows = center_row + offsets[:, 0]
+        cols = center_col + offsets[:, 1]
+        in_bounds = (
+            (rows >= 0)
+            & (rows < grid.height)
+            & (cols >= 0)
+            & (cols < grid.width)
+        )
+        if not len(rows) or not np.all(in_bounds):
+            return True
+        return bool(np.any(grid.occupied[rows, cols]))
+
+    def collision_map(self, grid: OccupancyGrid, yaw: float) -> np.ndarray:
+        """Evaluate the same raster footprint at every in-map base cell.
+
+        Erosion requires every footprint offset to be free. The explicit
+        anchor preserves asymmetric footprints; the zero border rejects any
+        footprint extending outside the map, just as ``collides`` does.
+        Only raw occupancy participates, not the separately inflated layer.
+        """
+
+        offsets = self.occupied_offsets(grid.resolution, yaw)
+        lower = np.minimum(offsets.min(axis=0), 0)
+        upper = np.maximum(offsets.max(axis=0), 0)
+        kernel = np.zeros(upper - lower + 1, dtype=np.uint8)
+        kernel[tuple((offsets - lower).T)] = 1
+        free = cv2.erode(
+            (~grid.occupied).astype(np.uint8),
+            kernel,
+            anchor=(-int(lower[1]), -int(lower[0])),
+            borderType=cv2.BORDER_CONSTANT,
+            borderValue=0,
+        )
+        return free == 0
 
 
 class Lift2FootprintModel:
     """Build current-configuration planar polygons from Lift2 collision meshes."""
 
-    def __init__(self, urdf_path: str | Path | None = None) -> None:
+    def __init__(
+        self, urdf_path: str | Path | None = None, *,
+        check_execution: Callable[[], None] | None = None,
+    ) -> None:
         from yourdfpy import URDF
+        from yourdfpy.urdf import filename_handler_magic
 
         self.urdf_path = Path(urdf_path or resolve_lift2_urdf()).resolve()
+        mesh_dir = str(self.urdf_path.parent)
+
+        def check() -> None:
+            if check_execution is not None:
+                check_execution()
+
+        def mesh_filename(fname: str) -> str:
+            check()
+            return filename_handler_magic(fname, dir=mesh_dir)
+
+        check()
         self._urdf = URDF.load(
             str(self.urdf_path),
             load_meshes=False,
             load_collision_meshes=True,
             build_scene_graph=False,
             build_collision_scene_graph=True,
+            filename_handler=mesh_filename,
         )
+        check()
         self._convex_vertices: dict[str, np.ndarray] = {}
         self._node_links: dict[str, str] = {}
         scene = self._urdf.collision_scene
         for node_name in scene.graph.nodes_geometry:
+            check()
             _, geometry_name = scene.graph.get(node_name)
             mesh = scene.geometry[geometry_name]
             vertices = np.asarray(mesh.convex_hull.vertices, dtype=np.float64)
@@ -187,6 +245,10 @@ class Lift2FootprintModel:
                 self._node_links[node_name] = str(
                     scene.graph.transforms.parents.get(node_name, "")
                 )
+        check()
+        # yourdfpy retains the filename resolver. A cached model must not keep
+        # an earlier episode's runtime alive through its cancellation callback.
+        check_execution = None
         if not self._convex_vertices:
             raise ValueError(f"Lift2 URDF has no collision geometry: {self.urdf_path}")
 

@@ -1,0 +1,31 @@
+{
+  "max_inflight_per_backend": 4,
+  "pools": {
+    "benchmark": [
+      {
+        "base_url": "http://127.0.0.1:18000/v1",
+        "model": "Qwen3.8-27B-FP8"
+      },
+      {
+        "base_url": "http://127.0.0.1:18001/v1",
+        "model": "Qwen3.8-27B-FP8"
+      },
+      {
+        "base_url": "http://127.0.0.1:18002/v1",
+        "model": "Qwen3.8-27B-FP8"
+      },
+      {
+        "base_url": "http://127.0.0.1:18003/v1",
+        "model": "Qwen3.8-27B-FP8"
+      },
+      {
+        "base_url": "http://127.0.0.1:18004/v1",
+        "model": "Qwen3.8-27B-FP8"
+      },
+      {
+        "base_url": "http://127.0.0.1:18005/v1",
+        "model": "Qwen3.8-27B-FP8"
+      }
+    ]
+  }
+}

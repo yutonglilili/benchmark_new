@@ -85,6 +85,43 @@ def library_sha256(hashes: dict[str, str]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def publish_library(root: Path) -> Path:
+    """Publish one immutable, content-addressed library after promotion commits.
+
+    Actors bind this directory for a whole invocation. Coordinator edits to
+    working/ cannot change files underneath an active invocation.
+    """
+    hashes = skill_hashes(root)
+    version = library_sha256(hashes)
+    directory = root / "skill-library" / "versions" / version
+    if not directory.exists():
+        temporary = directory.with_name(version + ".tmp")
+        if temporary.exists():
+            for path in temporary.rglob("*"):
+                if path.is_dir(): path.chmod(0o755)
+            temporary.chmod(0o755)
+            shutil.rmtree(temporary)
+        temporary.mkdir(parents=True)
+        for relative, expected in hashes.items():
+            source = root / relative
+            target = temporary / Path(relative).relative_to(SKILLS_REL)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            if sha256_file(target) != expected:
+                raise RuntimeError("Skill library changed during publication")
+            target.chmod(0o444)
+        for path in temporary.rglob("*"):
+            if path.is_dir(): path.chmod(0o555)
+        temporary.chmod(0o555)
+        temporary.replace(directory)
+    pointer = root / "skill-library" / "published"
+    replacement = pointer.with_name("published.new")
+    replacement.unlink(missing_ok=True)
+    replacement.symlink_to(directory.resolve(), target_is_directory=True)
+    replacement.replace(pointer)
+    return directory
+
+
 def campaign_dir(root: Path, suite: str) -> Path:
     return root / BUILD_REL / suite
 
@@ -121,12 +158,12 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
-def completed_record(root: Path, suite: str, task: str) -> tuple[Path, dict] | None:
+def completed_record(root: Path, suite: str, task: str, stage: str = "fix") -> tuple[Path, dict] | None:
     for directory in promotion_directories(root, suite):
         record_path = directory / "record.json"
         if record_path.exists():
             record = load_json(record_path)
-            if record.get("task") == task:
+            if record.get("task") == task and record.get("stage", "fix") == stage:
                 return directory, record
     return None
 
@@ -173,11 +210,14 @@ def begin_promotion(
     *,
     suite: str,
     task: str,
+    stage: str = "fix",
     timestamp: Callable[[], str] = now,
 ) -> dict:
     suite = validate_name(suite, "suite")
     task = validate_name(task, "task")
-    if completed_record(root, suite, task):
+    if stage not in {"fix", "evo"}:
+        raise ValueError(f"Unknown promotion stage: {stage}")
+    if completed_record(root, suite, task, stage):
         raise ValueError(f"promotion already completed for {suite}/{task}")
     pending = pending_promotions(root, suite)
     if pending:
@@ -188,7 +228,7 @@ def begin_promotion(
         )
 
     sequence = next_sequence(root, suite)
-    promotion_id = f"{sequence:04d}_{task}"
+    promotion_id = f"{sequence:04d}_{task}" + ("_evo" if stage == "evo" else "")
     directory = promotions_dir(root, suite) / promotion_id
     before_dir = directory / "before"
     before_hashes = skill_hashes(root)
@@ -198,13 +238,14 @@ def begin_promotion(
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
 
-    findings = root / "tasks" / task / "development" / "findings.md"
+    findings = root / "tasks" / task / ("development/findings.md" if stage == "fix" else "evo/development-findings.md")
     record = {
         "schema_version": SCHEMA_VERSION,
         "promotion_id": promotion_id,
         "sequence": sequence,
         "suite": suite,
         "task": task,
+        "stage": stage,
         "began_at": timestamp(),
         "findings_path": relative_path(root, findings),
         "findings_sha256": sha256_file(findings) if findings.is_file() else None,
@@ -246,12 +287,13 @@ def finish_promotion(
     *,
     suite: str,
     task: str,
+    stage: str = "fix",
     reason: str | None = None,
     timestamp: Callable[[], str] = now,
 ) -> dict:
     suite = validate_name(suite, "suite")
     task = validate_name(task, "task")
-    completed = completed_record(root, suite, task)
+    completed = completed_record(root, suite, task, stage)
     if completed:
         _, record = completed
         append_ledger_entry(root, suite, record)
@@ -260,7 +302,7 @@ def finish_promotion(
     matches = [
         (directory, begin)
         for directory, begin in pending_promotions(root, suite)
-        if begin.get("task") == task
+        if begin.get("task") == task and begin.get("stage", "fix") == stage
     ]
     if not matches:
         raise ValueError(f"no unfinished promotion for {suite}/{task}; run begin first")
@@ -292,10 +334,10 @@ def finish_promotion(
     return record
 
 
-def verify_promotion(root: Path, *, suite: str, task: str) -> dict:
+def verify_promotion(root: Path, *, suite: str, task: str, stage: str = "fix") -> dict:
     suite = validate_name(suite, "suite")
     task = validate_name(task, "task")
-    completed = completed_record(root, suite, task)
+    completed = completed_record(root, suite, task, stage)
     if not completed:
         raise ValueError(f"promotion is not complete for {suite}/{task}")
     _, record = completed
@@ -320,9 +362,11 @@ def parse_args() -> argparse.Namespace:
         subparser = subparsers.add_parser(command)
         subparser.add_argument("--suite", required=True)
         subparser.add_argument("--task", required=True)
+        subparser.add_argument("--stage", choices=("fix", "evo"), default="fix")
     finish = subparsers.add_parser("finish")
     finish.add_argument("--suite", required=True)
     finish.add_argument("--task", required=True)
+    finish.add_argument("--stage", choices=("fix", "evo"), default="fix")
     finish.add_argument("--reason", help="Required when no shared skill file changed")
     return parser.parse_args()
 
@@ -332,21 +376,21 @@ def main() -> int:
     root = args.root.resolve()
     try:
         if args.command == "begin":
-            record = begin_promotion(root, suite=args.suite, task=args.task)
+            record = begin_promotion(root, suite=args.suite, task=args.task, stage=args.stage)
             print(
                 f"promotion started: {record['promotion_id']} "
                 f"(library {record['library_before_sha256']})"
             )
         elif args.command == "finish":
             record = finish_promotion(
-                root, suite=args.suite, task=args.task, reason=args.reason
+                root, suite=args.suite, task=args.task, stage=args.stage, reason=args.reason
             )
             print(
                 f"promotion recorded: {record['promotion_id']} "
                 f"({len(record['changed_skill_files'])} skill files changed)"
             )
         else:
-            record = verify_promotion(root, suite=args.suite, task=args.task)
+            record = verify_promotion(root, suite=args.suite, task=args.task, stage=args.stage)
             print(
                 f"promotion verified: {record['promotion_id']} "
                 f"(library {record['library_after_sha256']})"

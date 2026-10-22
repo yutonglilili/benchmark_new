@@ -14,39 +14,57 @@ import time
 import weakref
 
 _LOG = logging.getLogger(__name__)
-_RECORDERS = weakref.WeakSet()
+_ACTIVE_RECORDER = None
 _CONTEXT = {}
 _DIRECTORY = None
 
 
 def configure_progress(directory, **context):
     global _DIRECTORY
-    _DIRECTORY = Path(directory)
+    directory = Path(directory)
+    if directory != _DIRECTORY:
+        recorder = _ACTIVE_RECORDER() if _ACTIVE_RECORDER is not None else None
+        if recorder is not None:
+            recorder.flush()
+            recorder.directory = directory
+            recorder.envs.clear()
+            recorder.episodes.clear()
+            recorder.pending_events.clear()
+            recorder.last_flush = float('-inf')
+            recorder.run_id = f'{os.getpid()}-{time.time_ns()}'
+            recorder.sequence = 0
+    _DIRECTORY = directory
     _CONTEXT.clear()
     _CONTEXT.update(context)
 
 
 def flush_progress(**context):
     _CONTEXT.update(context)
-    for recorder in list(_RECORDERS):
+    recorder = _ACTIVE_RECORDER() if _ACTIVE_RECORDER is not None else None
+    if recorder is not None:
         recorder.flush()
 
 
-def make_observer(task, stages):
+def make_observer(task, stages, score_stages=None):
     if os.environ.get('ROBOLAB_COMBO_PROGRESS', '1') == '0':
         return None
     directory = _DIRECTORY or os.environ.get('ROBOLAB_COMBO_PROGRESS_DIR')
     if not directory and os.environ.get('CAPX_STAGE_STATUS'):
         directory = Path(os.environ['CAPX_STAGE_STATUS']).parent
     directory = directory or os.environ.get('OUTPUT_DIR')
-    return ProgressRecorder(directory, task, stages) if directory else None
+    return ProgressRecorder(directory, task, stages, score_stages=score_stages) if directory else None
 
 
 class ProgressRecorder:
-    def __init__(self, directory, task, stages, interval=1.0):
+    def __init__(self, directory, task, stages, interval=1.0, *, score_stages=None):
+        global _ACTIVE_RECORDER
         self.directory = Path(directory)
         self.task = task
         self.stages = stages
+        self.score_stages = tuple(stages if score_stages is None else score_stages)
+        if (not self.score_stages or len(set(self.score_stages)) != len(self.score_stages)
+                or not set(self.score_stages) <= set(stages)):
+            raise ValueError('Scored stages must be distinct defined task stages')
         self.interval = interval
         self.envs = {}
         self.episodes = {}
@@ -55,7 +73,7 @@ class ProgressRecorder:
         self.run_id = f'{os.getpid()}-{time.time_ns()}'
         self.sequence = 0
         self.last_error = None
-        _RECORDERS.add(self)
+        _ACTIVE_RECORDER = weakref.ref(self)
 
     def _event(self, kind, **values):
         self.sequence += 1
@@ -79,7 +97,11 @@ class ProgressRecorder:
         changed = False
         for eid, step in enumerate(tick):
             previous = self.envs.get(eid)
-            if previous is not None and previous['step'] == step:
+            if (previous is not None and previous['step'] == step
+                    and previous['task_success'] == final[eid]
+                    and all(previous['stages'][name]['current'] == current[eid][i]
+                            and previous['stages'][name]['completed'] == done[eid][i]
+                            for i, name in enumerate(names))):
                 continue
             rows = {}
             for i, name in enumerate(names):
@@ -101,11 +123,19 @@ class ProgressRecorder:
                     self._event('condition_changed', env_id=eid, episode=self.episodes.get(eid, 0),
                                 step=step, stage=name, current=current[eid][i])
                     changed = True
-            completed = sum(done[eid])
+            completed = sum(bool(rows[name]['completed']) for name in self.score_stages)
+            terminal_completed = sum(bool(rows[name]['completed']) and
+                (not self.stages[name].get('final') or bool(rows[name]['current']))
+                for name in self.score_stages)
+            total = len(self.score_stages)
             self.envs[eid] = dict(env_id=eid, episode=self.episodes.get(eid, 0), step=step,
-                observed_at=time.time(), completed=completed, total=len(names),
-                fraction=completed / len(names) if names else 0.,
+                observed_at=time.time(), completed=completed, terminal_completed=terminal_completed,
+                total=total, fraction=round(completed / total, 2) if total else 0.,
+                score=round(terminal_completed / total, 2) if total else 0.,
+                scored_stages=list(self.score_stages),
                 task_success=final[eid], stages=rows)
+            if previous is None or previous['score'] != self.envs[eid]['score']:
+                changed = True
             if previous is None or previous['task_success'] != final[eid]:
                 self._event('success_changed', env_id=eid, episode=self.episodes.get(eid, 0),
                             step=step, task_success=final[eid])
@@ -126,7 +156,7 @@ class ProgressRecorder:
                     stream.flush()
                 self.pending_events.clear()
             payload = dict(schema_version=1, task=self.task, run_id=self.run_id,
-                seed=os.environ.get('SEED_ID'), updated_at=time.time(),
+                seed=_CONTEXT.get('seed', os.environ.get('SEED_ID')), updated_at=time.time(),
                 context=dict(_CONTEXT), stage_definitions=self.stages,
                 stage_sha256=hashlib.sha256(json.dumps(self.stages, sort_keys=True).encode()).hexdigest(),
                 environments=list(self.envs.values()))

@@ -5,15 +5,12 @@ at `policies/ASPIRE`. It starts Isaac, resolves the task's project Tool API,
 configures the vendored Lift2 suite, and then calls ASPIRE's native
 `launch -> runner -> trial` path.
 
-The campaign controller in `scripts/run_aspire_campaign.py` owns fixed phase
-order, seeds, retries, artifacts, promotion application, and recovery. The
-vendored ASPIRE code remains responsible for the native trial semantics. Tasks
-inside a wave publish findings and development evidence without independently
-editing the shared library. The campaign-long Skill Curator uses the same
-restricted workspace API adapter as the code-generation Actors. The Curator keeps one
-conversation across waves and is the sole semantic owner of the cumulative
-shared skill snapshot. Final reports are rendered deterministically from audited
-JSON and do not consume an Agent turn.
+The method in `robolab/benchmark/aspire.py` owns stages and research prompts.
+`aspire_execution.py` owns native trial resources and completed seed recovery.
+Tasks publish development findings; a single continuous Coordinator session
+updates shared skills immediately per completed Fix task and records the original
+promotion verification. There is no wave barrier. Fix/Evo findings remain Agent
+research summaries; comparison reports are deterministic measured results.
 
 ```text
 policies/ASPIRE/aspire/sim/.claude/lift2/
@@ -60,17 +57,25 @@ Generated code does not receive `env` or `APIS`, and the Lift2 low-level env
 does not forward arbitrary backend attributes. Each ASPIRE trial is mapped to
 the corresponding configured instance ID and recorded in `instance_map.json`.
 
-Before Isaac starts, the bootstrap writes `preflight_report.json` after
-resolving both CaP-X and ASPIRE against the same task ToolSpec registry. When
-the actual ASPIRE `BoundToolPool` is created, its `agent_tool_manifest.json`
-must match that report before the Agent can use any tool; the successful second
-check is recorded in `tool_contract_validation.json`.
+The registry resolves the selected tools and validates them when creating the
+actual `BoundToolPool`. `agent_tool_manifest.json` records the tools, schema,
+and implementation version used in that run. Formal ASPIRE evaluation does not
+run the separate CaP-X/ASPIRE comparison check or write `preflight_report.json`
+and `tool_contract_validation.json` for each seed.
 
 ## Frozen Program Replay
 
 `--replay-code` writes the program into `cfg.env.cfg.oracle_code` and sets
 ASPIRE's existing `use_oracle_code` path. No `LaunchArgs` extension or custom
 trial loop is used.
+
+Each replay has independent writable `outputs`. Its `inputs` and `evidence`
+are two fixed directory links to the frozen version, so a seed does not
+recreate the accumulated evidence tree. Development publication grants the
+Actor read-only access to those exact targets. Evaluation temporary directories
+preserve these two links and copy other dependencies by value; evaluation
+outputs do not write back to development. Removing an interrupted temporary
+copy must not follow the links when changing directory permissions.
 
 Every completed or failed native run also writes schema-v2
 `benchmark_results.json`. ASPIRE results carry an explicit protocol label and
@@ -80,16 +85,36 @@ into one task bucket.
 
 ## Full Protocols
 
-Validate a task/instance manifest, complete the runbook preflight, and follow
-the selected experiment under `.claude/lift2`. This vendored runbook is the
-only Fix Loop and EvoSearch protocol implementation.
+The formal entry is `scripts/benchmark.py`; `robolab/benchmark/aspire.py`
+implements Fix/Evo scheduling and dispatches the current phase prompts from
+`.claude/lift2`. The original multi-stage runbooks are reference sources,
+not a second runtime controller.
 
-Formal Fix Loop and EvoSearch phases are driven by the manifest controller.
 Candidate/validation scoring uses `--evaluation-mode fast --no-record-video`;
 held-out evaluation uses `fast --record-video` and retains the head, left-wrist,
 and right-wrist streams for humans. Independently, every Tool call writes the
 same mode-invariant `agent_evidence/` protocol. Only development evidence is
-published to reasoning Agents; operator videos and legacy mode-dependent
-keyframes are never published. `run_frozen_program.py` routes through the same unified
+published to reasoning Agents, including public native keyframes when captured;
+operator videos and private debug images are excluded. `run_frozen_program.py` routes through the same unified
 evaluator and fixes the actual Isaac process to `ROBOLAB_EVAL_PYTHON` (host
 default: `lyt_isaac50`, Python 3.11).
+
+## Formal output retention
+
+Formal runs retain scores and seed results, candidate/executed code, frozen
+input dependencies, prompts and Agent history, skill promotions, source/config
+provenance, execution evidence, stage timing, and failure logs. Development
+replay workspaces remain available because subsequent Agent code may depend on
+them. Evaluation temporary files remain isolated from the Actor.
+
+The formal `fast` configuration does not render private grasp/SAM3/Molmo/navigation
+debug images. Explicit public API images and normal observation evidence are
+still recorded. Internal USD-versus-physics frame comparison dumps are removed.
+Repair test logs, storage audits, model probes, and verification reports are not
+part of the formal entry's output; maintenance checks must not be written into
+an experiment directory. Existing experiment records are not rewritten.
+
+Policy timeouts retain the stdout/stderr collected before interruption and save
+the same public API trace as normally completed trials. Timeout summaries count
+the code block that actually started, remain failed, and reset the trace before
+the next episode. This does not change the policy execution budget.

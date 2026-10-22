@@ -26,7 +26,8 @@ class Lift2RuntimeFacade:
         # artifacts below the canonical outputs tree in that case.
         project_root = Path(__file__).resolve().parents[3]
         if output_dir.resolve() == project_root.resolve() or str(output_dir) == ".":
-            return project_root / "outputs"
+            from robolab.constants import DEFAULT_OUTPUT_DIR
+            return Path(DEFAULT_OUTPUT_DIR)
         return output_dir
 
     @property
@@ -49,10 +50,12 @@ class Lift2RuntimeFacade:
     def get_camera_observation(self, camera_name: str) -> dict[str, Any]:
         return self.__backend.get_camera_observation(camera_name)
 
-    def capture_public_observation(self) -> dict[str, Any]:
-        """Capture synchronized public RGB-D observations from all cameras."""
+    def capture_public_observation(
+        self, camera_payloads: dict[str, str] | None = None
+    ) -> dict[str, Any]:
+        """Capture the requested synchronized public camera payloads."""
 
-        return self.__backend.capture_public_observation()
+        return self.__backend.capture_public_observation(camera_payloads=camera_payloads)
 
     def get_public_observation_revision(self) -> int:
         """Return the physics-step revision used for evidence de-duplication."""

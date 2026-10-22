@@ -8,10 +8,12 @@ import fcntl
 import hashlib
 import json
 import re
+import shutil
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -31,7 +33,7 @@ from robolab.core.navigation.constants import NAVIGATION_GRID_RESOLUTION
 
 # Bump whenever the persistent record/grid serialization or dynamic overlay
 # semantics change. Existing cache files then become deterministic cold misses.
-RUNTIME_CACHE_SCHEMA_VERSION = "runtime-navigation-cache-v2"
+RUNTIME_CACHE_SCHEMA_VERSION = "runtime-navigation-cache-v5-furniture"
 
 
 @dataclass(frozen=True)
@@ -53,8 +55,13 @@ class RuntimeNavigationMapConfig:
     # A persistent cache is opt-in so standalone diagnostic callers retain the
     # previous behavior.  The ASPIRE runtime enables it for optimized scenes.
     persistent_cache_dir: str | None = None
+    static_seed_cache_dir: str | None = None
     dynamic_object_names: tuple[str, ...] = ()
     dynamic_object_prim_paths: tuple[str, ...] = ()
+    # Registered free manipulation props are never navigation obstacles,
+    # whether on a support, held, released, or dropped. Jointed fixtures stay.
+    excluded_object_names: tuple[str, ...] = ()
+    excluded_object_prim_paths: tuple[str, ...] = ()
 
     def to_build_config(self, scene: str = "<runtime>") -> NavigationMapBuildConfig:
         return NavigationMapBuildConfig(
@@ -74,28 +81,52 @@ class RuntimeNavigationMapConfig:
         )
 
 
+@dataclass
+class RuntimeNavigationStaticLayer:
+    """Episode-local immutable base; never stores a dynamic obstacle overlay."""
+
+    context: tuple | None = None
+    grid: OccupancyGrid | None = None
+    records: list[ObstacleRecord] | None = None
+    cache_key: str | None = None
+    cache_path: Path | None = None
+
+
 def build_runtime_navigation_map(
     env,
     *,
     env_id: int = 0,
     config: RuntimeNavigationMapConfig | None = None,
     scene: str | None = None,
+    static_layer: RuntimeNavigationStaticLayer | None = None,
+    carried_object_names: tuple[str, ...] = (),
+    carried_object_prim_paths: tuple[str, ...] = (),
 ) -> tuple[OccupancyGrid, list[ObstacleRecord]]:
     """Build a map, reusing static optimized-scene geometry when available.
 
     The disk cache deliberately excludes task objects that can move between
     benchmark seeds.  Their current world-state bounding boxes are rasterized
-    on a copy of the cached grid after reset, so a cache hit cannot reintroduce
-    an object's pose from a previous seed.
+    on a fresh copy on every call, so a cache hit cannot reintroduce an
+    object's pose from an earlier movement or previous seed. A runtime may
+    retain the static layer in memory for the duration of an immutable scene.
     """
     started = time.perf_counter()
     config = config or RuntimeNavigationMapConfig()
     build_config = config.to_build_config(scene or "<runtime>")
-    cache_key = _runtime_cache_key(scene, build_config, config)
+    context = (scene, int(env_id), config)
+    memory_hit = (static_layer is not None and static_layer.grid is not None
+                  and static_layer.context == context)
+    cache_key = static_layer.cache_key if memory_hit else _runtime_cache_key(scene, build_config, config)
     cache_path = None
     static_records: list[ObstacleRecord] | None = None
     cache_status = "disabled"
-    if cache_key is not None:
+    seed_status = None
+    if memory_hit:
+        base_grid = static_layer.grid
+        static_records = static_layer.records
+        cache_path = static_layer.cache_path
+        cache_status = "hit"
+    elif cache_key is not None:
         cache_path = Path(config.persistent_cache_dir).expanduser().resolve() / f"navigation_{cache_key}.npz"
         records_path = cache_path.with_suffix(".json")
         lock_path = cache_path.with_suffix(".lock")
@@ -105,11 +136,44 @@ def build_runtime_navigation_map(
             try:
                 if cache_path.is_file() and records_path.is_file():
                     try:
-                        base_grid = OccupancyGrid.load(cache_path)
-                        static_records = _load_records(records_path)
+                        base_grid, static_records = _load_static_cache(
+                            cache_path, records_path, cache_key, build_config)
                         cache_status = "hit"
-                    except (OSError, ValueError, json.JSONDecodeError, KeyError):
+                    except (OSError, ValueError, KeyError, TypeError, BadZipFile):
                         static_records = None
+                if static_records is None and config.static_seed_cache_dir:
+                    seed_path = Path(config.static_seed_cache_dir).expanduser().resolve() / cache_path.name
+                    seed_records = seed_path.with_suffix('.json')
+                    seed_status = 'missing'
+                    if seed_path.is_file() and seed_records.is_file():
+                        try:
+                            manifest = json.loads((seed_path.parent/'static_seed_manifest.json').read_text())
+                            if manifest.get('cache_schema_version') != RUNTIME_CACHE_SCHEMA_VERSION:
+                                raise ValueError('Static seed manifest schema mismatch')
+                            for source in (seed_path, seed_records):
+                                expected = manifest['file_sha256'].get(source.name)
+                                digest = hashlib.sha256()
+                                with source.open('rb') as stream:
+                                    for chunk in iter(lambda: stream.read(1024*1024), b''):
+                                        digest.update(chunk)
+                                if digest.hexdigest() != expected:
+                                    raise ValueError('Static seed file checksum mismatch')
+                            base_grid, static_records = _load_static_cache(
+                                seed_path, seed_records, cache_key, build_config)
+                            # Only complete, validated static pairs are copied.
+                            # Source snapshots remain read-only; this run owns
+                            # its cache and continues refreshing live overlays.
+                            temporary = cache_path.with_name(cache_path.name+'.tmp.npz')
+                            shutil.copyfile(seed_path, temporary)
+                            temporary.replace(cache_path)
+                            temporary_records = records_path.with_suffix('.json.tmp')
+                            shutil.copyfile(seed_records, temporary_records)
+                            temporary_records.replace(records_path)
+                            cache_status = 'hit'
+                            seed_status = 'hit'
+                        except (OSError, ValueError, KeyError, TypeError, BadZipFile):
+                            static_records = None
+                            seed_status = 'invalid'
                 if static_records is None:
                     parser_name = "runtime"
                     stage_records: list[ObstacleRecord] = []
@@ -135,7 +199,7 @@ def build_runtime_navigation_map(
                     if config.include_scene_entities:
                         entity_records = _collect_scene_entity_records(env, env_id, build_config)
                     static_records = [
-                        record for record in stage_records + entity_records
+                        record for record in _navigation_object_records(stage_records + entity_records, config)
                         if not _is_dynamic_record(record, config)
                     ]
                     if not static_records:
@@ -168,18 +232,22 @@ def build_runtime_navigation_map(
             _collect_scene_entity_records(env, env_id, build_config)
             if config.include_scene_entities else []
         )
-        static_records = stage_records + entity_records
+        static_records = _navigation_object_records(stage_records + entity_records, config)
         base_grid = None
 
     if cache_status == "disabled":
         records = list(static_records or [])
+        from .payload import record_is_carried
+        raster_records = [record for record in records
+            if not (_is_dynamic_record(record, config) and record_is_carried(record,
+                carried_object_names, carried_object_prim_paths))]
         sources = []
         if config.include_stage_prims:
             sources.append("live_usd_stage")
         if config.include_scene_entities:
             sources.append("world_state_entities")
         grid = build_navigation_grid_from_records(
-            records,
+            raster_records,
             build_config,
             metadata={
                 "scene": scene,
@@ -187,17 +255,24 @@ def build_runtime_navigation_map(
                 "runtime_sources": sources,
                 "runtime_env_id": int(env_id),
                 "runtime_build_time_s": time.perf_counter() - started,
-                "navigation_cache": {"status": "disabled"},
+                "navigation_cache": {"status": "disabled",
+                    "carried_record_count": len(records)-len(raster_records)},
             },
         )
         return grid, records
 
     assert base_grid is not None
+    if static_layer is not None and not memory_hit:
+        static_layer.context = context
+        static_layer.grid = base_grid
+        static_layer.records = static_records
+        static_layer.cache_key = cache_key
+        static_layer.cache_path = cache_path
     grid = _copy_grid(base_grid)
     dynamic_records = []
     if config.include_scene_entities and _has_dynamic_filter(config):
         dynamic_records = [
-            record for record in _collect_scene_entity_records(env, env_id, build_config)
+            record for record in _navigation_object_records(_collect_scene_entity_records(env, env_id, build_config), config)
             if _is_dynamic_record(record, config)
         ]
         if not dynamic_records and config.include_stage_prims:
@@ -205,10 +280,15 @@ def build_runtime_navigation_map(
             # WorldState entity.  Fall back to the live stage for that object,
             # while still using only one source for the dynamic layer.
             dynamic_records = [
-                record for record in _collect_live_stage_records(env, env_id, build_config)
+                record for record in _navigation_object_records(_collect_live_stage_records(env, env_id, build_config), config)
                 if _is_dynamic_record(record, config)
             ]
+        from .payload import record_is_carried
         for record in dynamic_records:
+            # Only the live dynamic layer can omit a verified carried rigid
+            # body. Its geometry belongs to the robot footprint instead.
+            if record_is_carried(record, carried_object_names, carried_object_prim_paths):
+                continue
             if record.category == "obstacle":
                 if record.footprint_xy:
                     for polygon in record.footprint_xy:
@@ -229,13 +309,47 @@ def build_runtime_navigation_map(
             "runtime_build_time_s": time.perf_counter() - started,
             "navigation_cache": {
                 "status": cache_status,
+                "tier": "memory" if memory_hit else "disk",
                 "path": str(cache_path) if cache_path is not None else None,
                 "key": cache_key,
                 "schema_version": RUNTIME_CACHE_SCHEMA_VERSION,
                 "dynamic_record_count": len(dynamic_records),
+                "carried_record_count": sum(record_is_carried(record,
+                    carried_object_names, carried_object_prim_paths) for record in dynamic_records)
+                    if dynamic_records else 0,
+                "static_seed_status": seed_status,
             },
         }
     )
+    return grid, records
+
+
+def _load_static_cache(grid_path, records_path, cache_key, build_config):
+    """Validate a static pair and recover its exact cold-build coordinates."""
+    grid = OccupancyGrid.load(grid_path)
+    records = _load_records(records_path)
+    metadata = grid.metadata
+    if (metadata.get('cache_key') != cache_key
+            or metadata.get('cache_schema_version') != RUNTIME_CACHE_SCHEMA_VERSION
+            or metadata.get('obstacle_policy_version') != OBSTACLE_POLICY_VERSION
+            or json.dumps(metadata.get('config'), sort_keys=True, default=str)
+            != json.dumps(asdict(build_config), sort_keys=True, default=str)):
+        raise ValueError('Static navigation cache key/schema/config mismatch')
+    bounds = [r for r in records if r.category in {'obstacle', 'ignored_small'}]
+    if not bounds:
+        raise ValueError('Static navigation cache has no bounding records')
+    lower = np.min(np.asarray([r.lower[:2] for r in bounds]), axis=0)-build_config.map_padding
+    upper = np.max(np.asarray([r.upper[:2] for r in bounds]), axis=0)+build_config.map_padding
+    size = np.maximum(np.ceil((upper-lower)/build_config.resolution).astype(int), 1)
+    if (grid.size_xy != tuple(size)
+            or not np.isclose(grid.resolution, build_config.resolution, rtol=1e-6, atol=1e-9)
+            or not np.allclose(grid.origin_xy, lower, rtol=0., atol=1e-5)):
+        raise ValueError('Static navigation cache grid bounds mismatch')
+    # NPZ grid serialization stores resolution/origin in float32. Masks are
+    # rasterized at exact configuration/record coordinates. Recover
+    # those coordinates so warm dynamic overlays and sweeps match cold ones.
+    grid.resolution = float(build_config.resolution)
+    grid.origin_xy = tuple(float(v) for v in lower)
     return grid, records
 
 
@@ -243,12 +357,34 @@ def _has_dynamic_filter(config: RuntimeNavigationMapConfig) -> bool:
     return bool(config.dynamic_object_names or config.dynamic_object_prim_paths)
 
 
+def _navigation_object_records(records, config):
+    """Apply the same semantic exclusion to cold, warm and live sources.
+
+    Match complete prop subtrees, never size-filter individual furniture
+    meshes: a thin chair leg or handle is still part of a large obstacle.
+    Keep records for diagnostics without rasterizing them into either layer.
+    """
+    from .payload import record_is_carried
+    return [replace(record, category='rejected', reason='free_manipulation_prop')
+        if record_is_carried(record, config.excluded_object_names,
+                             config.excluded_object_prim_paths) else record
+        for record in records]
+
+
 def _is_dynamic_record(record: ObstacleRecord, config: RuntimeNavigationMapConfig) -> bool:
     names = {str(item).lower() for item in config.dynamic_object_names}
     if record.name.lower() in names:
         return True
     path = record.prim_path.lower().rstrip("/")
-    return any(path.endswith(str(item).lower().rstrip("/")) for item in config.dynamic_object_prim_paths)
+    for item in config.dynamic_object_prim_paths:
+        subtree = '/' + str(item).lower().strip('/')
+        if subtree == '/':
+            continue
+        # A moving body can have separate handle/visual/collision children.
+        # None of that subtree belongs in the immutable static occupancy.
+        if path.endswith(subtree) or (subtree + '/') in path:
+            return True
+    return False
 
 
 def _runtime_cache_key(
@@ -286,6 +422,8 @@ def _runtime_cache_key(
     digest.update(json.dumps({
         "dynamic_names": sorted(config.dynamic_object_names),
         "dynamic_paths": sorted(config.dynamic_object_prim_paths),
+        "excluded_names": sorted(config.excluded_object_names),
+        "excluded_paths": sorted(config.excluded_object_prim_paths),
     }, sort_keys=True).encode("utf-8"))
     return digest.hexdigest()[:24]
 

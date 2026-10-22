@@ -1,0 +1,34 @@
+{
+  "vllm_version": "0.29.0",
+  "python_version": "3.11.16",
+  "revised_source_sha256": {
+    "vllm/config/reasoning.py": "fad869327a59be187a872c22559c4a90f6100d85c626993fe99f0fe0973a1a16",
+    "vllm/entrypoints/openai/chat_completion/serving.py": "5fb36dd827f4d25e4910eea07de201a147c9980d300d316c20ff1f6e8171555f",
+    "vllm/v1/sample/thinking_budget_state.py": "9835c9fc31a5a44dc6d165df01a129e2819429a56f2d11dbefc97220caf52f61",
+    "vllm/v1/worker/gpu/sample/thinking_budget.py": "728a329dae271780fe1098dc1d1297849ffccdcacf6641ba0e14d87675436339"
+  },
+  "changes": {
+    "vllm/config/reasoning.py": "Resolve Qwen implicit reasoning-end tool marker using the deployed tokenizer.",
+    "vllm/v1/sample/thinking_budget_state.py": "Stop reasoning-budget forcing after committed or speculative tool markers.",
+    "vllm/v1/worker/gpu/sample/thinking_budget.py": "GPU V2 cold/incremental/draft token scans recognize implicit tool-call end before forcing.",
+    "vllm/entrypoints/openai/chat_completion/serving.py": "Preserve length; report tool_calls only on genuine stop.",
+    "deployment": "Keep prefix caching and enable MTP3 by default after user-authorized real Harness code/tool-loop qualification; original non-MTP and MTP both passed 8/9 numerical cases. Recheck actual task-stage reliability in the paired Ours experiment; do not shorten reasoning or remove tools."
+  },
+  "upstream_issues": [
+    "https://github.com/vllm-project/vllm/issues/44676",
+    "https://github.com/vllm-project/vllm/issues/50188",
+    "https://github.com/vllm-project/vllm/issues/56077"
+  ],
+  "provenance": "Installed vLLM 0.29.0 sources read from the existing Qwen environment; native files revised directly, no runtime monkeypatch.",
+  "mtp_qualification": {
+    "default_enabled": true,
+    "speculative_config": {
+      "method": "mtp",
+      "num_speculative_tokens": 3
+    },
+    "previous_evidence": "/data-training/lyt/outputs/qwen_optimization_flashnext_20261021_093134/final_report.json",
+    "current_experiment": "/data-training/lyt/outputs/ours_model_backends/ours_six_task_qwen_flash_20261021_154913",
+    "gpu0_tool_session_resume": "services/mtp_gpu0_smoke/model_smoke.json",
+    "previous_streaming_corruption_comment": "Not reproduced in current direct-stream probes; exact-copy trailing newline error occurred on both original and MTP. Retain those records rather than silently erasing the historical warning."
+  }
+}

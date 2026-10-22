@@ -1,0 +1,26 @@
+# Only this experimental launcher reads this file. Formal benchmark defaults are unchanged.
+schema_version: 1
+benchmark_config: configs/benchmark/default.yaml
+fix_source: /data-training/lyt/outputs/aspire24_single_skill_20261001_goal03
+task_ids:
+  - task_31_open_doorA1
+  - task_35_open_microwaveA
+model_backend: codex
+# Override these with --gpus before running on a different host.
+runtime_overrides:
+  gpu_groups: [[6], [7]]
+  reserved_gpu_ids: []
+services_overrides:
+  config: configs/agent_tools/services_remote_models.yaml
+model_backends:
+  # Inherit the shared ASPIRE/Ours model profile without a second copy of knobs.
+  qwen: {}
+  codex:
+    provider: codex_cli
+    name: gpt-6-astra
+    reasoning_effort: medium
+    executable: codex
+    max_concurrent_sessions: 2
+    time_budget:
+      analysis_seconds: 1800
+      closeout_seconds: 1200

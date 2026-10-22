@@ -72,8 +72,9 @@ def query_harness_completion(args, messages: list[dict]) -> dict:
         prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
         workspace=role_root, role_root=role_root, turn=1, session_id=session,
         timeout_seconds=timeout, request_timeout_seconds=timeout,
-        max_output_tokens=2 * args.max_tokens, response_path=role_root / 'response.json',
+        response_path=role_root / 'response.json',
         cancel_event=getattr(args, 'cancel_event', None),
+        phase_budget_path=env.get('CAPX_ACTIVE_BUDGET_FILE'),
         log_path=role_root / 'runtime.log', environment=env,
         completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature})
     # The transport reports its own request deadline as api_error/TIMEOUT.
@@ -88,7 +89,7 @@ def query_harness_completion(args, messages: list[dict]) -> dict:
             except (ValueError, TypeError):
                 detail = None
         api_timeout = isinstance(detail, dict) and detail.get('code') == 'TIMEOUT'
-    if rc and (payload.get('terminal_reason') == 'timeout' or api_timeout):
+    if rc and (payload.get('terminal_reason') in {'timeout', 'stage_time_exhausted'} or api_timeout):
         raise TimeoutError(f"Harness timeout: {payload.get('result')} (audit: {role_root})")
     if rc:
         raise RuntimeError(f"Harness {payload['terminal_reason']}: {payload['result']} (audit: {role_root})")

@@ -84,9 +84,7 @@ def test_video_recording_modes_do_not_change_robot_observation_cameras():
         }
         if mode == "full":
             runtime._video_frame_buffers["external_ego"] = []
-        runtime._camera_observation = lambda name: {
-            "images": {"rgb": [[camera_values[name]]]}
-        }
+        runtime._camera_rgb = lambda name: [[camera_values[name]]]
         runtime._record_frame()
         assert {
             key for key, frames in runtime._video_frame_buffers.items() if frames

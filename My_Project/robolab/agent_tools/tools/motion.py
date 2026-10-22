@@ -1,6 +1,7 @@
 """Lift2 arm-motion tools aligned to the frozen public behavior contract.
 
-Cartesian TCP motion delegates to collision-aware planning. IK and full-joint
+Cartesian TCP planning checks robot self-collision and joint limits, not external
+scene obstacles. IK and full-joint
 motion remain independent direct-control capabilities by contract.
 """
 
@@ -42,8 +43,8 @@ def move_to_joint_positions(
     """Execute joint4 and arm entries from a complete 20D IK target.
 
     Base and gripper entries are state placeholders and remain under their
-    dedicated navigation and gripper tools.  A held object's closing force is
-    therefore preserved across direct IK execution.
+    dedicated navigation and gripper tools. The gripper command is preserved;
+    neither contact force nor continued object holding is guaranteed.
     """
     return bool(
         ctx.motion.move_to_joint_positions(
@@ -98,7 +99,12 @@ DEFINITIONS = (
     definition(
         "lift2.move_to_joint_positions@1",
         move_to_joint_positions,
-        summary="Directly execute a complete Lift2 joint target.",
+        summary=(
+            "Directly execute the lift and arm entries of a complete 20D Lift2 "
+            "joint target. Wheel changes are rejected and finger entries ignored. "
+            "True reports joint-target completion within tolerance, not a "
+            "collision-free path or continued object holding."
+        ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
         required_capabilities=("joint_execution",),
@@ -121,7 +127,10 @@ DEFINITIONS = (
         summary=(
             "Collision-aware motion to a world XYZ/XYZW TCP target. By default "
             "CuRobo may coordinate joint4 with the selected arm while the base "
-            "and other arm remain fixed; set allow_lift=False to lock joint4."
+            "and other arm remain fixed; set allow_lift=False to lock joint4. "
+            "Collision checks cover robot self-collision and joint limits only; "
+            "external scene obstacles are ignored. True reports motion completion, "
+            "not object retention or task success."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
@@ -132,8 +141,11 @@ DEFINITIONS = (
         "lift2.lift_arm@1",
         lift_arm,
         summary=(
-            "Lift the selected TCP 10 cm along robot-base +Z with CuRobo while "
-            "preserving its orientation."
+            "Attempt a 10 cm TCP lift along robot-base +Z, preserving orientation: "
+            "use joint4 travel first, then fixed-lift CuRobo arm c-space planning "
+            "for any remainder. True reports robot-motion completion, not object "
+            "elevation or stable holding; external scene obstacles are not checked "
+            "by the arm planner."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",

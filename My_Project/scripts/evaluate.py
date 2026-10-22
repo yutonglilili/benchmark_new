@@ -27,12 +27,12 @@ def _headless_isaac_environment(env: dict[str, str]) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--architecture", choices=("capx", "aspire", "pi0"), required=True)
+    parser.add_argument("--architecture", choices=("capx", "aspire", "ours"), required=True)
     args, rest = parser.parse_known_args(argv)
     commands = {
         "capx": [sys.executable, str(ROOT / "policies/capx_family/evaluate_lift2.py")],
         "aspire": [sys.executable, "-m", "policies.aspire_family.evaluate"],
-        "pi0": [sys.executable, str(ROOT / "policies/pi0_family/evaluate_lift2.py")],
+        "ours": [sys.executable, "-m", "policies.ours_family.evaluate"],
     }
     env = _headless_isaac_environment(os.environ.copy())
     env.setdefault("PYTHONPATH", str(ROOT))

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,11 +20,18 @@ if TYPE_CHECKING:
 from ..contracts import definition
 
 
-@lru_cache(maxsize=1)
-def _lift2_footprint_model():
+_footprint_model = None
+
+
+def _lift2_footprint_model(check_execution=None):
     from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
 
-    return Lift2FootprintModel()
+    global _footprint_model
+    if check_execution is not None:
+        check_execution()
+    if _footprint_model is None:
+        _footprint_model = Lift2FootprintModel(check_execution=check_execution)
+    return _footprint_model
 
 
 def _current_lift2_footprint(ctx: ToolContext):
@@ -38,22 +44,36 @@ def _current_lift2_footprint(ctx: ToolContext):
         joints = np.asarray(get_joints(), dtype=np.float64).reshape(
             len(FULL_JOINT_NAMES)
         )
-    return _lift2_footprint_model().build(joints)
+    return _lift2_footprint_model(
+        None if ctx is None else ctx.execution_check,
+    ).build(joints)
 
 
-def _current_lift2_body_footprint(ctx: ToolContext):
-    """Return only the chassis/torso footprint (arms and grippers excluded)."""
+def _current_lift2_body_footprint(ctx: ToolContext, *, include_payload=False):
+    """Chassis/torso geometry for measurement and shared navigation planning.
+
+    The compatibility flag selects the runtime planning builder, which uses
+    robot geometry only. Free manipulation props never enlarge this footprint.
+    """
 
     from robolab.core.motion.lift2_model import FULL_JOINT_NAMES
 
     joints = np.zeros(len(FULL_JOINT_NAMES), dtype=np.float64)
     navigation = None if ctx is None else getattr(ctx, "navigation", None)
+    if include_payload:
+        builder = getattr(navigation, 'navigation_planning_footprint', None)
+        if builder is not None:
+            footprint = builder(body_only=True)
+            if footprint is not None:
+                return footprint
     get_joints = getattr(navigation, "get_current_joint_positions", None)
     if get_joints is not None:
         joints = np.asarray(get_joints(), dtype=np.float64).reshape(
             len(FULL_JOINT_NAMES)
         )
-    return _lift2_footprint_model().build_body(joints)
+    return _lift2_footprint_model(
+        None if ctx is None else ctx.execution_check,
+    ).build_body(joints)
 
 
 def _nearest_point_cloud_docking_pose(
@@ -122,7 +142,7 @@ def _target_radial_docking_pose(
     A convex hull is a useful fast path for ordinary rectangular tables, but
     it erases the accessible inner boundary of L/U-shaped counters.  This
     fallback samples a small, deterministic set of rays around the target and
-    delegates both collision and path reachability to the exact navigator.
+    delegates planar footprint collision and route checks to the grid navigator.
     The ray facing the robot's current side is preferred, followed by left,
     right, opposite, and the four diagonals.
     """
@@ -284,8 +304,13 @@ def get_navigation_pose(
         point-cloud grid nor the navigator's full scene occupancy grid. If a
         concave or partial support observation makes that hull-derived pose
         unreachable, a bounded target-radial search checks robot-facing, side,
-        opposite, and diagonal approaches with the same exact planner. Arms
+        opposite, and diagonal approaches with the same grid planner. Arms
         and grippers are excluded from docking clearance.
+
+    Raises:
+        ValueError: Neither the support-edge search nor the target-radial
+            search finds a footprint-free reachable pose within its 0.80 m
+            search bounds.
 
     Notes:
         Pass the segmented point clouds at tuple index 3, not the OBB centers at
@@ -336,8 +361,9 @@ def get_navigation_pose(
     # instantaneous arm projection makes this geometric primitive depend on
     # whether an arm happens to be carrying an object above the tabletop.
     # Manipulation plans arm motion separately, so use the stable body
-    # footprint and carry that exact scope into navigate_to_pose.
-    footprint = _current_lift2_body_footprint(ctx)
+    # footprint, and carry that exact
+    # collision model into navigate_to_pose.
+    footprint = _current_lift2_body_footprint(ctx, include_payload=True)
     # A bound benchmark tool must never silently fall back to the local
     # support-only map: that is precisely how get_navigation_pose could return
     # a pose which navigate_to_pose immediately rejected.  ``ctx=None`` is
@@ -409,11 +435,17 @@ def get_navigation_pose(
 def get_robot_position(
     ctx: ToolContext,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return base world XYZ, its XYZW quaternion, and yaw in radians.
+
+    The quaternion maps base-local vectors into world coordinates. Yaw is the
+    base +X heading, measured from world +X about world +Z. For a level base,
+    base +X points along (cos(yaw), sin(yaw), 0) in world coordinates.
+    """
     return ctx.navigation.get_robot_position()
 
 
 def get_room_context(ctx: ToolContext) -> dict:
-    """Identify the current room and save the exact occupancy-map floorplan."""
+    """Identify the current room and save the runtime occupancy-grid floorplan."""
 
     return ctx.navigation.get_room_context()
 
@@ -507,13 +539,18 @@ def navigate_relative(
     forward_m: float = 0.0,
     lateral_m: float = 0.0,
     delta_yaw: float = 0.0,
+    *,
+    final_xy_tolerance: float = 0.01,
+    final_yaw_tolerance: float = math.radians(3.0),
 ) -> dict:
-    """Execute one exact robot-local base adjustment without fallback poses."""
+    """Execute one robot-local base goal within tolerance, without fallback poses."""
 
     return ctx.navigation.navigate_relative(
         forward_m=forward_m,
         lateral_m=lateral_m,
         delta_yaw=delta_yaw,
+        final_xy_tolerance=final_xy_tolerance,
+        final_yaw_tolerance=final_yaw_tolerance,
     )
 
 
@@ -556,21 +593,32 @@ DEFINITIONS = (
             "pass the OBB center at [0]. Example: table=get_object_pose('kitchen "
             "counter'); apple=get_object_pose('apple'); goal="
             "get_navigation_pose(table[3], apple[3]). Returns world-frame "
-            "(x, y, yaw). It uses only those point clouds plus the Lift2 self "
-            "model: median object center and a 0.02 m docking search. It first "
+            "(x, y, yaw). It combines those point clouds and the Lift2 body "
+            "model with the runtime occupancy-grid route planner: median object "
+            "center and a 0.02 m docking search. It first "
             "tries the nearest convex-hull edge; for concave/partial supports "
             "it falls back to a bounded target-radial search over robot-facing, "
             "side, opposite, and diagonal approaches. Every returned pose is "
-            "checked by navigate_to_pose's exact full-scene planner within "
-            "0.80 m. Arms and grippers are excluded, and the same body "
-            "footprint is reused by the paired navigate_to_pose call."
+            "checked by navigate_to_pose's planar occupancy-grid planner within "
+            "the 0.80 m search bounds. Arms and grippers are excluded; current "
+            "free manipulation props are excluded from both environment occupancy "
+            "and robot footprint, regardless of grasp state. Furniture, appliances, "
+            "walls and articulated doors/drawers remain obstacles. Raises "
+            "ValueError when neither search finds a footprint-free reachable "
+            "pose within its 0.80 m search bounds. A returned pose does not "
+            "verify arm reachability, manipulation success or full 3D clearance."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
     ),
     definition(
         "lift2.get_robot_position@1",
         get_robot_position,
-        summary="Return base world XYZ, XYZW quaternion, and yaw.",
+        summary=(
+            "Return base world XYZ, its XYZW quaternion, and yaw in radians. "
+            "The quaternion maps base-local vectors into world coordinates. "
+            "Yaw is the base +X heading about world +Z; for a level base, "
+            "base +X points along (cos(yaw), sin(yaw), 0) in world coordinates."
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
         required_capabilities=("base_state",),
     ),
@@ -580,8 +628,10 @@ DEFINITIONS = (
         summary=(
             "Return the current semantic room (kitchen, living_room, "
             "dining_room, or bedroom), all named fixed destinations, and a "
-            "saved floorplan image made from navigate_to_pose's exact 2 cm "
-            "occupancy grid with the robot marked. This tool only observes."
+            "saved floorplan image made from navigate_to_pose's 2 cm "
+            "occupancy grid with the robot marked. The grid approximates scene "
+            "geometry; it is not a live full-3D collision guarantee. This tool "
+            "only observes. Read current_room, which can be None."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_context",
         required_capabilities=("base_state",),
@@ -590,11 +640,15 @@ DEFINITIONS = (
         "lift2.get_room_navigation_route@1",
         get_room_navigation_route,
         summary=(
-            "Plan a collision-checked route from the current base pose to a "
+            "Plan a planar footprint/grid-checked route from the current base pose to a "
             "named fixed destination such as 'kitchen.transfer' or "
             "'living_room.observation_1'. Returns the world-frame goal, route "
             "waypoints, distance, and route map but performs no motion. Pass "
-            "the returned mapping directly to navigate_to_pose to execute it."
+            "a successful returned mapping directly to navigate_to_pose to execute "
+            "it. Planning and execution use the chassis/torso, excluding arm/gripper "
+            "projections and free manipulation props. Read "
+            "success explicitly. The route does not prove completed navigation, "
+            "future contact retention or full 3D clearance."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_navigation_route",
         required_capabilities=("base_state",),
@@ -608,7 +662,9 @@ DEFINITIONS = (
             "the signed clearance from its nearest XY boundary to the Lift2 "
             "chassis/torso collision footprint; arms and grippers are excluded. "
             "surface_kind is 'tabletop_edge' or 'vertical_front'. The tool "
-            "does not move any joint and does not call a vision model."
+            "does not move any joint and does not call a vision model. This "
+            "estimate depends on the supplied partial surface and body model; "
+            "it does not verify full-scene clearance or a safe next movement."
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.measure_surface_clearance",
         required_capabilities=("base_state",),
@@ -617,12 +673,16 @@ DEFINITIONS = (
         "lift2.navigate_relative@1",
         navigate_relative,
         summary=(
-            "Make one exact bounded base adjustment in the robot's current "
+            "Attempt one bounded base adjustment in the robot's current "
             "local frame: +forward_m is forward, +lateral_m is left, and "
             "+delta_yaw turns left. Translation is limited to 1 m and yaw "
             "to 45 degrees per call. It uses the same full-scene 2 cm "
             "occupancy map and Lift2 footprint as navigate_to_pose, tries no "
-            "fallback candidates, and succeeds only at the requested target."
+            "fallback candidates, and reports success only within 0.01 m and "
+            "3 degrees by default. Optional final_xy_tolerance (0.002..0.01 m) "
+            "and final_yaw_tolerance (0.25..3 degrees, in radians) can tighten "
+            "the goal. Intermediate path is not guaranteed to be a hinge arc. "
+            "Read the result's success field."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_relative",
@@ -631,7 +691,13 @@ DEFINITIONS = (
     definition(
         "lift2.find_object_base_rotate@1",
         find_object_base_rotate,
-        summary="Rotate the base until SAM3 detects the requested object.",
+        summary=(
+            "Search up to five base headings for a SAM3 text-prompt detection "
+            "with score >0.1, stopping at the first reported detection. May reuse "
+            "a positive or negative cached result within 0.03 m/5 degrees of the "
+            "cached base pose without scanning. True is a model detection, not "
+            "verified identity; False does not prove the object is absent."
+        ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
         required_services=("sam3",),
@@ -649,9 +715,15 @@ DEFINITIONS = (
             "candidates: the requested goal followed by poses 10 cm left, "
             "right, back, and forward in its local frame. "
             "Each candidate route is checked once before execution by sweeping "
-            "the current Lift2 planar footprint over the USD-derived obstacle "
-            "grid; execution performs no online collision replanning. "
-            "success=True only when the requested goal is reached. A reached "
+            "the selected current Lift2 body/full footprint over the furniture/appliance/"
+            "wall obstacle grid, including articulated doors/drawers. Free manipulation "
+            "props are excluded from both occupancy and robot footprint in every grasp state. "
+            "Execution monitors bilateral contact; loss stops motion, refreshes "
+            "state and returns PAYLOAD_CONTACT_LOST without another candidate. "
+            "It performs no online collision replanning. "
+            "Read the explicit success field, not bool(result). success=True "
+            "only when the requested goal is reached within its tolerances. "
+            "Grid/footprint checks are not full-3D or future collision guarantees. A reached "
             "nearby pose returns success=False and "
             "alternative_candidate_reached=True; inspect candidate_number, "
             "selected_candidate_pose, requested_goal_reached, movement_performed, "

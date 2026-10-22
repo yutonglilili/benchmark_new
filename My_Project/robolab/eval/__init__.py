@@ -18,14 +18,12 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .agent import Agent
-    from .inference_client import InferenceClient
     from .episode import run_episode
     from .runner import add_common_eval_args, run_evaluation
     from .summarize import summarize_run
 
 __all__ = [
     "Agent",
-    "InferenceClient",
     "add_common_eval_args",
     "run_episode",
     "run_evaluation",
@@ -38,10 +36,6 @@ def __getattr__(name: str):
         from .agent import Agent
 
         return Agent
-    if name == "InferenceClient":
-        from .inference_client import InferenceClient
-
-        return InferenceClient
     if name == "run_episode":
         from .episode import run_episode
 

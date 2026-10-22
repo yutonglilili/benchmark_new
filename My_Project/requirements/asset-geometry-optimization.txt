@@ -1,0 +1,3 @@
+# Install into a separate --target directory; do not change the Isaac runtime.
+pymeshlab==2023.12.post3
+# Uses the existing Isaac environment's numpy, scipy, open3d and Pillow.

@@ -10,6 +10,8 @@ from pxr import Usd, UsdGeom
 
 from robolab.registrations.routes.common import compose_pose, quat_rotate_vector_wxyz, world_pose_from_prim
 from robolab.robots.lift2 import (
+    LIFT2_CAMERA_HEIGHT,
+    LIFT2_CAMERA_WIDTH,
     LIFT2_LEFT_HEAD_RIGHT_CAMERAS,
     Lift2JointPositionActionCfg,
     Lift2ProprioceptionObservationCfg,
@@ -179,8 +181,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
             local_target=camera_target,
             robot_pos=robot_pos,
             robot_rot=robot_rot,
-            height=360,
-            width=640,
+            height=LIFT2_CAMERA_HEIGHT,
+            width=LIFT2_CAMERA_WIDTH,
             focal_length=18.0,
         )
     ]
@@ -191,8 +193,8 @@ def build_route(scene_path: str, cameras: list[type], robot_profile) -> dict:
         local_target=camera_target,
         robot_pos=robot_pos,
         robot_rot=robot_rot,
-        height=360,
-        width=640,
+        height=LIFT2_CAMERA_HEIGHT,
+        width=LIFT2_CAMERA_WIDTH,
         focal_length=20.0,
     )
     image_cameras = [*LIFT2_LEFT_HEAD_RIGHT_CAMERAS]

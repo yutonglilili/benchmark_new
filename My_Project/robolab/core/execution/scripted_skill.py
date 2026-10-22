@@ -1574,7 +1574,7 @@ def _latest_navigation_map_for_scene(scene_path, map_dir):
             return candidate
     raise FileNotFoundError(
         f"No navigation map for scene {scene_path} under {map_dir}. "
-        "Run scripts/build_navigation_maps.py first, or pass map_path=... in the skill."
+        "Run scripts/assets/build_navigation_maps.py first, or pass map_path=... in the skill."
     )
 
 

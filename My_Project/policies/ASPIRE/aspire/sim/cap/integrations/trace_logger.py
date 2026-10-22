@@ -307,13 +307,15 @@ class TraceLogger:
         self._buffered_keyframes: list[tuple[str, Image.Image]] = []
         self._buffered_arrays: list[tuple[str, Any]] = []
         self._env: BaseEnv | None = None
+        self._render_is_public = True
         self._capture_keyframes = os.environ.get(
             "ASPIRE_CAPTURE_KEYFRAMES", "1"
         ).strip().lower() not in {"0", "false", "no", "off"}
 
-    def set_env(self, env: BaseEnv) -> None:
+    def set_env(self, env: BaseEnv, *, render_is_public: bool = True) -> None:
         """Store env reference for querying robot state after gripper actions."""
         self._env = env
+        self._render_is_public = render_is_public
 
     def set_output_dir(self, output_dir: str | Path) -> None:
         """Deprecated — keyframes are now buffered in memory and saved at trace.save() time."""
@@ -484,7 +486,7 @@ class TraceLogger:
                 # Trace persistence must remain best-effort and must never
                 # change the policy's scored outcome.
                 pass
-            if not terminal_frame_saved:
+            if not terminal_frame_saved and self._render_is_public:
                 try:
                     rgb = self._env.render(mode="rgb_array")
                     if isinstance(rgb, np.ndarray):
@@ -522,7 +524,8 @@ class TraceLogger:
         return out
 
     def reset(self) -> None:
-        """Reset for a new trial."""
+        """Reset for a new trial, including that trial's capture policy."""
+        self._capture_keyframes = os.environ.get("ASPIRE_CAPTURE_KEYFRAMES", "1") != "0"
         self._entries.clear()
         self._step = 0
         self._start_time = time.time()
@@ -547,7 +550,7 @@ def _wrap_function(fn: Any, name: str, logger: TraceLogger) -> Any:
         try:
             result = fn(*args, **kwargs)
             return result
-        except Exception as e:
+        except BaseException as e:
             error = f"{type(e).__name__}: {e}"
             raise
         finally:
@@ -586,7 +589,7 @@ def make_traced_api(api_class: type) -> type:
             self.__init_trace__()
             # Wire env reference if available (ApiBase stores self._env)
             if hasattr(self, "_env"):
-                self._trace_logger.set_env(self._env)
+                self._trace_logger.set_env(self._env, render_is_public=getattr(api_class, 'render_is_public', True))
 
     TracedApi.__name__ = f"Traced{api_class.__name__}"
     TracedApi.__qualname__ = TracedApi.__name__

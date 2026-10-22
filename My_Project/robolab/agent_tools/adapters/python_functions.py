@@ -8,10 +8,21 @@ from typing import Any, Mapping
 from ..contracts import ToolSpec
 from ..registry import BoundToolPool
 
+PUBLIC_API_EVIDENCE_GUIDANCE = (
+    "Interpret each tool's return by its documented condition. A command "
+    "acknowledgment, detected contact, IK solution or proposed pose does not "
+    "establish stable holding, intended-object identity, a collision-free full "
+    "trajectory or task success. Recheck relevant public feedback after motion. "
+    "Motion tools have different collision-check scopes; arm self-collision "
+    "checks exclude external scene obstacles, and planar navigation grids "
+    "approximate only the stated footprint. For diagnostic mappings inspect "
+    "the explicit success field; a nonempty mapping can contain success=False."
+)
+
 
 def render_tool_spec_docs(specs: Iterable[ToolSpec]) -> str:
     """Render public API documentation from canonical static ToolSpecs."""
-    return "\n\n".join(
+    return PUBLIC_API_EVIDENCE_GUIDANCE + "\n\n" + "\n\n".join(
         f"{spec.public_name}{spec.python_signature}\n"
         f"  Doc:\n    {spec.summary}"
         for spec in specs
@@ -53,4 +64,4 @@ class PythonFunctionAdapter:
         return function(*args, **kwargs)
 
 
-__all__ = ["PythonFunctionAdapter", "render_bound_tool_docs", "render_tool_spec_docs"]
+__all__ = ["PUBLIC_API_EVIDENCE_GUIDANCE", "PythonFunctionAdapter", "render_bound_tool_docs", "render_tool_spec_docs"]

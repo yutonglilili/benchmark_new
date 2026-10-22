@@ -58,12 +58,16 @@ LIFT2_TOOL_IMPLEMENTATION_FILES = (
     PROJECT_ROOT / "robolab/core/runtime/grasp_debug.py",
     PROJECT_ROOT / "robolab/core/runtime/isaac_lift2.py",
     PROJECT_ROOT / "robolab/core/runtime/lift2.py",
+    PROJECT_ROOT / "robolab/core/world/world_state.py",
+    PROJECT_ROOT / "robolab/core/utils/usd_utils.py",
     PROJECT_ROOT / "robolab/core/motion/frames.py",
     PROJECT_ROOT / "robolab/core/motion/lift2_base_curobo.py",
     PROJECT_ROOT / "robolab/core/motion/lift2_curobo.py",
     PROJECT_ROOT / "robolab/core/motion/lift2_model.py",
     PROJECT_ROOT / "robolab/core/motion/trajectory_executor.py",
     *(sorted((PROJECT_ROOT / "robolab/services").rglob("*.py"))),
+    *(sorted((PROJECT_ROOT / "robolab/core/navigation").rglob("*.py"))),
+    PROJECT_ROOT / "robolab/eval/runtime_setup.py",
 )
 
 
@@ -105,6 +109,7 @@ class Lift2ToolSession:
         device: str = "cuda:0",
         evaluation_mode: str = "full",
         record_agent_evidence: bool = True,
+        execution_check: Callable[[], None] | None = None,
         registry=None,
         supervisor_factory: Callable[..., ServiceSupervisor] = ServiceSupervisor,
         planner_factory: Callable[..., Any] = Lift2ArmMotionPlanner.create,
@@ -171,6 +176,7 @@ class Lift2ToolSession:
                 diagnostic_output_dir=run_dir,
                 diagnostic_level=evaluation_mode,
                 record_agent_evidence=record_agent_evidence,
+                execution_check=execution_check,
             )
             pool = registry.bind(selected, context)
             manifest = {
@@ -245,10 +251,10 @@ class Lift2ToolSession:
         # These are episode-local diagnostic buffers/counters. Keeping them
         # across resident jobs would grow memory and make artifact numbering
         # depend on which policies previously occupied the worker.
-        if hasattr(self.capabilities, "_diagnostic_events"):
-            self.capabilities._diagnostic_events.clear()
-        if hasattr(self.capabilities, "_navigation_debug_call_index"):
-            self.capabilities._navigation_debug_call_index = 0
+        self.capabilities.begin_episode()
+        for planner in (self.motion_planner, self.navigation_planner):
+            if planner is not None:
+                planner.begin_episode()
         self.bound_tools.begin_episode(
             output_dir=None if run_dir is None else str(run_dir),
             diagnostic_level=evaluation_mode,

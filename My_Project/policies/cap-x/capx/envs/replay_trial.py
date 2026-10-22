@@ -7,7 +7,7 @@ from pathlib import Path
 from capx.envs import trial as native
 from capx.utils.launch_utils import TrialSummary
 from robolab.benchmark.capx_replay import load_replay
-from robolab.benchmark.capx_round_budget import PhaseTimeout, phase_budget
+from capx.envs.phase_budget import PhaseTimeout, phase_budget
 from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress, flush_progress
 
 

@@ -1,0 +1,24 @@
+{
+  "passed": 128,
+  "warnings": 1,
+  "seconds": 49.81,
+  "checks": [
+    "tests/ours",
+    "tests/benchmark/test_policy_isolation.py",
+    "tests/benchmark/test_concurrent_benchmark.py"
+  ],
+  "real_new_task_run": false,
+  "source_sha256": {
+    "policies/ours/campaign.py": "6d0a0aac340bea97502718f781d220e0010f3d483cb6ffed9adb785f81f56efc",
+    "policies/ours/critic.py": "9997c24a474a02b59aa643a45c3d9b4e6bf03e47dbd666d1648907bf918284b9",
+    "policies/ours/critic_checks.py": "1e911c27f14a65b73d65dd3f7393110da41b3eda556a482b9adfb5641a0713a6",
+    "policies/ours/evidence.py": "9595e7b247bb2b6687f57ff7de4ba2f27aefb9112b9db12d6f869700114320be",
+    "policies/ours/offline.py": "c01303dacc1adf7cc44a90e499b5dbb492c4434c5bcdd9189b8fae70429615d9",
+    "policies/ours/skills.py": "2fcd79ba5a2eae499d13b7c7b27577ea3f6220124849d4447e436132de5cff63",
+    "policies/ours/prompts/critic.md": "0757dda1b8a1d9c18170cb47929e0452164258ba02cdd61b3a163d2f67fe8752",
+    "tests/ours/test_required_inner.py": "0b67daba1feddd60d5be3e6ea3601a7860aed8212cbd4c00aa0ed00ecdda6a88",
+    "tests/ours/test_branch_invariants.py": "5d6b8d1023c0ce49bc32106931219bb63aa63a97bdf7c043102abdbe61d8bae4",
+    "tests/ours/test_integration.py": "73f84595a5eb1a6d83b42c87409fd730456928303234c2473bab781ae7662bb5"
+  },
+  "source_scope": "Ours sources and dedicated tests; shared implementation unchanged by this task"
+}

@@ -74,19 +74,18 @@ Actors may inspect run artifacts after a development replay. Generated code
 must not read private simulator state or assume a particular debug file exists
 in `fast` mode.
 
-## 4. Required Reconfiguration Branches
+## 4. When Blocking Is Detected
 
 When a contact approach is blocked, create candidates that change a structural
 hypothesis rather than only scalar offsets:
 
-1. vertical descent instead of a contact-height lateral sweep;
-2. a different collision-free approach direction;
-3. the other Lift2 arm, if the task exposes equivalent arm-capable Tools;
-4. a different wrist/TCP orientation solved and verified through the public
-   IK/motion contract;
-5. base navigation or shared-lift staging when those Tools are selected;
-6. a two-phase partial displacement followed by re-observation.
+Read the blocked target and relevant technique files to identify the obstacle.
+Change the approach direction or arm configuration; consider vertical descent
+instead of a contact-height sweep, the Lift2-valid reconfiguration described in
+wrist-rotation-blocking.md, or a two-phase movement that first clears the obstacle.
+These are hypotheses to select from the evidence, not a checklist of candidates
+that must be generated for every task.
 
 Do not mark an approach family eliminated until at least one relevant
 reconfiguration has been tested or the Agent Evidence operation record proves the public API cannot
-reach it. Record every tested corridor and counterexample in `task-analysis.md`.
+reach it. Record every tested corridor and counterexample in `task_analysis.md`.
