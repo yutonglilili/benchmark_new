@@ -10,7 +10,7 @@ from scripts.manual.build_combo34_current_wrist_candidate import patch_program
 @pytest.mark.parametrize('target', ['trash can', 'plate'])
 def test_delivery_retains_source_frame_and_only_bin_uses_measured_wrist(target):
     # Exercise the actual current full program's delivery function.
-    baseline = Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_34.py'
+    baseline = Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_34.py')
     code = patch_program(baseline.read_text())
     function = next(n for n in ast.parse(code).body
                     if isinstance(n, ast.FunctionDef) and n.name == 'combo_deliver')

@@ -10,7 +10,7 @@ from scripts.manual.build_combo_drawer_retrace_candidate import patch_program
 ROOT=Path(__file__).resolve().parents[2]
 
 def run(name,lip,retrace_ok=True):
-    original=(ROOT/'manual_codes/combo_skill_formal/task_32.py').read_text()
+    original=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_32.py')).read_text()
     tree=ast.parse(patch_program(original))
     function=next(node for node in tree.body if isinstance(node,ast.FunctionDef)
         and node.name=='combo_drawer_snack_grasp')

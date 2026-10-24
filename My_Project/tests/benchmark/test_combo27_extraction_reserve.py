@@ -7,7 +7,7 @@ from scripts.manual.build_combo27_nearer_candidate import patch_extraction_reser
 
 
 def policy_functions(distance=.15):
-    path=Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_27.py'
+    path=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_27.py')
     code=patch_extraction_reserve(path.read_text(),distance)
     nodes=[n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)
            and n.name in {'combo27_extraction_profile','_fixed_lift_grasp_attempt'}]

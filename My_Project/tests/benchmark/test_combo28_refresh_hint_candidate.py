@@ -8,7 +8,7 @@ from scripts.manual.build_combo28_refresh_hint_candidate import patch_program
 
 def source():
     from pathlib import Path
-    p=Path('/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/v433_prepared_source/task_28.py')
+    p=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/outputs/manual_combo_formal_600s_20261021_0015/v433_prepared_source/task_28.py')
     code=p.read_text();tree=ast.parse(code)
     fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='combo_receiving_cabinet_local_view')
     return '\n'+ast.get_source_segment(code,fn)+'\ndef sentinel():\n    pass\n'

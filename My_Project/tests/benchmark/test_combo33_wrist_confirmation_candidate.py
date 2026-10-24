@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 def scenario(errors, *, drop=False, angle=0.):
-    original=(ROOT/'manual_codes/combo_skill_formal/task_33.py').read_text()
+    original=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_33.py')).read_text()
     tree=ast.parse(patch_program(original))
     function=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='_validated_green_move_held_wrist_with_feedback')
     calls=[]

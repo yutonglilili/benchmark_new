@@ -586,6 +586,14 @@ def main() -> int:
             except RuntimeError as exc:
                 if str(exc) == "PERSISTENT_FINGERPRINT_CHANGED":
                     response = {"request_id": request_id, "status": "recycle"}
+                elif "remote procedural call between the MPS server and the MPS client failed" in str(exc):
+                    # Isaac can lose its MPS client context while resetting an
+                    # episode.  The resident is no longer safe to reuse, but
+                    # this is an infrastructure boundary failure, not a
+                    # policy result.  Let the owner recycle this resident and
+                    # retry the same request once.
+                    response = {"request_id": request_id, "status": "recycle",
+                                "returncode": 1, "error": str(exc)}
                 else:
                     traceback.print_exc()
                     response = {"request_id": request_id, "status": "failed", "returncode": 1, "error": str(exc), "fatal": True}

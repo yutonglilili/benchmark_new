@@ -71,5 +71,5 @@ ours:
   actor_submissions_per_tool: 3
   tool_candidates_per_outer: 3
   bootstrap_fix:
-    code: /data-training/lyt/outputs/aspire24_single_skill_20261007_160417_closeout40/aspire/tasks/task_01_banana_plate/development/fix_code.py
+    code: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261007_160417_closeout40/aspire/tasks/task_01_banana_plate/development/fix_code.py
     function: object_long_axis

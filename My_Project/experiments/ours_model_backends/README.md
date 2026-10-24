@@ -41,7 +41,7 @@ $OURS_PYTHON experiments/ours_model_backends/run.py --backend qwen --gpus 6 7 \
 
 输出自动分成 `<output>/codex/` 和 `<output>/qwen/`。默认父目录为 `/data-training/lyt/ours_model_backends/`，也兼容已迁移的历史双后端父目录；指向正式实验的输出路径会被拒绝。运行持有原有 benchmark 全局锁与资源锁；遇到正在运行的正式评测会退出，不会停止它或绕过锁。Qwen 的模型连接检查也遵守该锁。若希望两个机器人任务同时执行，需要两个可用的 GPU group；传一个 GPU 则排队执行两项任务。这里的两个模型后端是可选择的独立路径，不会自动同时运行两套试验。
 
-Fix 来源为 `outputs/aspire24_single_skill_20261001_goal03`，导入代码、development findings 和最终 Fix 技能库，不导入 Evo/heldout。开发 seed 1–4，验证 seed 5–8，最终 seed 9–16；最终评测包含继承 Fix 的配对对照。
+Fix 来源为 `outputs/histroy/aspire24_single_skill_20261001_goal03`，导入代码、development findings 和最终 Fix 技能库，不导入 Evo/heldout。开发 seed 1–4，验证 seed 5–8，最终 seed 9–16；最终评测包含继承 Fix 的配对对照。
 
 若历史任务文件只修改了 docstring，可以在独立实验配置中显式提供 `task_source_revisions`，按 task ID 声明 `source_file`、`source_sha256`、`current_sha256` 和 `reason`。导入器核验历史源码哈希，并比较去除 docstring 后的可执行 AST；任何其他语法、种子或场景身份变化仍会拒绝导入。原历史清单不改写，旧任务结果不复用，当前运行重新执行对照。
 
@@ -61,4 +61,4 @@ Codex 的阶段提示、文件工具调用、原始 app-server 事件、response
 
 Codex token 用量按累计 thread counter 的增量计量，重复通知不重复计费，已失败阶段的测得用量仍保留。完整试验的 `backend_usage.json` 为 Ours 开发阶段的 Codex token 汇总；模型预检用量另记在 `model_smoke_usage.json`，连接检查结果为 `model_smoke.json`。共享 Harness 报表没有 Codex 的逐请求/compaction 计数；这类计数在后端汇总中明确记为未知，不用共享报表里的零值解释 Codex 成本。机器人成功率仍以原 `ours/tasks/<task>/report.json` 和 `selected_result.json` 为准。
 
-新试验默认写入 `/data-training/lyt/ours_model_backends/`。显式 `--output` 也应使用该目录下的新实验名；历史 `outputs/ours_model_backends/` 的数据盘软链接路径仍可解析。私有 Codex runtime home、沙箱、缓存和导航地图均保存在各试验目录中；恢复所需的 thread 日志不会放入模型工作区。试验结束关闭 app-server，保留恢复材料。更换账号、模型或源码时使用新试验目录。
+新试验默认写入 `/data-training/lyt/ours_model_backends/`。显式 `--output` 也应使用该目录下的新实验名；历史 `outputs/histroy/ours_model_backends/` 的数据盘软链接路径仍可解析。私有 Codex runtime home、沙箱、缓存和导航地图均保存在各试验目录中；恢复所需的 thread 日志不会放入模型工作区。试验结束关闭 app-server，保留恢复材料。更换账号、模型或源码时使用新试验目录。

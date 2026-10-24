@@ -52,7 +52,7 @@ def test_source_retreat_is_bounded():
     (True,True,['fold','contact','retreat','contact']),
 ])
 def test_tabletop_candidate_checks_arm_and_contact_before_base_motion(folded,contact,expected_calls):
-    source = Path(__file__).resolve().parents[2] / 'manual_codes/combo_skill_formal/task_28.py'
+    source = Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_28.py')
     code = patch_program(source.read_text(), fold_first=True)
     node = next(n for n in ast.parse(code).body
                 if isinstance(n,ast.FunctionDef) and n.name=='combo_compact_carry')
@@ -67,7 +67,7 @@ def test_tabletop_candidate_checks_arm_and_contact_before_base_motion(folded,con
 
 @pytest.mark.parametrize('posture_flag,expected',[(None,True),('carry_posture_retained',False),('carry_posture_partial',False)])
 def test_verified_fold_can_continue_to_receiving_navigation_without_extra_base_step(posture_flag,expected):
-    source=Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_28.py'
+    source=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_28.py')
     code=patch_program(source.read_text(),fold_first=True,skip_source_retreat=True)
     node=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)
               and n.name=='combo_compact_carry')

@@ -8,7 +8,7 @@ from scripts.manual.build_combo_handle_geometry_recovery_candidate import patch_
 ROOT=Path(__file__).resolve().parents[2]
 
 def candidate_function():
-    baseline=(ROOT/'manual_codes/combo_skill_formal/task_33.py').read_text()
+    baseline=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_33.py')).read_text()
     # Only the helper under test is executed; no policy run or simulator import.
     patched=patch_program(baseline)
     tree=ast.parse(patched)

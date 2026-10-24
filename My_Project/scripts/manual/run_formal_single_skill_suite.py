@@ -158,7 +158,7 @@ def main():
     policy_seconds = 300 if args.task_family == 'single' else 600
     if args.diagnostic_combo_900s:policy_seconds=900
     if args.manual_source_dir is None:
-        args.manual_source_dir = ROOT/('manual_codes/single_skill' if args.task_family == 'single' else 'manual_codes/combo_skill_formal')
+        args.manual_source_dir = ROOT/'manual_codes/single_skill' if args.task_family == 'single' else Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal')
     if args.task_family == 'combo':
         import yaml
         isolated = yaml.safe_load(config_path.read_text())

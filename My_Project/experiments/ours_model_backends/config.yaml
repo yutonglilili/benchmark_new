@@ -1,7 +1,7 @@
 # Only this experimental launcher reads this file. Formal benchmark defaults are unchanged.
 schema_version: 1
 benchmark_config: configs/benchmark/default.yaml
-fix_source: /data-training/lyt/outputs/aspire24_single_skill_20261001_goal03
+fix_source: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261001_goal03
 task_ids:
   - task_31_open_doorA1
   - task_35_open_microwaveA

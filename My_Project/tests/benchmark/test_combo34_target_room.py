@@ -11,7 +11,7 @@ from scripts.manual.build_combo34_target_room_candidate import extension
     (None,['living_room.observation_1'])])
 def test_missing_target_search_stays_in_intended_room_at_transfer_boundary(intended,expected):
     # Exercise the real public navigator, not a copy of its room-choice branch.
-    source=Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_34.py'
+    source=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_34.py')
     code=source.read_text()
     original=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)
                   and n.name=='navigate_to' and n.end_lineno-n.lineno>30)

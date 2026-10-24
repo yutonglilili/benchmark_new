@@ -1,11 +1,10 @@
 # 手写任务程序
 
-单 skill 只保留一套正式24项任务的固定程序：
+当前 active manual code 只有两套 canonical 集合：
 
-- [代码、成功率与运行说明](single_skill/README.md)
-- [固定代码清单与SHA-256](single_skill/MANIFEST.json)
-- [384次测试记录、耗时和视频](/data-training/lyt/outputs/manual_single_skill_final_20261020/README.md)
+- 单 skill：[manual_codes/single_skill](single_skill/README.md)，24 个任务，370/384（21 个任务达到至少 15/16）；结果记录为 [/data-training/lyt/outputs/manual_single_skill_final_20261020/README.md](/data-training/lyt/outputs/manual_single_skill_final_20261020/README.md)。
+- 组合 skill：[manual_codes/combo_skill](combo_skill/README.md)，10 个任务，71/160（4 个任务达到至少 15/16）；结果记录为 [/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md](/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md)。
 
-使用公开30个Tool API、正式ASPIRE/Ours执行配置、原始16个seed和300秒策略预算。每个任务保留一个完整验证版本，成功和失败记录都保留。用户已决定接受当前结果并停止优化；整理过程不启动新评测。
+两套集合都对每个任务保留一份完整固定程序，成功和失败 seed 都计入，不跨版本拼接成功率。整理没有重新启动仿真。
 
-组合任务当前的公开 API、600s 重测集合见 [combo_skill_formal/README.md](combo_skill_formal/README.md)。旧 `combo_skill/` 的 oracle 代码和历史成绩仅作参考，不混入新测试。
+`combo_skill_formal/` 是保留给已有回归测试的未验收基线，不属于 active 结果集合；其旧 campaign 和 resume probe 已归档到 `/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/`。重复源码、诊断源码和旧版本也在同一归档中，唯一执行证据没有删除。

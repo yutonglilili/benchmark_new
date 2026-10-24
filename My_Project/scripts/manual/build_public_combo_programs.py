@@ -10,7 +10,7 @@ import json
 
 ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'manual_codes/single_skill/task_07_cup_opened_cabinet.py'
-TARGET=ROOT/'manual_codes/combo_skill_formal'
+TARGET=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal')
 
 
 def namespaced_public_reference(path,prefix):

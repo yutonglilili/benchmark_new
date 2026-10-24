@@ -10,8 +10,7 @@ from scripts.manual.build_combo32_arm_pull_candidate import source_extension
 
 @pytest.mark.parametrize('source,blocked', [(True, False), (True, True), (False, False)])
 def test_source_pull_keeps_base_fixed_and_releases_handle(source, blocked):
-    code = (Path(__file__).resolve().parents[2] /
-            'manual_codes/combo_skill_formal/task_32.py').read_text()
+    code = (Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_32.py')).read_text()
     extension = source_extension(code)
     compile(extension, '<source-drawer-extension>', 'exec')
     node = ast.parse(extension).body[0]

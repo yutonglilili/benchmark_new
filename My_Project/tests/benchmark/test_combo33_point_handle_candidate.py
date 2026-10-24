@@ -9,7 +9,7 @@ from scripts.manual.build_combo33_point_handle_candidate import patch_program
 
 
 def run(point=(7,8),score=.15,compatible=True):
-    baseline=Path('/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/v455_prepared_source/task_33.py').read_text()
+    baseline=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/outputs/manual_combo_formal_600s_20261021_0015/v455_prepared_source/task_33.py').read_text()
     tree=ast.parse(baseline);fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='combo_blue_handle_candidates')
     code='\n'+ast.get_source_segment(baseline,fn)+'\ndef sentinel():\n    pass\n'
     mask=np.zeros((12,16),dtype=bool);mask[6:10,6:9]=True

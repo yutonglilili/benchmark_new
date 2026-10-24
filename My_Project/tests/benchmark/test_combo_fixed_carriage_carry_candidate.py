@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 def run(mode,source='apple'):
-    code=(ROOT/'manual_codes/combo_skill_formal/task_25.py').read_text()
+    code=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_25.py')).read_text()
     code=patch_program(fold_first(code,fold_first=True,skip_source_retreat=True,carry_forward_m=.25))
     names={'combo_fixed_carriage_carry','combo_compact_carry_arm_only','combo_compact_carry'}
     functions=[n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)and n.name in names]

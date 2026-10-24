@@ -27,7 +27,7 @@ def test_builder_patches_active_pull_alias_and_retains_existing_feedback():
     from scripts.manual.build_combo25_pregrasp_retreat_candidate import source_extension
     from scripts.manual.build_combo_policy_extension_candidate import patch_program
     root=Path(__file__).resolve().parents[2]
-    code=(root/'manual_codes/combo_skill_formal/task_25.py').read_text()
+    code=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_25.py')).read_text()
     current=patch_program(code,precise(code))
     extension=source_extension(current)
     compile(extension,'<adaptive-retreat>','exec')

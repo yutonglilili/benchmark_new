@@ -16,7 +16,7 @@
 
 粉碗seed9还存在明确的实际耗时决策差异：相同Fix前两段导航结束时的机器人位姿完全相同，但两段导航总耗时由约149.3秒变为162.4秒。代码用 `time.monotonic()` 测量导航速度，并据此决定是否访问第三观察点。按原生轨迹近似重建，原测剩余约109.95秒、所需约109.35–109.56秒，继续前往；复测剩余约112.91秒、所需约113.93–114.13秒，跳过并在第二观察点扫描。因此，负载和服务延迟可以通过策略的真实时间判断改变动作序列。这不证明整个6/8→0/8差异全由计时或分辨率导致，也没有测得固定环境下的随机波动幅度。
 
-完整配置计数、计时重建及来源SHA256见 [evaluation_condition_drift_20261017.json](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/evaluation_condition_drift_20261017.json)。表中原始成功率和成本保持原值；后续正式比较须统一运行版本、相机/服务/资产和预算口径，并检查同条件重复性。
+完整配置计数、计时重建及来源SHA256见 [evaluation_condition_drift_20261017.json](outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/evaluation_condition_drift_20261017.json)。表中原始成功率和成本保持原值；后续正式比较须统一运行版本、相机/服务/资产和预算口径，并检查同条件重复性。
 
 ## 1. 三种架构的结果目录
 
@@ -25,12 +25,12 @@ Fix 是 ASPIRE 的基础策略生成阶段，不是第四套独立架构。Ours 
 | 架构 | 实验根目录（相对项目根目录） | 实际任务数据目录 | 总结入口 |
 |---|---|---|---|
 | Cap-X | `outputs/capx_single_skill24_qwen8_20260924` | `run/capx/{task_id}/` | [FINAL_REPORT.md](outputs/capx_single_skill24_qwen8_20260924/FINAL_REPORT.md)、[SUCCESS_TABLE.md](outputs/capx_single_skill24_qwen8_20260924/SUCCESS_TABLE.md)、[capx-state.json](outputs/capx_single_skill24_qwen8_20260924/run/capx-state.json) |
-| ASPIRE / Fix | `outputs/aspire24_single_skill_20261001_goal03` | `aspire/tasks/{task_id}/` | [report.json](outputs/aspire24_single_skill_20261001_goal03/aspire/report.json)、[state.json](outputs/aspire24_single_skill_20261001_goal03/aspire/state.json) |
-| Ours | `outputs/ours_single_skill24_privileged_20261014_0058` | `revisions/033_package_target_admission/ours/tasks/{task_id}/` | [CURRENT_STATUS.md](outputs/ours_single_skill24_privileged_20261014_0058/CURRENT_STATUS.md)、[benchmark_summary.json](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/benchmark_summary.json)、[state.json](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/state.json) |
+| ASPIRE / Fix | `outputs/histroy/aspire24_single_skill_20261001_goal03` | `aspire/tasks/{task_id}/` | [report.json](outputs/histroy/aspire24_single_skill_20261001_goal03/aspire/report.json)、[state.json](outputs/histroy/aspire24_single_skill_20261001_goal03/aspire/state.json) |
+| Ours | `outputs/histroy/ours_single_skill24_privileged_20261014_0058` | `revisions/033_package_target_admission/ours/tasks/{task_id}/` | [CURRENT_STATUS.md](outputs/histroy/ours_single_skill24_privileged_20261014_0058/CURRENT_STATUS.md)、[benchmark_summary.json](outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/benchmark_summary.json)、[state.json](outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/state.json) |
 
-**本次 Ours 的有效实验根目录是 `/home/lyt/benchmark_new/My_Project/outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission`，统计只使用033，不遍历其他revision。**
+**本次 Ours 的有效实验根目录是 `/home/lyt/benchmark_new/My_Project/outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission`，统计只使用033，不遍历其他revision。**
 
-ASPIRE 使用2026-10-01完整24任务批次，与 Ours 的 Fix 来源一致。`outputs/aspire24_single_skill_20261007_160417_closeout40/` 是另一批有流程失败的实验，本表没有把其中20项完成结果拼进来。Cap-X 使用2026-09-24批次，Ours 使用2026-10-14启动、10-17完成的033调试续测。
+ASPIRE 使用2026-10-01完整24任务批次，与 Ours 的 Fix 来源一致。`outputs/histroy/aspire24_single_skill_20261007_160417_closeout40/` 是另一批有流程失败的实验，本表没有把其中20项完成结果拼进来。Cap-X 使用2026-09-24批次，Ours 使用2026-10-14启动、10-17完成的033调试续测。
 
 ### 保存的模型、并发和预算配置
 
@@ -46,7 +46,7 @@ ASPIRE 使用2026-10-01完整24任务批次，与 Ours 的 Fix 来源一致。`o
 | 方法预算/阶段 | 每episode多轮在线生成与执行 | Fix最多3轮；Evo目标5代、每代8候选 | 已继承Fix；外循环最多5轮；实际候选与四seed记录见机制审计 |
 | 是否为全程单一版本正式对照 | 不应据此假定；保留续跑历史 | 修复续跑批次 | 明确属于保留历史结果的混合版本调试批次 |
 
-配置来源：[Cap-X resolved.json](outputs/capx_single_skill24_qwen8_20260924/run/resolved.json)、[ASPIRE resolved.json](outputs/aspire24_single_skill_20261001_goal03/resolved.json)、[Ours resolved.json](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/resolved.json)。同为“300秒”不等于计时起点和模型预加载范围一致；这些应作为Fix基线漂移分析的一部分，而不是自行假定已完全统一。
+配置来源：[Cap-X resolved.json](outputs/capx_single_skill24_qwen8_20260924/run/resolved.json)、[ASPIRE resolved.json](outputs/histroy/aspire24_single_skill_20261001_goal03/resolved.json)、[Ours resolved.json](outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/resolved.json)。同为“300秒”不等于计时起点和模型预加载范围一致；这些应作为Fix基线漂移分析的一部分，而不是自行假定已完全统一。
 
 ### 每个任务应去哪里取数
 
@@ -176,11 +176,11 @@ Ours相对ASPIRE Evo历史结果多5次成功，约增加2.6个百分点；相�
 
 ## 7. 资产与存储的独立记录
 
-- 独立优化资产：`assets/geometry_optimized_20261016_v7/`；原生对照与复核：[ASSET_REVIEW.md](outputs/ours_asset_optimization_20261015/v7/ASSET_REVIEW.md)、[final_asset_review.json](outputs/ours_asset_optimization_20261015/v7/final_asset_review.json)。这批候选没有替换默认资产或主评测资产。
+- 独立优化资产：`assets/geometry_optimized_20261016_v7/`；原生对照与复核：[ASSET_REVIEW.md](outputs/histroy/ours_asset_optimization_20261015/v7/ASSET_REVIEW.md)、[final_asset_review.json](outputs/histroy/ours_asset_optimization_20261015/v7/final_asset_review.json)。这批候选没有替换默认资产或主评测资产。
 - 已完成34个原版/优化版IsaacSim场景对照、544seed/1104实体检查，45条质量/质心/惯量记录、99条接触参数记录、11组碰撞探针；视觉面减少18.03%，碰撞输入减少3.71%，600个原始文件哈希保持一致。
 - 有限射线/球扫掠未发现优化新增的命中缺失；凸包顶点均值最大约17.5微米的评测几何差异仍保留。没有宣称全部抓取接触、全部内部路径或所有谓词逐位等价。
 - 仿真资产/参数疑点统一记录在 [SIM_ASSET_ISSUES.md](SIM_ASSET_ISSUES.md)，将策略姿态、规划失败与资产问题区分开。
-- 存储测量：[final_task_storage_measurement.json](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/final_task_storage_measurement.json)。开微波炉实际约16.8GiB，对应正式ASPIRE约5.2GiB；累计archive和重复证据是重要增量。后续可采用单份不可变证据加轮次/会话引用，当前未为收尾临时改存档格式。
+- 存储测量：[final_task_storage_measurement.json](outputs/histroy/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/final_task_storage_measurement.json)。开微波炉实际约16.8GiB，对应正式ASPIRE约5.2GiB；累计archive和重复证据是重要增量。后续可采用单份不可变证据加轮次/会话引用，当前未为收尾临时改存档格式。
 - 清理历史：此前仅清理60个废弃Ours目录共57.24GiB，另有约9.06GiB精确去重；没有据本报告清理正式ASPIRE、Cap-X或manual记录。磁盘空余是动态值，应重新用df读取，不把文档中的历史读数当实时状态。
 
 ## 8. 汇总文件、字段和复算入口

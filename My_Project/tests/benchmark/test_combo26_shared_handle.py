@@ -8,7 +8,7 @@ from scripts.manual.build_combo26_shared_handle_candidate import patch_program
 
 def test_panel_qualification_uses_selected_handle_and_preserves_geometry_gates():
     root=Path(__file__).resolve().parents[2]
-    source=(root/'manual_codes/combo_skill_formal/task_26.py').read_text()
+    source=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_26.py')).read_text()
     code=patch_program(source)
     function=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)and n.name=='combo_brown_cabinet_panel')
     y,z=np.meshgrid(np.linspace(-.15,.15,12),np.linspace(.8,1.1,12))

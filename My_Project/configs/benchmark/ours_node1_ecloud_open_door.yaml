@@ -75,5 +75,5 @@ ours:
   actor_submissions_per_tool: 3
   tool_candidates_per_outer: 3
   bootstrap_fix:
-    code: /data-training/lyt/outputs/aspire24_single_skill_20261001_goal03/aspire/tasks/task_31_open_doorA1/development/fix_code.py
+    code: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261001_goal03/aspire/tasks/task_31_open_doorA1/development/fix_code.py
     function: _quat_xyzw_from_axes

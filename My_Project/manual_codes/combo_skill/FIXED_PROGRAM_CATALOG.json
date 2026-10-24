@@ -1,0 +1,240 @@
+{
+  "format": "manual-code-fixed-catalog-v2",
+  "updated": "2026-10-25",
+  "goal_status": "archived_fixed_collection",
+  "scope": "One complete fixed program per combination task; all original 16 seeds are retained in each task validation record.",
+  "canonical_result": "/data-training/lyt/outputs/manual_combo_skill_final_20261025",
+  "authoritative_current_fixed_status": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/current_fixed_program_status.json",
+  "required_successes_per_task": 15,
+  "seeds_per_task": 16,
+  "tasks": {
+    "task_25_drawer_apple_basket": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_25_drawer_apple_basket/2725d3237dd6490d",
+      "manual_version": "2725d3237dd6490d",
+      "complete_modules": 34,
+      "native_successes": 5,
+      "trials": 16,
+      "success_rate": 0.3125,
+      "failed_seeds": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_25_drawer_apple_basket/2725d3237dd6490d/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task25_source367_full_original16_terminal_verification.json"
+    },
+    "task_26_door_bbottle": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_26_door_bbottle/070fc7fa9fa0e4ad",
+      "manual_version": "070fc7fa9fa0e4ad",
+      "complete_modules": 43,
+      "native_successes": 16,
+      "trials": 16,
+      "success_rate": 1.0,
+      "failed_seeds": [],
+      "qualified_for_native_90_percent_goal": true,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_26_door_bbottle/070fc7fa9fa0e4ad/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task26_source423_same43_full_original16_terminal_verification.json"
+    },
+    "task_27_banana_redbull_plate_basket": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_27_banana_redbull_plate_basket/4f6c13f760f19d00",
+      "manual_version": "4f6c13f760f19d00",
+      "complete_modules": 16,
+      "native_successes": 15,
+      "trials": 16,
+      "success_rate": 0.9375,
+      "failed_seeds": [
+        13
+      ],
+      "qualified_for_native_90_percent_goal": true,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_27_banana_redbull_plate_basket/4f6c13f760f19d00/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/v65_redbull_first_all16"
+    },
+    "task_28_snack_captainer": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_28_snack_captainer/220cb0c6a3f3c943",
+      "manual_version": "220cb0c6a3f3c943",
+      "complete_modules": 14,
+      "native_successes": 15,
+      "trials": 16,
+      "success_rate": 0.9375,
+      "failed_seeds": [
+        7
+      ],
+      "qualified_for_native_90_percent_goal": true,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_28_snack_captainer/220cb0c6a3f3c943/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/v33_supported_snack_all16_resume"
+    },
+    "task_29_potato_plate_microwave": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_29_potato_plate_microwave/fd04edc15e862655",
+      "manual_version": "fd04edc15e862655",
+      "complete_modules": 22,
+      "native_successes": 0,
+      "trials": 16,
+      "success_rate": 0.0,
+      "failed_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_29_potato_plate_microwave/fd04edc15e862655/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task29_fd04_verified_original16_audit.json"
+    },
+    "task_30_fenda_desk": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_30_fenda_desk/a5c7adc26f977810",
+      "manual_version": "a5c7adc26f977810",
+      "complete_modules": 17,
+      "native_successes": 0,
+      "trials": 16,
+      "success_rate": 0.0,
+      "failed_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_30_fenda_desk/a5c7adc26f977810/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/v80_actual_desktop_all16_native_comparison"
+    },
+    "task_31_biscuit_table": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_31_biscuit_table/99ac295aed3915a3",
+      "manual_version": "99ac295aed3915a3",
+      "complete_modules": 28,
+      "native_successes": 15,
+      "trials": 16,
+      "success_rate": 0.9375,
+      "failed_seeds": [
+        14
+      ],
+      "qualified_for_native_90_percent_goal": true,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_31_biscuit_table/99ac295aed3915a3/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task31_source217_verified_original16_audit.json"
+    },
+    "task_32_drawer_snack_drawer": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_32_drawer_snack_drawer/0f4e78c5dfa9acd2",
+      "manual_version": "0f4e78c5dfa9acd2",
+      "complete_modules": 33,
+      "native_successes": 5,
+      "trials": 16,
+      "success_rate": 0.3125,
+      "failed_seeds": [
+        1,
+        3,
+        4,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_32_drawer_snack_drawer/0f4e78c5dfa9acd2/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task32_source289_verified_original16_audit.json"
+    },
+    "task_33_table_drink_snack_door": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_33_table_drink_snack_door/767d1c280065bc83",
+      "manual_version": "767d1c280065bc83",
+      "complete_modules": 32,
+      "native_successes": 0,
+      "trials": 16,
+      "success_rate": 0.0,
+      "failed_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_33_table_drink_snack_door/767d1c280065bc83/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/task33_source223_226_233_verified_original16_audit.json"
+    },
+    "task_34_fenda_redbull_trashcan": {
+      "source_dir": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_34_fenda_redbull_trashcan/b9076df49780be36",
+      "manual_version": "b9076df49780be36",
+      "complete_modules": 17,
+      "native_successes": 0,
+      "trials": 16,
+      "success_rate": 0.0,
+      "failed_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "qualified_for_native_90_percent_goal": false,
+      "validation": "/home/lyt/benchmark_new/My_Project/manual_codes/combo_skill/fixed/task_34_fenda_redbull_trashcan/b9076df49780be36/VALIDATION.json",
+      "evidence": "/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/v144_trashcan_fixed_program_all16"
+    }
+  },
+  "qualified_tasks": [
+    "task_26_door_bbottle",
+    "task_27_banana_redbull_plate_basket",
+    "task_28_snack_captainer",
+    "task_31_biscuit_table"
+  ],
+  "historical_evidence_roots": [
+    "/data-training/lyt/outputs/manual_combo_solvability_20261017_035125",
+    "/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125"
+  ]
+}

@@ -25,7 +25,7 @@ def setup(*,result=True,held=False,move_ok=True):
         save_current_observation=lambda name:state['observations'].append(name),
         COMBO_FIXTURE_VIEWS={},combo32_source_payload_visible=lambda:True,_log=lambda *args:None)
     exec(HELPER,scope)
-    original=(ROOT/'manual_codes/combo_skill_formal/task_32.py').read_text()
+    original=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_32.py')).read_text()
     original=payload_patch(original)
     start=original.index('\ndef combo_fixture(');end=original.index('\ndef ',start+2)
     exec(patch_fixture(original[start:end]),scope)

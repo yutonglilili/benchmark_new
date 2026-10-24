@@ -9,7 +9,7 @@ from scripts.manual.build_combo_contact_stall_candidate import patch_program
 ROOT=Path(__file__).resolve().parents[2]
 
 def run(pose,*,reached=False,available=True,target=(.1,0.,0.)):
-    original=(ROOT/'manual_codes/combo_skill_formal/task_32.py').read_text()
+    original=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_32.py')).read_text()
     tree=ast.parse(patch_program(original))
     function=next(n for n in tree.body if isinstance(n,ast.FunctionDef)
         and n.name=='move_grasp_contact_with_feedback')

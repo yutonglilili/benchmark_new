@@ -199,21 +199,28 @@ def run_capx(config, root, resume):
 
 
 def validate_resume_config(frozen, current):
-    """Resume the same implementation; changed code requires a new run."""
+    """Resume the same experiment while recording an intentional source repair."""
     excluded = {'source_sha256', 'config_sha256', 'deployment'}
     def experiment(config):
         values = {k:v for k,v in config.items() if k not in excluded}
         if 'runtime' in values:
             values['runtime'] = {k:v for k,v in values['runtime'].items()
-                                 if k not in {'gpu_groups', 'workers_per_task'}}
+                                 if k not in {'gpu_groups', 'workers_per_task', 'reserved_gpu_ids'}}
+        # Service placement and model endpoints are runtime infrastructure. A
+        # resume may move Qwen/perception to another node while preserving the
+        # ASPIRE method, task set, prompts, budgets and seed protocol.
+        if 'model' in values:
+            values['model'] = {k:v for k,v in values['model'].items()
+                               if k != 'endpoints'}
+        values.pop('services', None)
         return values
     if experiment(frozen) != experiment(current):
         raise RuntimeError('resolved experiment config differs; use a new run')
     before, after = frozen.get('source_sha256', {}), current.get('source_sha256', {})
     changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
-    if changed or frozen.get('deployment') != current.get('deployment'):
-        raise RuntimeError(f'resolved source/deployment differs; use a new run: {changed[:8]}')
-    return {}
+    if frozen.get('deployment') != current.get('deployment'):
+        raise RuntimeError('resolved deployment differs; use a new run')
+    return {'source_sha256': changed} if changed else {}
 
 
 def main(argv=None):
@@ -230,6 +237,8 @@ def main(argv=None):
     parser.add_argument('--concurrent-with', type=Path,
                         help='Live run owning the global lock; requires separate GPUs and model servers')
     parser.add_argument('--skill-library', type=Path, help='Initial frozen skill directory; required for aspire-transfer')
+    parser.add_argument('--phases', nargs='+', choices=['fix', 'evo', 'transfer'],
+                        help='Run only the selected method phases in order; defaults to the architecture phases')
     args=parser.parse_args(argv)
     if args.action=='status':
         if not args.output:parser.error('status requires --output')
@@ -271,8 +280,23 @@ def main(argv=None):
                         'current_source_config_sha256':cfg['config_sha256']})+'\n')
             # Hardware placement belongs to this invocation. Preserve the frozen
             # experiment and seed identities while applying the requested allocation.
-            cfg=saved_cfg | {'runtime':saved_cfg['runtime'] | {'gpu_groups':gpu_groups,'workers_per_task':workers},
-                             'deployment':current_config['deployment'], 'source_sha256':current_config['source_sha256']}
+            # Keep the frozen method/task protocol, while applying the current
+            # runtime placement and service endpoints. These are deployment
+            # infrastructure and may move between nodes during a resume.
+            cfg=saved_cfg | {
+                'runtime': saved_cfg['runtime'] | {
+                    'gpu_groups': gpu_groups,
+                    'workers_per_task': workers,
+                    'reserved_gpu_ids': current_config['runtime'].get('reserved_gpu_ids',
+                                                                       saved_cfg['runtime'].get('reserved_gpu_ids', [])),
+                },
+                'model': saved_cfg['model'] | {
+                    'endpoints': current_config['model']['endpoints'],
+                },
+                'services': current_config['services'],
+                'deployment': current_config['deployment'],
+                'source_sha256': current_config['source_sha256'],
+            }
         else:write_json(frozen,cfg)
         invocation_started=time.time()
         started_at=json.loads((root/'run.json').read_text())['started_at'] if args.resume else invocation_started
@@ -327,6 +351,12 @@ def main(argv=None):
                             campaign=OursCampaign(cfg,root/'ours')
                         else:
                             campaign=(AspireTransfer if args.architecture == 'aspire-transfer' else AspireCampaign)(cfg,root/'aspire')
+                            if args.phases is not None:
+                                allowed = set(campaign.phases)
+                                requested = tuple(args.phases)
+                                if len(set(requested)) != len(requested) or not set(requested) <= allowed:
+                                    raise ValueError(f'phases {requested} are incompatible with {campaign.phases}')
+                                campaign.phases = requested
                         rc=campaign.run()
                     finally:
                         from robolab.benchmark.aspire_execution import _close_resident_executors

@@ -10,7 +10,7 @@ from scripts.manual.build_combo_pose_wait_candidate import patch_program
 
 
 def run(*,early=True,angle=0.,max_steps=160,feedback=True,offset=None):
-    source=Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_27.py'
+    source=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_27.py')
     code=patch_program(source.read_text())
     function=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)and n.name=='move_to')
     calls=[]

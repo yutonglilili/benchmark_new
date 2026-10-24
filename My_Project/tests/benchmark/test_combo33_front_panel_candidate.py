@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 def observe(panel,handle):
-    tree=ast.parse((ROOT/'manual_codes/combo_skill_formal/task_33.py').read_text())
+    tree=ast.parse((Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_33.py')).read_text())
     helper=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='combo_vertical_door_front')
     scope=dict(np=np, _validated_green_observe_door=lambda name,closer=False:(panel,handle),
         get_robot_position=lambda:([0.,-.6,0.],None,0.))
@@ -48,7 +48,7 @@ def test_other_fixture_observation_keeps_original_behavior():
 
 
 def test_builder_rejects_reapplication_instead_of_creating_recursive_alias():
-    baseline=(ROOT/'manual_codes/combo_skill_formal/task_33.py').read_text()
+    baseline=(Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_33.py')).read_text()
     patched=patch_program(baseline)
     with pytest.raises(AssertionError,match='already applied'):
         patch_program(patched)

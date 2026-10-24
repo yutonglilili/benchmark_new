@@ -1,0 +1,66 @@
+schema_version: 1
+tasks: configs/benchmark/tasks.yaml
+runtime:
+  gpu_groups:
+  - [4]
+  - [5]
+  - [6]
+  - [7]
+  reserved_gpu_ids: [0, 1, 2, 3]
+  workers_per_task: 4
+  evaluation_mode: fast
+  record_video: true
+  record_agent_evidence: true
+  cuda_mps: true
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261022
+  execution_seconds:
+    single_skill: 300
+    composed_skill: 600
+    final_task: 900
+model:
+  name: Qwen3.8-27B-FP8
+  provider: deepseek_harness
+  reasoning_effort: medium
+  temperature: 1.0
+  thinking_budget: 8192
+  delivery_mode: progressive
+  # Used only by explicit legacy mode. Progressive keeps the same 8192 budget.
+  closeout_thinking_token_budget: 4096
+  # Retained schema: progressive uses only the 3000-second sum, with no 30m switch.
+  time_budget:
+    analysis_seconds: 1800
+    closeout_seconds: 1200
+  max_tokens: 20480
+  request_seconds: 300
+  queue_wait_seconds: 0
+  max_inflight_per_backend: 4
+  session_affinity: true
+  endpoints:
+  - http://127.0.0.1:18020/v1
+  - http://127.0.0.1:18021/v1
+  - http://127.0.0.1:18022/v1
+  - http://127.0.0.1:18023/v1
+  context_window: 131072
+services:
+  config: configs/agent_tools/services_local_models.yaml
+  sam3: http://127.0.0.1:8114
+  contact_graspnet: http://127.0.0.1:8115
+  molmo: http://127.0.0.1:8122/v1
+deployment:
+  python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+  dsh: configs/harness/node_modules/.bin/dsh
+  node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
+aspire:
+  fix_rounds: 3
+  candidates: 8
+  generations: 5
+  agent_timeout_seconds: null
+  request_timeout_seconds: null
+capx:
+  max_rounds: 10
+  initial_generation_seconds: 360
+  generation_seconds: 600
+  trial_attempts: 1
+  parallel_samples: 9
+  synthesis: true
+  image_differencing: true

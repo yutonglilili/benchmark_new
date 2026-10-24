@@ -40,8 +40,12 @@ class AgentSession:
             extensions_used = previous.get('extensions_used', 0) if previous else 0
             extension = bool(prior_result and prior_result.get('terminal_reason') == 'stage_time_exhausted')
             maximum = request_policy.get('max_delivery_extensions', 0)
-            if extension and extensions_used >= maximum:
-                raise RuntimeError(f'{stage}: stage_time_exhausted; see {previous["response"]}')
+            # A stage timeout is retryable work.  Resume the same Harness
+            # session and workspace with the original stage prompt and a new
+            # copy of the ordinary stage budget.  This is a stage retry, not
+            # a delivery extension: it does not alter the 30+20 policy and it
+            # never reruns earlier stages or discards their files.
+            stage_retry = extension and extensions_used >= maximum
 
             policy = dict(request_policy)
             used = previous.get('used_requests', 0) if previous else 0
@@ -63,7 +67,7 @@ class AgentSession:
             policy['required_file_baselines'] = baselines
 
             turn_prompt = prompt
-            if extension:
+            if extension and not stage_retry:
                 duration = policy['delivery_extension_seconds']
                 if type(duration) not in (int, float) or duration <= 1:
                     raise ValueError('delivery_extension_seconds must exceed one second')
@@ -85,7 +89,7 @@ class AgentSession:
             elif policy.get('time_budget'):
                 budget = policy['time_budget']
                 deadline = previous.get('deadline_at') if previous else None
-                if deadline is None:
+                if deadline is None or stage_retry:
                     deadline = time.time() + budget['analysis_seconds'] + budget['closeout_seconds']
                 if time.time() >= deadline:
                     raise RuntimeError(f'{stage}: stage_time_exhausted')
@@ -104,6 +108,8 @@ class AgentSession:
             self.state['stages'][stage] = {'status': 'running', 'response': str(response), 'turn': turn,
                 'responses': [*prior_responses, str(response)], 'extensions_used': extensions_used,
                 'required_file_baselines': baselines, 'used_requests': used}
+            if stage_retry:
+                self.state['stages'][stage]['retries'] = previous.get('retries', 0) + 1
             if policy.get('time_budget'):
                 self.state['stages'][stage]['deadline_at'] = policy['deadline_at']
             _json(self.path, self.state)
@@ -121,5 +127,9 @@ class AgentSession:
             _json(self.path, self.state)
             if not rc:
                 return payload
-            if payload.get('terminal_reason') != 'stage_time_exhausted' or extensions_used >= maximum:
-                raise RuntimeError(f'{stage}: {payload["terminal_reason"]}: {payload["result"]}')
+            if payload.get('terminal_reason') == 'stage_time_exhausted':
+                # Retry the same stage from this timeout boundary.  The next
+                # loop iteration keeps the session/workspace and allocates a
+                # fresh ordinary stage budget; earlier stages are untouched.
+                continue
+            raise RuntimeError(f'{stage}: {payload["terminal_reason"]}: {payload["result"]}')

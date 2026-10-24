@@ -14,7 +14,7 @@ from scripts.manual.build_combo25_arm_withdraw_candidate import patch_program
     ('free_carriage',True,False),('partial_coupled',False,False),
 ])
 def test_arm_extraction_checks_pose_and_contact_before_base_fallback(mode,expected,fallback):
-    source=Path(__file__).resolve().parents[2]/'manual_codes/combo_skill_formal/task_25.py'
+    source=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_25.py')
     coupled=mode in ('free_carriage','partial_coupled')
     code=patch_program(source.read_text(),allow_carriage=coupled)
     node=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef)

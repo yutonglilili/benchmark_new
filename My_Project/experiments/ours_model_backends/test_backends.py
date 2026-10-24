@@ -66,7 +66,7 @@ def test_reject_bad_profile_and_protect_formal_output(tmp_path):
     with pytest.raises(ValueError, match='Codex model profile'):
         resolve_trial(path)
     with pytest.raises(ValueError, match='formal runs are protected'):
-        runner.output_path('outputs/ours_single_skill24_privileged_20261014_0058', 'codex')
+        runner.output_path('outputs/histroy/ours_single_skill24_privileged_20261014_0058', 'codex')
     codex = runner.output_path(runner.OUTPUT_ROOT / 'trial', 'codex')
     qwen = runner.output_path(runner.OUTPUT_ROOT / 'trial', 'qwen')
     assert codex != qwen and codex.parent == qwen.parent

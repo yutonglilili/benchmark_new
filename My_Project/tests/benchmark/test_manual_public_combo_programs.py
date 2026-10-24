@@ -9,7 +9,7 @@ import pytest
 from scripts.manual.run_formal_single_skill_suite import compile_program,freeze_manual_source
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'manual_codes/combo_skill_formal'
+SOURCE=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal')
 MANIFEST=json.loads((SOURCE/'MANIFEST.json').read_text())
 
 
@@ -2892,7 +2892,7 @@ def test_blue_cabinet_memory_only_reframes_empty_camera_and_requires_fresh_geome
 
 @pytest.mark.parametrize('initial,loaded,recovery',[(True,False,True),(False,True,True),(False,False,True),(False,False,False)])
 def test_microwave_empty_hand_stage_can_plan_lift_after_fixed_height_failure(initial,loaded,recovery):
-    tree=ast.parse((ROOT/'manual_codes/combo_skill_formal/task_29.py').read_text())
+    tree=ast.parse((Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal/task_29.py')).read_text())
     node=next(n for n in reversed(tree.body) if isinstance(n,ast.FunctionDef) and n.name=='_validated_microwave__stage_door_pregrasp')
     calls=[]
     ns={'COMBO_REFERENCE_MICROWAVE_STAGE':lambda *a,**kw:(initial,True),
