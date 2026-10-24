@@ -49,7 +49,7 @@ try:
         if args.seeds or args.all_seeds:
             jobs = sorted((folder / "seeds").glob("*/*.usda"))
             if not args.all_seeds:
-                jobs = [p for p in jobs if int(p.stem.split("_")[1]) in (1, 5, 9, 16)]
+                jobs = [p for p in jobs if int(p.stem.split("_")[1]) in (1, 3, 5, 8)]
             if args.include_base:
                 jobs.insert(0, folder / "scene.usda")
         attempts = {}

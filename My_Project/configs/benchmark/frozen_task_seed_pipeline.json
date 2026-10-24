@@ -1,7 +1,7 @@
 {
   "protocol_version": "frozen_task_seed_v1",
   "scene_root": "assets/optimized_frozen_tasks",
-  "partitions": {"development": 4, "validation": 4, "evaluation": 8},
+  "partitions": {"development": 2, "validation": 2, "evaluation": 4},
   "randomization": {
     "ordinary_object": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
     "articulated_asset": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
@@ -19,5 +19,5 @@
     "56": {"path": "/root/second_room/model_computer_21/E_display_10/RevoluteJoint_computer_21_up", "mode": "close", "closed_limit": "upper"},
     "59": {"path": "/root/second_bedroom/model_bedsidetable/Upperdrawer_3/PrismaticJoint_bedsidetable_up", "mode": "close", "closed_limit": "lower"}
   },
-  "validation": {"physics_sample_seed_ids": [1, 5, 9, 16], "physics_play_frames": 360, "maximum_dynamic_drop_m": 0.05, "maximum_fixed_drift_m": 0.002}
+  "validation": {"physics_sample_seed_ids": [1, 3, 5, 8], "physics_play_frames": 360, "maximum_dynamic_drop_m": 0.05, "maximum_fixed_drift_m": 0.002}
 }

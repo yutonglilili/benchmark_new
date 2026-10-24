@@ -129,7 +129,7 @@ def main():
     planned = [(r['task'], int(r['seed'])) for r in args.trial_plan] if args.trial_plan else [
         (task, seed) for seed in args.seeds for task in tasks]
     if len(set(planned)) != len(planned) or any(seed not in range(1,17) for _,seed in planned):
-        parser.error('Use distinct task/seed pairs with frozen seeds 1-16')
+        parser.error('Use distinct task/seed pairs with frozen seeds 1-8')
     planned_keys = set(planned)
     from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
     out = output_path(args.output_dir)

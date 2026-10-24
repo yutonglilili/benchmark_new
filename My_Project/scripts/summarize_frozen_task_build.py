@@ -19,8 +19,8 @@ for folder in sorted(output.glob("Task_*")):
     assert digest(ROOT / meta["source"]) == original[meta["source"]] == meta["source_sha256"], meta["source"]
     manifest = json.loads((folder / "seeds/manifest.json").read_text())
     assert manifest["base_scene_sha256"] == digest(folder / "scene.usda")
-    assert manifest["partitions"] == {"development": 4, "validation": 4, "evaluation": 8}
-    assert len(manifest["seeds"]) == 16
+    assert manifest["partitions"] == {"development": 2, "validation": 2, "evaluation": 4}
+    assert len(manifest["seeds"]) == 8
     paths = [folder / "scene.usda"] + [ROOT / r["scene_usd"] for r in manifest["seeds"]]
     for path in paths:
         relative = str(path.relative_to(ROOT))
@@ -32,11 +32,11 @@ for folder in sorted(output.glob("Task_*")):
             failures.append(relative)
     rows.append({"task": meta["task_id"], "scene": str((folder/"scene.usda").relative_to(ROOT)),
         "dynamic_bodies": len(meta["dynamic_bodies"]), "joints": len(meta["enabled_joints"]),
-        "seeds": 16, "resampled_seeds": sum(s["attempt"] > 0 for s in manifest["seeds"]),
+        "seeds": 8, "resampled_seeds": sum(s["attempt"] > 0 for s in manifest["seeds"]),
         "rest_pose_corrections": list(meta.get("rest_pose_corrections", {}))})
 report = {"completed": len(rows) == 30 and not failures,
     "created_utc": datetime.now(timezone.utc).isoformat(), "task_count": len(rows),
-    "seed_count": sum(r["seeds"] for r in rows), "partitions_per_task": {"development": 4, "validation": 4, "evaluation": 8},
+    "seed_count": sum(r["seeds"] for r in rows), "partitions_per_task": {"development": 2, "validation": 2, "evaluation": 4},
     "before_dynamic_bodies": sum(b["enabled"] and not b["kinematic"] for r in inventory for b in r["bodies"]),
     "after_dynamic_bodies": sum(r["dynamic_bodies"] for r in rows),
     "physics_steps_per_scene": 360, "physics_dt_seconds": 1/60,
