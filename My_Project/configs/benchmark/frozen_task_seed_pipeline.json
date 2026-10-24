@@ -1,0 +1,23 @@
+{
+  "protocol_version": "frozen_task_seed_v1",
+  "scene_root": "assets/optimized_frozen_tasks",
+  "partitions": {"development": 4, "validation": 4, "evaluation": 8},
+  "randomization": {
+    "ordinary_object": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
+    "articulated_asset": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
+    "lighting": {"intensity_scale": [0.8, 1.2], "color_temperature_k": [4500, 7000]},
+    "open_task_initial_state": {"revolute_opening_deg": [0, 8]},
+    "close_task_initial_state": {"opening_fraction": [0.35, 0.85]}
+  },
+  "preserve_relative_placement_when_inside_container": true,
+  "fixed_landmark_tokens": ["model_board", "model_flower", "model_table_5", "model_tea_table_003", "model_B07GP6DMDF_69324", "model_coffee_machine_6", "model_HAVSTA_Cabinet"],
+  "linked_groups": {
+    "37": [["/root/kitchen/model_woodenstand1", "/root/kitchen/model_Kitchen_Cup_B09G2WNN61_White_69323"]]
+  },
+  "joint_sampling": {
+    "38": {"path": "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up", "mode": "open", "closed_limit": "lower"},
+    "56": {"path": "/root/second_room/model_computer_21/E_display_10/RevoluteJoint_computer_21_up", "mode": "close", "closed_limit": "upper"},
+    "59": {"path": "/root/second_bedroom/model_bedsidetable/Upperdrawer_3/PrismaticJoint_bedsidetable_up", "mode": "close", "closed_limit": "lower"}
+  },
+  "validation": {"physics_sample_seed_ids": [1, 5, 9, 16], "physics_play_frames": 360, "maximum_dynamic_drop_m": 0.05, "maximum_fixed_drift_m": 0.002}
+}

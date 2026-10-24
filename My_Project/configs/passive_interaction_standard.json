@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "approved_date": "2026-09-24",
+  "description": "User-approved Task 40 microwave-door and airfryer-basket reference. Starting profile, not a guarantee of identical feel across masses/inertias.",
+  "reference_scene": "assets/frozen_tasks/Task_40_apple_beverages_fridge.usda",
+  "rotational_door": {
+    "reference_joint": "/root/kitchen/model_microwave004/E_door_1/RevoluteJoint_microwave004_left",
+    "api": "PhysicsDriveAPI:angular",
+    "type": "acceleration",
+    "stiffness": 0.0,
+    "damping": 10.0,
+    "targetVelocity": 0.0,
+    "targetPosition": 0.0,
+    "maxForce": 5.0,
+    "rigid_body_angular_damping": 0.05
+  },
+  "sliding_drawer": {
+    "reference_joint": "/root/kitchen/model_airfryer002/E_basket_3/PrismaticJoint_airfryer002_down",
+    "api": "PhysicsDriveAPI:linear",
+    "type": "acceleration",
+    "stiffness": 0.0,
+    "damping": 10.0,
+    "targetVelocity": 0.0,
+    "targetPosition": 0.0,
+    "maxForce": "inf",
+    "rigid_body_linear_damping": 0.0
+  },
+  "constraints": [
+    "Only modify assets explicitly requested; never modify shared extwin source files.",
+    "Disable and neutralize automatic-closing scripts; verify the live GUI runtime as well as the disk stage.",
+    "Keep stiffness zero: damping opposes velocity, not displacement from the initial pose.",
+    "Preserve valid hinge/slide axes, physical limits, geometry, collision cavities and authored visual poses.",
+    "Do not copy airfryer knob stiffness=2 into passive doors or drawers.",
+    "Do not restore articulation or author a fixed JointState merely to imitate reference drive parameters.",
+    "Gravity and fixed-base settings require asset-specific review; retain the fridge upper door gravity-disabled configuration.",
+    "Test initial-pose retention, substantial movement, release and settling, repeated Stop/Play, and fresh loading with scripts enabled.",
+    "Compare identical torque/force inputs before and after; record inertia-sensitive differences and request user confirmation of GUI feel."
+  ],
+  "applied_targets": [
+    {
+      "scene": "assets/frozen_tasks/Task_38_open_fridge_door.usda",
+      "joint": "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up",
+      "profile": "rotational_door",
+      "calibrated_overrides": {"damping": 10.0, "maxForce": 60.0},
+      "reason": "User approved Task 40 fridge upper-door feel and requested the same configuration for Task 38. Preserve Task 38 authored pose; lower door unchanged."
+    },
+    {
+      "scene": "assets/frozen_tasks/Task_40_apple_beverages_fridge.usda",
+      "joint": "/root/kitchen/model_fridge_1/E_door_1/RevoluteJoint_fridge_1_up",
+      "profile": "rotational_door",
+      "calibrated_overrides": {"damping": 10.0, "maxForce": 60.0},
+      "reason": "Runtime door mass 35.90073 kg versus microwave 3.63507 kg. Reference maxForce=5 saturates; scale braking capacity for the larger door, not stiffness.",
+      "test": "80 N*m closing pulse for 0.2 s: release drift about 1.49 degrees; settled by 0.3 s after release. No position spring."
+    }
+  ]
+}
