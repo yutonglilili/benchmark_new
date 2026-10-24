@@ -42,7 +42,7 @@ for folder in sorted((ROOT / "assets/optimized_frozen_tasks").glob("Task_*")):
             dynamic.append(str(prim.GetPath()))
     assert set(dynamic) == set(meta["dynamic_bodies"]), dynamic
     manifest = json.loads((folder / "seeds/manifest.json").read_text())
-    assert len(manifest["seeds"]) == 8
+    assert len(manifest["seeds"]) == 16
     assert manifest["base_scene_sha256"] == digest(folder / "scene.usda")
     for record in manifest["seeds"]:
         path = ROOT / record["scene_usd"]
@@ -59,7 +59,7 @@ for folder in sorted((ROOT / "assets/optimized_frozen_tasks").glob("Task_*")):
             and UsdPhysics.RigidBodyAPI(p).GetRigidBodyEnabledAttr().Get() is not False
             and UsdPhysics.RigidBodyAPI(p).GetKinematicEnabledAttr().Get() is not True]
         assert set(actual) == set(dynamic)
-    results.append({"task": meta["task_id"], "static_checks_passed": True, "seeds": 8,
+    results.append({"task": meta["task_id"], "static_checks_passed": True, "seeds": 16,
                     "dynamic_bodies": len(dynamic), "original_source_unchanged": True})
     print(meta["task_id"], "STATIC_OK", flush=True)
 save_json(ROOT / "output/frozen_seed_pipeline_20261020/static_validation.json", results)
