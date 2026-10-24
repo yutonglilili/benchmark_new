@@ -6,7 +6,7 @@
 
 - 固定代码索引：[FIXED_PROGRAM_CATALOG.json](FIXED_PROGRAM_CATALOG.json)
 - 源码哈希清单：[MANIFEST.json](MANIFEST.json)
-- 组合结果记录：[/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md](/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md)
+- 组合结果记录：[/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md](/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md)；该目录内含完整逐 seed report、trace、视频、HDF5 和源码，不依赖外部 artifact 路径。
 - 历史逐 seed 报告和视频根目录：`/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/`、`/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/`
 
 | 任务 | 固定版本 | 成功率 |
