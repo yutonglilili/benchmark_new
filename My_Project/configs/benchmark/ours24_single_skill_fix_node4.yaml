@@ -26,7 +26,7 @@ model:
   provider: deepseek_harness
   reasoning_effort: low
   temperature: 1.0
-  thinking_budget: 8192
+  thinking_budget: 4096
   delivery_mode: progressive
   closeout_thinking_token_budget: 4096
   time_budget:
@@ -69,7 +69,7 @@ capx:
 ours:
   inner_mode: privileged
   outer_flow: coordinated
-  inner_loop_required: true
+  inner_loop_required: false
   min_tool_sessions_per_outer: 1
   max_tools_per_outer: 3
   inner_rounds_per_direction: 3

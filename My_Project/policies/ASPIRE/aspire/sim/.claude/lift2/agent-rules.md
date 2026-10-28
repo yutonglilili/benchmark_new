@@ -21,10 +21,12 @@ and OpenCV (`import cv2`) for both Bash analysis and isolated strategy/diagnosti
 programs. Import these libraries normally; process isolation limits file access and
 robot API access, not these installed image/numerical libraries.
 
-Development reasoning and code generation use only development seeds 1–4.
-Validation seeds 5–8 and held-out seeds 9–16 are independent: do not use their
-outcomes, even aggregate rates, to generate or revise code. Post-freeze reporting
-may describe the supplied evaluation results without changing the frozen code.
+Development reasoning, replay and code generation use only the development_seeds
+list in the current stage bindings. Do not infer seed partitions from historical
+examples or assume a fixed cohort size. Scores and denominators come from each
+result's requested_instance_ids and actual trials. Independent evaluation outcomes,
+even aggregate rates, cannot guide code or skill changes. A post-freeze reporting
+stage may describe its supplied evaluation results without changing frozen code.
 
 Public API poses have explicit conventions: world TCP/base/grasp and move_hand
 use XYZW, get_object_pose returns WXYZ, solve_ik accepts WXYZ, and

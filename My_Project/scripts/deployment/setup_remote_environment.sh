@@ -11,7 +11,7 @@ die() {
 
 [[ "${ENV_NAME}" != "${QWEN_ENV_NAME}" ]] || die "Qwen and perception require separate environments (different PyTorch/vLLM versions)."
 
-command -v conda >/dev/null 2>&1 || die "conda is required. See QUICK_START.md."
+command -v conda >/dev/null 2>&1 || die "conda is required. See README.md (native environment setup)."
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 

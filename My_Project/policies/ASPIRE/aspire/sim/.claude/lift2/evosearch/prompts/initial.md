@@ -8,7 +8,9 @@ inputs/skills/grasp.md, inputs/skills/transport.md and inputs/skills/manipulatio
 (also inputs/skills/navigation.md for base motion), the bound Fix baseline and baseline
 report. Record the baseline code path, mean progress score and whole-task rate with
 their seed partition. This is the
-Fix development aggregate for seeds 1–4, matched to the exact frozen baseline code.
+Fix development aggregate for the exact frozen baseline code. Read its
+requested_instance_ids and trial_count from baseline_report; report that cohort
+explicitly, without assuming it has the same size as a historical run.
 Validation and held-out results are unavailable during candidate generation. Use only the bound
 development_seeds for candidate evaluation and research. The program has
 already captured the scene: read evidence/scene/stage0/stage0-summary.json and its wide

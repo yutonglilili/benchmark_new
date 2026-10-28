@@ -24,9 +24,9 @@ model:
   provider: deepseek_harness
   reasoning_effort: low
   temperature: 1.0
-  thinking_budget: 8192
+  thinking_budget: 4096
   delivery_mode: progressive
-  # Used only by explicit legacy mode. Progressive keeps the same 8192 budget.
+  # Standard low thinking budget; legacy and progressive both inherit it.
   closeout_thinking_token_budget: 4096
   # Retained schema: progressive uses only the 3000-second sum, with no 30m switch.
   time_budget:

@@ -18,7 +18,7 @@ Edit the preseeded c001, c002, ... packages and write batch.json:
  "reason":"strategy, variant choices and why this program is worth testing",
  "integration":{
    "summary":"actual complete-program changes",
-   "runtime_and_stopping":"bounded actions and cleanup within execution-budget.json",
+   "runtime_and_stopping":"bounded actions and cleanup within inputs/execution-budget.json",
    "observations_and_state":"freshness and missing measurements",
    "control_flow_and_recovery":"sequence, action results and recovery",
    "tool_wiring":"input, output and consumer consistency",

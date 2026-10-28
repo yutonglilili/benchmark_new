@@ -1,6 +1,6 @@
 # Current task: one shared Fix revision
 
-The supplied parent is the historical best version with that exact version's four-seed
+The supplied parent is the historical best version with that exact version's complete development
 results. Read its code, outputs/task_analysis.md and the supplied result/evidence paths.
 For a composed task, compare the numeric progress_score of each development seed
 as well as whole-task completion. The score gives no hidden stage identity; use
@@ -24,10 +24,10 @@ images and logs and use offline calculations to diagnose them. Do not fit hidden
 state or special-case seeds.
 Write ONE complete generalizable revision at the requested output path, and update the
 current analysis with mechanism, what changed and what hypothesis the revision tests.
-Return the saved path, root cause and change after saving. The program runs this same revision on all four seeds, including
+Return the saved path, root cause and change after saving. The program runs this same revision on all bound development_seeds, including
 round three. There are at most three shared revisions; no final synthesis or extra test.
 Every new-code robot replay, including a diagnostic probe or live inspection, belongs
-to this three-round budget and must use all four seeds. There is no separate Fix
+to this three-round budget and must use all bound development_seeds. There is no separate Fix
 replay/REPL endpoint. Submit the requested revision and return; do not launch a robot
 experiment from Bash. Reading existing evidence and offline computation use no rounds.
 Record unresolved physical, perception or algorithmic causes without claiming success.

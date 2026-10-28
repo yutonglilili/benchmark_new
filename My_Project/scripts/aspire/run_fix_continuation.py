@@ -8,13 +8,14 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from robolab.benchmark.aspire import AspireCampaign
 from robolab.benchmark.aspire_execution import write_json
-from policies.ours.fix_continuation import prepare_fix, checked_copy
+from policies.ours.fix_continuation import prepare_fix, checked_copy, completed_fix_selection
 from robolab.benchmark.readonly_evidence import bind_task_tmp
 
 
@@ -30,10 +31,15 @@ def bind_imported_task_workspaces(root, task_id):
 class AspireFixContinuation(AspireCampaign):
     phases = ('evo',)
 
-    def __init__(self, config, root, *, source, **kwargs):
+    def __init__(self, config, root, *, source, task_selection=None, **kwargs):
         root = Path(root)
         experiment = root.parent
         imports = prepare_fix(source, experiment, config)
+        catalog = yaml.safe_load((ROOT / config['tasks']).read_text())['tasks']
+        selection = task_selection or completed_fix_selection(source, catalog, [t['task_id'] for t in config['selected_tasks']])
+        if selection['eligible_task_ids'] != [t['task_id'] for t in config['selected_tasks']]:
+            raise ValueError('completed Fix selection differs from the evolution task cohort')
+        write_json(experiment / 'fix-task-selection.json', selection)
         skills = root / 'skill-library/working'
         if not skills.exists():
             shutil.copytree(experiment / 'imported/skills', skills)
@@ -65,10 +71,6 @@ class AspireFixContinuation(AspireCampaign):
                                      root / 'development/fix-baseline', 'aspire_fix_loop')
         if not all(row['complete'] for row in baseline['candidates']):
             raise RuntimeError('Imported Fix baseline simulation is incomplete; see trial infrastructure errors')
-        heldout = executor.evaluate({'fix': fix}, self.seeds['evaluation'],
-                                   root / 'fix-stage2', 'aspire_heldout')
-        if not all(row['complete'] for row in heldout['candidates']):
-            raise RuntimeError('Imported Fix comparison simulation is incomplete; see trial infrastructure errors')
         return super().evo(task, executor)
 
     def capture_scene(self, root, executor):
@@ -113,16 +115,22 @@ class AspireFixContinuation(AspireCampaign):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, add_help=False)
     parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--config', type=Path, default=ROOT/'configs/benchmark/default.yaml')
+    parser.add_argument('--tasks', nargs='+')
     args, remaining = parser.parse_known_args(argv)
     if '--architecture' in remaining:
         parser.error('architecture is fixed to aspire')
     import robolab.benchmark.aspire as aspire
     from functools import partial
     from scripts.benchmark import main as benchmark_main
+    document = yaml.safe_load(args.config.read_text())
+    catalog = yaml.safe_load((ROOT / document['tasks']).read_text())['tasks']
+    selection = completed_fix_selection(args.source, catalog, args.tasks)
     original = aspire.AspireCampaign
-    aspire.AspireCampaign = partial(AspireFixContinuation, source=args.source)
+    aspire.AspireCampaign = partial(AspireFixContinuation, source=args.source, task_selection=selection)
     try:
-        return benchmark_main([*remaining, '--architecture', 'aspire'])
+        return benchmark_main([*remaining, '--architecture', 'aspire', '--config', str(args.config),
+                               '--tasks', *selection['eligible_task_ids']])
     finally:
         aspire.AspireCampaign = original
 

@@ -9,7 +9,7 @@ DEFAULTS = {
     'inner_mode': 'privileged', 'inner_simulations_per_tool': 0,
     'inner_rounds_per_direction': 3, 'inner_candidates_per_round': 5,
     'inner_retained_candidates': 3, 'outer_candidate_count': 9,
-    'inner_loop_required': True, 'min_tool_sessions_per_outer': 1,
+    'inner_loop_required': False, 'min_tool_sessions_per_outer': 1,
     'outer_rounds': 5, 'max_tools_per_outer': 3, 'actor_submissions_per_tool': 3,
     'critic_updates_per_tool': 3, 'policy_repairs_per_outer': 2, 'probes_per_outer': 3,
     'tool_candidates_per_outer': 3, 'scaffold_controls_per_outer': 1,

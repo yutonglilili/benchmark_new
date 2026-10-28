@@ -1,54 +1,44 @@
-# Current task: report the frozen Evo strategy after Stage 2
+# Current task: report the frozen validation winner after held-out evaluation
 
+Read outputs/task_analysis.md, the bound development_results, selection,
+evaluation_selection, final_code and stage2 summary. Code is frozen: this is a
+reporting stage. Do not revise code, generate candidates, run trials or edit skills.
 
-Read outputs/task_analysis.md, the bound selection, final_code, stage2 summary and
-inputs/fix-stage2.json. The program has selected and evaluated the frozen code.
-Do not use held-out results to revise code, develop another candidate, or edit skills.
+Keep two selection steps separate. selection describes the development search:
+development_all_success freezes an actually evaluated all-success candidate;
+otherwise the historical candidate_A comparison controls whether the final
+Evo generation or Fix is the frozen Evo submission. Read the actual selection_rule,
+selected_from and code hashes instead of reconstructing that decision from memory.
+Only first-generation A must copy Fix; later A is not automatically the Fix baseline.
 
-Use the bound development_results files for generation/candidate counts and rates;
-the analysis and iteration log are your interpretations, not authoritative scores.
-For a composed task, report mean_progress_score alongside whole-task success rate.
-Compute combined counts and rates once from those JSON files with Python in Bash;
-do not sum them mentally or copy totals from earlier prose. Use the same computed
-values in the report and returned summary. Attribute observations taken only from
-earlier analysis to that analysis; correlation alone is not causal evidence.
-Selection occurs during development, before Stage 2. Explain it from selection.json,
-not from the later held-out scores. The historical candidate_A comparison rate is
-not necessarily the actual Fix rate: only first-generation A must copy Fix.
-Quote selection_rule exactly: compare cross_generation_best_progress_score and
-comparison_baseline_progress_score, breaking equal progress with their whole-task
-success rates. The final candidate's score must not replace the historical
-best in that comparison. Only when that historical comparison succeeds does the
-final generation supply the selected code.
-Match selected_code_sha256 to the evaluated code_sha256 in stage2. Only that code
-was evaluated by Evo Stage 2. Match code hashes, not candidate labels: a development
-candidate may be identical to Fix or the selected code. Held-out performance is
-unknown for code without a matching held-out record; never assume all candidate
-hashes differ. Keep separate runs of identical code separate in the report.
-If selected_code_is_fix is true, report a replay of the Fix code; differing held-out
-scores do not demonstrate a code improvement. Equal code hashes do not establish
-equal runtime, sensor or deployment settings: without evidence for the difference,
-its cause is unknown, not established randomness or run-to-run variance.
-Distinguish observed failures from
-causal hypotheses and do not claim an untested alternative would succeed or fail.
-When describing changes, compare the actual baseline and frozen code. A feature
-discussed during evolution may already exist in Fix; do not call it an Evo-only
-change without checking that difference.
+The independent Benchmark then compares the frozen Fix and Evo submissions on
+validation. evaluation_selection records that winner, ranking mean progress then
+whole-task success rate, with ties favoring Evo. final_code is this Benchmark
+winner; frozen_evo_code remains the development submission and may differ from it.
+The stage2 summary contains held-out results ONLY for the validation winner.
+The other submission's held-out outcome is unmeasured, not zero or an implied
+copy of its development/validation rate. Do not invent a paired held-out gain or
+regression. Match each reported outcome to the actual evaluated code hash.
 
-Write outputs/findings.md with the original report fields:
-- Actual task; Fix baseline rate with its seed split and denominator.
-- Best development candidate and generation; rate and actual counts; selected code
-  and selection source (including a fallback to Fix if the selection record says so).
-- Stage 2 results with the actual denominator and missing seeds, if any.
-- Run/search directory, actual completed_generations and stopping_reason from the supplied search state (development_all_success or max_generations).
-- What fixed it versus baseline.
-- SAM3 prompts that worked: object, prompt and notes.
-- Failure modes eliminated: approach and causal evidence.
-  Where only a correlation or an earlier interpretation is available, label it as
-  such rather than claiming the mechanism or its elimination has been proved.
-- Generalizable patterns and remaining failures.
-- Skill-library updates: none by this Actor; promotion belongs to the Coordinator.
+Compute counts, denominators and rates from the bound JSON using Python in Bash.
+Use requested_instance_ids and actual completed trials; never assume fixed seed
+ranges or counts. For composed tasks report mean_progress_score as well as full-task
+success. Missing trials are unknown. Keep separate executions of identical code
+separate; a score difference alone does not prove a code improvement or randomness.
 
-Refer to the existing iteration log instead of copying its full history. Return the
-development and Stage 2 results, selected code/findings paths, and three key findings
-covering strategy, perception/grasp parameters where relevant, and reusable patterns.
+Write outputs/findings.md with:
+- Actual task and frozen Fix development baseline, including its actual cohort.
+- Best development candidate/generation, actual rates/counts, completed_generations
+  and stopping_reason. Refer to the iteration log instead of copying all history.
+- Development search selection and independent validation selection, identifying
+  the selected code and actual source of each score.
+- Winner's held-out counts/rates and missing seeds; identify the unmeasured loser.
+- Changes supported by an actual baseline/code comparison, working SAM3 prompts,
+  observed failure mechanisms, reusable patterns and unresolved hypotheses.
+- Skill-library updates: none by this reporting Actor; development promotion was
+  already handled by the Coordinator before independent evaluation.
+
+Observed correlation is not proof of a physical cause. Do not call a mechanism
+eliminated without its relevant public evidence, or describe a feature already
+present in Fix as an Evo-only change. Return the report/code paths and three concise
+findings about strategy, perception/grasp parameters and remaining uncertainty.

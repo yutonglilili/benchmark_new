@@ -14,6 +14,7 @@ from robolab.benchmark.aspire_execution import ROOT, digest, write_json
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence
 from robolab.benchmark.readonly_evidence import bind_task_tmp, register_reference
 from robolab.benchmark.unified import worker_gpu_ids
+from robolab.benchmark.evaluation_selection import evaluate_frozen_policies
 from robolab.eval.benchmark_results import aggregate_documents, single_task_document
 from .simulation import OursTrialExecutor
 from .agent import OursAgent, PROMPTS
@@ -22,7 +23,7 @@ from .artifacts import (read_json, seal_bundle, stage_bundle, collect_cases, saf
                         verify_handoff_source, semantic_digest, editable_files)
 from .registry import fingerprint, validate_registry, verify_lineage, tool_view
 from .offline import OfflineRunner
-from .selection import select_tool, retain_candidate, promote
+from .selection import select_tool, promote
 from .lineage import continuation_head, best_observed, skeleton_selection
 from .evidence import archive_view, report_view, scoped_archive, latest_archive, public_execution_view, split_archive, developer_seeds, developer_archive, all_development_succeeded, recorded_development_success
 from .routing import PROTOCOL_VERSION, DESIGN_ID, SCHEMA_VERSION, DESIGN_FINGERPRINT, validate_plan, validate_handoff, validate_tool_proposal
@@ -117,8 +118,11 @@ class OursCampaign:
                  revalidate_failed_submissions=False, revalidation_scope=None):
         self.config, self.root = config, Path(root).resolve()
         self.settings, self.seeds = config['ours'], config['seeds']
-        if self.coordinated() and (len(self.seeds['development']) != 4 or len(set(self.seeds['development'])) != 4):
-            raise ValueError('multicandidate Ours requires four distinct development seeds')
+        development = self.seeds['development']
+        if self.coordinated() and (not development or
+                any(type(seed) is not int for seed in development) or
+                len(set(development)) != len(development)):
+            raise ValueError('multicandidate Ours requires a nonempty list of distinct integer development seeds')
         self.revalidate_failed_submissions = revalidate_failed_submissions
         self.revalidation_scope = None if revalidation_scope is None else frozenset(revalidation_scope)
         reject_prior_artifacts(config)
@@ -951,7 +955,7 @@ class OursCampaign:
                         and c['seed'] in self._developer_seeds()]
             if not captured and tid in eligible:
                 # Static extraction/wiring was checked above; old values are
-                # unavailable. The changed package still needs four real trials.
+                # unavailable. The changed package still needs the full development cohort.
                 continue
             if not captured:
                 self._probe(ctx, scaffold, number, budget, {'tool': tid, 'reason': 'preflight missing calls'})
@@ -1804,9 +1808,9 @@ class OursCampaign:
             stop = None
             if self.settings.get('inner_mode') == 'privileged' and (
                     development_complete or all_development_succeeded(rows[retained]['trials'], self.seeds['development'])):
-                stop = 'all development scenes succeeded after entering inner and outer evolution'
-            elif self.settings.get('inner_mode') != 'privileged' and rows[retained]['success_count'] == len(self.seeds['development']) and not pending:
-                stop = 'all development scenes succeeded without pending policy repair'
+                stop = 'all development scenes succeeded; pending issues remain recorded'
+            elif self.settings.get('inner_mode') != 'privileged' and all_development_succeeded(rows[retained]['trials'], self.seeds['development']):
+                stop = 'all development scenes succeeded; pending issues remain recorded'
             elif len(bundles) == 1 and not pending:
                 stop = 'no feasible candidate or evidence-backed progress'
             elif number == self.settings['outer_rounds']:
@@ -1847,21 +1851,26 @@ class OursCampaign:
             return critics
         critics = final_critics(incumbent)
         codes = {b['version']: Path(b['code']) for b in (initial, incumbent)}
-        validation = self._evaluate(task_root, executor, codes, 'validation', 'ours_validation')
+        evaluation = evaluate_frozen_policies(
+            lambda codes, seeds, path, phase: self._evaluate(task_root, executor, codes, path.name, phase),
+            codes, initial=initial['version'], final=incumbent['version'],
+            validation_seeds=self.seeds['validation'], evaluation_seeds=self.seeds['evaluation'],
+            validation_path=task_root / 'executions/validation',
+            heldout_path=task_root / 'executions/heldout',
+            validation_phase='ours_validation', heldout_phase='ours_heldout')
+        validation, heldout = evaluation['validation'], evaluation['heldout']
         rows = {r['candidate']: r for r in validation['candidates']}
-        if self.settings.get('inner_mode') == 'privileged' and not rows[incumbent['version']]['complete']:
-            raise ValueError('final continuation head has incomplete validation results')
-        selected = (incumbent if self.settings.get('inner_mode') == 'privileged' else
-                    incumbent if retain_candidate(rows[initial['version']], rows[incumbent['version']],
-                        allow_tie=True) else initial)
+        selection = {k: evaluation[k] for k in ('selection_method', 'selection_scores',
+            'selection_score_fields', 'winner', 'validation_winner', 'heldout_not_evaluated')}
+        selected = incumbent if selection['winner'] == incumbent['version'] else initial
         if selected['version'] != incumbent['version']: critics = final_critics(selected)
         self._promote(task, selected, critics, rows[selected['version']])
-        heldout = self._evaluate(task_root, executor, {selected['version']: Path(selected['code'])}, 'heldout', 'ours_heldout')
-        selected_heldout = {row['candidate']: row for row in heldout['candidates']}[selected['version']]
+        selected_heldout = evaluation['selected_result']
         report = {'architecture': 'ours', 'protocol': self.protocol(), 'selected': selected, 'history': history,
-                  'validation': validation, 'heldout': heldout,
+                  'validation': validation, 'heldout': heldout, 'evaluation_selection': selection,
                   **({'inner_protocol': 'privileged', 'policy_selection': {
-                      'continuation': 'agent_selected_skeleton', 'final_selection': 'integrated_round_output',
+                      'continuation': 'agent_selected_skeleton',
+                      'final_selection': selection['selection_method'],
                       'best_development': best_development,
                       'score_diagnostics': ['success_count', 'reward_sum', 'execution_success_count'],
                       'reject_seed_regressions': False, 'require_complete_same_seed_cohort': True}}
@@ -1869,20 +1878,23 @@ class OursCampaign:
                   'costs': self._costs(task_root)}
         obligations = [r['inner_obligation'] for r in history]
         report['mechanism_acceptance'] = {
-            'passed': bool(obligations) and any(o['status'] == 'completed' for o in obligations)
+            'passed': bool(obligations) and (any(o['status'] == 'completed' for o in obligations)
+                      or all(o['status'] == 'not_requested' and not o.get('required') for o in obligations))
                       and not any(o['status'] == 'inner_incomplete' for o in obligations),
             'completed_tool_sessions': sum(o['completed_sessions'] for o in obligations),
             'incomplete_outer_rounds': [r['round'] for r in history if r['inner_obligation']['status'] == 'inner_incomplete'],
-            'scope': 'Replay closure and controller invariants, not proof of task-performance advantage'}
+            'scope': 'Requested Replay closure and controller invariants, including valid outer-only rounds; not proof of tool optimization or task-performance advantage'}
         if self.coordinated():
             report['outer_flow'] = 'coordinated'
             report['mechanism_acceptance']['passed'] = (
-                any(o.get('actor_attempts', 0) for o in obligations)
+                bool(obligations) and (any(o.get('actor_attempts', 0) for o in obligations)
+                    or all(o['status'] == 'not_requested' and not o.get('required') for o in obligations))
                 and all(r.get('outer_integration', {}).get('status') == 'completed' for r in history)
                 and not any(o['status'] == 'inner_incomplete' for o in obligations))
             report['mechanism_acceptance']['scope'] = (
-                'Outer edit -> inner attempt/validated return -> outer integration -> exact-version native testing; '
-                'missing replay coverage stays unknown, not proof of task advantage.')
+                'Outer edit -> optional evidence-grounded inner attempt/validated return -> '
+                'outer integration -> exact-version native testing; valid outer-only rounds '
+                'do not claim tool optimization. Missing replay coverage stays unknown.')
         write_json(task_root / 'report.json', report)
         document = single_task_document(task_name=task['task_id'], model=self.config['model']['name'],
             trials=selected_heldout['trials'], git_commit='', git_dirty=True,
@@ -1894,7 +1906,11 @@ class OursCampaign:
         sources = {str(p.relative_to(Path(__file__).parent)): digest(p) for p in Path(__file__).parent.rglob('*')
                    if p.is_file() and p.suffix in ('.py', '.md') and p.parent.name != '__pycache__' and p.name not in ('README.md', 'ALIGNMENT_VALIDATION.md', 'IMPLEMENTATION_VALIDATION.md')}
         return {'version': PROTOCOL_VERSION, 'design_id': DESIGN_ID, 'schema_version': SCHEMA_VERSION,
-                'design_fingerprint': DESIGN_FINGERPRINT, 'implementation_fingerprint': fingerprint(sources), 'settings': self.settings, 'seeds': self.seeds}
+                'design_fingerprint': DESIGN_FINGERPRINT, 'implementation_fingerprint': fingerprint(sources),
+                'benchmark_evaluation': 'validation_initial_final_then_winner_heldout_v1',
+                'task_failure_policy': 'record_and_take_next_task_v1',
+                'development_stop_policy': 'complete_cohort_success_pending_recorded_v1',
+                'settings': self.settings, 'seeds': self.seeds}
 
     @staticmethod
     def _costs(root):
@@ -1985,11 +2001,9 @@ class OursCampaign:
         for task in fresh_pending:
             pending.put(task)
         def worker(group):
-            # A task-level failure must keep this GPU slot attached to the same
-            # task until the durable checkpoint can be resumed.  This is a
-            # task queue failure, not a completed task: retry it immediately
-            # from its checkpoint instead of retiring the slot and leaving a
-            # GPU idle.  Other slots continue independently.
+            # A failed task is recorded once; the persistent slot immediately
+            # takes the next queued task. Failed checkpoints are retried only
+            # by an explicit resumed invocation, ahead of fresh tasks.
             while not self.cancelled.is_set():
                 try:
                     task = pending.get_nowait()
@@ -1997,34 +2011,38 @@ class OursCampaign:
                     return
                 task_root = self.root / 'tasks' / task['task_id']
                 task_root.mkdir(parents=True, exist_ok=True)
-                workspace = self.workspace(task, 'actor')
-                executor = self.executor_type(self.config, task, worker_gpu_ids(self.config['runtime'], group),
-                    task_tmp=task_root / 'tmp', workspace=workspace)
-                executor.cancelled = self.cancelled
                 with self.guard:
                     state['tasks'][task['task_id']] = {'status': 'running'}
                     write_json(state_path, state)
-                failed = False
+                executor = None
+                result = {'status': 'interrupted', 'error': 'Task interrupted during setup or execution'}
                 try:
+                    # Bind identity before setup so even an initialization
+                    # failure has a resumable, protocol-checked task record.
+                    self._record_protocol(task_root)
+                    workspace = self.workspace(task, 'actor')
+                    executor = self.executor_type(self.config, task, worker_gpu_ids(self.config['runtime'], group),
+                        task_tmp=task_root / 'tmp', workspace=workspace)
+                    executor.cancelled = self.cancelled
                     self.task(task, executor)
                     result = {'status': 'complete'}
                 except Exception as exc:
                     result = {'status': 'interrupted' if self.cancelled.is_set() else 'failed',
                               'error': f'{type(exc).__name__}: {exc}'}
-                    failed = result['status'] == 'failed'
                 finally:
-                    executor.close()
+                    if executor is not None:
+                        try:
+                            executor.close()
+                        except Exception as exc:
+                            cleanup_error = f'{type(exc).__name__}: {exc}'
+                            if result['status'] == 'complete':
+                                result = {'status': 'failed', 'error': 'Executor cleanup failed: ' + cleanup_error}
+                            else:
+                                result['cleanup_error'] = cleanup_error
                     pending.task_done()
                 with self.guard:
                     state['tasks'][task['task_id']] = result
                     write_json(state_path, state)
-                if failed:
-                    # Keep this slot on the failed task.  ``task`` is fetched
-                    # again before any fresh queue item, so a transient
-                    # infrastructure/runtime failure cannot strand a card or
-                    # silently skip the task's remaining checkpoint work.
-                    pending.put(task)
-                    continue
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(self.config['runtime']['gpu_groups'])) as pool:
             list(pool.map(worker, self.config['runtime']['gpu_groups']))
         complete = all(state['tasks'].get(t['task_id'], {}).get('status') == 'complete' for t in self.config['selected_tasks'])

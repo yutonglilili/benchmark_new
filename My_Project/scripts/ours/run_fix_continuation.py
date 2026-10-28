@@ -177,6 +177,13 @@ def main(argv=None):
         parser.error('--repair-runtime requires --resume and an existing stopped run')
     from robolab.benchmark.storage import output_path, prepare_storage
     output = output_path(args.output)
+    if (output/'run.json').exists():
+        previous = json.loads((output/'run.json').read_text())
+        if (previous.get('architecture') != 'ours'
+                or previous.get('experiment_mode') != 'fix_continuation24_privileged'):
+            parser.error('ASPIRE and Ours are independent experiments; use a separate Ours Fix-continuation output directory')
+        if not args.resume and not args.prepare_only:
+            parser.error('use --resume for an existing Ours experiment')
     output.mkdir(parents=True, exist_ok=True)
     snapshot = freeze_method(output, repair_reason=args.repair_runtime)
     import policies.ours
@@ -186,29 +193,26 @@ def main(argv=None):
     from robolab.benchmark.harness_model_pool import ModelPools, make_server
     from robolab.benchmark.unified import resolve, environment, physical_gpu_ids
     from policies.ours.artifacts import read_json
-    from policies.ours.fix_continuation import MODE, prepare_fix, FixContinuationCampaign
+    from policies.ours.fix_continuation import MODE, prepare_fix, FixContinuationCampaign, completed_fix_selection
     from policies.ours.simulation import OursTrialExecutor
     from scripts.benchmark import benchmark_lease, check, process_start_ticks
-    source_config = read_json(args.source/'resolved.json')
     # The benchmark catalog is the sole task-ID authority.  Fix snapshots
     # may contain historical source names, so select the current numbered
     # IDs whose explicit source_task_id maps to that snapshot.
     config_doc = yaml.safe_load(args.config.read_text())
     catalog = yaml.safe_load((ROOT / config_doc['tasks']).read_text())
-    if args.tasks:
-        tasks = list(args.tasks)
-    else:
-        source_ids = {t['task_id'] for t in source_config['selected_tasks']}
-        tasks = [t['task_id'] for t in catalog['tasks']
-                 if t.get('source_task_id', t['task_id']) in source_ids]
+    selection = completed_fix_selection(args.source, catalog['tasks'], args.tasks)
+    tasks = selection['eligible_task_ids']
+    write_json(output/'fix-task-selection.json', selection)
     cfg = resolve(args.config, 'ours', tasks=tasks,
                   gpus=[[g] for g in args.gpus] if args.gpus else None)
     if (cfg['ours']['inner_mode'] != 'privileged' or cfg['runtime']['workers_per_task'] != 4
             or any(len(g)!=1 for g in cfg['runtime']['gpu_groups'])):
         parser.error('requires privileged inner loop and four workers on each individual GPU')
-    if any(t['tier'] != 'single_skill' for t in cfg['selected_tasks']) or (not args.stability_only and len(tasks) != 24):
-        parser.error('requires single-skill tasks; the effect experiment requires the complete 24-task Fix cohort')
-    run_scope = 'framework_stability' if args.stability_only else 'full24_effects'
+    if any(t['tier'] != 'single_skill' for t in cfg['selected_tasks']):
+        parser.error('requires single-skill tasks')
+    run_scope = ('framework_stability' if args.stability_only else
+                 'full24_effects' if len(tasks) == 24 else 'partial_completed_fix_effects')
     # Record the actual number of GPU groups used by this invocation.  Full
     # 24-task runs are intentionally allowed to use the four node1 cards
     # selected in the experiment config; a hard-coded six here misreported

@@ -64,9 +64,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["robolab", "robolab.*", "policies", "policies.*", "lift2_teleop", "lift2_teleop.*"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-
 [tool.ruff]
 target-version = "py311"
 line-length = 120

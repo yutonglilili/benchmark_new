@@ -160,7 +160,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--architecture', choices=('aspire', 'ours'), required=True)
     parser.add_argument('--endpoint', required=True)
-    parser.add_argument('--thinking-budget', type=int, default=8192)
+    parser.add_argument('--thinking-budget', type=int, default=4096)
     parser.add_argument('--seconds', type=int, default=600)
     parser.add_argument('--recorded-stage', type=Path)
     parser.add_argument('--direct', action='store_true', help='Bypass the normal pool only for isolated transport comparisons')

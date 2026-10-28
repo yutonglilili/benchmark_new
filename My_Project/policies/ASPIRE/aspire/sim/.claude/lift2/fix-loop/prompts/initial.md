@@ -20,5 +20,5 @@ geometry and strategy as hypotheses to revise after development results.
 Write outputs/initial_code.py using the allowed APIs, with behavior executed at top
 level. Then return a brief handoff identifying the two files and outstanding hypotheses.
 The program owns the next steps: smoke-test the first development seed, return any
-crash to this same session for repair, then run the four-seed baseline. Do not perform
+crash to this same session for repair, then run the full configured development baseline. Do not perform
 those tests, a probe/replay research loop, or a shared revision in this initial turn.

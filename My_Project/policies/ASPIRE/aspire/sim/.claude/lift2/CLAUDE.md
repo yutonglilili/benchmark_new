@@ -7,4 +7,4 @@ Fix 与 Evo 的实际 Agent 指令分别来自 `fix-loop/prompts/` 和 `evosearc
 程序只组合当前阶段指导，不把完整多阶段指南交给任务 Actor。
 技术技能在 `skills/`，Evo companion 在 `evosearch/skills/`；技能不负责调度、代数或验收。
 
-开发 1–4、比较 5–8、held-out 9–16；具体任务目录由配置给出。共享四 seed Fix 最多三轮，末次修订定稿；Evo 最多五代；任一已完成评测的候选在开发 seed 1–4 全成功后结束演化，继续冻结、技能库更新和独立评测。完整规则以项目根 `ASPIRE_REFACTOR_RULES_AND_IMPLEMENTATION_PLAN.md` 的用户确认决定为准，实际流程见 `BENCHMARK_WORKFLOW.md`。
+seed 分区与任务目录由本次运行配置给出，不在模板中固定数量或编号。当前正式配置为开发 1–12、比较 13–24、held-out 25–48；自定义运行以其实际绑定为准。共享 Fix 最多三轮，每轮执行完整开发 cohort，末次修订定稿；Evo 最多五代；任一已完成评测的候选在完整开发 cohort 全成功后结束演化，继续冻结、技能库更新和独立评测。完整规则以项目根 `ASPIRE_REFACTOR_RULES_AND_IMPLEMENTATION_PLAN.md` 的用户确认决定为准，实际流程见 `BENCHMARK_WORKFLOW.md`。

@@ -69,7 +69,7 @@ def load_service_specs(
     }
     # SAM3 is reachable on the remote host. Molmo and Contact-GraspNet bind to
     # remote loopback and are reached through the localhost SSH tunnels
-    # described in QUICK_START.md.
+    # configured by scripts/deployment/start_ssh_tunnels.sh.
     remote_host = os.environ.get("REMOTE_HOST")
     remote_defaults = {
         "SAM3_BASE_URL": (

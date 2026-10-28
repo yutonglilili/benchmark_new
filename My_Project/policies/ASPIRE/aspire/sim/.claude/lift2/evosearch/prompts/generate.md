@@ -4,6 +4,10 @@ Read the complete current outputs/task_analysis.md, supplied parent code paths a
 inputs/skills files and inputs/api-reference.md. Write eight complete candidates as outputs/iter_NN/candidate_A/code.py through
 candidate_H/code.py for the requested generation. In the first generation only, candidate_A
 copies Fix verbatim, including its existing docstring and dependency context.
+Eight is the target population. A partial population is accepted: keep candidate_A
+and any other completed, distinct candidates, and state how many you saved.
+Do not create placeholders or duplicate code to fill missing slots. Return the
+completed population within this stage's budget; no extra stage is granted to fill it.
 Later generations derive from the top three performers across all evaluated generations
 (user-confirmed parent scope). Do not add a rule that later A must remain unchanged or must
 change. Use distinct hypotheses, not eight small variations of the same failed mechanism.
@@ -15,7 +19,7 @@ Do not repeat a strategy eliminated by evidence. Distinguish eliminated ideas fr
 ideas not yet tested with a new reconfiguration; cross-reference new techniques with such
 open hypotheses. Include at least one candidate structurally different from all prior generations.
 Use observation-based identity, localization and physically sound motion, not hardcoded
-image regions/offsets fitted to the four development seeds. Optimize for unseen seeds.
+image regions/offsets fitted to the supplied development cohort. Optimize for unseen seeds.
 Do not write candidate identity JSON, scores or scheduling records. Save the population
 and return; the program evaluates actual candidate files and returns results to this session.
 Do not launch or poll the population evaluation yourself. Return the candidate directory

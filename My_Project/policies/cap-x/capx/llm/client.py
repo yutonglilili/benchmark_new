@@ -127,7 +127,7 @@ def _qwen_enable_thinking() -> bool:
 
 def _qwen_thinking_budget() -> int:
     """Return the maximum Qwen reasoning budget for thinking-mode requests."""
-    raw = os.getenv("CAPX_QWEN_THINKING_BUDGET", os.getenv("DSH_QWEN_THINKING_BUDGET", "8192")).strip()
+    raw = os.getenv("CAPX_QWEN_THINKING_BUDGET", os.getenv("DSH_QWEN_THINKING_BUDGET", "4096")).strip()
     try:
         value = int(raw)
     except ValueError as exc:

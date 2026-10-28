@@ -236,7 +236,7 @@ def _run_job(
     if execution_seconds is not None:
         env['CAPX_EXECUTION_SECONDS'] = str(execution_seconds)
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     # Completion length is a model-serving parameter.  Keep the benchmark's
@@ -433,7 +433,7 @@ def main() -> int:
         raise SystemExit("CAPX_QWEN_ENDPOINTS and CAPX_QWEN_SERVED_MODELS must be set together")
     output_root = (PROJECT_ROOT / args.output_root).resolve()
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
+    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     selected_tasks = set(args.tasks) if args.tasks else None

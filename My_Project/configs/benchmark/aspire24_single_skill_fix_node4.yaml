@@ -5,7 +5,7 @@ runtime:
   - [0]
   - [1]
   - [3]
-  - [4]
+  - [6]
   # Perception services occupy GPU2 (SAM3/Contact-GraspNet) and GPU4
   # (Molmo).  IsaacSim slots are selected dynamically from every other
   # sufficiently idle card by run_ordered_single_skill24.sh.
@@ -25,9 +25,9 @@ model:
   provider: deepseek_harness
   reasoning_effort: low
   temperature: 1.0
-  thinking_budget: 8192
+  thinking_budget: 4096
   delivery_mode: progressive
-  # Used only by explicit legacy mode. Progressive keeps the same 8192 budget.
+  # Standard low thinking budget; legacy and progressive both inherit it.
   closeout_thinking_token_budget: 4096
   # Shared stage budget: 30 minutes analysis + 20 minutes closeout.
   time_budget:

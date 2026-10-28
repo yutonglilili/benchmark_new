@@ -14,6 +14,7 @@ import time
 import uuid
 
 from robolab.benchmark.deepseek_harness_agent import run_deepseek_harness_agent
+from robolab.benchmark.model_defaults import QWEN_LOW_THINKING_BUDGET
 
 
 def query_harness_completion(args, messages: list[dict]) -> dict:
@@ -45,7 +46,8 @@ def query_harness_completion(args, messages: list[dict]) -> dict:
     env = dict(os.environ, HARNESS_BASE_URL=endpoint, QWEN_MAX_TOKENS=str(args.max_tokens))
     # CAP-X's explicit per-run budget must reach the same transport as ASPIRE.
     env['DSH_QWEN_THINKING_BUDGET'] = env.get(
-        'CAPX_QWEN_THINKING_BUDGET', env.get('DSH_QWEN_THINKING_BUDGET', '8192'))
+        'CAPX_QWEN_THINKING_BUDGET',
+        env.get('DSH_QWEN_THINKING_BUDGET', str(QWEN_LOW_THINKING_BUDGET)))
     if args.api_key:
         env['ASPIRE_OPENAI_API_KEY'] = args.api_key
     began = time.monotonic()

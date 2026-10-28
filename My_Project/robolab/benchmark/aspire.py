@@ -17,7 +17,8 @@ import uuid
 
 from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence, bind_skill_version
-from robolab.benchmark.aspire_reports import compare_methods, usage_report
+from robolab.benchmark.aspire_reports import usage_report
+from robolab.benchmark.evaluation_selection import evaluate_frozen_policies
 from robolab.benchmark.unified import worker_gpu_ids, source_manifest_sha256
 from policies.ASPIRE.aspire.sim.scripts.lift2 import record_skill_promotion as promotion
 
@@ -108,13 +109,15 @@ class TaskActor:
         self.session = AgentSession(config['model'], root, workspace, role=role)
         self.cancelled = None
         self.prepare_inputs = None
+        self.development_seeds = list(config.get('seeds', {}).get('development', []))
 
     def run(self, stage: str, templates: list[str], facts: dict) -> dict:
         from robolab.benchmark.workspace_tools import scratch_directory
         prompt = '\n\n'.join((self.prompts / name).read_text() for name in templates)
         instructions = ((self.prompts / 'agent-rules.md').read_text()
                         if 'skill-promotion.md' not in templates else None)
-        bindings = {'scratch_directory': str(scratch_directory(self.session.workspace)), **facts}
+        bindings = {'scratch_directory': str(scratch_directory(self.session.workspace)),
+                    'development_seeds': self.development_seeds, **facts}
         prompt += '\n\nCurrent stage: ' + stage + '\nTask bindings and available evidence:\n' + json.dumps(bindings, ensure_ascii=False, indent=2)
         return self.session.run(stage, prompt, cancel_event=self.cancelled,
                                 workspace_instructions=instructions,
@@ -153,8 +156,10 @@ class TaskActor:
                  'write_paths': sorted(writes), 'write_trees': trees}
         if stage.startswith('iter_'):
             scope['required_files'] = ['outputs/task_analysis.md',
-                *[f"{facts['directory']}/candidate_{letter}/code.py" for letter in 'ABCDEFGH']]
-            scope['distinct_files'] = scope['required_files'][1:]
+                f"{facts['directory']}/candidate_A/code.py"]
+            scope['optional_files'] = [f"{facts['directory']}/candidate_{letter}/code.py"
+                for letter in 'BCDEFGH']
+            scope['distinct_files'] = scope['required_files'][1:] + scope['optional_files']
         elif stage == 'generate':
             # Frozen transfer has one declared code artifact and deliberately
             # does not ask for a development-analysis document.
@@ -457,7 +462,7 @@ class AspireCampaign:
         best = current['candidates'][0]; last = initial
         revision_results = []
         for round_number in range(1, 4):
-            if best['missing_seeds']: raise RuntimeError('Shared Fix needs all four seed results')
+            if best['missing_seeds']: raise RuntimeError('Shared Fix needs the complete configured development cohort')
             if best['success_count'] == len(self.seeds['development']): break
             parent = Path(best['code_path'])
             target = f'outputs/fix_round_{round_number:02d}.py'
@@ -488,15 +493,9 @@ class AspireCampaign:
         findings = workspace / 'outputs/findings.md'
         if findings.exists(): shutil.copyfile(findings, development / 'findings.md')
         write_json(development / 'actor-summary.json', {'result': payload.get('result', '')})
-        # Original coordinator starts frozen Stage 2 immediately and promotes
-        # development findings while it runs; both complete before this GPU takes a new task.
-        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            evaluation = pool.submit(executor.evaluate, {'fix': final}, self.seeds['evaluation'],
-                                     task_root / 'fix-stage2', 'aspire_heldout')
-            self.promote(task, payload.get('result', ''), final)
-            stage2 = evaluation.result()
-            if any(row['missing_seeds'] for row in stage2['candidates']):
-                raise RuntimeError('Fix held-out replay has missing results')
+        # Final benchmark evaluation happens only after both frozen submissions
+        # exist. Development-only skill promotion does not consume held-out data.
+        self.promote(task, payload.get('result', ''), final)
 
     def evo(self, task, executor):
         task_root = self.root / 'tasks' / task['task_id']
@@ -553,11 +552,18 @@ class AspireCampaign:
                     fix if generation == 0 and path.parent.name == 'candidate_A' and path.read_bytes() == fix.read_bytes() else path,
                     task_root / 'evo' / name / path.parent.name / 'code.py', snapshot=task_root / 'evo' / name / 'workspace')
                     for path in sorted((workspace / 'outputs' / name).glob('candidate_*/code.py'))}
+                delivery = {'target_candidates': 8, 'actual_candidates': len(codes),
+                    'partial_delivery': len(codes) < 8,
+                    'candidate_names': sorted(codes)}
+                write_json(task_root / 'evo' / name / 'candidate-delivery.json', delivery)
+                if not codes:
+                    raise RuntimeError('Evo generation delivered no candidates')
                 result, _ = self.evaluate_public(executor, codes, self.seeds['development'],
                     task_root / 'evo' / name / 'eval', workspace, name, phase='aspire_evosearch_development')
                 missing = {row['candidate']: row['missing_seeds'] for row in result['candidates'] if row['missing_seeds']}
                 if missing:
                     raise RuntimeError(f'Evo development replay has missing results: {missing}')
+                result['candidate_delivery'] = delivery
                 generations.append(result)
                 successful_candidate = next((row for row in result['candidates']
                     if development_succeeded(row, self.seeds['development'])), None)
@@ -566,6 +572,7 @@ class AspireCampaign:
                     break
             count = len(generations)
             search_state = {'completed_generations': count, 'max_generations': 5,
+                'candidate_deliveries': [row['candidate_delivery'] for row in generations],
                 'stopping_reason': stopping_reason,
                 'successful_candidate': successful_candidate['candidate'] if successful_candidate else None,
                 'development_seeds': self.seeds['development']}
@@ -586,22 +593,25 @@ class AspireCampaign:
             write_json(task_root / 'evo/actor-summary.json', {'result': payload.get('result', '')})
             self.promote(task, payload.get('result', ''), final, stage='evo')
             write_json(task_root / 'evo/selection.json', selection)
-            stage2 = executor.evaluate({'evo': final}, self.seeds['evaluation'], task_root / 'evo-stage2', 'aspire_evosearch_heldout')
-            if any(row['missing_seeds'] for row in stage2['candidates']):
-                raise RuntimeError('Evo held-out replay has missing results; findings require completed evaluation')
-            fix_stage2 = json.loads((task_root / 'fix-stage2/iter_summary.json').read_text())
-            write_json(workspace / 'inputs/fix-stage2.json', {
-                'seed_partition': 'evaluation', 'code_sha256': digest(fix),
-                **{k: v for k, v in fix_stage2['candidates'][0].items() if k in {
-                    'requested_instance_ids', 'success_count', 'success_rate', 'mean_progress_score',
-                    'trial_count', 'missing_seeds', 'complete'}}})
+            evaluation = evaluate_frozen_policies(executor.evaluate, {'fix': fix, 'evo': final},
+                initial='fix', final='evo', validation_seeds=self.seeds['validation'],
+                evaluation_seeds=self.seeds['evaluation'], validation_path=task_root / 'validation',
+                heldout_path=task_root / 'heldout', validation_phase='aspire_validation',
+                heldout_phase='aspire_evosearch_heldout')
+            stage2 = evaluation['heldout']
+            write_json(task_root / 'report.json', evaluation)
+            evaluation_selection = {k: evaluation[k] for k in ('selection_method', 'selection_scores',
+                'selection_score_fields', 'winner', 'validation_winner', 'heldout_not_evaluated')}
+            write_json(workspace / 'inputs/evaluation-selection.json', evaluation_selection)
             write_json(workspace / 'inputs/stage2.json', public_summary(stage2, workspace, workspace / 'evidence'))
             write_json(workspace / 'inputs/selection.json', {k:v for k,v in selection.items() if k != 'selected_code'})
-            supply_program(final, workspace / 'inputs/evosearch_best_code.py', workspace)
+            winner_code = fix if evaluation['winner'] == 'fix' else final
+            supply_program(winner_code, workspace / 'inputs/selected_policy.py', workspace)
             actor.run('findings', ['evosearch/prompts/findings.md'], {
-                'final_code': 'inputs/evosearch_best_code.py',
+                'final_code': 'inputs/selected_policy.py',
+                'frozen_evo_code': 'inputs/evosearch_best_code.py',
                 'development_results': [f'inputs/iter_{i:02d}.json' for i in range(count)],
-                'fix_stage2': 'inputs/fix-stage2.json',
+                'evaluation_selection': 'inputs/evaluation-selection.json',
                 'run_directory': str(task_root),
                 'search_directory': str(task_root / 'evo'),
                 'stage2': 'inputs/stage2.json', 'selection': 'inputs/selection.json',
@@ -610,11 +620,6 @@ class AspireCampaign:
             if findings.exists(): shutil.copyfile(findings, task_root / 'evo/findings.md')
         finally:
             service.close()
-        validation = executor.evaluate({'fix': fix, 'evo': final}, self.seeds['validation'],
-                                       task_root / 'validation', 'aspire_validation')
-        fix_eval = json.loads((task_root / 'fix-stage2/iter_summary.json').read_text())['candidates'][0]
-        report = compare_methods(fix_eval, stage2['candidates'][0], validation)
-        write_json(task_root / 'report.json', report)
 
     def cancel(self):
         self.cancelled.set()
@@ -650,26 +655,28 @@ class AspireCampaign:
             for task in tasks:
                 status = state['tasks'].get(task['task_id'], {})
                 if status.get(phase) == 'complete': continue
-                if phase == 'evo' and status.get('fix') not in {'complete', 'partial'}: continue
+                if phase == 'evo' and status.get('fix') != 'complete': continue
                 pending.put(task)
             def worker(slot):
                 while not self.cancelled.is_set():
                     try: task = pending.get_nowait()
                     except queue.Empty: return
-                    executor = self.executor_type(self.config, task, slot,
-                        task_tmp=self.root / 'tasks' / task['task_id'] / 'tmp',
-                        workspace=self.root / 'tasks' / task['task_id'] / 'actors' / phase / 'workspace',
-                        evaluation_reference_workspaces=(self.root / 'tasks' / task['task_id'] / 'actors/fix/workspace',)
-                            if phase == 'evo' else ())
-                    executor.cancelled = self.cancelled
                     with guard:
                         row = state['tasks'].setdefault(task['task_id'], {})
                         row.pop(phase + '_error', None)
                         row[phase] = 'running'; write_json(state_path, state)
+                    executor = None
                     try:
+                        executor = self.executor_type(self.config, task, slot,
+                            task_tmp=self.root / 'tasks' / task['task_id'] / 'tmp',
+                            workspace=self.root / 'tasks' / task['task_id'] / 'actors' / phase / 'workspace',
+                            evaluation_reference_workspaces=(self.root / 'tasks' / task['task_id'] / 'actors/fix/workspace',)
+                                if phase == 'evo' else ())
+                        executor.cancelled = self.cancelled
                         getattr(self, phase)(task, executor)
                         task_root = self.root / 'tasks' / task['task_id']
-                        summary_path = task_root / ({'fix': 'fix-stage2', 'evo': 'evo-stage2', 'transfer': 'evaluation'}[phase] + '/iter_summary.json')
+                        summary_path = task_root / {'fix': 'development/fix-development.json',
+                            'evo': 'heldout/iter_summary.json', 'transfer': 'evaluation/iter_summary.json'}[phase]
                         summaries = [summary_path]
                         if phase == 'fix':
                             summaries.extend((task_root / 'development').rglob('iter_summary.json'))
@@ -684,16 +691,20 @@ class AspireCampaign:
                         with guard:
                             row[phase] = 'interrupted' if self.cancelled.is_set() else 'failed'; row[phase + '_error'] = f'{type(error).__name__}: {error}'
                     finally:
-                        executor.close()
+                        if executor is not None:
+                            try:
+                                executor.close()
+                            except Exception as error:
+                                with guard:
+                                    row[phase] = 'failed'
+                                    row[phase + '_cleanup_error'] = f'{type(error).__name__}: {error}'
                         with guard: write_json(state_path, state)
                         pending.task_done()
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(slots)) as pool:
                 list(pool.map(worker, slots))
-            # ASPIRE completes a campaign phase for every task before the next
-            # phase begins.  In particular, Evo must never start from a partial
-            # Fix campaign after an infrastructure error or interruption.
-            if not all(state['tasks'].get(task['task_id'], {}).get(phase) == 'complete'
-                       for task in tasks):
+            # Drain the Fix phase first. Failed Fix tasks stay failed and are
+            # excluded from Evo; they cannot block other frozen Fix submissions.
+            if self.cancelled.is_set():
                 break
         reports = {task['task_id']: json.loads((self.root / 'tasks' / task['task_id'] / 'report.json').read_text())
                    for task in tasks if (self.root / 'tasks' / task['task_id'] / 'report.json').exists()}

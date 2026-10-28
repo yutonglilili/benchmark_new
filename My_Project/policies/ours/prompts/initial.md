@@ -1,6 +1,9 @@
 # Initial complete policy
 
 Read inputs/task.md, inputs/api-reference.md, frozen skills and evidence/scene.
+Read inputs/execution-budget.json for the complete policy execution duration;
+it is separate from this model stage's deadline. Use only the bound training_seeds
+and supplied training records for development; do not infer a fixed seed count.
 Write a real complete policy and actual useful pure computations in the bound directory:
 - policy.py: robot program using public APIs injected as globals.
 - registry.json: {"tools":{"t001":{"name":"geometry","origin":"policy:function_name",

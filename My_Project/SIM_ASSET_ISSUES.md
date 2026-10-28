@@ -4,7 +4,7 @@
 
 记录保留说明：按要求一次性清理废弃 Ours 运行后，本文部分旧实验路径已不再存在。历史测量数值和归因范围保留于本文，选中代码、实现及部分结果摘要压缩保存在 `outputs/ours_single_skill24_privileged_20261014_0058/audit/retired_ours_compact_outcomes_20261016.tar.gz`；该压缩包不包含全部旧原生轨迹，不能据此声称仍可完整回放旧诊断。后续修复应重新采样确认。当前033和资产优化目录的证据保留。
 
-2026-10-17逐项核对了原有23条路径引用：9条存在、4条是路径模板，另10条历史具体路径已清理且不在压缩包中。后10条仅作历史摘要，不能当成仍可独立复核的原始证据。清单、现存033日志、接触不可用记录及腕关节新案例的原文件SHA见 [当前证据复核](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/asset_issue_evidence_current.json)。本次没有重新运行已删除的历史对照。
+2026-10-17逐项核对了原有23条路径引用：9条存在、4条是路径模板，另10条历史具体路径已清理且不在压缩包中。后10条仅作历史摘要，不能当成仍可独立复核的原始证据。清单、现存033日志、接触不可用记录及腕关节新案例的原文件SHA见 当前证据复核（历史路径当前缺失：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/asset_issue_evidence_current.json`）。本次没有重新运行已删除的历史对照。
 
 ## 归因规则
 
@@ -68,9 +68,9 @@ v434原生记录中，Fanta已释放并直立于桌面；第1000步保存的物�
 主要桌面参考，保留原2cm高度容差、XY、速度、释放和依赖条件；需用户决定后再统一
 应用并重新评测。隔离检查不代表已经部署或获得任务成功。
 
-证据：[记录因素核对](/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/desk_support_current_runtime/native_recorded_factors.json)、
-[独立补丁](/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/proposed_task30_support_reference/review.patch)、
-[隔离检查](/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/proposed_task30_support_reference/validation.json)。
+证据：记录因素核对（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/desk_support_current_runtime/native_recorded_factors.json`）、
+独立补丁（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/proposed_task30_support_reference/review.patch`）、
+隔离检查（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/proposed_task30_support_reference/validation.json`）。
 宿主诊断数据和参考提取均不提供给manual或agent。
 
 ### 2026-10-22：组合29与单skill35微波炉的只读对照
@@ -87,7 +87,7 @@ v434原生记录中，Fanta已释放并直立于桌面；第1000步保存的物�
 正式资产、物理和判定均未因这次检查改变，宿主诊断数据不传给manual程序。
 
 完整对照含 `drive:*` 属性，以
-[comparison_v2.json](/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/microwave_single_combo_assets/comparison_v2.json)
+comparison_v2.json（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/microwave_single_combo_assets/comparison_v2.json`）
 为准；同目录初版仅覆盖physics/physx属性，缺少drive字段，保留但不作为完整驱动对照。
 这次检查未比较完整网格顶点，也不证明接触求解行为相同。
 
@@ -104,7 +104,7 @@ OLDERDALEN模型同样为阻尼2/刚度0。局部参考旋转与限位端点的�
 但两次各6次navigate_to_pose调用分别合计约117s和255s，存在明显耗时波动，
 不能将差异全归给采样，也不能称已经测得纯代码省时或资产故障。
 
-证据见[只读资产及调用耗时审计](/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/combo33_asset_and_timing/audit.json)。
+证据见只读资产及调用耗时审计（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_formal_600s_20261021_0015/diagnostics/combo33_asset_and_timing/audit.json`）。
 资产、公开工具和成功判定未改，宿主数据不提供给manual程序。同v447代码另排
 900s时间诊断，单独记录、不计入600s正式验收，见同目录time_budget_control_queue.json。
 
@@ -135,7 +135,7 @@ front_face_replay.json。记录真值仅用于宿主诊断；v452仅补公共点
 - 当前安装omni.physx 107.3.18，官方107.3文档确认存在本地cooking缓存；未命中才需计算。项目没有显式配置相关选项，本次未读取活进程最终缓存设置或命中率，不能说每次重算。少量源mesh带physxCookedData buffer属性不证明当前版本可复用；重点碗、杯、苹果collider未见该属性，也不排除本机缓存已经存在。
 - 建议建立独立新资产版本：离线生成显式低面数碰撞mesh/凸包集合、记录参数/版本/缩放指纹并预热缓存，再独立做视觉减面；不要把旧版“Save cooked data to USD”作为唯一保证，Fabric和版本有兼容限制。明确凸包集合可避免每次对整件高面网格重新做凹形分解，但引擎基础cooking或缓存加载仍存在。静态家具可评估低面三角代理，碗/杯/把手必须保留开口、薄壁和夹爪空间，不能一律单凸包或包围盒。
 - 减面是近似，尚未验证“仿真完全不受影响”。需分别核对最终碰撞形状、质量/惯量、接触偏移、相机RGB/深度、抓取保持/释放、关节运动、容器放置与导航障碍，并测加载/仿真耗时。此项是复杂度优化机会，不是已确认导致任务失败的资产故障。当前评测仍使用原资产，未热替换。
-- 完整逐任务、逐mesh、共享源文件及优化顺序：[SCENE_MESH_AUDIT.md](outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/SCENE_MESH_AUDIT.md)；同目录 `scene_mesh_inventory.json` 和 `scene_mesh_summary.json`。审计不含另行生成的机器人和各seed运行时修改。
+- 完整逐任务、逐mesh、共享源文件及优化顺序：SCENE_MESH_AUDIT.md（历史路径当前缺失：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/audit/SCENE_MESH_AUDIT.md`）；同目录 `scene_mesh_inventory.json` 和 `scene_mesh_summary.json`。审计不含另行生成的机器人和各seed运行时修改。
 
 ### P-003：独立几何优化的原生碰撞复用与拒绝项
 

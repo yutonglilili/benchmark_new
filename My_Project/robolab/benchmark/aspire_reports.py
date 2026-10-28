@@ -2,27 +2,18 @@
 import json
 import fnmatch
 from pathlib import Path
+from robolab.benchmark.evaluation_selection import select_validation_winner
 
 
-def compare_methods(fix_eval: dict, evo_eval: dict, validation: dict | None) -> dict:
+def compare_methods(fix_eval: dict, evo_eval: dict, validation: dict | None,
+                    *, expected_validation_seeds=None) -> dict:
     heldout = {'fix': fix_eval, 'evo': evo_eval}
-    rows = {r['candidate']: r for r in (validation or {}).get('candidates', [])}
-    usable = all(name in rows and rows[name].get('complete') is True
-        and not rows[name].get('missing_seeds')
-        and rows[name].get('mean_progress_score') is not None
-        and rows[name].get('success_rate') is not None for name in ('fix', 'evo'))
-    if not usable:
-        raise RuntimeError('Complete validation is required for selection; held-out results cannot select a strategy')
-    scores = {name: (rows[name]['mean_progress_score'], rows[name]['success_rate'])
-              for name in ('fix', 'evo')}
-    validation_winner = 'evo' if scores['evo'] >= scores['fix'] else 'fix'
-    winner = validation_winner
+    selection = select_validation_winner(validation, 'fix', 'evo',
+        expected_seeds=expected_validation_seeds)
+    winner = selection['winner']
     if heldout[winner].get('complete') is not True or heldout[winner].get('mean_progress_score') is None:
         raise RuntimeError('Selected validation winner lacks complete held-out results')
-    method = 'validation_mean_progress_then_task_success_rate'
-    return {'selection_method': method, 'selection_scores': scores,
-            'selection_score_fields': ['mean_progress_score', 'task_success_rate'], 'winner': winner,
-            'validation_winner': validation_winner,
+    return {**selection,
             'heldout': heldout,
             'validation': validation,
             'selected_result': heldout.get(winner)}
@@ -38,6 +29,7 @@ def usage_report(root: Path) -> dict:
         'development/smoke/*/eval/initial', 'development/round_*/eval/revision',
         'evo/iter_*/eval/candidate_*', 'diagnostic-replays/*/eval/replay',
         'fix-stage2/fix', 'evo-stage2/evo', 'validation/fix', 'validation/evo',
+        'heldout/fix', 'heldout/evo',
         'evaluation/transfer',
     )
     patterns = {

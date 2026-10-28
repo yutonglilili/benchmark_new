@@ -1,6 +1,6 @@
 # 当前评测流程
 
-配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`。正式 24 个单 skill 任务使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
+配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
 
 ## 实验存储
 
@@ -9,7 +9,7 @@
 未迁移的旧实体目录不会被静默拆成两个续跑目录。
 
 `robolab/benchmark/storage.py` 统一配置每次实验的日志、模型会话、沙箱、临时目录、
-CUDA/数值计算缓存、Isaac portable 缓存和导航地图缓存。容器内的 `/tmp` 仍是任务私有挂载；
+CUDA/数值计算缓存、Isaac portable 缓存和导航地图缓存。Agent 隔离沙箱内的 `/tmp` 仍是任务私有挂载；
 实际文件位于数据盘。宿主机协调锁、活动 SSH/MPS 服务路径和仍在使用的历史共享缓存不搬动。
 历史输出迁移须先校验内容，禁止覆盖已有结果或为新实验创建项目 outputs 软链接。
 
@@ -107,14 +107,14 @@ MPS锁。没有合格卡时等待，不再把显存中仍驻留训练任务的�
 
 |阶段|Agent 当前收到的指导与文件|程序执行的工作|
 |---|---|---|
-|初始探索|Fix initial prompt；实际任务语言、选中 API 文档和公开实现、当前共享技能只读视图、宽视图与腕部近景|程序提供首次观察；Agent 保存六项短分析与 initial_code 后返回，不做提前回放研究。程序运行首 seed smoke-test，真实运行崩溃由同一 Fix 会话修复；随后回放四个开发 seed。初始回放不占修订轮数。|
-|共享修订|Fix shared-repair prompt；历史最佳父代码及其四 seed 结果、最新证据与已有 analysis|最多三轮，每轮修订后均回放四 seed；第三轮也回放。所有新代码现场回放均计入，Fix 不开放额外 replay/REPL；读取既有证据和离线计算不计入。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。四 seed 全成功可提前结束 Fix。|
+|初始探索|Fix initial prompt；实际任务语言、选中 API 文档和公开实现、当前共享技能只读视图、宽视图与腕部近景|程序提供首次观察；Agent 保存六项短分析与 initial_code 后返回，不做提前回放研究。程序运行首 seed smoke-test，真实运行崩溃由同一 Fix 会话修复；随后回放全部配置开发 seed。初始回放不占修订轮数。|
+|共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|最多三轮，每轮修订后均回放全部配置开发 seed；第三轮也回放。所有新代码现场回放均计入，Fix 不开放额外 replay/REPL；读取既有证据和离线计算不计入。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。完整开发 cohort 全成功可提前结束 Fix。|
 |Fix 定稿|Fix findings prompt；末次修订及开发证据|冻结末次修订，不综合、不额外验证；findings 只总结研究。|
-|Fix Stage 2 与晋升|Coordinator promotion prompt；findings，缺失则 Actor 返回摘要；必要时读 final code 与当前技能|Fix 独立 held-out 与技能晋升并行。Coordinator 串行提交技能，保留原版 begin/finish/verify；该任务 GPU 再领取新 Stage 1 前完成确认，没有整波 barrier。|
-|Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在开发 seed 1–4 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型。|
-|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整开发集 1–4 全成功时结束演化，plateau 本身不触发提前结束。可通过 Bash replay/REPL 连续获取真实开发证据。|
-|Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升，再执行独立 held-out；零成功仍执行。包含 held-out 的 findings 只用于实验报告，不用于本次晋升。|
-|比较报告|无研究调用|分别验证 Fix/Evo，validation 同分选 Evo；报告选用赢家已有 held-out 成绩。validation 缺失或不完整则保持未完成，不能用 held-out 成绩补选。|
+|Fix 冻结与晋升|Coordinator promotion prompt；findings，缺失则 Actor 返回摘要；必要时读 final code 与当前技能|冻结 Fix 及完整开发结果并提交开发知识；此时不跑 held-out。共享 Fix 可以单独一次性跑完，再分别启动独立的 ASPIRE／Ours 演化实验。|
+|Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
+|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整配置开发集全成功时结束演化，plateau 本身不触发提前结束。可通过 Bash replay/REPL 连续获取真实开发证据。|
+|Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升。随后交共享 Benchmark 最终评测；包含 held-out 的 findings 只用于实验报告，不用于晋升。|
+|比较报告|无研究调用|ASPIRE／Ours 都由共享 evaluation_selection.py 编排：validation 比较初始／最终冻结版，依次按 mean_progress_score 和 whole-task success rate 选版，同分取最终版；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
 
 批量评估不额外生成 highlight 重跑；Evo 诊断 replay 可捕获公开图像。代码、逐 seed 原生产物、逐候选结果和整代汇总各自保留。已完成代码版本不可覆写；恢复只补未完成工作。模型返回缺 usage 仅记为未知，不触发重新研究。
 
@@ -122,12 +122,14 @@ MPS锁。没有合格卡时等待，不再把显存中仍驻留训练任务的�
 
 每会话提供普通 `/tmp` 下的 scratch_directory，Bash 的 TMPDIR 指向同一位置；临时文件名按此目录归属，HOME 不改。Bash 每次从工作区启动，cd/export 不跨调用延续。超过 30,000 字符的输出保留完整文件，工具返回预览及路径，Agent 可继续读取；不因输出长度终止命令。详细诊断命令与证据格式在需要诊断的阶段引用，避免每次重复注入公共 prompt。逐阶段原版对照见指导文件第 9.9 节。
 
+2026-10-29 用户确认：ASPIRE 与 Ours 是两个独立实验，共用评测规则和执行器代码。Ours 从本次显式指定的已评测 Fix 产物开始，不重新调用模型生成 Fix；会话、预算、输出目录和实验成绩独立。已有 Fix 的历史分数不冒充新版本／新 cohort 的执行成绩。 两个续跑入口共用 completed_fix_selection，失败 Fix 在各自 fix-task-selection.json 中明确列为未执行演化；只有完成且冻结的 Fix 进入各自队列。最终只测 validation 赢家，另一版 held-out 及未执行的成败增减保持未知。
+
 ## 时间与资源
 
-- ASPIRE/Ours 每模型阶段共用 30 分钟分析＋20 分钟限制收尾，总上限 50 分钟；ASPIRE 不再额外延长两次一小时。摘要、工具与等待计入阶段预算。普通 thinking 8192、收尾 4096、单次总输出 20480；无请求次数限额。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
+- ASPIRE/Ours 每模型阶段沿用 1800＋1200 秒、总上限 50 分钟。当前 progressive 将其作为连续阶段，不在 30 分钟切换工具或权限；开始、临近截止及压缩恢复时给出指导。Qwen low／4096 思考、单次总输出 20480；摘要、工具与等待计入阶段预算，无请求次数限额。legacy 的限制收尾用于解释旧运行。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
 - 三种方法共用最终请求的精确上下文容量检查及原生压缩/超限恢复。模型池只负责副本准入和租约，队列等待如实记录，不增加方法侧重试。
 - Isaac 启动/场景加载与策略运行边界分开。执行时间来自任务 tier 的 `runtime.execution_seconds`，不是模型预算。默认每任务四个 seed worker，具体并发以统一配置为准。
-- 按空闲 GPU 槽动态领取任务。每个 worker 管自己的 resident Isaac 子进程，取消时结束整个进程组。
+- 按空闲 GPU 槽动态领取任务。任务级代码／框架失败持久化后，槽位立即领取下一任务，不原地重试、不退休；显式 resume 可重排失败 checkpoint。Fix 阶段先完成队列，再分别开展独立演化，失败 Fix 不阻塞其他已冻结任务。每个 worker 管自己的 resident Isaac 子进程，取消时结束整个进程组。
 - `run.json` 保留首次启动时间、本次启动耗时和包含恢复间隔的全程墙钟；`aspire/report.json` 记录实际任务结果及请求/压缩/工具/执行时间与 token 统计。并发请求累计时间不等于墙钟，缺 usage 不填零假装已测量。
 
 ## CAP-X

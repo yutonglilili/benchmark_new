@@ -29,7 +29,7 @@ die() {
 }
 
 [[ "${ACCEPT_EULA}" == "true" ]] || die "Re-run with --accept-eula after reviewing NVIDIA Isaac Sim's EULA."
-command -v conda >/dev/null 2>&1 || die "conda is required. See QUICK_START.md."
+command -v conda >/dev/null 2>&1 || die "conda is required. See README.md (native environment setup)."
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"

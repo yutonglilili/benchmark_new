@@ -90,6 +90,12 @@ implements Fix/Evo scheduling and dispatches the current phase prompts from
 `.claude/lift2`. The original multi-stage runbooks are reference sources,
 not a second runtime controller.
 
+ASPIRE and Ours share validation selection over frozen initial/final policies:
+mean progress first, whole-task success second, exact ties favor final. Only
+the winner runs held-out. Missing validation is incomplete, never selected by held-out.
+Evo targets eight candidates but accepts partial populations; actual counts and
+partial delivery are recorded per generation.
+
 Candidate/validation scoring uses `--evaluation-mode fast --no-record-video`;
 held-out evaluation uses `fast --record-video` and retains the head, left-wrist,
 and right-wrist streams for humans. Independently, every Tool call writes the

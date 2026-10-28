@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Constructive seed witnesses, with fixed candidate rates kept separate."""
+"""Historical 16-seed manual reports; not the current 48-seed Benchmark reporter."""
 import argparse
 import csv
 import hashlib
@@ -10,11 +10,13 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# Historical task identities must not be replaced by the renumbered current catalog.
+HISTORICAL_SINGLE_TASKS = ('task_41_nav2_microwave', 'task_42_nav2_apple', 'task_01_banana_plate', 'task_16_bowl_basket', 'task_21_open_drawerA1', 'task_31_open_doorA1', 'task_43_nav2_dining_table_with_drawer', 'task_05_coke_opened_basket', 'task_15_fender_opened_basket', 'task_26_close_drawerA1', 'task_23_open_drawerB1', 'task_33_open_doorB1', 'task_44_nav2_apple_in_drawer', 'task_48_nav2_pink_bowl_livingroom', 'task_07_cup_opened_cabinet', 'task_19_cup_opened_drawer', 'task_25_open_airfryerA', 'task_35_open_microwaveA', 'task_47_nav2_apple_dining_table', 'task_28_close_drawerB1', 'task_30_close_airfryerA', 'task_36_close_doorA1', 'task_38_close_doorB1', 'task_40_close_microwaveA')
+
 
 def summarize(runs, output, task_family='single'):
     output.mkdir(parents=True, exist_ok=True)
-    campaign = yaml.safe_load((ROOT/'campaigns/archive/20260923/aspire_single_skill_24_waves.yaml').read_text())
-    tasks = [t['task_id'] for w in campaign['waves'] for t in w['tasks']]
+    tasks = list(HISTORICAL_SINGLE_TASKS)
     if task_family == 'combo':
         catalog = yaml.safe_load((ROOT/'configs/benchmark/combo_tasks.yaml').read_text())
         tasks = [Path(t['task_file']).stem for t in catalog['tasks']]

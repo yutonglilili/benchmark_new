@@ -6,6 +6,13 @@ All selected tasks enter Evo for at most five generations. After evaluating a po
 
 After development-all-success or the fifth generation, finish diagnosis without generating another population. Rank composed-task candidates by mean progress and then whole-task success rate, preserving stable order on ties. The cross-generation check compares the best such score with the best historical candidate_A score; otherwise freeze Fix. Do not force later A to remain Fix or force it to change. Reports disclose this comparison baseline's actual provenance.
 
-Run frozen Evo on evaluation seeds 9–16 even when development success is zero, then request findings using the frozen selection and Stage 2 summary. Separately compare Fix/Evo on validation seeds 5–8 by mean progress, then whole-task success rate; ties favor Evo. Both already have held-out results. Missing validation leaves the phase incomplete; never select using held-out outcomes.
+After freezing, finish development diagnosis and promote only development findings.
+The shared Benchmark evaluates frozen Fix and Evo on the configured validation
+partition, selecting by mean progress then whole-task success rate; ties favor Evo.
+Only the validation winner runs on the configured evaluation partition. Request
+reporting-only findings afterward; the other policy's held-out outcome stays unknown.
+Missing validation leaves the phase incomplete and cannot be replaced with held-out
+scores. ASPIRE and Ours evolution have independent run identities and output roots;
+reusing a completed Fix does not merge their model sessions, budgets or results.
 
-Technical companion files provide diagnosis and generation techniques, not scheduling rules. Agent replay/REPL access is restricted to development seeds 1–4, with no fixed one-batch/four-request diagnosis interface.
+Technical companion files provide diagnosis and generation techniques, not scheduling rules. Agent replay/REPL access is restricted to the configured development_seeds, with no fixed one-batch/four-request diagnosis interface.

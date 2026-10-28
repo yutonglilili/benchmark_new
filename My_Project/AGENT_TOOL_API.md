@@ -24,8 +24,7 @@ versioned tool ID；`Lift2ToolSession` 只启动这些 Tool 所需的服务和�
 当前范围如下：
 
 - `robolab/tasks/single_skill_tasks/task_*.py` 的 24 个正式任务、
-  `robolab/tasks/apple_plate.py`，以及当前
-  `campaigns/aspire_single_skill_24_waves.yaml` 中的 24 个任务：全部 30 个 Tool。
+  以及 `configs/benchmark/combo_tasks.yaml` 所选组合任务：实际开放集合以每个任务的 `agent_tools` 白名单为准。历史 campaign 已移除，不再定义正式任务范围。
 - 旧的 `open_airfryer.py`、`open_drawer.py`、`open_microwave.py`：28 个 Tool，
   不含 `get_room_context` 和 `get_room_navigation_route`。
 - 任一未被当前 task allow-list 选中的 Tool 均不会注入；按名字调用会失败。
@@ -59,9 +58,7 @@ Agent prompt 中每个 Tool 只显示 `函数名 + Python signature + ToolSpec s
   **不**把桌、柜、墙等场景几何加入机械臂碰撞世界。因此 ToolSpec 中
   “collision-aware”不能理解成场景避障。
 - CuRobo 可联合规划选中手臂和 `joint4`，固定底盘并强约束另一只手臂。
-- `grasp_object` 只有在真实双指接触同一物体、完成 10 cm 抬升、物体实际抬高
-  至少 5 cm 且相对 TCP 滑移不超过 5 cm 后，才可能建立内部 fixed-joint retention。
-  `open_gripper` 会解除它；错误姿态或没有真实接触不会吸附。
+- `grasp_object` 不建立 fixed joint 或其他人为固定约束。抬升和搬运依赖真实夹爪接触、闭合驱动和摩擦；接触检查与规划器持物几何不会把物体固定到机器人。2026-10-29 用户确认保留此行为。
 
 ### 2.3 观测、调试与超时
 
@@ -333,8 +330,7 @@ open_gripper(arm: int = 0) -> None
 
 - **Agent 可见说明：** “Open the selected gripper.”
 - **输入/输出：** arm；公开返回恒为 `None`。
-- **内部逻辑：** 先解除该臂 retention fixed joint 和 tracked grasp，再以最多 48 个控制步
-  命令完全张开，并记录 runtime 是否达到。
+- **内部逻辑：** 清理该臂 tracked grasp／持物状态并命令张开，记录实际状态。当前抓取不会建立需要解除的 fixed joint。
 - **范围：** robot motion。调用者不能从返回值判断到达，应看状态/trace。
 
 ### 4.19 `close_gripper`
@@ -356,7 +352,7 @@ check_object_in_hand(arm: int = 0) -> bool
 ```
 
 - **Agent 可见说明：** “Return whether the selected gripper has an active verified grasp hold or both fingers currently contact the same object. Returns only a boolean; contact alone does not prove a successful lift.”
-- **输入/输出：** arm；有有效 retention，或当前两指以阈值力接触同一物体时为 `True`。
+- **输入/输出：** arm；当前物理持物／双指接触检查通过时为 `True`；不表示存在固定约束。
 - **内部逻辑：** 查询 runtime retention/tracked contact；当前检查失败会清理陈旧 tracked state。
 - **范围：** 只读。它不返回对象名，也不能单独证明物体已被抬离支撑面。
 
@@ -379,11 +375,9 @@ grasp_object(pregrasp_pose: tuple[np.ndarray, np.ndarray],
   `exception_type`。
 - **内部逻辑：** validate → open → CuRobo pregrasp（arm+joint4，并预留 10 cm lift 行程）→
   固定 joint4 的数值 IK → 直接关节执行短抓取接近（最多 200 steps）→ close/contact snapshot →
-  base `+Z` 10 cm lift → 再读接触 → 条件满足时建立 retention。
+  base `+Z` 10 cm lift → 再读接触并记录实际物理结果；不建立固定约束。
 - **成功细节：** 当前 `success` 要求 pregrasp、grasp、lift 到达且抬升后指定目标仍有至少
-  一指接触；`contact_mode_after_lift` 会标明 unilateral/bilateral。建立
-  `retention_established=True` 更严格：抬升前后必须是同一物体的双指接触，并通过实际抬高/
-  滑移验证。因此 `success=True` 不保证一定建立了固定约束。
+  一指接触；`contact_mode_after_lift` 会标明 unilateral/bilateral。当前实现的 `retention_established` 固定为 `False`，该字段不表示建立了约束；`success=True` 仍不能保证后续搬运持续成功。
 - **失败/范围：** 常见 expected failure 被转换为 dict，不抛给 Agent；检查
   `failure_phase/code`。Tool 自动抬升，但不运输、不放置、不回 home。
 

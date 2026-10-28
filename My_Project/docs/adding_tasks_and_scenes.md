@@ -2,7 +2,7 @@
 
 ## 场景
 
-1. 将主 USD/USDA 放入 `assets/lyt_scenes/`。
+1. 为新任务选择清晰的资产目录，并在 Benchmark 任务表中显式绑定 scene_usd 与 seed_file。当前单技能原场景在 `assets/single_skill_tasks/`，组合原场景在 `assets/combo_skills_tasks/`，正式入口使用各自 optimized 目录；`assets/lyt_scenes/` 仅是旧任务约定。
 2. 将场景专用物体放在其子目录；共享物体放入 `assets/objects/` 或 `assets/extwin/`。
 3. USD 引用必须相对当前 layer，例如 `@../objects/example/model.usd@`，禁止 `/home/...` 绝对路径。
 4. 完整场景需要一个 Lift2 mount prim；任务的 `RobotProfileCfg.mount_name` 必须与它同名。
@@ -10,7 +10,7 @@
 
 ## 任务
 
-从 `robolab/tasks/apple_plate.py` 复制最小模板，并遵循以下规则：
+以任务表中同类正式任务为模板，在 single_skill_tasks 或 combo_skill_tasks 下新增任务；不要直接修改既有任务身份、冻结 seed 或成功阈值。正式 48 seed 按 12/12/24 分区，新任务须在对应任务表登记。并遵循以下规则：
 
 - 场景路径从 `robolab.constants` 导入；
 - Task 子类使用明确且唯一的类名；
@@ -39,5 +39,5 @@ register_full_scene_envs("robolab/tasks/apple_plate.py")
 
 - `robolab/robots/lift2.py`；
 - `lift2_teleop/control/lift2_mapper.py`；
-- `robolab/agent_tools/` 及 CAP-X、ASPIRE 的 Lift2 适配；
+- `robolab/agent_tools/` 及 CAP-X、ASPIRE、Ours 的共享执行适配；
 - `lift2_teleop/replay_episodes.py` 和评测录像。

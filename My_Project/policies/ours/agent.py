@@ -15,11 +15,15 @@ class OursAgent:
         self.human_policy_enabled = bool(config.get('ours', {}).get('human_policy_enabled', False))
         self.human_policy_ruleset = config.get('ours', {}).get('human_policy_ruleset', 'builtin_v1')
         self.rules = 'rules_privileged.md' if self.inner_mode == 'privileged' else 'rules.md'
+        from policies.ours.evidence import developer_seeds
+        self.training_seeds = developer_seeds(config.get('seeds', {}).get('development', []),
+                                             inner_mode=self.inner_mode)
 
     def run(self, stage, template, facts):
         inner_stage = facts.get('mode', '').startswith('inner') or template in {
             'tool_privileged.md', 'inner_selection.md', 'critic.md'}
         facts = facts | {'inner_mode': getattr(self, 'inner_mode', 'critic'),
+                         'training_seeds': getattr(self, 'training_seeds', []),
                          'human_policy_enabled': bool(getattr(self, 'human_policy_enabled', False) and inner_stage),
                          'human_policy_ruleset': getattr(self, 'human_policy_ruleset', 'builtin_v1')}
         prompt_file = ('policy_prepare_legacy.md' if template == 'policy_prepare.md'

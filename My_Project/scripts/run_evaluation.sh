@@ -61,13 +61,10 @@ fi
 
 case "${ARCHITECTURE:-capx}" in
     capx)
-        # Qwen runs use the confirmed low reasoning setting. Keep the
-        # historical medium default only for non-Qwen providers.
-        if [[ "${CAPX_PROVIDER:-}" == "qwen" ]]; then
-            DEFAULT_REASONING_EFFORT=low
-        else
-            DEFAULT_REASONING_EFFORT=medium
-        fi
+        # Active benchmark model calls use the standard low profile for every
+        # provider. Historical medium runs remain reproducible only through
+        # explicit archived/configured overrides.
+        DEFAULT_REASONING_EFFORT=low
         COMMAND+=(
             --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --ensemble-mode "${ENSEMBLE_MODE:-single}"

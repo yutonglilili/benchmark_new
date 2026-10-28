@@ -19,6 +19,12 @@ import urllib.request
 from typing import Any, Mapping
 
 from robolab.benchmark.workspace_tools import SYSTEM_INSTRUCTIONS, WORKSPACE_TOOLS, execute_workspace_tool
+from robolab.benchmark.model_defaults import (
+    QWEN_LOW_CLOSEOUT_THINKING_BUDGET,
+    QWEN_LOW_MAX_TOKENS,
+    QWEN_LOW_THINKING_BUDGET,
+    QWEN_COMPACTION_MAX_TOKENS,
+)
 
 PINNED_VERSION = "0.1.5-rc.2"
 DRIVER = Path(__file__).with_name("harness_runtime.mjs")
@@ -41,7 +47,7 @@ def model_request_policy(model: Mapping | None = None, scope: dict | None = None
     mode = model.get('delivery_mode', 'legacy')
     if mode not in {'legacy', 'progressive'}:
         raise ValueError('model.delivery_mode must be legacy or progressive')
-    thinking = model.get('closeout_thinking_token_budget', 4096)
+    thinking = model.get('closeout_thinking_token_budget', QWEN_LOW_CLOSEOUT_THINKING_BUDGET)
     if type(thinking) is not int or thinking <= 0:
         raise ValueError('model.closeout_thinking_token_budget must be a positive integer')
     return {'read_paths': [], 'read_trees': [], 'write_paths': [], 'write_trees': [],
@@ -164,8 +170,8 @@ def build_patch(*, home: Path, modules: Path, endpoint: str, model: str,
         *([{"id": "tool-result-pruner", "name": "@deepseek-ai/dsh-compaction-tool-result-pruner"}]
           if tool_result_pruning else []),
         {"id": "compaction", "name": "@deepseek-ai/dsh-compaction-basic", "config": {
-            "auto": compaction, "maxTokens": 14336,
-            "reasoningEffort": "low", "thinkingTokenBudget": 4096}},
+            "auto": compaction, "maxTokens": QWEN_COMPACTION_MAX_TOKENS,
+            "reasoningEffort": "low", "thinkingTokenBudget": QWEN_LOW_THINKING_BUDGET}},
         {"id": "benchmark-driver", "name": str(DRIVER)},
     ]})
     if workspace_instructions is not None and workspace_instruction_channel != 'system':
@@ -216,16 +222,19 @@ def delivery_artifact_paths(policy: dict) -> list[str]:
 def delivery_status(workspace: Path, required_files: list[str],
         required_file_baselines: Mapping[str, str | None] | None = None,
         distinct_files: list[str] | None = None, preparation_check: dict | None = None,
-        integration_check: dict | None = None, inner_batch_check: dict | None = None) -> dict:
+        integration_check: dict | None = None, inner_batch_check: dict | None = None,
+        optional_files: list[str] | None = None) -> dict:
     """Mechanical delivery feedback; never execute or assess generated strategy."""
     from robolab.benchmark.readonly_evidence import snapshot_path_resolver, validate_program_context
     resolve = snapshot_path_resolver(workspace)
     baselines = required_file_baselines or {}
     problems = []
     distinct_code = {}
-    for name in required_files:
+    for name in dict.fromkeys([*required_files, *(optional_files or [])]):
         try:
             path = resolve(workspace / name)
+            if name not in required_files and not path.exists():
+                continue
             if not path.is_file():
                 raise FileNotFoundError('required regular file is missing')
             content = path.read_text()
@@ -353,14 +362,14 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
     log_path.parent.mkdir(parents=True, exist_ok=True)
     events_path = response_path.with_suffix(".events.jsonl")
     events_path.parent.mkdir(parents=True, exist_ok=True)
-    env.setdefault("DSH_QWEN_THINKING_BUDGET", "8192")
+    env.setdefault("DSH_QWEN_THINKING_BUDGET", str(QWEN_LOW_THINKING_BUDGET))
     try:
         request_timeout_ms = int((request_timeout_seconds or 0) * 1000)
         binary, modules = runtime_paths(env)
         endpoint = env.get("HARNESS_BASE_URL") or env.get("ASPIRE_OPENAI_BASE_URL") or env.get("OPENAI_BASE_URL")
         if not endpoint:
             raise ValueError("ASPIRE_OPENAI_BASE_URL is required")
-        per_request = int(env.get("QWEN_MAX_TOKENS", "20480"))
+        per_request = int(env.get("QWEN_MAX_TOKENS", str(QWEN_LOW_MAX_TOKENS)))
         if per_request < 1:
             raise ValueError("max_tokens must be positive")
         guidance_refresh_seconds = float(env.get("DSH_BUDGET_GUIDANCE_REFRESH_SECONDS", "0"))
@@ -531,7 +540,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                               'result': delivery_status(workspace, request_policy.get('required_files', []),
                                   request_policy.get('required_file_baselines'),
                                   request_policy.get('distinct_files'), request_policy.get('preparation_check'),
-                                  request_policy.get('integration_check'), request_policy.get('inner_batch_check'))})
+                                  request_policy.get('integration_check'), request_policy.get('inner_batch_check'),
+                                  request_policy.get('optional_files'))})
                     elif message["type"] == "tool":
                         tool_started = time.monotonic()
                         try:
@@ -602,7 +612,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                                   'remaining_seconds': max(0., deadline-time.time()), 'expired': expired}
         payload['delivery'] = delivery_status(workspace, required_files,
             request_policy.get('required_file_baselines'), request_policy.get('distinct_files'),
-            request_policy.get('preparation_check'), request_policy.get('integration_check'), request_policy.get('inner_batch_check'))
+            request_policy.get('preparation_check'), request_policy.get('integration_check'), request_policy.get('inner_batch_check'),
+            request_policy.get('optional_files'))
         published = bool(artifact_paths) and delivery_baselines(workspace, artifact_paths) != initial_deliverables
         if (payload.get('terminal_reason') == 'stage_time_exhausted' and artifact_paths
                 and published and payload['delivery']['complete']):

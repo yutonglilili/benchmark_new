@@ -11,7 +11,12 @@ reader imports and instance-specific answers out of deployed code and handoffs.
 Import runtime (or import call_tool from runtime) before calling registered tools;
 the runner does not inject the name runtime. Use registered IDs and call sites.
 
-Use world metres, XYZW quaternions and radians through Pose/PublicPoseAPI. Decode
+Use world metres, XYZW quaternions and radians through Pose/PublicPoseAPI. Raw
+robot APIs keep their documented conventions: get_object_pose and solve_ik use
+WXYZ, while TCP pose getters and move_hand use XYZW. Convert explicitly at those
+boundaries using inputs/api-reference.md; never assume all raw quaternions are XYZW.
+Develop only from the bound training_seeds and supplied training records; do not
+infer a fixed cohort size or special-case seed IDs in deployed code. Decode
 recorded arrays/tuples with replay_codec. Inspect relevant records rather than
 dumping large arrays. Cite exact supplied case/execution IDs.
 

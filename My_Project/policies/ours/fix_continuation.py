@@ -18,6 +18,40 @@ MODE = 'fix_continuation24_privileged'
 ALLOWED_IMPORTS = {'numpy', 'math', 'time', 'traceback', 'PIL', 'collections', 'heapq', 'scipy'}
 
 
+def completed_fix_selection(source, catalog, requested=None):
+    """Select the same completed Fix cohort for two independent experiments."""
+    source = Path(source).resolve(strict=True)
+    source_ids = {t['task_id'] for t in read_json(source/'resolved.json')['selected_tasks']}
+    states = read_json(source/'aspire/state.json')['tasks']
+    available = {t['task_id']: t for t in catalog}
+    requested = (list(requested) if requested is not None else
+                 [t['task_id'] for t in catalog if t.get('source_task_id', t['task_id']) in source_ids])
+    if not requested or len(set(requested)) != len(requested) or set(requested) - available.keys():
+        raise ValueError('unknown, duplicate or empty Fix continuation task selection')
+    eligible, skipped = [], []
+    for tid in requested:
+        source_tid = available[tid].get('source_task_id', tid)
+        if source_tid not in source_ids:
+            raise ValueError('task is absent from source Fix: ' + tid)
+        status = states.get(source_tid, {}).get('fix', 'not_started')
+        if status == 'running':
+            raise ValueError('source Fix is still running; finish the Fix phase first: ' + tid)
+        if status != 'complete':
+            skipped.append({'task_id': tid, 'source_task_id': source_tid, 'fix_status': status,
+                            'reason': 'No completed frozen Fix; evolution was not executed.'})
+            continue
+        for name in ('fix_code.py', 'findings.md'):
+            path = source/'aspire/tasks'/source_tid/'development'/name
+            if not path.is_file() or path.is_symlink():
+                raise ValueError('completed Fix is missing a regular frozen artifact: ' + str(path))
+        eligible.append(tid)
+    if not eligible:
+        raise ValueError('No completed Fix tasks are available for evolution')
+    return {'source_run': str(source), 'requested_task_ids': requested,
+            'eligible_task_ids': eligible, 'skipped_tasks': skipped,
+            'scope': 'Independent evolution runs reuse completed frozen Fix artifacts; skipped Fix failures are not evaluated outcomes.'}
+
+
 def checked_copy(source, destination):
     source, destination = Path(source), Path(destination)
     if source.is_symlink() or not source.is_file(): raise ValueError('expected regular import file')
@@ -224,9 +258,8 @@ class FixContinuationCampaign(OursCampaign):
         return super()._model(ctx, stage, template, facts, budget, kind, tool_id)
 
     def _evaluate(self, task_root, executor, codes, name, phase, **kwargs):
-        if name == 'heldout':
-            baseline = self.fix_bundles[task_root.name]
-            codes = dict(codes) | {baseline['version']:Path(baseline['code'])}
+        # Final evaluation belongs to the shared Benchmark protocol. Do not
+        # append a second held-out control after validation selected a winner.
         return super()._evaluate(task_root, executor, codes, name, phase, **kwargs)
 
     def task(self, task, executor):
@@ -249,14 +282,20 @@ class FixContinuationCampaign(OursCampaign):
         report = read_json(root/'report.json')
         baseline, selected = self.fix_bundles[task['task_id']]['version'], report['selected']['version']
         rows = {r['candidate']:r for r in report['heldout']['candidates']}
-        old = {t['instance_id']:t for t in rows[baseline]['trials']}
         new = {t['instance_id']:t for t in rows[selected]['trials']}
+        old = ({t['instance_id']:t for t in rows[baseline]['trials']}
+               if baseline in rows else None)
         write_json(root/'fix_comparison.json', {'baseline':baseline,'selected':selected,
-            'fix_success_count':rows[baseline]['success_count'],'ours_success_count':rows[selected]['success_count'],
-            'complete':rows[baseline]['complete'] and rows[selected]['complete'] and old.keys()==new.keys(),
-            'gained_seeds':[s for s in old if not old[s]['task_completed'] and new[s]['task_completed']],
-            'lost_seeds':[s for s in old if old[s]['task_completed'] and not new[s]['task_completed']],
-            'scope':'Paired held-out task effect; controller private, never fed into skill learning'})
+            'fix_success_count':rows[baseline]['success_count'] if baseline in rows else None,
+            'ours_success_count':rows[selected]['success_count'],
+            'complete':rows[selected]['complete'],
+            'paired_heldout_available':old is not None and old.keys()==new.keys(),
+            'gained_seeds':([s for s in old if not old[s]['task_completed'] and new[s]['task_completed']]
+                           if old is not None and old.keys()==new.keys() else None),
+            'lost_seeds':([s for s in old if old[s]['task_completed'] and not new[s]['task_completed']]
+                         if old is not None and old.keys()==new.keys() else None),
+            'evaluation_selection':report.get('evaluation_selection'),
+            'scope':'Only the validation winner is measured on held-out seeds. Unmeasured Fix outcomes and paired effects remain unknown; never fed into skill learning.'})
         # _promote in the superclass already updates validated packages. Also
         # record development learning for every completed task, including zero
         # success; failed behavior is explicitly not promoted as a validated skill.

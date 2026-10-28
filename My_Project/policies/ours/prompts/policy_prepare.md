@@ -11,7 +11,7 @@ consumer when an interface changes. Preserve useful measured improvements; do no
 confuse a downstream failure with evidence that all previous changes were wrong.
 A major rewrite is allowed when justified by the task and traces.
 
-Read execution-budget.json. An inherited shorter cutoff is editable program code.
+Read inputs/execution-budget.json. An inherited shorter cutoff is editable program code.
 Schedule bounded useful actions and cleanup against the supplied duration, using
 measured costs. Observe after actions when the next decision needs new state;
 failed actions may have moved partially. Contact feedback is not proof of target

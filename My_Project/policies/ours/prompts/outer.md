@@ -14,7 +14,9 @@ preparation stage can edit policy, tool algorithms, interfaces and consumers.
 Separate changes needed to reach a tool from improvements to the tool itself.
 
 Choose inner_decision={"action":"optimize_tools|outer_only","reason":"specific purpose"}.
-Use outer_only with no selected targets when the needed repair is program control.
+Use outer_only with no selected inner targets when the needed repair is program
+control. Pure computations may still be marked extract to prepare public tool
+boundaries; extraction alone does not claim that an inner target was selected.
 If inner_loop_required is true, select a substantive feasible numerical target.
 The inner developer works offline: prepare recorded inputs, useful outputs and
 read-only factual evidence, not an expectation of new robot executions in that loop.
