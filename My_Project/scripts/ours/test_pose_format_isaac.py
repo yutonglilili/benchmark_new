@@ -70,7 +70,7 @@ def main():
     from policies.ours.inner.snapshot import SnapshotScene
     from policies.ours.pose_api import Pose
     from policies.ours.evidence import publish_pose_records
-    config=resolve(args.config,'ours',tasks=['task_25_open_airfryerA'],gpus=[[args.gpu]])
+    config=resolve(args.config,'ours',tasks=['task_17_open_airfryerA'],gpus=[[args.gpu]])
     config['runtime'].update(workers_per_task=4, evaluation_mode='diagnostic',record_video=False)
     from robolab.benchmark.storage import output_path, prepare_storage
     output=output_path(args.output);output.mkdir(parents=True,exist_ok=False)

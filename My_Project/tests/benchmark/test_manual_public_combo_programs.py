@@ -48,7 +48,7 @@ def test_counter_source_views_plan_only_from_observed_patches(reached):
 
 
 def test_brown_reference_preserves_validated_swing_body_after_static_renaming():
-    reference=ROOT/'manual_codes/single_skill/task_33_open_doorB1.py'
+    reference=ROOT/'manual_codes/single_skill/task_12_open_doorB1.py'
     original=next(n for n in ast.parse(reference.read_text()).body
         if isinstance(n,ast.FunctionDef)and n.name=='swing_door')
     cloned=next(n for n in ast.parse(compile_program('combo_26',SOURCE)).body
@@ -73,7 +73,7 @@ def test_brown_reference_preserves_validated_swing_body_after_static_renaming():
     restored=RemoveSmallHandleExtension().visit(Undo().visit(cloned))
     assert ast.dump(restored,include_attributes=False)==ast.dump(original,include_attributes=False)
     manifest=json.loads((reference.parent/'MANIFEST.json').read_text())
-    assert hashlib.sha256(reference.read_bytes()).hexdigest()==manifest['tasks']['task_33_open_doorB1']['sha256']
+    assert hashlib.sha256(reference.read_bytes()).hexdigest()==manifest['tasks']['task_12_open_doorB1']['sha256']
 
 
 @pytest.mark.parametrize('direction',[1.,-1.])
@@ -994,7 +994,7 @@ def test_drawer_payload_restores_working_height_after_low_handle_operation(task)
     height=[None];moves=[];picks=[]
     def lift(value):height[0]=value;moves.append(value);return True
     def fixture(stem,*args):
-        if stem=='task_21_open_drawerA1':height[0]=.05
+        if stem=='task_05_open_drawerA1':height[0]=.05
         return True
     def pick(*args,**kwargs):
         assert height[0]==.34
@@ -1276,7 +1276,7 @@ def test_drawer_push_uses_compatible_observed_return_and_fixed_lift(offset,expec
 
 @pytest.mark.parametrize('name',['run','swing_door','observe_door'])
 def test_microwave_opening_reference_preserves_original_public_functions(name):
-    reference=ROOT/'manual_codes/single_skill/task_35_open_microwaveA.py'
+    reference=ROOT/'manual_codes/single_skill/task_18_open_microwaveA.py'
     original=next(n for n in ast.parse(reference.read_text()).body if isinstance(n,ast.FunctionDef)and n.name==name)
     cloned=next(n for n in ast.parse(compile_program('combo_29',SOURCE)).body
         if isinstance(n,ast.FunctionDef)and n.name=='_validated_microwave_'+name)
@@ -1289,7 +1289,7 @@ def test_microwave_opening_reference_preserves_original_public_functions(name):
             return self.generic_visit(n)
     assert ast.dump(Undo().visit(cloned),include_attributes=False)==ast.dump(original,include_attributes=False)
     manifest=json.loads((reference.parent/'MANIFEST.json').read_text())
-    assert hashlib.sha256(reference.read_bytes()).hexdigest()==manifest['tasks']['task_35_open_microwaveA']['sha256']
+    assert hashlib.sha256(reference.read_bytes()).hexdigest()==manifest['tasks']['task_18_open_microwaveA']['sha256']
 
 
 @pytest.mark.parametrize('name,available', [('microwave door',True),('microwave door',False),('door handle',True)])
@@ -1307,7 +1307,7 @@ def test_microwave_reference_geometry_uses_public_leaf_and_exact_legacy_signatur
     assert selected is (panel if qualified else legacy)
     assert calls==([] if qualified else [name])
 
-@pytest.mark.parametrize('stem',['task_35_open_microwaveA','task_40_close_microwaveA'])
+@pytest.mark.parametrize('stem',['task_18_open_microwaveA','task_24_close_microwaveA'])
 def test_microwave_reference_dispatch_only_replaces_opening(stem):
     functions=[n for n in ast.parse(compile_program('combo_29',SOURCE)).body
         if isinstance(n,ast.FunctionDef)and n.name=='run_component']
@@ -1317,10 +1317,10 @@ def test_microwave_reference_dispatch_only_replaces_opening(stem):
     exec(compile(ast.Module([functions[-1]],[]),'microwave-reference-dispatch-test','exec'),ns)
     assert ns['run_component'](stem,tools)
     assert len(calls)==1
-    assert calls[0][0]==('reference'if stem=='task_35_open_microwaveA'else'modern')
+    assert calls[0][0]==('reference'if stem=='task_18_open_microwaveA'else'modern')
     assert calls[0][1][0]==stem
     assert calls[0][1][1]['move_hand'] is tools['move_hand']
-    if stem=='task_35_open_microwaveA':assert ns['close_gripper'] is tools['close_gripper']
+    if stem=='task_18_open_microwaveA':assert ns['close_gripper'] is tools['close_gripper']
     else:assert calls[0][1][1] is tools
 
 @pytest.mark.parametrize('height',[.1,.44])
@@ -1578,13 +1578,13 @@ def test_fixture_releases_actual_fallback_hand_before_continuing(already_release
     ns=dict(enter_room=lambda *a,**kw:True,COMBO_FIXTURE_VIEWS={},
         home=lambda arm:events.append(('home',arm))or True,
         check_object_in_hand=lambda arm:held[0]==arm,geometry_of=lambda name:None,
-        TASKS={'task_33_open_doorB1':('swing_open','brown cabinet door',None,0,None)},
+        TASKS={'task_12_open_doorB1':('swing_open','brown cabinet door',None,0,None)},
         run_component=component,open_gripper=release,
         get_robot_position=lambda:([0.,0.,0.],None,0.),
         combo_clear_fixture_arm=lambda arm,**kw:events.append(('clear',arm))or True,
         save_current_observation=lambda name:None)
     exec(compile(ast.Module([fn],[]),'actual-articulation-hand-cleanup-test','exec'),ns)
-    assert ns['combo_fixture']('task_33_open_doorB1','brown cabinet door','dining_room',0)
+    assert ns['combo_fixture']('task_12_open_doorB1','brown cabinet door','dining_room',0)
     assert events==[('home',0),('open',1),('clear',1),('home',1)]
 
 @pytest.mark.parametrize('task,name,fixed_object,expected_fixed',[
@@ -1747,7 +1747,7 @@ def test_gum_colour_accepts_lit_lime_but_rejects_neutral_wood_yellow_and_red(col
     assert (ns[fn.name]()is not None)is expected
 
 
-@pytest.mark.parametrize('stem',['task_31_open_doorA1','task_36_close_doorA1'])
+@pytest.mark.parametrize('stem',['task_06_open_doorA1','task_22_close_doorA1'])
 def test_green_reference_tracks_public_gripper_arm_without_overwriting_tools(stem):
     from scripts.manual.build_public_combo_programs import GREEN_REFERENCE_DISPATCH
     calls=[]
@@ -1764,7 +1764,7 @@ def test_green_reference_tracks_public_gripper_arm_without_overwriting_tools(ste
     assert ns['run_component'](stem,tools)is True
     assert tools['close_gripper']is close
     assert ns['close_gripper']is close
-    if stem=='task_31_open_doorA1':
+    if stem=='task_06_open_doorA1':
         assert calls==['reference',('close',(),{'arm':1})]
         assert ns['COMBO_LAST_FIXTURE_ARM']==1
     else:assert calls==['modern']
@@ -1772,7 +1772,7 @@ def test_green_reference_tracks_public_gripper_arm_without_overwriting_tools(ste
 @pytest.mark.parametrize('name',['run','swing_door','observe_door'])
 def test_green_opening_reference_preserves_original_public_functions(name):
     from scripts.manual.build_public_combo_programs import namespaced_public_reference
-    reference=ROOT/'manual_codes/single_skill/task_31_open_doorA1.py'
+    reference=ROOT/'manual_codes/single_skill/task_06_open_doorA1.py'
     original=next(n for n in ast.parse(reference.read_text()).body if isinstance(n,ast.FunctionDef)and n.name==name)
     expected=next(n for n in ast.parse(namespaced_public_reference(reference,'_validated_green_')).body
         if isinstance(n,ast.FunctionDef)and n.name=='_validated_green_'+name)
@@ -1872,7 +1872,7 @@ def test_namespaced_brown_stage_uses_public_carriage_planner_then_original_fallb
         assert allow_backoff is False
         assert allow_heading_recovery is False
         calls.append('original');return False,True
-    reference=ROOT/'manual_codes/single_skill/task_33_open_doorB1.py'
+    reference=ROOT/'manual_codes/single_skill/task_12_open_doorB1.py'
     legacy=next(n for n in ast.parse(reference.read_text()).body
         if isinstance(n,ast.FunctionDef)and n.name=='_stage_door_pregrasp')
     import inspect
@@ -1904,7 +1904,7 @@ def test_brown_reference_geometry_preserves_original_single_argument_contract():
     assert calls==['cola can']
 
 
-@pytest.mark.parametrize('stem',['task_33_open_doorB1','task_38_close_doorB1'])
+@pytest.mark.parametrize('stem',['task_12_open_doorB1','task_23_close_doorB1'])
 def test_brown_full_opening_reference_tracks_arm_and_restores_public_call(stem):
     from scripts.manual.build_public_combo_programs import BROWN_OPENING_REFERENCE_DISPATCH
     calls=[]
@@ -1919,7 +1919,7 @@ def test_brown_full_opening_reference_tracks_arm_and_restores_public_call(stem):
     exec(BROWN_OPENING_REFERENCE_DISPATCH,ns)
     assert ns['run_component'](stem,tools)is True
     assert tools['close_gripper']is close and ns['close_gripper']is close
-    if stem=='task_33_open_doorB1':
+    if stem=='task_12_open_doorB1':
         assert calls==['reference',('close',(),{'arm':1})] and ns['COMBO_LAST_FIXTURE_ARM']==1
     else:assert calls==['modern']
 
@@ -2044,13 +2044,13 @@ def test_independent_green_opening_enters_reference_before_generic_view_gates():
     def home(arm):events.append(('home',arm));return True
     def run(stem,namespace):events.append(('reference',stem));return False
     ns=dict(COMBO_GREEN_REFERENCE_OPEN=True,COMBO_FIXTURE_VIEWS={},
-        TASKS={'task_31_open_doorA1':('swing_open','green cabinet door',None,0,None)},
+        TASKS={'task_06_open_doorA1':('swing_open','green cabinet door',None,0,None)},
         enter_room=lambda *a,**kw:True,home=home,check_object_in_hand=lambda **kw:False,
         combo_dock=prohibited,geometry_of=prohibited,combo_blue_cabinet_view=prohibited,
         run_component=run,open_gripper=lambda **kw:True)
     exec(compile(ast.Module([fn],[]),'independent-green-entry-test','exec'),ns)
-    assert ns['combo_fixture']('task_31_open_doorA1','green cabinet door','kitchen')is False
-    assert events==[('home',0),('reference','task_31_open_doorA1'),('home',0)]  # Existing failure cleanup remains active.
+    assert ns['combo_fixture']('task_06_open_doorA1','green cabinet door','kitchen')is False
+    assert events==[('home',0),('reference','task_06_open_doorA1'),('home',0)]  # Existing failure cleanup remains active.
 
 
 @pytest.mark.parametrize('distance,opening,enabled,expected',[(.0144,.044,True,True),(.03,.044,True,False),(.0144,.01,True,False),(.0144,.044,False,False)])
@@ -2425,7 +2425,7 @@ def test_drawer_payload_pregrasp_clears_low_apple_lip_and_keeps_tall_snack_level
         assert targets[0][0]==pytest.approx(.42)
 
 
-@pytest.mark.parametrize('stem,family,expected',[('task_35_open_microwaveA','swing_open',68.),('task_40_close_microwaveA','swing_close',100.)])
+@pytest.mark.parametrize('stem,family,expected',[('task_18_open_microwaveA','swing_open',68.),('task_24_close_microwaveA','swing_close',100.)])
 def test_microwave_reference_uses_composition_opening_margin_only(stem,family,expected):
     from scripts.manual.build_public_combo_programs import MICROWAVE_REFERENCE_DISPATCH
     ns=dict(run_component=lambda *a:False,_validated_microwave_observe_door=lambda *a,**kw:None,
@@ -2830,9 +2830,9 @@ def test_microwave_failed_wider_view_lowers_empty_camera_once(loaded,move_ok,exp
 
 
 @pytest.mark.parametrize('stem,family,expected',[
-    ('task_21_open_drawerA1','pull',.19),
+    ('task_05_open_drawerA1','pull',.19),
     ('task_22_open_drawerB1','pull',.16),
-    ('task_21_open_drawerA1','push',.16)])
+    ('task_05_open_drawerA1','push',.16)])
 def test_source_drawer_exposure_command_preserves_other_components(stem,family,expected):
     fn=[n for n in ast.parse(compile_program('combo_32',SOURCE)).body
         if isinstance(n,ast.FunctionDef)and n.name=='_distance'][-1]

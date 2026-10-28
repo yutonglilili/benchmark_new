@@ -23,7 +23,7 @@ versioned tool ID；`Lift2ToolSession` 只启动这些 Tool 所需的服务和�
 
 当前范围如下：
 
-- `robolab/tasks/single_skill_tasks/task_*.py` 的 50 个任务、
+- `robolab/tasks/single_skill_tasks/task_*.py` 的 24 个正式任务、
   `robolab/tasks/apple_plate.py`，以及当前
   `campaigns/aspire_single_skill_24_waves.yaml` 中的 24 个任务：全部 30 个 Tool。
 - 旧的 `open_airfryer.py`、`open_drawer.py`、`open_microwave.py`：28 个 Tool，

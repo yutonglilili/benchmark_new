@@ -65,7 +65,9 @@ def main():
     parser.add_argument('--tasks', nargs='*')
     parser.add_argument('--trial-plan', type=Path,
                         help='JSON list of task/seed pairs for a mixed verification stage')
-    parser.add_argument('--seeds', nargs='+', type=int, default=[1])
+    # Formal suites cover the complete immutable cohort.  A one-seed smoke
+    # run must be requested explicitly (for example, ``--seeds 1``).
+    parser.add_argument('--seeds', nargs='+', type=int, default=list(range(1, 49)))
     parser.add_argument('--gpus', nargs='+', type=int, default=[0, 1, 2, 3, 4, 5])
     parser.add_argument('--workers-per-gpu', type=int, default=1)
     parser.add_argument('--reserved-worker-slots-json', type=Path,
@@ -91,7 +93,20 @@ def main():
     parser.add_argument('--diagnostic-accept-transfer-staging', action='store_true')
     args = parser.parse_args()
     manual_dir = (args.manual_source_dir or ROOT/'manual_codes'/('combo_skill' if args.task_family == 'combo' else 'single_skill')).resolve()
-    if not (manual_dir/'oracle.py').is_file():
+    manual_manifest = manual_dir / 'MANIFEST.json'
+    fixed_single_collection = False
+    if manual_manifest.is_file():
+        try:
+            fixed_single_collection = (
+                json.loads(manual_manifest.read_text()).get('format')
+                == 'fixed-public-single-skill-v1'
+            )
+        except (OSError, ValueError):
+            fixed_single_collection = False
+    if fixed_single_collection:
+        if not (manual_dir / 'runner.py').is_file():
+            parser.error('Fixed single-skill manual source must contain runner.py')
+    elif not (manual_dir/'oracle.py').is_file():
         parser.error('Manual source directory must contain oracle.py')
     sys.path.insert(0, str(ROOT))
     from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, MpsPool
@@ -111,11 +126,19 @@ def main():
         parser.error('Shared admission polling interval must be positive')
     if len(set(args.seeds)) != len(args.seeds):
         parser.error('Seeds must be distinct')
-    campaign = yaml.safe_load((ROOT/'campaigns/archive/20260923/aspire_single_skill_24_waves.yaml').read_text())
-    selected = [task['task_id'] for wave in campaign['waves'] for task in wave['tasks']]
-    if args.task_family == 'combo':
-        catalog = yaml.safe_load((ROOT/'configs/benchmark/combo_tasks.yaml').read_text())
-        selected = [Path(task['task_file']).stem for task in catalog['tasks']]
+    # Resolve task IDs only from the active canonical catalog.  The archived
+    # Aspire wave file uses the pre-migration 1-50 numbering and must never
+    # select tasks for current formal single-skill runs.
+    catalog_path = (
+        ROOT / 'configs/benchmark/combo_tasks.yaml'
+        if args.task_family == 'combo'
+        else ROOT / 'configs/benchmark/single_skill_tasks.yaml'
+    )
+    catalog = yaml.safe_load(catalog_path.read_text())
+    selected = [
+        task['task_id'] if args.task_family == 'single' else Path(task['task_file']).stem
+        for task in catalog['tasks']
+    ]
     if args.trial_plan:
         args.trial_plan = json.loads(args.trial_plan.read_text())
         args.tasks = list(dict.fromkeys(r['task'] for r in args.trial_plan))
@@ -126,10 +149,11 @@ def main():
     if len(set(tasks)) != len(tasks):
         parser.error('Tasks must be distinct')
     args.tasks = tasks
+    seed_limit = 48
     planned = [(r['task'], int(r['seed'])) for r in args.trial_plan] if args.trial_plan else [
         (task, seed) for seed in args.seeds for task in tasks]
-    if len(set(planned)) != len(planned) or any(seed not in range(1,17) for _,seed in planned):
-        parser.error('Use distinct task/seed pairs with frozen seeds 1-16')
+    if len(set(planned)) != len(planned) or any(seed not in range(1, seed_limit + 1) for _,seed in planned):
+        parser.error(f'Use distinct task/seed pairs with formal {args.task_family} seeds 1..{seed_limit}')
     planned_keys = set(planned)
     from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
     out = output_path(args.output_dir)

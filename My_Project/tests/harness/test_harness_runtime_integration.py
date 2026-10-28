@@ -1560,7 +1560,7 @@ def test_time_deadline_completed_delivery_advances_agent_session(tmp_path, model
     assert session.run('generate', 'Write the code.', request_policy=policy) == result
 
 
-def test_timed_out_candidate_stage_continues_delivery_in_same_session(tmp_path, model_server, monkeypatch):
+def test_timed_out_candidate_stage_closes_without_delivery_retry(tmp_path, model_server, monkeypatch):
     from robolab.benchmark.agent_session import AgentSession
     endpoint, requests, replies = model_server
     for key in ('DSH_MODEL_POOL_NAME', 'DSH_MODEL_POOL_URL', 'DSH_POOL_AFFINITY'):
@@ -1589,22 +1589,22 @@ def test_timed_out_candidate_stage_continues_delivery_in_same_session(tmp_path, 
         {'delta': {'content': 'All required files were saved.'}},
     ])
     result = session.run('iter_00', 'Deliver distinct candidate code and updated analysis.', request_policy=policy)
-    assert result['terminal_reason'] == 'completed', result
-    assert result['delivery']['complete']
-    assert result['request_policy']['delivery_only'] is True
-    assert session.state['stages']['iter_00']['extensions_used'] == 1
+    assert result['terminal_reason'] == 'stage_time_exhausted', result
+    assert not result['delivery']['complete']
+    assert session.state['stages']['iter_00']['status'] == 'timeout'
+    assert session.state['stages']['iter_00'].get('extensions_used', 0) == 0
     responses = session.state['stages']['iter_00']['responses']
-    assert len(responses) == 2
+    assert len(responses) == 1
     first = json.loads(Path(responses[0]).read_text())
     assert first['terminal_reason'] == 'stage_time_exhausted'
     assert first['delivery']['complete'] is False
     assert first['session_id'] == result['session_id']
-    assert b.read_text() == 'RESULT = 2\n'
-    assert analysis.read_text() == 'updated analysis\n'
-    assert len(requests) == 4
+    assert b.read_text() == 'RESULT=1  # duplicate\n'
+    assert analysis.read_text() == 'old analysis\n'
+    assert len(requests) == 1
 
 
-def test_previous_process_timeout_resumes_delivery_without_erasing_failure(tmp_path, model_server, monkeypatch):
+def test_previous_process_timeout_is_not_replayed_on_resume(tmp_path, model_server, monkeypatch):
     from robolab.benchmark.agent_session import AgentSession
     endpoint, requests, replies = model_server
     for key in ('DSH_MODEL_POOL_NAME', 'DSH_MODEL_POOL_URL', 'DSH_POOL_AFFINITY'):
@@ -1623,9 +1623,9 @@ def test_previous_process_timeout_resumes_delivery_without_erasing_failure(tmp_p
     scope = {'read_paths': names, 'read_trees': [], 'write_paths': names, 'write_trees': [],
              'required_files': names, 'distinct_files': names}
     replies.append({'delta': {'content': 'original turn misses deadline'}, 'stream_delay': 6})
-    with pytest.raises(RuntimeError, match='stage_time_exhausted'):
-        first_session.run('iter_01', 'Deliver two different code files.',
-            request_policy=first_session.request_policy(scope))
+    first_result = first_session.run('iter_01', 'Deliver two different code files.',
+        request_policy=first_session.request_policy(scope))
+    assert first_result['terminal_reason'] == 'stage_time_exhausted'
     first_path = first_session.state['stages']['iter_01']['response']
     first_payload = json.loads(Path(first_path).read_text())
     assert first_payload['delivery']['complete'] is False
@@ -1639,12 +1639,12 @@ def test_previous_process_timeout_resumes_delivery_without_erasing_failure(tmp_p
     policy = resumed.request_policy({**scope, 'delivery_extension_seconds': 30,
                                      'max_delivery_extensions': 1})
     result = resumed.run('iter_01', 'Deliver two different code files.', request_policy=policy)
-    assert result['terminal_reason'] == 'completed'
-    assert result['delivery']['complete']
+    assert result['terminal_reason'] == 'stage_time_exhausted'
+    assert not result['delivery']['complete']
     assert resumed.state['stages']['iter_01']['responses'][0] == first_path
-    assert resumed.state['stages']['iter_01']['extensions_used'] == 1
+    assert resumed.state['stages']['iter_01']['status'] == 'timeout'
     assert json.loads(Path(first_path).read_text()) == first_payload
-    assert len(requests) == 3
+    assert len(requests) == 1
 
 
 def test_time_budget_resume_keeps_deadline_and_next_stage_gets_its_own(tmp_path, model_server, monkeypatch):

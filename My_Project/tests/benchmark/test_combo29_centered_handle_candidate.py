@@ -64,9 +64,9 @@ def test_component_uses_direct_arc_with_fresh_public_scene():
     s.update(guidance29_prepare_view=lambda:scene,
         save_current_observation=lambda *a:None,
         guidance_body_arc_open=lambda *a:calls.append(a)or True)
-    assert s['run_component']('task_35_open_microwaveA',{})
+    assert s['run_component']('task_18_open_microwaveA',{})
     assert calls==[('microwave door',80.,0,scene)]
-    assert s['run_component']('task_40_close_microwaveA',{})=='old_component'
+    assert s['run_component']('task_24_close_microwaveA',{})=='old_component'
 
 
 def test_public_world_bearing_centers_before_observation():

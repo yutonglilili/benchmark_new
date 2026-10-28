@@ -6,6 +6,14 @@ from .registry import fingerprint
 import json
 
 
+class ModelStageTimeout(RuntimeError):
+    """A model stage exceeded its budget and must be failed at its owner boundary."""
+    def __init__(self, stage, details=None):
+        self.stage = stage
+        self.details = details or {}
+        super().__init__(f'model stage timed out: {stage}')
+
+
 class Budget:
     def __init__(self, path, limits):
         self.path, self.limits = Path(path), limits
@@ -44,8 +52,15 @@ class Journal:
             if state['identity'] != key:
                 raise ValueError('stage inputs changed on resume: ' + stage)
             if state['status'] == 'running':
-                state.update(status='interrupted', error='model attempt status unknown; consumed slot is not retried', usage_unknown=True)
+                # A stage left in ``running`` means its owner was stopped
+                # before delivery. It is a failed stage attempt: never call
+                # the same model stage again. The campaign catches this as a
+                # stage timeout/interruption and advances its owning round.
+                state.update(status='timeout', error='model attempt interrupted; consumed slot is not retried',
+                             terminal_reason='stage_time_exhausted', usage_unknown=True)
                 write_json(path, state)
+                raise ModelStageTimeout(stage, {'reason': 'interrupted_previous_attempt',
+                                                'error': state['error']})
             return state
         budget.reserve(stage, kind, tool_id)
         state = {'stage': stage, 'identity': key, 'status': 'running', 'started_at': time.time(),
@@ -53,7 +68,11 @@ class Journal:
         write_json(path, state)
         try:
             result = action()
-            state.update(status='complete', result=result)
+            if isinstance(result, dict) and result.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}:
+                state.update(status='timeout', result=result,
+                             error=result.get('result', 'model stage timeout'))
+            else:
+                state.update(status='complete', result=result)
         except InterruptedError:
             raise
         except Exception as exc:

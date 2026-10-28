@@ -28,7 +28,7 @@ rm -rf -- "$batch_dir"
 mkdir -p -- "$batch_dir"
 
 worker_failure=0
-for first in $(seq 1 5 50); do
+for first in $(seq 1 5 24); do
     last=$((first + 4))
     output="${batch_dir}/tasks_$(printf '%02d' "$first")_$(printf '%02d' "$last").json"
     task_args=()

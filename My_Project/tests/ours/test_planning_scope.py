@@ -44,7 +44,7 @@ def test_calibration_only_tool_is_not_advertised_and_missing_calls_is_valid(tmp_
             return super().run(stage,template,facts)
     _,root,report=integration.run_fixture(tmp_path,agent=Agent,executor=Executor,settings={'outer_rounds':1})
     assert Agent.seen==1 and report['mechanism_acceptance']['passed']
-    task=root/'tasks/task_01_banana_plate';archive=read_json(task/'archive.json')
+    task=root/'tasks/task_03_banana_plate';archive=read_json(task/'archive.json')
     assert {x['seed'] for x in archive['cases'] if x['tool_id']=='t003'}=={2,4}
     assert set(report['history'][0]['sessions'])=={'t001','t002'}
     assert not list((task/'model_stages').glob('*policy*.json'))

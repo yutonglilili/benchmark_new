@@ -170,7 +170,7 @@ def main():
         parser.error('output must be on the experiment data filesystem')
     output.mkdir(parents=True, exist_ok=False)
     cfg = resolve(ROOT/'configs/benchmark/default.yaml', args.architecture,
-                  tasks=['task_31_open_doorA1'], gpus=[[0]])
+                  tasks=['task_06_open_doorA1'], gpus=[[0]])
     cfg['model'].update(delivery_mode='progressive', thinking_budget=args.thinking_budget,
         endpoints=[args.endpoint], time_budget={'analysis_seconds': args.seconds*.6,
                                                'closeout_seconds': args.seconds*.4})

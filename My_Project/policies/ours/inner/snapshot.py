@@ -1,5 +1,9 @@
-"""Developer-only eight-query API over recorded states; copied into inputs.
+"""Developer-only L2 fact API over recorded states; copied into inputs.
 
+The native L2 queries expose captured identity, poses, authored geometry,
+visibility, camera state, part hierarchy, articulation state, contacts and
+colliders. Derived endpoint measurements and conservative candidate checks are
+explicitly labelled analysis; none is a task label or generated answer.
 No simulator handle, interpolation, hidden estimation or generated task answer.
 Use SnapshotScene(case['privileged'], phase='before') in the developer workspace.
 Published relative roots are anchored to the workspace containing this API's
@@ -53,6 +57,13 @@ class SnapshotScene:
                 'phase': self.phase, 'queries': json.loads(json.dumps([
                     {k: q[k] for k in fields if k in q} for q in self.sample['queries']]))}
 
+    def scene_catalog(self):
+        """Return the captured identity/availability catalog, never infer IDs."""
+        catalog = self.sample.get('catalog')
+        if not isinstance(catalog, dict):
+            raise LookupError('scene catalog was not captured')
+        return json.loads(json.dumps(catalog))
+
     @staticmethod
     def _analysis():
         if __package__ and __package__.endswith('.inner'):
@@ -94,6 +105,38 @@ class SnapshotScene:
                 item.flags.writeable = False
         return value | {'entity_id': entity_id, 'first_call_id': earlier.call_id,
                         'last_call_id': self.call_id}
+
+    def get_state_transition(self, earlier, *, entities=(), joints=()):
+        """Compare captured entity/joint endpoints; no interpolation or labels."""
+        self._same_execution(earlier)
+        return self._analysis().state_transition(earlier, self, entities=tuple(entities), joints=tuple(joints))
+
+    def get_contact_transition(self, earlier, body_a, body_b, *, detail='forces'):
+        """Compare contact readings at two endpoints, without event timing."""
+        self._same_execution(earlier)
+        return self._analysis().contact_transition(earlier, self, body_a, body_b, detail=detail)
+
+    def get_action_effect(self, earlier, action, *, entities=(), joints=()):
+        """Bind a caller-supplied public action record to observed endpoint effects."""
+        if not isinstance(action, dict):
+            raise ValueError('action must be a public trace dictionary')
+        self._same_execution(earlier)
+        return {'action': json.loads(json.dumps(action)),
+                'observed': self.get_state_transition(earlier, entities=entities, joints=joints),
+                'measurement': 'public_action_bound_to_recorded_endpoint_state'}
+
+    def measure_geometric_relation(self, entity_a, entity_b, *, relation='distance'):
+        return self._analysis().geometric_relation(self, entity_a, entity_b, relation=relation)
+
+    def check_candidate_pose(self, candidate, *, clearance_m=0.):
+        return self._analysis().candidate_pose_check(self, candidate, clearance_m=clearance_m)
+
+    def check_candidate_trajectory(self, trajectory, *, clearance_m=0.):
+        return self._analysis().candidate_trajectory_check(self, trajectory, clearance_m=clearance_m)
+
+    def _same_execution(self, earlier):
+        if not isinstance(earlier, SnapshotScene) or earlier.root != self.root:
+            raise ValueError('comparison requires the same recorded execution')
 
     def _read(self, method, args, kwargs):
         event = {'call_id': self.call_id, 'phase': self.phase, 'method': method,
@@ -163,6 +206,15 @@ class SnapshotScene:
 
     def get_visible_mask(self, entity_id, camera_id):
         return self._read('get_visible_mask', (entity_id, camera_id), {})
+
+    def get_camera_state(self, camera_id):
+        return self._read('get_camera_state', (camera_id,), {})
+
+    def get_part_structure(self, entity_id):
+        return self._read('get_part_structure', (entity_id,), {})
+
+    def get_robot_state(self, robot_id='robot'):
+        return self._read('get_robot_state', (robot_id,), {})
 
     def get_joint_axis(self, joint_id):
         """data: kind ('revolute'/'prismatic'), point_world (3,) in metres,

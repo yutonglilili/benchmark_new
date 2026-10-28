@@ -12,10 +12,16 @@ class OursAgent:
         self.session = AgentSession(config['model'], root, workspace, role='ours_' + role)
         self.cancelled = cancelled
         self.inner_mode = config.get('ours', {}).get('inner_mode', 'critic')
+        self.human_policy_enabled = bool(config.get('ours', {}).get('human_policy_enabled', False))
+        self.human_policy_ruleset = config.get('ours', {}).get('human_policy_ruleset', 'builtin_v1')
         self.rules = 'rules_privileged.md' if self.inner_mode == 'privileged' else 'rules.md'
 
     def run(self, stage, template, facts):
-        facts = facts | {'inner_mode': getattr(self, 'inner_mode', 'critic')}
+        inner_stage = facts.get('mode', '').startswith('inner') or template in {
+            'tool_privileged.md', 'inner_selection.md', 'critic.md'}
+        facts = facts | {'inner_mode': getattr(self, 'inner_mode', 'critic'),
+                         'human_policy_enabled': bool(getattr(self, 'human_policy_enabled', False) and inner_stage),
+                         'human_policy_ruleset': getattr(self, 'human_policy_ruleset', 'builtin_v1')}
         prompt_file = ('policy_prepare_legacy.md' if template == 'policy_prepare.md'
                        and facts.get('outer_program_editing') is False else template)
         prompt = (PROMPTS / prompt_file).read_text() + '\n\nStage bindings:\n' + json.dumps(facts, ensure_ascii=False, indent=2)
@@ -72,6 +78,11 @@ class OursAgent:
                 'choices': {tid: [c['version'] for c in direction['candidates']]
                     for tid, direction in feedback['inner_directions'].items()}}
         policy = self.session.request_policy(scope)
+        # Ours has exactly one model stage attempt. A deadline is handled by
+        # the owning inner/outer round; delivery extensions or same-stage
+        # retries would silently violate that accounting.
+        if policy.get('max_delivery_extensions', 0) or policy.get('delivery_extension_seconds'):
+            raise ValueError('Ours disables delivery extensions and same-stage retries')
         return self.session.run(stage, prompt, cancel_event=self.cancelled,
             workspace_instructions=(PROMPTS / getattr(self, 'rules', 'rules.md')).read_text(),
             request_policy=policy)

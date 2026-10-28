@@ -135,7 +135,7 @@ def create_app() -> FastAPI:
                 model: str = "google/gemini-3.1-pro-preview"
                 temperature: float = 1.0
                 max_tokens: int = 20480
-                reasoning_effort: str = "medium"
+                reasoning_effort: str = "low"
                 api_key: str | None = None
                 use_visual_feedback: bool | None = None
                 use_img_differencing: bool | None = None
@@ -198,7 +198,7 @@ def create_app() -> FastAPI:
                 model: str
                 temperature: float
                 max_tokens: int
-                reasoning_effort: str = "medium"
+                reasoning_effort: str = "low"
                 api_key: str | None = None
                 use_visual_feedback: bool | None = None
                 use_img_differencing: bool | None = None
@@ -256,7 +256,7 @@ def create_app() -> FastAPI:
                 api_key=None,
                 max_tokens=request.max_tokens,
                 temperature=request.temperature,
-                reasoning_effort="medium",
+                reasoning_effort="low",
                 debug=False,
                 visual_differencing_model=request.visual_differencing_model,
                 visual_differencing_model_server_url=request.visual_differencing_model_server_url,

@@ -132,7 +132,7 @@ def build_parser(*, result_architecture: str = 'aspire') -> argparse.ArgumentPar
     )
     parser.add_argument("--max-tokens", type=int, default=20480)
     parser.add_argument("--temperature", type=float, default=1.0)
-    parser.add_argument("--reasoning-effort", default="medium")
+    parser.add_argument("--reasoning-effort", default="low")
     parser.add_argument("--skill-library-path", default=None)
     parser.add_argument("--evolve-skill-library", action="store_true",
                         help="Extract functions from successful trials into a persistent library.")

@@ -50,7 +50,7 @@ def main():
                     "path": str(path.relative_to(PROJECT)),
                     **summarize(calls),
                 })
-                if child.name == "task_23_open_drawerB1" and invocation.get("report_stage") == "evosearch-generation:iter-00":
+                if child.name == "task_11_open_drawerB1" and invocation.get("report_stage") == "evosearch-generation:iter-00":
                     sample = summarize(calls)
                 if base != task / "development":
                     continue

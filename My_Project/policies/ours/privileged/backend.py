@@ -84,6 +84,11 @@ class IsaacBackend:
         self._xforms = UsdGeom.XformCache(Usd.TimeCode.Default())
         self._rigid_views = {}
         self._mesh_cache = {}
+        self._camera_ids = sorted(name for name, sensor in getattr(env.scene, 'sensors', {}).items()
+                                  if name in ('head_camera', 'left_wrist_camera', 'right_wrist_camera') or any(
+                                      token in str(item).lower() for item in (getattr(getattr(sensor, 'cfg', None), 'data_types', ()) or ())
+                                      for token in ('rgb', 'depth', 'image', 'segmentation')))
+        self._robot_ids = sorted(getattr(env.scene, 'articulations', {}).keys())
         self.entities = {}
         self._groups = {}
         paths = dict(entity_paths if entity_paths is not None else getattr(env.cfg, "object_prim_paths", {}))
@@ -450,6 +455,236 @@ class IsaacBackend:
         return {"mask": mask, "visible_pixels": int(mask.sum()), "camera_id": camera_id, "camera_frame": frame,
                 "instance_ids": ids, "prim_path": target, "sample_clock": "camera_frame",
                 "query_stamp_is_not_image_capture_time": True}, "renderer_instance_id_segmentation"
+
+    @staticmethod
+    def _optional_attr(obj, name, default=None):
+        """Read an authored/runtime attribute without inventing a value."""
+        value = getattr(obj, name, default)
+        if callable(value):
+            try:
+                value = value()
+            except Exception:
+                return default
+        return value
+
+    @staticmethod
+    def _pose_record(matrix, *, reference_point, prim_path=None):
+        rotation = rotation_without_guessing(matrix)
+        from ..pose_api import Pose
+        result = Pose.world(matrix[:3, 3], Rotation.from_matrix(rotation).as_quat(),
+                            reference_point=reference_point)
+        if prim_path is not None:
+            result['prim_path'] = prim_path
+        return result
+
+    def _camera_intrinsics(self, sensor):
+        data = getattr(sensor, 'data', None)
+        matrix = getattr(data, 'intrinsic_matrices', None) if data is not None else None
+        if matrix is not None:
+            try:
+                value = host(matrix)
+                if value.ndim >= 3:
+                    value = value[self.env_id]
+                value = np.asarray(value, dtype=float)
+                if value.shape == (3, 3) and np.isfinite(value).all():
+                    return value, 'sensor_intrinsic_matrix'
+            except (TypeError, ValueError, IndexError):
+                pass
+        cfg = getattr(sensor, 'cfg', None)
+        optics = self._optional_attr(cfg, 'spawn', cfg)
+        focal = self._optional_attr(optics, 'focal_length')
+        horizontal = self._optional_attr(optics, 'horizontal_aperture')
+        vertical = self._optional_attr(optics, 'vertical_aperture')
+        width = self._optional_attr(cfg, 'width')
+        height = self._optional_attr(cfg, 'height')
+        if all(v is not None for v in (focal, horizontal, vertical, width, height)):
+            try:
+                fx = float(focal) / float(horizontal) * float(width)
+                fy = float(focal) / float(vertical) * float(height)
+                k = np.array([[fx, 0., float(width) / 2.],
+                              [0., fy, float(height) / 2.], [0., 0., 1.]])
+                if np.isfinite(k).all():
+                    return k, 'authored_camera_optics'
+            except (TypeError, ValueError, ZeroDivisionError):
+                pass
+        return None, 'unavailable'
+
+    def camera_state(self, camera_id):
+        """Return camera pose/optics/frame metadata, with unavailable fields explicit."""
+        if not isinstance(camera_id, str):
+            raise PrivilegedDataError('invalid_camera', str(camera_id))
+        sensor = self.env.scene.sensors.get(camera_id)
+        if sensor is None:
+            raise PrivilegedDataError('unknown_camera', camera_id)
+        cfg = getattr(sensor, 'cfg', None)
+        configured_path = self._optional_attr(cfg, 'prim_path')
+        if configured_path is None:
+            raise PrivilegedDataError('camera_state_unavailable', f'{camera_id} has no authored prim path')
+        path = self._runtime_path(configured_path)
+        prim = self.stage.GetPrimAtPath(path)
+        if not prim.IsValid() or not prim.IsActive():
+            raise PrivilegedDataError('camera_state_unavailable', f'camera prim is unavailable: {path}')
+        matrix, pose_source = self._matrix(prim)
+        camera_rotation = rotation_without_guessing(matrix)
+        intrinsics, intrinsic_source = self._camera_intrinsics(sensor)
+        data = getattr(sensor, 'data', None)
+        frame_value = self._optional_attr(sensor, 'frame')
+        if frame_value is None and data is not None:
+            frame_value = self._optional_attr(data, 'frame')
+        if frame_value is not None:
+            try:
+                raw_frame = np.asarray(host(frame_value))
+                frame_value = int(raw_frame.reshape(-1)[self.env_id]) if raw_frame.ndim else int(raw_frame)
+            except (TypeError, ValueError, IndexError):
+                frame_value = None
+        timestamp_value = self._optional_attr(sensor, 'timestamp')
+        if timestamp_value is None and data is not None:
+            timestamp_value = self._optional_attr(data, 'timestamp')
+        if timestamp_value is not None:
+            try:
+                raw_timestamp = host(timestamp_value)
+                raw_timestamp = np.asarray(raw_timestamp)
+                timestamp_value = float(raw_timestamp.reshape(-1)[self.env_id]) if raw_timestamp.ndim else float(raw_timestamp)
+                if not np.isfinite(timestamp_value):
+                    timestamp_value = None
+            except (TypeError, ValueError, IndexError):
+                timestamp_value = None
+        image_size = None
+        for owner in (data, cfg):
+            width = self._optional_attr(owner, 'width') if owner is not None else None
+            height = self._optional_attr(owner, 'height') if owner is not None else None
+            if width is not None and height is not None:
+                try:
+                    image_size = [int(width), int(height)]
+                    break
+                except (TypeError, ValueError):
+                    pass
+        pose = self._pose_record(matrix, reference_point='camera_prim_origin', prim_path=path)
+        return {'camera_id': camera_id, 'prim_path': path, 'pose_world': pose,
+                'intrinsic_matrix': intrinsics,
+                'image_size_px': image_size, 'frame_index': frame_value, 'camera_frame': frame_value,
+                'timestamp_s': timestamp_value, 'sensor_timestamp_s': timestamp_value,
+                'availability': {'pose': 'available', 'intrinsics': 'available' if intrinsics is not None else 'unavailable',
+                                 'image_size': 'available' if image_size is not None else 'unavailable',
+                                 'frame_index': 'available' if frame_value is not None else 'unavailable',
+                                 'timestamp': 'available' if timestamp_value is not None else 'unavailable'},
+                'measurement': 'camera_sensor_state',
+                'pose_source': pose_source, 'intrinsics_source': intrinsic_source,
+                'query_stamp_is_not_capture_timestamp': True}, 'camera_sensor_state'
+
+    def part_structure(self, entity_id):
+        """Return authored prim/joint hierarchy; no semantic grasp labels are inferred."""
+        root = self.resolve(entity_id)
+        root_path = str(root.GetPath())
+        parts, joints = [], []
+        for prim in self.Usd.PrimRange(root):
+            if not prim.IsActive():
+                continue
+            path = str(prim.GetPath())
+            record = {'prim_path': path, 'parent_path': str(prim.GetParent().GetPath()),
+                      'name': prim.GetName(), 'type_name': prim.GetTypeName(),
+                      'active': True, 'is_mesh': bool(prim.IsA(self.Geom.Mesh)),
+                      'is_rigid_body': bool(prim.HasAPI(self.Physics.RigidBodyAPI)),
+                      'is_collision': bool(prim.HasAPI(self.Physics.CollisionAPI))}
+            if prim.IsA(self.Physics.Joint):
+                bodies = {}
+                for index in (0, 1):
+                    bodies[f'body{index}'] = [str(p) for p in prim.GetRelationship(f'physics:body{index}').GetTargets()]
+                record['joint_bodies'] = bodies
+                record['joint_type'] = 'revolute' if prim.IsA(self.Physics.RevoluteJoint) else ('prismatic' if prim.IsA(self.Physics.PrismaticJoint) else 'other')
+                joints.append(record.copy())
+            parts.append(record)
+        if not parts:
+            raise PrivilegedDataError('part_structure_unavailable', root_path)
+        return {'entity_id': entity_id, 'root_prim_path': root_path, 'parts': parts,
+                'joints': joints, 'semantic_labels': 'not_provided',
+                'grasp_or_place_recommendations': 'not_provided',
+                'representation': 'authored_usd_prim_hierarchy'}, 'usd_authored_part_hierarchy'
+
+    def _robot_asset(self, robot_id):
+        if robot_id is not None and not isinstance(robot_id, str):
+            raise PrivilegedDataError('invalid_robot', str(robot_id))
+        assets = self.env.scene.articulations
+        if robot_id in assets:
+            return robot_id, assets[robot_id]
+        if robot_id in ('robot', None) and len(assets) == 1:
+            name, asset = next(iter(assets.items()))
+            return name, asset
+        path = self.entities.get(robot_id)
+        for name, asset in assets.items():
+            root = self._runtime_path(asset.cfg.prim_path)
+            if path == root or (isinstance(path, str) and path.startswith(root + '/')):
+                return name, asset
+        raise PrivilegedDataError('robot_state_unavailable', f'unknown articulation: {robot_id}')
+
+    def robot_state(self, robot_id='robot'):
+        """Return available articulation/link/gripper state; missing values stay unavailable."""
+        name, asset = self._robot_asset(robot_id)
+        root_path = self._runtime_path(asset.cfg.prim_path)
+        links = []
+        transforms = None
+        try:
+            raw_transforms = host(asset.root_physx_view.get_link_transforms())
+            transforms = raw_transforms if raw_transforms.ndim == 2 else raw_transforms[self.env_id]
+        except Exception:
+            pass
+        body_names = list(getattr(asset, 'body_names', ()) or ())
+        if transforms is not None and transforms.ndim == 2 and len(transforms) >= len(body_names):
+            for index, body_name in enumerate(body_names):
+                transform = transforms[index]
+                if np.asarray(transform).shape[-1] < 7:
+                    continue
+                pose = matrix_pose(transform[:3], transform[[6, 3, 4, 5]])
+                links.append({'name': body_name, 'index': index, 'prim_path': f'{root_path}/{body_name}',
+                              'pose_world': self._pose_record(pose, reference_point='robot_link_origin',
+                                                              prim_path=f'{root_path}/{body_name}'), 'state': 'available'})
+        try:
+            raw_positions = host(asset.root_physx_view.get_dof_positions())
+            positions = raw_positions if raw_positions.ndim == 1 else raw_positions[self.env_id]
+            positions = np.asarray(positions, dtype=float).reshape(-1)
+        except Exception:
+            positions = None
+        try:
+            raw_velocities = host(asset.root_physx_view.get_dof_velocities())
+            velocities = raw_velocities if raw_velocities.ndim == 1 else raw_velocities[self.env_id]
+            velocities = np.asarray(velocities, dtype=float).reshape(-1)
+        except Exception:
+            velocities = None
+        root_pose = None
+        try:
+            raw_root = host(asset.root_physx_view.get_root_transforms())
+            root_transform = raw_root if raw_root.ndim == 1 else raw_root[self.env_id]
+            if np.asarray(root_transform).shape[-1] >= 7:
+                matrix = matrix_pose(root_transform[:3], root_transform[[6, 3, 4, 5]])
+                root_pose = self._pose_record(matrix, reference_point='robot_root_origin', prim_path=root_path)
+        except Exception:
+            pass
+        joint_names = list(getattr(asset, 'joint_names', ()) or ())
+        joint_state = []
+        for index, joint_name in enumerate(joint_names):
+            row = {'name': joint_name, 'index': index, 'unit': 'native_articulation_coordinate'}
+            if positions is not None and index < len(positions) and np.isfinite(positions[index]):
+                row['position'] = float(positions[index])
+            else:
+                row['position'] = None
+            if velocities is not None and index < len(velocities) and np.isfinite(velocities[index]):
+                row['velocity'] = float(velocities[index])
+            else:
+                row['velocity'] = None
+            row['availability'] = {'position': 'available' if row['position'] is not None else 'unavailable',
+                                   'velocity': 'available' if row['velocity'] is not None else 'unavailable'}
+            joint_state.append(row)
+        gripper_links = [row for row in links if any(token in row['name'].lower() for token in ('gripper', 'finger', 'hand', 'ee', 'end_effector'))]
+        gripper_joints = [row for row in joint_state if any(token in row['name'].lower() for token in ('gripper', 'finger', 'hand'))]
+        return {'robot_id': robot_id, 'articulation_name': name, 'root_prim_path': root_path,
+                'links': links, 'joints': joint_state,
+                'end_effectors': gripper_links, 'gripper_joints': gripper_joints,
+                'root_pose': root_pose,
+                'availability': {'links': 'available' if links else 'unavailable',
+                                 'root_pose': 'available' if root_pose is not None else 'unavailable',
+                                 'joint_positions': 'available' if any(j['position'] is not None for j in joint_state) else 'unavailable',
+                                 'joint_velocities': 'available' if any(j['velocity'] is not None for j in joint_state) else 'unavailable'},
+                'measurement': 'physics_articulation_state'}, 'physics_articulation_state'
 
     def contact(self, body_a, body_b, detail="forces"):
         from isaaclab.sensors import ContactSensor

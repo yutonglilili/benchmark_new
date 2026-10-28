@@ -1,4 +1,4 @@
-"""Eight narrowly scoped queries over one live Isaac environment."""
+"""Read-only privileged queries over one live Isaac environment."""
 from .types import PrivilegedDataError, Reading, freeze, validate_numbers
 
 
@@ -47,6 +47,38 @@ class PrivilegedScene:
     def get_visible_mask(self, entity_id, camera_id):
         """Rendered visible instance pixels, with matching camera frame metadata."""
         return self._read("mask", entity_id, camera_id)
+
+    def scene_catalog(self):
+        """Captured identity catalog; this does not expose a task solution."""
+        return {'entities': dict(self.entities), 'joints': dict(self.joints),
+                'cameras': list(getattr(self._backend, '_camera_ids', ())),
+                'robots': list(getattr(self._backend, '_robot_ids', ())),
+                'query_groups': {
+                    'identity': ['scene_catalog', 'get_part_structure'],
+                    'spatial_visual': ['get_pose', 'get_surface_geometry', 'get_visible_mask', 'get_camera_state'],
+                    'articulation_robot': ['get_joint_axis', 'get_joint_limits', 'get_joint_position', 'get_robot_state'],
+                    'contact_collision': ['get_collision_geometry', 'get_contact'],
+                }}
+
+    def _catalog_read(self, name, *args):
+        before = self._backend.stamp()
+        if hasattr(self._backend, 'begin_read'):
+            self._backend.begin_read()
+        data, source = getattr(self._backend, name)(*args)
+        after = self._backend.stamp()
+        if before != after:
+            raise PrivilegedDataError('state_changed', 'simulation advanced during a query')
+        validate_numbers(data)
+        return Reading(freeze(data), before, source)
+
+    def get_camera_state(self, camera_id):
+        return self._catalog_read('camera_state', camera_id)
+
+    def get_part_structure(self, entity_id):
+        return self._catalog_read('part_structure', entity_id)
+
+    def get_robot_state(self, robot_id='robot'):
+        return self._catalog_read('robot_state', robot_id)
 
     def get_joint_axis(self, joint_id):
         """Axis, connected bodies, authored local frames and live world frames."""

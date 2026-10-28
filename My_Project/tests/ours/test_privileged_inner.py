@@ -156,7 +156,7 @@ def test_campaign_privileged_loop_offline_feedback_resume_and_no_critic(tmp_path
     config, root, report = run_fixture(tmp_path, agent=TeacherAgent, executor=FactExecutor,
         settings={'inner_mode': 'privileged', 'outer_rounds': 1, 'inner_simulations_per_tool': 0})
     assert TeacherAgent.reads
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     stages = read_json(task/'stage_index.json')['stages']
     live = [s for name, s in stages.items() if name.endswith('_live')]
     assert len(live) == 0
@@ -165,7 +165,7 @@ def test_campaign_privileged_loop_offline_feedback_resume_and_no_critic(tmp_path
     assert all({c['seed'] for c in read_json(p)['cases']} == {1, 2, 3, 4}
                for p in (task/'actors').glob('tool_*/workspace/inputs/outer_001_t*_cases.json'))
     assert report['inner_protocol'] == 'privileged' and 'critics' not in report
-    assert not (root/'tasks/task_01_banana_plate/critics').exists()
+    assert not (root/'tasks/task_03_banana_plate/critics').exists()
     for session in report['history'][0]['sessions'].values():
         assert session['protocol'] == 'privileged' and session['closure_status'] == 'completed'
         assert 'live_comparison' not in session['selected_report']
@@ -228,7 +228,7 @@ def test_requested_evidence_and_partial_session_resume(tmp_path, monkeypatch):
             if bindings.get('mode') == 'inner_tool':
                 raise AssertionError('evidence request should have returned to outer')
             return super().run(stage, template, bindings)
-    config = resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'],gpus=[[0]])
+    config = resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'],gpus=[[0]])
     config['ours'] = resolve_method({'inner_mode':'privileged', 'outer_flow':'coordinated', 'outer_rounds':1, 'max_tools_per_outer':1,
                                     'tool_candidates_per_outer':1})
     root = tmp_path/'ours'
@@ -246,7 +246,7 @@ def test_requested_evidence_and_partial_session_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(OursCampaign, '_submit', original)
     campaign = OursCampaign(config,root,executor_type=FactExecutor,agent_type=RequestAgent,offline_type=FastRunner)
     assert campaign.run() == 0, read_json(root/'state.json')
-    report = read_json(root/'tasks/task_01_banana_plate/report.json')
+    report = read_json(root/'tasks/task_03_banana_plate/report.json')
     session = report['history'][0]['sessions']['t001']
     assert len(session['submissions']) == 1 and session['closure_status'] == 'boundary_failed'
     events = report['history'][0]['budget']['events'].values()
@@ -274,7 +274,7 @@ def test_four_seed_completion_stops_evolution_after_mandatory_round(tmp_path, in
     TeacherAgent.calls = []; TeacherAgent.reads.clear()
     _, root, report = run_fixture(tmp_path, agent=TeacherAgent, executor=CompletingExecutor,
         settings={'inner_mode':'privileged', 'outer_rounds':5, 'min_tool_sessions_per_outer':3})
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     assert len(report['history']) == 1
     round = report['history'][0]
     assert list(round['sessions']) == ['t001','t002','t003']
@@ -312,7 +312,7 @@ def test_old_scaffold_success_does_not_reset_or_stop_a_worse_continuation(tmp_pa
     _, root, report = run_fixture(tmp_path, agent=TeacherAgent, executor=ScaffoldCompletes,
                                  settings={'inner_mode':'privileged', 'outer_rounds':2,
                                            'max_tools_per_outer':1, 'tool_candidates_per_outer':1})
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     assert len(report['history']) == 2
     round = report['history'][0]
     assert list(round['sessions']) == ['t001']
@@ -405,7 +405,7 @@ def test_later_scaffold_or_probe_success_stops_without_another_generation(tmp_pa
 
     _, root, report = run_fixture(tmp_path, agent=LaterEvidenceAgent, executor=LaterSuccessExecutor,
                                  settings={'inner_mode':'privileged', 'outer_rounds':5})
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     if success_stage.startswith('probe'):
         assert len(report['history']) == 5
         assert requested
@@ -457,7 +457,7 @@ def test_first_scaffold_success_does_not_skip_mandatory_candidate_search(tmp_pat
     _, root, report = run_fixture(tmp_path, agent=BadThenValid, executor=InitialScaffoldSuccess,
                                  settings={'inner_mode':'privileged', 'outer_rounds':2,
                                            'max_tools_per_outer':1, 'tool_candidates_per_outer':1})
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     session = report['history'][0]['sessions']['t001']
     assert len(report['history']) == (1 if only_invalid else 2)
     assert len(session['submissions']) == 3

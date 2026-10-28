@@ -10,7 +10,12 @@ from .registry import fingerprint
 from robolab.benchmark.unified import ROOT
 
 MODE = 'fix_continuation24_privileged'
-ALLOWED_IMPORTS = {'numpy', 'math', 'time', 'traceback', 'PIL', 'collections', 'heapq'}
+# Finalized ASPIRE Fix programs use the same bounded numerical runtime as
+# generated Ours tools.  ``scipy`` is needed by the selected manipulation
+# fixes for quaternion/rotation construction (and is available in the
+# deployment environment); keeping an explicit allow-list still prevents
+# arbitrary simulator/host imports from entering the continuation.
+ALLOWED_IMPORTS = {'numpy', 'math', 'time', 'traceback', 'PIL', 'collections', 'heapq', 'scipy'}
 
 
 def checked_copy(source, destination):
@@ -49,16 +54,20 @@ def _task_source_revisions(source, config, old):
     baseline and candidate execution, never reuse of historical scores.
     """
     declared = config.get('backend_trial', {}).get('task_source_revisions', {})
+    old_tasks = {t['task_id']: t for t in old['selected_tasks']}
     selected = {t['task_id'] for t in config['selected_tasks']}
     if not isinstance(declared, dict) or declared.keys() - selected:
         raise ValueError('task revisions must name selected tasks only')
     revisions = {}
     for task in config['selected_tasks']:
         tid = task['task_id']
-        previous = next(t for t in old['selected_tasks'] if t['task_id'] == tid)
+        source_tid = task.get('source_task_id', tid)
+        if source_tid not in old_tasks:
+            raise ValueError('task is absent from source Fix: ' + tid)
+        previous = old_tasks[source_tid]
         if any(task[k] != previous[k] for k in ('task_file', 'seed_file', 'scene_usd')):
             raise ValueError('task/seed/scene identity changed from source Fix: ' + tid)
-        expected = old['task_assets'][tid]
+        expected = old['task_assets'][source_tid]
         if hashlib.sha256((ROOT/task['seed_file']).read_bytes()).hexdigest() != expected['seed_file']:
             raise ValueError('task/seed changed from source Fix: ' + tid)
         current = (ROOT/task['task_file']).read_bytes()
@@ -122,19 +131,35 @@ def prepare_fix(source, output, config):
         copy(origin, output/'imported/skills'/Path(name).relative_to('skill-library/working'))
     for task in config['selected_tasks']:
         tid = task['task_id']
-        if state.get(tid, {}).get('fix') != 'complete': raise ValueError('unfinished source Fix: '+tid)
-        origin = source/'aspire/tasks'/tid/'development'
+        source_tid = task.get('source_task_id', tid)
+        if state.get(source_tid, {}).get('fix') != 'complete':
+            raise ValueError('unfinished source Fix: '+tid)
+        origin = source/'aspire/tasks'/source_tid/'development'
         destination = output/'imported/tasks'/tid
         copy(origin/'fix_code.py', destination/'fix_code.py')
         copy(origin/'findings.md', destination/'findings.md')
         tree = ast.parse((destination/'fix_code.py').read_text())
+        # Fix files often carry the public evidence and API paths in their
+        # module/function docstrings.  Those are documentation, not runtime
+        # dependencies; only executable string constants are subject to the
+        # external-file dependency guard below.
+        docstrings = set()
+        for parent in ast.walk(tree):
+            if isinstance(parent, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                                   ast.AsyncFunctionDef)) and parent.body:
+                first = parent.body[0]
+                if (isinstance(first, ast.Expr)
+                        and isinstance(first.value, ast.Constant)
+                        and isinstance(first.value.value, str)):
+                    docstrings.add(first.value)
         for node in ast.walk(tree):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 modules = [node.module or ''] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names]
                 if any(m.split('.')[0] not in ALLOWED_IMPORTS for m in modules):
                     raise ValueError('undeclared Fix runtime dependency: '+tid)
-            if isinstance(node, ast.Constant) and isinstance(node.value, str) and any(
-                    p in node.value for p in ('/home/', '/tmp/', 'inputs/', 'outputs/')):
+            if (isinstance(node, ast.Constant) and node not in docstrings
+                    and isinstance(node.value, str) and any(
+                    p in node.value for p in ('/home/', '/tmp/', 'inputs/', 'outputs/'))):
                 raise ValueError('Fix needs an explicit file dependency adapter: '+tid)
         entries[tid] = {'code':str((destination/'fix_code.py').relative_to(output)),
                         'findings':str((destination/'findings.md').relative_to(output))}

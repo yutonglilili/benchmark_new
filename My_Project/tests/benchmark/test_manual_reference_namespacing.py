@@ -37,7 +37,7 @@ def run():
     assert calls==[True]
 
 
-@pytest.mark.parametrize('stem,prefix,object_name',[('task_35_open_microwaveA','_validated_microwave_','microwave door'),('task_31_open_doorA1','_validated_green_','green cabinet door')])
+@pytest.mark.parametrize('stem,prefix,object_name',[('task_18_open_microwaveA','_validated_microwave_','microwave door'),('task_06_open_doorA1','_validated_green_','green cabinet door')])
 def test_opening_completion_requires_actual_public_leaf_confirmation(stem,prefix,object_name):
     import ast
     import math
@@ -111,7 +111,7 @@ def test_microwave_released_fallback_hand_is_still_known_for_cleanup():
         return True  # Independent opener has already released this hand.
     ns['_validated_microwave_run']=run
     exec(compile(ast.Module([fn],[]),'microwave-hand-cleanup','exec'),ns)
-    assert ns['run_component']('task_35_open_microwaveA',{'close_gripper':close}) is True
+    assert ns['run_component']('task_18_open_microwaveA',{'close_gripper':close}) is True
     assert ns['COMBO_LAST_FIXTURE_ARM']==1
     assert ns['close_gripper'] is close
     assert calls==[1]
@@ -128,7 +128,7 @@ def test_microwave_opening_returns_to_appliance_only_after_actual_arm_cleanup():
         assert events[-1]==('home',1)
         events.append(('dock',name));return True
     ns=dict(COMBO_MICROWAVE_REFERENCE_OPEN=True,COMBO_FIXTURE_VIEWS={},
-        TASKS={'task_35_open_microwaveA':('swing_open','microwave door',None,0,None)},
+        TASKS={'task_18_open_microwaveA':('swing_open','microwave door',None,0,None)},
         enter_room=lambda *a,**kw:True,home=lambda arm:events.append(('home',arm))or True,
         check_object_in_hand=lambda **kw:False,move_lift=lambda *a:True,geometry_of=lambda *a:None,
         run_component=component,open_gripper=lambda **kw:events.append(('open',kw['arm']))or True,
@@ -136,7 +136,7 @@ def test_microwave_opening_returns_to_appliance_only_after_actual_arm_cleanup():
         combo_clear_fixture_arm=lambda arm,**kw:events.append(('clear',arm))or True,
         save_current_observation=lambda *a:None,navigate_to=navigate,combo_query=lambda *a:None)
     exec(compile(ast.Module([fn],[]),'microwave-post-open-return','exec'),ns)
-    assert ns['combo_fixture']('task_35_open_microwaveA','microwave door','kitchen') is True
+    assert ns['combo_fixture']('task_18_open_microwaveA','microwave door','kitchen') is True
     assert events[-4:]==[('open',1),('clear',1),('home',1),('dock','microwave')]
 
 
@@ -247,7 +247,7 @@ def test_pitched_apple_descent_does_not_use_height_preserving_base_controller():
     from scipy.spatial.transform import Rotation
     from scripts.manual.build_public_combo_programs import SUPPORT
     drawer=next(n for n in ast.parse(SUPPORT).body if isinstance(n,ast.FunctionDef)and n.name=='combo_drawer_snack_grasp')
-    reference=Path(__file__).resolve().parents[2]/'manual_codes/single_skill/task_07_cup_opened_cabinet.py'
+    reference=Path(__file__).resolve().parents[2]/'manual_codes/single_skill/task_15_cup_opened_cabinet.py'
     base=next(n for n in ast.parse(reference.read_text()).body if isinstance(n,ast.FunctionDef)and n.name=='move_tcp_with_checked_base')
     source={'position':np.array([.5,0.,.78]),'points':np.array([[.48,0,.78],[.52,0,.804],[.5,-.02,.804],[.5,.02,.8]])}
     pose=[np.array([.2,0.,.9]),np.array([0.,0.,0.,1.])];closed=[False];events=[]
@@ -277,7 +277,7 @@ def test_pitched_apple_descent_does_not_use_height_preserving_base_controller():
 def test_embedded_cabinet_opening_uses_same_margin_as_modern_path():
     import ast
     from scripts.manual.build_public_combo_programs import BROWN_REFERENCE_DEGREES_DISPATCH,GREEN_REFERENCE_DEGREES_DISPATCH
-    for colour,opening,source in [('brown','task_33_open_doorB1',BROWN_REFERENCE_DEGREES_DISPATCH),('green','task_31_open_doorA1',GREEN_REFERENCE_DEGREES_DISPATCH)]:
+    for colour,opening,source in [('brown','task_12_open_doorB1',BROWN_REFERENCE_DEGREES_DISPATCH),('green','task_06_open_doorA1',GREEN_REFERENCE_DEGREES_DISPATCH)]:
         original=lambda spec,stem:90. if spec[0]=='swing_open' else 100.
         ns={f'_validated_{colour}__degrees':original};exec(source,ns)
         degrees=ns[f'_validated_{colour}__degrees']

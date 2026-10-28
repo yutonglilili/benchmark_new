@@ -30,7 +30,7 @@ def test_outer_preparation_edits_tool_and_contract_before_fresh_inner_baseline(t
             return result
 
     _, root, report = run_fixture(tmp_path, agent=OuterEditor, executor=FactExecutor, settings=SETTINGS)
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     prepared = read_json(task / 'bundles/outer_001_policy_001/bundle.json')
     initial = read_json(task / 'bundles/initial_000/bundle.json')
     assert 'OFFSET = 7' in Path(prepared['files']['tools/t001.py']).read_text()

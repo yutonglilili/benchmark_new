@@ -16,7 +16,7 @@ def setup(*,result=True,held=False,move_ok=True):
     def component(*args):return result
     def clear(*args,**kwargs):state['lift']=.46;return True
     def move(value):state['moves'].append(value);state['lift']=value;return move_ok
-    scope=dict(np=np,TASKS={'task_21_open_drawerA1':('pull',LABEL,None,0,None)},
+    scope=dict(np=np,TASKS={'task_05_open_drawerA1':('pull',LABEL,None,0,None)},
         enter_room=lambda *args,**kwargs:True,home=lambda *args:True,
         check_object_in_hand=lambda **kwargs:held,run_component=component,
         open_gripper=lambda **kwargs:None,combo_clear_fixture_arm=clear,
@@ -33,7 +33,7 @@ def setup(*,result=True,held=False,move_ok=True):
 
 def test_successful_opening_caches_lift_before_cleanup_then_restores_it():
     state,scope=setup()
-    assert scope['combo_fixture']('task_21_open_drawerA1',LABEL,'dining_room')
+    assert scope['combo_fixture']('task_05_open_drawerA1',LABEL,'dining_room')
     assert state['lift']==.46
     assert scope['COMBO_FIXTURE_LIFTS'][LABEL]==.096
     assert scope['combo32_restore_source_view']()
@@ -42,7 +42,7 @@ def test_successful_opening_caches_lift_before_cleanup_then_restores_it():
 
 def test_failed_component_with_qualified_public_postcondition_caches_current_view():
     state,scope=setup(result=False)
-    assert scope['combo_fixture']('task_21_open_drawerA1',LABEL,'dining_room')
+    assert scope['combo_fixture']('task_05_open_drawerA1',LABEL,'dining_room')
     assert scope['COMBO_FIXTURE_LIFTS'][LABEL]==.096
 
 def test_missing_view_cannot_invent_a_height():

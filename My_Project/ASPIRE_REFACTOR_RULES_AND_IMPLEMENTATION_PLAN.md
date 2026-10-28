@@ -990,7 +990,7 @@ scripts/benchmark.sh status --output outputs/aspire24_single_skill_20260930_0208
 - 部署 Qwen 的主动压缩 `real_pressure_compaction.log`：输入达到 **106,516 tokens** 后下一 turn 自动压缩；摘要 **44.6 秒**完成，663 输出 tokens、0 thinking tokens；接续请求输入降至 **41,584 tokens**，保留已更新的 round 2 而非恢复旧 round 1，期间没有拒绝请求。
 - 以上真实模型测试使用归档机器人记录构成长历史，验证压缩与会话语义；没有执行机器人任务，不能冒充实际 Fix/Evo 成功或完整评测耗时。
 - 真实 Harness 阶段联调 `aspire_workflow.log`：**6 passed，169.66 秒**，覆盖 Fix/Evo 持续会话、阶段切换、中断恢复、初始运行错误修复、晋升写入和 transfer。模型响应及机器人结果为受控数据，不代表部署模型完成任务。
-- 首次独立真实 Evo 组件验证 `context_and_fix_budget/real_evo/` 已停止并保留，完整墙钟约 26.6 分钟；输入为已完成的 `task_41_nav2_microwave` 原始 Fix 及原始 Stage 2 汇总。停止时尚未生成首代候选，不能报告 Evo 已通过。Actor 在首代准备时多次重新执行基线的导航、搜索、停靠流程，而未把运动假设交给种群评估。
+- 首次独立真实 Evo 组件验证 `context_and_fix_budget/real_evo/` 已停止并保留，完整墙钟约 26.6 分钟；输入为已完成的 `task_01_nav2_microwave` 原始 Fix 及原始 Stage 2 汇总。停止时尚未生成首代候选，不能报告 Evo 已通过。Actor 在首代准备时多次重新执行基线的导航、搜索、停靠流程，而未把运动假设交给种群评估。
 - 该组件运行发现诊断执行的阶段标签被写死为 `aspire_fix_loop`，Evo 回放也因此错误归入 Fix 协议。现已在 `ReplayService` 显式接收方法阶段，向普通回放与 REPL 执行统一传递；`TrialExecutor.inspect` 使用传入阶段构造 worker 命令并记录测量。没有新增执行入口或兼容分支。`replay_phase.log` 的 **53 passed** 覆盖实际 Bash/socket CLI、worker 命令、原生结果读取、阶段流程与证据发布；物理 worker 在该检查中是受控替身。上述已停止的 Evo 进程加载的是修改前的方法模块，其诊断标签仍属旧行为，不能把该轮记录称为阶段标签修复的真实验证。
 - 阶段标签随后通过真实 Isaac 验证：`native_replay_phase.log` 记录普通 replay 与 REPL 经实际 Bash/socket 入口执行，普通回放的原生 `benchmark_results.json` 协议为 `aspire_evosearch_development`，REPL 的 `inspection-execution.json` 同样记录 Evo 阶段与成功执行。该测试仅验证观测代码及执行归属，不代表机器人任务成功。
 - 真实 Evo 诊断归档 `0004–0006`、`0007–0009` 分别执行两份缺少外层 except/finally 的代码。`diagnostic_code_audit.json` 比较实际模型 Bash 工具输入与归档执行代码，确认内容一致且模型原始输入本身有 SyntaxError；这几次失败不是工具截断/改写引入。错误原样返回，由 Actor 自行修复，没有在评测端代写代码或增加语法修复循环。
@@ -1306,7 +1306,7 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 
 继续追溯发现：开门 Actor 搜索 /tmp，读到了 /tmp/tmp.KpbL1uU1LL/My_Project/assets/robots/ARX-lift2/urdf/lift2.urdf；这是 9 月 22 日遗留完整仓库中的文件，不属于本轮发布的源码范围。先前将其笼统称作公开机器人自模型不准确。现有共享 /tmp 规则使该路径可读；没有已证实的 held-out 成绩读取，但此任务不满足仅使用指定输入的要求。shared-tmp-unpublished-source-access.json 保存真实工具调用与文件 hash。固定 GitHub [原版 constitution][constitution] 也明确禁止以仿真资产推断物体几何、成功条件或场景结构。该遗留副本未移动或删除。用户随后明确选择“每个任务使用独立 /tmp”，落实情况见第 9.41 节；不能再按共享主机 /tmp 执行。边界处理完成前不启动新的最终验收运行。
 
-停止前已完成三个完整 Fix：微波炉、苹果导航、碗，held-out 分别为 8/8、8/8、6/8。碗晋升记录 0003 已确认，四份变化技能及全库 hash 核对一致，随后派发 task_15_fender_opened_basket；新 Actor 读取晋升后的真实技能库，证据为 bowl-complete-fix-and-next-dispatch.json。香蕉第三轮由历史 3/4 降为 1/4，四 seed 均正常执行，仍冻结末次代码并进入 findings，见 banana-third-revision-freeze.json。Evo 未启动，完整 24 任务未完成；上述局部证据不能替代解决输入边界后的统一版本完整评测。
+停止前已完成三个完整 Fix：微波炉、苹果导航、碗，held-out 分别为 8/8、8/8、6/8。碗晋升记录 0003 已确认，四份变化技能及全库 hash 核对一致，随后派发 task_09_fender_opened_basket；新 Actor 读取晋升后的真实技能库，证据为 bowl-complete-fix-and-next-dispatch.json。香蕉第三轮由历史 3/4 降为 1/4，四 seed 均正常执行，仍冻结末次代码并进入 findings，见 banana-third-revision-freeze.json。Evo 未启动，完整 24 任务未完成；上述局部证据不能替代解决输入边界后的统一版本完整评测。
 
 ### 9.41 每任务独立 /tmp（2026-10-01，用户确认）
 
@@ -1334,7 +1334,7 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 
 用户最新要求：单阶段约十分钟推理可以接受，重点检查完整正式流程是否稳定、内部逻辑是否正确，不能只凭单元测试通过或进程启动宣称完成。这是耗时接受范围，不是新增十分钟模型时限。新的 goal 已启动；继续沿用三轮共享 Fix、五代 Evo、原 seed 分区、每任务八 worker 和任务独立 `/tmp`。
 
-先用正式 `scripts/benchmark.py run` 入口运行导航 `task_41_nav2_microwave` 和抓取 `task_05_coke_opened_basket` 的完整流程，记录位于 `outputs/aspire_lifecycle_20261001_goal01/`。GPU 组分别为 `0,2` 和 `3,4`；每任务八 worker、每卡四 worker。没有专门验证模式或减代配置。此后仍须完成统一版本的 24 单 skill 运行，以及阶段交接、晋升、选择、最终报告、中断恢复和资源释放核验。目前不能宣称完整验收通过。
+先用正式 `scripts/benchmark.py run` 入口运行导航 `task_01_nav2_microwave` 和抓取 `task_08_coke_opened_basket` 的完整流程，记录位于 `outputs/aspire_lifecycle_20261001_goal01/`。GPU 组分别为 `0,2` 和 `3,4`；每任务八 worker、每卡四 worker。没有专门验证模式或减代配置。此后仍须完成统一版本的 24 单 skill 运行，以及阶段交接、晋升、选择、最终报告、中断恢复和资源释放核验。目前不能宣称完整验收通过。
 
 本轮直接修复的入口问题：
 
@@ -1462,13 +1462,13 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 
 ### 9.55 解释终止后运动调用为何没有操作记录（2026-10-01）
 
-关抽屉任务 `task_26_close_drawerA1` 第一轮四个 seed 均成功，原生 summary 为 Task Completed=True、Terminated=True。Actor 的后续代码捕获并丢弃异常，在 findings 阶段反复追查 lift_arm、goto_home_joint_position 和部分 move_to_joint_positions 为何没有 manifest。实际实现中，`ToolPool.invoke` 在操作记录开始前拒绝终止后的运动调用；只读调用在 episode 关闭前仍然允许。这不是接口未注册或机器人动作执行后丢失记录。已有晋升技能提到终止异常，但没有准确区分运动和只读调用，也没有说明记录边界；不由主控改写这份 Actor 生成的技能。
+关抽屉任务 `task_10_close_drawerA1` 第一轮四个 seed 均成功，原生 summary 为 Task Completed=True、Terminated=True。Actor 的后续代码捕获并丢弃异常，在 findings 阶段反复追查 lift_arm、goto_home_joint_position 和部分 move_to_joint_positions 为何没有 manifest。实际实现中，`ToolPool.invoke` 在操作记录开始前拒绝终止后的运动调用；只读调用在 episode 关闭前仍然允许。这不是接口未注册或机器人动作执行后丢失记录。已有晋升技能提到终止异常，但没有准确区分运动和只读调用，也没有说明记录边界；不由主控改写这份 Actor 生成的技能。
 
 直接在原有 `evosearch/skills/trace-diagnosis.md` 补充执行与记录边界，指导结合原生 summary 和程序异常处理理解记录间隙；不增加调用次数限制、不改变成功条件、不修改执行行为。实际工具注册入口验证了运动实现未执行、只读调用仍可返回；原生工作区准备函数生成的文档副本及 manifest 哈希与源文档一致。证据：`outputs/refactor_verification_20261001/lifecycle/termination-reference/verification.json`。
 
 生效范围必须准确：已有任务的静态输入保留不变；之后新建的工作区从原位置复制更新后的文档，无需重启主控。该修改不能被描述为已经修正当前关抽屉 Actor 的历史上下文，或已经证明会降低推理耗时。后续应检查正式新增工作区的文档和 manifest，确认实际发布；本轮存在源码及文档修复前后的不同输入记录。
 
-21:39 实际发布核对：`task_33_open_doorB1`、`task_44_nav2_apple_in_drawer` 新建工作区的诊断文档及 workspace-manifest 哈希均匹配修改后的源文件；两者已启动原生场景观察。第六、七份晋升的前后哈希连续，核查时两个新工作区可读的八份技能文档均匹配第七份晋升记录。技能仍是原版的 Coordinator 管理共享库，不应把这项时点核对称为任务期间永久冻结的技能副本。开门和关抽屉的旧 resident 均已从当前主控子进程树退出。详见本轮 `promotion-to-next-task-verification.json`、`post-fix-resident-release-verification.json`；7/24 完成 Fix 不代表完整评测验收完成。
+21:39 实际发布核对：`task_12_open_doorB1`、`task_13_nav2_apple_in_drawer` 新建工作区的诊断文档及 workspace-manifest 哈希均匹配修改后的源文件；两者已启动原生场景观察。第六、七份晋升的前后哈希连续，核查时两个新工作区可读的八份技能文档均匹配第七份晋升记录。技能仍是原版的 Coordinator 管理共享库，不应把这项时点核对称为任务期间永久冻结的技能副本。开门和关抽屉的旧 resident 均已从当前主控子进程树退出。详见本轮 `promotion-to-next-task-verification.json`、`post-fix-resident-release-verification.json`；7/24 完成 Fix 不代表完整评测验收完成。
 
 ### 9.56 Coordinator 复用共享文件工具规则（2026-10-01）
 
@@ -1484,11 +1484,11 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 
 22:28 正式第九次晋升已开始：仍用第八次的 session_id，实际原生 Node 驱动 PID 3233473 指向 Coordinator 的新 benchmark.patch.json，共享系统规则与 working/ 角色说明均在该配置中，真实 Qwen 请求已完成三次。正式事件只记录 request header 的模型配置/工具，不记录完整 HTTP system 消息；完整消息迁移由上述原生集成测试验证，不虚称抓取了正式请求全文。配置、进程、会话及事件证据保存在 `formal_coordinator_scope_proof`；此次晋升完成和整轮验收仍须后续实际结果。
 
-22:34 此次正式晋升已完成，findings hash、第八到第九份技能库 hash 衔接及 ledger 唯一性均已核对。fender held-out 八个 seed 均完成原生执行、六个任务成功，执行代码均与冻结的第二轮一致；Fix 状态完成，杯子任务 `task_07_cup_opened_cabinet` 接续启动。详细证据在 `formal_promotion_completed`；此时总计 9/24 完成 Fix，仍未进入整轮 Evo，不能将这一局部链路验收当作完整目标完成。
+22:34 此次正式晋升已完成，findings hash、第八到第九份技能库 hash 衔接及 ledger 唯一性均已核对。fender held-out 八个 seed 均完成原生执行、六个任务成功，执行代码均与冻结的第二轮一致；Fix 状态完成，杯子任务 `task_15_cup_opened_cabinet` 接续启动。详细证据在 `formal_promotion_completed`；此时总计 9/24 完成 Fix，仍未进入整轮 Evo，不能将这一局部链路验收当作完整目标完成。
 
 ### 9.57 GPU 容量故障与保留结果换卡恢复（2026-10-01）
 
-正式运行达到 10/24 Fix 完成后，`task_23_open_drawerB1` 的 held-out seeds 9、11、15 在 `trial_started` 之前发生 CUDA OOM。实际分组把 GPU 4 分配给一个任务的八个 worker，但同卡另有约 18 GiB 占用，八个 resident 所需显存超过剩余容量。这是资源分配失败，不是策略失败，也不是允许补充 Fix 修订的理由；不能用重复重试解决容量不足。
+正式运行达到 10/24 Fix 完成后，`task_11_open_drawerB1` 的 held-out seeds 9、11、15 在 `trial_started` 之前发生 CUDA OOM。实际分组把 GPU 4 分配给一个任务的八个 worker，但同卡另有约 18 GiB 占用，八个 resident 所需显存超过剩余容量。这是资源分配失败，不是策略失败，也不是允许补充 Fix 修订的理由；不能用重复重试解决容量不足。
 
 已对所属主控 PID 3185069 发出 SIGINT，退出码 130，PID 已消失。停止前记录的 554 个结果及原生结果文件的内容 hash、mtime 均未改变；八个所属 MPS 控制器的 cleanup 均返回 stopped=true。未修改系统或终止其他项目进程。证据：正式输出目录下 `gpu-capacity-repair-stop.json`。香蕉任务的八个已知 resident PID/启动标识也已逐一确认退出，详见 `post-fix-resident-release-verification.json`。
 
@@ -1515,7 +1515,7 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 [r1pro-control]: https://github.com/NVlabs/ASPIRE/blob/f4c8939aab0af9b97690c561bd80e282940f7886/aspire/sim/cap/integrations/r1pro/control.py#L823
 ### 9.59 明确公开关节向量顺序，区分策略错误与执行错误（2026-10-02）
 
-正式任务 `task_33_open_doorB1` 第二轮策略自行使用 `ARM0_IDX = [3, 4, 6, 8, 10, 12, 14, 16, 17]`，误把左右臂视作交错排列。实际公开 20D 顺序是轮关节 `[0:3]`、升降 `3`、左臂 `[4:10]`、右臂 `[10:16]`、左夹指 `[16:18]`、右夹指 `[18:20]`。该策略在执行前保留了左臂下标 5、7、9 的旧值，丢掉相应 IK 解。seed 1 原生记录中有 10 次完整动作存在此差异；例如一次下标 7 与 IK 解相差约 0.474 rad，而执行器对实际收到指令的最大跟踪误差约 0.000739。不能把这项策略改写造成的偏差归为 IK 或执行器没有执行目标，也不能把 Actor 为此编写的离线模拟结果当作机器人实测。
+正式任务 `task_12_open_doorB1` 第二轮策略自行使用 `ARM0_IDX = [3, 4, 6, 8, 10, 12, 14, 16, 17]`，误把左右臂视作交错排列。实际公开 20D 顺序是轮关节 `[0:3]`、升降 `3`、左臂 `[4:10]`、右臂 `[10:16]`、左夹指 `[16:18]`、右夹指 `[18:20]`。该策略在执行前保留了左臂下标 5、7、9 的旧值，丢掉相应 IK 解。seed 1 原生记录中有 10 次完整动作存在此差异；例如一次下标 7 与 IK 解相差约 0.474 rad，而执行器对实际收到指令的最大跟踪误差约 0.000739。不能把这项策略改写造成的偏差归为 IK 或执行器没有执行目标，也不能把 Actor 为此编写的离线模拟结果当作机器人实测。
 
 公开源码 `motion/lift2_model.py` 已包含正确顺序，但生成的主 API 文档此前仅说明“固定 20D 顺序”，缺少直接可查的排列。直接补全现有 `configs/agent_tools/contracts/lift2_tool_contract.json`：列出完整顺序、连续左右臂区间、升降米与其余关节弧度的单位，并说明 `solve_ik` 完整目标与关节执行接口使用同一顺序。不修改仿真、IK、执行器、Actor 生成策略或共享技能，不新增诊断服务、回放预算或门禁。
 
@@ -1543,7 +1543,7 @@ GPU 0/2 的八 worker 原生负载验证使用两份同 hash 的已归档可乐�
 
 修前真实子进程测试复现遗留子进程；修后前台/后台强杀、正常取消、转后台交接和后台超时共 5 项通过（4.93 秒）。首轮修后测试读 `/proc` 时进程正好消失而抛出 ProcessLookupError，检查已把这一退出竞争与 FileNotFoundError 同样视为进程已不存在。另以真实 Harness、受控 HTTP 模型回复和实际 Bash 执行 `kill -9`，确认下一步返回后无运行中的同组子进程，1 项通过（5.76 秒）。日志在 `lifecycle/bash-killed-launcher-*.log`，正式证据在 `bash-handoff-resume-verification.json`。本次检查证明此强杀场景的清理，不替代全量任务、后台主动脱离进程组等不同场景的实际验收。
 
-02:33 正常重载以加载这处清理修改：旧控制器 3584537 退出码 130，30 个所属进程均消失；401 条已完成回放对应 1602 个文件的 hash 与 mtime 不变。新控制器 3613555、启动标识 843073953，仍使用原目录和六个单卡四 worker 配置，任务会话 ID 均保留。恢复先续接同一 Coordinator 会话的 `promotion_task_47_nav2_apple_dining_table`（turn_017）并完成晋升确认，再继续任务调度；此时不能把持久状态文件里的六个 running 当成已经重新派出了六个 Actor。记录见 `cleanup_reload`。两个任务的第三轮已核实四 seed 全部真实执行、末次代码原样定稿且没有第四轮，仍须后续 Stage 2 和最终流程证据。
+02:33 正常重载以加载这处清理修改：旧控制器 3584537 退出码 130，30 个所属进程均消失；401 条已完成回放对应 1602 个文件的 hash 与 mtime 不变。新控制器 3613555、启动标识 843073953，仍使用原目录和六个单卡四 worker 配置，任务会话 ID 均保留。恢复先续接同一 Coordinator 会话的 `promotion_task_19_nav2_apple_dining_table`（turn_017）并完成晋升确认，再继续任务调度；此时不能把持久状态文件里的六个 running 当成已经重新派出了六个 Actor。记录见 `cleanup_reload`。两个任务的第三轮已核实四 seed 全部真实执行、末次代码原样定稿且没有第四轮，仍须后续 Stage 2 和最终流程证据。
 
 ### 9.62 Fix 全部完成、Evo 临时文件边界待定及回放说明修正（2026-10-02）
 
@@ -1651,7 +1651,7 @@ worker 切换 tmp 时先关闭自己持有的 resident，再以同一 GPU 启动
 
 20:52 补足新实现的正式 held-out 证据：可乐任务八个 seed 均完成原生执行，任务成功 6/8；实际执行的是原版比较规则选中的 Fix 代码，五代共 80 份冻结代码及上下文文件保持原哈希。八个回放的 inputs/evidence 都指向对应冻结目录，outputs 各自独立，回放目录只存在于评估 tmp；四个 seed 的实际机器人动作重叠 28.12 秒。通过该任务现有 Actor 文件工具和 Bash 读取真实评估文件均被拒绝，Actor 的 /tmp 也看不到这些评估回放目录。没有修改 Actor 历史或策略。证据分别见 `fix-freeze-and-promotion-audit.json.coke_actual_selection_and_stage2_partial` 和 `evaluation-tmp-isolation-restart.json.coke_formal_heldout_actor_access_checks`；其后 validation 和全轮最终报告仍需独立验收。
 
-可乐任务随后完成 validation：Fix/Evo 各 4/4，按既定平分规则选 Evo，采用该分支 held-out 的 6/8；八条原生记录、代码、seed、GPU 和四路实际动作均已核对，任务结束后四个 resident 退出并衔接任务 44。证据见 `coke_validation_and_final_report` 与 `coke_completion_to_task44_handoff`。该任务结束后又核对整理 672 个相同只读目录，占用从 25.56 GiB 降至 15.01 GiB，释放 10.55 GiB；658 份结果、原生记录及代码的哈希和修改时间未变。具体清单见 `storage-links-restart.json.subsequent_completed_task_conversions.task_05_coke_opened_basket`。这里报告的是单任务完成后的实测占用，不能外推为所有任务相同大小。
+可乐任务随后完成 validation：Fix/Evo 各 4/4，按既定平分规则选 Evo，采用该分支 held-out 的 6/8；八条原生记录、代码、seed、GPU 和四路实际动作均已核对，任务结束后四个 resident 退出并衔接任务 44。证据见 `coke_validation_and_final_report` 与 `coke_completion_to_task44_handoff`。该任务结束后又核对整理 672 个相同只读目录，占用从 25.56 GiB 降至 15.01 GiB，释放 10.55 GiB；658 份结果、原生记录及代码的哈希和修改时间未变。具体清单见 `storage-links-restart.json.subsequent_completed_task_conversions.task_08_coke_opened_basket`。这里报告的是单任务完成后的实测占用，不能外推为所有任务相同大小。
 
 开抽屉 B1 完成后同样整理了 342 个相同目录，9.39 GiB 降至 8.71 GiB，693 份受保护记录不变。至此八个已完成任务合计替换 6480 个重复只读目录，按各任务整理前后占用差共释放 119304826880 字节，3757 份受保护记录已核对；各次的清单与边界保持独立，汇总见 `completed_storage_conversion_eight_tasks_summary`。
 

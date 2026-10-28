@@ -1,6 +1,6 @@
 # 当前评测流程
 
-配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/tasks.yaml`。默认 development 1–4、validation 5–8、evaluation 9–16。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
+配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`。正式 24 个单 skill 任务使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
 
 ## 实验存储
 
@@ -83,8 +83,7 @@ WorldState 将同一 USD 快照中各 Boundable 的局部边界逐个转到刚�
 仅包围盒缓存或导航测试通过，不能代替附件路径验证。此前版本结果保留原范围，
 不得与此版本合并计分。IK 候选替换修复与连续退离提案仍未应用。
 
-本轮组合 manual 目标以用户最新要求为准：10 项各用同一固定公开代码，原始
-16 seed 至少成功 12 次（12/16，75%，用户于2026-10-22再次确认）；执行仍为 600s，每 GPU 最多 4 worker，不混版本拼 seed。
+本轮组合 manual 目标以用户最新要求为准：10 项各用同一固定公开代码，正式组合 skill 与单 skill 均为每任务 48 seed，分区为 12/12/24。固定代码目录中保留的原始 16-seed 验证记录只用于追溯，新正式复跑统一使用 48 个 seed。执行仍为 600s，每 GPU 最多 4 worker，不混版本拼 seed。
 
 实验索引须区分历史调度、当前排队、运行中、已返回结果和完整验收；已结束的
 调度请求不能继续标为排队。运行状态应核验进程命令、原生工具 manifest 的共享

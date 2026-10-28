@@ -224,7 +224,7 @@ def test_unified_entry_dispatches_ours_without_starting_aspire(monkeypatch, tmp_
     from scripts import benchmark
     from policies.ours import campaign
     from robolab.benchmark import aspire
-    config = resolve(ROOT / 'configs/benchmark/default.yaml', 'ours', tasks=['task_01_banana_plate'])
+    config = resolve(ROOT / 'configs/benchmark/default.yaml', 'ours', tasks=['task_03_banana_plate'])
     config['deployment']['python'] = sys.executable
     monkeypatch.setattr(benchmark, 'resolve', lambda *a, **kw: config)
     monkeypatch.setattr(benchmark, 'check', lambda c: [])
@@ -255,14 +255,14 @@ def test_unified_entry_dispatches_ours_without_starting_aspire(monkeypatch, tmp_
 
 
 def run_fixture(tmp_path, *, agent=FixtureAgent, settings=None, executor=FixtureExecutor):
-    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'],gpus=[[0]])
+    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'],gpus=[[0]])
     # These fixtures exercise the retained historical critic protocol. The
     # privileged protocol has separate fact-capture and live-feedback tests.
     config['ours']=resolve_method({'inner_mode': 'critic', 'outer_flow': 'legacy'} | (settings or {}))
     root=tmp_path/'ours'
     campaign=OursCampaign(config,root,executor_type=executor,agent_type=agent,offline_type=FastRunner)
     assert campaign.run()==0,read_json(root/'state.json')
-    return config,root,read_json(root/'tasks/task_01_banana_plate/report.json')
+    return config,root,read_json(root/'tasks/task_03_banana_plate/report.json')
 
 
 def test_selected_result_stays_bound_to_selected_policy_when_control_ranks_first(tmp_path):
@@ -290,8 +290,8 @@ def test_selected_result_stays_bound_to_selected_policy_when_control_ranks_first
     selected = report['selected']['version']
     assert report['heldout']['candidates'][0]['candidate'] == 'fix_control'
     expected = next(row for row in report['heldout']['candidates'] if row['candidate'] == selected)
-    document = read_json(root/'tasks/task_01_banana_plate/selected_result.json')
-    task = document['architectures']['ours']['protocols']['ours_heldout']['tasks']['task_01_banana_plate']
+    document = read_json(root/'tasks/task_03_banana_plate/selected_result.json')
+    task = document['architectures']['ours']['protocols']['ours_heldout']['tasks']['task_03_banana_plate']
     assert len(task['trials']) == len(expected['trials'])
     assert [{key: trial[key] for key in original} for trial, original
             in zip(task['trials'], expected['trials'])] == expected['trials']
@@ -358,7 +358,7 @@ def test_full_five_by_three_by_three_independent_branches_and_resume(tmp_path):
     assert learning['candidates_pruned_before_simulation']>0
     assert learning['tool_branches_promoted']==5
     assert learning['critic_model_attempts']>0
-    task=root/'tasks/task_01_banana_plate'
+    task=root/'tasks/task_03_banana_plate'
     planning=task/'actors/actor/workspace/inputs/outer_005_plan_context.json'
     assert planning.stat().st_size < 100_000
     context=read_json(planning)
@@ -382,7 +382,7 @@ def test_full_five_by_three_by_three_independent_branches_and_resume(tmp_path):
     assert OursCampaign(config,root,executor_type=FixtureExecutor,agent_type=FixtureAgent,offline_type=FastRunner).run()==0
     assert before==(len(FixtureAgent.calls),len(FixtureExecutor.calls))
     # A crash between task completion and task-state commit must also be idempotent.
-    write_json(root/'state.json',{'architecture':'ours','tasks':{'task_01_banana_plate':{'status':'failed'}}})
+    write_json(root/'state.json',{'architecture':'ours','tasks':{'task_03_banana_plate':{'status':'failed'}}})
     assert OursCampaign(config,root,executor_type=FixtureExecutor,agent_type=FixtureAgent,offline_type=FastRunner).run()==0
     assert before==(len(FixtureAgent.calls),len(FixtureExecutor.calls))
     assert all(e['seed'] in (1,2,3,4) for e in read_json(task/'archive.json')['executions'])
@@ -459,8 +459,8 @@ def test_critic_handoff_forwards_bound_training_request_and_rescores_all_candida
 
 
 def test_old_protocol_rejected_without_modifying_old_output(tmp_path):
-    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'])
-    path=tmp_path/'tasks/task_01_banana_plate/protocol.json'
+    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'])
+    path=tmp_path/'tasks/task_03_banana_plate/protocol.json'
     write_json(path,{'version':2}); original=path.read_bytes()
     with pytest.raises(ValueError,match='legacy'):
         OursCampaign(config,tmp_path)
@@ -470,7 +470,7 @@ def test_old_protocol_rejected_without_modifying_old_output(tmp_path):
 
 def test_partial_round_resume_preserves_used_slots_and_frozen_critic(tmp_path,monkeypatch):
     FixtureAgent.calls=[];FixtureExecutor.calls=[]
-    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'],gpus=[[0]])
+    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'],gpus=[[0]])
     config['ours']=resolve_method({'inner_mode':'critic', 'outer_rounds':1})
     root=tmp_path/'ours';original=OursCampaign._submit
     crashed=[False]
@@ -498,12 +498,12 @@ def test_available_tools_cannot_escape_inner_loop_by_pure_policy_repair(tmp_path
                 with (output/'policy.py').open('a') as f:f.write('REPAIRED = True\n')
                 write_json(output/'plan.json',{'policy_issue':None,'tool_targets':[]})
             return result
-    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'],gpus=[[0]])
+    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'],gpus=[[0]])
     config['ours']=resolve_method({'outer_rounds':1})
     root=tmp_path/'ours'
     campaign=OursCampaign(config,root,executor_type=FixtureExecutor,agent_type=Agent,offline_type=FastRunner)
     assert campaign.run()==1
-    task=root/'tasks/task_01_banana_plate'
+    task=root/'tasks/task_03_banana_plate'
     failure=read_json(task/'rounds/001_discovery_failure.json')
     assert len(failure['failures'])==2
     assert sum(e['kind']=='policy' for e in failure['budget']['events'].values())==2
@@ -535,7 +535,7 @@ def test_inner_collect_evidence_never_spends_outer_probe_budget(tmp_path):
     _,root,report=run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'probes_per_outer':1})
     events=report['history'][0]['budget']['events']
     assert sum(e['kind']=='probe' for e in events.values())==0
-    archive=read_json(root/'tasks/task_01_banana_plate/archive.json')
+    archive=read_json(root/'tasks/task_03_banana_plate/archive.json')
     assert not any(e['source_kind']=='probe_execution' for e in archive['executions'])
     assert len(report['history'][0]['sessions']['t001']['submissions'])==1
     assert len(report['history'][0]['sessions']['t002']['submissions'])==1
@@ -552,7 +552,7 @@ def test_skill_preserves_complete_execution_snapshot_and_per_tool_critic_scopes(
                 write_json(output/'iter_summary.json',result)
             return result
     _,root,report=run_fixture(tmp_path,executor=Executor,settings={'outer_rounds':1})
-    skill=next((root/'skill-library/working/task_01_banana_plate').glob('*'))
+    skill=next((root/'skill-library/working/task_03_banana_plate').glob('*'))
     assert (skill/'workspace').is_dir() and (skill/'code.py.context.json').exists()
     metadata=read_json(skill/'provenance.json')
     assert len(metadata['critics'])==3

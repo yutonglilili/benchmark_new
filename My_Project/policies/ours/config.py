@@ -19,6 +19,7 @@ DEFAULTS = {
     'max_captured_calls': 256,
     'critic_min_groups': 2, 'critic_min_coverage': .5, 'critic_update_margin': 0.,
     'local_cre_max': 0., 'local_prediction_min_coverage': 1.,
+    'human_policy_enabled': True, 'human_policy_ruleset': 'builtin_v1',
 }
 LIMITS = {'outer_rounds': 5, 'max_tools_per_outer': 3, 'actor_submissions_per_tool': 3,
           'inner_rounds_per_direction': 3, 'inner_candidates_per_round': 5,
@@ -50,7 +51,21 @@ def resolve_method(value):
         raise ValueError('ours.outer_flow must be coordinated or legacy')
     if result['inner_mode'] == 'critic' and result['outer_flow'] == 'coordinated':
         raise ValueError('coordinated outer flow requires privileged inner mode')
-    for key in set(DEFAULTS) - fractions - {'inner_loop_required', 'inner_mode', 'outer_flow'}:
+    if type(result['human_policy_enabled']) is not bool:
+        raise ValueError('ours.human_policy_enabled must be boolean')
+    if (not isinstance(result['human_policy_ruleset'], str)
+            or not result['human_policy_ruleset'].strip()
+            or not result['human_policy_ruleset'].isidentifier()):
+        raise ValueError('ours.human_policy_ruleset must be a nonempty identifier')
+    if result['human_policy_enabled'] and result['inner_mode'] != 'privileged':
+        if 'human_policy_enabled' in value:
+            raise ValueError('human policy interfaces require privileged inner mode')
+        # The default is on for the production privileged protocol.  Legacy
+        # critic fixtures have no L3 boundary and therefore receive an
+        # explicit, deterministic opt-out instead of failing at construction.
+        result['human_policy_enabled'] = False
+    for key in set(DEFAULTS) - fractions - {'inner_loop_required', 'inner_mode', 'outer_flow',
+                                            'human_policy_enabled', 'human_policy_ruleset'}:
         if type(result[key]) is not int or result[key] < (0 if key in zero_allowed else 1):
             raise ValueError(f'ours.{key} has invalid integer budget')
         if key in LIMITS and result[key] > LIMITS[key]:

@@ -7,9 +7,9 @@
 ```yaml
 config: configs/benchmark/default.yaml
 batches:
-  single_skill: [task_01_banana_plate]
-  multi_skill: [task_16_bowl_basket]
-  zero_shot: [task_41_nav2_microwave]
+  single_skill: [task_03_banana_plate]
+  multi_skill: [task_04_bowl_basket]
+  zero_shot: [task_01_nav2_microwave]
 ```
 
 示例仅展示格式；真实批次划分按实验选择，不由程序推断。

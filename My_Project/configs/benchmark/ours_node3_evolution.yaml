@@ -1,6 +1,6 @@
 # Direct evolution from existing ASPIRE Fix; node1 GPU 6, four workers.
 schema_version: 1
-tasks: configs/benchmark/tasks.yaml
+tasks: configs/benchmark/single_skill_tasks.yaml
 runtime:
   gpu_groups:
   - - 6
@@ -24,7 +24,7 @@ runtime:
 model:
   name: Qwen3.8-27B-FP8
   provider: deepseek_harness
-  reasoning_effort: medium
+  reasoning_effort: low
   thinking_budget: 8192
   max_tokens: 20480
   request_seconds: 300
@@ -71,5 +71,5 @@ ours:
   actor_submissions_per_tool: 2
   tool_candidates_per_outer: 3
   bootstrap_fix:
-    code: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261007_160417_closeout40/aspire/tasks/task_01_banana_plate/development/fix_code.py
+    code: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261007_160417_closeout40/aspire/tasks/task_03_banana_plate/development/fix_code.py
     function: object_long_axis

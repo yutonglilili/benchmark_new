@@ -1,5 +1,5 @@
 {
-  "source_run": "outputs/ours_required_inner_v4_banana_20261010_verification8/ours/tasks/task_01_banana_plate",
+  "source_run": "outputs/ours_required_inner_v4_banana_20261010_verification8/ours/tasks/task_03_banana_plate",
   "scoped_session_archive_end": true,
   "note": "These are session-end archive statistics, not reconstructed exact earlier model-stage inputs. No labels or thresholds were changed.",
   "rows": [

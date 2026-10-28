@@ -43,7 +43,7 @@ def main():
     from policies.ours.registry import tool_view
     from policies.ours.offline import OfflineRunner
     from robolab.benchmark.readonly_evidence import bind_task_tmp
-    config = resolve(ROOT/'configs/benchmark/default.yaml', 'ours', tasks=['task_31_open_doorA1'], gpus=[[args.gpu]])
+    config = resolve(ROOT/'configs/benchmark/default.yaml', 'ours', tasks=['task_06_open_doorA1'], gpus=[[args.gpu]])
     config['runtime'].update(workers_per_task=1, evaluation_mode='diagnostic', record_video=False)
     config['services']['config'] = 'configs/agent_tools/services_remote_models.yaml'
     config['ours'] = resolve_method({'inner_mode': 'privileged'})

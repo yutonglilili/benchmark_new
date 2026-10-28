@@ -68,7 +68,7 @@ def main():
     args = parser.parse_args()
     assert 1 <= args.workers <= 4
     tasks = json.loads((args.assets / 'task_catalog.json').read_text())['selected_tasks']
-    assert len(tasks) == 34
+    assert tasks
     jobs = []
     for task in tasks:
         entities = {}
@@ -76,13 +76,17 @@ def main():
             if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id in ['MOVABLE', 'TARGETS']:
                 entities.update(ast.literal_eval(n.value))
         manifest = json.loads((ROOT / task['seed_file']).read_text())
-        assert len(manifest['seeds']) == 16
-        assert {s['seed_id'] for s in manifest['seeds']} == set(range(1, 17))
+        seed_ids = {s['seed_id'] for s in manifest['seeds']}
+        assert len(seed_ids) == len(manifest['seeds'])
+        assert seed_ids == set(range(1, len(manifest['seeds']) + 1))
         for seed in manifest['seeds']:
             jobs.append({'task': task['task_id'], 'seed': seed['seed_id'],
                          'entities': entities, 'original_scene': seed['geometry_source_scene_usd'],
                          'optimized_scene': seed['scene_usd']})
-    assert len(jobs) == 544
+    assert len(jobs) == sum(
+        len(json.loads((ROOT / task['seed_file']).read_text())['seeds'])
+        for task in tasks
+    )
     reader = ROOT / 'robolab/core/task/predicate_logic.py'
     reader_hash = hashlib.sha256(reader.read_bytes()).hexdigest()
     state = {'status': 'running', 'pid': os.getpid(), 'started_at': time.time(),

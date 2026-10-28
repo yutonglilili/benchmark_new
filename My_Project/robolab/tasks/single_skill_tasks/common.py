@@ -1,7 +1,7 @@
 """Shared helpers for the optimized single-skill benchmark tasks.
 
 Every task file in this package selects one optimized scene from
-``assets/optimized_sinle_skill_tasks_small/<Task_Name>/`` and declares
+``assets/optimized_single_skill_tasks/<Task_Name>/`` and declares
 
 * the movable body the robot has to manipulate (registered as a
   ``RigidObjectCfg``),
@@ -57,7 +57,7 @@ from robolab.tasks.single_skill_tasks._usd_joint import (
 
 # Scene root of the generated single-skill benchmark assets.  Paths handed to
 # the scene importer are resolved relative to ``assets/lyt_scenes``.
-SINGLE_SKILL_SCENE_DIR = "../optimized_sinle_skill_tasks_small"
+SINGLE_SKILL_SCENE_DIR = "../optimized_single_skill_tasks"
 
 # Set this to an absolute ``seed_XXXX.usda`` path to replay one frozen seed
 # instead of the task's base scene.  The campaign passes one scene per run, so

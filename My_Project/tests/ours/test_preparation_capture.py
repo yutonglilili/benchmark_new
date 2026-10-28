@@ -69,7 +69,7 @@ def test_capture_binding_repair_enters_inner_loop_without_changing_original_tool
             return result
 
     _, root, report = run_fixture(tmp_path, agent=Agent, executor=Executor, settings={'outer_rounds': 1})
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     assert read_json(task / 'submissions/outer_001_policy_001.json')['status'] == 'complete'
     assert not (task / 'submissions/outer_001_policy_002.json').exists()
     assert report['history'][0]['inner_obligation']['status'] == 'completed'
@@ -92,15 +92,15 @@ def test_capture_requirement_cannot_be_replaced_by_deleting_plan_input(tmp_path)
             return super().run(stage, template, facts)
 
     config = resolve(ROOT / 'configs/benchmark/default.yaml', 'ours',
-                     tasks=['task_01_banana_plate'], gpus=[[0]])
+                     tasks=['task_03_banana_plate'], gpus=[[0]])
     config['ours'] = resolve_method({'inner_mode':'critic', 'outer_rounds': 1})
     campaign = OursCampaign(config, tmp_path / 'ours', executor_type=FixtureExecutor,
                             agent_type=Agent, offline_type=FastRunner)
     assert campaign.run() == 1
-    state = read_json(tmp_path / 'ours/state.json')['tasks']['task_01_banana_plate']
+    state = read_json(tmp_path / 'ours/state.json')['tasks']['task_03_banana_plate']
     assert state['status'] == 'failed'
     assert 'bounded policy/tool preparation failed' in state['error']
-    task = tmp_path / 'ours/tasks/task_01_banana_plate'
+    task = tmp_path / 'ours/tasks/task_03_banana_plate'
     for index in (1, 2):
         submission = read_json(task / f'submissions/outer_001_policy_{index:03d}.json')
         assert submission['status'] == 'invalid'

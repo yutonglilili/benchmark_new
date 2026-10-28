@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "source_dir": "assets/single_skill_tasks",
-  "output_dir": "assets/optimized_sinle_skill_tasks_small",
+  "output_dir": "assets/optimized_single_skill_tasks",
   "graspable_object_physics": {
     "collision_approximation": "convexDecomposition",
     "density_kg_m3": 500.0,
@@ -12,37 +12,527 @@
     "restitution": 0.0
   },
   "profiles": {
-    "drawer_a": {"asset_root":"/root/kitchen/model_drawer","fixed_bodies":["/root/kitchen/model_drawer/E_body_43"],"movable_bodies":["/root/kitchen/model_drawer/E_drawer_59"],"joints":["/root/kitchen/model_drawer/E_drawer_59/PrismaticJoint_drawer_down"]},
-    "drawer_b": {"asset_root":"/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm","fixed_bodies":["/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm_3"],"movable_bodies":["/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4"],"joints":["/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4/PrismaticJoint_up"]},
-    "airfryer_a": {"asset_root":"/root/kitchen/model_airfryer001","tabletop_interaction_anchor":"/root/kitchen/model_airfryer001/E_basket_2/E_handle_6","fixed_bodies":["/root/kitchen/model_airfryer001/E_body_9"],"movable_bodies":["/root/kitchen/model_airfryer001/E_basket_2"],"joints":["/root/kitchen/model_airfryer001/E_basket_2/PrismaticJoint_AirFryer1_down"]},
-    "door_a": {"asset_root":"/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_","fixed_bodies":["/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_3"],"movable_bodies":["/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"],"joints":["/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7/RevoluteJoint"]},
-    "door_b": {"asset_root":"/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm","fixed_bodies":["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_MUSKEN_bedside_table_brown_45x58cm_4"],"movable_bodies":["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7"],"joints":["/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7/RevoluteJoint_middle"]},
-    "microwave_a": {"asset_root":"/root/kitchen/model_microwave_3","tabletop_interaction_anchor":"/root/kitchen/model_microwave_3/E_door_10/E_handle_12","fixed_bodies":["/root/kitchen/model_microwave_3/E_body_3"],"movable_bodies":["/root/kitchen/model_microwave_3/E_door_10"],"joints":["/root/kitchen/model_microwave_3/E_door_10/RevoluteJoint_microwave_3_left"]}
+    "drawer_a": {
+      "asset_root": "/root/kitchen/model_drawer",
+      "fixed_bodies": [
+        "/root/kitchen/model_drawer/E_body_43"
+      ],
+      "movable_bodies": [
+        "/root/kitchen/model_drawer/E_drawer_59"
+      ],
+      "joints": [
+        "/root/kitchen/model_drawer/E_drawer_59/PrismaticJoint_drawer_down"
+      ]
+    },
+    "drawer_b": {
+      "asset_root": "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm",
+      "fixed_bodies": [
+        "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm_3"
+      ],
+      "movable_bodies": [
+        "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4"
+      ],
+      "joints": [
+        "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4/PrismaticJoint_up"
+      ]
+    },
+    "airfryer_a": {
+      "asset_root": "/root/kitchen/model_airfryer001",
+      "tabletop_interaction_anchor": "/root/kitchen/model_airfryer001/E_basket_2/E_handle_6",
+      "fixed_bodies": [
+        "/root/kitchen/model_airfryer001/E_body_9"
+      ],
+      "movable_bodies": [
+        "/root/kitchen/model_airfryer001/E_basket_2"
+      ],
+      "joints": [
+        "/root/kitchen/model_airfryer001/E_basket_2/PrismaticJoint_AirFryer1_down"
+      ]
+    },
+    "door_a": {
+      "asset_root": "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_",
+      "fixed_bodies": [
+        "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_3"
+      ],
+      "movable_bodies": [
+        "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"
+      ],
+      "joints": [
+        "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7/RevoluteJoint"
+      ]
+    },
+    "door_b": {
+      "asset_root": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm",
+      "fixed_bodies": [
+        "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_MUSKEN_bedside_table_brown_45x58cm_4"
+      ],
+      "movable_bodies": [
+        "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7"
+      ],
+      "joints": [
+        "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7/RevoluteJoint_middle"
+      ]
+    },
+    "microwave_a": {
+      "asset_root": "/root/kitchen/model_microwave_3",
+      "tabletop_interaction_anchor": "/root/kitchen/model_microwave_3/E_door_10/E_handle_12",
+      "fixed_bodies": [
+        "/root/kitchen/model_microwave_3/E_body_3"
+      ],
+      "movable_bodies": [
+        "/root/kitchen/model_microwave_3/E_door_10"
+      ],
+      "joints": [
+        "/root/kitchen/model_microwave_3/E_door_10/RevoluteJoint_microwave_3_left"
+      ]
+    }
   },
   "tasks": [
-    {"task_id":"Task_01","source":"Task_01_banana_plate.usda","dynamic_objects":["/root/kitchen/model_Banana_A_69323"],"static_targets":["/root/kitchen/model_plate"],"edge_constrained_static_targets":["/root/kitchen/model_plate"],"articulated_profiles":[],"accessible_layouts":[{"anchor_path":"/root/kitchen/model_Banana_A_69323","move_roots":["/root/kitchen/model_Banana_A_69323"],"target_center_xy":[5.25,-1.52],"jitter_xy_m":[0.06,0.02],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]},{"anchor_path":"/root/kitchen/model_plate","move_roots":["/root/kitchen/model_plate"],"target_center_xy":[4.84,-1.54],"jitter_xy_m":[0.05,0.01],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]}]},
-    {"task_id":"Task_05","source":"Task_05_coke_opened_basket.usda","dynamic_objects":["/root/kitchen/model_drink064"],"static_targets":["/root/kitchen/model_pinkstoragebox"],"edge_constrained_static_targets":["/root/kitchen/model_pinkstoragebox"],"articulated_profiles":[],"accessible_layouts":[{"anchor_path":"/root/kitchen/model_pinkstoragebox","move_roots":["/root/kitchen/model_pinkstoragebox"],"target_center_xy":[5.25,-1.49],"jitter_xy_m":[0.08,0.005],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]},{"anchor_path":"/root/kitchen/model_drink064","move_roots":["/root/kitchen/model_drink064"],"target_center_xy":[4.82,-1.52],"jitter_xy_m":[0.06,0.02],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]}]},
-    {"task_id":"Task_07","source":"Task_07_cup_opened_cabinet.usda","dynamic_objects":["/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323"],"static_targets":[],"articulated_profiles":[],"accessible_layouts":[{"anchor_path":"/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323","move_roots":["/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323"],"target_center_xy":[5.15,-6.15],"jitter_xy_m":[0.10,0.02],"interaction_edge_xy":[[4.03,-6.03],[6.28,-6.03]]}]},
-    {"task_id":"Task_16","source":"Task_16_bowl_basket.usda","dynamic_objects":["/root/kitchen/model_WoodenBowl_69323"],"static_targets":["/root/kitchen/model_pinkstoragebox"],"edge_constrained_static_targets":["/root/kitchen/model_pinkstoragebox"],"articulated_profiles":[],"graspable_object_physics_override":{"static_friction":5.0,"dynamic_friction":5.0},"accessible_layouts":[{"anchor_path":"/root/kitchen/model_pinkstoragebox","move_roots":["/root/kitchen/model_pinkstoragebox","/root/kitchen/model_WoodenBowl_69323"],"target_center_xy":[5.25,-1.49],"jitter_xy_m":[0.08,0.005],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]}]},
-    {"task_id":"Task_15","source":"Task_15_fender_opened_basket.usda","dynamic_objects":["/root/kitchen/model_drink016"],"static_targets":["/root/kitchen/model_pinkstoragebox"],"edge_constrained_static_targets":["/root/kitchen/model_pinkstoragebox"],"articulated_profiles":[],"accessible_layouts":[{"anchor_path":"/root/kitchen/model_pinkstoragebox","move_roots":["/root/kitchen/model_pinkstoragebox","/root/kitchen/model_drink016"],"target_center_xy":[5.25,-1.49],"jitter_xy_m":[0.08,0.005],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]}]},
-    {"task_id":"Task_19","source":"Task_19_cup_opened_drawer.usda","dynamic_objects":["/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323"],"static_targets":[],"articulated_profiles":["drawer_a"],"accessible_layouts":[{"anchor_path":"/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323","move_roots":["/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323"],"target_center_xy":[4.80,-1.52],"jitter_xy_m":[0.06,0.02],"interaction_edge_xy":[[4.4,-1.68],[6.0,-1.68]]}]},
-    {"task_id":"Task_21","source":"Task_21_open_drawerA1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["drawer_a"]},
-    {"task_id":"Task_23","source":"Task_23_open_drawerB1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["drawer_b"]},
-    {"task_id":"Task_25","source":"Task_25_open_airfryerA.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["airfryer_a"]},
-    {"task_id":"Task_26","source":"Task_26_close_drawerA1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["drawer_a"]},
-    {"task_id":"Task_28","source":"Task_28_close_drawerB1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["drawer_b"]},
-    {"task_id":"Task_30","source":"Task_30_close_airfryerA.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["airfryer_a"]},
-    {"task_id":"Task_31","source":"Task_31_open_doorA1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["door_a"]},
-    {"task_id":"Task_33","source":"Task_33_open_doorB1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["door_b"]},
-    {"task_id":"Task_35","source":"Task_35_open_microwaveA.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["microwave_a"]},
-    {"task_id":"Task_36","source":"Task_36_close_doorA1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["door_a"]},
-    {"task_id":"Task_38","source":"Task_38_close_doorB1.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["door_b"]},
-    {"task_id":"Task_40","source":"Task_40_close_microwaveA.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":["microwave_a"]},
-    {"task_id":"Task_41","source":"Task_41_nav2_microwave.usda","dynamic_objects":[],"static_targets":["/root/kitchen/model_microwave_3"],"articulated_profiles":[]},
-    {"task_id":"Task_42","source":"Task_42_nav2_apple.usda","dynamic_objects":["/root/kitchen/model_apple_003_69323"],"static_targets":[],"articulated_profiles":[]},
-    {"task_id":"Task_43","source":"Task_43_nav2_dining_table_with_drawer.usda","dynamic_objects":[],"static_targets":["/root/kitchen/model_drawer"],"articulated_profiles":[]},
-    {"task_id":"Task_44","source":"Task_44_nav2_apple_in_drawer.usda","dynamic_objects":[],"static_targets":[],"articulated_profiles":[]},
-    {"task_id":"Task_47","source":"Task_47_nav2_apple_dining_table.usda","dynamic_objects":["/root/kitchen/model_apple_003_69323"],"static_targets":[],"articulated_profiles":[]},
-    {"task_id":"Task_48","source":"Task_48_nav2_pink_bowl_livingroom.usda","dynamic_objects":["/root/kitchen/model_Bowl_B07YZ5XG5T_Pink_1_TU_69323"],"static_targets":[],"articulated_profiles":[]}
+    {
+      "task_id": "Task_01",
+      "source": "Task_01_nav2_microwave.usda",
+      "dynamic_objects": [],
+      "static_targets": [
+        "/root/kitchen/model_microwave_3"
+      ],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_02",
+      "source": "Task_02_nav2_apple.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_apple_003_69323"
+      ],
+      "static_targets": [],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_03",
+      "source": "Task_03_banana_plate.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_Banana_A_69323"
+      ],
+      "static_targets": [
+        "/root/kitchen/model_plate"
+      ],
+      "edge_constrained_static_targets": [
+        "/root/kitchen/model_plate"
+      ],
+      "articulated_profiles": [],
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_Banana_A_69323",
+          "move_roots": [
+            "/root/kitchen/model_Banana_A_69323"
+          ],
+          "target_center_xy": [
+            5.25,
+            -1.52
+          ],
+          "jitter_xy_m": [
+            0.06,
+            0.02
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        },
+        {
+          "anchor_path": "/root/kitchen/model_plate",
+          "move_roots": [
+            "/root/kitchen/model_plate"
+          ],
+          "target_center_xy": [
+            4.84,
+            -1.54
+          ],
+          "jitter_xy_m": [
+            0.05,
+            0.01
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_04",
+      "source": "Task_04_bowl_basket.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_WoodenBowl_69323"
+      ],
+      "static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "edge_constrained_static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "articulated_profiles": [],
+      "graspable_object_physics_override": {
+        "static_friction": 5.0,
+        "dynamic_friction": 5.0
+      },
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_pinkstoragebox",
+          "move_roots": [
+            "/root/kitchen/model_pinkstoragebox",
+            "/root/kitchen/model_WoodenBowl_69323"
+          ],
+          "target_center_xy": [
+            5.25,
+            -1.49
+          ],
+          "jitter_xy_m": [
+            0.08,
+            0.005
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_05",
+      "source": "Task_05_open_drawerA1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "drawer_a"
+      ]
+    },
+    {
+      "task_id": "Task_06",
+      "source": "Task_06_open_doorA1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "door_a"
+      ]
+    },
+    {
+      "task_id": "Task_07",
+      "source": "Task_07_nav2_dining_table_with_drawer.usda",
+      "dynamic_objects": [],
+      "static_targets": [
+        "/root/kitchen/model_drawer"
+      ],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_08",
+      "source": "Task_08_coke_opened_basket.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_drink064"
+      ],
+      "static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "edge_constrained_static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "articulated_profiles": [],
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_pinkstoragebox",
+          "move_roots": [
+            "/root/kitchen/model_pinkstoragebox"
+          ],
+          "target_center_xy": [
+            5.25,
+            -1.49
+          ],
+          "jitter_xy_m": [
+            0.08,
+            0.005
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        },
+        {
+          "anchor_path": "/root/kitchen/model_drink064",
+          "move_roots": [
+            "/root/kitchen/model_drink064"
+          ],
+          "target_center_xy": [
+            4.82,
+            -1.52
+          ],
+          "jitter_xy_m": [
+            0.06,
+            0.02
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_09",
+      "source": "Task_09_fender_opened_basket.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_drink016"
+      ],
+      "static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "edge_constrained_static_targets": [
+        "/root/kitchen/model_pinkstoragebox"
+      ],
+      "articulated_profiles": [],
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_pinkstoragebox",
+          "move_roots": [
+            "/root/kitchen/model_pinkstoragebox",
+            "/root/kitchen/model_drink016"
+          ],
+          "target_center_xy": [
+            5.25,
+            -1.49
+          ],
+          "jitter_xy_m": [
+            0.08,
+            0.005
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_10",
+      "source": "Task_10_close_drawerA1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "drawer_a"
+      ]
+    },
+    {
+      "task_id": "Task_11",
+      "source": "Task_11_open_drawerB1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "drawer_b"
+      ]
+    },
+    {
+      "task_id": "Task_12",
+      "source": "Task_12_open_doorB1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "door_b"
+      ]
+    },
+    {
+      "task_id": "Task_13",
+      "source": "Task_13_nav2_apple_in_drawer.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_14",
+      "source": "Task_14_nav2_pink_bowl_livingroom.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_Bowl_B07YZ5XG5T_Pink_1_TU_69323"
+      ],
+      "static_targets": [],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_15",
+      "source": "Task_15_cup_opened_cabinet.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323"
+      ],
+      "static_targets": [],
+      "articulated_profiles": [],
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323",
+          "move_roots": [
+            "/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323"
+          ],
+          "target_center_xy": [
+            5.15,
+            -6.15
+          ],
+          "jitter_xy_m": [
+            0.1,
+            0.02
+          ],
+          "interaction_edge_xy": [
+            [
+              4.03,
+              -6.03
+            ],
+            [
+              6.28,
+              -6.03
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_16",
+      "source": "Task_16_cup_opened_drawer.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323"
+      ],
+      "static_targets": [],
+      "articulated_profiles": [
+        "drawer_a"
+      ],
+      "accessible_layouts": [
+        {
+          "anchor_path": "/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323",
+          "move_roots": [
+            "/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323"
+          ],
+          "target_center_xy": [
+            4.8,
+            -1.52
+          ],
+          "jitter_xy_m": [
+            0.06,
+            0.02
+          ],
+          "interaction_edge_xy": [
+            [
+              4.4,
+              -1.68
+            ],
+            [
+              6.0,
+              -1.68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "Task_17",
+      "source": "Task_17_open_airfryerA.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "airfryer_a"
+      ]
+    },
+    {
+      "task_id": "Task_18",
+      "source": "Task_18_open_microwaveA.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "microwave_a"
+      ]
+    },
+    {
+      "task_id": "Task_19",
+      "source": "Task_19_nav2_apple_dining_table.usda",
+      "dynamic_objects": [
+        "/root/kitchen/model_apple_003_69323"
+      ],
+      "static_targets": [],
+      "articulated_profiles": []
+    },
+    {
+      "task_id": "Task_20",
+      "source": "Task_20_close_drawerB1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "drawer_b"
+      ]
+    },
+    {
+      "task_id": "Task_21",
+      "source": "Task_21_close_airfryerA.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "airfryer_a"
+      ]
+    },
+    {
+      "task_id": "Task_22",
+      "source": "Task_22_close_doorA1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "door_a"
+      ]
+    },
+    {
+      "task_id": "Task_23",
+      "source": "Task_23_close_doorB1.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "door_b"
+      ]
+    },
+    {
+      "task_id": "Task_24",
+      "source": "Task_24_close_microwaveA.usda",
+      "dynamic_objects": [],
+      "static_targets": [],
+      "articulated_profiles": [
+        "microwave_a"
+      ]
+    }
   ]
 }

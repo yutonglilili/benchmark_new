@@ -61,7 +61,7 @@ class LaunchArgs:
     max_tokens: int = 2048 * 10
     """Maximum number of tokens to generate in the model response."""
 
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     """Effort level for reasoning models (if applicable). Options: minimal, low, medium, high."""
 
     api_key: str | None = None

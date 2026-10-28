@@ -16,7 +16,7 @@ MANIFEST=json.loads((MANUAL/'MANIFEST.json').read_text())
 def test_collection_contains_exactly_the_formal24_tasks_and_one_program_each():
     selected=set(selected_single_tasks(ROOT/'configs/benchmark/default.yaml'))
     assert len(selected)==24 and selected==set(MANIFEST['tasks'])
-    assert {p.stem for p in MANUAL.glob('task_*.py')}==selected
+    assert {p.name for p in MANUAL.glob('task_*.py')}=={entry['file'] for entry in MANIFEST['tasks'].values()}
     assert MANIFEST['policy_seconds']==300 and MANIFEST['public_tools']==30
     assert not(MANUAL/'oracle.py').exists()and not(MANUAL/'tools_common.py').exists()
 

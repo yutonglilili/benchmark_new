@@ -9,7 +9,7 @@ from robolab.benchmark.workspace_tools import execute_workspace_tool
 
 def workspaces(tmp_path):
     config = resolve(ROOT / 'configs/benchmark/default.yaml', 'ours',
-                     tasks=['task_01_banana_plate'])
+                     tasks=['task_03_banana_plate'])
     campaign = OursCampaign(config, tmp_path / 'ours')
     task = config['selected_tasks'][0]
     outer = campaign.workspace(task, 'actor')

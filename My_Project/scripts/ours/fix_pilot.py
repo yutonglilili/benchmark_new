@@ -38,8 +38,7 @@ from policies.ours.privacy import register_training_files
 from policies.ours.registry import fingerprint
 from scripts.benchmark import benchmark_lease, check, process_start_ticks
 
-TASKS = ['task_01_banana_plate', 'task_21_open_drawerA1', 'task_31_open_doorA1',
-         'task_48_nav2_pink_bowl_livingroom', 'task_26_close_drawerA1', 'task_42_nav2_apple']
+TASKS = ['task_03', 'task_05', 'task_06', 'task_14', 'task_10', 'task_02']
 MODE = 'six_task_fix_continuation_v1'
 
 
@@ -121,12 +120,13 @@ def prepare_import(source, output, config):
     checked_copy(source / 'resolved.json', output / 'imported/source_resolved.json')
     for task in config['selected_tasks']:
         tid = task['task_id']
-        if state.get(tid, {}).get('fix') != 'complete':
+        source_tid = task.get('source_task_id', tid)
+        if state.get(source_tid, {}).get('fix') != 'complete':
             raise ValueError('source Fix did not complete: ' + tid)
         for key in ('task_file', 'seed_file'):
-            if digest(ROOT / task[key]) != old_config['task_assets'][tid][key]:
+            if digest(ROOT / task[key]) != old_config['task_assets'][source_tid][key]:
                 raise ValueError('task/seed artifact differs from Fix source: ' + tid)
-        origin = source / 'aspire/tasks' / tid
+        origin = source / 'aspire/tasks' / source_tid
         target = output / 'imported/tasks' / tid
         for name in ('fix_code.py', 'findings.md'):
             checked_copy(origin / 'development' / name, target / name)

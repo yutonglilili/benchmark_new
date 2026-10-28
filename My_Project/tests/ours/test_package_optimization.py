@@ -89,7 +89,7 @@ def test_agent_joint_candidate_runs_replay_full_cohort_and_finalization(tmp_path
     # executor would have solved; only the delivered package is tested outside.
     assert len(report['history']) == 2
     assert report['heldout']['candidates'][0]['complete']
-    assert list((root/'tasks/task_01_banana_plate/model_stages').glob('outer_002*'))
+    assert list((root/'tasks/task_03_banana_plate/model_stages').glob('outer_002*'))
     # The paired branch changes two algorithms but ships no developer facts.
     selected = report['selected']
     sealed = Path(selected['code']).parent/'execution_source'

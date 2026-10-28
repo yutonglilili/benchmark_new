@@ -55,7 +55,7 @@ class B1KLaunchArgs:
     max_tokens: int = 2048 * 10
     """Maximum number of tokens to generate in the model response."""
 
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     """Effort level for reasoning models. Options: minimal, low, medium, high."""
 
     api_key: str | None = None

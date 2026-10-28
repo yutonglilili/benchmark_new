@@ -13,19 +13,19 @@ from robolab.benchmark.unified import ROOT, resolve
 
 @pytest.fixture
 def prepared(tmp_path):
-    cfg = resolve(ROOT/'configs/benchmark/default.yaml', 'ours', tasks=['task_31_open_doorA1'])
+    cfg = resolve(ROOT/'configs/benchmark/default.yaml', 'ours', tasks=['task_06_open_doorA1'])
     source, output = tmp_path/'source', tmp_path/'output'
     write_json(source/'resolved.json', cfg)
-    write_json(source/'aspire/state.json', {'tasks':{'task_31_open_doorA1':{'fix':'complete'}}})
+    write_json(source/'aspire/state.json', {'tasks':{'task_06_open_doorA1':{'fix':'complete'}}})
     skill = source/'aspire/skill-library/working/README.md'
     skill.parent.mkdir(parents=True); skill.write_text('Inherited Fix development knowledge.\n')
     write_json(source/'aspire/promotions/fix/record.json', {'stage':'fix','completed_at':'2026-10-01',
         'promotion_id':'fix','skill_sha256_after':{'skill-library/working/README.md':digest(skill)}})
-    dev = source/'aspire/tasks/task_31_open_doorA1/development'; dev.mkdir(parents=True)
+    dev = source/'aspire/tasks/task_06_open_doorA1/development'; dev.mkdir(parents=True)
     (dev/'fix_code.py').write_text('import traceback\nimport numpy as np\ndef calculate(x): return np.asarray(x)\n')
     (dev/'findings.md').write_text('Development-only observation.\n')
-    write_json(source/'aspire/tasks/task_31_open_doorA1/evo/results.json', {'secret':'EVO_CANARY'})
-    write_json(source/'aspire/tasks/task_31_open_doorA1/heldout/results.json', {'secret':'HELDOUT_CANARY'})
+    write_json(source/'aspire/tasks/task_06_open_doorA1/evo/results.json', {'secret':'EVO_CANARY'})
+    write_json(source/'aspire/tasks/task_06_open_doorA1/heldout/results.json', {'secret':'HELDOUT_CANARY'})
     return cfg, source, output
 
 
@@ -38,7 +38,7 @@ def test_import_reusable_outside_repository_and_immutable(prepared, monkeypatch,
     assert value['calibration_independent'] is False
     assert not any('evo/' in p or 'heldout/' in p for p in value['files'])
     assert prepare_fix(source, output, cfg) == value
-    copied = output/value['tasks']['task_31_open_doorA1']['code']
+    copied = output/value['tasks']['task_06_open_doorA1']['code']
     copied.chmod(0o644); copied.write_text('changed')
     with pytest.raises(ValueError, match='bytes changed'): prepare_fix(source, output, cfg)
 
@@ -77,12 +77,12 @@ def test_documentation_revision_requires_explicit_exact_provenance_and_preserves
         prepare_fix(source, output, cfg)
     cfg['backend_trial'] = declaration
     imported = prepare_fix(source, output, cfg)
-    revision = imported['task_source_revisions']['task_31_open_doorA1']
+    revision = imported['task_source_revisions']['task_06_open_doorA1']
     assert revision['comparison'].startswith('executable AST identical')
-    assert (output/'imported/task_source_revisions/task_31_open_doorA1.py').read_bytes() == historical.read_bytes()
+    assert (output/'imported/task_source_revisions/task_06_open_doorA1.py').read_bytes() == historical.read_bytes()
     assert (source/'resolved.json').read_bytes() == original_manifest
     assert prepare_fix(source, output, cfg) == imported
-    cfg['backend_trial']['task_source_revisions']['task_31_open_doorA1']['current_sha256'] = '0'*64
+    cfg['backend_trial']['task_source_revisions']['task_06_open_doorA1']['current_sha256'] = '0'*64
     with pytest.raises(ValueError, match='task/seed changed'):
         prepare_fix(source, output, cfg)
 
@@ -98,10 +98,10 @@ def test_documentation_revision_does_not_allow_seed_changes_or_tampered_source(p
     historical.write_text(historical.read_text()+'\n# changed after declaration\n')
     with pytest.raises(ValueError, match='historical task source checksum mismatch'):
         prepare_fix(source, output, cfg)
-    cfg['backend_trial']['task_source_revisions']['task_31_open_doorA1']['source_sha256'] = digest(historical)
+    cfg['backend_trial']['task_source_revisions']['task_06_open_doorA1']['source_sha256'] = digest(historical)
     old = read_json(source/'resolved.json')
-    old['task_assets']['task_31_open_doorA1']['task_file'] = digest(historical)
-    old['task_assets']['task_31_open_doorA1']['seed_file'] = '0'*64
+    old['task_assets']['task_06_open_doorA1']['task_file'] = digest(historical)
+    old['task_assets']['task_06_open_doorA1']['seed_file'] = '0'*64
     write_json(source/'resolved.json', old)
     with pytest.raises(ValueError, match='task/seed changed'):
         prepare_fix(source, output, cfg)
@@ -163,7 +163,7 @@ def test_completed_resume_requires_learning_artifact(prepared):
     cfg, source, output = prepared
     imports = prepare_fix(source, output, cfg)
     campaign = FixContinuationCampaign(cfg, output/'ours', imports=imports, experiment_root=output)
-    write_json(campaign.root/'state.json', {'tasks':{'task_31_open_doorA1':{'status':'complete'}}})
+    write_json(campaign.root/'state.json', {'tasks':{'task_06_open_doorA1':{'status':'complete'}}})
     with pytest.raises(ValueError, match='missing learning/control artifact'): campaign.run()
 
 
@@ -223,7 +223,7 @@ def test_successful_inner_stop_keeps_fix_control_and_library_update(prepared, ou
     campaign = Campaign(cfg, output/'ours', imports=imports, experiment_root=output,
         executor_type=Executor, agent_type=TeacherAgent, offline_type=FastRunner)
     assert campaign.run() == 0
-    task = campaign.root/'tasks/task_31_open_doorA1'
+    task = campaign.root/'tasks/task_06_open_doorA1'
     report = read_json(task/'report.json')
     assert len(report['history']) == 1
     assert len(report['history'][0]['sessions']) == 3
@@ -234,7 +234,7 @@ def test_successful_inner_stop_keeps_fix_control_and_library_update(prepared, ou
     assert {row['candidate'] for row in report['heldout']['candidates']} >= {'initial_000'}
     assert read_json(task/'fix_comparison.json')['complete']
     assert read_json(task/'skill_library_update.json')['status'] == 'updated'
-    learning = read_json(campaign.skills/'learning-records/task_31_open_doorA1.json')
+    learning = read_json(campaign.skills/'learning-records/task_06_open_doorA1.json')
     assert learning['outer_rounds'] == 1 and len(learning['tool_sessions']) == 3
     assert learning['training_only'] and learning['validated_package_promotion_handled']
 
@@ -267,11 +267,11 @@ def test_later_generation_failure_completes_validation_and_library_update(prepar
     campaign = FixContinuationCampaign(cfg, output/'ours', imports=imports, experiment_root=output,
         executor_type=FactExecutor, agent_type=TeacherAgent, offline_type=FastRunner)
     assert campaign.run() == 0, read_json(output/'ours/state.json')
-    task = output/'ours/tasks/task_31_open_doorA1'
+    task = output/'ours/tasks/task_06_open_doorA1'
     report = read_json(task/'report.json')
     assert report['history'][-1]['generation_failure']
     assert report['validation'] and report['heldout']
     assert (task/'fix_comparison.json').is_file()
     assert (task/'skill_library_update.json').is_file()
-    notes = read_json(campaign.skills/'learning-records/task_31_open_doorA1.json')
+    notes = read_json(campaign.skills/'learning-records/task_06_open_doorA1.json')
     assert notes['task_status'] == 'complete'

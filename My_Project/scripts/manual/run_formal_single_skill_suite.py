@@ -66,7 +66,7 @@ def compile_program(task_id, manual_source):
             return node
     nodes = [n for n in tree.body if
         isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in
-            {'TASKS', 'TAKE_OUT_SURFACE', 'NAVIGATION_ROOMS'} for t in n.targets)
+            {'TASKS', 'TAKE_OUT_SURFACE', 'TASK_RUNTIME_PROFILES'} for t in n.targets)
         or isinstance(n, ast.FunctionDef) and n.name in {'run', '_distance', '_degrees'}]
     public = ast.unparse(ast.fix_missing_locations(PublicNames().visit(ast.Module(nodes, []))))
     code = common + '\n' + public + '\nRESULT = run(' + repr(task_id) + ', globals())\n'
@@ -133,7 +133,7 @@ def main():
     parser.add_argument('--gpus', type=int, nargs='+', default=[0, 6, 7])
     parser.add_argument('--workers-per-gpu', type=int, default=4)
     parser.add_argument('--tasks', nargs='+')
-    parser.add_argument('--seeds', type=int, nargs='+', default=list(range(1, 17)))
+    parser.add_argument('--seeds', type=int, nargs='+', default=None)
     parser.add_argument('--manual-source-dir', type=Path)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
@@ -141,10 +141,13 @@ def main():
         parser.error('--diagnostic-combo-900s requires --task-family combo')
     if not 1 <= args.workers_per_gpu <= 4:
         parser.error('User requires at most four workers per GPU')
+    if args.seeds is None:
+        args.seeds = list(range(1, 49))
+    seed_limit = 48
     if len(set(args.gpus)) != len(args.gpus) or len(set(args.seeds)) != len(args.seeds):
         parser.error('GPU and seed lists must be distinct')
-    if not set(args.seeds) <= set(range(1, 17)):
-        parser.error('Use the formal original seeds 1..16')
+    if not set(args.seeds) <= set(range(1, seed_limit + 1)):
+        parser.error(f'Use the formal {args.task_family} seeds 1..{seed_limit}')
     output = args.output_dir.resolve()
     if not output.is_relative_to('/data-training/lyt/outputs'):
         parser.error('All outputs must be under /data-training/lyt/outputs')
@@ -226,8 +229,7 @@ def main():
         'kit_cache_dir': env['ROBOLAB_KIT_PORTABLE_ROOT'],
         'seeds': args.seeds, 'success_requirement_per_task': (
             '900s diagnostic only; excluded from600s qualification' if args.diagnostic_combo_900s
-            else '>=12/16 (75%) on full original cohort' if args.task_family == 'combo'
-            else '>=15/16 (93.75%) on full original cohort'),
+            else 'full 48-seed cohort'),
         'old_oracle_results': 'historical diagnostics only; not comparable formal solvability proof'})
     pending = queue.Queue()
     for task in tasks:

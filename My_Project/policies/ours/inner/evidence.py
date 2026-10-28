@@ -16,7 +16,8 @@ from ..evidence import developer_seeds
 
 BOUNDARY = '__OURS_FACT_BOUNDARY__='
 METHODS = {'get_pose', 'get_surface_geometry', 'get_visible_mask', 'get_joint_axis',
-           'get_joint_limits', 'get_joint_position', 'get_collision_geometry', 'get_contact'}
+           'get_joint_limits', 'get_joint_position', 'get_collision_geometry', 'get_contact',
+           'get_camera_state', 'get_part_structure', 'get_robot_state'}
 
 
 def normalize_query(q):
@@ -63,8 +64,14 @@ class FactRecorder:
         self.index = {'format': 'ours_call_facts', 'version': 1, 'calls': {}}
         self.roots = list(getattr(env.cfg, 'object_prim_paths', {}))
         self.fingers = list(getattr(env.cfg, 'contact_gripper', {}))
-        self.cameras = [name for name in ('head_camera', 'left_wrist_camera', 'right_wrist_camera')
-                        if name in env.scene.sensors]
+        self.cameras = []
+        for name, sensor in getattr(env.scene, 'sensors', {}).items():
+            data_types = tuple(getattr(getattr(sensor, 'cfg', None), 'data_types', ()) or ())
+            if name in ('head_camera', 'left_wrist_camera', 'right_wrist_camera') or any(
+                    token in str(item).lower() for item in data_types for token in ('rgb', 'depth', 'image', 'segmentation')):
+                self.cameras.append(name)
+        self.cameras.sort()
+        self.robots = list(getattr(env.scene, 'articulations', {}).keys())
 
     def capture(self, marker):
         if self._finalized:
@@ -82,7 +89,14 @@ class FactRecorder:
             raise ValueError('duplicate boundary')
         start = self.truth._backend.stamp()
         sample = {'stamp': asdict(start), 'queries': [],
-                  'catalog': {'entities': self.truth.entities, 'joints': self.truth.joints}}
+                  'catalog': {'entities': self.truth.entities, 'joints': self.truth.joints,
+                              'cameras': list(getattr(self.truth._backend, '_camera_ids', ())),
+                              'robots': list(getattr(self.truth._backend, '_robot_ids', self.robots)),
+                              'query_groups': {
+                                  'identity': ['scene_catalog', 'get_part_structure'],
+                                  'spatial_visual': ['get_pose', 'get_surface_geometry', 'get_visible_mask', 'get_camera_state'],
+                                  'articulation_robot': ['get_joint_axis', 'get_joint_limits', 'get_joint_position', 'get_robot_state'],
+                                  'contact_collision': ['get_collision_geometry', 'get_contact']}}}
         pending, pending_bytes = [], 0
         def query(method, args=(), kwargs=None):
             nonlocal pending_bytes
@@ -120,6 +134,7 @@ class FactRecorder:
         for entity in self.roots:
             query('get_pose', (entity,))
             query('get_surface_geometry', (entity,))
+            query('get_part_structure', (entity,))
             for camera in self.cameras:
                 query('get_visible_mask', (entity, camera))
             for finger in self.fingers:
@@ -130,6 +145,10 @@ class FactRecorder:
                 continue
             for method in ('get_joint_axis', 'get_joint_limits', 'get_joint_position'):
                 query(method, (joint,))
+        for camera in self.cameras:
+            query('get_camera_state', (camera,))
+        for robot in self.robots:
+            query('get_robot_state', (robot,))
         query('get_collision_geometry', (), {'detail': 'bounds'})
         for q in self.queries:
             query(q['method'], q.get('args', []), q.get('kwargs', {}))
@@ -327,6 +346,25 @@ def publish_cases(campaign, workspace, stage, data, *, public_workspace=None):
     campaign.publish(workspace, 'privileged_api.py', Path(__file__).with_name('snapshot.py').read_text(), text=True)
     campaign.publish(workspace, 'privileged_measurements.py', Path(__file__).with_name('measurements.py').read_text(), text=True)
     campaign.publish(workspace, 'pose_api.py', Path(__file__).parents[1].joinpath('pose_api.py').read_text(), text=True)
+    if campaign.settings.get('human_policy_enabled', False):
+        ruleset = campaign.settings.get('human_policy_ruleset', 'builtin_v1')
+        if not isinstance(ruleset, str) or not ruleset.isidentifier():
+            raise ValueError('invalid human policy ruleset name')
+        policy_source = Path(__file__).parents[1] / 'l3.py'
+        rules_source = policy_source.with_name('l3_rules') / f'{ruleset}.json'
+        if not rules_source.is_file() and ruleset == 'builtin_v1':
+            rules_source = policy_source.with_name('l3_rules') / 'default.json'
+        if not policy_source.is_file() or not rules_source.is_file():
+            raise ValueError('configured human policy ruleset is unavailable: ' + ruleset)
+        campaign.publish(workspace, 'human_policy.py', policy_source.read_text(), text=True)
+        campaign.publish(workspace, 'human_policy_rules.json', rules_source.read_text(), text=True)
+        campaign.publish(workspace, 'human_policy_manifest.json', {
+            'ruleset_id': ruleset,
+            'policy_sha256': hashlib.sha256(policy_source.read_bytes()).hexdigest(),
+            'rules_sha256': hashlib.sha256(rules_source.read_bytes()).hexdigest(),
+            'scope': 'inner_agent_reasoning_only',
+            'delivery': 'never included in candidate bundle',
+        })
     return campaign.publish(workspace, stage + '_cases.json', public)
 
 

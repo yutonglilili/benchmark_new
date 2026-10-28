@@ -30,7 +30,7 @@
 ### S-001：独立刚体关节的 joint friction 属性不生效
 
 - Task31 的 `E_door_7/RevoluteJoint`：PhysX 日志明确提示 joint friction 只应用于 articulation 中的关节。
-- 当前可核对证据：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/tasks/task_31_open_doorA1/executions/validation/initial_000/seed_05/attempts/001/runner.log` 第158行，时间 `2026-10-16T03:21:41Z`；seed5–8均有同类原生警告。上述复核JSON保存四份日志SHA。旧 `outputs/ours_privileged_truth_hardening_20261013/door.log` 已清理。
+- 当前可核对证据：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/033_package_target_admission/ours/tasks/task_06_open_doorA1/executions/validation/initial_000/seed_05/attempts/001/runner.log` 第158行，时间 `2026-10-16T03:21:41Z`；seed5–8均有同类原生警告。上述复核JSON保存四份日志SHA。旧 `outputs/ours_privileged_truth_hardening_20261013/door.log` 已清理。
 - 结论范围：不能把该 USD 属性直接当成此独立关节的有效运行时摩擦。尚未核定其非零配置值，也没有据此认定门会回位或操作失败。
 - 后续修复：若任务依赖这种摩擦设置，应核对资产组织方式和受支持的阻尼/摩擦实现；本轮不修改。
 
@@ -45,12 +45,12 @@
 ### S-003：Task01 静态盘子的 GPU 接触过滤读数受后端限制
 
 - 资产 prim：`/World/envs/env_0/scene/kitchen/model_plate/E_body_92`；四个开发 seed 的真实运行都出现 `GPU contact filter for collider ... is not supported` 警告。
-- 证据：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/023_full_development_seeds_and_evolution_stop/diagnostics/four_seed_native/ours/tasks/task_01_banana_plate/executions/initial/initial_000/seed_01/attempts/001/runner.log`，其余 seed 对应同级文件。四份 `oracle/run/ours_privileged/index.json` 的盘子配对力矩阵均为零。
+- 证据：`outputs/ours_single_skill24_privileged_20261014_0058/revisions/023_full_development_seeds_and_evolution_stop/diagnostics/four_seed_native/ours/tasks/task_03_banana_plate/executions/initial/initial_000/seed_01/attempts/001/runner.log`，其余 seed 对应同级文件。四份 `oracle/run/ours_privileged/index.json` 的盘子配对力矩阵均为零。
 - 资产设置：任务的优化场景明确移除该盘子的 `PhysicsRigidBodyAPI`，物理报告将其列为静态目标。这本身符合任务设计，不能认定盘子损坏；也没有证据证明该警告导致抓取或放置失败。
 - 接口风险：当前配对力读取只核对配置与张量尺寸。对于原生后端报告不支持的 filter，零值不能作为无接触证据；需要核对运行时原生 filter 绑定。官方 [RigidContactView API](https://docs.omniverse.nvidia.com/kit/docs/omni_physics/107.3/extensions/runtime/source/omni.physics.tensors/docs/api/python.html#omni.physics.tensors.impl.api.RigidContactView.get_contact_force_matrix) 要求有效的 filter prim。
 - 独立核对：`outputs/ours_single_skill24_privileged_20261014_0058/diagnostics/contact_filter_binding/`，在 GPU 5 的独立环境被动读取盘子与香蕉的 USD 刚体属性、原生对象类型、原生 filter 路径和力矩阵；原生对象类型实测：盘子为 `ObjectType.Invalid`，香蕉为 `ObjectType.RigidBody`；原生 filter 路径存在且张量尺寸正常仍不能保证 GPU 静态配对受支持。
 - 归因状态：已确认后端警告，接口已按原生 GPU 对象类型加可用性检查，独立真实仿真 `diagnostics/contact_filter_binding_hardened/report.json` 验证盘子的 force/points 明确不可用，香蕉的两类读数保留。此对照没有主动制造正接触，不是接触力全场景准确性的证明。资产保持不变；不能把此项归为夹持姿态失败或资产不可操作。
-- 2026-10-15 Task16 补充：GPU 接触过滤同样报告粉色盒子的 `model_pinkstoragebox/E_body_7` 和餐桌 `furnished_living_and_dining/dining_table` 不受支持。新接口对夹爪与 `box`、`table` 的 force/points 查询返回 `contact_filter_unavailable`，没有将零张量当成已认证的无接触。证据为 `outputs/ours_single_skill24_privileged_20261014_0058/revisions/028_navigation_model_preload/ours/tasks/task_16_bowl_basket/executions/initial/initial_000/seed_01/attempts/001/runner.log` 及同次 `oracle/run/ours_privileged/index.json`。这是同类后端读取限制；未据此认定盒子、餐桌或抓取策略失效。
+- 2026-10-15 Task16 补充：GPU 接触过滤同样报告粉色盒子的 `model_pinkstoragebox/E_body_7` 和餐桌 `furnished_living_and_dining/dining_table` 不受支持。新接口对夹爪与 `box`、`table` 的 force/points 查询返回 `contact_filter_unavailable`，没有将零张量当成已认证的无接触。证据为 `outputs/ours_single_skill24_privileged_20261014_0058/revisions/028_navigation_model_preload/ours/tasks/task_04_bowl_basket/executions/initial/initial_000/seed_01/attempts/001/runner.log` 及同次 `oracle/run/ours_privileged/index.json`。这是同类后端读取限制；未据此认定盒子、餐桌或抓取策略失效。
 - 现存033边界读取复核：Task01第一轮骨架seed1的终态记录中，`left_gripper/plate` 的forces与points都明确返回 `contact_filter_unavailable`，未返回已认证的零接触。现存原生index路径、两条原始查询及SHA见上述当前证据复核JSON。旧023/028及独立hardened对照路径只保留为历史来源，不冒称其原始文件仍在。
 
 ## 待排查项
@@ -167,7 +167,7 @@ front_face_replay.json。记录真值仅用于宿主诊断；v452仅补公共点
 - v3视觉父mesh仍保留CollisionAPI，只把collisionEnabled写为false，下面又添加32个显式烘焙shape。额外shape是否参与接触尚未单独证明，不能直接写成“双倍接触力”；但不能仅凭质量、射线和扫掠通过就认定接触表示已保持一致。
 - 已暂停后续接触参数队列，不发布v3。隔离探针对纯视觉父mesh彻底移除CollisionAPI，保留原32个烘焙凸包，再检查原生shape数、接触参数、质量和固定射线/球扫掠。不修改原资产、仿真端或主评测。
 - 隔离探针 `_02` 真实通过：碗恢复32个shape、机器人仍41个，全部原生接触参数与原版逐项一致，质量、静置状态和射线/球扫掠仍通过。第一次探针缺少USD default prim，在创建环境前失败，原记录保留；第二次显式保留原default prim和单位。修正已进入独立v4，其34场景/544seed静态检查通过；v4首个完整碗原生对照也已通过，其余场景继续。该结果仍不证明v3额外shape必然参与接触或产生双倍力。
-- 证据：`outputs/ours_asset_optimization_20261015/v3/contact_property_acceptance.json`、`native_contact_parameters/task_16_bowl_basket/{baseline,optimized}/native_contact_properties.json`、`probes/bowl_visual_without_collision_api*`。
+- 证据：`outputs/ours_asset_optimization_20261015/v3/contact_property_acceptance.json`、`native_contact_parameters/task_04_bowl_basket/{baseline,optimized}/native_contact_properties.json`、`probes/bowl_visual_without_collision_api*`。
 
 ### P-006：烘焙凸包改变自动contact offset，形状一致不足以保证接触参数一致
 
@@ -175,7 +175,7 @@ front_face_replay.json。记录真值仅用于宿主诊断；v452仅补公共点
 - 原因范围：原USD未显式给出该contact offset。NVIDIA说明默认值会按几何尺寸、重力和仿真步长自动生成；把一个分解mesh换成多个独立凸包后，不能只复制原USD已写出的参数就认定有效参数保持一致。官方说明：<https://docs.omniverse.nvidia.com/kit/docs/omni_physics/latest/dev_guide/rigid_bodies_articulations/collision.html>。
 - 隔离修正真实通过：直接读取原版的原生contact/rest offset，给32个凸包显式写入相同值并应用PhysxCollisionAPI；杯子和机器人全部原生接触参数与原版逐项一致，质量/表面检查仍通过。不从几何经验公式反推这个值。
 - 后续构建只接受带有原版原生参数来源、单碰撞mesh及shape数核对的烘焙结果。静态物体等当前无法得到可靠原生参数的表示保留原碰撞prim/数组/设置，只简化视觉；不猜测参数，也不调宽容差。原生参数保真独立于原生凸几何与质量分布保真。
-- 证据：`outputs/ours_asset_optimization_20261015/v4/native/task_07_cup_opened_cabinet/{baseline_contact,optimized}/native_contact_properties.json`、`v4/probes/cup_original_native_offsets_native/`、`v4/native_bake_body_coverage.json`。当前v4队列已停止并保留失败，剩余原版参数采集单独运行。
+- 证据：`outputs/ours_asset_optimization_20261015/v4/native/task_15_cup_opened_cabinet/{baseline_contact,optimized}/native_contact_properties.json`、`v4/probes/cup_original_native_offsets_native/`、`v4/native_bake_body_coverage.json`。当前v4队列已停止并保留失败，剩余原版参数采集单独运行。
 
 ### P-007：视觉简化会改变部分任务谓词使用的凸包顶点均值
 
@@ -193,7 +193,7 @@ front_face_replay.json。记录真值仅用于宿主诊断；v452仅补公共点
 
 ### A-001：Task31 小把手的碰撞表示与夹持空间
 
-- 资产：`assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1`，灰绿床头柜门；把手位于门体 `E_door_7/E_handle_11` 下。
+- 资产：`assets/optimized_single_skill_tasks/Task_06_open_doorA1`，灰绿床头柜门；把手位于门体 `E_door_7/E_handle_11` 下。
 - 现象：早期开发种子 1 有单侧接触、约 5 cm TCP 跟踪误差和预抓取碰撞规划失败。见 `outputs/ours_privileged_task_pilot_20261013/v07/door_seed1/report.json` 及 v05/v09/v13 对应日志。
 - 归因：**未确定**。这些现象同样可能由夹爪朝向、深度、停靠和手臂约束造成。其他版本/种子有成功，不能据此宣称资产不可操作。
 - 资产侧检查：把手/门板的启用碰撞 prim、凸包近似是否封住夹持间隙、接触偏移和摩擦设置。USD 碰撞源不等于最终 PhysX cooked 形状。
@@ -236,16 +236,16 @@ front_face_replay.json。记录真值仅用于宿主诊断；v452仅补公共点
 - 沿同一射线的两种首个交点距离最大相差约 174.9 mm；掠射可能放大该指标，不能把这个数直接当成空气墙厚度。另算的最近表面距离才是上述 14.606 mm。
 - v2 对照的香蕉刚体采样前后位姿与原版完全相同，射线命中/未命中集合没有变化，但最大沿射线距离变化为 0.103891 mm，略超过预设 0.1 mm 检查线。因此仍列待审查，没有放宽标准或发布替换。
 - 固定公开策略第一轮为原版 3/4、v2 2/4；差异 seed4 在放置移动前仍持物、移动后检测掉物。随后同 seed 重复的首对原版/v2 均成功。暂不能归因为资产故障或优化导致，原版偏差与策略抓取/运动选择须分别分析。
-- 证据：`outputs/ours_asset_optimization_20261015/v2/native_ray_alignment_banana/`、`native_ray_alignment_banana_repeat/`、`public_policy_controls/task_01_banana_plate/`、`banana_seed4_repeats/`。重复测试继续，保留全部失败记录。
+- 证据：`outputs/ours_asset_optimization_20261015/v2/native_ray_alignment_banana/`、`native_ray_alignment_banana_repeat/`、`public_policy_controls/task_03_banana_plate/`、`banana_seed4_repeats/`。重复测试继续，保留全部失败记录。
 - 后续碰撞回退探针也被拒绝：仅把完全相同的原 points/indices 与参数移到新碰撞子节点，香蕉重置轨迹仍发生变化，固定射线出现 28 项命中/未命中差异。该探针不是默认资产，也没有进入主评测；它说明仅校验源数组相同不足以保证物理等价，不能据此证明未修改原资产的两次 cooking 本身随机。下一探针保留原碰撞 prim 路径/几何/参数，仅把优化视觉放到 render-purpose 子网格，正在真实复测。证据：`banana_collision_source_fallback/`、`banana_collision_prim_preserved/`。
-- 2026-10-16：v3香蕉保留原碰撞prim路径/数组/参数，优化视觉子网格显式使用原default purpose（早先render子网格不能用于现有default-purpose任务判据，已拒绝）。原版/v3同GPU真实环境中，香蕉及盘子的固定射线、3mm和30mm球扫掠命中集合与距离完全相同，刚体静置位姿相同。此结果消除了本轮香蕉碰撞替换的采样回归，不消除原版已有近似偏差，也不构成任意抓取都稳定的证明。证据：`outputs/ours_asset_optimization_20261015/v3/native_contact_pairs/task_01_banana_plate/`。
+- 2026-10-16：v3香蕉保留原碰撞prim路径/数组/参数，优化视觉子网格显式使用原default purpose（早先render子网格不能用于现有default-purpose任务判据，已拒绝）。原版/v3同GPU真实环境中，香蕉及盘子的固定射线、3mm和30mm球扫掠命中集合与距离完全相同，刚体静置位姿相同。此结果消除了本轮香蕉碰撞替换的采样回归，不消除原版已有近似偏差，也不构成任意抓取都稳定的证明。证据：`outputs/ours_asset_optimization_20261015/v3/native_contact_pairs/task_03_banana_plate/`。
 
 ### A-005：Task07原版滑门刚体没有原生shape，需核对碰撞归属
 
 - 原版场景 `/root/kitchen/model_sliding_door_2/E_door_2_15` 有启用的RigidBodyAPI及可读取的原生刚体视图，但 `max_shapes=0`；相邻 `E_body_1` 为8个shape。不是优化候选新增的差异。
 - 不能仅凭此断言门板碰撞缺失：碰撞可能由相邻/父刚体承担，或者该门在此开放柜任务中有意不参与碰撞。尚未核对门板可见面与实际shape归属，也没有改变原资产。
 - 诊断侧已区分原生shape数为0与读数失败；0个shape记录为空参数集合，不调用SDK不支持的空shape参数读取。导航目标即使未注册为IsaacLab RigidObject，也按真实场景RigidBodyAPI枚举，避免漏测。
-- 状态：原资产碰撞归属疑点，留待单独核查。证据：`outputs/ours_asset_optimization_20261015/v5/native/task_07_cup_opened_cabinet/baseline_contact/native_contact_properties.json`。此前只枚举注册RigidObjects的旧参数检查，不能用来证明这些隐藏刚体的接触参数已验证。
+- 状态：原资产碰撞归属疑点，留待单独核查。证据：`outputs/ours_asset_optimization_20261015/v5/native/task_15_cup_opened_cabinet/baseline_contact/native_contact_properties.json`。此前只枚举注册RigidObjects的旧参数检查，不能用来证明这些隐藏刚体的接触参数已验证。
 
 ### A-006：原版苹果、碗、抽屉和微波炉门的碰撞/视觉采样偏差
 

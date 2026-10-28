@@ -1,0 +1,742 @@
+{
+  "ruleset_id": "builtin_v1",
+  "version": 3,
+  "rules": [
+    {
+      "rule_id": "microwave_hinged_door",
+      "source": "human_explicit",
+      "confidence": 0.95,
+      "match": {
+        "asset_family": [
+          "microwave",
+          "microwave_oven"
+        ],
+        "structure_type": [
+          "hinged_door"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "operable_part",
+          "preferred_part": "front_handle",
+          "backup_part": "door_front_edge",
+          "selection_reason": "use the authored handle when present; otherwise use the door edge",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "construction": "panel_front"
+        },
+        "grasp": {
+          "orientation_template": "horizontal_leading",
+          "reference": "target_part_frame",
+          "approach": "from_door_front_normal",
+          "contact_region": "handle_front_or_door_edge",
+          "offset_policy": "keep fingers clear of the door plane",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.025,
+          "pregrasp_distance_m": 0.14,
+          "construction": "panel_front",
+          "height_band": [
+            0.3,
+            0.7
+          ],
+          "jaw_axis_policy": "panel_long_axis"
+        },
+        "place": {
+          "orientation_template": "horizontal_leading",
+          "reference": "receiving_surface_frame",
+          "release_policy": "release after support alignment and retract along approach direction",
+          "support_axis": [
+            0,
+            0,
+            1
+          ],
+          "support_sign": 1,
+          "place_clearance_m": 0.01,
+          "preplace_distance_m": 0.15,
+          "support_selection": "top_surface",
+          "preserve_object_orientation": true
+        },
+        "dock": {
+          "dock_side": "door_front",
+          "base_orientation": "face_operable_part",
+          "distance_policy": "within arm reach with door swing clearance",
+          "backup_side": "hinge_side_only_if_front_is_blocked",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "dock_distance_m": 0.75,
+          "dock_construction": "asset_front"
+        },
+        "fallback": {
+          "switch_policy": "try door_front_edge then side_approach",
+          "trigger": "handle grasp unavailable or front clearance insufficient",
+          "orientation_template": "side_leading",
+          "preferred_part": "door_front_edge",
+          "backup_part": "part_edge",
+          "outward_axis": [
+            0,
+            1,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.03,
+          "pregrasp_distance_m": 0.16
+        }
+      },
+      "limitations": [
+        "hinge side and door swing must be checked from public geometry",
+        "the rule supplies a posture template, not a pose or action sequence"
+      ]
+    },
+    {
+      "rule_id": "drawer_prismatic",
+      "source": "human_explicit",
+      "confidence": 0.95,
+      "match": {
+        "structure_type": [
+          "drawer",
+          "prismatic_drawer"
+        ],
+        "articulation_type": [
+          "prismatic"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "operable_part",
+          "preferred_part": "top_handle",
+          "backup_part": "upper_front_edge",
+          "selection_reason": "top access gives clearance for a downward hand posture",
+          "outward_axis": [
+            0,
+            0,
+            1
+          ],
+          "outward_sign": 1,
+          "construction": "topdown_principal"
+        },
+        "grasp": {
+          "orientation_template": "top_down",
+          "reference": "target_part_frame",
+          "approach": "from_above_and_front",
+          "contact_region": "handle_top_or_upper_front_edge",
+          "offset_policy": "keep wrist above the drawer front",
+          "outward_axis": [
+            0,
+            0,
+            1
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            1,
+            0,
+            0
+          ],
+          "grasp_clearance_m": 0.025,
+          "pregrasp_distance_m": 0.13,
+          "construction": "topdown_principal",
+          "height_band": [
+            0.3,
+            0.7
+          ],
+          "jaw_axis_policy": "minor_principal_axis"
+        },
+        "place": {
+          "orientation_template": "top_down_support_normal",
+          "reference": "receiving_surface_frame",
+          "release_policy": "lower until supported, release, then retract upward",
+          "support_axis": [
+            0,
+            0,
+            1
+          ],
+          "support_sign": 1,
+          "place_clearance_m": 0.01,
+          "preplace_distance_m": 0.15,
+          "support_selection": "top_surface",
+          "preserve_object_orientation": true
+        },
+        "dock": {
+          "dock_side": "drawer_front",
+          "base_orientation": "face_drawer_front",
+          "distance_policy": "front reach with full extension clearance",
+          "backup_side": "slightly_oblique_front",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "dock_distance_m": 0.7,
+          "dock_construction": "asset_front"
+        },
+        "fallback": {
+          "switch_policy": "try upper_front_edge then front_normal",
+          "trigger": "top handle unavailable or overhead clearance insufficient",
+          "orientation_template": "front_normal",
+          "preferred_part": "upper_front_edge",
+          "backup_part": "part_edge",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.03,
+          "pregrasp_distance_m": 0.15
+        }
+      },
+      "limitations": [
+        "top_down is a human posture prior; public collision and reach checks remain required"
+      ]
+    },
+    {
+      "rule_id": "container_support_place",
+      "source": "human_explicit",
+      "confidence": 0.9,
+      "match": {
+        "asset_family": [
+          "container",
+          "bowl",
+          "box",
+          "tray"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "object_body",
+          "preferred_part": "stable_outer_surface",
+          "selection_reason": "avoid rims and articulated openings",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1
+        },
+        "grasp": {
+          "orientation_template": "surface_normal",
+          "reference": "object_support_frame",
+          "approach": "normal_to_stable_surface",
+          "contact_region": "side_wall_or_rigid_base",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.02,
+          "pregrasp_distance_m": 0.12,
+          "construction": "face_toward_robot"
+        },
+        "place": {
+          "orientation_template": "container_bottom_support",
+          "reference": "receiving_surface_frame",
+          "release_policy": "align support normals, lower onto support, release, retract vertically",
+          "support_axis": [
+            0,
+            0,
+            1
+          ],
+          "support_sign": 1,
+          "place_clearance_m": 0.01,
+          "preplace_distance_m": 0.14,
+          "support_selection": "interior_floor",
+          "preserve_object_orientation": true,
+          "entry_strategy": "outside_rim_then_inside",
+          "support_mode": "interior_floor"
+        },
+        "dock": {
+          "dock_side": "receiving_surface_side",
+          "base_orientation": "face_receiving_surface",
+          "distance_policy": "leave clearance for vertical placement",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "dock_distance_m": 0.65,
+          "dock_construction": "support_near_edge",
+          "support_selection": "near_edge"
+        },
+        "fallback": {
+          "switch_policy": "choose a larger stable surface region",
+          "trigger": "rim or support region is occluded",
+          "orientation_template": "surface_normal",
+          "preferred_part": "stable_outer_surface",
+          "outward_axis": [
+            0,
+            1,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.025,
+          "pregrasp_distance_m": 0.13
+        }
+      }
+    },
+    {
+      "rule_id": "bowl_rim_pinched_tilted",
+      "source": "human_explicit",
+      "confidence": 0.92,
+      "priority": 25,
+      "match": {
+        "asset_family": [
+          "bowl",
+          "dish"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "object_body",
+          "preferred_part": "rim",
+          "backup_part": "stable_outer_surface",
+          "construction": "rim_radial",
+          "selection_reason": "pinch the visible near rim instead of closing over the empty bowl centre"
+        },
+        "grasp": {
+          "orientation_template": "rim_radial_tilted",
+          "construction": "rim_radial",
+          "reference": "object_surface_frame",
+          "approach": "downward_with_small_tangent_tilt",
+          "contact_region": "upper_rim_near_robot",
+          "tilt_candidates_deg": [
+            20,
+            -20,
+            30
+          ],
+          "jaw_axis_policy": "radial",
+          "grasp_clearance_m": 0.018,
+          "pregrasp_distance_m": 0.1,
+          "up_hint": [
+            0,
+            1,
+            0
+          ]
+        },
+        "place": {
+          "orientation_template": "preserve_acquired_wrist",
+          "reference": "receiving_surface_frame",
+          "support_selection": "interior_floor",
+          "support_mode": "interior_floor",
+          "entry_strategy": "outside_rim_then_inside",
+          "preserve_object_orientation": true,
+          "release_policy": "lower_to_support_then_release",
+          "place_clearance_m": 0.015,
+          "preplace_distance_m": 0.12
+        },
+        "dock": {
+          "dock_construction": "support_near_edge",
+          "dock_side": "support_near_edge",
+          "support_selection": "near_edge",
+          "base_orientation": "face_support",
+          "distance_policy": "leave_vertical_clearance",
+          "dock_distance_m": 0.65
+        },
+        "fallback": {
+          "switch_policy": "use stable outer wall with top_down fallback",
+          "trigger": "rim is occluded or radial pinch is underdetermined",
+          "orientation_template": "surface_normal",
+          "construction": "face_toward_robot",
+          "preferred_part": "stable_outer_surface",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.025,
+          "pregrasp_distance_m": 0.13
+        }
+      },
+      "limitations": [
+        "rim candidates are geometric priors and still require collision and grasp checks"
+      ]
+    },
+    {
+      "rule_id": "cup_rim_or_topdown",
+      "source": "human_explicit",
+      "confidence": 0.88,
+      "priority": 24,
+      "match": {
+        "asset_family": [
+          "cup",
+          "mug"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "object_body",
+          "preferred_part": "rim",
+          "backup_part": "stable_outer_surface",
+          "construction": "rim_radial",
+          "selection_reason": "fit the body rim and exclude a protruding handle from the body centre"
+        },
+        "grasp": {
+          "orientation_template": "rim_radial_tilted",
+          "construction": "rim_radial",
+          "reference": "object_surface_frame",
+          "approach": "staged_downward",
+          "contact_region": "upper_rim_near_robot",
+          "tilt_candidates_deg": [
+            20,
+            -20
+          ],
+          "jaw_axis_policy": "radial",
+          "grasp_clearance_m": 0.018,
+          "pregrasp_distance_m": 0.1,
+          "up_hint": [
+            0,
+            1,
+            0
+          ],
+          "exclude_handle_outlier": true
+        },
+        "place": {
+          "orientation_template": "preserve_acquired_wrist",
+          "reference": "receiving_surface_frame",
+          "support_selection": "interior_floor",
+          "support_mode": "interior_floor",
+          "entry_strategy": "outside_rim_then_inside",
+          "preserve_object_orientation": true,
+          "release_policy": "lower_to_support_then_release",
+          "place_clearance_m": 0.015,
+          "preplace_distance_m": 0.12
+        },
+        "dock": {
+          "dock_construction": "support_near_edge",
+          "dock_side": "support_near_edge",
+          "support_selection": "near_edge",
+          "base_orientation": "face_support",
+          "distance_policy": "leave_vertical_clearance",
+          "dock_distance_m": 0.65
+        },
+        "fallback": {
+          "switch_policy": "top_down principal-axis grasp after outside staging",
+          "trigger": "rim fit or side approach unavailable",
+          "orientation_template": "top_down_principal",
+          "construction": "topdown_principal",
+          "preferred_part": "stable_outer_surface",
+          "outward_axis": [
+            0,
+            0,
+            1
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            1,
+            0
+          ],
+          "grasp_clearance_m": 0.02,
+          "pregrasp_distance_m": 0.12
+        }
+      },
+      "limitations": [
+        "handle pixels are excluded by the rim rule; public geometry must contain enough rim evidence"
+      ]
+    },
+    {
+      "rule_id": "elongated_small_object_topdown",
+      "source": "human_explicit",
+      "confidence": 0.86,
+      "priority": 1015,
+      "match": {
+        "object_family": [
+          "elongated",
+          "small_object",
+          "food",
+          "drink"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "object_body",
+          "preferred_part": "stable_outer_surface",
+          "construction": "topdown_principal",
+          "selection_reason": "use the principal footprint and pinch across its narrow dimension"
+        },
+        "grasp": {
+          "orientation_template": "topdown_principal",
+          "construction": "topdown_principal",
+          "reference": "object_surface_frame",
+          "approach": "vertical_downward",
+          "contact_region": "central_height_band",
+          "height_band": [
+            0.3,
+            0.7
+          ],
+          "jaw_axis_policy": "minor_principal_axis",
+          "grasp_clearance_m": 0.018,
+          "pregrasp_distance_m": 0.12,
+          "up_hint": [
+            0,
+            1,
+            0
+          ]
+        },
+        "place": {
+          "orientation_template": "preserve_acquired_wrist",
+          "reference": "receiving_surface_frame",
+          "support_selection": "top_surface",
+          "preserve_object_orientation": true,
+          "release_policy": "lower_to_support_then_release",
+          "place_clearance_m": 0.012,
+          "preplace_distance_m": 0.14
+        },
+        "dock": {
+          "dock_construction": "support_near_edge",
+          "dock_side": "support_near_edge",
+          "support_selection": "near_edge",
+          "base_orientation": "face_support",
+          "distance_policy": "approach_support_before_refinement",
+          "dock_distance_m": 0.65
+        },
+        "fallback": {
+          "switch_policy": "use any stable side surface",
+          "trigger": "principal footprint is degenerate",
+          "orientation_template": "surface_normal",
+          "construction": "face_toward_robot",
+          "preferred_part": "stable_outer_surface",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.025,
+          "pregrasp_distance_m": 0.13
+        }
+      }
+    },
+    {
+      "rule_id": "generic_articulated_part",
+      "source": "model_proposed",
+      "confidence": 0.55,
+      "match": {
+        "articulation_type": [
+          "revolute",
+          "prismatic"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "operable_part",
+          "preferred_part": "authored_handle",
+          "backup_part": "part_edge",
+          "selection_reason": "use a human-accessible part associated with the joint",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "construction": "face_toward_robot"
+        },
+        "grasp": {
+          "orientation_template": "surface_normal",
+          "reference": "target_part_frame",
+          "approach": "normal_to_accessible_surface",
+          "contact_region": "handle_or_part_edge",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.02,
+          "pregrasp_distance_m": 0.12,
+          "construction": "face_toward_robot"
+        },
+        "place": {
+          "orientation_template": "support_normal",
+          "reference": "receiving_surface_frame",
+          "release_policy": "release only after support alignment",
+          "support_axis": [
+            0,
+            0,
+            1
+          ],
+          "support_sign": 1,
+          "place_clearance_m": 0.01,
+          "preplace_distance_m": 0.15,
+          "support_selection": "top_surface",
+          "preserve_object_orientation": true
+        },
+        "dock": {
+          "dock_side": "operable_part_side",
+          "base_orientation": "face_accessible_surface",
+          "distance_policy": "arm_reach_with_joint_clearance",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "dock_distance_m": 0.7,
+          "dock_construction": "asset_front"
+        },
+        "fallback": {
+          "switch_policy": "switch from handle to edge approach",
+          "trigger": "preferred contact region unavailable",
+          "orientation_template": "side_leading",
+          "preferred_part": "part_edge",
+          "outward_axis": [
+            0,
+            1,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.03,
+          "pregrasp_distance_m": 0.15
+        }
+      }
+    },
+    {
+      "rule_id": "supported_object_navigation",
+      "source": "project_derived",
+      "confidence": 0.8,
+      "priority": 8,
+      "match": {
+        "asset_family": [
+          "banana",
+          "apple",
+          "redbull",
+          "coke",
+          "drink",
+          "biscuit",
+          "snack",
+          "food",
+          "plate",
+          "object"
+        ]
+      },
+      "recommendations": {
+        "target": {
+          "target_kind": "object_body",
+          "preferred_part": "stable_outer_surface",
+          "construction": "face_toward_robot",
+          "selection_reason": "approach the observed support before refining a small target"
+        },
+        "grasp": {
+          "orientation_template": "surface_normal",
+          "construction": "face_toward_robot",
+          "reference": "object_surface_frame",
+          "approach": "normal_to_accessible_surface",
+          "contact_region": "stable_outer_surface",
+          "outward_axis": [
+            1,
+            0,
+            0
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            0,
+            1
+          ],
+          "grasp_clearance_m": 0.02,
+          "pregrasp_distance_m": 0.12
+        },
+        "place": {
+          "orientation_template": "preserve_acquired_wrist",
+          "reference": "receiving_surface_frame",
+          "support_selection": "top_surface",
+          "preserve_object_orientation": true,
+          "release_policy": "lower_to_support_then_release",
+          "place_clearance_m": 0.012,
+          "preplace_distance_m": 0.14
+        },
+        "dock": {
+          "dock_construction": "support_near_edge",
+          "dock_side": "support_near_edge",
+          "support_selection": "near_edge",
+          "base_orientation": "face_support",
+          "distance_policy": "approach_support_before_refinement",
+          "dock_distance_m": 0.65
+        },
+        "fallback": {
+          "switch_policy": "use topdown principal axis",
+          "trigger": "front surface unavailable",
+          "orientation_template": "top_down_principal",
+          "construction": "topdown_principal",
+          "preferred_part": "stable_outer_surface",
+          "outward_axis": [
+            0,
+            0,
+            1
+          ],
+          "outward_sign": 1,
+          "up_hint": [
+            0,
+            1,
+            0
+          ],
+          "grasp_clearance_m": 0.02,
+          "pregrasp_distance_m": 0.12
+        }
+      },
+      "limitations": [
+        "support is an approach reference; a fresh observation must refine the small target"
+      ]
+    }
+  ]
+}

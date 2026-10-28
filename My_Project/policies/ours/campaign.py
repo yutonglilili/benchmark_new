@@ -30,7 +30,7 @@ from .skills import relocate_skill, relocate_library
 from .caller_context import caller_context
 from .privacy import reject_prior_artifacts, restrict_initial_references, register_training_files
 from .ownership import validate_optimization_plan
-from .scheduler import Budget, Journal, ToolSession, InnerObligation, admit
+from .scheduler import Budget, Journal, ToolSession, InnerObligation, ModelStageTimeout, admit
 from .discovery import (inventory, inventory_index, validate_discovery, evidence_ids,
                         verify_extractions, reconcile_targets)
 from .ledger import ToolEvolutionLedger
@@ -322,6 +322,13 @@ class OursCampaign:
             for p in (ctx['workspace'] / 'inputs').glob(stage + '*') if p.is_file()}}
         state = ctx['journal'].model(stage, identity,
             lambda: ctx['actor'].run(stage, template, facts), budget, kind, tool_id)
+        if state.get('status') == 'timeout':
+            # The journal is the durable source of truth.  Never re-enter the
+            # same AgentSession stage after this point; the owner decides
+            # whether the timeout consumes an inner round or an outer round.
+            raise ModelStageTimeout(stage, {
+                'result': state.get('result'), 'error': state.get('error'),
+                'wall_seconds': state.get('wall_seconds')})
         if state['status'] == 'complete' and facts.get('mode') in {
                 'inner_batch', 'inner_selection', 'outer_batch', 'outer_selection'}:
             from .batch_artifacts import freeze_outputs
@@ -866,6 +873,32 @@ class OursCampaign:
         if self.settings.get('inner_mode') == 'privileged' and ctx.get('prior_inner_attempted'):
             success = recorded_development_success(ctx['root'], {scaffold['version']}, self.seeds['development'])
             if success:
+                # A prior successful inner cohort can skip re-running the
+                # expensive reference replay, but later coordination still
+                # needs the controller-owned validation map. Restore the
+                # matching durable record when available; preserve unknown
+                # status when the scaffold/reference identity changed.
+                restored = {}
+                for path in sorted((ctx['root'] / 'extractions').glob('*_verification.json'), reverse=True):
+                    try:
+                        findings = read_json(path)
+                    except Exception:
+                        continue
+                    if not isinstance(findings, dict):
+                        continue
+                    for tid, item in findings.items():
+                        if tid in restored or not isinstance(item, dict):
+                            continue
+                        reference = item.get('reference', {})
+                        expected = references.get(tid, {}) if isinstance(references, dict) else {}
+                        if (isinstance(reference, dict) and isinstance(expected, dict)
+                                and reference.get('source_hash') == expected.get('source_hash')):
+                            restored[tid] = item
+                ctx['reference_validation'] = {}
+                for tid, reference in (references.items() if isinstance(references, dict) else []):
+                    ctx['reference_validation'][tid] = restored.get(tid, {
+                        'reference': reference, 'cases': [], 'status': 'unknown',
+                        'scope': 'No matching durable reference validation for resumed scaffold.'})
                 ctx['development_success'] = success
                 ctx['preflight_scaffold'] = scaffold['version']
                 return
@@ -1450,8 +1483,16 @@ class OursCampaign:
             initial = None; feedback = None
             for slot in range(1 + self.settings['initialization_repairs']):
                 stage = f'initial_{slot:03d}'
-                submission = self._submit(ctx, stage, budget, 'initial', feedback=feedback)
-                if submission['bundle']:
+                try:
+                    submission = self._submit(ctx, stage, budget, 'initial', feedback=feedback)
+                except ModelStageTimeout as error:
+                    # Initialization is the pre-outer boundary.  A timed out
+                    # attempt consumes its slot and advances to the next
+                    # bounded repair attempt; it never re-enters the stage.
+                    submission = {'stage': stage, 'status': 'timeout',
+                                  'error': str(error), 'timeout_stage': error.stage,
+                                  'timeout_details': error.details}
+                if submission.get('bundle'):
                     initial = submission['bundle']; break
                 feedback = self.publish(workspace, stage + '_error.json', submission)
             if initial is None:
@@ -1506,16 +1547,35 @@ class OursCampaign:
                     plan['inner_decision'] = inner_decision(plan, required=self._inner_required(ctx))
                     if plan['tool_targets']:
                         ctx['eligible_tool_ids'] = sorted(self._package_eligible_tools(ctx, scaffold))
-            except GenerationExhausted as error:
-                # The first mandatory cycle must genuinely execute. A later
-                # exhausted generation cannot discard its validated incumbent.
-                if not history:
-                    raise
+            except ModelStageTimeout as error:
                 state = {'round': number, 'baseline': baseline['version'],
                     'scaffold': baseline['version'], 'retained': baseline['version'],
                     'sessions': {}, 'deferred': [], 'evaluated': [],
                     'pending_policy_repairs': pending,
-                    'stop_reason': 'later-round generation exhausted; preserve last delivered program',
+                    'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                    'recoverable_failure': 'model_stage_timeout',
+                    'timeout_stage': error.stage, 'timeout_details': error.details,
+                    'best_development': best_development, 'budget': budget.state,
+                    'inner_obligation': {'status': 'outer_timeout_before_inner',
+                                         'completed_sessions': 0}}
+                write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                write_json(round_path, state)
+                history.append(state)
+                # This round consumed its plan/preparation attempt. Resume at
+                # the next outer round with the same delivered incumbent.
+                continue
+            except GenerationExhausted as error:
+                # Generation exhaustion consumes this outer round, including
+                # the first one.  The imported Fix/current incumbent remains
+                # the delivery fallback, and the next outer round receives a
+                # fresh bounded budget.  Never turn a recoverable stage into a
+                # task-level exception merely because no prior round exists.
+                state = {'round': number, 'baseline': baseline['version'],
+                    'scaffold': baseline['version'], 'retained': baseline['version'],
+                    'sessions': {}, 'deferred': [], 'evaluated': [],
+                    'pending_policy_repairs': pending,
+                    'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                    'recoverable_failure': 'generation_exhausted',
                     'generation_failure': {'type': type(error).__name__, 'error': str(error)},
                     'best_development': best_development,
                     'budget': budget.state,
@@ -1524,7 +1584,7 @@ class OursCampaign:
                 write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
                 write_json(round_path, state)
                 history.append(state)
-                break
+                continue
             # The caller/contracts are fixed inside a session. Later sessions
             # inherit the preceding delivered tool package rather than reset it.
             targets, deferred = ([], []) if ctx.get('development_success') else admit(plan['tool_targets'], scaffold['registry'],
@@ -1537,7 +1597,23 @@ class OursCampaign:
             session_parent = scaffold
             ctx['offline_capture_scaffold'] = scaffold
             for index, target in enumerate(targets):
-                session = self._tool_session(ctx, number, session_parent, target, budget)
+                try:
+                    session = self._tool_session(ctx, number, session_parent, target, budget)
+                except ModelStageTimeout as error:
+                    state = {'round': number, 'baseline': baseline['version'],
+                        'scaffold': baseline['version'], 'retained': baseline['version'],
+                        'sessions': sessions, 'deferred': deferred, 'evaluated': [],
+                        'pending_policy_repairs': pending,
+                        'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                        'recoverable_failure': 'model_stage_timeout',
+                        'timeout_stage': error.stage, 'timeout_details': error.details,
+                        'best_development': best_development, 'budget': budget.state,
+                        'inner_obligation': {'status': 'outer_timeout_during_inner',
+                                             'completed_sessions': sum(bool(s.get('submissions')) for s in sessions.values())}}
+                    write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                    write_json(round_path, state)
+                    history.append(state)
+                    break
                 sessions[target['tool_id']] = session
                 if not self.coordinated() and self.settings.get('inner_mode') == 'privileged' and session.get('complete_candidate_bundle_id'):
                     session_parent = verify_bundle(read_json(task_root / 'bundles' /
@@ -1559,6 +1635,8 @@ class OursCampaign:
                     deferred.extend(t | {'reason': 'return to outer loop after validated boundary repair',
                                          'boundary_tool_id': target['tool_id']} for t in targets[index + 1:])
                     break
+            if history and history[-1].get('round') == number and history[-1].get('recoverable_failure') == 'model_stage_timeout':
+                continue
             development_complete = bool(ctx.get('development_success')) or any(s.get('development_complete') for s in sessions.values())
             blockers = [{'tool_id': tid, 'reason': s.get('reason'), 'reference_check': s.get('reference_check')}
                         for tid, s in sessions.items() if s['status'] == 'deferred' and not s.get('submissions')]
@@ -1600,10 +1678,68 @@ class OursCampaign:
             if self.coordinated():
                 from .multicandidate import generate_and_execute, choose_program
                 pending = list({fingerprint(issue): issue for issue in pending}.values())
-                candidates, execution = generate_and_execute(self, ctx, number, scaffold,
-                    baseline, sessions, pending, budget)
+                try:
+                    candidates, execution = generate_and_execute(self, ctx, number, scaffold,
+                        baseline, sessions, pending, budget)
+                except ModelStageTimeout as error:
+                    state = {'round': number, 'baseline': baseline['version'],
+                        'scaffold': scaffold['version'], 'retained': baseline['version'],
+                        'sessions': sessions, 'deferred': deferred, 'evaluated': [],
+                        'pending_policy_repairs': pending,
+                        'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                        'recoverable_failure': 'model_stage_timeout',
+                        'timeout_stage': error.stage, 'timeout_details': error.details,
+                        'best_development': best_development, 'budget': budget.state,
+                        'inner_obligation': obligation}
+                    write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                    write_json(round_path, state)
+                    history.append(state)
+                    continue
+                except GenerationExhausted as error:
+                    state = {'round': number, 'baseline': baseline['version'],
+                        'scaffold': scaffold['version'], 'retained': baseline['version'],
+                        'sessions': sessions, 'deferred': deferred, 'evaluated': [],
+                        'pending_policy_repairs': pending,
+                        'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                        'recoverable_failure': 'generation_exhausted',
+                        'generation_failure': {'type': type(error).__name__, 'error': str(error)},
+                        'best_development': best_development, 'budget': budget.state,
+                        'inner_obligation': obligation}
+                    write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                    write_json(round_path, state)
+                    history.append(state)
+                    continue
                 bundles.update(candidates)
-                selection = choose_program(self, ctx, number, candidates, execution, budget)
+                try:
+                    selection = choose_program(self, ctx, number, candidates, execution, budget)
+                except ModelStageTimeout as error:
+                    state = {'round': number, 'baseline': baseline['version'],
+                        'scaffold': scaffold['version'], 'retained': baseline['version'],
+                        'sessions': sessions, 'deferred': deferred, 'evaluated': [],
+                        'pending_policy_repairs': pending,
+                        'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                        'recoverable_failure': 'model_stage_timeout',
+                        'timeout_stage': error.stage, 'timeout_details': error.details,
+                        'best_development': best_development, 'budget': budget.state,
+                        'inner_obligation': obligation}
+                    write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                    write_json(round_path, state)
+                    history.append(state)
+                    continue
+                except GenerationExhausted as error:
+                    state = {'round': number, 'baseline': baseline['version'],
+                        'scaffold': scaffold['version'], 'retained': baseline['version'],
+                        'sessions': sessions, 'deferred': deferred, 'evaluated': [],
+                        'pending_policy_repairs': pending,
+                        'stop_reason': 'outer round limit' if number == self.settings['outer_rounds'] else None,
+                        'recoverable_failure': 'generation_exhausted',
+                        'generation_failure': {'type': type(error).__name__, 'error': str(error)},
+                        'best_development': best_development, 'budget': budget.state,
+                        'inner_obligation': obligation}
+                    write_json(task_root / 'rounds' / f'{number:03d}_archive.json', ctx['archive'])
+                    write_json(round_path, state)
+                    history.append(state)
+                    continue
                 integrated_id = selection['selected']
                 integration = {'status': 'completed', 'delivered': integrated_id,
                     'candidates': list(candidates), 'selection': selection, 'execution': execution,
@@ -1823,8 +1959,16 @@ class OursCampaign:
         state_path = self.root / 'state.json'
         state = read_json(state_path) if state_path.exists() else {'architecture': 'ours', 'tasks': {}}
         pending = queue.Queue()
+        # Put recoverable failed/interrupted checkpoints first, but keep fresh
+        # tasks in the same queue.  Each healthy worker therefore retries the
+        # priority cohort in order and immediately fills its slot with the next
+        # task when it completes.  A failed task still retires only that slot;
+        # other healthy slots must not be held behind a global repair barrier.
+        failed_pending = []
+        fresh_pending = []
         for task in self.config['selected_tasks']:
-            if state['tasks'].get(task['task_id'], {}).get('status') == 'complete':
+            task_status = state['tasks'].get(task['task_id'], {}).get('status')
+            if task_status == 'complete':
                 task_root = self.root / 'tasks' / task['task_id']
                 required = [task_root / name for name in ('report.json', 'selected_result.json')]
                 if not all(path.is_file() for path in required):
@@ -1832,9 +1976,20 @@ class OursCampaign:
                 selected = read_json(task_root / 'report.json')['selected']
                 if any(digest(Path(selected['files'][name])) != expected for name, expected in selected['hashes'].items()):
                     raise ValueError(f'completed Ours policy changed: {task_root}')
+            elif task_status in {'failed', 'interrupted'}:
+                failed_pending.append(task)
             else:
-                pending.put(task)
+                fresh_pending.append(task)
+        for task in failed_pending:
+            pending.put(task)
+        for task in fresh_pending:
+            pending.put(task)
         def worker(group):
+            # A task-level failure must keep this GPU slot attached to the same
+            # task until the durable checkpoint can be resumed.  This is a
+            # task queue failure, not a completed task: retry it immediately
+            # from its checkpoint instead of retiring the slot and leaving a
+            # GPU idle.  Other slots continue independently.
             while not self.cancelled.is_set():
                 try:
                     task = pending.get_nowait()
@@ -1849,18 +2004,27 @@ class OursCampaign:
                 with self.guard:
                     state['tasks'][task['task_id']] = {'status': 'running'}
                     write_json(state_path, state)
+                failed = False
                 try:
                     self.task(task, executor)
                     result = {'status': 'complete'}
                 except Exception as exc:
                     result = {'status': 'interrupted' if self.cancelled.is_set() else 'failed',
                               'error': f'{type(exc).__name__}: {exc}'}
+                    failed = result['status'] == 'failed'
                 finally:
                     executor.close()
                     pending.task_done()
                 with self.guard:
                     state['tasks'][task['task_id']] = result
                     write_json(state_path, state)
+                if failed:
+                    # Keep this slot on the failed task.  ``task`` is fetched
+                    # again before any fresh queue item, so a transient
+                    # infrastructure/runtime failure cannot strand a card or
+                    # silently skip the task's remaining checkpoint work.
+                    pending.put(task)
+                    continue
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(self.config['runtime']['gpu_groups'])) as pool:
             list(pool.map(worker, self.config['runtime']['gpu_groups']))
         complete = all(state['tasks'].get(t['task_id'], {}).get('status') == 'complete' for t in self.config['selected_tasks'])

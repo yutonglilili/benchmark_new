@@ -174,7 +174,7 @@ parser.add_argument(
 )
 parser.add_argument("--temperature", type=float, default=1.0)
 parser.add_argument("--max-tokens", type=int, default=20480)
-parser.add_argument("--reasoning-effort", default="medium")
+parser.add_argument("--reasoning-effort", default="low")
 parser.add_argument(
     "--max-trial-attempts",
     type=int,

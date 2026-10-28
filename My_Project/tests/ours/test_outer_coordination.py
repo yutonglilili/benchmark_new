@@ -28,7 +28,7 @@ def test_automatic_integration_feedback_matches_final_coverage_check(tmp_path):
     from robolab.benchmark.deepseek_harness_agent import delivery_status
     _, root, report = run_fixture(tmp_path/'fixture', agent=EditingAgent,
                                   executor=FactExecutor, settings=SETTINGS)
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     actor = task/'actors/actor/workspace'
     feedback = read_json(actor/'inputs/outer_001_integration_batch_001_context.json')
     batch = read_json(actor/'outputs/outer_001_integration_batch_001/batch.json')
@@ -70,7 +70,7 @@ class EditingAgent(BatchAgent):
 
 
 def launch(tmp_path, agent, executor=FactExecutor, settings=None):
-    cfg=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'],gpus=[[0]])
+    cfg=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'],gpus=[[0]])
     cfg['ours']=resolve_method(SETTINGS | (settings or {})); root=tmp_path/'ours'
     controller=OursCampaign(cfg,root,agent_type=agent,executor_type=executor,offline_type=FastRunner)
     return controller,root
@@ -109,7 +109,7 @@ def test_undeclared_overwrite_of_delivered_tool_is_rejected_and_charged(tmp_path
                 edit_batch(self,facts,lambda out,review: review.update(tool_changes={}))
             return result
     _,root,report=run_fixture(tmp_path,agent=MissingReason,executor=FactExecutor,settings=SETTINGS)
-    rejected=read_json(root/'tasks/task_01_banana_plate/submissions'/f'{candidate_id()}.json')
+    rejected=read_json(root/'tasks/task_03_banana_plate/submissions'/f'{candidate_id()}.json')
     assert rejected['status']=='invalid' and 'undeclared overwrites' in rejected['error']
     assert "integration.tool_changes missing=['t001']" in rejected['error']
     assert 'relative to prepared scaffold' in rejected['error']
@@ -130,7 +130,7 @@ def test_outer_contract_change_gets_new_context_and_only_fresh_calls(tmp_path):
                 edit_batch(self,facts,edit)
             return result
     _,root,report=run_fixture(tmp_path,agent=NewContract,executor=FactExecutor,settings=SETTINGS)
-    row=report['history'][0];task=root/'tasks/task_01_banana_plate'
+    row=report['history'][0];task=root/'tasks/task_03_banana_plate'
     old=read_json(task/'bundles'/row['scaffold']/'bundle.json');new=report['selected']
     assert tool_view(old,task.name,'t001')['contexts'] != tool_view(new,task.name,'t001')['contexts']
     archive=read_json(task/'archive.json');data=scoped_archive(archive,tool_view(new,task.name,'t001'),version=new['version'])
@@ -209,10 +209,10 @@ def test_resume_after_integration_keeps_completed_call_and_budget(tmp_path,monke
     controller,_=launch(tmp_path,EditingAgent);assert controller.run()==0
     assert EditingAgent.events[:len(calls)]==calls
     assert all('_select_program_' in name for name in EditingAgent.events[len(calls):])
-    before=list(EditingAgent.events); budget=(root/'tasks/task_01_banana_plate/rounds/001_budget.json').read_bytes()
+    before=list(EditingAgent.events); budget=(root/'tasks/task_03_banana_plate/rounds/001_budget.json').read_bytes()
     controller,_=launch(tmp_path,EditingAgent);assert controller.run()==0
     assert EditingAgent.events==before
-    assert (root/'tasks/task_01_banana_plate/rounds/001_budget.json').read_bytes()==budget
+    assert (root/'tasks/task_03_banana_plate/rounds/001_budget.json').read_bytes()==budget
 
 
 def test_first_required_inner_cannot_be_skipped():
@@ -258,7 +258,7 @@ def test_invalid_integration_exhaustion_does_not_silently_deliver_inner_parent(t
             if facts.get('mode')=='outer_batch':edit_batch(self,facts,lambda out,r:r.update(tool_changes={}))
             return result
     controller,root=launch(tmp_path,Bad);assert controller.run()==1
-    task=root/'tasks/task_01_banana_plate'
+    task=root/'tasks/task_03_banana_plate'
     assert not (task/'selected_result.json').exists() and not (task/'rounds/001.json').exists()
     assert len(read_json(task/'integration/001_failure.json')['failures'])==2
 
@@ -308,7 +308,7 @@ def test_incomplete_native_cohort_cannot_be_delivered(tmp_path):
             if output.name.endswith('_candidates_live'):r['candidates'][-1]['complete']=False
             return r
     controller,root=launch(tmp_path,EditingAgent,Incomplete);assert controller.run()==1
-    assert not (root/'tasks/task_01_banana_plate/selected_result.json').exists()
+    assert not (root/'tasks/task_03_banana_plate/selected_result.json').exists()
 
 
 def test_outer_integration_receives_no_inner_teacher_payload(tmp_path):
@@ -346,7 +346,7 @@ def test_call_site_interface_change_requires_consistent_caller(tmp_path,update_c
         v=row['outer_integration']['execution']['verification'][row['retained']]['tools']['t001']
         assert set(v['contexts'])=={'integrated_site'} and v['rows']
     else:
-        rejected=read_json(root/'tasks/task_01_banana_plate/submissions'/f'{candidate_id()}.json')
+        rejected=read_json(root/'tasks/task_03_banana_plate/submissions'/f'{candidate_id()}.json')
         assert 'unregistered tool/call-site binding' in rejected['error']
 
 

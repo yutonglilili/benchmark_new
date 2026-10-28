@@ -52,17 +52,35 @@ def check_call_bindings(source, registry):
 
 
 def inner_decision(plan, *, required):
-    selected = bool(plan['tool_targets']) or any(
-        c.get('disposition') in {'select', 'extract'} for c in plan.get('tool_candidates', []))
+    # ``tool_candidates`` also contains pure extractions that are only being
+    # wired into the outer program.  Those candidates are not inner-loop
+    # optimization targets until they are placed in ``tool_targets`` during
+    # preparation.  Treating every extraction as selected made a valid
+    # ``outer_only`` repair fail before preparation could complete.
+    optimization_target = bool(plan.get('tool_targets')) or any(
+        c.get('disposition') == 'select' for c in plan.get('tool_candidates', []))
+    extraction_target = any(
+        c.get('disposition') == 'extract' for c in plan.get('tool_candidates', []))
     decision = plan.get('inner_decision')
     if decision is None:
-        decision = {'action': 'optimize_tools' if selected else 'outer_only',
-                    'reason': 'Selected tool computations.' if selected else 'No tool computation selected.'}
+        action = 'optimize_tools' if optimization_target or extraction_target else 'outer_only'
+        decision = {'action': action,
+                    'reason': 'Selected tool computations.' if action == 'optimize_tools'
+                    else 'No tool computation selected.'}
     if (not isinstance(decision, dict) or decision.get('action') not in {'optimize_tools', 'outer_only'}
             or not isinstance(decision.get('reason'), str) or not decision['reason'].strip()):
         raise ValueError('inner_decision requires optimize_tools|outer_only and a reason')
-    if (decision['action'] == 'outer_only' and selected
-            or decision['action'] == 'optimize_tools' and not selected):
+    # An explicit ``outer_only`` decision is allowed for a non-required
+    # round even when scaffold preparation materializes extraction candidates
+    # as ``tool_targets``.  Those targets are being wired into the outer
+    # program; treating their presence as an inner optimization request
+    # recreates the validation failure this distinction is meant to prevent.
+    # A required inner round is still rejected below, so this cannot skip a
+    # mandatory optimization attempt.
+    if (decision['action'] == 'outer_only' and optimization_target
+            and plan.get('inner_decision') is None
+            or decision['action'] == 'optimize_tools'
+            and not (optimization_target or extraction_target)):
         raise ValueError('inner_decision contradicts selected tool computations')
     if required and decision['action'] != 'optimize_tools':
         raise ValueError('the first required inner attempt cannot be skipped')

@@ -589,7 +589,7 @@ def test_registered_dispatcher_cannot_be_extracted_as_a_second_identity(tmp_path
 
 def test_all_geometry_roles_receive_the_same_public_decoder(tmp_path):
     from robolab.benchmark.unified import resolve, ROOT
-    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_01_banana_plate'])
+    config=resolve(ROOT/'configs/benchmark/default.yaml','ours',tasks=['task_03_banana_plate'])
     campaign=OursCampaign(config,tmp_path/'ours')
     task=config['selected_tasks'][0]
     expected=Path('policies/ours/runtime.py').read_text()
@@ -721,7 +721,7 @@ def test_controller_discovers_extracts_and_evolves_unregistered_source(tmp_path)
     assert list(round['sessions'])==['t002']
     assert round['inner_obligation']['actor_attempts']==3
     assert round['inner_obligation']['replay_completed_sessions']==1
-    task=root/'tasks/task_01_banana_plate'
+    task=root/'tasks/task_03_banana_plate'
     references=read_json(task/'extractions/outer_001_verification.json')
     assert references['t002']['status']=='verified' and references['t002']['cases']
     assert any(e['kind']=='actor' and e['tool_id']=='t002' for e in round['budget']['events'].values())

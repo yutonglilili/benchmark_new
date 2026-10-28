@@ -1,12 +1,15 @@
 schema_version: 1
-tasks: configs/benchmark/tasks.yaml
+tasks: configs/benchmark/single_skill_tasks.yaml
 runtime:
   gpu_groups:
+  - [0]
+  - [1]
+  - [3]
   - [4]
-  - [5]
-  - [6]
-  - [7]
-  reserved_gpu_ids: [0, 1, 2, 3]
+  # Perception services occupy GPU2 (SAM3/Contact-GraspNet) and GPU4
+  # (Molmo).  IsaacSim slots are selected dynamically from every other
+  # sufficiently idle card by run_ordered_single_skill24.sh.
+  reserved_gpu_ids: [2, 4, 5]
   workers_per_task: 4
   evaluation_mode: fast
   record_video: true
@@ -20,13 +23,13 @@ runtime:
 model:
   name: Qwen3.8-27B-FP8
   provider: deepseek_harness
-  reasoning_effort: medium
+  reasoning_effort: low
   temperature: 1.0
   thinking_budget: 8192
   delivery_mode: progressive
   # Used only by explicit legacy mode. Progressive keeps the same 8192 budget.
   closeout_thinking_token_budget: 4096
-  # Retained schema: progressive uses only the 3000-second sum, with no 30m switch.
+  # Shared stage budget: 30 minutes analysis + 20 minutes closeout.
   time_budget:
     analysis_seconds: 1800
     closeout_seconds: 1200

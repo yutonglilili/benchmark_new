@@ -28,7 +28,7 @@ def test_inner_candidates_iterate_on_offline_feedback_without_native_calls(tmp_p
     monkeypatch.setattr(OursCampaign, '_execute_archive', guarded)
     _, root, report = run_fixture(tmp_path, agent=Agent, executor=FactExecutor,
         settings={'inner_mode':'privileged','outer_flow':'coordinated','outer_rounds':1})
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     assert seen_reports
     assert not any('_actor_' in name for name in read_json(task/'stage_index.json')['stages'])
     for session in report['history'][0]['sessions'].values():

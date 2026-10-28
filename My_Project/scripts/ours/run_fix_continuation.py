@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 import urllib.request
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -38,7 +39,10 @@ def freeze_method(output, *, repair_reason=None):
         raise ValueError('runtime repair requires an existing frozen experiment')
     hashes = {}
     for source in sorted((ROOT/'policies/ours').rglob('*')):
-        if not source.is_file() or source.suffix not in {'.py','.md','.yaml'}: continue
+        # The frozen policy includes authored data assets as well as code.
+        # In particular, L3 human-policy rules are JSON and must be available
+        # inside the immutable runtime snapshot used by worker processes.
+        if not source.is_file() or source.suffix not in {'.py', '.md', '.yaml', '.json'}: continue
         relative = source.relative_to(ROOT/'policies/ours')
         target = snapshot/relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +78,7 @@ def repair_method(output, snapshot, manifest, before, reason):
             raise RuntimeError('frozen runtime still has a live worker: '+proc.name)
     sources = {str(p.relative_to(ROOT/'policies/ours')):p
                for p in (ROOT/'policies/ours').rglob('*')
-               if p.is_file() and p.suffix in {'.py','.md','.yaml'}}
+               if p.is_file() and p.suffix in {'.py', '.md', '.yaml', '.json'}}
     source_bytes = {name:p.read_bytes() for name,p in sources.items()}
     after = {name:hashlib.sha256(data).hexdigest() for name,data in source_bytes.items()}
     changes = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
@@ -162,6 +166,10 @@ def main(argv=None):
     parser.add_argument('--stability-only', action='store_true',
                         help='Validate a representative single-skill subset through the same full pipeline; not an effect experiment')
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--concurrent-with', type=Path,
+                        help='Run concurrently with an active experiment owner; GPU groups must be disjoint.')
+    parser.add_argument('--allow-shared-model-endpoints', action='store_true',
+                        help='Allow the concurrent run to use the same Qwen endpoints as its owner.')
     parser.add_argument('--repair-runtime', metavar='REASON',
                         help='With --resume only: repair a stopped debugging run in place; preserve completed work and budgets')
     args = parser.parse_args(argv)
@@ -182,7 +190,17 @@ def main(argv=None):
     from policies.ours.simulation import OursTrialExecutor
     from scripts.benchmark import benchmark_lease, check, process_start_ticks
     source_config = read_json(args.source/'resolved.json')
-    tasks = args.tasks or [t['task_id'] for t in source_config['selected_tasks']]
+    # The benchmark catalog is the sole task-ID authority.  Fix snapshots
+    # may contain historical source names, so select the current numbered
+    # IDs whose explicit source_task_id maps to that snapshot.
+    config_doc = yaml.safe_load(args.config.read_text())
+    catalog = yaml.safe_load((ROOT / config_doc['tasks']).read_text())
+    if args.tasks:
+        tasks = list(args.tasks)
+    else:
+        source_ids = {t['task_id'] for t in source_config['selected_tasks']}
+        tasks = [t['task_id'] for t in catalog['tasks']
+                 if t.get('source_task_id', t['task_id']) in source_ids]
     cfg = resolve(args.config, 'ours', tasks=tasks,
                   gpus=[[g] for g in args.gpus] if args.gpus else None)
     if (cfg['ours']['inner_mode'] != 'privileged' or cfg['runtime']['workers_per_task'] != 4
@@ -191,7 +209,11 @@ def main(argv=None):
     if any(t['tier'] != 'single_skill' for t in cfg['selected_tasks']) or (not args.stability_only and len(tasks) != 24):
         parser.error('requires single-skill tasks; the effect experiment requires the complete 24-task Fix cohort')
     run_scope = 'framework_stability' if args.stability_only else 'full24_effects'
-    requested_gpu_count = len(cfg['runtime']['gpu_groups']) if args.stability_only else 6
+    # Record the actual number of GPU groups used by this invocation.  Full
+    # 24-task runs are intentionally allowed to use the four node1 cards
+    # selected in the experiment config; a hard-coded six here misreported
+    # otherwise valid four-card runs.
+    requested_gpu_count = len(cfg['runtime']['gpu_groups'])
     imports = prepare_fix(args.source, output, cfg)
     write_json(output/'preparation.json', {'status':'prepared','task_ids':tasks,'runtime_snapshot':str(snapshot),
         'gpu_groups':cfg['runtime']['gpu_groups'],'workers_per_task':4,
@@ -202,7 +224,8 @@ def main(argv=None):
     if (output/'run.json').exists() and not args.resume: parser.error('use --resume for existing run')
     if Path(sys.executable).resolve() != Path(cfg['deployment']['python']).resolve():
         parser.error('use deployment.python')
-    with benchmark_lease(cfg):
+    with benchmark_lease(cfg, args.concurrent_with,
+                         allow_shared_model_endpoints=args.allow_shared_model_endpoints):
         write_json(output/'service_preflight.json', {'gpus':check_gpus(cfg),
             'perception':check(cfg),'qwen':check_models(cfg)})
         write_json(output/'resolved.json', cfg)

@@ -107,7 +107,7 @@ def guidance25_run(namespace):
     GUIDANCE25_KEEP_FIXTURE=True
     try:
         opened=combo_stage('open_source_drawer',lambda:combo_fixture(
-            'task_21_open_drawerA1','drawer on the dining table','dining_room'))
+            'task_05_open_drawerA1','drawer on the dining table','dining_room'))
     finally:GUIDANCE25_KEEP_FIXTURE=False
     if not opened or GUIDANCE25_FIXTURE_ARM not in (0,1):return False
     fixture_arm=GUIDANCE25_FIXTURE_ARM
@@ -116,7 +116,7 @@ def guidance25_run(namespace):
         return held is not None and guidance25_release_and_place(held,fixture_arm)
     if not combo_stage('place_apple',extract_and_place):return False
     return combo_stage('close_source_drawer',lambda:combo_fixture(
-        'task_26_close_drawerA1','drawer on the dining table','dining_room'))
+        'task_10_close_drawerA1','drawer on the dining table','dining_room'))
 '''
 
 

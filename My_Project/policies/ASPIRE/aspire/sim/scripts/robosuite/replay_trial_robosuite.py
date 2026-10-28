@@ -90,7 +90,7 @@ class ReplayTrialArgs:
     max_tokens: int = 2048 * 10
     """Maximum tokens for LLM response."""
 
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     """Reasoning effort for models that support it."""
 
     replay_code: str | None = None

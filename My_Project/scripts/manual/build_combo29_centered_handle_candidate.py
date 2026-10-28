@@ -138,7 +138,7 @@ guidance_observe_door=guidance29_current_scene
 GUIDANCE29_PREVIOUS_COMPONENT=run_component
 
 def run_component(stem,namespace):
-    if stem!='task_35_open_microwaveA':return GUIDANCE29_PREVIOUS_COMPONENT(stem,namespace)
+    if stem!='task_18_open_microwaveA':return GUIDANCE29_PREVIOUS_COMPONENT(stem,namespace)
     # combo_fixture already reached and observed the appliance. Reusing an
     # atomic opener's second navigation shifted it sideways and cropped the
     # handle again in job391. This entry owns its PUBLIC contact/arc directly.

@@ -2,7 +2,7 @@
 
 本目录是模型后端的独立入口，复用正式方法和评测流程。存储路径使用共享的 `robolab/benchmark/storage.py`，新实验写入数据盘；历史配置、源码快照和结果保持原样，新运行记录当前来源哈希。
 
-`config.yaml` 默认选择 **Codex / gpt-6-astra / medium**，任务为 `task_31_open_doorA1` 和 `task_35_open_microwaveA`。用 `--backend qwen` 或修改 `model_backend` 切回原本的本地 Qwen。Qwen 端点继承 `benchmark_config`，也可通过 `model_backends.qwen` 覆盖；Codex 使用当前 `CODEX_HOME` 的登录或显式的 API key。账号配置、插件和历史对话不会被放入模型工作区。
+`config.yaml` 默认选择 **Codex / gpt-6-astra / medium**，任务为 `task_06_open_doorA1` 和 `task_18_open_microwaveA`。用 `--backend qwen` 或修改 `model_backend` 切回原本的本地 Qwen。Qwen 端点继承 `benchmark_config`，也可通过 `model_backends.qwen` 覆盖；Codex 使用当前 `CODEX_HOME` 的登录或显式的 API key。账号配置、插件和历史对话不会被放入模型工作区。
 
 两条模型路径复用相同的 `FixContinuationCampaign`、Ours 提示、方法预算、工具、Isaac 执行器和成功判定。Codex 只替换 agent session；Qwen 直接使用原 `OursAgent`。公共阶段时间预算保持 1800 秒分析加 1200 秒收尾。Codex 使用原生上下文管理，不使用 Qwen `/tokenize` 或 Qwen 专属 thinking-token 参数；不把 Qwen 的单请求 token 限制错误地当成整个 Codex 阶段上限。
 

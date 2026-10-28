@@ -21,7 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.assets.build_single_skill_seeds import _support_coverage as _mesh_support_coverage
 
-DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline_24.json"
 
 
 def _resolve(value: str | Path) -> Path:
@@ -209,7 +209,7 @@ def _pose_delta(before, after) -> dict[str, float]:
 
 
 def _task_group(number: int, groups: dict[str, list[int]]) -> str:
-    matches = [name for name, limits in groups.items() if limits[0] <= number <= limits[1]]
+    matches = [name for name, task_numbers in groups.items() if number in task_numbers]
     if len(matches) != 1:
         raise ValueError(f"Task_{number:02d} has invalid task-group mapping: {matches}")
     return matches[0]
@@ -264,7 +264,12 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
         # that decomposition floor during the composed-stage check.
         if _quat_error_deg(actual["quaternion_wxyz"], state["quaternion_wxyz"]) > 0.05:
             errors.append(f"root orientation does not match manifest: {path}")
-        if group != "correlated_pick_place" and "accessible_layout" not in state:
+        correlated_group = (
+            group == "correlated_pick_place"
+            or group == "correlated"
+            or group.endswith("_correlated")
+        )
+        if not correlated_group and "accessible_layout" not in state and state.get("randomization_class") != "object_follow":
             is_articulated = path in articulated_roots
             # The manifest carries the sampled value; validate each root against
             # the sampler used for its entity class.  Articulated and ordinary
@@ -454,6 +459,20 @@ def _static_validate(config_path, config, catalog, tasks, modules) -> tuple[list
         if manifest.get("pipeline_config_sha256") != _sha256(config_path):
             errors.append("pipeline config changed after seed generation")
         counts = {name: 0 for name in expected_partitions}
+        expected_schedule = []
+        next_seed_id = 1
+        for partition, count in expected_partitions.items():
+            expected_schedule.extend(
+                (next_seed_id + index, partition, index + 1)
+                for index in range(count)
+            )
+            next_seed_id += count
+        actual_schedule = [
+            (record.get("seed_id"), record.get("partition"), record.get("partition_index"))
+            for record in manifest.get("seeds", [])
+        ]
+        if actual_schedule != expected_schedule:
+            errors.append("seed schedule mismatch: manifest IDs/partitions are not the configured contiguous schedule")
         for record in manifest.get("seeds", []):
             counts[record["partition"]] = counts.get(record["partition"], 0) + 1
             scene_path = _resolve(record["scene_usd"])

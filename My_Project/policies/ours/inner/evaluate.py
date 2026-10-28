@@ -67,7 +67,8 @@ def candidate_boundary(source):
     """Early rejection supplements process isolation; this is not a sandbox."""
     tree = ast.parse(Path(source).read_text())
     denied_roots = {'policies', 'isaacsim', 'isaaclab', 'omni', 'pxr'}
-    denied_symbols = {'PrivilegedScene', 'SnapshotScene', 'privileged_api'}
+    denied_symbols = {'PrivilegedScene', 'SnapshotScene', 'privileged_api', 'HumanPolicy', 'human_policy'}
+    denied_paths = ('human_policy', 'privileged_api', 'privileged_measurements', 'inputs/privileged')
     errors = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -76,10 +77,17 @@ def candidate_boundary(source):
             imports = [node.module or '']
         else:
             imports = []
-        if any(n.split('.')[0] in denied_roots or 'privileged' in n for n in imports):
+        if any(n.split('.')[0] in denied_roots or 'privileged' in n or
+               n in {'l3', 'l3_rules', 'human_policy', 'human_policy_rules', 'inputs.human_policy'}
+               for n in imports):
             errors.append('candidate imports privileged/simulator infrastructure')
+        if isinstance(node, ast.ImportFrom) and any(alias.name in denied_symbols for alias in node.names):
+            errors.append('candidate imports developer capability')
         if isinstance(node, ast.Name) and node.id in denied_symbols:
             errors.append('candidate references developer capability')
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and any(
+                token in node.value for token in denied_paths):
+            errors.append('candidate references developer capability path')
     return sorted(set(errors))
 
 

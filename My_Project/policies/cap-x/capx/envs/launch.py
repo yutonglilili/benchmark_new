@@ -61,7 +61,7 @@ class LaunchArgs:
     max_trial_attempts: int | None = None
     """Maximum timeout attempts per trial; 1 disables timeout retries."""
 
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     """Effort level for reasoning models (if applicable). Options: minimal, low, medium, high."""
 
     api_key: str | None = None

@@ -101,7 +101,7 @@ class ModelQueryArgs:
     api_key: str | None = None
     temperature: float = 0.2
     max_tokens: int = 4096
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     debug: bool = False
 
 
@@ -455,7 +455,7 @@ def query_model_ensemble(
             api_key=args.api_key,
             temperature=temp,
             max_tokens=args.max_tokens,
-            reasoning_effort=getattr(args, "reasoning_effort", "medium"),
+            reasoning_effort=getattr(args, "reasoning_effort", "low"),
         )
         try:
             result = query_model(query_args, copy.deepcopy(prompt))
@@ -614,7 +614,7 @@ def query_single_model_ensemble(
             api_key=args.api_key,
             temperature=temp,
             max_tokens=args.max_tokens,
-            reasoning_effort=getattr(args, "reasoning_effort", "medium"),
+            reasoning_effort=getattr(args, "reasoning_effort", "low"),
         )
         try:
             result = query_model(query_args, copy.deepcopy(prompt))

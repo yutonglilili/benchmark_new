@@ -15,7 +15,7 @@ def patch_program(code):
     code=arm_withdraw(code,allow_carriage=True)
     code=compact_carry(code,fold_first=True,skip_source_retreat=True,carry_forward_m=.25)
     anchor="""        if held is None:return False
-        if not combo_stage('close_source_drawer',lambda:combo_fixture('task_26_close_drawerA1','drawer on the dining table','dining_room',1-held['arm'])):return False
+        if not combo_stage('close_source_drawer',lambda:combo_fixture('task_10_close_drawerA1','drawer on the dining table','dining_room',1-held['arm'])):return False
 """
     assert code.count(anchor)==1
     code=code.replace(anchor,anchor.replace(

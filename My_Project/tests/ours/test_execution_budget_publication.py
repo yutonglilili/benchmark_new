@@ -11,7 +11,7 @@ from robolab.benchmark.unified import ROOT, resolve
 @pytest.mark.parametrize('tier,expected', [('single_skill', 300), ('composed_skill', 600)])
 def test_public_budget_uses_task_tier_and_preserves_existing_policy_on_resume(tmp_path, tier, expected):
     config = resolve(ROOT / 'configs/benchmark/default.yaml', 'ours',
-                     tasks=['task_35_open_microwaveA'], gpus=[[0]])
+                     tasks=['task_18_open_microwaveA'], gpus=[[0]])
     config['runtime']['execution_seconds'].update(single_skill=300, composed_skill=600)
     task = config['selected_tasks'][0] | {'tier': tier}
     campaign = OursCampaign(config, tmp_path / 'ours')

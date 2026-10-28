@@ -61,11 +61,18 @@ fi
 
 case "${ARCHITECTURE:-capx}" in
     capx)
+        # Qwen runs use the confirmed low reasoning setting. Keep the
+        # historical medium default only for non-Qwen providers.
+        if [[ "${CAPX_PROVIDER:-}" == "qwen" ]]; then
+            DEFAULT_REASONING_EFFORT=low
+        else
+            DEFAULT_REASONING_EFFORT=medium
+        fi
         COMMAND+=(
             --service-config "${SERVICE_CONFIG:-configs/agent_tools/services_remote_models.yaml}"
             --ensemble-mode "${ENSEMBLE_MODE:-single}"
             --model-provider "${CAPX_PROVIDER}"
-            --reasoning-effort "${REASONING_EFFORT:-medium}"
+            --reasoning-effort "${REASONING_EFFORT:-${DEFAULT_REASONING_EFFORT}}"
             --temperature "${TEMPERATURE:-1.0}"
             --max-tokens "${MAX_TOKENS:-${DEFAULT_MAX_TOKENS}}"
             --max-trial-attempts "${MAX_TRIAL_ATTEMPTS:-3}"

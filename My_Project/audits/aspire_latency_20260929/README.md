@@ -22,14 +22,14 @@
 
 这些分钟是跨并行任务累加，**不是整波墙钟**。输出 tokens 已包含思考，二者不能相加。
 
-第二波最后完成任务 `task_23_open_drawerB1` 的 Agent 阶段约 592.57 分钟，仿真回放约 99.08 分钟。其 API 请求累计 587.48 分钟，与 Agent 阶段墙钟接近。故优化仿真不能解决这个任务的主要耗时。
+第二波最后完成任务 `task_11_open_drawerB1` 的 Agent 阶段约 592.57 分钟，仿真回放约 99.08 分钟。其 API 请求累计 587.48 分钟，与 Agent 阶段墙钟接近。故优化仿真不能解决这个任务的主要耗时。
 
 第二波所有 task API 调用记录中的准入排队累计仅 22.60 秒；这是客户端记录的 admission 等待，不包括无法从日志进一步拆分的服务端排队/预填充。全部请求中 4050 次 completed、21 次 error、1 次 truncated。最慢生成样本 78 次全部 completed，因此其 70 分钟并非大量网络失败重试造成。
 
 ## 2. 单次调用内部确实反复规划、编辑
 
 样本目录：
-`outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-generation/turn_002/`
+`outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-generation/turn_002/`
 
 - 本次 invocation 是同一 EvoSearch Actor 会话的延续：`resume=true`，不是每次工具返回就创建新 Actor。
 - 第 1 次 API：246.81 秒，8189 思考 tokens，最后只发出检查输出目录和 baseline hash 的 Bash 调用。

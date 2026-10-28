@@ -87,6 +87,9 @@ class LegacyOfflineLoop:
             'caller_context': caller_context(Path(scaffold['files']['policy.py']).read_text(), tid),
             'optimizable_tool_ids': sorted(scaffold['registry']['tools']),
             'public_interfaces': scaffold['contracts'],
+            'human_policy': {'enabled': bool(owner.settings.get('human_policy_enabled', False)),
+                             'module': 'inputs/human_policy.py' if owner.settings.get('human_policy_enabled') else None,
+                             'rules': 'inputs/human_policy_rules.json' if owner.settings.get('human_policy_enabled') else None},
             'candidate_capability': 'public captured inputs only; no privileged API or developer evidence files'})
         task_doc = ctx['workspace'] / 'inputs/task.md'
         if task_doc.exists(): owner.publish(workspace, 'task.md', task_doc.read_text(), text=True)
@@ -115,6 +118,7 @@ class LegacyOfflineLoop:
                 'search_parent': parent['version'],
                 'search_decision': {k:search[k] for k in ('selected','evaluation_status','risks') if k in search},
                 'case_data': case_file, 'privileged_api': 'inputs/privileged_api.py',
+                'human_policy': ('inputs/human_policy.py' if owner.settings.get('human_policy_enabled') else None),
                 'factual_checks': checks,
                 'additional_evidence': additional,
                 'related_candidates': candidate_catalog(owner, ctx, workspace, number, stage),

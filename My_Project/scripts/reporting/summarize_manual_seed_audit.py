@@ -67,19 +67,32 @@ def summarize(root):
     invocation = read_json(root / 'invocation.json')
     if invocation is None:
         raise ValueError(f'No invocation.json in {root}')
-    campaign = yaml.safe_load((ROOT / 'campaigns/archive/20260923/aspire_single_skill_24_waves.yaml').read_text())
-    tasks = invocation['tasks'] or [t['task_id'] for w in campaign['waves'] for t in w['tasks']]
-    if invocation.get('task_family')=='combo' and not invocation['tasks']:
-        catalog=yaml.safe_load((ROOT/'configs/benchmark/combo_tasks.yaml').read_text())
-        tasks=[Path(t['task_file']).stem for t in catalog['tasks']]
+    task_family = invocation.get('task_family', 'single')
+    catalog_path = (
+        ROOT / 'configs/benchmark/combo_tasks.yaml'
+        if task_family == 'combo'
+        else ROOT / 'configs/benchmark/single_skill_tasks.yaml'
+    )
+    catalog = yaml.safe_load(catalog_path.read_text())
+    if task_family == 'combo':
+        catalog_tasks = {
+            Path(item['task_file']).stem: item for item in catalog['tasks']
+        }
+    else:
+        catalog_tasks = {item['task_id']: item for item in catalog['tasks']}
+    tasks = invocation['tasks'] or list(catalog_tasks)
+    unknown_tasks = set(tasks) - set(catalog_tasks)
+    if unknown_tasks:
+        raise ValueError(f'Unknown {task_family} task IDs in invocation: {sorted(unknown_tasks)}')
+    formal_seed_count = 48
     planned_keys = {(r['task'], int(r['seed'])) for r in invocation['trial_plan']} if invocation.get('trial_plan') else None
     records = {(r['task'], r['seed']): r for p in root.glob('gpu*_worker*_results.json')
                for r in (read_json(p) or [])}
     rows = []
     for task in tasks:
-        scene_root = 'optimized_combo_skill_tasks' if invocation.get('task_family') == 'combo' else 'optimized_sinle_skill_tasks_small'
-        manifest = read_json(ROOT / 'assets' / scene_root
-                             / (task[0].upper() + task[1:]) / 'seeds/manifest.json')
+        manifest = read_json(ROOT / catalog_tasks[task]['seed_file'])
+        if not isinstance(manifest, dict) or not isinstance(manifest.get('seeds'), list):
+            raise ValueError(f'Invalid seed manifest for {task}: {catalog_tasks[task]["seed_file"]}')
         partitions = {s['seed_id']: s['partition'] for s in manifest['seeds']}
         for seed in invocation['seeds']:
             if planned_keys is not None and (task, seed) not in planned_keys:
@@ -143,7 +156,7 @@ def summarize(root):
              f"配置：GPU {invocation['gpus']}，每卡 {invocation['workers_per_gpu']} worker，动作预算 {invocation['code_budget']} 秒。",
              f"诊断变体：真实 mesh 导航投影={invocation.get('diagnostic_exact_navigation_mesh', False)}；接受 transfer staging={invocation.get('diagnostic_accept_transfer_staging', False)}。",
              f"进程完成 {finished}/{len(rows)}；真实任务判据已返回 {verdicts} 次；成功 {successes} 次。",
-             f"整体 90% 门槛：至少 {math.ceil(.9 * len(rows))}/{len(rows)} 成功。每任务 16 seed 时需至少 15 次成功。", '',
+             f"整体 90% 门槛：至少 {math.ceil(.9 * len(rows))}/{len(rows)} 成功。每任务 {formal_seed_count} seed 时需至少 {math.ceil(.9 * formal_seed_count)} 次成功。", '',
              'Oracle 使用仿真几何生成目标，物理动作走正常工具接口。此结果不代表视觉策略或 LLM 成功率。',
              '失败分类描述观测到的阶段，不能单凭 manual 失败断言资产有问题。启动失败另列，不能视为任务不可解。', '',
              '| 任务 | 成功/计划 | 判据已返回 | 达到90% | 失败seed | 失败阶段 |',

@@ -14,7 +14,7 @@ export PYTHONUNBUFFERED=1
 set +e
 "$ISAAC_SIM_PYTHON" \
     "$PROJECT_ROOT/scripts/assets/validate_single_skill_tasks.py" \
-    --manifest "$PROJECT_ROOT/configs/single_skill_scene_optimization.json" \
+    --manifest "$PROJECT_ROOT/configs/single_skill_scene_optimization_24.json" \
     "$@"
 python_status=$?
 set -e

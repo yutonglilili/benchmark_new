@@ -20,7 +20,7 @@ def test_unchanged_first_submission_consumes_slot_but_does_not_stop(tmp_path, mo
                 return {}
             return super().run(stage,template,facts)
     _,root,report=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    session=read_json(root/'tasks/task_01_banana_plate/sessions/001/t001_result.json')
+    session=read_json(root/'tasks/task_03_banana_plate/sessions/001/t001_result.json')
     assert len(session['submissions'])==3
     assert session['closure_status']=='completed'
     assert len(session['offline_replay_reports'])==2
@@ -41,7 +41,7 @@ def test_documentation_only_submission_is_not_a_changed_candidate(tmp_path, monk
                 return {}
             return super().run(stage,template,facts)
     _,root,_=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    session=read_json(root/'tasks/task_01_banana_plate/sessions/001/t001_result.json')
+    session=read_json(root/'tasks/task_03_banana_plate/sessions/001/t001_result.json')
     assert len(session['offline_replay_reports'])==2
     assert any(x.get('stage','').endswith('_001') and 'rejected_candidate' in x
                for x in session['search_history'])
@@ -60,7 +60,7 @@ def test_scope_catalog_contains_no_calibration_refs(tmp_path,monkeypatch):
                 assert {x['id'] for x in cases['executions']}<=allowed
             return super().run(stage,template,facts)
     _,root,_=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    task=root/'tasks/task_01_banana_plate'
+    task=root/'tasks/task_03_banana_plate'
     archive=read_json(task/'archive.json')
     private={x['id'] for x in archive['cases'] if x['seed'] in (2,4)}|{x['id'] for x in archive['executions'] if x['seed'] in (2,4)}
     for p in (task/'actors/tool_t001/workspace/inputs').glob('*actor*context.json'):
@@ -85,7 +85,7 @@ def test_bad_metadata_reuses_quarantined_tool_without_free_retry(tmp_path,monkey
                 return {}
             return super().run(stage,template,facts)
     _,root,report=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    task=root/'tasks/task_01_banana_plate';session=read_json(task/'sessions/001/t001_result.json')
+    task=root/'tasks/task_03_banana_plate';session=read_json(task/'sessions/001/t001_result.json')
     assert [s['status'] for s in session['submissions']]==['invalid','complete','complete']
     assert len(session['offline_replay_reports'])==2 and session['closure_status']=='completed'
     draft=session['submissions'][0]['repair_draft']
@@ -107,7 +107,7 @@ def test_frozen_file_violation_is_not_carried_into_repair(tmp_path,monkeypatch):
                 assert 'invalid frozen caller' not in (self.workspace/facts['output']/'policy.py').read_text()
             return super().run(stage,template,facts)
     _,root,_=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    session=read_json(root/'tasks/task_01_banana_plate/sessions/001/t001_result.json')
+    session=read_json(root/'tasks/task_03_banana_plate/sessions/001/t001_result.json')
     first=session['submissions'][0]
     assert first['status']=='invalid' and 'repair_draft' not in first
     assert first['repair_draft_error']
@@ -134,7 +134,7 @@ def test_insensitive_critic_is_repaired_and_candidates_share_new_epoch(tmp_path,
                     return {}
             return super().run(stage,template,facts)
     _,root,report=integration.run_fixture(tmp_path,agent=Agent,settings={'outer_rounds':1,'max_tools_per_outer':1,'tool_candidates_per_outer':1})
-    session=read_json(root/'tasks/task_01_banana_plate/sessions/001/t001_result.json')
+    session=read_json(root/'tasks/task_03_banana_plate/sessions/001/t001_result.json')
     assert Agent.revisions==1
     assert session['critic']['checks']['verified_metrics']==['residual']
     reports=[read_json(p) for p in session['offline_replay_reports'].values()]

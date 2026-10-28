@@ -189,7 +189,7 @@ def test_full_campaign_hides_calibration_raw_data_and_simulator_scratch(tmp_path
                                 write_json(path, call)
             return result
     _, root, report = run_fixture(tmp_path, executor=Executor, settings={'outer_rounds': 1})
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     archive = read_json(task / 'archive.json')
     assert secret in json.dumps(archive)
     assert {e['seed'] for e in archive['executions']} == {1, 2, 3, 4}

@@ -63,7 +63,7 @@ class LiberoBatchLaunchArgs:
     # Other LaunchArgs overrides
     temperature: float = 1.0
     max_tokens: int = 2048 * 10
-    reasoning_effort: str = "medium"
+    reasoning_effort: str = "low"
     api_key: str | None = None
     use_visual_feedback: bool | None = None
     use_img_differencing: bool | None = None

@@ -52,7 +52,7 @@ def test_boundary_returns_to_outer_and_keeps_candidate_and_final_delivery(tmp_pa
     assert session['complete_candidate_bundle_id'] in first['evaluated']
     assert first['pending_policy_repairs'][0]['action'] == 'boundary_repair'
     assert not any(s.startswith(('outer_001_t002', 'outer_001_t003')) for _, s in BoundaryAgent.calls)
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     rows = read_json(task / 'executions/outer_001/iter_summary.json')['candidates']
     assert all({t['instance_id'] for t in row['trials']} == {1, 2, 3, 4} for row in rows)
     if rounds == 2:

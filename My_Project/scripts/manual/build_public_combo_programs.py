@@ -9,7 +9,7 @@ import hashlib
 import json
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'manual_codes/single_skill/task_07_cup_opened_cabinet.py'
+SOURCE=ROOT/'manual_codes/single_skill/task_15_cup_opened_cabinet.py'
 TARGET=Path('/data-training/lyt/manual_code_archives/20261025_manual_code_cleanup/project_combo_skill_formal')
 
 
@@ -124,7 +124,7 @@ def _validated_brown_geometry_of(name,support_name=None):
 COMBO_BROWN_MODERN_RUN_COMPONENT=run_component
 
 def run_component(stem,namespace):
-    if stem!='task_33_open_doorB1':return COMBO_BROWN_MODERN_RUN_COMPONENT(stem,namespace)
+    if stem!='task_12_open_doorB1':return COMBO_BROWN_MODERN_RUN_COMPONENT(stem,namespace)
     globals()['COMBO_BROWN_VIEW_REFRAMED']=False
     original_close=namespace['close_gripper']
     def tracked_close(*args,**kwargs):
@@ -183,7 +183,7 @@ BROWN_REFERENCE_DEGREES_DISPATCH=r'''
 COMBO_BROWN_REFERENCE_DEGREES=_validated_brown__degrees
 
 def _validated_brown__degrees(spec,stem):
-    if stem=='task_33_open_doorB1' and spec[0]=='swing_open':return 68.
+    if stem=='task_12_open_doorB1' and spec[0]=='swing_open':return 68.
     return COMBO_BROWN_REFERENCE_DEGREES(spec,stem)
 '''
 
@@ -191,7 +191,7 @@ GREEN_REFERENCE_DEGREES_DISPATCH=r'''
 COMBO_GREEN_REFERENCE_DEGREES=_validated_green__degrees
 
 def _validated_green__degrees(spec,stem):
-    if stem=='task_31_open_doorA1' and spec[0]=='swing_open':return 68.
+    if stem=='task_06_open_doorA1' and spec[0]=='swing_open':return 68.
     return COMBO_GREEN_REFERENCE_DEGREES(spec,stem)
 '''
 
@@ -263,7 +263,7 @@ COMBO_GREEN_MODERN_RUN_COMPONENT=run_component
 
 def run_component(stem,namespace):
     global COMBO_GREEN_WIDER_VIEW_USED
-    if stem!='task_31_open_doorA1':return COMBO_GREEN_MODERN_RUN_COMPONENT(stem,namespace)
+    if stem!='task_06_open_doorA1':return COMBO_GREEN_MODERN_RUN_COMPONENT(stem,namespace)
     COMBO_GREEN_WIDER_VIEW_USED=False
     globals()['COMBO_LAST_BLUE_BODY']=None
     # Record the actual closing hand through the public call, so composition
@@ -396,7 +396,7 @@ def _validated_microwave__degrees(spec,stem):
     # Leave8degrees above native60, including the reference6degree observation window,
     # rather than spending contact/regrasp cycles to finish the old90-degree
     # single-component command before moving on to food placement.
-    if stem=='task_35_open_microwaveA' and spec[0]=='swing_open':return 68.
+    if stem=='task_18_open_microwaveA' and spec[0]=='swing_open':return 68.
     return COMBO_REFERENCE_MICROWAVE_DEGREES(spec,stem)
 COMBO_REFERENCE_MICROWAVE_REOBSERVE=_validated_microwave_reobserve_swing_door
 
@@ -414,7 +414,7 @@ def _validated_microwave_reobserve_swing_door(object_name,reference):
 
 def run_component(stem,namespace):
     global COMBO_MICROWAVE_WIDER_VIEW_USED
-    if stem=='task_35_open_microwaveA':
+    if stem=='task_18_open_microwaveA':
         COMBO_MICROWAVE_WIDER_VIEW_USED=False
         original_close=namespace['close_gripper']
         def tracked_close(*args,**kwargs):
@@ -696,7 +696,7 @@ def _degrees(spec,stem):
 def _distance(spec,stem):
     # Expose the source drawer payload before reaching down past its roof.
     # This is a public pull command; native physical limits remain in charge.
-    if stem=='task_21_open_drawerA1' and spec[0]=='pull':return .19
+    if stem=='task_05_open_drawerA1' and spec[0]=='pull':return .19
     return COMBO_ORIGINAL_DISTANCE(spec,stem)
 
 
@@ -2379,15 +2379,15 @@ def run_combo(stem,namespace):
     home(0);home(1)
     if move_lift(.34) is False:return False
     if stem=='combo_25':
-        if not combo_stage('open_source_drawer',lambda:combo_fixture('task_21_open_drawerA1','drawer on the dining table','dining_room')):return False
+        if not combo_stage('open_source_drawer',lambda:combo_fixture('task_05_open_drawerA1','drawer on the dining table','dining_room')):return False
         if move_lift(.34)is False:return False
         if not combo_stage('place_apple',lambda:combo_tabletop_place('apple','pink plate')):return False
-        return combo_stage('close_source_drawer',lambda:combo_fixture('task_26_close_drawerA1','drawer on the dining table','dining_room'))
+        return combo_stage('close_source_drawer',lambda:combo_fixture('task_10_close_drawerA1','drawer on the dining table','dining_room'))
     if stem=='combo_26':
-        if not combo_stage('open_cabinet',lambda:combo_fixture('task_33_open_doorB1','brown cabinet door','dining_room')):return False
+        if not combo_stage('open_cabinet',lambda:combo_fixture('task_12_open_doorB1','brown cabinet door','dining_room')):return False
         if move_lift(.34) is False:return False
         if not combo_stage('place_cola',lambda:combo_transfer('cola can','dining_room','dining table','brown cabinet','dining_room','dining table',True)):return False
-        return combo_stage('close_cabinet',lambda:combo_fixture('task_38_close_doorB1','brown cabinet door','dining_room',1))
+        return combo_stage('close_cabinet',lambda:combo_fixture('task_23_close_doorB1','brown cabinet door','dining_room',1))
     if stem=='combo_27':
         if not combo_stage('place_banana',lambda:combo_transfer('banana','dining_room','dining table','basket','dining_room','dining table')):return False
         return combo_stage('place_redbull',lambda:combo_transfer('Red Bull can','dining_room','dining table','plate','dining_room','dining table'))
@@ -2397,12 +2397,12 @@ def run_combo(stem,namespace):
         source_room=get_room_context().get('current_room')
         source_position,_,source_yaw=get_robot_position()
         source_view=[float(source_position[0]),float(source_position[1]),float(source_yaw)]
-        if not combo_stage('open_microwave',lambda:combo_fixture('task_35_open_microwaveA','microwave door','kitchen')):return False
+        if not combo_stage('open_microwave',lambda:combo_fixture('task_18_open_microwaveA','microwave door','kitchen')):return False
         if move_lift(.34) is False:return False
         navigate_to_pose(source_view)
         source_support={'dining_room':'dining table','living_room':'coffee table','kitchen':'kitchen counter','bedroom':'bedside table'}.get(source_room)
         if not combo_stage('place_sweet_potato',lambda:combo_transfer('sweet potato',source_room,source_support,'microwave','kitchen','kitchen counter',True)):return False
-        return combo_stage('close_microwave',lambda:combo_fixture('task_40_close_microwaveA','microwave door','kitchen'))
+        return combo_stage('close_microwave',lambda:combo_fixture('task_24_close_microwaveA','microwave door','kitchen'))
     if stem=='combo_30':
         return combo_stage('carry_fanta_to_desk',lambda:combo_transfer('Fanta bottle','bedroom','bedside table','desk','bedroom','desk'))
     if stem=='combo_31':
@@ -2414,7 +2414,7 @@ def run_combo(stem,namespace):
     if stem=='combo_32':
         # The public instruction supplies an already-open receiving drawer;
         # do not add a room round-trip to open it again before fetching snack.
-        if not combo_stage('open_source_drawer',lambda:combo_fixture('task_21_open_drawerA1','drawer on the dining table','dining_room')):return False
+        if not combo_stage('open_source_drawer',lambda:combo_fixture('task_05_open_drawerA1','drawer on the dining table','dining_room')):return False
         if move_lift(.34)is False:return False
         globals()['COMBO_SNACK_IN_DRAWER']=True
         # The visible drawer payload defines the dock. A broad dining-table
@@ -2422,15 +2422,15 @@ def run_combo(stem,namespace):
         try:held=combo_pick('snack container','dining_room',None)
         finally:globals()['COMBO_SNACK_IN_DRAWER']=False
         if held is None:return False
-        if not combo_stage('close_source_drawer',lambda:combo_fixture('task_26_close_drawerA1','drawer on the dining table','dining_room',1-held['arm'])):return False
+        if not combo_stage('close_source_drawer',lambda:combo_fixture('task_10_close_drawerA1','drawer on the dining table','dining_room',1-held['arm'])):return False
         if not combo_stage('place_snack',lambda:combo_deliver(held,'drawer of the coffee table','living_room','coffee table',True)):return False
-        return combo_stage('close_target_drawer',lambda:combo_fixture('task_26_close_drawerA1','drawer of the coffee table','living_room'))
+        return combo_stage('close_target_drawer',lambda:combo_fixture('task_10_close_drawerA1','drawer of the coffee table','living_room'))
     if stem=='combo_33':
-        if not combo_stage('open_cabinet',lambda:combo_fixture('task_31_open_doorA1','green cabinet door','kitchen')):return False
+        if not combo_stage('open_cabinet',lambda:combo_fixture('task_06_open_doorA1','green cabinet door','kitchen')):return False
         if move_lift(.34) is False:return False
         if not combo_stage('place_drink',lambda:combo_transfer('drink can','living_room','coffee table','turquoise cabinet','kitchen',None,True)):return False
         if not combo_stage('place_snack',lambda:combo_transfer('snack container','living_room','coffee table','turquoise cabinet','kitchen',None,True)):return False
-        return combo_stage('close_cabinet',lambda:combo_fixture('task_36_close_doorA1','green cabinet door','kitchen'))
+        return combo_stage('close_cabinet',lambda:combo_fixture('task_22_close_doorA1','green cabinet door','kitchen'))
     if stem=='combo_34':
         return combo_dispose_observed_drinks()
     raise ValueError('Unknown combo task '+stem)
@@ -2679,16 +2679,16 @@ def main():
                 "                if recovered is not None:return recovered\n"+recovery_anchor)
             code=reserved+SUPPORT+'\nRESULT = run_combo('+repr(task)+', globals())\n'
         if number==26:
-            reference=ROOT/'manual_codes/single_skill/task_33_open_doorB1.py'
+            reference=ROOT/'manual_codes/single_skill/task_12_open_doorB1.py'
             code=source+namespaced_public_reference(reference,'_validated_brown_')+SUPPORT+BROWN_REFERENCE_DISPATCH+BROWN_OPENING_REFERENCE_DISPATCH+BROWN_REFERENCE_VIEW_DISPATCH+BROWN_REFERENCE_HEIGHT_DISPATCH+BROWN_REFERENCE_STAGING_DISPATCH+BROWN_REFERENCE_DEGREES_DISPATCH+'\nRESULT = run_combo('+repr(task)+', globals())\n'
         if number==33:
-            reference=ROOT/'manual_codes/single_skill/task_31_open_doorA1.py'
+            reference=ROOT/'manual_codes/single_skill/task_06_open_doorA1.py'
             code=source+namespaced_public_reference(reference,'_validated_green_')+SUPPORT+GREEN_REFERENCE_DISPATCH+GREEN_REFERENCE_HEIGHT_DISPATCH+GREEN_REFERENCE_DEGREES_DISPATCH+'\nRESULT = run_combo('+repr(task)+', globals())\n'
         if number==29:
-            reference=ROOT/'manual_codes/single_skill/task_35_open_microwaveA.py'
+            reference=ROOT/'manual_codes/single_skill/task_18_open_microwaveA.py'
             code=source+namespaced_public_reference(reference,'_validated_microwave_')+SUPPORT+MICROWAVE_REFERENCE_DISPATCH+MICROWAVE_GEOMETRY_DISPATCH+'\nRESULT = run_combo('+repr(task)+', globals())\n'
         if number==27:
-            proven=ROOT/'manual_codes/single_skill/task_01_banana_plate.py'
+            proven=ROOT/'manual_codes/single_skill/task_03_banana_plate.py'
             base=proven.read_text().rsplit('\nRESULT =',1)[0]
             before='def _open_top_grasp(name, arm_preference, extents=None, incremental_lift=False):'
             if base.count(before)!=1:raise RuntimeError('Banana fixed-object signature anchor changed')

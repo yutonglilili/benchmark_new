@@ -4,7 +4,8 @@ from threading import Event
 
 import pytest
 
-from policies.ours.scheduler import Budget, Journal
+from robolab.benchmark.agent_session import AgentSession
+from policies.ours.scheduler import Budget, Journal, ModelStageTimeout
 
 
 def test_cancelled_campaign_reserves_no_new_model_stage(tmp_path):
@@ -38,9 +39,10 @@ def test_harness_cancellation_propagates_without_consuming_next_preparation(tmp_
     assert budget.remaining('policy') == 2
     # A truly started but uncompleted attempt still consumes its original slot.
     resumed = Journal(journal.root)
-    result = resumed.model('outer_001_plan', {}, lambda: pytest.fail('must not retry'),
-                           budget, 'plan')
-    assert result['status'] == 'interrupted'
+    with pytest.raises(ModelStageTimeout, match='outer_001_plan'):
+        resumed.model('outer_001_plan', {}, lambda: pytest.fail('must not retry'),
+                     budget, 'plan')
+    assert json.loads(stage.read_text())['status'] == 'timeout'
     assert budget.remaining('plan') == 0
 
 
@@ -69,3 +71,34 @@ def test_completed_delivery_is_saved_even_if_stop_arrives_at_return(tmp_path):
     result = journal.model('plan', {}, delivered, budget, 'plan')
     assert result['status'] == 'complete'
     assert result['result'] == {'delivered': True}
+
+
+def test_model_timeout_is_persisted_and_is_not_retried(tmp_path):
+    budget = Budget(tmp_path / 'budget.json', {'actor': 2})
+    journal = Journal(tmp_path / 'stages')
+    calls = []
+
+    def timed_out():
+        calls.append(1)
+        return {'terminal_reason': 'stage_time_exhausted', 'result': 'deadline'}
+
+    first = journal.model('inner_001_generate', {}, timed_out, budget, 'actor', 't001')
+    assert first['status'] == 'timeout'
+    assert len(calls) == 1
+    second = Journal(tmp_path / 'stages').model('inner_001_generate', {},
+        lambda: calls.append(2), budget, 'actor', 't001')
+    assert second['status'] == 'timeout'
+    assert calls == [1]
+    assert budget.remaining('actor', 't001') == 1
+
+
+def test_agent_session_running_stage_is_failed_without_same_stage_retry(tmp_path):
+    root = tmp_path / 'actor'
+    root.mkdir()
+    session = AgentSession({}, root, tmp_path / 'workspace')
+    session.state['stages']['inner_001_generate'] = {
+        'status': 'running', 'response': str(root / 'turn_001' / 'response.json')}
+    session.path.write_text(json.dumps(session.state))
+    result = session.run('inner_001_generate', 'unused', prepare_inputs=lambda: pytest.fail('must not retry'))
+    assert result['terminal_reason'] == 'stage_time_exhausted'
+    assert session.state['stages']['inner_001_generate']['status'] == 'timeout'

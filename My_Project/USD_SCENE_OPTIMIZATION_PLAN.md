@@ -1,7 +1,8 @@
 # Benchmark 场景优化规范
 
-> 本文件是项目中唯一有效的场景优化规范。它面向当前的 50 个
-> `assets/single_skill_tasks/*.usda` 场景，也适用于后续新增场景。
+> 本文件是项目中唯一有效的场景优化规范。活动区当前只包含正式的 24 个
+> `Task_01`–`Task_24` 单 skill 场景。原始 50 个场景、旧优化集合和旧 small
+> 集合仅作为追溯证据保存在 `/data-training/lyt/archive/single_skill_tasks_legacy_20261028/`。
 >
 > 目标不是把所有非目标资产从物理中删除，而是把物理计算分配给真正会影响任务结果的对象，同时保留机器人感知和碰撞的真实性。
 
@@ -95,8 +96,8 @@ assets/optimized_tasks/<scene_id>/<task_id>/
 
 ```json
 {
-  "scene_id": "Task_26_close_airfryer",
-  "source_usd": "assets/single_skill_tasks/Task_26_close_airfryer.usda",
+  "scene_id": "Task_21_close_airfryerA",
+  "source_usd": "assets/single_skill_tasks/Task_21_close_airfryerA.usda",
   "assets": [
     {
       "id": "airfryer",
@@ -221,12 +222,12 @@ assets/optimized_tasks/<scene_id>/<task_id>/
 ## 7. 当前实现与入口
 
 当前 [scripts/assets/optimize_single_skill_tasks.py](scripts/assets/optimize_single_skill_tasks.py)
-是 50 个任务场景的新生成入口。旧的 [scripts/assets/optimize_usd_scene.py](scripts/assets/optimize_usd_scene.py)
+是正式 24 个任务场景的生成入口。旧的 [scripts/assets/optimize_usd_scene.py](scripts/assets/optimize_usd_scene.py)
 和 [scripts/assets/build_task_scene.py](scripts/assets/build_task_scene.py) 只保留给旧示例场景使用，不能作为本批任务的发布入口。
 
 当前生成器已经落实以下规则：
 
-1. `configs/single_skill_scene_optimization.json` 是 50 个任务的角色清单，字段包含动态目标、静态目标和任务家具 profile。
+1. `configs/single_skill_scene_optimization_24.json` 是正式 24 个任务的角色清单，字段包含动态目标、静态目标和任务家具 profile。
 2. `scripts/assets/optimize_single_skill_tasks.py` 只把清单白名单作为 dynamic/joint 白名单，固定基座保留为 kinematic，其他刚体 API 移除、其他 joint deactivate。
 3. 任务关节会从源场景当前 body pose 计算 Joint State，并把该 pose 重基准为零点，平移限位区间；因此用户调整源 USD 后重新生成即可继承开度。
 4. `scripts/assets/validate_single_skill_tasks.py` 检查 composed stage、依赖、碰撞数量、质量/近似、Joint State、固定基座漂移、动态目标坠穿和 Play 状态。
@@ -236,12 +237,12 @@ assets/optimized_tasks/<scene_id>/<task_id>/
 
 ## 8. 推荐的落地顺序
 
-1. 先建立 50 个任务的 composed-stage 审计和资产路径表。
+1. 先建立 24 个正式任务的 composed-stage 审计和资产路径表。
 2. 为每个任务标记四类角色，特别标出任务家具的固定外壳与可动子树。
 3. 选一个抽屉、一个门、一个空气炸锅、一个微波炉和一个抓取放置任务作为样板。
 4. 修正生成器的白名单和碰撞近似逻辑，生成样板任务 USD。
 5. 在 Isaac Sim 中完成 Play、抓取、放置、开度、碰撞和 reset 回归。
-6. 将同一规则扩展到 50 个任务，生成源/优化差异报告。
+6. 将同一规则覆盖到 24 个正式任务，生成源/优化差异报告。
 7. 最后再测量评测端的环境数量、渲染和推理配置。
 
 当前批量命令为：
@@ -253,14 +254,14 @@ scripts/assets/validate_all_single_skill_seeds.sh --skip-play
 scripts/assets/validate_all_single_skill_seeds.sh --physics-samples-per-partition 1
 ```
 
-物理验证入口会把 50 个任务拆成每批 5 个任务、每批独立启动 Isaac Sim，再汇总到
+物理验证入口会把 24 个任务拆成每批 5 个任务、每批独立启动 Isaac Sim，再汇总到
 `assets/optimized_single_skill_tasks/seed_validation_summary.json`，避免 Isaac Sim 5.0 在长时间反复替换大型 stage 时的 RTX/Hydra 状态累积。
 
-验证器不加载完整 RoboLab Lift2 控制器；它验证的是场景层面的加载、物理角色和 Play 稳定性。50 个任务的真实抓取、放置、开门动作仍需评测端注册 task/controller 后执行。
+验证器不加载完整 RoboLab Lift2 控制器；它验证的是场景层面的加载、物理角色和 Play 稳定性。24 个正式任务的真实抓取、放置、开门动作仍需评测端注册 task/controller 后执行。
 
 ## 9. 当前仓库状态判断
 
-当前 50 个场景已经生成到 `assets/optimized_single_skill_tasks`，源动态刚体 2528 个降为 52 个，启用关节 2111 个降为 28 个，碰撞 prim 数保持 11107 不变。抓放任务中的盘子、篮子和桌面架已作为静态碰撞目标处理，只有被搬运的小物体保留 dynamic。对于 A2/B2 一类家具根节点非均匀缩放的场景，生成器会把根缩放下放到直接刚体 link 并补偿 link 平移，避免旋转门产生 PhysX 无法表示的 shear/ScaleOrientation，同时保留门的 dynamic、collider 和 RevoluteJoint。50 个任务的 2400 个 seed 已通过静态检查；按三分区各抽样一个 seed 的 150 个 Play 样本通过 150/150。
+当前 24 个正式场景已经生成到 `assets/optimized_single_skill_tasks`，每个任务包含 16 个冻结 seed，共 384 个 seed。抓放任务中的盘子、篮子和桌面架已作为静态碰撞目标处理，只有被搬运的小物体保留 dynamic。对于 A2/B2 一类家具根节点非均匀缩放的场景，生成器会把根缩放下放到直接刚体 link 并补偿 link 平移，避免旋转门产生 PhysX 无法表示的 shear/ScaleOrientation，同时保留门的 dynamic、collider 和 RevoluteJoint。正式任务和 seed 的静态路径检查已通过；Isaac Sim 的 Play 验证受运行环境许可限制时应明确记录为跳过。
 
 ## 10. 2026-10-15 独立几何优化版本（单 skill24 + 组合10）
 

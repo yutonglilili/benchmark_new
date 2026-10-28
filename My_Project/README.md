@@ -26,7 +26,7 @@ Ours 的完整目标架构、方法决策、改造清单、运行说明与修改
 ```bash
 scripts/benchmark.sh run --architecture aspire-transfer \
   --skill-library outputs/previous/aspire/skill-library/frozen \
-  --tasks task_41_nav2_microwave --output outputs/transfer
+  --tasks task_01_nav2_microwave --output outputs/transfer
 ```
 
 迁移只生成一次程序，冻结后在 evaluation seed 上执行，不进行开发反馈、修订或晋升。三批实验入口 `scripts/aspire/run_aspire_experiment.py` 顺序调用同一正式实现；清单格式见 [campaigns/README.md](campaigns/README.md)。历史运行产物保持原样，新实现不解释旧 wave/controller 状态为可恢复的新运行。

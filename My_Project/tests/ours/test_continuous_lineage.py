@@ -37,7 +37,7 @@ def test_inner_and_outer_continue_regressions_and_final_validation_does_not_rest
     rows = {r['candidate']: r for r in report['validation']['candidates']}
     assert rows['initial_000']['success_count'] > rows[second['retained']]['success_count']
     assert report['policy_selection']['best_development']['version'] == 'initial_000'
-    task = root/'tasks/task_01_banana_plate'
+    task = root/'tasks/task_03_banana_plate'
     context = read_json(task/'actors/actor/workspace/inputs/outer_002_plan_context.json')
     sources = {s['version'] for s in context['skeleton_sources']}
     assert {'outer_001_t001_actor_001', 'outer_001_t001_actor_002'} <= sources

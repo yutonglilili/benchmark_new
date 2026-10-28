@@ -7,7 +7,7 @@ from ..caller_context import caller_context
 from ..discovery import evidence_ids
 from ..registry import fingerprint, tool_view
 from ..routing import validate_handoff, validate_tool_proposal
-from ..scheduler import ToolSession
+from ..scheduler import ToolSession, ModelStageTimeout
 from ..evidence import scoped_archive
 from .evidence import has_training_facts, publish_cases
 from .evaluate import validate_checks, recorded_contract_diagnostics
@@ -160,7 +160,10 @@ def run(owner, ctx, number, scaffold, target, budget):
         'contract': base['spec'], 'call_contexts': base['contexts'],
         'recorded_contract_diagnostics': recorded_contract_diagnostics(data, base['spec']),
         'caller_context': caller_context(Path(scaffold['files']['policy.py']).read_text(), tid),
-        'optimizable_tool_ids': [tid], 'public_interfaces': scaffold['contracts']})
+        'optimizable_tool_ids': [tid], 'public_interfaces': scaffold['contracts'],
+        'human_policy': {'enabled': bool(owner.settings.get('human_policy_enabled', False)),
+                         'module': 'inputs/human_policy.py' if owner.settings.get('human_policy_enabled') else None,
+                         'rules': 'inputs/human_policy_rules.json' if owner.settings.get('human_policy_enabled') else None}})
     task = ctx['workspace'] / 'inputs/task.md'
     if task.exists():
         owner.publish(workspace, 'task.md', task.read_text(), text=True)
@@ -238,10 +241,22 @@ def run(owner, ctx, number, scaffold, target, budget):
                     'outputs/' + generation + f'/c{i:03d}/' + file
                     for i in range(1, owner.settings['inner_candidates_per_round'] + 1)
                     for file in ('policy.py', f'tools/{tid}.py', f'contracts/{tid}.json', 'registry.json')]}}
-        state = owner._model(inner, generation, 'tool_privileged.md', facts, budget, 'actor', tid)
+        generation_timeout = None
+        try:
+            state = owner._model(inner, generation, 'tool_privileged.md', facts, budget, 'actor', tid)
+        except ModelStageTimeout as exc:
+            generation_timeout = exc
+            state = {'status': 'timeout', 'error': str(exc)}
         round_errors, round_submissions, new_versions = [], [], []
         action, selection, boundary = 'continue', None, None
+        if generation_timeout:
+            round_errors.append({'stage': generation, 'error': str(generation_timeout),
+                                 'timeout': True, 'details': generation_timeout.details})
+            round_submissions.append({'stage': generation, 'status': 'timeout',
+                                      'error': str(generation_timeout)})
         try:
+            if generation_timeout:
+                raise StopIteration
             if state['status'] != 'complete':
                 raise ValueError(state.get('error', 'inner generation interrupted'))
             if (output / 'decision.json').exists():
@@ -273,8 +288,16 @@ def run(owner, ctx, number, scaffold, target, budget):
                     candidate_stage = prefix + f'_candidate_{slot:03d}'
                     child_ctx = inner | {'provided_delivery': {'source': str(source),
                         'batch_sha256': fingerprint(batch), 'parent_version': parent['version']}}
-                    result = owner._submit(child_ctx, candidate_stage, budget, 'actor', parent=parent,
-                        tool_id=tid, feedback='inputs/' + feedback_path.name)
+                    try:
+                        result = owner._submit(child_ctx, candidate_stage, budget, 'actor', parent=parent,
+                            tool_id=tid, feedback='inputs/' + feedback_path.name)
+                    except ModelStageTimeout as exc:
+                        generation_timeout = exc
+                        round_errors.append({'stage': candidate_stage, 'error': str(exc),
+                                             'timeout': True, 'details': exc.details})
+                        round_submissions.append({'stage': candidate_stage, 'status': 'timeout',
+                                                  'error': str(exc)})
+                        break
                     round_submissions.append({k: result[k] for k in ('stage', 'status', 'error', 'proposal') if k in result})
                     if not result.get('bundle'):
                         continue
@@ -286,6 +309,14 @@ def run(owner, ctx, number, scaffold, target, budget):
                         round_errors.append({'stage': candidate_stage, 'error': 'duplicate or unchanged algorithm'})
                         continue
                     bundles[bundle['version']] = bundle; new_versions.append(bundle['version'])
+        except ModelStageTimeout as exc:
+            generation_timeout = exc
+            round_errors.append({'stage': exc.stage, 'error': str(exc), 'timeout': True,
+                                 'details': exc.details})
+            round_submissions.append({'stage': exc.stage, 'status': 'timeout',
+                                      'error': str(exc)})
+        except StopIteration:
+            pass
         except (OSError, ValueError, TypeError, KeyError, SyntaxError) as exc:
             round_errors.append({'stage': generation, 'error': f'{type(exc).__name__}: {exc}'})
         if not round_submissions:
@@ -298,7 +329,8 @@ def run(owner, ctx, number, scaffold, target, budget):
             path = ctx['root'] / 'offline' / name / epoch / (version + '.json')
             reports[version] = evaluator.evaluate(bundles[version], data, checks, path)
             report_paths[version] = str(path)
-        if not boundary:
+        selection_timeout = None
+        if not boundary and not generation_timeout:
             selection_stage = prefix + '_select'
             feedback = workspace / 'inputs' / (selection_stage + '_context.json')
             if not feedback.exists():
@@ -316,9 +348,19 @@ def run(owner, ctx, number, scaffold, target, budget):
                 'feedback': 'inputs/' + feedback.name, 'tool_id': tid,
                 'allowed_write_files': ['selection.json', 'analysis.py', 'analysis.json'],
                 'read_scope': {'trees': ['inputs'], 'paths': []}}
-            decision = owner._model(inner, selection_stage, 'inner_selection.md', selection_facts,
-                                    budget, 'inner_selection', tid)
             try:
+                decision = owner._model(inner, selection_stage, 'inner_selection.md', selection_facts,
+                                        budget, 'inner_selection', tid)
+            except ModelStageTimeout as exc:
+                selection_timeout = exc
+                round_errors.append({'stage': selection_stage, 'error': str(exc),
+                                     'timeout': True, 'details': exc.details})
+                round_submissions.append({'stage': selection_stage, 'status': 'timeout',
+                                          'error': str(exc)})
+                decision = {'status': 'timeout'}
+            try:
+                if selection_timeout:
+                    raise StopIteration
                 if decision['status'] != 'complete':
                     raise ValueError(decision.get('error', 'inner selection interrupted'))
                 selection = read_json(safe_file(workspace / selection_facts['output'], 'selection.json'))
@@ -330,12 +372,19 @@ def run(owner, ctx, number, scaffold, target, budget):
                     if boundary['action'] not in {'boundary_repair', 'policy_repair'}:
                         raise ValueError('return_to_outer requires boundary_repair')
                 retained, action = chosen, selection['action']
+            except StopIteration:
+                action = 'continue'
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 round_errors.append({'stage': selection_stage, 'error': f'{type(exc).__name__}: {exc}'})
                 # Do not invent an Agent selection or a new improvement hypothesis.
                 action = 'invalid_selection'
         if inner_number == owner.settings['inner_rounds_per_direction'] and action == 'continue':
             action = 'round_limit'
+        if generation_timeout or selection_timeout:
+            if inner_number == owner.settings['inner_rounds_per_direction']:
+                action = 'inner_incomplete'
+            else:
+                action = 'continue'
         saved = {'round': inner_number, 'scaffold_id': scaffold['version'], 'data_hash': fingerprint(data),
                  'checks': checks, 'new_candidates': new_versions, 'pool': pool, 'retained': retained,
                  'selection': selection, 'action': action, 'handoff': boundary,
@@ -349,7 +398,8 @@ def run(owner, ctx, number, scaffold, target, budget):
         if action != 'continue':
             break
     valid = sum(eligible(r) for r in reports.values())
-    session.state.update(protocol='privileged', status='boundary_failed' if boundary else 'exploration' if retained else 'no_candidates',
+    session.state.update(protocol='privileged', status='boundary_failed' if boundary else 'exploration' if retained else 'inner_incomplete' if any(
+            any(e.get('timeout') for e in r.get('errors', [])) for r in rounds) else 'no_candidates',
         submissions=submissions, rounds=rounds, errors=errors, unresolved_issues=[boundary] if boundary else [],
         candidate_versions=list(bundles), complete_candidate_bundle_ids=retained,
         complete_candidate_bundle_id=retained[0] if retained else None,

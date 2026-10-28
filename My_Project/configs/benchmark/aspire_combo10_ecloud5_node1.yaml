@@ -15,7 +15,7 @@ runtime:
 model:
   name: Qwen3.8-27B-FP8
   provider: deepseek_harness
-  reasoning_effort: medium
+  reasoning_effort: low
   thinking_budget: 8192
   closeout_thinking_token_budget: 4096
   time_budget:

@@ -7,7 +7,7 @@ from scripts.reporting.summarize_manual_solvability import summarize
 from scripts.manual.run_manual_single_skill_suite import is_startup_crash
 
 
-TASK = 'task_01_banana_plate'
+TASK = 'task_03_banana_plate'
 
 
 def test_original_episode_timeout_cannot_be_swallowed_by_motion_recovery():

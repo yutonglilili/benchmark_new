@@ -3,8 +3,8 @@ schema_version: 1
 benchmark_config: configs/benchmark/default.yaml
 fix_source: /data-training/lyt/outputs/histroy/aspire24_single_skill_20261001_goal03
 task_ids:
-  - task_31_open_doorA1
-  - task_35_open_microwaveA
+  - task_06_open_doorA1
+  - task_18_open_microwaveA
 model_backend: codex
 # Override these with --gpus before running on a different host.
 runtime_overrides:

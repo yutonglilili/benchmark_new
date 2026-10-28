@@ -32,11 +32,11 @@ def test_three_directions_three_rounds_five_candidates_agent_keeps_three_and_nin
         assert session['rounds'][-1]['action'] == 'round_limit'
         assert session['scaffold_id'] == row['scaffold']
         for version in session['complete_candidate_bundle_ids']:
-            bundle = read_json(root / 'tasks/task_01_banana_plate/bundles' / version / 'bundle.json')
+            bundle = read_json(root / 'tasks/task_03_banana_plate/bundles' / version / 'bundle.json')
             assert bundle['target_tools'] == [tid]
     execution = row['outer_integration']['execution']
     assert len(execution['candidates']) == 9
-    outer_context = read_json(root / 'tasks/task_01_banana_plate/actors/actor/workspace/inputs/outer_001_integration_batch_001_context.json')
+    outer_context = read_json(root / 'tasks/task_03_banana_plate/actors/actor/workspace/inputs/outer_001_integration_batch_001_context.json')
     assert all(c['selection_reason'] and c['limitations']
         for item in outer_context['inner_directions'].values() for c in item['candidates'])
     learning = report['costs']['inner_learning']
@@ -46,7 +46,7 @@ def test_three_directions_three_rounds_five_candidates_agent_keeps_three_and_nin
     assert learning['candidate_submissions'] == 45
     native = execution['native_results']['candidates']
     assert all(len(r['trials']) == 4 for r in native)
-    task = root / 'tasks/task_01_banana_plate'
+    task = root / 'tasks/task_03_banana_plate'
     stages = read_json(task / 'stage_index.json')['stages']
     assert not any('_t001_round_' in name or '_t002_round_' in name or '_t003_round_' in name for name in stages)
     assert len([name for name in stages if name.endswith('_candidates_live')]) == 1
@@ -56,7 +56,7 @@ def test_three_directions_three_rounds_five_candidates_agent_keeps_three_and_nin
     assert report['selected']['version'] == execution['candidates'][0]
     before = len(BatchAgent.calls)
     from policies.ours.campaign import OursCampaign
-    config = read_json(root / 'tasks/task_01_banana_plate/protocol.json')
+    config = read_json(root / 'tasks/task_03_banana_plate/protocol.json')
     # Resume through the public fixture entry: no additional model calls.
     run_fixture(tmp_path, agent=BatchAgent, executor=FactExecutor, settings=SETTINGS)
     assert len(BatchAgent.calls) == before
@@ -165,7 +165,7 @@ def test_interrupted_offline_candidate_reuses_journalled_batch(tmp_path,monkeypa
     controller,_=launch(tmp_path,BatchAgent);assert controller.run()==0
     generate=[s for _,s in BatchAgent.calls if s.endswith('_generate')]
     assert len(generate)==1
-    budget=read_json(root/'tasks/task_01_banana_plate/rounds/001_budget.json')
+    budget=read_json(root/'tasks/task_03_banana_plate/rounds/001_budget.json')
     assert sum(e['kind']=='actor' for e in budget['events'].values())==1
 
 

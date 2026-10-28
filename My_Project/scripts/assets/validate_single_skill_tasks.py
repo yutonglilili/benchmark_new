@@ -14,7 +14,7 @@ from typing import Any, Iterable
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MANIFEST = PROJECT_ROOT / "configs/single_skill_scene_optimization.json"
+DEFAULT_MANIFEST = PROJECT_ROOT / "configs/single_skill_scene_optimization_24.json"
 VALID_DYNAMIC_APPROXIMATIONS = {
     "boundingCube",
     "boundingSphere",

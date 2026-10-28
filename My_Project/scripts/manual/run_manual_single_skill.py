@@ -180,8 +180,25 @@ def main():
         if not scene.is_file():
             raise FileNotFoundError(f'Explicit scene override does not exist: {scene}')
     else:
-        scene_root = 'optimized_combo_skill_tasks' if args.task_family == 'combo' else 'optimized_sinle_skill_tasks_small'
-        manifest = ROOT / 'assets' / scene_root / (args.task[0].upper()+args.task[1:]) / 'seeds/manifest.json'
+        if args.task_family == 'single':
+            # Active single-skill IDs are canonical task_01..task_24 while
+            # their asset directories retain descriptive names such as
+            # Task_01_nav2_microwave. Resolve through the active catalog
+            # instead of reconstructing the old short directory name.
+            import yaml
+            catalog = yaml.safe_load(
+                (ROOT / 'configs/benchmark/single_skill_tasks.yaml').read_text()
+            )
+            entry = next(
+                (item for item in catalog['tasks'] if item.get('task_id') == args.task),
+                None,
+            )
+            if entry is None:
+                raise ValueError(f'Unknown active single-skill task ID: {args.task}')
+            manifest = ROOT / entry['seed_file']
+        else:
+            scene_root = 'optimized_combo_skill_tasks'
+            manifest = ROOT / 'assets' / scene_root / (args.task[0].upper()+args.task[1:]) / 'seeds/manifest.json'
         from robolab.benchmark import resolve_seed_scene
         scene = resolve_seed_scene(manifest, args.seed)
         if scene is None:
@@ -215,12 +232,19 @@ def main():
         else args.manual_source_dir.expanduser().resolve()
     )
     manifest=manual_source/'MANIFEST.json'
-    fixed_collection=(manifest.is_file()and json.loads(manifest.read_text()).get('format')=='fixed-public-single-skill-v1')
+    manifest_payload = json.loads(manifest.read_text()) if manifest.is_file() else {}
+    fixed_collection = manifest_payload.get('format') == 'fixed-public-single-skill-v1'
     if fixed_collection and args.oracle:
         raise ValueError('The fixed public single-skill collection has no oracle mode')
-    filenames = (('runner.py','MANIFEST.json',args.task+'.py')if fixed_collection else
-                 [p.name for p in manual_source.glob('*.py')] if args.task_family == 'combo'
-                 else ('runner.py', 'tools_common.py', 'oracle.py', args.task+'.py'))
+    if fixed_collection:
+        task_entry = manifest_payload.get('tasks', {}).get(args.task)
+        if not isinstance(task_entry, dict) or not isinstance(task_entry.get('file'), str):
+            raise ValueError(f'Fixed single-skill manifest has no source file for {args.task}')
+        filenames = ('runner.py', 'MANIFEST.json', task_entry['file'])
+    elif args.task_family == 'combo':
+        filenames = [p.name for p in manual_source.glob('*.py')]
+    else:
+        filenames = ('runner.py', 'tools_common.py', 'oracle.py', args.task+'.py')
     for filename in filenames:
         shutil.copy2(manual_source/filename, source_dir/filename)
     report['runtime_source_hashes']={}
@@ -270,17 +294,34 @@ def main():
         if args.task_family == 'combo':
             from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress
             configure_progress(out, seed=args.seed, policy='manual_combo')
-        task_file = ROOT/'robolab/tasks'/('combo_skill_tasks' if args.task_family == 'combo' else 'single_skill_tasks')/f'{args.task}.py'
+        if args.task_family == 'single':
+            # The active catalog uses canonical IDs (task_01..task_24), while
+            # task modules retain their descriptive filenames.  Resolve the
+            # module through the same catalog used for the frozen seed scene;
+            # reconstructing ``task_<id>.py`` silently breaks tasks whose
+            # descriptive suffix is part of the filename.
+            if 'catalog' not in locals():
+                import yaml
+                catalog = yaml.safe_load(
+                    (ROOT / 'configs/benchmark/single_skill_tasks.yaml').read_text()
+                )
+            task_file = ROOT / next(
+                item['task_file'] for item in catalog['tasks']
+                if item.get('task_id') == args.task
+            )
+        else:
+            task_file = ROOT/'robolab/tasks'/('combo_skill_tasks' if args.task_family == 'combo' else 'single_skill_tasks')/f'{args.task}.py'
         task = load_task_from_file(str(task_file))
         generated = register_full_scene_envs(task=str(task_file), action_mode='joint_position', decimation=8, evaluation_mode='full')
+        generated_key = task_file.stem
         if args.oracle:
             # IsaacLab disables scene queries by default in headless runs.
             # The privileged cabinet corridor diagnostic needs real ray hits.
-            class OracleEnvCfg(generated[args.task]):
+            class OracleEnvCfg(generated[generated_key]):
                 def __init__(self):
                     super().__init__()
                     self.sim.enable_scene_query_support = True
-            generated[args.task] = OracleEnvCfg
+            generated[generated_key] = OracleEnvCfg
         paths = task.object_prim_paths
         if args.diagnostic_exact_navigation_mesh:
             from robolab.core.navigation.agent_tool import runtime_map
@@ -290,7 +331,7 @@ def main():
                     kw['compact_mesh_aabb_max_area'] = 0.0
                     super().__init__(*pos, **kw)
             runtime_map.RuntimeNavigationMapConfig = ExactMeshMapConfig
-        configure_lift2_runtime(generated[args.task], device=args.device, evaluation_mode='full',
+        configure_lift2_runtime(generated[generated_key], device=args.device, evaluation_mode='full',
             rendering_mode='performance', dynamic_object_names=tuple(paths), dynamic_object_prim_paths=tuple(paths.values()))
         backend = IsaacLift2Runtime(enable_render=True)
         selected_tools = tuple(task.agent_tools)

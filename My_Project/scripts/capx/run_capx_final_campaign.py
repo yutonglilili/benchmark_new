@@ -57,7 +57,7 @@ EXPECTED_PROTOCOL = {
     "account_channel": "chatgpt_oauth_official",
     "codex_home": "/home/lyt/.codex",
     "model": "gpt-5.5",
-    "reasoning_effort": "medium",
+    "reasoning_effort": "low",
     "max_tokens": 20480,
     "ensemble_mode": "single",
     "parallel_samples": 9,
@@ -588,7 +588,7 @@ def _validate_run_artifacts(
             request.get("provider") != "codex_cli"
             or request.get("account_channel") != account_channel
             or request.get("model") != "gpt-5.5"
-            or request.get("reasoning_effort") != "medium"
+            or request.get("reasoning_effort") != "low"
             or request.get("max_output_tokens") != 20480
             or request.get("tools_enabled") is not False
             or request.get("temperature_applied") is not False

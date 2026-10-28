@@ -46,7 +46,7 @@ def main():
         from policies.ours.registry import fingerprint
 
         catalog = json.loads((ROOT/'assets/geometry_optimized_20261015_v2/task_catalog.json').read_text())
-        task = next(t for t in catalog['selected_tasks'] if t['task_id']=='task_16_bowl_basket')
+        task = next(t for t in catalog['selected_tasks'] if t['task_id']=='task_04_bowl_basket')
         protected = {name:hashlib.sha256((ROOT/task[name]).read_bytes()).hexdigest()
                      for name in ['task_file','seed_file','source_scene_usd']}
         os.environ['ROBOLAB_TASK_SCENE_USD'] = str((ROOT/task['source_scene_usd']).resolve(strict=True))

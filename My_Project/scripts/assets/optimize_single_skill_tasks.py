@@ -16,7 +16,7 @@ from typing import Any, Iterable
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MANIFEST = PROJECT_ROOT / "configs/single_skill_scene_optimization.json"
+DEFAULT_MANIFEST = PROJECT_ROOT / "configs/single_skill_scene_optimization_24.json"
 VALID_DYNAMIC_APPROXIMATIONS = {
     "boundingCube",
     "boundingSphere",
@@ -721,7 +721,11 @@ Each `Task_XX_*` directory contains:
 - `physics_report.json`: source/optimized counts, allowlists, and warnings.
 - `validation_report.json`: Isaac Sim schema and Play smoke-test result.
 
-The source scenes remain in `assets/single_skill_tasks`. Regenerate all outputs with:
+The canonical source layers are the 24 files under
+`assets/single_skill_tasks`. Generated overrides and frozen seeds are written
+to `assets/optimized_single_skill_tasks`. Historical 50-task inputs are kept
+in the external archive and are never read by runtime tooling. Regenerate all
+outputs with:
 
 ```bash
 scripts/assets/optimize_all_single_skill_tasks.sh --clean
@@ -729,7 +733,7 @@ scripts/assets/validate_all_single_skill_tasks.sh
 ```
 
 Do not edit generated `scene.usda` files manually. Update
-`configs/single_skill_scene_optimization.json` and regenerate instead.
+`configs/single_skill_scene_optimization_24.json` and regenerate instead.
 
 The validator is intentionally a scene/physics smoke test. It does not load a
 RoboLab controller or claim that a policy has completed the task. A non-zero
@@ -747,6 +751,16 @@ keeping the door dynamic, collidable, joint-driven, and physically pushable.
 """
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "README.md").write_text(content, encoding="utf-8")
+
+
+def _clean_generated_outputs(manifest: dict[str, Any], source_dir: Path, output_dir: Path) -> None:
+    """Remove the generated tree while preserving the separate source tree."""
+    if source_dir.resolve() == output_dir.resolve():
+        raise ValueError(
+            "single-skill source_dir and output_dir must be separate; refusing to delete source scenes"
+        )
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
 
 
 def _build_one(manifest, task, source_dir, output_dir, modules):
@@ -874,8 +888,8 @@ def main() -> int:
     unknown = selected - {task["task_id"] for task in manifest["tasks"]}
     if unknown:
         raise ValueError(f"unknown task ids: {sorted(unknown)}")
-    if args.clean and not selected and output_dir.exists():
-        shutil.rmtree(output_dir)
+    if args.clean and not selected:
+        _clean_generated_outputs(manifest, source_dir, output_dir)
 
     app, Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade = _require_pxr()
     results = []

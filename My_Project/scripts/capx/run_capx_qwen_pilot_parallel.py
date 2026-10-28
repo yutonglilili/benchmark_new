@@ -2,7 +2,7 @@
 """Run Qwen CaP-X pilots across four evaluation GPUs and model endpoints.
 
 The default wave contains all eight evaluation seeds for five representative
-tasks (40 trials).  The controller gives each of GPUs 2, 3, 4, and 5 eight
+numbered single-skill tasks (40 trials).  The controller gives each of GPUs 2, 3, 4, and 5 four
 worker slots and can route each GPU slot to a different Qwen endpoint.  Each
 child is isolated to one CUDA device and one output directory.
 """
@@ -85,7 +85,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from robolab.benchmark.cuda_mps import MpsPool, gpu_environment
 
 GPUS = tuple(int(x) for x in os.environ.get("CAPX_GPUS", "2,3,4,5").split(",") if x.strip())
-WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "8"))
+WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "4"))
 QWEN_ENDPOINTS = tuple(
     value.strip()
     for value in os.environ.get("CAPX_QWEN_ENDPOINTS", "").split(",")
@@ -98,29 +98,29 @@ QWEN_SERVED_MODELS = tuple(
 )
 TASKS = (
     (
-        "task_01_banana_plate",
-        "robolab/tasks/single_skill_tasks/task_01_banana_plate.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_01_banana_plate/seeds/manifest.json",
+        "task_03",
+        "robolab/tasks/single_skill_tasks/task_03_banana_plate.py",
+        "assets/optimized_single_skill_tasks/Task_03_banana_plate/seeds/manifest.json",
     ),
     (
-        "task_16_bowl_basket",
-        "robolab/tasks/single_skill_tasks/task_16_bowl_basket.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_16_bowl_basket/seeds/manifest.json",
+        "task_04",
+        "robolab/tasks/single_skill_tasks/task_04_bowl_basket.py",
+        "assets/optimized_single_skill_tasks/Task_04_bowl_basket/seeds/manifest.json",
     ),
     (
-        "task_25_open_airfryerA",
-        "robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA/seeds/manifest.json",
+        "task_17",
+        "robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py",
+        "assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds/manifest.json",
     ),
     (
-        "task_31_open_doorA1",
-        "robolab/tasks/single_skill_tasks/task_31_open_doorA1.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_31_open_doorA1/seeds/manifest.json",
+        "task_06",
+        "robolab/tasks/single_skill_tasks/task_06_open_doorA1.py",
+        "assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds/manifest.json",
     ),
     (
-        "task_41_nav2_microwave",
-        "robolab/tasks/single_skill_tasks/task_41_nav2_microwave.py",
-        "assets/optimized_sinle_skill_tasks_small/Task_41_nav2_microwave/seeds/manifest.json",
+        "task_01",
+        "robolab/tasks/single_skill_tasks/task_01_nav2_microwave.py",
+        "assets/optimized_single_skill_tasks/Task_01_nav2_microwave/seeds/manifest.json",
     ),
 )
 SEEDS = tuple(
@@ -237,7 +237,7 @@ def _run_job(
         env['CAPX_EXECUTION_SECONDS'] = str(execution_seconds)
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
-    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "medium").strip()
+    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     # Completion length is a model-serving parameter.  Keep the benchmark's
     # original 20480-token default unless a capacity run explicitly overrides it.
@@ -261,7 +261,7 @@ def _run_job(
             "CAPX_QWEN_ENABLE_THINKING": qwen_thinking,
             "CAPX_QWEN_THINKING_BUDGET": qwen_thinking_budget,
             "CAPX_QWEN_REASONING_EFFORT": qwen_reasoning_effort,
-            "REASONING_EFFORT": qwen_reasoning_effort or "medium",
+            "REASONING_EFFORT": qwen_reasoning_effort or "low",
             "EVALUATION_MODE": env.get("ROBOLAB_BENCHMARK_EVALUATION_MODE", "fast"),
             "RECORD_VIDEO": "true",
             "RECORD_AGENT_EVIDENCE": "true",
@@ -434,7 +434,7 @@ def main() -> int:
     output_root = (PROJECT_ROOT / args.output_root).resolve()
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "8192"))
-    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "medium").strip()
+    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
     qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     selected_tasks = set(args.tasks) if args.tasks else None
     if selected_tasks:

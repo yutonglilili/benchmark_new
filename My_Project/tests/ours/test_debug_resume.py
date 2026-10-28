@@ -41,6 +41,22 @@ def test_stopped_debug_repair_preserves_old_method_and_all_task_work(tmp_path, m
     assert launcher.freeze_method(output)==snapshot
 
 
+def test_frozen_runtime_includes_authored_json_rules(tmp_path, monkeypatch):
+    monkeypatch.setattr(launcher, 'ROOT', tmp_path)
+    rules = tmp_path/'policies/ours/l3_rules/default.json'
+    rules.parent.mkdir(parents=True)
+    rules.write_text('{"ruleset_id":"builtin_v1","rules":[]}\n')
+    output = tmp_path/'outputs/debug'
+    output.mkdir(parents=True)
+
+    snapshot = launcher.freeze_method(output)
+
+    copied = snapshot/'l3_rules/default.json'
+    assert copied.read_text() == rules.read_text()
+    manifest = json.loads((output/'runtime/source_manifest.json').read_text())
+    assert manifest['l3_rules/default.json']
+
+
 def test_debug_repair_refuses_a_live_owner(tmp_path, monkeypatch):
     source,output,snapshot=frozen_run(tmp_path,monkeypatch)
     ticks=Path(f'/proc/{os.getpid()}/stat').read_text().rpartition(') ')[2].split()[19]

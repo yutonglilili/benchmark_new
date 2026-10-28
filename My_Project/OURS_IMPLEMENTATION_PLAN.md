@@ -1,6 +1,6 @@
 # Ours：完整目标架构、实现修改方案与变更记录
 
-文档版本：U3 多候选目标与实现（protocol20/schema11）。更新日期：2026-10-21。
+文档版本：U6 L3 manual-code 几何规则实例化（protocol20/schema12）。更新日期：2026-10-25。
 
 本文是本工作区唯一的 Ours 架构与改造依据，合并原始 Evo-0 完整设计、原工程实现方案、后续明确的用户要求和接口说明。它区分目标方法、当前实现事实与待完成修改；代码存在某种行为，不等于用户已经同意这种方法。本文不宣称目标已经全部实现，也不以自动化测试通过代替真实任务成功。
 
@@ -31,6 +31,7 @@
 21. 已知风险与方法贡献边界
 22. 历史修改记录与证据
 23. 原文覆盖与归档索引
+24. 附录：实验实际提供的 L1、L2、L3 接口速查表
 
 ## 1. 文档管理与决策边界
 
@@ -321,7 +322,7 @@ Agent 根据结果、自己的知识及获准历史经验评估与选择，不�
 
 每条 Reading 有 `data`、`stamp`、`source`。stamp 绑定环境、episode／sim step 与模拟时间；数组完整、分离且只读。标识目录是对象／关节到 prim 的映射，不是动作解法。
 
-### 11.2 八类只读查询
+### 11.2 L2 原生只读查询
 
 | 接口 | 返回的事实 | 不能推断成什么 |
 |---|---|---|
@@ -333,6 +334,9 @@ Agent 根据结果、自己的知识及获准历史经验评估与选择，不�
 | `get_joint_position(joint_id)` | 支持的 managed articulation 原生坐标 | 不伪造 standalone joint 状态 |
 | `get_collision_geometry(...)` | enabled collider 的源几何／保守 bounds | 不把 USD 输入网格称为 cooked PhysX hull |
 | `get_contact(body_a,body_b,...)` | 指定体对的法向力及可用原生接触详情 | 不证明目标身份、摩擦夹持或稳定抓取 |
+| `get_camera_state(camera_id)` | 相机 prim 世界位姿、可用内参、图像尺寸与实际帧号 | 不把采样时刻当成图像曝光时刻；缺失标为 unavailable |
+| `get_part_structure(entity_id)` | authored prim／mesh／joint 层级及物理标记 | 不推断语义部件、最佳抓取点或放置点 |
+| `get_robot_state(robot_id)` | articulation link 位姿、可用关节位置／速度、末端／夹爪相关 link | 不提供 IK、可达性、动作成功或任务标签 |
 
 Robot link 使用真实 link ID；夹爪组 ID 可表示两手指接触，单独 link 用于位姿。环境 clone、全局 collider、机器人自身模型必须区分。
 
@@ -352,6 +356,13 @@ contact 使用 `normal_forces_world`、`force_components=normal_only`、`force_t
 
 单一通道失败不丢弃其余已采事实，不补零。相机必须有实际渲染帧才能提供 mask，校准与 IK 已有公开接口时不重复引入特权版本。
 
+L2 的派生分析包括 `analyze_joint_position`、`analyze_pose_change`、端点
+`get_state_transition`／`get_contact_transition`、`get_action_effect`、实体
+`measure_geometric_relation` 以及保守的 `check_candidate_pose`／
+`check_candidate_trajectory`。它们只消费同一 execution 的已捕获 Reading 和公开
+action trace，必须带 derived/conservative scope；不能伪装成原生真值、完整碰撞
+验证、任务成功或动作标签。
+
 ### 11.5 有界文本与完整数组
 
 Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组可用 shape／dtype／bytes／data_path 指针表示，集合提供 count／offset／next_offset 分页。小预算明确 `details_omitted=text_budget`，不能让省略看起来像空数据。
@@ -363,6 +374,50 @@ Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组
 `privileged_validation` 中几何、抓取／关节模型、真实动作验证与 `scripts/ours/run_privileged_tasks.py` 属于独立开发验证工具，不是 Ours 内层仿真入口，也不是可直接导入的手写任务解法。其成功只能验证对应工具／数据链路，不能作为模型演化成功率。
 
 模型不一致是诊断，不足以否决真实可成功的顺应／重新抓取策略。动作都通过既有公开 API，任务结果来自官方 evaluator，不写对象 pose／joint，不引入吸附或更改物理。历史 ablation 与版本结果见归档，不并入当前方法统计。
+
+### 11.7 L3 人类经验策略接口
+
+L2 读取仿真中已经存在的事实，L3 用声明式的人类经验规则解释这些事实并计算
+当前场景的候选目标。L3 只接受同一 boundary 的 L2 只读接口（live
+`PrivilegedScene` 或离线 `SnapshotScene`），不持有仿真器句柄、不读取任务 seed，
+也不把计算结果写入候选代码。规则仍不包含世界坐标、固定关节值或动作序列；它
+只描述可迁移的构造选择，例如微波炉门的前方局部轴、抽屉的顶部法向、容器的
+支撑面和安全间距。由 L3 将局部轴变换到世界系、从 L2 网格／边界选取接触面，
+再生成可验证的 `ours.pose/v1` 候选。
+
+五个 Agent-facing 接口保持收窄：`select_operable_target` 返回实际部件 ID、
+接触点和外法向；`recommend_grasp_pose` 返回接触点、抓取／预抓取位姿；
+`recommend_place_pose` 返回支撑点、放置／预放置位姿；`recommend_docking_pose`
+返回面向操作部件的机器人基座位姿；`recommend_fallback` 返回按备用规则重新
+计算的抓取候选。它们都返回规则 ID、来源、置信度、L2 来源／stamp、限制及可选
+的 `check_candidate_pose` 保守检查；没有所需 L2 几何时状态为
+`needs_l2_geometry`，不能退化成伪造坐标。没有匹配规则时状态为 `unknown`。
+
+本轮从 manual code 提炼的规则是几何构造而不是文字标签。面板／门／抽屉按点云
+PCA 得到长轴和近机器人法向，在 30%—70% 高度带取接触点；抽屉的抓取构造使用
+TCP local `+X` 向下的 top-down 姿态，微波炉门使用前向水平姿态。碗和杯子的
+规则从最高点带选近机器人 rim，沿径向闭合并保留小角度倾斜候选；细长小物体按
+XY 主轴取窄向夹持。放置规则按当前物体姿态重新计算包络，选择支撑面最高点或
+容器内部底面，容器内放置先返回 rim 外的入口退让点再返回释放位姿。停靠规则
+支持 `support_near_edge`／`support_then_target`：从支撑面近机器人前缘计算基座
+位姿，同时返回支撑参考点、目标点和 `requires_refinement`，避免把小目标中心当
+作第一次导航点。若 L2 给出关节轴，操作目标还计算棱柱轴方向或
+`cross(axis, contact-anchor)` 的铰链切向；不生成完整轨迹。
+
+因此 L2 与 L3 的边界保持明确：L2 只返回仿真已有的姿态、网格、部件／关节轴、
+机器人状态及保守检查；L3 才用规则选择“抓哪里、从哪一侧、以什么局部姿态、在
+支撑面的哪里停靠”，并把这些规则实例化为当前场景的具体数值。规则文件只含
+局部轴、选择器、比例、间距和候选倾角，不含世界坐标、任务 ID、关节值或轨迹。
+
+规则匹配顺序是资产专属、结构类别、通用类别。规则卡片至少记录 `rule_id`、
+`match`、`recommendations`、`source` 和 `limitations`；来源区分
+`human_explicit`、`literature_derived`、`project_derived` 与 `model_proposed`。
+微波炉铰链门的首选是门把手／前缘和水平超前姿态，规则指定门前局部轴；抽屉的
+首选是顶部把手／上缘和朝下姿态，规则指定顶部轴；容器放置使用支撑面法向。
+这些是可迁移的策略先验，世界坐标由 L2 几何实例化。默认
+`human_policy_enabled=true` 为默认，显式关闭时不发布；开启后只发布到 inner workspace，并以
+规则文件哈希审计；候选交付 bundle 永远不含 L3 文件，候选源码导入或读取 L3 会
+被拒绝。
 
 ## 12. 姿态与数值格式
 
@@ -430,7 +485,7 @@ Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组
 
 | 模板 | 必要内容与交付 |
 |---|---|
-| `rules_privileged.md` | 通用输入权限、证据、公开代码与交付约束 |
+| `rules_privileged.md` | 通用输入权限、L2 证据、可选 L3 规则与公开代码／交付约束 |
 | `initial.md` | 当前任务、公开 API、执行预算；初始完整程序与注册 |
 | `outer.md` | 完整开发 trace、来源和工具历史；plan、源码选择、内层目的 |
 | `policy_prepare.md` | 实际完整程序修改、观测／时间／接口准备；完整包和变更 |
@@ -451,7 +506,7 @@ Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组
 
 ### 15.4 关键输出字段
 
-- 外层计划：`skeleton_selection`、`policy_issue`、`inner_decision`、`tool_candidates`、`tool_targets`、`optimization`、精确 evidence_refs。
+- 外层计划：`skeleton_selection`、`policy_issue`、`inner_decision`、`tool_candidates`、`tool_targets`、`optimization`、精确 evidence_refs。`inner_decision` 的内层优化判定以 `tool_targets`／`select` 为准；仅为外层接入而声明的 `extract` 候选可以与 `outer_only` 共存。
 - 前置修改：完整 policy／registry／tools／contracts／plan，提取时 extraction；preparation_changes 说明实际变更。
 - 内层批量提案：方向、内轮、最多 5 个独立候选及各自 parent／hypothesis／evidence_refs；选择清单为最多 3 个 candidate_id、选择依据／取舍、风险，以及继续／退出决策。
 - 离线报告：baseline／candidate／data／checks／context 身份、逐工具／案例错误、诊断 delta、unknown、未回放模块、质量覆盖、成本和风险。
@@ -487,9 +542,14 @@ Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组
 
 旧“5×3×3=45 次 Actor 提交”“每工具总共三份源码”和“额外组合候选默认 0”不再作为 U2 多候选方法的约束。新源码／配置／协议必须明确批次、内轮、候选、选择与修复计数；无效尝试保留成本，不能免费无限重试。新协议使用 inner_rounds_per_direction=3、inner_candidates_per_round=5、inner_retained_candidates=3、outer_candidate_count=9。旧 actor_submissions_per_tool 只影响显式历史兼容流程，不约束新方向候选总数。
 
+L3 由 `ours.human_policy_enabled` 控制，默认开启；`ours.human_policy_ruleset`
+默认 `builtin_v1`。开关只影响 inner workspace 的规则文件发布，不增加仿真、候选或
+离线预算；`inner_mode=critic` 或外层阶段不能开启它。开关关闭时不发布
+`human_policy.py`、规则 JSON 或 manifest，历史实验也不热切换。
+
 ### 16.2 四种不同的时间
 
-模型阶段时间／请求／token 上限由共享 AgentSession 配置管理；完整任务执行时限由运行配置与任务 tier 决定；仿真启动／服务等待超时单独记录；程序自己的内部循环／截止代码属于可修改策略。
+模型阶段时间／请求／token 上限由共享 AgentSession 配置管理；完整任务执行时限由运行配置与任务 tier 决定；仿真启动／服务等待超时单独记录；程序自己的内部循环／截止代码属于可修改策略。模型阶段一旦达到硬截止即结束该 stage 并持久化 `timeout`，AgentSession 不再重试同一 stage，也不把它转换为 delivery extension。内循环生成、候选提交或筛选超时消耗当前内轮，保留已有 session、文件、候选和证据后进入同一方向下一内轮；达到最多三轮后将该方向记为 `inner_incomplete` 并交回外循环。外循环计划、准备、整合或选版阶段超时则当前 outer round 记为 `recoverable_failure`，保存 baseline、archive、pending issues、budget 和 timeout stage 后直接进入下一 outer round；恢复时只读取该 checkpoint，不重放已超时 stage。超时失败不会阻塞或终止整个任务，真正的终止仅由既定 stop_reason／外轮上限触发。
 
 准备与整合阶段读取 `execution-budget.json`，对观测、规划、动作、重试与清理分配有界时间。无依据继承的更短 150 秒截止可以修改，不能说成用户限额；也不能直接移除所有循环保护导致无限执行。预算不足导致的 timeout、模型未交付、启动失败和任务正常失败分开报告。
 
@@ -497,7 +557,7 @@ Reading 的完整数值不截断；默认文本摘要最多 8192 字符，数组
 
 ### 16.2.1 ASPIRE／Ours 共享 Qwen 交付配置（2026-10-22）
 
-用户已授权以稳定按时交付为目标修正模型端配置并测试，不改变方法。新运行的共享默认为 `delivery_mode: progressive`、Qwen medium、temperature=1、thinking_budget=8192、每次总输出20480、客户端上下文131072。8192沿用Harness medium预算；不据此声称最优，也不降低为收尾4096。实验入口Qwen直接继承共享配置，不再另设0预算。显式0仍支持，语义仅为不发送独立思考上限，不关闭thinking；总输出上限仍有效。保留legacy解释历史运行，不热切换、不恢复已停止实验。Astra后端保留自身原配置。
+用户已授权以稳定按时交付为目标修正模型端配置并测试，不改变方法。新运行的共享默认为 `delivery_mode: progressive`、Qwen low、temperature=1、thinking_budget=8192、每次总输出20480、客户端上下文131072。8192沿用Harness low预算；不据此声称最优，也不降低为收尾4096。实验入口Qwen直接继承共享配置，不再另设0预算。显式0仍支持，语义仅为不发送独立思考上限，不关闭thinking；总输出上限仍有效。保留legacy解释历史运行，不热切换、不恢复已停止实验。Astra后端保留自身原配置。
 
 progressive共享environment为ASPIRE、ASPIRE-transfer、Ours固定保留历史思考、system放置工作区规则、实际tokenizer reasoning normalization、stage_events和温度；旧shell中的实验开关不得悄悄覆盖这些选项。Fix／Evo／findings／晋升与Ours各角色使用同一AgentSession模型策略，各方法仍自行声明文件、提示及检查。公开感知服务与CAP-X独立completion的算法契约不随之改变。默认模型端口修正为本机18020..18025，对应ecloud 8000..8005；已核实六入口模型身份及容量，补齐18024／18025的本轮自有SSH转发，不重启远端模型。客户端仍统一限制131072；GPU3服务端262144容量不用于扩大客户端预算。
 
@@ -511,9 +571,9 @@ progressive不加载无语义头尾工具结果裁剪插件，避免中段关键
 
 ### 16.3 停止与失败
 
-内层可因完成候选、无新假设、数据不足、边界问题或额度耗尽结束；状态和已有产物保留。外层按 D6 判断成功早停，也可在无可行进展、无法补证据或达到上限时结束，说明任务是否成功。
+内层可因完成候选、无新假设、数据不足、边界问题或额度耗尽结束；状态和已有产物保留。外层按 D6 判断成功早停，也可在无可行进展、无法补证据或达到上限时结束，说明任务是否成功。任务级代码／框架异常会使发生异常的 worker 槽位停止取新任务，失败任务保留在 durable checkpoint 中；其他仍健康的槽位继续补位，维持配置的并行度。修复后通过 `--resume` 将失败任务优先放回同一队列并从已有 checkpoint 恢复；新任务仍留在队列中，任何健康槽位完成当前任务后立即补取下一个任务，失败槽位在该任务完成前不消费其他任务。
 
-非法草稿不覆盖上一有效包；基础设施不完整不能伪造合法交付。代码修复与方法变更分开：语法、错误接口、路径、元数据等按既定要求修复；候选数量、评价法、选版、种子、预算和停止方法变化须用户决定。
+非法草稿不覆盖上一有效包；基础设施不完整不能伪造合法交付。代码修复与方法变更分开：语法、错误接口、路径、元数据等按既定要求修复；候选数量、评价法、选版、种子、预算和停止方法变化须用户决定。恢复调度将已有 failed/interrupted 任务优先入队，但不设置全局新任务闸门；健康槽位可以在优先任务完成后立即补取新的任务 ID，避免空槽位，同时保留失败任务的优先恢复顺序。
 
 ## 17. 持久化、恢复与成本统计
 
@@ -564,7 +624,7 @@ progressive不加载无语义头尾工具结果裁剪插件，避免中段关键
 
 选择实际任务、服务端点、模型配置、空闲 GPU 和数据盘目录，先 plan／check。新方法确认及代码修复完成前不把旧配置直接当成符合新目标。两个 GPU 的使用由本次运行明确绑定，不凭历史示例假定 node1 哪两张空闲。
 
-共用入口为 `scripts/benchmark.sh`，架构选择 ours；任务来自 `configs/benchmark/tasks.yaml`，运行配置来自所选 YAML。已有 Ours 启动包装为 `scripts/ours/start_ours_campaign.sh`。使用显式数据盘 `--output`，运行前用入口帮助和检查核对参数；本轮改造不启动真实任务。
+共用入口为 `scripts/benchmark.sh`，架构选择 ours；任务来自 `configs/benchmark/single_skill_tasks.yaml`，运行配置来自所选 YAML。已有 Ours 启动包装为 `scripts/ours/start_ours_campaign.sh`。使用显式数据盘 `--output`，运行前用入口帮助和检查核对参数；本轮改造不启动真实任务。
 
 并发运行须检查全局锁、GPU、实际模型后端与端点，换转发端口不等于独立后端。共用感知服务保持其既定配置；不随 Ours 文档改造而改变 CAP-X／ASPIRE 的方法。
 
@@ -584,8 +644,9 @@ progressive不加载无语义头尾工具结果裁剪插件，避免中段关键
 | `inner/package.py`、`inner/evaluate.py` | 联合／逐工具报告与事实诊断 |
 | `inner/selection.py` | 历史工具局部排序；当前 Agent 选版由 inner/search.py 实现 |
 | `inner/evidence.py`、`inner/snapshot.py` | 匹配只读事实的发布和读取 |
-| `inner/measurements.py`、`pose_api.py` | 标记推导分析、统一位姿 |
-| `privileged/` | 可信采集端八类只读事实 |
+| `inner/measurements.py`、`pose_api.py` | 标记 L2 派生分析、统一位姿 |
+| `l3.py`、`l3_rules/` | 五个内循环人类经验策略接口、L2 几何实例化和声明式规则卡片 |
+| `privileged/` | 可信采集端 L2 原生事实（11 个查询） |
 | `privacy.py`、`agent.py`、`prompts/` | 角色可见范围、持久会话与简洁模板 |
 | `feedback.py`、`selection.py`、`skills.py`、`portability.py` | 真实反馈、最终管理、技能与重定位 |
 | `policies/ours_family/` | 共享 benchmark 薄适配，避免另造执行器 |
@@ -630,6 +691,8 @@ progressive不加载无语义头尾工具结果裁剪插件，避免中段关键
 11. validation／heldout／私有事实不进入外层或部署策略；动态提示也隔离。
 12. 所有可配置输出与缓存落数据盘；已有任务、共享模型、CAP-X／ASPIRE 判定不被修改。
 13. Agent 选版能引用实际报告，候选谱系、选择理由、各候选取舍、继续的具体新假设可核验；无额外概率 Critic、无内层仿真。
+14. L2 的 11 个原生查询、同 stamp 捕获、缺失错误、派生 scope 和保守候选检查可复现；L3 五个接口使用规则与同一 L2 boundary 计算具体目标／位姿，资产专属规则优先于结构／通用规则；缺少几何返回 `needs_l2_geometry`，未知描述不臆造答案。
+15. `human_policy_enabled=false` 明确关闭时不发布 L3 文件；默认开启时规则与代码带哈希进入 inner workspace，候选源码静态导入或运行时读取 L2/L3 均被隔离。
 
 ### 20.2 固定接口收窄的风险测试
 
@@ -640,6 +703,8 @@ progressive不加载无语义头尾工具结果裁剪插件，避免中段关键
 自动化／fixture 验收通过以后，在独立数据盘目录执行用户已授权的任务。每任务逐阶段核对实际工具调用、代码变化、离线评价、整合、真实反馈与终止，记录模型与 GPU；授权某次 Fix 续跑不替代第 3 节仍待决定的全局方法选择。
 
 2026-10-22 用户授权 ASPIRE／Ours 的香蕉、开抽屉 Fix 后演化及持续监控。本次 Qwen 共用 medium／8192／temperature 1／progressive／50 分钟阶段硬截止，索引为 `/data-training/lyt/outputs/aspire_ours_qwen_banana_drawer_postfix_20261022_164852/launcher.json`。阶段、原始交付、输入输出审查和独立算法检查分别记录在该目录的 `evolution_audit.json`、`detailed_input_output_review.json` 及相应检查 JSON。抽屉两方法已完成，选定版本均为评测 7/8、验证 4/4；ASPIRE 选定源码等于原 Fix，不能算新策略改善。Ours 四个整合候选均完成相同四个开发种子，内层只离线运行；备用姿态在开发记录中的物理覆盖仍不足。香蕉尚在执行，不提前宣称完整验收通过。
+
+2026-10-27 针对 24 个 numbered single-skill 续跑的四槽位调度明确失败隔离：代码／框架失败只退休当前 worker 槽位，其他健康槽位可继续处理已在队列中的任务；修复版 `--resume` 将已有 failed/interrupted 任务优先入队，但不设置全局新任务闸门，健康槽位完成后立即补位，失败任务从 durable checkpoint 恢复。该改动不改变任务预算、阶段超时或候选协议。
 
 机制正确、模型交付遵循、局部质量改善、完整任务成功和泛化效果分别报告。保留失败原产物，修代码后新建协议／输出；不能修改旧报告或用手写特权验证任务的成功代替 Agent 演化成功。
 
@@ -675,6 +740,18 @@ CAP-X、ASPIRE、manual 与 Ours 的交互方式不同，不强行统一预算�
 | U2（多候选要求） | 最多 3 工具方向，每方向每内轮最多 5 新候选、Agent 保留／交付最多 3；外层最多 9 code 各测 4 seeds；特权事实／知识／历史辅助离线分析 | 当时 D1—D3 已确认，D7 为建议；原快照已归档 |
 
 | U3（本轮实施） | 用户确认每方向最多 3 内轮和退出规则，并确认外层 Agent 在全部实测后选程序；实现批量生成／离线筛选／多程序完整执行／持久化与选版 | protocol20/schema11；完整冻结快照回归 751 项通过；末次交接／报告引用及无效稿继续分析调整后针对性 44 项通过；未启动原生任务实验 |
+| U4（L2/L3 接口实施） | 补齐相机、部件层级、机器人状态等 L2 原生事实；增加端点／几何／保守候选派生测量；实现五个声明式人类经验接口、规则来源与开关 | 新接口纳入同一 boundary 快照；L3 默认开启、仅 inner 发布且不进入 bundle；以离线单元／隔离测试验收，未启动原生任务实验 |
+| U5（L3 规则实例化） | L3 规则不再只输出文字模板；消费同一 L2 的位姿、网格、部件层级和机器人状态，按人类经验局部轴／支撑面／间距计算目标点、抓取／放置／停靠位姿及备用候选 | 规则 JSON 禁止场景绝对答案；返回 `ours.pose/v1` 与来源、stamp、保守检查结果；缺 L2 几何显式 `needs_l2_geometry`；候选隔离和开关保持不变 |
+| U6（manual-code 规则补全） | 将单 skill／组合 skill 中已反复使用的面板 PCA 近侧抓取、TCP `+X` 接近、rim 径向夹持、细长物体主轴、支撑面前缘停靠、容器入口退让和关节轴切向计算写成五接口内的可迁移构造规则 | `l3.py` 与 `default.json` 已更新；新增 2 个几何 fixture 测试和关节方向测试，L3/L2 针对性测试 8 passed；未启动原生任务实验 |
+| U7（2026-10-26 L3 效果运行） | 从同一 ASPIRE Fix 与 skill library 启动四任务 L3-off／L3-on 对照；Fix 静态依赖白名单补充已部署数值运行时中的 `scipy`，仍拒绝任意主机／仿真导入 | 运行目录为 `/data-training/lyt/outputs/ours_l3_effect_4tasks_node4_qwen_node1_perception_20261026/`；准备阶段已通过，四任务 L3-off 正在五轮演化，L3-on 顺序等待；最终效果待真实运行完成 |
+| U8（2026-10-26 超时失败语义） | 修正共享 AgentSession、Journal、内循环搜索和外循环恢复：stage 超时即失败并持久化；同一内轮／外轮不再追加推理；内轮超时跳下一内轮，外轮超时跳下一外轮，保留 session、文件、候选、archive 与 budget | 针对性测试覆盖 timeout 持久化和不重试；既有实验旧冻结 runtime 已停止并保留，后续续跑必须重新冻结包含 U8 的 runtime |
+| U9（2026-10-26 两任务并行波次） | 用户将 L3 对照缩减为 `task_04`、`task_11`，要求 L3-off 与 L3-on 同时运行一波；增加显式共享 Qwen endpoint 的并行 lease 选项，仍要求 GPU/resource workspace 互斥 | 新实验目录 `/data-training/lyt/outputs/ours_l3_effect_2tasks_pair_node4_qwen_node1_perception_20261026/`；L3-off 使用 GPU 0、1，L3-on 使用 GPU 3、6，均 4 workers/task，五轮预算保持 1200+600 秒 |
+| U10（2026-10-26 生成耗尽恢复） | 后续外轮的 bounded policy、preparation、integration 或 selection 生成耗尽只消耗当前外轮预算，保留最后可交付 incumbent 并进入下一外轮；只有外轮上限或明确 stop_reason 才结束任务 | `GenerationExhausted` 不再在后续外轮直接 `break`；旧冻结运行中的 `task_11/l3-off` 已按旧逻辑提前结束，结果保留，不回写为五轮完成 |
+| U11（2026-10-27 运行约束统一） | 首个外轮的 `GenerationExhausted` 也只消耗当前外轮并继续；超时阶段永不在同一 stage 延长或重试，下一内／外轮读取已保存进度；Ours 默认启用 L3，Qwen reasoning effort 统一为 low；24 个 single-skill 任务使用唯一的 `task_01`–`task_24` 编号清单，4 个 GPU 组、每组 4 workers | 启动器、共享 AgentSession、任务映射、配置与测试已更新；未启动新的原生实验 |
+| U12（2026-10-27 任务失败槽位隔离） | 任务级代码／框架异常只退休当前 worker 槽位并保留失败任务的阶段 checkpoint；修复版 `--resume` 先恢复全部 failed/interrupted 任务，全部成功后才释放新的任务 ID；同一任务仍从 durable checkpoint 恢复 | `campaign.run` 按 worker 隔离失败，不使用全局 failure-event 队列闸门；恢复队列增加失败任务优先屏障 |
+| U13（2026-10-27 外层提取与内层决策判定） | 仅为外层程序重新接入而声明的 `extract` 候选不等同于内层优化目标；显式且非 required 的 `outer_only` 决策即使在准备阶段物化为 `tool_targets` 也不应触发矛盾，required 内层仍必须选择 `optimize_tools` | 修复 `policies/ours/coordination.py`；既有 runtime repair 仍暴露了准备阶段物化 target 的遗漏，修订后需从 task_02/task_04 checkpoint 复跑验证 |
+| U14（2026-10-27 接口附录） | 按用户要求将当前实验实际提供的 L1 公开工具、L2 原生/派生事实接口和 L3 五个人类经验接口收敛为论文附录速查表；明确每个接口的作用、输入输出、内部逻辑和权限边界 | 新增第 24 节；仅整理现有实现和已确认边界，不新增接口、不改变运行时行为、工具白名单或候选 bundle 内容 |
+| U15（2026-10-27 派生分析验证状态） | 补充 L2 派生分析接口的测试覆盖和真实运行使用状态；明确当前证据支持“有界、带限制”，不支持“完全不会误导” | 当前针对性测试 16 passed；真实 24-task 运行确认一次 L3 docking 间接调用 `check_candidate_pose`，其余派生接口暂无系统性真实调用证据；未将此状态表述为完整物理验收 |
 
 ### 22.1 可核验的近期自动化证据
 
@@ -688,9 +765,9 @@ CAP-X、ASPIRE、manual 与 Ours 的交互方式不同，不强行统一预算�
 
 旧 v2／v12／v13 验收数字、各次真实任务与特权读数验证保留在完整原文备份中。旧文中 `/tmp` 日志路径仅是历史引用，不说明现在仍存在；新的证据统一写数据盘。文档归档、删除非运行 README 会影响包含 Markdown 的源码身份，新运行应重新冻结，不能续用旧身份声称源码完全未变。
 
-2026-10-21 原生启动记录：按用户要求以当前工作区冻结的 protocol20/schema11，在 node1 GPU 0、1 启动 task_31_open_doorA1 与 task_35_open_microwaveA，模型 gpt-6-astra、medium，沿用历史 Fix 起点。实验目录 `/data-training/lyt/outputs/ours_model_backends/door_microwave_astra_medium_v20_20261021_002023/`。启动器白名单和默认 Fix 路径修正到统一 outputs 数据盘；启动器回归 20 passed。旧登录账号模型预检失败，使用当前 CLI 登录后实际两轮文件工具预检通过，正式进程已启动；任务效果尚未得出，不能据此声称原生验收通过。
+2026-10-21 原生启动记录：按用户要求以当前工作区冻结的 protocol20/schema11，在 node1 GPU 0、1 启动 task_06_open_doorA1 与 task_18_open_microwaveA，模型 gpt-6-astra、medium，沿用历史 Fix 起点。实验目录 `/data-training/lyt/outputs/ours_model_backends/door_microwave_astra_medium_v20_20261021_002023/`。启动器白名单和默认 Fix 路径修正到统一 outputs 数据盘；启动器回归 20 passed。旧登录账号模型预检失败，使用当前 CLI 登录后实际两轮文件工具预检通过，正式进程已启动；任务效果尚未得出，不能据此声称原生验收通过。
 
-2026-10-21 v20 原生排障：微波炉第二份准备稿保留原始 region 提取边界，并把当前工具输入扩展为公共几何等变量，但 ownership／reconcile 校验仍强制与原始接口一致，错误阻断了已确认的外层修改权限。现将接口变更许可仅传给 coordinated 外层准备的提交校验；原始提取语法、来源和工具身份继续校验，初始计划、legacy 和内层冻结限制不放宽。补充整函数及 region 的接口改写测试，46 项针对性与 42 项多候选／衔接测试通过。证据及源码前像存本轮实验 `monitor/outer_interface_repair/`；显式停止后修复冻结 runtime，并仅重校验已有 `task_35_open_microwaveA/outer_001_policy_002`，不增加模型提交或预算。修复后的运行属于记录源码变更的调试续跑，不作为单一固定源码版本的效果实验。
+2026-10-21 v20 原生排障：微波炉第二份准备稿保留原始 region 提取边界，并把当前工具输入扩展为公共几何等变量，但 ownership／reconcile 校验仍强制与原始接口一致，错误阻断了已确认的外层修改权限。现将接口变更许可仅传给 coordinated 外层准备的提交校验；原始提取语法、来源和工具身份继续校验，初始计划、legacy 和内层冻结限制不放宽。补充整函数及 region 的接口改写测试，46 项针对性与 42 项多候选／衔接测试通过。证据及源码前像存本轮实验 `monitor/outer_interface_repair/`；显式停止后修复冻结 runtime，并仅重校验已有 `task_18_open_microwaveA/outer_001_policy_002`，不增加模型提交或预算。修复后的运行属于记录源码变更的调试续跑，不作为单一固定源码版本的效果实验。
 
 同次修复恢复检查：共享 cuda_mps.py 在其他工作中新增独占所有权检查；审查后仅将该基础设施文件加入显式框架修复白名单，任务判定、模型、seed 与预算变更仍被拒绝（31 项启动器／MPS 测试通过）。GPU 0 另有已完成 `aspire_combo10_ecloud5_20261009_203454` 的 725209／728014 残留服务，管道只关联这两个历史进程且控制查询超时；保留核查记录后 SIGTERM 清理。续跑 PID 1454057 已实际存活，两任务恢复 running；微波炉现有第二稿重校验为 complete，旧 invalid 记录保留在 repair_history。见实验 `monitor/outer_interface_repair/verification.json`，尚无最终任务效果结论。
 
@@ -698,8 +775,8 @@ CAP-X、ASPIRE、manual 与 Ours 的交互方式不同，不强行统一预算�
 
 | 任务 | Ours 验证 | Fix 验证 | Ours 最终测试 | Fix 最终测试 |
 |---|---|---|---|---|
-| task_31_open_doorA1 | 0/4 | 0/4 | 0/8 | 0/8 |
-| task_35_open_microwaveA | 0/4 | 1/4 | 0/8 | 1/8 |
+| task_06_open_doorA1 | 0/4 | 0/4 | 0/8 | 0/8 |
+| task_18_open_microwaveA | 0/4 | 1/4 | 0/8 | 1/8 |
 
 两个任务机制检查通过、冻结 runtime 与交付文件校验通过；进程正常结束且所拥有 MPS 已关闭。这只能证明本轮执行链完成，不能证明 Ours 任务效果有效。微波炉最终测试相对 Fix 损失 seed 16，未根据验证／最终结果自动回退 Fix，也未把这些结果喂回学习。开门主要未建立有效抓取；微波炉存在感知支持丢失、持续开启不足及保守几何拒绝等实测问题，未擅自更改方法来消除失败。
 
@@ -727,7 +804,7 @@ Flash 接入发现原生解析器对 Bash 参数根节点 `oneOf` 处理异常�
 
 ### 22.9 27B／Flash 真实任务配对对照（2026-10-21，进行中）
 
-用户明确要求按任务并行方式比较各阶段耗时与交付质量，不能用上一节固定输出压测直接推断任务表现。最终确认只测柜门 `task_31_open_doorA1` 和微波炉 `task_35_open_microwaveA`：ecloud GPU 0、1 各一份 27B，各跑一个任务；GPU 2–3 部署一份 Flash，同时跑相同两个任务；取消额外两个 Flash 任务。node1 仿真分别使用 GPU 0、1、3、4，每任务单卡四个 worker，保留正常 MPS 所有权和资源互斥检查，不停止其他实验。
+用户明确要求按任务并行方式比较各阶段耗时与交付质量，不能用上一节固定输出压测直接推断任务表现。最终确认只测柜门 `task_06_open_doorA1` 和微波炉 `task_18_open_microwaveA`：ecloud GPU 0、1 各一份 27B，各跑一个任务；GPU 2–3 部署一份 Flash，同时跑相同两个任务；取消额外两个 Flash 任务。node1 仿真分别使用 GPU 0、1、3、4，每任务单卡四个 worker，保留正常 MPS 所有权和资源互斥检查，不停止其他实验。
 
 记录根目录为 `/data-training/lyt/outputs/ours_model_backends/ours_six_task_qwen_flash_20261021_154913/`（目录名保留早期六任务方案，实际运行以本节四路配置为准）。`27b_door`、`27b_microwave` 各为一个单任务单后端标准实验；`flash_pair` 是同一后端的双任务标准实验。所有角色固定在所属任务后端，Flash 两个任务共享该模型；沿用原生持久 Agent 会话和全部工具。使用相同 Fix 来源、任务、seed、正式阶段预算与当前 Ours 架构：五轮外层、最多三个工具方向、内层离线评估、每代最多五个工具候选、最多保留三个、外层最多九个完整程序。未修改实验协议以获取更短耗时。
 
@@ -843,8 +920,122 @@ Flash 双任务请求排队补测位于 `/data-training/lyt/outputs/ours_model_b
 | 原工程方案：候选／证据／无效稿／Critic 数学细节 | 当前内容见第 8—10、15 节；不再现行的 Critic 数学细则存完整归档 |
 | 旧 Ours README：运行、配置、产物、恢复、技能 | 第 14—19 节 |
 | POSE_FORMAT | 第 12 节 |
-| privileged README：八查询、真实含义、完整数值、有界摘要 | 第 11 节 |
+| privileged README：L2 查询、真实含义、完整数值、有界摘要 | 第 11 节 |
 | privileged_validation README：独立实验与模型局限 | 第 11.6、20—22 节；详细旧结果存原文 |
 | 三份历史验收／对齐记录及旧 inner README | 第 19、20、22 节；完整原文保留 |
 
 原文中的概念伪代码与流程图被第 5 节统一流程替代；不保留与新流程矛盾的活动版本。U1 完整快照在同一归档根目录 before_u2.md，保留被替代的 Critic 技术细则；当前流程以 U2 正文为准，D7、D8 已确认；D4—D6 本轮保持现有行为，未擅自替用户决定。
+
+## 24. 附录：实验实际提供的 L1、L2、L3 接口速查表
+
+本附录只列当前代码中实际存在的接口。L1 是任务 Agent 在实验运行时可调用的公开工具；L2 是外层可信采集端和内层离线 Agent 使用的事实接口；L3 是内层 Agent 基于 L2 事实调用的人类经验规则接口。L2/L3 不进入公开工具池，也不进入最终候选 bundle。L1 的具体可用集合仍由每个任务的 `agent_tools` 白名单决定。
+
+### 24.1 L1：公开运行工具
+
+| 接口 | 作用 | 输入 → 输出 | 内部逻辑与边界 |
+|---|---|---|---|
+| `get_env_observation()` | 获取当前第一视角观测 | 无 → `rgb(H,W,3)`、`depth(H,W)` | 读取 head camera；RGB 为 `uint8`，深度为米制 `float32`；只读，不运行视觉模型。 |
+| `segment_sam3_text_prompt(rgb, text_prompt)` | 按文本分割目标 | RGB、文本 → SAM3 候选列表 | 调用 SAM3 text 服务；返回 mask/score 等原始候选；不替 Agent 选阈值。 |
+| `segment_sam3_point_prompt(rgb, point_coords)` | 按像素点分割目标 | RGB、像素 `(x,y)` → SAM3 候选列表 | 调用 SAM3 point 服务；坐标是当前图像像素，不是世界坐标。 |
+| `point_prompt_molmo(image, text_prompt)` | 用 Molmo 定位目标 | 图像、文本 → `{prompt: (x,y)}` | 将模型归一化点转换为像素；无法定位返回 `(None,None)`；不自动调用 SAM3。 |
+| `get_sam3_mask(object_name)` | 获取最高分 mask 面积 | 目标文本 → mask 像素数 | 内部重新采集 RGB、调用 SAM3 并统计最高分 mask；像素数不等于检测正确。 |
+| `get_object_pose(object_name, return_bbox_extent=False, min_score=None)` | 从 RGB-D 估计物体几何 | 文本、可选 extent/分数阈值 → 世界 OBB 中心、WXYZ、extent、点云、OBB | SAM3 → 深度反投影 → 离群点过滤 → Open3D OBB；只估计可见表面，不读仿真真值。 |
+| `sample_grasp_pose(object_name, pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0)` | 生成抓取候选 | 目标文本、预抓距离、候选数、深度修正 → 等长 pregrasp/grasp 列表 | SAM3/Contact-GraspNet 与几何模板合并，转换到 Lift2 TCP world pose，再做接触、IK 和 joint4 余量筛选；只产候选，不执行抓取。 |
+| `get_current_joint_positions()` | 读取当前关节状态 | 无 → 固定顺序 20D 关节向量 | 直接读取 articulation；只读。 |
+| `get_current_eef_pose(arm=0)` | 读取 TCP 世界位姿 | 手臂编号 → `(XYZ, XYZW)` | 读取 runtime TCP 状态并转换四元数顺序；只读。 |
+| `get_robot_relative_eef_pose(arm=0)` | 读取 base-relative TCP 位姿 | 手臂编号 → `(XYZ, XYZW)` | 返回机器人 `base_link` 坐标系下位姿；只读。 |
+| `get_robot_position()` | 读取底盘位姿 | 无 → 世界位置、XYZW、yaw | 读取当前移动底盘状态；只读。 |
+| `solve_ik(position, quaternion_wxyz, arm=0, offset_translation=(0,0,0), include_lift=True)` | 求解单臂 IK | world XYZ、WXYZ、手臂、TCP offset、是否联动 joint4 → 完整 20D target | world→base、应用 TCP offset、当前状态 warm start、确定性 multistart 和 FK 验证；只查询，不运动，不做完整碰撞规划。 |
+| `move_to_joint_positions(target_joint_positions, max_steps=20, settle_steps=10)` | 直接执行关节目标 | 完整 20D target、控制/稳定步数 → `bool` | 拒绝修改前三个底盘关节；直接位置控制 joint4 和双臂；不做 Cartesian 路径规划。 |
+| `goto_home_joint_position(arm=0, max_steps=300, settle_steps=10)` | 将一只手臂回 home | 手臂、控制/稳定步数 → `bool` | 只控制所选手臂 6 个关节，保留底盘、joint4、另一臂和夹爪。 |
+| `move_hand(target_pose, arm=0, allow_lift=True)` | 规划并执行 TCP 运动 | world `(XYZ, XYZW)`、手臂、是否允许 joint4 → `bool` | CuRobo 规划后执行并 settle；底盘和另一臂固定；不控制夹爪；当前不做完整家具碰撞检查。 |
+| `lift_arm(arm=0)` | 将 TCP 抬高约 10 cm | 手臂 → `bool` | 沿 robot-base `+Z` 抬升，优先使用 joint4 并复核 Cartesian 误差；不自动抓取。 |
+| `move_lift(target_position, max_steps=240)` | 移动共享升降机构 | joint4 绝对值 `[0,0.46]` m、步数 → `bool` | 只移动共享平台；输入不是世界 Z 或 TCP 高度。 |
+| `open_gripper(arm=0)` | 打开夹爪 | 手臂 → `None` | 解除保持约束并执行张开；返回值不表示是否到位。 |
+| `close_gripper(arm=0)` | 闭合夹爪 | 手臂 → `None` | 分段闭合并保持夹爪命令；不单独建立 grasp retention。 |
+| `check_object_in_hand(arm=0)` | 检查夹持状态 | 手臂 → `bool` | 查询 retention 或双指同物体接触；接触本身不证明稳定抬升。 |
+| `grasp_object(pregrasp_pose, grasp_pose, object_name, arm=0)` | 执行完整抓取 | 一对明确 `(XYZ, XYZW)` pose、目标文本、手臂 → 结构化结果字典 | 打开→pregrasp→短距离接近→闭爪→接触检查→抬升 10 cm；`success` 要求关键阶段和抬升检查通过；失败返回 phase/code，不自动运输或放置。 |
+| `get_navigation_pose(P_table, P_object)` | 根据点云计算停靠位姿 | 支撑面和目标世界点云 `(N,3)` → `(x,y,yaw)` | 用支撑边界、目标点云和 Lift2 footprint 搜索候选，并用完整导航规划器检查；只规划不移动。 |
+| `measure_surface_clearance(P_surface, surface_kind='tabletop_edge')` | 测量表面边界 clearance | 表面点云、表面类型 → clearance、边界点、法向、推荐 pose | 对点云 convex hull 与 body-only footprint 做几何测量；只读，不调用视觉模型。 |
+| `get_room_context()` | 获取房间和固定目标上下文 | 无 → 当前房间、底盘位姿、房间 polygon、地图和目标点 | 使用导航器相同的 2 cm occupancy map；只读。 |
+| `get_room_navigation_route(destination)` | 规划到固定房间目标的路线 | 目标名称，如 `kitchen.transfer` → route、waypoints、距离和地图 | 使用同一 2 cm 地图、footprint、A* 与 swept-path 检查；只规划不运动。 |
+| `navigate_relative(forward_m=0, lateral_m=0, delta_yaw=0, ...)` | 执行一次局部底盘调整 | 局部前进/左移/左转 → 结构化结果 | 平移最多 1 m、旋转最多 45°；只执行请求目标，不尝试 fallback。 |
+| `find_object_base_rotate(object_name)` | 旋转底盘寻找目标 | 目标文本 → `bool` | 按固定角度序列旋转并在停稳后调用 SAM3；成功停在发现方向，失败不恢复原 yaw。 |
+| `navigate_to_pose(pose_2d)` | 执行世界坐标导航 | `(x,y,yaw)` 或 route 字典 → 结构化结果 | 依次检查原目标和四个局部 10 cm 候选；只有原目标到达才 `success=True`，附近候选到达会明确标为替代位置。 |
+| `save_current_observation(name)` | 保存当前观测 artifact | 文件名 → `None` | 保存当前 RGB（full 模式可含 external view）；不产生机器人动作。 |
+| `write_video(name)` | 写入已采集视频 | 文件名 stem → `None` | 将 runtime 已缓存帧写成视频；不启动新的采集或动作。 |
+
+### 24.2 L2：特权事实接口
+
+L2 的 live 入口是 `PrivilegedScene`，离线入口是 `SnapshotScene`。每个结果都带 `data`、`stamp` 和 `source`；查询不推进仿真、不渲染、不控制机器人。缺失数据显式报告，不补零、不猜测。
+
+#### L2 原生查询
+
+| 接口 | 作用 | 输入 → 输出 | 内部逻辑与边界 |
+|---|---|---|---|
+| `get_pose(entity_id)` | 读取实体原点位姿 | 实体 ID → world position、`quaternion_xyzw` | 读取仿真实体原点；不等于 OBB 中心或抓取点。 |
+| `get_surface_geometry(entity_id)` | 读取 authored 表面几何 | 实体 ID → 顶点、拓扑、变换和几何元数据 | 保留原始网格及 approximation；不生成任务答案。 |
+| `get_visible_mask(entity_id, camera_id)` | 读取真实可见像素 | 实体 ID、相机 ID → 渲染帧 mask 和实例信息 | 只返回已采集帧；不等于语义识别结果。 |
+| `get_camera_state(camera_id)` | 读取相机事实 | 相机 ID → 世界位姿、内参可用性、尺寸、帧号 | 绑定实际相机状态；不把采样时刻自动当成曝光时刻。 |
+| `get_part_structure(entity_id)` | 读取部件层级 | 实体 ID → prim/mesh/joint 层级和物理标记 | 返回 authored hierarchy；不自动识别把手或最佳接触点。 |
+| `get_joint_axis(joint_id)` | 读取关节轴和 frame | 关节 ID → 类型、轴、连接体、局部/世界 frame | 返回原生轴信息；不直接给开门方向或完整轨迹。 |
+| `get_joint_limits(joint_id)` | 读取关节限制 | 关节 ID → lower、upper、unit | 返回米或弧度的 authored limit；不等于开/关语义。 |
+| `get_joint_position(joint_id)` | 读取原生关节坐标 | 关节 ID → articulation position | 仅支持 managed articulation；不可用时显式报错。 |
+| `get_collision_geometry(bounds_world=None, detail='mesh')` | 读取场景 collider | 可选 AABB、`mesh/bounds` → collider 几何或保守 bounds | 读取 enabled collider；保留 approximation，不声称恢复 PhysX cooked hull。 |
+| `get_contact(body_a, body_b, detail='forces')` | 读取指定体对接触 | 两个 body ID、详情级别 → 法向力及可用接触详情 | 读取原生接触；法向力不证明稳定夹持或任务成功。 |
+| `get_robot_state(robot_id='robot')` | 读取机器人事实 | 机器人 ID → root/link pose、可用关节/末端状态 | 读取 articulation/link 状态；不提供 IK、动作成功或任务标签。 |
+
+#### L2 派生分析
+
+| 接口 | 作用 | 输入 → 输出 | 内部逻辑与边界 |
+|---|---|---|---|
+| `analyze_joint_position(joint_id)` | 从轴、frame 和 limit 推导关节坐标 | 关节 ID → 坐标、残差和假设 | 是 derived analysis，不改称原生关节真值。 |
+| `analyze_pose_change(earlier, entity_id)` | 比较同一次执行的两个实体端点 | earlier snapshot、实体 ID → 位移/旋转变化 | 不插值、不恢复中间轨迹；零时间间隔速度未知。 |
+| `get_state_transition(earlier, entities=(), joints=())` | 比较实体/关节前后状态 | earlier snapshot、实体/关节列表 → endpoint transition | 只比较同一 execution 的真实边界。 |
+| `get_contact_transition(earlier, body_a, body_b, detail='forces')` | 比较两端接触状态 | earlier snapshot、body pair → contact transition | 不恢复接触发生时刻。 |
+| `get_action_effect(earlier, action, entities=(), joints=())` | 将公开 action 与端点效果绑定 | earlier snapshot、公开 action trace → action+observed transition | 绑定记录，不自动给出因果成功标签。 |
+| `measure_geometric_relation(entity_a, entity_b, relation='distance')` | 计算实体间几何关系 | 两个实体、关系类型 → derived measurement | 只使用已读取几何；不是任务目标判定。 |
+| `check_candidate_pose(candidate, clearance_m=0)` | 做保守点位检查 | 候选 pose、clearance → collision/clearance 结果 | 使用已捕获 collider 做保守检查；不替代 IK 或完整规划。 |
+| `check_candidate_trajectory(trajectory, clearance_m=0)` | 做保守离散轨迹检查 | 离散轨迹、clearance → 每点检查和首个违规点 | 只检查给定采样点；不证明连续轨迹和任务执行一定安全。 |
+
+### 24.3 L3：人类经验规则接口
+
+L3 使用 `HumanPolicy`，输入是规则描述和同一 boundary 的 L2 `PrivilegedScene`/`SnapshotScene`。规则只包含可迁移的局部选择、方向、间距和候选倾角；世界坐标由 L2 几何实例化。
+
+| 接口 | 作用 | 输入 → 输出 | 内部逻辑与边界 |
+|---|---|---|---|
+| `select_operable_target(descriptor, operation='operate', scene=None, asset_id=None, target=None)` | 选择实际操作部件并计算操作点/方向 | 资产/结构/关节描述、可选目标和 L2 scene → target ID、接触点、外法向、操作方向 | 规则匹配后读取部件几何；prismatic 使用关节轴，revolute 使用关节轴与接触锚点的切向；不生成完整轨迹。 |
+| `recommend_grasp_pose(descriptor, target=None, scene=None, asset_id=None)` | 生成场景相关抓取和预抓取 pose | 描述、可选目标、L2 scene → 接触点、接近方向、`grasp_pose`、`pregrasp_pose` | 根据 PCA 主轴、近机器人侧、top-down、rim 或细长物体规则构造；输出 `ours.pose/v1`，不执行抓取。 |
+| `recommend_place_pose(descriptor, target=None, scene=None, object_id=None, receiving_id=None)` | 生成放置和预放置 pose | 物体/接收面描述和 ID、L2 scene → 支撑点/法向、`place_pose`、`preplace_pose`、入口退让 | 根据支撑面、物体包络和容器入口重新计算；默认保持物体姿态；不执行放置。 |
+| `recommend_docking_pose(descriptor, operation=None, scene=None, asset_id=None, robot_id='robot', support_id=None, target_id=None)` | 生成底盘首次停靠 pose | 目标/支撑描述、机器人/实体 ID、L2 scene → `dock_pose`、参考点、接近方向、`requires_refinement` | 支持目标直接停靠和 `support_near_edge`/`support_then_target`；优先停支撑面前缘，不把小物体中心直接当第一次导航点。 |
+| `recommend_fallback(descriptor, current_strategy=None, failure=None, scene=None, target=None, asset_id=None)` | 根据失败信息生成备用抓取策略 | 描述、当前策略、失败观察、L2 scene → fallback grasp/pregrasp pose 和限制 | 重新匹配备用规则并重新实例化几何；只返回候选，不自动重试。 |
+
+L3 返回结果使用以下状态：`unknown` 表示没有匹配规则；`strategy_only` 表示只有规则、没有 L2 场景实例化；`needs_l2_geometry` 表示缺少必要事实；`ok` 表示已生成当前场景候选。任何状态都不等于任务成功。
+
+### 24.4 三层边界速记
+
+| 问题 | L1 | L2 | L3 |
+|---|---|---|---|
+| 能否被最终任务 Agent 直接调用 | 可以，取决于任务白名单 | 不可以 | 不可以 |
+| 能否推进仿真或移动机器人 | 运动类工具可以 | 不可以 | 不可以 |
+| 是否读取仿真真值 | 不可以 | 可以读取已授权事实 | 只能通过 L2 间接使用 |
+| 是否生成具体世界坐标 | 感知/规划工具可以估计或规划 | 只返回已存在事实 | 根据规则和 L2 几何计算 |
+| 是否能证明任务成功 | 只有官方任务判定能证明 | 不能 | 不能 |
+| 是否进入候选 bundle | 作为公开调用接口保留 | 不进入 | 不进入 |
+
+### 24.5 派生分析接口的验证与真实使用状态
+
+当前接口应理解为“带来源和限制的开发分析工具”，不能承诺对 Agent 完全无误导。已有保护包括：快照完整性和 stamp 校验、同一执行边界约束、跨环境／reset 拒绝、刚体／有限数值检查、derived/conservative 输出标记，以及候选检查的明确 scope。仍需注意：`get_contact_transition` 不恢复接触事件时刻，`get_action_effect` 不验证动作与时间区间的因果对应，`measure_geometric_relation` 默认比较实体原点，`check_candidate_pose` 只做保守 AABB/点检查，`check_candidate_trajectory` 只检查离散采样点，不能替代连续碰撞、可达性或官方任务判定。
+
+当前测试证据如下：
+
+| 测试文件 | 已覆盖内容 | 当前证据 |
+|---|---|---|
+| `tests/ours/test_snapshot_measurements.py` | 端点位姿变化、时间戳和 reset 拒绝、关节几何推导、失败读取/序列化、发布 API 隔离 | 当前环境运行通过 |
+| `tests/ours/test_l2_extended_interfaces.py` | L2 原子读取、保守候选点检查、离散轨迹检查 | 当前环境运行通过 |
+| `tests/ours/test_human_policy.py` | L3 调用 L2、候选 pose 验证和隔离发布 | 当前环境运行通过 |
+| 三个文件合计 | 现有针对性单元/fixture 覆盖 | `16 passed` |
+
+上述测试并没有为 `get_state_transition`、`get_contact_transition`、`get_action_effect` 和 `measure_geometric_relation` 建立完整的逐接口回归矩阵，也没有用完整 Isaac 原生任务对所有派生接口做系统性物理验收。因此测试通过表示实现边界和已覆盖的计算行为成立，不表示所有接口在任意场景下都能给出正确任务判断。
+
+已核对的真实 Ours 运行产物显示：各 privileged inner workspace 普遍发布了 `SnapshotScene`/`privileged_api.py` 和相关快照，但发布不等于调用。当前 24-task 运行中，`task_07/tool_t001` 的开发 Agent 用记录快照执行了 `HumanPolicy().recommend_docking_pose(...)`；L3 内部调用 `check_candidate_pose`，返回 `status="ok"` 但 `validation.collision_free=false`，说明该保守检查确实被使用且没有把碰撞候选报成安全。当前证据没有显示其余七个派生接口被系统性调用。2026-10-26 的 L3-on/L3-off 对照产物同样证明了接口发布和隔离，但不能据此声称派生分析接口已经参与了完整任务效果对照。

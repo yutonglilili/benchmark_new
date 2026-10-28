@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic seed manifests and USD overrides for all 50 tasks."""
+"""Build deterministic seed manifests and USD overrides for the canonical 24 tasks."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline_24.json"
 
 
 def _resolve(value: str | Path) -> Path:
@@ -54,7 +54,7 @@ def _task_number(task_id: str) -> int:
 
 
 def _task_group(number: int, groups: dict[str, list[int]]) -> str:
-    matches = [name for name, limits in groups.items() if limits[0] <= number <= limits[1]]
+    matches = [name for name, task_numbers in groups.items() if number in task_numbers]
     if len(matches) != 1:
         raise ValueError(f"Task_{number:02d} must match exactly one task group, got {matches}")
     return matches[0]
@@ -1375,7 +1375,7 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
     if selected:
         # A targeted rebuild must not replace the global catalogue with only
         # the selected subset.  Reconstruct it from every complete manifest so
-        # downstream campaign discovery continues to see all 50 tasks.
+        # downstream campaign discovery continues to see the canonical 24 tasks.
         rebuilt = {item["task_id"]: item for item in summary["tasks"]}
         for raw_task in catalog["tasks"]:
             task_id = raw_task["task_id"]

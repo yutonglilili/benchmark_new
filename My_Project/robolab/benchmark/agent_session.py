@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 import uuid
 from robolab.benchmark.deepseek_harness_agent import (
-    run_deepseek_harness_agent, model_request_policy, delivery_baselines, delivery_status, _json)
+    run_deepseek_harness_agent, model_request_policy, delivery_baselines, _json)
 from robolab.benchmark.workspace_tools import SYSTEM_INSTRUCTIONS
 
 
@@ -26,26 +26,39 @@ class AgentSession:
             prepare_inputs=None) -> dict:
         if request_policy is None:
             request_policy = self.request_policy({})
+        # A timeout closes this stage.  The caller owns retry policy (inner
+        # round or outer round); resuming the same stage here used to create
+        # unbounded runs and silently changed the experiment budget.
         while True:
             if cancel_event is not None and cancel_event.is_set():
                 raise InterruptedError('Campaign cancelled')
             previous = self.state['stages'].get(stage)
+            if previous and previous.get('status') == 'running':
+                # A prior process died or was stopped during this stage. Do
+                # not re-enter the same AgentSession turn on resume; the
+                # campaign owns the next inner/outer round transition.
+                payload = {'terminal_reason': 'stage_time_exhausted',
+                           'result': f'{stage}: previous attempt interrupted',
+                           'is_error': True}
+                previous.update(status='timeout', error=payload['result'],
+                                usage_unknown=True)
+                _json(self.path, self.state)
+                return payload
             prior_result = (json.loads(Path(previous['response']).read_text())
                 if previous and Path(previous['response']).is_file() else None)
-            if prior_result and prior_result.get('terminal_reason') == 'completed' and not prior_result.get('is_error'):
-                previous['status'] = 'complete'
+            if prior_result:
+                if prior_result.get('terminal_reason') == 'completed' and not prior_result.get('is_error'):
+                    previous['status'] = 'complete'
+                elif prior_result.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}:
+                    previous['status'] = 'timeout'
+                else:
+                    # Every completed attempt, including an adapter/model
+                    # failure, is terminal for this stage.  The owning inner
+                    # or outer round decides whether to continue with a new
+                    # stage; the same stage is never retried here.
+                    previous['status'] = previous.get('status', 'failed')
                 _json(self.path, self.state)
                 return prior_result
-
-            extensions_used = previous.get('extensions_used', 0) if previous else 0
-            extension = bool(prior_result and prior_result.get('terminal_reason') == 'stage_time_exhausted')
-            maximum = request_policy.get('max_delivery_extensions', 0)
-            # A stage timeout is retryable work.  Resume the same Harness
-            # session and workspace with the original stage prompt and a new
-            # copy of the ordinary stage budget.  This is a stage retry, not
-            # a delivery extension: it does not alter the 30+20 policy and it
-            # never reruns earlier stages or discards their files.
-            stage_retry = extension and extensions_used >= maximum
 
             policy = dict(request_policy)
             used = previous.get('used_requests', 0) if previous else 0
@@ -67,32 +80,27 @@ class AgentSession:
             policy['required_file_baselines'] = baselines
 
             turn_prompt = prompt
-            if extension and not stage_retry:
-                duration = policy['delivery_extension_seconds']
-                if type(duration) not in (int, float) or duration <= 1:
-                    raise ValueError('delivery_extension_seconds must exceed one second')
-                status = delivery_status(self.workspace, policy.get('required_files', []),
-                    baselines, policy.get('distinct_files'), policy.get('preparation_check'), policy.get('integration_check'), policy.get('inner_batch_check'))
-                turn_prompt = (f'Continue the same {stage} task in this existing Agent session. '
-                    f'This is delivery-only extension {extensions_used + 1} of {maximum}; '
-                    'the saved files and previous tool results are authoritative. '
-                    'Do not restart research or run robot trials. Use only the permitted file tools to finish '
-                    'the original stage requirements. Preserve satisfactory candidate code and complete '
-                    'every missing, invalid or duplicate deliverable with a distinct substantive implementation. '
-                    f'Current file-check problems: {json.dumps(status["problems"], ensure_ascii=False)}. '
-                    'If no problems remain, finish by reporting the saved work.\n\n'
-                    + prompt)
-                policy['time_budget'] = {'analysis_seconds': 1, 'closeout_seconds': duration - 1}
-                policy['delivery_only'] = True
-                policy['deadline_at'] = time.time() + duration
-                extensions_used += 1
-            elif policy.get('time_budget'):
+            if policy.get('time_budget'):
                 budget = policy['time_budget']
                 deadline = previous.get('deadline_at') if previous else None
-                if deadline is None or stage_retry:
+                # A resumed campaign may intentionally change the stage
+                # budget (for example, Evo 30+20 -> 20+10).  Keep the same
+                # Harness session/workspace, but do not carry the old
+                # deadline into the new policy.
+                budget_changed = bool(previous and previous.get('time_budget') != budget)
+                if deadline is None or budget_changed:
                     deadline = time.time() + budget['analysis_seconds'] + budget['closeout_seconds']
                 if time.time() >= deadline:
-                    raise RuntimeError(f'{stage}: stage_time_exhausted')
+                    payload = {'terminal_reason': 'stage_time_exhausted',
+                               'result': f'{stage}: stage_time_exhausted', 'is_error': True}
+                    response = self.root / f'turn_{self.state["turns"]:03d}' / 'response.json'
+                    response.parent.mkdir(parents=True, exist_ok=True)
+                    _json(response, payload)
+                    self.state['stages'][stage] = {'status': 'timeout', 'response': str(response),
+                        'responses': previous.get('responses', [previous['response']]) if previous else [str(response)],
+                        'time_budget': dict(policy['time_budget']), 'deadline_at': deadline}
+                    _json(self.path, self.state)
+                    return payload
                 policy['deadline_at'] = deadline
 
             input_manifest = prepare_inputs() if prepare_inputs else None
@@ -106,12 +114,11 @@ class AgentSession:
             response = turn_root / 'response.json'
             prior_responses = previous.get('responses', [previous['response']]) if previous else []
             self.state['stages'][stage] = {'status': 'running', 'response': str(response), 'turn': turn,
-                'responses': [*prior_responses, str(response)], 'extensions_used': extensions_used,
+                'responses': [*prior_responses, str(response)],
                 'required_file_baselines': baselines, 'used_requests': used}
-            if stage_retry:
-                self.state['stages'][stage]['retries'] = previous.get('retries', 0) + 1
             if policy.get('time_budget'):
                 self.state['stages'][stage]['deadline_at'] = policy['deadline_at']
+                self.state['stages'][stage]['time_budget'] = dict(policy['time_budget'])
             _json(self.path, self.state)
             rc, payload = run_deepseek_harness_agent(prompt=turn_prompt, model=self.model['name'],
                 reasoning_effort=self.model['reasoning_effort'], workspace=self.workspace,
@@ -123,13 +130,11 @@ class AgentSession:
                 system_prompt=(SYSTEM_INSTRUCTIONS + '\nYou are the ASPIRE skill-promotion Coordinator. Read the supplied development findings and '
                     'final code, then edit working/ directly. Inputs and evidence are read-only. Use /tmp for scratch. '
                     'Do not run robot trials or inspect held-out results.' if self.role == 'coordinator' else None))
-            self.state['stages'][stage]['status'] = 'failed' if rc else 'complete'
+            timed_out = payload.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}
+            self.state['stages'][stage]['status'] = 'timeout' if timed_out else ('failed' if rc else 'complete')
             _json(self.path, self.state)
             if not rc:
                 return payload
-            if payload.get('terminal_reason') == 'stage_time_exhausted':
-                # Retry the same stage from this timeout boundary.  The next
-                # loop iteration keeps the session/workspace and allocates a
-                # fresh ordinary stage budget; earlier stages are untouched.
-                continue
+            if timed_out:
+                return payload
             raise RuntimeError(f'{stage}: {payload["terminal_reason"]}: {payload["result"]}')

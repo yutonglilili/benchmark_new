@@ -32,8 +32,8 @@ def main():
     # The primary process has exited and released its MPS locks. The follow-up
     # owns fresh private services, independent of every other experiment.
     command = [sys.executable, '-u', str(ROOT / 'scripts/manual/run_manual_single_skill_suite.py'),
-               '--output-dir', str(diagnostic), '--tasks', 'task_43_nav2_dining_table_with_drawer',
-               'task_47_nav2_apple_dining_table', '--gpus', '5', '0', '3', '--workers-per-gpu', '8',
+               '--output-dir', str(diagnostic), '--tasks', 'task_07_nav2_dining_table_with_drawer',
+               'task_19_nav2_apple_dining_table', '--gpus', '5', '0', '3', '--workers-per-gpu', '8',
                '--seeds', *map(str, range(1, 17)), '--oracle', '--code-budget', '900',
                '--startup-allowance', '600', '--video-fps', '5', '--owned-mps',
                '--diagnostic-exact-navigation-mesh', '--diagnostic-accept-transfer-staging']

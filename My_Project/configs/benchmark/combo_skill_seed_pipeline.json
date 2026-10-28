@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "protocol_version": "combo_skill_seed_v1",
+  "protocol_version": "combo_skill_seed_v2_12_12_24",
   "task_catalog": "configs/combo_skill_scene_optimization.json",
   "scene_root": "assets/optimized_combo_skill_tasks",
-  "partitions": {"development": 4, "validation": 4, "evaluation": 8},
+  "partitions": {"development": 12, "validation": 12, "evaluation": 24},
   "randomization": {
     "ordinary_object": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0, "minimum_support_edge_clearance_m": 0.03, "maximum_center_to_support_edge_m": 0.20},
     "articulated_asset": {"xy_jitter_m": 0.05, "yaw_jitter_deg": 10.0},
@@ -20,13 +20,13 @@
     "microwave_a": {"joint_type":"revolute", "closed_limit":"upper"}
   },
   "task_groups": {
-    "open_correlated": [25,25],
-    "open_independent_door": [26,26],
-    "independent": [27,28],
-    "independent_mid": [29,29],
-    "independent_late": [30,32],
-    "open_independent_door_late": [33,33],
-    "independent_final": [34,34]
+    "open_correlated": [25],
+    "open_independent_door": [26],
+    "independent": [27, 28],
+    "independent_mid": [29],
+    "independent_late": [30, 31, 32],
+    "open_independent_door_late": [33],
+    "independent_final": [34]
   },
-  "validation": {"gpu_collision_stack_size_bytes":268435456,"gravity_direction":[0.0,0.0,-1.0],"gravity_magnitude_m_s2":9.81,"pair_clearance_m":0.01,"maximum_dynamic_drop_m":0.05,"maximum_fixed_drift_m":0.002,"maximum_fixed_rotation_deg":0.5,"physics_sample_seed_ids":[1,5,9,16],"physics_play_frames":90}
+  "validation": {"gpu_collision_stack_size_bytes":268435456,"gravity_direction":[0.0,0.0,-1.0],"gravity_magnitude_m_s2":9.81,"pair_clearance_m":0.01,"maximum_dynamic_drop_m":0.05,"maximum_fixed_drift_m":0.002,"maximum_fixed_rotation_deg":0.5,"physics_sample_seed_ids":[1,12,13,24,25,48],"physics_play_frames":90}
 }

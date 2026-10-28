@@ -77,9 +77,9 @@
   },
   "invocations": [
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/findings-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/findings-analysis/turn_006/invocation.json",
       "requests": 10,
       "main": 10,
       "compaction": 0,
@@ -96,9 +96,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 11,
       "main": 11,
       "compaction": 0,
@@ -115,9 +115,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 43,
       "main": 42,
       "compaction": 1,
@@ -134,9 +134,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 37,
       "main": 35,
       "compaction": 2,
@@ -153,9 +153,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -172,9 +172,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 41,
       "main": 40,
       "compaction": 1,
@@ -191,9 +191,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 10,
       "main": 10,
       "compaction": 0,
@@ -210,9 +210,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 31,
       "main": 30,
       "compaction": 1,
@@ -229,9 +229,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-00:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
       "requests": 31,
       "main": 29,
       "compaction": 2,
@@ -248,9 +248,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
       "requests": 25,
       "main": 24,
       "compaction": 1,
@@ -267,9 +267,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-01:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 34,
       "main": 33,
       "compaction": 1,
@@ -286,9 +286,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_017/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_017/invocation.json",
       "requests": 25,
       "main": 24,
       "compaction": 1,
@@ -305,9 +305,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-02:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_018/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_018/invocation.json",
       "requests": 83,
       "main": 80,
       "compaction": 3,
@@ -324,9 +324,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_020/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_020/invocation.json",
       "requests": 21,
       "main": 20,
       "compaction": 1,
@@ -343,9 +343,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-analysis:iter-03:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_021/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-analysis/turn_021/invocation.json",
       "requests": 45,
       "main": 43,
       "compaction": 2,
@@ -362,9 +362,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-findings/turn_022/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-findings/turn_022/invocation.json",
       "requests": 19,
       "main": 18,
       "compaction": 1,
@@ -381,9 +381,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 28,
       "main": 27,
       "compaction": 1,
@@ -400,9 +400,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
       "requests": 69,
       "main": 67,
       "compaction": 2,
@@ -419,9 +419,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
       "requests": 42,
       "main": 40,
       "compaction": 2,
@@ -438,9 +438,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_009/invocation.json",
       "requests": 8,
       "main": 8,
       "compaction": 0,
@@ -457,9 +457,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_010/invocation.json",
       "requests": 4,
       "main": 4,
       "compaction": 0,
@@ -476,9 +476,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
       "requests": 4,
       "main": 4,
       "compaction": 0,
@@ -495,9 +495,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_012/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_012/invocation.json",
       "requests": 4,
       "main": 4,
       "compaction": 0,
@@ -514,9 +514,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_013/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_013/invocation.json",
       "requests": 4,
       "main": 4,
       "compaction": 0,
@@ -533,9 +533,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_014/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_014/invocation.json",
       "requests": 5,
       "main": 4,
       "compaction": 1,
@@ -552,9 +552,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_015/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_015/invocation.json",
       "requests": 8,
       "main": 8,
       "compaction": 0,
@@ -571,9 +571,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_016/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_016/invocation.json",
       "requests": 4,
       "main": 4,
       "compaction": 0,
@@ -590,9 +590,9 @@
       }
     },
     {
-      "task": "task_05_coke_opened_basket",
+      "task": "task_08_coke_opened_basket",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_05_coke_opened_basket/tasks/task_05_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_019/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_08_coke_opened_basket/tasks/task_08_coke_opened_basket/development/agent-invocations/evosearch-generation/turn_019/invocation.json",
       "requests": 47,
       "main": 45,
       "compaction": 2,
@@ -609,9 +609,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/findings-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/findings-analysis/turn_006/invocation.json",
       "requests": 14,
       "main": 14,
       "compaction": 0,
@@ -628,9 +628,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 15,
       "main": 15,
       "compaction": 0,
@@ -647,9 +647,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 40,
       "main": 39,
       "compaction": 1,
@@ -666,9 +666,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 22,
       "main": 21,
       "compaction": 1,
@@ -685,9 +685,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 23,
       "main": 22,
       "compaction": 1,
@@ -704,9 +704,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 7,
       "main": 6,
       "compaction": 1,
@@ -723,9 +723,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 17,
       "main": 17,
       "compaction": 0,
@@ -742,9 +742,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 62,
       "main": 60,
       "compaction": 2,
@@ -761,9 +761,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_005/invocation.json",
       "requests": 47,
       "main": 46,
       "compaction": 1,
@@ -780,9 +780,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 46,
       "main": 44,
       "compaction": 2,
@@ -799,9 +799,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-02:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_008/invocation.json",
       "requests": 33,
       "main": 33,
       "compaction": 0,
@@ -818,9 +818,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
       "requests": 37,
       "main": 36,
       "compaction": 1,
@@ -837,9 +837,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-analysis:iter-03:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_011/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-analysis/turn_011/invocation.json",
       "requests": 24,
       "main": 23,
       "compaction": 1,
@@ -856,9 +856,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-findings/turn_012/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-findings/turn_012/invocation.json",
       "requests": 19,
       "main": 18,
       "compaction": 1,
@@ -875,9 +875,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 36,
       "main": 35,
       "compaction": 1,
@@ -894,9 +894,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_004/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -913,9 +913,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_006/invocation.json",
       "requests": 45,
       "main": 43,
       "compaction": 2,
@@ -932,9 +932,9 @@
       }
     },
     {
-      "task": "task_15_fender_opened_basket",
+      "task": "task_09_fender_opened_basket",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_15_fender_opened_basket/tasks/task_15_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_09_fender_opened_basket/tasks/task_09_fender_opened_basket/development/agent-invocations/evosearch-generation/turn_009/invocation.json",
       "requests": 46,
       "main": 44,
       "compaction": 2,
@@ -951,9 +951,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/findings-analysis/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/findings-analysis/turn_008/invocation.json",
       "requests": 8,
       "main": 8,
       "compaction": 0,
@@ -970,9 +970,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 22,
       "main": 22,
       "compaction": 0,
@@ -990,9 +990,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 1,
       "main": 1,
       "compaction": 0,
@@ -1009,9 +1009,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 1,
       "main": 1,
       "compaction": 0,
@@ -1028,9 +1028,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 27,
       "main": 25,
       "compaction": 2,
@@ -1047,9 +1047,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 27,
       "main": 26,
       "compaction": 1,
@@ -1066,9 +1066,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_006/invocation.json",
       "requests": 36,
       "main": 35,
       "compaction": 1,
@@ -1085,9 +1085,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/agent-invocations/fix-development/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/agent-invocations/fix-development/turn_007/invocation.json",
       "requests": 19,
       "main": 18,
       "compaction": 1,
@@ -1104,9 +1104,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 16,
       "main": 16,
       "compaction": 0,
@@ -1123,9 +1123,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 80,
       "main": 78,
       "compaction": 2,
@@ -1142,9 +1142,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-00:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
       "requests": 54,
       "main": 52,
       "compaction": 2,
@@ -1161,9 +1161,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
       "requests": 43,
       "main": 41,
       "compaction": 2,
@@ -1180,9 +1180,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-01:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 49,
       "main": 47,
       "compaction": 2,
@@ -1199,9 +1199,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
       "requests": 53,
       "main": 51,
       "compaction": 2,
@@ -1218,9 +1218,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-02:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
       "requests": 79,
       "main": 76,
       "compaction": 3,
@@ -1237,9 +1237,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
       "requests": 34,
       "main": 32,
       "compaction": 2,
@@ -1257,9 +1257,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_013/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_013/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1276,9 +1276,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_014/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_014/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1295,9 +1295,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_015/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_015/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1314,9 +1314,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_016/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_016/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1333,9 +1333,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_017/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_017/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1352,9 +1352,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_018/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_018/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1371,9 +1371,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_019/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_019/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1390,9 +1390,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_020/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_020/invocation.json",
       "requests": 2,
       "main": 1,
       "compaction": 1,
@@ -1409,9 +1409,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_021/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_021/invocation.json",
       "requests": 16,
       "main": 15,
       "compaction": 1,
@@ -1428,9 +1428,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-analysis:iter-03:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_022/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-analysis/turn_022/invocation.json",
       "requests": 42,
       "main": 39,
       "compaction": 3,
@@ -1447,9 +1447,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-findings/turn_023/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-findings/turn_023/invocation.json",
       "requests": 32,
       "main": 30,
       "compaction": 2,
@@ -1466,9 +1466,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 78,
       "main": 75,
       "compaction": 3,
@@ -1485,9 +1485,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
       "requests": 32,
       "main": 30,
       "compaction": 2,
@@ -1504,9 +1504,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
       "requests": 34,
       "main": 32,
       "compaction": 2,
@@ -1523,9 +1523,9 @@
       }
     },
     {
-      "task": "task_23_open_drawerB1",
+      "task": "task_11_open_drawerB1",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_23_open_drawerB1/tasks/task_23_open_drawerB1/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_11_open_drawerB1/tasks/task_11_open_drawerB1/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
       "requests": 47,
       "main": 45,
       "compaction": 2,
@@ -1542,9 +1542,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/findings-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/findings-analysis/turn_006/invocation.json",
       "requests": 8,
       "main": 8,
       "compaction": 0,
@@ -1561,9 +1561,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 17,
       "main": 17,
       "compaction": 0,
@@ -1580,9 +1580,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 21,
       "main": 20,
       "compaction": 1,
@@ -1599,9 +1599,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 28,
       "main": 27,
       "compaction": 1,
@@ -1618,9 +1618,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 27,
       "main": 26,
       "compaction": 1,
@@ -1637,9 +1637,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 21,
       "main": 20,
       "compaction": 1,
@@ -1656,9 +1656,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 15,
       "main": 15,
       "compaction": 0,
@@ -1675,9 +1675,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 66,
       "main": 63,
       "compaction": 3,
@@ -1694,9 +1694,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-00:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
       "requests": 34,
       "main": 32,
       "compaction": 2,
@@ -1713,9 +1713,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
       "requests": 41,
       "main": 39,
       "compaction": 2,
@@ -1732,9 +1732,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-01:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 30,
       "main": 28,
       "compaction": 2,
@@ -1751,9 +1751,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
       "requests": 38,
       "main": 36,
       "compaction": 2,
@@ -1770,9 +1770,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-02:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
       "requests": 32,
       "main": 30,
       "compaction": 2,
@@ -1789,9 +1789,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
       "requests": 37,
       "main": 35,
       "compaction": 2,
@@ -1808,9 +1808,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-findings/turn_013/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-findings/turn_013/invocation.json",
       "requests": 18,
       "main": 17,
       "compaction": 1,
@@ -1827,9 +1827,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 23,
       "main": 23,
       "compaction": 0,
@@ -1846,9 +1846,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
       "requests": 28,
       "main": 27,
       "compaction": 1,
@@ -1865,9 +1865,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
       "requests": 44,
       "main": 43,
       "compaction": 1,
@@ -1884,9 +1884,9 @@
       }
     },
     {
-      "task": "task_26_close_drawerA1",
+      "task": "task_10_close_drawerA1",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_26_close_drawerA1/tasks/task_26_close_drawerA1/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_10_close_drawerA1/tasks/task_10_close_drawerA1/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
       "requests": 65,
       "main": 64,
       "compaction": 1,
@@ -1903,9 +1903,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/findings-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/findings-analysis/turn_006/invocation.json",
       "requests": 14,
       "main": 14,
       "compaction": 0,
@@ -1922,9 +1922,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 13,
       "main": 13,
       "compaction": 0,
@@ -1941,9 +1941,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 37,
       "main": 36,
       "compaction": 1,
@@ -1960,9 +1960,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 41,
       "main": 39,
       "compaction": 2,
@@ -1979,9 +1979,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 31,
       "main": 30,
       "compaction": 1,
@@ -1998,9 +1998,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 23,
       "main": 22,
       "compaction": 1,
@@ -2017,9 +2017,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 19,
       "main": 19,
       "compaction": 0,
@@ -2036,9 +2036,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 39,
       "main": 38,
       "compaction": 1,
@@ -2055,9 +2055,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-analysis/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-analysis/turn_005/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -2074,9 +2074,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -2093,9 +2093,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
       "requests": 80,
       "main": 77,
       "compaction": 3,
@@ -2112,9 +2112,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-findings/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-findings/turn_010/invocation.json",
       "requests": 13,
       "main": 13,
       "compaction": 0,
@@ -2131,9 +2131,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 24,
       "main": 23,
       "compaction": 1,
@@ -2150,9 +2150,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-generation/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-generation/turn_004/invocation.json",
       "requests": 38,
       "main": 36,
       "compaction": 2,
@@ -2169,9 +2169,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-generation/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-generation/turn_006/invocation.json",
       "requests": 49,
       "main": 48,
       "compaction": 1,
@@ -2188,9 +2188,9 @@
       }
     },
     {
-      "task": "task_33_open_doorB1",
+      "task": "task_12_open_doorB1",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_33_open_doorB1/tasks/task_33_open_doorB1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_12_open_doorB1/tasks/task_12_open_doorB1/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
       "requests": 65,
       "main": 63,
       "compaction": 2,
@@ -2207,9 +2207,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "findings-analysis",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/findings-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/findings-analysis/turn_006/invocation.json",
       "requests": 19,
       "main": 18,
       "compaction": 1,
@@ -2226,9 +2226,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "fix-development:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_001/invocation.json",
       "requests": 21,
       "main": 21,
       "compaction": 0,
@@ -2245,9 +2245,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "fix-development:shared-round-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_002/invocation.json",
       "requests": 38,
       "main": 36,
       "compaction": 2,
@@ -2265,9 +2265,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "fix-development:shared-round-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_003/invocation.json",
       "requests": 32,
       "main": 31,
       "compaction": 1,
@@ -2284,9 +2284,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "fix-development:shared-round-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_004/invocation.json",
       "requests": 33,
       "main": 32,
       "compaction": 1,
@@ -2303,9 +2303,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "blocked-report",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/agent-invocations/fix-development/turn_005/invocation.json",
       "requests": 15,
       "main": 15,
       "compaction": 0,
@@ -2322,9 +2322,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_001/invocation.json",
       "requests": 26,
       "main": 26,
       "compaction": 0,
@@ -2341,9 +2341,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-00:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_003/invocation.json",
       "requests": 28,
       "main": 26,
       "compaction": 2,
@@ -2360,9 +2360,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-00:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_004/invocation.json",
       "requests": 19,
       "main": 19,
       "compaction": 0,
@@ -2379,9 +2379,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-01:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_006/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -2398,9 +2398,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-01:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_007/invocation.json",
       "requests": 37,
       "main": 36,
       "compaction": 1,
@@ -2417,9 +2417,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-02:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_009/invocation.json",
       "requests": 52,
       "main": 51,
       "compaction": 1,
@@ -2436,9 +2436,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-02:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_010/invocation.json",
       "requests": 33,
       "main": 32,
       "compaction": 1,
@@ -2455,9 +2455,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-03:initial",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_012/invocation.json",
       "requests": 44,
       "main": 42,
       "compaction": 2,
@@ -2474,9 +2474,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-analysis:iter-03:post-replay",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_013/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-analysis/turn_013/invocation.json",
       "requests": 58,
       "main": 56,
       "compaction": 2,
@@ -2493,9 +2493,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-findings",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-findings/turn_014/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-findings/turn_014/invocation.json",
       "requests": 57,
       "main": 55,
       "compaction": 2,
@@ -2512,9 +2512,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-generation:iter-00",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_002/invocation.json",
       "requests": 36,
       "main": 35,
       "compaction": 1,
@@ -2531,9 +2531,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-generation:iter-01",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_005/invocation.json",
       "requests": 36,
       "main": 35,
       "compaction": 1,
@@ -2550,9 +2550,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-generation:iter-02",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_008/invocation.json",
       "requests": 53,
       "main": 51,
       "compaction": 2,
@@ -2569,9 +2569,9 @@
       }
     },
     {
-      "task": "task_43_nav2_dining_table_with_drawer",
+      "task": "task_07_nav2_dining_table_with_drawer",
       "stage": "evosearch-generation:iter-03",
-      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_43_nav2_dining_table_with_drawer/tasks/task_43_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
+      "path": "outputs/aspire24_full_wave6_20260927_230239/aspire/waves/02_wave_02/campaign/children/task_07_nav2_dining_table_with_drawer/tasks/task_07_nav2_dining_table_with_drawer/development/agent-invocations/evosearch-generation/turn_011/invocation.json",
       "requests": 64,
       "main": 62,
       "compaction": 2,

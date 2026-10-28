@@ -182,7 +182,7 @@ def query_codex_cli(args: Any, messages: list[dict[str, Any]]) -> dict[str, Any]
 
     inputs = messages_to_codex_input(messages)
     model = str(args.model)
-    effort = str(getattr(args, "reasoning_effort", "medium"))
+    effort = str(getattr(args, "reasoning_effort", "low"))
     max_tokens = int(args.max_tokens)
     temperature = float(getattr(args, "temperature", 1.0))
     timeout_seconds = int(os.environ.get("CAPX_CODEX_REQUEST_TIMEOUT_SECONDS", "200"))

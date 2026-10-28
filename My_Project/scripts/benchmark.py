@@ -56,7 +56,8 @@ def resource_keys(config):
 
 
 @contextmanager
-def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_dir=None):
+def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_dir=None,
+                    allow_shared_model_endpoints=False):
     """Keep the legacy default lock; explicitly isolate concurrent diagnostics.
 
     The referenced live run must own the legacy flock. Per-resource locks also
@@ -91,12 +92,18 @@ def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_di
             other = json.loads((root/'resolved.json').read_text())
             other['runtime']['gpu_groups'] = record.get('gpu_groups', other['runtime']['gpu_groups'])
             overlap = resource_keys(config) & resource_keys(other)
+            if allow_shared_model_endpoints:
+                overlap = {key for key in overlap if not key.startswith('model:')}
             if overlap:
                 raise RuntimeError(f'concurrent benchmark resources overlap: {sorted(overlap)}')
         resource_dir.mkdir(mode=0o700, exist_ok=True)
         if resource_dir.is_symlink() or resource_dir.stat().st_uid != os.getuid():
             raise RuntimeError('unsafe benchmark resource lock directory')
-        for key in sorted(resource_keys(config)):
+        resource_keys_to_lock = resource_keys(config)
+        if allow_shared_model_endpoints:
+            resource_keys_to_lock = {key for key in resource_keys_to_lock
+                                     if not key.startswith('model:')}
+        for key in sorted(resource_keys_to_lock):
             path = resource_dir/(hashlib.sha256(key.encode()).hexdigest()+'.lock')
             resource = stack.enter_context(path.open('a'))
             try:
@@ -211,7 +218,7 @@ def validate_resume_config(frozen, current):
         # ASPIRE method, task set, prompts, budgets and seed protocol.
         if 'model' in values:
             values['model'] = {k:v for k,v in values['model'].items()
-                               if k != 'endpoints'}
+                               if k not in {'endpoints', 'time_budget'}}
         values.pop('services', None)
         return values
     if experiment(frozen) != experiment(current):
@@ -292,6 +299,12 @@ def main(argv=None):
                 },
                 'model': saved_cfg['model'] | {
                     'endpoints': current_config['model']['endpoints'],
+                    # A resumed Evo invocation may intentionally shorten or
+                    # extend the agent analysis/closeout budget.  Keep the
+                    # frozen experiment protocol while applying that runtime
+                    # policy change from the current config.
+                    'time_budget': current_config['model'].get(
+                        'time_budget', saved_cfg['model'].get('time_budget')),
                 },
                 'services': current_config['services'],
                 'deployment': current_config['deployment'],

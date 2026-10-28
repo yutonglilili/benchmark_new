@@ -50,7 +50,7 @@ ASPIRE 使用2026-10-01完整24任务批次，与 Ours 的 Fix 来源一致。`o
 
 ### 每个任务应去哪里取数
 
-以下路径分别相对上表各自实验根目录；`{task_id}` 使用完整任务名，例如 `task_35_open_microwaveA`。
+以下路径分别相对上表各自实验根目录；`{task_id}` 使用完整任务名，例如 `task_18_open_microwaveA`。
 
 | 数据 | Cap-X | ASPIRE / Fix | Ours（相对033） |
 |---|---|---|---|

@@ -28,8 +28,12 @@ _CHILDREN: set[subprocess.Popen] = set()
 def model_request_policy(model: Mapping | None = None, scope: dict | None = None) -> dict:
     """Shared wall-time policy for tool agents and independent completions."""
     model = model or {}
-    if 'request_budget' in model or any(k in (scope or {}) for k in ('limit', 'reserve')):
+    if ('request_budget' in model
+            or any(k in (scope or {}) for k in ('limit', 'reserve'))):
         raise ValueError('Request-count budgets are removed; configure model.time_budget')
+    if any(k in model or k in (scope or {}) for k in
+           ('max_delivery_extensions', 'delivery_extension_seconds', 'stage_retry')):
+        raise ValueError('delivery extensions and same-stage retries are removed; use the next bounded round')
     budget = model.get('time_budget', {'analysis_seconds': 1800, 'closeout_seconds': 1200})
     if (set(budget) != {'analysis_seconds', 'closeout_seconds'}
             or any(type(v) not in (int, float) or not 0 < v < float('inf') for v in budget.values())):
@@ -111,7 +115,7 @@ def runtime_paths(environment: Mapping[str, str]) -> tuple[Path, Path]:
 
 
 def build_patch(*, home: Path, modules: Path, endpoint: str, model: str,
-                max_tokens: int, reasoning_effort: str = "medium",
+                max_tokens: int, reasoning_effort: str = "low",
                 thinking_budget: int | None = None,
                 compaction: bool = True, system_prompt: str | None = None,
                 workspace_instructions: str | None = None,
