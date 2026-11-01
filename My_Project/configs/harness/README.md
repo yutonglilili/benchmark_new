@@ -1,14 +1,20 @@
 # Harness 部署与请求契约
 
+本文的 Qwen 参数、依赖修复和 tokenize 行为仅适用于 harness_qwen profile。项目现在还支持 codex_deepseek profile；统一选择、密钥及参数差异见根目录 README。两个后端由 model_runtime.py 分派，共用 model_policy.py 的阶段预算与交付检查。Codex 不加载 Harness 插件或 Qwen 请求字段。
+
+当前 Harness 文件、图片、搜索、Bash 和后台任务均由官方 0.1.5-rc.2 工具包执行，入口为 `harness_native_tools.py/.mjs`。模型与 API 会话留在外侧；每个工作区复用一个无密钥、无主机网络的隔离执行器。只读根、只读输入/公开引用、可写 outputs/（Coordinator 为 working/）、独立任务 /tmp、私有 PID/network/IPC 命名空间和能力清零共同限制权限。原生工具 `read/read_image/write/edit/glob/grep/bash/job_output/job_list/job_kill` 取代 Harness 原先的自建八工具；Codex 当前仍用原共享工具。阶段预算和机器人 API 白名单不因此改变。
+
+外层根目录及未发布路径均不可写，避免仅 chroot 后路径骨架仍可写；不叠加会阻止原生原子写入的 Landlock ABI1。新增或撤回公开引用、替换单文件引用 inode 时刷新工作区挂载；有运行中的后台命令时先通过 job_output/job_kill 处理它，job 控制仍可用。阶段结束取消所有作业并回收执行器。无隔离机制失败时的裸跑回退。旧 Harness 历史不会静默改换工具。用户明确要求原生工具续跑已中断的 ASPIRE Evo 时，可先执行 `scripts/maintenance/migrate_harness_workspace_tools.py` 的审查／应用流程，保留同任务 SDK 历史、原响应、已用及剩余预算；冻结配置仅在完整迁移审计记录匹配时允许该工具后端变化，其他方法／seed变化仍拒绝。迁移后的首个恢复 turn 明确说明新工具名称，历史记录不改写；其他模型／身份切换仍需新实验。
+
 ASPIRE／Ours 新运行共用 `configs/benchmark/default.yaml`：`delivery_mode: progressive`、Qwen low、thinking 4096、temperature 1、普通请求总输出 20480、上下文 131072。Ours 后端实验直接继承，不再另设预算 0。原总硬截止 50 分钟不变；progressive 取消 30 分钟工具与工作方式切换，只在开始及剩余 15% 时提醒，压缩后恢复任务要求，提前结束但交付不全时按原剩余预算反馈返修。原八工具、任务沙箱和验证能力保留到硬截止，legacy 仍可显式选择以解释历史运行。详细约束与验收见唯一目标文档 `OURS_IMPLEMENTATION_PLAN.md` 第 16.2.1 节。本轮完整验收索引为 `/data-training/lyt/outputs/qwen_shared_delivery_20261022/acceptance.json`；阶段交付与数学检查不等于完整任务成功率。下文历史 30＋20 限制与收尾 4096 描述只适用于 legacy。
 
 共享environment固定保留思考、system工作区规则及实际tokenizer reasoning normalization，避免旧实验shell配置污染。progressive不加载头尾工具结果裁剪插件；原始结果能进入摘要，自动压缩仍存在且可能遗漏信息。分页读取及大输出文件仍有效。摘要沿用low／4096／14336。显式`DSH_QWEN_THINKING_BUDGET=0`仅省略独立思考上限，仍开启thinking；不是当前共享默认。真实模型诊断与受控测试分开记录，不承诺任意复杂任务固定时间内正确完成。
 
-当前本地默认模型端口18020..18025映射ecloud 8000..8005；SSH连接需存活。六入口身份检查记录在本轮数据盘诊断目录。客户端容量统一131072，不会因为单个后端容量更大而扩大预算。
+当前本地默认模型端口18020..18023通过SSH映射node4的8010..8013，分别使用GPU0/3/4/5，至少为其他用户留出三张卡（本实验不占用）。SSH连接需存活。四实例使用同一权重、131072上下文，移除enforce-eager以启用torch.compile/CUDA Graph；当前未启用MTP。当前启动记录与缓存路径见`configs/qwen/deployment.json`的`current_node4_deployment`；原优化对照记录在node4的`/data-training/lyt/outputs/qwen_graph_optimization_20261029/`。后文六实例、ecloud与MTP描述属于历史部署，不代表当前node4服务。
 
-正式入口从 benchmark 配置构造 `benchmark` 请求池。当前默认六副本、每副本四个在途请求，会话亲和性开启；端点以配置为准。不自动探测、更换或部署模型。
+正式入口从 benchmark 配置构造 `benchmark` 请求池。当前默认四副本、每副本四个在途请求，会话亲和性开启；端点以配置为准。不自动探测、更换或部署模型。
 
-模型调用共用 `deepseek_harness_agent.model_request_policy`：默认 `model.time_budget` 为正常 1800 秒、收尾 1200 秒，总墙钟上限 3000 秒；普通请求 thinking 4096、收尾 4096，总输出容量仍为 20480、上下文声明 131072。ASPIRE、Ours 的 AgentSession 和 CAP-X 的独立 completion 均经过这个入口。各方法只声明任务指导、文件范围与交付物，不决定另一套模型预算。CAP-X 原有较短的请求和轮次限制继续生效，公共 50 分钟只是最大上限。简单调用可以立即返回，不增加为了收尾而进行的模型调用，也不改变其原始系统/文本/图片输入和输出格式。旧 40 次计数控制、预留请求、最后一次 report-only 执行分支已删除。请求次数仅作为 request_usage 统计；显式旧计数配置会报配置错误，不会启用第二套链路。
+模型调用共用 `model_policy.model_request_policy`：默认 `model.time_budget` 为正常 1800 秒、收尾 1200 秒，总墙钟上限 3000 秒；普通请求 thinking 4096、收尾 4096，总输出容量仍为 20480、上下文声明 131072。ASPIRE、Ours 的 AgentSession 和 CAP-X 的独立 completion 均经过这个入口。各方法只声明任务指导、文件范围与交付物，不决定另一套模型预算。CAP-X 原有较短的请求和轮次限制继续生效，公共 50 分钟只是最大上限。简单调用可以立即返回，不增加为了收尾而进行的模型调用，也不改变其原始系统/文本/图片输入和输出格式。旧 40 次计数控制、预留请求、最后一次 report-only 执行分支已删除。请求次数仅作为 request_usage 统计；显式旧计数配置会报配置错误，不会启用第二套链路。
 
 Qwen 原生请求使用 chat-template 的 enable_thinking/preserve_thinking/reasoning_effort 和顶层 thinking_token_budget；传输层不在 fetch 中改写 JSON。`reasoning_effort` 由原生 `thinking.effort` 变量映射，并在 thinking 关闭时省略。只有请求边界可以切换 thinking；仅 legacy 会在跨越 30 分钟后对下一请求使用收尾预算。当前 progressive 不做该切换。阶段结束或下个阶段开始不会继承旧的低 thinking 覆盖。
 
@@ -59,17 +65,17 @@ legacy 首次、切换及压缩后提供完整预算、文件范围和阶段指�
 
 远端 Qwen 的完整依赖闭包固定在 `requirements/qwen-runtime.txt`，包括传递依赖所请求的 extras，共 195 个已部署版本、210 个匹配 Python 3.11/Linux x86_64 的发布 wheel 哈希。pip 原生 `--require-hashes` 和 `--only-binary` 固定安装产物。发布源可用性及实际平台匹配已核查，远端真实 pip 的离线 dry-run 确认当前环境满足整个闭包；这不等于已做一次全新完整环境安装。
 
-`scripts/deployment/setup_remote_environment.sh [感知环境名] [Qwen环境名]` 分别安装感知环境和 Qwen 环境，默认后者为 `qwen38`，在安装阶段将四份修订源码放回 vLLM 原模块。评测启动不覆盖依赖。六个副本的 argv、GPU 和采样默认值记录在 `configs/qwen/deployment.json`；这份记录表示已核查的部署配置，不是每次评测自动探测远端服务。
+`scripts/deployment/setup_remote_environment.sh [感知环境名] [Qwen环境名]` 分别安装感知环境和 Qwen 环境，默认后者为 `qwen38`，在安装阶段将四份修订源码放回 vLLM 原模块。评测启动不覆盖依赖。`configs/qwen/deployment.json` 保留旧ecloud六实例部署记录，其MTP默认要求与本次node4实际未启用MTP的处理仍待用户确认。当前node4部署以本节开头及实验启动记录为准，不从历史记录自动重启服务。
 
-当前六副本实际使用 V2 Model Runner。修订让 GPU 的冷扫描、增量扫描、推测解码以及旧 CPU 预算路径都识别 Qwen 的 `<tool_call>` 隐式思考结束；工具参数不再继续消耗 thinking budget。强制结束仍输出原来的 `</think>`，没有改普通推理预算、采样或 MTP 参数。前后验证的临时产物已按用户 2026-10-04 的清理要求删除；此处保留历史说明，不能由源码存在直接推定活动副本已更新。
+历史ecloud六副本使用 V2 Model Runner。修订让 GPU 的冷扫描、增量扫描、推测解码以及旧 CPU 预算路径都识别 Qwen 的 `<tool_call>` 隐式思考结束；工具参数不再继续消耗 thinking budget。强制结束仍输出原来的 `</think>`，没有改普通推理预算、采样或 MTP 参数。前后验证的临时产物已按用户 2026-10-04 的清理要求删除；此处保留历史说明，不能由源码存在直接推定活动副本已更新。
 
 Actor 的 Bash、文本及图片工具共用任务文件边界，Shell 另有独立进程、网络及 IPC 命名空间，仿真只经任务专属开发回放 socket 请求。作业私有 `/dev/shm` 支持 Python 多进程队列、信号量与共享内存，既不暴露主机共享内存，也不让普通多进程因缺少运行时目录而失败。后台任务通过现有 Bash 工具的 `stop_pid` 停止；运行层只接受本工作区已登记的任务，不接受任意主机 PID。任务结束或取消仍会清理其子进程和临时挂载目录。
 
 共享文件工具 `move_file` 可在当前可写交付路径之间移动文件，保持内容不变，不覆盖已有目标，不移动目录或只读输入。仅 legacy 限制收尾禁止 Bash、搜索、原始证据和 scratch。若文件误占了交付目录名，Agent 可先把它移动到另一允许的交付文件路径，再移动到正确的嵌套文件名；每一步仍消耗原有工具请求预算，不由评测端自动修正产物。
 
-仅 legacy 的收尾限制同时作用于实际模型工具 schema：通过原生 prompt 装配入口只公开 read_file/write_file/edit_file/move_file/copy_file，执行层权限检查继续保留。原生恢复跨入收尾时重发当前预算与阶段指导；下一阶段恢复完整工具，不改历史工具消息。
+仅 legacy 的收尾限制同时作用于实际模型工具 schema：通过原生 prompt 装配入口只公开 read/write/edit，执行层继续限制到该阶段声明的文件路径。原生恢复跨入收尾时重发当前预算与阶段指导；下一阶段恢复完整工具，不改历史工具消息。
 
-共享文件工具 `copy_file` 从当前允许读取的普通文件复制到新的可写交付文件，不覆盖已有目标，最终文件独立于源文件；收尾仍使用同一读写边界。可选 `edits` 由模型明确提供，沿用 `edit_file` 的精确匹配规则，按顺序在内存中应用；全部成功后才发布目标文件。任意编辑失败均不创建目标，返回失败位置、匹配数量和未修改源文件的有限预览，模型自行纠正。省略 `edits` 或提供空列表保留原样复制，不强迫原版基线发生修改。工具只报告已应用的文件操作，不判断策略质量，也不代替 Agent 选择父代或生成修改。
+以下是旧共享工具（现用于 Codex 与历史 Harness 运行）的行为，不是当前 Harness 原生工具：`copy_file` 从当前允许读取的普通文件复制到新的可写交付文件，不覆盖已有目标，最终文件独立于源文件；收尾仍使用同一读写边界。可选 `edits` 由模型明确提供，沿用 `edit_file` 的精确匹配规则，按顺序在内存中应用；全部成功后才发布目标文件。任意编辑失败均不创建目标，返回失败位置、匹配数量和未修改源文件的有限预览，模型自行纠正。省略 `edits` 或提供空列表保留原样复制，不强迫原版基线发生修改。工具只报告已应用的文件操作，不判断策略质量，也不代替 Agent 选择父代或生成修改。
 
 2026-10-09 的 30＋15 分钟验证尚未达到正式启用条件：三个真实首代生成分别用时约 22.8、29.4、31.6 分钟并交齐文件，但独立 15 分钟收尾复测出现仅复制父代而未落实逻辑修改，以及到期未正常结束的情况。当时未启用候选时间预算；该轮结果见 `outputs/aspire_time_budget_validation_20261009/144316/summary.json`。收尾边界会限制工具和后续请求，不在第 30 分钟重启已在进行的模型请求；第 45 分钟截止会取消尚未完成的请求。文件机械检查通过不代表候选语义要求完成。
 
@@ -89,7 +95,7 @@ Python 文件的 write/edit/copy 操作成功保存后，在原工具结果中�
 
 实际开发回放另外覆盖两个任务各两份候选及一份同次基线，每份四 seed，共 24 次，执行均正常；关微波炉的两个候选各 3/4、基线 2/4，开微波炉均为 0/4。没有测试全部候选或 held-out，不能据此宣称成功率提高或没有质量损失。原生 HTTP 请求验证覆盖 thinking 实际传参、下一阶段恢复、压缩不继承覆盖、截止取消与权限；真实 Qwen 的语法错误恢复也已测试。汇总及每项原始记录见 `outputs/aspire_closeout_thinking_20261009/comparison.json`，未启动完整 24 任务评测。
 
-原子 copy_file 的编辑字段错误分别返回 failed_edit_index、missing_fields、unexpected_fields，明确源文件未变、目标未创建，不再把多余字段笼统说成缺少 old_text/new_text。不丢弃未知字段、不自动修复模型参数；真实 Qwen 已验证收到此反馈后自行纠正。
+历史共享工具 copy_file 的编辑字段错误分别返回 failed_edit_index、missing_fields、unexpected_fields，明确源文件未变、目标未创建，不再把多余字段笼统说成缺少 old_text/new_text。不丢弃未知字段、不自动修复模型参数；真实 Qwen 已验证收到此反馈后自行纠正。
 
 独立 completion 不带文件工具，也不发送 `tool_choice=auto`。统一策略接入后曾在真实 Qwen 返回 400，已在原生请求构造处修正；六个真实实例上的 JSON、纯代码和图片回答（各覆盖正常及收尾预算）复测通过。受控 HTTP 测试同时检查实际请求字段，避免仅凭模拟输出判断兼容性。
 

@@ -287,9 +287,9 @@ def query_model(args: "LaunchArgs | ModelQueryArgs", prompt: list[dict]) -> str:
         Model response content
     """
 
-    if os.getenv("CAPX_AGENT_PROVIDER") == "deepseek_harness":
-        from robolab.benchmark.harness_completion import query_harness_completion
-        return query_harness_completion(args, prompt)
+    if os.getenv("CAPX_AGENT_PROVIDER") in {"deepseek_harness", "codex_cli"}:
+        from robolab.benchmark.model_completion import query_model_completion
+        return query_model_completion(args, prompt)
 
     # Route OpenRouter models to the OpenRouter proxy server
     if is_openrouter_model(args.model):
@@ -431,7 +431,7 @@ def query_model_streaming(
     Yields:
         Partial response chunks as they arrive
     """
-    if os.getenv("CAPX_AGENT_PROVIDER") == "deepseek_harness":
+    if os.getenv("CAPX_AGENT_PROVIDER") in {"deepseek_harness", "codex_cli"}:
         # The runtime streams and persists events; CAP-X receives the complete
         # validated response, as in its existing non-SSE fallback.
         result = query_model(args, prompt)

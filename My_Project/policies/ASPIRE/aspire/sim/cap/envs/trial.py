@@ -912,13 +912,27 @@ def _run_single_trial(
         )
         if partial_artifacts is not None:
             partial_artifacts["num_code_blocks"] = code_block_idx
-        if execution_active_event is not None:
-            execution_active_event.set()
+        activity_callback = (partial_artifacts.get("execution_activity_callback")
+                             if partial_artifacts is not None else None)
+        def execution_activity(active):
+            if execution_active_event is not None:
+                execution_active_event.set() if active else execution_active_event.clear()
+            if activity_callback is not None:
+                activity_callback(active)
+
+        managed_activity = getattr(env, 'manages_policy_execution_activity', False)
+        previous_activity = getattr(env, 'policy_execution_activity', None)
+        if managed_activity:
+            env.policy_execution_activity = execution_activity
+        else:
+            execution_activity(True)
         try:
             obs_next, reward, terminated, truncated, info_step = env.step(code)
         finally:
-            if execution_active_event is not None:
-                execution_active_event.clear()
+            if managed_activity:
+                env.policy_execution_activity = previous_activity
+            else:
+                execution_activity(False)
 
         env._raise_if_policy_timed_out()
 

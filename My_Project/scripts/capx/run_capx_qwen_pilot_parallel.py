@@ -66,9 +66,10 @@ def _terminate_active_processes() -> None:
             except ProcessLookupError:
                 pass
 
+    settlement_deadline = time.monotonic() + 60
     for process in processes:
         try:
-            process.wait(timeout=15)
+            process.wait(timeout=max(.1, settlement_deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
@@ -238,7 +239,7 @@ def _run_job(
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
-    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
+    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     # Completion length is a model-serving parameter.  Keep the benchmark's
     # original 20480-token default unless a capacity run explicitly overrides it.
     model_max_tokens = os.environ.get("QWEN_MAX_TOKENS", "20480")
@@ -257,7 +258,7 @@ def _run_job(
             "MAX_TOKENS": model_max_tokens,
             "TEMPERATURE": "1.0",
             "ENSEMBLE_MODE": "single",
-            "CAPX_QWEN_REQUEST_TIMEOUT_SECONDS": qwen_timeout,
+            "CAPX_MODEL_REQUEST_TIMEOUT_SECONDS": qwen_timeout,
             "CAPX_QWEN_ENABLE_THINKING": qwen_thinking,
             "CAPX_QWEN_THINKING_BUDGET": qwen_thinking_budget,
             "CAPX_QWEN_REASONING_EFFORT": qwen_reasoning_effort,
@@ -276,7 +277,7 @@ def _run_job(
     if env.get("CAPX_BOUNDED_ROUNDS") == "1":
         env["CAPX_STAGE_STATUS"] = str(output_dir / "stage-status.json")
     env.setdefault("CAPX_AGENT_PROVIDER", "deepseek_harness")
-    env.setdefault("CAPX_HARNESS_ROOT", str(output_dir / "harness-requests"))
+    env.setdefault("CAPX_MODEL_ROOT", str(output_dir / "model-requests"))
     env = gpu_environment(env, gpu)
     if qwen_endpoint is not None:
         env["QWEN_BASE_URL"] = qwen_endpoint
@@ -413,7 +414,12 @@ def _run_model(
 
 
 def main() -> int:
+    handling_stop = False
     def _handle_termination(signum, frame):
+        nonlocal handling_stop
+        if handling_stop:
+            return
+        handling_stop = True
         _terminate_active_processes()
         raise SystemExit(128 + signum)
 
@@ -435,7 +441,7 @@ def main() -> int:
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
-    qwen_timeout = os.environ.get("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
+    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
     selected_tasks = set(args.tasks) if args.tasks else None
     if selected_tasks:
         known_tasks = {task_id for task_id, _, _ in TASKS}

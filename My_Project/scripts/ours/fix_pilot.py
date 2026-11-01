@@ -344,14 +344,19 @@ def main(argv=None):
                 cleanup.callback(thread.join, timeout=5); cleanup.callback(server.shutdown)
                 os.environ['DSH_MODEL_POOL_URL'] = f'http://127.0.0.1:{server.server_address[1]}'
                 write_json(root / 'model-pool-listener.json', {'port': server.server_address[1]})
-                mps = MpsPool(physical_gpu_ids(cfg['runtime']), root / 'mps')
+                mps = MpsPool(physical_gpu_ids(cfg['runtime']), root / 'mps', enabled=cfg['runtime']['cuda_mps'])
                 cleanup.callback(mps.close); cleanup.callback(_close_resident_executors)
                 os.environ.update(mps.environment(dict(os.environ)))
                 campaign = FixPilot(cfg, root / 'ours', imports=imports, experiment_root=root)
+                stopping = False
                 def stop(signum, frame):
+                    nonlocal stopping
+                    if stopping:
+                        return
+                    stopping = True
                     campaign.cancel()
                     raise KeyboardInterrupt(f'signal {signum}')
-                for sig in (signal.SIGINT, signal.SIGTERM):
+                for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
                     cleanup.callback(signal.signal, sig, signal.signal(sig, stop))
                 rc = campaign.run()
             record.update(status='complete' if rc == 0 else 'failed', returncode=rc)

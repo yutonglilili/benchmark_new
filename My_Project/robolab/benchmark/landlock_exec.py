@@ -22,13 +22,16 @@ import shutil
 _LIBC = ctypes.CDLL(None, use_errno=True)
 
 
-def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), actor_root: Path | None = None) -> None:
+def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), actor_root: Path | None = None,
+                   readonly_root: bool = False) -> None:
     """Mount one task's persistent /tmp in this child, never in the controller.
 
     Only explicitly supplied paths beneath host /tmp survive the mount (for
     example a published reference or the worker's MPS socket directory).
     Sources are opened first, so covering /tmp cannot change their meaning.
     """
+    if readonly_root and actor_root is None:
+        raise ValueError('A readonly namespace root requires an actor root')
     libc = ctypes.CDLL(None, use_errno=True)
     def checked(result):
         if result != 0:
@@ -92,6 +95,12 @@ def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), 
         signal.signal(signal.SIGINT, lambda signum, _frame: sys.exit(128 + signum))
         checked(libc.unshare(0x00020000))  # child-only mounts; parent can remove jail
         checked(libc.mount(b'proc', b'/proc', b'proc', ctypes.c_ulong(2 | 4 | 8), None))
+        if readonly_root:
+            # Establish the root mount before its writable child mounts. Only
+            # the root will be sealed; outputs, task /tmp and /dev/shm retain
+            # their explicit access modes. Otherwise chroot scaffolding dirs
+            # would themselves be writable despite not being published roots.
+            mount(jail, jail, 4096)
         # ABI v1 cannot restrict connections to pathname Unix sockets. Expose
         # only the task and runtime filesystem, so a guessed host socket path
         # cannot bypass the network namespace through the shared host root.
@@ -130,6 +139,8 @@ def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), 
             (jail/'dev/shm').mkdir()
             checked(libc.mount(b'tmpfs', os.fsencode(jail/'dev/shm'), b'tmpfs',
                                ctypes.c_ulong(2 | 4), b'mode=1777'))
+            if readonly_root:
+                make_readonly(jail)
             checked(libc.chroot(os.fsencode(jail)))
             os.chdir('/')
         finally:
@@ -316,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--sandbox-root', required=True, type=Path,
                         help='Empty mount-root directory owned and removed by the tool caller')
     parser.add_argument("--file-tool", help="Execute one file tool in the same filesystem as Bash")
+    parser.add_argument('--completion-record', action='store_true')
+    parser.add_argument('--completion-path', type=Path)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     if not args.file_tool and (not args.command or args.command[0] != "--"):
@@ -326,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
     from robolab.benchmark.readonly_evidence import reference_bindings, task_tmp_root
     from robolab.benchmark.workspace_tools import _dispatch_tool, _text_output
     references = reference_bindings(workspace)
+    completion_fd = (os.open(args.completion_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                     if args.completion_path else None)
     outputs = workspace / "outputs"
     outputs.mkdir(exist_ok=True)
     bindings = {workspace: workspace, **references, outputs: outputs}
@@ -347,7 +362,10 @@ def main(argv: list[str] | None = None) -> int:
             result = _dispatch_tool(workspace, args.file_tool, json.load(sys.stdin), references=tuple(references))
         except Exception as exc:
             result = _text_output({'ok': False, 'error': f'{type(exc).__name__}: {exc}'})
-        print(json.dumps(result, ensure_ascii=False))
+        # The operation is finished; namespace destruction can be much slower
+        # than the operation itself. Send an explicit completion record first.
+        print(json.dumps({'completed': True, 'result': result} if args.completion_record else result,
+                         ensure_ascii=False), flush=True)
         return 0
     # Keep ownership of Shell background jobs even after their immediate parent
     # exits. This launcher remains alive until all adopted descendants finish,
@@ -388,7 +406,13 @@ def main(argv: list[str] | None = None) -> int:
         if pid == child.pid:
             status = os.waitstatus_to_exitcode(result)
             child.returncode = status
-    return 128 + signal.SIGTERM if stopping else status if status >= 0 else 128 - status
+    code = 128 + signal.SIGTERM if stopping else status if status >= 0 else 128 - status
+    if completion_fd is not None:
+        # All descendants have been reaped. This descriptor is not inherited by
+        # the Shell; its file is outside the jail and the task's writable roots.
+        os.write(completion_fd, json.dumps({'returncode': code}).encode())
+        os.close(completion_fd)
+    return code
 
 
 if __name__ == "__main__":

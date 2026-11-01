@@ -120,16 +120,6 @@ def repair_method(output, snapshot, manifest, before, reason):
     info.update(status='applied',applied_at=time.time());save()
 
 
-def check_models(config):
-    def probe(base):
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        with opener.open(base.rstrip('/')+'/models', timeout=10) as response:
-            names = {m['id'] for m in json.load(response)['data']}
-        if config['model']['name'] not in names:
-            raise ValueError('Qwen endpoint does not serve requested model: '+base)
-        return {'url':base,'model':config['model']['name'],'status':'ok'}
-    with ThreadPoolExecutor(max_workers=len(config['model']['endpoints'])) as pool:
-        return list(pool.map(probe, config['model']['endpoints']))
 
 
 def check_gpus(config):
@@ -231,7 +221,7 @@ def main(argv=None):
     with benchmark_lease(cfg, args.concurrent_with,
                          allow_shared_model_endpoints=args.allow_shared_model_endpoints):
         write_json(output/'service_preflight.json', {'gpus':check_gpus(cfg),
-            'perception':check(cfg),'qwen':check_models(cfg)})
+            'runtime_and_services':check(cfg)})
         write_json(output/'resolved.json', cfg)
         started = time.time()
         if (output/'run.json').exists():
@@ -267,15 +257,21 @@ def main(argv=None):
                 cleanup.callback(thread.join, timeout=5); cleanup.callback(server.shutdown)
                 os.environ['DSH_MODEL_POOL_URL'] = f'http://127.0.0.1:{server.server_address[1]}'
                 write_json(output/'model-pool-listener.json', {'port':server.server_address[1]})
-                mps = MpsPool(physical_gpu_ids(cfg['runtime']), output/'mps')
+                mps = MpsPool(physical_gpu_ids(cfg['runtime']), output/'mps', enabled=cfg['runtime']['cuda_mps'])
                 cleanup.callback(mps.close); cleanup.callback(_close_resident_executors)
                 os.environ.update(mps.environment(dict(os.environ)))
                 campaign = FixContinuationCampaign(cfg, output/'ours', imports=imports, experiment_root=output,
                     executor_type=partial(OursTrialExecutor, source_snapshot=snapshot),
                     revalidate_failed_submissions=bool(args.repair_runtime))
+                stopping = False
                 def stop(signum, frame):
-                    campaign.cancel(); raise KeyboardInterrupt(f'signal {signum}')
-                for sig in (signal.SIGINT, signal.SIGTERM):
+                    nonlocal stopping
+                    if stopping:
+                        return
+                    stopping = True
+                    campaign.cancel()
+                    raise KeyboardInterrupt(f'signal {signum}')
+                for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
                     cleanup.callback(signal.signal, sig, signal.signal(sig, stop))
                 rc = campaign.run()
             record.update(status='complete' if rc==0 else 'failed', returncode=rc)

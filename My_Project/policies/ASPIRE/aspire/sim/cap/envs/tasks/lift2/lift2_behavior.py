@@ -16,6 +16,15 @@ class Lift2CodeEnv(PublicPolicyExecutionMixin, CodeExecutionEnvBase):
         # swallowed there. The isolated Python process and synchronous physics
         # boundaries both poll this event, outside Kit's callbacks.
         self.policy_timeout_event.set()
+        policy = getattr(self, '_policy_process', None)
+        process = getattr(policy, 'process', None)
+        if process is not None and process.poll() is None:
+            # Stop submitted Python immediately; leave the simulator/artifact
+            # writer alive to unwind the current API call and save the trial.
+            try:
+                process.terminate()
+            except ProcessLookupError:
+                pass
 
     def _check_policy_execution(self):
         self._raise_if_policy_timed_out()

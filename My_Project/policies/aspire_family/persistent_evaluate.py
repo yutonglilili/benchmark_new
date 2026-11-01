@@ -173,6 +173,10 @@ class ResidentLift2Evaluator:
         # Keep ASPIRE's soft policy timeout inside the trial runner. Kit's
         # SIGINT handler would shut down the application before results save.
         signal.signal(signal.SIGINT, signal.default_int_handler)
+        # Kit installs native signal handlers during startup. Reinstall the
+        # controller's diagnostic handler afterwards so a timed-out resident
+        # can still report its blocking stack before it is terminated.
+        faulthandler.register(signal.SIGUSR1, file=sys.stderr, all_threads=True)
 
         from robolab.agent_tools import (
             create_default_registry,
@@ -469,6 +473,7 @@ class ResidentLift2Evaluator:
                 {
                     "request_id": request_id,
                     "event": "trial_started",
+                    "policy_activity_events": True,
                     "instance_id": frozen.instance_ids[0],
                     "scene": None if self.scene is None else str(self.scene),
                 },
@@ -480,6 +485,9 @@ class ResidentLift2Evaluator:
             summary = _run_single_trial_with_timeout(
                 self.env, 1, launch_args, config, self.multi_turn_prompt,
                 timeout_s=frozen.seed_timeout_seconds,
+                execution_activity_callback=lambda active: preparation_event(
+                    request_id, 'policy_execution_started' if active else 'policy_execution_finished'),
+                cancellation_signal=signal.SIGUSR2,
             )
         finally:
             flush_progress(phase=frozen.protocol, boundary='trial_finished')
@@ -490,6 +498,7 @@ class ResidentLift2Evaluator:
             elapsed_time_s=time.monotonic() - started, run_error=None,
         )
         print(f"[ASPIRE] Structured results: {result}", flush=True)
+        return {'policy_timed_out': bool(summary.timed_out)}
 
     def inspect(self, frozen, passthrough, inspection, *, request_id):
         """A real REPL over the existing code environment, without resetting each snippet."""
@@ -582,7 +591,7 @@ def main() -> int:
                 if 'inspection' in request:
                     response['inspection'] = resident.inspect(frozen, passthrough, request['inspection'], request_id=request_id)
                 else:
-                    resident.run(frozen, passthrough, request_id=request_id)
+                    response.update(resident.run(frozen, passthrough, request_id=request_id))
             except RuntimeError as exc:
                 if str(exc) == "PERSISTENT_FINGERPRINT_CHANGED":
                     response = {"request_id": request_id, "status": "recycle"}

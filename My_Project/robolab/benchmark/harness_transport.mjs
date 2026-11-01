@@ -181,25 +181,38 @@ export function installModelPoolTransport(emit) {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let pendingUsage = '';
+      let providerResponseId;
+      const inspectUsageLine = line => {
+        if (!line.startsWith('data:') || line.slice(5).trim() === '[DONE]') return;
+        let event;
+        try { event = JSON.parse(line.slice(5).trim()); }
+        catch { return; } // The provider still owns protocol validation.
+        if (event.id && event.id !== providerResponseId) {
+          providerResponseId = event.id;
+          emit({ type: 'model_response_identity', request_id: requestId,
+            provider_response_id: event.id, provider_request_id: response.headers.get('x-request-id') });
+        }
+        if (event.usage) {
+          emit({ type: 'model_wire_usage', request_id: requestId, usage: event.usage });
+          request.onWireUsage?.(event.usage);
+        }
+      };
       const body = new ReadableStream({
         async pull(controller) {
           try {
             const next = await reader.read();
-            if (next.done) { await release(response.ok ? 'completed' : 'http_error'); controller.close(); }
+            if (next.done) {
+              pendingUsage += decoder.decode();
+              if (pendingUsage.trim()) inspectUsageLine(pendingUsage);
+              await release(response.ok ? 'completed' : 'http_error'); controller.close();
+            }
             else {
               if (request.onWireUsage) {
                 pendingUsage += decoder.decode(next.value, { stream: true });
                 const lines = pendingUsage.split('\n');
                 pendingUsage = lines.pop();
                 for (const line of lines) {
-                  if (!line.startsWith('data: ') || line.slice(6).trim() === '[DONE]') continue;
-                  try {
-                    const event = JSON.parse(line.slice(6));
-                    if (event.usage) {
-                      emit({ type: 'model_wire_usage', request_id: requestId, usage: event.usage });
-                      request.onWireUsage(event.usage);
-                    }
-                  } catch { /* Provider owns protocol validation. */ }
+                  inspectUsageLine(line);
                 }
               }
               controller.enqueue(next.value);

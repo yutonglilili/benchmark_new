@@ -290,6 +290,8 @@ def _run_single_trial_with_timeout(
     multi_turn_prompt: str | None,
     timeout_s: float,
     raise_on_timeout: bool = False,
+    execution_activity_callback=None,
+    cancellation_signal=None,
 ) -> TrialSummary:
     """Run a single trial with a cumulative policy-execution timeout.
 
@@ -298,7 +300,8 @@ def _run_single_trial_with_timeout(
     in-process environments use a main-thread interrupt. The trial catches
     it, saves a failure-marked artifact folder via _build_timeout_summary,
     and returns a TrialSummary with success=False so the worker loop can
-    proceed to the next trial. The worker process is never killed.
+    proceed to the next trial. Artifact finalization has its own supervisor
+    deadline; exhausting the execution budget must not kill its writer.
 
     Caveat: if the trial is inside a C extension (numpy/BLAS, MuJoCo step,
     cuRobo), the KeyboardInterrupt is queued until that call returns, so
@@ -312,6 +315,44 @@ def _run_single_trial_with_timeout(
     execution_active = threading.Event()
     execution_complete = threading.Event()
     env.policy_timeout_event = timed_out
+    budget_lock = threading.Lock()
+    remaining = float(timeout_seconds)
+    active_since = None
+
+    def request_timeout():
+        if not timed_out.is_set():
+            env.request_policy_timeout()
+
+    def check_budget():
+        with budget_lock:
+            exhausted = active_since is not None and time.monotonic() - active_since >= remaining
+        if exhausted:
+            request_timeout()
+
+    def activity(active):
+        nonlocal remaining, active_since
+        with budget_lock:
+            if active:
+                active_since = time.monotonic()
+                execution_active.set()
+            else:
+                if active_since is not None:
+                    remaining -= time.monotonic() - active_since
+                active_since = None
+                execution_active.clear()
+        if execution_activity_callback is not None:
+            execution_activity_callback(active)
+
+    # Synchronous checks at RPC/physics boundaries enforce the actual deadline,
+    # independent of watchdog scheduling. The thread also stops a policy that
+    # is waiting/computing without issuing another robot API request.
+    previous_check = getattr(env, '_policy_budget_check', None)
+    env._policy_budget_check = check_budget
+    previous_handler = None
+    if cancellation_signal is not None:
+        previous_handler = signal.signal(cancellation_signal, lambda *_: (
+            request_timeout() if execution_active.is_set() and not execution_complete.is_set() else None
+        ))
 
     def _watchdog() -> None:
         # Charge only time spent inside env.step(code). Reset, observation
@@ -319,38 +360,19 @@ def _run_single_trial_with_timeout(
         # are infrastructure work. Multi-turn trials may enter env.step more
         # than once, so accumulate active intervals instead of keeping one
         # wall-clock deadline running between code blocks.
-        remaining = float(timeout_seconds)
         while not execution_complete.is_set() and not cancel.is_set():
             if not execution_active.wait(0.05):
                 continue
-            active_started = time.monotonic()
-            while execution_active.is_set() and not execution_complete.is_set():
-                if cancel.is_set():
-                    return
-                elapsed = time.monotonic() - active_started
-                if elapsed >= remaining:
-                    print(
-                        f"Trial {trial}: soft timeout after {timeout_seconds}s "
-                        "of policy code execution, interrupting worker",
-                        flush=True,
-                    )
-                    env.request_policy_timeout()
-                    return
-                execution_complete.wait(min(0.05, remaining - elapsed))
-            remaining -= time.monotonic() - active_started
-            if remaining <= 0.0 and not execution_complete.is_set():
-                print(
-                    f"Trial {trial}: soft timeout after {timeout_seconds}s "
-                    "of policy code execution, interrupting worker",
-                    flush=True,
-                )
-                env.request_policy_timeout()
+            check_budget()
+            if timed_out.is_set():
                 return
+            cancel.wait(0.01)
 
     watchdog = threading.Thread(target=_watchdog, daemon=True)
     watchdog.start()
     partial_artifacts: dict[str, Any] = {
         "execution_active_event": execution_active,
+        "execution_activity_callback": activity,
         "execution_complete_event": execution_complete,
     }
     try:
@@ -360,6 +382,7 @@ def _run_single_trial_with_timeout(
     except KeyboardInterrupt:
         if not timed_out.is_set():
             raise
+        execution_complete.set()
         signal.alarm(0)
         exc = TimeoutError(
             f"Trial {trial} exceeded {timeout_seconds}s policy-code execution limit"
@@ -390,6 +413,9 @@ def _run_single_trial_with_timeout(
         cancel.set()
         watchdog.join()
         env.policy_timeout_event = None
+        env._policy_budget_check = previous_check
+        if cancellation_signal is not None:
+            signal.signal(cancellation_signal, previous_handler)
 
 
 def _build_timeout_summary(
@@ -416,7 +442,7 @@ def _build_timeout_summary(
 
     reward = pa.get("reward", 0.0)
     terminated = pa.get("terminated", False)
-    truncated = pa.get("truncated", False)
+    truncated = True
     num_regenerations = pa.get("num_regenerations", 0)
     num_finishes = pa.get("num_finishes", 0)
     num_code_blocks = pa.get("num_code_blocks", len(code_blocks))

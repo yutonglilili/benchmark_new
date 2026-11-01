@@ -12,7 +12,7 @@ const { Agent, setGlobalDispatcher } = require('undici');
 setGlobalDispatcher(new Agent({ headersTimeout: 0, bodyTimeout: 0 }));
 const { createUserMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')));
 export const name = 'benchmark-harness-driver';
-export const inject = ['agents', 'tools', 'llm', 'sessions', 'attachments', 'tokenMeter', 'compaction'];
+export const inject = ['agents', 'tools', 'llm', 'sessions', 'attachments', 'tokenMeter', 'compaction', 'systemPrompt'];
 
 // Native pressure checks precede committing pending user messages. Ours opts in
 // to pricing those messages before entering the step; other clients keep their
@@ -44,11 +44,36 @@ export async function compactPendingMessages(ctx, agent, decision, signal, enabl
     after_tokens: ctx.tokenMeter.measure(agent.session).totalTokens, threshold_tokens: threshold };
 }
 
+export function installStageDeadline(deadlineAt, emit, cancel) {
+  if (!Number.isFinite(deadlineAt)) return () => {};
+  emit({ type: 'stage_deadline_armed', deadline_at: deadlineAt,
+    guard: 'driver-wall-deadline-v1', time: Date.now() / 1000 });
+  // The model transport must stop at its own deadline even while the host is
+  // waiting for a tool executor to shut down. Cleanup grants no inference time.
+  const timer = setTimeout(() => {
+    emit({ type: 'stage_deadline_reached', deadline_at: deadlineAt,
+      time: Date.now() / 1000 });
+    cancel('stage_time_exhausted');
+  }, Math.max(0, Math.ceil(deadlineAt * 1000 - Date.now())));
+  timer.unref();
+  return () => clearTimeout(timer);
+}
+
 export function apply(ctx) {
   const input = createInterface({ input: process.stdin });
   const pending = new Map();
   let owned;
   let started = false;
+  let stopReason;
+  const requestStop = reason => {
+    if (stopReason) return;
+    stopReason = reason || 'cancelled';
+    emit({ type: 'shutdown_started', reason: stopReason, time: Date.now() / 1000 });
+    owned?.agent.cancel({ kind: 'parent' });
+  };
+  process.on('SIGTERM', () => requestStop('cancelled'));
+  process.on('SIGINT', () => requestStop('cancelled'));
+  input.on('close', () => { if (started) requestStop('cancelled'); });
   const emit = value => process.stdout.write(JSON.stringify(value) + '\n');
   const scopedStream = installModelPoolTransport(emit);
   const exit = ctx.get('appExit');
@@ -56,8 +81,11 @@ export function apply(ctx) {
   input.on('line', line => {
     try {
       const value = JSON.parse(line);
-      if (value.type === 'tool_result') {
+      if (value.type === 'cancel') {
+        requestStop(value.reason);
+      } else if (value.type === 'tool_result') {
         const resolve = pending.get(value.id);
+        if (!resolve && stopReason) return;
         if (!resolve) throw new Error('unmatched tool result');
         pending.delete(value.id);
         resolve(value.result);
@@ -77,6 +105,7 @@ export function apply(ctx) {
   });
 
   async function run(spec) {
+    const clearStageDeadline = installStageDeadline(spec.request_policy?.deadline_at, emit, requestStop);
     await ctx.get('loader').await();
     if (!ctx.get('compaction') || !ctx.get('tokenMeter')) throw new Error('context management services did not activate');
     const tools = spec.tools;
@@ -87,6 +116,7 @@ export function apply(ctx) {
         name: tool.name, description: tool.description, parameters: tool.parameters,
         output: { schema: {}, render: (_args, value) => value },
         async execute(args, exec) {
+          if (stopReason || exec.signal.aborted) throw new Error('stage stopped');
           const id = String(exec.callId ?? crypto.randomUUID());
           const raw = await new Promise((resolve, reject) => {
             const cancel = () => { pending.delete(id); reject(new Error('tool cancelled')); };
@@ -94,13 +124,10 @@ export function apply(ctx) {
             pending.set(id, value => { exec.signal.removeEventListener('abort', cancel); resolve(value); });
             emit({ type: 'tool', id, name: tool.name, arguments: args });
           });
-          if (typeof raw === 'string') {
-            const value = JSON.parse(raw);
-            if (value.ok === false) throw new Error(raw);
-            return [{ type: 'text', text: raw }];
-          }
+          const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (value.ok === false) throw new Error(value.error?.message ?? JSON.stringify(value.error ?? value));
           const content = [];
-          for (const block of raw) {
+          for (const block of value.content) {
             if (block.type === 'input_text') content.push({ type: 'text', text: block.text });
             else if (block.type === 'input_image') {
               const match = /^data:(image\/[a-z]+);base64,(.*)$/s.exec(block.image_url);
@@ -121,6 +148,13 @@ export function apply(ctx) {
     const progressive = policy.delivery_mode === 'progressive' && !spec.completion_contract;
     const timeRemaining = () => (policy.deadline_at * 1000 - Date.now()) / 1000;
     const shouldCloseout = () => policy.delivery_only || timeRemaining() <= timeBudget.closeout_seconds;
+    for (const [index, section] of (spec.native_tool_sections ?? []).entries()) {
+      ctx.systemPrompt.section({
+        name: 'benchmark-native:' + section.name, order: 1000 + index,
+        text: () => progressive || !shouldCloseout() || ['tool:read', 'tool:write', 'tool:edit'].includes(section.name)
+          ? section.text : '',
+      });
+    }
     let announcedBudget = false;
     let announcedTimePhase;
     let announcedTimeCompactions = -1;
@@ -134,7 +168,7 @@ export function apply(ctx) {
     ctx.on('system-prompt/assemble', async (_assembly, _context, next) => {
       const assembly = await next();
       if (progressive || !shouldCloseout()) return assembly;
-      const allowed = new Set(['read_file', 'write_file', 'edit_file', 'move_file', 'copy_file']);
+      const allowed = new Set(['read', 'write', 'edit']);
       return { ...assembly, tools: assembly.tools.filter(tool => allowed.has(tool.name)) };
     });
     async function enterCloseout() {
@@ -238,11 +272,11 @@ export function apply(ctx) {
       const previousCompactions = announcedTimeCompactions;
       announcedTimePhase = closeoutActive;
       announcedTimeCompactions = compacted;
-      text = `This ${policy.delivery_only ? 'delivery extension' : 'stage'} has a wall-time budget of ${timeBudget.analysis_seconds + timeBudget.closeout_seconds} seconds, including model responses, summaries and tools. ${Math.max(0, Math.floor(timeRemaining()))} seconds remain. No request-count limit applies. ${policy.delivery_only ? 'The entire extension is for delivery only.' : `The final ${timeBudget.closeout_seconds} seconds are for delivery only.`} Current closeout is ${closeoutActive ? 'enforced' : 'not yet active'}. Implement and save the current task requirements throughout the stage; do not postpone all implementation until closeout. Finish outstanding required changes before optional polishing. Creating files alone does not fulfill their required contents. Required files: ${JSON.stringify(policy.required_files ?? [])}. File checks cover presence, nonempty content, Python syntax, ${policy.distinct_files?.length ? 'duplicate candidate code, ' : ''}and supplied execution-context paths. They do not establish that the requested changes were implemented or assess strategy quality. The original stage requirements remain authoritative. Report only saved work. ${closeoutActive ? 'Only permitted read_file/write_file/edit_file/move_file/copy_file calls remain; no Bash, searches, raw evidence or new exploration. Finish using existing conclusions.' : 'Before closeout, save work needed for delivery in the declared deliverable paths: at closeout Bash, searches, raw evidence, images, arrays and scratch access will be disabled, and background jobs will stop. A request already running can cross that boundary; do not depend on a later scratch read or command to publish your drafts. After the boundary only read_file/write_file/edit_file/move_file/copy_file within the declared guidance and deliverables remain. Use the current stage guidance; a deadline is not permission to omit its requirements.'}`;
+      text = `This ${policy.delivery_only ? 'delivery extension' : 'stage'} has a wall-time budget of ${timeBudget.analysis_seconds + timeBudget.closeout_seconds} seconds, including model responses, summaries and tools. ${Math.max(0, Math.floor(timeRemaining()))} seconds remain. No request-count limit applies. ${policy.delivery_only ? 'The entire extension is for delivery only.' : `The final ${timeBudget.closeout_seconds} seconds are for delivery only.`} Current closeout is ${closeoutActive ? 'enforced' : 'not yet active'}. Implement and save the current task requirements throughout the stage; do not postpone all implementation until closeout. Finish outstanding required changes before optional polishing. Creating files alone does not fulfill their required contents. Required files: ${JSON.stringify(policy.required_files ?? [])}. File checks cover presence, nonempty content, Python syntax, ${policy.distinct_files?.length ? 'duplicate candidate code, ' : ''}and supplied execution-context paths. They do not establish that the requested changes were implemented or assess strategy quality. The original stage requirements remain authoritative. Report only saved work. ${closeoutActive ? 'Only permitted read/write/edit calls remain; no Bash, searches, raw evidence or new exploration. Finish using existing conclusions.' : 'Before closeout, save work needed for delivery in the declared deliverable paths: at closeout Bash, searches, raw evidence, images, arrays and scratch access will be disabled, and background jobs will stop. A request already running can cross that boundary; do not depend on a later scratch read or command to publish your drafts. After the boundary only read/write/edit within the declared guidance and deliverables remain. Use the current stage guidance; a deadline is not permission to omit its requirements.'}`;
       if (stageEvents) {
         text = `Controller stage deadline (Unix seconds): ${policy.deadline_at}. `
           + `${Math.max(0, Math.floor(timeRemaining()))} seconds remain, including model responses, summaries and tools. `
-          + `The final ${timeBudget.closeout_seconds} seconds allow only read_file/write_file/edit_file/move_file/copy_file within the declared paths; commands, searches and background jobs stop. `
+          + `The final ${timeBudget.closeout_seconds} seconds allow only read/write/edit within the declared paths; commands, searches and background jobs stop. `
           + `Current closeout is ${closeoutActive ? 'enforced' : 'not yet active'}. `
           + `Required files: ${JSON.stringify(policy.required_files ?? [])}. `
           + 'Use the supplied workspace tools and save work throughout the stage. File checks do not establish task quality.';
@@ -250,7 +284,7 @@ export function apply(ctx) {
       text += `\nCloseout paths (trees include descendants): ${JSON.stringify({read_paths: policy.read_paths, read_trees: policy.read_trees, write_paths: policy.write_paths, write_trees: policy.write_trees})}`;
       announcedBudget = true;
       if (closeoutActive) {
-        text += `\nWhen deriving a file from an allowed source, use copy_file with explicit edits instead of regenerating unchanged long text. After saving a complete candidate, derive later variants from that saved file and apply only their functional differences; do not repeat a long chain of identical edits against the parent. An unchanged copy is appropriate when the task explicitly requires preserving that file; otherwise copying or changing comments alone does not implement requested functional changes. Avoid creating placeholders merely to satisfy file-presence checks. Tool results confirm only the submitted operations, not task completion. A python_syntax warning means the file was saved but needs correction; fix the reported syntax without repeating a successful write. A valid syntax result does not establish runtime success. You remain responsible for the current task requirements. Multiple independent copy_file/write_file/edit_file/move_file calls may share one model request; no per-file order is imposed. Split large contents across requests to fit the output token budget, and wait for a tool result before making a dependent edit. Prioritize unimplemented task requirements over optional polishing. Use existing conclusions to finish their implementation; report anything still unresolved truthfully. If a file blocks an intended directory, use move_file to relocate it to another permitted deliverable file, then move it to the correct nested filename after the first move succeeds; preserve its contents instead of regenerating them. An edit failure leaves the file unchanged; use its current_file preview or read the relevant current section before correcting it, never guess from memory.`;
+      return `Structural delivery checks do not establish policy quality or task success. Use the native read/write/edit tools to finish the declared deliverables. Read exact current text before editing; do not reconstruct it from a summary. A saved file is not evidence of successful execution. Before restricted closeout, use Bash for necessary compilation or numerical checks and for copying or moving files; those commands are unavailable during restricted closeout. Keep independent writes small enough for the output budget and await each result before a dependent edit. Follow the current task requirements and report unresolved work truthfully.`;
       }
       if (closeoutActive) {
         const compacted = calls.filter(c => c.purpose === 'compaction').length;
@@ -318,6 +352,7 @@ export function apply(ctx) {
       };
     });
     ctx.on('llm/stream', async function* (options, next) {
+      if (stopReason) throw new Error('stage stopped');
       // Summaries share the stage deadline and closeout thinking ceiling.
       // Mutate the native request object: next() dispatches this exact object.
       if (!progressive && options.purpose === 'compaction' && shouldCloseout()) {
@@ -325,6 +360,7 @@ export function apply(ctx) {
           policy.closeout_thinking_token_budget);
       }
       if ((options.purpose ?? 'agent') !== 'compaction') await enterCloseout();
+      if (stopReason) throw new Error('stage stopped');
       const began = Date.now();
       const call = { purpose: options.purpose ?? 'agent', seconds: 0,
         queue_seconds: 0, max_tokens: options.maxTokens,
@@ -378,6 +414,7 @@ export function apply(ctx) {
         content.push({ type: 'image', attachment });
       } else throw new Error('unsupported completion content');
     }
+    if (stopReason) throw new Error('stage stopped before turn');
     agent.followup(createUserMessage({ content, source: { kind: 'user' } }));
     let turnStart = firstSeq;
     while (true) {
@@ -387,6 +424,7 @@ export function apply(ctx) {
         const event = agent.session.eventAt(seq);
         if (event?.type === 'turn/end') finish = event.data.reason.kind;
       }
+      if (stopReason) break;
       if (!spec.completion_contract && finish === 'completed') {
         const delivery = await checkDelivery();
         emit({type: 'delivery_status', ...delivery});
@@ -402,7 +440,7 @@ export function apply(ctx) {
       turnStart = agent.session.seq;
       agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{
         type: 'text',
-        text: 'Your previous response was cut off at the output token limit. Tool calls in that truncated response were not executed. Continue the same task within its existing budget and permissions. Do not resend the same oversized response: use smaller submissions, omit repeated analysis, and use exact edits or copy_file with explicit edits to reuse existing text instead of regenerating unchanged long files. Reissue only the still-needed unexecuted operations; successful results from earlier responses remain valid. Dependent edits must wait for their tool results. The original task requirements still apply; do not replace unfinished work with placeholders. Truncation alone is not a reason to repeat completed research.',
+        text: 'Your previous response was cut off at the output token limit. Tool calls in that truncated response were not executed. Continue the same task within its existing budget and permissions. Do not resend the same oversized response: use smaller submissions, omit repeated analysis, and use native edit operations to reuse existing text instead of regenerating unchanged long files. Reissue only the still-needed unexecuted operations; successful results from earlier responses remain valid. Dependent edits must wait for their tool results. The original task requirements still apply; do not replace unfinished work with placeholders. Truncation alone is not a reason to repeat completed research.',
       }] }));
     }
     await ctx.sessions.flush(agent.session);
@@ -416,9 +454,10 @@ export function apply(ctx) {
       }
       if (event?.type === 'turn/end') { reason = event.data.reason.kind; terminalError = event.data.reason.error; }
     }
-    if (reason === 'error') reason = 'api_error';
+    if (stopReason) reason = stopReason;
+    else if (reason === 'error') reason = 'api_error';
     else if (reason === 'max-tokens') reason = 'incomplete_response';
-    const agentCalls = calls.filter(call => call.purpose !== 'compaction');
+    const agentCalls = calls; // Compaction is billable model work too.
     // Missing usage is missing telemetry, never a reason to redo research.
     const total = field => agentCalls.length && agentCalls.every(call =>
       Number.isFinite(call.wire_usage?.[field]))
@@ -433,6 +472,7 @@ export function apply(ctx) {
     usage.output_tokens_details.thinking_tokens = thinkingReported
       ? agentCalls.reduce((sum, call) => sum + call.wire_usage.completion_tokens_details.reasoning_tokens, 0) : null;
     if (terminalError) result = JSON.stringify(terminalError);
+    clearStageDeadline();
     emit({ type: 'final', payload: { is_error: reason !== 'completed', result, reasoning, terminal_reason: reason,
       api_calls: calls, usage, num_turns: calls.filter(c => c.purpose !== 'compaction').length,
       thinking_tokens_reported: thinkingReported,

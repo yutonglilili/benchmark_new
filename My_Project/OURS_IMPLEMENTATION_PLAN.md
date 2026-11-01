@@ -561,17 +561,57 @@ L3 由 `ours.human_policy_enabled` 控制，默认开启；`ours.human_policy_ru
 
 ### 16.2.1 ASPIRE／Ours 共享 Qwen 交付配置（2026-10-22）
 
+模型中断收尾与用量记账修正（2026-11-01）：共享模型入口在主线程收到SIGTERM／SIGINT／SIGHUP后先设置取消状态，待模型包装保存response及usage检查点后再传播中断；ASPIRE停止入口只通知取消，工作线程退出后才统一关闭运行时。Harness绝对截止改为原生Agent.cancel，不直接process.exit；禁止新模型／工具动作，取消当前请求并flush原生会话，父进程独立最多10秒读取末尾usage／request_end／final事件后清理工具及释放租约。Codex在超时／取消时发送turn/interrupt并独立最多10秒读取tokenUsage及turn/completed，拒绝取消后的新工具调用，按thread保存累计用量基线；已知用量增量不再因当前调用中断而全部丢弃。每次用量事件原子写入并fsync检查点，最终response区分usage_known、usage_accounting.complete及未结算请求；汇总报告保留已知下限，不把未知视为0。上述收尾不恢复推理预算、不重启模型、不接受迟到候选。服务端在取消后不返回最后一笔usage时不能声称准确计费总量；进程SIGKILL／主机故障也不保证运行finally，保留最后持久化检查点和不完整状态。原50分钟阶段预算、300秒策略执行预算、候选、seed及评分规则不变。验收记录位于/data-training/lyt/outputs/model_shutdown_accounting_20261101/，不启动真实模型或仿真；历史结果不覆盖。
+
+执行监督修正（2026-10-31，按用户最新澄清更新）：单skill策略执行仍为300秒，与本轮DeepSeek配置一致；初始化／场景准备600秒及执行停止后的收尾写盘120秒独立计时。执行预算耗尽应取消隔离策略解释器，在RPC／物理步进边界停止继续执行，保留仿真进程完成超时摘要、日志、trace、视频及结构化结果写盘，再继续下一例。父监督器在300秒请求取消，不能同时杀掉负责保存的resident；仅独立收尾期限也耗尽才终止对应resident并记录基础设施故障。已进入原生调用的取消在安全返回边界生效，不宣称能抢占驱动／内核中的调用。历史被父进程直接杀断且无原生终态的尝试保留原貌，恢复时重跑缺失项，不伪造历史成绩；有效结果和模型交付／预算复用。模型阶段3000秒、方法和seed不变。
+
+实际代码边界补正（2026-10-31）：Lift2隔离解释器的namespace准备、初始观测不计入策略代码预算；从向已就绪解释器提交代码开始计时，直到代码执行返回，机器人API执行计入同一300秒。代码结束后的最终观测、奖励／任务完成判断和结果持久化均在执行计时外，仍受基础设施监督期限约束。其他环境保留env.step计时fallback，不放宽策略预算。先前包围整个env.step的计时会误扣准备和结果处理；旧尝试完整保留，不自动改成绩。
+
+执行监督补充（2026-10-31，更新）：读取resident日志的逐行循环仍检查阶段期限；活动执行到300秒只进入取消与收尾阶段，不能接受未确认超时的延迟成功结果。子执行预算使用单调时钟，在RPC及物理步进边界同步检查，独立看门线程停止不再发起API的隔离策略。收尾阶段不重置或追加执行预算，不允许重新开始策略；120秒结束仍无终态才回收故障resident。
+
+用户澄清已确认（2026-10-31）：300秒仅指执行时间，初始化与执行后收尾保存另计；执行到哪保留到哪，超时截断策略后保存原生超时结果并继续。此前“是否将没有原生终态的硬杀记录直接计失败”选项不再作为阻断本轮的必要决定：修复保存路径并补测缺失项，不直接重分类旧证据。验收为当前Qwen实验inspection/execution_timeout_finalization_acceptance.json；正式原生保存行为仍需本轮续跑验证。
+
+模型交付超时后的最终选版已确认（2026-10-31）：用户选择“结束演化，用此前最佳版继续validation和赢家held-out”。ASPIRE演化代耗尽原模型阶段预算且未完成交付时，若已有完整有效开发评测代，则结束搜索，从这些代的已完整评测候选中按平均进度优先、整任务成功率次之选最佳演化版，再按既定validation在Fix与演化版间选赢家，仅赢家测held-out。失败代的候选、分析、模型会话与消耗保留，失败代不参与选版，不重跑／追加该代预算，不替模型修答案；完整评测代数、失败代与停止原因明确写入search-state。尚无任何有效代时不能凭空选版，仍如实保留失败。其他非阶段预算耗尽的基础设施／模型错误不被此规则掩盖。
+
+共享Codex原生记录保留（2026-10-31）：关闭控制器创建的私有CODEX_HOME时，仅删除复制的auth.json凭据，不删除sessions、日志、原生用量与压缩记录；保持原实验目录，不另建备份。清理仍只作用于配置运行根目录下的直接子目录，不处理用户共享CODEX_HOME。此修正不改变方法、模型调用、当前Qwen运行或历史成绩；凭据删除、记录字节保留、重复清理及目录越界拒绝五项离线验收见当前实验inspection/codex_session_retention_acceptance.json。
+
+跨候选早停交叉待定（2026-10-31）：当前ASPIRE任务07候选D已在完整12个开发seed上执行成功且任务成功，代码身份一致，并通过生产development_succeeded判定；同代A／B另有8个缺失终态。代码先检查整代缺失，再识别全成功候选，因此现状仍会挡住后续冻结。D6中普通pending问题不阻止完整开发成功早停的既有决定保持不变；尚需用户确认该规则在其他候选缺少评测终态时是否同样优先，或必须先补齐整代。此问题与300秒截止如何计分分别待定；未重分类、删除缺失记录或绕过检查，其他候选正式评测继续。证据为本轮inspection/task07_candidateD_complete_development.json。
+
+策略超时记录补正（2026-10-31）：本轮任务03第三代D／seed02在300秒取消后仍超过120秒收尾期限；现场已写出close_gripper异常trace，但未完成结束观测或原生终态。记录器在异常展开中仍进行实时state_snapshot与相机渲染，可能阻塞保存。现对策略超时等控制流中断停止新的状态／渲染查询，仅保存既有before／during观测及trace，after按已有中断记录语义引用保存的before帧，并明确标记没有新的结束帧；不声称旧帧是终止时刻的新观测。正常完成与普通工具错误的after采集保持原样，证据校验规则与任务计分不变。五种记录回归通过；缺失原生结果保留原故障记录并补测，不改写为任务失败。正式运行通过受控续跑加载，不增加模型预算或改候选。证据为当前实验inspection/interrupted_recording_acceptance.json及interrupted_recording_transition.json。
+
+模型阶段截止修正（2026-10-31）：任务02第五代实际达到3000秒后，旧父包装先等待原生工具执行器清理约8秒，之后才终止仍在请求的模型驱动，存在晚发取消问题。模型驱动现按原阶段绝对deadline自行停止，事件记录stage_deadline_armed／stage_deadline_reached；父包装也改为先通知模型驱动停止，再等待工具清理，执行耗时与cleanup_seconds分开记录。原50分钟预算、会话、候选与方法不变。当前正常仿真不中断；后续新启动的模型驱动直接加载新JS，Python包装的顺序和新计时字段随下次启动加载。历史超时记录保持原貌，不把超出部分隐去；验收与现场来源记录在当前实验inspection/model_deadline_guard_acceptance.json和model_deadline_guard_live_transition.json。
+
 用户已授权以稳定按时交付为目标修正模型端配置并测试，不改变方法。新运行的共享默认为 `delivery_mode: progressive`、Qwen low、temperature=1、thinking_budget=4096、每次普通请求总输出20480、客户端上下文131072。4096是当前标准 low thinking 预算；总输出上限保留20480，避免减少思考预算时压缩代码交付空间。收尾 thinking 预算为4096，压缩摘要仍使用独立的 low/4096/14336 配置。实验入口Qwen直接继承共享配置，不再另设0预算。显式0仍支持，语义仅为不发送独立思考上限，不关闭thinking；总输出上限仍有效。保留legacy解释历史运行，不热切换、不恢复已停止实验。Astra后端的活动默认也使用 low。
 
 progressive共享environment为ASPIRE、ASPIRE-transfer、Ours固定保留历史思考、system放置工作区规则、实际tokenizer reasoning normalization、stage_events和温度；旧shell中的实验开关不得悄悄覆盖这些选项。Fix／Evo／findings／晋升与Ours各角色使用同一AgentSession模型策略，各方法仍自行声明文件、提示及检查。公开感知服务与CAP-X独立completion的算法契约不随之改变。默认模型端口修正为本机18020..18025，对应ecloud 8000..8005；已核实六入口模型身份及容量，补齐18024／18025的本轮自有SSH转发，不重启远端模型。客户端仍统一限制131072；GPU3服务端262144容量不用于扩大客户端预算。
 
-总阶段硬截止仍为1800＋1200＝3000秒；progressive只使用两者之和，取消30分钟时的行为／工具切换。正常只在开始及剩余15%时提醒（50分钟阶段为约42.5分钟）；压缩后恢复当前阶段要求。提醒在模型交互边界生效，不能打断正在生成的思考，不逐工具追加倒计时。保留全程八工具、任务沙箱、公开证据、私有scratch及后台验证，硬截止取消与最终清理仍有效。交付检查缺口不会每次变化都注入新通知；提前宣告结束而交付不全时，在同会话、同剩余预算反馈实际缺口返修，不追加时间或尝试。初始指导整合一条通用数值自检要求：修改代码时用小型、可独立推导答案且包含非平凡规模的例子检查核心计算；编译及历史案例拟合不能证明算法正确。未新增生产用审查Agent、验证阶段或额外预算。候选最低数量及方法接收标准不变。
+总阶段硬截止仍为1800＋1200＝3000秒；progressive只使用两者之和，取消30分钟时的行为／工具切换。正常只在开始及剩余15%时提醒（50分钟阶段为约42.5分钟）；压缩后恢复当前阶段要求。提醒在模型交互边界生效，不能打断正在生成的思考，不逐工具追加倒计时。全程保留所选后端的工具集合（Harness 原生工具、Codex 共享八工具）、任务沙箱、公开证据、私有scratch及后台验证，硬截止取消与最终清理仍有效。交付检查缺口不会每次变化都注入新通知；提前宣告结束而交付不全时，在同会话、同剩余预算反馈实际缺口返修，不追加时间或尝试。初始指导整合一条通用数值自检要求：修改代码时用小型、可独立推导答案且包含非平凡规模的例子检查核心计算；编译及历史案例拟合不能证明算法正确。未新增生产用审查Agent、验证阶段或额外预算。候选最低数量及方法接收标准不变。
 
 progressive不加载无语义头尾工具结果裁剪插件，避免中段关键错误在摘要前被删除。文件工具分页、Bash大输出预览与完整文件路径仍有效；原始输入和工具事件持久保存。压缩恢复检查当前待提交消息与可见user事件，完整当前任务仍在时不再重复追加；服务端overflow原生重试绕过pre-step时也能恢复丢失的阶段要求，不依赖30分钟边界。自动上下文摘要仍开启，沿用low／4096思考／14336总输出的独立策略，摘要仍有信息遗漏风险，不能宣称上下文无损。增加受控压力测试确认关键中段信息可以进入摘要输入、没有compaction/prune事件；这不证明真实模型一定能正确归纳证据。
 
-截止时只有已保存且通过原结构检查的新产物能走原文件交付兜底；内层batch.json／decision.json替代提交追踪初始指纹。禁止用继承文件、占位稿、无效清单继续实验，不自动恢复旧稿或替Agent选版。Python即时语法反馈及最终结构检查不能证明执行正确或任务成功。
+截止时只有已保存且通过原结构检查的新产物能走原文件交付兜底；内层batch.json／decision.json替代提交追踪初始指纹。禁止用继承文件、占位稿、无效清单继续实验，不自动恢复旧稿或替Agent选版。Python语法检查及最终结构检查不能证明执行正确或任务成功。
 
-验收分为参数／运行时回归、真实Qwen多文件数值代码与同会话复核、冻结历史真实离线阶段回放；前两种不能替代完整ASPIRE／Ours实验。诊断入口`scripts/maintenance/check_qwen_delivery.py`仅调用共享AgentSession，不启动仿真、模型部署或完整搜索；真实阶段回放排除后续候选、未来筛选反馈和原Agent思考，恢复父版本工具及原交付检查。所有记录位于`/data-training/lyt/outputs/qwen_shared_delivery_20261022/`，以result.json及原始事件为准。有限时间机制不能保证任意模型在任何阶段交付语义正确的策略；未达到真实验收的情况必须如实保留，不以文件合格或单次通过替代稳定性结论。 本轮首次冻结真实内层生成约2450.7秒自然完成，提交2候选、14次离线调用无异常；随后独立算法检查发现两份“最大投影点”实现与文档不符，300个合成例分别225／218不匹配，因此不能把该次完整交付计为算法正确。原稿保留在数据盘original_submission。原50分钟剩余时间内的长上下文通用自检超时，没有替模型改稿；另一次180秒短上下文实现核查由Qwen自行修复同一排序错误，独立300例无不匹配，但通过的是截止文件兜底，不是自然结束。该额外诊断不算原始方法成绩，也没有自动纳入生产流程。通用自检指导的真实冻结阶段复测在独立目录ours_recorded_door_functional_guidance完成：1142输入文件哈希与首次完全相同，约2196.6秒自然结束；提交4项，其中1项为原样基线，应按原semantic_digest规则过滤，另外3项为不同的新实现。28次历史输入离线调用无异常；对3项新实现按其声明算法作独立数学检查，每项600例，共1800例无不匹配，冻结caller及接口文件未变。基线重复提交属于提示职责不清，已在tool_privileged.md原生成段中明确baseline由controller提供、不计作新候选；没有新增强制接收规则或重跑该提示修订的模型实验。该复测检验的是阶段交付、执行和局部数学实现，不是机器人成功率或所有阶段可靠性的证明。
+验收分为参数／运行时回归、真实Qwen多文件数值代码与同会话复核、冻结历史真实离线阶段回放；前两种不能替代完整ASPIRE／Ours实验。诊断入口`scripts/maintenance/check_model_delivery.py`（原 check_qwen_delivery.py，2026-10-29 已统一后端选择）仅调用共享AgentSession，不启动仿真、模型部署或完整搜索；真实阶段回放排除后续候选、未来筛选反馈和原Agent思考，恢复父版本工具及原交付检查。所有记录位于`/data-training/lyt/outputs/qwen_shared_delivery_20261022/`，以result.json及原始事件为准。有限时间机制不能保证任意模型在任何阶段交付语义正确的策略；未达到真实验收的情况必须如实保留，不以文件合格或单次通过替代稳定性结论。 本轮首次冻结真实内层生成约2450.7秒自然完成，提交2候选、14次离线调用无异常；随后独立算法检查发现两份“最大投影点”实现与文档不符，300个合成例分别225／218不匹配，因此不能把该次完整交付计为算法正确。原稿保留在数据盘original_submission。原50分钟剩余时间内的长上下文通用自检超时，没有替模型改稿；另一次180秒短上下文实现核查由Qwen自行修复同一排序错误，独立300例无不匹配，但通过的是截止文件兜底，不是自然结束。该额外诊断不算原始方法成绩，也没有自动纳入生产流程。通用自检指导的真实冻结阶段复测在独立目录ours_recorded_door_functional_guidance完成：1142输入文件哈希与首次完全相同，约2196.6秒自然结束；提交4项，其中1项为原样基线，应按原semantic_digest规则过滤，另外3项为不同的新实现。28次历史输入离线调用无异常；对3项新实现按其声明算法作独立数学检查，每项600例，共1800例无不匹配，冻结caller及接口文件未变。基线重复提交属于提示职责不清，已在tool_privileged.md原生成段中明确baseline由controller提供、不计作新候选；没有新增强制接收规则或重跑该提示修订的模型实验。该复测检验的是阶段交付、执行和局部数学实现，不是机器人成功率或所有阶段可靠性的证明。
+
+父进程仿真 watchdog 必须与子进程累计 `env.step(code)` 的策略时钟使用同一执行边界；`trial_started` 之后的 reset／相机预热仍属于基础设施准备，独立受 600 秒准备期限限制。策略执行开始／结束事件驱动父进程的剩余策略预算与 120 秒终态结果宽限期，不能提前把预热墙钟计入 300 秒策略预算。
+
+启用 CUDA MPS 时，超时／取消的 resident 必须先经所属私有 MPS 服务的 `terminate_client <server PID> <client PID>` 成功终止 CUDA 上下文，再发送 CPU 退出信号；MPS 查询／终止失败时不得回退为直接强杀，须保留进程、资源与回收审计并拒绝复用该客户端。该回收规则不改变策略执行预算或 Agent 推理预算。
+
+2026-10-30 用户因服务器／Cursor卡顿授权降低当前ASPIRE并发：该运行每任务4 workers，GPU6／1单卡各4，GPU3+4双卡2+2，共12；Isaac内部线程池、模型low、seed与评测预算不变。MPS回收失败后按私有GPU服务隔离，新的seed必须在创建attempt前拒绝调度，逻辑槽位等待资源修复而非继续领取任务；其他健康槽位可继续。
+
+2026-10-30 失败清理补充：共享 TrialExecutor.close 必须尝试关闭全部 resident，即使线程池关闭或某个 resident 回收失败也不能跳过后续对象；完成所有尝试后保留首个异常类型并附加其余错误，继续支持原有 MPS 隔离分类。物理服务恢复不能把尚未退出的旧任务客户端当作可用槽位。回收失败保留所有权和证据不等于允许这些进程无限驻留；整体服务／客户端回收及真正退出必须另行核验，不能只看任务状态或配置 worker 数。
+
+2026-10-30 用户授权修复项目代码、模型／Harness等项目级基础设施，方法、系统配置及其他用户作业不动；正常评测优先，不另开回收实验。`runtime.cuda_mps` 现为实际生效的布尔执行配置，默认仍 true，关闭时不启动／查询 MPS、不继承旧 MPS 管道绑定，保持原物理 GPU 与 worker 分配。公共 Benchmark 与 Ours Fix continuation 启动器共同遵守该配置；恢复调用显式记录 MPS 模式前后值和源码身份，冻结 seed／模型／方法不变。MPS 模式变化属于执行环境变化，统计须区分对应 invocation，不能作为纯模型差异归因；不代表修改系统驱动或全局 GPU 模式。离线验证8项通过，实际配置切换与运行验收另以实验记录为准。
+
+### 16.2.2 可配置的公共模型运行时（2026-10-29）
+
+Ours、ASPIRE 和 CAP-X 共用 `model_runtime.py` 后端分派及 `model_policy.py` 的预算／机械交付检查。实验配置通过 `model.profile` 选择 `harness_qwen` 或 `codex_deepseek`，完整模型定义各只保存在 `configs/models/` 的对应 YAML。实验中 `model.overrides.<profile>` 只对所选 profile 生效，不把 Qwen 本地端口带入 Codex 配置。两个 Fix continuation 入口继续使用同一配置解析。默认仍为 Harness／Qwen；切换 profile 必须启动新实验，不修改运行中的旧会话或预算。
+
+Codex profile 使用已验收的 0.163.0 原生 app-server 和 DeepSeek Flash Responses API。项目 .env 的 `DEEPSEEK_API_KEY` 被统一加载，仅以凭据环境提供给 CLI，不进入 resolved 配置或 Agent 可见文件。私有模型目录使用客户端声明的 131072 上下文和 low effort，禁用 CLI 自带 shell、apply_patch、目标管理、协作、询问和技能工具；开发角色只接收原有八个公共动态工具，CAP-X completion 不接收工具。个人 Codex home／OAuth 不参与该路径。代理继承由 profile 显式控制，当前默认直连，因为本机代理对 DeepSeek TLS 返回 EOF。
+
+阶段截止、取消、同预算内交付修正、已有产物的结构检查和 deadline 文件兜底对两个后端生效。Codex 的本地线程 ID 被保存并跨阶段续接；不将私有 CLI 原生上下文管理称为 Harness 压缩。共享模型池按 Codex turn 准入并续租，内部 HTTP 请求由 CLI 管理，turn 数不冒充模型请求数。Qwen 保留逐请求精确 tokenize；Codex 使用自己的上下文计量。缺失 usage 保持未知，原生累计 usage 仅按本次 turn 的增量记录。
+
+当前 CLI 没有配置原生逐请求 `max_output_tokens` 或独立 thinking-token budget 的接口，因此 Codex 的 `max_tokens` 只作请求目标，结果明确标记 `max_tokens_enforced=false`、`thinking_token_budget_applied=false`、`temperature_applied=false`；不能声称与 Qwen 4096／20480 同参数生效。50 分钟阶段硬截止及 CAP-X 原有较短轮次／请求边界仍执行。上述是后端能力差异，不改变 D1—D10 的候选、选版、失败调度和 seed 规则。
 
 ### 16.3 停止与失败
 
@@ -935,6 +975,89 @@ D4 已确认允许首轮只修主程序，当前默认及正式 Ours 配置使�
 
 用户进一步确认：最终 validation 先比较平均进度，再比较整任务成功率，完全同分选最终版；ASPIRE 允许不足八候选继续，必须记录目标、实际数量与部分交付。实现新增每代 candidate-delivery.json，并在 search-state.json 保存逐代交付统计，零候选仍失败。阶段交付必需项保留 analysis 与 candidate_A，B—H 为可选但已提交文件仍检查语法、重复及上下文，避免共享运行层仍为缺八份反复返修。用户确认当前接触与摩擦抓取正确，修正文档中的 fixed joint 说法，不修改物理实现。README、共同流程、模块职责与部署引用同步更新；此轮清理不启动或改写历史实验。19 项受控检查通过，覆盖部分交付、可选文件语法／重复／空稿拒绝、选版优先级、三种方法 plan 和部署脚本语法；记录见数据盘清理目录 cleanup_verification.json，未调用真实模型或 Isaac。
 
+### 22.13 两套模型 profile 与公共接入（2026-10-29）
+
+用户要求在实验启动前配置选择 Harness＋Qwen 或 Codex CLI＋DeepSeek API。复用现有 Codex app-server 适配器，抽出公共 model_runtime／model_policy，CAP-X completion 统一为 model_completion；删除旧 CAP-X 独立 Codex provider 和重复重试链。三份实验配置改为 profile 引用，保留各自 Qwen endpoint 覆盖。维护诊断改为 check_model_delivery.py，移除已删除 experiments.ours_model_backends 的运行依赖，支持 CAP-X 无工具短请求和 ASPIRE／Ours 同会话交付检查。未改个人 Codex 配置或现有正式结果。
+
+安装的真实 Codex／Harness 连接本地受控 API 验证了后端分派、八工具回传、持久线程、累计 usage 增量、图片输入、无工具 completion、deadline 取消和 Qwen tokenize 保留。结果位于 `/data-training/lyt/outputs/model_runtime_unification_20261029/`。这些不证明真实 DeepSeek API 鉴权、模型质量或完整机器人成功；真实 API 验收须在 DEEPSEEK_API_KEY 就绪后通过统一诊断执行。
+
+### 22.14 共享工作区工具的退出清理开销（2026-10-29）
+
+node1 独立小文件读取实测：结果约 0.055 秒可用，等待隔离进程退出后约 54.1 秒才返回；另次系统调用跟踪中约 33.7 秒耗在退出等待。mount namespace 单独测试约 42.4 秒，不能将这些等待算作模型持续推理。共享 workspace_tools 与 landlock_exec 增加显式操作完成通知：文件操作完成、或 Bash 全部子进程回收后返回结果，隔离环境仍保留至后台进程退出再清理。输入／证据只读、工具路径限制及隔离边界不变，不增加机器人接口或 replay。
+
+独立验证覆盖读取、错误返回、输出写入、拒绝修改输入／读取宿主文件、Bash 非零退出码、等待后台子进程、后台任务回收及文件取消；文件工具约 0.06—0.08 秒、普通前台 Bash 约 0.20 秒返回。证据保存在 `/data-training/lyt/outputs/aspire_single8_deepseek_low_fix_then_evo_20261029_042237/inspection/`。该修复未热替换已运行控制器，不将其收益记入旧控制器的阶段；异常取消路径仍可能等待隔离进程退出，不能宣称所有退出等待均已消除。
+
+用户随后明确要求在正在进行的实验中加载修复，已停止额外模型诊断并受控恢复正式控制器。恢复发现 AgentSession 将中断误作超时，现对明确标记的 interrupted 阶段允许沿原 deadline 续接；真实超时仍为终态，不重置预算。历史响应保留，恢复修正记入 runtime_fix_resume.jsonl。正式恢复后 task_01／03／04 的新工具调用中位约 0.19—0.21 秒，初批最大低于 0.4 秒；这证明工具开销改善，尚不证明最终任务成功率或整阶段耗时改善。
+
+当前 progressive 在两个模型后端均为连续总预算，不在第 30 分钟强制转换权限；不得将 legacy 收尾规则误作当前方法要求。用户明确保留控制器统一开发评测，不增加 Agent 主动 replay。工具性能修复与提示词／模型收敛因素分开记录，尚无受控实验可证明提示词差异的单独因果效果。
+
+共享 Fix 导入适配器补齐标准库 `json`、`re` 的显式白名单：2026-10-29 新八项 Fix 使用它们记录日志和解析字符串，旧白名单误报未声明依赖，阻止 ASPIRE Evo 启动。保留宿主／模拟器模块与文件依赖限制；同批八项导入及 25 个文件校验通过，不修改已冻结 Fix 或评测协议。
+
+2026-10-29 Evo 的 task_03 held-out seed_37、task_05 baseline seed_10 缺失终态结果，堆栈指向 `PolicyProcess.close()` 在 kill 后无限 `wait()`。改为 kill 后有界等待 1 秒，仍未回收则后台等待并延迟清理隔离目录，先断开 RPC；不改变策略执行时限或评分。无模型回归验证覆盖正常回收、延迟回收时资源保留、最终清理和重复关闭，证据为同批 inspection/policy_cleanup_acceptance.json。task_01 的 Isaac scene rebuild 超时另行保留，不能归因为此修复。
+
+2026-10-29 Qwen 八项实验的 lyt 资源检查发现单 Isaac worker 数百线程，以及 SimulationApp 默认32线程覆盖外层 OpenBLAS 设置。曾短暂写入降至4及启动后限制BLAS的修改，仅做配置级检查；用户指出会影响执行速度及固定墙钟预算，要求只清理冗余，现已完整撤回此线程配置修改。不得因线程多就缩减有效线程池；后续调整须先证明必要性及实验影响并由用户决定。旧 Codex 会话清理和编辑器索引排除已单独记录，不能宣称已证明或解决服务器卡顿。
+
+2026-10-29 Qwen task_05 initial seed_09 的 faulthandler 堆栈定位到 `_print_and_save_summary` 无界执行 `git status --porcelain`：策略已结束，摘要元数据查询阻塞至结果宽限期耗尽。改为每 worker 缓存 Git 摘要，两个查询各限2秒，失败时标注 unknown（不误报 clean）。不改策略、seed、物理、线程或模型预算。无模型检查验证有界参数、缓存及超时降级；正式控制器受控恢复后源码清单只变更 launch_utils.py，基础设施失败seed进入 attempts/002，已有模型交付及有效seed复用；不能将其他尚未定位的基础设施超时全部归因为Git。证据在本轮 inspection/git_summary_timeout_acceptance.json 和 fix/source-repair-resumes.jsonl。
+
+
+2026-10-29 用户授权在当前 Qwen 实验中优化部署。node4 同权重、131072上下文和既有采样配置，移除 `--enforce-eager` 后 CUDA Graph/torch.compile 启动成功；短上下文非 thinking 512-token 冒烟约48.5—48.8 token/s，60050-token输入与512-token输出共35.32秒，工具调用格式通过。这些是部署验收，不能直接当作正式 low 长上下文的受控倍数。四实例迁至 node4 GPU0/3/4/5，旧 eager 服务已停，核实1/2/6/7无计算进程；用户要求 node4 至少留空3张卡。切换曾因改变入口端口触发 Harness route identity 拒绝，现保持原18020—18023入口、转发到优化实例；未放宽身份检查。仅对应部署错误阶段标记基础设施续接，原响应和 deadline 留存，证据在本轮 inspection/graph_route_recovery.jsonl。task_07 队列等待耗尽旧绝对 deadline 的计时语义已提问用户，未擅自恢复预算；task_04 真正50分钟超时的后续方法处理仍待用户决定。
+
+补充部署对照：临时第五实例使用空闲 GPU1，始终至少留空3卡；相同权重、35-token输入、非thinking、temperature0、512-token输出各两次，eager端到端18.04/18.42 token/s，compiled48.48/48.83 token/s，合计约2.67倍。对照完成已关闭该实例，核实1/2/6/7显存0。该诊断隔离于任务评测，不修改low配置；不同GPU与时点、短输入限制仍在，不能据此归因Harness/Codex差异或宣称成功率提升。证据为本轮 inspection/matched_deployment_comparison.json。
+
+Qwen task_03 round_03 seed02/05/08 出现策略期限及结果宽限期后仍无终态；新错误与先前Git摘要阻塞不能混为一因，当前未定位阻塞根因。SIGUSR1诊断未留下堆栈，补强为 Kit 启动后再次注册 faulthandler；语法检查通过，后续新resident加载，不修改物理、策略或期限，不能宣称超时已修复。原失败attempt保留，缺失seed必须恢复补测；证据与源码摘要在本轮 inspection/infrastructure_diagnostics_changes.jsonl。
+
+2026-10-30 检查 resident 清理路径发现强制kill后仍有无界 communicate()/wait()。共享 aspire_execution 将最终等待限制为1秒，仍未回收则后台等待并延迟关闭管道与清理隔离目录；延期时解除 TemporaryDirectory 自动终结器，防止父控制器先退出时误删仍被子进程使用的目录。正常退出、延期清理、资源保留、重复close和launcher退出路径的确定性检查通过，证据为本轮 inspection/resident_cleanup_acceptance.json；不改变执行期限、物理或线程池。task08第三轮在30.74分钟正常交付后，已核对无活动模型阶段并受控恢复，当前控制器2704460加载此修改；已有交付和有效seed复用，不重置模型预算。源码恢复清单已记录，尚不能宣称已修复原始仿真阻塞或完整Isaac故障回归已通过。
+
+2026-10-30 同步持久部署入口：node4 model_cache/node4_qwen27b_0345/start.sh 原先仍启动旧eager实例，现默认四个compiled实例GPU0/3/4/5、localhost8010—8013；已有GPU/端口占用则拒绝启动，启动前检查至少留空3卡，日志与缓存使用outputs下独立短路径目录，避免覆盖记录及Unix socket路径过长。bash语法和已占用拒绝检查通过，当前服务未重启。公共harness_qwen配置移除未部署的18024/18025两项端点，保留low、thinking budget、输出、上下文与采样设置。运行实例及冻结记录不重写；部署验收证据在node4 outputs/qwen_graph_optimization_20261029/persistent_launcher_acceptance.json。
+
+持久部署核对还发现旧configs/qwen/deployment.json记载ecloud六实例及“默认MTP”要求，而本次node4原始和当前compiled实例均未启用MTP。旧数据完整保留并标为历史范围，新增当前node4事实记录，Harness文档默认端点改为四个；是否将历史MTP要求应用本轮已询问用户，仍待决定，不因当前实现或等待时间推定已批准取消或启用MTP。
+
+2026-10-30 冗余资源生命周期修复：ASPIRE Fix 最后一轮开发集评测结束、代码与结果冻结后，不再保留 resident Isaac 到findings和技能整理结束；新增executor.close()，任务拥有者finally的重复close保持幂等，不缩减有效仿真线程池或改变并发槽位。当前task08已完成12 seed最终评测，核验后仅释放其六个闲置resident，合计3007线程；TERM未退出后按确认的进程身份/组强制回收，原结果与工作区保留。源码语法检查通过，未来恢复加载早关闭逻辑；当前实例通过已验证的闲置进程回收生效。证据为本轮 inspection/task08_idle_resident_release.json；不能据此断言Cursor断线的唯一原因已解决。
+
+2026-10-30 AgentSession 记录保存修复：恢复时deadline已过期的分支改用独立response_timeout_UUID.json，追加至阶段responses，避免覆盖同turn已有中断response.json；行政超时明确model_invoked=false及新增usage为0，原中断记录未知用量仍保留。确定性检查验证原字节/期限不变、记录关联和幂等终态读取，证据为本轮 inspection/expired_stage_evidence_acceptance.json。此修复不决定是否扣除停机/排队时间，task07计时规则仍待用户决定；已发生的旧记录覆盖不能凭空恢复，统计须保留未知标记。当前在途模型不重启，该分支随下次正常恢复加载。
+
+node4缓存补查：本轮compiled实例启动漏设TRITON_CACHE_DIR，主目录.triton/cache在启动后有1142文件更新、约64MB；不能证明每个更新都来自本轮，但当前环境确未显式约束该缓存。持久启动入口已显式设置Triton、CUDA、Torch及FlashInfer缓存到新输出目录。当前活动缓存不迁移、不删除，待无活动模型请求的部署边界纠正；因此当前服务缓存存储尚不能声明完全符合outputs规范。证据在node4 outputs/qwen_graph_optimization_20261029/cache_storage_audit.json。
+
+2026-10-30 六项Fix完成且控制器退出、四服务均无活动请求后，按空闲部署边界重启四个compiled服务，当前记录为node4 outputs/qwen4cg_261030_005904_805779。四个远端服务及node1转发入口health/models检查通过，显式缓存和临时路径均在该输出目录，旧活动缓存未移动。资源约束按本实验保留至少3张卡给其他用户执行；本次仅使用0/3/4/5，1/2/6/7留给其他用户，yyf使用2/6/7不受干预。启动器最初误以全机闲置卡计数而拒绝启动，已改为本实验未分配卡数并继续拒绝选定卡已有占用。缓存验收复制至本轮inspection/cache_storage_acceptance.json；主目录常见缓存的重启后写入另有审计。
+
+2026-10-30 用户明确决定：task04旧eager部署的真实50分钟超时保留历史记录，使用优化后Qwen low完整重跑该任务Fix（独立尝试2）；task07按原会话剩余预算恢复，不再扣除受控停机和任务槽位排队时间。AgentSession受控中断保存remaining_seconds，恢复时从余额重建deadline，真实耗尽预算仍是终态；针对性检查通过，见本轮 inspection/remaining_budget_resume_acceptance.json。task07旧response曾被覆盖，无法精确还原原已用时，采用原阶段开始到首次受控恢复完成的可核验保守上界约67.67秒扣减，恢复余额约2932.33秒，未重给完整50分钟。task04旧任务目录整体移至本轮historical，保留原路径到归档路径映射及关键文件哈希；六个已完成Fix不重跑。继续原先先全Fix、再独立Evo流程。此前上述两项“待决定”记录现由本次明确答复解决；MTP历史默认与当前部署冲突仍待决定，当前不改MTP配置。
+
+2026-10-30 Qwen补测基础设施事件：node1 GPU3与其他用户负载共享时显存降至约370MB，task07日志出现PhysX CUDA显存分配失败及场景损坏。其初始评测2个seed和第一轮10个seed含致命错误，8份已有complete派生状态已明确作废；原attempt执行结果/日志与污染状态快照保留，不作为有效策略失败。共享ResidentReplayExecutor现实时识别明确PhysX致命日志，强制退休损坏resident并报基础设施错误；三种致命日志及普通感知失败的4项真实管道检查通过，完整GPU恢复效果仍待实测。无活动模型阶段时受控停止控制器，保持已正常交付的04第一轮1770.36秒、07第一轮2217.06秒原会话与预算不变；分别启动GPU1的04中断seed补测、GPU6的07初始/第一轮原代码补测，每任务6workers，无额外模型调用，不缩减Isaac线程池，不操作其他用户进程。07首轮代码曾使用污染的初始证据，保留该交付还是重生成该轮属于方法选择，已问用户、尚待决定。证据位于本轮inspection/task07_gpu3_oom_interruption.json、task07_physx_invalidated_results.json、physx_fatal_detection_acceptance.json及恢复记录。
+
+同次补测启动发现prepare_storage并行写experiment.json会暴露空文件，已对归属检查/创建加flock并原子发布，已有合法同归属文件不重复写。24次并发初始化及异归属拒绝检查通过（inspection/storage_concurrency_acceptance.json）；04启动失败后重启补测，07在途恢复保留。仅修基础设施，不改变seed、代码或方法预算。
+
+2026-10-30 上述补测完成：task04第一轮全部12 seed有效、6/12成功；task07初始版全部有效0/12、第一轮全部有效12/12，执行代码哈希与冻结交付一致，12份实际终态日志无致命PhysX标记。先前六项完整Fix的开发日志扫描无上述三类致命PhysX错误；这些交付继续保留。验证记录为本轮inspection/task04_round1_clean_acceptance.json、task07_round1_clean_acceptance.json及completed_fix_physx_fatal_scan.json。task07已生成首轮代码是否保留仍待用户决定，干净补测成功不能替代此方法选择；尚未宣称八项Fix完成或启动Evo。
+
+2026-10-30 为避免task07待决方法阻塞独立task04工作，正式benchmark.py新增仅适用于ASPIRE恢复调用的--resume-tasks调度子集；原--tasks与冻结八任务身份保持不变，不重置会话/预算，不改变种子或评测方法。AspireCampaign.run接收调度任务ID，完整实验report仍按全任务判断partial，调用退出码按本次调度子集是否完成；未知任务拒绝。fixture验证只执行04、保留六项complete及07状态、全实验仍partial，见inspection/resume_subset_acceptance.json。已通过正式入口在GPU1六workers恢复04后续Fix，07方法答复前不追加其模型调用，完整Fix后Evo控制器暂不重启。
+
+2026-10-30 task04优化部署重跑的三轮Fix均正常交付，推理预算计时分别1770.36、1833.92、1045.79秒，开发成绩6/12、5/12、10/12；最后12个seed全部正常终态、无300秒策略超时及上述致命PhysX标记，最终Fix冻结代码哈希与第三轮执行一致。进入findings后，六个既有resident PID自动全部消失，GPU1占用降至约909MiB，无人工kill、未缩减线程池，验证先前早释放修复已在正式运行生效。证据为本轮inspection/task04_round3_clean_acceptance.json、task04_automatic_idle_release_acceptance.json；findings/晋升尚在进行，未将task04或八项Fix提前记为完成。
+
+2026-10-30 新发现的运行时提示差异（待决定）：Harness progressive首次提醒额外要求“small independently predictable example, including a nontrivial input size”，并否定仅编译/匹配记录即可验证；Codex适配器对应时间提醒无此要求，公共SYSTEM_INSTRUCTIONS也未要求此非平凡例子。task04第一轮真实Qwen user/message证实收到过该要求。该差异可能影响保存后的mock检查，但尚无因果对照，不能归因全部耗时，也不表示DeepSeek不做检查。已询问用户：从下一阶段删除额外要求、由方法prompt决定验证，或本轮保留后再统一；未答复前不修改在途/未来提示。证据与源哈希为本轮inspection/runtime_validation_guidance_decision.json。
+
+2026-10-30 task04完整Fix已完成：findings正常456.23秒，技能晋升正常416.34秒，正式子集恢复调用returncode=0；最终开发10/12，三份可复用文件、执行代码哈希及晋升记录验证通过。当前完成7/8 Fix，task07方法选择仍待答复，未启动Evo。恢复worker现同时清除旧phase_cleanup_error，避免旧中断错误在新complete状态中残留；本次残留字段的旧值保存在inspection/task04_stale_cleanup_error_audit.json后，仅更新当前派生state/report。已更新completed_fix_inventory_partial.json并核验此前六项18个文件哈希不变；完整证据为inspection/task_04_completed_fix_artifacts.json。
+
+2026-10-30 用户明确指令“07任务直接重测就行。然后fix都跑完了就跑演化”：07此前保留/重生成待决现以完整新Fix尝试解决。旧task07整体移动到本轮archives/task07_before_full_fix_retry_1793346514/task_07，标准archive-manifest记录原/新路径及旧状态，保留污染记录和干净12/12补测证据，不复制盲目备份；新会话从头跑Fix，其余七项complete不重跑。当前GPU3/4各有约37GB他人负载，调度改为GPU6、GPU1及GPU3+4共三个槽位；每任务仍6workers，双卡槽3+3，使用原定1/3/4/6四卡，不改Isaac线程池或模型low。控制器已启动，八项Fix完成并保存后自动进入独立Evo。Harness额外数值检查提醒未获删改答复，暂保留现状并标记为非阻塞提示差异，不再据此阻塞用户授权的实验继续。
+
+2026-10-30 新07完整重跑已完成：初始生成正常301.58秒，开发集12/12且终态日志无致命PhysX标记，按已确认规则提前停止修复；findings正常146.33秒，技能晋升正常95.84秒。八项Fix均complete，24份可复用文件/执行代码哈希、8条晋升历史对应的不可变技能版本及最新working版本校验通过，见本轮inspection/all_fix_acceptance.json。历史晋升不能逐个与最新working比较（后续合法晋升会改变working），须验证各自内容寻址版本；最新版本才与working比较。控制器已自动启动独立Evo，源Fix保持保存。
+
+用户新增资源偏好：若node1有三张足够空的卡，分别运行三个任务，再用两张较空卡共同承担第四任务；每任务仍6workers，不操作他人进程。当前只有GPU1/6足够空，GPU2约53GiB余量但有感知及训练负载，暂不冒险放整组6workers；继续6、1、3+4三槽，并持续检查，满足条件后在可恢复边界扩为三单卡加一双卡四槽。node4至少留3卡约束不变。资源证据为本轮inspection/node1_four_slot_resource_audit.json。
+
+2026-10-30 统计整理：增量requested_statistics脚本读取当前阶段与响应，阶段进行中不伪造完整耗时、未完成held-out不填零；Harness逐请求wire用量包含压缩，已与task04正式汇总8538446 tokens对齐。共享aspire_reports补入控制器拥有的development/fix-baseline/fix执行路径，避免独立Evo导入后基线仿真耗时漏计；当前2份baseline加3份scene记录与正式collector的5份测量一致（inspection/evo_baseline_usage_acceptance.json）。该修改仅补统计路径，不改变在途执行、评测或预算；无需为统计中断实验。
+
+2026-10-30 在途Evo资源核验：18个resident全部属于当前Evo主进程，Kit活动GPU与6/1各6个、3/4各3个一致；物理GPU0另有每进程6MiB的G图形上下文，共108MiB，并非另一批实验。node1出现间歇驱动查询阻塞及主进程内核`expand_files`/`__wait_rcu_gp`等待，模型后端健康但本机pool健康检查超时；其后原进程自行恢复，未重置阶段预算。任务02/03各一次read_file墙钟耗时333.76/336.99秒，随后普通文件工具中位数约0.059秒。此记录说明仍有基础设施长尾，不能归为纯模型解码耗时，也不能仅凭相关性断言内核根因。详细证据为本轮inspection/isaac_gpu_binding_audit.json、evo_pool_release_stall.json、evo_tool_timings.json；未擅自变更评测时限或重判普通策略超时。
+
+2026-10-30 工具层根因复核与待决事项：只读系统调用追踪显示，read_file约0.099秒已返回，隔离进程退出/父进程wait4仍花约164.95秒；现有每次文件操作都创建user/mount/PID/network/IPC命名空间的生命周期会反复触发内核清理，不能视作官方Harness/Codex原生文件工具。官方已安装Harness 0.1.5-rc.2的tool-fs调用ctx.fs，fs-local以Node文件API读取；Bash经独立subprocess服务管理进程所有权。当前Benchmark两种后端均接入同一自建8工具，Codex内置shell被禁用。用户要求彻底审视而非叠加补丁，故未部署的“仅复用文件进程”草稿已撤回，当前Evo已受控中断并保存原响应、工作区和剩余预算（01/02/03约2350/1958/1980秒），未检测到切换期间CLI接口错误。待用户决定：保留统一工具接口并重构共享执行环境，或改用各运行时官方原生工具并记录工具/提示差异；这是实验定义选择，现有实现不代替用户决定。不得把已证实的命名空间退出长尾直接扩展为所有node1驱动/RCU停滞的完整内核根因。证据在本轮inspection/namespace_trace/、tool_architecture_rework_checkpoint.json；此前Fix结果保留，选择落实前不恢复已知存在问题的工具链。
+
+2026-10-30 用户授权两种工具路线均做比较，上一项排他选择不再阻塞调查。已完成不调用模型的官方Harness 0.1.5-rc.2工具/现有共享工具fixture比较，完整结果在本轮inspection/tool_comparison_20261030/comparison.json和comparison.csv。原生fs-local本身不限制工作目录外访问，不能裸接正式评测；旧Landlock ABI1叠加层又会以EXDEV拒绝原生工具的跨目录原子发布（现场ABI实测为1），旧隔离测试的写入失败保留为失败。采用只读挂载、私有user/mount/PID/network/IPC命名空间、chroot、能力清零及no_new_privs的单工作区原生工具测试中，读写编辑、复制/移动/搜索、fresh shell、取消以及合成越界读/输入写/符号链接写/主机网络隔离检查均符合预期，共12项检查通过。5次read中位数原生约1.305ms、现有工具103.356ms；write约5.331/86.892ms，edit约3.534/93.563ms，fresh shell约7.669/115.599ms，取消约100.671/223.840ms。原生组合启动/退出和外层环境启动应另计，除read外为单次样本；不能据此宣称长期稳定、模型效果改善或全部驱动/RCU问题已消除。正式Evo仍在原恢复点，尚未部署新的工具模式；后续接入须记录工具版本差异，不能将既有DeepSeek结果追溯标为原生工具实验。
+
+2026-10-30 用户确认将Harness原生工具接好并严格限制Agent作用范围，现正式接入harness-native-v1：官方read/read_image/write/edit/glob/grep/bash/job_output/job_list/job_kill在每工作区一个复用隔离执行器内执行，模型/API会话在外侧，仅工具参数与结果经桥接传递；官方工具schema和工具提示段同步传给模型，没有改写官方依赖包。Actor仅outputs/和任务/tmp可写，存在Controller准备的working/时为Coordinator，仅working/和任务/tmp可写。所有其他根及路径骨架默认只读；公开引用只读，替换单文件inode或改变引用清单时刷新挂载；后台作业未结束时先保留job控制并要求完成/停止后再刷新。私有user/mount/PID/network/IPC、chroot、能力清零及no_new_privs共同执行边界；没有无隔离回退，不使用不兼容原子发布的Landlock ABI1叠加层。显式发布到当前工作区的任务API Unix socket仍可调用，主机TCP、abstract Unix socket、未挂载文件及主机PID不可访问。阶段结束取消并回收原生作业，含setsid和忽略TERM的子进程。旧共享工具仍供Codex使用；旧Harness会话不静默迁移工具，首次会话绑定写入backend版本，新运行冻结原生执行器与官方工具模块哈希。progressive权限/预算规则不变；legacy收尾仅read/write/edit且仍受Controller声明路径限制。Coordinator的系统工具说明按实际后端选择，避免旧八工具提示继续误导新Harness。
+
+验收证据为本轮inspection/native_tools_acceptance_20261030/：47项文件、权限、跨工作区、公开引用更新/撤回、closeout和取消检查通过；另有Coordinator写范围、显式任务socket、冻结来源及后台进程生命周期专项通过。包含setsid/忽略TERM的两项后台子进程在owner关闭后均消失，执行器也退出，实测约0.031秒。真实Qwen low文字工具链read/write/bash完整交付，最终版提示装配复测约10.16秒；真实read_image/write链约7.60秒，正确交付blue。只证明当前接入、这些权限与功能场景，不能宣称完整ASPIRE已重跑、任意攻击/无限负载已覆盖或全局驱动/RCU停滞已根除。此前Evo与Fix记录均保留，未自动重启正式实验。
+
+2026-10-30 用户再次明确要求继续原8项ASPIRE Evo并以goal监控，已完成显式共享工具→原生工具迁移，而非新开50分钟：迁移脚本只接收原队列的已中断Evo Actor，持有owner锁核对SDK会话id/cwd、原状态和历史哈希，原绑定保存到迁移审计，绑定增加harness-native-v1；未开始的04—08自然使用新工具。脚本不复制任何任务历史到其他Actor，也不向工具文件系统发布SDK会话目录。实验级tool-backend-migration.json为complete且匹配冻结身份时，resume才接收这一个工具后端变化；种子、方法等其他变化仍拒绝。AgentSession仍用原会话和剩余预算，首个新turn说明工具名称变化并保留原responses。fixture验证未授权迁移和seed改动拒绝、剩余预算不重置、同会话下一turn、原响应保留；真实01/02/03三个SDK历史前缀哈希均保持，分别以约2350/1958/1980秒剩余预算继续。原全部Fix复用文件不变。迁移证据在本轮inspection/native_evo_resume_20261030/及evo/tool-backend-migration.json。
+
+当前控制器已恢复Evo，node1继续6、1、3+4三个槽位、每任务6workers，node4仍只用四个Qwen副本并保留四卡。新增原生tool_execution审计逐调用记录结果／时长，监控直接文件请求与可疑Bash路径，并核对实际执行器mount/PID/network/capabilities；当前三个执行器实测根只读、能力为0、no_new_privs=1、私有PID/network，只有任务/tmp、Actor outputs及私有/dev/shm为可写挂载。自身会话连续性、当前任务程序发布的开发证据及共享不可变技能属于方法允许范围；其他任务／实验原始会话与held-out目录未挂载。文件名含history不自动认定违规，Bash返回ok也不等于路径访问成功。初始样本未见越界成功；正常参数/精确编辑纠错单独记录，不能混为基础设施故障。仍需持续监控完整Evo，尚无最终评测结论。
+
 ## 23. 原文覆盖与归档索引
 
 归档根目录：`/data-training/lyt/ours_unified_architecture_20261020_212847/`。
@@ -1071,3 +1194,55 @@ L3 返回结果使用以下状态：`unknown` 表示没有匹配规则；`strate
 上述测试并没有为 `get_state_transition`、`get_contact_transition`、`get_action_effect` 和 `measure_geometric_relation` 建立完整的逐接口回归矩阵，也没有用完整 Isaac 原生任务对所有派生接口做系统性物理验收。因此测试通过表示实现边界和已覆盖的计算行为成立，不表示所有接口在任意场景下都能给出正确任务判断。
 
 已核对的真实 Ours 运行产物显示：各 privileged inner workspace 普遍发布了 `SnapshotScene`/`privileged_api.py` 和相关快照，但发布不等于调用。当前 24-task 运行中，`task_07/tool_t001` 的开发 Agent 用记录快照执行了 `HumanPolicy().recommend_docking_pose(...)`；L3 内部调用 `check_candidate_pose`，返回 `status="ok"` 但 `validation.collision_free=false`，说明该保守检查确实被使用且没有把碰撞候选报成安全。当前证据没有显示其余七个派生接口被系统性调用。2026-10-26 的 L3-on/L3-off 对照产物同样证明了接口发布和隔离，但不能据此声称派生分析接口已经参与了完整任务效果对照。
+
+2026-10-30 原生工具续跑监控发现 task02 第一代 candidate_A seed07 终态缺失。核查确认子进程策略超时只累计 env.step，而父进程在 trial_started 后立即累计墙钟，包含 reset／相机预热；修正为子进程在同一 env.step 边界发布开始／结束事件，父进程分开限制准备、累计策略执行及结果回收，不改变策略预算或 Isaac 线程池。五项纯进程协议验收验证慢准备不挤占策略预算、准备卡住／策略卡住／结果卡住仍受限，旧无事件协议仍受原期限。证据在当前 Qwen 实验 inspection/resident_activity_deadline_acceptance.json；正式运行的生效与补测情况另以运行证据判定。
+
+2026-10-30 继续排查仿真阻塞：现有 resident 超时回收直接 SIGKILL 活跃 MPS 客户端，违反 NVIDIA MPS 官方 Client Early Termination 流程，可能使共享服务／其他客户端进入未定义状态；这是已确认的回收实现问题，不据此宣称全部驱动等待均已解释。新增所属私有服务客户端查询与 terminate_client，严格核对返回 CUDA_SUCCESS 后才信号终止；错误／超时／无效客户端列表拒绝强杀，保留注册资源并禁止复用。任务结束的批量回收也先处理 MPS。MPS 旧控制器检查先通过 exe 筛选，避免读取所有 GPU worker 的 cmdline 时卡在 mmap 锁。11 项回收协议检查、原5项计时检查通过；真实回收与正式恢复以当前实验 inspection/native_evo_resume_20261030/mps_live_retirement_acceptance.json 及后续运行记录验收。官方依据：https://docs.nvidia.com/deploy/mps/when-to-use-mps.html#client-early-termination 。
+
+2026-10-30 MPS回收修复正式部署：旧私有服务的 terminate_client 已阻塞，未将这次真实调用误记为通过；核对仅本实验18个客户端与4个私有服务后，按官方受损服务／全部客户端整体重启原则回收，GPU客户端全消失后再终止卡在清理的两个CPU调度器，未发GPU reset或处理其他用户作业。原目录续跑的新source清单与修复后cuda_mps.py／aspire_execution.py哈希一致；8项Fix哈希再次通过，已完成seed复用、缺失/中断项新attempt，模型阶段未重置。修复后首16个终态含7次正常300秒策略超时、9次普通任务失败，无新增基础设施失败；尚无新的强制回收事件，故该接口真实健康服务验收仍待运行触发。受控恢复期间的18条中断记录与非受控基础设施错误分开统计。完整操作与验收在本轮inspection/native_evo_resume_20261030/mps_safe_restart.json及post_safe_mps_restart_progress.json。
+
+2026-10-30 用户要求单卡最多4 workers：当前Qwen ASPIRE运行由每任务6降为4，总并发18→12，双卡组每卡2。已确认上轮新增68条错误中60条为已失效resident被复用时的立即拒绝，未真正执行仿真；原证据保留，派生统计改列resource_blocked_not_executed。修复遗漏的服务级隔离与调度门禁：回收失败写私有服务首次故障标记；新seed在分配attempt前检查；不再产生伪执行失败；资源组的任务槽等待修复，不再把下一任务发给失效服务。11项回收协议、6项资源隔离/4worker恢复配置检查通过。完成原私有pool回收后，核对8项Fix及任务02 SDK历史哈希，原目录按4workers续跑；第二代保留原会话和2057.8849秒剩余预算，没有重开50分钟。操作记录为本轮inspection/native_evo_resume_20261030/workers4_restart.json；实际改善必须依据降并发后运行数据，尚未提前认定。
+
+2026-10-30 lyt进程专项核查：阻塞实验仍残留13个重型resident、5061线程、RSS合计约117.5GiB；不是另一批历史实验，均属于当前Evo调度器。确认共享TrialExecutor.close在首个回收异常后跳过后续resident，已修复为全部尝试后保留首异常类型，三项健康／首resident失败／线程池失败fixture通过。核对PID启动时间、UID及父子关系后整体清理当前故障私有服务与客户端，并停止已阻塞控制器及自动续跑守护，全部退出；lyt线程7638→2431、僵尸13→2。感知四端点health均200，当前对话、Cursor、node4四份Qwen部署保持。Harness原生工具旧包装与执行器均已退出，未发现其另留重型工具进程。证据在本轮inspection/lyt_process_audit_conclusion.json、blocked_campaign_cleanup.json、resident_close_all_acceptance.json；本次只验收清理逻辑和实际残留回收，未冒充Isaac重跑通过，未据此认定所有驱动／EXT4等待根因已解决。
+
+2026-10-30 3×4原目录续跑后，在无旧resident／无新模型或Harness原生工具会话时仍观察到Isaac主线程驱动锁等待；task02现场栈位于navigate_relative→navigate_to_pose→SimulationContext.render。已有4条正常终态后，GPU3/4/6/1再次发生MPS控制超时，不能把清理修复宣称为渲染故障根治。另确认旧退出日志中的atexit创建ThreadPoolExecutor会触发解释器已关闭错误；共享兜底清理增加显式at_exit分支，在此分支顺序执行MPS回收，不创建线程池或后台reaper，内核未完成回收时保留所有权及runtime文件。4项禁止新线程的退出fixture与原11项MPS回收检查通过，证据inspection/resident_atexit_acceptance.json；当前已加载的续跑调用未热替换此函数，正式部署须在后续启动记录源码身份。
+
+2026-10-30 正常评测稳定性调整准备：在未缩减Isaac线程池、未新增模型／回收实验的前提下，将MPS作为可选项目执行配置接通，包含公共解析、MpsPool、正式Benchmark／Ours续跑入口、resume前后审计与run invocation标志；关闭时清除旧MPS管道环境但保留GPU选择。8项配置／启动路径检查通过，见本轮inspection/optional_mps_mode_acceptance.json；在途任务不热替换、不为配置切换打断健康任务，尚未将准备完成冒充关闭MPS的实测成功。
+
+2026-10-30 项目执行模式切换已部署：正常评测中四个私有MPS组再次全部故障后，仅清理本实验客户端／私有服务并确认全部退出；在原目录将runtime.cuda_mps设false，保持GPU6/1/3+4、3任务×4worker、Qwen low、seed及50分钟预算不变。24份Fix文件哈希校验通过，记录各Actor已完成阶段后断点恢复；新正式run.json明确cuda_mps=false，services.json为空，无MPS服务启动。此次不是单独回收测试，也不是系统／驱动改动；正常执行改善仍待终态结果，不能提前宣称成功。完整证据inspection/normal_execution_without_mps_transition.json，包含旧服务映射、源配置哈希与新调用时间。
+
+2026-10-31 执行硬期限修正：确认此前父监督器将120秒结果宽限加入策略执行期限，导致原生调用阻塞时可继续至300+120秒；现在活动策略仅允许累计300秒，结束事件之后才启动120秒结果写盘期限。活动超时时不再额外等待诊断采集，记录监督期限事件并终止所属resident，仍区分基础设施无终态与正常策略失败。7项离线子进程检查通过，包含原宽限内越过执行预算必须终止、慢场景准备不占策略预算、执行结束后的合法写盘仍可完成；无新增模型或GPU测试。正式加载采用同目录受控恢复，保留Actor会话／剩余预算、候选及完成seed，验收与迁移记录位于本轮inspection/resident_hard_policy_deadline_acceptance.json及hard_policy_deadline_transition.json。
+
+2026-10-31 正式执行期限验收：修复源码哈希与新invocation一致，任务02原会话第三代剩余804.306秒续跑，未重置预算。任务04两例从policy_execution_started至supervisor_policy_deadline分别300.00045／300.00022秒，两resident均确认退出；其他worker继续产出6个正常终态（4成功）。硬截止生效，但这两例仍无原生终态，按基础设施错误保留，不将其冒充正常策略失败。证据inspection/hard_policy_deadline_live_acceptance.json；不能据此宣称原生渲染／内核阻塞已经根治。
+
+2026-10-31 硬截止后续：正式运行累计6例监督器硬截止，活动执行时间均300.00021至300.00057秒，所属resident全部退出，正常worker持续推进。无原生终态的截止案例如何计分已作为待定方法问题询问用户，保持现有缺失口径，不静默改为失败或绕过完整开发集检查；现场证据inspection/active_hard_deadline_current_cases.json。
+
+2026-10-31 实际策略边界修复：抽查已打印placement attempted结束信息仍被截止的案例后，确认env.step同时包含隔离解释器初始化和代码后的观测／奖励计算，不能等同策略代码执行。PublicPolicyExecutionMixin在解释器ready及初始观测之后开始活动计时，在代码执行返回finally停止；trial仅对显式声明管理边界的环境使用此回调，其余fallback保持原行为。准备和结果处理保留基础设施期限，策略300秒硬截止不变。6项生产方法／实际trial回调代码离线检查通过，覆盖正常、准备失败、观测失败、执行异常、受管边界及fallback，无新增模型或GPU试验。当前无在途模型阶段时原目录受控续跑，记录inspection/policy_execution_boundary_acceptance.json及policy_boundary_transition.json；旧尝试和成绩保留，真实效果待后续终态。
+
+2026-10-31 实际边界首次正式验收：3处源码哈希与新invocation一致，全部模型会话文件恢复前后完全相同，24份Fix哈希通过；受控停止的12条在途记录单列为source-repair interruption，未当作自发故障。首两例正常终态分别记录代码106.34／70.88秒、准备126.88／136.33秒、代码后结果处理1.49／5.41秒，确认实际代码计时事件独立；两例任务均未成功，不将正常返回等同任务成功。证据inspection/policy_boundary_live_acceptance.json；尚不能据此确认全部原生阻塞已解决。
+
+2026-10-31 日志循环截止修复：父监督器原先仅在外层select循环检查期限，逐行处理同一日志缓冲时缺少检查，慢日志输出可能推迟检查并接收迟到终态。现逐行检查当前期限，超限返回统一终止路径。8项离线子进程回归通过，新增同批缓冲中的慢日志／迟到结束消息案例，无新增模型请求。正式进程已在确认无在途模型阶段后受控停止；旧resident退出、7份会话哈希不变，新invocation源码哈希核验一致，保留已有结果及中断尝试，原目录续跑；证据inspection/log_deadline_transition.json、resident_hard_policy_deadline_acceptance.json。
+
+2026-10-31 日志截止正式验收：新invocation任务03第二代candidate_E／seed11从实际策略开始至监督硬截止300.0012秒，对应resident已消失；未观察到继续执行至结果宽限。任务02第三代缺失两例已正常补回并进入第四代，任务03／04其余补测继续。该正式截止仍按待定方法问题保留基础设施缺失，无成绩重分类；证据inspection/log_deadline_live_hard_cutoffs.json。
+
+2026-10-31 双层执行期限核对：实际策略回调及物理步进检查均已连接，确认同预算软超时／硬截止与结果生成之间存在竞速，无原生终态本身不足以证明底层挂死。未增加宽限或修改评分，300秒截止计分问题继续待用户决定；完整证据和待定状态同步16.2.1，当前其他任务继续正式评测。
+
+2026-10-31 跨候选早停边界核对：任务07候选D真实12/12成功并满足生产判定，但同代其他候选有缺失终态，当前整代缺失检查位于全成功识别之前。已将此交叉情形提交用户决定，D6原有普通pending规则及超时计分待定状态分别保持；未改执行代码、候选或成绩。16.2.1同步待定范围与原始证据。
+
+2026-10-31 用户澄清执行超时契约：修复同300秒父硬杀与子超时保存的竞速；父先取消策略、独立监督收尾，子同步预算检查并终止隔离解释器，保存原生超时结果。历史缺失只补测，已有完整评测和模型预算复用；未更改候选、提示、种子或跨候选早停规则。16.2.1同步更新。
+
+2026-10-31 模型阶段截止根因修复：驱动自行执行原阶段绝对截止，父先取消模型再清理工具，区分推理与收尾计时；不修改任务02错目录发布／语法错误的候选答案，不延长其已耗尽预算。16.2.1同步当前进程与后续阶段的生效范围。
+
+2026-10-31 任务02第五代模型交付超时已保留，槽位自动领取任务05；此前有效代是否可作为最终演化版继续validation／held-out已提交用户决定。16.2.1同步待定，不以用户恢复监控或等待时间代替方法选择。
+
+2026-10-31 用户确认任务02超时后的选版：终止演化并使用此前完整有效代的最佳候选进入既定validation／赢家held-out；新增类型化阶段预算耗尽处理，保持普通选版和基础设施错误传播，保存失败代来源与完整代数，不重置预算。16.2.1同步确认与实现。
+
+2026-10-31 修复超时后记录仍发起实时状态／图像采集的阻塞路径；仅对控制流中断保存已有证据并注明无新结束帧，正常及普通错误采集不变。模型、方法、物理评测与历史记录不改；本例丢失原生终态后继续补测。16.2.1同步当前现场与验收。
+
+2026-10-31 超时记录正式验收：三例自然发生的300秒策略超时均生成原生终态，operation manifest记录recording_interrupted，state_after明确不可用，observation_after引用已有帧并注明没有新结束观测；现有证据完整性校验均通过。未新增仿真或模型测试；原任务03D／seed02缺失案例亦已用相同候选补回正常结果。证据inspection/interrupted_recording_native_timeout_acceptance.json及interrupted_recording_live_repair.json。
+
+2026-10-31 修正共享Codex会话退出清理：原先删除整个私有运行目录会同时删除原生逐请求／压缩证据，现仅删除所属凭据并原位保留记录。五项生产函数离线fixture通过，无模型／仿真请求；当前Qwen实验未重启。16.2.1同步存储行为。已保留的历史原生记录按root_turn_id归属阶段、唯一response_id去重，核对后用于后端对照；找不到的日志与逐请求耗时保持未知，不推测补齐。
+
+2026-11-01 模型用量中断收尾：修复Harness截止直接退出／父进程丢弃队尾事件、Codex超时异常丢弃局部用量及ASPIRE主动停止先杀运行时的竞态。共享入口先取消、读取终态并持久化用量，再关闭工具／运行时；独立收尾期限不增加方法预算。16.2.1同步用量完整性边界及验收路径，历史缺失不伪造成准确值。
+
+2026-11-01 模型收尾离线验收通过：真实固定版本Harness驱动连接本地合成HTTP流验证正常与截止取消，Codex真实stdio夹具验证turn/interrupt、末尾用量／终态落盘及拒绝迟到工具；SIGTERM／SIGINT／SIGHUP和重复信号、缺少provider usage、部分用量汇总及清理失败阻止正常推进均已覆盖。未调用真实模型、未运行仿真。完整来源哈希和验收索引：/data-training/lyt/outputs/model_shutdown_accounting_20261101/acceptance_summary.json。

@@ -22,27 +22,14 @@ runtime:
     composed_skill: 600
     final_task: 900
 model:
-  name: Qwen3.8-27B-FP8
-  provider: deepseek_harness
-  reasoning_effort: low
-  temperature: 1.0
-  thinking_budget: 4096
-  delivery_mode: progressive
-  closeout_thinking_token_budget: 4096
-  time_budget:
-    analysis_seconds: 1800
-    closeout_seconds: 1200
-  max_tokens: 20480
-  request_seconds: 300
-  queue_wait_seconds: 0
-  max_inflight_per_backend: 4
-  session_affinity: true
-  endpoints:
-  - http://127.0.0.1:18020/v1
-  - http://127.0.0.1:18021/v1
-  - http://127.0.0.1:18022/v1
-  - http://127.0.0.1:18023/v1
-  context_window: 131072
+  profile: harness_qwen
+  overrides:
+    harness_qwen:
+      endpoints:
+      - http://127.0.0.1:18020/v1
+      - http://127.0.0.1:18021/v1
+      - http://127.0.0.1:18022/v1
+      - http://127.0.0.1:18023/v1
 services:
   config: configs/agent_tools/services_local_models.yaml
   sam3: http://127.0.0.1:8114

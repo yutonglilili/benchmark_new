@@ -27,6 +27,7 @@ def usage_report(root: Path) -> dict:
     trial_locations = (
         'development/scene/scene', 'development/initial/initial',
         'development/smoke/*/eval/initial', 'development/round_*/eval/revision',
+        'development/fix-baseline/fix',
         'evo/iter_*/eval/candidate_*', 'diagnostic-replays/*/eval/replay',
         'fix-stage2/fix', 'evo-stage2/evo', 'validation/fix', 'validation/evo',
         'heldout/fix', 'heldout/evo',
@@ -73,29 +74,37 @@ def usage_report(root: Path) -> dict:
 
 def _usage_totals(paths: dict) -> dict:
     responses = [json.loads(p.read_text()) for p in sorted(paths['responses'])]
+    native = [r for r in responses if r.get('provider') == 'codex_cli']
     calls = [call for response in responses for call in response.get('api_calls', [])]
     measurements = [request for response in responses
                     for request in (response['model_requests'] if 'model_requests' in response
                                     else response.get('api_calls', []))
                     if 'model_requests' not in response or request.get('model_admitted_at') is not None]
+    measurements = [r for r in measurements if r.get('terminal_status') != 'context_preflight_overflow']
+    measurements += [{'wire_usage': {'prompt_tokens': (r.get('usage_known') or r.get('usage') or {}).get('input_tokens'),
+                                    'completion_tokens': (r.get('usage_known') or r.get('usage') or {}).get('output_tokens')},
+                      'measurement_complete': not r.get('usage_unknown', True)}
+                     for r in native]
     tool_calls = [call for response in responses for call in response.get('tool_calls', [])]
     execution_paths = paths['executions']
     executions = [json.loads(path.read_text()) for path in execution_paths]
     def measured_total(rows, key):
         values = [r.get('wire_usage', {}).get(key) for r in rows]
         return {'known_sum': sum(v for v in values if isinstance(v, (int, float))),
-                'missing_measurements': sum(v is None for v in values)}
-    return {'agent_invocations': len(responses), 'api_requests': len(calls),
+                'missing_measurements': sum(v is None or r.get('measurement_complete') is False
+                                            for r, v in zip(rows, values))}
+    return {'agent_invocations': len(responses), 'api_requests': None if native else len(calls),
+        'known_api_requests': len(calls), 'invocations_without_request_ledger': len(native),
         'transport_requests_recorded': sum(len(r.get('model_requests', [])) for r in responses),
-        'token_measurement_scope': 'Admitted transport requests when recorded, otherwise legacy completed API records. Unknown usage is not zero.',
-        'admitted_requests_without_final_measurement': sum(max(0, r.get('admitted_requests', 0) - len(r.get('api_calls', []))) for r in responses),
+        'token_measurement_scope': 'Harness transport requests or Codex native turn increments. Codex internal HTTP request counts are unknown. Unknown usage is not zero.',
+        'admitted_requests_without_final_measurement': None if native else sum(max(0, r.get('admitted_requests', 0) - len(r.get('api_calls', []))) for r in responses),
         'invocations_without_response': sum(not (p.parent / 'response.json').exists()
             for p in paths['prompts']),
         'agent_invocation_seconds_sum': sum(r.get('duration_ms', 0) / 1000 for r in responses),
-        'api_seconds_sum': sum(c.get('seconds', 0) for c in calls),
-        'queue_seconds_sum': sum(c.get('queue_seconds', 0) for c in calls),
-        'compaction_requests': sum(c.get('purpose') == 'compaction' for c in calls),
-        'compaction_seconds_sum': sum(c.get('seconds', 0) for c in calls if c.get('purpose') == 'compaction'),
+        'api_seconds_sum': None if native else sum(c.get('seconds', 0) for c in calls),
+        'queue_seconds_sum': sum(c.get('queue_seconds', 0) for c in calls) + sum(r.get('admission_excluded_seconds', 0) for r in native),
+        'compaction_requests': None if native else sum(c.get('purpose') == 'compaction' for c in calls),
+        'compaction_seconds_sum': None if native else sum(c.get('seconds', 0) for c in calls if c.get('purpose') == 'compaction'),
         'tool_calls': len(tool_calls),
         'tool_errors': sum(c['is_error'] for c in tool_calls),
         'tool_seconds_sum': sum(c['seconds'] for c in tool_calls),

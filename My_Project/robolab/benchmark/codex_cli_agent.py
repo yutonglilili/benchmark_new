@@ -51,6 +51,67 @@ def _codex_runtime_root(configured):
     return Path(configured.get('ROBOLAB_CODEX_RUNTIME_DIR', _CODEX_RUNTIME_ROOT))
 
 
+def _benchmark_codex_home(workspace, configured):
+    """Materialize only the selected API provider, never personal OAuth/config."""
+    model = json.loads(configured['BENCHMARK_CODEX_PROVIDER'])
+    key = configured.get(model['api_key_env'])
+    if not key:
+        raise ValueError(f"Set {model['api_key_env']} in the project .env or environment")
+    identity = hashlib.sha256((str(workspace) + json.dumps(model, sort_keys=True) + key).encode()).hexdigest()[:24]
+    home = _codex_runtime_root(configured) / identity
+    home.mkdir(parents=True, exist_ok=True)
+    home.chmod(0o700)
+    # The catalog supplies capabilities, not another persona or method prompt.
+    catalog = {'models': [{
+        'slug': model['name'], 'display_name': 'DeepSeek Flash',
+        'description': 'DeepSeek API with image input', 'visibility': 'list',
+        'support_verbosity': True, 'default_verbosity': 'low',
+        'apply_patch_tool_type': None, 'web_search_tool_type': 'text',
+        'truncation_policy': {'mode': 'tokens', 'limit': 10000},
+        'tool_mode': None, 'multi_agent_version': None, 'use_responses_lite': False,
+        'include_skills_usage_instructions': False, 'auto_review_model_override': None,
+        'auto_compact_token_limit': None, 'comp_hash': '3000',
+        'reasoning_summary_format': 'experimental', 'default_reasoning_summary': 'none',
+        'minimal_client_version': '0.144.0', 'availability_nux': None, 'upgrade': None,
+        'experimental_supported_tools': [],
+        'supported_in_api': True, 'priority': 1, 'prefer_websockets': False,
+        'input_modalities': ['text', 'image'], 'supports_image_detail_original': True,
+        'context_window': model['context_window'], 'max_context_window': model['context_window'],
+        'effective_context_window_percent': 100, 'default_reasoning_level': model['reasoning_effort'],
+        'supported_reasoning_levels': [{'effort': v, 'description': v} for v in ('low', 'high', 'max')],
+        'supports_parallel_tool_calls': True, 'shell_type': 'shell_command',
+        'model_messages': {'instructions_template': configured.get('BENCHMARK_CODEX_INSTRUCTIONS', '')},
+    }]}
+    (home / 'models.json').write_text(json.dumps(catalog))
+    lines = [
+        'model_provider = "benchmark"', 'forced_login_method = "api"',
+        'web_search = "disabled"', 'disable_response_storage = true',
+        'features.view_image = false', 'features.goals = false',
+        'tools.experimental_request_user_input.enabled = false',
+        'tools.update_plan.enabled = false',
+        'include_permissions_instructions = false',
+        'skills.config = [' + ', '.join(
+            '{path=' + json.dumps(str(home / 'skills/.system' / name / 'SKILL.md')) + ', enabled=false}'
+            for name in ('imagegen', 'openai-docs', 'skill-creator', 'skill-installer')) + ']',
+        'features.default_mode_request_user_input = false', 'features.multi_agent = false',
+        f'model_catalog_json = {json.dumps(str(home / "models.json"))}',
+        f'model_context_window = {model["context_window"]}',
+        f'model_auto_compact_token_limit = {int(model["context_window"] * .8)}',
+        '[model_providers.benchmark]', 'name = "DeepSeek"',
+        f'base_url = {json.dumps(model["endpoints"][0])}', 'wire_api = "responses"',
+        'env_key = "BENCHMARK_CODEX_API_KEY"', 'requires_openai_auth = false',
+        'supports_websockets = false',
+    ]
+    (home / 'config.toml').write_text('\n'.join(lines) + '\n')
+    (home / 'config.toml').chmod(0o600)
+    configured['BENCHMARK_CODEX_API_KEY'] = key
+    configured['CODEX_HOME'] = str(home)
+    for name in [*_CODEX_OAUTH_ENV, 'CODEX_ACCESS_TOKEN', 'OPENAI_API_KEY',
+                 'ASPIRE_OPENAI_API_KEY', 'OPENAI_BASE_URL', 'ASPIRE_OPENAI_BASE_URL']:
+        configured.pop(name, None)
+    return home
+
+
 def _acquire_provider_slot(configured: Mapping[str, str]):
     """Queue cross-process Agent turns behind provider-scoped flock slots."""
     raw_limit = str(configured.get("ASPIRE_AGENT_MAX_CONCURRENCY") or "").strip()
@@ -138,18 +199,26 @@ def _dynamic_tool_output(result: str | list[dict[str, str]]) -> dict[str, Any]:
     """Convert a workspace tool result to app-server content items."""
     values = result if isinstance(result, list) else [{"type": "input_text", "text": result}]
     content_items: list[dict[str, str]] = []
+    success = True
     for item in values:
         if not isinstance(item, dict):
             content_items.append({"type": "inputText", "text": str(item)})
             continue
         kind = item.get("type")
+        if kind in {'input_text', 'text', 'inputText'}:
+            try:
+                details = json.loads(item.get('text', ''))
+                if isinstance(details, dict) and details.get('ok') is False:
+                    success = False
+            except (ValueError, TypeError):
+                pass
         if kind in {"input_image", "inputImage"} and isinstance(item.get("image_url"), str):
             content_items.append({"type": "inputImage", "imageUrl": item["image_url"]})
         elif kind in {"input_audio", "inputAudio"} and isinstance(item.get("audio_url"), str):
             content_items.append({"type": "inputAudio", "audioUrl": item["audio_url"]})
         else:
             content_items.append({"type": "inputText", "text": str(item.get("text", item))})
-    return {"contentItems": content_items, "success": True}
+    return {"contentItems": content_items, "success": success}
 
 
 def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> Path:
@@ -163,6 +232,8 @@ def _prepare_private_codex_home(workspace: Path, configured: dict[str, str]) -> 
     # environment.  A caller may intentionally use a non-default authenticated
     # Codex home; silently falling back to ~/.codex makes resume and provider
     # selection depend on the wrong account.
+    if configured.get('BENCHMARK_CODEX_PROVIDER'):
+        return _benchmark_codex_home(workspace, configured)
     oauth_payload = None
     api_key = str(
         configured.get("ASPIRE_OPENAI_API_KEY")
@@ -457,7 +528,10 @@ def probe_codex_authentication(
 def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with temporary.open('w', encoding='utf-8') as stream:
+        stream.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+        stream.flush()
+        os.fsync(stream.fileno())
     temporary.replace(path)
 
 
@@ -554,11 +628,20 @@ class _CodexAppServerSession:
         self.reasoning_effort = reasoning_effort
         self.executable = executable
         self.environment = dict(environment)
+        self.stage_deadline = float(environment.get('BENCHMARK_STAGE_DEADLINE', 0)) or None
         self._next_id = 1
         self._write_lock = threading.Lock()
         self._stderr_lines: list[str] = []
         self._stdout_buffer = b""
         self.thread_id: str | None = thread_id
+        self._usage_totals = {'inputTokens': 0, 'outputTokens': 0, 'reasoningOutputTokens': 0}
+        self._usage_baseline_known = thread_id is None
+        baseline_path = private_home / 'usage-baseline.json'
+        if thread_id and baseline_path.is_file():
+            baseline = json.loads(baseline_path.read_text())
+            if baseline.get('thread_id') == thread_id:
+                self._usage_totals = baseline['totals']
+                self._usage_baseline_known = True
         self.dynamic_tools = list(dynamic_tools or [])
         self.tool_handler = tool_handler
         self.disable_builtin_tools = bool(disable_builtin_tools)
@@ -619,7 +702,9 @@ class _CodexAppServerSession:
             preexec_fn=lambda: _install_policy(
                 workspace,
                 private_rw_roots=(private_home, workspace / "outputs", temp_dir),
-                read_only_roots=(workspace, *reference_roots(workspace)),
+                read_only_roots=(workspace, *reference_roots(workspace),
+                    *[Path(p).resolve() for p in ('/etc/ssl/openssl.cnf',
+                        '/etc/resolv.conf', '/etc/hosts', '/etc/nsswitch.conf') if Path(p).exists()]),
             ),
         )
         self.command = command
@@ -650,6 +735,8 @@ class _CodexAppServerSession:
                 }
                 if self.dynamic_tools:
                     resume_params["dynamicTools"] = self.dynamic_tools
+                if self.environment.get('BENCHMARK_CODEX_INSTRUCTIONS'):
+                    resume_params['baseInstructions'] = self.environment['BENCHMARK_CODEX_INSTRUCTIONS']
                 self._request(
                     "thread/resume",
                     resume_params,
@@ -666,6 +753,8 @@ class _CodexAppServerSession:
                 }
                 if self.dynamic_tools:
                     start_params["dynamicTools"] = self.dynamic_tools
+                if self.environment.get('BENCHMARK_CODEX_INSTRUCTIONS'):
+                    start_params['baseInstructions'] = self.environment['BENCHMARK_CODEX_INSTRUCTIONS']
                 result = self._request(
                     "thread/start",
                     start_params,
@@ -702,17 +791,23 @@ class _CodexAppServerSession:
             )
             self.process.stdin.flush()
 
-    def _read_line(self, timeout: float) -> dict[str, Any]:
+    def _read_line(self, timeout: float, *, settlement=False) -> dict[str, Any]:
         if self.process.stdout is None:
             raise RuntimeError("Codex app-server has no stdout pipe")
         deadline = time.monotonic() + max(0.0, timeout)
         while b"\n" not in self._stdout_buffer:
+            cancelled = getattr(self, 'cancel_event', None)
+            if not settlement and cancelled is not None and cancelled.is_set():
+                raise TimeoutError('Codex turn cancelled')
+            stage_deadline = getattr(self, 'stage_deadline', None)
+            if not settlement and stage_deadline is not None and time.time() >= stage_deadline:
+                raise TimeoutError('Codex stage deadline exhausted')
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Codex app-server response timed out")
-            ready, _, _ = select.select([self.process.stdout], [], [], remaining)
+            ready, _, _ = select.select([self.process.stdout], [], [], min(remaining, 0.25))
             if not ready:
-                raise TimeoutError("Codex app-server response timed out")
+                continue
             chunk = os.read(self.process.stdout.fileno(), 65536)
             if not chunk:
                 detail = "".join(self._stderr_lines).strip()
@@ -845,14 +940,68 @@ class _CodexAppServerSession:
         deadline = time.monotonic() + timeout
         final_text = ""
         totals = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
+        usage_baseline = dict(self._usage_totals)
+        usage_reported = False
+        cumulative_usage_seen = False
         response_ids: list[str] = []
         terminal_status = "completed"
+        stopping = None
+        stopped_at = None
+        settlement_deadline = None
+        terminal_seen = False
+        def checkpoint():
+            value = {'thread_id': self.thread_id, 'turn_id': turn_id,
+                     'usage_known': dict(totals), 'usage_reported': usage_reported,
+                     'terminal_seen': terminal_seen, 'stop_reason': stopping,
+                     'updated_at': time.time()}
+            self.last_turn_checkpoint = value
+            callback = getattr(self, 'usage_checkpoint', None)
+            if callback:
+                callback(value)
         while True:
-            message = self._read_line(deadline - time.monotonic())
+            cancelled = getattr(self, 'cancel_event', None)
+            hard_deadline = getattr(self, 'stage_deadline', None)
+            if not stopping and ((cancelled is not None and cancelled.is_set())
+                    or (hard_deadline is not None and time.time() >= hard_deadline)
+                    or time.monotonic() >= deadline):
+                stopping = 'timeout' if ((hard_deadline is not None and time.time() >= hard_deadline)
+                    or time.monotonic() >= deadline) else 'cancelled'
+                settlement_deadline = time.monotonic() + 10
+                stopped_at = time.time()
+                checkpoint()
+                # Interrupt the turn, not the app-server process: it owns the
+                # native transcript and final tokenUsage/turn-completed events.
+                try:
+                    ident = self._next_id
+                    self._next_id += 1
+                    self._send({'id': ident, 'method': 'turn/interrupt',
+                                'params': {'threadId': self.thread_id, 'turnId': turn_id}})
+                except (OSError, RuntimeError) as exc:
+                    terminal_status = f'{stopping}: interrupt failed: {exc}'
+                    break
+            try:
+                message = self._read_line((settlement_deadline if stopping else deadline)
+                                          - time.monotonic(), settlement=bool(stopping))
+            except TimeoutError:
+                if stopping:
+                    terminal_status = stopping
+                    break
+                # Let the next iteration send turn/interrupt and drain usage.
+                if cancelled is None or not cancelled.is_set():
+                    deadline = min(deadline, time.monotonic())
+                continue
+            except (OSError, RuntimeError) as exc:
+                terminal_status = f'failed: {exc}'
+                checkpoint()
+                break
             message_id = message.get("id")
             if message_id is not None:
                 response_ids.append(str(message_id))
-                self._handle_server_request(message)
+                if stopping and message.get('method') == 'item/tool/call':
+                    self._send({'id': message_id, 'result': {'success': False,
+                        'contentItems': [{'type': 'inputText', 'text': 'Stage stopped; no new tool execution.'}]}})
+                else:
+                    self._handle_server_request(message)
                 continue
             params = message.get("params")
             if not isinstance(params, dict) or params.get("threadId") != self.thread_id:
@@ -861,6 +1010,21 @@ class _CodexAppServerSession:
             if method == "thread/tokenUsage/updated":
                 usage = params.get("tokenUsage")
                 if isinstance(usage, dict):
+                    cumulative = usage.get('total')
+                    if isinstance(cumulative, dict):
+                        cumulative_usage_seen = True
+                        for source, target in [('inputTokens', 'input_tokens'),
+                                ('outputTokens', 'output_tokens'), ('reasoningOutputTokens', 'thinking_tokens')]:
+                            self._usage_totals[source] = int(cumulative.get(source) or 0)
+                            # A resumed thread without a saved baseline has
+                            # lifetime totals, not this stage's measured usage.
+                            totals[target] = (self._usage_totals[source] - usage_baseline[source]
+                                              if self._usage_baseline_known else 0)
+                        usage_reported = self._usage_baseline_known
+                        _atomic_json(self.private_home / 'usage-baseline.json',
+                                     {'thread_id': self.thread_id, 'totals': self._usage_totals})
+                        checkpoint()
+                        continue
                     latest = (
                         usage.get("last")
                         if isinstance(usage.get("last"), dict)
@@ -871,6 +1035,7 @@ class _CodexAppServerSession:
                     totals["thinking_tokens"] = int(
                         latest.get("reasoningOutputTokens") or 0
                     )
+                    checkpoint()
                 continue
             if method == "item/completed":
                 item = params.get("item")
@@ -914,12 +1079,26 @@ class _CodexAppServerSession:
                     error = completed_turn.get("error")
                     if error:
                         terminal_status = f"failed: {error}"
+                terminal_seen = True
+                if stopping:
+                    terminal_status = stopping
+                checkpoint()
                 break
+        if cumulative_usage_seen:
+            self._usage_baseline_known = True
+        checkpoint()
         return {
             "text": final_text,
             "usage": totals,
             "response_ids": response_ids,
             "terminal_status": terminal_status,
+            # A cancelled provider stream may omit its last usage chunk even
+            # when the app-server confirms the turn was interrupted.
+            "usage_reported": usage_reported and terminal_seen and not stopping,
+            "usage_known": dict(totals),
+            "shutdown": {'terminal_seen': terminal_seen, 'stop_reason': stopping,
+                         'unsettled': not terminal_seen or bool(stopping)},
+            "stage_execution_finished_at": stopped_at or time.time(),
             "stderr": "".join(self._stderr_lines),
             "turn": turn_id,
         }
@@ -956,11 +1135,15 @@ _SESSION_REGISTRY: dict[Path, _CodexAppServerSession] = {}
 
 
 def _cleanup_private_codex_home(home: Path) -> None:
-    """Remove only Controller-created runtime homes, never a user CODEX_HOME."""
+    """Remove copied credentials, preserving native experiment sessions/logs."""
     try:
         resolved = home.resolve()
         if resolved.parent == _codex_runtime_root(os.environ).resolve():
-            shutil.rmtree(resolved, ignore_errors=True)
+            # sessions/ contains per-response usage and compaction records that
+            # the aggregate app-server payload cannot reconstruct. Keep these
+            # records in their original experiment-owned home; do not delete
+            # them when retiring the CLI or make a redundant backup copy.
+            (resolved / "auth.json").unlink(missing_ok=True)
     except OSError:
         return
 
@@ -1001,11 +1184,12 @@ def _make_payload(
     terminal_status: str,
     stderr: str,
     max_output_tokens: int,
+    usage_reported: bool = True,
 ) -> tuple[int, dict[str, Any]]:
     error: str | None = None
     if terminal_status != "completed":
         error = f"Codex app-server turn ended with status {terminal_status}"
-    if usage["output_tokens"] > int(max_output_tokens):
+    if max_output_tokens is not None and usage["output_tokens"] > int(max_output_tokens):
         error = (
             f"Agent output token budget exceeded: {usage['output_tokens']} > "
             f"{int(max_output_tokens)}"
@@ -1018,7 +1202,7 @@ def _make_payload(
         "is_error": bool(error),
         "result": error or result_text,
         "terminal_reason": (
-            "budget_exceeded"
+            "cancelled" if terminal_status == "cancelled" else "budget_exceeded"
             if error and "budget" in error.lower()
             else "timeout"
             if error and "timeout" in error.lower()
@@ -1031,26 +1215,27 @@ def _make_payload(
         "session_id": session_id,
         "provider_response_ids": response_ids,
         "usage": {
-            "input_tokens": usage["input_tokens"],
-            "cache_creation_input_tokens": 0,
-            "cache_read_input_tokens": 0,
-            "output_tokens": usage["output_tokens"],
-            "output_tokens_details": {"thinking_tokens": usage["thinking_tokens"]},
+            "input_tokens": usage["input_tokens"] if usage_reported else None,
+            "cache_creation_input_tokens": None,
+            "cache_read_input_tokens": None,
+            "output_tokens": usage["output_tokens"] if usage_reported else None,
+            "output_tokens_details": {"thinking_tokens": usage["thinking_tokens"] if usage_reported else None},
         },
         "modelUsage": {
             model: {
                 "provider": "codex_cli",
-                "inputTokens": usage["input_tokens"],
-                "cacheReadInputTokens": 0,
-                "cacheCreationInputTokens": 0,
-                "outputTokens": usage["output_tokens"],
-                "thinkingTokens": usage["thinking_tokens"],
+                "inputTokens": usage["input_tokens"] if usage_reported else None,
+                "cacheReadInputTokens": None,
+                "cacheCreationInputTokens": None,
+                "outputTokens": usage["output_tokens"] if usage_reported else None,
+                "thinkingTokens": usage["thinking_tokens"] if usage_reported else None,
                 "costUSD": None,
             }
         },
         "total_cost_usd": None,
         "command": command,
         "stderr": stderr,
+        "usage_unknown": not usage_reported,
     }
     _atomic_json(response_path, payload)
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1079,6 +1264,9 @@ def run_codex_cli_agent(
     input_items: list[dict[str, Any]] | None = None,
     disable_builtin_tools: bool = False,
     max_transient_attempts: int = 3,
+    cancel_event=None,
+    deadline_at=None,
+    enforce_output_budget: bool = True,
 ) -> tuple[int, dict[str, Any]]:
     """Run one Controller-triggered turn on a persistent isolated CLI session."""
 
@@ -1132,6 +1320,8 @@ def run_codex_cli_agent(
     command = [executable, "app-server", "--listen", "stdio://"]
     result_text = ""
     usage = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
+    usage_reported = False
+    usage_attempts = []
     response_ids: list[str] = []
     terminal_status = "failed"
     stderr = ""
@@ -1142,6 +1332,10 @@ def run_codex_cli_agent(
         current = _SESSION_REGISTRY.get(workspace)
         if current is None or current.process.poll() is not None or (
             session_id and current.thread_id != session_id
+        ) or (current is not None and (
+            current.model != model or current.dynamic_tools != list(dynamic_tools or [])
+            or current.disable_builtin_tools != disable_builtin_tools
+        )
         ):
             if current is not None:
                 current.close()
@@ -1193,11 +1387,17 @@ def run_codex_cli_agent(
                     thread_id=None,
                 )
             _SESSION_REGISTRY[workspace] = current
+        current.tool_handler = tool_handler
+        current.usage_checkpoint = lambda value: _atomic_json(response_path.with_suffix('.usage.json'), value)
+        current.cancel_event = cancel_event
+        current.stage_deadline = deadline_at
         turn_prompt = (
             prompt.rstrip()
             + f"\n\nController constraint: keep the final response and reasoning within "
             f"{int(max_output_tokens)} output tokens.\n"
         )
+        if not enforce_output_budget:
+            turn_prompt = prompt
         # OpenAI-compatible relays can occasionally close a Responses stream
         # before response.completed even though the app-server and thread are
         # still healthy. Retrying that transport failure on the same thread is
@@ -1213,7 +1413,7 @@ def run_codex_cli_agent(
                 else max(1, int(turn_deadline - time.monotonic()))
             )
             effective_input = input_items
-            if effective_input is not None:
+            if effective_input is not None and enforce_output_budget:
                 effective_input = [dict(item) for item in effective_input]
                 effective_input.append({
                     "type": "text",
@@ -1233,6 +1433,8 @@ def run_codex_cli_agent(
             returned_session_id = current.thread_id
             result_text = str(result.get("text") or "")
             attempt_usage = result.get("usage") or {}
+            usage_attempts.append(result)
+            usage_reported = all(r.get('usage_reported', False) for r in usage_attempts)
             for key in usage:
                 usage[key] += int(attempt_usage.get(key) or 0)
             response_ids.extend(
@@ -1293,7 +1495,7 @@ def run_codex_cli_agent(
             _cleanup_private_codex_home(current.private_home)
     finally:
         _release_provider_slot(provider_slot)
-    return _make_payload(
+    rc, payload = _make_payload(
         model=model,
         started=started,
         response_path=response_path,
@@ -1305,8 +1507,21 @@ def run_codex_cli_agent(
         session_id=returned_session_id,
         terminal_status=terminal_status,
         stderr=stderr,
-        max_output_tokens=max_output_tokens,
+        max_output_tokens=max_output_tokens if enforce_output_budget else None,
+        usage_reported=usage_reported,
     )
+    payload['usage_known'] = dict(usage)
+    payload['stage_execution_finished_at'] = (usage_attempts[-1]['stage_execution_finished_at']
+        if usage_attempts else time.time())
+    payload['cleanup_seconds'] = max(0., time.time() - payload['stage_execution_finished_at'])
+    payload['usage_accounting'] = {
+        'known_usage': dict(usage), 'complete': usage_reported,
+        'source': 'codex_token_usage_notifications', 'estimated': False,
+        'attempts': [{'shutdown': r.get('shutdown'), 'usage_reported': r.get('usage_reported'),
+                      'usage_known': r.get('usage_known'), 'turn': r.get('turn')} for r in usage_attempts]}
+    _atomic_json(response_path, payload)
+    return rc, payload
+
 
 
 __all__ = [

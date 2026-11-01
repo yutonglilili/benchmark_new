@@ -24,7 +24,11 @@ def worker_gpu_ids(runtime, group):
 
 
 def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None):
+    from dotenv import load_dotenv
+    from robolab.benchmark.model_runtime import resolve_model
+    load_dotenv(ROOT / ".env", override=False)
     config = yaml.safe_load(Path(config_path).read_text())
+    config["model"] = resolve_model(config["model"])
     required = {'schema_version','tasks','runtime','model','services','deployment','aspire','capx'}
     if not required <= set(config) or set(config) - required - {'ours'} or config['schema_version'] != 1:
         raise ValueError('unsupported benchmark configuration schema')
@@ -51,18 +55,29 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     devices = physical_gpu_ids(runtime)
     if not devices or len(set(devices))!=len(devices) or any(type(g)!=int or g<0 for g in devices): raise ValueError('invalid GPU selection')
     if set(devices)&set(runtime['reserved_gpu_ids']): raise ValueError('selected GPU is reserved')
-    if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(runtime[k] is True for k in ['record_video','record_agent_evidence','cuda_mps']):
-        raise ValueError('benchmark requires a supported mode, key videos, evidence and MPS')
+    if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(runtime[k] is True for k in ['record_video','record_agent_evidence']):
+        raise ValueError('benchmark requires a supported mode, key videos and evidence')
+    if type(runtime.get('cuda_mps')) is not bool:
+        raise ValueError('cuda_mps must be a boolean')
     workers = runtime['workers_per_task']
     if type(workers) is not int or not 1 <= workers <= 8 or any(workers % len(group) for group in groups):
         raise ValueError('workers_per_task must be 1..8 and divide evenly across each GPU group')
-    if model['provider'] not in ('deepseek_harness',):
+    if model['provider'] not in ('deepseek_harness', 'codex_cli'):
         raise ValueError('unsupported configured model provider')
     if not model['name'] or not model['endpoints'] or len(set(model['endpoints'])) != len(model['endpoints']):
         raise ValueError('model and distinct endpoints are required')
-    if (type(model['thinking_budget']) is not int
-            or not 0 <= model['thinking_budget'] < model['max_tokens'] < model['context_window']):
+    if not 0 < model['max_tokens'] < model['context_window']:
         raise ValueError('model token capacities are inconsistent')
+    if model['provider'] == 'deepseek_harness':
+        if type(model['thinking_budget']) is not int or not 0 <= model['thinking_budget'] < model['max_tokens']:
+            raise ValueError('invalid Qwen thinking budget')
+    elif model.get('delivery_mode') != 'progressive' or model['name'] != 'deepseek-flash':
+        raise ValueError('Codex DeepSeek Benchmark requires progressive delivery and the image-capable deepseek-flash model')
+    if model['provider'] == 'codex_cli':
+        if (type(model.get('use_environment_proxy')) is not bool
+                or not isinstance(model.get('api_key_env'), str) or not model['api_key_env'].isidentifier()
+                or not isinstance(model.get('executable'), str) or not model['executable']):
+            raise ValueError('Codex profile requires an executable, API key variable name and boolean proxy selection')
     if type(model['session_affinity']) is not bool:
         raise ValueError('session_affinity must be a boolean')
     temperature = model.get('temperature', 1.0)
@@ -70,7 +85,7 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         raise ValueError('model.temperature must be finite and within [0, 2]')
     if model['max_inflight_per_backend'] < 1:
         raise ValueError('model concurrency must be positive')
-    from robolab.benchmark.deepseek_harness_agent import model_request_policy
+    from robolab.benchmark.model_policy import model_request_policy
     model_request_policy(model)
     if architecture in ('aspire', 'aspire-transfer'):
         method = config['aspire']
@@ -100,7 +115,10 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         if task['tier'] not in runtime['execution_seconds']: raise ValueError('unknown task tier')
     config.update(architecture=architecture, selected_tasks=selected, seeds=seeds)
     config['task_assets']={t['task_id']:{k:hashlib.sha256((ROOT/t[k]).read_bytes()).hexdigest() for k in ['task_file','seed_file']} for t in selected}
-    sources = ['scripts/benchmark.py', 'robolab/benchmark/unified.py',
+    sources = ['robolab/benchmark/model_runtime.py', 'robolab/benchmark/model_policy.py',
+               'robolab/benchmark/codex_cli_agent.py', 'robolab/benchmark/model_completion.py',
+               *(['configs/models/' + model['profile'] + '.yaml'] if model.get('profile') else []),
+               'scripts/benchmark.py', 'robolab/benchmark/unified.py',
                'configs/harness/package.json', 'configs/harness/package-lock.json',
                'configs/harness/packages/manifest.json',
                'configs/harness/native/coreutils/manifest.json', 'configs/harness/native/coreutils/ls',
@@ -108,7 +126,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                'requirements/qwen-runtime.txt',
                'robolab/benchmark/deepseek_harness_agent.py', 'robolab/benchmark/workspace_tools.py',
                'robolab/benchmark/agent_session.py',
-               'robolab/benchmark/harness_runtime.mjs', 'robolab/benchmark/harness_transport.mjs']
+               'robolab/benchmark/harness_runtime.mjs', 'robolab/benchmark/harness_transport.mjs',
+               'robolab/benchmark/harness_native_tools.py', 'robolab/benchmark/harness_native_tools.mjs']
     sources += [str(path.relative_to(ROOT)) for path in sorted((ROOT / 'configs/qwen/vllm').rglob('*.py'))]
     # Shared runtime provenance has the same coverage in every architecture.
     # In particular Cap-X must fingerprint the code it actually calls, too.
@@ -159,6 +178,13 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                           'policies/ASPIRE/aspire/sim/cap'):
             sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*.py')))
     modules = Path(config['deployment']['dsh']).resolve().parents[3]
+    config['execution_tools'] = {'backend': 'harness-native-v1' if model['provider'] == 'deepseek_harness'
+                                 else 'shared-workspace-v1'}
+    if model['provider'] == 'deepseek_harness':
+        sources.extend(str(modules / '@deepseek-ai' / package / 'lib/index.js') for package in (
+            'dsh-tools', 'dsh-fs-local', 'dsh-tool-fs', 'dsh-tool-fs-search',
+            'dsh-subprocess-local', 'dsh-bash-local', 'dsh-shell-env',
+            'dsh-jobs-local', 'dsh-tool-jobs', 'dsh-tool-bash', 'dsh-attachment-local'))
     sources += [str(modules / name) for name in (
         '@deepseek-ai/dsh-compaction-basic/lib/index.js',
         '@deepseek-ai/dsh-compaction-basic/lib/types/types.d.ts',
@@ -196,7 +222,7 @@ def environment(config, output):
         'localhost', '127.0.0.1', '::1'])))
     env.update(NO_PROXY=bypass, no_proxy=bypass)
     m, s, d = config['model'], config['services'], config['deployment']
-    env.update(ROBOLAB_BENCHMARK_ENTRY='1',
+    env.update(BENCHMARK_MODEL_CONFIG=json.dumps(m), ROBOLAB_BENCHMARK_ENTRY='1',
         ROBOLAB_BENCHMARK_EVALUATION_MODE=config['runtime']['evaluation_mode'],
         PYTHONPATH=f'{ROOT}/policies/ASPIRE:{ROOT}', PYTHONUNBUFFERED='1', ROBOLAB_ENV_LOADED='1',
         PATH=d['node_bin']+os.pathsep+env.get('PATH',''), ASPIRE_DSH_BIN=d['dsh'], HARNESS_DSH_BIN=d['dsh'],
@@ -204,14 +230,14 @@ def environment(config, output):
         HARNESS_BASE_URL=m['endpoints'][0],
         HARNESS_MODEL_POLICY=json.dumps({k: m[k] for k in ('time_budget', 'closeout_thinking_token_budget', 'delivery_mode') if k in m}),
         ASPIRE_OPENAI_API_KEY=env.get('ASPIRE_OPENAI_API_KEY','local'),
-        DSH_MODEL_POOL_NAME='benchmark', DSH_QWEN_THINKING_BUDGET=str(m['thinking_budget']),
+        DSH_MODEL_POOL_NAME='benchmark', DSH_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
         DSH_POOL_AFFINITY='1' if m.get('session_affinity', False) else '0',
         DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']), QWEN_MAX_TOKENS=str(m['max_tokens']),
         QWEN_CONTEXT_WINDOW=str(m['context_window']),
         SAM3_BASE_URL=s['sam3'], CONTACT_GRASPNET_BASE_URL=s['contact_graspnet'], MOLMO_BASE_URL=s['molmo'],
         ROBOLAB_TRACE_MOTION_CONTACT='0', ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
         OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y', PRIVACY_CONSENT='Y')
-    if (config['architecture'] in ('aspire', 'aspire-transfer', 'ours')
+    if (m['provider'] == 'deepseek_harness' and config['architecture'] in ('aspire', 'aspire-transfer', 'ours')
             and m.get('delivery_mode', 'legacy') == 'progressive'):
         # One source of truth for both methods; old diagnostic shell variables
         # must not silently alter memory, persona placement or sampling.
@@ -222,9 +248,9 @@ def environment(config, output):
     if config['architecture'] == 'capx':
         c=config['capx']
         env.update(CAPX_AGENT_PROVIDER=m['provider'], CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],
-            CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m['thinking_budget']),
-            CAPX_QWEN_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),
-            CAPX_HARNESS_SYNTHESIS_TIMEOUT_SECONDS=str(m['request_seconds']),
+            CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
+            CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),
+            CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(m['request_seconds']),
             CAPX_MAX_TRIAL_ATTEMPTS='1', CAPX_BOUNDED_ROUNDS='1', CAPX_MAX_CODE_ROUNDS=str(c['max_rounds']),
             CAPX_GENERATION_SECONDS=str(c['generation_seconds']), CAPX_INITIAL_GENERATION_SECONDS=str(c['initial_generation_seconds']),
             CAPX_EXCLUDE_ADMISSION_WAIT='1')

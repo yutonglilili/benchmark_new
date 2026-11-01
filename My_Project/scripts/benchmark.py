@@ -114,14 +114,15 @@ def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_di
 
 
 def check(config):
-    from robolab.benchmark.deepseek_harness_agent import runtime_paths
+    from robolab.benchmark.model_runtime import check_model_runtime
     from robolab.benchmark.storage import OUTPUT_ROOT
-    runtime_paths(environment(config, OUTPUT_ROOT/'.preflight'))
+    check_model_runtime(config['model'], environment(config, OUTPUT_ROOT/'.preflight'))
     if not Path(config['deployment']['python']).is_file(): raise FileNotFoundError('Isaac Python')
     services = config['services']
     endpoints = [(services['sam3'] + '/health', True), (services['contact_graspnet'] + '/health', True),
                  (services['molmo'].removesuffix('/v1') + '/health', False)]
-    endpoints += [(url.rstrip('/') + '/models', 'model') for url in config['model']['endpoints']]
+    if config['model']['provider'] == 'deepseek_harness':
+        endpoints += [(url.rstrip('/') + '/models', 'model') for url in config['model']['endpoints']]
     def probe(endpoint):
         url, json_health = endpoint
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -188,13 +189,18 @@ def run_capx(config, root, resume):
                 with concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker) as pool:
                     list(pool.map(seed_worker,config['seeds']['evaluation']))
             finally:pending.task_done()
+    stopping = False
     def stop(signum,frame):
+        nonlocal stopping
+        if stopping:
+            return
+        stopping = True
         pilot._terminate_active_processes()
         raise KeyboardInterrupt(f'signal {signum}')
-    old={s:signal.signal(s,stop) for s in [signal.SIGTERM,signal.SIGINT]}
+    old={s:signal.signal(s,stop) for s in [signal.SIGTERM,signal.SIGINT,signal.SIGHUP]}
     pool=None
     try:
-        pool=MpsPool(physical_gpu_ids(config['runtime']),root/'mps')
+        pool=MpsPool(physical_gpu_ids(config['runtime']),root/'mps', enabled=config['runtime']['cuda_mps'])
         os.environ.update(pool.environment(dict(os.environ)))
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(config['runtime']['gpu_groups'])) as workers:
             list(workers.map(gpu_worker,config['runtime']['gpu_groups']))
@@ -205,14 +211,24 @@ def run_capx(config, root, resume):
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 
-def validate_resume_config(frozen, current):
+def validate_resume_config(frozen, current, tool_migration=None):
     """Resume the same experiment while recording an intentional source repair."""
     excluded = {'source_sha256', 'config_sha256', 'deployment'}
+    before_tools = frozen.get('execution_tools', {'backend': 'shared-workspace-v1'})
+    after_tools = current.get('execution_tools', {'backend': 'shared-workspace-v1'})
+    if before_tools != after_tools:
+        expected = {'from_backend': 'shared-workspace-v1', 'to_backend': 'harness-native-v1',
+                    'frozen_config_sha256': frozen['config_sha256'], 'status': 'complete'}
+        if (not tool_migration or any(tool_migration.get(k) != v for k,v in expected.items())
+                or before_tools != {'backend': expected['from_backend']}
+                or after_tools != {'backend': expected['to_backend']}):
+            raise RuntimeError('tool backend changed without an explicit completed migration')
+    excluded.add('execution_tools')
     def experiment(config):
         values = {k:v for k,v in config.items() if k not in excluded}
         if 'runtime' in values:
             values['runtime'] = {k:v for k,v in values['runtime'].items()
-                                 if k not in {'gpu_groups', 'workers_per_task', 'reserved_gpu_ids'}}
+                                 if k not in {'gpu_groups', 'workers_per_task', 'reserved_gpu_ids', 'cuda_mps'}}
         # Service placement and model endpoints are runtime infrastructure. A
         # resume may move Qwen/perception to another node while preserving the
         # ASPIRE method, task set, prompts, budgets and seed protocol.
@@ -227,7 +243,10 @@ def validate_resume_config(frozen, current):
     changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
     if frozen.get('deployment') != current.get('deployment'):
         raise RuntimeError('resolved deployment differs; use a new run')
-    return {'source_sha256': changed} if changed else {}
+    repairs = {'source_sha256': changed} if changed else {}
+    if before_tools != after_tools:
+        repairs['execution_tools'] = {'before': before_tools, 'after': after_tools}
+    return repairs
 
 
 def main(argv=None):
@@ -241,17 +260,24 @@ def main(argv=None):
     parser.add_argument('--mode',choices=['fast','diagnostic','full'])
     parser.add_argument('--output',type=Path)
     parser.add_argument('--resume',action='store_true',help='Preserve completed results; CAP-X archives and retries incomplete/infrastructure-failed seeds')
+    parser.add_argument('--resume-tasks', nargs='+',
+                        help='ASPIRE resume scheduling subset; preserves the frozen experiment task set')
     parser.add_argument('--concurrent-with', type=Path,
                         help='Live run owning the global lock; requires separate GPUs and model servers')
     parser.add_argument('--skill-library', type=Path, help='Initial frozen skill directory; required for aspire-transfer')
     parser.add_argument('--phases', nargs='+', choices=['fix', 'evo', 'transfer'],
                         help='Run only the selected method phases in order; defaults to the architecture phases')
     args=parser.parse_args(argv)
+    if args.resume_tasks and (args.action != 'run' or not args.resume
+                             or args.architecture not in {'aspire', 'aspire-transfer'}):
+        parser.error('--resume-tasks requires ASPIRE run --resume')
     if args.action=='status':
         if not args.output:parser.error('status requires --output')
         print(json.dumps(run_status(args.output),indent=2));return 0
     if not args.architecture:parser.error('--architecture is required')
     cfg=resolve(args.config,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    if args.resume_tasks and not set(args.resume_tasks) <= {t['task_id'] for t in cfg['selected_tasks']}:
+        parser.error('--resume-tasks must be within the frozen experiment task set')
     current_config = cfg
     if args.architecture == 'aspire-transfer' and not args.skill_library:
         parser.error('aspire-transfer requires --skill-library')
@@ -270,18 +296,22 @@ def main(argv=None):
         if args.resume:
             if not frozen.exists():raise RuntimeError('missing frozen config; refusing resume')
             saved_cfg=json.loads(frozen.read_text())
-            repairs=validate_resume_config(saved_cfg,cfg)
+            migration_path=root/'tool-backend-migration.json'
+            migration=json.loads(migration_path.read_text()) if migration_path.exists() else None
+            repairs=validate_resume_config(saved_cfg,cfg,migration)
             gpu_groups=cfg['runtime']['gpu_groups']
             workers=cfg['runtime']['workers_per_task']
             previous_run=json.loads((root/'run.json').read_text())
             previous_groups=previous_run.get('gpu_groups',saved_cfg['runtime']['gpu_groups'])
             previous_workers=previous_run.get('workers_per_task',saved_cfg['runtime']['workers_per_task'])
+            previous_mps=previous_run.get('cuda_mps',saved_cfg['runtime']['cuda_mps'])
             allocation={'before':previous_groups,'after':gpu_groups}
             previous_deployment = previous_run.get('deployment', saved_cfg['deployment'])
-            if repairs or previous_groups != gpu_groups or previous_workers != workers or previous_deployment != cfg['deployment']:
+            if repairs or previous_groups != gpu_groups or previous_workers != workers or previous_mps != cfg['runtime']['cuda_mps'] or previous_deployment != cfg['deployment']:
                 with (root/'source-repair-resumes.jsonl').open('a') as audit:
                     audit.write(json.dumps({'time':time.time(),'changes':repairs,'gpu_groups':allocation,
                         'workers_per_task':{'before':previous_workers,'after':workers},
+                        'cuda_mps':{'before':previous_mps,'after':cfg['runtime']['cuda_mps']},
                         'deployment':{'before':previous_deployment,'after':cfg['deployment']},
                         'frozen_config_sha256':saved_cfg['config_sha256'],
                         'current_source_config_sha256':cfg['config_sha256']})+'\n')
@@ -294,6 +324,7 @@ def main(argv=None):
                 'runtime': saved_cfg['runtime'] | {
                     'gpu_groups': gpu_groups,
                     'workers_per_task': workers,
+                    'cuda_mps': current_config['runtime']['cuda_mps'],
                     'reserved_gpu_ids': current_config['runtime'].get('reserved_gpu_ids',
                                                                        saved_cfg['runtime'].get('reserved_gpu_ids', [])),
                 },
@@ -309,6 +340,7 @@ def main(argv=None):
                 'services': current_config['services'],
                 'deployment': current_config['deployment'],
                 'source_sha256': current_config['source_sha256'],
+                'execution_tools': current_config['execution_tools'],
             }
         else:write_json(frozen,cfg)
         invocation_started=time.time()
@@ -317,9 +349,11 @@ def main(argv=None):
                 'current_source_config_sha256':current_config['config_sha256'],
                 'source_sha256':current_config['source_sha256'],
                 'source_manifest_sha256':source_manifest_sha256(current_config),
+                'execution_tools':cfg['execution_tools'],
                 'deployment':cfg['deployment'],
                 'started_at':started_at,'invocation_started_at':invocation_started,'pid':os.getpid(),
-                'gpu_groups':cfg['runtime']['gpu_groups'],'workers_per_task':cfg['runtime']['workers_per_task']}
+                'gpu_groups':cfg['runtime']['gpu_groups'],'workers_per_task':cfg['runtime']['workers_per_task'],
+                'cuda_mps':cfg['runtime']['cuda_mps']}
         record['process_start_ticks']=process_start_ticks(os.getpid())
         if args.concurrent_with:
             record['concurrent_with'] = str(args.concurrent_with.resolve())
@@ -348,15 +382,20 @@ def main(argv=None):
                 cleanup.callback(os.environ.clear)
                 os.environ.clear();os.environ.update(env)
                 campaign=None
+                stopping = False
                 def terminate(signum,frame):
+                    nonlocal stopping
+                    if stopping:
+                        return  # Repeated stop must not interrupt durable cleanup.
+                    stopping = True
                     if campaign is not None: campaign.cancel()
                     raise KeyboardInterrupt(f'signal {signum}')
-                for sig in (signal.SIGTERM, signal.SIGINT):
+                for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
                     cleanup.callback(signal.signal, sig, signal.signal(sig, terminate))
                 if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
                 else:
                     from robolab.benchmark.aspire import AspireCampaign, AspireTransfer
-                    mps=MpsPool(physical_gpu_ids(cfg['runtime']),root/'mps')
+                    mps=MpsPool(physical_gpu_ids(cfg['runtime']),root/'mps', enabled=cfg['runtime']['cuda_mps'])
                     try:
                         os.environ.update(mps.environment(dict(os.environ)))
                         if args.architecture == 'ours':
@@ -370,8 +409,10 @@ def main(argv=None):
                                 if len(set(requested)) != len(requested) or not set(requested) <= allowed:
                                     raise ValueError(f'phases {requested} are incompatible with {campaign.phases}')
                                 campaign.phases = requested
-                        rc=campaign.run()
+                        rc=campaign.run(task_ids=args.resume_tasks) if args.resume_tasks else campaign.run()
                     finally:
+                        from robolab.benchmark.model_runtime import close_model_runtimes
+                        close_model_runtimes()
                         from robolab.benchmark.aspire_execution import _close_resident_executors
                         _close_resident_executors()
                         mps.close()

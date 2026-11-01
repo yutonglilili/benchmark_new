@@ -120,13 +120,20 @@ MPS锁。没有合格卡时等待，不再把显存中仍驻留训练任务的�
 
 每任务 Fix 一个会话、Evo 另一个会话；任务切换不混用 Actor 历史。Coordinator 使用持续会话且是共享技能唯一提交者；Fix/Evo 分别记录晋升，保留 begin/finish/verify 及缺 findings 时的 Actor 摘要分支。提交后发布不可变技能版本，每次 Actor 阶段调用绑定一个版本并记录其哈希，正在执行的调用不会读到部分修改；下一阶段刷新到最新已提交版本。Coordinator 只收到最终代码文本，不开放策略执行上下文。阶段 prompt 由方法层选择；工具层不指导业务阶段，provider 不改写阶段 prompt。
 
-每会话提供普通 `/tmp` 下的 scratch_directory，Bash 的 TMPDIR 指向同一位置；临时文件名按此目录归属，HOME 不改。Bash 每次从工作区启动，cd/export 不跨调用延续。超过 30,000 字符的输出保留完整文件，工具返回预览及路径，Agent 可继续读取；不因输出长度终止命令。详细诊断命令与证据格式在需要诊断的阶段引用，避免每次重复注入公共 prompt。逐阶段原版对照见指导文件第 9.9 节。
+每会话提供普通 `/tmp` 下的 scratch_directory，Bash 的 TMPDIR 指向同一位置；临时文件名按此目录归属，HOME 不改。Bash 每次从工作区启动，cd/export 不跨调用延续。输出预览、截断与完整输出回读按所选工具后端的契约执行，不因输出长度终止命令；Codex共享工具保留30,000字符内联窗口，Harness使用官方原生工具的输出保留机制。详细诊断命令与证据格式在需要诊断的阶段引用，避免每次重复注入公共 prompt。逐阶段原版对照见指导文件第 9.9 节。
 
 2026-10-29 用户确认：ASPIRE 与 Ours 是两个独立实验，共用评测规则和执行器代码。Ours 从本次显式指定的已评测 Fix 产物开始，不重新调用模型生成 Fix；会话、预算、输出目录和实验成绩独立。已有 Fix 的历史分数不冒充新版本／新 cohort 的执行成绩。 两个续跑入口共用 completed_fix_selection，失败 Fix 在各自 fix-task-selection.json 中明确列为未执行演化；只有完成且冻结的 Fix 进入各自队列。最终只测 validation 赢家，另一版 held-out 及未执行的成败增减保持未知。
 
+## 模型选择
+
+Harness 当前采用官方原生文件/图片/搜索/Bash/job工具，工具在复用的独立工作区环境执行，模型/API会话在外侧。只读根和公开引用、可写交付目录与任务/tmp、私有PID/network/IPC以及能力清零限制实际访问；模型密钥不进入工具环境。Actor写outputs/，Coordinator写working/，显式发布的任务API socket按原阶段权限使用。没有工具隔离失败后的裸跑回退。旧Harness会话不会在不标记版本差异的情况下换用新工具，现有历史实验不重标。
+
+模型 profile 统一由 `configs/models/harness_qwen.yaml` 或 `codex_deepseek.yaml` 提供，实验 YAML 以 `model.profile` 选择；三个方法和两个 Fix continuation 入口共用 model_runtime.py 分派，预算与交付检查共用 model_policy.py。项目 .env 的 DEEPSEEK_API_KEY 只进入所选模型进程的认证环境。Codex 使用原生 Responses、私有会话与公共动态工具，CAP-X completion 不提供工具；其内部请求数未知时不填成 turn 数。Codex 原生 CLI 不支持 Qwen thinking budget 或原生逐请求 max_tokens 限制，报告明确参数未强制生效；不能用请求目标冒充实际服务端上限。Qwen 精确 tokenize 路径只在 Harness 后端使用。切换模型使用新实验身份，运行入口与具体参数见 README。
+
 ## 时间与资源
 
-- ASPIRE/Ours 每模型阶段沿用 1800＋1200 秒、总上限 50 分钟。当前 progressive 将其作为连续阶段，不在 30 分钟切换工具或权限；开始、临近截止及压缩恢复时给出指导。Qwen low／4096 思考、单次总输出 20480；摘要、工具与等待计入阶段预算，无请求次数限额。legacy 的限制收尾用于解释旧运行。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
+- ASPIRE/Ours 每模型阶段沿用 1800＋1200 秒、总上限 50 分钟。当前 progressive 将其作为连续阶段，不在 30 分钟切换工具或权限；开始、临近截止及压缩恢复时给出指导。Harness／Qwen 使用 low／4096 思考及单次总输出 20480；Codex 使用 profile 中的原生 reasoning effort 与能力记录；摘要、工具与等待计入阶段预算，无请求次数限额。legacy 的限制收尾用于解释旧运行。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
+- ASPIRE 演化代耗尽模型预算且交付未完成时，若已有完整有效评测代，则停止演化，使用此前最佳候选继续既定 validation／赢家 held-out；失败代不参与选版，也不追加预算。确认记录与适用边界见 [规范](OURS_IMPLEMENTATION_PLAN.md)第16.2.1节。
 - 三种方法共用最终请求的精确上下文容量检查及原生压缩/超限恢复。模型池只负责副本准入和租约，队列等待如实记录，不增加方法侧重试。
 - Isaac 启动/场景加载与策略运行边界分开。执行时间来自任务 tier 的 `runtime.execution_seconds`，不是模型预算。默认每任务四个 seed worker，具体并发以统一配置为准。
 - 按空闲 GPU 槽动态领取任务。任务级代码／框架失败持久化后，槽位立即领取下一任务，不原地重试、不退休；显式 resume 可重排失败 checkpoint。Fix 阶段先完成队列，再分别开展独立演化，失败 Fix 不阻塞其他已冻结任务。每个 worker 管自己的 resident Isaac 子进程，取消时结束整个进程组。

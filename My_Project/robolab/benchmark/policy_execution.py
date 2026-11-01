@@ -137,6 +137,8 @@ class PublicPolicyExecutionMixin:
     Subclasses supply their existing timeout check/API wrapper. A multi-turn
     method keeps this interpreter across turns; reset always discards it.
     """
+
+    manages_policy_execution_activity = True
     def close_policy_process(self):
         process = getattr(self, '_policy_process', None)
         if process is not None:
@@ -168,12 +170,27 @@ class PublicPolicyExecutionMixin:
                     if 'ROBOLAB_PUBLIC_OUTPUT_DIR' in os.environ else None)
         functions = {name: self._policy_api_function(fn)
                      for api in self._apis.values() for name, fn in api.functions().items()}
-        self.low_level_env.set_execution_check(self._check_policy_execution)
+        # Namespace/interpreter startup and observation capture are framework
+        # preparation, before any submitted policy code can execute.
         try:
-            return self._policy_process.execute(code, self._get_observation(),
+            self._policy_process.prepare(self._check_policy_execution)
+            observation = self._get_observation()
+        except BaseException:
+            self.close_policy_process()
+            raise
+        activity = getattr(self, 'policy_execution_activity', None)
+        self.low_level_env.set_execution_check(self._check_policy_execution)
+        if activity is not None:
+            activity(True)
+        try:
+            result = self._policy_process.execute(code, observation,
                 self._exec_globals['INPUTS'], functions, self._check_policy_execution,
                 self.last_execution_output)
+            self._check_policy_execution()
+            return result
         finally:
+            if activity is not None:
+                activity(False)
             self.low_level_env.set_execution_check(None)
             if self._policy_process.process is None:
                 self._policy_process = None
@@ -254,14 +271,23 @@ class PolicyProcess:
             self.close()
             raise
 
+    def prepare(self, check):
+        """Finish interpreter isolation before the policy execution clock starts."""
+        if self.ready:
+            return
+        try:
+            initialized = self.channel.receive(check, self.process.stdout)
+            if initialized.get('kind') != 'ready':
+                raise RuntimeError('Invalid policy interpreter initialization response')
+            self.ready = True
+        except BaseException:
+            self.close()
+            raise
+
     def execute(self, code, observation, inputs, functions, check, output):
         stdout, stderr = io.StringIO(), io.StringIO()
         try:
-            if not self.ready:
-                initialized = self.channel.receive(check, self.process.stdout)
-                if initialized.get('kind') != 'ready':
-                    raise RuntimeError('Invalid policy interpreter initialization response')
-                self.ready = True
+            self.prepare(check)
             self.channel.send({'kind': 'execute', 'code': code, 'obs': _encode(observation),
                                'inputs': _encode(inputs), 'functions': list(functions)})
             while True:
@@ -310,28 +336,40 @@ class PolicyProcess:
 
     def close(self):
         atexit.unregister(self.close)
-        if self.process is not None:
-            if self.process.poll() is None:
-                self.process.terminate()
-                try:
-                    self.process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    # Killing the owned launcher kills namespace PID 1 via
-                    # PDEATHSIG, which also kills all of its descendants.
-                    self.process.kill()
-                    self.process.wait()
-            self.process.stdout.close()
-            self.process = None
+        process, self.process = self.process, None
         if self.channel is not None:
             self.channel.connection.close()
             self.channel = None
-        self.sandbox.cleanup()
-        if self.empty_workspace is not None:
-            self.empty_workspace.cleanup()
-            self.empty_workspace = None
-        if self.owned_tmp is not None:
-            self.owned_tmp.cleanup()
-            self.owned_tmp = None
+        resources = (self.sandbox, self.empty_workspace, self.owned_tmp)
+        self.empty_workspace = self.owned_tmp = None
+
+        def cleanup():
+            if process is not None:
+                process.wait()
+                process.stdout.close()
+            for resource in resources:
+                if resource is not None:
+                    resource.cleanup()
+
+        if process is not None:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    # Killing the owned launcher kills namespace PID 1 via
+                    # PDEATHSIG, which also kills all of its descendants.
+                    process.kill()
+                    try:
+                        process.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        # Namespace destruction can remain in the kernel long
+                        # after SIGKILL. Keep its files alive until reaped, but
+                        # do not block the simulator's terminal trial result.
+                        threading.Thread(target=cleanup, daemon=True,
+                                         name='policy-process-reaper').start()
+                        return
+        cleanup()
 
 
 def _serve(channel, config):

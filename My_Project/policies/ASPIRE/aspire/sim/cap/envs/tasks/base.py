@@ -168,6 +168,9 @@ class CodeExecutionEnvBase(Env):
         _thread.interrupt_main()
 
     def _raise_if_policy_timed_out(self) -> None:
+        check = getattr(self, '_policy_budget_check', None)
+        if check is not None:
+            check()
         if self.policy_timeout_event is not None and self.policy_timeout_event.is_set():
             raise KeyboardInterrupt("Policy execution budget exhausted")
 

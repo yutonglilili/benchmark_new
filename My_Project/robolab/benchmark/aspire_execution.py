@@ -17,8 +17,8 @@ import sys
 import tempfile
 import threading
 import time
-from typing import Any
-from robolab.benchmark.cuda_mps import gpu_environment
+from typing import Any, NamedTuple
+from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, terminate_mps_client, MpsClientTerminationError, ensure_mps_available
 from robolab.benchmark.readonly_evidence import reference_bindings, snapshot_path_resolver, validate_program_context
 from robolab.benchmark.unified import source_manifest_sha256
 
@@ -31,8 +31,41 @@ TRIAL_PATTERN = re.compile(
 )
 PERSISTENT_RESULT_PREFIX = "__ROBOLAB_PERSISTENT_RESULT__="
 PERSISTENT_EVENT_PREFIX = "__ROBOLAB_PERSISTENT_EVENT__="
-_RESIDENT_PROCESSES: dict[subprocess.Popen[str], tempfile.TemporaryDirectory[str]] = {}
+class ResidentResources(NamedTuple):
+    runtime: tempfile.TemporaryDirectory[str] | None
+    mps_record: dict | None
+
+
+_RESIDENT_PROCESSES: dict[subprocess.Popen[str], ResidentResources] = {}
 _RESIDENT_LOCK = threading.Lock()
+
+
+def _release_resident_resources(process, runtime) -> None:
+    for pipe in (process.stdin, process.stdout, process.stderr):
+        if pipe is not None:
+            pipe.close()
+    if runtime is not None:
+        runtime.cleanup()
+
+
+def _defer_resident_cleanup(process, runtime) -> None:
+    # A killed process may still be inside native/kernel teardown. Keep its
+    # namespace files until reaping finishes, without blocking the task slot.
+    # If this launcher exits first, leave those files for later inspection.
+    finalizer = getattr(runtime, '_finalizer', None)
+    if finalizer is not None:
+        finalizer.detach()
+
+    def reap():
+        try:
+            process.communicate()
+        finally:
+            process.wait()
+            _release_resident_resources(process, runtime)
+
+    threading.Thread(target=reap, name='resident-cleanup', daemon=True).start()
+
+
 _POLICY_RESULT_GRACE_SECONDS = 120
 _RESIDENT_STARTUP_TIMEOUT_SECONDS = 600
 # Reuse immutable copies across revisions while a campaign is running. Keys
@@ -157,7 +190,7 @@ def prepare_program_files(source: Path, destination: Path) -> None:
 
 
 class ResidentInfrastructureError(RuntimeError):
-    """The resident failed before the policy execution boundary."""
+    """The resident cannot provide a valid simulation result."""
 
 
 class ResidentInfrastructureTimeout(ResidentInfrastructureError):
@@ -174,8 +207,12 @@ class ResidentReplayExecutor:
         self.task_tmp = task_tmp.resolve()
         self.task_tmp.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.process: subprocess.Popen[str] | None = None
+        self._retirement_failed = False
 
     def _start(self) -> subprocess.Popen[str]:
+        ensure_mps_available(self.gpu_id)
+        if self._retirement_failed:
+            raise ResidentInfrastructureError("Resident MPS retirement failed; refusing to reuse its GPU client")
         if self.process is not None and self.process.poll() is None:
             return self.process
         if self.process is not None:
@@ -200,7 +237,10 @@ class ResidentReplayExecutor:
             except BaseException:
                 runtime.cleanup()
                 raise
-            _RESIDENT_PROCESSES[self.process] = runtime
+            mapping = json.loads(environment.get(MAP_KEY, '{}'))
+            record = next((v for v in mapping.values()
+                           if v['uuid'] == environment.get('CUDA_VISIBLE_DEVICES')), None)
+            _RESIDENT_PROCESSES[self.process] = ResidentResources(runtime, record)
         return self.process
 
     def close(self, *, force: bool = False) -> None:
@@ -209,7 +249,11 @@ class ResidentReplayExecutor:
         if process is None:
             return
         with _RESIDENT_LOCK:
-            runtime = _RESIDENT_PROCESSES.pop(process, None)
+            resources = _RESIDENT_PROCESSES.pop(process, None)
+        if resources is None:
+            return  # campaign cleanup already owns this process
+        runtime, mps_record = resources
+        retained = False
         try:
             if process.poll() is not None:
                 return
@@ -222,6 +266,19 @@ class ResidentReplayExecutor:
                 except subprocess.TimeoutExpired:
                     pass
             try:
+                terminate_mps_client(process.pid, mps_record)
+            except MpsClientTerminationError:
+                retained = True
+                self._retirement_failed = True
+                self.process = process
+                with _RESIDENT_LOCK:
+                    _RESIDENT_PROCESSES[process] = resources
+                # Keep the jail and ownership evidence alive for recovery.
+                finalizer = getattr(runtime, '_finalizer', None)
+                if finalizer is not None:
+                    finalizer.detach()
+                raise
+            try:
                 os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
             except ProcessLookupError:
                 pass
@@ -232,13 +289,16 @@ class ResidentReplayExecutor:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-                process.communicate()
+                try:
+                    process.communicate(timeout=1)
+                except subprocess.TimeoutExpired:
+                    pass
         finally:
-            for pipe in (process.stdin, process.stdout, process.stderr):
-                if pipe is not None:
-                    pipe.close()
-            if runtime is not None:
-                runtime.cleanup()
+            if not retained:
+                if process.poll() is None:
+                    _defer_resident_cleanup(process, runtime)
+                else:
+                    _release_resident_resources(process, runtime)
 
     def run(
         self,
@@ -265,6 +325,10 @@ class ResidentReplayExecutor:
                 1, int(startup_timeout_seconds)
             )
             policy_deadline: float | None = None
+            policy_remaining = float(max(1, int(timeout_seconds)))
+            policy_active_since: float | None = None
+            activity_events = False
+            cancellation_requested = False
             assert process.stdin is not None and process.stdout is not None
             try:
                 process.stdin.write(json.dumps(request, sort_keys=True) + "\n")
@@ -290,6 +354,35 @@ class ResidentReplayExecutor:
                     )
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
+                        active_timeout = policy_active_since is not None or (
+                            trial_started and not activity_events
+                        )
+                        if active_timeout and activity_events and not cancellation_requested:
+                            # Cancel the policy, not its simulator/artifact writer.
+                            # The child's synchronous RPC/physics checks enforce
+                            # the same execution budget. Finalization is separate.
+                            log.write(PERSISTENT_EVENT_PREFIX + json.dumps({
+                                'request_id': request_id,
+                                'event': 'supervisor_policy_cancel_requested',
+                                'time': time.time(), 'pid': process.pid,
+                                'policy_limit_seconds': timeout_seconds,
+                            }, sort_keys=True) + '\n')
+                            log.flush()
+                            try:
+                                process.send_signal(signal.SIGUSR2)
+                            except ProcessLookupError:
+                                pass
+                            cancellation_requested = True
+                            policy_deadline = time.monotonic() + _POLICY_RESULT_GRACE_SECONDS
+                            continue
+                        log.write(PERSISTENT_EVENT_PREFIX + json.dumps({
+                            'request_id': request_id,
+                            'event': 'supervisor_finalization_deadline' if cancellation_requested else 'supervisor_policy_deadline' if active_timeout else 'supervisor_infrastructure_deadline',
+                            'time': time.time(), 'pid': process.pid,
+                            'policy_limit_seconds': timeout_seconds,
+                            'last_phase': preparation_phase,
+                        }, sort_keys=True) + '\n')
+                        log.flush()
                         if process.poll() is None:
                             # Preserve the actual blocking stack before cleanup;
                             # either startup or result delivery has already
@@ -298,7 +391,9 @@ class ResidentReplayExecutor:
                                 process.send_signal(signal.SIGUSR1)
                             except ProcessLookupError:
                                 pass
-                            diagnostic_deadline = time.monotonic() + .5
+                            # An active policy has no diagnostic grace: stop its
+                            # resident immediately at the execution deadline.
+                            diagnostic_deadline = time.monotonic() + (0 if active_timeout else .5)
                             while time.monotonic() < diagnostic_deadline:
                                 if not selector.select(timeout=max(0, diagnostic_deadline-time.monotonic())):
                                     break
@@ -316,8 +411,11 @@ class ResidentReplayExecutor:
                                 f"{startup_timeout_seconds}s before trial_started; last phase: {preparation_phase}"
                             )
                         raise ResidentInfrastructureTimeout(
-                            "resident Isaac did not return a terminal result after "
-                            f"the {timeout_seconds}s policy deadline and result grace period"
+                            "resident Isaac did not finalize the cancelled policy within the result deadline; resident stopped"
+                            if cancellation_requested else
+                            f"resident Isaac exceeded the {timeout_seconds}s active policy deadline; resident stopped"
+                            if active_timeout else
+                            "resident Isaac did not return a terminal result within the post-execution result grace period"
                         )
                     events = selector.select(timeout=min(0.5, remaining))
                     if not events:
@@ -347,6 +445,13 @@ class ResidentReplayExecutor:
                         )
                     stdout_buffer.extend(chunk)
                     while b"\n" in stdout_buffer:
+                        # Output processing must not bypass the execution
+                        # deadline. A busy log stream (or slow log sink) can
+                        # otherwise delay the next outer-loop check and even
+                        # admit a late terminal result as an on-time result.
+                        deadline = startup_deadline if policy_deadline is None else policy_deadline
+                        if time.monotonic() >= deadline:
+                            break
                         raw_line, _, remainder = stdout_buffer.partition(b"\n")
                         stdout_buffer[:] = remainder
                         line = raw_line.decode("utf-8", errors="replace") + "\n"
@@ -355,6 +460,9 @@ class ResidentReplayExecutor:
                                 line[len(PERSISTENT_RESULT_PREFIX):]
                             )
                             if candidate.get("request_id") == request_id:
+                                if cancellation_requested and not candidate.get('policy_timed_out'):
+                                    raise ResidentInfrastructureError(
+                                        'Cancelled policy returned no native timeout acknowledgement')
                                 response = candidate
                                 break
                         elif line.startswith(PERSISTENT_EVENT_PREFIX):
@@ -368,14 +476,50 @@ class ResidentReplayExecutor:
                                 and event.get("event") == "trial_started"
                             ):
                                 trial_started = True
-                                policy_deadline = time.monotonic() + max(
-                                    1, int(timeout_seconds)
-                                ) + _POLICY_RESULT_GRACE_SECONDS
+                                activity_events = event.get('policy_activity_events') is True
+                                if activity_events:
+                                    # Reset/camera preparation is infrastructure, as in
+                                    # the child's cumulative env.step policy watchdog.
+                                    startup_deadline = time.monotonic() + max(1, int(startup_timeout_seconds))
+                                else:
+                                    policy_deadline = time.monotonic() + policy_remaining
+                            if event.get('request_id') == request_id and activity_events:
+                                if event.get('event') == 'policy_execution_started':
+                                    if cancellation_requested:
+                                        raise ResidentInfrastructureError('Policy restarted after cancellation')
+                                    if policy_active_since is not None:
+                                        raise ResidentInfrastructureError('Duplicate policy execution start')
+                                    policy_active_since = time.monotonic()
+                                    # Result serialization is outside the execution
+                                    # budget only after an explicit finished event.
+                                    # Adding its grace here lets a blocked native
+                                    # call keep executing beyond the policy limit.
+                                    policy_deadline = policy_active_since + policy_remaining
+                                elif event.get('event') == 'policy_execution_finished':
+                                    if policy_active_since is None:
+                                        raise ResidentInfrastructureError('Policy execution finished without start')
+                                    policy_remaining = max(0., policy_remaining - (time.monotonic() - policy_active_since))
+                                    policy_active_since = None
+                                    if not cancellation_requested:
+                                        policy_deadline = time.monotonic() + _POLICY_RESULT_GRACE_SECONDS
                             log.write(line)
                             log.flush()
                         else:
                             log.write(line)
                             log.flush()
+                            # PhysX can keep running Python and even publish a
+                            # terminal trial after its CUDA scene is corrupted.
+                            # Such a result is infrastructure failure, never a
+                            # valid policy score. Retire this resident at once.
+                            if '[omni.physx.plugin]' in line and any(marker in line for marker in (
+                                'PxgCudaDeviceMemoryAllocator failed to allocate memory',
+                                'PhysX Internal CUDA error. Simulation cannot continue!',
+                                'Scene state is corrupted. Simulation cannot continue!',
+                            )):
+                                self.close(force=True)
+                                raise ResidentInfrastructureError(
+                                    'Fatal PhysX CUDA scene failure: ' + line.strip()[:600]
+                                )
             finally:
                 selector.close()
             if response.get("status") == "recycle":
@@ -398,10 +542,35 @@ class ResidentReplayExecutor:
             )
 
 
-def _close_resident_executors() -> None:
+def _close_resident_executors(*, at_exit: bool = False) -> None:
     with _RESIDENT_LOCK:
         processes = dict(_RESIDENT_PROCESSES)
         _RESIDENT_PROCESSES.clear()
+    def retire(item):
+        process, resources = item
+        if process.poll() is None:
+            try:
+                terminate_mps_client(process.pid, resources.mps_record)
+            except MpsClientTerminationError as error:
+                with _RESIDENT_LOCK:
+                    _RESIDENT_PROCESSES[process] = resources
+                finalizer = getattr(resources.runtime, '_finalizer', None)
+                if finalizer is not None:
+                    finalizer.detach()
+                print(str(error), flush=True)
+                return False
+        return True
+
+    if processes:
+        if at_exit:
+            # threading shuts down its executors before ordinary atexit hooks.
+            # This last-resort path cannot create any new worker threads.
+            safe = {process: retire((process, resources))
+                    for process, resources in processes.items()}
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(processes))) as retirement:
+                safe = dict(zip(processes, retirement.map(retire, processes.items())))
+        processes = {p: r for p, r in processes.items() if safe[p]}
     for process in processes:
         if process.poll() is None:
             try:
@@ -420,13 +589,25 @@ def _close_resident_executors() -> None:
             except ProcessLookupError:
                 pass
     for process in processes:
-        process.wait()
-        runtime = processes[process]
-        if runtime is not None:
-            runtime.cleanup()
+        runtime = processes[process].runtime
+        try:
+            process.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            if at_exit:
+                # Native/kernel teardown may outlive the interpreter. Preserve
+                # its files and ownership without starting a daemon reaper.
+                with _RESIDENT_LOCK:
+                    _RESIDENT_PROCESSES[process] = processes[process]
+                finalizer = getattr(runtime, '_finalizer', None)
+                if finalizer is not None:
+                    finalizer.detach()
+            else:
+                _defer_resident_cleanup(process, runtime)
+        else:
+            _release_resident_resources(process, runtime)
 
 
-atexit.register(_close_resident_executors)
+atexit.register(_close_resident_executors, at_exit=True)
 
 
 
@@ -489,9 +670,23 @@ class TrialExecutor:
         self.inspection_resident = None
 
     def close(self):
-        self.pool.shutdown(wait=True, cancel_futures=True)
+        errors = []
+        try:
+            self.pool.shutdown(wait=True, cancel_futures=True)
+        except Exception as error:
+            errors.append(error)
         for resident in self.residents:
-            resident.close()
+            try:
+                resident.close()
+            except Exception as error:
+                errors.append(error)
+        if errors:
+            # One unsafe MPS client must not prevent the remaining clients
+            # from receiving their own graceful shutdown/retirement attempt.
+            # Preserve the original exception type for resource quarantine.
+            for error in errors[1:]:
+                errors[0].add_note(f'Additional resident cleanup failure: {type(error).__name__}: {error}')
+            raise errors[0]
 
     def _worker_resident(self, task_tmp: Path | None = None):
         task_tmp = task_tmp or self.task_tmp
@@ -617,6 +812,9 @@ class TrialExecutor:
     def _run(self, code: Path, seed: int, output: Path, phase: str, media: bool) -> dict:
         if self.cancelled.is_set():
             raise InterruptedError("Campaign cancelled")
+        # A quarantined service cannot execute a seed. Do not allocate an
+        # attempt or write a trial failure for work that never started.
+        ensure_mps_available(self.local.gpu)
         identity = {"code_sha256": digest(code), "seed": seed, "phase": phase,
                     "task_file_sha256": digest(ROOT / self.task["task_file"]),
                     "seed_file_sha256": digest(ROOT / self.task["seed_file"]),

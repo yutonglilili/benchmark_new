@@ -17,6 +17,7 @@ import multiprocessing
 import os
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -485,6 +486,28 @@ def _save_trial_artifacts(
 
 
 
+@lru_cache(maxsize=1)
+def _summary_git_metadata():
+    """Best-effort logging metadata must never block delivery of trial results."""
+    import subprocess
+
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.STDOUT, timeout=2,
+        ).decode("utf-8").strip()
+    except (subprocess.SubprocessError, OSError):
+        commit = "unknown"
+    try:
+        dirty = bool(subprocess.check_output(
+            ["git", "status", "--porcelain"],
+            stderr=subprocess.STDOUT, timeout=2,
+        ).decode("utf-8").strip())
+    except (subprocess.SubprocessError, OSError):
+        dirty = None  # Unknown is not a clean checkout.
+    return commit, dirty
+
+
 def _print_and_save_summary(
     summaries: list[TrialSummary], args: LaunchArgs, config: dict[str, Any], start_time: float
 ) -> None:
@@ -525,26 +548,9 @@ def _print_and_save_summary(
     average_regenerations = total_regenerations / executed_trials
     average_finishes = total_finishes / executed_trials
 
-    # Retrieve Git info
-    import subprocess
-
-    try:
-        git_commit = (
-            subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.STDOUT
-            )
-            .decode("utf-8")
-            .strip()
-        )
-        git_dirty = (
-            subprocess.check_output(["git", "status", "--porcelain"], stderr=subprocess.STDOUT)
-            .decode("utf-8")
-            .strip()
-        )
-        is_dirty = bool(git_dirty)
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        git_commit = "unknown"
-        is_dirty = False
+    # One bounded metadata lookup per worker; source manifests remain the
+    # authoritative experiment provenance, independent of this display field.
+    git_commit, is_dirty = _summary_git_metadata()
 
     import time
 

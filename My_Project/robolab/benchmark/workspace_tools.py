@@ -17,6 +17,7 @@ import time
 import threading
 import tempfile
 import uuid
+import queue
 from pathlib import Path
 from typing import Any
 
@@ -216,6 +217,38 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
 
 
 _BACKGROUND_PROCESSES = {}
+_FILE_TOOL_REAPERS = set()
+
+
+def _join_file_tool_reapers():
+    for thread in tuple(_FILE_TOOL_REAPERS):
+        thread.join()
+
+
+atexit.register(_join_file_tool_reapers)
+
+
+def _cleanup_completed_shell(process, sandbox, completion):
+    def cleanup():
+        try:
+            process.wait()
+        finally:
+            sandbox.cleanup()
+            completion.unlink(missing_ok=True)
+            _FILE_TOOL_REAPERS.discard(threading.current_thread())
+    if process.poll() is not None:
+        cleanup()
+    else:
+        reaper = threading.Thread(target=cleanup, daemon=True)
+        _FILE_TOOL_REAPERS.add(reaper)
+        reaper.start()
+
+
+def _shell_completion(path):
+    try:
+        return json.loads(path.read_text())['returncode']
+    except (FileNotFoundError, ValueError, KeyError):
+        return None
 
 
 def _finish_bash_process_group(process):
@@ -416,8 +449,10 @@ def _dispatch_tool(
         if type(background) is not bool:
             raise TypeError("run_in_background must be a boolean")
         sandbox = _sandbox_directory()
+        completion = Path(sandbox.name + '.completion.json')
         command_line = [sys.executable, str(launcher), "--root", str(workspace),
-                        '--sandbox-root', sandbox.name, "--", "bash", "--noprofile", "--norc", "-c", command]
+                        '--sandbox-root', sandbox.name, '--completion-path', str(completion),
+                        "--", "bash", "--noprofile", "--norc", "-c", command]
         output = workspace / 'outputs/.bash' / uuid.uuid4().hex
         output.mkdir(parents=True)
         with (output / 'stdout.txt').open('wb') as out, (output / 'stderr.txt').open('wb') as err:
@@ -428,8 +463,12 @@ def _dispatch_tool(
             deadline = time.monotonic() + lifetime
             def finish():
                 error = None
+                completed_code = None
                 try:
                     while process.poll() is None:
+                        completed_code = _shell_completion(completion)
+                        if completed_code is not None:
+                            break
                         if cancel_event is not None and cancel_event.is_set():
                             error = "bash cancelled by caller"
                         elif time.monotonic() >= deadline:
@@ -443,13 +482,14 @@ def _dispatch_tool(
                             break
                         time.sleep(.1)
                     _finish_bash_process_group(process)
+                    returncode = completed_code if completed_code is not None else process.returncode
                     temporary = output / 'result.tmp'
-                    temporary.write_text(_text_output({'ok': process.returncode == 0 and error is None,
-                        'returncode': process.returncode, **_bash_output(output),
+                    temporary.write_text(_text_output({'ok': returncode == 0 and error is None,
+                        'returncode': returncode, **_bash_output(output),
                         **({'error': error} if error else {})}))
                     temporary.replace(output / 'result.json')
                 finally:
-                    sandbox.cleanup()
+                    _cleanup_completed_shell(process, sandbox, completion)
                     _BACKGROUND_PROCESSES.pop(process, None)
             thread = threading.Thread(target=finish, daemon=True)
             _BACKGROUND_PROCESSES[process] = (workspace, thread)
@@ -467,7 +507,11 @@ def _dispatch_tool(
             BASH_DEFAULT_TIMEOUT_SECONDS, BASH_MAX_TIMEOUT_SECONDS)
         failure = None
         deadline = time.monotonic() + foreground_timeout
+        completed_code = None
         while True:
+            completed_code = _shell_completion(completion)
+            if completed_code is not None:
+                break
             if cancel_event is not None and cancel_event.is_set():
                 failure = "bash cancelled by caller"
             elif time.monotonic() >= deadline:
@@ -487,10 +531,11 @@ def _dispatch_tool(
             except subprocess.TimeoutExpired:
                 continue
         _finish_bash_process_group(process)
-        sandbox.cleanup()
+        _cleanup_completed_shell(process, sandbox, completion)
+        returncode = completed_code if completed_code is not None else process.returncode
         return _text_output({
-            "ok": process.returncode == 0 and failure is None,
-            "returncode": process.returncode,
+            "ok": returncode == 0 and failure is None,
+            "returncode": returncode,
             **_bash_output(output),
             **({"error": failure} if failure else {}),
         })
@@ -779,12 +824,54 @@ def execute_workspace_tool(
         if name == 'bash':
             return _dispatch_tool(workspace, name, arguments, cancel_event=cancel_event)
         environment = _tool_environment(workspace)
-        with _sandbox_directory() as sandbox:
-            result = subprocess.run([sys.executable, str(Path(__file__).with_name('landlock_exec.py')),
-                '--root', str(workspace), '--sandbox-root', sandbox, '--file-tool', name],
-                input=raw_arguments, text=True, capture_output=True, env=environment)
-        if result.returncode:
-            raise RuntimeError(result.stderr.strip())
-        return json.loads(result.stdout)
+        sandbox = _sandbox_directory()
+        stderr = tempfile.TemporaryFile(mode='w+t', dir=sandbox.name)
+        try:
+            process = subprocess.Popen([sys.executable, str(Path(__file__).with_name('landlock_exec.py')),
+                '--root', str(workspace), '--sandbox-root', sandbox.name, '--file-tool', name,
+                '--completion-record'],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
+                text=True, env=environment)
+        except BaseException:
+            stderr.close()
+            sandbox.cleanup()
+            raise
+        received = queue.Queue()
+        def collect():
+            try:
+                process.stdin.write(raw_arguments)
+                process.stdin.close()
+                line = process.stdout.readline()
+                if not line:
+                    stderr.seek(0)
+                    raise RuntimeError(stderr.read() or 'File tool exited without completion')
+                record = json.loads(line)
+                if record.get('completed') is not True:
+                    raise RuntimeError('Invalid file-tool completion record')
+                received.put((record['result'], None))
+            except BaseException as exc:
+                received.put((None, exc))
+            finally:
+                # Retain the sandbox until the isolated process is gone. It has
+                # no work left after completion, only kernel namespace cleanup.
+                process.wait()
+                process.stdout.close()
+                stderr.close()
+                sandbox.cleanup()
+                _FILE_TOOL_REAPERS.discard(threading.current_thread())
+        reaper = threading.Thread(target=collect, daemon=True)
+        _FILE_TOOL_REAPERS.add(reaper)
+        reaper.start()
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                process.terminate()
+                raise TimeoutError('File tool cancelled by caller')
+            try:
+                result, error = received.get(timeout=.1)
+                if error:
+                    raise error
+                return result
+            except queue.Empty:
+                continue
     except Exception as exc:
         return _text_output({"ok": False, "error": f"{type(exc).__name__}: {exc}"})

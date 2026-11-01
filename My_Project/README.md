@@ -4,6 +4,33 @@ CAP-X、ASPIRE 和 Ours 在同一 Benchmark 上评测，共用任务、公开 To
 
 当前任务表是 `configs/benchmark/single_skill_tasks.yaml`（24 项）和 `configs/benchmark/combo_tasks.yaml`（10 项）；均使用 48 个 seed：development 1–12、validation 13–24、evaluation／held-out 25–48。任务 ID 直接取任务表。默认配置只选择单技能任务；组合任务须选择引用组合任务表的配置，不能把两个表当成默认同时运行。
 
+## 选择模型后端
+
+三个正式方法以及两个 Fix continuation 入口共用 `model_runtime.py`。在本次实验使用的 `configs/benchmark/*.yaml` 中选择：
+
+```yaml
+model:
+  profile: harness_qwen
+```
+
+将 `profile` 改为 `codex_deepseek` 即选择 Codex CLI＋DeepSeek 官方 Responses API。两套完整配置分别位于 `configs/models/harness_qwen.yaml` 和 `configs/models/codex_deepseek.yaml`；实验配置不再重复整段模型设置。`model.overrides.<profile>` 只覆盖对应后端，例如原有 Qwen 副本分配不会覆盖 Codex 的官方地址。当前默认仍为 Harness／Qwen，不自动切换已运行实验。
+
+在项目 `.env` 中填写 `DEEPSEEK_API_KEY=你的密钥`。统一配置解析会加载它，环境变量中已有的值优先；密钥不进入 YAML、resolved.json 或 Agent 工作区。Codex 使用实验私有的模型目录和认证环境，不继承个人 OAuth，也不修改个人 `~/.codex`。该 profile 固定本次验收的 Codex 0.163.0、`deepseek-flash`、`https://api.deepseek.com`，保留图像能力；默认绕过本机故障代理，修改 `use_environment_proxy` 可显式选择继承代理。
+
+ASPIRE／Ours 使用同一持续 Agent 会话接口；CAP-X 使用同一公共运行时的独立无工具 completion。模型选择不替换 SAM3、Molmo 或 Contact-GraspNet。更换后端须新建实验目录，不继续旧模型会话或混算旧成绩。
+
+两套后端均执行阶段硬截止和公共交付检查。Harness／Qwen 保留 4096 thinking、单请求 20480 输出及精确 tokenize 检查。原生 Codex 使用自己的上下文压缩和 DeepSeek reasoning effort；当前 CLI 没有原生逐请求输出容量或 Qwen thinking-budget 配置，因此 Codex profile 的 `max_tokens` 是请求目标，不能声称线上强制生效，报告明确记录 `max_tokens_enforced=false`、`thinking_token_budget_applied=false`。阶段 3000 秒截止仍强制执行；CAP-X 较短预算继续生效。原生会话的 admission 单位为 Codex turn，内部 HTTP 请求由 CLI 管理，不能把 turn 数冒充模型请求数。
+
+可先运行 `plan` 查看实际展开的模型配置。`check` 检查所选运行时、凭据是否已配置及感知服务，不调用模型推理。需要真实连通性检查时，使用所选实验配置执行一次独立、无仿真的短请求：
+
+```bash
+/home/lyt/miniconda3/envs/lyt_isaac50/bin/python scripts/maintenance/check_model_delivery.py \
+  --config configs/benchmark/default.yaml --architecture capx --seconds 60 \
+  --output /data-training/lyt/outputs/model_connection_check
+```
+
+该命令使用配置选定的后端，会请求真实模型；输出目录必须是新的。ASPIRE／Ours 诊断模式另外支持多文件交付与同会话复核。
+
 ## 当前实验入口
 
 本次实验先独立完成共享 Fix，再分别启动 ASPIRE 和 Ours 演化。以下为命令格式，实际配置、Fix 来源及实验目录须显式指定。`PY` 使用现有 Isaac Python 环境：
@@ -32,7 +59,7 @@ scripts/benchmark.sh run --architecture capx \
 
 ASPIRE／Ours 最终都先用 validation 比较初始与最终冻结版：平均进度优先、整任务成功率次之、完全平分选最终版；随后仅对赢家执行 held-out。完整开发集全成功即可早停。ASPIRE 每代目标八候选，允许部分交付，记录实际数量；Ours 允许只修主程序，有明确可行数值目标才进入内循环。
 
-默认每任务四个 seed worker，GPU 分组与保留卡以所选配置为准。任务级代码／框架失败落盘后，槽位继续领取下一任务。ASPIRE／Ours progressive 阶段总限额 3000 秒，全程保留工具，不在第 30 分钟切换权限；Qwen low／4096 思考，单请求总输出 20480。无模型请求次数上限。CAP-X 保留自身较短的生成轮次预算。
+默认每任务四个 seed worker，GPU 分组与保留卡以所选配置为准。任务级代码／框架失败落盘后，槽位继续领取下一任务。ASPIRE／Ours progressive 阶段总限额 3000 秒，全程保留工具，不在第 30 分钟切换权限；后端各自支持的参数及差异见上方模型选择。无模型请求次数上限。CAP-X 保留自身较短的生成轮次预算。
 
 新输出、日志、模型会话和缓存统一放在 `/data-training/lyt/outputs/<实验名>/`；项目 `outputs/` 保持为空。历史不同 seed、相机或运行时版本的成绩不能混算。
 

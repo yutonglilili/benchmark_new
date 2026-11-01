@@ -527,7 +527,19 @@ class AgentEvidenceRecorder:
             operation_dir = self.operations_dir / operation_id
             # Read-only and artifact calls cannot advance the simulator.  Link the
             # exact before observation instead of rendering and duplicating it.
-            if self._profile.after:
+            interrupted = (event.get('recording_interrupted') is True
+                           or (event.get('exception') or {}).get('type') == 'KeyboardInterrupt')
+            if self._profile.after and interrupted:
+                # The policy has stopped. A fresh render/state read can block
+                # teardown and is not already-captured execution evidence.
+                before = self._before_snapshot or {}
+                after = {
+                    'status': 'same_as_before',
+                    'reference': before.get('manifest') or before.get('reference'),
+                    'complete': bool(before.get('complete')),
+                    'reason': 'execution_interrupted; no new final observation captured',
+                }
+            elif self._profile.after:
                 after = self._capture_observation(context, operation_dir / "after")
             else:
                 after = {"status": "not_requested", "complete": True}

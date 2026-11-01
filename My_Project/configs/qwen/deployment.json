@@ -252,5 +252,34 @@
     "method": "mtp",
     "num_speculative_tokens": 3
   },
-  "default_profile_note": "User requested MTP by default after measured improvement; temporary experiment GPU allocations are recorded separately."
+  "default_profile_note": "User requested MTP by default after measured improvement; temporary experiment GPU allocations are recorded separately.",
+  "record_scope": "Historical ecloud six-replica deployment; not the current node4 launch configuration.",
+  "current_node4_deployment": {
+    "gpu_ids": [
+      0,
+      3,
+      4,
+      5
+    ],
+    "ports": [
+      8010,
+      8011,
+      8012,
+      8013
+    ],
+    "client_ports": [
+      18020,
+      18021,
+      18022,
+      18023
+    ],
+    "enforce_eager": false,
+    "speculative_decoding_enabled": false,
+    "launch_records": "/data-training/lyt/outputs/qwen4cg_261030_005904_805779/",
+    "mtp_default_decision": "pending user confirmation of historical MTP requirement versus current run",
+    "cache_paths_verified": true,
+    "model_path": "/data-training/lyt/models/Qwen3.8-27B-FP8",
+    "minimum_unallocated_gpus": 3,
+    "resource_limit_scope": "This experiment leaves GPUs 1/2/6/7 for other users; they need not remain globally idle."
+  }
 }

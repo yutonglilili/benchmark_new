@@ -46,17 +46,16 @@ def main():
     with a.record.open('x') as f:
         json.dump({'reason': 'superseded staged diagnostic; preserve results',
                    'processes': {pid: rows[pid] for pid in selected}}, f, indent=2)
-    # Root first requests controller shutdown; also signal snapshotted children
-    # because a ThreadPoolExecutor may drain queued jobs during __exit__.
-    for pid in [a.pid, *sorted(selected - {a.pid})]:
-        try:
-            now = Path(f'/proc/{pid}/stat').read_text().split(') ', 1)[1].split()[19]
-            if now == rows[pid]['start']:
-                os.kill(pid, signal.SIGTERM)
-        except (FileNotFoundError, ProcessLookupError):
-            pass
-    print(json.dumps({'signalled_owned_pids': sorted(selected), 'record': str(a.record)}))
-    deadline = time.monotonic() + 20
+    # Give the controller ownership of ordered cancellation and persistence.
+    # Signalling every child at once races its workers' final usage/events.
+    try:
+        now = Path(f'/proc/{a.pid}/stat').read_text().split(') ', 1)[1].split()[19]
+        if now == rows[a.pid]['start']:
+            os.kill(a.pid, signal.SIGTERM)
+    except (FileNotFoundError, ProcessLookupError):
+        pass
+    print(json.dumps({'signalled_owned_pids': [a.pid], 'record': str(a.record)}))
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         current = processes()
         alive = {pid for pid in selected if pid in current and current[pid]['start'] == rows[pid]['start']}
@@ -68,10 +67,25 @@ def main():
                 raise RuntimeError('New descendant has another owner')
             rows[pid] = current[pid]
             selected.add(pid)
-            os.kill(pid, signal.SIGTERM)
         if not alive and not added:
             break
         time.sleep(1)
+    # Only after the controller's cleanup window expires, cancel any verified
+    # leftovers; give those producers time to settle before forced termination.
+    current = processes()
+    remaining = [pid for pid in selected if pid in current and current[pid]['start'] == rows[pid]['start']]
+    for pid in remaining:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    if remaining:
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            current = processes()
+            if not any(pid in current and current[pid]['start'] == rows[pid]['start'] for pid in remaining):
+                break
+            time.sleep(.2)
     current = processes()
     forced = []
     for pid in selected:

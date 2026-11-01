@@ -16,6 +16,7 @@ import time
 import uuid
 
 from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze
+from robolab.benchmark.cuda_mps import quarantined_mps_gpus, MpsResourceUnavailable, MpsClientTerminationError
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence, bind_skill_version
 from robolab.benchmark.aspire_reports import usage_report
 from robolab.benchmark.evaluation_selection import evaluate_frozen_policies
@@ -63,7 +64,8 @@ def evo_generation_count(task_root: Path) -> int:
     return count
 
 
-def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate: dict | None = None) -> tuple[Path, dict]:
+def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate: dict | None = None,
+               use_best_completed: bool = False) -> tuple[Path, dict]:
     final = generations[-1]['candidates']
     eligible = [r for r in final if r['mean_progress_score'] is not None]
     if not eligible:
@@ -74,15 +76,24 @@ def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate:
     best = max(history, key=rank)
     baseline = max((r for r in history if r['candidate'] == 'candidate_A'), key=rank, default=None)
     use_evo = baseline is not None and rank(best) > rank(baseline)
+    if use_best_completed:
+        completed = [row for row in history if row.get('complete') is True and not row.get('missing_seeds')]
+        if not completed:
+            raise RuntimeError('No completely evaluated Evo candidate before model timeout')
+        chosen, use_evo = max(completed, key=rank), True
+        best = chosen
+        baseline = max((row for row in completed if row['candidate'] == 'candidate_A'), key=rank, default=None)
     if successful_candidate is not None:
         # A later candidate_A can itself be evolved. The historical A gate
         # must not throw away a measured all-development-success solution.
         chosen, use_evo = successful_candidate, True
     selected = Path(chosen['code_path']) if use_evo else fix_code
     return selected, {'selected_from': ('development_all_success' if successful_candidate is not None
+        else 'best_completed_before_timeout' if use_best_completed
         else 'final_generation' if use_evo else 'fix_baseline'),
         'selection_stage': 'development_before_heldout',
         'selection_rule': ('Freeze a candidate completing every development seed.' if successful_candidate is not None else
+            'Use the best completely evaluated candidate before model-stage timeout, then compare with Fix on validation.' if use_best_completed else
             'Use best final-generation candidate only if cross-generation best (mean progress, task success) strictly exceeds the best historical candidate_A; otherwise use Fix.'),
         'selected_code_sha256': digest(selected), 'fix_code_sha256': digest(fix_code),
         'selected_code_is_fix': selected.read_bytes() == fix_code.read_bytes(),
@@ -97,6 +108,12 @@ def select_evo(generations: list[dict], fix_code: Path, *, successful_candidate:
             for r in history if r['candidate'] == 'candidate_A'), 'selected_code': str(selected)}
 
 
+
+
+class StageBudgetExhausted(RuntimeError):
+    def __init__(self, stage: str, payload: dict):
+        self.stage, self.payload = stage, payload
+        super().__init__(f"{stage}: stage_time_exhausted: {payload.get('result', '')}")
 
 
 class TaskActor:
@@ -119,9 +136,17 @@ class TaskActor:
         bindings = {'scratch_directory': str(scratch_directory(self.session.workspace)),
                     'development_seeds': self.development_seeds, **facts}
         prompt += '\n\nCurrent stage: ' + stage + '\nTask bindings and available evidence:\n' + json.dumps(bindings, ensure_ascii=False, indent=2)
-        return self.session.run(stage, prompt, cancel_event=self.cancelled,
-                                workspace_instructions=instructions,
-                                request_policy=self.request_policy(stage, facts), prepare_inputs=self.prepare_inputs)
+        payload = self.session.run(stage, prompt, cancel_event=self.cancelled,
+                                   workspace_instructions=instructions,
+                                   request_policy=self.request_policy(stage, facts), prepare_inputs=self.prepare_inputs)
+        if payload.get('is_error'):
+            if payload.get('terminal_reason') == 'stage_time_exhausted':
+                raise StageBudgetExhausted(stage, payload)
+            # A file left by an interrupted/failed turn is not a submission.
+            # Only the runtime's accepted delivery may be frozen or evaluated.
+            raise RuntimeError(f"{stage}: {payload.get('terminal_reason', 'agent_failed')}: "
+                               f"{payload.get('result', '')}")
+        return payload
 
     def request_policy(self, stage: str, facts: dict) -> dict:
         """Current-stage deliverables, not a second copy of the experiment flow."""
@@ -486,6 +511,11 @@ class AspireCampaign:
         final = freeze(last, development / 'fix_code.py')
         write_json(development / 'fix-development.json', current)
         supply_program(final, workspace / 'inputs/final_fix.py', workspace)
+        # Findings and skill promotion consume saved evidence only. Release
+        # the resident simulators after the last development replay rather
+        # than retaining their GPU contexts and threads throughout model work.
+        # The task owner's final close remains safe and idempotent.
+        executor.close()
         payload = actor.run('findings', ['fix-loop/prompts/findings.md'], evidence | {
             'final_code': 'inputs/final_fix.py', 'initial_results': 'inputs/initial.json',
             'revision_results': revision_results,
@@ -523,6 +553,7 @@ class AspireCampaign:
         generations = []
         successful_candidate = None
         stopping_reason = 'max_generations'
+        failed_generation = None
         try:
             for generation in range(5):
                 name = f'iter_{generation:02d}'
@@ -543,11 +574,21 @@ class AspireCampaign:
                             if k in {'instance_id', 'task_completed', 'execution_success', 'reward', 'status', 'error', 'evidence', 'program_workspace'}}
                             | ({'progress_score': trial['progress']['score']} if 'progress' in trial else {})
                             for trial in row['trials']]})
-                actor.run(name, templates, {'generation': generation + 1, 'directory': f'outputs/{name}',
-                    'development_seeds': self.seeds['development'],
-                    'baseline': 'inputs/fix_code.py', 'baseline_report': 'inputs/fix-development.json', 'parents': parents,
-                    'scene': 'evidence/scene', 'previous_results': f'inputs/iter_{generation-1:02d}.json' if generation else None,
-                    'evaluated_directory': f'evidence/iter_{generation-1:02d}' if generation else None})
+                try:
+                    actor.run(name, templates, {'generation': generation + 1, 'directory': f'outputs/{name}',
+                        'development_seeds': self.seeds['development'],
+                        'baseline': 'inputs/fix_code.py', 'baseline_report': 'inputs/fix-development.json', 'parents': parents,
+                        'scene': 'evidence/scene', 'previous_results': f'inputs/iter_{generation-1:02d}.json' if generation else None,
+                        'evaluated_directory': f'evidence/iter_{generation-1:02d}' if generation else None})
+                except StageBudgetExhausted as error:
+                    if not generations:
+                        raise
+                    stopping_reason = 'model_stage_time_exhausted'
+                    failed_generation = {'generation': generation + 1, 'stage': name,
+                        'terminal_reason': 'stage_time_exhausted',
+                        'response': actor.session.state['stages'][name]['response'],
+                        'included_in_selection': False}
+                    break
                 codes = {path.parent.name: freeze(
                     fix if generation == 0 and path.parent.name == 'candidate_A' and path.read_bytes() == fix.read_bytes() else path,
                     task_root / 'evo' / name / path.parent.name / 'code.py', snapshot=task_root / 'evo' / name / 'workspace')
@@ -575,9 +616,11 @@ class AspireCampaign:
                 'candidate_deliveries': [row['candidate_delivery'] for row in generations],
                 'stopping_reason': stopping_reason,
                 'successful_candidate': successful_candidate['candidate'] if successful_candidate else None,
+                'failed_generation': failed_generation,
                 'development_seeds': self.seeds['development']}
             write_json(task_root / 'evo/search-state.json', search_state)
-            selected, selection = select_evo(generations, fix, successful_candidate=successful_candidate)
+            selected, selection = select_evo(generations, fix, successful_candidate=successful_candidate,
+                use_best_completed=failed_generation is not None)
             selection.update(search_state)
             final = freeze(selected, task_root / 'evo/evosearch_best_code.py')
             supply_program(final, workspace / 'inputs/evosearch_best_code.py', workspace)
@@ -623,13 +666,15 @@ class AspireCampaign:
 
     def cancel(self):
         self.cancelled.set()
-        from robolab.benchmark.deepseek_harness_agent import close_harness_children
-        from robolab.benchmark.aspire_execution import _close_resident_executors
-        close_harness_children()
-        _close_resident_executors()
+        # Workers own cancellation and durable result settlement. Killing their
+        # runtimes here races the final usage/terminal events and loses evidence.
+        # The entrypoint closes runtimes after the worker pool has drained.
 
-    def run(self) -> int:
+    def run(self, *, task_ids: list[str] | None = None) -> int:
         tasks = self.config['selected_tasks']
+        scheduled = set(task_ids) if task_ids is not None else {t['task_id'] for t in tasks}
+        if not scheduled or not scheduled <= {t['task_id'] for t in tasks}:
+            raise ValueError('Resume scheduling subset must belong to the experiment task set')
         # Restore the original promotion/verification step before any task can
         # receive a skill snapshot. A stopped Coordinator may have edited only
         # part of the library, or written record.json before its ledger entry.
@@ -653,17 +698,25 @@ class AspireCampaign:
         for phase in self.phases:
             pending = queue.Queue()
             for task in tasks:
+                if task['task_id'] not in scheduled: continue
                 status = state['tasks'].get(task['task_id'], {})
                 if status.get(phase) == 'complete': continue
                 if phase == 'evo' and status.get('fix') != 'complete': continue
                 pending.put(task)
             def worker(slot):
                 while not self.cancelled.is_set():
+                    # The logical slot remains present. A failed physical GPU
+                    # service must be recovered before it claims another task.
+                    while quarantined_mps_gpus(slot) and not self.cancelled.is_set():
+                        self.cancelled.wait(1.)
+                    if self.cancelled.is_set():
+                        return
                     try: task = pending.get_nowait()
                     except queue.Empty: return
                     with guard:
                         row = state['tasks'].setdefault(task['task_id'], {})
                         row.pop(phase + '_error', None)
+                        row.pop(phase + '_cleanup_error', None)
                         row[phase] = 'running'; write_json(state_path, state)
                     executor = None
                     try:
@@ -689,14 +742,16 @@ class AspireCampaign:
                         with guard: row[phase] = 'complete' if complete else 'partial'
                     except Exception as error:
                         with guard:
-                            row[phase] = 'interrupted' if self.cancelled.is_set() else 'failed'; row[phase + '_error'] = f'{type(error).__name__}: {error}'
+                            row[phase] = ('interrupted' if self.cancelled.is_set() else
+                                          'infrastructure_blocked' if isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError)) else 'failed')
+                            row[phase + '_error'] = f'{type(error).__name__}: {error}'
                     finally:
                         if executor is not None:
                             try:
                                 executor.close()
                             except Exception as error:
                                 with guard:
-                                    row[phase] = 'failed'
+                                    row[phase] = ('infrastructure_blocked' if isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError)) else 'failed')
                                     row[phase + '_cleanup_error'] = f'{type(error).__name__}: {error}'
                         with guard: write_json(state_path, state)
                         pending.task_done()
@@ -709,13 +764,15 @@ class AspireCampaign:
         reports = {task['task_id']: json.loads((self.root / 'tasks' / task['task_id'] / 'report.json').read_text())
                    for task in tasks if (self.root / 'tasks' / task['task_id'] / 'report.json').exists()}
         complete = all(all(state['tasks'].get(t['task_id'], {}).get(phase) == 'complete' for phase in self.phases) for t in tasks)
-        write_json(self.root / 'report.json', {'status': 'complete' if complete else 'partial', 'tasks': reports, 'state': state, 'usage': usage_report(self.root)})
+        write_json(self.root / 'report.json', {'status': 'complete' if complete else 'partial', 'tasks': reports, 'state': state, 'usage': usage_report(self.root), 'scheduled_tasks': sorted(scheduled)})
         snapshot = self.root / 'skill-library/frozen'
         if complete:
             from policies.ASPIRE.aspire.sim.scripts.lift2.freeze_snapshot import freeze_snapshot
             freeze_snapshot(self.skills, snapshot, self.root / 'skill-library/snapshot-manifest.json',
                             [ROOT / name for name in self.config.get('source_sha256', {})])
-        return 0 if complete else 1
+        scheduled_complete = all(all(state['tasks'].get(t, {}).get(phase) == 'complete'
+                                     for phase in self.phases) for t in scheduled)
+        return 0 if scheduled_complete else 1
 
 
 class AspireTransfer(AspireCampaign):

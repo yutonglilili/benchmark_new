@@ -329,7 +329,21 @@ class BoundToolPool:
             raise
         finally:
             if self._trace_writer is not None and operation_id is not None:
-                after = state_snapshot(self._context, arm) if capture_state else {}
+                recording_interrupted = (caught_error is not None
+                                         and not isinstance(caught_error, Exception))
+                check = self._context.execution_check
+                if not recording_interrupted and check is not None:
+                    try:
+                        check()
+                    except BaseException as interruption:
+                        if isinstance(interruption, Exception):
+                            raise
+                        recording_interrupted = True
+                # Cancellation must not start new CUDA/state reads before the
+                # trial can save its terminal result. Preserve existing state.
+                after = ({'status': 'unavailable_after_execution_interruption'}
+                         if recording_interrupted else
+                         state_snapshot(self._context, arm) if capture_state else {})
                 capability_events = []
                 if diagnostic_cursor is not None and hasattr(
                     diagnostics_source, "diagnostic_events_since"
@@ -394,6 +408,7 @@ class BoundToolPool:
                     "capability_events": capability_events,
                     "state_before": before,
                     "state_after": after,
+                    "recording_interrupted": recording_interrupted,
                 }
                 try:
                     artifact_path = self._trace_writer.write(event)

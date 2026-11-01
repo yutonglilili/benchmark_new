@@ -515,7 +515,7 @@ def _register_model_capabilities(model: str) -> None:
     # compatible endpoint accepts the same multimodal message shape used by
     # CaP-X, so register the selected alias before trial.py validates the
     # image-differencing model.
-    if model.casefold().startswith("qwen"):
+    if model.casefold().startswith("qwen") or model == 'deepseek-flash':
         if model not in VLM_MODELS:
             VLM_MODELS.append(model)
         return
@@ -542,17 +542,10 @@ def _configure_model_provider() -> None:
                 f"(DashScope OpenAI-compatible endpoint; model={args_cli.model})"
             )
         return
-    if args_cli.ensemble_mode != "single":
-        parser.error("codex_cli final protocol supports only --ensemble-mode single")
-    from capx.llm import client
-    from policies.capx_family.codex_provider import query_codex_cli
+    if not os.environ.get('BENCHMARK_MODEL_CONFIG'):
+        parser.error('Codex API runs require the shared Benchmark config; use scripts/benchmark.sh')
+    os.environ['CAPX_AGENT_PROVIDER'] = 'codex_cli'
 
-    client.query_model = query_codex_cli
-    client._query_model = query_codex_cli
-    print(
-        "[RoboLab/CaP-X] Model provider: codex_cli "
-        "(isolated completion turns; all model-side tools disabled)"
-    )
 
 
 def _configure_ensemble() -> bool:

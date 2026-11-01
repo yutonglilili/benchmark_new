@@ -19,5 +19,7 @@
 # Source code directories are not generated scene assets.
 !/scripts/assets/
 !/scripts/assets/**
+!/configs/models/
+!/configs/models/*.yaml
 !/tests/assets/
 !/tests/assets/**

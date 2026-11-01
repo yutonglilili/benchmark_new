@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import fcntl
 import os
 from pathlib import Path
 import tempfile
@@ -66,9 +67,17 @@ def prepare_storage(environment):
     alias.mkdir(parents=True, exist_ok=True)
     owner = alias / 'experiment.json'
     import json
-    if owner.exists() and json.loads(owner.read_text()).get('root') != str(root):
-        raise ValueError('Experiment temporary directory belongs to another run: ' + str(alias))
-    owner.write_text(json.dumps({'root': str(root)}) + '\n')
+    # Independent recovery launchers may prepare the same run concurrently.
+    # Never expose a truncated owner record to another reader.
+    with (alias / '.experiment.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if owner.exists():
+            if json.loads(owner.read_text()).get('root') != str(root):
+                raise ValueError('Experiment temporary directory belongs to another run: ' + str(alias))
+        else:
+            with tempfile.NamedTemporaryFile(mode='w', dir=alias, prefix='.experiment-', delete=False) as pending:
+                pending.write(json.dumps({'root': str(root)}) + '\n')
+            Path(pending.name).replace(owner)
     for key in ('ROBOLAB_ACTOR_ROOTS_DIR', 'ROBOLAB_CODEX_RUNTIME_DIR',
                 'ROBOLAB_KIT_PORTABLE_ROOT',
                 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME',

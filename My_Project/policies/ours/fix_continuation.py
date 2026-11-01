@@ -15,7 +15,7 @@ MODE = 'fix_continuation24_privileged'
 # fixes for quaternion/rotation construction (and is available in the
 # deployment environment); keeping an explicit allow-list still prevents
 # arbitrary simulator/host imports from entering the continuation.
-ALLOWED_IMPORTS = {'numpy', 'math', 'time', 'traceback', 'PIL', 'collections', 'heapq', 'scipy'}
+ALLOWED_IMPORTS = {'numpy', 'math', 'time', 'traceback', 'PIL', 'collections', 'heapq', 'scipy', 'json', 're'}
 
 
 def completed_fix_selection(source, catalog, requested=None):
