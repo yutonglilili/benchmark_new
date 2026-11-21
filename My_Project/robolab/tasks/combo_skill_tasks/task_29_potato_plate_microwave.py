@@ -66,6 +66,7 @@ def success(env, env_id=None):
 
 @dataclass
 class ComboTask29(Task):
+    joint_opening_references = {name: REFERENCES[name] for name in JOINTS}
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = list(MOVABLE)
     scene = Scene

@@ -78,28 +78,11 @@ def _runtime_prim_path(stage, source_prim_path: str) -> str:
 
 def _prim_world_pose(prim) -> tuple[tuple[float, float, float], tuple[float, float, float, float]]:
     """Read a prim's authored world pose without carrying scale into rotation."""
-    from pxr import Gf, Usd, UsdGeom
+    from pxr import Usd, UsdGeom
 
     world_xform = UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim)
     translation = world_xform.ExtractTranslation()
-
-    # Normalize the basis before extracting rotation. ExtractRotation() alone is
-    # incorrect for prims below a scaled parent.
-    rot_mat = world_xform.ExtractRotationMatrix()
-    columns = [
-        Gf.Vec3d(rot_mat[0][index], rot_mat[1][index], rot_mat[2][index])
-        for index in range(3)
-    ]
-    scales = [column.GetLength() for column in columns]
-    if all(scale > 1e-9 for scale in scales):
-        normalized = Gf.Matrix3d(
-            columns[0][0] / scales[0], columns[1][0] / scales[1], columns[2][0] / scales[2],
-            columns[0][1] / scales[0], columns[1][1] / scales[1], columns[2][1] / scales[2],
-            columns[0][2] / scales[0], columns[1][2] / scales[1], columns[2][2] / scales[2],
-        )
-        quat = normalized.ExtractRotation().GetQuat()
-    else:
-        quat = Gf.Quatd(1.0, 0.0, 0.0, 0.0)
+    quat = world_xform.RemoveScaleShear().ExtractRotationQuat().GetNormalized()
     imaginary = quat.GetImaginary()
 
     return (

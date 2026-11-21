@@ -1,6 +1,6 @@
 # RoboLab Benchmark
 
-CAP-X、ASPIRE 和 Ours 在同一 Benchmark 上评测，共用任务、公开 Tool API、Isaac 执行器、感知服务和模型基础设施。三种方法分别运行、保存独立实验结果。Ours 的特权事实只用于 development，不进入 validation 或 held-out。
+CAP-X、ASPIRE 和 Ours 在同一 Benchmark 上评测，共用任务、公开 Tool API、Isaac 执行器、感知服务和模型基础设施。三种方法分别运行、保存独立实验结果。Ours 的方向、信息权限和验收状态见 [唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)。
 
 当前任务表是 `configs/benchmark/single_skill_tasks.yaml`（24 项）和 `configs/benchmark/combo_tasks.yaml`（10 项）；均使用 48 个 seed：development 1–12、validation 13–24、evaluation／held-out 25–48。任务 ID 直接取任务表。默认配置只选择单技能任务；组合任务须选择引用组合任务表的配置，不能把两个表当成默认同时运行。
 
@@ -17,7 +17,7 @@ model:
 
 在项目 `.env` 中填写 `DEEPSEEK_API_KEY=你的密钥`。统一配置解析会加载它，环境变量中已有的值优先；密钥不进入 YAML、resolved.json 或 Agent 工作区。Codex 使用实验私有的模型目录和认证环境，不继承个人 OAuth，也不修改个人 `~/.codex`。该 profile 固定本次验收的 Codex 0.163.0、`deepseek-flash`、`https://api.deepseek.com`，保留图像能力；默认绕过本机故障代理，修改 `use_environment_proxy` 可显式选择继承代理。
 
-ASPIRE／Ours 使用同一持续 Agent 会话接口；CAP-X 使用同一公共运行时的独立无工具 completion。模型选择不替换 SAM3、Molmo 或 Contact-GraspNet。更换后端须新建实验目录，不继续旧模型会话或混算旧成绩。
+ASPIRE 保留每任务 Fix／Evo 各自延续的会话；Ours 每次业务调用使用新会话，局部修复只带原阶段必要上下文并共用余额。CAP-X 使用同一公共运行时的独立无工具 completion。模型选择不替换 SAM3、Molmo 或 Contact-GraspNet。更换后端须新建实验目录，不继续旧模型会话或混算旧成绩。
 
 两套后端均执行阶段硬截止和公共交付检查。Harness／Qwen 保留 4096 thinking、单请求 20480 输出及精确 tokenize 检查。原生 Codex 使用自己的上下文压缩和 DeepSeek reasoning effort；当前 CLI 没有原生逐请求输出容量或 Qwen thinking-budget 配置，因此 Codex profile 的 `max_tokens` 是请求目标，不能声称线上强制生效，报告明确记录 `max_tokens_enforced=false`、`thinking_token_budget_applied=false`。阶段 3000 秒截止仍强制执行；CAP-X 较短预算继续生效。原生会话的 admission 单位为 Codex turn，内部 HTTP 请求由 CLI 管理，不能把 turn 数冒充模型请求数。
 
@@ -55,9 +55,9 @@ scripts/benchmark.sh run --architecture capx \
   --config configs/benchmark/default.yaml --output /data-training/lyt/outputs/capx_evaluation
 ```
 
-两种演化仅接收成功完成并冻结的 Fix，失败来源明确记录并跳过，不阻塞其他任务。复用冻结代码和来源证据；旧运行成绩不替代新运行时、新 seed cohort 所需的实际评测。两种演化不共享运行目录、会话或预算。
+两种演化接收完成并冻结的 Fix；此处完成指源 Fix 流程已结束，不要求所有开发 seed 成功。复用冻结代码和来源证据；旧运行成绩须匹配完整执行身份与原始 trace 才能用于 Ours 缓存。两种演化不共享运行目录、会话或预算。
 
-ASPIRE／Ours 最终都先用 validation 比较初始与最终冻结版：平均进度优先、整任务成功率次之、完全平分选最终版；随后仅对赢家执行 held-out。完整开发集全成功即可早停。ASPIRE 每代目标八候选，允许部分交付，记录实际数量；Ours 允许只修主程序，有明确可行数值目标才进入内循环。
+ASPIRE／Ours 最终都先用 validation 比较初始与最终冻结版：平均进度优先、整任务成功率次之、完全平分选最终版；随后仅对赢家执行 held-out。ASPIRE 每代目标八候选，允许部分交付，记录实际数量。Ours 正式入口为 evo-core-v1，早停发生在完整外轮执行并完成 S6 选择之后；具体规则和当前未验收项以其唯一架构文档为准。
 
 默认每任务四个 seed worker，GPU 分组与保留卡以所选配置为准。任务级代码／框架失败落盘后，槽位继续领取下一任务。ASPIRE／Ours progressive 阶段总限额 3000 秒，全程保留工具，不在第 30 分钟切换权限；后端各自支持的参数及差异见上方模型选择。无模型请求次数上限。CAP-X 保留自身较短的生成轮次预算。
 
@@ -67,4 +67,4 @@ ASPIRE／Ours 最终都先用 validation 比较初始与最终冻结版：平均
 
 当前使用宿主机 Conda／Isaac 环境，Docker 构建和启动入口已移除。首次安装使用 `scripts/deployment/setup_environment.sh [环境名] --accept-eula`，远端模型环境使用 `scripts/deployment/setup_remote_environment.sh`；SSH 隧道入口是 `scripts/deployment/start_ssh_tunnels.sh`。安装和部署会修改环境，应按实际机器需求执行，评测入口不会自动重新部署模型。
 
-参见 [共同评测流程](BENCHMARK_WORKFLOW.md)、[模块职责](docs/execution_and_agent_architecture.md)、[Harness 配置](configs/harness/README.md)、[ASPIRE 规则](ASPIRE_REFACTOR_RULES_AND_IMPLEMENTATION_PLAN.md)及 [Ours 唯一架构文档](OURS_IMPLEMENTATION_PLAN.md)。根目录测试已按用户要求删除，旧验收数字仅表示历史执行证据。
+参见 [共同评测流程](BENCHMARK_WORKFLOW.md)、[模块职责](docs/execution_and_agent_architecture.md)、[Harness 配置](configs/harness/README.md)、[ASPIRE 规则](ASPIRE_REFACTOR_RULES_AND_IMPLEMENTATION_PLAN.md)及 [Ours 唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)。根目录测试已按用户要求删除，旧验收数字仅表示历史执行证据。

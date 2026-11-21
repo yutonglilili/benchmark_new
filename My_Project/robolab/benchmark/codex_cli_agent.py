@@ -1327,7 +1327,14 @@ def run_codex_cli_agent(
     stderr = ""
     session_recovery_note = ""
     returned_session_id = session_id
-    provider_slot = _acquire_provider_slot(configured)
+    # CAP-X completion requests are already parallelised by its ensemble
+    # executor.  A second, process-wide flock here silently serialises those
+    # requests (and makes the measured request time include an arbitrary wait).
+    # The completion path opts out explicitly; Aspire's semantic-agent path
+    # retains its provider admission policy.
+    provider_slot = None
+    if configured.get("BENCHMARK_COMPLETION_CONTRACT") != "1":
+        provider_slot = _acquire_provider_slot(configured)
     try:
         current = _SESSION_REGISTRY.get(workspace)
         if current is None or current.process.poll() is not None or (

@@ -12,6 +12,7 @@ import atexit
 import base64
 import builtins
 import contextlib
+from contextvars import ContextVar
 import io
 import importlib
 import json
@@ -25,6 +26,10 @@ import sys
 import tempfile
 import threading
 import traceback
+
+
+# Installed only for the duration of an instrumented native trial.
+trial_monitor = ContextVar('trial_monitor', default=None)
 
 
 def _encode(value):
@@ -175,6 +180,9 @@ class PublicPolicyExecutionMixin:
         try:
             self._policy_process.prepare(self._check_policy_execution)
             observation = self._get_observation()
+            monitor = trial_monitor.get()
+            if monitor is not None:
+                functions = monitor.bind(functions, observation, self)
         except BaseException:
             self.close_policy_process()
             raise

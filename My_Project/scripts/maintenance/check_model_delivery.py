@@ -10,7 +10,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
 import time
 
@@ -66,95 +65,6 @@ print(json.dumps(results))
 '''
 
 
-def recorded_ours(args, cfg, output):
-    """Replay only a first offline proposal, from its immutable baseline inputs.
-
-    Excludes future selection feedback, generated tools and native session
-    history. No simulator/socket or prior agent reasoning is copied.
-    """
-    source = args.recorded_stage.resolve(strict=True)
-    assert args.architecture == 'ours' and source.name == 'turn_001'
-    actor = source.parent
-    original = actor/'workspace'
-    prompt = (source/'prompt.md').read_text()
-    facts = json.loads(prompt.split('\n\nStage bindings:\n')[1])
-    assert facts['mode'] == 'inner_batch'
-    stage = Path(facts['output']).name
-    feedback = json.loads((original/facts['feedback']).read_text())
-    assert not feedback.get('previous_rounds') and not feedback.get('history')
-    parent = list(feedback['parents'])
-    assert len(parent) == 1
-    task = actor.parent.parent
-    package = task/'bundles'/parent[0]/'workspace/outputs/package'
-    assert package.is_dir()
-    ws = output/'workspace'
-    (ws/'inputs').mkdir(parents=True)
-    allowed_outer = {Path(facts['feedback']).name, Path(facts['tool_context']).name,
-                     Path(feedback['case_data']).name,
-                     Path(feedback['parents'][parent[0]]['source']).name}
-    for path in (original/'inputs').iterdir():
-        if path.name.startswith('outer_') and path.name not in allowed_outer:
-            continue
-        target = ws/'inputs'/path.name
-        if path.is_dir():
-            shutil.copytree(path, target, symlinks=False)
-        else:
-            shutil.copyfile(path, target)
-    for i in range(1, feedback['max_candidates']+1):
-        slot = ws/facts['output']/f'c{i:03d}'
-        shutil.copytree(package, slot, symlinks=False)
-        # Archived bundles are sealed read-only; thaw only the isolated copy.
-        slot.chmod(0o755)
-        for item in slot.rglob('*'):
-            item.chmod(0o755 if item.is_dir() else 0o644)
-        shutil.copyfile(original/feedback['parents'][parent[0]]['source'],
-                        slot/'tools'/f"{facts['tool_id']}.py")
-    _json(output/'frozen_inputs.json', dict(source=str(source),
-        excluded_future_outputs=True, original_budget_seconds=3000,
-        files={str(p.relative_to(ws)): hashlib.sha256(p.read_bytes()).hexdigest()
-               for p in ws.rglob('*') if p.is_file()}))
-    (output/'original_prompt.md').write_text(prompt)
-    policy = json.loads((source/'response.json').read_text())['request_policy']
-    for key in ('deadline_at', 'used', 'required_file_baselines'):
-        policy.pop(key, None)
-    session = AgentSession(cfg['model'], output/'actor', ws, role='ours_tool')
-    policy = session.request_policy(policy)
-    result = dict(diagnostic_only=True, recorded_offline_stage=True, passed=False)
-    began = time.monotonic()
-    try:
-        payload = session.run(stage, prompt,
-            workspace_instructions=(ws/'inputs/agent-rules.md').read_text(), request_policy=policy)
-        result.update(terminal_reason=payload['terminal_reason'], delivery=payload.get('delivery'),
-            usage=payload['usage'], api_calls=len(payload.get('api_calls', [])))
-        manifest = ws/facts['output']/'batch.json'
-        if manifest.exists():
-            from policies.ours.offline import OfflineRunner
-            runner = OfflineRunner(cfg['ours'])
-            data = json.loads((ws/feedback['case_data']).read_text())
-            rows = []
-            for candidate in json.loads(manifest.read_text())['candidates']:
-                tool = ws/facts['output']/f"c{candidate['slot']:03d}"/'tools'/f"{facts['tool_id']}.py"
-                for case in data['cases']:
-                    if not case.get('input_replayable'):
-                        continue
-                    execution = runner.tool(tool, case)
-                    rows.append(dict(slot=candidate['slot'], case_id=case['id'],
-                                     status=execution['status'], error=execution.get('error')))
-            _json(output/'offline_execution.json', rows)
-            result.update(candidates=len(json.loads(manifest.read_text())['candidates']),
-                offline_cases=len(rows), offline_errors=sum(r['status'] != 'ok' for r in rows))
-            assert rows and not result['offline_errors'], rows
-        else:
-            result['boundary_repair'] = True
-        result['passed'] = True
-    except Exception as exc:
-        result['error'] = f'{type(exc).__name__}: {exc}'
-    result['seconds'] = time.monotonic() - began
-    _json(output/'result.json', result)
-    print(json.dumps(result, ensure_ascii=False), flush=True)
-    return 0 if result['passed'] else 1
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
@@ -163,7 +73,6 @@ def main():
     parser.add_argument('--endpoint')
     parser.add_argument('--thinking-budget', type=int)
     parser.add_argument('--seconds', type=int, default=600)
-    parser.add_argument('--recorded-stage', type=Path)
     parser.add_argument('--direct', action='store_true', help='Bypass the normal pool only for isolated transport comparisons')
     args = parser.parse_args()
     output = args.output.resolve()
@@ -171,7 +80,9 @@ def main():
         parser.error('output must be on the experiment data filesystem')
     output.mkdir(parents=True, exist_ok=False)
     cfg = resolve(args.config, args.architecture, tasks=['task_06'])
-    cfg['model']['time_budget'] = {'analysis_seconds': args.seconds*.6, 'closeout_seconds': args.seconds*.4}
+    if not 0 < args.seconds <= 3000:
+        parser.error('--seconds must be in (0,3000] within the shared stage limit')
+    cfg['model']['time_budget'] = {'stage_seconds': args.seconds}
     if args.endpoint:
         cfg['model']['endpoints'] = [args.endpoint]
     if args.thinking_budget is not None:
@@ -232,8 +143,6 @@ def check_completion(cfg, output):
 def run_diagnostic(args, cfg, output):
     if args.architecture == 'capx':
         return check_completion(cfg, output)
-    if args.recorded_stage:
-        return recorded_ours(args, cfg, output)
     ws = output/'workspace'
     (ws/'inputs').mkdir(parents=True)
     (ws/'outputs').mkdir()

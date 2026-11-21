@@ -89,7 +89,7 @@ def main():
     env['NO_PROXY'] = ','.join(filter(None, [env.get('NO_PROXY', ''), *hosts]))
     env['no_proxy'] = env['NO_PROXY']
     members = [{'base_url': u, 'model': cfg['model']['name']} for u in cfg['model']['endpoints']]
-    server = benchmark.make_server(benchmark.ModelPools({'benchmark': members}, cfg['model']['max_inflight_per_backend']),
+    server = benchmark.make_server(benchmark.ModelPools({'benchmark': members}, cfg['model'].get('max_inflight_per_backend')),
                                    0, root/'model-pool-events.jsonl')
     threading.Thread(target=server.serve_forever, daemon=True).start()
     env['DSH_MODEL_POOL_URL'] = f'http://127.0.0.1:{server.server_address[1]}'

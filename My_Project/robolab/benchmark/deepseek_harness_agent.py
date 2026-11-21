@@ -171,7 +171,8 @@ class _StageCancellation:
         self.external, self.deadline = external, deadline
 
     def is_set(self):
-        return (self.external is not None and self.external.is_set()) or time.time() >= self.deadline
+        deadline = self.deadline() if callable(self.deadline) else self.deadline
+        return (self.external is not None and self.external.is_set()) or time.time() >= deadline
 
 
 def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str,
@@ -190,12 +191,17 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
         request_policy = model_request_policy(json.loads(env.get("HARNESS_MODEL_POLICY", "{}")))
     request_policy = model_request_policy(request_policy, request_policy)
     deadline = None
+    stage_clock = None
     external_cancel = cancel_event
     if request_policy and request_policy.get('time_budget'):
         request_policy = dict(request_policy)
         budget = request_policy['time_budget']
         deadline = request_policy.setdefault('deadline_at', time.time() + sum(budget.values()))
-        cancel_event = _StageCancellation(external_cancel, deadline)
+        from .stage_clock import StageClock
+        stage_clock = StageClock(request_policy)
+        cancel_event = _StageCancellation(external_cancel, lambda: stage_clock.deadline)
+    def stage_deadline():
+        return stage_clock.deadline if stage_clock else deadline
     home = role_root.resolve() / "harness"
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     workspace = workspace.resolve(strict=True)
@@ -244,6 +250,9 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
             status = {'model_wait_start': 'waiting', 'model_admitted': 'running', 'model_request_end': 'finished'}[message['type']]
             if status == 'waiting':
                 request_ids.add(ident)
+            if stage_clock:
+                stage_clock.admission(ident, waiting=status == 'waiting',
+                                      occurred_at=message.get('time'))
             if status == 'running': admitted_requests += 1
             if clock: clock.update(ident, status)
             if phase_clock: phase_clock.update(ident, status)
@@ -388,7 +397,7 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                       "context_tokenizer_endpoint": endpoint if request_policy.get('project_pending_context') else None,
                       "completion_contract": completion_contract})
                 while True:
-                    if deadline is not None and time.time() >= deadline:
+                    if deadline is not None and time.time() >= stage_deadline():
                         raise TimeoutError('Stage wall-time budget exhausted')
                     if cancel_event is not None and cancel_event.is_set():
                         raise InterruptedError("Caller cancelled the model invocation")
@@ -426,18 +435,11 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                         send({'type': 'tool_result', 'id': message['id'],
                               'result': delivery_status(workspace, request_policy.get('required_files', []),
                                   request_policy.get('required_file_baselines'),
-                                  request_policy.get('distinct_files'), request_policy.get('preparation_check'),
-                                  request_policy.get('integration_check'), request_policy.get('inner_batch_check'),
+                                  request_policy.get('distinct_files'),
                                   request_policy.get('optional_files'))})
                     elif message["type"] == "tool":
                         tool_started = time.monotonic()
                         try:
-                            if (deadline is not None and not closeout.active
-                                    and time.time() >= deadline - request_policy['time_budget']['closeout_seconds']):
-                                if request_policy.get('delivery_mode') != 'progressive':
-                                    if native_tools is not None:
-                                        native_tools.stop_jobs(cancel_event=cancel_event)
-                                closeout.active = True
                             if closeout:
                                 NativeTools.check_closeout(closeout, message['name'], message['arguments'])
                             if native_tools is None:
@@ -455,7 +457,7 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                         trace.flush()
                         send({"type": "tool_result", "id": message["id"], "result": result})
                     elif message["type"] == "final":
-                        if deadline is not None and time.time() >= deadline:
+                        if deadline is not None and time.time() >= stage_deadline():
                             raise TimeoutError("Stage wall-time budget exhausted")
                         payload.update(message["payload"])
                         break
@@ -463,12 +465,12 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                 if exit_code != 0 and not payload['is_error']:
                     raise RuntimeError(f"Harness reported success but exited {exit_code}")
     except InterruptedError as exc:
-        stage_expired = (deadline is not None and time.time() >= deadline
+        stage_expired = (deadline is not None and time.time() >= stage_deadline()
                          and not (external_cancel and external_cancel.is_set()))
         payload.update(is_error=True, result=f"{type(exc).__name__}: {exc}",
                        terminal_reason="stage_time_exhausted" if stage_expired else "cancelled")
     except Exception as exc:
-        stage_expired = deadline is not None and time.time() >= deadline
+        stage_expired = deadline is not None and time.time() >= stage_deadline()
         if isinstance(exc, TimeoutError):
             reason = "stage_time_exhausted" if stage_expired else "timeout"
         else:
@@ -560,14 +562,15 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
         for ident in request_ids:
             if clock: clock.update(ident, 'finished')
             if phase_clock: phase_clock.update(ident, 'finished')
+            if stage_clock: stage_clock.admission(ident, waiting=False)
     if deadline is not None:
+        deadline = stage_deadline()
         stopped_at = payload['stage_execution_finished_at']
         expired = stopped_at >= deadline
         payload['time_budget'] = {**request_policy['time_budget'], 'deadline_at': deadline,
                                   'remaining_seconds': max(0., deadline-stopped_at), 'expired': expired}
         payload['delivery'] = delivery_status(workspace, required_files,
             request_policy.get('required_file_baselines'), request_policy.get('distinct_files'),
-            request_policy.get('preparation_check'), request_policy.get('integration_check'), request_policy.get('inner_batch_check'),
             request_policy.get('optional_files'))
         final_deliverables = delivery_baselines(workspace, artifact_paths)
         published = (bool(artifact_paths) and stopped_deliverables != initial_deliverables

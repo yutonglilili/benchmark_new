@@ -175,30 +175,24 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     if not os.environ.get('ROBOLAB_EXPERIMENT_STORAGE_DIR'):
         os.environ.update(prepare_storage(storage_environment(out)))
+    entry = None
+    if args.task_family == 'single' or not args.scene_override:
+        import yaml
+        catalog_name = 'single_skill_tasks.yaml' if args.task_family == 'single' else 'combo_tasks.yaml'
+        catalog = yaml.safe_load((ROOT / 'configs/benchmark' / catalog_name).read_text())
+        for item in catalog['tasks']:
+            name = item['task_id'] if args.task_family == 'single' else Path(item['task_file']).stem
+            if args.task == name:
+                entry = item
+                break
+        if entry is None:
+            raise ValueError(f'Unknown active {args.task_family} task: {args.task}')
     if args.scene_override:
         scene = Path(args.scene_override).resolve()
         if not scene.is_file():
             raise FileNotFoundError(f'Explicit scene override does not exist: {scene}')
     else:
-        if args.task_family == 'single':
-            # Active single-skill IDs are canonical task_01..task_24 while
-            # their asset directories retain descriptive names such as
-            # Task_01_nav2_microwave. Resolve through the active catalog
-            # instead of reconstructing the old short directory name.
-            import yaml
-            catalog = yaml.safe_load(
-                (ROOT / 'configs/benchmark/single_skill_tasks.yaml').read_text()
-            )
-            entry = next(
-                (item for item in catalog['tasks'] if item.get('task_id') == args.task),
-                None,
-            )
-            if entry is None:
-                raise ValueError(f'Unknown active single-skill task ID: {args.task}')
-            manifest = ROOT / entry['seed_file']
-        else:
-            scene_root = 'optimized_combo_skill_tasks'
-            manifest = ROOT / 'assets' / scene_root / (args.task[0].upper()+args.task[1:]) / 'seeds/manifest.json'
+        manifest = ROOT / entry['seed_file']
         from robolab.benchmark import resolve_seed_scene
         scene = resolve_seed_scene(manifest, args.seed)
         if scene is None:
@@ -251,7 +245,7 @@ def main():
     for relative in ('robolab/core/runtime/isaac_lift2.py', 'robolab/core/capabilities/lift2.py',
                      'robolab/core/navigation/agent_tool/map_builder.py',
                      'robolab/core/navigation/agent_tool/runtime_map.py',
-                     'robolab/tasks/single_skill_tasks/_usd_joint.py',
+                     'robolab/tasks/single_skill_tasks/_usd_joint.py', 'robolab/tasks/single_skill_tasks/joint_opening.py',
                      'robolab/core/world/world_state.py', 'robolab/core/utils/usd_utils.py',
                      'robolab/tasks/combo_skill_tasks/common.py',
                      'robolab/tasks/combo_skill_tasks/evaluation.py',
@@ -294,23 +288,8 @@ def main():
         if args.task_family == 'combo':
             from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress
             configure_progress(out, seed=args.seed, policy='manual_combo')
-        if args.task_family == 'single':
-            # The active catalog uses canonical IDs (task_01..task_24), while
-            # task modules retain their descriptive filenames.  Resolve the
-            # module through the same catalog used for the frozen seed scene;
-            # reconstructing ``task_<id>.py`` silently breaks tasks whose
-            # descriptive suffix is part of the filename.
-            if 'catalog' not in locals():
-                import yaml
-                catalog = yaml.safe_load(
-                    (ROOT / 'configs/benchmark/single_skill_tasks.yaml').read_text()
-                )
-            task_file = ROOT / next(
-                item['task_file'] for item in catalog['tasks']
-                if item.get('task_id') == args.task
-            )
-        else:
-            task_file = ROOT/'robolab/tasks'/('combo_skill_tasks' if args.task_family == 'combo' else 'single_skill_tasks')/f'{args.task}.py'
+        task_file = (ROOT / entry['task_file'] if entry else
+                     ROOT / 'robolab/tasks/combo_skill_tasks' / f'{args.task}.py')
         task = load_task_from_file(str(task_file))
         generated = register_full_scene_envs(task=str(task_file), action_mode='joint_position', decimation=8, evaluation_mode='full')
         generated_key = task_file.stem

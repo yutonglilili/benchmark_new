@@ -22,9 +22,20 @@ from robolab.benchmark.workspace_tools import (
 
 
 class StageStop:
-    def __init__(self, deadline, external=None, phase_clock=None):
-        self.deadline, self.external, self.phase_clock = deadline, external, phase_clock
+    def __init__(self, deadline, external=None, phase_clock=None, stage_clock=None):
+        self._deadline, self.external, self.phase_clock = deadline, external, phase_clock
+        self.stage_clock = stage_clock
+        self.admitted_deadline = None
         self.failed = threading.Event()
+
+    @property
+    def deadline(self):
+        base = self.stage_clock.deadline if self.stage_clock else self._deadline
+        return min(base, self.admitted_deadline) if self.admitted_deadline is not None else base
+
+    @deadline.setter
+    def deadline(self, value):
+        self.admitted_deadline = value
 
     def is_set(self):
         return (self.failed.is_set() or time.time() >= self.deadline
@@ -38,6 +49,7 @@ def model_lease(env, stop, session_id):
     url = env.get('DSH_MODEL_POOL_URL')
     lease, done, renewer = None, threading.Event(), None
     queued_at = time.time()
+    queue_id = 'codex_admission_'+str(uuid.uuid4())
     queue_limit = float(env.get('DSH_QUEUE_TIMEOUT_SECONDS', 0))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -49,6 +61,8 @@ def model_lease(env, stop, session_id):
 
     try:
         if url:
+            if stop.stage_clock:
+                stop.stage_clock.admission(queue_id, waiting=True)
             while lease is None:
                 if stop.is_set():
                     raise TimeoutError('Model admission cancelled or stage deadline exhausted')
@@ -76,8 +90,12 @@ def model_lease(env, stop, session_id):
                         return
             renewer = threading.Thread(target=renew, daemon=True)
             renewer.start()
+            if stop.stage_clock:
+                stop.stage_clock.admission(queue_id, waiting=False)
         yield lease
     finally:
+        if stop.stage_clock:
+            stop.stage_clock.admission(queue_id, waiting=False)
         done.set()
         if renewer:
             renewer.join(timeout=4)
@@ -123,11 +141,13 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     policy = request_policy or model_request_policy(model_config)
     began = time.time()
     deadline = policy.get('deadline_at', began + sum(policy['time_budget'].values()))
+    from .stage_clock import StageClock
+    stage_clock = StageClock({**policy, 'deadline_at': deadline})
     phase_clock = None
     if phase_budget_path:
         from robolab.benchmark.active_budget import ActiveBudget
         phase_clock = ActiveBudget(phase_budget_path)
-    stop = StageStop(deadline, cancel_event, phase_clock)
+    stop = StageStop(deadline, cancel_event, phase_clock, stage_clock)
     artifacts = delivery_artifact_paths(policy)
     before = delivery_baselines(workspace, artifacts)
     native_id = None if turn == 1 else session_id
@@ -136,6 +156,12 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     env.update(BENCHMARK_CODEX_PROVIDER=json.dumps(model_config),
         BENCHMARK_CODEX_INSTRUCTIONS=instructions,
         BENCHMARK_STAGE_DEADLINE=str(deadline))
+    if completion_contract:
+        # CAP-X owns ensemble parallelism.  Mark this transport so the Codex
+        # adapter does not add a second local provider-slot queue.
+        env['BENCHMARK_COMPLETION_CONTRACT'] = '1'
+    else:
+        env.pop('BENCHMARK_COMPLETION_CONTRACT', None)
     # The selected API profile must never inherit a personal OAuth account.
     env.pop('ASPIRE_AGENT_MAX_CONCURRENCY', None)
     tools = [] if completion_contract else [
@@ -190,8 +216,8 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                 model_config = {**model_config, 'endpoints': [lease['base_url']]}
                 env['BENCHMARK_CODEX_PROVIDER'] = json.dumps(model_config)
             if timeout_seconds:
-                stop.deadline = min(deadline, admitted + timeout_seconds)
-                env['BENCHMARK_STAGE_DEADLINE'] = str(stop.deadline)
+                stop.deadline = min(stop.deadline, admitted + timeout_seconds)
+            env['BENCHMARK_STAGE_DEADLINE'] = str(stop.deadline)
             if phase_clock:
                 phase_clock.update(clock_id, 'running')
             event({'type': 'model_admitted', 'admission_unit': 'codex_turn',
@@ -220,9 +246,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                 if completion_contract or rc:
                     break
                 delivery = delivery_status(workspace, policy.get('required_files', []),
-                    policy.get('required_file_baselines'), policy.get('distinct_files'),
-                    policy.get('preparation_check'), policy.get('integration_check'),
-                    policy.get('inner_batch_check'), policy.get('optional_files'))
+                    policy.get('required_file_baselines'), policy.get('distinct_files'), policy.get('optional_files'))
                 payload['delivery'] = delivery
                 if delivery['complete']:
                     break
@@ -283,9 +307,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     if (not completion_contract and rc and deadline_expired and not externally_cancelled
             and not stop.failed.is_set() and payload.get('terminal_reason') in {'timeout', 'stage_time_exhausted'}):
         delivery = delivery_status(workspace, policy.get('required_files', []),
-            policy.get('required_file_baselines'), policy.get('distinct_files'),
-            policy.get('preparation_check'), policy.get('integration_check'),
-            policy.get('inner_batch_check'), policy.get('optional_files'))
+            policy.get('required_file_baselines'), policy.get('distinct_files'), policy.get('optional_files'))
         payload['delivery'] = delivery
         if artifacts and before != delivery_baselines(workspace, artifacts) and delivery['complete']:
             rc = 0

@@ -43,7 +43,7 @@ def main():
         from policies.ours.privileged import PrivilegedScene
         from policies.ours.inner.evidence import FactRecorder
         from policies.ours.inner.snapshot import SnapshotScene
-        from policies.ours.registry import fingerprint
+        from policies.ours.tool_pool.storage import identity as fingerprint
 
         catalog = json.loads((ROOT/'assets/geometry_optimized_20261015_v2/task_catalog.json').read_text())
         task = next(t for t in catalog['selected_tasks'] if t['task_id']=='task_04_bowl_basket')

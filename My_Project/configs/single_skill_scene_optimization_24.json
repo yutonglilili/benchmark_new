@@ -226,6 +226,7 @@
     },
     {
       "task_id": "Task_06",
+      "seed_directory": "seeds_joint_frames_v2",
       "source": "Task_06_open_doorA1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -367,6 +368,7 @@
     },
     {
       "task_id": "Task_12",
+      "seed_directory": "seeds_joint_frames_v2",
       "source": "Task_12_open_doorB1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -509,6 +511,7 @@
     },
     {
       "task_id": "Task_22",
+      "seed_directory": "seeds_joint_frames_v2",
       "source": "Task_22_close_doorA1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -518,6 +521,7 @@
     },
     {
       "task_id": "Task_23",
+      "seed_directory": "seeds_joint_frames_v2",
       "source": "Task_23_close_doorB1.usda",
       "dynamic_objects": [],
       "static_targets": [],

@@ -23,18 +23,19 @@ JOINT_PRIM = (
 
 REFERENCE = common.joint_reference(SCENE_PATH, JOINT_PRIM, closed_side="upper")
 
-Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
+Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="door", env_id=None):
     """Door back within 10 degrees of the closed orientation."""
-    return common.closed_revolute(env, object=object, reference=REFERENCE, env_id=env_id)
+    return common.closed_joint(env, object, common.REVOLUTE_CLOSE_RESIDUAL_DEG, env_id)
 
 
 @dataclass
 class Task22CloseDoorA1(Task):
     """Grasp the door and push it closed."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = ["door"]
     scene = Scene

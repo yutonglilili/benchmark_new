@@ -1496,21 +1496,21 @@ class IsaacLift2Runtime:
             else detected_object is not None or np.all(positions <= 0.002)
         )
         return reached
-    def check_object_in_hand(self, arm: int) -> bool:
-        """Return contract-aligned held-object ownership state."""
-
+    def observed_held_object(self, arm: int):
+        """Read the current native ownership predicate without updating controller state."""
         arm = validate_arm(arm)
         if not self._gripper_closed_command[arm]:
-            self._object_in_hand[arm] = None
-            return False
+            return None
         retained = getattr(self, "_grasp_retention", {}).get(arm)
         if isinstance(retained, dict) and retained.get("object_name") is not None:
-            self._object_in_hand[arm] = str(retained["object_name"])
-            return True
-        # Always read the current contact state; do not reuse a prior frame.
-        detected_object = self._detect_grasped_object(arm)
-        self._object_in_hand[arm] = detected_object
-        return detected_object is not None
+            return str(retained["object_name"])
+        return self._detect_grasped_object(arm)
+
+    def check_object_in_hand(self, arm: int) -> bool:
+        arm = validate_arm(arm)
+        obj = self.observed_held_object(arm)
+        self._object_in_hand[arm] = obj
+        return obj is not None
 
     @staticmethod
     def _resolved_scene_prim_path(path: Any) -> str:

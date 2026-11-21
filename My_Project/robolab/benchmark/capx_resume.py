@@ -24,7 +24,7 @@ def prepare_resume(config, root, state, validate):
         if record['status'] == 'complete':
             if not valid:
                 raise RuntimeError(f'resume evidence invalid: {key}: {detail}')
-        elif record['status'] in ('running', 'infrastructure_failed'):
+        elif record['status'] in ('running', 'infrastructure_failed', 'trial_timeout'):
             # A controller can stop after results are written but before state
             # is committed. Preserve that valid completion as well.
             if valid:

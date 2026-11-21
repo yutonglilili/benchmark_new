@@ -119,12 +119,12 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 opening = spec["threshold"] + 5. if spec["kind"] == "open" else 0.
                 if ref["revolute"]:
                     half = torch.deg2rad(torch.tensor(opening, dtype=torch.float64)) / 2
-                    delta = torch.cat((half.cos().reshape(1), torch.tensor(ref["axis"]) * half.sin())).repeat(2, 1)
+                    delta = torch.cat((half.cos().reshape(1), torch.tensor(ref["opening_axis"]) * half.sin())).repeat(2, 1)
                     local_q = ev.multiply(delta, q.new_tensor(ref["closed_quaternion"]).expand_as(q))
                     q[:] = ev.multiply(base_q, local_q)
                 else:
                     distance = spec["threshold"] + .01 if spec["kind"] == "open" else 0.
-                    local_pos = pos.new_tensor(ref["closed_position"]) + pos.new_tensor(ref["axis"]) * distance
+                    local_pos = pos.new_tensor(ref["closed_position"]) + pos.new_tensor(ref["opening_axis"]) * distance
                     pos[:] = base_pos + ev.rotate(base_q, local_pos.expand_as(pos))
                     # A settled object travels with its receiving drawer.
                     if spec["kind"] == "close":
@@ -211,7 +211,14 @@ def main():
             assert valid, reason
             check_predicates(task)
             scene = Path(task.scene().scene.spawn.usd_path)
-            seeds = sorted((scene.parent / "seeds").glob("*/*.usda")) if args.all_seeds else []
+            seeds = []
+            if args.all_seeds:
+                import yaml
+                from robolab.benchmark import load_seed_manifest, resolve_seed_scene
+                catalog = yaml.safe_load((ROOT / "configs/benchmark/combo_tasks.yaml").read_text())
+                entry = next(item for item in catalog["tasks"] if Path(item["task_file"]).stem == path.stem)
+                manifest = ROOT / entry["seed_file"]
+                seeds = [resolve_seed_scene(manifest, row["seed_id"]) for row in load_seed_manifest(manifest)["seeds"]]
             checked_seed_poses = []
             for seed in seeds:
                 os.environ["ROBOLAB_TASK_SCENE_USD"] = str(seed)

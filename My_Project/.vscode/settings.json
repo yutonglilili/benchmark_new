@@ -1,0 +1,9 @@
+{
+  "files.watcherExclude": {
+    "**/assets/**": true,
+    "**/node_modules/**": true,
+    "**/.git/objects/**": true,
+    "**/__pycache__/**": true,
+    "**/.venv/**": true
+  }
+}

@@ -33,17 +33,6 @@ class AgentSession:
             if cancel_event is not None and cancel_event.is_set():
                 raise InterruptedError('Campaign cancelled')
             previous = self.state['stages'].get(stage)
-            if previous and previous.get('status') == 'running':
-                # A prior process died or was stopped during this stage. Do
-                # not re-enter the same AgentSession turn on resume; the
-                # campaign owns the next inner/outer round transition.
-                payload = {'terminal_reason': 'stage_time_exhausted',
-                           'result': f'{stage}: previous attempt interrupted',
-                           'is_error': True}
-                previous.update(status='timeout', error=payload['result'],
-                                usage_unknown=True)
-                _json(self.path, self.state)
-                return payload
             prior_result = (json.loads(Path(previous['response']).read_text())
                 if previous and previous.get('status') != 'interrupted'
                 and Path(previous['response']).is_file() else None)
@@ -60,6 +49,35 @@ class AgentSession:
                     previous['status'] = previous.get('status', 'failed')
                 _json(self.path, self.state)
                 return prior_result
+            if previous and previous.get('status') == 'running':
+                # A killed controller can leave the durable stage record at
+                # ``running`` after the nested Codex call has already written
+                # its terminal response.  Treat that case as an interrupted
+                # stage so resume can continue with the recorded budget.  The
+                # nested response is required to be terminal; without it we
+                # still refuse a duplicate writer, preserving the old safety
+                # rule and all of its evidence.
+                nested = sorted(self.root.glob('turn_*/codex_call_*/response.json'),
+                    key=lambda p: p.stat().st_mtime if p.exists() else 0)
+                settled = None
+                for candidate in reversed(nested):
+                    try:
+                        value = json.loads(candidate.read_text())
+                    except (OSError, ValueError):
+                        continue
+                    if value.get('terminal_reason') or value.get('is_error') or value.get('result'):
+                        settled = value
+                        break
+                if settled is None:
+                    raise RuntimeError(f'{stage}: original model job has no settled response; '
+                        'preserve its files and budget and resolve the original writer before continuing')
+                previous['status'] = 'interrupted'
+                finished = float(settled.get('stage_execution_finished_at', time.time()))
+                previous['suspended_at'] = finished
+                if previous.get('deadline_at') is not None:
+                    previous['remaining_seconds'] = max(0., float(previous['deadline_at']) - finished)
+                _json(self.path, self.state)
+                continue
 
             policy = dict(request_policy)
             used = previous.get('used_requests', 0) if previous else 0
@@ -99,15 +117,18 @@ class AgentSession:
                         'Workspace, published evidence and evaluation access restrictions still apply.')
             if policy.get('time_budget'):
                 budget = policy['time_budget']
-                deadline = previous.get('deadline_at') if previous else None
-                # A resumed campaign may intentionally change the stage
-                # budget (for example, Evo 30+20 -> 20+10).  Keep the same
-                # Harness session/workspace, but do not carry the old
-                # deadline into the new policy.
+                # An executor-owned BudgetHandle supplies the original job
+                # deadline, including local repair's shared remaining balance.
+                deadline = policy.get('deadline_at')
+                if deadline is None and previous:
+                    deadline = previous.get('deadline_at')
                 budget_changed = bool(previous and previous.get('time_budget') != budget)
-                if deadline is None or budget_changed:
-                    deadline = time.time() + budget['analysis_seconds'] + budget['closeout_seconds']
-                elif previous.get('status') == 'interrupted' and 'remaining_seconds' in previous:
+                if budget_changed:
+                    raise ValueError('stage budget changed on resume; preserve records and use a new experiment')
+                if deadline is None:
+                    deadline = time.time() + budget['stage_seconds']
+                elif (previous and 'budget_id' not in policy
+                      and previous.get('status') == 'interrupted' and 'remaining_seconds' in previous):
                     # Administrative downtime and task-slot queues do not use
                     # the remaining inference/tool budget. Never grant a fresh
                     # full budget to an interrupted stage.
@@ -170,7 +191,8 @@ class AgentSession:
                 saved = json.loads(response.read_text()) if response.is_file() else {}
                 interrupted['suspended_at'] = saved.get('stage_execution_finished_at', time.time())
                 if policy.get('time_budget'):
-                    interrupted['remaining_seconds'] = max(0., policy['deadline_at'] - interrupted['suspended_at'])
+                    interrupted['remaining_seconds'] = saved.get('time_budget', {}).get('remaining_seconds',
+                        max(0., policy['deadline_at'] - interrupted['suspended_at']))
                 _json(self.path, self.state)
                 raise
             if payload.get('session_id'):
@@ -181,7 +203,8 @@ class AgentSession:
                 if policy.get('time_budget'):
                     interrupted['suspended_at'] = payload.get('stage_execution_finished_at', time.time())
                     interrupted['remaining_seconds'] = max(
-                        0., policy['deadline_at'] - interrupted['suspended_at'])
+                        0., payload.get('time_budget', {}).get('remaining_seconds',
+                            policy['deadline_at'] - interrupted['suspended_at']))
                 _json(self.path, self.state)
                 raise InterruptedError('Campaign cancelled; preserve the remaining stage budget')
             timed_out = payload.get('terminal_reason') in {'stage_time_exhausted', 'timeout'}

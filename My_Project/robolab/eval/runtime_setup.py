@@ -11,6 +11,12 @@ NUMERIC_ENVIRONMENT = {
     'MKL_NUM_THREADS': '1',
     'NUMEXPR_NUM_THREADS': '1',
     'PYTHONHASHSEED': '0',
+    # Isaac Kit/TBB otherwise sizes native pools from the host CPU count for
+    # every resident evaluator.  That multiplies into thousands of threads
+    # when several workers run concurrently and leaves the host scheduler
+    # saturated.  Keep native pools bounded per evaluator; explicit Kit args
+    # below apply the same cap to pools created after startup.
+    'PXR_WORK_THREAD_LIMIT': '4',
 }
 
 
@@ -18,6 +24,12 @@ def evaluation_kit_args(existing: str = '') -> str:
     """Disable Kit bookkeeping that retains closed scenes or watches outputs."""
     args = (existing + ' --/app/extensions/pathStatCacheEnabled=false'
             + ' --/app/extensions/fsWatcherEnabled=false').strip()
+    # Bound Kit tasking and TBB pools per resident process.  Do not duplicate
+    # user-supplied settings when a diagnostic run intentionally overrides it.
+    if '/plugins/carb.tasking.plugin/threadCount=' not in args:
+        args += ' --/plugins/carb.tasking.plugin/threadCount=4'
+    if '/plugins/omni.tbb.globalcontrol/maxThreadCount=' not in args:
+        args += ' --/plugins/omni.tbb.globalcontrol/maxThreadCount=4'
     # Isaac Sim 5 otherwise uses portable caches under its installed package,
     # independently of TMPDIR/XDG. AppLauncher forwards these tokens to Kit.
     portable = os.environ.get('ROBOLAB_KIT_PORTABLE_ROOT')

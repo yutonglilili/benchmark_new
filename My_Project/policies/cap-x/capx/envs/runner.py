@@ -8,9 +8,11 @@ single-trial execution lives in :mod:`capx.envs.trial`.
 from __future__ import annotations
 
 import functools
+import json
 import os
 import signal
 import sys
+import time
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -218,10 +220,19 @@ def _run_trial_with_retries(
     """Attempt a trial up to the configured timeout-attempt limit."""
     if os.environ.get("CAPX_REPLAY_SOURCE"):
         from capx.envs.replay_trial import run
-        return run(env, trial, args, config, multi_turn_prompt)
+        return _run_single_trial_with_timeout(
+            env, trial, args, config, multi_turn_prompt,
+            timeout_s=TRIAL_TIMEOUT_SECONDS, trial_runner=run,
+        )
     if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
         from capx.envs.bounded_trial import run
-        return run(env, trial, args, config, multi_turn_prompt)
+        # Bounded phase budgets are inner limits.  Keep the outer watchdog
+        # around the complete trial so reset, all rounds, artifact writing and
+        # finalization cannot run past the configured total budget.
+        return _run_single_trial_with_timeout(
+            env, trial, args, config, multi_turn_prompt,
+            timeout_s=TRIAL_TIMEOUT_SECONDS, trial_runner=run,
+        )
     configured_attempts = config.get("max_trial_attempts")
     if configured_attempts is None:
         max_attempts = MAX_TRIAL_RETRIES
@@ -318,24 +329,132 @@ def _run_single_trial_with_timeout(
     multi_turn_prompt: str | None,
     timeout_s: float,
     raise_on_timeout: bool = False,
+    trial_runner=None,
 ) -> TrialSummary:
     """Run a single trial with a wall-clock timeout via SIGALRM."""
     timeout_seconds = max(1, int(timeout_s))
     timed_out = False
+    timeout_timing_written = False
+
+    def _record_watchdog_timing() -> None:
+        nonlocal timeout_timing_written
+        if timeout_timing_written:
+            return
+        started_at = partial_artifacts.get("trial_started_at")
+        if started_at is None:
+            return
+        timing_root = Path(config.get("output_dir", "")) / "timing"
+        timing_file = timing_root / "execution.jsonl"
+        if not timing_file.exists():
+            return
+        try:
+            ended_at = time.time()
+            duration = ended_at - float(started_at)
+            existing = [json.loads(line) for line in timing_file.read_text().splitlines() if line.strip()]
+            open_generations = {}
+            closed_generations = set()
+            open_executions = {}
+            closed_executions = set()
+            for event in existing:
+                key = (event.get("attempt"), event.get("generation"))
+                if event.get("event") == "generation_start":
+                    open_generations[key] = event
+                elif event.get("event") == "generation_end":
+                    closed_generations.add(key)
+                elif event.get("event") == "code_start":
+                    open_executions[(event.get("attempt"), event.get("index"))] = event
+                elif event.get("event") == "code_end":
+                    closed_executions.add((event.get("attempt"), event.get("index")))
+            with timing_file.open("a", encoding="utf-8") as stream:
+                for key, event in open_generations.items():
+                    if key not in closed_generations:
+                        stream.write(json.dumps({
+                            "event": "generation_end",
+                            "time": ended_at,
+                            "attempt": event.get("attempt"),
+                            "kind": event.get("kind"),
+                            "generation": event.get("generation"),
+                            "status": "timeout",
+                            "duration_s": ended_at - float(event.get("started_at", event.get("time", ended_at))),
+                            "ended_at": ended_at,
+                        }) + "\n")
+                for key, event in open_executions.items():
+                    if key not in closed_executions:
+                        stream.write(json.dumps({
+                            "event": "code_end",
+                            "time": ended_at,
+                            "attempt": event.get("attempt"),
+                            "index": event.get("index"),
+                            "generation": event.get("generation"),
+                            "duration_s": ended_at - float(event.get("time", ended_at)),
+                            "status": "timeout",
+                        }) + "\n")
+                stream.write(json.dumps({
+                    "event": "trial_end",
+                    "time": ended_at,
+                    "attempt": "watchdog",
+                    "duration_s": duration,
+                    "status": "timeout",
+                    "trial": trial,
+                }) + "\n")
+            events = [json.loads(line) for line in timing_file.read_text().splitlines() if line.strip()]
+            timing_root.joinpath("timing_summary.json").write_text(json.dumps({
+                "schema": "capx_timing_v1",
+                "status": "timeout",
+                "trial": trial,
+                "trial_duration_s": duration,
+                "generations": [e for e in events if e.get("event") == "generation_end"],
+                "code_deliveries": [e for e in events if e.get("event") == "code_delivered"],
+                "executions": [e for e in events if e.get("event") == "code_end"],
+            }, indent=2) + "\n")
+            timeout_timing_written = True
+        except (OSError, ValueError):
+            pass
 
     def _timeout_handler(signum: int, frame) -> None:  # type: ignore[override]
         nonlocal timed_out
         timed_out = True
+        _record_watchdog_timing()
         message = f"Trial {trial} exceeded {timeout_seconds} seconds"
         mark_trial_timed_out(message)
         raise TrialTimeout(message)
 
     previous_handler = signal.signal(signal.SIGALRM, _timeout_handler)
     clear_trial_timeout()
-    signal.alarm(timeout_seconds)
+    # Reset can include simulator/JIT initialisation and is deliberately
+    # outside the trial budget.  _run_single_trial arms this alarm after
+    # env.reset() has completed.
+    def _arm_after_reset() -> None:
+        signal.alarm(timeout_seconds)
+        status_path = os.environ.get("CAPX_STAGE_STATUS")
+        if status_path:
+            path = Path(status_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "phase": "trial",
+                "status": "running",
+                "initialized_at": time.time(),
+                "deadline": time.time() + timeout_seconds,
+            }
+            temporary = path.with_name(path.name + ".initializing.tmp")
+            temporary.write_text(json.dumps(payload), encoding="utf-8")
+            temporary.replace(path)
     partial_artifacts: dict[str, Any] = {}
+    config = dict(config)
+    config["_arm_trial_timeout"] = _arm_after_reset
+    # Clear a status file left by an earlier interrupted process.  The parent
+    # watchdog must treat simulator initialisation as an unbounded startup
+    # phase until _arm_after_reset publishes the real post-reset deadline.
+    status_path = os.environ.get("CAPX_STAGE_STATUS")
+    if status_path:
+        path = Path(status_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".startup.tmp")
+        temporary.write_text(json.dumps({"phase": "trial", "status": "initializing"}), encoding="utf-8")
+        temporary.replace(path)
     try:
-        summary = _run_single_trial(
+        runner = trial_runner or _run_single_trial
+        summary = runner(
             env, trial, args, config, multi_turn_prompt, partial_artifacts=partial_artifacts
         )
         # A generated program would have to catch BaseException explicitly to
@@ -354,6 +473,36 @@ def _run_single_trial_with_timeout(
 
         if not is_timeout:
             raise
+
+        # Native trial timing is append-only.  If the watchdog interrupts the
+        # trial before _run_single_trial can emit its normal terminal event,
+        # close the same timing stream with the reset-to-timeout duration.
+        started_at = partial_artifacts.get("trial_started_at")
+        timing_root = Path(config.get("output_dir", "")) / "timing"
+        timing_file = timing_root / "execution.jsonl"
+        if not timeout_timing_written and started_at is not None and timing_file.exists():
+            try:
+                with timing_file.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps({
+                        "event": "trial_end",
+                        "time": time.time(),
+                        "attempt": "watchdog",
+                        "duration_s": time.time() - float(started_at),
+                        "status": "timeout",
+                        "trial": trial,
+                    }) + "\n")
+                events = [json.loads(line) for line in timing_file.read_text().splitlines() if line.strip()]
+                (timing_root / "timing_summary.json").write_text(json.dumps({
+                    "schema": "capx_timing_v1",
+                    "status": "timeout",
+                    "trial": trial,
+                    "trial_duration_s": time.time() - float(started_at),
+                    "generations": [e for e in events if e.get("event") == "generation_end"],
+                    "code_deliveries": [e for e in events if e.get("event") == "code_delivered"],
+                    "executions": [e for e in events if e.get("event") == "code_end"],
+                }, indent=2) + "\n")
+            except (OSError, ValueError):
+                pass
         if raise_on_timeout:
             raise TrialTimeout(f"Trial {trial} timed out") from exc
 

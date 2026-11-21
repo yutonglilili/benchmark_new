@@ -30,7 +30,7 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     config = yaml.safe_load(Path(config_path).read_text())
     config["model"] = resolve_model(config["model"])
     required = {'schema_version','tasks','runtime','model','services','deployment','aspire','capx'}
-    if not required <= set(config) or set(config) - required - {'ours'} or config['schema_version'] != 1:
+    if not required <= set(config) or set(config) - required - {'ours', 'initial_skills'} or config['schema_version'] != 1:
         raise ValueError('unsupported benchmark configuration schema')
     catalog = yaml.safe_load((ROOT/config['tasks']).read_text())
     config = copy.deepcopy(config)
@@ -83,8 +83,10 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     temperature = model.get('temperature', 1.0)
     if type(temperature) not in (int, float) or not math.isfinite(temperature) or not 0 <= temperature <= 2:
         raise ValueError('model.temperature must be finite and within [0, 2]')
-    if model['max_inflight_per_backend'] < 1:
-        raise ValueError('model concurrency must be positive')
+    if (model.get('max_inflight_per_backend') is not None
+            and (type(model['max_inflight_per_backend']) is not int
+                 or model['max_inflight_per_backend'] < 1)):
+        raise ValueError('model concurrency must be a positive integer or null (unlimited)')
     from robolab.benchmark.model_policy import model_request_policy
     model_request_policy(model)
     if architecture in ('aspire', 'aspire-transfer'):
@@ -96,14 +98,19 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         if method['agent_timeout_seconds'] is not None or method['request_timeout_seconds'] is not None:
             raise ValueError('ASPIRE must use the shared model time policy, not method-specific timeouts')
     elif architecture == 'ours':
-        from policies.ours.config import resolve_method
-        config['ours'] = resolve_method(config.get('ours', {}))
+        from policies.ours.tool_pool.config import resolve_config
+        config['ours'] = resolve_config(config.get('ours', {}), catalog['seeds']['development'])
     else:
         capx = config['capx']
-        if not 1 <= capx['initial_generation_seconds'] <= capx['generation_seconds']:
-            raise ValueError('invalid CAP-X generation budgets')
         if capx['trial_attempts'] != 1 or not 1 <= capx['max_rounds'] <= 10:
             raise ValueError('invalid CAP-X round configuration')
+        trial_timeout = capx.get('trial_timeout_seconds')
+        if not isinstance(trial_timeout, dict) or set(trial_timeout) != {'single_skill', 'composed_skill', 'final_task'}:
+            raise ValueError('capx.trial_timeout_seconds must define all task tiers')
+        if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in trial_timeout.values()):
+            raise ValueError('capx.trial_timeout_seconds values must be positive integers')
+        if capx.get('model_request_seconds') != 200:
+            raise ValueError('CAP-X model_request_seconds must be 200 seconds')
         if capx['parallel_samples'] != 9 or capx['synthesis'] is not True or capx['image_differencing'] is not True:
             raise ValueError('CAP-X protocol requires nine samples, synthesis and image differencing')
     seeds=catalog['seeds']; flat=[s for v in seeds.values() for s in v]
@@ -127,6 +134,7 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                'robolab/benchmark/deepseek_harness_agent.py', 'robolab/benchmark/workspace_tools.py',
                'robolab/benchmark/agent_session.py',
                'robolab/benchmark/harness_runtime.mjs', 'robolab/benchmark/harness_transport.mjs',
+               'robolab/benchmark/harness_stage_clock.mjs',
                'robolab/benchmark/harness_native_tools.py', 'robolab/benchmark/harness_native_tools.mjs']
     sources += [str(path.relative_to(ROOT)) for path in sorted((ROOT / 'configs/qwen/vllm').rglob('*.py'))]
     # Shared runtime provenance has the same coverage in every architecture.
@@ -165,16 +173,19 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         sources.append('configs/agent_tools/contracts/lift2_tool_contract.json')
     sources = sorted(set(sources))
     if architecture == 'ours':
+        sources.extend('robolab/benchmark/' + name + '.py' for name in (
+            'read_receipts', 'model_job', 'process_job', 'budget_handle', 'stage_clock',
+            'fix_import', 'evaluation_selection'))
         for directory in ('policies/ours', 'policies/ours_family'):
             sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*'))
-                           if p.is_file() and p.suffix in {'.py', '.md', '.yaml'})
+                           if p.is_file() and p.suffix in {'.py', '.md', '.yaml', '.json'})
         sources += ['robolab/benchmark/aspire_execution.py', 'robolab/benchmark/aspire_workspace.py',
                     'robolab/benchmark/readonly_evidence.py', 'robolab/benchmark/landlock_exec.py',
                     'robolab/benchmark/policy_execution.py', 'policies/aspire_family/evaluate.py',
                     'policies/aspire_family/persistent_evaluate.py',
                     'robolab/benchmark/aspire_reports.py', 'robolab/eval/benchmark_results.py',
                     'configs/agent_tools/contracts/lift2_tool_contract.json']
-        for directory in ('robolab/agent_tools', 'robolab/core', 'robolab/services', 'robolab/robots',
+        for directory in ('robolab/agent_tools', 'robolab/core', 'robolab/services', 'robolab/robots', 'robolab/tasks','robolab/eval','robolab/registrations',
                           'policies/ASPIRE/aspire/sim/cap'):
             sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*.py')))
     modules = Path(config['deployment']['dsh']).resolve().parents[3]
@@ -228,6 +239,7 @@ def environment(config, output):
         PATH=d['node_bin']+os.pathsep+env.get('PATH',''), ASPIRE_DSH_BIN=d['dsh'], HARNESS_DSH_BIN=d['dsh'],
         ASPIRE_AGENT_PROVIDER=m['provider'], ASPIRE_OPENAI_BASE_URL=m['endpoints'][0],
         HARNESS_BASE_URL=m['endpoints'][0],
+        GPT_MODEL=m['name'], GPT_SERVER_URL=m['endpoints'][0],
         HARNESS_MODEL_POLICY=json.dumps({k: m[k] for k in ('time_budget', 'closeout_thinking_token_budget', 'delivery_mode') if k in m}),
         ASPIRE_OPENAI_API_KEY=env.get('ASPIRE_OPENAI_API_KEY','local'),
         DSH_MODEL_POOL_NAME='benchmark', DSH_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
@@ -249,10 +261,11 @@ def environment(config, output):
         c=config['capx']
         env.update(CAPX_AGENT_PROVIDER=m['provider'], CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],
             CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
-            CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(m['request_seconds']),
-            CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(m['request_seconds']),
+            # CAP-X follows the upstream single-request limit regardless of
+            # the shared model profile used by Aspire/Ours.
+            CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(c['model_request_seconds']),
+            CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(c['model_request_seconds']),
             CAPX_MAX_TRIAL_ATTEMPTS='1', CAPX_BOUNDED_ROUNDS='1', CAPX_MAX_CODE_ROUNDS=str(c['max_rounds']),
-            CAPX_GENERATION_SECONDS=str(c['generation_seconds']), CAPX_INITIAL_GENERATION_SECONDS=str(c['initial_generation_seconds']),
             CAPX_EXCLUDE_ADMISSION_WAIT='1')
     from robolab.benchmark.storage import storage_environment
     env.update(storage_environment(output))

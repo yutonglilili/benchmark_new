@@ -21,17 +21,18 @@ returns a python ``bool``.
 
 from __future__ import annotations
 
-import math
 import os
 from typing import Any, Mapping
 
 import isaaclab.envs.mdp as mdp
 import isaaclab.sim as sim_utils
 import torch
-from isaaclab.assets import AssetBaseCfg
-from isaaclab.managers import TerminationTermCfg as DoneTerm
+from isaaclab.assets import ArticulationCfg, AssetBaseCfg
+from isaaclab.managers import EventTermCfg, TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
-from pxr import Usd
+from pxr import Usd, UsdPhysics
+
+from robolab.tasks.single_skill_tasks.joint_opening import closed_reference, joint_measurement
 
 from robolab.constants import LYT_SCENE_DIR, SCENE_DIR
 from robolab.core.motion.lift2_model import (
@@ -49,6 +50,7 @@ from robolab.core.task.robot_profile import (
     ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE,
     RobotProfileCfg,
 )
+from robolab.core.events.reset_pose import reset_pose_to_default
 from robolab.core.world.world_state import get_world
 from robolab.tasks.single_skill_tasks._usd_joint import (
     JointReference,
@@ -142,7 +144,6 @@ LIFT2_ROBOT_PROFILE = RobotProfileCfg(
     },
 )
 
-_IDENTITY_QUAT = (1.0, 0.0, 0.0, 0.0)
 
 
 # --------------------------------------------------------------------------
@@ -337,27 +338,6 @@ def _slow_enough(world, name: str, threshold: float, env_id: int | None):
     return torch.linalg.vector_norm(velocity[:3]) <= threshold
 
 
-def _quat_angle_deg(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
-    dot = torch.abs(torch.sum(a * b, dim=-1)).clamp(max=1.0)
-    return torch.rad2deg(2.0 * torch.acos(dot))
-
-
-def _quat_mul(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
-    """Hamilton product of ``wxyz`` quaternions."""
-
-    aw, ax, ay, az = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-    bw, bx, by, bz = b[..., 0], b[..., 1], b[..., 2], b[..., 3]
-    return torch.stack(
-        [
-            aw * bw - ax * bx - ay * by - az * bz,
-            aw * bx + ax * bw + ay * bz - az * by,
-            aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw,
-        ],
-        dim=-1,
-    )
-
-
 def _oriented_box(world, name: str, env_id: int | None):
     """Return ``(centroid, half_extents, quaternion, single)`` of one body's OBB.
 
@@ -409,84 +389,36 @@ def _inside_oriented_box(
 
 
 # --------------------------------------------------------------------------
-# Pose memory shared by the articulation predicates
+# Closed references for the joint tasks
 # --------------------------------------------------------------------------
 
 
-def _anchor_state(world, key: str, reference: torch.Tensor) -> dict:
-    device = reference.device
-    num_envs = world.env.num_envs
-
-    def factory():
-        # Build the storage before binding the reset callback.  The previous
-        # callback referenced a nonexistent ``state`` name and only failed on
-        # the second episode of a resident Isaac worker, when predicate state
-        # is reset for reuse.
-        state = {
-            "position": torch.zeros((num_envs, 3), dtype=torch.float32, device=device),
-            "orientation": torch.tensor(
-                _IDENTITY_QUAT, dtype=torch.float32, device=device
-            ).repeat(num_envs, 1),
-            "initialized": torch.zeros(num_envs, dtype=torch.bool, device=device),
-        }
-
-        def reset(env_ids):
-            state["position"][env_ids] = 0.0
-            state["orientation"][env_ids] = 0.0
-            state["orientation"][env_ids, 0] = 1.0
-            state["initialized"][env_ids] = False
-
-        state["__reset__"] = reset
-        return state
-
-    return world.get_or_init_predicate_state(key, factory)
+@configclass
+class PassiveArticulationEvents:
+    """The articulation owns its links' reset poses and velocities."""
+    reset = EventTermCfg(func=reset_pose_to_default, mode="reset", params={"asset_cfg": ["robot", "joint_base"]})
 
 
-def _capture(world, key: str, name: str, env_id: int | None):
-    """Return ``(position, orientation)`` plus the episode-start anchor pose."""
-
-    device = torch.device(world.env.device)
-    position, orientation = world.get_pose(name, env_id=env_id)
-    state = _anchor_state(world, key, torch.zeros(3, dtype=torch.float32, device=device))
-
-    if env_id is None:
-        fresh = ~state["initialized"]
-        if torch.any(fresh):
-            state["position"][fresh] = position[fresh].to(device=device, dtype=torch.float32)
-            state["orientation"][fresh] = orientation[fresh].to(device=device, dtype=torch.float32)
-            state["initialized"][fresh] = True
-        return position, orientation, state["position"], state["orientation"]
-
-    anchor_position = state["position"][env_id]
-    anchor_orientation = state["orientation"][env_id]
-    if not bool(state["initialized"][env_id]):
-        anchor_position[:] = position.to(device=device, dtype=torch.float32)
-        anchor_orientation[:] = orientation.to(device=device, dtype=torch.float32)
-        state["initialized"][env_id] = True
-    return position, orientation, anchor_position, anchor_orientation
+def articulation_scene(scene_path, movable, closed_side, targets=None, *, passive_articulation=False):
+    name, path = next(iter(movable.items()))
+    stage = Usd.Stage.Open(find_scene_file(scene_path, SCENE_DIR))
+    joint, = (p for p in Usd.PrimRange(stage.GetPrimAtPath(path))
+              if p.IsA(UsdPhysics.RevoluteJoint) or p.IsA(UsdPhysics.PrismaticJoint))
+    ref = closed_reference(stage, joint, path, "joint_base", closed_side)
+    scene = build_scene(scene_path, movable, {**(targets or {}), "joint_base": ref["fixed_path"]})
+    if passive_articulation:
+        from robolab.core.scenes.utils import _prim_world_pose
+        base = stage.GetPrimAtPath(ref["fixed_path"])
+        if not base.HasAPI(UsdPhysics.ArticulationRootAPI):
+            raise ValueError(f"Expected a passive articulation root at {base.GetPath()}")
+        position, orientation = _prim_world_pose(base)
+        scene.joint_base = ArticulationCfg(
+            prim_path=scene.joint_base.prim_path, spawn=None, actuators={},
+            init_state=ArticulationCfg.InitialStateCfg(pos=position, rot=orientation),
+        )
+    return scene, {name: ref}
 
 
-def displacement_since_reset(env, object: str, env_id: int | None = None):
-    """Object translation since its pose was first observed this episode."""
-
-    world = get_world(env)
-    position, _, anchor_position, _ = _capture(
-        world, f"single_skill.translation::{object}", object, env_id
-    )
-    return position - anchor_position
-
-
-def rotation_since_reset(env, object: str, env_id: int | None = None):
-    """Object rotation magnitude (degrees) since the episode start."""
-
-    world = get_world(env)
-    _, orientation, _, anchor_orientation = _capture(
-        world, f"single_skill.rotation::{object}", object, env_id
-    )
-    return _quat_angle_deg(anchor_orientation, orientation)
-
-
-# --------------------------------------------------------------------------
 # Success predicates
 # --------------------------------------------------------------------------
 
@@ -663,85 +595,16 @@ def out_of_container_onto_surface(
     return _finish(_and(_not(inside), placed), env_id)
 
 
-def opened_prismatic(
-    env,
-    object: str,
-    min_displacement: float,
-    env_id: int | None = None,
-):
-    """Drawer / basket pulled open by at least ``min_displacement`` metres."""
-
-    displacement = displacement_since_reset(env, object, env_id=env_id)
-    if env_id is None:
-        return torch.linalg.vector_norm(displacement, dim=1) >= min_displacement
-    return bool(torch.linalg.vector_norm(displacement) >= min_displacement)
+def opened_joint(env, object, min_opening, env_id=None):
+    ref = env.cfg.joint_opening_references[object]
+    opening, _ = joint_measurement(get_world(env), object, ref, env_id)
+    return _finish(opening >= min_opening, env_id)
 
 
-def opened_revolute(
-    env,
-    object: str,
-    min_angle_deg: float = REVOLUTE_OPEN_DEG,
-    env_id: int | None = None,
-):
-    """Door / microwave swung open by strictly more than ``min_angle_deg`` degrees."""
-
-    angle = rotation_since_reset(env, object, env_id=env_id)
-    if env_id is None:
-        return angle > min_angle_deg
-    return bool(angle > min_angle_deg)
-
-
-def closed_prismatic(
-    env,
-    object: str,
-    reference: JointReference,
-    max_residual: float = PRISMATIC_CLOSE_RESIDUAL,
-    env_id: int | None = None,
-):
-    """Drawer / basket pushed back to the closed pose within ``max_residual``."""
-
-    displacement = displacement_since_reset(env, object, env_id=env_id)
-    target = torch.tensor(
-        reference.axis_world, dtype=torch.float32, device=displacement.device
-    ) * float(reference.delta)
-    residual = displacement - target
-    if env_id is None:
-        return torch.linalg.vector_norm(residual, dim=1) <= max_residual
-    return bool(torch.linalg.vector_norm(residual) <= max_residual)
-
-
-def closed_revolute(
-    env,
-    object: str,
-    reference: JointReference,
-    max_residual_deg: float = REVOLUTE_CLOSE_RESIDUAL_DEG,
-    env_id: int | None = None,
-):
-    """Door / microwave pushed back to the closed orientation."""
-
-    world = get_world(env)
-    _, orientation, _, anchor_orientation = _capture(
-        world, f"single_skill.orientation::{object}", object, env_id
-    )
-    if env_id is not None:
-        orientation = orientation.unsqueeze(0)
-        anchor_orientation = anchor_orientation.unsqueeze(0)
-
-    half = math.radians(float(reference.delta)) * 0.5
-    axis = torch.tensor(
-        reference.axis_world, dtype=torch.float32, device=orientation.device
-    )
-    rotation = torch.cat(
-        [
-            torch.full((1,), math.cos(half), dtype=torch.float32, device=orientation.device),
-            torch.sin(torch.tensor(half, dtype=torch.float32, device=orientation.device)) * axis,
-        ]
-    )
-    target = _quat_mul(rotation, anchor_orientation)
-    residual = _quat_angle_deg(orientation, target)
-    if env_id is None:
-        return residual <= max_residual_deg
-    return bool(residual.reshape(-1)[0] <= max_residual_deg)
+def closed_joint(env, object, tolerance, env_id=None):
+    ref = env.cfg.joint_opening_references[object]
+    _, residual = joint_measurement(get_world(env), object, ref, env_id)
+    return _finish(residual <= tolerance, env_id)
 
 
 def navigated_to(

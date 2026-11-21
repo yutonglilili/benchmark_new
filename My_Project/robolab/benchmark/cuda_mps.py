@@ -67,13 +67,26 @@ def gpu_environment(env: dict[str, str], gpu: int | str) -> dict[str, str]:
 class MpsPool:
     """One controller per GPU, exclusively owned by this launcher."""
 
-    def __init__(self, gpu_ids, root: Path, *, enabled: bool = True):
+    def __init__(self, gpu_ids, root: Path, *, enabled: bool = True,
+                 shared_records: dict[str, dict[str, str]] | None = None):
         self.root = Path(root).resolve()
         self.records: dict[str, dict[str, str]] = {}
         self._owned = []
         if not enabled:
             self.root.mkdir(parents=True, exist_ok=True)
             (self.root / 'services.json').write_text('{}\n')
+            return
+        if shared_records is not None:
+            # Attach to a verified live controller owned by another benchmark
+            # in this user's experiment.  The client uses the same MPS pipe,
+            # while close() leaves the controller and its ownership untouched.
+            for gpu in dict.fromkeys(gpu_ids):
+                record = shared_records.get(str(gpu))
+                if record is None or not (Path(record.get('pipe', '')) / 'control').exists():
+                    raise RuntimeError(f'GPU {gpu} shared MPS controller is not live')
+                self.records[str(gpu)] = dict(record)
+            self.root.mkdir(parents=True, exist_ok=True)
+            (self.root / 'services.json').write_text(json.dumps(self.records, indent=2) + '\n')
             return
         try:
             for gpu in dict.fromkeys(gpu_ids):
@@ -118,8 +131,19 @@ class MpsPool:
             raise RuntimeError(f"GPU {gpu} already has a RoboLab MPS owner") from None
         legacy = _legacy_mps_owner(gpu, uuid)
         if legacy is not None:
-            lock.close()
-            raise RuntimeError(f"GPU {gpu} already has an MPS controller: {legacy}")
+            # A launcher can be interrupted after its parent exits while the
+            # private MPS daemon outlives it.  Reclaim only when the daemon's
+            # pipe and log path prove that it belongs to this exact campaign;
+            # a controller from any other run is still left untouched.
+            pipe = Path(legacy.get("pipe", "")).resolve()
+            expected_log = (self.root / f"gpu-{gpu}" / pipe.name).resolve()
+            if (pipe.parent.name.startswith("robolab-mps-")
+                    and expected_log.is_dir()
+                    and self._reclaim_owned_legacy(legacy, pipe, expected_log)):
+                legacy = None
+            else:
+                lock.close()
+                raise RuntimeError(f"GPU {gpu} already has an MPS controller: {legacy}")
         pipe = Path(tempfile.mkdtemp(prefix="p-", dir=lock_dir))
         log = self.root / f"gpu-{gpu}" / pipe.name
         record = {"uuid": uuid, "pipe": str(pipe), "log": str(log)}
@@ -141,6 +165,47 @@ class MpsPool:
             time.sleep(0.1)
         self.records[str(gpu)] = record
         (self.root / "services.json").write_text(json.dumps(self.records, indent=2) + "\n")
+
+    @staticmethod
+    def _reclaim_owned_legacy(legacy, pipe: Path, log: Path) -> bool:
+        """Stop one stale controller after verifying UID, pipe and log.
+
+        This is deliberately narrower than the normal recovery path: it is
+        used only during startup and never searches by GPU alone.
+        """
+        pid = int(legacy["pid"])
+        proc = Path("/proc") / str(pid)
+        try:
+            if not proc.exists() or proc.stat().st_uid != os.getuid():
+                return False
+            env = dict(item.split(b"=", 1) for item in (proc / "environ").read_bytes().split(b"\0") if b"=" in item)
+            if Path(os.fsdecode(env.get(b"CUDA_MPS_PIPE_DIRECTORY", b""))).resolve() != pipe:
+                return False
+            if Path(os.fsdecode(env.get(b"CUDA_MPS_LOG_DIRECTORY", b""))).resolve() != log:
+                return False
+            control_env = {**os.environ, "CUDA_VISIBLE_DEVICES": os.fsdecode(env.get(b"CUDA_VISIBLE_DEVICES", b"")),
+                           "CUDA_MPS_PIPE_DIRECTORY": str(pipe), "CUDA_MPS_LOG_DIRECTORY": str(log)}
+            subprocess.run(["nvidia-cuda-mps-control"], input="quit\n", text=True,
+                           capture_output=True, timeout=5, env=control_env)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return False
+        deadline = time.monotonic() + 5
+        while proc.exists() and time.monotonic() < deadline:
+            time.sleep(0.1)
+        if proc.exists():
+            try:
+                os.kill(pid, 15)
+            except ProcessLookupError:
+                pass
+            deadline = time.monotonic() + 2
+            while proc.exists() and time.monotonic() < deadline:
+                time.sleep(0.1)
+        if proc.exists():
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
+        return not proc.exists()
 
     def environment(self, env: dict[str, str]) -> dict[str, str]:
         result = {**env, MAP_KEY: json.dumps(self.records)}
@@ -178,6 +243,86 @@ class MpsPool:
 
 class MpsResourceUnavailable(RuntimeError):
     """A private GPU service needs recovery before another trial can start."""
+
+
+def recover_quarantined_mps(gpu: int | str, *, grace_seconds: float = 2.0) -> dict:
+    """Recover one quarantined, experiment-owned private MPS service.
+
+    A teardown failure leaves a marker beside the private service log.  The
+    marker is deliberately treated as a recoverable state: all processes whose
+    environment names this private pipe/log are verified to have our UID, then
+    retired and the private server is restarted on the same pipe.  Foreign
+    processes and global MPS services are never selected.
+    """
+    mapping = json.loads(os.environ.get(MAP_KEY, '{}'))
+    record = mapping.get(str(gpu))
+    if record is None:
+        return {'gpu': str(gpu), 'status': 'not_mapped'}
+    pipe = Path(record['pipe']).resolve()
+    log = Path(record['log']).resolve()
+    marker = log / 'client-retirement-failure.json'
+    if not marker.exists():
+        return {'gpu': str(gpu), 'status': 'not_quarantined'}
+    uid = os.getuid()
+    selected: list[int] = []
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if proc.stat().st_uid != uid:
+                continue
+            env = dict(item.split(b'=', 1) for item in (proc / 'environ').read_bytes().split(b'\0') if b'=' in item)
+            p = Path(os.fsdecode(env.get(b'CUDA_MPS_PIPE_DIRECTORY', b''))).resolve()
+            l = Path(os.fsdecode(env.get(b'CUDA_MPS_LOG_DIRECTORY', b''))).resolve()
+            if p != pipe or l != log:
+                continue
+            selected.append(int(proc.name))
+        except (OSError, ValueError):
+            continue
+    evidence = {'at': time.time(), 'gpu': str(gpu), 'pipe': str(pipe),
+                'log': str(log), 'selected_pids': sorted(selected), 'status': 'recovering'}
+    for pid in selected:
+        try:
+            os.kill(pid, 15)
+        except ProcessLookupError:
+            pass
+    deadline = time.monotonic() + grace_seconds
+    while time.monotonic() < deadline and any(Path('/proc', str(pid)).exists() for pid in selected):
+        time.sleep(0.1)
+    for pid in selected:
+        if Path('/proc', str(pid)).exists():
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
+    env = {**os.environ, 'CUDA_VISIBLE_DEVICES': record['uuid'],
+           'CUDA_MPS_PIPE_DIRECTORY': str(pipe), 'CUDA_MPS_LOG_DIRECTORY': str(log)}
+    started = subprocess.run(['nvidia-cuda-mps-control', '-d'], env=env,
+                             capture_output=True, text=True, timeout=20)
+    if started.returncode:
+        evidence.update(status='failed', error=started.stderr.strip())
+        (log / 'automatic-recovery.json').write_text(json.dumps(evidence, indent=2) + '\n')
+        raise MpsClientTerminationError(f'private MPS GPU {gpu} restart failed: {started.stderr.strip()}')
+    ready = False
+    for _ in range(100):
+        try:
+            probe = subprocess.run(['nvidia-cuda-mps-control'], input='get_server_list\n',
+                                   text=True, capture_output=True, env=env, timeout=2)
+            if probe.returncode == 0:
+                ready = True
+                break
+        except Exception:
+            pass
+        time.sleep(0.1)
+    if not ready:
+        evidence.update(status='failed', error='restarted MPS server did not become ready')
+        (log / 'automatic-recovery.json').write_text(json.dumps(evidence, indent=2) + '\n')
+        raise MpsClientTerminationError(f'private MPS GPU {gpu} restart did not become ready')
+    recovered = marker.with_name(f'client-retirement-failure.recovered-{int(time.time())}.json')
+    marker.rename(recovered)
+    evidence.update(status='recovered', archived_marker=str(recovered))
+    (log / 'automatic-recovery.json').write_text(json.dumps(evidence, indent=2) + '\n')
+    return evidence
 
 
 def quarantined_mps_gpus(gpu_ids) -> list[str]:

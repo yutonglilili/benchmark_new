@@ -23,7 +23,7 @@ _LIBC = ctypes.CDLL(None, use_errno=True)
 
 
 def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), actor_root: Path | None = None,
-                   readonly_root: bool = False) -> None:
+                   readonly_root: bool = False, expose_proc: bool = True) -> None:
     """Mount one task's persistent /tmp in this child, never in the controller.
 
     Only explicitly supplied paths beneath host /tmp survive the mount (for
@@ -109,7 +109,8 @@ def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), 
         native_ls = Path(__file__).resolve().parents[2] / 'configs/harness/native/coreutils/ls'
         bindings = {**bindings, Path('/usr/bin/ls'): native_ls}
         readonly = (*readonly, Path('/usr/bin/ls'))
-        roots = {path: True for path in runtime_read_roots() if path.exists()}
+        roots = {path: True for path in runtime_read_roots()
+                 if path.exists() and (expose_proc or path != Path('/proc'))}
         roots.update({path: path in readonly for path in bindings})
         roots[Path('/tmp')] = False
         mounts = []

@@ -9,83 +9,37 @@ import os
 from dataclasses import dataclass
 
 import isaaclab.envs.mdp as mdp
-import torch
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 
 from robolab.constants import LYT_SCENE_DIR
-from robolab.core.scenes import import_scene_from_prim_paths
 from robolab.core.task.task import Task
 from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
-from robolab.core.world.world_state import get_world
+from robolab.tasks.single_skill_tasks import common
 
 
-SCENE_PATH = os.path.join(LYT_SCENE_DIR, "scene_1_open_microwave.usda")
+SCENE_PATH = os.environ.get(common.SCENE_OVERRIDE_ENV) or os.path.join(LYT_SCENE_DIR, "scene_1_open_microwave.usda")
 DOOR_PRIM_PATH = "/root/kitchen/model_microwave001/E_door_2"
 OBJECT_PRIM_PATHS = {"microwave_door": DOOR_PRIM_PATH}
-
-
-def microwave_door_open(
-    env,
-    object: str = "microwave_door",
-    displacement: float = 0.08,
-    env_id: int | None = None,
-):
-    """Return true once the door has moved away from its reset pose.
-
-    The door rotates about a hinge, so its centroid also translates as it
-    opens.  Measuring displacement from the first observation makes the
-    predicate independent of the authored world origin and of the hinge axis.
-    The initial pose is stored per environment and cleared automatically by
-    :class:`WorldState` on reset.
-    """
-
-    world = get_world(env)
-    position, _ = world.get_pose(object, env_id=env_id)
-    state_key = f"microwave_door_open:{object}:{displacement}"
-
-    def _reset(env_ids):
-        state["initial_position"][env_ids] = position.new_zeros((len(env_ids), 3))
-        state["initialized"][env_ids] = False
-
-    # Allocate batched state lazily; this also supports single-env predicate
-    # calls made by the condition-state machine.
-    state = world.get_or_init_predicate_state(state_key, lambda: {
-        "initial_position": position.new_zeros((env.num_envs, 3)),
-        "initialized": torch.zeros(env.num_envs, dtype=torch.bool, device=position.device),
-        "__reset__": _reset,
-    })
-
-    if env_id is None:
-        new_rows = torch.logical_not(state["initialized"])
-        if torch.any(new_rows):
-            state["initial_position"][new_rows] = position[new_rows]
-            state["initialized"][new_rows] = True
-        return torch.linalg.vector_norm(position - state["initial_position"], dim=1) >= displacement
-
-    if not bool(state["initialized"][env_id]):
-        state["initial_position"][env_id] = position
-        state["initialized"][env_id] = True
-        return False
-    return bool(torch.linalg.vector_norm(position - state["initial_position"][env_id]) >= displacement)
 
 
 @configclass
 class OpenMicrowaveTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
-        func=microwave_door_open,
-        params={"object": "microwave_door", "displacement": 0.08},
+        func=common.opened_joint,
+        params={"object": "microwave_door", "min_opening": common.REVOLUTE_OPEN_DEG},
     )
 
 
-OpenMicrowaveScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
+OpenMicrowaveScene, OPENING_REFS = common.articulation_scene(SCENE_PATH, OBJECT_PRIM_PATHS, closed_side="upper")
 
 
 @dataclass
 class OpenMicrowaveTask(Task):
     """Use the Lift2 robot to open the microwave door."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = OBJECT_PRIM_PATHS
     contact_object_list = ["microwave_door"]
     scene = OpenMicrowaveScene

@@ -199,7 +199,7 @@ def _apply_rebased_joint_pose(stage, joint, joint_type: str, position: float, mo
     local_pos1 = Gf.Vec3d(joint.GetAttribute("physics:localPos1").Get())
     local_rot0 = _normalized_quat(joint.GetAttribute("physics:localRot0").Get(), Gf)
     local_rot1 = _normalized_quat(joint.GetAttribute("physics:localRot1").Get(), Gf)
-    body_rot0 = _normalized_quat(body0_matrix.ExtractRotationQuat(), Gf)
+    body_rot0 = _normalized_quat(body0_matrix.RemoveScaleShear().ExtractRotationQuat(), Gf)
     frame_rot0 = body_rot0 * local_rot0
     axis = _axis_vector(joint.GetAttribute("physics:axis").Get(), Gf)
     world_axis = frame_rot0.Transform(axis).GetNormalized()
@@ -228,7 +228,7 @@ def _apply_rebased_joint_pose(stage, joint, joint_type: str, position: float, mo
     _set_vec3(joint.GetAttribute("physics:localPos0"), rebased_pos0, Gf, Sdf)
 
     if joint_type == "revolute":
-        moved_rot1 = _normalized_quat(moved_body1.ExtractRotationQuat(), Gf)
+        moved_rot1 = _normalized_quat(moved_body1.RemoveScaleShear().ExtractRotationQuat(), Gf)
         rebased_rot0 = body_rot0.GetInverse() * moved_rot1 * local_rot1
         _set_quat(
             joint.GetAttribute("physics:localRot0"),
@@ -1328,7 +1328,7 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
         base_scene = task_dir / "scene.usda"
         if not base_scene.is_file():
             raise FileNotFoundError(base_scene)
-        seed_root = task_dir / "seeds"
+        seed_root = task_dir / task.get("seed_directory", "seeds")
         if clean and seed_root.exists():
             shutil.rmtree(seed_root)
         records = []
@@ -1361,6 +1361,8 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
             "num_seeds": len(records),
             "seeds": records,
         }
+        if "seed_directory" in task:
+            manifest["seed_release"] = task["seed_directory"]
         manifest_path = seed_root / "manifest.json"
         _write_json(manifest_path, manifest)
         summary["tasks"].append({
@@ -1382,7 +1384,7 @@ def build(config_path: Path, selected: set[str] | None, clean: bool) -> dict[str
             if task_id in rebuilt:
                 continue
             manifest_path = (
-                scene_root / Path(raw_task["source"]).stem / "seeds" / "manifest.json"
+                scene_root / Path(raw_task["source"]).stem / raw_task.get("seed_directory", "seeds") / "manifest.json"
             )
             if not manifest_path.is_file():
                 continue

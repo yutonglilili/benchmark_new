@@ -1,4 +1,4 @@
-"""Continuous-scene CAP-X protocol: ten rounds, separate generation/code budgets."""
+"""Continuous-scene CAP-X protocol with one outer trial budget."""
 import copy
 import json
 import os
@@ -13,16 +13,24 @@ from robolab.tasks.combo_skill_tasks.progress_recording import configure_progres
 
 
 def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
-    generation_seconds = int(os.environ.get('CAPX_GENERATION_SECONDS', '600'))
-    initial_generation_seconds = int(os.environ.get('CAPX_INITIAL_GENERATION_SECONDS', '360'))
-    execution_seconds = int(os.environ.get('CAPX_EXECUTION_SECONDS', '300'))
+    # The only phase-independent limits are the model request timeout and the
+    # outer trial watchdog.  Generation and execution must share that trial
+    # budget instead of introducing hidden per-phase deadlines.
+    generation_seconds = None
+    initial_generation_seconds = None
+    execution_seconds = None
     limit = int(os.environ.get('CAPX_MAX_CODE_ROUNDS', '10'))
-    if not (1 <= limit <= 10 and generation_seconds > 0 and initial_generation_seconds > 0 and execution_seconds > 0):
+    if not 1 <= limit <= 10:
         raise ValueError('invalid bounded CAP-X protocol')
     output = Path(config['output_dir']); output.mkdir(parents=True, exist_ok=True)
     configure_progress(output, trial=trial, round=0, phase='reset')
     started = time.time()
     obs, _ = env.reset(options={'trial': trial}, seed=trial)
+    arm_timeout = config.get('_arm_trial_timeout')
+    if arm_timeout is not None:
+        arm_timeout()
+    if partial_artifacts is not None:
+        partial_artifacts['trial_started_at'] = started
     backend = getattr(env.low_level_env, '_backend', None)
     recorder = getattr(getattr(backend, 'env', None), 'recorder_manager', None)
     if recorder is not None and hasattr(recorder, 'set_episode_index'):
@@ -46,10 +54,8 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     reward = 0.; terminated = truncated = False
     initial_ensemble = None; raw_code = ''; regenerations = finishes = 0
     initial_ready = False
-    timing = None
-    if os.environ.get('CAPX_CODE_TIMING_ROOT'):
-        from robolab.benchmark.capx_execution_timing import ExecutionTiming
-        timing = ExecutionTiming(trial)
+    from robolab.benchmark.capx_execution_timing import ExecutionTiming
+    timing = ExecutionTiming(trial, root=output / 'timing')
 
     def persist():
         latest = rounds[-1] if rounds else {}
@@ -66,6 +72,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
             if generation_clock is not None:
                 row['generation_active_seconds'] = generation_clock.snapshot()['used_seconds']
                 row['generation_excluded_seconds'] = max(0., time.time()-row['started_at']-row['generation_active_seconds'])
+        generation_started = time.perf_counter()
+        timing.record('generation_start', kind='initial' if index == 1 else 'regeneration',
+                      generation=index - 1, started_at=time.time())
         try:
             with phase_budget('generation', row['generation_budget_seconds'], index) as generation_clock:
                 if not initial_ready:
@@ -92,8 +101,16 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
                     if not code.strip(): raise ValueError('empty generated program')
             row['generation_ended_at'] = time.time()
             record_generation_clock()
+            timing.record('generation_end', kind='initial' if index == 1 else 'regeneration',
+                          generation=index - 1, status='delivered',
+                          duration_s=time.perf_counter() - generation_started,
+                          ended_at=time.time(), decision=decision)
         except (PhaseTimeout, TimeoutError) as exc:
             record_generation_clock()
+            timing.record('generation_end', kind='initial' if index == 1 else 'regeneration',
+                          generation=index - 1, status='timeout',
+                          duration_s=time.perf_counter() - generation_started,
+                          ended_at=time.time(), error=str(exc))
             row.update(status='generation_timeout', error=str(exc)); persist()
             info['stderr'] = str(exc)
             responses.append({'round': index, 'decision': 'generation_timeout', 'error': str(exc)})
@@ -107,6 +124,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
             persist(); break
         if codes: regenerations += 1
         codes.append(code); metadata.append({'generation': index-1, 'regenerated': len(codes)>1})
+        timing.record('code_delivered', generation=index - 1,
+                      kind='initial' if len(codes) == 1 else 'regeneration',
+                      code_blocks=1)
         responses.append({'round': index, 'code_blocks': [code], 'decision': 'initial' if len(codes)==1 else 'regenerate',
                           'reasoning': reasoning, 'multi_turn_prompt': prompt})
         if ensemble is not None and len(codes)>1: ensembles.append(ensemble)
@@ -144,6 +164,11 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     from capx.envs.replay_trial import finalize_trajectory
     finalize_trajectory(env, output)
     flush_progress(phase='trial_finished')
+    timing.trial_end(
+        time.time() - started, 'completed', trial=trial,
+        num_regenerations=regenerations, num_code_blocks=len(codes),
+        reward=float(reward), task_completed=bool(info.get('task_completed', False)),
+    )
     if partial_artifacts is not None: partial_artifacts['trial_video_saved'] = True
     return TrialSummary(trial=trial, success=info['sandbox_rc']==0, reward=reward, terminated=terminated,
         truncated=truncated, sandbox_rc=info['sandbox_rc'], log='\n'.join(log), task_completed=info.get('task_completed',False),

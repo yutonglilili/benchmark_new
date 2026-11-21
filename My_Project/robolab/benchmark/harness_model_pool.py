@@ -19,10 +19,15 @@ import uuid
 
 
 class ModelPools:
-    def __init__(self, pools, per_backend=32, lease_seconds=215):
+    def __init__(self, pools, per_backend=None, lease_seconds=215):
         if not pools or any(not members for members in pools.values()):
             raise ValueError('Pools must be nonempty')
         self.pools = pools
+        # ``None`` means the evaluator does not impose an inference
+        # concurrency limit.  The upstream model service remains responsible
+        # for its own rate/concurrency limits and errors.  Keeping admission
+        # unlimited here is required for CAP-X's nine candidate requests to
+        # be submitted together instead of being serialized by this process.
         self.limit = per_backend
         self.ttl = lease_seconds
         self.condition = threading.Condition()
@@ -52,7 +57,8 @@ class ModelPools:
                         raise ConnectionAbortedError('Queued model request cancelled')
                     self.expire()
                     active = Counter((v['pool'], v['index']) for v in self.leases.values())
-                    available = [i for i in range(len(self.pools[pool])) if active[(pool, i)] < self.limit]
+                    available = [i for i in range(len(self.pools[pool]))
+                                 if self.limit is None or active[(pool, i)] < self.limit]
                     if available:
                         index = min(available, key=lambda i: (active[(pool, i)], self.assigned[(pool, i)], i))
                         hit = False
@@ -192,7 +198,7 @@ def main():
     args = p.parse_args()
     config = json.loads(args.config.read_text())
     args.events.parent.mkdir(parents=True, exist_ok=True)
-    make_server(ModelPools(config['pools'], config.get('max_inflight_per_backend', 32)),
+    make_server(ModelPools(config['pools'], config.get('max_inflight_per_backend')),
                 args.port, args.events).serve_forever()
 
 

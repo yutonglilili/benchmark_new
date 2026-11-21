@@ -4,75 +4,40 @@ import os
 from dataclasses import dataclass
 
 import isaaclab.envs.mdp as mdp
-import torch
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 
 from robolab.constants import LYT_SCENE_DIR
-from robolab.core.scenes import import_scene_from_prim_paths
 from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
 from robolab.core.task.task import Task
-from robolab.core.world.world_state import get_world
+from robolab.tasks.single_skill_tasks import common
 
 
 # Use the benchmark-optimized override for evaluation.  The original scene is
 # retained as the source asset under assets/lyt_scenes/.
-SCENE_PATH = os.path.join(LYT_SCENE_DIR, "../optimized_tasks/scene_1_opne_airfryer/scene.usda")
+SCENE_PATH = os.environ.get(common.SCENE_OVERRIDE_ENV) or os.path.join(LYT_SCENE_DIR, "../optimized_tasks/scene_1_opne_airfryer/scene.usda")
 AIRFRYER_BASKET_PRIM_PATH = "/root/kitchen/model_airfryer001/E_basket_4"
 OBJECT_PRIM_PATHS = {"airfryer_basket": AIRFRYER_BASKET_PRIM_PATH}
-
-
-def airfryer_open(
-    env,
-    object: str = "airfryer_basket",
-    displacement: float = 0.08,
-    env_id: int | None = None,
-):
-    """Succeed when the air-fryer basket has translated away from reset pose."""
-    world = get_world(env)
-    position, _ = world.get_pose(object, env_id=env_id)
-    key = f"airfryer_open:{object}:{displacement}"
-
-    def reset(env_ids):
-        state["initial_position"][env_ids] = 0
-        state["initialized"][env_ids] = False
-
-    state = world.get_or_init_predicate_state(key, lambda: {
-        "initial_position": position.new_zeros((env.num_envs, 3)),
-        "initialized": torch.zeros(env.num_envs, dtype=torch.bool, device=position.device),
-        "__reset__": reset,
-    })
-
-    if env_id is None:
-        fresh = ~state["initialized"]
-        if torch.any(fresh):
-            state["initial_position"][fresh] = position[fresh]
-            state["initialized"][fresh] = True
-        return torch.linalg.vector_norm(position - state["initial_position"], dim=1) >= displacement
-
-    if not bool(state["initialized"][env_id]):
-        state["initial_position"][env_id] = position
-        state["initialized"][env_id] = True
-        return False
-    return bool(torch.linalg.vector_norm(position - state["initial_position"][env_id]) >= displacement)
 
 
 @configclass
 class OpenAirfryerTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
-        func=airfryer_open,
-        params={"object": "airfryer_basket", "displacement": 0.08},
+        func=common.opened_joint,
+        params={"object": "airfryer_basket", "min_opening": 0.08},
     )
 
 
-OpenAirfryerScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
+OpenAirfryerScene, OPENING_REFS = common.articulation_scene(SCENE_PATH, OBJECT_PRIM_PATHS, closed_side="upper", passive_articulation=True)
 
 
 @dataclass
 class OpenAirfryerTask(Task):
     """Use Lift2 to pull the air-fryer basket open."""
 
+    events = common.PassiveArticulationEvents
+    joint_opening_references = OPENING_REFS
     object_prim_paths = OBJECT_PRIM_PATHS
     contact_object_list = ["airfryer_basket"]
     scene = OpenAirfryerScene

@@ -1,5 +1,5 @@
 {
-  "max_inflight_per_backend": 4,
+  "max_inflight_per_backend": null,
   "pools": {
     "benchmark": [
       {

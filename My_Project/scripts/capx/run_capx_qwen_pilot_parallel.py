@@ -36,8 +36,17 @@ def _reap_stalled_process(process) -> None:
 
 def _kill_stalled_process(process, output_dir, status) -> int:
     # Persist the diagnosis BEFORE touching a possibly uninterruptible process.
-    failure = {"reason": "phase failed to stop", "stage": status,
+    failure = {"reason": "trial watchdog expired before native process unwound", "stage": status,
                "pid": process.pid, "observed_at": time.time()}
+    # The native process may be killed before its normal trial summary is
+    # flushed.  Capture the last atomic progress checkpoint so regeneration
+    # counts and other completed steps remain auditable after a watchdog kill.
+    progress_path = output_dir / "trial-progress.json"
+    if progress_path.exists():
+        try:
+            failure["trial_progress"] = json.loads(progress_path.read_text())
+        except (OSError, ValueError) as exc:
+            failure["trial_progress_read_error"] = str(exc)
     target = output_dir / "infrastructure-failure.json"
     target.write_text(json.dumps(failure))
     try:
@@ -45,7 +54,10 @@ def _kill_stalled_process(process, output_dir, status) -> int:
     except ProcessLookupError:
         pass  # Exit between poll and kill is harmless.
     try:
-        return process.wait(timeout=5)
+        process.wait(timeout=5)
+        # 124 is the controller's explicit timeout result.  Preserve the
+        # distinction from infrastructure failures and signal exits.
+        return 124
     except subprocess.TimeoutExpired:
         failure["cleanup"] = "reap_pending_after_sigkill"
         target.write_text(json.dumps(failure))
@@ -116,7 +128,7 @@ TASKS = (
     (
         "task_06",
         "robolab/tasks/single_skill_tasks/task_06_open_doorA1.py",
-        "assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds/manifest.json",
+        "assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds_joint_frames_v2/manifest.json",
     ),
     (
         "task_01",
@@ -226,27 +238,30 @@ def _run_job(
     service_config: str,
     extra_args: Iterable[str],
     dry_run: bool,
-    *, execution_seconds: int | None = None,
+    *, trial_timeout_seconds: int | None = None,
+    model_provider: str = "qwen",
+    benchmark_model_config: dict | None = None,
+    base_environment: dict[str, str] | None = None,
 ) -> int:
     task_id, task_file, seed_file, seed_id, output_dir = job
     if _STOP_REQUESTED.is_set():
         return 130
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
-    env = os.environ.copy()
-    if execution_seconds is not None:
-        env['CAPX_EXECUTION_SECONDS'] = str(execution_seconds)
-    qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
-    qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
-    qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
-    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
+    env = dict(base_environment) if base_environment is not None else os.environ.copy()
+    if trial_timeout_seconds is not None:
+        env['CAPX_TRIAL_TIMEOUT_SECONDS'] = str(trial_timeout_seconds)
+    qwen_thinking = env.get("CAPX_QWEN_ENABLE_THINKING", "true")
+    qwen_thinking_budget = env.get("CAPX_QWEN_THINKING_BUDGET", env.get("DSH_QWEN_THINKING_BUDGET", "4096"))
+    qwen_reasoning_effort = env.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
+    qwen_timeout = env.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", "200")
     # Completion length is a model-serving parameter.  Keep the benchmark's
     # original 20480-token default unless a capacity run explicitly overrides it.
-    model_max_tokens = os.environ.get("QWEN_MAX_TOKENS", "20480")
+    model_max_tokens = env.get("QWEN_MAX_TOKENS", "20480")
     env.update(
         {
             "ROBOLAB_ENV_LOADED": "1",
-            "CAPX_MODEL_PROVIDER": "qwen",
+            "CAPX_MODEL_PROVIDER": model_provider,
             "QWEN_MODEL": model,
             "ARCHITECTURE": "capx",
             "TASK_FILE": str(PROJECT_ROOT / task_file),
@@ -254,7 +269,7 @@ def _run_job(
             "SEED_ID": str(seed_id),
             "TOTAL_TRIALS": "1",
             "SERVICE_CONFIG": str(PROJECT_ROOT / service_config),
-            "MAX_TRIAL_ATTEMPTS": os.environ.get("CAPX_MAX_TRIAL_ATTEMPTS", "3"),
+            "MAX_TRIAL_ATTEMPTS": env.get("CAPX_MAX_TRIAL_ATTEMPTS", "3"),
             "MAX_TOKENS": model_max_tokens,
             "TEMPERATURE": "1.0",
             "ENSEMBLE_MODE": "single",
@@ -274,12 +289,20 @@ def _run_job(
             "PRIVACY_CONSENT": "Y",
         }
     )
+    env["CAPX_AGENT_PROVIDER"] = model_provider
+    if model_provider == "codex_cli":
+        # run_evaluation.sh selects the Codex command-line defaults from these
+        # variables; keep them aligned with the unified Aspire model profile.
+        env["GPT_MODEL"] = model
+        env["GPT_SERVER_URL"] = qwen_endpoint or "https://api.deepseek.com"
+    if benchmark_model_config is not None:
+        env["BENCHMARK_MODEL_CONFIG"] = json.dumps(benchmark_model_config)
     if env.get("CAPX_BOUNDED_ROUNDS") == "1":
         env["CAPX_STAGE_STATUS"] = str(output_dir / "stage-status.json")
     env.setdefault("CAPX_AGENT_PROVIDER", "deepseek_harness")
     env.setdefault("CAPX_MODEL_ROOT", str(output_dir / "model-requests"))
     env = gpu_environment(env, gpu)
-    if qwen_endpoint is not None:
+    if base_environment is None and qwen_endpoint is not None:
         env["QWEN_BASE_URL"] = qwen_endpoint
     if qwen_served_model is not None:
         env["QWEN_MODEL"] = qwen_served_model
@@ -288,7 +311,7 @@ def _run_job(
     log_path = output_dir / "pilot.log"
     print(
         f"[qwen-pilot] START model={env['QWEN_MODEL']} endpoint="
-        f"{env.get('QWEN_BASE_URL', 'inherited')} task={task_id} "
+        f"{(env.get('GPT_SERVER_URL') if model_provider == 'codex_cli' else env.get('QWEN_BASE_URL', 'inherited'))} task={task_id} "
         f"seed={seed_id} gpu={gpu}",
         flush=True,
     )
@@ -317,19 +340,28 @@ def _run_job(
             if env.get("CAPX_BOUNDED_ROUNDS") != "1":
                 returncode = process.wait()
             else:
-                startup_deadline = time.time() + 900
+                # The child owns the trial watchdog.  The parent only needs a
+                # kill fallback for a process that cannot unwind after that
+                # watchdog fires; never impose the old 900-second startup cap.
+                killed_for_timeout = False
                 while process.poll() is None:
                     status_file = Path(env["CAPX_STAGE_STATUS"])
                     status = json.loads(status_file.read_text()) if status_file.exists() else {}
-                    deadline = status.get("deadline", startup_deadline)
-                    # Ten seconds are teardown allowance, never another code or
-                    # request budget. If native work cannot unwind, end this seed.
-                    if (status.get("status") == "running" or not status) and time.time() > deadline + 10:
+                    # The native runner publishes the deadline only after
+                    # env.reset() completes.  Initialization is intentionally
+                    # outside the trial budget, so an absent status must not
+                    # fall back to a process-start deadline.
+                    deadline = status.get("deadline")
+                    # The trial budget is a hard wall-clock cap. If native
+                    # work cannot unwind at the deadline, end this seed and
+                    # report an explicit timeout result.
+                    if status.get("status") == "running" and deadline is not None and time.time() > float(deadline):
                         returncode = _kill_stalled_process(process, output_dir, status)
+                        killed_for_timeout = True
                         break
                     try: process.wait(timeout=1)
                     except subprocess.TimeoutExpired: pass
-                if process.returncode is not None:
+                if process.returncode is not None and not killed_for_timeout:
                     returncode = process.returncode
         except KeyboardInterrupt:
             try:
@@ -441,7 +473,7 @@ def main() -> int:
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
-    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", os.environ.get("DSH_REQUEST_TIMEOUT_SECONDS", "400"))
+    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", "200")
     selected_tasks = set(args.tasks) if args.tasks else None
     if selected_tasks:
         known_tasks = {task_id for task_id, _, _ in TASKS}

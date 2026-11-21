@@ -54,20 +54,10 @@ def prepare(scene_path, movable, targets, joints):
             "quaternion": _pose(stage, path)[1].tolist(),
         }
     for alias, (fixed, joint_path, closed_side) in joints.items():
-        ref = single.joint_reference(scene_path, joint_path, closed_side)
-        pos, q = _pose(stage, movable[alias])
-        base_pos, base_q = _pose(stage, targets[fixed])
-        axis = torch.tensor(ref.axis_world, dtype=torch.float64)
-        closed_pos = pos + axis * ref.delta if not ref.revolute else pos
-        angle = torch.tensor(ref.delta_radians / 2, dtype=torch.float64)
-        delta_q = torch.cat((angle.cos().reshape(1), axis * angle.sin()))
-        closed_q = evaluation.multiply(delta_q, q) if ref.revolute else q
-        refs[alias] = {
-            "revolute": ref.revolute,
-            "closed_position": evaluation.rotate(evaluation.conjugate(base_q), closed_pos - base_pos).tolist(),
-            "closed_quaternion": evaluation.multiply(evaluation.conjugate(base_q), closed_q).tolist(),
-            "axis": evaluation.rotate(evaluation.conjugate(base_q), axis).tolist(),
-        }
+        ref = single.closed_reference(stage, stage.GetPrimAtPath(joint_path), movable[alias], fixed, closed_side)
+        if ref["fixed_path"] != targets[fixed]:
+            raise ValueError(f"{joint_path} body0 differs from {targets[fixed]}")
+        refs[alias] = ref
     scene = single.build_scene(scene_path, movable, targets)
     # The shared importer adds aliases after @configclass decoration. Expose
     # them to annotation-based task validation as well as attribute lookup.

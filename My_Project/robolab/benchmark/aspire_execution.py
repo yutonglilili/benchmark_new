@@ -200,10 +200,11 @@ class ResidentInfrastructureTimeout(ResidentInfrastructureError):
 class ResidentReplayExecutor:
     """One reusable Isaac process owned by one candidate worker thread."""
 
-    def __init__(self, *, cwd: Path, task_tmp: Path, gpu_id: str | None = None, cancel_event=None) -> None:
+    def __init__(self, *, cwd: Path, task_tmp: Path, gpu_id: str | None = None, cancel_event=None, module="policies.aspire_family.persistent_evaluate") -> None:
         self.cancelled = cancel_event
         self.cwd = cwd
         self.gpu_id = gpu_id
+        self.module = module
         self.task_tmp = task_tmp.resolve()
         self.task_tmp.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.process: subprocess.Popen[str] | None = None
@@ -229,7 +230,7 @@ class ResidentReplayExecutor:
                 environment = gpu_environment(environment, self.gpu_id)
             try:
                 self.process = subprocess.Popen(
-                    [sys.executable, "-m", "policies.aspire_family.persistent_evaluate", '--task-tmp', str(self.task_tmp)],
+                    [sys.executable, "-m", self.module, '--task-tmp', str(self.task_tmp)],
                     cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT, text=True, bufsize=1,
                     start_new_session=True, env=environment,
@@ -256,6 +257,12 @@ class ResidentReplayExecutor:
         retained = False
         try:
             if process.poll() is not None:
+                # ``poll`` only observes that the child exited; it does not
+                # reap it.  Calling ``close`` after a normal resident exit
+                # used to return here and leave a zombie child under the
+                # benchmark parent.  Drain any final diagnostics and wait so
+                # every completed resident is removed from the process table.
+                process.communicate()
                 return
             if not force and process.stdin is not None:
                 try:
@@ -647,6 +654,7 @@ def summarize(trials: list[dict], seeds: list[int], *, combo_task: bool = False)
 
 class TrialExecutor:
     """A task's GPU allocation; each worker owns one resident and /tmp scope."""
+    resident_module = 'policies.aspire_family.persistent_evaluate'
     result_architecture = 'aspire'
     evaluation_phases = frozenset({'aspire_heldout', 'aspire_evosearch_heldout',
                                   'aspire_validation', 'aspire_zero_shot_transfer'})
@@ -698,7 +706,7 @@ class TrialExecutor:
             del self.local.resident
         if not hasattr(self.local, "resident"):
             self.local.resident = ResidentReplayExecutor(cwd=ROOT, task_tmp=task_tmp,
-                gpu_id=str(self.local.gpu), cancel_event=self.cancelled)
+                gpu_id=str(self.local.gpu), cancel_event=self.cancelled, module=self.resident_module)
             self.local.resident_tmp = task_tmp
             self.residents.append(self.local.resident)
         return self.local.resident

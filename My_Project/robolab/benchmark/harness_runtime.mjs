@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { installModelPoolTransport, tokenizeContext } from './harness_transport.mjs';
+import { createStageClock } from './harness_stage_clock.mjs';
 
 const require = createRequire(join(process.env.DSH_NODE_MODULES, '../package.json'));
 // Admission has its own watchdog; inference deadlines begin after admission.
@@ -75,7 +76,12 @@ export function apply(ctx) {
   process.on('SIGINT', () => requestStop('cancelled'));
   input.on('close', () => { if (started) requestStop('cancelled'); });
   const emit = value => process.stdout.write(JSON.stringify(value) + '\n');
-  const scopedStream = installModelPoolTransport(emit);
+  let stageClock;
+  const scopedStream = installModelPoolTransport(value => {
+    const timed = { ...value, time: Date.now() / 1000 };
+    stageClock?.observe(timed);
+    emit(timed);
+  });
   const exit = ctx.get('appExit');
   if (!exit) throw new Error('benchmark driver requires dsh launcher');
   input.on('line', line => {
@@ -105,7 +111,8 @@ export function apply(ctx) {
   });
 
   async function run(spec) {
-    const clearStageDeadline = installStageDeadline(spec.request_policy?.deadline_at, emit, requestStop);
+    stageClock = createStageClock(spec.request_policy?.deadline_at, requestStop);
+    const clearStageDeadline = () => stageClock.close();
     await ctx.get('loader').await();
     if (!ctx.get('compaction') || !ctx.get('tokenMeter')) throw new Error('context management services did not activate');
     const tools = spec.tools;
@@ -145,9 +152,9 @@ export function apply(ctx) {
     // Shared model-call deadline; completion clients retain their output contract.
     const policy = spec.request_policy;
     const timeBudget = policy.time_budget;
-    const progressive = policy.delivery_mode === 'progressive' && !spec.completion_contract;
-    const timeRemaining = () => (policy.deadline_at * 1000 - Date.now()) / 1000;
-    const shouldCloseout = () => policy.delivery_only || timeRemaining() <= timeBudget.closeout_seconds;
+    const progressive = !spec.completion_contract;
+    const timeRemaining = () => stageClock.remaining();
+    const shouldCloseout = () => false; // One continuous stage; no restricted closeout.
     for (const [index, section] of (spec.native_tool_sections ?? []).entries()) {
       ctx.systemPrompt.section({
         name: 'benchmark-native:' + section.name, order: 1000 + index,
@@ -206,7 +213,7 @@ export function apply(ctx) {
       });
     }
     function progressiveGuidance(delivery, promptAlreadyPending = false) {
-      const total = timeBudget.analysis_seconds + timeBudget.closeout_seconds;
+      const total = timeBudget.stage_seconds;
       const remaining = Math.max(0, timeRemaining());
       const milestone = remaining <= total * .15 ? 1 : 0;
       const compacted = calls.filter(c => c.purpose === 'compaction').length;
@@ -227,7 +234,7 @@ export function apply(ctx) {
       const checks = delivery?.complete
         ? 'Current structural delivery checks pass. Verify the stage requirements and finish when satisfied; this does not prove runtime correctness or task success.'
         : `Current delivery gaps: ${JSON.stringify(delivery?.problems ?? [])}. These checks do not assess strategy quality.`;
-      let text = `Controller stage deadline (Unix seconds): ${policy.deadline_at}. ${Math.floor(remaining)} seconds remain, including model responses, summaries and tools. ${focus} `
+      let text = `Controller stage deadline (Unix seconds): ${stageClock.deadline()}. ${Math.floor(remaining)} seconds remain, including model responses, summaries and tools. ${focus} `
         + 'The original tool permissions remain available, including commands, evidence and scratch needed for verification. The stage ends at the original hard deadline; no extra time or attempts are granted. '
         + 'Submit only candidates that meet the original stage requirements, including any minimum count. Do not invent variants or use placeholders to satisfy file checks. '
         + checks;
@@ -237,68 +244,8 @@ export function apply(ctx) {
       return text;
     }
     function budgetGuidance(delivery = null, promptAlreadyPending = false) {
-      if (progressive) return progressiveGuidance(delivery, promptAlreadyPending);
-      let text;
-      if (spec.completion_contract) {
-        // Single-response clients keep the exact original prompt before closeout.
-        // A later native retry uses the remaining budget, never a fresh allowance.
-        return closeoutActive ? `Finish the originally requested response within the remaining ${Math.max(0, Math.floor(timeRemaining()))} seconds. Preserve its required format and content; do not add a progress report or file-tool instructions.` : '';
-      }
-      const compacted = calls.filter(c => c.purpose === 'compaction').length;
-      const deliveryProblems = JSON.stringify(delivery?.problems ?? null);
-      const now = Date.now() / 1000;
-      const stageEvents = spec.budget_guidance_mode === 'stage_events';
-      // Opt-in latency experiment: retain the initial notice, phase transitions,
-      // restored context and changed delivery failures; avoid adding the same
-      // countdown on every model step. Host deadline/permissions stay enforced.
-      if (announcedBudget && announcedTimePhase === closeoutActive
-          && announcedTimeCompactions === compacted
-          && lastDeliveryProblems === deliveryProblems
-          && (stageEvents || ((spec.guidance_refresh_seconds ?? 0) > 0
-          && now - lastGuidanceAt < spec.guidance_refresh_seconds))) return '';
-      lastGuidanceAt = now;
-      lastDeliveryProblems = deliveryProblems;
-      if (announcedBudget && announcedTimePhase === closeoutActive && announcedTimeCompactions === compacted) {
-        if (stageEvents) return currentDeliveryGuidance(delivery);
-        const remaining = Math.max(0, Math.floor(timeRemaining()));
-        const untilCloseout = remaining - timeBudget.closeout_seconds;
-        const phase = closeoutActive
-          ? 'Closeout is enforced; finish delivery using permitted file tools and existing conclusions.'
-          : untilCloseout <= 300
-            ? `Closeout starts in ${Math.max(0, untilCloseout)} seconds. Tool calls are checked when they execute, so a Bash or scratch-file call generated now may be rejected. Save required deliverables with the permitted file tools now.`
-            : 'Closeout is not yet active; save current work before the announced tool restrictions begin.';
-        return `${remaining} seconds remain in this stage. ${phase} No additional time is granted.${currentDeliveryGuidance(delivery)}`;
-      }
-      const previousCompactions = announcedTimeCompactions;
-      announcedTimePhase = closeoutActive;
-      announcedTimeCompactions = compacted;
-      text = `This ${policy.delivery_only ? 'delivery extension' : 'stage'} has a wall-time budget of ${timeBudget.analysis_seconds + timeBudget.closeout_seconds} seconds, including model responses, summaries and tools. ${Math.max(0, Math.floor(timeRemaining()))} seconds remain. No request-count limit applies. ${policy.delivery_only ? 'The entire extension is for delivery only.' : `The final ${timeBudget.closeout_seconds} seconds are for delivery only.`} Current closeout is ${closeoutActive ? 'enforced' : 'not yet active'}. Implement and save the current task requirements throughout the stage; do not postpone all implementation until closeout. Finish outstanding required changes before optional polishing. Creating files alone does not fulfill their required contents. Required files: ${JSON.stringify(policy.required_files ?? [])}. File checks cover presence, nonempty content, Python syntax, ${policy.distinct_files?.length ? 'duplicate candidate code, ' : ''}and supplied execution-context paths. They do not establish that the requested changes were implemented or assess strategy quality. The original stage requirements remain authoritative. Report only saved work. ${closeoutActive ? 'Only permitted read/write/edit calls remain; no Bash, searches, raw evidence or new exploration. Finish using existing conclusions.' : 'Before closeout, save work needed for delivery in the declared deliverable paths: at closeout Bash, searches, raw evidence, images, arrays and scratch access will be disabled, and background jobs will stop. A request already running can cross that boundary; do not depend on a later scratch read or command to publish your drafts. After the boundary only read/write/edit within the declared guidance and deliverables remain. Use the current stage guidance; a deadline is not permission to omit its requirements.'}`;
-      if (stageEvents) {
-        text = `Controller stage deadline (Unix seconds): ${policy.deadline_at}. `
-          + `${Math.max(0, Math.floor(timeRemaining()))} seconds remain, including model responses, summaries and tools. `
-          + `The final ${timeBudget.closeout_seconds} seconds allow only read/write/edit within the declared paths; commands, searches and background jobs stop. `
-          + `Current closeout is ${closeoutActive ? 'enforced' : 'not yet active'}. `
-          + `Required files: ${JSON.stringify(policy.required_files ?? [])}. `
-          + 'Use the supplied workspace tools and save work throughout the stage. File checks do not establish task quality.';
-      }
-      text += `\nCloseout paths (trees include descendants): ${JSON.stringify({read_paths: policy.read_paths, read_trees: policy.read_trees, write_paths: policy.write_paths, write_trees: policy.write_trees})}`;
-      announcedBudget = true;
-      if (closeoutActive) {
-      return `Structural delivery checks do not establish policy quality or task success. Use the native read/write/edit tools to finish the declared deliverables. Read exact current text before editing; do not reconstruct it from a summary. A saved file is not evidence of successful execution. Before restricted closeout, use Bash for necessary compilation or numerical checks and for copying or moving files; those commands are unavailable during restricted closeout. Keep independent writes small enough for the output budget and await each result before a dependent edit. Follow the current task requirements and report unresolved work truthfully.`;
-      }
-      if (closeoutActive) {
-        const compacted = calls.filter(c => c.purpose === 'compaction').length;
-        if (compacted !== closeoutGuidanceCompactions) {
-          closeoutGuidanceCompactions = compacted;
-          if (policy.project_pending_context !== true || compacted > 0) {
-            text += `\nCurrent stage instructions, restored verbatim for delivery requirements:\n${spec.prompt}\nCloseout restrictions above take precedence over further research/tool exploration in these instructions. Finish from existing conclusions; do not repeat completed work. The deadline and permissions in this message are current runtime state; ignore deadlines and permissions recalled in summaries. Files remain authoritative: a checkpoint is not exact current file content.`;
-          }
-        }
-      }
-      if (stageEvents && !closeoutActive && compacted > 0 && compacted !== previousCompactions) {
-        text += `\nCurrent stage requirements, restored verbatim after context compaction:\n${spec.prompt}\nContinue from saved files and completed tool results. This restores the current task; it does not start a new stage or grant more time.`;
-      }
-      return text + currentDeliveryGuidance(delivery);
+      // Tool-free completions retain their exact original input/output contract.
+      return progressive ? progressiveGuidance(delivery, promptAlreadyPending) : '';
     }
     ctx.on('agent/pre-step', async (_step, next) => {
       const decision = await next();

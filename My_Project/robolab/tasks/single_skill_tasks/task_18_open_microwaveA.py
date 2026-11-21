@@ -1,7 +1,7 @@
 """Task 18 — open the microwave door.
 
 Scene: assets/optimized_single_skill_tasks/Task_18_open_microwaveA
-Joint travel is 110 degrees; success needs strictly more than 60 degrees of rotation.
+Joint travel is 110 degrees; success needs at least 60 degrees from fully closed.
 """
 
 from dataclasses import dataclass
@@ -14,18 +14,19 @@ SCENE_PATH = common.task_scene("Task_18_open_microwaveA")
 MOVABLE = {"door": "/root/kitchen/model_microwave_3/E_door_10"}
 TARGETS = {}
 
-Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
+Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="door", env_id=None):
-    """Microwave door swung open by strictly more than 60 degrees."""
-    return common.opened_revolute(env, object=object, env_id=env_id)
+    """Microwave door swung open to at least 60 degrees from fully closed."""
+    return common.opened_joint(env, object, common.REVOLUTE_OPEN_DEG, env_id)
 
 
 @dataclass
 class Task18OpenMicrowaveA(Task):
     """Grasp the microwave door and pull it open."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = ["door"]
     scene = Scene

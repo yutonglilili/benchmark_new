@@ -413,8 +413,8 @@ def _joint_position(stage, prim, body0_path, body1_path, Gf, UsdGeom, UsdPhysics
     local_pos1 = Gf.Vec3d(joint.GetLocalPos1Attr().Get())
     local_rot0 = _normalized_quat(joint.GetLocalRot0Attr().Get(), Gf)
     local_rot1 = _normalized_quat(joint.GetLocalRot1Attr().Get(), Gf)
-    body_rot0 = _normalized_quat(body0_matrix.ExtractRotationQuat(), Gf)
-    body_rot1 = _normalized_quat(body1_matrix.ExtractRotationQuat(), Gf)
+    body_rot0 = _normalized_quat(body0_matrix.RemoveScaleShear().ExtractRotationQuat(), Gf)
+    body_rot1 = _normalized_quat(body1_matrix.RemoveScaleShear().ExtractRotationQuat(), Gf)
     frame_rot0 = body_rot0 * local_rot0
     frame_rot1 = body_rot1 * local_rot1
     axis_name = prim.GetAttribute("physics:axis").Get()
@@ -466,8 +466,8 @@ def _author_initial_joint_states(
         joint.CreateLocalPos0Attr().Set(Gf.Vec3f(rebased_pos0))
 
         if state_name == "angular":
-            body_rot0 = _normalized_quat(body0_matrix.ExtractRotationQuat(), Gf)
-            body_rot1 = _normalized_quat(body1_matrix.ExtractRotationQuat(), Gf)
+            body_rot0 = _normalized_quat(body0_matrix.RemoveScaleShear().ExtractRotationQuat(), Gf)
+            body_rot1 = _normalized_quat(body1_matrix.RemoveScaleShear().ExtractRotationQuat(), Gf)
             local_rot1 = _normalized_quat(joint.GetLocalRot1Attr().Get(), Gf)
             rebased_rot0 = body_rot0.GetInverse() * body_rot1 * local_rot1
             imaginary = rebased_rot0.GetImaginary()

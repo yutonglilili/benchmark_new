@@ -2,6 +2,7 @@
 from dataclasses import asdict
 import hashlib
 import inspect
+import math
 import json
 import os
 from pathlib import Path
@@ -10,11 +11,8 @@ import time
 
 from ..privileged import PrivilegedScene, PrivilegedDataError
 from ..privileged.types import Reading, validate_numbers
-from ..artifacts import read_json
-from ..registry import fingerprint
-from ..evidence import developer_seeds
+from ..tool_pool.storage import identity as fingerprint
 
-BOUNDARY = '__OURS_FACT_BOUNDARY__='
 METHODS = {'get_pose', 'get_surface_geometry', 'get_visible_mask', 'get_joint_axis',
            'get_joint_limits', 'get_joint_position', 'get_collision_geometry', 'get_contact',
            'get_camera_state', 'get_part_structure', 'get_robot_state'}
@@ -52,17 +50,23 @@ class FactRecorder:
     Geometry holds sampled USD array values and native transforms, never handles
     that would fetch a later simulation state. No physics step or clock change.
     """
-    def __init__(self, env, directory, *, max_calls=64, max_bytes=256 * 1024 * 1024, queries=()):
+    def __init__(self, env, directory, *, max_bytes=256 * 1024 * 1024, queries=(), camera_reader=None):
+        self.camera_reader = camera_reader
         self.truth = PrivilegedScene(env, contact_details=True)
         self.directory = Path(directory).resolve()
-        self.max_calls = max_calls
         self.max_bytes, self.saved_bytes = max_bytes, 0
         self._pending, self._pending_bytes, self._array_cache = [], 0, {}
         self._finalized = False
         self.capture_seconds = 0.
         self.queries = validate_queries(list(queries))
         self.index = {'format': 'ours_call_facts', 'version': 1, 'calls': {}}
+        self.env = env
+        self.opening_refs = getattr(env.cfg, 'joint_opening_references', {})
         self.roots = list(getattr(env.cfg, 'object_prim_paths', {}))
+        aliases = getattr(env.cfg, 'reference_entity_aliases', {})
+        if any(v not in self.roots or k in self.roots for k, v in aliases.items()):
+            raise ValueError('reference entity aliases must point to an explicitly registered task entity')
+        self.index['entity_aliases'] = dict(aliases)
         self.fingers = list(getattr(env.cfg, 'contact_gripper', {}))
         self.cameras = []
         for name, sensor in getattr(env.scene, 'sensors', {}).items():
@@ -81,8 +85,6 @@ class FactRecorder:
         if phase not in ('before', 'after') or type(call_id) is not str:
             raise ValueError('invalid tool boundary')
         key = fingerprint(call_id)
-        if call_id != '__terminal__' and key not in self.index['calls'] and len(self.index['calls']) >= self.max_calls:
-            return
         row = self.index['calls'].setdefault(key, {'call_id': call_id,
             'tool_id': marker['tool_id'], 'call_site_id': marker['call_site_id']})
         if phase in row:
@@ -131,6 +133,20 @@ class FactRecorder:
                 entry.update(status='unavailable', code=exc.code if isinstance(exc, PrivilegedDataError)
                              else 'reader_error', reason=f'{type(exc).__name__}: {exc}')
             sample['queries'].append(entry)
+        if self.opening_refs:
+            from robolab.core.world.world_state import get_world
+            from robolab.tasks.single_skill_tasks.joint_opening import joint_geometry
+            sample['joint_openings'] = {}
+            for entity, ref in self.opening_refs.items():
+                geometry = joint_geometry(get_world(self.env), entity, ref, start.env_id)
+                measured = dict(unit='deg' if ref['revolute'] else 'm', joint=ref['joint_path'],
+                                closed_side=ref['closed_side'])
+                for field, tensor in (('value', geometry.opening), ('residual', geometry.residual),
+                                      ('transverse', geometry.transverse)):
+                    if tensor is not None:
+                        value = tensor.item()
+                        measured[field] = value if math.isfinite(value) else None
+                sample['joint_openings'][entity] = measured
         for entity in self.roots:
             query('get_pose', (entity,))
             query('get_surface_geometry', (entity,))
@@ -152,6 +168,23 @@ class FactRecorder:
         query('get_collision_geometry', (), {'detail': 'bounds'})
         for q in self.queries:
             query(q['method'], q.get('args', []), q.get('kwargs', {}))
+        if self.camera_reader is not None:
+            from robolab.core.capabilities.lift2 import Lift2ToolCapabilities
+            images = {}
+            sample['visible_geometry'] = {}
+            for entry, _, _, reading, _, _ in pending:
+                if entry['method'] != 'get_visible_mask':
+                    continue
+                entity, camera = entry['args']
+                if camera != 'head_camera': continue
+                mask = reading.data
+                try:
+                    if camera not in images: images[camera] = self.camera_reader(camera)
+                    _, obb = Lift2ToolCapabilities._filtered_object_geometry(images[camera], mask['mask'])
+                    sample['visible_geometry'][entity] = dict(camera=camera, frame=mask['camera_frame'],
+                                                              center=obb.center.tolist())
+                except (ValueError, RuntimeError):
+                    continue
         if self.truth._backend.stamp() != start:
             raise PrivilegedDataError('state_changed', 'discarding non-atomic boundary')
         row[phase] = sample
@@ -216,165 +249,3 @@ class FactRecorder:
         self._pending.clear()
         self._array_cache.clear()
         self._finalized = True
-
-
-def attach(cases, executions, trials):
-    """Join by execution-local nonce and call ID, never by order or nearest time."""
-    by_execution = {e['id']: e for e in executions}
-    for case in cases:
-        trial = trials[case['execution_id']]
-        artifact = Path(trial['artifact_dir'])
-        # Shared trials write their private data in oracle/run, then create a
-        # trial_* child. Fixture/standalone evaluators can write inside the trial.
-        roots = [p for p in (artifact / 'ours_privileged', artifact.parent / 'ours_privileged') if (p / 'index.json').is_file()]
-        if not roots:
-            case['privileged_status'] = 'missing'
-            continue
-        if len(roots) != 1: raise ValueError('ambiguous privileged execution archive')
-        root = roots[0]
-        index = root / 'index.json'
-        value = read_json(index)['calls'].get(fingerprint(case['call_id']))
-        if not value or value['tool_id'] != case['tool_id'] or value['call_site_id'] != case['call_site_id']:
-            case['privileged_status'] = 'unmatched'
-            continue
-        case['privileged_status'] = 'captured' if 'before' in value else 'missing_before'
-        case['privileged'] = {'root': str(root), **value}
-        terminal = read_json(index)['calls'].get(fingerprint('__terminal__'), {}).get('after')
-        if terminal:
-            case['privileged']['terminal'] = terminal
-        by_execution[case['execution_id']]['privileged_source'] = str(index)
-
-
-def _copy_recorded_file(source, destination, root, expected=None):
-    if source.is_symlink() or not source.resolve().is_relative_to(root.resolve()):
-        raise ValueError('recorded evidence escaped its published root')
-    actual = hashlib.sha256(source.read_bytes()).hexdigest()
-    if expected is not None and actual != expected:
-        raise ValueError('recorded evidence changed')
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if not destination.exists():
-        if source.suffix in {'.npz', '.npy'}:
-            # These checksummed arrays are finalized before publication and
-            # mounted read-only in the developer. Share the immutable bytes;
-            # each reading retains its own manifest, stamp and file path.
-            try:
-                os.link(source, destination)
-            except OSError:
-                shutil.copyfile(source, destination)
-        else:
-            shutil.copyfile(source, destination)
-    elif hashlib.sha256(destination.read_bytes()).hexdigest() != actual:
-        raise ValueError('published recorded evidence changed')
-    destination.chmod(0o444)
-
-
-def _publish_execution_evidence(campaign, workspace, public_workspace, execution):
-    """Publish exact training public action records into the developer read scope."""
-    from ..evidence import public_execution_view
-    relative = execution.get('public_evidence_dir')
-    if not relative:
-        return
-    if execution['seed'] not in developer_seeds(campaign.seeds['development'], inner_mode=campaign.settings.get('inner_mode', 'critic')):
-        raise ValueError('inner public evidence must use generatively visible training seeds')
-    public_workspace = public_workspace.resolve()
-    source_root = public_workspace / 'evidence'
-    source = (public_workspace / relative).resolve()
-    view = public_execution_view(public_workspace, execution, max_bytes=campaign.settings['max_trace_bytes'])
-    target = workspace / 'inputs/public_execution' / execution['id']
-    paths = {}
-    for name in ('trace.json','stdout.txt','stderr.txt','summary.txt'):
-        file = source / name
-        if file.is_file():
-            destination = target / 'trial' / name
-            _copy_recorded_file(file, destination, source_root)
-            paths[str(file.relative_to(public_workspace))] = str(destination.relative_to(workspace))
-    pose_path = view.get('public_paths', {}).get('poses') if view else None
-    if pose_path:
-        destination = target / 'trial/poses.json'
-        _copy_recorded_file(public_workspace / pose_path, destination, source_root)
-        paths[pose_path] = str(destination.relative_to(workspace))
-    api = source.parent / 'agent_evidence'
-    if api.is_dir():
-        if api.is_symlink() or not api.resolve().is_relative_to(source_root.resolve()):
-            raise ValueError('public API recorder escaped its evidence root')
-        for file in sorted(api.rglob('*')):
-            if file.is_file():
-                destination = target / 'agent_evidence' / file.relative_to(api)
-                _copy_recorded_file(file, destination, source_root)
-                paths[str(file.relative_to(public_workspace))] = str(destination.relative_to(workspace))
-    if view:
-        view['public_paths'] = {key:paths[path] for key,path in view['public_paths'].items() if path in paths}
-        if view.get('public_api_artifacts'):
-            view['public_api_artifacts']['root'] = str((target/'agent_evidence').relative_to(workspace))
-        execution['execution_evidence'] = view
-    execution['public_evidence_dir'] = str((target/'trial').relative_to(workspace))
-
-
-def publish_cases(campaign, workspace, stage, data, *, public_workspace=None):
-    """Copy only generatively visible cases into this developer workspace."""
-    public = json.loads(json.dumps(data))
-    for case in public['cases']:
-        facts = case.get('privileged')
-        if not facts:
-            continue
-        root = Path(facts['root'])
-        target = workspace / 'inputs/privileged' / case['execution_id']
-        for phase in ('before', 'after', 'terminal'):
-            for entry in facts.get(phase, {}).get('queries', []):
-                if entry['status'] != 'ok':
-                    continue
-                relative = Path(entry['manifest'])
-                if not (root / relative).resolve().is_relative_to(root.resolve()):
-                    raise ValueError('fact snapshot escaped its root')
-                for name, expected in entry['files_sha256'].items():
-                    source = root / relative.parent / name
-                    dest = target / relative.parent / name
-                    _copy_recorded_file(source, dest, root, expected)
-                if entry['method'] == 'get_pose':
-                    # Historical files stay immutable; their developer-facing
-                    # summary and reader both expose the same current schema.
-                    from .snapshot import SnapshotScene
-                    from ..privileged.types import Reading, Stamp, freeze
-                    reading = SnapshotScene(facts, phase=phase, audit=False).get_pose(entry['args'][0])
-                    entry['summary'] = Reading(freeze(reading.data), Stamp(**reading.stamp), reading.source).to_dict(
-                        max_chars=2048, max_items=2)
-        facts['root'] = str(target.relative_to(workspace))
-    for execution in public['executions']:
-        execution.pop('privileged_source', None)
-        if public_workspace is not None:
-            _publish_execution_evidence(campaign, workspace, Path(public_workspace), execution)
-    campaign.publish(workspace, 'privileged_api.py', Path(__file__).with_name('snapshot.py').read_text(), text=True)
-    campaign.publish(workspace, 'privileged_measurements.py', Path(__file__).with_name('measurements.py').read_text(), text=True)
-    campaign.publish(workspace, 'pose_api.py', Path(__file__).parents[1].joinpath('pose_api.py').read_text(), text=True)
-    if campaign.settings.get('human_policy_enabled', False):
-        ruleset = campaign.settings.get('human_policy_ruleset', 'builtin_v1')
-        if not isinstance(ruleset, str) or not ruleset.isidentifier():
-            raise ValueError('invalid human policy ruleset name')
-        policy_source = Path(__file__).parents[1] / 'l3.py'
-        rules_source = policy_source.with_name('l3_rules') / f'{ruleset}.json'
-        if not rules_source.is_file() and ruleset == 'builtin_v1':
-            rules_source = policy_source.with_name('l3_rules') / 'default.json'
-        if not policy_source.is_file() or not rules_source.is_file():
-            raise ValueError('configured human policy ruleset is unavailable: ' + ruleset)
-        campaign.publish(workspace, 'human_policy.py', policy_source.read_text(), text=True)
-        campaign.publish(workspace, 'human_policy_rules.json', rules_source.read_text(), text=True)
-        campaign.publish(workspace, 'human_policy_manifest.json', {
-            'ruleset_id': ruleset,
-            'policy_sha256': hashlib.sha256(policy_source.read_bytes()).hexdigest(),
-            'rules_sha256': hashlib.sha256(rules_source.read_bytes()).hexdigest(),
-            'scope': 'inner_agent_reasoning_only',
-            'delivery': 'never included in candidate bundle',
-        })
-    return campaign.publish(workspace, stage + '_cases.json', public)
-
-
-def has_training_facts(data, training_seeds):
-    """Use the same matched-sidecar gate in scheduling and inner execution."""
-    return any(c.get('privileged_status') == 'captured' and c['seed'] in training_seeds
-               for c in data['cases'])
-
-
-def public_archive(data):
-    """Outer discovery never receives the inner developer's teacher sidecar."""
-    return {'cases': [{k: v for k, v in c.items() if k not in ('privileged', 'privileged_status')} for c in data['cases']],
-            'executions': [{k: v for k, v in e.items() if k != 'privileged_source'} for e in data['executions']]}

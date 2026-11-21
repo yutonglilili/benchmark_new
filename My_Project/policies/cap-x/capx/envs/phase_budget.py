@@ -32,6 +32,9 @@ def _write_status(path, payload):
 
 @contextmanager
 def phase_budget(kind, seconds, round_index):
+    if seconds is None:
+        yield None
+        return
     monotonic_deadline = time.monotonic() + seconds
     deadline = time.time() + seconds
     path = Path(os.environ['CAPX_STAGE_STATUS']) if os.environ.get('CAPX_STAGE_STATUS') else None

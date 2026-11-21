@@ -4,75 +4,40 @@ import os
 from dataclasses import dataclass
 
 import isaaclab.envs.mdp as mdp
-import torch
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 
 from robolab.constants import LYT_SCENE_DIR
-from robolab.core.scenes import import_scene_from_prim_paths
 from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
 from robolab.core.task.task import Task
-from robolab.core.world.world_state import get_world
+from robolab.tasks.single_skill_tasks import common
 
 
-SCENE_PATH = os.path.join(LYT_SCENE_DIR, "scene_1_open_drawer.usda")
+SCENE_PATH = os.environ.get(common.SCENE_OVERRIDE_ENV) or os.path.join(LYT_SCENE_DIR, "scene_1_open_drawer.usda")
 # The asset is "drawer filing cabinet005"; the uppermost drawer is the first
 # drawer in its authored element map.
 TOP_DRAWER_PRIM_PATH = "/root/living_room/model_chest_of_drawers_5/E_drawer_1_1"
 OBJECT_PRIM_PATHS = {"top_drawer": TOP_DRAWER_PRIM_PATH}
 
 
-def top_drawer_open(
-    env,
-    object: str = "top_drawer",
-    displacement: float = 0.10,
-    env_id: int | None = None,
-):
-    """Succeed when the top drawer translates at least ``displacement`` metres."""
-    world = get_world(env)
-    position, _ = world.get_pose(object, env_id=env_id)
-    key = f"top_drawer_open:{object}:{displacement}"
-
-    def reset(env_ids):
-        state["initial_position"][env_ids] = 0
-        state["initialized"][env_ids] = False
-
-    state = world.get_or_init_predicate_state(key, lambda: {
-        "initial_position": position.new_zeros((env.num_envs, 3)),
-        "initialized": torch.zeros(env.num_envs, dtype=torch.bool, device=position.device),
-        "__reset__": reset,
-    })
-
-    if env_id is None:
-        uninitialized = ~state["initialized"]
-        if torch.any(uninitialized):
-            state["initial_position"][uninitialized] = position[uninitialized]
-            state["initialized"][uninitialized] = True
-        return torch.linalg.vector_norm(position - state["initial_position"], dim=1) >= displacement
-
-    if not bool(state["initialized"][env_id]):
-        state["initial_position"][env_id] = position
-        state["initialized"][env_id] = True
-        return False
-    return bool(torch.linalg.vector_norm(position - state["initial_position"][env_id]) >= displacement)
-
-
 @configclass
 class OpenDrawerTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
-        func=top_drawer_open,
-        params={"object": "top_drawer", "displacement": 0.10},
+        func=common.opened_joint,
+        params={"object": "top_drawer", "min_opening": 0.10},
     )
 
 
-OpenDrawerScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
+OpenDrawerScene, OPENING_REFS = common.articulation_scene(SCENE_PATH, OBJECT_PRIM_PATHS, closed_side="upper", passive_articulation=True)
 
 
 @dataclass
 class OpenDrawerTask(Task):
     """Use Lift2 to pull open the uppermost drawer of the red cabinet."""
 
+    events = common.PassiveArticulationEvents
+    joint_opening_references = OPENING_REFS
     object_prim_paths = OBJECT_PRIM_PATHS
     contact_object_list = ["top_drawer"]
     scene = OpenDrawerScene

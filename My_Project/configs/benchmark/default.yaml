@@ -37,9 +37,12 @@ aspire:
   agent_timeout_seconds: null
   request_timeout_seconds: null
 capx:
+  model_request_seconds: 200
+  trial_timeout_seconds:
+    single_skill: 1800
+    composed_skill: 2700
+    final_task: 3600
   max_rounds: 10
-  initial_generation_seconds: 360
-  generation_seconds: 600
   trial_attempts: 1
   parallel_samples: 9
   synthesis: true

@@ -6,13 +6,40 @@ seeds:
 tasks:
 - task_id: combo_25
   task_file: robolab/tasks/combo_skill_tasks/task_25_drawer_apple_basket.py
+  thresholds:
+    task.drawer_open_min_m:
+      value: 0.12
+      unit: m
+      operator: ">="
+      source: task_25_drawer_apple_basket joint predicate
+    task.drawer_closed_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_25_drawer_apple_basket joint predicate
+    task.drawer_transverse_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_25_drawer_apple_basket joint predicate
   scene_usd: assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/scene.usda
   seed_file: assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/seeds/manifest.json
   tier: composed_skill
 - task_id: combo_26
   task_file: robolab/tasks/combo_skill_tasks/task_26_door_bbottle.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: task_26_door_bbottle joint predicate
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_26_door_bbottle joint predicate
   scene_usd: assets/optimized_combo_skill_tasks/Task_26_door_bbottle/scene.usda
-  seed_file: assets/optimized_combo_skill_tasks/Task_26_door_bbottle/seeds/manifest.json
+  seed_file: assets/optimized_combo_skill_tasks/Task_26_door_bbottle/seeds_joint_frames_v2/manifest.json
   tier: composed_skill
 - task_id: combo_27
   task_file: robolab/tasks/combo_skill_tasks/task_27_banana_redbull_plate_basket.py
@@ -26,6 +53,17 @@ tasks:
   tier: composed_skill
 - task_id: combo_29
   task_file: robolab/tasks/combo_skill_tasks/task_29_potato_plate_microwave.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: task_29_potato_plate_microwave joint predicate
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_29_potato_plate_microwave joint predicate
   scene_usd: assets/optimized_combo_skill_tasks/Task_29_potato_plate_microwave/scene.usda
   seed_file: assets/optimized_combo_skill_tasks/Task_29_potato_plate_microwave/seeds/manifest.json
   tier: composed_skill
@@ -41,13 +79,45 @@ tasks:
   tier: composed_skill
 - task_id: combo_32
   task_file: robolab/tasks/combo_skill_tasks/task_32_drawer_snack_drawer.py
+  thresholds:
+    task.source_drawer_open_min_m:
+      value: 0.12
+      unit: m
+      operator: ">="
+      source: task_32_drawer_snack_drawer joint predicate
+    task.target_drawer_open_min_m:
+      value: 0.16
+      unit: m
+      operator: ">="
+      source: task_32_drawer_snack_drawer joint predicate
+    task.drawer_closed_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_32_drawer_snack_drawer joint predicate
+    task.drawer_transverse_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_32_drawer_snack_drawer joint predicate
   scene_usd: assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/scene.usda
   seed_file: assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/seeds/manifest.json
   tier: composed_skill
 - task_id: combo_33
   task_file: robolab/tasks/combo_skill_tasks/task_33_table_drink_snack_door.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: task_33_table_drink_snack_door joint predicate
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_33_table_drink_snack_door joint predicate
   scene_usd: assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/scene.usda
-  seed_file: assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/seeds/manifest.json
+  seed_file: assets/optimized_combo_skill_tasks/Task_33_table_drink_snack_door/seeds_joint_frames_v2/manifest.json
   tier: composed_skill
 - task_id: combo_34
   task_file: robolab/tasks/combo_skill_tasks/task_34_fenda_redbull_trashcan.py
