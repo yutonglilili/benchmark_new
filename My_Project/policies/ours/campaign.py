@@ -47,6 +47,9 @@ class OursCampaign:
             raise ValueError("pool inheritance requires the frozen task order; resume the campaign as a whole")
         if len(set(order)) != len(order) or set(order) != tasks.keys():
             raise ValueError("development order must identify every selected task exactly once")
+        from .tool_pool.interpretation import check_waves
+        for existing in (self.root / "tasks").glob("*"):
+            check_waves(existing)
         shared = self.root / "library"
         apis = public_tool_catalog()
         publish(self.root / "public_registry/current.json", apis)

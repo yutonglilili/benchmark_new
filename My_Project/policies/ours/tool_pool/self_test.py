@@ -145,12 +145,11 @@ class SelfTestStopped(BaseException):
 
 def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout_seconds=None):
     """Optional function tests. Explicit outputs/events only; never a simulator."""
-    from contextlib import redirect_stdout, redirect_stderr
     from datetime import datetime
     from uuid import uuid4
     import signal
     import traceback
-    from test_report import TestReport
+    from test_report import TestReport, capture_output
     from public_codec import encode
 
     workspace = INPUTS.parent.resolve()
@@ -175,7 +174,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
     report.log_file = str(details)
     state = "complete"
     try:
-        with details.open("w") as log, redirect_stdout(log), redirect_stderr(log):
+        with details.open("w") as log, capture_output(log):
             warnings = check("A2", directory)
             report.add(dict(kind="format", status="completed", warnings=warnings))
             selected = [{"case_ref": name} for name in bind_preview]

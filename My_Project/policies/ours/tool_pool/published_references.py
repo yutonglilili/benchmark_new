@@ -71,7 +71,7 @@ def resolve_published(spec, context, evidence, capture_id, packet):
         label = context.get(spec["entity_binding"].removeprefix("context."))
         entities = sample.get("catalog", {}).get("entities", {})
         aliases = evidence.index.get("entity_aliases", {})
-        if label not in entities and label not in aliases and names is None:
+        if isinstance(label, str) and label and label not in entities and label not in aliases and names is None:
             return dict(available=False, value=None, semantic=spec["semantic"], frame=spec["frame"],
                         unit=spec["unit"], capture_id=capture_id, phase=phase,
                         reason="verified scene-name/prim correspondence not published")

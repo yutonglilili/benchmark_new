@@ -249,7 +249,7 @@ def value_schema(value, depth=0):
     if isinstance(value, np.ndarray):
         return dict(type="ndarray", shape=list(value.shape), dtype=str(value.dtype))
     if depth >= 5:
-        return dict(type=type(value).__name__, fields_omitted=True)
+        return dict(type=value.get("__ours_type__", "dict") if isinstance(value, dict) else type(value).__name__, fields_omitted=True)
     if isinstance(value, dict):
         kind = value.get("__ours_type__")
         if kind == "ndarray":
@@ -277,7 +277,7 @@ def value_schema(value, depth=0):
                     for k, v in sorted(value.items()) if k != "__ours_type__"})
     if isinstance(value, (list, tuple)):
         sample = value[:8]
-        types = sorted({type(v).__name__ for v in sample})
+        types = sorted({v.get("__ours_type__", "dict") if isinstance(v, dict) else type(v).__name__ for v in sample})
         return dict(type=type(value).__name__, length=len(value), item_types=types,
                     sampled_items=len(sample))
     return dict(type=type(value).__name__)
@@ -327,5 +327,6 @@ def stage_overview(stage, role, packet, documents):
     return dict(stage=stage, role=role, direction=packet.get("primary_Q"),
                 task_instruction=packet.get("task_instruction"),
                 required_submission_files=required[role], entrypoints=paths, tools=tools, cases=cases,
-                input_schemas=documents.get("input_schemas", {}) if case_field else {},
+                input_schemas={},
+                input_schemas_file=packet.get("input_schemas_file") if case_field else None,
                 note="Directory of this packet only; no conversation memory or test reports.")

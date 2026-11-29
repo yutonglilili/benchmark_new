@@ -57,6 +57,9 @@ def sample_reading(index_path, source, sample, method, args, kwargs=None):
                 raise RuntimeError("reference payload changed")
         reading = load(file)
         if vars(reading.stamp) == sample["stamp"]:
+            if method == "get_pose":
+                from ..pose_api import Pose
+                return Pose.from_privileged(reading.data)
             return reading.data
         raise RuntimeError("reference simulation stamp changed")
     return None

@@ -1,6 +1,9 @@
 ## Current workspace
 Start with inputs/overview.json for the short directory, then use
-inputs/stage_context.json and the referenced files for details. Large records, catalogs,
+inputs/stage_context.json and the referenced files for details. The overview gives
+counts and short previews; its overview_* index files are JSONL, readable by
+start_line/end_line pages. Full schemas are in the named input_schemas_file.
+Read only pages relevant to this stage. Large records, catalogs,
 code and statistics are files referenced by that index. Read relevant portions
 as needed; no requirement to read every file, trace or case. Each logical stage
 has its own conversation. Use this task and its current authorized packet;

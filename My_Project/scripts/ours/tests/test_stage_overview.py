@@ -46,7 +46,7 @@ class StageOverview(unittest.TestCase):
             index=read_json(workspace/"inputs/stage_context.json")
             view=read_json(workspace/"inputs/overview.json")
             self.assertEqual(len(view["cases"]),2)
-            self.assertEqual(len(view["input_schemas"]),1)
+            self.assertEqual(len(read_json(workspace/"inputs"/view["input_schemas_file"])),1)
             self.assertEqual([r["seed"] for r in view["cases"]],[1,2])
             self.assertEqual(view["cases"][0]["input_schema"],view["cases"][1]["input_schema"])
             self.assertEqual((workspace/"inputs/base.txt").read_bytes(),b"original evidence")

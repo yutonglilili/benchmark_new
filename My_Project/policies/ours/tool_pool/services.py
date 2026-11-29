@@ -286,6 +286,9 @@ class TaskServices:
 
     def wave(self, matrix, programs, incumbent, outer, bootstrap=False):
         from .effects import classify
+        from .interpretation import interpretation_revision
+
+        revision = interpretation_revision()
 
         by_id = {b["program_id"]: b for b in list(programs) + ([incumbent] if incumbent else [])}
         rows = []
@@ -297,13 +300,15 @@ class TaskServices:
             classification = (
                 self.shared
                 / "classifications"
-                / (identity([native["execution_id"], by_id[pid]["registry"], native["trace_checksum"]]) + ".json")
+                / (identity([native["execution_id"], by_id[pid]["registry"], native["trace_checksum"], revision]) + ".json")
             )
             if classification.exists():
                 adopted = read_json(classification)
+                if adopted.get("interpretation_revision") != revision:
+                    raise RuntimeError("classification interpretation revision mismatch")
             else:
                 calls, effects = classify(self, native, by_id[pid])
-                adopted = publish(classification, dict(calls=calls, effects=effects))
+                adopted = publish(classification, dict(calls=calls, effects=effects, interpretation_revision=revision))
             calls, effects = adopted["calls"], adopted["effects"]
             row = dict(
                 task_id=self.task["task_id"],
@@ -352,6 +357,7 @@ class TaskServices:
                 unique_fresh.setdefault(r["execution_id"], r)
         return dict(
             outer=outer,
+            interpretation_revision=revision,
             stage="S00" if bootstrap else "S12",
             wave_id=identity([str(self.root), outer, [r["execution_id"] for r in rows]]),
             rows=rows,

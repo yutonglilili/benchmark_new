@@ -50,6 +50,8 @@ def _search_directions(s, outer, waves, reference, allowed, budgets):
 
 
 def run_task(s, start_pool):
+    from .interpretation import check_waves
+    check_waves(s.root, getattr(s, "prior_waves", ()))
     initial = s.builder.initial()
     evolution = None
     waves, seen = [], set()

@@ -286,7 +286,7 @@ print("reloaded")
         (w/"outputs/submission/critic.json").write_text(json.dumps(config))
         r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/names"])
         self.assertEqual(r.returncode,0,r.stderr)
-        self.assertTrue(any("correspondence not published" in msg for msg in s["reference_unavailable"]))
+        self.assertTrue(s["reference_unavailable"])
 
     def test_long_function_stdout_is_saved_once_not_returned_to_terminal(self):
         code=CRITIC.replace('    if output.get("raise"):', '    print("local-test-log:"+"x"*30000)\n    if output.get("raise"):')

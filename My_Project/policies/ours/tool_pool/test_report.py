@@ -70,3 +70,36 @@ class TestReport:
         self.state = state
         self.active = None
         return self.save()
+
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def capture_output(log):
+    """Capture Python, native and inherited child fd 1/2 in one local log."""
+    import ctypes
+    import os
+    import sys
+    from contextlib import redirect_stdout, redirect_stderr
+
+    def flush():
+        sys.stdout.flush()
+        sys.stderr.flush()
+        ctypes.CDLL(None).fflush(None)
+
+    flush()
+    saved = [os.dup(1), os.dup(2)]
+    try:
+        os.dup2(log.fileno(), 1)
+        os.dup2(log.fileno(), 2)
+        with redirect_stdout(log), redirect_stderr(log):
+            try:
+                yield
+            finally:
+                flush()
+    finally:
+        os.dup2(saved[0], 1)
+        os.dup2(saved[1], 2)
+        for fd in saved:
+            os.close(fd)

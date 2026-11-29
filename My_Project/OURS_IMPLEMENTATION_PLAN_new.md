@@ -108,9 +108,9 @@ A4 可在 helpers/ 保存普通局部模块，以 from helpers.<module> import <
 
 A5 的 add、remove、replace 决策操作工具别名，notes 和 groups 为可选文字。一次 replace 的 old/new 列表支持一对一、多对一和一对多，系统执行原子事务并记录对应关系。初始公开 API 固定。生成工具可在无真实调用、全 unknown 或存在失败时入池，统计由脚本按 execution_id 和 invocation 去重生成。
 
-五阶段使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。先读 inputs/overview.json 的当前目录，再按需读 stage_context.json 及详细原件；没有强制全读。目录只投影已授权 packet/material，列阶段、必交文件、程序/目标/critic、工具短别名与签名及详细契约位置、case ID/操作/seed/文件和去重的输入 schema。数组仅显示 type/shape/dtype，不显示数值；单位和坐标系只用既有声明，不猜测。所有原件保留，A4/A5 不通过目录获得离线 case 或 result。目录与辅助代码正常冻结并登记，阶段恢复继续使用原冻结输入。
+五阶段使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。先读 inputs/overview.json 的当前目录，再按需读 stage_context.json 及详细原件；没有强制全读。目录只投影已授权 packet/material，列阶段、必交文件、程序/目标/critic、工具短别名与签名及详细契约位置、case ID/操作/seed/文件入口。overview.json 使用多行 JSON，只保留各索引前三项预览、总数及 overview_cases.jsonl / overview_tools.jsonl 全量分页索引入口；完整去重 schema 仅放在 details/input_schemas.json，不再内嵌目录。数组仅显示 type/shape/dtype，不显示数值；单位和坐标系只用既有声明，不猜测。所有原件保留，A4/A5 不通过目录获得离线 case 或 result。目录与辅助代码正常冻结并登记，阶段恢复继续使用原冻结输入。
 
-self_test.py 保留可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放。load_a2_case(case_ref, critic_json) 从当前 preview 索引解析 case_ref，每次重读草稿 critic.json 并调用 delivery.normalize_critic，与正式 accept_critic 共用默认值、引用 ID、参数和 effect/checkpoint 解释。facts.SealedEvidence 用宿主封印读取，published_references.PublishedEvidence 只用已授权 SnapshotScene；两者调用同一 reference_core 计算参考，不另写几何/关节/相机算法。当前任务已验证名称与 prim 对应关系、捕获别名随材料发布，不读取宿主私有名称库。缺 phase、query、reset anchor、名称校验或单位相机帧兼容性时保留 unavailable；manifest、数组及 stamp 的完整性错误明确报错。未发布 reset anchor 时不能用当前姿态代替它。正式 S05 仍只按最终交付创建 epoch 和绑定 case。
+self_test.py 保留可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放。load_a2_case(case_ref, critic_json) 从当前 preview 索引解析 case_ref，每次重读草稿 critic.json 并调用 delivery.normalize_critic，与正式 accept_critic 共用默认值、引用 ID、参数和 effect/checkpoint 解释。facts.SealedEvidence 用宿主封印读取，published_references.PublishedEvidence 只用已授权 SnapshotScene；两者调用同一 reference_core 计算参考，不另写几何/关节/相机算法。get_pose 两条路径均通过 Pose.from_privileged 解码，只依据明确 quaternion_xyzw / quaternion_wxyz 字段转换；非字符串或空主体返回 unavailable，evaluate 仍可处理缺参考，effect 缺必要参考保持 unknown。当前任务已验证名称与 prim 对应关系、捕获别名随材料发布，不读取宿主私有名称库。缺 phase、query、reset anchor、名称校验或单位相机帧兼容性时保留 unavailable；manifest、数组及 stamp 的完整性错误明确报错。未发布 reset anchor 时不能用当前姿态代替它。正式 S05 仍只按最终交付创建 epoch 和绑定 case。
 
 加载后的 case 与正式 worker 一致；case_ref、inputs_ref/context_ref/references_ref、snapshot_file 只用于加载与诊断，不给 critic 增加专有字段。API/event 对象、有限分数和 effect 返回检查与正式执行共用。以下命令是可选能力，不是新的交付门槛：
 
@@ -120,7 +120,7 @@ self_test.py 保留可选格式命令、引用式 case 加载、普通模块加�
 
 fixtures 是 JSONL：每行显式指定索引中的 case_ref，可提供 output 或 event；output 必须为适用的已有授权输出或 A2 自编函数样例，不自动生成理想输出、不把 inputs 当 output。缺 output/event 明记未执行。evaluate 仍能自行处理不可用参考；effect 缺必要参考时为 unknown。低分或 READY=false 是函数完成而不是执行异常；非法返回/NaN 不修复成合法分数。人工事件只验证函数，不证明真实物理效果；不新增事件回放系统。
 
-结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘，不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
+结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘（A2 自测进程内重定向文件描述符 1/2，包含 Python、原生写入及继承标准流的子进程；finally 刷新并恢复），不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
 
 使用现有 grep 定位、read_file 的 start_line/end_line 分页、edit_file 精确当前文本和 copy_file 局部复用；编辑失败先读当前文本。共享 workspace tools 的分页、输出上限、日志落盘及短写入回执保持原样。本次不裁剪阶段内已有消息，也不增加发现筛选、记忆摘要或额外交接。
 
@@ -575,3 +575,21 @@ Ours §5.6 与 §5.7 的同冻结开门／抽屉程序共 48 个 held-out seed �
 第三批在 views.py 增加纯投影，search.stage_call 提供索引 case 元信息和去重 schema，Stages 发布并登记 overview.json。只对当前材料生成目录，不读旧对话，不引入新任务事实。共用工具上限和读写 API 未改；A2 自测真实保存详细输出并返回短摘要，其他自测可复用报告工具。冻结目录恢复、原 case/seed/文件保持、global无离线case、报告不向后续阶段传播均有回归。
 
 本次代码差异、分批源码快照、测试日志和核对结果位于 /data-training/lyt/outputs/ours_stage_context_implementation_20261129/；最终检查结果以该目录 final_verification.json 为准。此次本地验证不证明实际 token 或费用已下降。后续逐批对照必须使用各批对应源码快照和独立新实验目录，固定模型、任务、Fix、seed、内循环上限及阶段预算；按 §1.4 比较命中/未命中/输出、压缩数、唯一模型响应数、交付与成功率，不把旧实验直接续跑当作新布局对照。正式对照尚未启动。
+
+
+### 5.10 参考读取、自测输出、目录与分类缓存修复（2026-11-30）
+
+审查基准 c2db5fe7afc37237b008e44d2c92a78ceaef4cd7。本次只修改代码、合成 fixture 回归和本文件；不重跑、迁移、重分类任何旧实验。六项修复如下：
+
+1. facts.sample_reading 在路径、checksum、数组及 simulation stamp 校验后，get_pose 复用 Pose.from_privileged，与 SnapshotScene 本地读取一致。当前 XYZW、明确标记的历史 WXYZ 统一成 XYZW，不推断顺序，不改变参考采样时刻或评分。完整性错误仍明确失败。
+2. published_references 名称映射先判断非空字符串，dict/list/None/空字符串继续共用主体不可用语义，不再在字典成员查询处提前抛 TypeError。不吞完整性异常；缺参考不统一跳过 evaluate，effect 必要参考缺失仍为 unknown。
+3. test_report.capture_output 在 A2 自测内同时捕获 Python 与文件描述符 1/2（包括继承标准流的子进程），刷新缓冲并 finally 恢复；终端只返回最终 JSON 摘要，函数输出落到本阶段 function_output.log。已有 timeout、incomplete、部分完成、非零退出及原预算保持。未修改共享 workspace tools 上限。
+4. views.value_schema 的有限采样识别 public codec 列表元素的逻辑标记，ndarray/tuple/bytes 与普通 dict 不混淆。数组仅读取元数据，不为目录解码完整数组；原 inputs、case、seed 均不变。
+5. overview.json 多行排版，完整 case/tool 目录存为一行一项的 JSONL，主目录含数量、前三项预览及详细入口；完整 schema 沿用 details/input_schemas.json 并多行排版。Agent 按 start_line/end_line 分页按需读取，不强制全读。所有目录随现有输入冻结、登记；A4/A5 不获得离线 case，自测报告不传播。
+6. 新 interpretation.py 为正式效果分类定义 interpretation_revision：对明确列出的参考解码、名称表/绑定、参考计算、效果分类、checker 执行与公开编解码依赖源码内容，以及 numpy/scipy/yourdfpy/trimesh 版本做稳定摘要。包含 effects、facts、reference_core、reference_bindings、scene_entity_names、pose_api、measurements、privileged output/types、monitor、ours_critic_api、sandbox/worker、runtime/runtime_public/ours_public_api、historical_ik、lift2_model 及版本定义本身；不包含 prompt、overview、自测或报告，不使用整个仓库版本、mtime 或绝对路径。epoch 的 critic 代码和物理快照模型身份仍按已有封印链路验证，不替换为本版本。
+
+services.wave 的分类键及分类收据均包含并校验 interpretation_revision。版本不同或无版本的旧分类文件不会被新请求采用；需要分类时写入新身份路径并保留旧文件。物理 ExecutionCache 身份不因 reference_core 解释变化而变化，不因此触发仿真。Campaign 在发布/调度前、run_task 在初始程序处理前检查已封存 wave 与继承 wave；缺版本或版本不同拒绝不兼容恢复并说明应使用原运行时，不自动迁移或重写已完成 wave、统计或最终结果。此为保守兼容边界：旧实验应使用其原实现查看或继续，不能用新解释直接续算。
+
+验收使用部署环境 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python。日志、合成 fixture 及核对结果位于 /data-training/lyt/outputs/ours_followup_repairs_20261130/。新增回归覆盖三种姿态参考的正式/隔离工作区一致性、五类主体×有无名称验证、自测 Python/fd/子进程输出及异常、codec 原始/编码 schema 一致性、48 case×多数组布局目录的实际 read_file 分页、解释缓存命中/换版/保留旧件及恢复拒绝。既有回归继续覆盖 checksum/stamp、timeout/部分完成、阶段 start/resume、剩余预算、冻结输入与材料访问范围。最终全套回归 124 项通过、0 失败、0 环境阻断（regression_complete.log，34.699 秒）；计数与日志见该目录 final_verification.json；mock 的分类/模型分支不是实际模型或物理任务试验。
+
+阶段独立会话、同阶段续接、五方向并行、131072/104857 上下文设置、阶段预算、0/1 分配、候选数、READY、评分、排序和 seed 保持。未增加强制自测、修订、记忆或历史裁剪。此次验证不能证明 token/费用已下降；真实效果仍需后续固定条件的新实验。

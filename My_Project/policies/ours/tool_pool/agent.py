@@ -1,5 +1,6 @@
 from functools import cached_property
 from pathlib import Path
+import json
 from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 
@@ -213,7 +214,8 @@ class Stages:
                 if key in packet:
                     file = f"details/{key}.json"
                     overview_documents[key] = packet.pop(key)
-                    material[file] = encode(overview_documents[key])
+                    material[file] = (json.dumps(overview_documents[key], ensure_ascii=False, indent=2, allow_nan=False).encode()
+                                      if key == "input_schemas" else encode(overview_documents[key]))
                     packet[key + "_file"] = file
             link_object(store, workspace / "inputs/stage_context.json", encode(packet))
             for name, data in {**(material or {}), **self.asset_files}.items():
@@ -229,8 +231,18 @@ class Stages:
                 link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
             from .views import stage_overview
 
+            overview = stage_overview(stage, role, packet, overview_documents)
+            for category in ("tools", "cases"):
+                entries = overview[category]
+                overview[category + "_count"] = len(entries)
+                if entries:
+                    index_file = "overview_" + category + ".jsonl"
+                    link_object(store, workspace / "inputs" / index_file,
+                                ("\n".join(json.dumps(row, ensure_ascii=False) for row in entries) + "\n").encode())
+                    overview[category + "_index_file"] = index_file
+                overview[category] = entries[:3]
             link_object(store, workspace / "inputs/overview.json",
-                        encode(stage_overview(stage, role, packet, overview_documents)))
+                        json.dumps(overview, ensure_ascii=False, indent=2, allow_nan=False).encode())
             grants = {
                 str(p.relative_to(workspace)): p.stat().st_size
                 for p in (workspace / "inputs").rglob("*") if p.is_file()
