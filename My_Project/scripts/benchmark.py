@@ -44,7 +44,17 @@ def run_status(root):
 
 
 def resource_keys(config):
-    keys = {f'gpu:{gpu}' for gpu in physical_gpu_ids(config['runtime'])}
+    # A run may be given a larger placement pool than the number of selected
+    # tasks.  Only the leading groups can be claimed by this invocation; using
+    # the whole pool here incorrectly prevents independent single-task runs
+    # from sharing disjoint groups.
+    groups = config['runtime'].get('gpu_groups', [])
+    selected = config.get('selected_tasks') or []
+    if selected and len(groups) > len(selected):
+        runtime = config['runtime'] | {'gpu_groups': groups[:len(selected)]}
+    else:
+        runtime = config['runtime']
+    keys = {f'gpu:{gpu}' for gpu in physical_gpu_ids(runtime)}
     for endpoint in config['model']['endpoints']:
         url = urlsplit(endpoint)
         port = url.port or (443 if url.scheme == 'https' else 80)
@@ -55,9 +65,21 @@ def resource_keys(config):
     return keys
 
 
+def selected_runtime_gpu_ids(config):
+    """Return GPUs actually claimable by this invocation's selected tasks."""
+    groups = config['runtime'].get('gpu_groups', [])
+    selected = config.get('selected_tasks') or []
+    if selected and len(groups) > len(selected):
+        runtime = config['runtime'] | {'gpu_groups': groups[:len(selected)]}
+    else:
+        runtime = config['runtime']
+    return physical_gpu_ids(runtime)
+
+
 @contextmanager
 def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_dir=None,
-                    allow_shared_model_endpoints=False):
+                    allow_shared_model_endpoints=False,
+                    allow_concurrent_gpu_allocations=False):
     """Keep the legacy default lock; explicitly isolate concurrent diagnostics.
 
     The referenced live run must own the legacy flock. Per-resource locks also
@@ -96,6 +118,12 @@ def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_di
                 overlap = {key for key in overlap if not key.startswith('model:')}
             if overlap:
                 raise RuntimeError(f'concurrent benchmark resources overlap: {sorted(overlap)}')
+        # A legacy owner can have reserved its entire candidate pool even when
+        # this invocation selected only one task.  After the explicit overlap
+        # check above proves disjoint effective groups, allow the caller to
+        # bypass those stale broad locks.  The default remains conservative.
+        bypass_resource_locks = (allow_concurrent_gpu_allocations and
+                                 concurrent_with is not None)
         resource_dir.mkdir(mode=0o700, exist_ok=True)
         if resource_dir.is_symlink() or resource_dir.stat().st_uid != os.getuid():
             raise RuntimeError('unsafe benchmark resource lock directory')
@@ -104,6 +132,8 @@ def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_di
             resource_keys_to_lock = {key for key in resource_keys_to_lock
                                      if not key.startswith('model:')}
         for key in sorted(resource_keys_to_lock):
+            if bypass_resource_locks:
+                continue
             path = resource_dir/(hashlib.sha256(key.encode()).hexdigest()+'.lock')
             resource = stack.enter_context(path.open('a'))
             try:
@@ -182,9 +212,25 @@ def run_capx(config, root, resume):
                     state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
                 job=(task_id,task['task_file'],task['seed_file'],seed,out)
                 rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
-                    execution_seconds=config['runtime']['execution_seconds'][task['tier']])
+                    trial_timeout_seconds=config['capx']['trial_timeout_seconds'][task['tier']],
+                    model_provider=config['model']['provider'],
+                    benchmark_model_config=config['model'],
+                    base_environment=environment(config, root))
                 with guard:
-                    state['tasks'][key].update(status='complete' if rc==0 else 'infrastructure_failed',returncode=rc,finished_at=time.time());save()
+                    outcome = 'complete' if rc == 0 else ('trial_timeout' if rc == 124 else 'infrastructure_failed')
+                    evidence = out / 'infrastructure-failure.json'
+                    if evidence.exists():
+                        try:
+                            failure = json.loads(evidence.read_text())
+                            progress = failure.get('trial_progress') or {}
+                            if progress:
+                                state['tasks'][key]['trial_progress'] = progress
+                                state['tasks'][key]['num_regenerations'] = int(
+                                    progress.get('num_regenerations', 0)
+                                )
+                        except (OSError, ValueError, TypeError):
+                            pass
+                    state['tasks'][key].update(status=outcome,returncode=rc,finished_at=time.time());save()
             try:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker) as pool:
                     list(pool.map(seed_worker,config['seeds']['evaluation']))
@@ -213,7 +259,7 @@ def run_capx(config, root, resume):
 
 def validate_resume_config(frozen, current, tool_migration=None):
     """Resume the same experiment while recording an intentional source repair."""
-    excluded = {'source_sha256', 'config_sha256', 'deployment'}
+    excluded = {'source_sha256', 'config_sha256', 'deployment', 'selected_tasks', 'task_assets'}
     before_tools = frozen.get('execution_tools', {'backend': 'shared-workspace-v1'})
     after_tools = current.get('execution_tools', {'backend': 'shared-workspace-v1'})
     if before_tools != after_tools:
@@ -234,9 +280,16 @@ def validate_resume_config(frozen, current, tool_migration=None):
         # ASPIRE method, task set, prompts, budgets and seed protocol.
         if 'model' in values:
             values['model'] = {k:v for k,v in values['model'].items()
-                               if k not in {'endpoints', 'time_budget'}}
+                               if k not in {'endpoints'}}
         values.pop('services', None)
         return values
+    # Task implementation assets and explicit success predicates are source
+    # inputs.  They may be repaired between resume invocations, while the
+    # experiment identity remains fixed by the task ids/tiers and seed set.
+    frozen_tasks = [(t.get('task_id'), t.get('tier')) for t in frozen.get('selected_tasks', [])]
+    current_tasks = [(t.get('task_id'), t.get('tier')) for t in current.get('selected_tasks', [])]
+    if frozen_tasks != current_tasks:
+        raise RuntimeError('resolved task identities differ; use a new run')
     if experiment(frozen) != experiment(current):
         raise RuntimeError('resolved experiment config differs; use a new run')
     before, after = frozen.get('source_sha256', {}), current.get('source_sha256', {})
@@ -264,7 +317,12 @@ def main(argv=None):
                         help='ASPIRE resume scheduling subset; preserves the frozen experiment task set')
     parser.add_argument('--concurrent-with', type=Path,
                         help='Live run owning the global lock; requires separate GPUs and model servers')
+    parser.add_argument('--allow-shared-model-endpoints', action='store_true',
+                        help='Allow explicitly isolated concurrent runs to share an API endpoint')
+    parser.add_argument('--allow-concurrent-gpu-allocations', action='store_true',
+                        help='After disjoint GPU validation, allow concurrent runs despite legacy broad locks')
     parser.add_argument('--skill-library', type=Path, help='Initial frozen skill directory; required for aspire-transfer')
+    parser.add_argument('--ours-fix-source', type=Path, help='Completed ASPIRE Fix source run imported by Ours without Agent initialization')
     parser.add_argument('--phases', nargs='+', choices=['fix', 'evo', 'transfer'],
                         help='Run only the selected method phases in order; defaults to the architecture phases')
     args=parser.parse_args(argv)
@@ -275,7 +333,22 @@ def main(argv=None):
         if not args.output:parser.error('status requires --output')
         print(json.dumps(run_status(args.output),indent=2));return 0
     if not args.architecture:parser.error('--architecture is required')
+    if args.architecture == 'ours' and args.phases:
+        parser.error('Ours imports a completed Fix and runs its full tool-pool protocol; --phases is not an Ours selector')
     cfg=resolve(args.config,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    if args.ours_fix_source:
+        if args.architecture != 'ours':
+            parser.error('--ours-fix-source belongs to Ours')
+        cfg['ours_inputs'] = {'fix_source': str(args.ours_fix_source.resolve())}
+        cfg['config_sha256'] = hashlib.sha256(json.dumps({k:v for k,v in cfg.items() if k != 'config_sha256'}, sort_keys=True).encode()).hexdigest()
+    if args.architecture == 'ours' and args.action == 'run' and not cfg.get('ours_inputs') and not args.resume:
+        parser.error('Ours initialization imports a frozen Fix; supply --ours-fix-source')
+    if args.architecture == 'ours' and args.resume and not cfg.get('ours_inputs') and args.output:
+        from robolab.benchmark.storage import output_path
+        previous_path = output_path(args.output)/'resolved.json'
+        if previous_path.exists():
+            cfg['ours_inputs'] = json.loads(previous_path.read_text()).get('ours_inputs', {})
+            cfg['config_sha256'] = hashlib.sha256(json.dumps({k:v for k,v in cfg.items() if k != 'config_sha256'}, sort_keys=True).encode()).hexdigest()
     if args.resume_tasks and not set(args.resume_tasks) <= {t['task_id'] for t in cfg['selected_tasks']}:
         parser.error('--resume-tasks must be within the frozen experiment task set')
     current_config = cfg
@@ -289,7 +362,9 @@ def main(argv=None):
         raise RuntimeError('run requires deployment.python from the canonical config')
     from robolab.benchmark.storage import OUTPUT_ROOT, output_path, prepare_storage
     root=output_path(args.output or OUTPUT_ROOT/('benchmark_'+args.architecture+'_'+time.strftime('%Y%m%d-%H%M%S')))
-    with benchmark_lease(cfg, args.concurrent_with):
+    with benchmark_lease(cfg, args.concurrent_with,
+                         allow_shared_model_endpoints=args.allow_shared_model_endpoints,
+                         allow_concurrent_gpu_allocations=args.allow_concurrent_gpu_allocations):
         if root.exists() and any(root.iterdir()) and not args.resume:raise RuntimeError('output exists; use a fresh path or --resume')
         root.mkdir(parents=True,exist_ok=True)
         frozen=root/'resolved.json'
@@ -321,6 +396,9 @@ def main(argv=None):
             # runtime placement and service endpoints. These are deployment
             # infrastructure and may move between nodes during a resume.
             cfg=saved_cfg | {
+                # Preserve the frozen task identities while applying repaired
+                # task files, seed manifests and success predicates.
+                'selected_tasks': current_config['selected_tasks'],
                 'runtime': saved_cfg['runtime'] | {
                     'gpu_groups': gpu_groups,
                     'workers_per_task': workers,
@@ -330,12 +408,7 @@ def main(argv=None):
                 },
                 'model': saved_cfg['model'] | {
                     'endpoints': current_config['model']['endpoints'],
-                    # A resumed Evo invocation may intentionally shorten or
-                    # extend the agent analysis/closeout budget.  Keep the
-                    # frozen experiment protocol while applying that runtime
-                    # policy change from the current config.
-                    'time_budget': current_config['model'].get(
-                        'time_budget', saved_cfg['model'].get('time_budget')),
+                    'time_budget': saved_cfg['model'].get('time_budget'),
                 },
                 'services': current_config['services'],
                 'deployment': current_config['deployment'],
@@ -369,7 +442,7 @@ def main(argv=None):
                 members=[{'base_url':u,'model':cfg['model']['name']} for u in cfg['model']['endpoints']]
                 listener_path=root/'model-pool-listener.json'
                 listener=json.loads(listener_path.read_text()) if listener_path.exists() else {}
-                server=make_server(ModelPools({'benchmark':members},cfg['model']['max_inflight_per_backend']),
+                server=make_server(ModelPools({'benchmark':members},cfg['model'].get('max_inflight_per_backend')),
                                    int(listener.get('port',0)),root/'model-pool-events.jsonl')
                 cleanup.callback(server.server_close)
                 write_json(listener_path,{'port':server.server_address[1]})
@@ -395,12 +468,13 @@ def main(argv=None):
                 if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
                 else:
                     from robolab.benchmark.aspire import AspireCampaign, AspireTransfer
-                    mps=MpsPool(physical_gpu_ids(cfg['runtime']),root/'mps', enabled=cfg['runtime']['cuda_mps'])
+                    mps=MpsPool(selected_runtime_gpu_ids(cfg),root/'mps',
+                                enabled=cfg['runtime']['cuda_mps'])
                     try:
                         os.environ.update(mps.environment(dict(os.environ)))
                         if args.architecture == 'ours':
                             from policies.ours.campaign import OursCampaign
-                            campaign=OursCampaign(cfg,root/'ours')
+                            campaign=OursCampaign(cfg,root/'ours',resume=args.resume)
                         else:
                             campaign=(AspireTransfer if args.architecture == 'aspire-transfer' else AspireCampaign)(cfg,root/'aspire')
                             if args.phases is not None:

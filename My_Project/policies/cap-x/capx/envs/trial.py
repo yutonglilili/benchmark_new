@@ -19,6 +19,7 @@ import io
 import json
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -26,7 +27,6 @@ from PIL import Image
 
 from capx.envs.configs.instantiate import instantiate
 from capx.envs.tasks.base import CodeExecutionEnvBase
-from capx.envs.timeouts import TRIAL_TIMEOUT_SECONDS
 
 from capx.llm.client import (
     VLM_MODELS,
@@ -54,6 +54,52 @@ if TYPE_CHECKING:
 
 
 MULTITURN_LIMIT = 10
+
+
+def _persist_trial_progress(
+    config: dict[str, Any],
+    trial: int,
+    partial_artifacts: dict[str, Any] | None,
+    *,
+    event: str,
+) -> None:
+    """Persist the resumable part of a trial while it is still running.
+
+    The outer controller may have to SIGKILL a native Isaac process after the
+    wall-clock watchdog expires.  In that case the normal trial summary never
+    runs, so values kept only in ``partial_artifacts`` are lost.  Keep this
+    small, JSON-only checkpoint up to date after every state transition.
+    """
+    if partial_artifacts is None or not config.get("output_dir"):
+        return
+    payload = {
+        "schema_version": 1,
+        "trial": trial,
+        "event": event,
+        "updated_at": time.time(),
+        "num_regenerations": int(partial_artifacts.get("num_regenerations", 0)),
+        "num_finishes": int(partial_artifacts.get("num_finishes", 0)),
+        "num_code_blocks": int(partial_artifacts.get("num_code_blocks", 0)),
+        "reward": float(partial_artifacts.get("reward", 0.0)),
+        "terminated": bool(partial_artifacts.get("terminated", False)),
+        "truncated": bool(partial_artifacts.get("truncated", False)),
+    }
+    path = os.path.join(config["output_dir"], "trial-progress.json")
+    temporary = f"{path}.tmp"
+    try:
+        os.makedirs(config["output_dir"], exist_ok=True)
+        with open(temporary, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except OSError:
+        # Progress evidence must never change the trial result.
+        try:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+        except OSError:
+            pass
 
 # ---------------------------------------------------------------------------
 # Shared formatting helpers
@@ -742,23 +788,29 @@ def _run_single_trial(
         4. Execute code blocks one-by-one, with optional multi-turn regeneration.
         5. Save artifacts (code, logs, per-turn videos, combined video) and return a TrialSummary.
     """
-    trial_start_time = time.time()
+    # The trial budget starts only after environment initialisation.  The
+    # runner installs the watchdog before entering this function, but leaves
+    # it disarmed until this callback is invoked immediately after reset.
+    trial_start_time = None
     execution_timing = None
-    if os.environ.get("CAPX_CODE_TIMING_ROOT"):
-        from robolab.benchmark.capx_execution_timing import ExecutionTiming
-        execution_timing = ExecutionTiming(trial)
 
     use_video_diff = config.get("use_video_differencing", False)
     use_wrist = config.get("use_wrist_camera", False)
 
     # --- 1. Reset environment ---
     obs, _ = env.reset(options={"trial": trial}, seed=trial)
-    # Reset the SIGALRM timer AFTER env.reset() so the timeout only covers
-    # actual task execution, not scene loading / cuRobo JIT compilation.
-    import signal
-    remaining = signal.alarm(0)  # cancel current alarm
-    if remaining > 0:
-        signal.alarm(TRIAL_TIMEOUT_SECONDS)  # restart the configured budget
+    arm_timeout = config.get("_arm_trial_timeout")
+    if arm_timeout is not None:
+        arm_timeout()
+    trial_start_time = time.time()
+    if partial_artifacts is not None:
+        partial_artifacts["trial_started_at"] = trial_start_time
+    # Always record phase timing for native CAP-X trials.  The previous
+    # implementation only enabled this through an optional environment
+    # variable, so normal benchmark runs had no per-generation records.
+    from robolab.benchmark.capx_execution_timing import ExecutionTiming
+    timing_root = Path(config["output_dir"]) / "timing"
+    execution_timing = ExecutionTiming(trial, root=timing_root)
     obs["full_prompt"] = copy.deepcopy(obs["full_prompt"])
     _patch_libero_goal(env, obs)
 
@@ -848,7 +900,9 @@ def _run_single_trial(
         reasoning = None
         ensemble_data = None
     else:
-        raw_code, reasoning, ensemble_data = _query_initial_code(args, config, obs)
+        raw_code, reasoning, ensemble_data = execution_timing.generation(
+            "initial", 0, lambda: _query_initial_code(args, config, obs)
+        )
 
     # Initialize partial artifacts for timeout recovery
     if partial_artifacts is not None:
@@ -868,11 +922,18 @@ def _run_single_trial(
             "ensemble_data": ensemble_data,
             "multiturn_ensemble_data": multiturn_ensemble_data,
         })
+        _persist_trial_progress(config, trial, partial_artifacts, event="initial_code_received")
 
     # Parse initial code into blocks
     initial_blocks = _extract_code(raw_code)
     code_blocks.extend(initial_blocks)
     code_block_metadata.extend([{"generation": 0, "regenerated": False}] * len(initial_blocks))
+    execution_timing.record(
+        "code_delivered", generation=0, kind="initial", code_blocks=len(initial_blocks)
+    )
+    if partial_artifacts is not None:
+        partial_artifacts["num_code_blocks"] = len(code_blocks)
+        _persist_trial_progress(config, trial, partial_artifacts, event="initial_code_parsed")
     all_responses.append({
         "block_idx": [0],
         "code_blocks": initial_blocks,
@@ -957,14 +1018,17 @@ def _run_single_trial(
                         frame_start, frame_end,
                     )
 
-            decision, new_code, mt_reasoning, mt_ensemble, decision_prompt = _handle_multi_turn_step(
-                env, obs, args, config, visual_differencing_args,
-                multi_turn_prompt, code_blocks, code_block_idx, info_step,
-                task_description, visual_feedback_imgs, visual_feedback_base64_history,
-                stderr_history,
-                turn_frames=turn_frames,
-                wrist_turn_frames=wrist_turn_frames,
-                wrist_base64_history=wrist_base64_history,
+            decision, new_code, mt_reasoning, mt_ensemble, decision_prompt = execution_timing.generation(
+                "regeneration", num_regenerations + 1,
+                lambda: _handle_multi_turn_step(
+                    env, obs, args, config, visual_differencing_args,
+                    multi_turn_prompt, code_blocks, code_block_idx, info_step,
+                    task_description, visual_feedback_imgs, visual_feedback_base64_history,
+                    stderr_history,
+                    turn_frames=turn_frames,
+                    wrist_turn_frames=wrist_turn_frames,
+                    wrist_base64_history=wrist_base64_history,
+                ),
             )
 
             if mt_ensemble is not None:
@@ -990,10 +1054,19 @@ def _run_single_trial(
                     * len(new_blocks)
                 )
                 num_regenerations += 1
+                execution_timing.record(
+                    "code_delivered", generation=num_regenerations,
+                    kind="regeneration", code_blocks=len(new_blocks),
+                )
                 if execution_timing is not None:
                     execution_timing.record("regenerate", count=num_regenerations)
                 if partial_artifacts is not None:
                     partial_artifacts["num_regenerations"] = num_regenerations
+                    partial_artifacts["num_code_blocks"] = len(code_blocks)
+                    _persist_trial_progress(
+                        config, trial, partial_artifacts,
+                        event="regeneration_%d" % num_regenerations,
+                    )
 
             elif decision == "finish":
                 all_responses.append({
@@ -1004,6 +1077,7 @@ def _run_single_trial(
                 num_finishes += 1
                 if partial_artifacts is not None:
                     partial_artifacts["num_finishes"] = num_finishes
+                    _persist_trial_progress(config, trial, partial_artifacts, event="finish")
                 break
 
         print(f"Code block {code_block_idx} done")
@@ -1086,7 +1160,16 @@ def _run_single_trial(
         except Exception as exc:
             print(f"[SkillLibrary] Skill extraction failed: {exc}")
 
-    print(f"Trial {trial} took {time.time() - trial_start_time:.2f} seconds")
+    trial_elapsed = time.time() - trial_start_time
+    execution_timing.trial_end(
+        trial_elapsed, "completed",
+        trial=trial,
+        num_regenerations=num_regenerations,
+        num_code_blocks=num_code_blocks,
+        reward=float(reward),
+        task_completed=bool(info_step.get("task_completed", False)),
+    )
+    print(f"Trial {trial} took {trial_elapsed:.2f} seconds")
 
     gc.collect()
 

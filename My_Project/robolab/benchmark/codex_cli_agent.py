@@ -57,7 +57,8 @@ def _benchmark_codex_home(workspace, configured):
     key = configured.get(model['api_key_env'])
     if not key:
         raise ValueError(f"Set {model['api_key_env']} in the project .env or environment")
-    identity = hashlib.sha256((str(workspace) + json.dumps(model, sort_keys=True) + key).encode()).hexdigest()[:24]
+    session_scope = configured.get("BENCHMARK_CONVERSATION_ROOT", str(workspace))
+    identity = hashlib.sha256((session_scope + json.dumps(model, sort_keys=True) + key).encode()).hexdigest()[:24]
     home = _codex_runtime_root(configured) / identity
     home.mkdir(parents=True, exist_ok=True)
     home.chmod(0o700)
@@ -535,66 +536,29 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
-def _usage_from_event(event: dict[str, Any]) -> dict[str, int]:
-    usage = event.get("usage")
-    if not isinstance(usage, dict):
-        return {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
-    details = usage.get("output_tokens_details") or {}
-    return {
-        "input_tokens": int(usage.get("input_tokens") or 0),
-        "output_tokens": int(usage.get("output_tokens") or 0),
-        "thinking_tokens": int(
-            usage.get("thinking_tokens")
-            or usage.get("reasoning_tokens")
-            or details.get("reasoning_tokens")
-            or 0
-        ),
-    }
+def _provider_response_ids(private_home: Path, thread_id: str | None, turn_ids: set[str]) -> list[str]:
+    """Read only provider usage receipts for this call's native turns."""
+    if not thread_id or not turn_ids:
+        return []
+    ids = {}
+    for path in (private_home / "sessions").glob("*/*/*/rollout-*.jsonl"):
+        if not path.name.endswith(f"-{thread_id}.jsonl"):
+            continue
+        with path.open("rb") as stream:
+            for line in stream:
+                if b'"token_usage_record"' not in line or not line.endswith(b"\n"):
+                    continue
+                event = json.loads(line)
+                if event.get("type") == "token_usage_record":
+                    receipt = event["payload"]
+                    if receipt.get("turn_id") in turn_ids and receipt.get("response_id"):
+                        ids[receipt["response_id"]] = None
+    return list(ids)
 
 
-def _parse_events(stdout: str) -> tuple[str | None, str, dict[str, int], list[str]]:
-    session_id: str | None = None
-    final_text = ""
-    totals = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
-    response_ids: list[str] = []
-    for line in stdout.splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(event, dict):
-            continue
-        if event.get("type") in {"thread.started", "thread.created"}:
-            value = event.get("thread_id") or event.get("session_id") or event.get("id")
-            if value:
-                session_id = str(value)
-        if event.get("type") == "turn.completed":
-            usage = _usage_from_event(event)
-            for key, value in usage.items():
-                totals[key] += value
-        event_id = event.get("id")
-        if event_id:
-            response_ids.append(str(event_id))
-        item = event.get("item")
-        if isinstance(item, dict) and item.get("type") in {"agent_message", "message"}:
-            text = item.get("text")
-            if isinstance(text, str):
-                final_text = text
-            else:
-                content = item.get("content")
-                if isinstance(content, list):
-                    parts = [
-                        str(part.get("text"))
-                        for part in content
-                        if isinstance(part, dict) and isinstance(part.get("text"), str)
-                    ]
-                    if parts:
-                        final_text = "".join(parts)
-        if event.get("type") == "response.completed":
-            text = event.get("output_text")
-            if isinstance(text, str) and text:
-                final_text = text
-    return session_id, final_text, totals, response_ids
+def _response_stream_disconnected(error) -> bool:
+    info = error.get("codexErrorInfo") if isinstance(error, dict) else None
+    return isinstance(info, dict) and "responseStreamDisconnected" in info
 
 
 class _CodexAppServerSession:
@@ -690,6 +654,10 @@ class _CodexAppServerSession:
         child_env["XDG_CACHE_HOME"] = str(private_home / "cache")
         child_env["XDG_STATE_HOME"] = str(private_home / "state")
         child_env["ASPIRE_CODEX_WORKSPACE"] = str(workspace)
+        cli_path = shutil.which(executable, path=child_env.get("PATH"))
+        if cli_path is None:
+            raise FileNotFoundError(executable)
+        cli_binary = Path(cli_path).resolve(strict=True)
         self.process = subprocess.Popen(
             command,
             stdin=subprocess.PIPE,
@@ -702,7 +670,7 @@ class _CodexAppServerSession:
             preexec_fn=lambda: _install_policy(
                 workspace,
                 private_rw_roots=(private_home, workspace / "outputs", temp_dir),
-                read_only_roots=(workspace, *reference_roots(workspace),
+                read_only_roots=(workspace, cli_binary, *reference_roots(workspace),
                     *[Path(p).resolve() for p in ('/etc/ssl/openssl.cnf',
                         '/etc/resolv.conf', '/etc/hosts', '/etc/nsswitch.conf') if Path(p).exists()]),
             ),
@@ -943,7 +911,7 @@ class _CodexAppServerSession:
         usage_baseline = dict(self._usage_totals)
         usage_reported = False
         cumulative_usage_seen = False
-        response_ids: list[str] = []
+        stream_disconnected = False
         terminal_status = "completed"
         stopping = None
         stopped_at = None
@@ -951,7 +919,8 @@ class _CodexAppServerSession:
         terminal_seen = False
         def checkpoint():
             value = {'thread_id': self.thread_id, 'turn_id': turn_id,
-                     'usage_known': dict(totals), 'usage_reported': usage_reported,
+                     'usage_known': dict(totals), 'usage_reported': usage_reported and not stream_disconnected,
+                     'response_stream_disconnected': stream_disconnected,
                      'terminal_seen': terminal_seen, 'stop_reason': stopping,
                      'updated_at': time.time()}
             self.last_turn_checkpoint = value
@@ -996,7 +965,6 @@ class _CodexAppServerSession:
                 break
             message_id = message.get("id")
             if message_id is not None:
-                response_ids.append(str(message_id))
                 if stopping and message.get('method') == 'item/tool/call':
                     self._send({'id': message_id, 'result': {'success': False,
                         'contentItems': [{'type': 'inputText', 'text': 'Stage stopped; no new tool execution.'}]}})
@@ -1006,7 +974,14 @@ class _CodexAppServerSession:
             params = message.get("params")
             if not isinstance(params, dict) or params.get("threadId") != self.thread_id:
                 continue
+            if params.get("turnId") not in (None, turn_id):
+                continue
             method = str(message.get("method") or "")
+            if method == "error":
+                if _response_stream_disconnected(params.get("error")):
+                    stream_disconnected = True
+                    checkpoint()
+                continue
             if method == "thread/tokenUsage/updated":
                 usage = params.get("tokenUsage")
                 if isinstance(usage, dict):
@@ -1056,9 +1031,6 @@ class _CodexAppServerSession:
                         ]
                         if parts:
                             final_text = "".join(parts)
-                item_id = item.get("id") if isinstance(item, dict) else None
-                if item_id:
-                    response_ids.append(str(item_id))
                 continue
             if method == "item/agentMessage/delta":
                 delta = params.get("delta")
@@ -1079,6 +1051,8 @@ class _CodexAppServerSession:
                     error = completed_turn.get("error")
                     if error:
                         terminal_status = f"failed: {error}"
+                        if _response_stream_disconnected(error):
+                            stream_disconnected = True
                 terminal_seen = True
                 if stopping:
                     terminal_status = stopping
@@ -1090,14 +1064,14 @@ class _CodexAppServerSession:
         return {
             "text": final_text,
             "usage": totals,
-            "response_ids": response_ids,
             "terminal_status": terminal_status,
             # A cancelled provider stream may omit its last usage chunk even
             # when the app-server confirms the turn was interrupted.
-            "usage_reported": usage_reported and terminal_seen and not stopping,
+            "usage_reported": usage_reported and terminal_seen and not stopping and not stream_disconnected,
             "usage_known": dict(totals),
             "shutdown": {'terminal_seen': terminal_seen, 'stop_reason': stopping,
-                         'unsettled': not terminal_seen or bool(stopping)},
+                         'unsettled': not terminal_seen or bool(stopping),
+                         'response_stream_disconnected': stream_disconnected},
             "stage_execution_finished_at": stopped_at or time.time(),
             "stderr": "".join(self._stderr_lines),
             "turn": turn_id,
@@ -1322,12 +1296,18 @@ def run_codex_cli_agent(
     usage = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
     usage_reported = False
     usage_attempts = []
-    response_ids: list[str] = []
     terminal_status = "failed"
     stderr = ""
     session_recovery_note = ""
     returned_session_id = session_id
-    provider_slot = _acquire_provider_slot(configured)
+    # CAP-X completion requests are already parallelised by its ensemble
+    # executor.  A second, process-wide flock here silently serialises those
+    # requests (and makes the measured request time include an arbitrary wait).
+    # The completion path opts out explicitly; Aspire's semantic-agent path
+    # retains its provider admission policy.
+    provider_slot = None
+    if configured.get("BENCHMARK_COMPLETION_CONTRACT") != "1":
+        provider_slot = _acquire_provider_slot(configured)
     try:
         current = _SESSION_REGISTRY.get(workspace)
         if current is None or current.process.poll() is not None or (
@@ -1365,7 +1345,7 @@ def run_codex_cli_agent(
                 )
             except RuntimeError as exc:
                 detail = str(exc).lower()
-                if not session_id or not (
+                if configured.get("BENCHMARK_CONVERSATION_ROOT") or not session_id or not (
                     "thread/resume" in detail
                     and (
                         "no rollout found" in detail
@@ -1387,6 +1367,16 @@ def run_codex_cli_agent(
                     thread_id=None,
                 )
             _SESSION_REGISTRY[workspace] = current
+        # The first turn can disconnect after thread/start and before turn/completed.
+        # Keep the confirmed ID so the experiment can resume that same native thread.
+        returned_session_id = current.thread_id
+        if configured.get("BENCHMARK_CONVERSATION_ROOT"):
+            receipt = Path(configured["BENCHMARK_CONVERSATION_ROOT"]) / "native_thread.json"
+            if receipt.exists():
+                if json.loads(receipt.read_bytes())["session_id"] != returned_session_id:
+                    raise RuntimeError("native thread differs from the registered experiment conversation")
+            else:
+                _atomic_json(receipt, {"session_id": returned_session_id})
         current.tool_handler = tool_handler
         current.usage_checkpoint = lambda value: _atomic_json(response_path.with_suffix('.usage.json'), value)
         current.cancel_event = cancel_event
@@ -1437,9 +1427,6 @@ def run_codex_cli_agent(
             usage_reported = all(r.get('usage_reported', False) for r in usage_attempts)
             for key in usage:
                 usage[key] += int(attempt_usage.get(key) or 0)
-            response_ids.extend(
-                str(value) for value in result.get("response_ids", [])
-            )
             terminal_status = str(result.get("terminal_status") or "completed")
             attempt_stderr = str(result.get("stderr") or "")
             transient_detail = f"{terminal_status}\n{attempt_stderr}".lower()
@@ -1503,7 +1490,8 @@ def run_codex_cli_agent(
         command=command,
         result_text=result_text,
         usage=usage,
-        response_ids=response_ids,
+        response_ids=_provider_response_ids(private_home, returned_session_id,
+            {r["turn"] for r in usage_attempts if r.get("turn")}),
         session_id=returned_session_id,
         terminal_status=terminal_status,
         stderr=stderr,

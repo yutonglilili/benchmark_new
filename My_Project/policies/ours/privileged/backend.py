@@ -114,7 +114,7 @@ class IsaacBackend:
                     self._robot_paths[path] = (asset, index)
                     self.entities[f"{name}/{body}"] = path
         # Catalog only the selected environment; paths remain accepted IDs.
-        self.joints = {}
+        joint_paths = {}
         for name, path in list(self.entities.items()):
             if name in self._groups:
                 continue
@@ -126,7 +126,7 @@ class IsaacBackend:
             for part in Usd.PrimRange(prim):
                 if part.IsA(UsdPhysics.Joint) and part.IsActive():
                     jid = f"{name}/{part.GetName()}"
-                    self.joints[jid] = str(part.GetPath())
+                    joint_paths.setdefault(jid, set()).add(str(part.GetPath()))
                 elif part.IsA(UsdGeom.Mesh):
                     relative = str(part.GetPath())[len(path):].lstrip("/")
                     self.entities.setdefault(f"{name}/{relative}", str(part.GetPath()))
@@ -141,10 +141,19 @@ class IsaacBackend:
             for name, path in selected.items():
                 if any(str(body) == path or str(body).startswith(path + "/") for targets in bodies.values() for body in targets):
                     jid = f"{name}/{joint.GetName()}"
-                    self.joints[jid] = str(joint.GetPath())
-                    for i, targets in bodies.items():
-                        if targets:
-                            self.entities[f"{jid}/body{i}"] = str(targets[0])
+                    joint_paths.setdefault(jid, set()).add(str(joint.GetPath()))
+        self.joints = {}
+        for label, paths in joint_paths.items():
+            for path in sorted(paths):
+                # Identically named joints in different subtrees need distinct selectors.
+                joint_id = label if len(paths) == 1 else label + "@" + path.removeprefix(self.prefix + "/")
+                self.joints[joint_id] = path
+                if not joint_id.startswith("robot/"):
+                    joint = self.stage.GetPrimAtPath(path)
+                    for i in (0, 1):
+                        targets = joint.GetRelationship(f"physics:body{i}").GetTargets()
+                        if len(targets) == 1:
+                            self.entities[f"{joint_id}/body{i}"] = str(targets[0])
         from .contact import ContactDetails
         self._contact_details = ContactDetails(self, capacity=512 if contact_details else 0)
 
@@ -187,14 +196,32 @@ class IsaacBackend:
             asset, index = self._robot_paths[path]
             transform = host(asset.root_physx_view.get_link_transforms())[self.env_id, index]
             return matrix_pose(transform[:3], transform[[6, 3, 4, 5]]), "physics_articulation"
+        transform = host(self._rigid_view(path).get_transforms())[0]
+        return matrix_pose(transform[:3], transform[[6, 3, 4, 5]]), "physics_rigid_body"
+
+    def _rigid_view(self, path):
         view = self._rigid_views.get(path)
         if view is None:
             view = self.env.sim.physics_sim_view.create_rigid_body_view(path)
             if view.count != 1:
                 raise PrivilegedDataError("state_unavailable", f"no unique physics body for {path}")
             self._rigid_views[path] = view
-        transform = host(view.get_transforms())[0]
-        return matrix_pose(transform[:3], transform[[6, 3, 4, 5]]), "physics_rigid_body"
+        return view
+
+    def body_velocity(self, entity_id):
+        prim = self.resolve(entity_id)
+        path = str(prim.GetPath())
+        if path in self._robot_paths:
+            asset, index = self._robot_paths[path]
+            velocity = host(asset.root_physx_view.get_link_velocities())[self.env_id, index]
+        elif prim.HasAPI(self.Physics.RigidBodyAPI) and self.Physics.RigidBodyAPI(prim).GetRigidBodyEnabledAttr().Get() is not False:
+            velocity = host(self._rigid_view(path).get_velocities())[0]
+        else:
+            raise PrivilegedDataError("body_velocity_unavailable", f"no active rigid body at {path}")
+        if velocity.shape != (6,):
+            raise PrivilegedDataError("body_velocity_unavailable", "expected six native velocity components")
+        return {"linear_world_m_s": velocity[:3], "angular_world_rad_s": velocity[3:],
+                "reference_point": "body_center_of_mass", "prim_path": path}, "physics_body_velocity"
 
     def _matrix(self, prim):
         cursor = prim

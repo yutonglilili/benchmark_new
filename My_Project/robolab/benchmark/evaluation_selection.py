@@ -48,6 +48,9 @@ def evaluate_frozen_policies(evaluate, policies, *, initial, final, validation_s
     validation = evaluate(policies, validation_seeds, validation_path, validation_phase)
     selection = select_validation_winner(validation, initial, final,
                                          expected_seeds=validation_seeds)
+    from pathlib import Path
+    from .model_policy import _json
+    _json(Path(validation_path).parent / 'selection.json', selection)
     winner = selection['winner']
     heldout = evaluate({winner: policies[winner]}, evaluation_seeds, heldout_path, heldout_phase)
     rows = heldout.get('candidates', [])

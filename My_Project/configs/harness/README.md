@@ -6,7 +6,7 @@
 
 外层根目录及未发布路径均不可写，避免仅 chroot 后路径骨架仍可写；不叠加会阻止原生原子写入的 Landlock ABI1。新增或撤回公开引用、替换单文件引用 inode 时刷新工作区挂载；有运行中的后台命令时先通过 job_output/job_kill 处理它，job 控制仍可用。阶段结束取消所有作业并回收执行器。无隔离机制失败时的裸跑回退。旧 Harness 历史不会静默改换工具。用户明确要求原生工具续跑已中断的 ASPIRE Evo 时，可先执行 `scripts/maintenance/migrate_harness_workspace_tools.py` 的审查／应用流程，保留同任务 SDK 历史、原响应、已用及剩余预算；冻结配置仅在完整迁移审计记录匹配时允许该工具后端变化，其他方法／seed变化仍拒绝。迁移后的首个恢复 turn 明确说明新工具名称，历史记录不改写；其他模型／身份切换仍需新实验。
 
-ASPIRE／Ours 新运行共用 `configs/benchmark/default.yaml`：`delivery_mode: progressive`、Qwen low、thinking 4096、temperature 1、普通请求总输出 20480、上下文 131072。Ours 后端实验直接继承，不再另设预算 0。原总硬截止 50 分钟不变；progressive 取消 30 分钟工具与工作方式切换，只在开始及剩余 15% 时提醒，压缩后恢复任务要求，提前结束但交付不全时按原剩余预算反馈返修。原八工具、任务沙箱和验证能力保留到硬截止，legacy 仍可显式选择以解释历史运行。详细约束与验收见唯一目标文档 `OURS_IMPLEMENTATION_PLAN.md` 第 16.2.1 节。本轮完整验收索引为 `/data-training/lyt/outputs/qwen_shared_delivery_20261022/acceptance.json`；阶段交付与数学检查不等于完整任务成功率。下文历史 30＋20 限制与收尾 4096 描述只适用于 legacy。
+ASPIRE／Ours 新运行共用 `configs/benchmark/default.yaml`：`delivery_mode: progressive`、Qwen low、thinking 4096、temperature 1、普通请求总输出 20480、上下文 131072。Ours 后端实验直接继承，不再另设预算 0。原总硬截止 50 分钟不变；progressive 取消 30 分钟工具与工作方式切换，只在开始及剩余 15% 时提醒，压缩后恢复任务要求，声明了交付修订的方法可在原剩余预算内反馈错误；Ours 不启用交付修订。原八工具、任务沙箱和验证能力保留到硬截止，legacy 只保留为历史解释，不再允许新运行选择。Ours 的方法与验收以[唯一目标文档](../../OURS_IMPLEMENTATION_PLAN_new.md)为准。以下旧实现的历史验收索引为 `/data-training/lyt/outputs/qwen_shared_delivery_20261022/acceptance.json`；阶段交付与数学检查不等于完整任务成功率。下文历史 30＋20 限制与收尾 4096 描述只适用于 legacy。
 
 共享environment固定保留思考、system工作区规则及实际tokenizer reasoning normalization，避免旧实验shell配置污染。progressive不加载头尾工具结果裁剪插件；原始结果能进入摘要，自动压缩仍存在且可能遗漏信息。分页读取及大输出文件仍有效。摘要沿用low／4096／14336。显式`DSH_QWEN_THINKING_BUDGET=0`仅省略独立思考上限，仍开启thinking；不是当前共享默认。真实模型诊断与受控测试分开记录，不承诺任意复杂任务固定时间内正确完成。
 
@@ -14,9 +14,9 @@ ASPIRE／Ours 新运行共用 `configs/benchmark/default.yaml`：`delivery_mode:
 
 正式入口从 benchmark 配置构造 `benchmark` 请求池。当前默认四副本、每副本四个在途请求，会话亲和性开启；端点以配置为准。不自动探测、更换或部署模型。
 
-模型调用共用 `model_policy.model_request_policy`：默认 `model.time_budget` 为正常 1800 秒、收尾 1200 秒，总墙钟上限 3000 秒；普通请求 thinking 4096、收尾 4096，总输出容量仍为 20480、上下文声明 131072。ASPIRE、Ours 的 AgentSession 和 CAP-X 的独立 completion 均经过这个入口。各方法只声明任务指导、文件范围与交付物，不决定另一套模型预算。CAP-X 原有较短的请求和轮次限制继续生效，公共 50 分钟只是最大上限。简单调用可以立即返回，不增加为了收尾而进行的模型调用，也不改变其原始系统/文本/图片输入和输出格式。旧 40 次计数控制、预留请求、最后一次 report-only 执行分支已删除。请求次数仅作为 request_usage 统计；显式旧计数配置会报配置错误，不会启用第二套链路。
+模型调用共用 `model_policy.model_request_policy`：默认 `model.time_budget.stage_seconds=3000`，整阶段连续运行，不再划分分析／收尾或按时间收紧工具权限；普通请求 thinking 4096，总输出容量仍为 20480、上下文声明 131072。ASPIRE 阶段会话、Ours 阶段调用和 CAP-X 独立 completion 均经过这个入口。各方法只声明任务指导、文件范围与交付物，不决定另一套模型预算。CAP-X 原有较短的请求和轮次限制继续生效，公共 50 分钟只是最大上限。简单调用可以立即返回，不增加为了收尾而进行的模型调用，也不改变其原始系统/文本/图片输入和输出格式。旧 40 次计数控制、预留请求、最后一次 report-only 执行分支已删除。2026-11-03 起两段预算配置拒收，旧实验不得通过修改配置重置余额；公共 `BudgetHandle` 保存业务调用与局部修复共用余额及原 job 身份，已预留 job 在 resume 时查询／接回，不重复派发。该接口已接入 Ours 新控制器；Ours 实现验收及正式实验边界见其[唯一规范](../../OURS_IMPLEMENTATION_PLAN_new.md)。请求次数仅作为 request_usage 统计；显式旧计数配置会报配置错误，不会启用第二套链路。
 
-Qwen 原生请求使用 chat-template 的 enable_thinking/preserve_thinking/reasoning_effort 和顶层 thinking_token_budget；传输层不在 fetch 中改写 JSON。`reasoning_effort` 由原生 `thinking.effort` 变量映射，并在 thinking 关闭时省略。只有请求边界可以切换 thinking；仅 legacy 会在跨越 30 分钟后对下一请求使用收尾预算。当前 progressive 不做该切换。阶段结束或下个阶段开始不会继承旧的低 thinking 覆盖。
+Qwen 原生请求使用 chat-template 的 enable_thinking/preserve_thinking/reasoning_effort 和顶层 thinking_token_budget；传输层不在 fetch 中改写 JSON。`reasoning_effort` 由原生 `thinking.effort` 变量映射，并在 thinking 关闭时省略。当前运行不按阶段时间切换thinking，旧legacy切换仅为历史行为，新运行拒收两段配置。阶段结束或下个阶段开始不会继承旧的低 thinking 覆盖。
 
 连接失败由 Harness 原生 normal 策略处理，最多五次重试。压缩保留原生 80% 阈值、最近 16% 原文。按 2026-10-03 用户批准的后续修复方案，摘要明确使用 `reasoningEffort=low`、单次 `thinkingTokenBudget=4096`、总输出 `maxTokens=14336`；总输出包含思考和正文，预算预留的正文容量为 10240，实际是否用尽需看响应。普通 Agent 现在也使用标准 low/4096；普通请求总输出仍为 20480，摘要不增加独立的阶段时间额度。收尾时摘要 thinking 也受 4096 上限约束，原有 low effort、输出容量、触发阈值和保留比例不变。
 
@@ -24,9 +24,9 @@ Qwen 原生请求使用 chat-template 的 enable_thinking/preserve_thinking/reas
 
 缺 usage 记为未知；工具执行失败进入原生错误结果，不能标成成功。精确编辑零匹配或多匹配时返回目标路径、匹配数、`changed=false`，并附带当前文件开头最多 4096 字符的原文、截断标记和总字符数。短文件可直接据此纠正，不必另花一次请求重读；长文件的相关内容不在预览中时仍需读取相应段落。预览在原有路径和写权限检查之后产生，保持文件不变，不模糊匹配、不自动改写。摘要指令要求保留最近成功修改与未解决的失败操作，避免用历史计划推测当前原文；运行层恢复真实预算和当前权限，文件原文仍以直接读取为准。
 
-公共运行层按阶段墙钟计入模型、摘要、工具和等待；同阶段中断恢复沿用持久化截止时间，不重置预算，下一阶段重新开始计时并恢复正常工具范围。`AgentSession` 读取模型配置；独立 completion 经规范环境变量 `HARNESS_MODEL_POLICY` 传入同一配置，没有方法专属默认。仅 legacy 的限制收尾只允许 Read/Write/Edit/Move/Copy，读当前方法声明的指导、结果和交付物，写当前交付物；Bash、搜索、原始 trace、图片、数组和 scratch 查询被禁止，已有后台 Bash 作业会停止。多个独立文件操作可以在同一次模型请求中提交，依赖前次结果的操作仍须等待确认。
+公共运行层按有效阶段墙钟计入模型、摘要及工具执行；模型准入排队和恢复期间行政停机由持久化时钟扣除，同阶段恢复沿用原余额和job身份，不重置预算；下一业务阶段才新建预算。`AgentSession` 读取模型配置；独立 completion 经规范环境变量 `HARNESS_MODEL_POLICY` 传入同一配置，没有方法专属默认。仅 legacy 的限制收尾只允许 Read/Write/Edit/Move/Copy，读当前方法声明的指导、结果和交付物，写当前交付物；Bash、搜索、原始 trace、图片、数组和 scratch 查询被禁止，已有后台 Bash 作业会停止。多个独立文件操作可以在同一次模型请求中提交，依赖前次结果的操作仍须等待确认。
 
-legacy 首次、切换及压缩后提供完整预算、文件范围和阶段指导；正常阶段明确预告收尾时 scratch/Bash 等会停用，草稿应提前保存在交付目录。其余请求只补充剩余时间，避免反复累积同一长提示。输入超限恢复即使没有请求次数上限，也按压缩事件恢复当前指导，不依赖剩余次数变化。方法可以把其阶段指导明确要求更新的复用交付物声明为 `required_updates`；运行层在阶段开始时记录这些文件的内容指纹，收尾时把仍与阶段开始相同的文件列为未更新，但不执行代码或判断策略质量。ASPIRE 对每轮都要求更新的 `outputs/task_analysis.md` 使用这项声明；未声明的通用调用、CAP-X 或 ours 文件不会被强迫改写。工具会话在模型提前结束但缺交付时，可以在同一会话和剩余预算内纠正文件缺失、未更新、语法及执行上下文问题；不执行策略质量门禁。独立 completion 不进入文件修补循环。到期取消生成并记录 `stage_time_exhausted`，不自动延长时间；只有本阶段实际发布且通过原结构检查的交付物可走既定文件兜底，不能把旧文件或占位稿冒充完成。公共截止在 CAP-X 包装器中仍映射为 TimeoutError，不误当成新的致命异常；其更短准入后计时器及原轮次控制继续生效；新公共最大上限包含排队时间。
+legacy 首次、切换及压缩后提供完整预算、文件范围和阶段指导；正常阶段明确预告收尾时 scratch/Bash 等会停用，草稿应提前保存在交付目录。其余请求只补充剩余时间，避免反复累积同一长提示。输入超限恢复即使没有请求次数上限，也按压缩事件恢复当前指导，不依赖剩余次数变化。方法可以把其阶段指导明确要求更新的复用交付物声明为 `required_updates`；运行层在阶段开始时记录这些文件的内容指纹，收尾时把仍与阶段开始相同的文件列为未更新，但不执行代码或判断策略质量。ASPIRE 对每轮都要求更新的 `outputs/task_analysis.md` 使用这项声明；未声明的通用调用、CAP-X 或 ours 文件不会被强迫改写。声明了 required_files 等交付约束的方法可在模型提前结束时，在同一会话及剩余预算内修正文件缺失、未更新和语法问题；Ours 阶段调用不声明该自动修订通道，交付后直接由方法控制器验收并推进。不执行策略质量门禁。独立 completion 不进入文件修补循环。到期取消生成并记录 `stage_time_exhausted`，不自动延长时间；只有本阶段实际发布且通过原结构检查的交付物可走既定文件兜底，不能把旧文件或占位稿冒充完成。公共截止在 CAP-X 包装器中仍映射为 TimeoutError，不误当成新的致命异常；其更短准入后计时器及原轮次控制继续生效；公共阶段时钟排除模型准入排队时间。
 
 历史 30＋20 分钟、8192→2048 切换的实测记录见 `outputs/model_budget_30_20_20261009/comparison.json`。切换、截止、会话隔离和简单调用格式已验证，但不能保证按时完整交付：杯子入柜两种预算都在 20 分钟收尾压力测试中超时；一次连续 30＋20 测试的 2048 组也耗尽 50 分钟。该连续测试早于最终提示、摘要上限和编辑反馈修订，不能当作最终版本的完整阶段验证。导航候选回放有成功样本，也有符合其预期失败条件的失败假设；不能据此证明降低 thinking 一定损害实现质量，或完全不影响质量。下方 20＋25 和 30＋15 为历史测试，不能当作当前 30＋20 的质量证明。无论语法检查还是按时交齐文件，都不等于候选策略正确。
 
@@ -85,7 +85,7 @@ Actor 的 Bash、文本及图片工具共用任务文件边界，Shell 另有独
 
 原子复制编辑修订的验证见 `outputs/aspire_time_budget_validation_20261009/144316/atomic_copy_summary.json`：文件工具、原计数/收尾机制和实际 Qwen 的编辑错误、截断恢复短场景通过；两次独立 15 分钟收尾仍超时，一次仅完成两份有逻辑变化的候选，另一次仍为八份父代副本。长测试启动早于最后的截断续写提示修订，因此不能算作该提示的长阶段验证。该轮之后仍未启用正式时间预算；后续选择依据见下文，始终不承诺固定时间完整交付。
 
-共享 `model.closeout_thinking_token_budget` 当前为 4096，仅 legacy 进入限制收尾后通过原生请求配置传到 provider；progressive 不切换。摘要的原生请求也受这个上限约束；下一阶段恢复自身正常预算。ASPIRE 的 Fix、Evo、findings、晋升及 Ours 均使用公共时间策略，CAP-X 独立调用也有公共最大上限；原有更短限制优先。
+共享 `model.closeout_thinking_token_budget` 仅保留为旧配置兼容字段，当前单阶段运行不使用限制收尾策略。普通请求与摘要沿用各自已配置的thinking／输出预算，均消耗原阶段余额。ASPIRE 的 Fix、Evo、findings、晋升及 Ours 均使用公共时间策略，CAP-X 独立调用也有公共最大上限；原有更短限制优先。
 
 Python 文件的 write/edit/copy 操作成功保存后，在原工具结果中附带 `python_syntax` 编译诊断，不执行代码；语法不合法仍报告保存成功并给出行列和错误，由模型在原预算内纠正，不自动回滚或修改。阶段末的文件检查沿用相同的 Python 编译检查。编译通过不表示运行成功或候选质量合格。
 

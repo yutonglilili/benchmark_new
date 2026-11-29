@@ -41,7 +41,7 @@ def main():
     source = args.output_dir / "source"
     source.mkdir()
     paths = [*sorted((ROOT / "policies/ours/privileged").glob("*.py")),
-             ROOT / "policies/ours/privileged_validation/geometry.py", Path(__file__)]
+             ROOT / "policies/ours/inner/measurements.py", Path(__file__)]
     hashes = {}
     for path in paths:
         shutil.copy2(path, source / path.name)
@@ -68,7 +68,7 @@ def main():
         from robolab.core.task.task_utils import load_task_from_file
         from policies.ours.privileged import PrivilegedScene, PrivilegedDataError
         from policies.ours.privileged.types import Reading
-        from policies.ours.privileged_validation.geometry import joint_coordinate
+        from policies.ours.inner.measurements import joint_coordinate
 
         task_file = ROOT / "robolab/tasks/single_skill_tasks" / (args.task + ".py")
         task = load_task_from_file(str(task_file))
@@ -153,13 +153,15 @@ def main():
             got = truth.get_joint_position(robot_joint)
             assert got.source == "physics_articulation_joint"
             assert got.data["position"] == float(robot.root_physx_view.get_dof_positions()[0, index].cpu())
+            env.step(torch.zeros((env.num_envs, env.action_manager.total_action_dim), device=env.device))
             cube = env.scene.rigid_objects["ours_probe_cube"]
             saved = cube.data.root_state_w.clone()
             pose = saved[:, :7].clone()
             pose[:, 2] = .61
             cube.write_root_pose_to_sim(pose)
             cube.write_root_velocity_to_sim(torch.zeros_like(saved[:, 7:]))
-            # Deliberately avoid scene.update after stepping. The privileged
+            # The configured sensor requires a post-reset environment step.
+            # Deliberately avoid scene.update after the subsequent physics-only step. The privileged
             # readings must still match native PhysX, not stale sensor data.
             env.scene.write_data_to_sim()
             env.sim.step(render=False)

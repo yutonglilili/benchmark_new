@@ -74,13 +74,25 @@ tasks:
   tier: single_skill
 - task_id: task_05
   task_file: robolab/tasks/single_skill_tasks/task_05_open_drawerA1.py
+  thresholds:
+    task.drawer_open_min_m:
+      value: 0.12
+      unit: m
+      operator: ">="
+      source: fully closed USD joint limit (task_05_open_drawerA1)
   scene_usd: assets/optimized_single_skill_tasks/Task_05_open_drawerA1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_05_open_drawerA1/seeds/manifest.json
   tier: single_skill
 - task_id: task_06
   task_file: robolab/tasks/single_skill_tasks/task_06_open_doorA1.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: fully closed USD joint limit (task_06_open_doorA1)
   scene_usd: assets/optimized_single_skill_tasks/Task_06_open_doorA1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
 - task_id: task_07
   task_file: robolab/tasks/single_skill_tasks/task_07_nav2_dining_table_with_drawer.py
@@ -99,18 +111,36 @@ tasks:
   tier: single_skill
 - task_id: task_10
   task_file: robolab/tasks/single_skill_tasks/task_10_close_drawerA1.py
+  thresholds:
+    task.drawer_closed_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_10_close_drawerA1 joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_10_close_drawerA1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_10_close_drawerA1/seeds/manifest.json
   tier: single_skill
 - task_id: task_11
   task_file: robolab/tasks/single_skill_tasks/task_11_open_drawerB1.py
+  thresholds:
+    task.drawer_open_min_m:
+      value: 0.18
+      unit: m
+      operator: ">="
+      source: fully closed USD joint limit (task_11_open_drawerB1)
   scene_usd: assets/optimized_single_skill_tasks/Task_11_open_drawerB1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_11_open_drawerB1/seeds/manifest.json
   tier: single_skill
 - task_id: task_12
   task_file: robolab/tasks/single_skill_tasks/task_12_open_doorB1.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: fully closed USD joint limit (task_12_open_doorB1)
   scene_usd: assets/optimized_single_skill_tasks/Task_12_open_doorB1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_12_open_doorB1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_12_open_doorB1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
 - task_id: task_13
   task_file: robolab/tasks/single_skill_tasks/task_13_nav2_apple_in_drawer.py
@@ -134,11 +164,23 @@ tasks:
   tier: single_skill
 - task_id: task_17
   task_file: robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py
+  thresholds:
+    task.drawer_open_min_m:
+      value: 0.12
+      unit: m
+      operator: ">="
+      source: fully closed USD joint limit (task_17_open_airfryerA)
   scene_usd: assets/optimized_single_skill_tasks/Task_17_open_airfryerA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds/manifest.json
   tier: single_skill
 - task_id: task_18
   task_file: robolab/tasks/single_skill_tasks/task_18_open_microwaveA.py
+  thresholds:
+    task.door_open_min_deg:
+      value: 60.0
+      unit: deg
+      operator: ">="
+      source: fully closed USD joint limit (task_18_open_microwaveA)
   scene_usd: assets/optimized_single_skill_tasks/Task_18_open_microwaveA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_18_open_microwaveA/seeds/manifest.json
   tier: single_skill
@@ -149,26 +191,56 @@ tasks:
   tier: single_skill
 - task_id: task_20
   task_file: robolab/tasks/single_skill_tasks/task_20_close_drawerB1.py
+  thresholds:
+    task.drawer_closed_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_20_close_drawerB1 joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_20_close_drawerB1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_20_close_drawerB1/seeds/manifest.json
   tier: single_skill
 - task_id: task_21
   task_file: robolab/tasks/single_skill_tasks/task_21_close_airfryerA.py
+  thresholds:
+    task.drawer_closed_max_m:
+      value: 0.02
+      unit: m
+      operator: "<="
+      source: task_21_close_airfryerA joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_21_close_airfryerA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_21_close_airfryerA/seeds/manifest.json
   tier: single_skill
 - task_id: task_22
   task_file: robolab/tasks/single_skill_tasks/task_22_close_doorA1.py
+  thresholds:
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_22_close_doorA1 joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_22_close_doorA1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_22_close_doorA1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_22_close_doorA1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
 - task_id: task_23
   task_file: robolab/tasks/single_skill_tasks/task_23_close_doorB1.py
+  thresholds:
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_23_close_doorB1 joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_23_close_doorB1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_23_close_doorB1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_23_close_doorB1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
 - task_id: task_24
   task_file: robolab/tasks/single_skill_tasks/task_24_close_microwaveA.py
+  thresholds:
+    task.door_closed_max_deg:
+      value: 10.0
+      unit: deg
+      operator: "<="
+      source: task_24_close_microwaveA joint predicate
   scene_usd: assets/optimized_single_skill_tasks/Task_24_close_microwaveA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_24_close_microwaveA/seeds/manifest.json
   tier: single_skill

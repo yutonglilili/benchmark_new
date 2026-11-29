@@ -92,8 +92,8 @@ def state_transition(first, last, *, entities=(), joints=()):
                 b.stamp['sim_step'] < a.stamp['sim_step'] or
                 b.stamp['episode_step'] < a.stamp['episode_step']):
             raise ValueError('joint transition samples are reversed or cross environments')
-        da = np.asarray(a.data['direction_world'], dtype=float)
-        db = np.asarray(b.data['direction_world'], dtype=float)
+        da = np.array(a.data['direction_world'], dtype=float, copy=True)
+        db = np.array(b.data['direction_world'], dtype=float, copy=True)
         if (da.shape != (3,) or db.shape != (3,) or not np.isfinite(da).all()
                 or not np.isfinite(db).all() or np.linalg.norm(da) < 1e-12
                 or np.linalg.norm(db) < 1e-12):

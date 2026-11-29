@@ -20,6 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.assets.build_single_skill_seeds import _support_coverage as _mesh_support_coverage
+from scripts.assets.optimize_single_skill_tasks import _joint_position
 
 DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline_24.json"
 
@@ -225,7 +226,7 @@ def _expanded_task(catalog, task):
 
 
 def _manifest_path(config, task) -> Path:
-    return _resolve(config["scene_root"]) / Path(task["source"]).stem / "seeds/manifest.json"
+    return _resolve(config["scene_root"]) / Path(task["source"]).stem / task.get("seed_directory", "seeds") / "manifest.json"
 
 
 def _validate_seed_record(stage, record, task, group, config, modules) -> list[str]:
@@ -384,6 +385,11 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
             for actual, expected in zip(actual_limits, state["authored_limits"])
         ):
             errors.append(f"rebased joint limits do not match manifest: {path}")
+        if prim.IsValid():
+            _, coordinate = _joint_position(stage, prim, state["body0"], state["body1"], Gf, UsdGeom, UsdPhysics)
+            tolerance = 0.001 if state_name == "angular" else 0.00001
+            if abs(coordinate - float(state["authored_position"])) > tolerance:
+                errors.append(f"joint position measured from body poses differs from manifest: {path} ({coordinate})")
         body_pose = _world_pose(stage, state["body1"], Gf, Usd, UsdGeom)
         expected_pose = state["body1_pose"]
         if body_pose is None or math.dist(body_pose["position"], expected_pose["position"]) > 2e-5:

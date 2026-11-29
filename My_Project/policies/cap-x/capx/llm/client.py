@@ -99,20 +99,8 @@ def _is_qwen_request(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> bo
 
 
 def _request_timeout_seconds(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> int:
-    """Return the HTTP timeout, with a Qwen-only override for pilot runs."""
-    default = 400
-    if not _is_qwen_request(args, server_url):
-        return 200
-    raw = os.getenv("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS", "").strip()
-    if not raw:
-        return default
-    try:
-        value = int(raw)
-    except ValueError as exc:
-        raise ValueError("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS must be a positive integer") from exc
-    if value < 1:
-        raise ValueError("CAPX_QWEN_REQUEST_TIMEOUT_SECONDS must be a positive integer")
-    return value
+    """Return CAP-X's upstream per-model-request timeout."""
+    return 200
 
 
 def _qwen_enable_thinking() -> bool:

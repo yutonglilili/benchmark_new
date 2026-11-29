@@ -1,11 +1,12 @@
-"""Developer-only L2 fact API over recorded states; copied into inputs.
+"""L2 fact API over recorded states; available in reasoning workspaces.
 
 The native L2 queries expose captured identity, poses, authored geometry,
 visibility, camera state, part hierarchy, articulation state, contacts and
 colliders. Derived endpoint measurements and conservative candidate checks are
 explicitly labelled analysis; none is a task label or generated answer.
 No simulator handle, interpolation, hidden estimation or generated task answer.
-Use SnapshotScene(case['privileged'], phase='before') in the developer workspace.
+Load the case's snapshot_file JSON and pass it to SnapshotScene(facts,
+phase='before' or 'after'). Its execution_id identifies the recorded execution.
 Published relative roots are anchored to the workspace containing this API's
 inputs directory, independent of the caller's current working directory.
 Read each getter's named data fields; a Reading is not a raw vector. Arrays are
@@ -36,15 +37,16 @@ class SnapshotReading:
 
 
 class SnapshotScene:
-    def __init__(self, facts, *, phase='before', audit=True):
+    def __init__(self, facts, *, phase='before'):
         if phase not in ('before', 'after', 'terminal') or phase not in facts:
             raise LookupError('requested boundary was not captured')
         root = Path(facts['root'])
         if not root.is_absolute():
             root = Path(__file__).resolve().parent.parent / root
         self.root = root.resolve()
+        self.execution_id = facts['execution_id']
         self.sample = facts[phase]
-        self.audit, self.call_id, self.phase = audit, facts['call_id'], phase
+        self.call_id, self.phase = facts['call_id'], phase
 
     def available_queries(self):
         """List captured arguments and availability; never silently fall back.
@@ -93,8 +95,7 @@ class SnapshotScene:
         No interpolation, slip detector, native velocity, or event timing is
         invented between endpoints. A zero time interval has unknown velocity.
         """
-        if not isinstance(earlier, SnapshotScene) or earlier.root != self.root:
-            raise ValueError('pose change requires the same recorded execution')
+        self._same_execution(earlier)
         first, last = earlier.get_pose(entity_id), self.get_pose(entity_id)
         if first.data.get('prim_path') != last.data.get('prim_path'):
             raise ValueError('pose entity identity changed')
@@ -135,26 +136,10 @@ class SnapshotScene:
         return self._analysis().candidate_trajectory_check(self, trajectory, clearance_m=clearance_m)
 
     def _same_execution(self, earlier):
-        if not isinstance(earlier, SnapshotScene) or earlier.root != self.root:
+        if not isinstance(earlier, SnapshotScene) or self.execution_id != earlier.execution_id:
             raise ValueError('comparison requires the same recorded execution')
 
     def _read(self, method, args, kwargs):
-        event = {'call_id': self.call_id, 'phase': self.phase, 'method': method,
-                 'args': list(args), 'kwargs': kwargs, 'stamp': self.sample['stamp']}
-        try:
-            result = self._load(method, args, kwargs)
-            event.update(status='ok', source=result.source)
-            return result
-        except Exception as exc:
-            event.update(status='unavailable', reason=str(exc))
-            raise
-        finally:
-            if self.audit:
-                # AgentSession already records stdout of developer commands.
-                # A small event exposes actual interface use without dumping arrays.
-                print('OURS_PRIVILEGED_QUERY=' + json.dumps(event, allow_nan=False))
-
-    def _load(self, method, args, kwargs):
         rows = [q for q in self.sample['queries'] if q['method'] == method
                 and q['args'] == list(args) and q['kwargs'] == kwargs]
         if len(rows) != 1:
@@ -197,6 +182,10 @@ class SnapshotScene:
         Historical tagged WXYZ evidence is converted once on loading.
         """
         return self._read('get_pose', (entity_id,), {})
+
+    def get_body_velocity(self, entity_id):
+        """Native body COM linear and angular velocity at this exact boundary."""
+        return self._read('get_body_velocity', (entity_id,), {})
 
     def get_surface_geometry(self, entity_id):
         """Reading.data['meshes'] contains native authored surface records,

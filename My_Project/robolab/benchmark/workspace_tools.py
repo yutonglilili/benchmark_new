@@ -121,7 +121,7 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
         "type": "function",
         "name": "write_file",
         "description": (
-            "Write a UTF-8 file in the task's writable directory: Actor outputs/, Coordinator working/, or /tmp scratch."
+            "Write a UTF-8 file in the stage's authorized deliverable directory or /tmp scratch."
         ),
         "parameters": {
             "type": "object",
@@ -169,7 +169,7 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
         "name": "edit_file",
-        "description": "Replace exact current text in an existing UTF-8 file in Actor outputs/, Coordinator working/, or /tmp scratch. A missing or ambiguous match leaves the file unchanged and returns a bounded current_file preview. Use that exact text, or read the relevant section if truncated, to correct the edit; do not guess old_text from memory or a summary.",
+        "description": "Replace exact current text in an existing UTF-8 file in the stage's authorized deliverable directory or /tmp scratch. A missing or ambiguous match leaves the file unchanged and returns a bounded current_file preview. Use that exact text, or read the relevant section if truncated, to correct the edit; do not guess old_text from memory or a summary.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -326,7 +326,7 @@ def _safe_path(workspace: Path, value: str, *, writable: bool = False, reference
     if writable:
         if any(resolved == workspace / p or workspace / p in resolved.parents for p in ("outputs", "working")):
             return resolved
-        raise PermissionError("write deliverables in outputs/, temporary files in /tmp, or the coordinator's working/ skill tree")
+        raise PermissionError("write deliverables in the authorized stage directory and temporary files in /tmp")
     if resolved == workspace or workspace in resolved.parents or any(resolved == p or p in resolved.parents for p in references):
         return candidate
     raise ValueError("path is outside the task workspace and its public references")

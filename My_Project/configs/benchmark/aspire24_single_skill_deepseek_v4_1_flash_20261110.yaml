@@ -1,0 +1,48 @@
+schema_version: 1
+tasks: configs/benchmark/single_skill_tasks.yaml
+runtime:
+  gpu_groups:
+  - [1]
+  - [4]
+  - [6]
+  - [7]
+  # GPUs 0, 2, 3 and 5 are occupied by resident services or other jobs.
+  reserved_gpu_ids: [0, 2, 3, 5]
+  workers_per_task: 6
+  evaluation_mode: fast
+  record_video: true
+  record_agent_evidence: true
+  cuda_mps: true
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache
+  execution_seconds:
+    single_skill: 300
+    composed_skill: 600
+    final_task: 900
+model:
+  profile: codex_deepseek
+services:
+  config: configs/agent_tools/services_local_models.yaml
+  sam3: http://127.0.0.1:8114
+  contact_graspnet: http://127.0.0.1:8115
+  molmo: http://127.0.0.1:8122/v1
+deployment:
+  python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+  dsh: configs/harness/node_modules/.bin/dsh
+  node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
+aspire:
+  fix_rounds: 3
+  candidates: 8
+  generations: 5
+  agent_timeout_seconds: null
+  request_timeout_seconds: null
+capx:
+  model_request_seconds: 200
+  trial_timeout_seconds:
+    single_skill: 1800
+    composed_skill: 2700
+    final_task: 3600
+  max_rounds: 10
+  trial_attempts: 1
+  parallel_samples: 9
+  synthesis: true
+  image_differencing: true

@@ -43,13 +43,14 @@ def main():
         from policies.ours.privileged import PrivilegedScene
         from policies.ours.inner.evidence import FactRecorder
         from policies.ours.inner.snapshot import SnapshotScene
-        from policies.ours.registry import fingerprint
+        from policies.ours.tool_pool.storage import identity as fingerprint
 
-        catalog = json.loads((ROOT/'assets/geometry_optimized_20261015_v2/task_catalog.json').read_text())
-        task = next(t for t in catalog['selected_tasks'] if t['task_id']=='task_04_bowl_basket')
+        import yaml
+        catalog = yaml.safe_load((ROOT/'configs/benchmark/single_skill_tasks.yaml').read_text())
+        task = next(t for t in catalog['tasks'] if t['task_id']=='task_04')
         protected = {name:hashlib.sha256((ROOT/task[name]).read_bytes()).hexdigest()
-                     for name in ['task_file','seed_file','source_scene_usd']}
-        os.environ['ROBOLAB_TASK_SCENE_USD'] = str((ROOT/task['source_scene_usd']).resolve(strict=True))
+                     for name in ['task_file','seed_file','scene_usd']}
+        os.environ['ROBOLAB_TASK_SCENE_USD'] = str((ROOT/task['scene_usd']).resolve(strict=True))
         original = register_full_scene_envs(str((ROOT/task['task_file']).resolve(strict=True)),action_mode='joint_position',
                     evaluation_mode='diagnostic')[Path(task['task_file']).stem]
         def config():
@@ -58,13 +59,20 @@ def main():
         configure_lift2_runtime(config,device=args.device,evaluation_mode='diagnostic',rendering_mode='performance')
         runtime = IsaacLift2Runtime(enable_render=True,camera_warmup_steps=5);runtime.reset(seed=1)
         env = runtime.env;truth = PrivilegedScene(env);body = env.scene.rigid_objects['bowl']
-        recorder = FactRecorder(env,args.output/'facts')
+        robot = env.scene.articulations['robot']
+        joint = next(j for j in truth.joints if j.startswith('robot/') and j.split('/')[-1] in robot.joint_names)
+        joint_index = robot.joint_names.index(joint.split('/')[-1])
+        recorder = FactRecorder(env,args.output/'facts',queries=[dict(method='get_joint_position', args=[joint])])
         entity = 'bowl'
         if entity not in truth.entities:
             raise AssertionError('expected native bowl entity missing from task configuration')
         expected = {}
+        velocities = {}
+        joint_positions = {}
         def sample(phase):
             expected[phase] = (truth.get_pose(entity),truth.get_surface_geometry(entity))
+            joint_positions[phase] = float(robot.root_physx_view.get_dof_positions()[0, joint_index])
+            velocities[phase] = body.data.root_com_vel_w[0].detach().cpu().numpy().copy()
             start = time.monotonic()
             recorder.capture({'call_id':'native/1','tool_id':'t001','call_site_id':'ownership','phase':phase})
             report.setdefault('capture_seconds',{})[phase] = time.monotonic()-start
@@ -94,9 +102,17 @@ def main():
         report['normal_attributes_changed_after_capture'] = changed
         assert not (args.output/'facts/index.json').exists()
         start=time.monotonic();recorder.finalize();report['finalize_seconds']=time.monotonic()-start
-        facts={'root':str(recorder.directory.resolve()),**recorder.index['calls'][fingerprint('native/1')]}
+        facts={'root':str(recorder.directory.resolve()),'execution_id':str(args.output.resolve()),**recorder.index['calls'][fingerprint('native/1')]}
         for phase,(pose,geometry) in expected.items():
-            snapshot = SnapshotScene(facts,phase=phase,audit=False)
+            snapshot = SnapshotScene(facts,phase=phase)
+            assert snapshot.get_joint_position(joint).data['position'] == joint_positions[phase]
+            for camera in snapshot.scene_catalog()['cameras']:
+                frame = snapshot.get_camera_state(camera).data['camera_frame']
+                if frame is not None:
+                    assert snapshot.sample['camera_frames'][camera] == frame
+            velocity = snapshot.get_body_velocity(entity).data
+            np.testing.assert_allclose(velocity['linear_world_m_s'], velocities[phase][:3], atol=1e-5)
+            np.testing.assert_allclose(velocity['angular_world_rad_s'], velocities[phase][3:], atol=1e-5)
             saved_pose = snapshot.get_pose(entity)
             np.testing.assert_array_equal(saved_pose.data['position'],pose.data['position'])
             loaded = snapshot.get_surface_geometry(entity)
@@ -107,7 +123,7 @@ def main():
                     if isinstance(value,np.ndarray):np.testing.assert_array_equal(actual[key],value)
                     else:assert actual[key] == value,(phase,key)
         assert not np.array_equal(expected['before'][0].data['position'],expected['after'][0].data['position'])
-        report['checks'] += ['native_body_moved_between_samples','both_original_pose_and_surface_values_exact',
+        report['checks'] += ['native_body_moved_between_samples','COM_velocity_matches_native_state_before_and_after','requested_joint_position_matches_PhysX','frame_metadata_matches_camera_state','both_original_pose_and_surface_values_exact',
             'later_usd_normal_edits_do_not_change_samples','native_usd_cow_value_copy',
             'no_geometry_archive_write_during_capture','original_sample_clocks_preserved']
         assert protected == {name:hashlib.sha256((ROOT/task[name]).read_bytes()).hexdigest() for name in protected}

@@ -5,8 +5,9 @@ import time
 from contextlib import contextmanager
 
 
-# Keep the initial watchdog and its post-reset rearm on the same budget.
-TRIAL_TIMEOUT_SECONDS = int(os.environ.get("CAPX_TRIAL_TIMEOUT_SECONDS", "1500"))
+# Project benchmark default. The official CAP-X runner has its own upstream
+# default, but unified runs must enforce the configured total trial budget.
+TRIAL_TIMEOUT_SECONDS = int(os.environ.get("CAPX_TRIAL_TIMEOUT_SECONDS", "1800"))
 if TRIAL_TIMEOUT_SECONDS < 1:
     raise ValueError("CAPX_TRIAL_TIMEOUT_SECONDS must be positive")
 

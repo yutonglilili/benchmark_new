@@ -39,39 +39,5 @@ deployment:
   python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
   dsh: configs/harness/node_modules/.bin/dsh
   node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
-aspire:
-  fix_rounds: 3
-  candidates: 8
-  generations: 5
-  agent_timeout_seconds: null
-  request_timeout_seconds: null
-capx:
-  max_rounds: 10
-  initial_generation_seconds: 360
-  generation_seconds: 600
-  trial_attempts: 1
-  parallel_samples: 9
-  synthesis: true
-  image_differencing: true
 ours:
-  inner_mode: privileged
-  outer_flow: coordinated
-  inner_loop_required: false
-  min_tool_sessions_per_outer: 1
-  max_tools_per_outer: 3
-  inner_rounds_per_direction: 3
-  inner_candidates_per_round: 5
-  inner_retained_candidates: 3
-  outer_candidate_count: 9
-  outer_integration_submissions: 2
-  outer_rounds: 5
-  actor_submissions_per_tool: 3
-  critic_updates_per_tool: 3
-  policy_repairs_per_outer: 2
-  probes_per_outer: 3
-  tool_candidates_per_outer: 3
-  scaffold_controls_per_outer: 1
-  combination_candidates_per_outer: 0
-  initialization_repairs: 2
-  human_policy_enabled: true
-  human_policy_ruleset: builtin_v1
+  protocol_id: ours-tool-pool-v3

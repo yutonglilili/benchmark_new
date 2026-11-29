@@ -7,21 +7,7 @@ are always checked live. Dependencies must hold on an earlier simulation step.
 import torch
 
 
-def conjugate(q):
-    return q * q.new_tensor([1, -1, -1, -1])
-
-
-def multiply(a, b):
-    aw, av = a[..., :1], a[..., 1:]
-    bw, bv = b[..., :1], b[..., 1:]
-    return torch.cat((aw * bw - (av * bv).sum(-1, keepdim=True),
-                      aw * bv + bw * av + torch.linalg.cross(av, bv)), -1)
-
-
-def rotate(q, v):
-    qv = q[..., 1:].expand_as(v)
-    t = 2 * torch.linalg.cross(qv, v)
-    return v + q[..., :1] * t + torch.linalg.cross(qv, t)
+from robolab.tasks.single_skill_tasks.joint_opening import conjugate, joint_geometry, multiply, rotate
 
 
 def pickup(world, object, initial_height, held):
@@ -97,35 +83,20 @@ or interior-mesh feasibility test.
 
 
 def joint_open(world, object, fixed, reference, threshold):
-    """Opening relative to a USD-derived closed pose, independent of first call."""
-    pos, q = world.get_pose(object)
-    fixed_pos, fixed_q = world.get_pose(fixed)
-    local_pos = rotate(conjugate(fixed_q), pos - fixed_pos)
-    local_q = multiply(conjugate(fixed_q), q)
+    """Inclusive aperture measured from the joint's fully closed limit.
+
+    ``reference`` is derived from the USD joint limit and local joint frames;
+    the episode's authored initial opening is never used as the zero point.
+    """
+    geometry = joint_geometry(world, object, reference)
     if reference["revolute"]:
-        closed_q = q.new_tensor(reference["closed_quaternion"]).expand_as(q)
-        angle = torch.rad2deg(2 * torch.acos(
-            (local_q * closed_q).sum(-1).abs().clamp(0, 1)))
-        return angle > threshold
-    offset = local_pos - pos.new_tensor(reference["closed_position"])
-    axis = pos.new_tensor(reference["axis"])
-    travel = (offset * axis).sum(-1)
-    transverse = torch.linalg.vector_norm(offset - travel.unsqueeze(-1) * axis, dim=-1)
-    return (travel.abs() >= threshold) & (transverse <= .02)
+        return geometry.opening >= threshold
+    # Retain the compound benchmark's 2 cm transverse alignment requirement.
+    return (geometry.opening >= threshold) & (geometry.transverse <= .02)
 
 
 def joint_closed(world, object, fixed, reference, tolerance):
-    """Live distance to the seed-derived closed pose (metres or degrees)."""
-    pos, q = world.get_pose(object)
-    base_pos, base_q = world.get_pose(fixed)
-    if reference["revolute"]:
-        local_q = multiply(conjugate(base_q), q)
-        target = q.new_tensor(reference["closed_quaternion"])
-        residual = torch.rad2deg(2 * torch.acos((local_q * target).sum(-1).abs().clamp(0, 1)))
-    else:
-        local_pos = rotate(conjugate(base_q), pos - base_pos)
-        residual = torch.linalg.vector_norm(local_pos - pos.new_tensor(reference["closed_position"]), dim=-1)
-    return residual <= tolerance
+    return joint_geometry(world, object, reference).residual <= tolerance
 
 
 def progress(world, key, conditions, dependencies, final_names, tick, guards=None, observer_factory=None):

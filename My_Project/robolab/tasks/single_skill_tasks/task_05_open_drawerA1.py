@@ -16,20 +16,19 @@ TARGETS = {}
 
 OPEN_DISPLACEMENT = 0.12
 
-Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
+Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="drawer", env_id=None):
     """Drawer pulled at least 60% of its 0.200 m stroke."""
-    return common.opened_prismatic(
-        env, object=object, min_displacement=OPEN_DISPLACEMENT, env_id=env_id
-    )
+    return common.opened_joint(env, object, OPEN_DISPLACEMENT, env_id)
 
 
 @dataclass
 class Task05OpenDrawerA1(Task):
     """Grasp the drawer handle and pull the drawer open."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = ["drawer"]
     scene = Scene

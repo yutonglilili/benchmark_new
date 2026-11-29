@@ -22,6 +22,16 @@ def codex_version(executable):
     return subprocess.check_output([executable, '--version'], text=True, timeout=10).strip()
 
 
+def verified_codex(model, env):
+    executable = env.get('ROBOLAB_CODEX_EXECUTABLE') or model['executable']
+    if not shutil.which(executable):
+        raise FileNotFoundError('Configured Codex executable is unavailable')
+    version = codex_version(executable)
+    if version.split()[-1] != model['codex_version']:
+        raise ValueError('Codex version differs from the selected model profile')
+    return executable, version
+
+
 def resolve_model(settings):
     settings = copy.deepcopy(settings)
     profile = settings.pop('profile', None)
@@ -55,10 +65,7 @@ def check_model_runtime(model, environment):
         from robolab.benchmark.deepseek_harness_agent import runtime_paths
         runtime_paths(environment)
     else:
-        if not shutil.which(model['executable']):
-            raise FileNotFoundError('Configured Codex executable is unavailable')
-        if codex_version(model['executable']).split()[-1] != model['codex_version']:
-            raise ValueError('Codex version differs from the selected model profile')
+        verified_codex(model, environment)
         if not environment.get(model['api_key_env']):
             raise ValueError(f"Set {model['api_key_env']} before starting the experiment")
 
@@ -105,8 +112,9 @@ def _run_model_agent(*, model_config, **kwargs):
         return run_deepseek_harness_agent(**kwargs)
     if model_config['provider'] == 'codex_cli':
         from robolab.benchmark.codex_runtime import run_codex_task
-        rc, payload = run_codex_task(model_config=model_config, **kwargs)
-        payload['runtime_version'] = codex_version(model_config['executable'])
+        executable, version = verified_codex(model_config, kwargs.get('environment') if kwargs.get('environment') is not None else os.environ)
+        rc, payload = run_codex_task(model_config=model_config, executable=executable, **kwargs)
+        payload['runtime_version'] = version
         from robolab.benchmark.model_policy import _json
         _json(Path(kwargs['response_path']), payload)
         return rc, payload

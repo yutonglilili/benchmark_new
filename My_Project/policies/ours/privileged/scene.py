@@ -40,6 +40,10 @@ class PrivilegedScene:
         """Ours pose v1: entity origin, world metres and named XYZW quaternion."""
         return self._read("pose", entity_id)
 
+    def get_body_velocity(self, entity_id):
+        """Native COM linear (m/s) and angular (rad/s) velocities, both in world axes."""
+        return self._read("body_velocity", entity_id)
+
     def get_surface_geometry(self, entity_id):
         """Authored visual vertices/polygon topology; no guessed tessellation."""
         return self._read("surface", entity_id)
@@ -55,30 +59,19 @@ class PrivilegedScene:
                 'robots': list(getattr(self._backend, '_robot_ids', ())),
                 'query_groups': {
                     'identity': ['scene_catalog', 'get_part_structure'],
-                    'spatial_visual': ['get_pose', 'get_surface_geometry', 'get_visible_mask', 'get_camera_state'],
+                    'spatial_visual': ['get_pose', 'get_body_velocity', 'get_surface_geometry', 'get_visible_mask', 'get_camera_state'],
                     'articulation_robot': ['get_joint_axis', 'get_joint_limits', 'get_joint_position', 'get_robot_state'],
                     'contact_collision': ['get_collision_geometry', 'get_contact'],
                 }}
 
-    def _catalog_read(self, name, *args):
-        before = self._backend.stamp()
-        if hasattr(self._backend, 'begin_read'):
-            self._backend.begin_read()
-        data, source = getattr(self._backend, name)(*args)
-        after = self._backend.stamp()
-        if before != after:
-            raise PrivilegedDataError('state_changed', 'simulation advanced during a query')
-        validate_numbers(data)
-        return Reading(freeze(data), before, source)
-
     def get_camera_state(self, camera_id):
-        return self._catalog_read('camera_state', camera_id)
+        return self._read('camera_state', camera_id)
 
     def get_part_structure(self, entity_id):
-        return self._catalog_read('part_structure', entity_id)
+        return self._read('part_structure', entity_id)
 
     def get_robot_state(self, robot_id='robot'):
-        return self._catalog_read('robot_state', robot_id)
+        return self._read('robot_state', robot_id)
 
     def get_joint_axis(self, joint_id):
         """Axis, connected bodies, authored local frames and live world frames."""

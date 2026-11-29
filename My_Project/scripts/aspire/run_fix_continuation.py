@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from robolab.benchmark.aspire import AspireCampaign
 from robolab.benchmark.aspire_execution import write_json
-from policies.ours.fix_continuation import prepare_fix, checked_copy, completed_fix_selection
+from robolab.benchmark.fix_import import prepare_fix, checked_copy, completed_fix_selection
 from robolab.benchmark.readonly_evidence import bind_task_tmp
 
 

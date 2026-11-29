@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import base64
+from http.client import HTTPException
 import io
 import json
 import math
@@ -22,42 +23,64 @@ from robolab.benchmark.workspace_tools import (
 
 
 class StageStop:
-    def __init__(self, deadline, external=None, phase_clock=None):
-        self.deadline, self.external, self.phase_clock = deadline, external, phase_clock
+    def __init__(self, deadline, external=None, phase_clock=None, stage_clock=None):
+        self._deadline, self.external, self.phase_clock = deadline, external, phase_clock
+        self.stage_clock = stage_clock
+        self.admitted_deadline = None
         self.failed = threading.Event()
+
+    @property
+    def deadline(self):
+        base = self.stage_clock.deadline if self.stage_clock else self._deadline
+        return min(base, self.admitted_deadline) if self.admitted_deadline is not None else base
+
+    @deadline.setter
+    def deadline(self, value):
+        self.admitted_deadline = value
 
     def is_set(self):
         return (self.failed.is_set() or time.time() >= self.deadline
             or (self.external is not None and self.external.is_set())
             or (self.phase_clock is not None and self.phase_clock.snapshot()['remaining_seconds'] <= 0))
 
+    def stop_result(self, detail):
+        if self.external is not None and self.external.is_set():
+            return dict(terminal_reason='cancelled', result=detail)
+        if self.failed.is_set():
+            return dict(terminal_reason='api_error', result='Model pool lease lost')
+        return dict(terminal_reason='stage_time_exhausted', result=detail)
+
 
 @contextmanager
-def model_lease(env, stop, session_id):
+def model_lease(env, stop, session_id, event):
     """Share admission with Harness; Codex owns the HTTP requests inside a turn."""
     url = env.get('DSH_MODEL_POOL_URL')
     lease, done, renewer = None, threading.Event(), None
     queued_at = time.time()
+    queue_id = 'codex_admission_'+str(uuid.uuid4())
     queue_limit = float(env.get('DSH_QUEUE_TIMEOUT_SECONDS', 0))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def post(path, body):
+    def post(path, body, timeout=3):
         request = urllib.request.Request(url + path, json.dumps(body).encode(),
             {'Content-Type': 'application/json'})
-        with opener.open(request, timeout=3) as response:
+        with opener.open(request, timeout=timeout) as response:
             return json.load(response)
 
     try:
         if url:
+            if stop.stage_clock:
+                stop.stage_clock.admission(queue_id, waiting=True)
             while lease is None:
                 if stop.is_set():
                     raise TimeoutError('Model admission cancelled or stage deadline exhausted')
                 if queue_limit and time.time() - queued_at >= queue_limit:
                     raise RuntimeError('Model pool queue deadline exceeded')
                 try:
+                    requested_at = time.monotonic()
                     lease = post('/lease', {'pool': env.get('DSH_MODEL_POOL_NAME', 'benchmark'),
                         'timeout_seconds': 1, 'request_seconds': 0,
-                        **({'affinity_key': session_id} if env.get('DSH_POOL_AFFINITY') == '1' else {})})
+                        **({'affinity_key': session_id} if env.get('DSH_POOL_AFFINITY') == '1' else {})}, timeout=30)
                 except urllib.error.HTTPError as exc:
                     if exc.code != 400:
                         raise
@@ -66,18 +89,36 @@ def model_lease(env, stop, session_id):
                         raise RuntimeError('Model admission failed: ' + error) from exc
 
             def renew():
-                while not done.wait(lease.get('renew_after_seconds', 20)):
-                    try:
-                        if not post('/renew', {'lease_id': lease['lease_id']}).get('ok'):
-                            stop.failed.set()
-                            return
-                    except Exception:
+                interval = lease['renew_after_seconds']
+                expires = requested_at + lease['lease_seconds']
+                delay = interval
+                while not done.wait(min(delay, max(0, expires - time.monotonic()))):
+                    now = time.monotonic()
+                    if now >= expires:
+                        event({'type': 'model_lease_lost', 'reason': 'renewal_deadline'})
                         stop.failed.set()
                         return
+                    try:
+                        reply = post('/renew', {'lease_id': lease['lease_id']}, min(3, expires - now))
+                    except (OSError, HTTPException, ValueError) as exc:
+                        # A missing reply does not revoke the last confirmed lease.
+                        event({'type': 'model_lease_renew_retry', 'error': type(exc).__name__})
+                        delay = min(1, interval)
+                        continue
+                    if not isinstance(reply, dict) or reply.get('ok') is not True:
+                        event({'type': 'model_lease_lost', 'reason': 'renewal_rejected'})
+                        stop.failed.set()
+                        return
+                    expires = now + lease['lease_seconds']
+                    delay = interval
             renewer = threading.Thread(target=renew, daemon=True)
             renewer.start()
+            if stop.stage_clock:
+                stop.stage_clock.admission(queue_id, waiting=False)
         yield lease
     finally:
+        if stop.stage_clock:
+            stop.stage_clock.admission(queue_id, waiting=False)
         done.set()
         if renewer:
             renewer.join(timeout=4)
@@ -114,7 +155,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         role_root, turn, session_id, response_path, log_path, environment=None,
         request_policy=None, timeout_seconds=None, request_timeout_seconds=None,
         cancel_event=None, workspace_instructions=None, system_prompt=None,
-        completion_contract=None, phase_budget_path=None):
+        completion_contract=None, phase_budget_path=None, executable=None):
     workspace, role_root = Path(workspace), Path(role_root)
     env = dict(os.environ if environment is None else environment)
     if not model_config.get('use_environment_proxy', True):
@@ -123,11 +164,13 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     policy = request_policy or model_request_policy(model_config)
     began = time.time()
     deadline = policy.get('deadline_at', began + sum(policy['time_budget'].values()))
+    from .stage_clock import StageClock
+    stage_clock = StageClock({**policy, 'deadline_at': deadline})
     phase_clock = None
     if phase_budget_path:
         from robolab.benchmark.active_budget import ActiveBudget
         phase_clock = ActiveBudget(phase_budget_path)
-    stop = StageStop(deadline, cancel_event, phase_clock)
+    stop = StageStop(deadline, cancel_event, phase_clock, stage_clock)
     artifacts = delivery_artifact_paths(policy)
     before = delivery_baselines(workspace, artifacts)
     native_id = None if turn == 1 else session_id
@@ -136,6 +179,12 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     env.update(BENCHMARK_CODEX_PROVIDER=json.dumps(model_config),
         BENCHMARK_CODEX_INSTRUCTIONS=instructions,
         BENCHMARK_STAGE_DEADLINE=str(deadline))
+    if completion_contract:
+        # CAP-X owns ensemble parallelism.  Mark this transport so the Codex
+        # adapter does not add a second local provider-slot queue.
+        env['BENCHMARK_COMPLETION_CONTRACT'] = '1'
+    else:
+        env.pop('BENCHMARK_COMPLETION_CONTRACT', None)
     # The selected API profile must never inherit a personal OAuth account.
     env.pop('ASPIRE_AGENT_MAX_CONCURRENCY', None)
     tools = [] if completion_contract else [
@@ -179,19 +228,20 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     payload, rc = {}, 1
     admitted = None
     calls, totals = [], {'input_tokens': 0, 'output_tokens': 0}
+    provider_response_ids = []
     usage_complete = True
     invocation_running = False
     try:
         if phase_clock:
             phase_clock.update(clock_id, 'waiting')
-        with model_lease(env, stop, session_id) as lease:
+        with model_lease(env, stop, session_id, event) as lease:
             admitted = time.time()
             if lease:
                 model_config = {**model_config, 'endpoints': [lease['base_url']]}
                 env['BENCHMARK_CODEX_PROVIDER'] = json.dumps(model_config)
             if timeout_seconds:
-                stop.deadline = min(deadline, admitted + timeout_seconds)
-                env['BENCHMARK_STAGE_DEADLINE'] = str(stop.deadline)
+                stop.deadline = min(stop.deadline, admitted + timeout_seconds)
+            env['BENCHMARK_STAGE_DEADLINE'] = str(stop.deadline)
             if phase_clock:
                 phase_clock.update(clock_id, 'running')
             event({'type': 'model_admitted', 'admission_unit': 'codex_turn',
@@ -206,13 +256,14 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                     response_path=call_dir/'response.json', log_path=call_dir/'runtime.log',
                     timeout_seconds=max(1, math.ceil(stop.deadline-time.time())),
                     max_output_tokens=model_config['max_tokens'], session_id=native_id,
-                    environment=env, executable=model_config['executable'],
+                    environment=env, executable=executable or model_config['executable'],
                     dynamic_tools=tools, tool_handler=tool if tools else None,
                     input_items=completion_input(completion_contract) if completion_contract else None,
                     disable_builtin_tools=True, max_transient_attempts=1,
                     cancel_event=stop, deadline_at=stop.deadline, enforce_output_budget=False)
                 invocation_running = False
                 calls.append(str(call_dir/'response.json'))
+                provider_response_ids.extend(payload.get('provider_response_ids', []))
                 usage_complete = usage_complete and not payload.get('usage_unknown', True)
                 native_id = payload.get('session_id') or native_id
                 for key in totals:
@@ -220,26 +271,24 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                 if completion_contract or rc:
                     break
                 delivery = delivery_status(workspace, policy.get('required_files', []),
-                    policy.get('required_file_baselines'), policy.get('distinct_files'),
-                    policy.get('preparation_check'), policy.get('integration_check'),
-                    policy.get('inner_batch_check'), policy.get('optional_files'))
+                    policy.get('required_file_baselines'), policy.get('distinct_files'), policy.get('optional_files'))
                 payload['delivery'] = delivery
                 if delivery['complete']:
                     break
                 next_prompt = 'Saved deliverables are incomplete. Correct these actual problems in the same remaining stage budget: ' + json.dumps(delivery)
             if not payload or stop.is_set():
-                payload.update(is_error=True, terminal_reason=('cancelled'
-                    if cancel_event is not None and cancel_event.is_set() else 'stage_time_exhausted'),
-                    result='Codex stage deadline exhausted or cancelled')
+                payload.update(is_error=True, **stop.stop_result('Codex stage deadline exhausted or cancelled'))
                 rc = 1
     except TimeoutError as exc:
         usage_complete = usage_complete and not invocation_running
-        payload.update(is_error=True, terminal_reason=('cancelled'
-            if cancel_event is not None and cancel_event.is_set() else 'stage_time_exhausted'), result=str(exc))
+        failure = stop.stop_result(str(exc)) if stop.is_set() else dict(
+            terminal_reason='api_error', result='Model connection timed out: ' + str(exc))
+        payload.update(is_error=True, **failure)
         rc = 1
-    except (OSError, RuntimeError, ValueError) as exc:
+    except (OSError, HTTPException, RuntimeError, ValueError) as exc:
         usage_complete = usage_complete and not invocation_running
-        payload.update(is_error=True, terminal_reason='adapter_error', result=str(exc))
+        failure = stop.stop_result(str(exc)) if stop.failed.is_set() else dict(terminal_reason='adapter_error', result=str(exc))
+        payload.update(is_error=True, **failure)
         rc = 1
     finally:
         execution_finished = payload.get('stage_execution_finished_at', time.time())
@@ -256,7 +305,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                 except Exception as exc:
                     payload.setdefault('cleanup_errors', []).append(f'Codex session: {type(exc).__name__}: {exc}')
     payload.update(provider='codex_cli', session_id=native_id, native_responses=calls,
-        tool_calls=tool_calls,
+        tool_calls=tool_calls, provider_response_ids=list(dict.fromkeys(provider_response_ids)),
         active_seconds=max(0., execution_finished-admitted) if admitted is not None else 0.,
         stage_execution_finished_at=execution_finished,
         cleanup_seconds=max(0., time.time()-execution_finished),
@@ -283,9 +332,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     if (not completion_contract and rc and deadline_expired and not externally_cancelled
             and not stop.failed.is_set() and payload.get('terminal_reason') in {'timeout', 'stage_time_exhausted'}):
         delivery = delivery_status(workspace, policy.get('required_files', []),
-            policy.get('required_file_baselines'), policy.get('distinct_files'),
-            policy.get('preparation_check'), policy.get('integration_check'),
-            policy.get('inner_batch_check'), policy.get('optional_files'))
+            policy.get('required_file_baselines'), policy.get('distinct_files'), policy.get('optional_files'))
         payload['delivery'] = delivery
         if artifacts and before != delivery_baselines(workspace, artifacts) and delivery['complete']:
             rc = 0

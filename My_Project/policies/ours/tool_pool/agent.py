@@ -1,0 +1,309 @@
+from functools import cached_property
+from pathlib import Path
+from .storage import encode, identity, locked, publish, publish_bytes, read_json
+
+
+class ModelCalls:
+    """Ours stage adapter over the shared durable model execution service."""
+
+    def __init__(self, root, model, *, cancelled=None):
+        from robolab.benchmark.process_job import ProcessJobs
+
+        self.root, self.model, self.cancelled = Path(root), model, cancelled
+        self.jobs = ProcessJobs(self.root / "jobs")
+
+    def conversation_turn(self, conversation, job_id):
+        from .config import DIRECTIONS
+
+        if conversation not in (*DIRECTIONS, "outer"):
+            raise RuntimeError("missing task conversation for stage")
+        root = self.root / "conversations" / conversation
+        with locked(root / "turns.lock"):
+            turns = sorted(root.glob("turn_*.json"))
+            for path in turns:
+                record = read_json(path)
+                if record["job_id"] == job_id:
+                    return record
+            turn = len(turns) + 1
+            native_id = identity(str(root))[:32]
+            if turns:
+                previous = read_json(turns[-1])
+                response = self.root / "calls" / identity(previous["job_id"]) / "response.json"
+                native_id = read_json(response)["payload"].get("session_id") if response.exists() else None
+                confirmed = root / "native_thread.json"
+                if confirmed.is_file():
+                    registered = read_json(confirmed)["session_id"]
+                    if native_id and native_id != registered:
+                        raise RuntimeError(f"native response changed conversation in {root}")
+                    native_id = registered
+                if not native_id or (previous["turn"] > 1 and native_id != previous["session_id"]):
+                    raise RuntimeError(f"native conversation identity lost in {root}")
+            return publish(root / f"turn_{turn:05}.json", dict(
+                conversation_root=str(root), job_id=job_id, turn=turn, session_id=native_id,
+            ))
+
+    def run(self, job_id, *, workspace, prompt, budget, purpose, conversation):
+        import sys
+        from robolab.benchmark.aspire_execution import ROOT
+        from .storage import publish
+
+        if self.cancelled is not None and self.cancelled.is_set():
+            raise InterruptedError("stage cancelled")
+        directory = self.root / "calls" / identity(job_id)
+        directory.mkdir(parents=True, exist_ok=True)
+        state = budget.snapshot()
+        request = dict(
+            job_id=job_id,
+            purpose=purpose,
+            model=self.model,
+            workspace=str(workspace),
+            prompt=prompt,
+            system_prompt=(
+                "You are a coding agent working in one isolated stage workspace. "
+                "Use the supplied tools to inspect authorized inputs and save the requested deliverables. "
+                "Scratch is stage-local. Robot API calls are available only at policy execution. "
+                "You can recall earlier turns of this conversation. Use the current stage packet for "
+                "the active inputs, versions and deliverables. Distinguish observations from hypotheses."
+            ),
+            budget_path=str(budget.path),
+            budget_id=state["budget_id"],
+            seconds=state["limit_seconds"],
+            instructions="Follow the current stage packet. Inputs are read-only; save the named files in outputs/submission/.",
+        )
+        request.update(self.conversation_turn(conversation, job_id))
+        publish(directory / "request.json", request)
+        spec = dict(
+            argv=[sys.executable, "-B", "-m", "robolab.benchmark.model_job", str(directory / "request.json")],
+            cwd=str(ROOT),
+            budget_path=str(budget.path),
+            budget_id=state["budget_id"],
+            seconds=state["limit_seconds"],
+            purpose=purpose,
+            inherit_environment=True,
+        )
+        self.jobs.submit(job_id, spec)
+        while True:
+            state = self.jobs.wait(job_id, cancelled=self.cancelled, observe_seconds=30)
+            if state["state"] == "running":
+                continue
+            if state["state"] != "terminal":
+                return {
+                    "process_stop_cause": "worker_error",
+                    "process_tree_stopped": False,
+                    "error": state["error"],
+                    "job_id": job_id,
+                }
+            result = state["result"]
+            response = directory / "response.json"
+            if response.is_file():
+                result = result | {"model_response": read_json(response)}
+            return result | {"job_id": job_id}
+
+
+PROMPTS = {
+    "A1": "target_define",
+    "A2": "critic_prepare",
+    "A3": "inner_propose",
+    "A4": "program_compose",
+    "A5": "pool_maintain",
+}
+
+
+class DeliveryError(ValueError):
+    """A stopped writer submitted an incomplete or invalid unit."""
+
+
+def regular_file(directory, relative):
+    path = Path(relative)
+    if path.is_absolute() or ".." in path.parts:
+        raise DeliveryError("invalid submission path")
+    file = directory / path
+    if (
+        directory.is_symlink()
+        or not file.is_file()
+        or file.is_symlink()
+        or file.resolve() != directory.resolve() / path
+    ):
+        raise DeliveryError("missing or indirect submission file: " + str(path))
+    return file
+
+
+def submission_json(directory, relative):
+    from .storage import load_json
+    path = regular_file(directory, relative)
+    try:
+        value = load_json(path)
+    except (ValueError, RecursionError) as exc:
+        raise DeliveryError(f"invalid submission JSON {relative}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise DeliveryError(f"{relative} must contain an object")
+    return value
+
+
+def identifier(text):
+    import re
+
+    if not isinstance(text, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", text):
+        raise DeliveryError("invalid local identifier")
+    return text
+
+
+class Stages:
+    def __init__(self, root, model, seconds, cancelled, *, assets=None):
+        self.root, self.seconds = root, seconds
+        self.assets = assets
+        self.backend = ModelCalls(root / "model", model, cancelled=cancelled)
+
+    @cached_property
+    def asset_files(self):
+        from .task_assets import prepare_assets
+
+        if self.assets is None:
+            return {}
+        spec, python = self.assets
+        return prepare_assets(spec, self.root.parent.parent / "library/objects", python)
+
+    def run(self, stage, role, packet, material=None, *, accept=None):
+        from robolab.benchmark.budget_handle import BudgetHandle
+        from robolab.benchmark.readonly_evidence import bind_task_tmp
+
+        path = self.root / "stages" / stage
+        workspace = path / "workspace"
+        for folder in ("inputs", "evidence", "outputs/submission", "outputs/reads"):
+            (workspace / folder).mkdir(parents=True, exist_ok=True)
+        bind_task_tmp(workspace, path / "scratch")
+        prompts = Path(__file__).with_name("prompts")
+
+        budget_path = path / "budget.json"
+        issued = path / "capability.json"
+        if issued.is_file():
+            # A resumed turn keeps the exact input package already seen by its Agent.
+            packet = read_json(workspace / "inputs/stage_context.json")
+            prompt = (path / "prompt.txt").read_text()
+            grants = read_json(issued)["files"]
+        else:
+            interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
+            packet = dict(packet, package_stage={"A1": "S02", "A2": "S04", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
+            from .views import link_object
+
+            store = self.root.parent.parent / "library/objects"
+            prompt_file = path / "prompt.txt"
+            budget_path = path / "budget.json"
+            if prompt_file.is_file():
+                prompt = prompt_file.read_text()
+            else:
+                prompt = (
+                    (prompts / "common.md").read_text() + "\n"
+                    + (prompts / (PROMPTS[role] + ".md")).read_text()
+                    + "\nUse inputs/stage_context.json. Save deliverables in outputs/submission/."
+                )
+                link_object(store, prompt_file, prompt.encode())
+            material = dict(material or {})
+            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix"):
+                if key in packet:
+                    file = f"details/{key}.json"
+                    material[file] = encode(packet.pop(key))
+                    packet[key + "_file"] = file
+            link_object(store, workspace / "inputs/stage_context.json", encode(packet))
+            for name, data in {**(material or {}), **self.asset_files}.items():
+                link_object(store, workspace / "inputs" / name, data)
+            codec_path = workspace / "inputs/public_codec.py"
+            link_object(store, codec_path, Path(__file__).resolve().parents[1] / "runtime.py")
+            for target, source in {
+                "ours_public_api.py": "ours_public_api.py", "ours_critic_api.py": "ours_critic_api.py",
+                "ours_delivery.py": "delivery.py", "self_test.py": "self_test.py", "tool_runtime.py": "runtime_public.py",
+            }.items():
+                link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
+            grants = {
+                str(p.relative_to(workspace)): p.stat().st_size
+                for p in (workspace / "inputs").rglob("*") if p.is_file()
+            }
+            publish(path / "capability.json", dict(role=role, stage=stage, files=grants))
+        job = identity([str(self.root), stage, packet, prompt, grants])
+        budget = BudgetHandle(budget_path, budget_id=job, seconds=self.seconds)
+        conversation = "outer" if role in ("A4", "A5") else packet.get("primary_Q")
+        purpose = "business"
+        current_job = job
+        reconnects = 0
+        attempt = path
+        while True:
+            receipt = attempt / "terminal.json"
+            rejected = attempt / "rejection.json"
+            if rejected.is_file():
+                raise DeliveryError(read_json(rejected)["error"])
+            if not receipt.exists():
+                stop = self.backend.run(current_job, workspace=workspace, prompt=prompt,
+                                        budget=budget, purpose=purpose, conversation=conversation)
+                cause = stop["process_stop_cause"]
+                payload = stop.get("model_response", {}).get("payload", {})
+                reason = payload.get("terminal_reason")
+                if cause == "cancelled" or reason == "cancelled":
+                    raise InterruptedError("stage cancelled")
+                if not stop["process_tree_stopped"]:
+                    raise RuntimeError(f"model writer still active in {stage}")
+                exhausted = reason in ("stage_time_exhausted", "budget_exceeded", "incomplete_response")
+                # A terminal native turn may be continued only on its known thread.
+                interrupted = cause == "worker_error" and not exhausted
+                detail = str(payload.get("result", "")).lower()
+                connection_error = reason in ("cli_error", "api_error") or (
+                    reason == "adapter_error" and detail.startswith("<urlopen error ")
+                    and "connection refused" in detail)
+                if interrupted and (not connection_error or not payload.get("session_id")):
+                    raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
+                publish(receipt, dict(job=current_job, stop=cause,
+                        model_terminal_reason=reason, interrupted=interrupted))
+            terminal = read_json(receipt)
+            if terminal["job"] != current_job:
+                raise RuntimeError("sealed stage input changed")
+            if terminal.get("interrupted"):
+                self.seal_submission(workspace, attempt, current_job)
+                if reconnects:
+                    raise RuntimeError(f"model connection failed in {stage}: {terminal['model_terminal_reason']}")
+                reconnects += 1
+                purpose = "infrastructure_recovery"
+                prompt = "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission."
+            else:
+                archive = self.seal_submission(workspace, attempt, current_job)
+                try:
+                    value = accept(archive) if accept else archive
+                except (ValueError, KeyError, TypeError, SyntaxError) as exc:
+                    publish(attempt / "rejection.json", dict(error=str(exc)))
+                    raise DeliveryError(str(exc)) from exc
+                publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
+                return value
+            next_job = identity([job, current_job, purpose, prompt])
+            attempt = path / "attempts" / next_job
+            state = budget.snapshot()
+            if (not (attempt / "terminal.json").exists()
+                    and next_job not in state["jobs"] and state["remaining_seconds"] <= 0):
+                raise RuntimeError(f"no time left to reconnect in {stage}")
+            current_job = next_job
+
+    @staticmethod
+    def seal_submission(workspace, attempt, job):
+        import hashlib
+        archive = attempt / "sealed_submission"
+        manifest = attempt / "delivery.json"
+        if manifest.exists():
+            if read_json(manifest)["job"] != job:
+                raise RuntimeError("sealed submission job changed")
+            return archive
+        submission = workspace / "outputs/submission"
+        archive.mkdir(parents=True, exist_ok=True)
+        hashes, excluded = {}, {}
+        if submission.is_symlink():
+            raise DeliveryError("submission must be a local directory")
+        for f in sorted(submission.rglob("*")):
+            if f.is_dir() and not f.is_symlink():
+                continue
+            relative = f.relative_to(submission)
+            try:
+                file = regular_file(submission, relative)
+            except DeliveryError as exc:
+                excluded[str(relative)] = str(exc)
+                continue
+            data = file.read_bytes()
+            hashes[str(relative)] = hashlib.sha256(data).hexdigest()
+            publish_bytes(archive / relative, data)
+        publish(manifest, dict(job=job, files=hashes, excluded=excluded))
+        return archive

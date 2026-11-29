@@ -265,7 +265,7 @@ def main():
         'ASPIRE uses the complete20261001 batch from which Ours Fix was copied. The incomplete20261007 closeout run is a separate experiment, not spliced into this table.',
         'ASPIRE Evo-branch and validation-selected final results differ for two tasks. Neither is chosen by heldout maximum.',
         'Cap-X token costs are online inference for8evaluation episodes/task. Fix costs train one reusable policy; ASPIRE/Ours extra costs are evolution after that policy, including recorded failed/interrupted attempts and compactions.',
-        'Measured token sums are lower bounds when telemetry is missing. Input means cumulative billed prompt tokens over requests, not peak single context. Output includes reasoning; reasoning is a subset and is never added again.',
+        'Historical token table; see OURS_IMPLEMENTATION_PLAN_new.md §1.4 for the current project accounting policy.',
         'ASPIRE task44 registered archived branch is included in all-recorded extra cost, retained cost is separate. Ours includes current033 history, not previously deleted abandoned Ours experiments or independent asset/interface probes.',
         f'Cap-X has{len(missing_cap_archives)} registered retry-history paths currently missing. Their unknown cost is not zero and cannot be reconstructed from retained success records.',
         'Ours agent durations omit event-only invocations with no final response; cumulative Agent time includes tools/wait/setup and overlaps across tasks, so it is not GPU-only inference time or whole-experiment elapsed time.',

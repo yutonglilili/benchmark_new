@@ -1,7 +1,7 @@
 """Task 06 — pull open the door of the grey-green bedside table.
 
 Scene: assets/optimized_single_skill_tasks/Task_06_open_doorA1
-Joint travel is 90 degrees; success needs strictly more than 60 degrees of rotation.
+Joint travel is 90 degrees; success needs at least 60 degrees from fully closed.
 """
 
 from dataclasses import dataclass
@@ -16,18 +16,19 @@ MOVABLE = {
 }
 TARGETS = {}
 
-Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
+Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="door", env_id=None):
-    """Door swung open by strictly more than 60 degrees."""
-    return common.opened_revolute(env, object=object, env_id=env_id)
+    """Door swung open to at least 60 degrees from fully closed."""
+    return common.opened_joint(env, object, common.REVOLUTE_OPEN_DEG, env_id)
 
 
 @dataclass
 class Task06OpenDoorA1(Task):
     """Grasp the door and pull it open."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = ["door"]
     scene = Scene

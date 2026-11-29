@@ -1909,13 +1909,13 @@ Qwen 服务可用不代表摘要恢复稳定：对微波炉失败历史重建的
 
 ### 2026-10-29 提示与 seed 扩增一致性修复
 
-ASPIRE 开发阶段动态绑定 development_seeds，清除模板中固定四例、1–4 和 seed 1 replay 示例；基线分母读取实际报告。Evo 总结区分开发全成功冻结与历史 candidate_A 比较。共享 Fix 的完整 cohort 缺失错误不再称四例。Ours 的配置 cohort 修复和对应阶段规则统一记于 `OURS_IMPLEMENTATION_PLAN.md`，不在本文复制架构。修复前完整字节及检查记录保存在 `/data-training/lyt/outputs/prompt_cohort_alignment_20261029/`；未重写历史实验或更改搜索方法/模型预算。
+ASPIRE 开发阶段动态绑定 development_seeds，清除模板中固定四例、1–4 和 seed 1 replay 示例；基线分母读取实际报告。Evo 总结区分开发全成功冻结与历史 candidate_A 比较。共享 Fix 的完整 cohort 缺失错误不再称四例。Ours 的配置 cohort 修复和对应阶段规则现行规格见 `OURS_IMPLEMENTATION_PLAN_new.md`，不在本文复制架构。修复前完整字节及检查记录保存在 `/data-training/lyt/outputs/prompt_cohort_alignment_20261029/`；未重写历史实验或更改搜索方法/模型预算。
 
-2026-10-29 后续确认边界：用户要求 ASPIRE／Ours 使用同一 Benchmark 评测流程，文档与实际实现有冲突时先由用户决定。已提问共同 validation 最终选版、任务级失败恢复及成功早停是否要求清空 pending；在答复前不根据当前实现或旧文档自行确定。Ours 决策状态统一维护在 `OURS_IMPLEMENTATION_PLAN.md` 的 D6、D9、D10。
+2026-10-29 后续确认边界：用户要求 ASPIRE／Ours 使用同一 Benchmark 评测流程，文档与实际实现有冲突时先由用户决定。已提问共同 validation 最终选版、任务级失败恢复及成功早停是否要求清空 pending；在答复前不根据当前实现或旧文档自行确定。当时的待定项按后续确认归档；Ours 现行决策见 `OURS_IMPLEMENTATION_PLAN_new.md`。
 
 
 ### 2026-10-29 用户确认后的统一评测与独立实验
 
 ASPIRE 与 Ours 是两个独立实验，各自保存运行身份、会话、预算、候选和结果。先一次性跑完 Fix；Ours 通过显式 Fix continuation 复用已评测冻结产物，不重新调用模型生成 Fix。Fix 失败不使槽位退休或原地重试，槽位继续取下一任务；完成的 Fix 供独立演化复用。若一次调用同时请求 Fix/Evo，先排空 Fix 队列，再仅让完整 Fix 进入 Evo，失败 Fix 不阻塞其余任务。
 
-用户已确认最终两端调用同一 evaluation_selection.py：先 validation 比较初始／最终冻结提交，按 mean_progress_score、whole-task success rate 排序，同分取最终版；仅赢家执行 held-out。ASPIRE 不再提前测 Fix held-out，两个 continuation 入口不再追加未选中的 Fix 对照；未知的另一版成绩和配对收益不补造。完整开发 cohort 全成功即可早停，pending 如实保留。Ours 可首轮只修主程序，数值工具目标明确可行时再进入内层；其实现和确认状态仅维护于 OURS_IMPLEMENTATION_PLAN.md。旧实验、旧配对成绩与旧阶段路径作为历史证据保留，不热切换正在运行的实验。
+用户已确认最终两端调用同一 evaluation_selection.py：先 validation 比较初始／最终冻结提交，按 mean_progress_score、whole-task success rate 排序，同分取最终版；仅赢家执行 held-out。ASPIRE 不再提前测 Fix held-out，两个 continuation 入口不再追加未选中的 Fix 对照；未知的另一版成绩和配对收益不补造。完整开发 cohort 全成功即可早停，pending 如实保留。Ours 可首轮只修主程序，数值工具目标明确可行时再进入内层；现行实现和确认状态见 `OURS_IMPLEMENTATION_PLAN_new.md`。旧实验、旧配对成绩与旧阶段路径作为历史证据保留，不热切换正在运行的实验。

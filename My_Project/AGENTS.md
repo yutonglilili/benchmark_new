@@ -8,6 +8,8 @@
 
 # Ours architecture documentation
 
-- User instruction (2026-10-20): `OURS_IMPLEMENTATION_PLAN.md` is the sole workspace document for Ours target architecture, method decisions, implementation changes, acceptance status and change history. Update its relevant sections together; do not create competing design, audit or version-summary Markdown documents.
+- User instruction (2026-11-03): `OURS_IMPLEMENTATION_PLAN_new.md` is the sole workspace document for Ours target architecture, method decisions, implementation changes, acceptance status and change history. Update its relevant sections together; do not create competing design, audit or version-summary Markdown documents.
 - Ask the user to resolve conflicting method choices. Pending decisions in the canonical document must remain pending until answered; existing implementation, suggested defaults and elapsed time are not decisions.
 - Keep complete superseded documents and checksum manifests under `/data-training/lyt/`; do not restore them as competing workspace specifications. Runtime prompt templates remain executable assets and must follow the confirmed method without copying the whole architecture document into agent context.
+
+- 项目内各方法的 token 和费用报告统一引用 [Ours 文档 §1.4](OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。

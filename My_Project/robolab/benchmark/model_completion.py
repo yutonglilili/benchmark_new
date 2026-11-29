@@ -56,8 +56,11 @@ def query_model_completion(args, messages: list[dict]) -> dict:
     temperature = float(env.get('CAPX_HARNESS_TEMPERATURE', args.temperature))
     if not math.isfinite(temperature) or not 0 <= temperature <= 2:
         raise ValueError('CAPX_HARNESS_TEMPERATURE must be finite and within [0, 2]')
-    request_timeout = env.get('CAPX_MODEL_REQUEST_TIMEOUT_SECONDS', env.get('DSH_REQUEST_TIMEOUT_SECONDS', '400'))
-    timeout = int(env.get('CAPX_SYNTHESIS_TIMEOUT_SECONDS', request_timeout)) if phase == 'synthesis' else int(request_timeout)
+    # CAP-X's upstream protocol fixes every model call, including synthesis,
+    # to a 200-second request budget.  Do not let a stale shell variable or a
+    # shared Aspire model profile silently change this limit.
+    request_timeout = 200
+    timeout = request_timeout
     deadline = float(env.get('CAPX_ROUND_DEADLINE_EPOCH', '0') or 0)
     if deadline or env.get('CAPX_ACTIVE_BUDGET_FILE'):
         if env.get('CAPX_ACTIVE_BUDGET_FILE'):

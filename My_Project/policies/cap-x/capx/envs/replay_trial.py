@@ -32,6 +32,9 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     (output/'replay_manifest.json').write_text(json.dumps(plan, indent=2))
     configure_progress(output, trial=trial, round=0, phase='reset', replay_source=plan['source'])
     obs, _ = env.reset(options={'trial': trial}, seed=trial)
+    arm_timeout = config.get('_arm_trial_timeout')
+    if arm_timeout is not None:
+        arm_timeout()
     backend = getattr(env.low_level_env, '_backend', None)
     recorder = getattr(getattr(backend, 'env', None), 'recorder_manager', None)
     if recorder is not None and hasattr(recorder, 'set_episode_index'):

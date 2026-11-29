@@ -16,7 +16,8 @@ import time
 import uuid
 
 from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze
-from robolab.benchmark.cuda_mps import quarantined_mps_gpus, MpsResourceUnavailable, MpsClientTerminationError
+from robolab.benchmark.cuda_mps import (quarantined_mps_gpus, recover_quarantined_mps,
+    MpsResourceUnavailable, MpsClientTerminationError)
 from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace, publish_development_evidence, bind_skill_version
 from robolab.benchmark.aspire_reports import usage_report
 from robolab.benchmark.evaluation_selection import evaluate_frozen_policies
@@ -695,6 +696,12 @@ class AspireCampaign:
         state_path = self.root / 'state.json'
         state = json.loads(state_path.read_text()) if state_path.exists() else {'tasks': {}}
         guard = threading.Lock()
+        # Infrastructure failures are recoverable.  Keep retrying with the
+        # worker's one-second recovery backoff; a transient MPS/Isaac failure
+        # must never strand a task merely because several consecutive cleanup
+        # attempts happened to fail.  The task's evidence remains durable on
+        # every attempt, and cancellation still stops the campaign promptly.
+        infrastructure_attempts: dict[tuple[str, str], int] = {}
         for phase in self.phases:
             pending = queue.Queue()
             for task in tasks:
@@ -706,9 +713,17 @@ class AspireCampaign:
             def worker(slot):
                 while not self.cancelled.is_set():
                     # The logical slot remains present. A failed physical GPU
-                    # service must be recovered before it claims another task.
+                    # service is actively recovered instead of waiting forever.
                     while quarantined_mps_gpus(slot) and not self.cancelled.is_set():
-                        self.cancelled.wait(1.)
+                        for gpu in quarantined_mps_gpus(slot):
+                            try:
+                                recover_quarantined_mps(gpu)
+                            except Exception:
+                                # Keep the marker and retry with backoff; only
+                                # an owned private service is ever considered.
+                                pass
+                        if quarantined_mps_gpus(slot):
+                            self.cancelled.wait(1.)
                     if self.cancelled.is_set():
                         return
                     try: task = pending.get_nowait()
@@ -719,6 +734,7 @@ class AspireCampaign:
                         row.pop(phase + '_cleanup_error', None)
                         row[phase] = 'running'; write_json(state_path, state)
                     executor = None
+                    infrastructure_error = False
                     try:
                         executor = self.executor_type(self.config, task, slot,
                             task_tmp=self.root / 'tasks' / task['task_id'] / 'tmp',
@@ -741,9 +757,10 @@ class AspireCampaign:
                             and all(r['complete'] for r in rows) for p in summaries)
                         with guard: row[phase] = 'complete' if complete else 'partial'
                     except Exception as error:
+                        infrastructure_error = isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError))
                         with guard:
                             row[phase] = ('interrupted' if self.cancelled.is_set() else
-                                          'infrastructure_blocked' if isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError)) else 'failed')
+                                          'infrastructure_blocked' if infrastructure_error else 'failed')
                             row[phase + '_error'] = f'{type(error).__name__}: {error}'
                     finally:
                         if executor is not None:
@@ -753,6 +770,32 @@ class AspireCampaign:
                                 with guard:
                                     row[phase] = ('infrastructure_blocked' if isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError)) else 'failed')
                                     row[phase + '_cleanup_error'] = f'{type(error).__name__}: {error}'
+                                    infrastructure_error = infrastructure_error or isinstance(error, (MpsResourceUnavailable, MpsClientTerminationError))
+                        if infrastructure_error and not self.cancelled.is_set():
+                            key = (task['task_id'], phase)
+                            with guard:
+                                infrastructure_attempts[key] = infrastructure_attempts.get(key, 0) + 1
+                                attempt = infrastructure_attempts[key]
+                            recovered = True
+                            recovery_errors = []
+                            for gpu in slot:
+                                try:
+                                    recover_quarantined_mps(gpu)
+                                except Exception as recovery_error:
+                                    recovery_errors.append(f'GPU {gpu}: {type(recovery_error).__name__}: {recovery_error}')
+                                    recovered = False
+                            # Recovery itself can fail while the driver is
+                            # tearing down a client.  Keep the task queued and
+                            # retry with backoff instead of converting a
+                            # recoverable infrastructure event into a terminal
+                            # state.  Only explicit campaign cancellation ends
+                            # this loop.
+                            with guard:
+                                row[phase] = 'retrying'
+                                row[phase + '_recovery_attempt'] = attempt
+                                row[phase + '_recovery_error'] = '; '.join(recovery_errors) if recovery_errors else None
+                                pending.put(task)
+                            self.cancelled.wait(min(30.0, 2.0 ** min(attempt, 4)))
                         with guard: write_json(state_path, state)
                         pending.task_done()
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(slots)) as pool:

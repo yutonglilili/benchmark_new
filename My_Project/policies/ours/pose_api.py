@@ -147,28 +147,3 @@ class Pose:
     def move_hand_argument(cls, data):
         pose = cls.validate(data)
         return pose['position'], pose['quaternion_xyzw']
-
-
-class PublicPoseAPI:
-    """Ours facade over supplied public callbacks; no dispatcher is patched.
-
-    Bind with PublicPoseAPI(get_robot_position=..., get_object_pose=...,
-    sample_grasp_pose=...). All pose-bearing observations have named XYZW fields.
-    """
-    def __init__(self, **callbacks):
-        allowed = {'get_robot_position', 'get_object_pose', 'sample_grasp_pose', 'get_current_eef_pose'}
-        if set(callbacks)-allowed or any(not callable(c) for c in callbacks.values()):
-            raise ValueError('provide documented public pose callbacks')
-        self._callbacks = dict(callbacks)
-
-    def get_robot_pose(self):
-        return Pose.robot(self._callbacks['get_robot_position']())
-
-    def get_object_geometry(self, *args, **kwargs):
-        return Pose.object(self._callbacks['get_object_pose'](*args, **kwargs))
-
-    def get_grasp_poses(self, *args, **kwargs):
-        return Pose.grasps(self._callbacks['sample_grasp_pose'](*args, **kwargs))
-
-    def get_eef_pose(self, *args, **kwargs):
-        return Pose.eef(self._callbacks['get_current_eef_pose'](*args, **kwargs))

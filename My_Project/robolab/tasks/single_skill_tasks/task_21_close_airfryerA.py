@@ -18,20 +18,19 @@ JOINT_PRIM = "/root/kitchen/model_airfryer001/E_basket_2/PrismaticJoint_AirFryer
 
 REFERENCE = common.joint_reference(SCENE_PATH, JOINT_PRIM, closed_side="upper")
 
-Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
+Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="basket", env_id=None):
     """Basket back within 0.02 m of the closed pose."""
-    return common.closed_prismatic(
-        env, object=object, reference=REFERENCE, env_id=env_id
-    )
+    return common.closed_joint(env, object, common.PRISMATIC_CLOSE_RESIDUAL, env_id)
 
 
 @dataclass
 class Task21CloseAirfryerA(Task):
     """Grasp the basket and push it closed."""
 
+    joint_opening_references = OPENING_REFS
     object_prim_paths = MOVABLE | TARGETS
     contact_object_list = ["basket"]
     scene = Scene
