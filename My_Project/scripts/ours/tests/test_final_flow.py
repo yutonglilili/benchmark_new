@@ -83,21 +83,25 @@ class FinalFlow(unittest.TestCase):
         self.assertEqual(checkpoints(event, 'after_move'), ['moved'])
         self.assertEqual(monitor.open_scopes, [])
 
-    def test_six_native_conversations_persist_across_stages_and_outer_rounds(self):
+    def test_native_conversations_are_stage_local_and_recovery_reuses_identity(self):
         from policies.ours.tool_pool.config import DIRECTIONS
         root = work(); calls = ModelCalls(root, {})
-        for name in (*DIRECTIONS, 'outer'):
-            first = calls.conversation_turn(name, name+'_A1')
+        stages = [f'outer_01/{q}/{role}' for q in DIRECTIONS for role in ('target','critic','inner_01','inner_02')]
+        stages += ['outer_01/programs','outer_01/maintenance','outer_02/perception/target']
+        for name in stages:
+            first = calls.conversation_turn(name, name+'_first')
             # A native provider assigns its own real thread after the first turn.
             native_id = name+'-native-thread'
-            publish(root/'calls'/identity(name+'_A1')/'response.json', dict(payload=dict(session_id=native_id)))
-            publish(root/'conversations'/name/'native_thread.json', dict(session_id=native_id))
-            second = calls.conversation_turn(name, name+'_A2')
-            third = calls.conversation_turn(name, name+'_outer2_A1')
-            self.assertEqual((second['session_id'], third['session_id']), (native_id, native_id))
-            self.assertEqual([first['turn'],second['turn'],third['turn']], [1,2,3])
-            self.assertEqual(calls.conversation_turn(name, name+'_A2'), second)
-        self.assertEqual(len(list((root/'conversations').iterdir())), 6)
+            publish(root/'calls'/identity(name+'_first')/'response.json', dict(payload=dict(session_id=native_id)))
+            publish(Path(first['conversation_root'])/'native_thread.json', dict(session_id=native_id))
+            second = calls.conversation_turn(name, name+'_recover')
+            self.assertEqual(second['session_id'], native_id)
+            self.assertEqual([first['turn'],second['turn']], [1,2])
+            self.assertEqual(calls.conversation_turn(name, name+'_recover'), second)
+        self.assertEqual(len(list((root/'conversations/stages').rglob('native_thread.json'))),len(stages))
+        for name in ('motion','outer','../target','outer_01/nope/target','/outer_01/motion/target'):
+            with self.assertRaisesRegex(RuntimeError,'invalid logical stage'):
+                calls.conversation_turn(name,'invalid')
 
     def test_mps_recovery_joins_slots_and_only_touches_this_tasks_gpu(self):
         cache = SimpleNamespace(workers=4, gpus=[7]*4, resume=False)

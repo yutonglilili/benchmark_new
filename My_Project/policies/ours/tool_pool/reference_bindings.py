@@ -2,10 +2,10 @@
 
 from pathlib import Path
 from functools import lru_cache
-import re
 
 from .facts import reference_catalog as captured_catalog, resolve as captured_reference
 from .storage import identity, read_json
+from .reference_core import bind_scene_name
 
 
 CATALOG = Path(__file__).with_name("scene_entity_names.json")
@@ -26,7 +26,7 @@ def reference_catalog():
 def package_binding(task_id, issued):
     if issued.is_file():
         previous = read_json(issued)
-        return {field: previous[field] for field in ("scene_entity_binding", "scene_entity_names")
+        return {field: previous[field] for field in ("scene_entity_binding", "scene_entity_names", "scene_entity_validation")
                 if field in previous}
     task = read_json(CATALOG).get(task_id)
     if not task:
@@ -34,7 +34,8 @@ def package_binding(task_id, issued):
     revision = task["current"]
     names = task["versions"][revision]
     return dict(scene_entity_binding=[revision, task_id],
-                scene_entity_names={label: entity for label, (entity, _) in names.items()})
+                scene_entity_names={label: entity for label, (entity, _) in names.items()},
+                scene_entity_validation=names)
 
 
 @lru_cache(maxsize=64)
@@ -55,17 +56,9 @@ def resolve(spec, context, source, ref, phase):
     if binding is not None and "entity_binding" in spec:
         revision, task_id = binding
         names = registered_names(revision, task_id)
-        field = spec["entity_binding"].removeprefix("context.")
-        label = context.get(field)
-        entry = names.get(label) if isinstance(label, str) else None
-        if entry and source.get("private_fact_index"):
+        if source.get("private_fact_index"):
             index = read_json(Path(source["private_fact_index"]))
             sample = index["calls"].get(identity(ref), {}).get(spec.get("sample_phase", phase), {})
-            entities = sample.get("catalog", {}).get("entities", {})
-            entity, prim = entry
-            path = entities.get(entity, "")
-            if (label not in entities and label not in index.get("entity_aliases", {})
-                    and re.fullmatch(r"/World/envs/env_[0-9]+/scene/" + re.escape(prim), path)):
-                context = dict(context, **{field: entity})
+            context = bind_scene_name(spec, context, sample, index.get("entity_aliases", {}), names)
     # The physical reader verifies the original index and payload digests, units, camera and frame.
     return captured_reference(spec, context, source, ref, phase)

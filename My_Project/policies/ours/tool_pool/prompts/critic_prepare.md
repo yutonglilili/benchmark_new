@@ -65,40 +65,68 @@ the output role. subject_roles:["first","second"] means BOTH actual outputs are
 needed; it is unrelated to a mechanical joint. Omit it for an ordinary single
 output. The checker sees only subjects and references at its real checkpoint.
 
-## Complete generic example
+## Complete generic reference example
+This shows interfaces, not a task answer or a Benchmark threshold. Choose the
+actual tool goal, reference subject and parameters from your authorized evidence.
+
 critic.json:
-  {"parameters":{"tolerance":0.001},"references":[],
-   "effects":[{"name":"scalar_output","kind":"output_quality",
-               "checkpoint":"subject_output_available","subject_role":"output"}]}
+  {"parameters":{"tolerance":0.001},
+   "references":[{"name":"origin","profile":"entity_origin",
+                  "entity_binding":"context.target_entity"}],
+   "effects":[{"name":"position_output","kind":"output_quality",
+               "checkpoint":"subject_output_available","references":["origin"]}]}
 critic.py:
+  import math
   def evaluate(output, case, api):
-      error = abs(float(output["value"]) - float(case.inputs["value"]))
-      return {"score":1.0/(1.0+error),"measurements":{"error":error},
-              "ready":error <= api.parameters["tolerance"]}
+      ref = api.resolve("origin")
+      if not ref.available:
+          return {"score":0.0,"ready":False,"measurements":{"reference":"unavailable"}}
+      error = math.dist(output["position_world"], ref.value)
+      return {"score":1.0/(1.0+error),"ready":error <= api.parameters["tolerance"],
+              "measurements":{"error":error}}
   def check_effect(event, api):
-      valid = isinstance(event.subjects[0].output, dict)
-      return {"status":"pass" if valid else "fail","measurements":{},
-              "reason":"output is a dictionary"}
-This only demonstrates call shapes. Define meaningful checks for YOUR tool goal.
-The example tolerance is an agent-authored parameter, not a Benchmark criterion.
+      output = event.subjects[0].output
+      ref = api.resolve("origin")
+      if not ref.available:
+          return {"status":"unknown","measurements":{},"reason":"origin unavailable"}
+      error = math.dist(output["position_world"], ref.value)
+      return {"status":"pass" if error <= api.parameters["tolerance"] else "fail",
+              "measurements":{"error":error},"reason":"explicit output comparison"}
 
 ## Work sequence and optional tests
-Inspect actual previews and recorded truth availability, choose references,
-implement scoring and real-effect checks, and exercise compatible/missing-data
-branches. Use nonnegative finite scores, larger is better. Error/missing cases
-contribute zero to fixed-case ranking; READY is your decision. There is no host
-quality calibration. A missing reference must be handled explicitly.
+Inspect actual previews and reference availability, implement scoring and real
+effect checks, and test useful numerical and missing-data cases. Use finite
+nonnegative scores, larger is better. Error/missing cases contribute zero to
+fixed-case ranking; READY is your decision, without host quality calibration.
 
-For a local function test (not a simulator test):
-  from self_test import load_case, load_module, effect_event
-  case, api = load_case("preview/case_01.json", {"tolerance":0.001})
+Use the supplied loader; do not rebuild ordinary snapshot/reference plumbing:
+  from self_test import load_a2_case, load_module
+  case, api, diagnostics = load_a2_case(
+      "case_01", "outputs/submission/critic.json")
   critic = load_module("outputs/submission/critic.py")
-  result = critic.evaluate({"value":case.inputs["value"]}, case, api)
-  import json
-  json.dumps(result, allow_nan=False)  # verify serializable finite return data
-A2 references are not yet bound in preview cases: inspect snapshot_file, and use
-ours_critic_api.make_api with explicitly read recorded values when testing a
-reference-dependent function. The controller binds declared selectors at S05;
-unavailable readings remain unavailable, never fabricated. Use effect_event on
-your own small event dictionary to test check_effect's object shape. Do not claim
-a fabricated event proves a physical effect. No test report is required.
+case_01 comes from the preview INDEX, not a field inside a case. The loader
+rereads your current critic.json and binds only published facts using the formal
+reference rules. It returns the formal case shape; case_ref, snapshot paths and
+binding diagnostics are in diagnostics, not extra critic fields. Missing data
+remains unavailable; integrity failures are errors. No new epoch is created.
+
+Format only (unchanged):
+  python inputs/self_test.py A2 outputs/submission
+Reference availability only:
+  python inputs/self_test.py A2 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01
+For numerical tests supply your OWN contract-compatible output or an applicable
+authorized existing output. Nothing generates ideal outputs or treats inputs as
+outputs. Example outputs/function_samples.jsonl, deliberately artificial:
+  {"case_ref":"case_01","output":{"position_world":[0.0,0.0,0.0]}}
+Optional explicit effect-function sample on a separate JSONL line:
+  {"case_ref":"case_01","event":{"checker_id":"position_output","goal_kind":"output_quality","public_context":{},"checkpoint":{"reached":true,"event":"subject_output_available"},"subjects":[{"subject_role":"output","inputs":{},"output":{"position_world":[0.0,0.0,0.0]}}]}}
+Run:
+  python inputs/self_test.py A2 outputs/submission --fixtures outputs/function_samples.jsonl --out outputs/self_test/functions_01
+Use a new output directory for each run. Detailed returns, arrays, traceback and
+function stdout/stderr are saved there; the terminal prints a short summary.
+No output/event sample means the corresponding function was NOT tested.
+Unavailable references still reach evaluate; required missing effect references
+produce unknown. Low score or READY=false is a completed function test, not a
+program exception. A function returning does not prove your scoring is correct;
+synthetic events do not validate physical effects. Tests and reports are optional,
+stay in this stage, are not submissions and do not alter formal scores or budgets.

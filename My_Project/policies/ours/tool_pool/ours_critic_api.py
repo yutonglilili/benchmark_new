@@ -1,5 +1,27 @@
 """Critic call objects shared by the offline worker and local self-tests."""
 from types import SimpleNamespace
+from math import isfinite
+
+
+def public_case(case):
+    """The critic sees public case data, never transport files or host readers."""
+    hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref"}
+    return {key: value for key, value in case.items() if key not in hidden}
+
+
+def assessment(result):
+    value = result.get("assessment")
+    if not isinstance(value, dict) or result["status"] != "ok":
+        return None
+    score = value.get("score")
+    if type(score) not in (int, float) or (isinstance(score, float) and not isfinite(score)):
+        return None
+    return value
+
+
+def valid_verdict(value):
+    return (isinstance(value, dict) and value.get("status") in ("pass", "fail", "unknown")
+            and isinstance(value.get("measurements", {}), dict) and isinstance(value.get("reason", ""), str))
 
 
 class ReferenceUnavailable(ValueError):

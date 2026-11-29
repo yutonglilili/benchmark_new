@@ -63,6 +63,31 @@ def critic_config(value):
     return dict(value, parameters=parameters, references=refs, effects=effects)
 
 
+
+def normalize_critic(value, catalog, direction, scene_entity_binding=None):
+    """Formal defaults and selectors, shared with the optional A2 tester."""
+    critic = critic_config(value)
+    refs = []
+    for spec in critic.get("references", []):
+        profile = catalog[spec["profile"]]
+        refs.append(dict(spec, id=spec.get("name", spec["profile"]),
+                         semantic=profile["semantic"], frame=profile["frame"],
+                         unit=profile["unit"] or spec.get("unit")))
+    checkers = []
+    for index, entry in enumerate(critic.get("effects") or [{}], 1):
+        spec = dict(entry)
+        goal_id = spec.get("name", f"goal_{index}")
+        checkers.append(dict(spec, goal_id=goal_id, checker_id=goal_id, Q=direction,
+            goal_kind=spec.get("kind", "output_quality"),
+            checkpoint=spec.get("checkpoint", "subject_output_available"),
+            subject_role=spec.get("subject_role", "output"),
+            target_binding=spec.get("target_binding", "context.target_entity"),
+            reference_ids=spec.get("references", [r["id"] for r in refs])))
+    if scene_entity_binding is not None:
+        for spec in refs:
+            spec["scene_entity_binding"] = scene_entity_binding
+    return dict(critic, references=refs, effect_checkers=checkers, parameters=critic.get("parameters", {}))
+
 def pool_proposal(value):
     """Check atomic operations; optional annotations never invalidate operations."""
     result = {key: text_list(value.get(key), key) for key in ("add", "remove")}

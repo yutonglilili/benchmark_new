@@ -2,15 +2,7 @@
 
 from .reference_bindings import resolve
 from .storage import identity, read_json
-
-
-def valid_verdict(value):
-    return (
-        isinstance(value, dict)
-        and value.get("status") in ("pass", "fail", "unknown")
-        and isinstance(value.get("measurements", {}), dict)
-        and isinstance(value.get("reason", ""), str)
-    )
+from .ours_critic_api import valid_verdict
 
 
 def classify(service, record, bundle):

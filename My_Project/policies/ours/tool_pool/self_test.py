@@ -11,8 +11,8 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, pool_proposal, python_entries, text_list
-from ours_critic_api import make_api, effect_event
+from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list
+from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
 
@@ -29,7 +29,50 @@ def load_case(path, parameters=None):
     case = dict(record, inputs=restore_public(read_json(INPUTS / record["inputs_ref"]["file"])),
                 context=restore_public(read_json(INPUTS / record["context_ref"]["file"])))
     refs = restore_public(read_json(INPUTS / record["references_ref"]["file"])) if "references_ref" in record else {}
-    return SimpleNamespace(**case), make_api(refs, parameters or {})
+    return SimpleNamespace(**public_case(case)), make_api(refs, parameters or {})
+
+
+def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
+    """Bind a draft critic to one indexed preview, without creating an epoch."""
+    from ours_storage import load_json
+    from published_references import PublishedEvidence, resolve_published
+
+    packet = read_json(INPUTS / "stage_context.json")
+    entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
+    if len(entries) != 1:
+        raise ValueError("preview case_ref must identify exactly one indexed case: " + case_ref)
+    entry = entries[0]
+    record = read_json(INPUTS / entry["file"])
+    case, _ = load_case(entry["file"])
+    critic_path = Path(critic_json)
+    if not critic_path.is_absolute():
+        critic_path = INPUTS.parent / critic_path
+    config = normalize_critic(load_json(critic_path),
+        read_json(INPUTS / packet["reference_profiles_file"]), packet["primary_Q"],
+        packet.get("scene_entity_binding"))
+    facts = read_json(INPUTS / record["snapshot_file"]) if record.get("snapshot_file") else None
+    if facts is not None and (facts["execution_id"] != record["execution_id"]
+                              or facts["call_id"] != record["capture_id"]):
+        raise ValueError("preview snapshot execution/capture identity mismatch")
+    evidence = PublishedEvidence(facts, INPUTS)
+    references = {spec["id"]: resolve_published(spec, case.context, evidence, record["capture_id"], packet)
+                  for spec in config["references"]}
+    assets = {}
+    for ref in references.values():
+        for name, path in ref.pop("asset_files", {}).items():
+            if name in assets and Path(assets[name]).read_bytes() != Path(path).read_bytes():
+                raise ValueError("incompatible historical models in one case")
+            assets[name] = path
+    for path in assets.values():
+        folder = str(Path(path).parent)
+        if folder not in sys.path:
+            sys.path.insert(0, folder)
+    decoded = restore_public(references)
+    diagnostics = dict(case_ref=case_ref, case_file=entry["file"], config=config,
+        references=references, assets=assets,
+        unavailable={key: ref.get("reason", "unavailable") for key, ref in references.items() if not ref["available"]},
+        snapshot_file=record.get("snapshot_file"))
+    return case, make_api(decoded, config["parameters"]), diagnostics
 
 
 def load_module(path):
@@ -96,10 +139,157 @@ def check(role, directory):
         return pool_proposal(obj("pool_update.json"))[1]
     return []
 
+class SelfTestStopped(BaseException):
+    pass
+
+
+def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout_seconds=None):
+    """Optional function tests. Explicit outputs/events only; never a simulator."""
+    from contextlib import redirect_stdout, redirect_stderr
+    from datetime import datetime
+    from uuid import uuid4
+    import signal
+    import traceback
+    from test_report import TestReport
+    from public_codec import encode
+
+    workspace = INPUTS.parent.resolve()
+    directory = Path(directory).resolve()
+    out = Path(out) if out else workspace / "outputs/self_test" / (
+        datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:8])
+    out = out.resolve()
+    fixtures = Path(fixtures).resolve() if fixtures else None
+    if not out.resolve().is_relative_to(workspace / "outputs/self_test"):
+        raise ValueError("self-test results must be under outputs/self_test/<run_id>")
+    if timeout_seconds is not None and timeout_seconds <= 0:
+        raise ValueError("timeout-seconds must be positive")
+    report = TestReport(out, dict(format=True, bind_preview=list(bind_preview), fixtures=str(fixtures) if fixtures else None))
+    old_handlers = {}
+    def stop(signum, frame):
+        raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
+        old_handlers[signum] = signal.signal(signum, stop)
+    if timeout_seconds is not None:
+        signal.setitimer(signal.ITIMER_REAL, timeout_seconds)
+    details = Path(out) / "function_output.log"
+    report.log_file = str(details)
+    state = "complete"
+    try:
+        with details.open("w") as log, redirect_stdout(log), redirect_stderr(log):
+            warnings = check("A2", directory)
+            report.add(dict(kind="format", status="completed", warnings=warnings))
+            selected = [{"case_ref": name} for name in bind_preview]
+            if fixtures:
+                with Path(fixtures).open() as stream:
+                    for number, line in enumerate(stream, 1):
+                        if not line.strip():
+                            continue
+                        fixture = json.loads(line)
+                        if not isinstance(fixture, dict) or not isinstance(fixture.get("case_ref"), str):
+                            raise ValueError("fixture line " + str(number) + " requires case_ref")
+                        selected.append(dict(fixture, fixture_line=number))
+            report.planned = 1 + (3 * len(selected) if selected else 2)
+            report.save()
+            module = load_module(Path(directory) / "critic.py")
+            if not selected:
+                report.add(dict(kind="evaluate", status="not_run", message="no indexed cases or explicit output samples"))
+                report.add(dict(kind="effect", status="not_run", message="no explicit event samples"))
+            for fixture in selected:
+                name = fixture["case_ref"]
+                print("case", name, "binding", flush=True)
+                report.active = dict(case_ref=name, kind="binding", log_start=log.tell())
+                report.save()
+                try:
+                    case, api, diag = load_a2_case(name, Path(directory) / "critic.json")
+                    report.add(dict(kind="binding", case_ref=name, status="completed",
+                                    diagnostics=diag, unavailable=diag["unavailable"]))
+                except (Exception, SystemExit) as exc:
+                    report.add(dict(kind="binding", case_ref=name, status="error",
+                        error_type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))
+                    for kind in ("evaluate", "effect"):
+                        report.add(dict(kind=kind, case_ref=name, status="not_run", message="case binding failed"))
+                    continue
+                for kind, field in (("evaluate", "output"), ("effect", "event")):
+                    print("case", name, kind, "fixture", fixture.get("fixture_line"), flush=True)
+                    report.active = dict(case_ref=name, kind=kind, fixture_line=fixture.get("fixture_line"),
+                                         log_start=log.tell())
+                    report.save()
+                    if field not in fixture:
+                        report.add(dict(kind=kind, case_ref=name, status="not_run",
+                                        message="no explicit " + field + " sample"))
+                        continue
+                    result = None
+                    try:
+                        if kind == "evaluate":
+                            result = module.evaluate(restore_public(fixture[field]), case, api)
+                            json.dumps(result, allow_nan=False)
+                            if assessment({"status": "ok", "assessment": result}) is None:
+                                raise ValueError("invalid finite score returned by evaluate")
+                            record = dict(kind=kind, case_ref=name, status="completed", assessment=result,
+                                          score=result["score"])
+                            if type(result.get("ready")) is bool:
+                                record["ready"] = result["ready"]
+                        else:
+                            event = restore_public(fixture[field])
+                            spec = next((s for s in diag["config"]["effect_checkers"]
+                                         if s["checker_id"] == event["checker_id"]), None)
+                            if spec is None:
+                                raise ValueError("event checker_id is not declared in critic.json")
+                            missing = {key: diag["unavailable"][key] for key in spec["reference_ids"]
+                                       if key in diag["unavailable"]}
+                            if missing:
+                                result = dict(status="unknown", measurements={}, reason="missing same-checkpoint reference")
+                            else:
+                                effect_refs = {key: ref for key, ref in diag["references"].items()
+                                               if key in spec["reference_ids"]}
+                                effect_api = make_api(restore_public(effect_refs), diag["config"]["parameters"])
+                                result = module.check_effect(effect_event(event), effect_api)
+                            json.dumps(result, allow_nan=False)
+                            if not valid_verdict(result):
+                                raise ValueError("invalid effect verdict")
+                            record = dict(kind=kind, case_ref=name, status="completed", assessment=result,
+                                          verdict=result["status"], unavailable=missing,
+                                          interpretation="explicit function sample; no physical effect validation")
+                        report.add(record)
+                    except (Exception, SystemExit) as exc:
+                        try:
+                            raw = encode(result)
+                        except TypeError:
+                            raw = {"unsupported_type": type(result).__name__}
+                        report.add(dict(kind=kind, case_ref=name, status="error", error_type=type(exc).__name__,
+                                        message=str(exc), traceback=traceback.format_exc(), raw_result=raw))
+    except SelfTestStopped as exc:
+        state = str(exc)
+        report.add(dict(kind=(report.active or {}).get("kind", "run"),
+                        case_ref=(report.active or {}).get("case_ref"), status=state, message=state))
+    except (Exception, SystemExit) as exc:
+        state = "incomplete"
+        report.add(dict(kind="setup", status="error", error_type=type(exc).__name__,
+                        message=str(exc), traceback=traceback.format_exc()))
+    finally:
+        if timeout_seconds is not None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        for signum, handler in old_handlers.items():
+            signal.signal(signum, handler)
+        summary = report.finish(state)
+    summary["function_output_log"] = str(details)
+    summary["log_scope"] = "stdout/stderr captured by this local test only"
+    print(json.dumps(summary, ensure_ascii=False))
+    return 1 if state != "complete" or summary["counts"].get("error") else 0
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("role", choices=["A1", "A2", "A3", "A4", "A5"])
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--bind-preview", nargs="+", default=[])
+    parser.add_argument("--fixtures", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--timeout-seconds", type=float)
     args = parser.parse_args()
+    if args.bind_preview or args.fixtures or args.out or args.timeout_seconds is not None:
+        if args.role != "A2":
+            parser.error("preview/fixture tests are available for A2 only")
+        raise SystemExit(run_a2_tests(args.directory, bind_preview=args.bind_preview,
+            fixtures=args.fixtures, out=args.out, timeout_seconds=args.timeout_seconds))
     print(json.dumps(dict(format_ok=True, warnings=check(args.role, args.directory))))

@@ -1,0 +1,72 @@
+"""Optional local-test detail files and bounded terminal summaries; no scoring writes."""
+from collections import Counter
+import json
+from pathlib import Path
+from public_codec import encode
+
+
+def save_json(path, value):
+    path = Path(path)
+    pending = path.with_suffix(path.suffix + ".pending")
+    pending.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2))
+    pending.replace(path)
+
+
+class TestReport:
+    def __init__(self, directory, selected):
+        self.directory = Path(directory)
+        self.directory.mkdir(parents=True, exist_ok=False)
+        self.selected = selected
+        self.records = []
+        self.planned = None
+        self.state = "incomplete"
+        self.save()
+
+    def add(self, record):
+        record = dict(record)
+        if getattr(self, "log_file", None):
+            record["output_log"] = self.log_file
+            record["output_log_start"] = (getattr(self, "active", None) or {}).get("log_start")
+        index = len(self.records) + 1
+        detail = self.directory / f"check_{index:03d}.json"
+        save_json(detail, encode(record))
+        self.records.append({key: (record[key][:240] if key == "message" else record[key]) for key in
+            ("kind", "case_ref", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
+            if key in record} | {"detail_file": str(detail)})
+        self.save()
+        return index
+
+    def save(self):
+        counts = Counter(r["status"] for r in self.records)
+        for status in ("completed", "error", "not_run", "timeout", "interrupted"):
+            counts.setdefault(status, 0)
+        accounted = sum(r["kind"] in ("format", "binding", "evaluate", "effect") for r in self.records)
+        errors = Counter(r.get("error_type", "unknown") for r in self.records if r["status"] == "error")
+        verdicts = Counter(str(r["verdict"]) for r in self.records if "verdict" in r)
+        unavailable = Counter(name + ": " + reason[:240] for r in self.records
+                              for name, reason in r.get("unavailable", {}).items())
+        failures = [{key: r[key] for key in ("case_ref", "kind", "error_type", "message", "detail_file") if key in r}
+                    for r in self.records if r["status"] in ("error", "timeout", "interrupted")]
+        # All categories are visible; per-case verbose errors live in detail files.
+        summary = dict(state=self.state, selected=self.selected, counts=dict(counts),
+            planned_checks=self.planned,
+            unfinished_checks=max(0, self.planned-accounted) if self.planned is not None else None,
+            error_types=dict(errors),
+            reference_unavailable=dict(unavailable), effect_statuses=dict(verdicts),
+            ready_true=sum(r.get("ready") is True for r in self.records),
+            ready_false=sum(r.get("ready") is False for r in self.records),
+            scores={key: fn([r["score"] for r in self.records if "score" in r])
+                    for key, fn in (("min", min), ("max", max))
+                    if any("score" in r for r in self.records)},
+            failures=failures[:5], failure_details=str(self.directory / "index.json"),
+            detail_directory=str(self.directory), active_check=getattr(self, "active", None),
+            function_output_log=getattr(self, "log_file", None))
+        save_json(self.directory / "index.json", dict(state=self.state, records=self.records,
+                                                      active_check=getattr(self, "active", None)))
+        save_json(self.directory / "summary.json", summary)
+        return summary
+
+    def finish(self, state="complete"):
+        self.state = state
+        self.active = None
+        return self.save()

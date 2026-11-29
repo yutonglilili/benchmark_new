@@ -1,30 +1,20 @@
 """Independent direction search with a fixed critic and the allocated round cap."""
 from collections import Counter, defaultdict
-from math import isfinite
 from pathlib import Path
 
 from .agent import DeliveryError, identifier, regular_file, submission_json
 from .builder import tool_dependencies
-from .delivery import critic_config, python_entries
+from .delivery import critic_config, normalize_critic, python_entries
+from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
 from .storage import encode, identity, publish, read_json
-from .views import evidence_ref, link_object, mount_ref, mount_result, snapshot, store_object
+from .views import evidence_ref, link_object, mount_ref, mount_result, snapshot, store_object, value_schema
 
 
 def require(ok, reason):
     if not ok:
         raise DeliveryError(reason)
-
-
-def assessment(result):
-    value = result.get("assessment")
-    if not isinstance(value, dict) or result["status"] != "ok":
-        return None
-    score = value.get("score")
-    if type(score) not in (int, float) or (isinstance(score, float) and not isfinite(score)):
-        return None
-    return value
 
 
 class Direction:
@@ -63,6 +53,7 @@ class Direction:
             field = "preview" if role == "A2" else "cases"
             cases = self.preview if field == "preview" else self.cases
             index = []
+            schemas, schema_names = {}, {}
             for n, c in enumerate(cases, 1):
                 ref = f"{field}/case_{n:02d}.json"
                 record = self.case_record(c)
@@ -81,7 +72,15 @@ class Direction:
                 for key in ("inputs_ref", "context_ref"):
                     mount_ref(store, files, record[key])
                 files.update(snapshot_files)
-                index.append(dict(case_id=c["case_id"], case_ref=f"case_{n:02d}", file=ref))
+                layout = value_schema(c["inputs"])
+                encoded = encode(layout)
+                if encoded not in schema_names:
+                    schema_names[encoded] = f"schema_{len(schemas)+1:02d}"
+                    schemas[schema_names[encoded]] = layout
+                index.append(dict(case_id=c["case_id"], case_ref=f"case_{n:02d}", file=ref,
+                                  seed=c["seed"], operation=c["context"].get("operation"),
+                                  input_schema=schema_names[encoded]))
+            extra["input_schemas"] = schemas
             extra[field] = index
         if role == "A3":
             previous = {}
@@ -177,28 +176,9 @@ class Direction:
         critic = critic_config(submission_json(root, "critic.json"))
         code = regular_file(root, "critic.py").read_text()
         python_entries(code, ("evaluate", "check_effect"))
-        catalog = reference_catalog()
-        refs = []
-        for spec in critic.get("references", []):
-            profile = catalog[spec["profile"]]
-            refs.append(dict(spec, id=spec.get("name", spec["profile"]),
-                             semantic=profile["semantic"], frame=profile["frame"],
-                             unit=profile["unit"] or spec.get("unit")))
-        checkers = []
-        for index, entry in enumerate(critic.get("effects") or [{}], 1):
-            spec = dict(entry)
-            goal_id = spec.get("name", f"goal_{index}")
-            checkers.append(dict(spec, goal_id=goal_id, checker_id=goal_id, Q=self.q,
-                goal_kind=spec.get("kind", "output_quality"),
-                checkpoint=spec.get("checkpoint", "subject_output_available"),
-                subject_role=spec.get("subject_role", "output"),
-                target_binding=spec.get("target_binding", "context.target_entity"),
-                reference_ids=spec.get("references", [r["id"] for r in refs])))
-        critic = dict(critic, references=refs, effect_checkers=checkers, parameters=critic.get("parameters", {}))
         binding = package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "critic/workspace/inputs/stage_context.json")
-        for spec in refs:
-            if "scene_entity_binding" in binding:
-                spec["scene_entity_binding"] = binding["scene_entity_binding"]
+        critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"))
+        refs, checkers = critic["references"], critic["effect_checkers"]
         self.cases = [dict(c, refs={r["id"]: resolve(r, c["context"], c["source"], c["capture_id"], "after") for r in refs})
                       for c in self.preview]
         self.critic, self.critic_code = critic, code
@@ -287,7 +267,7 @@ class Direction:
 
     @staticmethod
     def public(case):
-        return {k: v for k, v in case.items() if k not in ("source", "refs")}
+        return public_case(case)
 
     def score_all(self):
         store = self.s.shared / "objects"

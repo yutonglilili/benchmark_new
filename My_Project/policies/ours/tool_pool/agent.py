@@ -13,11 +13,16 @@ class ModelCalls:
         self.jobs = ProcessJobs(self.root / "jobs")
 
     def conversation_turn(self, conversation, job_id):
+        import re
         from .config import DIRECTIONS
 
-        if conversation not in (*DIRECTIONS, "outer"):
-            raise RuntimeError("missing task conversation for stage")
-        root = self.root / "conversations" / conversation
+        direction = "|".join(DIRECTIONS)
+        if not isinstance(conversation, str) or not re.fullmatch(
+            rf"outer_[0-9]{{2,}}/(?:(?:{direction})/(?:target|critic|inner_[0-9]{{2,}})|programs|maintenance)",
+            conversation,
+        ):
+            raise RuntimeError("invalid logical stage conversation")
+        root = self.root / "conversations/stages" / conversation
         with locked(root / "turns.lock"):
             turns = sorted(root.glob("turn_*.json"))
             for path in turns:
@@ -62,8 +67,8 @@ class ModelCalls:
                 "You are a coding agent working in one isolated stage workspace. "
                 "Use the supplied tools to inspect authorized inputs and save the requested deliverables. "
                 "Scratch is stage-local. Robot API calls are available only at policy execution. "
-                "You can recall earlier turns of this conversation. Use the current stage packet for "
-                "the active inputs, versions and deliverables. Distinguish observations from hypotheses."
+                "Use the current task and stage packet for inputs, versions and deliverables. "
+                "Distinguish observations from hypotheses."
             ),
             budget_path=str(budget.path),
             budget_id=state["budget_id"],
@@ -180,7 +185,11 @@ class Stages:
             # A resumed turn keeps the exact input package already seen by its Agent.
             packet = read_json(workspace / "inputs/stage_context.json")
             prompt = (path / "prompt.txt").read_text()
-            grants = read_json(issued)["files"]
+            capability = read_json(issued)
+            grants = capability["files"]
+            conversation = capability.get("conversation")
+            if conversation != stage and not any((path / name).is_file() for name in ("acceptance.json", "rejection.json")):
+                raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
         else:
             interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
             packet = dict(packet, package_stage={"A1": "S02", "A2": "S04", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
@@ -199,10 +208,12 @@ class Stages:
                 )
                 link_object(store, prompt_file, prompt.encode())
             material = dict(material or {})
-            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix"):
+            overview_documents = {}
+            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas"):
                 if key in packet:
                     file = f"details/{key}.json"
-                    material[file] = encode(packet.pop(key))
+                    overview_documents[key] = packet.pop(key)
+                    material[file] = encode(overview_documents[key])
                     packet[key + "_file"] = file
             link_object(store, workspace / "inputs/stage_context.json", encode(packet))
             for name, data in {**(material or {}), **self.asset_files}.items():
@@ -212,16 +223,23 @@ class Stages:
             for target, source in {
                 "ours_public_api.py": "ours_public_api.py", "ours_critic_api.py": "ours_critic_api.py",
                 "ours_delivery.py": "delivery.py", "self_test.py": "self_test.py", "tool_runtime.py": "runtime_public.py",
+                "reference_core.py": "reference_core.py", "published_references.py": "published_references.py",
+                "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
             }.items():
                 link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
+            from .views import stage_overview
+
+            link_object(store, workspace / "inputs/overview.json",
+                        encode(stage_overview(stage, role, packet, overview_documents)))
             grants = {
                 str(p.relative_to(workspace)): p.stat().st_size
                 for p in (workspace / "inputs").rglob("*") if p.is_file()
             }
-            publish(path / "capability.json", dict(role=role, stage=stage, files=grants))
+            conversation = stage
+            publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
+                                                   conversation=conversation))
         job = identity([str(self.root), stage, packet, prompt, grants])
         budget = BudgetHandle(budget_path, budget_id=job, seconds=self.seconds)
-        conversation = "outer" if role in ("A4", "A5") else packet.get("primary_Q")
         purpose = "business"
         current_job = job
         reconnects = 0
@@ -232,6 +250,8 @@ class Stages:
             if rejected.is_file():
                 raise DeliveryError(read_json(rejected)["error"])
             if not receipt.exists():
+                if conversation != stage:
+                    raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
                 stop = self.backend.run(current_job, workspace=workspace, prompt=prompt,
                                         budget=budget, purpose=purpose, conversation=conversation)
                 cause = stop["process_stop_cause"]

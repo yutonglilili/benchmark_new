@@ -236,9 +236,9 @@ class DataBoundaries(TestCase):
     def test_deadline_before_final_wrapper_can_continue_registered_thread(self):
         from policies.ours.tool_pool.agent import ModelCalls
         calls = ModelCalls(work() / "model", {})
-        first = calls.conversation_turn("motion", "first")
+        first = calls.conversation_turn("outer_01/motion/critic", "first")
         publish(Path(first["conversation_root"]) / "native_thread.json", {"session_id": "confirmed"})
-        second = calls.conversation_turn("motion", "second")
+        second = calls.conversation_turn("outer_01/motion/critic", "second")
         self.assertEqual((second["turn"], second["session_id"]), (2, "confirmed"))
 
     def test_direction_trace_preserves_outcome_and_related_consumer_only(self):

@@ -1,0 +1,377 @@
+"""Draft A2 binding/function checks using published snapshots, without any simulator."""
+from dataclasses import asdict
+from pathlib import Path
+from types import SimpleNamespace
+import hashlib
+import json
+import subprocess
+import sys
+import threading
+import unittest
+from unittest.mock import patch
+import numpy as np
+
+from test_tool_pool import work, PYTHON
+from policies.ours.runtime import encode, restore_public
+from policies.ours.pose_api import Pose
+from policies.ours.privileged.types import Reading, Stamp
+from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.delivery import normalize_critic
+from policies.ours.tool_pool.reference_bindings import resolve, reference_catalog
+from policies.ours.tool_pool.storage import identity, encode as json_bytes
+from policies.ours.tool_pool.views import snapshot
+from robolab.benchmark.workspace_tools import execute_workspace_tool
+
+CRITIC = '''def evaluate(output,case,api):
+    assert not any(hasattr(case,k) for k in ("case_ref","snapshot_file","inputs_ref","context_ref","references_ref"))
+    if output.get("raise"): raise ValueError("explicit fixture error")
+    if output.get("nan"): return {"score":float("nan")}
+    if output.get("bad"): return {"score":True}
+    return {"score":output["score"],"ready":False,"measurements":{"available":api.resolve("origin").available}}
+def check_effect(event,api):
+    if event.public_context.get("bad"): return {"status":"invalid"}
+    return {"status":"pass","measurements":{}}
+'''
+
+
+def fixture(root):
+    data = root/"captured";data.mkdir()
+    stamp = Stamp(0,0,0,0.)
+    prim = "/World/envs/env_0/scene/item"
+    joint = prim+"/slide"
+    frame0=np.eye(4);frame1=np.eye(4);frame1[0,3]=.2
+    sample = dict(stamp=asdict(stamp), queries=[], catalog=dict(entities={"item":prim,"hinged":"/hinged"},
+            joints={"slide":joint},robots=["robot"]))
+    reads=[
+      ("get_pose",["item"],{},dict(Pose.world([1.,2.,3.],[0.,0.,0.,1.],reference_point="origin"),prim_path=prim)),
+      ("get_body_velocity",["item"],{},dict(linear_world_m_s=np.ones(3),angular_world_rad_s=np.ones(3)*2)),
+      ("get_surface_geometry",["item"],{},dict(meshes=[dict(vertices_world=np.zeros((3,3)),bounds_world=np.array([[0.,0.,0.],[1.,1.,1.]]))])),
+      ("get_collision_geometry",[None],{"detail":"bounds"},dict(shapes=[dict(prim_path=prim+"/shape",bounds_world=np.array([[0.,0.,0.],[1.,2.,3.]]))])),
+      ("get_joint_axis",["slide"],{},dict(prim_path=joint,body0=[prim],body1=["/fixed"],point_world=np.zeros(3),
+            direction_world=np.array([1.,0.,0.]),axis_local=np.array([1.,0.,0.]),frame0_world=frame0,frame1_world=frame1,kind="prismatic")),
+      ("get_joint_position",["slide"],{},dict(position=.2,unit="m")),
+      ("get_joint_limits",["slide"],{},dict(lower=0.,upper=.5,unit="m")),
+      ("get_camera_state",["cam"],{},dict(camera_id="cam",camera_frame=7,pose_world=np.eye(4))),
+      ("get_visible_mask",["item","cam"],{},dict(mask=np.ones((2,3),dtype=bool),camera_id="cam",camera_frame=7)),
+      ("get_part_structure",["item"],{},dict(parts=[dict(prim_path=prim)])),
+      ("get_robot_state",["robot"],{},dict(joints=np.zeros(2))),
+      ("get_contact",["finger","item"],{"detail":"forces"},dict(normal_forces_world=np.ones((2,3)))),
+      ("get_contact",["finger","item"],{"detail":"points"},dict(contacts=[dict(point_world=np.zeros(3))])),
+    ]
+    files={}
+    for i,(method,args,kwargs,value) in enumerate(reads):
+        saved=Reading(value,stamp,"fixture").save(data/f"q{i:02}")
+        manifest=Path(saved["output"]["artifact"]["manifest_path"]);folder=manifest.parent
+        digests={name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in ("reading.json","arrays.npz")}
+        sample["queries"].append(dict(method=method,args=args,kwargs=kwargs,status="ok",
+            manifest=str(manifest.relative_to(data)),files_sha256=digests))
+        files.update({str(folder/name):sha for name,sha in digests.items()})
+    sample.update(visible_geometry={"item":dict(center=[1.,2.,3.],camera="cam",frame=7)},
+      native_held_object={"0":"item"},
+      joint_openings={"item":dict(value=.2,residual=.01,transverse=.001,unit="m",joint="slide",closed_side="lower"),
+                      "hinged":dict(value=60.,residual=1.,transverse=0.,unit="deg",joint="hinge",closed_side="lower")})
+    index=data/"index.json";index.write_bytes(json_bytes(dict(calls={identity("capture_1"):dict(after=sample)},
+                                                             entity_aliases={"public item":"item"})))
+    files[str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
+    source=dict(private_fact_index=str(index),files=files)
+    return source,sample
+
+
+class A2SelfTest(unittest.TestCase):
+    def package(self, config=None, context=None, code=CRITIC, historical=False):
+        root=work();source,sample=fixture(root)
+        if historical:
+            from policies.ours.tool_pool.facts import capture_ik, seal_ik_model
+            from robolab.core.motion.lift2_model import Lift2Kinematics
+            backend=SimpleNamespace(_kinematics=Lift2Kinematics(),get_joint_positions=lambda:np.zeros(20),
+                get_base_pose_world=lambda:(np.zeros(3),np.array([1.,0.,0.,0.]),0.))
+            data=Path(source["private_fact_index"]).parent
+            sample["historical_ik"]=capture_ik(backend,seal_ik_model(backend,data))
+            index=Path(source["private_fact_index"])
+            index.write_bytes(json_bytes(dict(calls={identity("capture_1"):dict(after=sample)},entity_aliases={})))
+            source["files"].update({str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (data/"ik").iterdir()})
+            source["files"][str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
+        context=context or dict(operation="get_object_pose",target_entity="item",input_camera="cam",input_frame=7,arm=0)
+        config=config if config is not None else dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")])
+        packet=dict(primary_Q="perception",formal_tools={},reference_profiles=reference_catalog(),
+                    preview=[dict(case_ref="case_01",case_id="one",file="preview/case_01.json")])
+        material=snapshot(source,"capture_1","exec")
+        material.update({"preview/case_01.json":json_bytes(dict(seed=1,canonical_seed_id=1,source_context_ref=["exec","capture_1"],
+            execution_id="exec",capture_id="capture_1",case_id="one",outcome="failure",program="program",
+            inputs_ref=dict(file="values/input.json"),context_ref=dict(file="values/context.json"),
+            snapshot_file="snapshots/exec/capture_1/facts.json")),
+            "values/input.json":json_bytes(encode(dict(points=np.ones((2,3))))),
+            "values/context.json":json_bytes(encode(context))})
+        stages=Stages(root/"ours/tasks/fixture",{},30,threading.Event());saved={}
+        def backend(job,*,workspace,**kwargs):
+            saved["workspace"]=workspace
+            (workspace/"outputs/submission/critic.json").write_text(json.dumps(config))
+            (workspace/"outputs/submission/critic.py").write_text(code)
+            return dict(process_stop_cause="returned",process_tree_stopped=True)
+        with patch.object(stages.backend,"run",side_effect=backend):
+            stages.run("outer_01/perception/critic","A2",packet,material)
+        return saved["workspace"],source,sample,context
+
+    def run_cli(self,w,args):
+        result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A2","outputs/submission",*args],
+            cwd=w,capture_output=True,text=True,timeout=20,env={"PATH":"/usr/bin:/bin","HOME":str(w/".tmp"),
+              "TMPDIR":str(w/".tmp"),"PYTHONDONTWRITEBYTECODE":"1","OPENBLAS_NUM_THREADS":"1"})
+        return result,json.loads(result.stdout) if result.stdout else {}
+
+    def test_shared_normalization_and_all_published_profile_values(self):
+        specs=[]
+        for name in reference_catalog():
+            if name=="historical_ik":continue  # Existing historical IK fixture covers host solver; missing local assets tested separately.
+            spec=dict(name=name,profile=name,entity_id="item")
+            if name in ("joint_axis","joint_anchor","joint_position","joint_limits","joint_geometric_position"):
+                spec.update(joint_id="slide",unit="m")
+            if name in ("opening_angle_from_closed","closed_angle_residual"):spec["entity_id"]="hinged"
+            if name in ("visible_geometry","visible_mask"):spec.update(camera_binding="context.input_camera",time_binding="context.input_frame")
+            if name=="camera_state":spec.update(entity_id="cam",time_binding="context.input_frame")
+            if name=="robot_state":spec.update(robot_id="robot");spec.pop("entity_id")
+            if name in ("contact_points","contact_forces"):spec.update(sensor_id="finger")
+            specs.append(spec)
+        w,source,sample,context=self.package(dict(references=specs))
+        formal=normalize_critic(dict(references=specs),reference_catalog(),"perception")
+        expected={s["id"]:resolve(s,context,source,"capture_1","after") for s in formal["references"]}
+        self.assertTrue(all(value["available"] for value in expected.values()), expected)
+        expected_file=w/"outputs/expected.json";expected_file.write_bytes(json_bytes(expected))
+        program='''import sys,json
+sys.path.insert(0,"inputs")
+from self_test import load_a2_case
+from public_codec import restore_public
+case,api,diagnostics=load_a2_case("case_01")
+assert diagnostics["config"] == json.load(open("outputs/config.json"))
+assert diagnostics["references"] == json.load(open("outputs/expected.json")), diagnostics
+assert set(vars(case)) == set(json.load(open("outputs/case_keys.json")))
+assert case.inputs["points"].shape==(2,3)
+assert len(diagnostics["references"])==25
+print("consistent")
+'''
+        (w/"outputs/config.json").write_bytes(json_bytes(formal))
+        (w/"outputs/case_keys.json").write_text(json.dumps(["seed","canonical_seed_id","source_context_ref","execution_id","capture_id",
+            "case_id","outcome","program","inputs","context"]))
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(program)))))
+        self.assertEqual(result.get("returncode"),0,result)
+        self.assertIn("consistent",result["stdout"])
+
+    def test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown(self):
+        w,*_=self.package(context=dict(target_entity="missing",operation="observe"))
+        event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={},
+                   checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(inputs={},output={},subject_role="output")])
+        (w/"outputs/fixtures.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=0),event=event))+"\n")
+        result,summary=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/functions"])
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(summary["ready_false"],1)
+        self.assertEqual(summary["scores"],dict(min=0,max=0))
+        self.assertEqual(summary["effect_statuses"],{"unknown":1})
+        self.assertTrue(summary["reference_unavailable"])
+        self.assertLess(len(result.stdout),5000)
+        self.assertFalse(list(w.parents[3].glob("**/epochs/*.json")))
+
+    def test_invalid_returns_exceptions_and_unexecuted_functions_are_distinct(self):
+        w,*_=self.package()
+        rows=[dict(case_ref="case_01",output=x) for x in (dict(nan=True),dict(bad=True),dict(raise_=True))]
+        rows[2]["output"]={"raise":True}
+        (w/"outputs/fixtures.jsonl").write_text("\n".join(map(json.dumps,rows))+"\n")
+        result,s=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/invalid"])
+        self.assertEqual(result.returncode,1,result.stderr)
+        self.assertEqual(s["counts"]["error"],3);self.assertEqual(s["counts"]["not_run"],3)
+        self.assertIn("ValueError",s["error_types"])
+        details=list((w/"outputs/self_test/invalid").glob("check_*.json"))
+        self.assertTrue(any("Traceback" in p.read_text() for p in details))
+        result,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/bind"])
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(s["counts"]["not_run"],2)
+        result,s=self.run_cli(w,[])
+        self.assertEqual(s,dict(format_ok=True,warnings=[]))
+
+    def test_camera_phase_units_missing_query_and_integrity(self):
+        spec=dict(profile="visible_geometry",name="v",entity_id="item",camera_binding="context.input_camera",time_binding="context.input_frame")
+        w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",input_frame=8))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/frame"])
+        self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
+        spec.update(profile="joint_position",entity_id="slide",unit="deg");spec.pop("camera_binding");spec.pop("time_binding")
+        (w/"outputs/submission/critic.json").write_text(json.dumps(dict(references=[spec])))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/unit"])
+        self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("unit mismatch" in k for k in s["reference_unavailable"]))
+        spec.update(profile="entity_origin",entity_id="item",sample_phase="terminal");spec.pop("unit")
+        (w/"outputs/submission/critic.json").write_text(json.dumps(dict(references=[spec])))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/phase"])
+        self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("phase" in k for k in s["reference_unavailable"]))
+        spec.pop("sample_phase");(w/"outputs/submission/critic.json").write_text(json.dumps(dict(references=[spec])))
+        # Replace a workspace link only; the host's original immutable evidence is untouched.
+        facts_file=w/"inputs/snapshots/exec/capture_1/facts.json"
+        facts=json.loads(facts_file.read_text())
+        q=w/facts["root"]/Path(facts["after"]["queries"][0]["manifest"]).parent/"arrays.npz"
+        q.unlink();q.write_bytes(b"corrupt")
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/integrity"])
+        self.assertEqual(r.returncode,1,r.stderr);self.assertIn("ValueError",s["error_types"])
+
+    def test_timeout_reports_partial_and_keeps_completed_results(self):
+        code=CRITIC.replace('    if output.get("raise"):', '    if output.get("sleep"): __import__("time").sleep(10)\n    if output.get("raise"):')
+        w,*_=self.package(code=code)
+        (w/"outputs/fixtures.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=0)))+"\n"+
+            json.dumps(dict(case_ref="case_01",output=dict(sleep=True)))+"\n")
+        r,s=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/timeout","--timeout-seconds","1"])
+        self.assertEqual(r.returncode,1,r.stderr);self.assertEqual(s["state"],"timeout")
+        self.assertEqual(s["counts"]["timeout"],1);self.assertEqual(s["ready_false"],1)
+        self.assertEqual(s["unfinished_checks"],1)
+        self.assertTrue((w/"outputs/self_test/timeout/index.json").is_file())
+
+    def test_historical_reference_assets_bind_inside_real_workspace(self):
+        w,source,_,context=self.package(dict(references=[dict(profile="historical_ik",name="ik",robot_id="robot")]),historical=True)
+        config=normalize_critic(dict(references=[dict(profile="historical_ik",name="ik",robot_id="robot")]),reference_catalog(),"perception")
+        formal=resolve(config["references"][0],context,source,"capture_1","after")
+        (w/"outputs/expected_state.json").write_bytes(json_bytes(formal["value"]))
+        code='''import sys,json
+sys.path.insert(0,"inputs")
+from self_test import load_a2_case
+case,api,diagnostics=load_a2_case("case_01")
+ref=api.resolve("ik")
+assert ref.available and ref.unit=="snapshot"
+assert ref.value==json.load(open("outputs/expected_state.json"))
+assert set(diagnostics["assets"])=={"historical_ik.py","ik_model.py","lift2.urdf"}
+import historical_ik
+print("historical assets bound")
+'''
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
+        self.assertEqual(result.get("returncode"),0,result)
+
+    def test_current_draft_is_reloaded_and_function_tests_run_inside_os_jail(self):
+        w,*_=self.package()
+        code='''import sys,json
+sys.path.insert(0,"inputs")
+from self_test import load_a2_case
+a,b,d=load_a2_case("case_01")
+p="outputs/submission/critic.json"
+v=json.load(open(p));v["parameters"]={"current":7};json.dump(v,open(p,"w"))
+a,b,d=load_a2_case("case_01")
+assert b.parameters=={"current":7}
+assert not hasattr(a,"snapshot_file")
+print("reloaded")
+'''
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
+        self.assertEqual(result.get("returncode"),0,result)
+        (w/"outputs/fixtures.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B inputs/self_test.py A2 outputs/submission --fixtures outputs/fixtures.jsonl --out outputs/self_test/jailed"))))
+        self.assertEqual(result.get("returncode"),0,result)
+        self.assertEqual(json.loads(result["stdout"])["ready_false"],1)
+
+    def test_undeclared_reference_and_invalid_effect_do_not_pass(self):
+        w,*_=self.package(config={})
+        event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={"bad":True},
+            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[])
+        (w/"outputs/f.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=1),event=event))+"\n")
+        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/invalid"])
+        self.assertEqual(r.returncode,1,r.stderr)
+        self.assertEqual(s["counts"]["error"],2)
+        self.assertIn("ReferenceUnavailable",s["error_types"]);self.assertIn("ValueError",s["error_types"])
+
+    def test_missing_name_validation_and_reset_anchor_are_explicitly_unavailable(self):
+        w,*_=self.package(dict(references=[dict(profile="rotation_since_reset",entity_id="item",name="reset")]))
+        facts_file=w/"inputs/snapshots/exec/capture_1/facts.json"
+        facts=json.loads(facts_file.read_text())
+        # A non-reset call cannot use its own pose as reset truth.
+        facts["call_id"]="capture_2";facts_file.unlink();facts_file.write_text(json.dumps(facts))
+        case_file=w/"inputs/preview/case_01.json"
+        case=json.loads(case_file.read_text());case["capture_id"]="capture_2"
+        case_file.unlink();case_file.write_text(json.dumps(case))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/reset"])
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertTrue(any("reset anchor" in msg for msg in s["reference_unavailable"]))
+        idx=w/"inputs/stage_context.json";packet=json.loads(idx.read_text());packet["scene_entity_binding"]=["fixture","fixture"]
+        idx.unlink();idx.write_text(json.dumps(packet))
+        config={"references":[dict(profile="entity_origin",name="alias",entity_binding="context.unknown_name")]}
+        (w/"outputs/submission/critic.json").write_text(json.dumps(config))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/names"])
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertTrue(any("correspondence not published" in msg for msg in s["reference_unavailable"]))
+
+    def test_long_function_stdout_is_saved_once_not_returned_to_terminal(self):
+        code=CRITIC.replace('    if output.get("raise"):', '    print("local-test-log:"+"x"*30000)\n    if output.get("raise"):')
+        w,*_=self.package(code=code)
+        (w/"outputs/f.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
+        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/long"])
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertLess(len(r.stdout),5000)
+        self.assertIn("x"*30000,(w/"outputs/self_test/long/function_output.log").read_text())
+        self.assertNotIn("x"*100,r.stdout)
+
+    def test_index_integrity_is_checked_even_when_capture_is_missing(self):
+        root=work();source,_=fixture(root)
+        Path(source["private_fact_index"]).write_text('{"calls":{}}')
+        with self.assertRaisesRegex(RuntimeError,"changed fact index"):
+            snapshot(source,"not-recorded","exec")
+
+    def test_stamp_integrity_errors_propagate_in_both_readers(self):
+        w,source,sample,context=self.package()
+        query=sample["queries"][0]
+        manifest=Path(source["private_fact_index"]).parent/query["manifest"]
+        value=json.loads(manifest.read_text());value["stamp"]["sim_step"]=123
+        bad=json_bytes(value);manifest.write_bytes(bad)
+        digest=hashlib.sha256(bad).hexdigest()
+        query["files_sha256"]["reading.json"]=digest;source["files"][str(manifest)]=digest
+        index=Path(source["private_fact_index"]);data=json.loads(index.read_text())
+        data["calls"][identity("capture_1")]["after"]=sample
+        index.write_bytes(json_bytes(data));source["files"][str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
+        spec=normalize_critic(dict(references=[dict(profile="entity_origin",entity_id="item")]),reference_catalog(),"perception")["references"][0]
+        with self.assertRaisesRegex(RuntimeError,"stamp changed"):
+            resolve(spec,context,source,"capture_1","after")
+        facts_path=w/"inputs/snapshots/exec/capture_1/facts.json"
+        facts=json.loads(facts_path.read_text());facts["after"]["queries"][0]["files_sha256"]["reading.json"]=digest
+        local_manifest=w/facts["root"]/query["manifest"];local_manifest.unlink();local_manifest.write_bytes(bad)
+        facts_path.unlink();facts_path.write_bytes(json_bytes(facts))
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/stamp"])
+        self.assertEqual(r.returncode,1,r.stderr)
+        self.assertIn("ValueError",s["error_types"])
+
+    def test_verified_name_mapping_matches_formal_without_host_catalog_in_workspace(self):
+        w,source,_,context=self.package(context=dict(target_entity="free query",operation="observe"))
+        index=w/"inputs/stage_context.json";packet=json.loads(index.read_text())
+        packet.update(scene_entity_binding=["fixture","fixture"],scene_entity_validation={"free query":["item","item"]})
+        index.unlink();index.write_bytes(json_bytes(packet))
+        normalized=normalize_critic(dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")]),
+            reference_catalog(),"perception",["fixture","fixture"])
+        with patch("policies.ours.tool_pool.reference_bindings.registered_names",return_value={"free query":("item","item")}):
+            ref=resolve(normalized["references"][0],context,source,"capture_1","after")
+        self.assertTrue(ref["available"])
+        (w/"outputs/expected.json").write_bytes(json_bytes(ref))
+        script='''import sys,json
+sys.path.insert(0,"inputs")
+from self_test import load_a2_case
+c,a,d=load_a2_case("case_01")
+assert d["references"]["origin"]==json.load(open("outputs/expected.json"))
+assert not __import__("pathlib").Path("inputs/scene_entity_names.json").exists()
+print("verified")
+'''
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(script)))))
+        self.assertEqual(result.get("returncode"),0,result)
+
+    def test_effect_cannot_read_reference_outside_its_formal_subset(self):
+        config=dict(references=[dict(profile="entity_origin",name=name,entity_binding="context.target_entity")
+                                for name in ("origin","extra")],
+                    effects=[dict(name="only_origin",references=["origin"])])
+        code=CRITIC.replace('    if event.public_context.get("bad"):', '    api.resolve("extra")\n    if event.public_context.get("bad"):')
+        w,source,_,context=self.package(config=config,code=code)
+        event=dict(checker_id="only_origin",goal_kind="output_quality",public_context={},
+            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[])
+        (w/"outputs/f.jsonl").write_text(json.dumps(dict(case_ref="case_01",event=event))+"\n")
+        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/subset"])
+        self.assertEqual(r.returncode,1,r.stderr)
+        self.assertIn("ReferenceUnavailable",s["error_types"])
+        from policies.ours.tool_pool.sandbox import IsolatedCalls
+        normalized=normalize_critic(config,reference_catalog(),"perception")
+        ref=resolve(normalized["references"][0],context,source,"capture_1","after")
+        result=IsolatedCalls(work()/"offline_comparison",python=PYTHON).execute("effect",code,
+            dict(inputs=event,references={"origin":ref},parameters={}))
+        self.assertEqual(result["status"],"reference_error",result)
+
+    def test_import_failure_reports_unfinished_selected_checks(self):
+        w,*_=self.package(code='raise RuntimeError("explicit import failure")\n'+CRITIC)
+        r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/import_failure"])
+        self.assertEqual(r.returncode,1,r.stderr)
+        self.assertEqual(s["state"],"incomplete")
+        self.assertEqual(s["unfinished_checks"],3)
+        self.assertEqual(s["counts"]["completed"],1)
+        self.assertIn("RuntimeError",s["error_types"])

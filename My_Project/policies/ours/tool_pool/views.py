@@ -192,16 +192,18 @@ def snapshot(source, capture, execution):
     if not index:
         return {}
     path = Path(index)
-    row = read_json(path)["calls"].get(identity(capture))
-    if not row:
-        return {}
     from .native import sha_file
 
     if sha_file(path) != source["files"][index]:
         raise RuntimeError("changed fact index")
+    index_data = read_json(path)
+    row = index_data["calls"].get(identity(capture))
+    if not row:
+        return {}
     prefix = "snapshots/" + execution + "/" + capture
     files = {}
-    facts = {"root": "inputs/" + prefix, "execution_id": execution, "call_id": capture}
+    facts = {"root": "inputs/" + prefix, "execution_id": execution, "call_id": capture,
+             "entity_aliases": index_data.get("entity_aliases", {})}
     for phase in ("before", "after"):
         if phase not in row:
             continue
@@ -238,3 +240,92 @@ def snapshot(source, capture, execution):
     ]:
         files[name + ".py"] = src
     return files
+
+
+def value_schema(value, depth=0):
+    """Describe published values without displaying values or decoding array payloads."""
+    import numpy as np
+
+    if isinstance(value, np.ndarray):
+        return dict(type="ndarray", shape=list(value.shape), dtype=str(value.dtype))
+    if depth >= 5:
+        return dict(type=type(value).__name__, fields_omitted=True)
+    if isinstance(value, dict):
+        kind = value.get("__ours_type__")
+        if kind == "ndarray":
+            import ast
+            import base64
+            try:
+                prefix = base64.b64decode(value["npy"][:24])
+                version = prefix[6:8]
+                start = 10 if version == b"\x01\x00" else 12
+                length = int.from_bytes(prefix[8:start], "little")
+                chars = ((start + length + 2) // 3) * 4
+                header = base64.b64decode(value["npy"][:chars])[start:start + length]
+                fields = ast.literal_eval(header.decode("utf-8" if version == b"\x03\x00" else "latin1"))
+                return dict(type="ndarray", shape=list(fields["shape"]), dtype=str(np.dtype(fields["descr"])))
+            except (ValueError, KeyError, TypeError, SyntaxError) as exc:
+                return dict(type="ndarray", layout_unavailable=type(exc).__name__)
+        if kind == "dict":
+            return value_schema(value["items"], depth)
+        if kind in ("list", "tuple"):
+            result = value_schema(value["items"], depth)
+            return dict(result, type=kind)
+        if kind in ("bytes", "float"):
+            return dict(type=kind)
+        return dict(type=kind or "dict", fields={k: value_schema(v, depth + 1)
+                    for k, v in sorted(value.items()) if k != "__ours_type__"})
+    if isinstance(value, (list, tuple)):
+        sample = value[:8]
+        types = sorted({type(v).__name__ for v in sample})
+        return dict(type=type(value).__name__, length=len(value), item_types=types,
+                    sampled_items=len(sample))
+    return dict(type=type(value).__name__)
+
+
+def stage_overview(stage, role, packet, documents):
+    """Pure projection of this authorized packet, with no history interpretation."""
+    required = {
+        "A1": ["target.json", "prepare_inputs.py (unless defer)"],
+        "A2": ["critic.json", "critic.py"],
+        "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
+        "A4": ["<program>/policy.py"],
+        "A5": ["pool_update.json"],
+    }
+    paths = {}
+    for key in ("current_program", "target_file", "contract_file", "prepare_source_ref", "critic_file",
+                "critic_code_ref", "execution_stats_file", "current_feedback", "reference_profiles_file",
+                "execution_baseline_file", "matrix_file", "formal_tools_file", "candidates_file"):
+        value = packet.get(key)
+        if isinstance(value, str):
+            paths[key] = value
+        elif isinstance(value, dict) and isinstance(value.get("file"), str):
+            paths[key] = value["file"]
+    paths.update(packet.get("stage_interface", {}))
+    tools = []
+    for kind in ("formal_tools", "candidates"):
+        for version, entry in sorted(documents.get(kind, {}).items()):
+            impl = entry.get("implementation", {})
+            contract = entry.get("contract", {})
+            card = entry.get("card", {})
+            short = dict(alias=entry.get("selection_name", entry.get("name", version)),
+                         name=str(card.get("name", entry.get("name", "")))[:160],
+                         signature=entry.get("signature", "run(inputs)" if not entry.get("locked") else None),
+                         details_file=packet[kind + "_file"], details_key=version, kind=kind)
+            if entry.get("selection_module_file"):
+                short["module_file"] = entry["selection_module_file"]
+            for key in ("unit", "frame"):
+                if key in contract:
+                    short[key] = contract[key]
+            if impl.get("code_file"):
+                short["code_file"] = impl["code_file"]
+            tools.append(short)
+    # Global roles never gain case access through the directory.
+    case_field = "preview" if role == "A2" else "cases" if role == "A3" else None
+    cases = [{key: row[key] for key in ("case_ref", "case_id", "file", "seed", "operation", "input_schema")
+              if key in row} for row in packet.get(case_field, [])] if case_field else []
+    return dict(stage=stage, role=role, direction=packet.get("primary_Q"),
+                task_instruction=packet.get("task_instruction"),
+                required_submission_files=required[role], entrypoints=paths, tools=tools, cases=cases,
+                input_schemas=documents.get("input_schemas", {}) if case_field else {},
+                note="Directory of this packet only; no conversation memory or test reports.")

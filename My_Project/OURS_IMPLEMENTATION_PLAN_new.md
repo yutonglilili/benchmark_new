@@ -1,12 +1,12 @@
 # Ours 实现方案与验收记录
 
-目标协议 `ours-tool-pool-v3`，2026-11-27。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。
+目标协议 `ours-tool-pool-v3`，当前实现更新于 2026-11-30。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。
 
 ## 1. 本次确认的方法
 
 完整实验依次执行 ASPIRE Fix 程序导入、当前任务 W₀、演化、冻结、validation、程序选择、held-out 和实验完成。Fix 的历史得分不作为当前 W₀。程序来源信息由脚本记录。
 
-每任务五个方向各保持一条跨外轮对话，A4/A5 共用第六条对话。执行到相应角色才建立对话，任务至多六条原生对话。五方向独立推进，各自结束后封存交付。五份交付汇合后进入 A4。
+每个完整逻辑 Agent 阶段独立创建 Codex thread，会话身份由实验根目录、任务和完整 stage 路径共同确定。A1→A2、A2→A3、A3 跨内轮、A4→A5、跨外轮及跨方向均不继承聊天、推理或压缩摘要。一个阶段内部的读写、测试和多次模型响应仍使用同一 thread；连接恢复沿用该阶段的 thread、workspace、scratch 和原剩余预算。五方向继续由原控制器独立并行推进，全部封存后进入 A4，不增加总控 Agent 或 Codex 子 Agent。同阶段仍用 Codex 自动压缩，模型上下文保持 131072、自动压缩阈值保持 104857。
 
 第一外轮仅把 Fix 和 W₀ 当参考，开发赢家从新程序中产生。之后以演化最佳程序作为当前程序，从本轮新程序和上一轮演化最佳程序中选新赢家。单技能先比任务成功数再比平均进度，组合任务先比平均进度再比成功数。完全相同的成绩优先保留已有演化程序。Fix 在演化结束后的 validation 才与演化程序比较。
 
@@ -38,7 +38,7 @@
 
 验收失败只记录一次，脚本不追加 prompt 让 Agent 修订。A1/A2 失败使该方向交空集，A3 失败消耗当前内轮且可进入下一内轮，A4 无有效程序使该外轮结算失败，A5 失败保留当前池并完成结算。候选代码和 critic 异常在 case 记录中保留。离线输出超过实际文件限额、运行中主动退出或本地数值库崩溃均留下 case 错误，不能按缺少完整响应直接阻塞全部方向；worker 尚未初始化的错误单列为基础设施故障。合法程序仍参与后续选择。
 
-模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同会话续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。
+模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
 
 模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理，仍有预算的连接超时归为 api_error，沿既有原会话连接续接规则，不追加交付修订或新预算。
 
@@ -66,18 +66,18 @@
 |---|---|---|
 | S00 | 导入完成的 Fix 程序及实际文件依赖，当前任务运行十二开发 seed 得 W₀ | W₀ 全成功进入冻结，否则开始外轮 |
 | S01 | 从上次开发波分配五方向 0/1 预算 | 0 轮直接封存空交付 |
-| S02 → A1 | 准备方向包，定义目标和 prepare_inputs | 无有效目标结束本方向 |
+| S02 → A1 | 准备方向包与当前目录，独立会话定义目标和 prepare_inputs | 无有效目标结束本方向 |
 | S03 | 按实际公开 context 准备每 seed 最多四个输入，保留排除原因 | 无输入结束本方向 |
-| S04 → A2 | 提供预览、任务资产、L2 接口及交付样例 | 一次提交，失败结束本方向 |
+| S04 → A2 | 提供预览目录、任务资产、L2 接口及交付样例，独立会话可用 A2 草稿自测 | 一次提交，失败结束本方向 |
 | S05 | 固定 critic、实际 case 和参考读取配置 | 参考缺失记录不可用，其他 case 可继续 |
-| S06 → A3 | 提供固定 critic、case、上一内轮反馈与候选摘要 | 提交候选或空列表 |
+| S06 → A3 | 独立会话提供固定 critic、case 目录、上一内轮正式反馈与候选摘要 | 提交候选或空列表 |
 | S07 | 真实离线运行、逐 case 评分和历史 Top3 | 当前最多一轮，评分后结束方向 |
 | S08 | 汇合五方向交付和最多十五个候选 | 全部 handoff 到齐进入 A4 |
-| S09 → A4 | 准备全局真实执行包和工具目录，生成完整程序 | 一次提交各程序目录 |
+| S09 → A4 | 准备全局真实执行包与目录，独立会话生成完整程序 | 一次提交各程序目录 |
 | S10 | 加载和封装有效程序与实际工具引用 | 某程序无效记录错误，其余继续 |
 | S11 | 新程序和已有演化程序在相同开发 seed 执行 | 首次建立演化程序时不把 Fix 加入候选矩阵 |
 | S12 | 工具局部效果判定、任务矩阵结算、选择演化最佳程序 | 一直保留任务官方结果与局部效果各自定义 |
-| S13 → A5 | 最新真实执行包、工具统计及候选摘要 | 仅交目录更新和经验 |
+| S13 → A5 | 独立会话读取最新真实执行包、目录、工具统计及候选摘要 | 仅交目录更新和经验 |
 | S14 | 原子发布私有池和对应统计 | 无效事务保留前池 |
 | S15 | 封存本外轮程序、池和结果 | 全成功或外轮用尽进入冻结，否则下一外轮 |
 | S16 | 冻结 Fix、演化最佳程序及已提交池 | 没有演化程序时冻结 final=null |
@@ -108,7 +108,21 @@ A4 可在 helpers/ 保存普通局部模块，以 from helpers.<module> import <
 
 A5 的 add、remove、replace 决策操作工具别名，notes 和 groups 为可选文字。一次 replace 的 old/new 列表支持一对一、多对一和一对多，系统执行原子事务并记录对应关系。初始公开 API 固定。生成工具可在无真实调用、全 unknown 或存在失败时入池，统计由脚本按 execution_id 和 invocation 去重生成。
 
-五阶段使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。`self_test.py` 提供可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放；`ours_critic_api.py` 的 API／event 对象构造与离线 worker 共用。A2 的预览尚未绑定它自己将要声明的参考，本地可通过 snapshot_file 检查实际记录并显式构造参考值；S05 才按最终声明绑定。自测不启动仿真，也不代表真实物理效果已经验证，不要求提交报告。
+五阶段使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。先读 inputs/overview.json 的当前目录，再按需读 stage_context.json 及详细原件；没有强制全读。目录只投影已授权 packet/material，列阶段、必交文件、程序/目标/critic、工具短别名与签名及详细契约位置、case ID/操作/seed/文件和去重的输入 schema。数组仅显示 type/shape/dtype，不显示数值；单位和坐标系只用既有声明，不猜测。所有原件保留，A4/A5 不通过目录获得离线 case 或 result。目录与辅助代码正常冻结并登记，阶段恢复继续使用原冻结输入。
+
+self_test.py 保留可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放。load_a2_case(case_ref, critic_json) 从当前 preview 索引解析 case_ref，每次重读草稿 critic.json 并调用 delivery.normalize_critic，与正式 accept_critic 共用默认值、引用 ID、参数和 effect/checkpoint 解释。facts.SealedEvidence 用宿主封印读取，published_references.PublishedEvidence 只用已授权 SnapshotScene；两者调用同一 reference_core 计算参考，不另写几何/关节/相机算法。当前任务已验证名称与 prim 对应关系、捕获别名随材料发布，不读取宿主私有名称库。缺 phase、query、reset anchor、名称校验或单位相机帧兼容性时保留 unavailable；manifest、数组及 stamp 的完整性错误明确报错。未发布 reset anchor 时不能用当前姿态代替它。正式 S05 仍只按最终交付创建 epoch 和绑定 case。
+
+加载后的 case 与正式 worker 一致；case_ref、inputs_ref/context_ref/references_ref、snapshot_file 只用于加载与诊断，不给 critic 增加专有字段。API/event 对象、有限分数和 effect 返回检查与正式执行共用。以下命令是可选能力，不是新的交付门槛：
+
+    python inputs/self_test.py A2 outputs/submission
+    python inputs/self_test.py A2 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01
+    python inputs/self_test.py A2 outputs/submission --fixtures outputs/function_samples.jsonl --out outputs/self_test/functions_01
+
+fixtures 是 JSONL：每行显式指定索引中的 case_ref，可提供 output 或 event；output 必须为适用的已有授权输出或 A2 自编函数样例，不自动生成理想输出、不把 inputs 当 output。缺 output/event 明记未执行。evaluate 仍能自行处理不可用参考；effect 缺必要参考时为 unknown。低分或 READY=false 是函数完成而不是执行异常；非法返回/NaN 不修复成合法分数。人工事件只验证函数，不证明真实物理效果；不新增事件回放系统。
+
+结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘，不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
+
+使用现有 grep 定位、read_file 的 start_line/end_line 分页、edit_file 精确当前文本和 copy_file 局部复用；编辑失败先读当前文本。共享 workspace tools 的分页、输出上限、日志落盘及短写入回执保持原样。本次不裁剪阶段内已有消息，也不增加发现筛选、记忆摘要或额外交接。
 
 A3 的全部可引用前内轮候选及其传递依赖挂到 inputs/dependencies，previous_tools 列出实际别名模块。A4 冻结完整的本次允许目录，支持运行时计算工具名，不再以 AST 中是否出现完整字符串推测工具使用。文件按共享对象引用保存；S10 记录可用目录，不把“已挂载”记作“已使用”。实际调用由 Monitor 记录。A4/A5 仅补充各方向候选的紧凑排名摘要，不恢复逐 case 的离线输出／诊断，跨不同 critic 的数值不视为可直接比较。
 
@@ -254,7 +268,7 @@ supervisor 在 status.json 发布 running、cleanup、terminal 状态；cleanup 
 | 删除无实际用途的验收 | 已删 JSON Schema、好坏排序和确定性校准、来源／父版本／依赖手工声明、证据白名单、已读回执、部署表和 binding 表、opcode 输出使用证明、强制工具卡分析类型 |
 | 全局包删除离线结果 | 全局 history 在读取 evaluation 前返回；A4/A5 无离线 result、case、诊断及对应附件。方向包保留相关记录 |
 | 工作包可自行测试 | 提供同版字段检查、case 加载、API/event 构造与公开读回放；正式池和前内轮候选别名及依赖齐全；本地检查不要求提交回执 |
-| 六条持久会话与并行隔离 | 五方向独立推进后汇合，A4/A5 共用外轮会话；三任务共 18 条原生 thread 跨外轮保持，真实分支链及批末保守合并复算通过；本次实际合并无冲突，冲突保留分支另由回归覆盖 |
+| 阶段独立会话与并行隔离 | 新实验每个完整逻辑 stage 创建独立 thread；同阶段连接恢复复用原身份与剩余预算。五方向并行/批末合并保持原控制器。mock 验证真实 start/resume 分支与冻结输入保护；§5.6 的18条跨外轮会话是旧实验事实，不作为新布局实测证据，见 §5.9 |
 | A5 仅维护池 | pool_update 只接受实际目录操作、可选分组与经验；无下一轮维护请求通道或预设决策约束；失败保留原池 |
 | MPS 退出及恢复 | 移除共享附着；单一跨进程事务锁；队列按等待者留足时间；命令／进程清理有界；状态和错误及时发布；失败不直接杀 CUDA 后代或冒充清理成功。真实服务失联、UNKNOWN 保留及自动恢复见 §5.6；最终三个私有服务关闭、所有权释放且无本实验残留进程，不代表驱动故障永不再现 |
 | 旧代码与多余模式 | F09 所列无用字段／参数及调用已删，另删旧 BOUNDARY 常量、无效 scope 声明、contracts_hash 和静态覆盖推断；已移除 evolution_only、旧 Fix 成绩导入、手工 manifest／跨版本开关、旧特权策略、L3、fixture／legality／read_evidence 模块、历史独立启动入口及连带测试；仍适用的 L2、数据及费用回归保留 |
@@ -360,7 +374,7 @@ v2.11 已冻结的 task_19、15、12、23、20 补做 validation 和选定程序
 | A5与外轮 | `Stages.run → Pool.transaction → maintenance_receipt → outer_receipt → next outer/freeze` | 锁定初始接口、增删替换、经验、失败留旧池、仅结果/预算停止；F01格式错误穿透异常边界 |
 | 最终评测 | `freeze → TaskServices.evaluate_frozen → evaluate_frozen_policies → evaluate_programs → select_validation_winner → heldout → report/complete` | 无E则Fix独立评测、validation完整性、heldout缺seed续跑；不把heldout回灌搜索；流程符合；继承F06基础设施问题 |
 | 批次发布 | `OursCampaign.run → develop(private branch) → merge_snapshots → stats → next batch` | 任务互不见更新；全完成后保守合并；失败批次停止供续跑；符合隔离方法，但F01/02会误把Agent坏交付变成任务中断 |
-| 模型会话/费用 | `Stages.run → ModelCalls.run/conversation_turn → ProcessJobs → model_job → run_model_agent → codex_runtime → codex_cost.summarize` | 6持久会话、连接恢复、无delivery repair；按response去重与计费桶；结构符合；实测新版token节省未验证 |
+| 模型会话/费用 | `Stages.run → ModelCalls.run/conversation_turn → ProcessJobs → model_job → run_model_agent → codex_runtime → codex_cost.summarize` | 本行是2026-11-27复核时的6持久会话历史；2026-11-30新阶段独立会话见§5.9。连接恢复和按response去重计费保持；新布局实际费用尚未测量 |
 
 以下是当次复核时尚未修复的问题，不能以当时的 58 项测试登记为已验收；本轮修复对应关系见 §5.5：
 
@@ -379,7 +393,7 @@ v2.11 已冻结的 task_19、15、12、23、20 补做 validation 和选定程序
 
 F06 的证明使用受控替代进程，确认清理失败后确实调用无 timeout 的 wait；没有声称重新制造了 NVIDIA 驱动挂死。F10 是复用共享服务时的静态可达风险，没有对真实共享服务执行重置。此前真实 MPS 注入通过只证明当时的已覆盖路径。F01/F02 属于必要的通用字段格式与异常归类缺口，修复不应重新引入任务细节验收、质量校准或 Agent 交付修订重试。
 
-Fix 作为 `current_program` 和开发竞争者的处理已按要求实现；但“只首轮参考”不能表述成后续会话完全看不到 Fix：最近三波执行历史仍可能包含 W₀ 和对应源码，持久会话也保留记忆。本次不擅自扩大为删除历史证据或清空会话的新方法决定。
+Fix 作为 `current_program` 和开发竞争者的处理已按要求实现；但“只首轮参考”不能表述成后续会话完全看不到 Fix：最近三波正式执行历史仍可能包含 W₀ 和对应源码。此处的跨轮会话记忆描述对应2026-11-27旧布局；2026-11-30已按用户确认改为阶段独立会话，仍不删除正式历史证据或增加记忆材料。
 
 原生输入／输出 token 统计已按 §1.4 去重；新版精简后的真实模型耗时和费用尚未测量。包体大小、mock 阶段通过、旧统计表和受控程序运行都不能证明新版六任务效果或 token 节省。旧实验无提升原因、逐外轮源码差异／实际候选调用、补测后最终 ASPIRE 对比表仍须补齐，不能以“代码已改”代替这些分析交付。
 
@@ -536,3 +550,28 @@ GPU 4 期间出现一次实际 MPS 查询超时，四个执行按基础设施错
 同冻结程序在相同编号的 held-out 上复测仍有结果变化：Ours 开门上次 2／24、本次 4／24，seed 36／45 由 F 变 S；Ours 抽屉上次 18／24、本次 17／24，seed 35／44 由 S 变 F，45 由 F 变 S。ASPIRE 抽屉历史合计与本次均为 21／24，但 seed 25／41 互有翻转；ASPIRE 历史环境与当前环境存在版本差异，不能把该变化全部归为同环境随机性。这些观察不单独证明开发／验证差距的原因，不能直接把所有下降都解释为过拟合。
 
 本次原始成绩不覆盖此前实验。入口为新实验 audit.json、comparison_summary.csv、per_seed_results.csv 和 frozen_evolution_comparison.xlsx；过程见 monitoring/status.json、各 task 的 program_sources.json、monitoring/task12_mps_recovery_verified.json、monitoring/seed_partition_audit.json 及 controller 的 run.json。
+
+### 5.8 DeepSeek 历史实验的 seed 波动诊断（2026-11-29）
+
+本次只读复算 ASPIRE 单技能 24 任务、既有六任务 Ours 对照及 §5.6–5.7 的原生记录，不新增仿真、不修改程序、评分或选择协议。复算脚本、阶段表、同程序配对、逐 seed 翻转原日志和运行时校验结果保存在 `/data-training/lyt/outputs/seed_variance_analysis_20261129_0uBrPP/`；入口为 `summary.json` 和 `analyze.py`，不覆盖历史结果。
+
+ASPIRE 单技能有 10 个任务的 validation Fix／Evo 实际代码 SHA256 相同。task_13 同程序、同 seed 13–24、同源清单校验、同 GPU 的两份结果为 10／12 与 1／12，seed 13–21 翻转；不能把该差距记为程序演化退化或跨 seed 泛化失败。两组首次 get_room_context 耗时中位数为 0.315 秒与 41.269 秒，300 秒策略期限触发数为 1 与 7。seed 13 首次导航最终位姿一致，但后续感知输出及停靠目标不同，停靠 y 坐标约 0.518 与 0.739 米；成功执行进行了后续 refine，失败执行没有。证明存在工具延迟／策略墙钟预算耦合及感知到控制的放大；由于 fast 模式没有保存该感知请求的精确输入 RGB，不能据此断言 SAM3 在完全相同图像上随机变化，也不能将全部差异归因于缓存或 GPU。task_22 总分两次均为 10／12，但 seed 18／22 互相翻转；总分相同不代表逐 seed 可复现。
+
+Ours §5.6 与 §5.7 的同冻结开门／抽屉程序共 48 个 held-out seed 配对，分别有 2／24、3／24 翻转；48 对的 task_file、service_config、tool_implementation、tool_schema 校验字段全部相同。GPU、常驻进程历史及服务／缓存状态不是受控重复条件，因此这里只报告观测翻转，不将其当作完整同环境噪声估计。抓取前次 held-out 选择 Fix，后次运行 Evo，不计为同程序重复。
+
+抽屉冻结包的 `workspace/outputs/package/policy.py` 设置 open_target=0.16 米，helpers/scalar.py 用分割点云前面估计差值达到该值即停止；官方成功要求实际关节开度至少 0.18 米。seed 35／44 复测分别估计 0.170／0.180 米并在两次后退后结束，官方均为 F；此前继续后退并触发官方 S。此为视觉代理量与真实关节量、停止阈值之间的具体失配，不能仅以程序日志的 opened_m 判成功，也不能从这些日志反推出精确真实关节开度。开门 seed 36 原执行首次夹持无效，复测首次夹持有效并最终 S，体现感知／接触分支对细小变化敏感。
+
+跨分区差距另外混合了十二 seed 的有限样本误差、同开发集反复选优的选择偏差和真实场景敏感性。ASPIRE task_11 最终演化程序 development 9／12、validation 4／12、held-out 21／24，说明不能把所有 validation 下降单独解释为过拟合。历史 Fix 结束的正式开发复评通常为 seed 1–12，结束后的 validation 为 13–24；ASPIRE 最终代程序也不一定是跨代最高分程序。现有证据不足以定量分解各方差来源。后续分层重复执行、固定运行时及记录精确感知输入是诊断建议，尚未改为正式方法或验收要求。
+
+
+### 5.9 阶段独立会话及 A2 自测、当前目录（2026-11-30）
+
+用户确认本次分三批修改，仅用于新实验：①完整逻辑阶段独立会话；②A2 草稿配置归一化、授权参考绑定和可选自测；③当前 packet 的简短目录、摘要/详情输出及局部代码读取指引。没有新增记忆、交接、阶段内定时清理或选择性删除机制。模型、131072 窗口/104857 自动压缩阈值、阶段预算、候选数量、0/1 分配、READY、评分和正式评测集合不变。未调用付费模型、仿真或完整 benchmark；没有对旧实验热替换或重评。
+
+第一批修改 agent.py、common.md 和会话回归。新 conversation 标识使用完整 stage 并受控校验，目录 model/conversations/stages/<stage>；角色/内轮/外轮/方向不共享聊天。同阶段仍保留锁、job 幂等、native thread 核验、断线续接及原剩余预算。原生构造函数 thread/start/resume 和运行时首次占位 ID 不传给 resume 的分支通过 mock；这不是实际提供方会话试验。
+
+第二批新增 reference_core.py、published_references.py 和 test_report.py，复用 delivery、SnapshotScene、public codec 与 ours_critic_api；host facts 只保留封印数据运输，正式/本地共用计算及归一化。补齐 load_a2_case、--bind-preview、--fixtures、--out；原格式检查行为保持。样例输出/事件必须明确提供，局部报告留在当前阶段。参考 fixture 覆盖26类：25类直接核对正式/隔离工作区归一化与参考结果，historical_ik 核对冻结状态和模型文件装配；不表示所有真实资产、事件和物理效果均已验证。完整性错误不归类为普通缺参考；正式读取的 simulation stamp 不符现在明确报错。回归发现并修正了迁移有限分数检查时对大整数的兼容性，以及A2坏配置必须先按交付错误处理的时序；保持既有评分语义。
+
+第三批在 views.py 增加纯投影，search.stage_call 提供索引 case 元信息和去重 schema，Stages 发布并登记 overview.json。只对当前材料生成目录，不读旧对话，不引入新任务事实。共用工具上限和读写 API 未改；A2 自测真实保存详细输出并返回短摘要，其他自测可复用报告工具。冻结目录恢复、原 case/seed/文件保持、global无离线case、报告不向后续阶段传播均有回归。
+
+本次代码差异、分批源码快照、测试日志和核对结果位于 /data-training/lyt/outputs/ours_stage_context_implementation_20261129/；最终检查结果以该目录 final_verification.json 为准。此次本地验证不证明实际 token 或费用已下降。后续逐批对照必须使用各批对应源码快照和独立新实验目录，固定模型、任务、Fix、seed、内循环上限及阶段预算；按 §1.4 比较命中/未命中/输出、压缩数、唯一模型响应数、交付与成功率，不把旧实验直接续跑当作新布局对照。正式对照尚未启动。
