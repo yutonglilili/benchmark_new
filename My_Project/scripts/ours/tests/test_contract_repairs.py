@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, sealed_bundle, stopped_attempt
 from policies.ours.tool_pool.agent import Stages, DeliveryError
 from policies.ours.tool_pool.builder import Builder
 from policies.ours.tool_pool.pool import Pool
@@ -167,26 +167,30 @@ class ContractRepairs(unittest.TestCase):
         cache.ensure(one,first);cache.ensure(two,second)
         self.assertEqual(calls,[0])
         two_changed=dict(two,hashes=dict(two['hashes'],**{'policy.py':'changed action bytes'}))
-        self.assertNotEqual(execution_key(first),execution_key(bundle_execution_manifest(two_changed,task,1)))
+        with self.assertRaisesRegex(RuntimeError,'identity mismatch'):
+            bundle_execution_manifest(two_changed,task,1)
+        changed=Builder(root,None,dict(dependency_lock_hash='lock')).seal(
+            {name:Path(path).read_bytes() for name,path in two['files'].items()}|{'policy.py':'def run_task(public,tools): pass'},two['registry'])
+        self.assertNotEqual(execution_key(first),execution_key(bundle_execution_manifest(changed,task,1)))
 
-    def test_recovered_unknown_retains_original_receipt_and_continues_after_exit_proof(self):
+    def test_unknown_without_scope_proof_is_not_cleared_by_vanished_owners(self):
         root=work();manifest=dict.fromkeys(EXECUTION_FIELDS,'fixed')|dict(task_id='task',seed=1)
-        bundle=dict(program_hash='program');calls=[]
+        bundle=sealed_bundle(root);calls=[]
         def native(bundle,manifest,directory,sequence):
             calls.append(sequence)
             return dict(execution_key=execution_key(manifest),execution_id=str(sequence),task_id='task',seed_id=1,
-                original_execution_manifest=manifest,attempt_sequence=sequence,source_program_hash='program',
+                original_execution_manifest=manifest,attempt_sequence=sequence,source_program_hash=bundle['program_hash'],
                 trusted_terminal=bool(sequence),terminal_label='F' if sequence else 'UNKNOWN',
                 process_tree_stopped=bool(sequence),
                 process_owners=[dict(pid=999999999,started='original',boot_id='original')])
         cache=ExecutionCache(root,run_trial=native,trace_verifier=lambda r:True)
         with self.assertRaises(RuntimeError):cache.ensure(bundle,manifest)
         cache.resume=True
-        result,_=cache.ensure(bundle,manifest)
-        self.assertTrue(result['trusted_terminal']);self.assertEqual(calls,[0,1])
+        with self.assertRaisesRegex(RuntimeError,'evidence incomplete'):cache.ensure(bundle,manifest)
+        self.assertEqual(calls,[0])
         attempt=root/'executions'/execution_key(manifest)/'attempts/0'
         self.assertFalse(read_json(attempt/'record.json')['process_tree_stopped'])
-        self.assertTrue((attempt/'recovery_clearance.json').exists())
+        self.assertFalse((attempt/'recovery_clearance.json').exists())
 
     def test_snapshot_comparison_uses_execution_not_capture_directory(self):
         root=work()
@@ -212,6 +216,18 @@ class ContractRepairs(unittest.TestCase):
         process.wait.assert_not_called()
         self.assertFalse(read_json(root/'result.json')['process_tree_stopped'])
         self.assertEqual(read_json(root/'status.json')['phase'],'terminal')
+
+    def test_launch_failure_remains_visible_when_cleanup_is_unconfirmed(self):
+        root=work();publish(root/'request.json',dict(job_id='job',request=dict(budget_owner='native_executor',argv=['fake'],cwd=str(root))))
+        previous={sig:signal.getsignal(sig) for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP)}
+        try:
+            with patch.object(process_job.ctypes,'CDLL') as libc,patch.object(process_job.subprocess,'Popen',side_effect=ValueError('original launch failure')),patch.object(process_job,'_stop_tree',return_value=False):
+                libc.return_value.prctl.return_value=0;process_job.supervise(root)
+        finally:
+            for sig,handler in previous.items():signal.signal(sig,handler)
+        result=read_json(root/'result.json')
+        self.assertIn('original launch failure',result['error']);self.assertIn('could not be fully stopped',result['error'])
+        self.assertFalse(result['process_tree_stopped'])
 
     def test_stalled_cleanup_is_visible_even_if_supervisor_is_alive(self):
         root=work();jobs=process_job.ProcessJobs(root)

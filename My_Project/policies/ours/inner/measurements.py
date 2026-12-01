@@ -165,6 +165,10 @@ def candidate_pose_check(scene, candidate, *, clearance_m=0.):
             raise ValueError('candidate half_extents must be a finite nonnegative XYZ vector')
         candidate_bounds = np.array([point - half, point + half])
     collisions = scene.get_collision_geometry(detail='bounds').data['shapes']
+    return _candidate_bounds_check(point,candidate_bounds,collisions,clearance_m)
+
+
+def _candidate_bounds_check(point,candidate_bounds,collisions,clearance_m):
     violations = []
     for shape in collisions:
         bounds = np.asarray(shape['bounds_world'], dtype=float)
@@ -185,7 +189,10 @@ def candidate_trajectory_check(scene, trajectory, *, clearance_m=0.):
     points = np.asarray(trajectory, dtype=float)
     if points.ndim != 2 or points.shape[1] != 3 or not len(points) or not np.isfinite(points).all():
         raise ValueError('trajectory must be a finite nonempty N by 3 array')
-    rows = [candidate_pose_check(scene, {'position': point.tolist()}, clearance_m=clearance_m)
+    if clearance_m < 0 or not np.isfinite(clearance_m):
+        raise ValueError('clearance_m must be finite and nonnegative')
+    collisions=scene.get_collision_geometry(detail='bounds').data['shapes']
+    rows = [_candidate_bounds_check(point,None,collisions,clearance_m)
             for point in points]
     first = next((i for i, row in enumerate(rows) if not row['collision_free_at_point']), None)
     return {'collision_free': first is None, 'first_violation_index': first,

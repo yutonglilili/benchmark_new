@@ -65,7 +65,8 @@ class Followup(unittest.TestCase):
         local.unlink();local.write_bytes(b"corrupt synthetic fixture")
         result,summary=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/checksum"])
         self.assertEqual(result.returncode,1,result.stderr)
-        self.assertIn("ValueError",summary["error_types"])
+        self.assertIn("DependencyError",summary["error_types"])
+        self.assertEqual(summary["state"],"incomplete")
 
     def test_subject_types_do_not_skip_evaluate(self):
         for subject in ("item","",None,{},[]):
@@ -150,7 +151,8 @@ class Followup(unittest.TestCase):
         from policies.ours.tool_pool.services import TaskServices
         root=work();shared=root/"library";cache=shared/"classifications";cache.mkdir(parents=True)
         native=dict(execution_id="execution",source_program_hash="p",trace_checksum="trace",
-                    seed_id=1,trace_ref="not-read",terminal_label="S",progress=1.)
+                    seed_id=1,trace_ref="not-read",terminal_label="S",progress=1.,task_id="task",phase="development",
+                    execution_key="key",original_execution_manifest={},tool_call_index=[])
         program=dict(program_id="p",registry={"sites":[]})
         matrix=dict(records=[native],fresh_known_ids=["execution"])
         service=SimpleNamespace(root=root/"task",shared=shared,task={"task_id":"task"})

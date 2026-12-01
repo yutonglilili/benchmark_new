@@ -69,7 +69,7 @@ def bootstrap_summary(wave, contexts):
             examples[outcome] = dict(seed=seed["seed"], call_count=len(calls),
                                      last_calls=[{k: c[k] for k in ("call_no", "call_site", "status")}
                                                  for c in calls[-8:]])
-    operations = {}
+    operations,example_bytes,sources = {},{},{}
     included = {row["execution_id"] for row in seeds}
     for c in contexts:
         if c["execution_id"] not in included:
@@ -77,9 +77,10 @@ def bootstrap_summary(wave, contexts):
         if hasattr(contexts, "load"):
             if c["operation"] in operations:
                 continue
-            c = contexts.load(c)
+            c = contexts.load(c,sources=sources)
         ctx = c["context"]
         op = ctx.get("operation")
+        if isinstance(op,str) and op not in example_bytes:example_bytes[op]=encode(ctx)
         if not isinstance(op, str) or "observation" not in ctx or op in operations:
             continue
         value = ctx["observation"]
@@ -98,7 +99,7 @@ def bootstrap_summary(wave, contexts):
                               context_fields=sorted(ctx),
                               positional_args=len(ctx["args"]) if isinstance(ctx.get("args"), list) else None,
                               keyword_names=sorted(ctx["kwargs"]) if isinstance(ctx.get("kwargs"), dict) else None)
-    return dict(seeds=seeds, examples_by_task_outcome=examples, public_operations=operations)
+    return dict(seeds=seeds, examples_by_task_outcome=examples, public_operations=operations),{op:data for op,data in example_bytes.items() if op in operations}
 
 
 def direction_trace(trace, direction, monitor):
@@ -191,16 +192,14 @@ def direction_attachments(native, monitor, points):
     return paths, selected
 
 
-def snapshot(source, capture, execution):
+def snapshot(source, capture, execution, *, evidence=None, store=None):
     index = source.get("private_fact_index")
     if not index:
         return {}
     path = Path(index)
-    from .native import sha_file
-
-    if sha_file(path) != source["files"][index]:
-        raise RuntimeError("changed fact index")
-    index_data = read_json(path)
+    from .facts import SealedEvidence
+    evidence=evidence or SealedEvidence(source)
+    index_data = evidence.index
     row = index_data["calls"].get(identity(capture))
     if not row:
         return {}
@@ -217,7 +216,7 @@ def snapshot(source, capture, execution):
             from .facts import ik_files
 
             files.update(
-                {prefix + "/ik/" + name: src for name, src in ik_files(sample["historical_ik"], path, source).items()}
+                {prefix + "/ik/" + name: src for name, src in ik_files(sample["historical_ik"], path, source,evidence=evidence).items()}
             )
         for q in sample["queries"]:
             if q["status"] != "ok":
@@ -231,10 +230,10 @@ def snapshot(source, capture, execution):
                 if (
                     not src.resolve().is_relative_to(path.parent.resolve())
                     or sha != source["files"].get(str(src))
-                    or sha_file(src) != sha
                 ):
                     raise RuntimeError("snapshot payload integrity error")
-                files[prefix + "/" + str(rel)] = src
+                data=evidence.bytes(src)
+                files[prefix + "/" + str(rel)] = store_object(store,data) if store else data
     files[prefix + "/facts.json"] = encode(facts)
     root = Path(__file__).resolve().parent.parent
     for name, src in [

@@ -23,7 +23,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from robolab.benchmark.unified import resolve, environment, physical_gpu_ids, worker_gpu_ids, source_manifest_sha256
 from robolab.benchmark.aspire_execution import write_json
-from robolab.benchmark.cuda_mps import MpsPool
+from robolab.benchmark.cuda_mps import MpsPool,cleanup_on_exit
 from robolab.benchmark.harness_model_pool import ModelPools, make_server
 
 
@@ -76,6 +76,41 @@ def selected_runtime_gpu_ids(config):
     return physical_gpu_ids(runtime)
 
 
+def read_effective_run_config(root, record):
+    """Current allocation only; frozen experiment identities keep their old reader."""
+    root = Path(root).resolve()
+    if 'resolved_config' not in record:
+        config = json.loads((root/'resolved.json').read_text())
+        config['runtime']['gpu_groups'] = record.get('gpu_groups', config['runtime']['gpu_groups'])
+        return config
+    reference = record['resolved_config']
+    if not isinstance(reference, str) or not reference:
+        raise ValueError('invalid current resolved_config reference')
+    path = Path(reference)
+    path = path if path.is_absolute() else root/path
+    resolved = path.resolve()
+    relative = resolved.relative_to(root)
+    allowed = relative == Path('resolved.json') or (
+        len(relative.parts) == 3 and relative.parts[0] == 'invocations' and relative.parts[2] == 'resolved.json')
+    if not allowed or path.is_symlink() or not path.is_file():
+        raise ValueError('current resolved_config is not an allowed regular configuration')
+    config = json.loads(path.read_bytes())
+    if (not isinstance(config,dict) or not isinstance(config.get('model'),dict)
+            or not isinstance(config['model'].get('endpoints'),list) or not config['model']['endpoints']
+            or not all(isinstance(e,str) and urlsplit(e).hostname for e in config['model']['endpoints'])
+            or not isinstance(config.get('runtime'),dict)
+            or not isinstance(config['runtime'].get('gpu_groups'),list)
+            or not isinstance(config.get('selected_tasks'),list) or not config['selected_tasks']):
+        raise ValueError('incomplete current resource configuration')
+    groups = config['runtime']['gpu_groups']
+    if not groups or any(not isinstance(g,list) or not g for g in groups):
+        raise ValueError('invalid current GPU groups')
+    if 'gpu_groups' in record and record['gpu_groups'] != groups:
+        raise ValueError('current configuration contradicts run GPU allocation')
+    physical_gpu_ids(config['runtime'])
+    return config
+
+
 @contextmanager
 def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_dir=None,
                     allow_shared_model_endpoints=False,
@@ -111,8 +146,7 @@ def benchmark_lease(config, concurrent_with=None, *, lock_path=None, resource_di
                     owners.add(int(fields[4]))
             if owners != {record['pid']}:
                 raise RuntimeError('referenced run does not own the active benchmark lock')
-            other = json.loads((root/'resolved.json').read_text())
-            other['runtime']['gpu_groups'] = record.get('gpu_groups', other['runtime']['gpu_groups'])
+            other = read_effective_run_config(root,record)
             overlap = resource_keys(config) & resource_keys(other)
             if allow_shared_model_endpoints:
                 overlap = {key for key in overlap if not key.startswith('model:')}
@@ -244,16 +278,14 @@ def run_capx(config, root, resume):
         pilot._terminate_active_processes()
         raise KeyboardInterrupt(f'signal {signum}')
     old={s:signal.signal(s,stop) for s in [signal.SIGTERM,signal.SIGINT,signal.SIGHUP]}
-    pool=None
-    try:
+    with ExitStack() as owned:
+        for sig,handler in old.items():owned.callback(signal.signal,sig,handler)
         pool=MpsPool(physical_gpu_ids(config['runtime']),root/'mps', enabled=config['runtime']['cuda_mps'])
+        owned.enter_context(cleanup_on_exit(pool.close))
+        owned.enter_context(cleanup_on_exit(pilot._terminate_active_processes))
         os.environ.update(pool.environment(dict(os.environ)))
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(config['runtime']['gpu_groups'])) as workers:
             list(workers.map(gpu_worker,config['runtime']['gpu_groups']))
-    finally:
-        pilot._terminate_active_processes()
-        if pool:pool.close()
-        for s,h in old.items():signal.signal(s,h)
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 
@@ -452,11 +484,11 @@ def main(argv=None):
                 listener=json.loads(listener_path.read_text()) if listener_path.exists() else {}
                 server=make_server(ModelPools({'benchmark':members},cfg['model'].get('max_inflight_per_backend')),
                                    int(listener.get('port',0)),root/'model-pool-events.jsonl')
-                cleanup.callback(server.server_close)
+                cleanup.enter_context(cleanup_on_exit(server.server_close))
                 write_json(listener_path,{'port':server.server_address[1]})
                 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-                cleanup.callback(thread.join, timeout=5)
-                cleanup.callback(server.shutdown)
+                cleanup.enter_context(cleanup_on_exit(lambda:thread.join(timeout=5)))
+                cleanup.enter_context(cleanup_on_exit(server.shutdown))
                 env['DSH_MODEL_POOL_URL']=f'http://127.0.0.1:{server.server_address[1]}'
                 previous=dict(os.environ)
                 cleanup.callback(os.environ.update, previous)
@@ -475,9 +507,14 @@ def main(argv=None):
                     cleanup.callback(signal.signal, sig, signal.signal(sig, terminate))
                 if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
                 else:
-                    mps=MpsPool(selected_runtime_gpu_ids(cfg),root/'mps',
-                                enabled=cfg['runtime']['cuda_mps'])
-                    try:
+                    from robolab.benchmark.model_runtime import close_model_runtimes
+                    from robolab.benchmark.aspire_execution import _close_resident_executors
+                    with ExitStack() as owned:
+                        mps=MpsPool(selected_runtime_gpu_ids(cfg),root/'mps',
+                                    enabled=cfg['runtime']['cuda_mps'])
+                        owned.enter_context(cleanup_on_exit(mps.close))
+                        owned.enter_context(cleanup_on_exit(_close_resident_executors))
+                        owned.enter_context(cleanup_on_exit(lambda:close_model_runtimes(cfg["model"])))
                         os.environ.update(mps.environment(dict(os.environ)))
                         if args.architecture == 'ours':
                             from policies.ours.campaign import OursCampaign
@@ -492,12 +529,6 @@ def main(argv=None):
                                     raise ValueError(f'phases {requested} are incompatible with {campaign.phases}')
                                 campaign.phases = requested
                         rc=campaign.run(task_ids=args.resume_tasks) if args.resume_tasks else campaign.run()
-                    finally:
-                        from robolab.benchmark.model_runtime import close_model_runtimes
-                        close_model_runtimes(cfg["model"])
-                        from robolab.benchmark.aspire_execution import _close_resident_executors
-                        _close_resident_executors()
-                        mps.close()
             record.update(status='complete' if rc==0 else 'failed',returncode=rc)
             return rc
         except BaseException as exc:

@@ -26,7 +26,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     from robolab.benchmark.unified import resolve,environment
     from robolab.benchmark.storage import output_path,prepare_storage
-    from robolab.benchmark.cuda_mps import MpsPool
+    from robolab.benchmark.cuda_mps import MpsPool,cleanup_on_exit
     from policies.ours.tool_pool.builder import Builder
     from policies.ours.tool_pool.manifest import make_task_manifest
     from policies.ours.tool_pool.native import NativeTrials
@@ -53,10 +53,10 @@ def main(argv=None):
         cleanup.callback(os.environ.clear)
         os.environ.update(prepare_storage(environment(config,root)))
         mps = MpsPool([args.gpu],root/"mps",enabled=config["runtime"]["cuda_mps"])
-        cleanup.callback(mps.close)
+        cleanup.enter_context(cleanup_on_exit(mps.close))
         os.environ.update(mps.environment(dict(os.environ)))
         native = NativeTrials(root,config,task,[args.gpu],cancelled=cancelled)
-        cleanup.callback(native.close)
+        cleanup.enter_context(cleanup_on_exit(native.close))
         def stop(signum,frame):
             cancelled.set()
             raise KeyboardInterrupt(f"acceptance signal {signum}")
@@ -77,8 +77,12 @@ def main(argv=None):
         publish(root/"records.json",records)
         if len({r["execution_id"] for r in records}) != 3 or len({r["resident_job"] for r in records}) != 1:
             raise RuntimeError("acceptance did not execute three unique trials in the same resident")
+        simulator=[r["trial_finish"].get("simulator_identity") for r in records]
+        if (any(not s or not s.get("process") or not s.get("application_instance") for s in simulator)
+                or any(s!=simulator[0] for s in simulator)):
+            raise RuntimeError("acceptance did not prove the same Isaac process/application across A-B-A")
     publish(root/"acceptance.json",dict(executions=[r["execution_id"] for r in records],
-        seeds=[*args.seeds,args.seeds[0]],resident_job=records[0]["resident_job"],closed=True))
+        seeds=[*args.seeds,args.seeds[0]],resident_job=records[0]["resident_job"],simulator_identity=simulator[0],closed=True))
     return 0
 
 

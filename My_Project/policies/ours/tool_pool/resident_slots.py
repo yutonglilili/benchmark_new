@@ -8,9 +8,62 @@ from .storage import identity, locked, publish, read_json
 SLOT = ContextVar("ours_native_slot", default=None)
 
 
+def bound_dispatch(request_path):
+    request_path=Path(request_path)
+    request=read_json(request_path)
+    dispatch=read_json(request_path.parent/"resident_dispatch.json")
+    service=read_json(dispatch["service"])
+    if dispatch["identity"]!=identity([str(request_path),request]) or dispatch["job_id"]!=service["job_id"]:
+        raise RuntimeError("resident dispatch request/job identity mismatch")
+    if any(service[k]!=request[k] for k in ("config","task","gpu","phase","experiment_root")):
+        raise RuntimeError("resident dispatch service scope mismatch")
+    return dispatch
+
+
+def confirm_original_stop(state, clearance=None, *, binding=None):
+    """Only the bound subreaper's whole-job proof permits service retirement.
+
+    Sampled owners, PID disappearance and old clearances never upgrade a false
+    terminal. Trial completion is separately established by load_trial_finish.
+    """
+    binding = binding or {}
+    result = state.get("result",{})
+    if (state.get("state") != "terminal" or result.get("process_tree_stopped") is not True
+            or result.get("stop_scope") != "subreaper_owned_descendants_v2"):
+        raise RuntimeError("original service/job stop unconfirmed; sampled owners are not whole-tree proof")
+    if binding.get("job_id") is not None and result.get("job_id") != binding["job_id"]:
+        raise RuntimeError("stop receipt job identity mismatch")
+    proof = dict(binding=binding,scope=result["stop_scope"],terminal_identity=identity(result))
+    if clearance is not None:
+        if clearance.exists():
+            previous=read_json(clearance)
+            if any(previous.get(k)!=v for k,v in proof.items()):
+                raise RuntimeError("stop clearance does not match original receipt")
+        else:
+            publish(clearance,dict(proof,confirmed_at=time.time(),reason="bound subreaper confirmed owned descendants stopped"))
+    return proof
+
+
 class ResidentSlots:
     def __init__(self, root, jobs, python, cancelled):
         self.root, self.jobs, self.python, self.cancelled = Path(root), jobs, python, cancelled
+
+    @staticmethod
+    def completed_trial(request_path,request,job,token,value):
+        """A finalized original trial and retirement of its service are separate."""
+        if value.get("identity")!=token:raise RuntimeError("resident request acknowledgement mismatch")
+        if not value.get("reusable"):return None
+        from .monitor import load_trial_finish
+        finish=load_trial_finish(request_path)
+        delivered=read_json(request_path.parent/"native-response.json")
+        if (delivered.get("resident_request_id")!=token or delivered.get("trial_finish")!=finish
+                or value.get("trial_finish")!=finish or not finish["reusable"]
+                or delivered.get("trial",{}).get("status")!="complete"
+                or delivered.get("task_tmp")!=request["policy_tmp"]):
+            raise RuntimeError("resident response/ack trial receipt mismatch")
+        return dict(state="terminal",resident_job=job,result=dict(process_stop_cause="returned",
+            process_tree_stopped=finish["process_tree_stopped"],service_process_tree_stopped=False,
+            isolation_scope="trial policy tree stopped; service retirement is separate",resident_job=job))
 
     def dispatch(self, request_path, spec):
         from robolab.benchmark.aspire_execution import ROOT
@@ -19,16 +72,26 @@ class ResidentSlots:
         if slot is None:
             slot = 0
         dispatch_file = request_path.parent / "resident_dispatch.json"
-        prior = read_json(dispatch_file) if dispatch_file.exists() else None
+        prior = bound_dispatch(request_path) if dispatch_file.exists() else None
         base = Path(prior["service"]).parent.parent if prior else self.root / request["phase"] / f"slot_{slot:02d}"
         with locked(base / "trial.lock"):
             generations = sorted(base.glob("generation_*"))
             current = Path(prior["service"]).parent if prior else generations[-1] if generations else None
             if current:
                 job = read_json(current / "service.json")["job_id"]
+                if prior and not (self.cancelled is not None and self.cancelled.is_set()):
+                    ack=current/"completed"/(prior["identity"]+".json")
+                    if ack.exists():
+                        try:completed=self.completed_trial(request_path,request,job,prior["identity"],read_json(ack))
+                        except (RuntimeError,ValueError,KeyError,FileNotFoundError):completed=None
+                        if completed is not None:return completed
+            from robolab.benchmark.cuda_mps import ensure_mps_available
+            cancelled=self.cancelled is not None and self.cancelled.is_set()
+            if not cancelled:ensure_mps_available(request['gpu'])
+            if current:
                 state = self.jobs.wait(job, cancelled=self.cancelled, observe_seconds=.1)
                 if state["state"] != "running":
-                    self.require_stopped(state, current / "retirement_clearance.json")
+                    self.require_stopped(state, current / "retirement_clearance.json",binding=dict(job_id=job,service=str(current/"service.json")))
                     if prior:
                         ack = current / "completed" / (prior["identity"] + ".json")
                         if not ack.exists() or not read_json(ack).get("reusable"):
@@ -36,6 +99,7 @@ class ResidentSlots:
                     else:
                         current = None
             if current is None:
+                if cancelled:raise InterruptedError("native request cancelled before dispatch")
                 current = base / f"generation_{len(generations):05d}"
                 cfg = dict(config=request["config"], task=request["task"], gpu=request["gpu"],
                            phase=request["phase"], experiment_root=request["experiment_root"])
@@ -64,17 +128,7 @@ class ResidentSlots:
                         if value.get("identity") != token:
                             raise RuntimeError("resident request acknowledgement mismatch")
                         if value.get("reusable") and response.exists() and receipt_error is None:
-                            from .monitor import load_trial_finish
-                            finish = load_trial_finish(request_path)
-                            delivered = read_json(response)
-                            if (delivered.get("resident_request_id") != token or delivered.get("trial_finish") != finish
-                                    or value.get("trial_finish") != finish or not finish["reusable"]
-                                    or delivered.get("trial",{}).get("status") != "complete"
-                                    or delivered.get("task_tmp") != request["policy_tmp"]):
-                                raise RuntimeError("resident response/ack trial receipt mismatch")
-                            return dict(state="terminal",resident_job=job, result=dict(process_stop_cause="returned",
-                                process_tree_stopped=finish["process_tree_stopped"], service_process_tree_stopped=False,
-                                isolation_scope="trial policy tree stopped; resident idle", resident_job=job))
+                            return self.completed_trial(request_path,request,job,token,value)
                     except (RuntimeError,ValueError,KeyError,FileNotFoundError) as exc:
                         receipt_error = f"invalid trial finalization: {type(exc).__name__}: {exc}"
                     self.jobs.cancel(job)
@@ -89,19 +143,8 @@ class ResidentSlots:
                     return dict(state, resident_job=job)
 
     @staticmethod
-    def require_stopped(state, clearance=None):
-        if state["state"] == "terminal":
-            result = state["result"]
-            if result["process_tree_stopped"]:
-                return
-            from robolab.benchmark.process_job import _process_identity
-            owners = [owner for owner in result.get("process_owners", []) if owner is not None]
-            if owners and all(_process_identity(o["pid"]) != o for o in owners):
-                if clearance is not None and not clearance.exists():
-                    publish(clearance, dict(process_owners=owners, stopped_at=time.time(),
-                                            reason="original service process identities exited after retirement"))
-                return
-        raise RuntimeError("resident worker stop unconfirmed; refusing redispatch")
+    def require_stopped(state, clearance=None, *, binding=None):
+        return confirm_original_stop(state,clearance,binding=binding)
 
     def close(self):
         errors = []
@@ -118,7 +161,7 @@ class ResidentSlots:
                         self.jobs.cancel(job)
                         while state["state"] == "running":
                             state = self.jobs.wait(job, observe_seconds=1)
-                self.require_stopped(state, path.parent / "retirement_clearance.json")
+                self.require_stopped(state,path.parent/"retirement_clearance.json",binding=dict(job_id=job,service=str(path)))
             except RuntimeError as exc:
                 errors.append(exc)
         if errors:

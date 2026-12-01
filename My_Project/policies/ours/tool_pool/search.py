@@ -57,6 +57,7 @@ class Direction:
             cases = self.preview if field == "preview" else self.cases
             index = []
             schemas, schema_names = {}, {}
+            evidence_key,evidence=None,None
             for n, c in enumerate(cases, 1):
                 ref = f"{field}/case_{n:02d}.json"
                 record = self.case_record(c)
@@ -65,11 +66,14 @@ class Direction:
                     for key, value in c["refs"].items():
                         references[key] = {k: v for k, v in value.items() if k != "asset_files"}
                         reference_assets.update({name:"dependencies/"+name for name in value.get("asset_files",{})})
-                        files.update({"dependencies/" + name: Path(path)
+                        files.update({"dependencies/" + name: path if isinstance(path,bytes) else Path(path)
                                       for name, path in value.get("asset_files", {}).items()})
                     record = dict(record, references_ref=evidence_ref(store, references))
                     mount_ref(store, files, record["references_ref"])
-                snapshot_files = snapshot(c["source"], c["capture_id"], c["execution_id"])
+                from .facts import SealedEvidence
+                key=(c['execution_id'],identity(c['source'].get('files',{})))
+                if key!=evidence_key:evidence_key,evidence=key,SealedEvidence(c['source'])
+                snapshot_files = snapshot(c["source"], c["capture_id"], c["execution_id"],evidence=evidence,store=store)
                 facts_file = f"snapshots/{c['execution_id']}/{c['capture_id']}/facts.json"
                 record = dict(record, snapshot_file=facts_file if facts_file in snapshot_files else None)
                 files[ref] = encode(record)
@@ -236,8 +240,11 @@ class Direction:
         binding = package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "target_critic/workspace/inputs/stage_context.json")
         critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"))
         refs, checkers = critic["references"], critic["effect_checkers"]
-        self.cases = [dict(c, refs={r["id"]: resolve(r, c["context"], c["source"], c["capture_id"], "after") for r in refs})
-                      for c in self.preview]
+        from .facts import SealedEvidence
+        self.cases=[]
+        for c in self.preview:
+            evidence=SealedEvidence(c['source'])
+            self.cases.append(dict(c,refs={r['id']:resolve(r,c['context'],c['source'],c['capture_id'],'after',evidence=evidence) for r in refs}))
         self.critic, self.critic_code = critic, code
         self.contract["local_goals"] = checkers
         self.contract["primary_goal_ids"] = [g["goal_id"] for g in checkers]

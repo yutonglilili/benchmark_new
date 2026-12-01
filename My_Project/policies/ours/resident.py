@@ -30,7 +30,8 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
         request = read_json(bundle_file)
         if request["seed"] != frozen.instance_ids[0] or request["phase"] != frozen.protocol:
             raise RuntimeError("resident trial seed/phase does not match current request")
-        if Path(frozen.replay_code).read_bytes() != Path(request["bundle"]["code"]).read_bytes():
+        import hashlib
+        if hashlib.sha256(Path(frozen.replay_code).read_bytes()).hexdigest() != request["bundle"]["hashes"]["code.py"]:
             raise RuntimeError("resident request program identity mismatch")
         root = Path(bundle_file).parent
         policy_tmp = Path(request["policy_tmp"])
@@ -80,6 +81,14 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
             failure = exc
         finally:
             stopped = monitor.close_processes()
+            simulator_identity=None
+            try:
+                import os
+                from robolab.benchmark.process_job import _process_identity
+                simulator_identity=dict(process=_process_identity(os.getpid()),
+                    application_instance=str(id(self.app)) if hasattr(self,"app") else None)
+            except RuntimeError as exc:
+                cleanup_errors.append("simulator identity unavailable: "+str(exc))
             if stopped["process_tree_stopped"]:
                 try:
                     if recorder is not None:
@@ -88,6 +97,7 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
                     cleanup_errors.append(f"{type(exc).__name__}: {exc}")
             receipt = dict(revision="ours-trial-ownership-v1", request_id=identity([str(Path(bundle_file)),request]),
                 execution_id=request["execution_id"], seed=request["seed"], phase=request["phase"],
+                simulator_identity=simulator_identity,
                 program_hash=request["bundle"]["program_hash"], policy_tmp=str(policy_tmp),
                 process_tree_stopped=stopped["process_tree_stopped"], processes=stopped["processes"],
                 errors=[*stopped["errors"], *cleanup_errors],

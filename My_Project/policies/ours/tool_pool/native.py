@@ -51,10 +51,16 @@ class NativeTrials:
 
     def run(self, bundle, manifest, directory, sequence, *, phase="ours_development"):
         directory = Path(directory)
-        from robolab.benchmark.cuda_mps import ensure_mps_available, MAP_KEY, quarantine_mps
-        ensure_mps_available(self.gpus[(manifest["seed"] - 1) % len(self.gpus)])
-        Builder.verify(bundle)
+        from robolab.benchmark.cuda_mps import MAP_KEY, quarantine_mps
+        bundle = Builder.verify(bundle)
         key = execution_key(manifest)
+        original=directory/"request.json"
+        if original.exists():
+            saved=read_json(original)
+            if execution_key(saved["execution_manifest"])!=key:
+                raise RuntimeError("original native request physical identity mismatch")
+            bundle=Builder.verify(saved["bundle"])
+            manifest=saved["execution_manifest"]
         job_id = "native_" + identity({"key": key, "attempt": sequence, "phase": phase})
         request = {
             "bundle": bundle,
@@ -66,6 +72,7 @@ class NativeTrials:
             "execution_id": identity({"job_id": job_id, "root": str(self.root)}),
             "experiment_root": str(self.root),
             "policy_tmp": str(directory / "policy-tmp"),
+            "execution_manifest":manifest,
         }
         publish(directory / "request.json", request)
         from robolab.benchmark.aspire_execution import ROOT
@@ -100,32 +107,49 @@ class NativeTrials:
                 "ours_heldout": "heldout",
             }[phase],
         )
+        def unknown_record(error, finish=None):
+            from .resident_slots import confirm_original_stop
+            terminal = observed.get("result",{})
+            evidence = dict(request=str(directory/"request.json"),request_identity=identity(request),
+                            job_id=job_id,terminal=dict(terminal),observation_state=observed["state"])
+            raw = [*terminal.get("process_owners",[]),*observed.get("status",{}).get("process_owners",[])]
+            if "owner" in observed:raw.append(observed["owner"])
+            for name in ("owner.json","worker.json","launch.json"):
+                file=self.jobs.directory(job_id)/name
+                if file.exists():raw.append(read_json(file).get("owner"))
+            dispatch=directory/"resident_dispatch.json"
+            if dispatch.exists():evidence["resident_dispatch"]=read_json(dispatch)
+            result_file=self.jobs.directory(job_id)/"result.json"
+            if result_file.exists():
+                evidence.update(terminal_ref=str(result_file),terminal_identity=identity(read_json(result_file)))
+            owners={};complete=True
+            for owner in raw:
+                if (not isinstance(owner,dict) or set(owner)!={"pid","started","boot_id"}
+                        or type(owner["pid"]) is not int or not str(owner["started"]).isdigit() or not owner["boot_id"]):
+                    complete=False
+                    continue
+                owners[(owner["pid"],owner["started"],owner["boot_id"])]=owner
+            stopped=False
+            try:
+                confirm_original_stop(observed,binding=dict(job_id=job_id))
+                stopped=True
+            except RuntimeError:pass
+            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,process_tree_stopped=stopped,
+                service_process_tree_stopped=stopped,trial_process_tree_stopped=finish.get("process_tree_stopped") if finish else None,
+                isolation_scope=terminal.get("isolation_scope","service/job retirement required"),
+                process_owners=list(owners.values()),owner_identities_valid=complete and bool(raw),original_process_owners=raw,
+                stop_evidence=evidence,error=error,trial_finish=finish)
         if observed["state"] != "terminal":
             quarantine_mps(spec['mps_record'], observed['error'])
-            worker_file = self.jobs.directory(job_id) / 'worker.json'
-            worker = read_json(worker_file)['owner'] if worker_file.exists() else None
-            return base | {
-                "terminal_label": "UNKNOWN",
-                "trusted_terminal": False,
-                "process_tree_stopped": False,
-                "error": observed["error"],
-                "process_owners": [*observed.get('status', {}).get('process_owners', []), observed.get('owner'), worker],
-            }
+            return unknown_record(observed["error"])
         terminal = observed["result"]
         if terminal["process_stop_cause"] == "cancelled" and self.cancelled is not None and self.cancelled.is_set():
             raise InterruptedError("native execution cancelled; stop entire task")
         if terminal.get("error"):
-            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
-                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error=terminal["error"])
+            return unknown_record(terminal["error"])
         response = directory / "native-response.json"
         if not terminal["process_tree_stopped"] or not response.is_file():
-            return base | {
-                "terminal_label": "UNKNOWN",
-                "trusted_terminal": False,
-                "process_tree_stopped": terminal["process_tree_stopped"],
-                "error": self.failure_reason(job_id, terminal),
-                "process_owners": terminal.get('process_owners', []),
-            }
+            return unknown_record(self.failure_reason(job_id,terminal))
         value = read_json(response)
         from .monitor import load_trial_finish
         try:
@@ -133,19 +157,12 @@ class NativeTrials:
             if finish != value.get("trial_finish") or value.get("task_tmp") != request["policy_tmp"]:
                 raise RuntimeError("native response ownership receipt mismatch")
         except (RuntimeError,FileNotFoundError) as exc:
-            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
-                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error=str(exc))
+            return unknown_record(str(exc))
         if not finish["reusable"]:
-            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
-                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error="trial finalization is not trusted",trial_finish=finish)
+            return unknown_record("trial finalization is not trusted",finish)
         trial = value["trial"]
         if trial.get("status") != "complete":
-            return base | {
-                "terminal_label": "UNKNOWN",
-                "trusted_terminal": False,
-                "process_tree_stopped": terminal.get("service_process_tree_stopped",False),
-                "error": trial.get("error", "native executor has no trusted terminal"),
-            }
+            return unknown_record(trial.get("error","native executor has no trusted terminal"),finish)
         native_path = Path(trial["native_result"])
         native = read_json(native_path)
         entries = [
@@ -156,7 +173,7 @@ class NativeTrials:
         if (
             len(entries) != 1
             or entries[0]["instance_id"] != manifest["seed"]
-            or entries[0].get("executed_code_sha256") != sha_file(bundle["code"])
+            or entries[0].get("executed_code_sha256") != bundle["hashes"]["code.py"]
             or entries[0].get("missing_result")
         ):
             raise ValueError("native terminal does not match the actual submitted program and seed")

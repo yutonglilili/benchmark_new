@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import trace_row, work, PYTHON
 from policies.ours.campaign import OursCampaign
 from policies.ours.tool_pool.agent import ModelCalls
 from policies.ours.tool_pool.config import DEFAULTS
@@ -63,8 +63,7 @@ class FinalFlow(unittest.TestCase):
         root=work(); monitor=root/'monitor.json'; trace=root/'trace.json'
         publish(monitor,dict(contexts=[dict(capture_id='capture_1',operation='observe',observation=dict(value=3))]))
         publish(trace,dict(monitor_ref=str(monitor)))
-        row=dict(execution_id='same-physical-execution',trace_ref=str(trace),seed=1,
-                 task_outcome='failure',program_id='program')
+        row=trace_row(trace,monitor,execution='same-physical-execution',program='program')
         service=TaskServices.__new__(TaskServices)
         service.root,service.outer=root,1
         waves=[dict(rows=[row],fresh=[row]),dict(rows=[row],fresh=[]),dict(rows=[row],fresh=[])]

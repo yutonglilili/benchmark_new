@@ -7,21 +7,41 @@ from .storage import read_json
 
 from .reference_core import PROFILES, JOINT_READS, reference_catalog, resolve_reference
 
+EVIDENCE_CACHE_BYTES=32*1024*1024
+
 
 class SealedEvidence:
     """Host-only integrity-checked transport; computations live in reference_core."""
-    def __init__(self, source):
+    def __init__(self, source, *, cache_limit=None):
         self.source = source
         self.available = bool(source.get("private_fact_index"))
         self.path = Path(source["private_fact_index"]) if self.available else None
         self._index = None
+        self.cache_limit=EVIDENCE_CACHE_BYTES if cache_limit is None else cache_limit
+        self.cache_bytes=0
+        self._memo={}
+
+    def remember(self,key,value,size):
+        if key not in self._memo and self.cache_bytes+size<=self.cache_limit:
+            self._memo[key]=value
+            self.cache_bytes+=size
+        return value
+
+    def bytes(self,path):
+        import hashlib
+        path=Path(path);expected=self.source['files'].get(str(path))
+        key=('bytes',str(path),expected)
+        if key in self._memo:return self._memo[key]
+        if expected is None or path.is_symlink():raise RuntimeError('unsealed evidence: '+str(path))
+        data=path.read_bytes()
+        if hashlib.sha256(data).hexdigest()!=expected:raise RuntimeError('evidence payload changed: '+str(path))
+        return self.remember(key,data,len(data))
 
     @property
     def index(self):
         if self._index is None:
-            if self.source["files"].get(str(self.path)) != sha_file(self.path):
-                raise RuntimeError("fact index changed")
-            self._index = read_json(self.path)
+            import json
+            self._index = json.loads(self.bytes(self.path))
         return self._index
 
     def sample(self, ref, phase):
@@ -31,40 +51,53 @@ class SealedEvidence:
         return self.sample("capture_1", "after")
 
     def read(self, sample, method, args, kwargs=None):
-        return sample_reading(self.path, self.source, sample, method, args, kwargs)
+        import json
+        from copy import deepcopy
+        from ..privileged.output import load
+        def size(value):
+            from dataclasses import is_dataclass,fields
+            if hasattr(value,'nbytes'):return value.nbytes
+            if is_dataclass(value):return sum(size(getattr(value,f.name)) for f in fields(value))
+            if isinstance(value,dict):return sum(size(v) for v in value.values())
+            if isinstance(value,(list,tuple)):return sum(map(size,value))
+            return 0
+        for query in sample.get('queries',[]):
+            if query['method']!=method or query['status']!='ok' or query['args']!=args or query.get('kwargs',{})!=(kwargs or {}):continue
+            key=('query',fingerprint([sample['stamp'],query]))
+            if key in self._memo:return deepcopy(self._memo[key])
+            file=self.path.parent/query['manifest']
+            if not file.resolve().is_relative_to(self.path.parent.resolve()):raise RuntimeError('unsealed reference path')
+            if any(Path(name).is_absolute() or '..' in Path(name).parts for name in query['files_sha256']):
+                raise RuntimeError('invalid reference payload path')
+            payload={name:self.bytes(file.parent/name) for name,expected in query['files_sha256'].items()
+                     if self.source['files'].get(str(file.parent/name))==expected}
+            if len(payload)!=len(query['files_sha256']):raise RuntimeError('unsealed reference manifest')
+            manifest=payload[file.name]
+            description=json.loads(manifest)
+            arrays_name=description['arrays_file']
+            if arrays_name not in payload:raise RuntimeError('unsealed array archive')
+            reading=load(file,manifest_bytes=manifest,arrays_bytes=payload[arrays_name])
+            if vars(reading.stamp)!=sample['stamp']:raise RuntimeError('reference simulation stamp changed')
+            value=reading.data
+            if method=='get_pose':
+                from ..pose_api import Pose
+                value=Pose.from_privileged(value)
+            self.remember(key,value,size(value))
+            return deepcopy(value)
+        return None
 
     def ik_files(self, state):
-        return ik_files(state, self.path, self.source)
+        return ik_files(state,self.path,self.source,evidence=self)
 
 
-def resolve(spec, context, source, ref, phase):
-    return resolve_reference(spec, context, ref, phase, SealedEvidence(source))
+def resolve(spec, context, source, ref, phase, *, evidence=None):
+    return resolve_reference(spec, context, ref, phase, evidence or SealedEvidence(source))
 
 
 def sample_reading(index_path, source, sample, method, args, kwargs=None):
-    from policies.ours.privileged.output import load
-
-    for query in sample.get("queries", []):
-        if (query["method"] != method or query["status"] != "ok" or query["args"] != args
-                or query.get("kwargs", {}) != (kwargs or {})):
-            continue
-        file = index_path.parent / query["manifest"]
-        if not file.resolve().is_relative_to(index_path.parent.resolve()) or str(file) not in source["files"]:
-            raise RuntimeError("unsealed reference")
-        if query["files_sha256"].get(file.name) != source["files"][str(file)]:
-            raise RuntimeError("unsealed reference manifest")
-        for name, sha in query["files_sha256"].items():
-            payload = file.parent / name
-            if source["files"].get(str(payload)) != sha or sha_file(payload) != sha:
-                raise RuntimeError("reference payload changed")
-        reading = load(file)
-        if vars(reading.stamp) == sample["stamp"]:
-            if method == "get_pose":
-                from ..pose_api import Pose
-                return Pose.from_privileged(reading.data)
-            return reading.data
-        raise RuntimeError("reference simulation stamp changed")
-    return None
+    evidence=SealedEvidence(source)
+    if evidence.path!=index_path:raise RuntimeError('reference index identity mismatch')
+    return evidence.read(sample,method,args,kwargs)
 
 
 def seal_ik_model(backend, directory):
@@ -98,11 +131,11 @@ def capture_ik(backend, model):
     )
 
 
-def ik_files(state, index, source):
+def ik_files(state, index, source, *, evidence=None):
     files = {}
     for name in ("historical_ik.py", "ik_model.py", "lift2.urdf"):
         path = index.parent / "ik" / name
-        if state["sha256"][name] != source["files"].get(str(path)) or sha_file(path) != state["sha256"][name]:
+        if state["sha256"][name] != source["files"].get(str(path)):
             raise RuntimeError("unsealed historical IK asset")
-        files[name] = path
+        files[name] = (evidence or SealedEvidence(source)).bytes(path)
     return files

@@ -5,6 +5,7 @@ import importlib.util
 import sys
 import random
 import traceback
+import time
 from pathlib import Path
 import numpy as np
 from public_codec import encode, restore_public
@@ -15,6 +16,8 @@ def run_call(request, neutral, scratch):
     neutral = Path(neutral)
     scratch = Path(scratch)
     importing = True
+    started = time.monotonic()
+    timing = {}
     try:
         (scratch / "ready.json").write_text(json.dumps({"ready": True, "cpu": min(os.sched_getaffinity(0))}))
         # Initialization and imports are reset too, before loading the tool.
@@ -24,14 +27,16 @@ def run_call(request, neutral, scratch):
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
+        timing["submitted_import_seconds"] = time.monotonic() - started
+        executing = time.monotonic()
         importing = False
         inputs = restore_public(request["inputs"])
         from types import SimpleNamespace
 
         mode = request["mode"]
         if mode == "import":
-            return {"status": "ok"}
-        if mode == "prepare":
+            response = {"status": "ok"}
+        elif mode == "prepare":
             value = module.prepare_inputs(inputs)
             response = {"status": "ok", "output": encode(value)}
         elif mode == "tool":
@@ -85,4 +90,7 @@ def run_call(request, neutral, scratch):
             "error": type(exc).__name__ + ": " + str(exc),
             "traceback": traceback.format_exc(),
         }
+    finally:
+        timing["submitted_import_seconds" if importing else "function_seconds"] = time.monotonic() - (started if importing else executing)
+    response["timing"] = dict(scope="child; durations exclude parent startup/wait", **timing)
     return response

@@ -6,10 +6,13 @@ from .ours_critic_api import valid_verdict
 
 
 def classify(service, record, bundle):
-    source = read_json(record["trace_ref"])
-    from .monitor import call_index, checkpoints, observation_data
+    from .execution import load_trace
+    from .facts import SealedEvidence
+    source = load_trace(record,verify_files=False)
+    evidence=SealedEvidence(source)
+    from .monitor import call_index, checkpoints, observation_data,load_monitor
 
-    calls = observation_data(read_json(source["monitor_ref"])["calls"] if source.get("monitor_ref") else source["tool_call_index"])
+    calls = observation_data(load_monitor(source["monitor_ref"],data=source.read(source["monitor_ref"]),read=source.read)["calls"] if source.get("monitor_ref") else source["tool_call_index"])
     sites = {s["call_site"]: s for s in bundle["registry"]["sites"]}
     actual = {c["invocation_id"]: c for c in calls if "invocation_id" in c}
     effects = {}
@@ -85,7 +88,7 @@ def classify(service, record, bundle):
                 if spec["checkpoint"] != "subject_output_available" and not event:
                     continue
                 refs = {
-                    r["id"]: resolve(r, context, source, checkpoint, "after")
+                    r["id"]: resolve(r, context, source, checkpoint, "after",evidence=evidence)
                     for r in critic["references"]
                     if r["id"] in spec["reference_ids"]
                 }

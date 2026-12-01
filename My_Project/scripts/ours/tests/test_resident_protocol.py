@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
 from policies.ours.tool_pool.storage import identity, publish, read_json
 from policies.ours.tool_pool.resident_slots import ResidentSlots, SLOT
 
@@ -52,10 +52,21 @@ class FakeJobs:
         return self.states[job]
 
     def cancel(self,job):
-        self.states[job]=dict(state="terminal",result=dict(process_tree_stopped=not self.unsafe,process_stop_cause="cancelled"))
+        self.states[job]=dict(state="terminal",result=dict(job_id=job,stop_scope="subreaper_owned_descendants_v2",process_tree_stopped=not self.unsafe,process_stop_cause="cancelled"))
 
 
 class ResidentProtocol(unittest.TestCase):
+    def test_original_finalized_trial_can_be_rebuilt_while_service_retirement_is_unconfirmed(self):
+        root,jobs,slots=self.setup();path=self.request(root,1)
+        first=slots.dispatch(path,{})
+        jobs.unsafe=True;jobs.cancel(first['resident_job'])
+        replay=slots.dispatch(path,{})
+        self.assertTrue(replay['result']['process_tree_stopped'])
+        self.assertFalse(replay['result']['service_process_tree_stopped'])
+        self.assertEqual(len(jobs.trace),1)
+        with self.assertRaisesRegex(RuntimeError,'stop unconfirmed'):slots.dispatch(self.request(root,2),{})
+        self.assertEqual(len(jobs.trace),1)
+
     def setup(self):
         root=work();jobs=FakeJobs()
         services=ResidentSlots(root/"workers",jobs,PYTHON,threading.Event())
@@ -121,10 +132,13 @@ class ResidentProtocol(unittest.TestCase):
                 if kwargs.get("cancelled") and kwargs["cancelled"].is_set():self.cancel(job)
                 return super().wait(job,**kwargs)
         services.jobs=jobs=CancelledJobs();services.cancelled.set()
-        result=services.dispatch(self.request(root,1),{})
+        with self.assertRaises(InterruptedError):services.dispatch(self.request(root,1),{})
+        self.assertEqual(jobs.submissions,0)
+        services.cancelled.clear();path=self.request(root,1);services.dispatch(path,{})
+        services.cancelled.set();result=services.dispatch(path,{})
         self.assertEqual(result["result"]["process_stop_cause"],"cancelled")
         self.assertTrue(result["result"]["process_tree_stopped"])
-        self.assertEqual(jobs.trace,[])
+        self.assertEqual(len(jobs.trace),1)
 
     def test_trial_request_is_per_command_not_inherited_environment(self):
         from policies.ours_family.execution import OursTrialExecutor
@@ -183,8 +197,7 @@ class ResidentProtocol(unittest.TestCase):
         def producer():
             for i,seed in enumerate((1,2,1)):
                 directory=root/f"trial{i}";path=directory/"request.json"
-                request=dict(cfg,seed=seed,execution_id=f"execution{i}",policy_tmp=str(directory/"policy-tmp"),bundle=dict(program_hash=f"p{i}",
-                    code=str(code),files={"runtime.py":str(runtime)}))
+                request=dict(cfg,seed=seed,execution_id=f"execution{i}",policy_tmp=str(directory/"policy-tmp"),bundle=sealed_bundle(root/f"program{i}",code.read_text()))
                 publish(path,request);token=identity([str(path),request])
                 publish(service/"requests"/(token+".json"),dict(request=str(path),identity=token))
                 until=time.monotonic()+10
@@ -196,7 +209,6 @@ class ResidentProtocol(unittest.TestCase):
              patch("robolab.benchmark.storage.prepare_storage",side_effect=lambda env:{}), \
              patch("robolab.benchmark.unified.environment",return_value={}), \
              patch("policies.ours_family.execution.OursTrialExecutor",Executor), \
-             patch("policies.ours.tool_pool.robot_job.Builder.verify",side_effect=lambda b:b), \
              patch("policies.ours.tool_pool.robot_job.signal.signal"):
             thread=threading.Thread(target=producer);thread.start()
             serve(service/"service.json");thread.join()
@@ -224,8 +236,7 @@ class RecordingIntegrity(unittest.TestCase):
         source=root/"trace.json"
         publish(source,dict(monitor_ref=str(root/"monitor.json"),
                             files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}))
-        index=merge_contexts([dict(rows=[dict(execution_id="e",trace_ref=str(source),seed=1,
-                                              task_outcome="failure",program_id="p")])],root/"merged")
+        index=merge_contexts([dict(rows=[trace_row(source,root/"monitor.json")])],root/"merged")
         [entry]=index
         self.assertEqual(index.load(entry)["context"],monitor.contexts[0])
 

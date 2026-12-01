@@ -551,7 +551,8 @@ def _provider_response_ids(private_home: Path, thread_id: str | None, turn_ids: 
                 event = json.loads(line)
                 if event.get("type") == "token_usage_record":
                     receipt = event["payload"]
-                    if receipt.get("turn_id") in turn_ids and receipt.get("response_id"):
+                    if (receipt.get("thread_id",thread_id) == thread_id
+                            and receipt.get("turn_id") in turn_ids and receipt.get("response_id")):
                         ids[receipt["response_id"]] = None
     return list(ids)
 
@@ -559,6 +560,12 @@ def _provider_response_ids(private_home: Path, thread_id: str | None, turn_ids: 
 def _response_stream_disconnected(error) -> bool:
     info = error.get("codexErrorInfo") if isinstance(error, dict) else None
     return isinstance(info, dict) and "responseStreamDisconnected" in info
+
+
+class CodexWaitError(TimeoutError):
+    def __init__(self, reason):
+        self.reason=reason
+        super().__init__(reason)
 
 
 class _CodexAppServerSession:
@@ -598,6 +605,8 @@ class _CodexAppServerSession:
         self._stderr_lines: list[str] = []
         self._stdout_buffer = b""
         self.thread_id: str | None = thread_id
+        self.rpc_context={"method":None,"write_state":"not_written","thread_id":thread_id,"turn_id":None}
+        self.last_turn_checkpoint=None
         self._usage_totals = {'inputTokens': 0, 'outputTokens': 0, 'reasoningOutputTokens': 0}
         self._usage_baseline_known = thread_id is None
         baseline_path = private_home / 'usage-baseline.json'
@@ -731,9 +740,22 @@ class _CodexAppServerSession:
                 self.thread_id = _thread_id_from_result(result)
                 if not self.thread_id:
                     raise RuntimeError("Codex app-server did not return a thread id")
-        except Exception:
+        except Exception as exc:
+            exc.codex_context=dict(self.rpc_context)
             self.close()
             raise
+
+    def _save_rpc(self):
+        environment=getattr(self,'environment',{})
+        path=environment.get('BENCHMARK_CODEX_CALL_PATH')
+        if path:
+            _atomic_json(Path(path).with_suffix('.rpc.json'),dict(self.rpc_context,call=str(Path(path).resolve())))
+        root=environment.get('BENCHMARK_CONVERSATION_ROOT')
+        if root and self.thread_id:
+            receipt=Path(root)/'native_thread.json'
+            if receipt.exists() and json.loads(receipt.read_bytes())['session_id']!=self.thread_id:
+                raise RuntimeError('native thread identity changed')
+            if not receipt.exists():_atomic_json(receipt,{'session_id':self.thread_id})
 
     def _drain_stderr(self) -> None:
         stream = self.process.stderr
@@ -754,9 +776,9 @@ class _CodexAppServerSession:
         if self.process.poll() is not None or self.process.stdin is None:
             raise RuntimeError("Codex app-server process is not running")
         with self._write_lock:
-            self.process.stdin.write(
-                (json.dumps(message, separators=(",", ":")) + "\n").encode("utf-8")
-            )
+            data = (json.dumps(message, separators=(",", ":")) + "\n").encode("utf-8")
+            if self.process.stdin.write(data) != len(data):
+                raise BrokenPipeError("partial Codex RPC write; acknowledgement is unknown")
             self.process.stdin.flush()
 
     def _read_line(self, timeout: float, *, settlement=False) -> dict[str, Any]:
@@ -766,13 +788,13 @@ class _CodexAppServerSession:
         while b"\n" not in self._stdout_buffer:
             cancelled = getattr(self, 'cancel_event', None)
             if not settlement and cancelled is not None and cancelled.is_set():
-                raise TimeoutError('Codex turn cancelled')
+                raise CodexWaitError('cancelled')
             stage_deadline = getattr(self, 'stage_deadline', None)
             if not settlement and stage_deadline is not None and time.time() >= stage_deadline:
-                raise TimeoutError('Codex stage deadline exhausted')
+                raise CodexWaitError('stage_time_exhausted')
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise TimeoutError("Codex app-server response timed out")
+                raise CodexWaitError('rpc_transport_timeout')
             ready, _, _ = select.select([self.process.stdout], [], [], min(remaining, 0.25))
             if not ready:
                 continue
@@ -798,19 +820,35 @@ class _CodexAppServerSession:
     ) -> dict[str, Any]:
         request_id = self._next_id
         self._next_id += 1
-        self._send({"id": request_id, "method": method, "params": params})
-        deadline = time.monotonic() + timeout
-        while True:
-            message = self._read_line(deadline - time.monotonic())
-            if message.get("id") != request_id:
-                self._handle_server_request(message)
-                continue
-            if "error" in message:
-                raise RuntimeError(
-                    f"Codex app-server {method} failed: {message.get('error')}"
-                )
-            result = message.get("result")
-            return result if isinstance(result, dict) else {}
+        self.rpc_context=dict(method=method,request_id=request_id,write_state='not_written',
+                              thread_id=self.thread_id,turn_id=None)
+        self._save_rpc()
+        try:
+            self.rpc_context['write_state']='write_started'
+            self._save_rpc()
+            self._send({"id": request_id, "method": method, "params": params})
+            self.rpc_context['write_state']='written_unacknowledged'
+            self._save_rpc()
+            deadline = time.monotonic() + timeout
+            while True:
+                message = self._read_line(deadline - time.monotonic())
+                if message.get("id") != request_id:
+                    self._handle_server_request(message)
+                    continue
+                self.rpc_context['write_state']='ack_confirmed'
+                result = message.get("result")
+                if method=='thread/start' and isinstance(result,dict):
+                    self.thread_id=_thread_id_from_result(result)
+                    self.rpc_context['thread_id']=self.thread_id
+                if method=='turn/start' and isinstance(result,dict):
+                    self.rpc_context['turn_id']=(result.get('turn') or {}).get('id')
+                self._save_rpc()
+                if "error" in message:
+                    raise RuntimeError(f"Codex app-server {method} failed: {message.get('error')}")
+                return result if isinstance(result, dict) else {}
+        except (OSError,RuntimeError,TimeoutError) as exc:
+            exc.codex_context=dict(self.rpc_context)
+            raise
 
     def _handle_server_request(self, message: dict[str, Any]) -> None:
         """Fail closed for unexpected approvals or server-side requests."""
@@ -885,6 +923,7 @@ class _CodexAppServerSession:
     ) -> dict[str, Any]:
         if not self.thread_id:
             raise RuntimeError("Codex app-server thread has not been initialized")
+        self.last_turn_checkpoint=None
         turn_input = input_items or [{"type": "text", "text": prompt}]
         if not turn_input or any(not isinstance(item, dict) for item in turn_input):
             raise ValueError("Codex turn input must be a non-empty list of objects")
@@ -922,11 +961,14 @@ class _CodexAppServerSession:
                      'usage_known': dict(totals), 'usage_reported': usage_reported and not stream_disconnected,
                      'response_stream_disconnected': stream_disconnected,
                      'terminal_seen': terminal_seen, 'stop_reason': stopping,
-                     'updated_at': time.time()}
+                     'updated_at': time.time(), 'terminal_status':terminal_status,
+                     'text':final_text,'call':getattr(self,'environment',{}).get('BENCHMARK_CODEX_CALL_PATH')}
+            if terminal_seen:value['stage_execution_finished_at']=time.time()
             self.last_turn_checkpoint = value
             callback = getattr(self, 'usage_checkpoint', None)
             if callback:
                 callback(value)
+        checkpoint()
         while True:
             cancelled = getattr(self, 'cancel_event', None)
             hard_deadline = getattr(self, 'stage_deadline', None)
@@ -1061,7 +1103,7 @@ class _CodexAppServerSession:
         if cumulative_usage_seen:
             self._usage_baseline_known = True
         checkpoint()
-        return {
+        result = {
             "text": final_text,
             "usage": totals,
             "terminal_status": terminal_status,
@@ -1072,10 +1114,11 @@ class _CodexAppServerSession:
             "shutdown": {'terminal_seen': terminal_seen, 'stop_reason': stopping,
                          'unsettled': not terminal_seen or bool(stopping),
                          'response_stream_disconnected': stream_disconnected},
-            "stage_execution_finished_at": stopped_at or time.time(),
             "stderr": "".join(self._stderr_lines),
             "turn": turn_id,
         }
+        if terminal_seen:result['stage_execution_finished_at']=time.time()
+        return result
 
     def close(self) -> None:
         process = getattr(self, "process", None)
@@ -1123,11 +1166,18 @@ def _cleanup_private_codex_home(home: Path) -> None:
 
 
 def close_codex_cli_sessions() -> None:
-    sessions = list(_SESSION_REGISTRY.values())
-    _SESSION_REGISTRY.clear()
-    for session in sessions:
-        session.close()
-        _cleanup_private_codex_home(session.private_home)
+    sessions = list(_SESSION_REGISTRY.items())
+    errors=[]
+    for workspace,session in sessions:
+        try:
+            session.close()
+            _cleanup_private_codex_home(session.private_home)
+            if _SESSION_REGISTRY.get(workspace) is session:_SESSION_REGISTRY.pop(workspace)
+        except Exception as exc:
+            errors.append(exc)
+    if errors:
+        for error in errors[1:]:errors[0].add_note('additional Codex cleanup failure: '+repr(error))
+        raise errors[0]
 
 
 def close_codex_cli_session(workspace: Path) -> None:
@@ -1211,7 +1261,6 @@ def _make_payload(
         "stderr": stderr,
         "usage_unknown": not usage_reported,
     }
-    _atomic_json(response_path, payload)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text(
         f"command: {json.dumps(command)}\n\n--- stderr ---\n{stderr}\n",
@@ -1251,6 +1300,7 @@ def run_codex_cli_agent(
     if not workspace.is_dir():
         raise FileNotFoundError(workspace)
     configured = dict(os.environ if environment is None else environment)
+    configured['BENCHMARK_CODEX_CALL_PATH']=str(response_path.resolve())
     for name in tuple(configured):
         # Keep OAuth fields long enough for _prepare_private_codex_home() to
         # materialize the temporary auth cache, then remove them before the
@@ -1296,6 +1346,30 @@ def run_codex_cli_agent(
     usage = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
     usage_reported = False
     usage_attempts = []
+    settled_turns=set()
+    rpc_context={"method":None,"write_state":"not_written","thread_id":session_id,"turn_id":None}
+    failure_kind=None
+    current=None
+    def settle(result):
+        nonlocal usage_reported
+        key=(returned_session_id,result.get('turn'))
+        if result.get('turn') and key in settled_turns:return
+        settled_turns.add(key)
+        usage_attempts.append(result)
+        usage_reported=all(r.get('usage_reported',False) for r in usage_attempts)
+        for name in usage:
+            usage[name]+=int((result.get('usage_known') or result.get('usage') or {}).get(name) or 0)
+
+    def recover_checkpoint():
+        if current is None:return
+        checkpoint=getattr(current,'last_turn_checkpoint',None)
+        if (not isinstance(checkpoint,dict) or checkpoint.get('call')!=str(response_path.resolve())
+                or checkpoint.get('thread_id')!=returned_session_id or not checkpoint.get('turn_id')):return
+        result=dict(text=checkpoint.get('text',''),turn=checkpoint['turn_id'],usage_known=checkpoint['usage_known'],
+            usage_reported=False,terminal_status=checkpoint.get('terminal_status','failed'),
+            shutdown=dict(terminal_seen=checkpoint.get('terminal_seen',False),unsettled=not checkpoint.get('terminal_seen',False)))
+        if 'stage_execution_finished_at' in checkpoint:result['stage_execution_finished_at']=checkpoint['stage_execution_finished_at']
+        settle(result)
     terminal_status = "failed"
     stderr = ""
     session_recovery_note = ""
@@ -1378,6 +1452,7 @@ def run_codex_cli_agent(
             else:
                 _atomic_json(receipt, {"session_id": returned_session_id})
         current.tool_handler = tool_handler
+        if hasattr(current,'environment'):current.environment['BENCHMARK_CODEX_CALL_PATH']=str(response_path.resolve())
         current.usage_checkpoint = lambda value: _atomic_json(response_path.with_suffix('.usage.json'), value)
         current.cancel_event = cancel_event
         current.stage_deadline = deadline_at
@@ -1423,10 +1498,7 @@ def run_codex_cli_agent(
             returned_session_id = current.thread_id
             result_text = str(result.get("text") or "")
             attempt_usage = result.get("usage") or {}
-            usage_attempts.append(result)
-            usage_reported = all(r.get('usage_reported', False) for r in usage_attempts)
-            for key in usage:
-                usage[key] += int(attempt_usage.get(key) or 0)
+            settle(result)
             terminal_status = str(result.get("terminal_status") or "completed")
             attempt_stderr = str(result.get("stderr") or "")
             transient_detail = f"{terminal_status}\n{attempt_stderr}".lower()
@@ -1467,8 +1539,13 @@ def run_codex_cli_agent(
                 stderr = session_recovery_note + "".join(retry_notes)
                 break
             time.sleep(min(2 ** (turn_attempt - 1), 4))
-    except TimeoutError:
-        terminal_status = "timeout"
+    except TimeoutError as exc:
+        failure_kind=getattr(exc,'reason',None) or ('cancelled' if cancel_event is not None and cancel_event.is_set()
+            else 'stage_time_exhausted' if deadline_at is not None and time.time()>=deadline_at else 'rpc_transport_timeout')
+        terminal_status = 'cancelled' if failure_kind=='cancelled' else 'timeout' if failure_kind=='stage_time_exhausted' else 'failed'
+        rpc_context=getattr(exc,'codex_context',getattr(current,'rpc_context',rpc_context))
+        returned_session_id=rpc_context.get('thread_id') or returned_session_id
+        recover_checkpoint()
         current = _SESSION_REGISTRY.pop(workspace, None)
         if current is not None:
             current.close()
@@ -1476,12 +1553,16 @@ def run_codex_cli_agent(
     except (OSError, RuntimeError) as exc:
         terminal_status = f"failed: {exc}"
         stderr = str(exc)
+        rpc_context=getattr(exc,'codex_context',getattr(current,'rpc_context',rpc_context))
+        returned_session_id=rpc_context.get('thread_id') or returned_session_id
+        recover_checkpoint()
         current = _SESSION_REGISTRY.pop(workspace, None)
         if current is not None:
             current.close()
             _cleanup_private_codex_home(current.private_home)
     finally:
         _release_provider_slot(provider_slot)
+    if current is not None:rpc_context=getattr(current,'rpc_context',rpc_context)
     rc, payload = _make_payload(
         model=model,
         started=started,
@@ -1499,9 +1580,16 @@ def run_codex_cli_agent(
         usage_reported=usage_reported,
     )
     payload['usage_known'] = dict(usage)
-    payload['stage_execution_finished_at'] = (usage_attempts[-1]['stage_execution_finished_at']
-        if usage_attempts else time.time())
-    payload['cleanup_seconds'] = max(0., time.time() - payload['stage_execution_finished_at'])
+    ended=bool(usage_attempts and usage_attempts[-1].get('shutdown',{}).get('terminal_seen'))
+    not_submitted=not usage_attempts and (rpc_context.get('method')!='turn/start' or rpc_context.get('write_state')=='not_written')
+    payload['native_turn_state']='ended' if ended else 'not_submitted' if not_submitted else 'unresolved'
+    payload['rpc_context']=rpc_context
+    if failure_kind:
+        payload['failure_kind']=failure_kind
+        payload['terminal_reason']='api_error' if failure_kind=='rpc_transport_timeout' else failure_kind
+    if usage_attempts and 'stage_execution_finished_at' in usage_attempts[-1]:
+        payload['stage_execution_finished_at']=usage_attempts[-1]['stage_execution_finished_at']
+        payload['cleanup_seconds']=max(0.,time.time()-payload['stage_execution_finished_at'])
     payload['usage_accounting'] = {
         'known_usage': dict(usage), 'complete': usage_reported,
         'source': 'codex_token_usage_notifications', 'estimated': False,

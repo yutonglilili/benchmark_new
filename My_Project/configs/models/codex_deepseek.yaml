@@ -5,9 +5,11 @@ temperature: 1.0
 delivery_mode: progressive
 time_budget:
   stage_seconds: 3000
-# Codex exposes no native per-request output cap: requested value is advisory.
-# Responses record max_tokens_enforced=false; stage time remains a hard limit.
+# Declared output value; Ours currently passes enforce_output_budget=false,
+# so no adapter soft prompt or native cap is applied. Temperature/thinking cap
+# are also unapplied; the existing stage BudgetHandle remains the hard limit.
 max_tokens: 20480
+# Shared declaration; current Ours Codex route does not apply a 300s RPC deadline.
 request_seconds: 300
 queue_wait_seconds: 0
 # The evaluator must not add a query/concurrency queue. null delegates

@@ -32,6 +32,8 @@ class TestReport:
 
     def add(self, record):
         record = dict(record)
+        for key in ("candidate","case_ref","fixture_line","step","role"):
+            if key in (self.active or {}):record.setdefault(key,self.active[key])
         planned = self.pending is None
         if self.pending is not None:
             match = next((i for i,c in enumerate(self.pending) if all(record.get(k)==v for k,v in c.items())),None)
@@ -47,7 +49,7 @@ class TestReport:
         detail = self.directory / f"check_{index:03d}.json"
         save_json(detail, encode(record))
         self.records.append({key: (record[key][:240] if key == "message" else record[key]) for key in
-            ("candidate", "kind", "case_ref", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
+            ("candidate", "kind", "case_ref", "fixture_line", "step", "role", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
             if key in record} | {"detail_file": str(detail)})
         self.save()
         return index

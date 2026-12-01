@@ -156,7 +156,7 @@ def resolve_reference(spec, context, ref, phase, evidence):
                 result,
                 available=True,
                 value=state,
-                asset_files={k: str(v) for k, v in evidence.ik_files(state).items()},
+                asset_files={k: v if isinstance(v,bytes) else str(v) for k, v in evidence.ik_files(state).items()},
             )
         return result
     if profile[0] == "visible_geometry":

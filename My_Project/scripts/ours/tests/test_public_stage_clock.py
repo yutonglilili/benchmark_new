@@ -18,8 +18,8 @@ from robolab.benchmark.stage_clock import StageClock
 
 class StageClockTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path('/data-training/lyt/outputs/ours_evo_core_public_job_checks')/uuid4().hex
-        self.root.mkdir(parents=True)
+        from test_tool_pool import work
+        self.root = work()
 
     def admission_timeout(self, deadline):
         with patch('urllib.request.build_opener') as opener, \
@@ -45,7 +45,7 @@ class StageClockTests(unittest.TestCase):
         self.assertGreater(payload['time_budget']['remaining_seconds'],2990)
         self.assertEqual(payload['session_id'],'known-native-thread')
         self.assertEqual(payload['native_responses'],[])
-        self.assertEqual(payload['usage'],{'input_tokens':0,'output_tokens':0})
+        self.assertEqual(payload['usage'],{'input_tokens':0,'output_tokens':0,'thinking_tokens':0})
 
     def test_real_stage_exhaustion_is_not_relabelled_as_connection_timeout(self):
         payload=self.admission_timeout(time.time()-1)

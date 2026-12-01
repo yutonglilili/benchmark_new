@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import resource
 import sys
+import time
 
 from policies.ours.runtime import encode, restore_public
 from policies.ours.tool_pool.runtime_public import same_value
@@ -13,6 +14,7 @@ from robolab.benchmark.landlock_exec import enter_task_tmp, _install_policy
 
 
 def main():
+    started = time.monotonic()
     # Native solvers can size thread pools from CPU affinity even when BLAS
     # and OpenMP are single-threaded. Keep each offline call on one allowed CPU.
     available = sorted(os.sched_getaffinity(0))
@@ -53,7 +55,10 @@ def main():
         response = {"status": "infrastructure_error", "error": type(exc).__name__ + ": " + str(exc)}
     else:
         from call_core import run_call
+        setup_seconds = time.monotonic()-started
         response = run_call(request, neutral, Path("/tmp"))
+        response.setdefault("timing",{})["trusted_import_isolation_seconds"] = setup_seconds
+    serializing = time.monotonic()
     try:
         data = json.dumps(response, allow_nan=False)
     except (TypeError, ValueError, OverflowError, MemoryError) as exc:
@@ -66,6 +71,7 @@ def main():
     pending = response_path.with_suffix(".pending")
     pending.write_bytes(data)
     pending.replace(response_path)
+    response_path.with_name("output_timing.json").write_text(json.dumps(dict(output_encode_write_seconds=time.monotonic()-serializing)))
 
 
 if __name__ == "__main__":

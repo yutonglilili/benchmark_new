@@ -35,7 +35,22 @@ def check_waves(root, prior=()):
         if path.is_file() and read_json(path).get("interpretation_revision") != revision:
             raise RuntimeError("incompatible effect interpretation in sealed wave: " + str(path)
                                + "; use its original runtime; no historical migration is performed")
+        if path.is_file():validate_wave(read_json(path))
     for wave in prior:
         if wave.get("interpretation_revision") != revision:
             raise RuntimeError("incompatible effect interpretation in inherited waves")
+        validate_wave(wave)
     return revision
+
+
+def validate_wave(wave):
+    from .execution import load_trace
+    seen={}
+    for row in wave['rows']:
+        if 'execution_record' not in row:raise RuntimeError('wave lacks original accepted evidence; use original runtime')
+        signature=[row['execution_record'],row['seed'],row['task_outcome']]
+        if row['execution_id'] in seen:
+            if seen[row['execution_id']]!=signature:raise RuntimeError('conflicting physical execution evidence')
+            continue
+        seen[row['execution_id']]=signature
+        load_trace(row)

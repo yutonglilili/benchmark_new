@@ -4,9 +4,11 @@ import os
 from pathlib import Path
 import resource
 import sys
+import time
 
 
 def call(root):
+    started = time.monotonic()
     import numpy as np
     from call_core import run_call
     from self_test_isolation import _install_policy
@@ -24,12 +26,16 @@ def call(root):
     resource.setrlimit(resource.RLIMIT_AS, (4096 * 1024**2,) * 2)
     resource.setrlimit(resource.RLIMIT_FSIZE, (32 * 1024**2,) * 2)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    setup_seconds = time.monotonic()-started
     result = run_call(request, root / "input", root / "scratch")
+    result.setdefault("timing",{})["trusted_import_isolation_seconds"] = setup_seconds
+    serializing = time.monotonic()
     try:
         data = json.dumps(result, allow_nan=False)
     except (TypeError, ValueError) as exc:
         data = json.dumps(dict(status="error", error="invalid serialized result: " + str(exc)))
     (root / "scratch/result.json").write_text(data)
+    (root / "scratch/output_timing.json").write_text(json.dumps(dict(output_encode_write_seconds=time.monotonic()-serializing)))
 
 
 def main():
@@ -71,7 +77,8 @@ def main():
         done,status=os.waitpid(pid,os.WNOHANG)
         if done or stopped[0]:break
         time.sleep(.03)
-    until=time.monotonic()+3
+    cleanup_started=time.monotonic()
+    until=cleanup_started+3
     while True:
         for child in children():
             try:os.kill(child,signal.SIGKILL)
@@ -82,6 +89,7 @@ def main():
         if time.monotonic()>=until:
             raise RuntimeError("self-test descendant cleanup unconfirmed")
         time.sleep(.03)
+    (root/"child_cleanup_timing.json").write_text(json.dumps(dict(owned_child_cleanup_seconds=time.monotonic()-cleanup_started)))
     if stopped[0]:return 1
     return os.waitstatus_to_exitcode(status)
 

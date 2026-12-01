@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 import unittest
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, trace_row
 from policies.ours.tool_pool.effects import classify
 from policies.ours.tool_pool.sandbox import IsolatedCalls
 from policies.ours.tool_pool.storage import identity, publish
@@ -21,7 +21,7 @@ class EffectIntervals(unittest.TestCase):
         publish(root/'monitor.json',dict(calls=calls))
         publish(root/'trace.json',dict(monitor_ref=str(root/'monitor.json')))
         service=SimpleNamespace(shared=root,calls=IsolatedCalls(root/'offline',python=PYTHON))
-        return classify(service,dict(execution_id='execution',trace_ref=str(root/'trace.json')),
+        return classify(service,trace_row(root/'trace.json',root/'monitor.json',execution='execution'),
                         dict(registry=dict(sites=[dict(call_site='v',version='v',evaluation=ev,epoch_id=epoch_id)])))[1]
 
     @staticmethod

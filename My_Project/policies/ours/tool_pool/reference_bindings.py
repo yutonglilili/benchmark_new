@@ -46,19 +46,21 @@ def registered_names(revision, task_id):
         raise RuntimeError("unknown sealed scene entity binding") from exc
 
 
-def resolve(spec, context, source, ref, phase):
+def resolve(spec, context, source, ref, phase, *, evidence=None):
+    from .facts import SealedEvidence
+    evidence=evidence or SealedEvidence(source)
     if "entity_id" in spec:
         return captured_reference(
             dict(spec, entity_binding="context._reference_entity"),
-            dict(context, _reference_entity=spec["entity_id"]), source, ref, phase,
+            dict(context, _reference_entity=spec["entity_id"]), source, ref, phase,evidence=evidence,
         )
     binding = spec.get("scene_entity_binding")
     if binding is not None and "entity_binding" in spec:
         revision, task_id = binding
         names = registered_names(revision, task_id)
         if source.get("private_fact_index"):
-            index = read_json(Path(source["private_fact_index"]))
+            index = evidence.index
             sample = index["calls"].get(identity(ref), {}).get(spec.get("sample_phase", phase), {})
             context = bind_scene_name(spec, context, sample, index.get("entity_aliases", {}), names)
     # The physical reader verifies the original index and payload digests, units, camera and frame.
-    return captured_reference(spec, context, source, ref, phase)
+    return captured_reference(spec, context, source, ref, phase,evidence=evidence)

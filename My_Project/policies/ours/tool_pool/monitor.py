@@ -226,23 +226,25 @@ class Monitor:
         return receipt
 
 
-def load_monitor(path):
+def load_monitor(path, *, data=None, read=None):
     """Read legacy inline contexts or the new single-copy seekable stream."""
     import hashlib
     import json
     from .storage import read_json
     path = Path(path)
-    record = read_json(path)
+    record = json.loads(data) if data is not None else read_json(path)
     if "contexts_index" in record:
         ref = record["contexts_index"]
         if ref["file"] != "context-index/index.json":
             raise RuntimeError("invalid monitor context index path")
-        data = (path.parent / ref["file"]).read_bytes()
+        data = read(path.parent/ref["file"]) if read else (path.parent / ref["file"]).read_bytes()
         if hashlib.sha256(data).hexdigest() != ref["sha256"]:
             raise RuntimeError("monitor context index changed")
         index = json.loads(data)
         contexts = []
-        with (path.parent / "context-index/contexts.jsonl").open("rb") as stream:
+        import io
+        context_file=path.parent/"context-index/contexts.jsonl"
+        with (io.BytesIO(read(context_file)) if read else context_file.open("rb")) as stream:
             for entry in index["entries"]:
                 stream.seek(entry["offset"]);content=stream.read(entry["length"])
                 if hashlib.sha256(content).hexdigest() != entry["sha256"]:

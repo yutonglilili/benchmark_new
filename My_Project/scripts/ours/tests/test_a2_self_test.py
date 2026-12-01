@@ -206,7 +206,7 @@ print("consistent")
         q=w/facts["root"]/Path(facts["after"]["queries"][0]["manifest"]).parent/"arrays.npz"
         q.unlink();q.write_bytes(b"corrupt")
         r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/integrity"])
-        self.assertEqual(r.returncode,1,r.stderr);self.assertIn("ValueError",s["error_types"])
+        self.assertEqual(r.returncode,1,r.stderr);self.assertIn("DependencyError",s["error_types"])
 
     def test_timeout_reports_partial_and_keeps_completed_results(self):
         code=CRITIC.replace('    if output.get("raise"):', '    if output.get("sleep"): __import__("time").sleep(10)\n    if output.get("raise"):')
@@ -303,7 +303,7 @@ print("reloaded")
     def test_index_integrity_is_checked_even_when_capture_is_missing(self):
         root=work();source,_=fixture(root)
         Path(source["private_fact_index"]).write_text('{"calls":{}}')
-        with self.assertRaisesRegex(RuntimeError,"changed fact index"):
+        with self.assertRaisesRegex(RuntimeError,"evidence payload changed"):
             snapshot(source,"not-recorded","exec")
 
     def test_stamp_integrity_errors_propagate_in_both_readers(self):
@@ -326,7 +326,7 @@ print("reloaded")
         facts_path.unlink();facts_path.write_bytes(json_bytes(facts))
         r,s=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/stamp"])
         self.assertEqual(r.returncode,1,r.stderr)
-        self.assertIn("ValueError",s["error_types"])
+        self.assertIn("DependencyError",s["error_types"])
 
     def test_verified_name_mapping_matches_formal_without_host_catalog_in_workspace(self):
         w,source,_,context=self.package(context=dict(target_entity="free query",operation="observe"))

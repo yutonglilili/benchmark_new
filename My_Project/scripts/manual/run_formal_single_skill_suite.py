@@ -203,7 +203,7 @@ def main():
     import tempfile
     # prepare_storage provides a short real scratch directory for MPS.
     tempfile.tempdir = env['TMPDIR']
-    from robolab.benchmark.cuda_mps import MpsPool
+    from robolab.benchmark.cuda_mps import MpsPool, cleanup_on_exit
     from robolab.benchmark.readonly_evidence import bind_task_tmp
     source = output/'manual_source'
     freeze_manual_source(args.manual_source_dir,source)
@@ -235,74 +235,70 @@ def main():
     for task in tasks:
         pending.put(task)
     pool = MpsPool(args.gpus, output/'mps')
-    os.environ.update(pool.environment(dict(os.environ)))
-    stop = threading.Event()
-    def worker(gpu):
-        while not stop.is_set():
-            if (output/'STOP_DISPATCH').exists():
-                return
-            try:
-                task = pending.get_nowait()
-            except queue.Empty:
-                return
-            tid = task['task_id']; root = output/'tasks'/tid
-            workspace = root/'workspace'
-            for name in ('inputs', 'outputs', 'evidence'):
-                (workspace/name).mkdir(parents=True, exist_ok=True)
-            task_tmp = root/'tmp'; bind_task_tmp(workspace, task_tmp)
-            executor = execution.TrialExecutor(config, task, [gpu]*args.workers_per_gpu,
-                task_tmp=task_tmp, workspace=workspace)
-            began = time.time()
-            write_json(root/'status.json', {'status': 'running', 'gpu': gpu, 'started_at': began})
-            print('START', tid, 'gpu', gpu, 'seeds', args.seeds, flush=True)
-            try:
-                for infrastructure_attempt in range(2):
-                    result = executor.evaluate({'manual': output/'programs'/tid/'code.py'},
-                        args.seeds, root/'evaluation', 'aspire_heldout', media=True)
-                    row = result['candidates'][0]
-                    if row['complete']:
-                        break
-                    interrupted = [trial for trial in row['trials']
-                        if trial.get('status') != 'complete']
-                    safe_to_resume = bool(interrupted) and all(
-                        trial.get('status') == 'infrastructure_error'
-                        and 'before trial_started' in trial.get('error', '')
-                        for trial in interrupted)
-                    if infrastructure_attempt or not safe_to_resume:
-                        break
-                    # Native replay preserves every attempt and caches all
-                    # completed outcomes, including policy failures. Only
-                    # seeds that never started a policy may run again here.
-                    print('RESUME_UNSTARTED', tid, row['missing_seeds'], flush=True)
-                    executor.close()
-                    executor = execution.TrialExecutor(config, task, [gpu]*args.workers_per_gpu,
-                        task_tmp=task_tmp, workspace=workspace)
-                if not row['complete']:
-                    write_json(root/'status.json', {'status': 'infrastructure_error', 'gpu': gpu,
-                        'complete': False, 'missing_seeds': row['missing_seeds'],
-                        'finished_at': time.time()})
-                    stop.set()
-                    raise RuntimeError(tid + ': incomplete native cohort; inspect trial-result.json')
-                write_json(root/'status.json', {'status': 'complete', 'gpu': gpu,
-                    'successes': row['success_count'], 'trials': len(args.seeds),
-                    'complete': row['complete'], 'finished_at': time.time(),
-                    'wall_seconds': time.time()-began})
-                print('DONE', tid, row['success_count'], '/', len(args.seeds), flush=True)
-            finally:
-                executor.close()
-    try:
+    with cleanup_on_exit(pool.close):
+        os.environ.update(pool.environment(dict(os.environ)))
+        stop = threading.Event()
+        def worker(gpu):
+            while not stop.is_set():
+                if (output/'STOP_DISPATCH').exists():
+                    return
+                try:
+                    task = pending.get_nowait()
+                except queue.Empty:
+                    return
+                tid = task['task_id']; root = output/'tasks'/tid
+                workspace = root/'workspace'
+                for name in ('inputs', 'outputs', 'evidence'):
+                    (workspace/name).mkdir(parents=True, exist_ok=True)
+                task_tmp = root/'tmp'; bind_task_tmp(workspace, task_tmp)
+                executor = execution.TrialExecutor(config, task, [gpu]*args.workers_per_gpu,
+                    task_tmp=task_tmp, workspace=workspace)
+                began = time.time()
+                write_json(root/'status.json', {'status': 'running', 'gpu': gpu, 'started_at': began})
+                print('START', tid, 'gpu', gpu, 'seeds', args.seeds, flush=True)
+                with cleanup_on_exit(executor.close):
+                    for infrastructure_attempt in range(2):
+                        result = executor.evaluate({'manual': output/'programs'/tid/'code.py'},
+                            args.seeds, root/'evaluation', 'aspire_heldout', media=True)
+                        row = result['candidates'][0]
+                        if row['complete']:
+                            break
+                        interrupted = [trial for trial in row['trials']
+                            if trial.get('status') != 'complete']
+                        safe_to_resume = bool(interrupted) and all(
+                            trial.get('status') == 'infrastructure_error'
+                            and 'before trial_started' in trial.get('error', '')
+                            for trial in interrupted)
+                        if infrastructure_attempt or not safe_to_resume:
+                            break
+                        # Native replay preserves every attempt and caches all
+                        # completed outcomes, including policy failures. Only
+                        # seeds that never started a policy may run again here.
+                        print('RESUME_UNSTARTED', tid, row['missing_seeds'], flush=True)
+                        executor.close()
+                        executor = execution.TrialExecutor(config, task, [gpu]*args.workers_per_gpu,
+                            task_tmp=task_tmp, workspace=workspace)
+                    if not row['complete']:
+                        write_json(root/'status.json', {'status': 'infrastructure_error', 'gpu': gpu,
+                            'complete': False, 'missing_seeds': row['missing_seeds'],
+                            'finished_at': time.time()})
+                        stop.set()
+                        raise RuntimeError(tid + ': incomplete native cohort; inspect trial-result.json')
+                    write_json(root/'status.json', {'status': 'complete', 'gpu': gpu,
+                        'successes': row['success_count'], 'trials': len(args.seeds),
+                        'complete': row['complete'], 'finished_at': time.time(),
+                        'wall_seconds': time.time()-began})
+                    print('DONE', tid, row['success_count'], '/', len(args.seeds), flush=True)
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(args.gpus)) as workers:
             futures = [workers.submit(worker, gpu) for gpu in args.gpus]
             for future in futures:
                 future.result()
-    finally:
-        pool.close()
-    paused = not pending.empty()
-    write_json(output/'campaign_status.json', {
-        'status': 'stopped_at_task_boundary' if paused else 'completed',
-        'pending_tasks': pending.qsize(), 'finished_at': time.time(),
-        'acceptance': 'see native per-task results; completion does not imply >=90%'})
-    return 2 if paused else 0
+        paused = not pending.empty()
+        write_json(output/'campaign_status.json', {
+            'status': 'stopped_at_task_boundary' if paused else 'completed',
+            'pending_tasks': pending.qsize(), 'finished_at': time.time(),
+            'acceptance': 'see native per-task results; completion does not imply >=90%'})
+        return 2 if paused else 0
 
 
 if __name__ == '__main__':

@@ -1,5 +1,8 @@
 """Develop an evolutionary program, then compare it with Fix on independent seeds."""
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future
+from threading import Lock
+from copy import deepcopy
 
 from .agent import DeliveryError, submission_json
 from .config import DIRECTIONS
@@ -12,27 +15,36 @@ from .views import bootstrap_summary
 
 def _search_directions(s, outer, waves, reference, allowed, budgets):
     directory = s.root / f"outer_{outer:02d}"
+    results,active={},[]
+    for q in DIRECTIONS:
+        path=directory/q/'handoff.json'
+        if path.exists():results[q]=read_json(path)
+        elif budgets[q]['inner_cap']==0:
+            publish(directory/q/'search_exit.json',dict(stop_reason='ZERO_BUDGET',inner_used=0))
+            results[q]=publish(path,{})
+        else:active.append(q)
+    if not active:
+        return {version:tool for q in DIRECTIONS for version,tool in results[q].items()}
     contexts = s.contexts(waves)
+    bootstrap,bootstrap_lock=Future(),Lock()
+    def common_bootstrap():
+        with bootstrap_lock:
+            create=not bootstrap.done()
+            if create:
+                try:bootstrap.set_result(bootstrap_summary(waves[-1],contexts))
+                except BaseException as exc:bootstrap.set_exception(exc)
+        return bootstrap.result()
     def run_direction(q):
         path = directory / q / "handoff.json"
-        if path.exists():
-            return read_json(path)
-        if budgets[q]["inner_cap"] == 0:
-            publish(directory / q / "search_exit.json", dict(stop_reason="ZERO_BUDGET", inner_used=0))
-            return publish(path, {})
         packet, materials = s.packet(waves, q, "A12", reference)
         if not packet["history"]["traces"]:
             packet["execution_baseline_file"] = "details/execution_baseline.json"
-            baseline = bootstrap_summary(waves[-1], contexts)
-            baseline_ids = {row["execution_id"] for row in waves[-1]["rows"]}
-            for context in contexts:
-                if context["execution_id"] not in baseline_ids:
-                    continue
-                operation = context.get("operation") if hasattr(contexts, "load") else context["context"]["operation"]
-                entry = baseline["public_operations"].get(operation)
-                if entry is not None and "example_file" not in entry:
-                    entry["example_file"] = f"bootstrap/observation_{len(materials):03d}.json"
-                    materials[entry["example_file"]] = encode((contexts.load(context) if hasattr(contexts, "load") else context)["context"])
+            shared,examples=common_bootstrap()
+            baseline=deepcopy(shared)
+            for operation,data in examples.items():
+                entry=baseline['public_operations'][operation]
+                entry['example_file']=f'bootstrap/observation_{len(materials):03d}.json'
+                materials[entry['example_file']]=data
             materials[packet["execution_baseline_file"]] = encode(baseline)
         direction = Direction(s, outer, q, budgets[q]["inner_cap"], packet, materials, contexts,
                               {v: allowed[v] for v in packet["formal_tools"]})
@@ -44,8 +56,8 @@ def _search_directions(s, outer, waves, reference, allowed, budgets):
         return publish(path, result)
     candidates = {}
     with ThreadPoolExecutor(max_workers=5) as workers:
-        for result in workers.map(run_direction, DIRECTIONS):
-            candidates.update(result)
+        for q,result in zip(active,workers.map(run_direction,active)):results[q]=result
+    for q in DIRECTIONS:candidates.update(results[q])
     return candidates
 
 

@@ -8,7 +8,7 @@ from threading import Event
 
 from robolab.benchmark.unified import ROOT, resolve, environment, worker_gpu_ids
 from robolab.benchmark.storage import prepare_storage, output_path
-from robolab.benchmark.cuda_mps import MpsPool
+from robolab.benchmark.cuda_mps import MpsPool,cleanup_on_exit
 from policies.ours.tool_pool.builder import Builder
 from policies.ours.tool_pool.evaluation import evaluate_programs
 from policies.ours.tool_pool.manifest import make_task_manifest
@@ -32,9 +32,12 @@ def main(argv=None):
     if root.exists() and any(root.iterdir()) and not args.resume:
         parser.error('output exists; use --resume')
     code=args.replay_code.resolve(strict=True)
-    manifest=make_task_manifest(config,task,code)
     descriptor=code.parent/'bundle.json'
-    bundle=Builder.verify(read_json(descriptor)) if descriptor.exists() else Builder(root,None,manifest).initial()
+    bundle=Builder.verify(read_json(descriptor)) if descriptor.exists() else None
+    if bundle is not None and Path(bundle['code']).resolve(strict=True) != code:
+        raise ValueError(f'replay entry mismatch: requested={code}; descriptor={descriptor}; declared={bundle["code"]}')
+    manifest=make_task_manifest(config,task,code)
+    bundle=bundle if bundle is not None else Builder(root,None,manifest).initial()
     cancelled=Event()
     with ExitStack() as cleanup:
         previous=dict(os.environ)
@@ -43,7 +46,7 @@ def main(argv=None):
         os.environ.update(prepare_storage(environment(config,root)))
         group=config['runtime']['gpu_groups'][0]
         mps=MpsPool(group,root/'mps',enabled=config['runtime']['cuda_mps'])
-        cleanup.callback(mps.close)
+        cleanup.enter_context(cleanup_on_exit(mps.close))
         os.environ.update(mps.environment(dict(os.environ)))
         def stop(signum,frame):
             cancelled.set()
@@ -52,7 +55,7 @@ def main(argv=None):
             cleanup.callback(signal.signal,sig,signal.signal(sig,stop))
         gpus=worker_gpu_ids(config['runtime'],group)
         native=NativeTrials(root,config,task,gpus,cancelled=cancelled)
-        cleanup.callback(native.close)
+        cleanup.enter_context(cleanup_on_exit(native.close))
         result=evaluate_programs(native,{bundle['program_id']:bundle},manifest,args.instance_ids,
                                 root/'heldout','ours_heldout',workers=len(gpus),resume=args.resume)
     from robolab.eval.benchmark_results import single_task_document

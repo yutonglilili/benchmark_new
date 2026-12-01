@@ -150,14 +150,15 @@ def save(reading, output_dir, *, array_cache=None, **summary_options):
                      **summary_options)
 
 
-def load(manifest_path):
+def load(manifest_path, *, manifest_bytes=None, arrays_bytes=None):
     """Restore a snapshot, including every array element, dtype and stamp."""
     from .types import Reading
     path = Path(manifest_path)
-    manifest = json.loads(path.read_text())
+    manifest = json.loads(manifest_bytes) if manifest_bytes is not None else json.loads(path.read_text())
     if manifest.get("format") != "ours_privileged_reading" or manifest.get("version") != 1:
         raise PrivilegedDataError("invalid_snapshot", "unsupported reading manifest")
-    with np.load(path.parent / manifest["arrays_file"], allow_pickle=False) as arrays:
+    import io
+    with np.load(io.BytesIO(arrays_bytes) if arrays_bytes is not None else path.parent / manifest["arrays_file"], allow_pickle=False) as arrays:
         def decode(value):
             if isinstance(value, dict):
                 if "$array" in value:

@@ -42,7 +42,7 @@ No preparer is needed for defer.
 ## One session, one stage budget
 After writing target.json and prepare_inputs.py, call the host tool prepare_cases
 with {}. Read the returned index_path (also inputs/prepared_bundle.json after
-success). It contains the real preview index and field schemas. The first
+a successful nonempty preview). It contains the real preview index and field schemas. The first
 successful preview freezes target, preparer, preparation I/O contract and cases.
 Do not change them afterwards. An unsuccessful preparation can be corrected and
 explicitly retried in this same session and remaining budget. Repeating identical
@@ -56,12 +56,17 @@ brief, and link statements to case refs, traces or tests. IDs are host-generated
 Call self_test with {"cases":["all"]} or with fixtures:"outputs/samples.jsonl";
 the host waits for long tests. All work shares the existing 3000-second budget.
 
-## A12 goal
-Write ONE fixed critic for this direction's target: offline score/READY and
-scripted real-execution effect checks. Read target_file, contract_file,
-prepare_source_ref, preview and reference_profiles_file through the current
-stage index. Inspect assets and recorded facts as needed. The critic remains
-fixed through this outer round's inner loops; A3 cannot request a revision.
+## Fixed critic from prepared materials
+Write ONE fixed critic: offline score/READY and real-execution effect checks.
+Open the returned index_path directly relative to the workspace: it already
+contains inputs/. The bundle embeds target, preparation_contract, preview and
+input_schemas; prepare_sha256 is a checksum, not a source path. Your preparer
+source remains outputs/submission/prepare_inputs.py. Read the reference catalog
+at inputs/<stage_context.reference_profiles_file>; that reference is relative to
+inputs. Only successful preparation with a usable preview publishes the optional
+inputs/prepared_bundle.json alias. Defer, failure or zero compatible cases must
+not assume that alias exists. Inspect only published assets and recorded facts.
+The critic stays fixed for this outer round; A3 cannot request a revision.
 
 ## Deliverables and call objects
 Write critic.py and critic.json. Required Python entries:
@@ -168,7 +173,7 @@ reference rules. It returns the formal case shape; case_ref, snapshot paths and
 binding diagnostics are in diagnostics, not extra critic fields. Missing data
 remains unavailable; integrity failures are errors. No new epoch is created.
 
-Format only (unchanged):
+Optional structural/binding checks without numerical fixtures:
   python inputs/self_test.py A12 outputs/submission
 Reference availability only:
   python inputs/self_test.py A12 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01

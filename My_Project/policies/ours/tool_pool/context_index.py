@@ -5,7 +5,7 @@ import hashlib
 
 from .storage import encode, identity, publish, publish_bytes, read_json
 
-VERSION = "context-offset-v1"
+VERSION = "context-offset-v2-original-trace"
 
 
 def write_contexts(directory, contexts):
@@ -51,7 +51,7 @@ class ContextIndex:
     def __iter__(self):
         return iter(self.entries)
 
-    def load(self, row, *, source=True):
+    def load(self, row, *, source=True, sources=None):
         with Path(row["data_file"]).open("rb") as stream:
             stream.seek(row["offset"])
             data = stream.read(row["length"])
@@ -62,9 +62,17 @@ class ContextIndex:
         context = observation_data(json.loads(data))
         if context["capture_id"] != row["capture_id"] or context.get("operation") != row["operation"]:
             raise RuntimeError("context metadata mismatch")
+        if row['entry_id']!=identity([row['execution_id'],row['capture_id']]) or any(
+                row.get(k)!=context.get(k) for k in ('target_entity','input_camera','input_frame','capture_stamp') if k in row):
+            raise RuntimeError('context entry/filter identity mismatch')
         result = dict(context=context, **{k:row[k] for k in ("capture_id","execution_id","seed","outcome","program")})
         if source:
-            result["source"] = load_source(dict(file=row["trace_ref"], sha256=row["trace_sha256"]))
+            key=(row['trace_ref'],row['trace_sha256'])
+            value=sources.get(key) if sources is not None else None
+            if value is None:
+                value=load_source(dict(file=row["trace_ref"], sha256=row["trace_sha256"]))
+                if sources is not None:sources[key]=value
+            result["source"] = value
         return result
 
 
@@ -73,59 +81,55 @@ def load_source(ref):
     data = Path(ref["file"]).read_bytes()
     if hashlib.sha256(data).hexdigest() != ref["sha256"]:
         raise RuntimeError("source trace checksum mismatch")
-    return json.loads(data)
+    from .execution import TrustedTrace
+    return TrustedTrace(json.loads(data))
 
 
 def merge_contexts(waves, directory):
-    """One sidecar per historical execution; one shared merge per outer round."""
-    directory = Path(directory)
-    target = directory / "index.json"
-    if target.exists():
-        return ContextIndex(target)
-    rows, seen, traces = [], {}, {}
+    """One immutable source identity set, revalidated even for existing indexes."""
+    import json
+    from .execution import load_trace
+    from .monitor import load_monitor
+    directory=Path(directory);target=directory/'index.json'
+    originals,seen,traces={},{},{}
     for wave in waves[-3:]:
-        for r in wave["rows"]:
-            eid = r["execution_id"]
-            if r["trace_ref"] not in traces:
-                trace = Path(r["trace_ref"]).read_bytes()
-                traces[r["trace_ref"]] = (trace,hashlib.sha256(trace).hexdigest())
-            trace,trace_sha256 = traces[r["trace_ref"]]
-            execution = (trace_sha256,r["seed"],r["task_outcome"])
+        for row in wave['rows']:
+            eid=row['execution_id']
+            if 'execution_record' not in row:raise RuntimeError('context source lacks original accepted trace proof')
+            original=row['execution_record']
+            signature=[original,row['seed'],row['task_outcome']]
             if eid in seen:
-                if seen[eid] != execution:
-                    raise RuntimeError("conflicting execution context evidence: "+eid)
+                if seen[eid]!=signature:raise RuntimeError('conflicting execution context evidence: '+eid)
                 continue
-            seen[eid] = execution
-            import json
-            source = json.loads(trace)
-            if not source.get("monitor_ref"):
-                continue
-            monitor = Path(source["monitor_ref"])
-            # Newly recorded executions already have a seekable context file.
-            index_path = monitor.parent / "context-index/index.json"
-            if index_path.exists():
-                expected = source.get("files", {}).get(str(index_path))
-                if expected is None or hashlib.sha256(index_path.read_bytes()).hexdigest() != expected:
-                    raise RuntimeError("unsealed context index")
-                index = read_json(index_path)
+            seen[eid]=signature;originals[eid]=signature
+            traces[eid]=load_trace(row)
+    expected={eid:identity(value) for eid,value in originals.items()}
+    rows=[]
+    for wave in waves[-3:]:
+        for r in wave['rows']:
+            eid=r['execution_id']
+            if eid not in traces:continue
+            source=traces.pop(eid);original=originals[eid][0]
+            if not source.get('monitor_ref'):continue  # Legitimate original absence only.
+            monitor=Path(source['monitor_ref']);index_path=monitor.parent/'context-index/index.json'
+            if str(index_path) in source['files']:
+                index=json.loads(source.read(index_path))
             else:
-                sidecar = directory.parent / "execution-contexts" / identity([eid, r["trace_ref"]])
-                index_path = sidecar / "index.json"
-                if index_path.exists():
-                    index = read_json(index_path)
-                else:
-                    from .monitor import observation_data
-                    index = write_contexts(sidecar, observation_data(read_json(monitor)["contexts"]))
-            for entry in index["entries"]:
-                rows.append(dict(entry, entry_id=identity([eid, entry["capture_id"]]), execution_id=eid,
-                                 seed=r["seed"], outcome=r["task_outcome"], program=r["program_id"],
-                                 data_file=str(index_path.parent / "contexts.jsonl"), trace_ref=r["trace_ref"], trace_sha256=trace_sha256))
-    unique = {}
+                sidecar=directory.parent/'execution-contexts'/identity([eid,original['trace_checksum']])
+                index_path=sidecar/'index.json'
+                record=load_monitor(monitor,data=source.read(monitor),read=source.read)
+                index=write_contexts(sidecar,record['contexts'])
+            for entry in index['entries']:
+                rows.append(dict(entry,entry_id=identity([eid,entry['capture_id']]),execution_id=eid,
+                    seed=r['seed'],outcome=r['task_outcome'],program=r['program_id'],
+                    data_file=str(index_path.parent/'contexts.jsonl'),trace_ref=original['trace_ref'],trace_sha256=original['trace_checksum']))
+    unique={}
     for row in rows:
-        previous = unique.setdefault(row["entry_id"], row)
-        if previous != row:
-            raise RuntimeError("conflicting context entry identity")
-    publish(target, dict(version=VERSION, entries=sorted(unique.values(), key=lambda r: r["entry_id"])))
+        if unique.setdefault(row['entry_id'],row)!=row:raise RuntimeError('conflicting context entry identity')
+    merged=dict(version=VERSION,entries=sorted(unique.values(),key=lambda r:r['entry_id']),source_identities=expected)
+    if target.exists():
+        if read_json(target)!=merged:raise RuntimeError('merged context source identities or entries changed')
+    else:publish(target,merged)
     return ContextIndex(target)
 
 

@@ -16,6 +16,7 @@ scene.sample['catalog'] holds ID maps under 'entities' and 'joints'. Exact
 captured query arguments are listed in scene.sample['queries'] for this boundary.
 """
 from dataclasses import dataclass
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -150,14 +151,21 @@ class SnapshotScene:
         path = (self.root / row['manifest']).resolve()
         if not path.is_relative_to(self.root):
             raise ValueError('snapshot outside evidence root')
+        payloads = {}
         for name, digest in row['files_sha256'].items():
             p = path.parent / name
-            if not p.resolve().is_relative_to(self.root) or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+            if p.is_symlink() or not p.resolve().is_relative_to(self.root):
                 raise ValueError('snapshot integrity failure')
-        manifest = json.loads(path.read_text())
+            data = p.read_bytes()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError('snapshot integrity failure')
+            payloads[name] = data
+        if path.name not in payloads or 'arrays.npz' not in payloads:
+            raise ValueError('snapshot files are not sealed')
+        manifest = json.loads(payloads[path.name])
         if manifest.get('format') != 'ours_privileged_reading' or manifest['stamp'] != self.sample['stamp']:
             raise ValueError('invalid snapshot or mismatched simulation stamp')
-        with np.load(path.parent / 'arrays.npz', allow_pickle=False) as arrays:
+        with np.load(io.BytesIO(payloads['arrays.npz']), allow_pickle=False) as arrays:
             def decode(value):
                 if isinstance(value, dict):
                     if '$array' in value:

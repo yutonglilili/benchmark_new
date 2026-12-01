@@ -9,7 +9,7 @@ from .monitor import observation_data, load_monitor
 from .sandbox import IsolatedCalls
 from .storage import identity, encode
 from .records import history, rng_for, statistics
-from .execution import verify_trace
+from .execution import verify_trace,load_trace
 from .views import mount_result
 
 
@@ -37,7 +37,10 @@ class TaskServices:
         self.prior_waves = []
 
     def program(self, pid):
-        return Builder.verify(read_json(self.root / "programs" / identifier(pid) / "bundle.json"))
+        bundle = Builder.verify(read_json(self.root / "programs" / identifier(pid) / "bundle.json"))
+        if bundle["program_id"] != pid:
+            raise RuntimeError("program descriptor does not match requested program")
+        return bundle
 
     def dependency_files(self, ids):
         from .dependency_core import dependency_closure
@@ -173,8 +176,10 @@ class TaskServices:
                 eid = t["execution_id"]
                 if eid not in selection["traces"]:
                     continue
-                native = read_json(t["trace_ref"])
-                monitor = load_monitor(native["monitor_ref"]) if native.get("monitor_ref") else {}
+                native = load_trace(t,verify_files=False)
+                monitor = load_monitor(native["monitor_ref"],data=native.read(native["monitor_ref"]),read=native.read) if native.get("monitor_ref") else {}
+                from .facts import SealedEvidence
+                evidence=SealedEvidence(native)
                 if q:
                     from .views import direction_attachments, direction_trace, snapshot
 
@@ -183,9 +188,9 @@ class TaskServices:
                     material.update({f"attachments/{eid}/{name}": data for name, data in attachments.items()})
                     monitor = selected_monitor
                     for capture in captures:
-                        material.update(snapshot(native, capture, eid))
+                        material.update(snapshot(native,capture,eid,evidence=evidence,store=self.shared/'objects'))
                 else:
-                    row = {k: v for k, v in t.items() if k != "trace_ref"}
+                    row = {k: v for k, v in t.items() if k not in ("trace_ref","execution_record")}
                     row["calls"] = [{k: v for k, v in c.items() if k != "evaluation_ref"}
                                     for c in t["calls"]]
                 program = self.program(t["program_id"])
@@ -235,8 +240,6 @@ class TaskServices:
         manifest = directory / "deployment_manifest.json"
         if manifest.is_file():
             programs = {pid: self.program(pid) for pid in read_json(manifest)["programs"]}
-            if any(bundle["program_id"] != pid for pid, bundle in programs.items()):
-                raise RuntimeError("sealed deployment program identity mismatch")
         else:
             programs, errors = self._build_programs(draft, allowed, candidates)
             if not programs:
@@ -301,6 +304,9 @@ class TaskServices:
                 calls=calls,
                 effects=effects,
                 trace_ref=native["trace_ref"],
+                trace_checksum=native["trace_checksum"],
+                execution_record={k:native[k] for k in ('execution_id','task_id','seed_id','source_program_hash','phase',
+                    'execution_key','original_execution_manifest','tool_call_index','trace_ref','trace_checksum')},
                 task_outcome="success" if native["terminal_label"] == "S" else "failure",
                 progress=native["progress"],
             )
@@ -349,6 +355,8 @@ class TaskServices:
         )
 
     def evaluate_frozen(self, initial, final, state):
+        initial=Builder.verify(initial)
+        final=Builder.verify(final) if final is not None else None
         path = self.root / "final/report.json"
         if path.exists():
             return read_json(path)

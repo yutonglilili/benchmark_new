@@ -16,7 +16,7 @@ from policies.ours.tool_pool.services import TaskServices
 from policies.ours.tool_pool.native import sha_file
 from policies.ours.tool_pool.monitor import Monitor
 from policies.ours.tool_pool.storage import identity, publish, read_json
-from test_tool_pool import PYTHON, work
+from test_tool_pool import PYTHON, work, sealed_bundle, stopped_attempt, trace_row
 
 
 class DataBoundaries(TestCase):
@@ -192,7 +192,7 @@ class DataBoundaries(TestCase):
         publish(trace, {"monitor_ref": str(monitor)})
         service = TaskServices.__new__(TaskServices)
         service.root, service.outer = root, 1
-        row = dict(trace_ref=str(trace), program_id="p", task_outcome="failure", seed=1, execution_id="e")
+        row = trace_row(trace,monitor)
         index = service.contexts([{"rows": [row]}])
         [entry] = index
         case = index.load(entry)
@@ -294,17 +294,19 @@ class DataBoundaries(TestCase):
         attempt = root / "executions" / key / "attempts/0"
         job_id = "native_" + identity(dict(key=key, attempt=0, phase="ours_development"))
         job = ProcessJobs(root / "native-jobs").directory(job_id)
-        bundle = dict(program_hash="p")
+        bundle = sealed_bundle(root)
         request = attempt / "request.json"
         publish(request, dict(experiment_root=str(root), phase="ours_development", task=dict(task_id="task"),
-                              seed=1, bundle=bundle, execution_id=identity(dict(job_id=job_id, root=str(root)))))
+                              seed=1, bundle=bundle, execution_manifest=manifest, execution_id=identity(dict(job_id=job_id, root=str(root)))))
         publish(job / "request.json", dict(job_id=job_id, request={"argv": ["native", str(request)]}))
-        publish(job / "result.json", dict(process_stop_cause="cancelled", process_tree_stopped=True))
+        from robolab.benchmark.process_job import _fingerprint
+        publish(job / "result.json", dict(job_id=job_id,request_identity=_fingerprint(read_json(job/"request.json")),
+            stop_scope="subreaper_owned_descendants_v2",process_stop_cause="cancelled", process_tree_stopped=True))
         seen = []
         def native(b, m, path, sequence):
             seen.append(sequence)
             return dict(execution_key=key, execution_id="new", task_id="task", seed_id=1,
-                        attempt_sequence=sequence, source_program_hash="p", original_execution_manifest=m,
+                        attempt_sequence=sequence, source_program_hash=b["program_hash"], original_execution_manifest=m,
                         terminal_label="F", trusted_terminal=True, process_tree_stopped=True)
         cache = ExecutionCache(root, run_trial=native, trace_verifier=lambda row: True, resume=True)
         for _ in range(2):
@@ -316,13 +318,13 @@ class DataBoundaries(TestCase):
     def test_explicit_retry_requires_stopped_unknown_and_reuses_success_or_failure(self):
         root = work()
         m = dict.fromkeys(EXECUTION_FIELDS, "fixed") | dict(task_id="door", seed=35, capture_requirements={})
-        bundle = {"program_hash": "program"}
+        bundle = sealed_bundle(root)
         seen = []
 
         def native(bundle, manifest, attempt, sequence):
             seen.append(sequence)
-            return dict(execution_key=execution_key(m), execution_id=str(sequence), task_id="door", seed_id=35,
-                        attempt_sequence=sequence, source_program_hash="program", original_execution_manifest=m,
+            return dict(**stopped_attempt(root,attempt,bundle,m,sequence), execution_key=execution_key(m), task_id="door", seed_id=35,
+                        attempt_sequence=sequence, source_program_hash=bundle["program_hash"], original_execution_manifest=m,
                         trusted_terminal=bool(sequence), terminal_label="F" if sequence else "UNKNOWN",
                         process_tree_stopped=True)
 
@@ -413,14 +415,14 @@ class DataBoundaries(TestCase):
         _, _, semantic, frame, unit = PROFILES[name]
         spec = dict(profile=name, semantic=semantic, frame=frame, unit=unit, entity_binding="context.target")
 
-        def read(path, source, sample, method, args, kwargs=None):
+        def read(sample, method, args, kwargs=None):
             if method != "get_joint_axis" or args[0] not in catalog["joints"]:
                 return None
             base = 1 if args[0] == "hinge" else 2
             return dict(prim_path=catalog["joints"][args[0]], body0=["/P"], body1=["/fixed"],
                         point_world=[base, int(sample["phase"] == "after"), 0])
 
-        with patch("policies.ours.tool_pool.facts.sample_reading", side_effect=read):
+        with patch("policies.ours.tool_pool.facts.SealedEvidence.read", side_effect=read):
             def value(subject, **fields):
                 return resolve(dict(spec, **fields), {"target": subject}, source, "c", "after")
             self.assertFalse(value("panel")["available"])
@@ -447,14 +449,14 @@ class DataBoundaries(TestCase):
             source = {"private_fact_index": str(path), "files": {str(path): sha_file(path)}}
             return resolve(spec, {"target_entity": q}, source, "end", "after")
 
-        def pose(path, source, sample, method, args, kwargs=None):
+        def pose(sample, method, args, kwargs=None):
             if args != ["door"]:
                 return None
             angle = np.deg2rad(70 if sample["stamp"]["episode_step"] else 0)
             return dict(frame="world", prim_path="/scene/door",
                         quaternion_xyzw=[0, 0, np.sin(angle/2), np.cos(angle/2)])
 
-        with patch("policies.ours.tool_pool.facts.sample_reading", side_effect=pose):
+        with patch("policies.ours.tool_pool.facts.SealedEvidence.read", side_effect=pose):
             self.assertAlmostEqual(evaluate("cabinet door", 0)["value"], 70)
             self.assertFalse(evaluate("door handle", 0)["available"])
             self.assertFalse(evaluate("door", 1)["available"])

@@ -109,7 +109,7 @@ def main():
     elif not (manual_dir/'oracle.py').is_file():
         parser.error('Manual source directory must contain oracle.py')
     sys.path.insert(0, str(ROOT))
-    from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, MpsPool
+    from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, MpsPool, cleanup_on_exit
     worker_env = dict(os.environ)
     if args.mps_services:
         worker_env[MAP_KEY] = args.mps_services.read_text()
@@ -162,177 +162,178 @@ def main():
     os.environ.update(storage)
     worker_env.update(storage)
     owned_pool = MpsPool(args.gpus, out/'mps') if args.owned_mps else None
-    if owned_pool is not None:
-        worker_env = owned_pool.environment(worker_env)
-    reused = []
-    if args.reuse_results_from:
-        previous = args.reuse_results_from.resolve()
-        prior_args = json.loads((previous/'invocation.json').read_text())
-        if any(prior_args.get(k, False) != getattr(args, k) for k in ('oracle', 'grasp_mode',
-               'diagnostic_exact_navigation_mesh', 'diagnostic_accept_transfer_staging')):
-            parser.error('Reuse requires identical oracle and grasp mode')
-        try:verify_identical_manual_sources(previous/'manual_source',manual_dir)
-        except ValueError as error:parser.error(str(error))
-        for path in previous.glob('gpu*_worker*_results.json'):
-            for record in json.loads(path.read_text()):
-                if (record['task'], record['seed']) not in planned_keys or not record.get('report'):
-                    continue
-                old_report = Path(record['report'])
-                data = json.loads(old_report.read_text())
-                if 'execution_seconds' not in data or data.get('failure_phase') == 'startup_or_fixture':
-                    continue
-                # A longer diagnostic budget warrants replaying former budget
-                # failures. An unchanged budget preserves completed verdicts.
-                if data.get('error') and prior_args['code_budget'] < args.code_budget:
-                    continue
-                target = out/old_report.parent.name
-                shutil.copytree(old_report.parent, target)
-                new_record = dict(record, report=str(target/'report.json'),
-                                  log=str(out/Path(record['log']).name), reused_from=str(old_report))
-                shutil.copy2(record['log'], new_record['log'])
-                reused.append(new_record)
-        (out/'gpu_reused_worker0_results.json').write_text(json.dumps(reused, indent=2)+'\n')
-    reused_keys = {(r['task'], r['seed']) for r in reused}
-    pending = queue.Queue()
-    # Cover every task early, before advancing to the next seed.
-    for task, seed in planned:
-        if (task, seed) not in reused_keys:
-            pending.put((task, seed))
-    started = time.time()
-    (out/'invocation.json').write_text(json.dumps(vars(args), indent=2, default=str)+'\n')
-    source = out/'manual_source'
-    shutil.copytree(manual_dir, source, ignore=shutil.ignore_patterns('__pycache__'))
-    from scripts.reporting.summarize_manual_seed_audit import summarize
-    report_lock = threading.Lock()
-    stop_requested = threading.Event()
-    # Finish in-flight trials and release private MPS cleanly when changing
-    # candidate versions. Pending seeds remain pending, never task failures.
-    signal.signal(signal.SIGTERM, lambda *_: stop_requested.set())
-    signal.signal(signal.SIGINT, lambda *_: stop_requested.set())
-    summarize(out)
-    print(f'REUSED {len(reused)} completed trials; queued {pending.qsize()}', flush=True)
-    def worker(slot):
-        gpu, worker_id = slot
-        results = []
-        while not stop_requested.is_set():
-            try:
-                task, seed = pending.get_nowait()
-            except queue.Empty:
-                return results
-            if args.reserved_worker_slots_json:
-                import psutil
-                while not stop_requested.is_set():
-                    reservations=json.loads(args.reserved_worker_slots_json.read_text())
-                    occupied=0
-                    for owner in reservations['reservations']:
-                        try:
-                            process=psutil.Process(owner['pid'])
-                            alive=(process.status()!=psutil.STATUS_ZOMBIE and
-                                   abs(process.create_time()-owner['create_time'])<.01)
-                        except psutil.NoSuchProcess:
-                            alive=False
-                        if alive: occupied+=int(owner['slots_by_gpu'].get(str(gpu),0))
-                    if worker_id < args.workers_per_gpu-occupied:
-                        break
-                    stop_requested.wait(2.)
-                if stop_requested.is_set():
+    with cleanup_on_exit(owned_pool.close if owned_pool else lambda: None):
+        if owned_pool is not None:
+            worker_env = owned_pool.environment(worker_env)
+        reused = []
+        if args.reuse_results_from:
+            previous = args.reuse_results_from.resolve()
+            prior_args = json.loads((previous/'invocation.json').read_text())
+            if any(prior_args.get(k, False) != getattr(args, k) for k in ('oracle', 'grasp_mode',
+                   'diagnostic_exact_navigation_mesh', 'diagnostic_accept_transfer_staging')):
+                parser.error('Reuse requires identical oracle and grasp mode')
+            try:verify_identical_manual_sources(previous/'manual_source',manual_dir)
+            except ValueError as error:parser.error(str(error))
+            for path in previous.glob('gpu*_worker*_results.json'):
+                for record in json.loads(path.read_text()):
+                    if (record['task'], record['seed']) not in planned_keys or not record.get('report'):
+                        continue
+                    old_report = Path(record['report'])
+                    data = json.loads(old_report.read_text())
+                    if 'execution_seconds' not in data or data.get('failure_phase') == 'startup_or_fixture':
+                        continue
+                    # A longer diagnostic budget warrants replaying former budget
+                    # failures. An unchanged budget preserves completed verdicts.
+                    if data.get('error') and prior_args['code_budget'] < args.code_budget:
+                        continue
+                    target = out/old_report.parent.name
+                    shutil.copytree(old_report.parent, target)
+                    new_record = dict(record, report=str(target/'report.json'),
+                                      log=str(out/Path(record['log']).name), reused_from=str(old_report))
+                    shutil.copy2(record['log'], new_record['log'])
+                    reused.append(new_record)
+            (out/'gpu_reused_worker0_results.json').write_text(json.dumps(reused, indent=2)+'\n')
+        reused_keys = {(r['task'], r['seed']) for r in reused}
+        pending = queue.Queue()
+        # Cover every task early, before advancing to the next seed.
+        for task, seed in planned:
+            if (task, seed) not in reused_keys:
+                pending.put((task, seed))
+        started = time.time()
+        (out/'invocation.json').write_text(json.dumps(vars(args), indent=2, default=str)+'\n')
+        source = out/'manual_source'
+        shutil.copytree(manual_dir, source, ignore=shutil.ignore_patterns('__pycache__'))
+        from scripts.reporting.summarize_manual_seed_audit import summarize
+        report_lock = threading.Lock()
+        stop_requested = threading.Event()
+        # Finish in-flight trials and release private MPS cleanly when changing
+        # candidate versions. Pending seeds remain pending, never task failures.
+        signal.signal(signal.SIGTERM, lambda *_: stop_requested.set())
+        signal.signal(signal.SIGINT, lambda *_: stop_requested.set())
+        summarize(out)
+        print(f'REUSED {len(reused)} completed trials; queued {pending.qsize()}', flush=True)
+        def worker(slot):
+            gpu, worker_id = slot
+            results = []
+            while not stop_requested.is_set():
+                try:
+                    task, seed = pending.get_nowait()
+                except queue.Empty:
                     return results
-            target = out/f'{task}_seed{seed:02d}'
-            log = out/f'{task}_seed{seed:02d}.log'
-            env = dict(gpu_environment(worker_env, gpu), OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y',
-                       OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
-            cmd = [sys.executable, str(ROOT/'scripts/manual/run_manual_single_skill.py'),
-                   '--task', task, '--task-family', args.task_family, '--seed', str(seed), '--output-dir', str(target),
-                   '--code-budget', str(args.code_budget), '--headless', '--device', 'cuda:0',
-                   '--video-fps', str(args.video_fps), '--manual-source-dir', str(source),
-                   '--kit_args', '--/plugins/carb.tasking.plugin/threadCount=4 --/plugins/omni.tbb.globalcontrol/maxThreadCount=4']
-            if args.oracle:
-                cmd.append('--oracle')
-            if args.diagnostic_exact_navigation_mesh:
-                cmd.append('--diagnostic-exact-navigation-mesh')
-            if args.diagnostic_accept_transfer_staging:
-                cmd.append('--diagnostic-accept-transfer-staging')
-            cmd.extend(('--grasp-mode', args.grasp_mode))
-            record = {'task': task, 'seed': seed, 'gpu': gpu, 'worker':worker_id, 'log': str(log), 'start_time': time.time()}
-            for launch_attempt in range(args.startup_retries+1):
-                with log.open('w') as stream:
-                    if args.shared_gpu_admission_dir:
-                        from scripts.manual.gpu_admission import spawn_when_available
-                        process=spawn_when_available(args.shared_gpu_admission_dir,gpu,args.shared_gpu_worker_cap,
-                            cmd,cwd=ROOT,env=env,stdout=stream,stop_event=stop_requested,
-                            poll_seconds=args.shared_admission_poll_seconds)
-                        if process is None:return results
-                    else:
-                        process = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                                                   start_new_session=True)
-                    print(f'START gpu={gpu} worker={worker_id} {task} seed={seed}', flush=True)
-                    def watchdog_overrun():
-                        evidence = dict(epoch=time.time(), worker_pid=process.pid,
-                            declared_outer_watchdog_s=args.code_budget+args.startup_allowance,
-                            preserve_running=bool(args.preserve_running_workers_on_watchdog),
-                            original_manual_code_budget_s=args.code_budget,
-                            scope='Outer coordinator timeout; original worker code budget/native episode unchanged. '
-                                  'Preserved workers and ffmpeg finish cooperatively, not a native failure verdict.')
-                        record['outer_watchdog_overrun'] = evidence
-                        try:
-                            (out/(target.name+'_outer_watchdog_overrun.json')).write_text(
-                                json.dumps(evidence,indent=2)+'\n')
-                        except OSError as error:
-                            # A logging/disk error must not turn preservation
-                            # into an exception which abandons a live child.
-                            record['outer_watchdog_evidence_write_error'] = str(error)
-                        print(f'WATCHDOG_OVERRUN gpu={gpu} {task} seed={seed} '
-                              f'preserve_running={args.preserve_running_workers_on_watchdog}',flush=True)
-                    record['returncode'], overrun = wait_for_worker(process,
-                        args.code_budget+args.startup_allowance,
-                        preserve_running=args.preserve_running_workers_on_watchdog,
-                        on_overrun=watchdog_overrun)
-                    if overrun and not args.preserve_running_workers_on_watchdog:
-                        record['error'] = 'Process watchdog exceeded startup + code + video allowance'
-                attempt_report = target/'report.json'
-                data = json.loads(attempt_report.read_text()) if attempt_report.exists() else {}
-                if stop_requested.is_set() or not (is_startup_crash(data,record['returncode']) and launch_attempt<args.startup_retries):
-                    break
-                archive = out/'startup_failures'/target.name/f'attempt{launch_attempt+1}'
-                archive.mkdir(parents=True)
-                if target.exists():
-                    target.rename(archive/'trial')
-                log.rename(archive/'process.log')
-                record.setdefault('startup_attempts', []).append(dict(
-                    returncode=record['returncode'], error=record.pop('error', None),
-                    log=str(archive/'process.log'), report=str(archive/'trial/report.json')))
-                print(f'RETRY_STARTUP gpu={gpu} {task} seed={seed} attempt={launch_attempt+2}', flush=True)
-            record['wall_seconds'] = time.time()-record['start_time']
-            report = target/'report.json'
-            if report.exists():
-                data = json.loads(report.read_text())
-                record.update({k:data.get(k) for k in ('manual_completed','task_success','execution_seconds','startup_seconds','videos')})
-                if data.get('error'):
-                    record['error']=data['error']
-                if 'execution_seconds' not in data and not record.get('error'):
-                    record['error']='Isaac process ended without a completed trial report'
-                record['report'] = str(report)
-            elif not record.get('error'):
-                record['error']='Isaac process ended without a trial report'
-            results.append(record)
-            result_path = out/f'gpu{gpu}_worker{worker_id}_results.json'
-            temporary = result_path.with_suffix('.json.tmp')
-            temporary.write_text(json.dumps(results, indent=2)+'\n')
-            temporary.replace(result_path)
-            with report_lock:
-                progress = summarize(out)
-                print(f"PROGRESS {progress['process_finished']}/{progress['planned']} successes={progress['successes']}", flush=True)
-            print(f"END gpu={gpu} {task} seed={seed} task_success={record.get('task_success')} rc={record['returncode']}", flush=True)
-        return results
-    slots = [(gpu, worker_id) for worker_id in range(args.workers_per_gpu) for gpu in args.gpus]
-    with ThreadPoolExecutor(max_workers=len(slots)) as executor:
-        results = reused + [item for group in executor.map(worker, slots) for item in group]
-    summary = {'count':len(results), 'successes':sum(bool(r.get('task_success')) for r in results),
-               'wall_seconds':time.time()-started, 'results':results}
-    (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
-    summarize(out)
-    print(f"SUITE_RESULT {summary['successes']}/{summary['count']}", flush=True)
-    return 0 if summary['successes'] == summary['count'] else 1
+                if args.reserved_worker_slots_json:
+                    import psutil
+                    while not stop_requested.is_set():
+                        reservations=json.loads(args.reserved_worker_slots_json.read_text())
+                        occupied=0
+                        for owner in reservations['reservations']:
+                            try:
+                                process=psutil.Process(owner['pid'])
+                                alive=(process.status()!=psutil.STATUS_ZOMBIE and
+                                       abs(process.create_time()-owner['create_time'])<.01)
+                            except psutil.NoSuchProcess:
+                                alive=False
+                            if alive: occupied+=int(owner['slots_by_gpu'].get(str(gpu),0))
+                        if worker_id < args.workers_per_gpu-occupied:
+                            break
+                        stop_requested.wait(2.)
+                    if stop_requested.is_set():
+                        return results
+                target = out/f'{task}_seed{seed:02d}'
+                log = out/f'{task}_seed{seed:02d}.log'
+                env = dict(gpu_environment(worker_env, gpu), OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y',
+                           OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
+                cmd = [sys.executable, str(ROOT/'scripts/manual/run_manual_single_skill.py'),
+                       '--task', task, '--task-family', args.task_family, '--seed', str(seed), '--output-dir', str(target),
+                       '--code-budget', str(args.code_budget), '--headless', '--device', 'cuda:0',
+                       '--video-fps', str(args.video_fps), '--manual-source-dir', str(source),
+                       '--kit_args', '--/plugins/carb.tasking.plugin/threadCount=4 --/plugins/omni.tbb.globalcontrol/maxThreadCount=4']
+                if args.oracle:
+                    cmd.append('--oracle')
+                if args.diagnostic_exact_navigation_mesh:
+                    cmd.append('--diagnostic-exact-navigation-mesh')
+                if args.diagnostic_accept_transfer_staging:
+                    cmd.append('--diagnostic-accept-transfer-staging')
+                cmd.extend(('--grasp-mode', args.grasp_mode))
+                record = {'task': task, 'seed': seed, 'gpu': gpu, 'worker':worker_id, 'log': str(log), 'start_time': time.time()}
+                for launch_attempt in range(args.startup_retries+1):
+                    with log.open('w') as stream:
+                        if args.shared_gpu_admission_dir:
+                            from scripts.manual.gpu_admission import spawn_when_available
+                            process=spawn_when_available(args.shared_gpu_admission_dir,gpu,args.shared_gpu_worker_cap,
+                                cmd,cwd=ROOT,env=env,stdout=stream,stop_event=stop_requested,
+                                poll_seconds=args.shared_admission_poll_seconds)
+                            if process is None:return results
+                        else:
+                            process = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                                       start_new_session=True)
+                        print(f'START gpu={gpu} worker={worker_id} {task} seed={seed}', flush=True)
+                        def watchdog_overrun():
+                            evidence = dict(epoch=time.time(), worker_pid=process.pid,
+                                declared_outer_watchdog_s=args.code_budget+args.startup_allowance,
+                                preserve_running=bool(args.preserve_running_workers_on_watchdog),
+                                original_manual_code_budget_s=args.code_budget,
+                                scope='Outer coordinator timeout; original worker code budget/native episode unchanged. '
+                                      'Preserved workers and ffmpeg finish cooperatively, not a native failure verdict.')
+                            record['outer_watchdog_overrun'] = evidence
+                            try:
+                                (out/(target.name+'_outer_watchdog_overrun.json')).write_text(
+                                    json.dumps(evidence,indent=2)+'\n')
+                            except OSError as error:
+                                # A logging/disk error must not turn preservation
+                                # into an exception which abandons a live child.
+                                record['outer_watchdog_evidence_write_error'] = str(error)
+                            print(f'WATCHDOG_OVERRUN gpu={gpu} {task} seed={seed} '
+                                  f'preserve_running={args.preserve_running_workers_on_watchdog}',flush=True)
+                        record['returncode'], overrun = wait_for_worker(process,
+                            args.code_budget+args.startup_allowance,
+                            preserve_running=args.preserve_running_workers_on_watchdog,
+                            on_overrun=watchdog_overrun)
+                        if overrun and not args.preserve_running_workers_on_watchdog:
+                            record['error'] = 'Process watchdog exceeded startup + code + video allowance'
+                    attempt_report = target/'report.json'
+                    data = json.loads(attempt_report.read_text()) if attempt_report.exists() else {}
+                    if stop_requested.is_set() or not (is_startup_crash(data,record['returncode']) and launch_attempt<args.startup_retries):
+                        break
+                    archive = out/'startup_failures'/target.name/f'attempt{launch_attempt+1}'
+                    archive.mkdir(parents=True)
+                    if target.exists():
+                        target.rename(archive/'trial')
+                    log.rename(archive/'process.log')
+                    record.setdefault('startup_attempts', []).append(dict(
+                        returncode=record['returncode'], error=record.pop('error', None),
+                        log=str(archive/'process.log'), report=str(archive/'trial/report.json')))
+                    print(f'RETRY_STARTUP gpu={gpu} {task} seed={seed} attempt={launch_attempt+2}', flush=True)
+                record['wall_seconds'] = time.time()-record['start_time']
+                report = target/'report.json'
+                if report.exists():
+                    data = json.loads(report.read_text())
+                    record.update({k:data.get(k) for k in ('manual_completed','task_success','execution_seconds','startup_seconds','videos')})
+                    if data.get('error'):
+                        record['error']=data['error']
+                    if 'execution_seconds' not in data and not record.get('error'):
+                        record['error']='Isaac process ended without a completed trial report'
+                    record['report'] = str(report)
+                elif not record.get('error'):
+                    record['error']='Isaac process ended without a trial report'
+                results.append(record)
+                result_path = out/f'gpu{gpu}_worker{worker_id}_results.json'
+                temporary = result_path.with_suffix('.json.tmp')
+                temporary.write_text(json.dumps(results, indent=2)+'\n')
+                temporary.replace(result_path)
+                with report_lock:
+                    progress = summarize(out)
+                    print(f"PROGRESS {progress['process_finished']}/{progress['planned']} successes={progress['successes']}", flush=True)
+                print(f"END gpu={gpu} {task} seed={seed} task_success={record.get('task_success')} rc={record['returncode']}", flush=True)
+            return results
+        slots = [(gpu, worker_id) for worker_id in range(args.workers_per_gpu) for gpu in args.gpus]
+        with ThreadPoolExecutor(max_workers=len(slots)) as executor:
+            results = reused + [item for group in executor.map(worker, slots) for item in group]
+        summary = {'count':len(results), 'successes':sum(bool(r.get('task_success')) for r in results),
+                   'wall_seconds':time.time()-started, 'results':results}
+        (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
+        summarize(out)
+        print(f"SUITE_RESULT {summary['successes']}/{summary['count']}", flush=True)
+        return 0 if summary['successes'] == summary['count'] else 1
 
 
 if __name__ == '__main__':

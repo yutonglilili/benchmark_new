@@ -118,11 +118,8 @@ def _run_model_agent(*, model_config, **kwargs):
     if model_config['provider'] == 'codex_cli':
         from robolab.benchmark.codex_runtime import run_codex_task
         executable, version = verified_codex(model_config, kwargs.get('environment') if kwargs.get('environment') is not None else os.environ)
-        rc, payload = run_codex_task(model_config=model_config, executable=executable, **kwargs)
-        payload['runtime_version'] = version
-        payload['model_route'] = model_route(model_config)
-        from robolab.benchmark.model_policy import _json
-        _json(Path(kwargs['response_path']), payload)
+        rc, payload = run_codex_task(model_config=model_config, executable=executable,
+            runtime_metadata=dict(runtime_version=version,model_route=model_route(model_config)),**kwargs)
         return rc, payload
     raise ValueError('Unsupported model runtime')
 

@@ -51,11 +51,120 @@ class StageStop:
         return dict(terminal_reason='stage_time_exhausted', result=detail)
 
 
+def release_lease(state):
+    """Two bounded confirmations of the original idempotent release; no acquire."""
+    if state.get('confirmed') or not state.get('lease_id'):
+        return state
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    for _ in range(2):
+        try:
+            request=urllib.request.Request(state['pool_url']+'/release',json.dumps(
+                dict(lease_id=state['lease_id'],status=state.get('status','completed'))).encode(),{'Content-Type':'application/json'})
+            with opener.open(request,timeout=3) as response:
+                value=json.load(response)
+            # The pool responds with a result object; HTTP success confirms
+            # the idempotent pop even when this lease was already released.
+            if not isinstance(value,dict):raise ValueError('invalid release acknowledgement')
+            state['confirmed']=True
+            break
+        except (OSError,HTTPException,ValueError) as exc:
+            state.setdefault('errors',[]).append(f'{type(exc).__name__}: {exc}')
+    return state
+
+
+def settle_call_cleanup(response_path,workspace=None,*,writer_stopped=False):
+    path=Path(response_path).with_suffix('.cleanup.json')
+    if not path.exists():raise RuntimeError('missing original stage cleanup receipt')
+    state=json.loads(path.read_bytes())
+    if state.get('call')!=str(Path(response_path).resolve()):raise RuntimeError('cleanup call identity mismatch')
+    release_lease(state)
+    if writer_stopped:
+        # The renewer is a thread of that original, now stopped business job.
+        state['renewer_stopped']=True
+    if workspace is not None:
+        try:
+            finish_workspace_jobs(Path(workspace),cancel=True)
+            state['workspace_stopped']=True
+        except Exception as exc:
+            state['workspace_stopped']=False
+            state.setdefault('errors',[]).append(f'workspace cleanup: {exc}')
+    _json(path,state)
+    return state.get('confirmed',False) and state.get('renewer_stopped',True) and state.get('workspace_stopped',True)
+
+
+def reconciled_turn_state(payload):
+    """Use only a checkpoint bound to the acknowledged original call/turn.
+
+    No guessed thread/read RPC or latest-turn fallback. An unacknowledged
+    turn/start without such correlation remains unresolved and blocks replay.
+    """
+    state=payload.get('native_turn_state','unresolved')
+    if state!='unresolved':return state
+    for name in reversed(payload.get('native_responses',[])):
+        path=Path(name)
+        rpc=path.with_suffix('.rpc.json');checkpoint=path.with_suffix('.usage.json')
+        if not rpc.exists() or not checkpoint.exists():continue
+        request=json.loads(rpc.read_bytes());saved=json.loads(checkpoint.read_bytes())
+        if (request.get('call')==str(path.resolve()) and saved.get('call')==str(path.resolve())
+                and request.get('write_state')=='ack_confirmed' and request.get('method')=='turn/start'
+                and request.get('thread_id')==saved.get('thread_id')==payload.get('session_id')
+                and request.get('turn_id') and request['turn_id']==saved.get('turn_id')
+                and saved.get('terminal_seen') is True):
+            return 'ended'
+    return 'unresolved'
+
+
+def recover_call_payload(response_path):
+    """Recover only the original stopped writer's files, never invoke a model.
+
+    A missing final native response remains unresolved. Original native files
+    and cleanup receipts stay untouched; the caller owns final publication.
+    """
+    response_path=Path(response_path)
+    cleanup=response_path.with_suffix('.cleanup.json')
+    state=json.loads(cleanup.read_bytes())
+    if state.get('call')!=str(response_path.resolve()):raise RuntimeError('cleanup belongs to another call')
+    folders=sorted(response_path.parent.glob('codex_call_*'))
+    calls=[folder/'response.json' for folder in folders]
+    values=[]
+    for path in calls:
+        if path.exists():
+            values.append(json.loads(path.read_bytes()))
+            continue
+        value=dict(native_turn_state='unresolved',terminal_reason='api_error',usage_unknown=True,usage_known={})
+        rpc=path.with_suffix('.rpc.json');checkpoint=path.with_suffix('.usage.json')
+        if rpc.exists() and checkpoint.exists():
+            request=json.loads(rpc.read_bytes());saved=json.loads(checkpoint.read_bytes())
+            if (request.get('call')==saved.get('call')==str(path.resolve()) and request.get('method')=='turn/start'
+                    and request.get('write_state')=='ack_confirmed' and request.get('thread_id')
+                    and request.get('thread_id')==saved.get('thread_id') and request.get('turn_id')
+                    and request.get('turn_id')==saved.get('turn_id')):
+                value.update(session_id=saved['thread_id'],usage_known=saved['usage_known'],
+                    native_turn_state='ended' if saved.get('terminal_seen') is True else 'unresolved')
+                if saved.get('terminal_seen') is True and saved.get('terminal_status')=='completed':value['terminal_reason']='completed'
+                if 'stage_execution_finished_at' in saved:value['stage_execution_finished_at']=saved['stage_execution_finished_at']
+        values.append(value)
+    complete=bool(values)
+    last=values[-1] if values else {}
+    known={key:sum((v.get('usage_known') or {}).get(key) or 0 for v in values)
+           for key in ('input_tokens','output_tokens','thinking_tokens')}
+    usage_complete=complete and all(v.get('usage_unknown') is False for v in values)
+    return dict(last,provider='codex_cli',native_responses=[str(p) for p in calls],
+        native_turn_state=last.get('native_turn_state','unresolved'),
+        terminal_reason=last.get('terminal_reason','api_error'),
+        result=last.get('result','original writer stopped before final response; native turn unresolved'),
+        usage_unknown=not usage_complete,usage_known=known,usage=known if usage_complete else {k:None for k in known},
+        provider_response_ids=list(dict.fromkeys(i for v in values for i in v.get('provider_response_ids',[]))),
+        usage_accounting=dict(known_usage=known,complete=usage_complete,source='original_codex_native_calls',native_responses=[str(p) for p in calls]),
+        cleanup_ref=str(cleanup),cleanup_confirmed=False,recovered_from_native=True)
+
+
 @contextmanager
-def model_lease(env, stop, session_id, event):
+def model_lease(env, stop, session_id, event, cleanup_state=None):
     """Share admission with Harness; Codex owns the HTTP requests inside a turn."""
     url = env.get('DSH_MODEL_POOL_URL')
     lease, done, renewer = None, threading.Event(), None
+    cleanup_state=cleanup_state if cleanup_state is not None else {}
     queued_at = time.time()
     queue_id = 'codex_admission_'+str(uuid.uuid4())
     queue_limit = float(env.get('DSH_QUEUE_TIMEOUT_SECONDS', 0))
@@ -112,6 +221,8 @@ def model_lease(env, stop, session_id, event):
                     expires = now + lease['lease_seconds']
                     delay = interval
             renewer = threading.Thread(target=renew, daemon=True)
+            cleanup_state.update(pool_url=url,lease_id=lease['lease_id'],operation='release',confirmed=False)
+            if cleanup_state.get('file'):_json(Path(cleanup_state['file']),cleanup_state)
             renewer.start()
             if stop.stage_clock:
                 stop.stage_clock.admission(queue_id, waiting=False)
@@ -120,11 +231,18 @@ def model_lease(env, stop, session_id, event):
         if stop.stage_clock:
             stop.stage_clock.admission(queue_id, waiting=False)
         done.set()
-        if renewer:
+        if renewer and renewer.ident is not None:
             renewer.join(timeout=4)
+            cleanup_state['renewer_stopped']=not renewer.is_alive()
         if lease:
-            post('/release', {'lease_id': lease['lease_id'],
-                'status': 'cancelled' if stop.is_set() else 'completed'})
+            cleanup_state['status']='cancelled' if stop.is_set() else 'completed'
+            release_lease(cleanup_state)
+        else:cleanup_state['confirmed']=True
+        if cleanup_state.get('file'):
+            try:_json(Path(cleanup_state['file']),cleanup_state)
+            except OSError as exc:
+                cleanup_state['receipt_error']=str(exc)
+                cleanup_state.setdefault('errors',[]).append('cleanup receipt: '+str(exc))
 
 
 def completion_input(contract):
@@ -155,7 +273,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         role_root, turn, session_id, response_path, log_path, environment=None,
         request_policy=None, timeout_seconds=None, request_timeout_seconds=None,
         cancel_event=None, workspace_instructions=None, system_prompt=None,
-        completion_contract=None, phase_budget_path=None, executable=None, host_tools=None):
+        completion_contract=None, phase_budget_path=None, executable=None, host_tools=None, runtime_metadata=None):
     workspace, role_root = Path(workspace), Path(role_root)
     env = dict(os.environ if environment is None else environment)
     if not model_config.get('use_environment_proxy', True):
@@ -231,14 +349,16 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     clock_id = str(uuid.uuid4())
     payload, rc = {}, 1
     admitted = None
-    calls, totals = [], {'input_tokens': 0, 'output_tokens': 0}
+    calls, totals = [], {'input_tokens': 0, 'output_tokens': 0,'thinking_tokens':0}
+    cleanup_state=dict(call=str(Path(response_path).resolve()),file=str(Path(response_path).with_suffix('.cleanup.json')),
+                       confirmed=True,renewer_stopped=True)
     provider_response_ids = []
     usage_complete = True
     invocation_running = False
     try:
         if phase_clock:
             phase_clock.update(clock_id, 'waiting')
-        with model_lease(env, stop, session_id, event) as lease:
+        with model_lease(env, stop, session_id, event,cleanup_state) as lease:
             admitted = time.time()
             if lease:
                 model_config = {**model_config, 'endpoints': [lease['base_url']]}
@@ -266,6 +386,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                     disable_builtin_tools=True, max_transient_attempts=1,
                     cancel_event=stop, deadline_at=stop.deadline, enforce_output_budget=False)
                 invocation_running = False
+                payload['native_terminal_reason']=payload.get('terminal_reason')
                 calls.append(str(call_dir/'response.json'))
                 provider_response_ids.extend(payload.get('provider_response_ids', []))
                 usage_complete = usage_complete and not payload.get('usage_unknown', True)
@@ -295,7 +416,8 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         payload.update(is_error=True, **failure)
         rc = 1
     finally:
-        execution_finished = payload.get('stage_execution_finished_at', time.time())
+        execution_finished = payload.get('stage_execution_finished_at')
+        observed_at = time.time()
         if phase_clock:
             phase_clock.update(clock_id, 'finished')
         try:
@@ -310,26 +432,26 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
                     payload.setdefault('cleanup_errors', []).append(f'Codex session: {type(exc).__name__}: {exc}')
     payload.update(provider='codex_cli', session_id=native_id, native_responses=calls,
         tool_calls=tool_calls, provider_response_ids=list(dict.fromkeys(provider_response_ids)),
-        active_seconds=max(0., execution_finished-admitted) if admitted is not None else 0.,
-        stage_execution_finished_at=execution_finished,
-        cleanup_seconds=max(0., time.time()-execution_finished),
+        active_seconds=max(0., (execution_finished or observed_at)-admitted) if admitted is not None else 0.,
+        active_seconds_basis='native_terminal' if execution_finished is not None else 'local_observation',
+        cleanup_seconds=max(0., time.time()-execution_finished) if execution_finished is not None else None,
         admission_excluded_seconds=(admitted or time.time())-began,
         duration_ms=round((time.time()-began)*1000), temperature_applied=False,
         max_tokens_enforced=False, thinking_token_budget_applied=False,
         usage_scope='codex_native_turns', admission_unit='codex_turn',
         request_policy=policy, time_budget={**policy['time_budget'],
-            'deadline_at': stop.deadline, 'remaining_seconds': max(0., stop.deadline-execution_finished),
-            'expired': execution_finished >= stop.deadline})
+            'deadline_at': stop.deadline, 'remaining_seconds': max(0., stop.deadline-observed_at),
+            'expired': observed_at >= stop.deadline})
     payload.setdefault('usage', {}).update(totals if usage_complete else {k: None for k in totals})
     payload['usage_unknown'] = not usage_complete
     payload['usage_known'] = dict(totals)
     payload['usage_accounting'] = {'known_usage': dict(totals), 'complete': usage_complete,
         'source': 'codex_native_turns', 'estimated': False, 'native_responses': calls}
-    if payload.get('cleanup_errors'):
-        payload['original_terminal_reason'] = payload.get('terminal_reason')
-        payload.update(is_error=True, terminal_reason='adapter_error',
-                       result='Model cleanup failed; see cleanup_errors')
-        rc = 1
+    payload['cleanup_ref']=str(Path(response_path).with_suffix('.cleanup.json'))
+    payload['lease_lost']=stop.failed.is_set()
+    if cleanup_state.get('receipt_error'):payload.setdefault('cleanup_errors',[]).append(cleanup_state['receipt_error'])
+    payload['cleanup_confirmed']=cleanup_state.get('confirmed',False) and cleanup_state.get('renewer_stopped',True) and not payload.get('cleanup_errors')
+    payload.setdefault('native_turn_state','ended' if payload.get('terminal_reason')=='completed' else 'not_submitted' if not calls else 'unresolved')
     deadline_expired = time.time() >= stop.deadline or (
         phase_clock is not None and phase_clock.snapshot()['remaining_seconds'] <= 0)
     externally_cancelled = cancel_event is not None and cancel_event.is_set()
@@ -340,8 +462,9 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         payload['delivery'] = delivery
         if artifacts and before != delivery_baselines(workspace, artifacts) and delivery['complete']:
             rc = 0
-            payload.update(is_error=False, terminal_reason='completed',
-                completion_basis='required_files_at_deadline', result='')
+            payload.update(completion_basis='required_files_at_deadline', result='Saved files are eligible for delivery acceptance at deadline')
+    if not payload['cleanup_confirmed'] or payload['native_turn_state']=='unresolved':rc=1
+    if runtime_metadata:payload.update(runtime_metadata)
     _json(Path(response_path), payload)
     Path(log_path).write_text(json.dumps({'native_responses': calls}) + '\n')
     return rc, payload

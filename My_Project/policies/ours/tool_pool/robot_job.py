@@ -9,7 +9,7 @@ from .builder import Builder
 from .storage import publish, publish_bytes, read_json
 
 
-def prepare_program(bundle, directory, execution_id):
+def prepare_program(bundle, directory, execution_id, entry_bytes):
     """Preserve executable bytes and grant imports through read-only mounts."""
     directory = Path(directory)
     workspace, task_tmp = directory / "workspace", directory / "policy-tmp"
@@ -24,7 +24,7 @@ def prepare_program(bundle, directory, execution_id):
     for folder in ("inputs", "outputs", "evidence"):
         (task_tmp / runtime_name / folder).mkdir(parents=True, exist_ok=True)
     register_public_files(task_tmp / runtime_name, [public])
-    submitted = publish_bytes(directory / "submitted/code.py", Path(bundle["code"]).read_bytes())
+    submitted = publish_bytes(directory / "submitted/code.py", entry_bytes)
     publish(
         submitted.with_name("code.py.context.json"),
         {
@@ -51,11 +51,11 @@ def single_main():
     # independent evaluation; it is never moved during a trial.
     if not os.environ.get("LYT_NAVIGATION_MAP_CACHE_DIR"):
         raise ValueError("native execution requires an explicit experiment navigation cache")
-    bundle = Builder.verify(request["bundle"])
+    bundle, entry_bytes = Builder.verify(request["bundle"],contents=True)
     # Frozen executable files are public read-only inputs. Each physical trial
     # writes traces/scratch in its own private /tmp, never alongside the bundle
     # or another seed's captures. The entry bytes remain exactly the sealed code.
-    submitted, workspace, task_tmp, _ = prepare_program(bundle, directory, request["execution_id"])
+    submitted, workspace, task_tmp, _ = prepare_program(bundle, directory, request["execution_id"],entry_bytes)
     from policies.ours_family.execution import OursTrialExecutor
 
     executor = OursTrialExecutor(config, task, [request["gpu"]], task_tmp=task_tmp, workspace=workspace)
@@ -117,8 +117,8 @@ def serve(path):
             received_at = time.time()
             began = time.monotonic()
             directory = request_path.parent
-            bundle = Builder.verify(request["bundle"])
-            submitted, _, policy_tmp, _ = prepare_program(bundle, directory, request["execution_id"])
+            bundle, entry_bytes = Builder.verify(request["bundle"],contents=True)
+            submitted, _, policy_tmp, _ = prepare_program(bundle, directory, request["execution_id"],entry_bytes)
             if str(policy_tmp) != request["policy_tmp"]:
                 raise RuntimeError("prepared policy directory does not match request")
             prepared_seconds = time.monotonic()-began

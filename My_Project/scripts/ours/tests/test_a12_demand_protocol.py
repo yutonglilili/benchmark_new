@@ -163,7 +163,8 @@ class A12Preparation(unittest.TestCase):
         code='def run(inputs): return {"ok": True}\n'
         original=calls.execute("tool",code,dict(inputs={}))
         with patch.object(IsolatedCalls,"semantic_identity",return_value="new-helper-version"):
-            self.assertEqual(calls.execute("tool",code,dict(inputs={})),original)
+            changed=calls.execute("tool",code,dict(inputs={}))
+            self.assertEqual({k:changed[k] for k in ("status","output")},{k:original[k] for k in ("status","output")})
         self.assertEqual(len(list((root/"cache-probe/jobs").glob("*/result.json"))),2)
 
     def test_timeout_cancel_cleans_actual_prepare_process(self):
@@ -243,7 +244,7 @@ class ProviderFlows(unittest.TestCase):
             loaded = json.loads(kwargs["tool_handler"]("read_file", json.dumps(dict(path=result["index_path"]))))
             self.assertTrue(loaded["ok"])
             (workspace/"outputs/submission/critic.py").write_text(CRITIC)
-            return 0, dict(session_id="native-thread", usage_unknown=False)
+            return 0, dict(session_id="native-thread", usage_unknown=False,native_turn_state="ended",terminal_reason="completed")
         with patch("robolab.benchmark.codex_runtime.run_codex_cli_agent", side_effect=native):
             rc, result = run_codex_task(model_config=dict(max_tokens=100,executable="unused"), prompt="A12",
                 model="mock",reasoning_effort="low",workspace=workspace,role_root=root/"conversation",turn=1,

@@ -73,6 +73,7 @@ def prepare(capability, workspace, cancelled):
             sampler = ordered_entries(entries, sampling_seed=cfg["sampling_seed"], stage=cfg["stage"])
             row = next(sampler, None)
             while row is not None:
+                context=None
                 if cancelled is not None and cancelled.is_set():
                     raise InterruptedError("A12 preparation cancelled")
                 progress = attempt / "progress" / (row["entry_id"] + ".json")
@@ -89,7 +90,7 @@ def prepare(capability, workspace, cancelled):
                 response = trial["response"]
                 ok = response["status"] == "ok"
                 if ok:
-                    c = index.load(row, source=False)
+                    c = context if context is not None else index.load(row, source=False)
                     case_id = identity([version, row["entry_id"], response["output"]])
                     if case_id in accepted_ids:
                         ok = False
@@ -111,6 +112,7 @@ def prepare(capability, workspace, cancelled):
         store = Path(cfg["object_store"])
         files, preview, schemas, sources = {}, [], {}, {}
         prefix = "prepared/" + version
+        evidence_key,evidence=None,None
         for n, c in enumerate(result["cases"], 1):
             record = {k: v for k, v in c.items() if k not in ("inputs", "context", "source_ref")}
             for field in ("inputs", "context"):
@@ -119,7 +121,10 @@ def prepare(capability, workspace, cancelled):
             ref = c["source_ref"]
             if ref["sha256"] not in sources:
                 sources[ref["sha256"]] = load_source(ref)
-            snapshots = snapshot(sources[ref["sha256"]], c["capture_id"], c["execution_id"])
+            from .facts import SealedEvidence
+            if evidence_key!=ref['sha256']:
+                evidence_key,evidence=ref['sha256'],SealedEvidence(sources[ref['sha256']])
+            snapshots = snapshot(sources[ref["sha256"]], c["capture_id"], c["execution_id"],evidence=evidence,store=store)
             fact = f"snapshots/{c['execution_id']}/{c['capture_id']}/facts.json"
             record["snapshot_file"] = fact if fact in snapshots else None
             files.update(snapshots)

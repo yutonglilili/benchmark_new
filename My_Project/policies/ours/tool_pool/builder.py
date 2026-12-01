@@ -1,6 +1,8 @@
 """Freeze program code and the complete catalog available to its tool calls."""
 import ast
 import hashlib
+import json
+import stat
 from pathlib import Path
 
 from .agent import DeliveryError, regular_file
@@ -24,13 +26,54 @@ class Builder:
         self.root, self.pool, self.manifest = root, pool, manifest
 
     @staticmethod
-    def verify(bundle):
-        if identity(bundle["hashes"]) != bundle["program_hash"]:
+    def verify(bundle, *, contents=False):
+        hashes, files = bundle["hashes"], bundle["files"]
+        if not isinstance(hashes,dict) or not isinstance(files,dict) or set(files) != set(hashes):
+            raise RuntimeError("program files/hashes differ")
+        if bundle.get("program_id") != bundle["program_hash"] or identity(hashes) != bundle["program_hash"]:
             raise RuntimeError("program identity mismatch")
-        for name, path in bundle["files"].items():
-            if digest(Path(path).read_bytes()) != bundle["hashes"][name]:
+        required = {"code.py","runtime.py","registry.json"}
+        if not required <= files.keys():
+            raise RuntimeError("incomplete frozen program")
+        entry = Path(bundle["code"])
+        base = entry.parent
+        if not entry.is_absolute() or entry.name != "code.py":
+            raise RuntimeError("invalid declared program entry")
+        data = {}
+        def read(path):
+            if path.is_symlink() or path.resolve() != path or not stat.S_ISREG(path.stat().st_mode):
+                raise RuntimeError("indirect or nonregular frozen program file: " + str(path))
+            return path.read_bytes()
+        for name, path in files.items():
+            relative = Path(name)
+            if relative.is_absolute() or str(relative)!=name or not relative.parts or any(p in ("..", ".") for p in relative.parts):
+                raise RuntimeError("invalid frozen program filename: " + name)
+            expected = base / name if name == "registry.json" else base / "workspace/outputs/package" / name
+            if Path(path) != expected:
+                raise RuntimeError("frozen program file outside sealed layout: " + name)
+            data[name] = read(expected)
+            if digest(data[name]) != hashes[name]:
                 raise RuntimeError("frozen program changed: " + name)
-        return bundle
+        entry_bytes = read(entry)
+        if digest(entry_bytes) != hashes["code.py"]:
+            raise RuntimeError("declared program entry changed")
+        registry = json.loads(data["registry.json"])
+        if registry != bundle["registry"] or not isinstance(registry,dict):
+            raise RuntimeError("program registry differs from sealed bytes")
+        if not all(isinstance(registry.get(k),dict) for k in ("tools","aliases","api")) or not isinstance(registry.get("sites"),list):
+            raise RuntimeError("invalid sealed registry")
+        for version,tool in registry["tools"].items():
+            if tool.get("module") != "tool_"+version:
+                raise RuntimeError("invalid sealed tool module")
+            required.update(("tool_"+version+".py","prepare_"+version+".py"))
+        dependency_closure(registry["tools"],registry["api"],
+                           lambda v:dict(public_dependencies=registry["tools"][v].get("dependencies")))
+        if not required <= files.keys():
+            raise RuntimeError("missing sealed tool/preparer files")
+        if any(v not in registry["tools"] for v in registry["aliases"].values()) or any(s["version"] not in registry["tools"] for s in registry["sites"]):
+            raise RuntimeError("registry references missing tool")
+        verified = dict(bundle,registry=registry)
+        return (verified,entry_bytes) if contents else verified
 
     def seal(self, files, registry):
         files = {"registry.json": encode(registry),

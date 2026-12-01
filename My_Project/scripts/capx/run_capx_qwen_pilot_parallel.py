@@ -95,7 +95,7 @@ def _terminate_active_processes() -> None:
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
-from robolab.benchmark.cuda_mps import MpsPool, gpu_environment
+from robolab.benchmark.cuda_mps import MpsPool, gpu_environment, cleanup_on_exit
 
 GPUS = tuple(int(x) for x in os.environ.get("CAPX_GPUS", "2,3,4,5").split(",") if x.strip())
 WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "4"))
@@ -480,40 +480,43 @@ def main() -> int:
         unknown = selected_tasks - known_tasks
         if unknown:
             raise SystemExit(f"Unknown task IDs: {sorted(unknown)}")
-    if not args.dry_run and os.environ.get("CAPX_CUDA_MPS", "1") == "1":
-        mps = MpsPool(GPUS, output_root / "mps")
-        os.environ.update(mps.environment(dict(os.environ)))
-        # Registered after MPS so clients stop before their controller.
-        atexit.register(_terminate_active_processes)
-    for model in args.models:
-        print(
-            f"[qwen-pilot] MODEL WAVE model={model} thinking={qwen_thinking} "
-            f"thinking_budget={qwen_thinking_budget} "
-            f"reasoning_effort={qwen_reasoning_effort or 'unset'} "
-            f"request_timeout_seconds={qwen_timeout} "
-            f"provider_concurrency={len(GPUS) * WORKERS_PER_GPU} "
-            f"ensemble_temperatures={os.environ.get('CAPX_SINGLE_ENSEMBLE_TEMPERATURES', '0.1..0.9')} "
-            f"ensemble_parallel_requests_per_trial="
-            f"{os.environ.get('CAPX_SINGLE_ENSEMBLE_PARALLELISM', '9')} "
-            f"multiturn_limit={os.environ.get('CAPX_MULTITURN_LIMIT', '10')} "
-            f"trials_parallel={len(GPUS) * WORKERS_PER_GPU} "
-            f"max_completion_tokens={os.environ.get('QWEN_MAX_TOKENS', '20480')} "
-            f"max_trial_attempts={os.environ.get('CAPX_MAX_TRIAL_ATTEMPTS', '3')} "
-            f"gpus={GPUS} workers_per_gpu={WORKERS_PER_GPU} "
-            f"endpoints={QWEN_ENDPOINTS or ('inherited',)}",
-            flush=True,
-        )
-        if _run_model(
-            model,
-            output_root,
-            args.service_config,
-            args.evaluation_args,
-            args.dry_run,
-            selected_tasks,
-        ):
-            return 1
-    print("[qwen-pilot] all model waves complete", flush=True)
-    return 0
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        if not args.dry_run and os.environ.get("CAPX_CUDA_MPS", "1") == "1":
+            mps = MpsPool(GPUS, output_root / "mps")
+            stack.enter_context(cleanup_on_exit(mps.close))
+            os.environ.update(mps.environment(dict(os.environ)))
+            # Registered after MPS so clients stop before their controller.
+            stack.enter_context(cleanup_on_exit(_terminate_active_processes))
+        for model in args.models:
+            print(
+                f"[qwen-pilot] MODEL WAVE model={model} thinking={qwen_thinking} "
+                f"thinking_budget={qwen_thinking_budget} "
+                f"reasoning_effort={qwen_reasoning_effort or 'unset'} "
+                f"request_timeout_seconds={qwen_timeout} "
+                f"provider_concurrency={len(GPUS) * WORKERS_PER_GPU} "
+                f"ensemble_temperatures={os.environ.get('CAPX_SINGLE_ENSEMBLE_TEMPERATURES', '0.1..0.9')} "
+                f"ensemble_parallel_requests_per_trial="
+                f"{os.environ.get('CAPX_SINGLE_ENSEMBLE_PARALLELISM', '9')} "
+                f"multiturn_limit={os.environ.get('CAPX_MULTITURN_LIMIT', '10')} "
+                f"trials_parallel={len(GPUS) * WORKERS_PER_GPU} "
+                f"max_completion_tokens={os.environ.get('QWEN_MAX_TOKENS', '20480')} "
+                f"max_trial_attempts={os.environ.get('CAPX_MAX_TRIAL_ATTEMPTS', '3')} "
+                f"gpus={GPUS} workers_per_gpu={WORKERS_PER_GPU} "
+                f"endpoints={QWEN_ENDPOINTS or ('inherited',)}",
+                flush=True,
+            )
+            if _run_model(
+                model,
+                output_root,
+                args.service_config,
+                args.evaluation_args,
+                args.dry_run,
+                selected_tasks,
+            ):
+                return 1
+        print("[qwen-pilot] all model waves complete", flush=True)
+        return 0
 
 
 if __name__ == "__main__":

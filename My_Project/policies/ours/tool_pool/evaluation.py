@@ -8,6 +8,10 @@ from .storage import publish
 
 def evaluate_programs(native, bundles, manifest, seeds, output, phase, *, workers, resume):
     from robolab.benchmark.aspire_execution import summarize
+    from .builder import Builder
+    bundles = {pid:Builder.verify(bundle) for pid,bundle in bundles.items()}
+    if any(pid != bundle["program_id"] for pid,bundle in bundles.items()):
+        raise RuntimeError("evaluation program identity mismatch")
 
     if hasattr(native, "close"):
         native.close()  # Phase boundary; no development resident enters evaluation.

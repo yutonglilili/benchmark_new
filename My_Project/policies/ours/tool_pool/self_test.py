@@ -15,6 +15,7 @@ from ours_delivery import critic_config, normalize_critic, pool_proposal, python
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
+from dependency_core import DependencyError
 
 INPUTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(INPUTS / "dependencies"))
@@ -28,7 +29,7 @@ def read_reference(ref):
     import hashlib
     data = (INPUTS/ref["file"]).read_bytes()
     if ref.get("sha256") and hashlib.sha256(data).hexdigest() != ref["sha256"]:
-        raise RuntimeError("published reference integrity failure: "+ref["file"])
+        raise DependencyError("published reference integrity failure: "+ref["file"])
     return json.loads(data)
 
 
@@ -52,21 +53,27 @@ def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
     if len(entries) != 1:
         raise ValueError("preview case_ref must identify exactly one indexed case: " + case_ref)
     entry = entries[0]
-    record = read_json(INPUTS / entry["file"])
-    case, _ = load_case(entry["file"])
+    try:
+        record = read_json(INPUTS / entry["file"])
+        case, _ = load_case(entry["file"])
+        facts = read_json(INPUTS / record["snapshot_file"]) if record.get("snapshot_file") else None
+    except (OSError,ValueError,KeyError) as exc:
+        raise DependencyError("fixed preview materials could not be loaded") from exc
     critic_path = Path(critic_json)
     if not critic_path.is_absolute():
         critic_path = INPUTS.parent / critic_path
     config = normalize_critic(load_json(critic_path),
         read_json(INPUTS / packet["reference_profiles_file"]), packet["primary_Q"],
         packet.get("scene_entity_binding"))
-    facts = read_json(INPUTS / record["snapshot_file"]) if record.get("snapshot_file") else None
     if facts is not None and (facts["execution_id"] != record["execution_id"]
                               or facts["call_id"] != record["capture_id"]):
-        raise ValueError("preview snapshot execution/capture identity mismatch")
-    evidence = PublishedEvidence(facts, INPUTS)
-    references = {spec["id"]: resolve_published(spec, case.context, evidence, record["capture_id"], packet)
-                  for spec in config["references"]}
+        raise DependencyError("preview snapshot execution/capture identity mismatch")
+    try:
+        evidence = PublishedEvidence(facts, INPUTS)
+        references = {spec["id"]: resolve_published(spec, case.context, evidence, record["capture_id"], packet)
+                      for spec in config["references"]}
+    except (OSError,ValueError,KeyError) as exc:
+        raise DependencyError("fixed snapshot/reference integrity failure") from exc
     assets = {}
     for ref in references.values():
         for name, path in ref.pop("asset_files", {}).items():
@@ -165,6 +172,29 @@ class SelfTestStopped(BaseException):
     pass
 
 
+def check_call(response, *, role, step, frozen=False):
+    """Classify trusted runner status, independently of submitted READY fields."""
+    if response.get("status") == "ok":
+        return
+    if response.get("status") in ("interrupted", "cancelled"):
+        raise SelfTestStopped("interrupted")
+    error = (DependencyError(response.get("error", "isolated infrastructure failed"))
+             if response.get("status") == "infrastructure_error" or frozen else RemoteCallError(response))
+    error.response = response
+    error.role, error.step = role, step
+    raise error
+
+
+def declared_path(name):
+    """Resolve only a published declaration; never discover arbitrary input files."""
+    relative = Path(name)
+    path = INPUTS / relative
+    if (relative.is_absolute() or ".." in relative.parts or path.is_symlink()
+            or not path.resolve().is_relative_to(INPUTS.resolve()) or not path.is_file()):
+        raise DependencyError("invalid or missing declared input: " + str(name))
+    return path
+
+
 def install_stop_handlers(timeout, stop):
     import math
     import signal
@@ -261,25 +291,27 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
             checks += [dict(kind=kind,case_ref=f["case_ref"]) for f in selected for kind in ("evaluate","effect")]
             if not selected:
                 checks = [dict(kind="evaluate"),dict(kind="effect")]
-            report.plan(checks)
+            report.plan([dict(kind="import"),*checks])
             report.planned += 1  # format was already checked
             report.active = dict(kind="import")
             report.save()
             imported = isolated_call("import", (directory / "critic.py").read_text(), {"inputs": {}}, out)
-            if imported["status"] != "ok":
-                raise RemoteCallError(imported)
+            check_call(imported, role=role, step="import")
+            report.add(dict(kind="import",status="completed",call_detail=imported.get("detail_path")))
             if not selected:
                 report.add(dict(kind="evaluate", status="not_run", message="no indexed cases or explicit output samples"))
                 report.add(dict(kind="effect", status="not_run", message="no explicit event samples"))
             for fixture in selected:
                 name = fixture["case_ref"]
                 print("case", name, "binding", flush=True)
-                report.active = dict(case_ref=name, kind="binding", log_start=log.tell())
+                report.active = dict(case_ref=name, kind="binding", fixture_line=fixture.get("fixture_line"),log_start=log.tell())
                 report.save()
                 try:
                     case, api, diag = load_a2_case(name, Path(directory) / "critic.json")
                     report.add(dict(kind="binding", case_ref=name, status="completed",
                                     diagnostics=diag, unavailable=diag["unavailable"]))
+                except (DependencyError, OSError):
+                    raise
                 except (Exception, SystemExit) as exc:
                     report.add(dict(kind="binding", case_ref=name, status="error",
                         error_type=getattr(exc, "remote_type", type(exc).__name__), message=str(exc), traceback=traceback.format_exc()))
@@ -302,8 +334,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                                 dict(inputs=public_case(vars(case)), output=fixture[field], references=diag["references"],
                                      parameters=diag["config"]["parameters"]), out, assets=diag["assets"])
                             result = response.get("assessment")
-                            if response["status"] != "ok":
-                                raise RemoteCallError(response)
+                            check_call(response, role=role, step=kind)
                             json.dumps(result, allow_nan=False)
                             if assessment({"status": "ok", "assessment": result}) is None:
                                 raise ValueError("invalid finite score returned by evaluate")
@@ -328,8 +359,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                                     dict(inputs=fixture[field], references=effect_refs, parameters=diag["config"]["parameters"]),
                                     out, assets=diag["assets"])
                                 result = response.get("assessment")
-                                if response["status"] != "ok":
-                                    raise RemoteCallError(response)
+                                check_call(response, role=role, step=kind)
                             json.dumps(result, allow_nan=False)
                             if not valid_verdict(result):
                                 raise ValueError("invalid effect verdict")
@@ -338,6 +368,8 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                                           interpretation="explicit function sample; no physical effect validation")
                         record["call_detail"] = response.get("detail_path") if response else None
                         report.add(record)
+                    except DependencyError:
+                        raise
                     except (Exception, SystemExit) as exc:
                         try:
                             raw = encode(result)
@@ -352,8 +384,10 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                         case_ref=(report.active or {}).get("case_ref"), status=state, message=state))
     except (Exception, SystemExit) as exc:
         state = "incomplete"
-        report.add(dict(kind="setup", status="error", error_type=getattr(exc, "remote_type", type(exc).__name__),
-                        message=str(exc), traceback=traceback.format_exc()))
+        report.add(dict(report.active or dict(kind="setup"), status="error",
+                        error_type=getattr(exc, "remote_type", type(exc).__name__),
+                        message=str(exc), traceback=traceback.format_exc(), call_response=getattr(exc,"response",None),
+                        role=getattr(exc,"role",role), step=getattr(exc,"step",None)))
     finally:
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)
@@ -368,8 +402,11 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
     import os
     import signal
     import subprocess
+    import time
     from uuid import uuid4
     from public_codec import encode
+    started = time.monotonic()
+    timing = {}
     root = Path(out) / "calls" / uuid4().hex
     for name in ("input", "scratch"):
         (root / name).mkdir(parents=True)
@@ -380,6 +417,8 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
         if field in payload:
             payload[field] = encode(restore_public(payload[field]))
     (root / "input/request.json").write_text(json.dumps(dict(payload, mode=mode), allow_nan=False))
+    timing["input_encode_write_seconds"] = time.monotonic()-started
+    materializing = time.monotonic()
     (root / "input/submitted.py").write_text(source)
     files = {name: (INPUTS / name).read_bytes() for name in
              ("ours_public_api.py", "ours_critic_api.py", "critic_math.py", "public_codec.py", "tool_runtime.py")}
@@ -392,15 +431,22 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
         file = root / "input" / relative
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(data.encode() if isinstance(data,str) else data)
+    timing["materialize_seconds"] = time.monotonic()-materializing
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
     with (root / "stdout.log").open("wb") as stdout, (root / "stderr.log").open("wb") as stderr:
+        spawning = time.monotonic()
         child = subprocess.Popen([sys.executable, "-B", str(INPUTS / "self_test_worker.py"), str(root)],
                                  stdout=stdout, stderr=stderr, start_new_session=True, env=env)
+        timing["popen_seconds"] = time.monotonic()-spawning
+        waiting = time.monotonic()
         try:
             child.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
-            return dict(status="resource_limit", error="self-test call timed out", detail=str(root))
+            return dict(status="resource_limit", error="self-test call timed out", detail_path=str(root),
+                        timing=dict(timing,wall_seconds=time.monotonic()-started))
         finally:
+            timing["wait_seconds"] = time.monotonic()-waiting
+            cleaning = time.monotonic()
             # A child cannot retain subprocesses after a completed/error/timeout call.
             if child.poll() is None:
                 child.terminate()
@@ -409,12 +455,16 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
                 except subprocess.TimeoutExpired:
                     os.killpg(child.pid, signal.SIGKILL)
             child.wait(timeout=5)
+            timing["parent_cleanup_seconds"] = time.monotonic()-cleaning
+            timing["wall_seconds"] = time.monotonic()-started
+            (root/"parent_timing.json").write_text(json.dumps(timing))
     result = root / "scratch/result.json"
     if not result.exists():
         return dict(status="resource_limit" if (root/"scratch/ready.json").exists() else "infrastructure_error",
-                    error="self-test worker exited without result", detail=str(root))
+                    error="self-test worker exited without result", detail_path=str(root),timing=timing)
     value = read_json(result)
     value["detail_path"] = str(root)
+    value["parent_timing"] = timing
     return value
 
 
@@ -444,12 +494,6 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
     def active(kind,**values):
         report.active = dict(kind=kind,**values)
         report.save()
-    def call_error(response):
-        if response["status"] == "infrastructure_error":
-            error = DependencyError(response.get("error","isolated infrastructure failed"))
-            error.response = response
-            raise error
-        raise RemoteCallError(response)
     try:
         active("setup")
         if role != "A3":
@@ -472,7 +516,7 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
         # One immutable graph/file index for the whole batch. Dependencies are
         # loader nodes, never extra selectable aliases or available roots.
         graph = read_json(INPUTS/packet["dependency_graph_file"])
-        paths = {str(p.relative_to(INPUTS)):p for p in INPUTS.rglob("*") if p.is_file()}
+        paths = {}
         catalog = read_json(INPUTS/packet["formal_tools_file"])
         previous = packet.get("previous_tools",{})
         native = {v:e["name"] for v,e in catalog.items() if e.get("locked")}
@@ -485,8 +529,9 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
             return graph[version]
         closure = dependency_closure(set(catalog)|{e["version"] for e in previous.values()},native,node)
         for version,n in closure.items():
-            if n["code_file"] not in paths:
-                raise DependencyError("missing frozen dependency file: "+version)
+            paths.setdefault(n["code_file"], declared_path(n["code_file"]))
+        for file in packet.get("reference_asset_files",{}).values():
+            paths.setdefault(file, declared_path(file))
         assets = {name:paths[file] for name,file in packet.get("reference_asset_files",{}).items()}
         active("import")
         imported = isolated_call("import",critic,{"inputs":{}},out,assets=assets)
@@ -525,6 +570,11 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
                 # evidence that a submitted candidate has a quality score.
                 case,_ = load_case(entry["file"],config["parameters"])
                 record = read_json(INPUTS/entry["file"])
+                if any(record.get(k)!=entry[k] for k in ("case_id","seed") if k in entry):
+                    raise DependencyError("fixed case index identity mismatch: "+entry["case_ref"])
+                if (not record.get("execution_id") or not record.get("capture_id")
+                        or record.get("source_context_ref",[record["execution_id"],record["capture_id"]]) != [record["execution_id"],record["capture_id"]]):
+                    raise DependencyError("fixed case execution/capture binding mismatch")
                 refs = read_reference(record["references_ref"])
                 request = dict(inputs=case.inputs,**offline_bindings(deps,case.context,native,
                                lambda v:node(v)["public_dependencies"],FROZEN_READS))
@@ -532,14 +582,16 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
                 try:
                     active("evaluate",step="tool",candidate=name,case_ref=entry["case_ref"])
                     response = isolated_call("tool",source,request,out,helpers=helpers)
-                    if response["status"] != "ok":call_error(response)
+                    check_call(response, role="tool", step="execute")
                     active("evaluate",step="critic",candidate=name,case_ref=entry["case_ref"])
                     result = isolated_call("critic",critic,dict(inputs=vars(case),output=response["output"],
                         references=refs,parameters=config["parameters"]),out,assets=assets)
                     value = assessment(result)
                     if value is None:
-                        if result["status"] != "ok":call_error(result)
-                        raise ValueError("invalid finite score")
+                        check_call(result, role="critic", step="evaluate")
+                        error = ValueError("invalid finite score")
+                        error.role, error.step = "critic", "evaluate"
+                        raise error
                     row.update(score=value["score"],ready=value.get("ready",False))
                     report.add(dict(kind="evaluate",candidate=name,status="completed",
                                     assessment=value,**row,output=response["output"],call_detail=result.get("detail_path")))
@@ -549,7 +601,8 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
                     row["error"] = str(exc)
                     report.add(dict(kind="evaluate",candidate=name,case_ref=entry["case_ref"],status="error",
                         error_type=getattr(exc,"remote_type",type(exc).__name__),message=str(exc),traceback=traceback.format_exc(),
-                        call_response=getattr(exc,"response",None)))
+                        call_response=getattr(exc,"response",None), role=getattr(exc,"role",(report.active or {}).get("step")),
+                        step=getattr(exc,"step",(report.active or {}).get("step"))))
                 rows.append(row)
         state = "complete"
     except SelfTestStopped as exc:

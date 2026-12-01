@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from .process_job import _process_identity
+from .process_job import _process_identity, ProcessInspectionError
 
 MAP_KEY = 'ROBOLAB_MPS_GPU_MAP'
 MPS_OWNER_ROOT = Path('/data-training/lyt/outputs/.runtime/mps-owners')
@@ -42,6 +42,20 @@ class MpsResourceUnavailable(RuntimeError):
 
 class MpsClientTerminationError(RuntimeError):
     """The private service could not acknowledge safe client retirement."""
+
+
+@contextmanager
+def cleanup_on_exit(close):
+    """ExitStack adapter: run the existing closer, preserving a primary failure."""
+    try:
+        yield
+    except BaseException as primary:
+        try:close()
+        except BaseException as cleanup:
+            primary.add_note(f'cleanup failed: {type(cleanup).__name__}: {cleanup}')
+        raise
+    else:
+        close()
 
 
 def _event(record, phase, **details):
@@ -153,6 +167,8 @@ def coordination_seconds(record):
         try:
             owner = json.loads(item.read_text())['owner']
             count += bool(owner and _process_identity(owner['pid']) == owner)
+        except ProcessInspectionError:
+            count += 1  # Unknown waiter identity still owns its queue allowance.
         except (OSError, ValueError, KeyError):
             continue
     return (count+1)*(_CLIENT_RETIREMENT_SECONDS+2*_CLIENT_QUERY_SECONDS+20)+5
@@ -164,6 +180,8 @@ _SCAN = r'''
 import os,json
 from pathlib import Path
 r=json.loads(__import__('sys').argv[1]); result=[]
+__import__('sys').path.insert(0,r.pop('module_root'))
+from robolab.benchmark.process_job import _process_identity
 for p in Path('/proc').iterdir():
  if not p.name.isdigit(): continue
  try:
@@ -176,13 +194,14 @@ for p in Path('/proc').iterdir():
   elif (os.fsdecode(env.get(b'CUDA_MPS_PIPE_DIRECTORY',b''))!=r['pipe'] or
         os.fsdecode(env.get(b'CUDA_MPS_LOG_DIRECTORY',b''))!=r['log']): continue
   result.append(int(p.name))
- except (OSError,ValueError): pass
+ except (OSError,ValueError):
+  if _process_identity(int(p.name)) is not None: raise
 print(json.dumps(result))
 '''
 
 
 def _processes(record, *, controllers=False):
-    query = dict(record, controllers=controllers)
+    query = dict(record, controllers=controllers,module_root=str(Path(__file__).resolve().parents[2]))
     result = _run([sys.executable, '-B', '-c', _SCAN, json.dumps(query)], record, timeout=5)
     if result.returncode:
         raise MpsClientTerminationError('MPS process inspection failed: '+result.stderr[-1000:])
@@ -202,8 +221,9 @@ def _stop_service(record, *, broken):
         ancestors.add(parent)
         try:
             parent = int(Path('/proc', str(parent), 'stat').read_text().rsplit(')', 1)[1].split()[1])
-        except (OSError, ValueError):
-            break
+        except (OSError, ValueError) as exc:
+            if _process_identity(parent) is None:break
+            raise ProcessInspectionError(f'cannot establish MPS ancestor scope: {parent}') from exc
     selected = {pid: owner for pid, owner in selected.items() if owner and pid not in ancestors}
     for sig, grace in ((signal.SIGTERM, 3), (signal.SIGKILL, 10)):
         for pid, owner in selected.items():
@@ -263,10 +283,11 @@ class MpsPool:
                 for gpu in dict.fromkeys(gpu_ids):
                     self._start(gpu)
             _json(self.root/'services.json', self.records)
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            try:self.close()
+            except BaseException as cleanup:primary.add_note('startup cleanup failed: '+repr(cleanup))
             raise
-        atexit.register(self.close)
+        atexit.register(self._atexit_close)
 
     def _start(self, gpu):
         probe = _run(['nvidia-smi', '-i', str(gpu), '--query-gpu=uuid', '--format=csv,noheader'],
@@ -313,19 +334,29 @@ class MpsPool:
         return gpu_environment(result, next(iter(self.records))) if len(self.records) == 1 else result
 
     def close(self):
-        atexit.unregister(self.close)
+        atexit.unregister(self._atexit_close)
+        errors=[]
         for record, lock, owner_file in list(reversed(self._owned)):
             try:
                 with _service_lock(record, 'closing'):
                     _stop_service(record, broken=bool((Path(record['log'])/'client-retirement-failure.json').exists()))
-                _json(Path(record['log'])/'cleanup.json', dict(stopped=True))
-                owner_file.unlink(missing_ok=True)
-                lock.close(); self._owned.remove((record, lock, owner_file))
+                    _json(Path(record['log'])/'cleanup.json', dict(stopped=True))
+                    owner_file.unlink(missing_ok=True)
+                    lock.close(); self._owned.remove((record, lock, owner_file))
             except Exception as exc:
-                quarantine_mps(record, exc)
-                _json(Path(record['log'])/'cleanup.json', dict(stopped=False, error=str(exc)))
+                errors.append(f'{record.get("uuid",record.get("gpu"))}: {exc}; receipt: {Path(record["log"])/"cleanup.json"}')
+                try:quarantine_mps(record, exc)
+                except Exception as report:errors.append('quarantine write failed: '+repr(report))
+                try:_json(Path(record['log'])/'cleanup.json', dict(stopped=False, error=str(exc)))
+                except Exception as report:errors.append('cleanup receipt write failed: '+repr(report))
                 # Keep the owner record. A later experiment cannot treat this
                 # unconfirmed GPU as free merely because this process exits.
+        if errors:
+            raise MpsClientTerminationError('MPS cleanup unconfirmed: '+'; '.join(errors))
+
+    def _atexit_close(self):
+        try:self.close()
+        except Exception as exc:print(f'MPS exit cleanup failed: {exc}',file=sys.stderr,flush=True)
 
 
 def quarantined_mps_gpus(gpu_ids):

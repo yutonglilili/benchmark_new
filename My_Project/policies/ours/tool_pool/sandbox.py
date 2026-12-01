@@ -1,6 +1,7 @@
 import hashlib
 import re
 import signal
+import time
 from pathlib import Path
 from .storage import experiment_root, identity, publish, publish_bytes, read_json
 
@@ -25,6 +26,7 @@ class IsolatedCalls:
         self.stage_subtask, self.parent_budget_path = stage_subtask, parent_budget_path
 
     def call(self, source, request, *, call_id, public_files=None):
+        started = time.monotonic()
         original_call_id = call_id
         if self.stage_subtask:
             sequence = 0
@@ -78,6 +80,7 @@ class IsolatedCalls:
             if {k:v for k,v in spec.items() if k != "parent_owner"} != {k:v for k,v in previous_spec.items() if k != "parent_owner"}:
                 raise RuntimeError("issued stage subtask changed")
             spec = previous_spec
+        materialized = time.monotonic()
         self.jobs.submit(call_id, spec)
         while True:
             state = self.jobs.wait(call_id, cancelled=self.cancelled, observe_seconds=30)
@@ -86,6 +89,13 @@ class IsolatedCalls:
             if state["state"] != "terminal":
                 return {"status": "infrastructure_error", "error": state["error"]}
             terminal = state["result"]
+            timing_file=directory / "parent_timing.json"
+            if not timing_file.exists():
+                publish(timing_file, dict(
+                    scope="parent; wait includes worker execution and owned child cleanup",
+                    materialize_encode_seconds=materialized-started,
+                    dispatch_wait_cleanup_seconds=time.monotonic()-materialized,
+                    wall_seconds=time.monotonic()-started))
             if (self.stage_subtask and terminal["process_stop_cause"] == "cancelled" and terminal["process_tree_stopped"]
                     and not (self.cancelled is not None and self.cancelled.is_set())):
                 return self.call(source, request, call_id=original_call_id, public_files=public_files)
@@ -166,7 +176,7 @@ class IsolatedCalls:
             for ref in refs.values():
                 assets = ref.pop("asset_files", {})
                 for name, path in assets.items():
-                    data = Path(path).read_bytes()
+                    data = path if isinstance(path,bytes) else Path(path).read_bytes()
                     if name in files and files[name] != data:
                         raise ValueError("incompatible historical models within one checkpoint")
                     files[name] = data
@@ -184,6 +194,9 @@ class IsolatedCalls:
             ]
         )
         response = self.call(code, dict(request, mode=mode), call_id=job_id, public_files=files)
+        # Raw worker details retain timings. Formal case/error objects must not
+        # acquire a nondeterministic diagnostic in their scientific identity.
+        response.pop("timing",None)
         if response["status"] == "infrastructure_error":
             raise RuntimeError(response["error"])
         return response

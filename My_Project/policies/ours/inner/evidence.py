@@ -210,6 +210,9 @@ class FactRecorder:
         if self._finalized:
             return
         began = time.monotonic()
+        from ..tool_pool.checksums import FileDigests
+        digests,memo=FileDigests(),{}
+        publications=[]
         for entry, key, phase, reading, geometry, raw_bytes in self._pending:
             try:
                 if geometry:
@@ -226,14 +229,22 @@ class FactRecorder:
                     shutil.rmtree(path.parent)
                     raise PrivilegedDataError('evidence_budget', 'serialized snapshot byte budget exhausted')
                 entry.update(status='ok', manifest=str(path.relative_to(self.directory)),
-                             summary=reading.to_dict(max_chars=2048, max_items=2),
-                             files_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+                             summary=reading.to_dict(max_chars=2048, max_items=2))
                 entry.pop('code', None); entry.pop('reason', None)
                 self.saved_bytes += count
                 self._saved_inodes.update(stored)
+                publications.append((entry,files))
             except Exception as exc:
                 entry.update(status='unavailable', code=exc.code if isinstance(exc, PrivilegedDataError)
                              else 'serialization_error', reason=f'{type(exc).__name__}: {exc}')
+        # Finish all archive hardlinks before hashing: no ctime exceptions or
+        # cross-finalize digest cache, and each reading retains its own failure.
+        for entry,files in publications:
+            try:
+                checksums=digests.batch(files,memo=memo)
+                entry['files_sha256']={p.name:checksums[str(p)] for p in files}
+            except Exception as exc:
+                entry.update(status='unavailable',code='serialization_error',reason=f'{type(exc).__name__}: {exc}')
         self.index['collection'] = {'capture_seconds': self.capture_seconds,
             'materialize_save_seconds': time.monotonic() - began, 'geometry_deferred': True,
             'pending_owned_bytes': self._pending_bytes, 'serialized_bytes': self.saved_bytes,

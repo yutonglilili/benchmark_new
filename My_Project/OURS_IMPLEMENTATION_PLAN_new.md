@@ -43,7 +43,7 @@ reference/checker ID 重复或 effect 引用未声明 ID 属于结构错误；�
 
 模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
 
-模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理，仍有预算的连接超时归为 api_error，沿既有原会话连接续接规则，不追加交付修订或新预算。
+模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理。RPC 另保存 method、发送/ACK 状态和已确认 thread/turn；turn/start 已写而 ACK 丢失保持 unresolved，不能盲目续派发。正常已知终态不额外查询。原生 turn 状态、required_files_at_deadline 交付资格、验收接受、阶段可继续与清理事实分开；文件齐全不改写原生 completed。原 writer 整树确认停止后可封存并验收具备资格的交付，清理或 turn 未决则保存结果并在 Stages 唯一出口抛基础设施暂停；恢复先核对原 response/清理，再从相同 sealed_submission 幂等重建，不新增模型 job 或预算。原 lease 取得即落盘，每轮只对同 lease 做至多两次、每次 3 秒的 release 确认；未知 turn 不能靠 lease 已释放解除。无明确继续资格的交付不先验收。
 
 <a id="token-cost"></a>
 
@@ -72,7 +72,9 @@ v4 的阶段归属使用完整 `outer_XX/<direction>/target_critic`，准备和 
 
 实际链路是 ModelCalls → model_job → model_runtime → run_codex_task → Codex app-server → 所选 DeepSeek endpoint；无 Harness 包装或自动回退。prepare_cases/self_test 保留 Codex 动态工具返回格式。model_runtime 集中维护选中后端的源码/环境分支；递归收集后再过滤未选后端文件。Codex 的解析、plan、环境、preflight 和退出不读取 DSH/npm/Qwen 安装，不导入未选 Harness；共享 harness_model_pool 和端点租约/排队/亲和变量保留，感知/机器人/预算仍共享。选中后端必要文件缺失直接报错。Codex 隔离使用已指纹登记的 /usr/bin/ls；Harness 默认仍用既有打包二进制。退出只清理当前已导入且选中的模型运行时。resolved.json 保存实际模型/源码配置，run.json、invocations 和模型响应保留不含密钥的 model_route（profile/provider/name/endpoints/版本）。Harness 旧实验不能自动续接 Codex。
 
-新运行的根 resolved.json 记录初始生效配置；恢复保留该历史原件，将本次生效的源码/资源配置另存 invocations/<本次身份>/resolved.json，并由 run.json 和 invocations.jsonl 的 resolved_config 指向它。两者均是运行收据，不是第二个默认配置来源。
+新运行的根 resolved.json 记录初始生效配置；恢复保留该历史原件，将本次生效的源码/资源配置另存 invocations/<本次身份>/resolved.json，并由 run.json 和 invocations.jsonl 的 resolved_config 指向它。两者均是运行收据，不是第二个默认配置来源。资源占用统一由 benchmark.read_effective_run_config 跟随 run.resolved_config，在 run 状态和 flock owner 验证后读取。仅字段缺失的 legacy run 使用根配置并应用原 GPU 覆盖；显式空值、越界、丢失、结构错误或 allocation 矛盾均报错，不回退 frozen 配置。历史实验身份消费者仍读原文件，不重算其 config_sha256。
+
+当前 Ours Codex requested/effective：context_window=131072、自动压缩阈值 104857 确实写入私有 Codex 配置；远端实际容量尚未实测。max_tokens=20480、temperature=1.0 和 request_seconds=300 保留配置声明，但本路径 enforce_output_budget=False，既无适配器软提示也无原生 output cap，temperature/thinking cap 未应用，300 秒不是新 RPC 硬截止。三个 applied/enforced 标记仍为 false，阶段 3000 秒和现行工具期限不变。native/stage/job envelope 仍是不同层级，每个最终 response 路径只有一个发布者；RPC、usage baseline/checkpoint、原始 rollout 和逐响应收据保留。异常结算与正常结算共用当前 call/thread/turn 去重，保留已知增量与未知窗口，不补造执行结束时间，不叠加 checkpoint/wrapper 账单。
 
 ## 2. 完整执行链路
 
@@ -149,7 +151,7 @@ TaskServices 以正式工具和允许继承的前内轮候选为根，生成 det
 
 宿主 capability 只授予当前 A12 的 `prepare_cases({})`：固定 submission 的 target.json/prepare_inputs.py、当前外轮冻结源索引、采样配置和只读发布位置。描述经 ModelCalls → model_job → model_runtime 同时送到 Codex 和 DeepSeek Harness 的受控动态分派。普通 Bash/read 权限不变；Agent 不获得全量索引或宿主私有路径。发布前停止本会话后台工具工作；新材料写入 inputs/prepared/<version>/，inputs/prepared_bundle.json 是首次成功后的固定入口，原始 stage_context.json 和 overview.json 不覆盖。Hardlink 发布在原只读目录内直接可见；显式引用挂载发生变化时 Harness 沿现有签名检查停止旧执行器、重开挂载，存在后台作业则拒绝在旧挂载继续读取。
 
-每次请求开始快照 target、preparer、准备 I/O contract、源索引身份、采样配置和 worker/helpers 语义。准备 contract 只含目标、Q 与输入输出描述，不要求尚未生成的 local goals。首个非空正式预览固定上述内容和 case 集；critic 可继续修改。最终验收重新校验 target/preparer；此时才 normalize critic、绑定参考、填写 final contract.local_goals/primary_goal_ids、创建 epoch 并冻结。A3 不能修改这些材料。
+每次请求开始快照 target、preparer、准备 I/O contract、源索引身份、采样配置和 worker/helpers 语义。准备 contract 只含目标、Q 与输入输出描述，不要求尚未生成的 local goals。首个非空正式预览固定上述内容和 case 集；critic 可继续修改。prepare 返回 index_path 已包含 inputs/，从 workspace 直接打开；bundle 内嵌 target/preparation_contract/preview/input_schemas，prepare_sha256 不是源码路径。reference_profiles_file 相对 inputs；defer、失败或零 case 不假设 prepared_bundle alias 存在。最终验收重新校验 target/preparer；此时才 normalize critic、绑定参考、填写 final contract.local_goals/primary_goal_ids、创建 epoch 并冻结。A3 不能修改这些材料。
 
 相同请求重用版本及逐 entry 进度；失败尝试保留，修正草稿后显式产生新版本。纯 InputUnavailable 且没有有效 case 的方向按 NO_COMPATIBLE_INPUT 退出，不强行生成 critic；实际实现异常和基础设施错误独立记录。恢复沿原 thread、workspace、准备版本与剩余预算。A12 只有一份 agent_stage_seconds（默认 3000 秒），模型、准备、自测都计时；准备子进程标为 stage_subtask，只有单次资源期限和取消/父进程身份，不创建第二个 business 阶段或逻辑预算。只有既有模型接入排队可扣除，准备计算不记为排队。取消、超时以及模型父进程消失会清理子任务；停止未确认不重派。
 
@@ -159,15 +161,22 @@ TaskServices 以正式工具和允许继承的前内轮候选为根，生成 det
 
 ### 3.1.2 按需 sampler 与统一自测（v4）
 
-Monitor 写出每 execution 的 contexts.jsonl 与 offset/length/SHA256 轻量索引；旧格式首次读取时在新实验中建旁路索引，不重写原证据。每外轮合并最近三波、execution 去重一次，五方向共享宿主索引。索引含 entry/execution/capture、seed/program/outcome/operation、公开筛选字段、内容和源 trace 校验身份及定位引用，不含大数组。
+Monitor 写出每 execution 的 contexts.jsonl 与 offset/length/SHA256 轻量索引。wave 保存原 native trace_checksum、execution/task/seed/source program/phase/manifest/call index 的已验收投影，load_trace 用原摘要验真同次 bytes 后解析；TrustedTrace/SealedEvidence 将已验 bytes 传到 monitor、context、snapshot/reference 的实际消费者。历史波即使已有合并索引仍校验原来源与 entries，缺原证明拒绝，合法多 program view 不改变物理来源。旧格式只能从已验原 monitor 在新实验建旁路索引，不重写或补签原证据；context-offset-v2-original-trace 是新索引门槛。每外轮合并最近三波、execution 去重一次，五方向共享宿主索引。索引含 entry/execution/capture、seed/program/outcome/operation、公开筛选字段、内容和源 trace 校验身份及定位引用，不含大数组。
 
-每 seed 先按 operation 等声明条件筛元数据，再按 failure/success 分桶、program 分组。桶内 entry 和 program 顺序由固定 sampling_seed、阶段身份、seed 和 entry ID 的内容摘要排序；program 轮转，每次取该组一条。优先尝试已接受有效数较少的 outcome，平手固定 failure 在先；桶或 program 耗尽后继续剩余者。只加载当前候选并隔离执行 preparer，有效才计数，每 seed 四条即停；不足四条保留实际数量，零条保持退出语义。相同 execution/capture 重复只保留一条，内容冲突报完整性错误。逐条进度持久化，恢复重放相同顺序，完成顺序不能决定集合。缓存身份含源内容、preparer、采样版本与 helpers/执行核心版本。
+每 seed 先按 operation 等声明条件筛元数据，再按 failure/success 分桶、program 分组。桶内 entry 和 program 顺序由固定 sampling_seed、阶段身份、seed 和 entry ID 的内容摘要排序；program 轮转，每次取该组一条。优先尝试已接受有效数较少的 outcome，平手固定 failure 在先；桶或 program 耗尽后继续剩余者。只加载当前候选并隔离执行 preparer，有效才计数，每 seed 四条即停；不足四条保留实际数量，零条保持退出语义。相同 execution/capture 重复只保留一条，内容冲突报完整性错误。逐条进度持久化，恢复重放相同顺序，完成顺序不能决定集合。缓存身份含源内容、preparer、采样版本与 helpers/执行核心版本。全部 handoff/零预算方向不构造 contexts；仅 active 工作进入线程池，s.packet 继续在各方向 worker 内并行。无方向历史时以本次调用内 Future 懒生成一次公共 bootstrap，单遍保留各 operation 的 summary 与 example 原独立选择、命名及顺序，方向接收独立可变副本。新成功 case 只 load 一次，恢复已保存进度只重载所需 context、不重跑 preparer。
 
 critic_math.py 提供 finite_array、distance3、direction_error、orientation_error_xyzw、axial_transverse、boundary_distance 以及结果装配函数；输入形状、共同坐标系和单位、角度弧度、非法值抛错在接口中说明，不内置任务阈值。critic_template.py 可直接复制修改，evaluate 与 output_quality 共用测量函数；execution_effect 仍需真实 checkpoint 和 subjects。参考继续复用 reference_core、ours_critic_api、profile/normalize/binding，缺参考、实现异常与基础设施故障不合并成零分。
 
 可直接执行：`python inputs/self_test.py A12 outputs/submission --cases all`，可另加 `--fixtures outputs/samples.jsonl`；A3 使用 `python inputs/self_test.py A3 outputs/submission --cases all`。等价宿主 `self_test({"cases":["all"]})` 会调度并等待长测试，模型只收短汇总和详情目录。A12 自动加载 prepared bundle、normalize、绑定并汇总参考；无 output/event fixture 明记 not_run，不将 inputs 当输出，不制造理想输出。合成 event 仅检查函数行为。
 
 A3 自动加载候选和传递依赖、固定 case/critic，复用正式 dependency_core 的依赖发现和 recorded public reads 绑定。正式 worker 与自测共同使用 call_core、ours_critic_api 和数值 helpers，每调用新解释器、随机状态、scratch、资源与只读边界；传入独立可变视图，不复用已导入模块。低分/READY=false 是完成而不是异常；缺参考和错误保持原分类。详细返回、完整 traceback 与子进程日志保存 outputs/self_test/<run>/，自测不写正式池、分数或 epoch。helpers 随工作包、隔离环境、正式 worker 一起发布，源码身份进入缓存；自测和正式记录分开保存。
+
+
+公共参考批内复用仅由既有 SealedEvidence 提供，默认容量 32 MiB（缓存的压缩文件 bytes 与 decoded ndarray.nbytes 合并计量），只处理已请求 query，不预读全部 arrays。超出容量退回重读/重算；每个调用方只持有当前 execution 的实例，不跨 trial 或全外轮累积。返回独立可变视图；query/stamp/文件原摘要不变，下一批重新验证。published SnapshotScene 也从同次校验的 manifest/NPZ bytes 解码。
+
+FactRecorder.finalize 先完成每个 reading 的独立序列化/唯一 inode 存储预算，再以本 finalize 局部 FileDigests memo 对共享 NPZ inode 摘要一次；ctime/mtime/size/inode 检查保留，下一次验证没有持久 digest 缓存。trajectory 检查每次只读一份 collider，点级测量仍走相同数值函数。A3 自测只解析冻结声明路径，不 rglob snapshots，但仍检查全部授权根的依赖闭包，候选只接收所选 helpers。输入、helper、critic、公开读与引用绑定的权限和评分算法未变。
+
+A12/A3 自测共用 check_call 对可信 runner 状态分类：草稿/候选普通错误可继续独立检查，基础设施或固定材料完整性错误越过局部分支，以 incomplete 终止后续调用并补 not_run。A3 普通 critic case 错误按 critic 归属和原分母处理，READY=false/低分不作为错误。父进程与 owned child 的 monotonic 分段写在本次 calls 详情（材料化/encode、Popen、wait/cleanup、可信 import/隔离、submitted import/函数、输出写入）；父等待与子时间重叠，不能相加当墙钟；正式 execute 在返回 case/error 对象前移除原始 timing，时序仍留在 worker 详情，避免诊断值进入分数或科研身份。每次调用仍是新解释器/模块/RNG/scratch。
 
 ### 3.2 L2 接口、参考绑定与历史 IK
 
@@ -269,6 +278,8 @@ A12、A3 的查询必须落在各自可见记录或明确供应输入来源的�
 
 ## 4. 并行、物理执行与 MPS
 
+程序包准入由唯一 Builder.verify 执行：files/hashes 同键、program_id/program_hash/原 hashes 身份一致，封存目录/常规文件/非符号链接完整，必要 tool/preparer/helpers 和同一依赖闭包完整。入口 alias 与 package/code.py 都对原 code 摘要，registry 从同次校验 JSON bytes 解析并与 descriptor 比较。TaskServices.program、manifest 派生、cache.ensure（含命中）、评测/恢复和 robot_job 执行边界均不能绕过。robot_job 将 verifier 返回的同份 bytes 交 publish_bytes；resident/native 末端对原 hashes.code.py 核对，不再读可变 alias 建立新基准。独立 --replay-code 必须是相邻 descriptor 声明的同一路径，字节偶同也不替换；检查早于 manifest/MPS/native。完整 registry 的科研身份与 runtime_registry 的物理身份仍分开，合法 checker/epoch 变化保留原物理复用，不把路径、时间或 program_id 塞入 execution key。
+
 每批任务从同一已提交池建立私有分支，互不看到批内其他任务更新。批末合并新增和无冲突修改。互斥旧版本替换保留批初条目并记录冲突，下一批继承合并池。私有分支的原交付、统计和冲突证据保留。
 
 每任务独立 GPU，单卡最多四个原生 worker。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认执行器和模块不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
@@ -277,7 +288,7 @@ A12、A3 的查询必须落在各自可见记录或明确供应输入来源的�
 
 PolicyProcess.close 幂等且保留停止句柄/状态，有界 5+1 秒等待沿既有 reaper 路径处理；正常 launcher 等待 namespace PID1 退出才能证明子树停止。强杀 launcher/后台回收未确认不以 PID 消失或 process=None 充作成功，不删除仍可能被使用的临时资源，改由既有 ProcessJobs/service retirement 退场。关闭一个失败仍尝试其他进程，保留原异常和清理诊断。monitor.json.trial_finish（ours-trial-ownership-v1）绑定请求摘要、execution/seed/phase/program/policy_tmp、各进程证明及执行/证据完整性；response 和 ack 必须一致，ResidentSlots/NativeTrials/恢复读取端共同核验。trial policy_tree 与 service_process_tree_stopped 分开，健康空闲服务不冒称整个服务停止。正常成功、任务失败及原正常 policy timeout 均须证明停止且证据完整才可复用；reset/transport/rebuild/采证失败或停止未知保留 UNKNOWN 并退役，无可信 S/F。用户取消清理后退出，同 request 只观察原执行，旧 service 未停止不允许新 attempt。
 
-独立 ours_family.evaluate 在 NativeTrials 创建后立即向既有 ExitStack 注册 close，正常/异常/取消按 native.close → mps.close → 环境恢复退出；evaluate_programs phase 前关闭上一服务的责任保留。主 campaign 沿既有 finally 关闭，不另设总清理器。
+独立 ours_family.evaluate 在 NativeTrials 创建后立即向既有 ExitStack 注册 close，正常/异常/取消按 native.close → mps.close → 环境恢复退出；evaluate_programs phase 前关闭上一服务的责任保留。主入口、CAP-X/manual 与验收入口使用原 ExitStack/现有 closer；cleanup_on_exit 只是保留主要异常、附加清理错误的适配器，不拥有资源。MpsPool.close 尝试全部 _owned，任一未确认则汇总抛错并保留 owner/quarantine；全部确认才正常返回。业务收据不因清理失败被改写，整体也不宣布关闭成功。模型池在 lease/writer 清理完成前保持可用。
 
 MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着参数和分支。GPU 所有权锁防止重复占用，持久所有权记录防止未清理的服务在启动器退出后被误认为已释放；只允许相同实验清理自己的遗留服务，不按路径猜测接管历史服务。
 
@@ -285,13 +296,13 @@ MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着�
 
 客户端列表查询及终止后的确认查询各允许 30 秒，客户端终止请求允许 60 秒。协调预算按活跃等待者数乘以完整事务预算（两次查询、终止及收尾）推导；supervisor 的清理状态与等待也使用这一预算，删除另一处固定 85 秒假设。查询仍超过上限或终止无法确认时，记录真实基础设施异常并隔离，不将慢查询无界延长，也不将失联当成退出成功。
 
-正常退出需要收到成功确认；确认超时后重新查询客户端，只有新查询确认已离开才能接受这次超时。失败会立即记录隔离原因、命令输出及状态，阻止新试次派发。Ours 收齐当前槽终态后协调当前任务 GPU 的私有服务恢复；故障服务与其已确认归属的客户端作为一个范围停止，之后才重新启动服务。通用 supervisor 只向原生任务主进程请求退出，不向 CUDA 后代直接发信号绕过 MPS。保留 UNKNOWN，可信执行复用；原 UNKNOWN 收据不改写；若恢复后原进程身份全部确认退出，另存 recovery_clearance 后续跑；仍不能确认停止则明确报基础设施错误，不盲目重派。一次恢复后仍失败即上报。恢复不选控制器或其祖先进程，不操作其他实验／其他 GPU 的服务。
+正常退出需要收到成功确认；确认超时后重新查询客户端，只有新查询确认已离开才能接受这次超时。失败会立即记录隔离原因、命令输出及状态，阻止新试次派发。Ours 收齐当前槽终态后协调当前任务 GPU 的私有服务恢复；故障服务与其已确认归属的客户端作为一个范围停止，之后才重新启动服务。通用 supervisor 只向原生任务主进程请求退出，不向 CUDA 后代直接发信号绕过 MPS。保留 UNKNOWN，可信执行复用；原 UNKNOWN 收据不改写。恢复统一经过 confirm_original_stop：核对原 request/attempt/manifest、dispatch/service/job 与原 program，仅接收正确绑定的 subreaper_owned_descendants_v2 整域停止收据，再另存带终态摘要/作用域的 recovery_clearance。owners 名单全部消失、PID 复用、父进程消失或旧 clearance 都不把 terminal=false 升级成已停；无 record 与有 UNKNOWN 使用同一门槛。匹配的 ack+response+trial_finish 完整时重建原 trial，不重跑。仍不能确认停止则明确报基础设施错误，不盲目重派。一次恢复后仍失败即上报。恢复不选控制器或其祖先进程，不操作其他实验／其他 GPU 的服务。
 
 服务已隔离时，仍存活客户端的退出请求立即交给该服务的恢复协调器，不再排队反复查询已失联服务；等待锁期间若另一个请求触发隔离，取得锁后同样不再发送控制命令。原始隔离原因保留，退出错误仍明确返回，不能据此标记客户端已退出。
 
 同一批原生 case 的一次恢复预算也覆盖进程已确认停止的独立基础设施 UNKNOWN（如 PhysX 显存分配失败）。收齐槽终态后通过同一执行缓存续跑，已可信的 case 直接复用，UNKNOWN 另建 attempt；只有隔离标记存在时才恢复 MPS，健康服务不重启。仍不能确认旧进程退出则缓存拒绝重派，第二遍仍失败即上报，不追加 Agent 推理、任务失败或无限重试。监控在 UNKNOWN 收据产生后即告警，不等其他槽结束；后续可信 attempt 完成后转为历史异常。
 
-supervisor 在 status.json 发布 running、cleanup、terminal 状态；cleanup 记录更新时间、活跃 PID 与截止时间，并兼容四 worker 正常退出排队。停止失败也发布 result.json，不再无限等待；控制器能识别仍存活但清理已过期的 supervisor。原生有效执行仍使用既有启动 watchdog 和活动策略预算，不额外套缩短评测的总墙钟时限。UNKNOWN 与可信任务失败分开记录。
+_process_identity 只有确认 PID 消失或 zombie 才返回 None，权限、/proc、boot-id 或解析错误保持 ProcessInspectionError；子进程枚举不以缺失 glob 抹掉错误，继续尝试已知归属的清理并保留诊断。supervisor 在 status.json 发布 running、cleanup、terminal 状态；cleanup 记录更新时间、活跃 PID 与截止时间，并兼容四 worker 正常退出排队。停止失败也发布 result.json，不再无限等待；控制器能识别仍存活但清理已过期的 supervisor。原生有效执行仍使用既有启动 watchdog 和活动策略预算，不额外套缩短评测的总墙钟时限。UNKNOWN 与可信任务失败分开记录。
 
 ## 5. v3 实现与验收（历史，原记录保留）
 
@@ -742,3 +753,54 @@ DEEPSEEK_API_KEY 由既有环境提供，不记录密钥。真实本机版本探
 验收输出唯一新目录为 /data-training/lyt/outputs/ours_codex_fixes_20261201_181444/。完整无模型回归使用部署 Python、OURS_TEST_OUTPUT 和 HOME/TMPDIR/XDG/actor/runtime 存储均指向该目录，命令为 `python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py' -v`。regression_final.log 为 173 项通过；加入专用验收脚本回归并补齐最后的隔离指纹后，冻结源码的 acceptance_verified.log 为 174 项全部通过（81.658 秒，0 失败/0 跳过）。accept_script_test.log 单独核验专用脚本的 CPU mock 控制流。AST 解析 122 个 Python 文件及最终 git diff --check 均通过；Ours 默认/node4、ASPIRE/CAP-X 通用默认的实际 plan 均通过，未启动服务。新增测试包括被替换依赖闭包、语法/导入错误后独立候选继续、冻结图/case 损坏、深层 traceback、两 seed 不等 case 评分、全错/部分错/READY=false/部分选择、import timeout、取消、defer、timer 恢复、旧阶段/模型拒绝续接；真实 CPU namespace/Landlock 验证主 policy/tool 及 detached writer 回收、A→B→A 临时文件隔离和同 trial 状态延续。模拟边界明确为 Codex/provider 传输、Isaac executor/采证失败与 MPS 故障；这些测试没有启动实际模型、Isaac、CUDA 或 MPS。开发中失败日志保留。最终检查及后续新日志索引见 validation.json。
 
 后续真实最小验收仅在专用新目录执行：（1）匹配版本的 Codex A12 prepare→critic→self_test→独立 A3，注入一次连接中断并核对原 thread/准备版本/剩余预算；（2）`python scripts/ours/accept_resident.py --task-id <TASK_ID> --bundle "<CURRENT_BUNDLE_JSON>" --seeds <A> <B> --gpu <GPU_ID> --output "/data-training/lyt/outputs/<RESIDENT_ACCEPTANCE>"`，脚本直接调用现有 NativeTrials，同 slot 发三次独立请求，确认三个 execution 与目录、同一 service 及最终关闭；没有正式 cache-bypass 参数，也不经过外层物理结果缓存；（3）专用运行分别验证正常任务失败、policy timeout、取消/基础设施退役及 development→validation→held-out phase 边界；（4）一个完整外轮，核对五方向独立推进、Top1/五程序/固定 critic 与评测规则。真实 API、Isaac resident 跨 seed/程序、PhysX/CUDA 重置、真实采证封存及 MPS 退场均仍未验证，CPU/mock 不替代这些验收。未报告未经对照实测的 token/耗时收益。
+
+## 8. 2430fab 后续确定性清理与验收（2026-12-01）
+
+按用户更新的 ours_codex_cleanup_prompt_2430fab.txt（SHA256：097e8fde954723c516e86e2c78b0d30257ec946513a50e654c71fcfe75c66d63）实施。起点 HEAD=2430fab30dbc4b7de1b3a53b044cbfb6b42976f3，起始工作区只有用户未跟踪 TXT；没有回退、覆盖该 TXT、触碰运行中的实验或更改全局 Codex。旧规范/提示原件和本轮全部新证据在 `/data-training/lyt/outputs/ours_cleanup_2430fab_20261201_215623/`。§1、§3、§4 已同步实际实现，§5–§7 的历史试验与当时验收原样保留。
+
+下表“验证”均指本轮代码与离线验证，真实 API/GPU 未执行；问题状态不能理解为已经完成生产部署或收益验证。详细测试函数、修改文件、保留的限制和日志引用另见该目录 issue_matrix.json、validation.json、changed_files.json。
+
+| 问题 ID | 修改状态 | 根因消除/涉及函数 | 删除或合并的旧分支 | 测试与证据 | 未验证边界 |
+|---|---|---|---|---|---|
+| ID-01 | 已修并验证 | Builder.verify→cache/manifest/program/evaluate_frozen/robot_job；传同份验证 bytes 和 registry，删除裸读 alias 建新基准及重复 deployment ID 判定 | 别名裸读作新基准、descriptor registry 漂移和缓存前漏验 | test_cleanup_boundaries：真实 seal 的变异/缓存前拒绝、验真后换入口、已有 final report；test_contract_repairs：科研 metadata 仍复用物理执行 | 真实 GPU 提交 |
+| ID-02 | 已修并验证 | 独立 evaluate 在 manifest/MPS 前绑定 requested path 与 descriptor 声明入口，同字节副本也拒绝 | 相邻 descriptor 存在便采用 | replay_descriptor_binds_declared_path_before_manifest_or_gpu | 真实独立评测 |
+| LIFE-01 | 已修并验证 | _process_identity/_descendants 严格未知；NativeTrials 六类 UNKNOWN 共用 unknown_record 保留原请求/job/owners/终态引用 | 检查失败当退出、六个 UNKNOWN 各自丢字段 | ProcessJobs 真实 CPU timeout/cancel/脱离进程组后代；进程权限/枚举故障注入 | 驱动阻塞/MPS 真实故障 |
+| LIFE-02 | 已修并验证 | confirm_original_stop 统一有/无 record、slot retirement 和 cache recovery；只接受原整域收据，不再按 owners 消失放行 | 按 owners 消失/旧 clearance 放行；服务退休阻断原完成 trial 重建 | bound_whole_job_stop、vanished_owners 拒绝、原回执绑定及 resident 串行/恢复回归 | 无充分正式回执的旧 UNKNOWN 继续阻挡，不能补签 |
+| LIFE-03 | 已修并验证 | MpsPool.close 尝试全部资源后抛错；既有 ExitStack+cleanup_on_exit 保留主错误与其余清理；campaign/native、CAP-X/manual 同步 | 吞 close 异常、顺序 finally 漏后续 closer | 两服务均失败仍全尝试、原异常不被覆盖；evaluate/accept_resident mock 控制流 | 真实 MPS/Isaac 退场 |
+| CODEX-01 | 已修并验证 | RPC 发送/ACK 与阶段超时分开；绑定原 thread/turn；deadline 资格不伪造 completed，未决 turn 不盲重派 | RPC 等待一律当阶段耗尽、到时文件改写 completed | rpc_send_ack_loss、deadline_delivery、原时钟/会话回归 | 本机 CLI 非 0.170.0；真实 RPC/断线对账尚未执行 |
+| CODEX-02 | 已修并验证 | 原租约落盘、同 ID 有界 release；Stages 唯一继续出口，先保存合法交付，resume 先清理再重建原交付；缺最终响应从原 native/checkpoint 恢复 | release 失败覆盖模型事实并重开业务；恢复先重做 accept | stage_saves_acceptance、release_retries、crash_before_stage_response，模型派发数不增加 | 原 turn 无相关终态证据时保持 unresolved；没有臆造 thread/read RPC |
+| CODEX-03 | 已修并验证 | 正常/异常共用当前 call/thread/turn 结算；保留部分用量和 response IDs，不造结束时刻、不重复加 checkpoint | 只有正常返回才累计 checkpoint/response 归属 | exception_checkpoint：100/10/2、错 thread 排除；data_boundaries/cost 原生收据回归 | 实际远端完整账单/命中细分未取得 |
+| CODEX-04 | 已修并验证 | requested/effective 说明；native、stage response 各一个最终写 owner，保留 job envelope 和恢复证据 | 同路径重复最终发布、未生效参数称 advisory 软约束 | 原 route/version、flags、时钟及异常结果回归；配置构造与 plan | 未验证远端真实容量；未启用新的输出/温度/300 秒上限 |
+| DATA-01 | 已修并验证 | wave 原 trace 投影→load_trace/TrustedTrace→消费者；已有索引也验来源和条目，禁止当前摘要补签 | 当前文件重算 SHA 作基线、已有索引直接返回 | 原 trace/monitor/merged index 损坏、新旧索引、多 program view；参考损坏回归 | 缺原证明的旧 wave 必须留在原运行时 |
+| DATA-02 | 已修并验证 | A12/A3 check_call、TestReport 共用角色/状态；可信损坏 incomplete，草稿普通错误可继续，评分仍唯一 scoring_core | A12 局部吞 infrastructure、critic 错误笼统归 tool | 首 fixture infra 后停止、普通错误继续；不等 seed/错误行/READY/超时取消与深层 traceback 回归 | 无 fixture 仍未数值验证，不等同真实效果 |
+| OPT-01 | 已修并验证 | 主线程先筛 handoff/零预算，active 为空不构造 contexts，准入仍由 run_task 保留 | 先 contexts 后判断所有方向无工作 | zero_work_skips_contexts；原 handoff/预算回归 | 未测完整外轮时间 |
+| OPT-02 | 已修并验证 | s.packet 保持方向 worker 并行；调用内 Future/单遍 bootstrap，独立可变副本 | 每方向重复 bootstrap 两遍；不引入串行 packet | barrier 证明 packet 并行；固定原函数对照材料相同，25→3 loads、10→1 遍历 | 小 CPU fixture，非 benchmark 提速比例 |
+| OPT-03 | 已修并验证 | 新成功 case 复用本次 context；恢复仅重载已存成功条目，不重跑 preparer | 成功后第二次加载同 context | demand_preparation：12 候选中 4 次 load/prepare 即停；幂等/中断恢复原回归 | 真实大波次未计时 |
+| OPT-04 | 已修并验证 | 既有 SealedEvidence 的 32 MiB 批内缓存，按需 query；同次 verified bytes 解码/发布 | 每 reference 独立 hash/parse/decode；验完路径再裸读 | 两次 query 一次 np.load、返回不别名、容量 0 等价、新批发现损坏；原参考/快照/历史 IK 回归 | 大型真实 capture 的内存/耗时未实测 |
+| OPT-05 | 已修并验证 | finalize 内先完成发布，再共用局部 inode digest；删除每 reading 重复 NPZ hash，无跨批摘要缓存 | 每 reading 重算共享 NPZ 摘要 | 与原 finalize 值/stamp/status 相同；2→1 hash，61,964→30,982 摘要字节，预算/损坏回归 | 小 CPU fixture，真实采证未计时 |
+| OPT-06 | 已修并验证 | trajectory 一次 collider→同一数值 helper，保留输入/边界异常 | 轨迹逐点重新读取 collider | 与原 trajectory 完整返回相同，3→1 collider 读取 | 实际复杂场景未测 |
+| OPT-07 | 已修并验证 | self_test 按声明路径解析；仍验证全部授权根闭包，只有所选 helpers 派发 | 每批 rglob 全输入树；保留全部授权根检查 | 禁止 rglob 的真实 batch 成功；hidden/multilevel/坏 graph/坏 file/越权依赖原回归 | 大目录实际耗时未比较 |
+| OPT-08 | 已修并验证 | 父子 monotonic 分段写原 calls 详情；保留每调用新进程、模块、RNG、scratch 和隔离 | 未删除执行隔离，仅补原调用诊断 | 小型真实 CPU namespace/Landlock 批次及失败/取消回归；parent_timing/child timing | 不据此改常驻 worker；真实部署大型批次待测 |
+| CFG-01 | 已修并验证 | read_effective_run_config 跟随当前 invocation；仅缺字段 legacy fallback，坏指针拒绝 | 当前资源占用仍读 frozen resolved.json | 真实 flock，模拟 /proc/locks；39001 不再假冲突，当前 39002/GPU 冲突仍拒绝 | 未启动模型 endpoint/GPU |
+| PROMPT-01 | 已修并验证 | 一个 A12 goal；prepared 内嵌字段与路径基准，删除旧 target_file/contract_file/prepare_source_ref | 第二个 A12 goal、旧不存在字段、错误 format-only 标签 | 真实 Stages 展开、新 catalog 文件存在；prepare 返回及 no-fixture 原回归 | 真实 Agent 阅读/工具执行待验证 |
+
+本轮只改现有模块、提示与测试；没有新增生产执行器、评分器、依赖解析器、supervisor、后台清理服务、跨阶段长对话或模型恢复轮数。新字段只传递原 RPC/usage/cleanup/停止证明；metadata 计时不参与评分。所有方法参数保持 v4 当前值。
+
+固定 CPU 对照脚本 `compare_fixed_cpu.py` 从 git 只读提取 2430fab 的原函数，与当前函数在同一 fixture 上执行。bootstrap 材料完全相同；trajectory 的数组、诊断、首次碰撞与返回对象相同；finalize 的数值/stamp/status 相同。bootstrap 小样本 0.00593→0.00365 秒，finalize 0.00383→0.00429 秒，后者并未更快；这些单次毫秒计时只作诊断，不能外推 token、费用、总耗时或 GPU 收益。详情为 fixed_cpu_comparison.json。真实 CPU 自测另保留新解释器/隔离/等待与子调用分段，不能把重叠父/子时间直接相加。
+
+兼容策略：方法协议名仍为 ours-tool-pool-v4-a12-demand，参数与评分不变；新 stage execution_semantics 纳入公共核心及所选后端项目源文件，解释/source 身份按现有机制改变，context 索引升为 context-offset-v2-original-trace。旧 issued stage、无作用域旧停止收据、缺原证据 wave 或不匹配冻结材料明确拒绝静默续用；旧实验/会话/原 result/record/wave/S/F 不改写，不按当前内容补签。能完整重验的旧程序包仍可读取；完整 registry 科研变化仍允许相同物理执行缓存复用。历史完整运行应保留原配置和运行时，本轮新版真实验收必须另建目录。
+
+后续真实验收仍未执行，顺序与入口如下；所有尖括号均须替换为实际路径/身份，不是现成文件：
+
+```bash
+bash scripts/benchmark.sh plan --architecture ours
+bash scripts/benchmark.sh plan --architecture ours --config configs/benchmark/ours24_single_skill_fix_node4.yaml
+ROBOLAB_CODEX_EXECUTABLE="<CODEX_0.170.0_EXECUTABLE>" bash scripts/ours/start_ours_campaign.sh --tasks <TASK_ID> --ours-fix-source "<COMPLETED_FIX_RUN>" --output "/data-training/lyt/outputs/<NEW_CODEX_ACCEPTANCE>"
+python scripts/ours/accept_resident.py --config configs/benchmark/ours_default.yaml --task-id <TASK_ID> --bundle "<CURRENT_BUNDLE_JSON>" --seeds <A> <B> --gpu <GPU_ID> --output "/data-training/lyt/outputs/<NEW_RESIDENT_ACCEPTANCE>"
+```
+
+先核对匹配 CLI、既有 DEEPSEEK_API_KEY 和合法冻结 Fix/工作包；验证一次真实 Codex A12→独立 A3、同阶段连接恢复及 release 失败后的原租约恢复、deadline 资格/原生终态分离。随后专用 accept_resident 直接使用 NativeTrials，三个不同 request/execution/output（A→B→A）不走外层物理缓存；除同 resident_job 外还核对 trial_finish.simulator_identity 的底层进程和 application 实例，缺少或变化不能称为常驻复用通过。再单独验证超时/取消退场、正常任务失败、基础设施异常及 phase 边界，最后一个完整外轮。没有新增正式 cache-bypass 参数。这些模型/GPU/PhysX/真实采证/MPS 检查仍未执行；CPU/mock 不替代真实验收。匹配版本、原生接口不能证明的 turn 保持未决并阻止盲重派，不能承诺无法证明的 exactly-once。
+
+本轮最终验证：部署 Python 3.11.16 执行 `python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py' -v`，`logs/reviewed_final.log` 为 **205 项通过，83.872 秒，0 失败/0 跳过**。最新公共 MPS 辅助脚本的独立 cwd 模块导入另以真实 CPU 子进程验证，只有 /proc 枚举被替换为空集；该 probe 不构成进程扫描或 MPS 实测。原 MPS 退场故障注入回归又独立复验，logs/mps_final.log 为 9 项通过、1.439 秒。四种最终 plan（Ours 默认、node4、ASPIRE、CAP-X）均通过；AST 与 git diff --check 通过。配置期望 Codex 0.170.0，本机实际 codex-cli 0.172.0，严格预检拒绝；没有修改版本、安装或认证。最终索引与源码摘要见 validation.json/source_manifest.json，文件清单和实际差异见 changed_files.json/final_tracked_changes.diff。
+
+开发前四轮回归的旧 StageClock 夹具曾忽略 OURS_TEST_OUTPUT，在旧 CPU 检查桶创建 32 个新 UUID 目录。已修为统一 work()；按本次出生时间窗口、四轮×八项夹具和原进程已退出核对后，仅将这 32 个新目录原字节归档到本次 legacy_stage_clock/，映射和 SHA256 为 legacy_fixture_archive_manifest.json；任务开始前的记录完全未动，无兼容软链接。后续全部测试直接写本次独立目录。

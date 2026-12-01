@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import yaml
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
 from policies.ours.tool_pool.storage import encode, identity, publish, read_json
 
 PROJECT = Path(__file__).resolve().parents[3]
@@ -107,7 +107,7 @@ class TrialOwnership(unittest.TestCase):
         root=work();bundle=root/"bundle.json";publish(bundle,dict(code=str(root/"code.py")))
         config=dict(seeds=dict(development=[1,2]),selected_tasks=[dict(task_id="task")],runtime=dict(cuda_mps=True))
         native=MagicMock();native.run.side_effect=lambda b,m,d,s:dict(execution_id=str(s),trusted_terminal=True,
-            process_tree_stopped=True,resident_job="one-service")
+            process_tree_stopped=True,resident_job="one-service",trial_finish=dict(simulator_identity=dict(process={"pid":123,"started":"1","boot_id":"fixture"},application_instance="same-app")))
         order=[];native.close.side_effect=lambda:order.append("native")
         mps=MagicMock();mps.environment.side_effect=lambda env:env;mps.close.side_effect=lambda:order.append("mps")
         with patch("robolab.benchmark.unified.resolve",return_value=config),patch("robolab.benchmark.unified.environment",return_value={}), \
@@ -132,8 +132,10 @@ class TrialOwnership(unittest.TestCase):
         root=work();code=root/"code.py";code.write_text("pass")
         native=NativeTrials.__new__(NativeTrials);native.root=root;native.config={"deployment":{"python":PYTHON}}
         native.task={"task_id":"task"};native.gpus=[0];native.cancelled=None
+        from robolab.benchmark.process_job import ProcessJobs
+        native.jobs=ProcessJobs(root/"native-jobs")
         manifest=dict.fromkeys(EXECUTION_FIELDS,"frozen");manifest.update(task_id="task",seed=1)
-        bundle=dict(code=str(code),program_hash="program")
+        bundle=sealed_bundle(root,code.read_text())
         for corrupt in (False,True):
             directory=root/("corrupt" if corrupt else "complete")
             def dispatch(path,spec):
@@ -150,7 +152,7 @@ class TrialOwnership(unittest.TestCase):
                 return dict(state="terminal",resident_job="service",result=dict(process_stop_cause="returned",
                     process_tree_stopped=True,service_process_tree_stopped=False))
             native.residents=SimpleNamespace(dispatch=dispatch)
-            with patch("robolab.benchmark.cuda_mps.ensure_mps_available"),patch.object(__import__("policies.ours.tool_pool.builder",fromlist=["Builder"]).Builder,"verify",return_value=bundle):
+            with patch("robolab.benchmark.cuda_mps.ensure_mps_available"):
                 record=native.run(bundle,manifest,directory,0)
             self.assertEqual(record["trusted_terminal"],not corrupt)
             self.assertEqual(record["terminal_label"],"UNKNOWN" if corrupt else "F")
@@ -261,7 +263,7 @@ for i in (1,2,1):
         from policies.ours.tool_pool.monitor import load_trial_finish
         for failure in (False,True):
             root=work();code=root/"code.py";code.write_text("pass")
-            request=dict(seed=1,phase="ours_validation",execution_id="execution",policy_tmp=str(root/"policy-tmp"),bundle=dict(program_hash="p",code=str(code),registry=dict(sites=[])))
+            request=dict(seed=1,phase="ours_validation",execution_id="execution",policy_tmp=str(root/"policy-tmp"),bundle=sealed_bundle(root,code.read_text()))
             publish(root/"request.json",request)
             resident=PrivilegedResident.__new__(PrivilegedResident);resident._capture_privileged=False
             process=MagicMock();process.wait_stopped.return_value=dict(process_tree_stopped=True)
@@ -284,7 +286,7 @@ for i in (1,2,1):
         from policies.ours.resident import PrivilegedResident,shared
         root=work();code=root/"code.py";code.write_text("pass")
         publish(root/"request.json",dict(seed=1,phase="ours_validation",execution_id="e",policy_tmp=str(root/"policy-tmp"),
-            bundle=dict(program_hash="p",code=str(code),registry=dict(sites=[]))))
+            bundle=sealed_bundle(root,code.read_text())))
         frozen=SimpleNamespace(protocol="ours_validation",instance_ids=[1],replay_code=code,ours_trial_request=str(root/"request.json"))
         resident=PrivilegedResident.__new__(PrivilegedResident);resident._capture_privileged=False
         with patch.object(shared.ResidentLift2Evaluator,"run",side_effect=RuntimeError("original reset")), \
@@ -517,12 +519,12 @@ class StructuralAndSummary(unittest.TestCase):
         with self.assertRaises(ValueError):draft(sub,"stage","perception")
         monitor=root/"monitor.json";publish(monitor,dict(contexts=[dict(capture_id="c",operation="observe",observation={})]))
         trace=root/"trace.json";publish(trace,dict(monitor_ref=str(monitor)))
-        row=dict(execution_id="e",trace_ref=str(trace),seed=1,program_id="a",task_outcome="failure")
+        row=trace_row(trace,monitor,program="a");original=row["execution_record"]
         index=merge_contexts([dict(rows=[row,dict(row,program_id="b")])],root/"merged")
         self.assertEqual(len(index),1)
         other=root/"other_trace.json";publish(other,dict(monitor_ref=str(monitor),conflict=True))
         with self.assertRaisesRegex(RuntimeError,"conflicting"):
-            merge_contexts([dict(rows=[row,dict(row,trace_ref=str(other))])],root/"conflict")
+            merge_contexts([dict(rows=[row,dict(row,trace_ref=str(other),execution_record=dict(original,trace_ref=str(other)))])],root/"conflict")
         with self.assertRaisesRegex(RuntimeError,"conflicting"):
             merge_contexts([dict(rows=[row,dict(row,seed=2)])],root/"conflicting_seed")
 

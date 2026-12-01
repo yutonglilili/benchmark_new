@@ -1,16 +1,25 @@
 from functools import cached_property
 from pathlib import Path
 import json
+import hashlib
 from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 
-def stage_runtime_revision():
+def stage_runtime_revision(model=None):
     import hashlib
     names=("agent.py","search.py","services.py","builder.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py")
-    return identity({name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names})
+    sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
+    root=Path(__file__).resolve().parents[3]
+    shared=['robolab/benchmark/'+name+'.py' for name in
+            ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy')]
+    shared += ['policies/ours/inner/snapshot.py','policies/ours/inner/measurements.py','policies/ours/runtime.py']
+    from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY
+    selected=CODEX_ONLY if (model or {}).get('provider')=='codex_cli' else HARNESS_ONLY if (model or {}).get('provider')=='deepseek_harness' else ()
+    sources.update({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in [*shared,*selected]})
+    return identity(sources)
 
 
 class ModelCalls:
@@ -111,8 +120,17 @@ class ModelCalls:
                 }
             result = state["result"]
             response = directory / "response.json"
+            if not response.is_file():
+                candidate=directory/f"turn_{request['turn']:03d}"/"response.json"
+                if (not candidate.exists() and result['process_tree_stopped']
+                        and self.model.get('provider')=='codex_cli' and candidate.with_suffix('.cleanup.json').exists()):
+                    from robolab.benchmark.codex_runtime import recover_call_payload
+                    publish(candidate,recover_call_payload(candidate))
+                if candidate.is_file():
+                    payload=read_json(candidate)
+                    result=result | {"model_response":dict(payload=payload),"model_response_ref":str(candidate)}
             if response.is_file():
-                result = result | {"model_response": read_json(response)}
+                result = result | {"model_response": read_json(response),"model_response_ref":str(response)}
             return result | {"job_id": job_id}
 
 
@@ -266,8 +284,8 @@ class Stages:
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   conversation=conversation, host_tools=host_tools, execution_semantics=stage_runtime_revision()))
-        if capability.get("execution_semantics") != stage_runtime_revision():
+                                                   conversation=conversation, host_tools=host_tools, execution_semantics=stage_runtime_revision(self.backend.model)))
+        if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
             raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
         job = identity([str(self.root), stage, packet, prompt, grants])
         if capability.get("host_tools") != host_tools:
@@ -280,7 +298,9 @@ class Stages:
         while True:
             receipt = attempt / "terminal.json"
             rejected = attempt / "rejection.json"
-            if rejected.is_file():
+            codex=self.backend.model.get('provider')=='codex_cli'
+            resuming=receipt.exists()
+            if rejected.is_file() and not codex:
                 raise DeliveryError(read_json(rejected)["error"])
             if not receipt.exists():
                 if conversation != stage:
@@ -297,7 +317,10 @@ class Stages:
                     raise RuntimeError(f"model writer still active in {stage}")
                 exhausted = reason in ("stage_time_exhausted", "budget_exceeded", "incomplete_response")
                 # A terminal native turn may be continued only on its known thread.
-                interrupted = cause == "worker_error" and not exhausted
+                completed=(reason=='completed' or payload.get('native_terminal_reason')=='completed'
+                           or payload.get('completion_basis')=='required_files_at_deadline')
+                interrupted = cause == "worker_error" and not exhausted and not completed
+                if codex and payload.get('native_turn_state')=='unresolved':interrupted=False
                 detail = str(payload.get("result", "")).lower()
                 connection_error = reason in ("cli_error", "api_error") or (
                     reason == "adapter_error" and detail.startswith("<urlopen error ")
@@ -305,12 +328,17 @@ class Stages:
                 if interrupted and (not connection_error or not payload.get("session_id")):
                     raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
                 publish(receipt, dict(job=current_job, stop=cause,
-                        model_terminal_reason=reason, interrupted=interrupted))
+                        model_terminal_reason=reason, interrupted=interrupted,
+                        delivery_eligible=completed,
+                        response_ref=stop.get('model_response_ref'),writer_stopped=True,
+                        response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None))
             terminal = read_json(receipt)
             if terminal["job"] != current_job:
                 raise RuntimeError("sealed stage input changed")
+            if codex and resuming:self.continue_stage(terminal,workspace)
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
+                if codex and not resuming:self.continue_stage(terminal,workspace)
                 if reconnects:
                     raise RuntimeError(f"model connection failed in {stage}: {terminal['model_terminal_reason']}")
                 reconnects += 1
@@ -318,12 +346,18 @@ class Stages:
                 prompt = "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission."
             else:
                 archive = self.seal_submission(workspace, attempt, current_job)
+                if codex and not terminal.get('delivery_eligible'):
+                    self.continue_stage(terminal,workspace)
+                    raise RuntimeError('stage paused: original response does not establish delivery eligibility')
+                error=read_json(rejected)["error"] if rejected.exists() else None
                 try:
-                    value = accept(archive) if accept else archive
+                    value = accept(archive) if accept and not error else archive
                 except (ValueError, KeyError, TypeError, SyntaxError) as exc:
                     publish(attempt / "rejection.json", dict(error=str(exc)))
-                    raise DeliveryError(str(exc)) from exc
-                publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
+                    error=str(exc)
+                if not error:publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
+                if codex and not resuming:self.continue_stage(terminal,workspace)
+                if error:raise DeliveryError(error)
                 return value
             next_job = identity([job, current_job, purpose, prompt])
             attempt = path / "attempts" / next_job
@@ -332,6 +366,23 @@ class Stages:
                     and next_job not in state["jobs"] and state["remaining_seconds"] <= 0):
                 raise RuntimeError(f"no time left to reconnect in {stage}")
             current_job = next_job
+
+    @staticmethod
+    def continue_stage(terminal,workspace):
+        # The one return/recovery gate. Acceptance is an independent fact.
+        from robolab.benchmark.codex_runtime import settle_call_cleanup,reconciled_turn_state
+        if not terminal.get('writer_stopped') or not terminal.get('response_ref'):
+            raise RuntimeError('stage paused: original writer/response proof is missing')
+        if hashlib.sha256(Path(terminal['response_ref']).read_bytes()).hexdigest()!=terminal.get('response_sha256'):
+            raise RuntimeError('stage paused: original response identity mismatch')
+        response=read_json(terminal['response_ref'])
+        payload=response.get('payload',response)
+        state=reconciled_turn_state(payload)
+        cleanup_ref=payload.get('cleanup_ref')
+        call=Path(str(cleanup_ref).removesuffix('.cleanup.json')+'.json') if cleanup_ref else None
+        cleanup=settle_call_cleanup(call,workspace,writer_stopped=True) if call else False
+        if state=='unresolved' or not cleanup or (payload.get('lease_lost') and payload.get('native_terminal_reason')=='completed'):
+            raise RuntimeError('stage paused: original turn or cleanup is unconfirmed; no new model dispatch')
 
     @staticmethod
     def seal_submission(workspace, attempt, job):
