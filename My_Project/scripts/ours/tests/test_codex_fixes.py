@@ -175,8 +175,8 @@ class TrialOwnership(unittest.TestCase):
         root=work();jobs=CorruptJobs();slots=ResidentSlots(root/"workers",jobs,PYTHON,threading.Event())
         path=ResidentProtocol().request(root,1)
         result=slots.dispatch(path,{})
-        self.assertTrue(result["result"]["service_process_tree_stopped"])
-        self.assertIn("invalid trial finalization",result["result"]["error"])
+        self.assertTrue(result["diagnostics"]["service_process_tree_stopped"])
+        self.assertIn("invalid trial finalization",result["diagnostics"]["receipt_error"])
         self.assertEqual(len(jobs.trace),1)
         slots.dispatch(path,{})  # recovery observes the retired original, never repeats it
         self.assertEqual(len(jobs.trace),1)

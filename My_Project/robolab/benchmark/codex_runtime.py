@@ -52,35 +52,39 @@ class StageStop:
 
 
 def release_lease(state):
-    """Two bounded confirmations of the original idempotent release; no acquire."""
+    """One bounded confirmation of the original idempotent release; no acquire."""
     if state.get('confirmed') or not state.get('lease_id'):
         return state
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(2):
-        try:
-            request=urllib.request.Request(state['pool_url']+'/release',json.dumps(
-                dict(lease_id=state['lease_id'],status=state.get('status','completed'))).encode(),{'Content-Type':'application/json'})
-            with opener.open(request,timeout=3) as response:
-                value=json.load(response)
-            # The pool responds with a result object; HTTP success confirms
-            # the idempotent pop even when this lease was already released.
-            if not isinstance(value,dict):raise ValueError('invalid release acknowledgement')
-            state['confirmed']=True
-            break
-        except (OSError,HTTPException,ValueError) as exc:
-            state.setdefault('errors',[]).append(f'{type(exc).__name__}: {exc}')
+    try:
+        request=urllib.request.Request(state['pool_url']+'/release',json.dumps(
+            dict(lease_id=state['lease_id'],status=state.get('status','completed'))).encode(),{'Content-Type':'application/json'})
+        with opener.open(request,timeout=3) as response:
+            value=json.load(response)
+        # HTTP success confirms the idempotent pop, including already released.
+        if not isinstance(value,dict):raise ValueError('invalid release acknowledgement')
+        state['confirmed']=True
+    except (OSError,HTTPException,ValueError) as exc:
+        state.setdefault('errors',[]).append(f'{type(exc).__name__}: {exc}')
     return state
 
 
-def settle_call_cleanup(response_path,workspace=None,*,writer_stopped=False):
+CONTROL_FIELDS=('lease_lost','stop_reason','terminal_reason','native_terminal_reason','completion_basis')
+
+
+def finalized_control(state):
+    return (state.get('control_finalized') is True and state.get('renewer_stopped') is True
+            and type(state.get('lease_lost')) is bool and all(key in state for key in CONTROL_FIELDS))
+
+
+def settle_call_cleanup(response_path,workspace=None,*,writer_stopped=False,resume=False):
     path=Path(response_path).with_suffix('.cleanup.json')
     if not path.exists():raise RuntimeError('missing original stage cleanup receipt')
     state=json.loads(path.read_bytes())
     if state.get('call')!=str(Path(response_path).resolve()):raise RuntimeError('cleanup call identity mismatch')
-    release_lease(state)
-    if writer_stopped:
-        # The renewer is a thread of that original, now stopped business job.
-        state['renewer_stopped']=True
+    if not writer_stopped:raise RuntimeError('original writer stop must be confirmed before cleanup')
+    if resume:release_lease(state)
+    # Writer stop now cannot prove that no lease was lost before it stopped.
     if workspace is not None:
         try:
             finish_workspace_jobs(Path(workspace),cancel=True)
@@ -89,7 +93,7 @@ def settle_call_cleanup(response_path,workspace=None,*,writer_stopped=False):
             state['workspace_stopped']=False
             state.setdefault('errors',[]).append(f'workspace cleanup: {exc}')
     _json(path,state)
-    return state.get('confirmed',False) and state.get('renewer_stopped',True) and state.get('workspace_stopped',True)
+    return state.get('confirmed',False) and finalized_control(state) and state.get('workspace_stopped',True)
 
 
 def reconciled_turn_state(payload):
@@ -149,7 +153,7 @@ def recover_call_payload(response_path):
     known={key:sum((v.get('usage_known') or {}).get(key) or 0 for v in values)
            for key in ('input_tokens','output_tokens','thinking_tokens')}
     usage_complete=complete and all(v.get('usage_unknown') is False for v in values)
-    return dict(last,provider='codex_cli',native_responses=[str(p) for p in calls],
+    payload=dict(last,provider='codex_cli',native_responses=[str(p) for p in calls],
         native_turn_state=last.get('native_turn_state','unresolved'),
         terminal_reason=last.get('terminal_reason','api_error'),
         result=last.get('result','original writer stopped before final response; native turn unresolved'),
@@ -157,6 +161,12 @@ def recover_call_payload(response_path):
         provider_response_ids=list(dict.fromkeys(i for v in values for i in v.get('provider_response_ids',[]))),
         usage_accounting=dict(known_usage=known,complete=usage_complete,source='original_codex_native_calls',native_responses=[str(p) for p in calls]),
         cleanup_ref=str(cleanup),cleanup_confirmed=False,recovered_from_native=True)
+    payload['control_finalized']=finalized_control(state)
+    if payload['control_finalized']:
+        payload.update({key:state[key] for key in CONTROL_FIELDS})
+    else:
+        payload.update(lease_lost=None,stop_reason=None,native_terminal_reason=last.get('terminal_reason'))
+    return payload
 
 
 @contextmanager
@@ -234,6 +244,8 @@ def model_lease(env, stop, session_id, event, cleanup_state=None):
         if renewer and renewer.ident is not None:
             renewer.join(timeout=4)
             cleanup_state['renewer_stopped']=not renewer.is_alive()
+        else:cleanup_state['renewer_stopped']=True
+        cleanup_state['lease_lost']=stop.failed.is_set() if cleanup_state['renewer_stopped'] else None
         if lease:
             cleanup_state['status']='cancelled' if stop.is_set() else 'completed'
             release_lease(cleanup_state)
@@ -351,7 +363,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     admitted = None
     calls, totals = [], {'input_tokens': 0, 'output_tokens': 0,'thinking_tokens':0}
     cleanup_state=dict(call=str(Path(response_path).resolve()),file=str(Path(response_path).with_suffix('.cleanup.json')),
-                       confirmed=True,renewer_stopped=True)
+                       confirmed=True,renewer_stopped=True,control_finalized=False)
     provider_response_ids = []
     usage_complete = True
     invocation_running = False
@@ -448,7 +460,6 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     payload['usage_accounting'] = {'known_usage': dict(totals), 'complete': usage_complete,
         'source': 'codex_native_turns', 'estimated': False, 'native_responses': calls}
     payload['cleanup_ref']=str(Path(response_path).with_suffix('.cleanup.json'))
-    payload['lease_lost']=stop.failed.is_set()
     if cleanup_state.get('receipt_error'):payload.setdefault('cleanup_errors',[]).append(cleanup_state['receipt_error'])
     payload['cleanup_confirmed']=cleanup_state.get('confirmed',False) and cleanup_state.get('renewer_stopped',True) and not payload.get('cleanup_errors')
     payload.setdefault('native_turn_state','ended' if payload.get('terminal_reason')=='completed' else 'not_submitted' if not calls else 'unresolved')
@@ -463,7 +474,18 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         if artifacts and before != delivery_baselines(workspace, artifacts) and delivery['complete']:
             rc = 0
             payload.update(completion_basis='required_files_at_deadline', result='Saved files are eligible for delivery acceptance at deadline')
-    if not payload['cleanup_confirmed'] or payload['native_turn_state']=='unresolved':rc=1
+    control=dict(lease_lost=cleanup_state.get('lease_lost'),
+        stop_reason=('external_cancelled' if externally_cancelled else 'lease_lost' if cleanup_state.get('lease_lost') is True
+                     else 'stage_time_exhausted' if payload.get('terminal_reason') in ('timeout','stage_time_exhausted') else None),
+        terminal_reason=payload.get('terminal_reason'),native_terminal_reason=payload.get('native_terminal_reason'),
+        completion_basis=payload.get('completion_basis'))
+    cleanup_state.update(control,control_finalized=cleanup_state.get('renewer_stopped') is True and type(control['lease_lost']) is bool)
+    payload.update(control,control_finalized=finalized_control(cleanup_state))
+    try:_json(Path(cleanup_state['file']),cleanup_state)
+    except OSError as exc:
+        payload.setdefault('cleanup_errors',[]).append('cleanup terminal facts: '+str(exc))
+        payload['cleanup_confirmed']=False
+    if not payload['cleanup_confirmed'] or payload['native_turn_state']=='unresolved' or not payload['control_finalized']:rc=1
     if runtime_metadata:payload.update(runtime_metadata)
     _json(Path(response_path), payload)
     Path(log_path).write_text(json.dumps({'native_responses': calls}) + '\n')

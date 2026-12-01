@@ -1,6 +1,6 @@
 # Ours 实现方案与验收记录
 
-目标协议 `ours-tool-pool-v4-a12-demand`，当前实现更新于 2026-12-01。v3 的实验记录、评分和已签发工作包封存；新协议不得静默接续旧阶段。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。
+目标协议 `ours-tool-pool-v4-a12-demand`，当前实现更新于 2026-12-02。v3 的实验记录、评分和已签发工作包封存；新协议不得静默接续旧阶段。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。§8 保留上轮实施和 205 项验收的历史事实；其覆盖不足的原收据、附件消费、Codex 控制事实和 A12 固定材料分支由本轮 §9 修复记录补充，不能将旧通过数解释为这些分支已经闭环。
 
 ## 1. 本次确认的方法
 
@@ -43,7 +43,9 @@ reference/checker ID 重复或 effect 引用未声明 ID 属于结构错误；�
 
 模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
 
-模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理。RPC 另保存 method、发送/ACK 状态和已确认 thread/turn；turn/start 已写而 ACK 丢失保持 unresolved，不能盲目续派发。正常已知终态不额外查询。原生 turn 状态、required_files_at_deadline 交付资格、验收接受、阶段可继续与清理事实分开；文件齐全不改写原生 completed。原 writer 整树确认停止后可封存并验收具备资格的交付，清理或 turn 未决则保存结果并在 Stages 唯一出口抛基础设施暂停；恢复先核对原 response/清理，再从相同 sealed_submission 幂等重建，不新增模型 job 或预算。原 lease 取得即落盘，每轮只对同 lease 做至多两次、每次 3 秒的 release 确认；未知 turn 不能靠 lease 已释放解除。无明确继续资格的交付不先验收。
+模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理。RPC 另保存 method、发送/ACK 状态和已确认 thread/turn；turn/start 已写而 ACK 丢失保持 unresolved，不能盲目续派发。正常已知终态不额外查询。原生 turn 状态、required_files_at_deadline 交付资格、验收接受、阶段可继续与清理事实分开；文件齐全不改写原生 completed。原 writer 整树确认停止后可封存并验收具备资格的交付，清理或 turn 未决则保存结果并在 Stages 唯一出口抛基础设施暂停；恢复先核对原 response/清理，再从相同 sealed_submission 幂等重建，不新增模型 job 或预算。原 lease 取得即落盘，正常退出只 release 一次、HTTP 期限仍为 3 秒；首次 gate 只检查原释放结果，不重复 release。恢复确认原 writer 停止后，仅在原释放未确认时对同一 lease 再 release 一次；已确认不请求，失败保持暂停，不循环补偿。writer/workspace/native turn 的必要检查保留，未知 turn 不能靠 lease 已释放解除。无明确继续资格的交付不先验收。
+
+现有 call.cleanup.json 的准入占位记录以 control_finalized=false 区分。只有原续租线程确认停止，lease_lost 的布尔事实与 stop_reason、terminal_reason、native_terminal_reason、completion_basis 均已确定，才发布可恢复的终结事实；后者保留 deadline 文件资格。缺最终 stage response 时，recover_call_payload 从同一原 native/checkpoint 恢复已知用量，并读取这些控制事实，经过同一 Stages gate。缺字段、占位记录或续租线程未确认均保持未知并暂停；writer 后来停止不能补造此前未丢租约。租约曾失效而 native completed 的调用在两条路径均不放行，不重跑推理、不重复累计已知用量。
 
 <a id="token-cost"></a>
 
@@ -106,6 +108,8 @@ validation 与 held-out 复用共享 Benchmark 执行器、任务计分和选择
 全局包只选真实执行 trace，按最近三波由新到旧抽样，总上限 36。A4/A5 不关联、不挂载离线 result、case 输出或诊断。真实执行摘要含整任务成败、进度、程序入口、公开调用和实际工具效果。目录、候选、统计和矩阵通过文件引用按需读取。
 
 方向包按本 Q 的实际工具效果选取 trace 和相关调用，保留全程序入口与整次执行摘要。最多 36 条 trace 和 72 条关联离线 result。A3 当前诊断最多 108 条，优先最近内轮，不累计历史工作包。首次 W₀ 缺少局部效果记录时提供简短执行摘要和每种公开观测的一份示例文件；摘要仅列字段和路径。后续方向包没有带效果标签的 trace 时同样提供最新开发矩阵的执行摘要。输入准备可复用最近三波矩阵中仍有效的真实观测，按 execution_id 去重，与统计中是否计为新增执行分开处理。数组、图片和程序文件使用单份内容对象及引用，存储副本不进入模型上下文。
+
+工作包附件的证据索引、JSON 和二进制统一通过 TrustedTrace.read 对原封存摘要验真。JSON 从该份 bytes 解析，再按原公开 observation_data 和方向调用集合投影；二进制立即交现有 store_object，material 仅保留内容对象引用。A4/A5 非方向附件也发布同份已验证 bytes，不再把原可变路径交给后续发布者重读。验证后原路径改变不改变本次发布；封存清单内已变更的材料明确报完整性错误，未采材料仍按原规则处理，方向和公开/私有权限不变。
 
 所有推理阶段可直接读取任务交互资产清单中的 USDA、mesh 和依赖。L3 推荐器和旧人工特权策略已退出当前方法。L2、公开数据编解码、坐标转换和采证接口服务于离线与真实效果检查。
 
@@ -172,11 +176,13 @@ critic_math.py 提供 finite_array、distance3、direction_error、orientation_e
 A3 自动加载候选和传递依赖、固定 case/critic，复用正式 dependency_core 的依赖发现和 recorded public reads 绑定。正式 worker 与自测共同使用 call_core、ours_critic_api 和数值 helpers，每调用新解释器、随机状态、scratch、资源与只读边界；传入独立可变视图，不复用已导入模块。低分/READY=false 是完成而不是异常；缺参考和错误保持原分类。详细返回、完整 traceback 与子进程日志保存 outputs/self_test/<run>/，自测不写正式池、分数或 epoch。helpers 随工作包、隔离环境、正式 worker 一起发布，源码身份进入缓存；自测和正式记录分开保存。
 
 
-公共参考批内复用仅由既有 SealedEvidence 提供，默认容量 32 MiB（缓存的压缩文件 bytes 与 decoded ndarray.nbytes 合并计量），只处理已请求 query，不预读全部 arrays。超出容量退回重读/重算；每个调用方只持有当前 execution 的实例，不跨 trial 或全外轮累积。返回独立可变视图；query/stamp/文件原摘要不变，下一批重新验证。published SnapshotScene 也从同次校验的 manifest/NPZ bytes 解码。
+公共参考仅由既有 SealedEvidence 复用当前实例的轻量解析 index；删除额外 NPZ bytes、解码数组/query memo、容量计量和命中 deepcopy。每次实际 query 重读并核对 manifest/NPZ 的原摘要，用同份已验证 bytes 解码，临时 buffer 与必要返回数组按正常调用生命周期保留。不同 query 获得独立解码结果，后续 query 能拒绝同一实例来源的新损坏；不缓存 verified=true 再裸读路径。query/phase/capture、stamp/type/shape、scene binding 和权限不变。published SnapshotScene 也从同次校验的 manifest/NPZ bytes 解码。
 
 FactRecorder.finalize 先完成每个 reading 的独立序列化/唯一 inode 存储预算，再以本 finalize 局部 FileDigests memo 对共享 NPZ inode 摘要一次；ctime/mtime/size/inode 检查保留，下一次验证没有持久 digest 缓存。trajectory 检查每次只读一份 collider，点级测量仍走相同数值函数。A3 自测只解析冻结声明路径，不 rglob snapshots，但仍检查全部授权根的依赖闭包，候选只接收所选 helpers。输入、helper、critic、公开读与引用绑定的权限和评分算法未变。
 
 A12/A3 自测共用 check_call 对可信 runner 状态分类：草稿/候选普通错误可继续独立检查，基础设施或固定材料完整性错误越过局部分支，以 incomplete 终止后续调用并补 not_run。A3 普通 critic case 错误按 critic 归属和原分母处理，READY=false/低分不作为错误。父进程与 owned child 的 monotonic 分段写在本次 calls 详情（材料化/encode、Popen、wait/cleanup、可信 import/隔离、submitted import/函数、输出写入）；父等待与子时间重叠，不能相加当墙钟；正式 execute 在返回 case/error 对象前移除原始 timing，时序仍留在 worker 详情，避免诊断值进入分数或科研身份。每次调用仍是新解释器/模块/RNG/scratch。
+
+A12 的固定 stage_context、prepared bundle、reference_profiles、case/snapshot 读取解析和 execution_id/call_id 身份检查归入已有 DependencyError 边界，首次失败即由 TestReport 标 incomplete 并停止批次。先取得可信 profiles，再在该边界外解析和 normalize 草稿 critic；用户 case_ref 选择和 fixture 格式错误保留原分类。自测仍可选，无数值 fixture 仍为未测试，不成为交付门槛。
 
 ### 3.2 L2 接口、参考绑定与历史 IK
 
@@ -297,6 +303,8 @@ MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着�
 客户端列表查询及终止后的确认查询各允许 30 秒，客户端终止请求允许 60 秒。协调预算按活跃等待者数乘以完整事务预算（两次查询、终止及收尾）推导；supervisor 的清理状态与等待也使用这一预算，删除另一处固定 85 秒假设。查询仍超过上限或终止无法确认时，记录真实基础设施异常并隔离，不将慢查询无界延长，也不将失联当成退出成功。
 
 正常退出需要收到成功确认；确认超时后重新查询客户端，只有新查询确认已离开才能接受这次超时。失败会立即记录隔离原因、命令输出及状态，阻止新试次派发。Ours 收齐当前槽终态后协调当前任务 GPU 的私有服务恢复；故障服务与其已确认归属的客户端作为一个范围停止，之后才重新启动服务。通用 supervisor 只向原生任务主进程请求退出，不向 CUDA 后代直接发信号绕过 MPS。保留 UNKNOWN，可信执行复用；原 UNKNOWN 收据不改写。恢复统一经过 confirm_original_stop：核对原 request/attempt/manifest、dispatch/service/job 与原 program，仅接收正确绑定的 subreaper_owned_descendants_v2 整域停止收据，再另存带终态摘要/作用域的 recovery_clearance。owners 名单全部消失、PID 复用、父进程消失或旧 clearance 都不把 terminal=false 升级成已停；无 record 与有 UNKNOWN 使用同一门槛。匹配的 ack+response+trial_finish 完整时重建原 trial，不重跑。仍不能确认停止则明确报基础设施错误，不盲目重派。一次恢复后仍失败即上报。恢复不选控制器或其祖先进程，不操作其他实验／其他 GPU 的服务。
+
+新 UNKNOWN 的 stop_evidence.terminal、terminal_identity 和 terminal_ref 来自同一次原 Supervisor result.json 读取，ExecutionCache.ensure 仍严格比较原收据和绑定身份。ResidentSlots 的 service_process_tree_stopped、receipt_error 只进入派生 diagnostics，由 NativeTrials 的失败分支及正常记录读取，不污染原 terminal；无原收据保持未知。有 record 与无 record 均沿此原始含义，不删字段规范化旧 UNKNOWN，不补签或覆盖历史收据。
 
 服务已隔离时，仍存活客户端的退出请求立即交给该服务的恢复协调器，不再排队反复查询已失联服务；等待锁期间若另一个请求触发隔离，取得锁后同样不再发送控制命令。原始隔离原因保留，退出错误仍明确返回，不能据此标记客户端已退出。
 
@@ -804,3 +812,38 @@ python scripts/ours/accept_resident.py --config configs/benchmark/ours_default.y
 本轮最终验证：部署 Python 3.11.16 执行 `python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py' -v`，`logs/reviewed_final.log` 为 **205 项通过，83.872 秒，0 失败/0 跳过**。最新公共 MPS 辅助脚本的独立 cwd 模块导入另以真实 CPU 子进程验证，只有 /proc 枚举被替换为空集；该 probe 不构成进程扫描或 MPS 实测。原 MPS 退场故障注入回归又独立复验，logs/mps_final.log 为 9 项通过、1.439 秒。四种最终 plan（Ours 默认、node4、ASPIRE、CAP-X）均通过；AST 与 git diff --check 通过。配置期望 Codex 0.170.0，本机实际 codex-cli 0.172.0，严格预检拒绝；没有修改版本、安装或认证。最终索引与源码摘要见 validation.json/source_manifest.json，文件清单和实际差异见 changed_files.json/final_tracked_changes.diff。
 
 开发前四轮回归的旧 StageClock 夹具曾忽略 OURS_TEST_OUTPUT，在旧 CPU 检查桶创建 32 个新 UUID 目录。已修为统一 work()；按本次出生时间窗口、四轮×八项夹具和原进程已退出核对后，仅将这 32 个新目录原字节归档到本次 legacy_stage_clock/，映射和 SHA256 为 legacy_fixture_archive_manifest.json；任务开始前的记录完全未动，无兼容软链接。后续全部测试直接写本次独立目录。
+
+## 9. 176e008 局部收尾实施与验收（2026-12-02）
+
+本轮指令标识 **OURS-176e008-FOLLOWUP-v1**；实际工作区文件为 `ours_codex_followup_176e008.txt`，SHA256 为 `2a412845c02d17ed6e4b351e419b31f763e27953b4f07e021adbde1c6f3d133a`。开始时 HEAD 为 `176e0081cd8d50f288470b6e3ebbb5424fe30c24`，用户已有旧 TXT 删除及新 TXT 未跟踪状态原样保留，未回退或提交。§8 的旧 TXT 摘要、205 项结果、时间和验证边界完整保留；其 LIFE-02/CODEX-02/OPT-04 的当时通过不能覆盖本轮新复现的分支。本轮仅修 R1–R4、收敛 S1–S2，并保留 S3 已清楚的职责，不重新实施原 21 项。
+
+| 条目 | 当前结果与实际函数 | 删除／保留的逻辑 | 本轮离线证据及边界 |
+|---|---|---|---|
+| R1 | ResidentSlots.dispatch 的派生状态移到 diagnostics；NativeTrials.run.unknown_record 同次读取原 result，生成 terminal/ref/identity，正常成功读取端也消费 diagnostics | 删除加工 terminal 和 receipt_error 替换原 error；保留 ExecutionCache.ensure 的完整原身份比较、record_stopped_attempt 和原停止门槛 | NativeTrials→ResidentSlots→ExecutionCache 贯穿有 UNKNOWN／无 record 两条恢复；原 JSON/hash 不变，后续 attempt 仅计数一次。错误 job/request/phase、stop=false、缺收据均阻断；完整回执重建回归仍通过。模拟服务替代 GPU |
+| R2 | direction_attachments 与 TaskServices.packet 的非方向分支统一 native.read；JSON 从验真 bytes 投影，二进制用原 store_object | 删除索引/JSON 裸读和原可变二进制 Path 的延后发布；方向筛选与允许文件不变 | 实际 A12/A4/A5 packet 对索引、JSON、二进制分别篡改均拒绝；验真后换原文件仍发布原 bytes。未读取历史实验来推定污染 |
+| R3 | model_lease 确认 renewer 后确定 lease_lost；run_codex_task 把必要终结事实写既有 cleanup；recover_call_payload 与 Stages.continue_stage 消费同一事实 | 占位 control_finalized=false，缺字段／未知 renewer 不放行；删除 writer 停止便补造 renewer 已确认的分支 | 正常／缺最终 stage response 判定一致；真实本地 HTTP 拒绝续租后两路径均保留 lease_lost=true、native completed 并暂停。覆盖 deadline 资格、原生未决、占位、缺字段和用量 100/10/2 不重复。模型和 workspace/session 外部边界用桩 |
+| R4 | load_a2_case、run_a2_tests 对固定 stage/prepared/profiles/必要 snapshot 身份使用已有 DependencyError 出口 | 草稿 critic normalize、用户 case_ref 选择及 fixture 错误留在原分类；无全 loader 泛化捕获 | 真正发布的 A12 工作包 CLI 注入四类损坏，首次错误为 DependencyError/incomplete 并停批；后续 not_run。三类用户错误分类保留，无数值 fixture 仍未测试 |
+| S1 | release_lease 单次；Stages.continue_stage/settle_call_cleanup 用 resume 参数区分首次 gate 与恢复 | 删除内部两次 release 循环、首次 gate 再 release 和恢复分支重复 gate；保留 writer/workspace/native/response 身份检查 | 本地 HTTP 始终 503：退出 1、首次 gate 仍 1、一次恢复 2，均同原 lease，模型计数 1；已释放恢复不再请求。没有真实外网调用 |
+| S2 | SealedEvidence 只保留轻量 index 和当前 query 必需的临时 buffer/返回值 | 删除 EVIDENCE_CACHE_BYTES、cache_limit/cache_bytes/_memo/remember、数组大小递归、命中 deepcopy；保留 finalize 内 NPZ 摘要去重及单次 collider 读取 | 两次 query 各解码一次、独立结果、index 只解析一次；同一实例跨 query 新损坏被拒绝，原参考/stamp/type/shape 回归通过。没有大型 capture 内存/耗时结论 |
+| S3 | 保留 codex_cli_agent 原生、codex_runtime 阶段、model_job envelope 各自单写 owner；仅补 R3 cleanup 控制事实 | 无响应发布平台、迁移或双写；CODEX-04 requested/effective 和全部期限保持现状 | 阶段最终 response 写入计数为 1，原 native response 存在，model_job envelope 通过；未运行真实 Codex API |
+
+本轮修改 8 个生产文件、3 个测试文件及本规范；没有新生产模块、恢复框架、后台补偿、通用状态机、缓存或重试层。保持 Codex CLI + DeepSeek、A12/A3/A4/A5 独立阶段、同阶段原会话/预算、五方向并行、0/1、五候选/Top1/五程序、固定 critic、唯一评分和全部 seed/评测规则。响应单写职责没有机械回退，max_tokens/temperature/thinking cap/300 秒请求声明没有被启用为新限制。
+
+本轮输出独立保存于 `/data-training/lyt/outputs/ours_followup_176e008_20261201_235634/`。部署 Python 3.11.16 执行下列真实命令，OURS_TEST_OUTPUT、HOME、TMPDIR、actor roots 和缓存均指向该目录，未写项目 outputs：
+
+```bash
+OURS_TEST_OUTPUT="<本轮输出>/targeted_final" /home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B -m unittest discover -s scripts/ours/tests -p 'test_followup_176e008.py' -v
+OURS_TEST_OUTPUT="<本轮输出>/regression_final" /home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py' -v
+bash scripts/benchmark.sh plan --architecture ours
+bash scripts/benchmark.sh plan --architecture ours --config configs/benchmark/ours24_single_skill_fix_node4.yaml
+bash scripts/benchmark.sh plan --architecture aspire
+bash scripts/benchmark.sh plan --architecture capx
+```
+
+最终定向 **12 项通过，3.867 秒**；最终完整 **217 项通过，87.158 秒，0 失败／0 跳过**。日志为 logs/targeted_final.log、logs/regression_final.log 和 logs/plan_*.json；开发时的失败夹具日志保留，没有用旧 205 项冒充本轮结果。AST 和 git diff --check 另列 validation.json。新增测试替代 simulator 创建／模型执行和后续派发为 CPU fixture／计数桩，收据比较、工作包附件验真、阶段 gate、真实本地 HTTP 续租线程、A12 CLI 和错误分类未被替代；既有 CPU namespace 与故障注入回归继续通过，真实 MPS 未启动。
+
+只读版本核验仍显示期望 Codex 0.170.0、本机 codex-cli 0.172.0，verified_codex 按原约束拒绝；这是部署环境阻挡，未降约束或修改全局安装/认证。真实模型 API、Isaac/GPU/PhysX、真实采证和 MPS 退场均未执行；没有 token、总耗时或内存收益比例。完整差异及函数/文件清单在 final.diff、changed_files.json，指令和源文件摘要在 initial.json/source_manifest.json，历史 §8 原字节核对在 validation.json。
+
+兼容性沿现有 execution_semantics、source_manifest 和解释身份机制：相关源码变化由原指纹收集；旧 issued stage 或不完整/已加工的 UNKNOWN 不迁移、不删字段转换或补签，缺终结控制事实仍暂停。已完成历史记录、分数和原始收据保留原运行时解释；进行中旧实验必须保留原冻结运行时，新版真实验收另建目录，不接管旧会话。
+
+后续真实验收仍待用户单独启动：先提供匹配 Codex 0.170.0 可执行文件、已有 DEEPSEEK_API_KEY 和合法完成 Fix／冻结工作包，使用既有 `scripts/ours/start_ours_campaign.sh --tasks "<TASK_ID>" --ours-fix-source "<COMPLETED_FIX_RUN>" --output "/data-training/lyt/outputs/<NEW_CODEX_ACCEPTANCE>"`，可用现有 ROBOLAB_CODEX_EXECUTABLE 指定该版本。核对一次 A12→独立 A3、同阶段断线恢复和一次 release 失败后的原租约处理。再使用 §7 的 accept_resident 命令在专用目录直接调用 NativeTrials，逐请求独立身份与目录完成 A→B→A，不经过外层物理缓存，核对底层 simulator_identity；显式将 LYT_NAVIGATION_MAP_CACHE_DIR 放在该次验收目录，执行中保持固定。分别验证 timeout/cancel 退场、任务失败可复用及 phase 边界，最后一个完整外轮。条件不足保持未验证，不由本轮 CPU 结果替代。

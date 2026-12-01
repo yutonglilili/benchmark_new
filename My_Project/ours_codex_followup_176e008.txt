@@ -1,0 +1,181 @@
+Ours 176e008 收尾实施提示词
+版本标识：OURS-176e008-FOLLOWUP-v1
+审查基线：176e0081cd8d50f288470b6e3ebbb5424fe30c24（Ours12.1_3）
+
+用途：将本文件的完整内容覆盖到 My_Project/ours_codex_cleanup_prompt_2430fab.txt，作为本轮唯一有效的维护任务。下载文件名包含176e008，仅为避免与之前同名版本混淆；仓库原提示词文件名可以保留，标题和版本标识以本文件为准。
+
+一、任务和执行边界
+
+直接在当前工作树完成下面的局部修复、必要回归和规范同步，不停留在分析建议。本轮任务是4个已复现缺口（R1～R4）以及释放/缓存的范围收敛（S1～S3）；不重新实现上一轮21项，不重新设计Ours。
+
+本文整体替代旧详细TXT、之前的简化TXT作为本轮执行指令，也替代审查报告中与本文冲突的实施建议。旧TXT和审查报告仅用于理解历史与复现证据，不能扩大本轮范围。已经正确的修改保留；旧版原件由Git历史保留，不在工作区并列维护多个有效版本。
+
+先读取AGENTS.md、当前HEAD/git status、OURS_IMPLEMENTATION_PLAN_new.md的相关章节，以及本文所列函数和直接调用者。上述提交是已复核基线，不要求reset或checkout回该提交。若当前HEAD已前进，逐项核对实际代码；已经正确的项标明已满足，不重复改动。保留用户已有未提交修改。
+
+固定边界：
+1. 默认保持Codex CLI + DeepSeek。保留共享端点租约池，按选中的后端处理依赖与预检；不因模块名含harness删除公共能力，也不切回Harness模型执行。
+2. 保持当前方法：A12/A3/A4/A5、新阶段独立会话、同阶段恢复原thread/workspace/预算、五方向并行、0/1分配、固定critic、每方向Top1、A4最多5候选程序。保持原预算、种子、采样、候选数量、恢复次数与评测选择规则；不引用更早版本参数覆盖当前方法。
+3. 保留唯一scoring_core、seed等权、错误case的原分母、READY语义及未完成批次不产生可比总分的规则。validation与heldout职责不变。
+4. 优先修改已有函数的字段来源、局部变量与直接调用关系。必要的小帮助函数放在现有模块；不新建恢复服务、事件重放系统、清理账本、通用状态机、兼容转换器、长期缓存或常驻worker。
+5. 不能确认原turn结束、原进程树停止或清理完成，就保留事实并暂停。无需让所有故障自动恢复，不新增重试层、不扩大恢复次数，不放宽原身份、权限与完整性边界。
+6. 本轮执行代码修改和离线验证。不要自动调用付费模型、GPU/Isaac/真实MPS，不修改全局安装、认证、Codex版本约束或生产运行配置来让验证通过。正常的可逆实现选择直接完成；真实验收只准备既有入口的命令并说明条件。
+7. 新验证输出统一写入/data-training/lyt/outputs/下独立新目录，设置现有测试输出变量。保留旧实验、会话和收据，不补签、不重写历史结果，不向项目outputs写入实验文件。
+8. OURS_IMPLEMENTATION_PLAN_new.md仍是唯一规范；不新增竞争性架构/审计Markdown文档。本文是维护任务，不能整篇注入实验Agent上下文。
+
+二、R1：统一resident失败记录与恢复所使用的原始终态收据
+
+涉及：
+- policies/ours/tool_pool/resident_slots.py：ResidentSlots.dispatch
+- policies/ours/tool_pool/native.py：NativeTrials.run中的unknown_record
+- policies/ours/tool_pool/execution.py：ExecutionCache.ensure、record_stopped_attempt
+
+当前问题：
+Supervisor发布原始result.json；dispatch在内存结果中追加service_process_tree_stopped，部分分支还用receipt_error替换error。unknown_record把加工后的结果保存为stop_evidence.terminal，而ensure恢复时要求该字典与ProcessJobs.query读到的原始result完全相等。原请求身份及整树停止证明正确，也会仅因自己追加的字段被拒绝。
+
+已复现：冻结的原收据process_tree_stopped=true、stop_scope=subreaper_owned_descendants_v2；实际NativeTrials→ResidentSlots→ExecutionCache链首次保存UNKNOWN，resume报original job/terminal evidence mismatch，attempt停在0。唯一差异为追加字段。这是收据表示不一致，不是停止标准过严。
+
+具体修改：
+1. unknown_record已经读取result_file计算terminal_identity；将这一次读取的原JSON同时用于stop_evidence.terminal、terminal_identity和terminal_ref。只保留一种原始终态身份依据。
+2. 派生服务状态与本地receipt_error保留在诊断中，不写进需要与原Supervisor收据相等的terminal。不要新建一套“删字段后规范化收据”或任意历史兼容转换。
+3. 没有原终态收据时保持未知，不拿加工后的observed结果代替充分停止证明；不能凭owners消失、空名单或writer后来退出制造原整树停止结论。
+4. 保留原request/job/execution/manifest/phase与停止作用域检查。record_stopped_attempt无record路径现已保存原state.result，应与有record路径采用同一含义。不要为了通过fixture删除ensure的真实身份比较。
+5. 不修改已落盘旧UNKNOWN；新实现继续按既有版本/语义身份规则处理旧证据，不开发自动补签器，不增加新attempt预算。
+
+必要验收：
+- 同一原请求分别走“已有UNKNOWN”和“无record但有原终态收据”，停止证据充分时结果一致，只按原恢复规则进入后续处理。
+- job/request/phase不符、stop=false、检查未知仍阻断。
+- ack/response/finish齐全时仍重建原trial，不重复执行。
+- 在贯穿测试中将后续真实执行替换为计数桩，不能因为修复后可进入下一attempt而实际启动GPU。
+
+三、R2：工作包附件统一消费按原摘要验证过的字节
+
+涉及：
+- policies/ours/tool_pool/services.py：TaskServices.packet
+- policies/ours/tool_pool/views.py：direction_attachments、link_object、已有store_object
+- 现有load_trace/TrustedTrace.read
+
+当前问题：
+packet使用load_trace(..., verify_files=False)后，monitor和snapshot已在消费端验真；附件分支仍直接读取evidence-index.jsonl、read_json(path)，或把二进制原Path交给link_object。A4/A5附件同样传原Path。后续发布会读取路径当时的内容并生成新摘要，绕过原封存身份。
+
+已复现：封存后改变agent_evidence/rgb.bin，正常load_trace拒绝，但A12/A4/A5实际packet和link_object仍发布改变后的内容。单改证据索引也能复现。没有据此认定过去实验已污染。
+
+具体修改：
+1. direction_attachments中的索引、JSON附件和二进制附件统一通过已有native.read(path)取得原摘要验证通过的bytes。
+2. JSON从该份bytes解析，再按原observation_data等规则投影；二进制发布同一份bytes，不能验证后又从可变原Path裸读。
+3. A4/A5的非方向附件消费采用同一规则。保留原方向过滤、公开/私有边界及允许文件集合，不扩大权限。
+4. 大附件可在当前局部调用立即用已有store_object发布，materials保存现有内容对象引用；不长期积累所有大bytes，不建设新缓存或存储协议。已经验证的内容直接向后传，不改成每个附件重扫整个trace。
+5. 原协议允许未采到的材料仍按原规则处理；原封存清单声明存在但变更的材料明确报完整性错误，不静默删附件或改案例集合。
+
+必要验收：
+- 分别改变证据索引、JSON附件、二进制附件，实际A12/A4/A5对应消费路径拒绝。
+- 验证之后替换原路径，发布只能使用本次已验证的内容。
+- 正常工作包材料、公开字段及方向权限集合保持一致。
+
+四、R3：Codex正常结束与缺最终响应恢复采用一致的阶段控制事实
+
+涉及：
+- robolab/benchmark/codex_runtime.py：run_codex_task、model_lease、recover_call_payload、现有cleanup收据
+- policies/ours/tool_pool/agent.py：ModelCalls恢复与Stages.continue_stage
+
+当前问题：
+正常路径保存native_terminal_reason、lease_lost等阶段事实；最终stage response缺失时，recover_call_payload主要复制native response，丢掉这些事实。同一native完成记录，在原租约已经失效的情况下，正常路径暂停，恢复路径却会放行。
+
+已复现：真实本地HTTP pool的/renew返回ok=false，实际续租线程设置失效；模型边界使用CPU fixture。正常响应为api_error、native_terminal_reason=completed、lease_lost=true，gate拒绝；从同一native/cleanup重建后变为completed，后两个字段缺失，gate放行。
+
+具体修改：
+1. 在已有cleanup/调用终结收据中补齐恢复必需的阶段事实，明确原租约失效状态和实际停止原因；只增加确实无法从原内容可靠推导的必要字段，不另建状态存储。
+2. 区分准入时的cleanup占位记录和可用于恢复的终结事实。不能在准入时写lease_lost=false，就把它当成整个调用未失效的证明。
+3. 只有原续租线程已确认停止、相关控制事实已确定后，才保存可供恢复使用的最终事实。终结事实未落盘、续租线程仍未知或证据不足时保持暂停；writer后来停止只能证明它现在停了，不能补造此前未丢租约的事实。
+4. recover_call_payload恢复native完成和已知usage时，也恢复该次原调用的阶段控制事实。native completed不能直接替代阶段允许继续；缺失lease_lost不能按false处理。
+5. 正常和恢复经过同一继续判断，保留原writer/workspace/native turn/原响应身份检查。已合法接受的交付保留；清理或原turn未确认时不启动后续阶段，也不重跑已完成推理。
+6. 不从笼统status=cancelled猜测是租约失效、外部取消还是阶段截止。保留这些原含义，deadline文件可验收也不能伪造原生turn已完成。
+7. 用量保持原收据去重与未知窗口语义，不把checkpoint累加两遍、不重置剩余预算，不增加模型重试或额外对账RPC。
+
+必要验收：
+- 对同一组原始证据，保留与缺少最终stage response两条路径的继续判定一致。
+- 覆盖正常完成、租约失效、cleanup未确认、原生turn未决、deadline文件资格。
+- 只有准入占位收据或缺终结事实时仍暂停，不因为writer停止自动构造成功。
+- 模型与后续阶段用计数桩，不实际派发；验证不重跑已完成推理、已知usage不重复计。
+
+五、R4：A12固定材料损坏走既有基础设施错误出口
+
+涉及：policies/ours/tool_pool/self_test.py的load_a2_case、run_a2_tests，以及现有DependencyError/TestReport。
+
+当前问题：
+固定stage_context/reference_profiles的部分解析及facts.execution_id/call_id访问位于可信材料错误边界之外。JSONDecodeError/KeyError落入普通binding错误分支，继续下一fixture。实测3种损坏均state=complete、returncode=1、连续3条普通错误。问题是分类和停止规则不一致，不是退出码0的假成功，也未证明正式评分污染。
+
+具体修改：
+1. 将固定stage_context、prepared材料、reference_profiles及必要身份字段的读取/解析纳入已有可信材料错误边界，产生DependencyError。
+2. 特别注意normalize_critic的输入来源：先在固定材料边界内取得reference_profiles等可信数据，再在该边界外解析和normalize Agent的critic草稿。
+3. 用户选错case_ref、用户fixture格式错误、critic声明/语法错误保留原草稿或用户输入分类；不要把整个load_a2_case包进泛化except Exception并一律转DependencyError。
+4. 第一处固定材料故障沿已有TestReport出口标incomplete并停止批次，后续项保持未运行；不新增报告体系，不改正式评分、错误case分母或READY语义。
+
+必要验收：
+- 损坏stage_context、reference_profiles或删facts.execution_id，首次故障即停止，分类明确，后续fixture未运行。
+- 草稿critic错误、选错case_ref、fixture错误仍按原规则处理。
+- 无数值fixture仍是未验证，不被描述成真实效果验证通过。
+
+六、S1：删除重复release责任，保留必要停止检查
+
+当前release_lease内部执行2次；run_codex_task退出后，首次Stages gate又调用settle_call_cleanup，失败情况下累计4次release；一次resume再执行2次，累计6次。实测所有请求使用同一leaseID，没有新模型派发。
+
+具体修改：
+1. 正常退出由一个现有责任方执行一次原幂等release；保留现有有限网络超时，失败记录并暂停。
+2. 首次阶段gate不再次release，依据已有释放结果判断是否允许继续。此条只取消重复释放，不能删除原writer、workspace、native turn等必要检查或清理。
+3. resume在确认原writer停止后，若原租约尚未确认释放，对同一原lease执行一次已有幂等release；仍失败就暂停，不新acquire、不循环重试、不后台补偿。已经确认释放的不再请求。
+4. 沿现有调用参数区分首次处理与恢复，避免同一次恢复经过多个分支又重复release；不增加长期重试计数器或第二套清理协议。
+5. 与R3一起核对：释放成功只证明释放完成，不能抹掉先前lease_lost或替代原生turn终态。
+
+必要验收：
+- 释放服务始终失败：正常退出累计1次，首次gate后仍1次；一次resume后累计2次，并仍暂停。
+- 原释放已确认：恢复不额外release。所有尝试都为同一原lease，模型调用数不增加。
+- 原资源检查、其他必要清理、主异常和合法交付不丢失。
+
+七、S2：删除额外NPZ/解码数组memo，保留轻量复用与同字节消费
+
+涉及：policies/ours/tool_pool/facts.py中SealedEvidence及直接调用者。
+
+当前新增了32MiB容量、cache_limit/cache_bytes/_memo/remember、压缩bytes及解码query结果缓存、大小计算和命中deepcopy。这是旧详细版允许但最终简化要求取消的设计；本次没有证明它产生泄漏或跨任务污染。
+
+具体修改：
+1. 删除为复用而新增的大payload/解码数组memo、容量计算和相应命中复制逻辑。删除已经没有用途的参数、常量与分支，不保留假字段迁就旧测试。
+2. 保留一次宿主局部调用内的小index、JSON manifest、必要元数据及已有只读内容对象引用的复用，不增加新的长期缓存类型。
+3. 当前reading的临时buffer和必要返回数组按正常流程保留。不能为了“零缓存”破坏返回结果。
+4. NPZ仍按实际query读取，并由同一次按原摘要验证过的bytes解码或发布；临时额外副本用完释放。后续query再次需要同一文件时允许重新读取并验证，不能缓存verified=true后裸读路径。
+5. 保留query/phase/capture、stamp/type/shape、scene binding、别名及权限规则。已经完成的共享NPZ finalize摘要去重和一次collider读取继续保留。
+6. 对“缓存容量/np.load必须一次”的旧测试按本轮要求更新，保留结果等价、跨调用损坏拒绝、不同query不串数据和轻量index复用等有效断言；不能为了让旧计数继续通过重新加数组memo。
+
+八、S3：保留清楚的响应写入职责，只补必要事实
+
+本条明确修正上一份审查报告中“撤销纯I/O职责迁移”的过硬建议：不要求机械撤销已经清楚的单写owner，也不恢复重复response写入。
+
+具体要求：
+- 若当前native/stage/job的职责清楚、调用者一致且保留原恢复及用量证据，则保持；仅修R3必要的控制事实保存与消费。
+- CODEX-04本轮只对齐requested/effective说明，不能启用新输出、温度、思考限制或新的300秒请求硬截止，不继续建设统一响应发布平台或迁移存储。
+- 文档如实记录当前保留的写入责任和本轮实际修复；不要为了声称完全撤回旧扩展而重新制造中间不完整响应或双写。
+
+九、验证、文档和交付
+
+执行顺序：先确认版本和当前实现，修R1/R2；将R3与S1一起处理；修R4；收敛S2并按S3保留简单正确的现状；最后统一检查直接调用者、测试和规范。实现时允许按实际依赖调整顺序，不增加本轮任务。
+
+验证要求：
+1. 每个缺口补少量贯穿已有函数与上层消费者的回归。可替代模型/GPU/网络/时钟等外部边界，不能mock掉待修复的身份比较、附件读取、恢复判定或错误分类本身。
+2. 审查ZIP中的probe用于证明旧缺陷，原断言不能直接当修复后的永久回归。后续attempt/模型派发使用计数桩，不让“修复后可继续”触发付费模型或GPU。
+3. 审查脚本的旧绝对路径不存在时，按本文和当前源码重建小fixture即可；不因旧审计目录缺失停止实施，也不将旧测试数字写成本轮结果。
+4. 使用项目适配的现有部署环境运行相关CPU回归；条件允许时复跑既有完整测试。共享函数涉及其他后端时验证其受影响契约，不因默认Ours使用Codex而破坏ASPIRE/CAP-X。
+5. /proc、namespace、依赖、任务资产或固定CLI版本等环境阻挡单独报告，不降低生产停止标准、不伪造通过、不改全局环境迁就测试。根据实际改动做必要AST/语法、git diff --check和可运行plan；无需反复运行没有新增覆盖价值的测试。
+6. 本轮不测真实token或总耗时收益。只记录实际代码行为与离线验证；将网络释放计数、模型请求数和付费token分开，不互相替代。
+
+文档同步：
+- 只更新OURS_IMPLEMENTATION_PLAN_new.md的相关当前行为和验收状态，修正“这些缺口均已闭环”的表述。
+- §8原来的TXT摘要与205项结果是上轮事实，保留原时间和验证边界；新增本轮实际依据、修复与验证记录，不把旧SHA改成新SHA假装当时用了新文件。
+- 记录本轮指令版本OURS-176e008-FOLLOWUP-v1，以及实际读取的任务TXT摘要。保持一个当前实施入口，旧文件依靠Git历史保留。
+- 修改后仍无法验证的真实模型、Isaac、MPS、跨seed重置等边界如实保留未验证，不宣称性能收益。
+
+最终交付：
+1. 按R1/R2/R3/R4/S1/S2/S3列一张简短表：原问题是否仍存在｜改了哪些函数｜删除或合并了什么｜实际验证结果｜未验证边界。
+2. 给出实际diff与修改文件清单，说明新增必要字段的用途；没有必要新增字段的地方不要新增。
+3. 明确没有改方法参数、没有重做已经正确的21项、没有新增恢复框架、没有真实付费/GPU执行。
+4. 准备沿用既有入口的最小真实验收顺序：匹配Codex版本的A12→独立A3及同阶段恢复；原租约清理失败后的恢复；NativeTrials同slot A→B→A、取消/超时/phase边界；最后一个完整外轮。只列实际条件和命令，不自动运行。
+
+执行目标：修正字段来源和消费不一致，删除重复释放与额外大数组memo，保留已经正确且清晰的实现。完成这些具体问题后停止扩展范围。

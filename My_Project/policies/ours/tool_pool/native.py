@@ -109,19 +109,20 @@ class NativeTrials:
         )
         def unknown_record(error, finish=None):
             from .resident_slots import confirm_original_stop
-            terminal = observed.get("result",{})
+            result_file=self.jobs.directory(job_id)/"result.json"
+            terminal=read_json(result_file) if result_file.exists() else None
             evidence = dict(request=str(directory/"request.json"),request_identity=identity(request),
-                            job_id=job_id,terminal=dict(terminal),observation_state=observed["state"])
-            raw = [*terminal.get("process_owners",[]),*observed.get("status",{}).get("process_owners",[])]
+                            job_id=job_id,terminal=terminal,observation_state=observed["state"])
+            observed_result=observed.get("result",{})
+            raw = [*observed_result.get("process_owners",[]),*observed.get("status",{}).get("process_owners",[])]
             if "owner" in observed:raw.append(observed["owner"])
             for name in ("owner.json","worker.json","launch.json"):
                 file=self.jobs.directory(job_id)/name
                 if file.exists():raw.append(read_json(file).get("owner"))
             dispatch=directory/"resident_dispatch.json"
             if dispatch.exists():evidence["resident_dispatch"]=read_json(dispatch)
-            result_file=self.jobs.directory(job_id)/"result.json"
-            if result_file.exists():
-                evidence.update(terminal_ref=str(result_file),terminal_identity=identity(read_json(result_file)))
+            if terminal is not None:
+                evidence.update(terminal_ref=str(result_file),terminal_identity=identity(terminal))
             owners={};complete=True
             for owner in raw:
                 if (not isinstance(owner,dict) or set(owner)!={"pid","started","boot_id"}
@@ -131,14 +132,15 @@ class NativeTrials:
                 owners[(owner["pid"],owner["started"],owner["boot_id"])]=owner
             stopped=False
             try:
-                confirm_original_stop(observed,binding=dict(job_id=job_id))
+                confirm_original_stop(dict(state="terminal" if terminal is not None else "unknown",result=terminal or {}),
+                                      binding=dict(job_id=job_id))
                 stopped=True
             except RuntimeError:pass
             return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,process_tree_stopped=stopped,
                 service_process_tree_stopped=stopped,trial_process_tree_stopped=finish.get("process_tree_stopped") if finish else None,
-                isolation_scope=terminal.get("isolation_scope","service/job retirement required"),
+                isolation_scope=observed_result.get("isolation_scope","service/job retirement required"),
                 process_owners=list(owners.values()),owner_identities_valid=complete and bool(raw),original_process_owners=raw,
-                stop_evidence=evidence,error=error,trial_finish=finish)
+                stop_evidence=evidence,error=error,trial_finish=finish,diagnostics=observed.get("diagnostics",{}))
         if observed["state"] != "terminal":
             quarantine_mps(spec['mps_record'], observed['error'])
             return unknown_record(observed["error"])
@@ -147,6 +149,8 @@ class NativeTrials:
             raise InterruptedError("native execution cancelled; stop entire task")
         if terminal.get("error"):
             return unknown_record(terminal["error"])
+        if observed.get("diagnostics",{}).get("receipt_error"):
+            return unknown_record(observed["diagnostics"]["receipt_error"])
         response = directory / "native-response.json"
         if not terminal["process_tree_stopped"] or not response.is_file():
             return unknown_record(self.failure_reason(job_id,terminal))
@@ -206,7 +210,8 @@ class NativeTrials:
         )
         return base | {
             "trial_finish": finish,
-            "service_process_tree_stopped": terminal.get("service_process_tree_stopped",False),
+            "service_process_tree_stopped": observed.get("diagnostics",{}).get(
+                "service_process_tree_stopped",terminal.get("service_process_tree_stopped",False)),
             "resident_lifecycle": terminal.get("isolation_scope", "retired"),
             "resident_job": terminal.get("resident_job"),
             "terminal_label": "S" if success else "F",

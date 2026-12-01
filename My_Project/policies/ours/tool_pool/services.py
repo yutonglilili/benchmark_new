@@ -184,7 +184,7 @@ class TaskServices:
                     from .views import direction_attachments, direction_trace, snapshot
 
                     row, selected_monitor, captures = direction_trace(t, q, monitor)
-                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures)
+                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures,store=self.shared/'objects')
                     material.update({f"attachments/{eid}/{name}": data for name, data in attachments.items()})
                     monitor = selected_monitor
                     for capture in captures:
@@ -210,7 +210,8 @@ class TaskServices:
                     path = Path(file)
                     if "agent_evidence" in path.parts:
                         within = path.parts[path.parts.index("agent_evidence") + 1 :]
-                        material["attachments/" + eid + "/" + str(Path(*within))] = path
+                        from .views import store_object
+                        material["attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/'objects',native.read(path))
         for rid in selection.get("results", []):
             mount_result(self.shared, material, "results/" + rid + ".json", self.shared / "results" / (rid + ".json"))
         current = None

@@ -46,31 +46,44 @@ def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
     from ours_storage import load_json
     from published_references import PublishedEvidence, resolve_published
 
-    packet = read_json(INPUTS / "stage_context.json")
-    if (INPUTS / "prepared_bundle.json").exists():
-        packet = dict(packet, **{k:v for k,v in read_json(INPUTS / "prepared_bundle.json").items() if k in ("preview", "input_schemas")})
-    entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
+    try:
+        packet = read_json(INPUTS / "stage_context.json")
+        if not isinstance(packet,dict):raise TypeError("stage context must be an object")
+        if (INPUTS / "prepared_bundle.json").exists():
+            prepared=read_json(INPUTS / "prepared_bundle.json")
+            if not isinstance(prepared,dict):raise TypeError("prepared bundle must be an object")
+            packet = dict(packet, **{k:v for k,v in prepared.items() if k in ("preview", "input_schemas")})
+        entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
+        profiles = read_json(INPUTS / packet["reference_profiles_file"])
+        if not isinstance(profiles,dict):raise TypeError("reference profiles must be an object")
+        if any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
+            raise TypeError("invalid fixed reference profile")
+        primary_q, scene_binding = packet["primary_Q"], packet.get("scene_entity_binding")
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
     if len(entries) != 1:
         raise ValueError("preview case_ref must identify exactly one indexed case: " + case_ref)
     entry = entries[0]
     try:
         record = read_json(INPUTS / entry["file"])
+        if not isinstance(record,dict):raise TypeError("preview case must be an object")
         case, _ = load_case(entry["file"])
         facts = read_json(INPUTS / record["snapshot_file"]) if record.get("snapshot_file") else None
-    except (OSError,ValueError,KeyError) as exc:
+        if record.get("snapshot_file") and not isinstance(facts,dict):raise TypeError("snapshot must be an object")
+        capture_id = record["capture_id"]
+        execution_id = record["execution_id"]
+        if facts is not None and (facts["execution_id"] != execution_id or facts["call_id"] != capture_id):
+            raise DependencyError("preview snapshot execution/capture identity mismatch")
+    except (OSError,ValueError,KeyError,TypeError) as exc:
         raise DependencyError("fixed preview materials could not be loaded") from exc
     critic_path = Path(critic_json)
     if not critic_path.is_absolute():
         critic_path = INPUTS.parent / critic_path
-    config = normalize_critic(load_json(critic_path),
-        read_json(INPUTS / packet["reference_profiles_file"]), packet["primary_Q"],
-        packet.get("scene_entity_binding"))
-    if facts is not None and (facts["execution_id"] != record["execution_id"]
-                              or facts["call_id"] != record["capture_id"]):
-        raise DependencyError("preview snapshot execution/capture identity mismatch")
+    # These declarations are Agent drafts, not trusted packet data.
+    config = normalize_critic(load_json(critic_path), profiles, primary_q, scene_binding)
     try:
         evidence = PublishedEvidence(facts, INPUTS)
-        references = {spec["id"]: resolve_published(spec, case.context, evidence, record["capture_id"], packet)
+        references = {spec["id"]: resolve_published(spec, case.context, evidence, capture_id, packet)
                       for spec in config["references"]}
     except (OSError,ValueError,KeyError) as exc:
         raise DependencyError("fixed snapshot/reference integrity failure") from exc
@@ -262,17 +275,21 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                 report.add(dict(kind="format",status="completed",message="deferred target; no critic required"))
                 print(json.dumps(report.finish("complete")))
                 return 0
-            bundle = read_json(INPUTS / "prepared_bundle.json")
-            from ours_delivery import text_list
+            try:
+                bundle = read_json(INPUTS / "prepared_bundle.json")
+                frozen = dict(bundle["target"])
+                prepare_sha256 = bundle["prepare_sha256"]
+                preview_refs = [r["case_ref"] for r in bundle["preview"]]
+                frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                raise DependencyError("fixed prepared bundle could not be loaded") from exc
             target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
-            frozen = dict(bundle["target"])
-            frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
             if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
                 raise ValueError("target differs from prepared bundle")
             import hashlib
-            if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != bundle["prepare_sha256"]:
+            if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != prepare_sha256:
                 raise ValueError("preparer differs from prepared bundle")
-            bind_preview = [r["case_ref"] for r in bundle["preview"]] if list(cases or ["all"]) == ["all"] else list(cases)
+            bind_preview = preview_refs if list(cases or ["all"]) == ["all"] else list(cases)
         with details.open("w") as log, capture_output(log):
             report.active = dict(kind="format")
             warnings = check("A2", directory)

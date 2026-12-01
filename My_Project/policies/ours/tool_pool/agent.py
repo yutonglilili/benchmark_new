@@ -335,7 +335,7 @@ class Stages:
             terminal = read_json(receipt)
             if terminal["job"] != current_job:
                 raise RuntimeError("sealed stage input changed")
-            if codex and resuming:self.continue_stage(terminal,workspace)
+            if codex and resuming:self.continue_stage(terminal,workspace,resume=True)
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
                 if codex and not resuming:self.continue_stage(terminal,workspace)
@@ -347,7 +347,7 @@ class Stages:
             else:
                 archive = self.seal_submission(workspace, attempt, current_job)
                 if codex and not terminal.get('delivery_eligible'):
-                    self.continue_stage(terminal,workspace)
+                    if not resuming:self.continue_stage(terminal,workspace)
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
                 error=read_json(rejected)["error"] if rejected.exists() else None
                 try:
@@ -368,7 +368,7 @@ class Stages:
             current_job = next_job
 
     @staticmethod
-    def continue_stage(terminal,workspace):
+    def continue_stage(terminal,workspace,*,resume=False):
         # The one return/recovery gate. Acceptance is an independent fact.
         from robolab.benchmark.codex_runtime import settle_call_cleanup,reconciled_turn_state
         if not terminal.get('writer_stopped') or not terminal.get('response_ref'):
@@ -380,8 +380,10 @@ class Stages:
         state=reconciled_turn_state(payload)
         cleanup_ref=payload.get('cleanup_ref')
         call=Path(str(cleanup_ref).removesuffix('.cleanup.json')+'.json') if cleanup_ref else None
-        cleanup=settle_call_cleanup(call,workspace,writer_stopped=True) if call else False
-        if state=='unresolved' or not cleanup or (payload.get('lease_lost') and payload.get('native_terminal_reason')=='completed'):
+        cleanup=settle_call_cleanup(call,workspace,writer_stopped=True,resume=resume) if call else False
+        if (state=='unresolved' or not cleanup or payload.get('control_finalized') is not True
+                or type(payload.get('lease_lost')) is not bool
+                or payload['lease_lost'] and payload.get('native_terminal_reason')=='completed'):
             raise RuntimeError('stage paused: original turn or cleanup is unconfirmed; no new model dispatch')
 
     @staticmethod

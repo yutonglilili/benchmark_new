@@ -136,10 +136,9 @@ class ResidentSlots:
                 if state["state"] != "running":
                     # No second attempt until the supervisor confirms retirement.
                     if state["state"] == "terminal":
-                        result = dict(state["result"],service_process_tree_stopped=state["result"]["process_tree_stopped"])
-                        if receipt_error is not None:
-                            result["error"] = receipt_error
-                        state = dict(state,result=result)
+                        state = dict(state,diagnostics=dict(
+                            service_process_tree_stopped=state["result"]["process_tree_stopped"],
+                            receipt_error=receipt_error))
                     return dict(state, resident_job=job)
 
     @staticmethod

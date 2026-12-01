@@ -207,8 +207,10 @@ class CodexBoundaries(unittest.TestCase):
         response=root/'business/response.json';cleanup=response.with_suffix('.cleanup.json')
         def backend(job,**kwargs):
             dispatched.append(job);(kwargs['workspace']/'outputs/submission/tool.py').write_text('pass')
-            publish(cleanup,dict(call=str(response),pool_url='http://unused',lease_id='original-lease',confirmed=False,renewer_stopped=True))
-            publish(response,dict(payload=dict(terminal_reason='completed',native_turn_state='ended',cleanup_ref=str(cleanup))))
+            publish(cleanup,dict(call=str(response),pool_url='http://unused',lease_id='original-lease',confirmed=False,renewer_stopped=True,
+                control_finalized=True,lease_lost=False,stop_reason=None,terminal_reason='completed',native_terminal_reason='completed',completion_basis=None))
+            publish(response,dict(payload=dict(terminal_reason='completed',native_terminal_reason='completed',native_turn_state='ended',
+                control_finalized=True,lease_lost=False,cleanup_ref=str(cleanup))))
             return dict(process_stop_cause='worker_error',process_tree_stopped=True,model_response_ref=str(response),model_response=read_json(response))
         def accept(path):accepted.append(path);return path
         def release(state):return dict(state,confirmed=False)
@@ -221,7 +223,7 @@ class CodexBoundaries(unittest.TestCase):
             stages.run('outer_01/motion/inner_01','A3',{},accept=accept)
         self.assertEqual(len(accepted),2);self.assertEqual(accepted[0],accepted[1])
 
-    def test_release_retries_same_id_and_preserves_completed_model_and_usage(self):
+    def test_single_release_preserves_completed_model_and_usage(self):
         root=work();requests=[]
         def http(req,timeout):
             requests.append((req.full_url,json.loads(req.data),timeout))
@@ -234,8 +236,8 @@ class CodexBoundaries(unittest.TestCase):
             rc,result=runtime.run_codex_task(model_config=dict(max_tokens=20480,executable='unused'),prompt='fixture',model='mock',reasoning_effort='low',
                 workspace=root,role_root=root/'conversation',turn=1,session_id='logical',response_path=root/'response.json',log_path=root/'log',
                 environment=dict(DSH_MODEL_POOL_URL='http://pool'),request_policy=dict(time_budget=dict(stage_seconds=30),deadline_at=time.time()+30,required_files=[]))
-        self.assertEqual(rc,1);self.assertEqual(model.call_count,1);self.assertEqual(len(requests),3)
-        self.assertEqual([q[1].get('lease_id') for q in requests[1:]],['lease','lease'])
+        self.assertEqual(rc,1);self.assertEqual(model.call_count,1);self.assertEqual(len(requests),2)
+        self.assertEqual([q[1].get('lease_id') for q in requests[1:]],['lease'])
         self.assertEqual(result['terminal_reason'],'completed');self.assertEqual(result['usage_known']['input_tokens'],100)
         self.assertFalse(result['cleanup_confirmed']);self.assertFalse(result['max_tokens_enforced'])
 
@@ -258,7 +260,8 @@ class CodexBoundaries(unittest.TestCase):
 
     def test_crash_before_stage_response_recovers_original_native_and_lease(self):
         root=work();response=root/'response.json';native=root/'codex_call_001/response.json'
-        publish(response.with_suffix('.cleanup.json'),dict(call=str(response),lease_id='original',pool_url='http://pool',confirmed=False))
+        publish(response.with_suffix('.cleanup.json'),dict(call=str(response),lease_id='original',pool_url='http://pool',confirmed=False,renewer_stopped=True,
+            control_finalized=True,lease_lost=False,stop_reason=None,terminal_reason='completed',native_terminal_reason='completed',completion_basis=None))
         publish(native,dict(session_id='original-thread',terminal_reason='completed',native_turn_state='ended',usage_unknown=False,
             usage_known=dict(input_tokens=100,output_tokens=10,thinking_tokens=2),provider_response_ids=['response']))
         value=runtime.recover_call_payload(response)
@@ -380,26 +383,26 @@ class TrustedDataAndLocalWork(unittest.TestCase):
             prepare(cfg,workspace,None);self.assertEqual(len(loads),4);self.assertEqual(execute.call_count,4)
         measure('preparation_counts',dict(candidates=12,accepted=4,old_success_loads=8,new_success_loads=4,preparer_calls=4))
 
-    def test_bounded_reference_decode_is_independent_and_new_batch_detects_corruption(self):
+    def test_reference_payloads_reload_with_independent_values_and_light_index_reuse(self):
         from test_a2_self_test import fixture
         from policies.ours.tool_pool.facts import SealedEvidence
         from policies.ours.privileged import output
         root=work();source,sample=fixture(root)
         evidence=SealedEvidence(source);actual=output.np.load;count=[]
+        self.assertIs(evidence.index,evidence.index)
         def decode(*args,**kwargs):count.append(1);return actual(*args,**kwargs)
         with patch.object(output.np,'load',side_effect=decode):
-            first=evidence.read(sample,'get_body_velocity',['item']);first['linear_world_m_s'][0]=99
+            first=evidence.read(sample,'get_body_velocity',['item'])
+            first['linear_world_m_s']=np.array([99,99,99])
             second=evidence.read(sample,'get_body_velocity',['item'])
-        self.assertEqual(second['linear_world_m_s'][0],1);self.assertEqual(len(count),1)
-        self.assertLessEqual(evidence.cache_bytes,evidence.cache_limit)
-        tiny=SealedEvidence(source,cache_limit=0)
-        self.assertTrue(np.array_equal(tiny.read(sample,'get_body_velocity',['item'])['linear_world_m_s'],second['linear_world_m_s']))
-        self.assertEqual(tiny.cache_bytes,0)
+        self.assertEqual(second['linear_world_m_s'][0],1);self.assertEqual(len(count),2)
+        self.assertTrue(np.array_equal(SealedEvidence(source).read(sample,'get_body_velocity',['item'])['linear_world_m_s'],second['linear_world_m_s']))
         query=next(q for q in sample['queries'] if q['method']=='get_body_velocity')
         path=Path(source['private_fact_index']).parent/query['manifest'];npz=path.parent/'arrays.npz'
         npz.unlink();npz.write_bytes(b'changed')
+        with self.assertRaises(RuntimeError):evidence.read(sample,'get_body_velocity',['item'])
         with self.assertRaises(RuntimeError):SealedEvidence(source).read(sample,'get_body_velocity',['item'])
-        measure('reference_counts',dict(repeated_queries=2,npz_loads=len(count),cache_bytes=evidence.cache_bytes,limit=evidence.cache_limit))
+        measure('reference_counts',dict(repeated_queries=2,npz_loads=len(count),scope='no payload/array memo'))
 
     def test_trajectory_loads_colliders_once_and_matches_point_checks(self):
         from policies.ours.inner.measurements import candidate_trajectory_check,candidate_pose_check

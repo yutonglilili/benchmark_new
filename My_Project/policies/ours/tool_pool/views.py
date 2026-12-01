@@ -152,7 +152,7 @@ def public_captures(monitor):
     return {c["invocation_id"]: ctx["capture_id"] for c, ctx in zip(calls, contexts)}
 
 
-def direction_attachments(native, monitor, points):
+def direction_attachments(native, monitor, points, *, store=None):
     """Join both complete ordered public-operation logs before granting any attachment."""
     import json
     from robolab.agent_tools.agent_evidence import _walk_file_records, _walk_observation_references
@@ -162,7 +162,7 @@ def direction_attachments(native, monitor, points):
     if len(entries) != 1:
         return {}, []
     index = entries[0]
-    records = [json.loads(line) for line in index.read_bytes().splitlines() if line.strip()]
+    records = [json.loads(line) for line in native.read(index).splitlines() if line.strip()]
     calls = [c for c in monitor.get("calls", []) if "scope" not in c]
     if [r["tool_id"] for r in records] != [c["version"] for c in calls]:
         return {}, []
@@ -182,10 +182,11 @@ def direction_attachments(native, monitor, points):
             path = index.parent / name
             if Path(name).is_absolute() or ".." in Path(name).parts or str(path) not in native["files"]:
                 continue
+            content=native.read(path)
             if path.suffix != ".json":
-                paths[name] = path
+                paths[name] = store_object(store,content) if store else content
                 continue
-            data = observation_data(read_json(path))
+            data = observation_data(json.loads(content))
             paths[name] = encode(data)
             pending.extend(r["path"] for r in _walk_file_records(data))
             pending.extend(_walk_observation_references(data))
