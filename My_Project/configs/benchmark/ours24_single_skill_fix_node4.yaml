@@ -22,14 +22,7 @@ runtime:
     composed_skill: 600
     final_task: 900
 model:
-  profile: harness_qwen
-  overrides:
-    harness_qwen:
-      endpoints:
-      - http://127.0.0.1:18020/v1
-      - http://127.0.0.1:18021/v1
-      - http://127.0.0.1:18022/v1
-      - http://127.0.0.1:18023/v1
+  profile: codex_deepseek
 services:
   config: configs/agent_tools/services_local_models.yaml
   sam3: http://127.0.0.1:8114

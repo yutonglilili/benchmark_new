@@ -51,6 +51,7 @@ class ResidentSlots:
             token = identity([str(request_path), request])
             publish(dispatch_file, dict(service=str(current / "service.json"), job_id=job, identity=token))
             publish(current / "requests" / (token + ".json"), dict(request=str(request_path), identity=token))
+            receipt_error = None
             while True:
                 response = request_path.parent / "native-response.json"
                 ack = current / "completed" / (token + ".json")
@@ -58,18 +59,33 @@ class ResidentSlots:
                 if cancelled:
                     self.jobs.cancel(job)
                 if ack.exists() and not cancelled:
-                    value = read_json(ack)
-                    if value.get("identity") != token:
-                        raise RuntimeError("resident request acknowledgement mismatch")
-                    if value.get("reusable") and response.exists():
-                        if read_json(response).get("resident_request_id") != token:
-                            raise RuntimeError("resident response belongs to another request")
-                        return dict(state="terminal", result=dict(process_stop_cause="returned", process_tree_stopped=True,
-                            isolation_scope="trial policy tree stopped; resident idle", resident_job=job))
+                    try:
+                        value = read_json(ack)
+                        if value.get("identity") != token:
+                            raise RuntimeError("resident request acknowledgement mismatch")
+                        if value.get("reusable") and response.exists() and receipt_error is None:
+                            from .monitor import load_trial_finish
+                            finish = load_trial_finish(request_path)
+                            delivered = read_json(response)
+                            if (delivered.get("resident_request_id") != token or delivered.get("trial_finish") != finish
+                                    or value.get("trial_finish") != finish or not finish["reusable"]
+                                    or delivered.get("trial",{}).get("status") != "complete"
+                                    or delivered.get("task_tmp") != request["policy_tmp"]):
+                                raise RuntimeError("resident response/ack trial receipt mismatch")
+                            return dict(state="terminal",resident_job=job, result=dict(process_stop_cause="returned",
+                                process_tree_stopped=finish["process_tree_stopped"], service_process_tree_stopped=False,
+                                isolation_scope="trial policy tree stopped; resident idle", resident_job=job))
+                    except (RuntimeError,ValueError,KeyError,FileNotFoundError) as exc:
+                        receipt_error = f"invalid trial finalization: {type(exc).__name__}: {exc}"
                     self.jobs.cancel(job)
                 state = self.jobs.wait(job, cancelled=self.cancelled, observe_seconds=.2)
                 if state["state"] != "running":
                     # No second attempt until the supervisor confirms retirement.
+                    if state["state"] == "terminal":
+                        result = dict(state["result"],service_process_tree_stopped=state["result"]["process_tree_stopped"])
+                        if receipt_error is not None:
+                            result["error"] = receipt_error
+                        state = dict(state,result=result)
                     return dict(state, resident_job=job)
 
     @staticmethod

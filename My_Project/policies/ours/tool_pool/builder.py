@@ -12,7 +12,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-from .dependency_core import tool_dependencies
+from .dependency_core import tool_dependencies, dependency_closure
 
 
 def runtime_registry(registry):
@@ -70,17 +70,12 @@ class Builder:
         registry = dict(tools={}, sites=[], aliases=dict(aliases),
                         api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]})
 
-        def bind(version):
-            if version in registry["api"] or version in registry["tools"]:
-                return
-            impl = self.pool.artifact(version)["implementation"]
-            registry["tools"][version] = dict(module="tool_" + version, dependencies=impl["public_dependencies"])
-            for dep in impl["public_dependencies"]:
-                bind(dep)
-            files["tool_" + version + ".py"] = impl["code"]
-            files["prepare_" + version + ".py"] = impl["prepare"]
+        graph = dependency_closure(aliases.values(),registry["api"],lambda v:self.pool.artifact(v)["implementation"])
+        for version,impl in graph.items():
+            registry["tools"][version] = dict(module="tool_"+version,dependencies=impl["public_dependencies"])
+            files["tool_"+version+".py"] = impl["code"]
+            files["prepare_"+version+".py"] = impl["prepare"]
         for version in sorted(set(aliases.values())):
-            bind(version)
             registry["sites"].append(dict(call_site=version, version=version,
                 evaluation=offered[version]["evaluation"], epoch_id=offered[version]["epoch_id"],
                 capture_requirements=[dict(checkpoint=t["checkpoint"], reference=r)

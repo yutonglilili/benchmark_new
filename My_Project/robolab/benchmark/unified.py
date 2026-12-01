@@ -55,7 +55,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         raise ValueError('unsupported benchmark configuration schema')
     catalog = yaml.safe_load((ROOT/config['tasks']).read_text())
     config = copy.deepcopy(config)
-    config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
+    if config['model']['provider'] == 'deepseek_harness':
+        config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
     runtime, model = config['runtime'], config['model']
     if (runtime.get('navigation_cache_seed_dir') is not None
             and not isinstance(runtime['navigation_cache_seed_dir'], str)):
@@ -150,20 +151,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     config.update(architecture=architecture, selected_tasks=selected, seeds=seeds)
     config['task_assets']={t['task_id']:{k:hashlib.sha256((ROOT/t[k]).read_bytes()).hexdigest() for k in ['task_file','seed_file']} for t in selected}
     sources = ['robolab/benchmark/model_runtime.py', 'robolab/benchmark/model_policy.py',
-               'robolab/benchmark/codex_cli_agent.py', 'robolab/benchmark/model_completion.py',
-               *(['configs/models/' + model['profile'] + '.yaml'] if model.get('profile') else []),
-               'scripts/benchmark.py', 'robolab/benchmark/unified.py',
-               'configs/harness/package.json', 'configs/harness/package-lock.json',
-               'configs/harness/packages/manifest.json',
-               'configs/harness/native/coreutils/manifest.json', 'configs/harness/native/coreutils/ls',
-               'configs/qwen/manifest.json', 'configs/qwen/deployment.json',
-               'requirements/qwen-runtime.txt',
-               'robolab/benchmark/deepseek_harness_agent.py', 'robolab/benchmark/workspace_tools.py',
-               'robolab/benchmark/agent_session.py',
-               'robolab/benchmark/harness_runtime.mjs', 'robolab/benchmark/harness_transport.mjs',
-               'robolab/benchmark/harness_stage_clock.mjs',
-               'robolab/benchmark/harness_native_tools.py', 'robolab/benchmark/harness_native_tools.mjs']
-    sources += [str(path.relative_to(ROOT)) for path in sorted((ROOT / 'configs/qwen/vllm').rglob('*.py'))]
+               'robolab/benchmark/model_completion.py', 'scripts/benchmark.py', 'robolab/benchmark/unified.py',
+               *(['configs/models/' + model['profile'] + '.yaml'] if model.get('profile') else [])]
     # Shared runtime provenance has the same coverage in every architecture.
     # In particular Cap-X must fingerprint the code it actually calls, too.
     for directory in ('robolab/benchmark', 'robolab/agent_tools', 'robolab/core',
@@ -175,10 +164,10 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                 'configs/agent_tools/lift2_curobo.yaml',
                 config['services']['config'],
                 'policies/ASPIRE/aspire/sim/env_configs/lift2/lift2_agent.yaml',
-                'policies/capx_family/lift2_capx.yaml',
                 'assets/robots/ARX-lift2/curobo/robot.yaml',
                 'assets/robots/ARX-lift2/urdf/lift2.urdf']
     if architecture == 'capx':
+        sources.append('policies/capx_family/lift2_capx.yaml')
         for directory in ('policies/capx_family', 'policies/cap-x/capx'):
             sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*'))
                            if path.is_file() and path.suffix in {'.py', '.yaml', '.md'})
@@ -215,21 +204,15 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         for directory in ('robolab/agent_tools', 'robolab/core', 'robolab/services', 'robolab/robots', 'robolab/tasks','robolab/eval','robolab/registrations',
                           'policies/ASPIRE/aspire/sim/cap'):
             sources.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / directory).rglob('*.py')))
-    modules = Path(config['deployment']['dsh']).resolve().parents[3]
     config['execution_tools'] = {'backend': 'harness-native-v1' if model['provider'] == 'deepseek_harness'
                                  else 'shared-workspace-v1'}
-    if model['provider'] == 'deepseek_harness':
-        sources.extend(str(modules / '@deepseek-ai' / package / 'lib/index.js') for package in (
-            'dsh-tools', 'dsh-fs-local', 'dsh-tool-fs', 'dsh-tool-fs-search',
-            'dsh-subprocess-local', 'dsh-bash-local', 'dsh-shell-env',
-            'dsh-jobs-local', 'dsh-tool-jobs', 'dsh-tool-bash', 'dsh-attachment-local'))
-    sources += [str(modules / name) for name in (
-        '@deepseek-ai/dsh-compaction-basic/lib/index.js',
-        '@deepseek-ai/dsh-compaction-basic/lib/types/types.d.ts',
-        '@deepseek-ai/dsh-compaction-basic/lib/types/region.d.ts',
-        '@deepseek-ai/dsh-llm/lib/types/types.d.ts',
-        '@deepseek-ai/dsh-llm-pi-ai/lib/index.js',
-        '@earendil-works/pi-ai/dist/api/simple-options.js', 'openai/client.js', 'openai/client.mjs')]
+    # Recursive shared directories must not re-introduce another method's
+    # coordinator or an unselected backend's installation files.
+    sources = [name for name in sources if not (
+        (name.startswith('robolab/benchmark/capx') and architecture != 'capx') or
+        (name == 'robolab/benchmark/aspire.py' and architecture not in ('aspire','aspire-transfer')))]
+    from .model_runtime import backend_sources
+    sources = backend_sources(model, config['deployment'], sources)
     sources += ['robolab/benchmark/storage.py', 'robolab/constants.py']
     config['source_sha256'] = {name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sorted(set(sources))}
     if skill_library is not None:
@@ -263,19 +246,19 @@ def environment(config, output):
     env.update(BENCHMARK_MODEL_CONFIG=json.dumps(m), ROBOLAB_BENCHMARK_ENTRY='1',
         ROBOLAB_BENCHMARK_EVALUATION_MODE=config['runtime']['evaluation_mode'],
         PYTHONPATH=f'{ROOT}/policies/ASPIRE:{ROOT}', PYTHONUNBUFFERED='1', ROBOLAB_ENV_LOADED='1',
-        PATH=d['node_bin']+os.pathsep+env.get('PATH',''), ASPIRE_DSH_BIN=d['dsh'], HARNESS_DSH_BIN=d['dsh'],
+        PATH=(d['node_bin']+os.pathsep if d.get('node_bin') else '')+env.get('PATH',''),
         ASPIRE_AGENT_PROVIDER=m['provider'], ASPIRE_OPENAI_BASE_URL=m['endpoints'][0],
-        HARNESS_BASE_URL=m['endpoints'][0],
         GPT_MODEL=m['name'], GPT_SERVER_URL=m['endpoints'][0],
         HARNESS_MODEL_POLICY=json.dumps({k: m[k] for k in ('time_budget', 'closeout_thinking_token_budget', 'delivery_mode') if k in m}),
         ASPIRE_OPENAI_API_KEY=env.get('ASPIRE_OPENAI_API_KEY','local'),
-        DSH_MODEL_POOL_NAME='benchmark', DSH_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
+        DSH_MODEL_POOL_NAME='benchmark',
         DSH_POOL_AFFINITY='1' if m.get('session_affinity', False) else '0',
-        DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']), QWEN_MAX_TOKENS=str(m['max_tokens']),
-        QWEN_CONTEXT_WINDOW=str(m['context_window']),
+        DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']),
         SAM3_BASE_URL=s['sam3'], CONTACT_GRASPNET_BASE_URL=s['contact_graspnet'], MOLMO_BASE_URL=s['molmo'],
         ROBOLAB_TRACE_MOTION_CONTACT='0', ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
         OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y', PRIVACY_CONSENT='Y')
+    from .model_runtime import backend_environment
+    env.update(backend_environment(m,d))
     if (m['provider'] == 'deepseek_harness' and config['architecture'] in ('aspire', 'aspire-transfer', 'ours')
             and m.get('delivery_mode', 'legacy') == 'progressive'):
         # One source of truth for both methods; old diagnostic shell variables

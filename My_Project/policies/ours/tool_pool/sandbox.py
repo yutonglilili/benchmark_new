@@ -62,6 +62,7 @@ class IsolatedCalls:
                 "TMPDIR": str(directory / "scratch"),
                 "OPENBLAS_NUM_THREADS": "1",
                 "OMP_NUM_THREADS": "1",
+                **({"ROBOLAB_NATIVE_LS": __import__("os").environ["ROBOLAB_NATIVE_LS"]} if "ROBOLAB_NATIVE_LS" in __import__("os").environ else {}),
             },
         )
         if self.stage_subtask:
@@ -130,9 +131,15 @@ class IsolatedCalls:
     def semantic_identity():
         folder = Path(__file__).parent
         names = ("sandbox.py", "worker.py", "call_core.py", "runtime_public.py", "dependency_core.py",
-                 "ours_public_api.py", "ours_critic_api.py", "critic_math.py")
+                 "ours_public_api.py", "ours_critic_api.py", "critic_math.py", "scoring_core.py")
         sources = {name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in names}
         sources["codec"] = hashlib.sha256((folder.parent/"runtime.py").read_bytes()).hexdigest()
+        benchmark = folder.parents[2]/"robolab/benchmark"
+        for name in ("landlock_exec.py","process_job.py"):
+            sources[name] = hashlib.sha256((benchmark/name).read_bytes()).hexdigest()
+        import os
+        if os.environ.get("ROBOLAB_NATIVE_LS"):
+            sources["native_ls"] = hashlib.sha256(Path(os.environ["ROBOLAB_NATIVE_LS"]).read_bytes()).hexdigest()
         return identity(sources)
 
     def execute(self, mode, code, request, helpers=None):

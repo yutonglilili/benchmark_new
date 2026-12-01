@@ -19,17 +19,10 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
         return configure(env_cfg_type, **kwargs)
 
     def run(self, frozen, passthrough, *, request_id):
-        capture = frozen.protocol == "ours_development"
-        if capture != self._capture_privileged:
-            self._capture_privileged = capture
-            # Sensor topology belongs to scene construction. An evaluation
-            # must not inherit inner-loop segmentation/contact annotators.
-            self._rebuild_for_scene(frozen, passthrough)
         from pathlib import Path
-        import os
         from robolab.benchmark.policy_execution import trial_monitor
         from .tool_pool.monitor import Monitor
-        from .tool_pool.storage import read_json
+        from .tool_pool.storage import read_json, identity
 
         bundle_file = getattr(frozen, "ours_trial_request", None)
         if bundle_file is None:
@@ -40,6 +33,9 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
         if Path(frozen.replay_code).read_bytes() != Path(request["bundle"]["code"]).read_bytes():
             raise RuntimeError("resident request program identity mismatch")
         root = Path(bundle_file).parent
+        policy_tmp = Path(request["policy_tmp"])
+        if policy_tmp != root / "policy-tmp":
+            raise RuntimeError("policy directory must belong to this execution attempt")
         recorder = None
         ik_model = None
 
@@ -73,15 +69,50 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
 
         monitor = Monitor(root, request["bundle"], collect)
         token = trial_monitor.set(monitor)
+        result, failure, cleanup_errors = None, None, []
         try:
-            return super().run(frozen, passthrough, request_id=request_id)
+            capture = frozen.protocol == "ours_development"
+            if capture != self._capture_privileged:
+                self._capture_privileged = capture
+                self._rebuild_for_scene(frozen, passthrough)
+            result = super().run(frozen, passthrough, request_id=request_id, policy_task_tmp=policy_tmp)
+        except BaseException as exc:
+            failure = exc
         finally:
-            trial_monitor.reset(token)
+            stopped = monitor.close_processes()
+            if stopped["process_tree_stopped"]:
+                try:
+                    if recorder is not None:
+                        recorder.finalize()  # Already frozen captures, never live re-reads.
+                except BaseException as exc:
+                    cleanup_errors.append(f"{type(exc).__name__}: {exc}")
+            receipt = dict(revision="ours-trial-ownership-v1", request_id=identity([str(Path(bundle_file)),request]),
+                execution_id=request["execution_id"], seed=request["seed"], phase=request["phase"],
+                program_hash=request["bundle"]["program_hash"], policy_tmp=str(policy_tmp),
+                process_tree_stopped=stopped["process_tree_stopped"], processes=stopped["processes"],
+                errors=[*stopped["errors"], *cleanup_errors],
+                execution_complete=failure is None,
+                execution_error=f"{type(failure).__name__}: {failure}" if failure else None,
+                evidence_complete=stopped["process_tree_stopped"] and not cleanup_errors)
+            receipt["reusable"] = receipt["process_tree_stopped"] and receipt["evidence_complete"] and receipt["execution_complete"]
             try:
-                monitor.finish()
+                # No trial record is sealed until every registered writer has stopped.
+                if stopped["process_tree_stopped"]:
+                    monitor.seal(receipt)
+            except BaseException as exc:
+                if failure is None:
+                    failure = exc
+                else:
+                    failure.add_note("monitor sealing failed: " + repr(exc))
             finally:
-                if recorder is not None:
-                    recorder.finalize()
+                trial_monitor.reset(token)
+        if failure is not None:
+            if receipt["errors"]:
+                failure.add_note("trial cleanup: " + str(receipt["errors"]))
+            raise failure
+        if not receipt["reusable"]:
+            raise RuntimeError("trial ownership/evidence finalization failed: " + str(receipt))
+        return result
 
 
 def configure_facts(env_cfg_type, **kwargs):

@@ -84,7 +84,7 @@ class ProtocolTests(unittest.TestCase):
                     (folder/'card.json').write_text('{}')
                 return accept(draft)
         service=SimpleNamespace(root=root/'task',shared=root/'library',pool=pool,calls=calls,
-            stages=Deliver(),seed=0,formal=pool.load(pool.initial),
+            stages=Deliver(),seed=0,formal=pool.load(pool.initial),manifest=dict(public_api=API),
             offline_bindings=lambda *args:{},dependency_files=lambda ids:{})
         contexts=[dict(context=dict(operation='observe',observation=dict(value=1)),seed=1,
             execution_id='one',capture_id='capture_1',source={},outcome='failure',program='fix')]
@@ -128,7 +128,7 @@ class ProtocolTests(unittest.TestCase):
                     (folder/'card.json').write_text('{"name":"estimate"}')
                 return accept(draft)
         service=SimpleNamespace(root=root/'task',shared=root/'library',pool=pool,calls=calls,
-            stages=Deliver(),seed=0,formal=pool.load(pool.initial),
+            stages=Deliver(),seed=0,formal=pool.load(pool.initial),manifest=dict(public_api=API),
             offline_bindings=lambda *args:{},dependency_files=lambda ids:{})
         service.manifest=dict(public_api=API)
         service.dependency_files=lambda ids:TaskServices.dependency_files(service,ids)

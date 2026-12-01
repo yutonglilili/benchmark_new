@@ -18,7 +18,7 @@ from policies.ours.tool_pool.storage import read_json, publish
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',type=Path,default=ROOT/'configs/benchmark/default.yaml')
+    parser.add_argument('--config',type=Path,default=ROOT/'configs/benchmark/ours_default.yaml')
     parser.add_argument('--task-file',type=Path,required=True)
     parser.add_argument('--replay-code',type=Path,required=True)
     parser.add_argument('--instance-ids',type=int,nargs='+',required=True)
@@ -52,6 +52,7 @@ def main(argv=None):
             cleanup.callback(signal.signal,sig,signal.signal(sig,stop))
         gpus=worker_gpu_ids(config['runtime'],group)
         native=NativeTrials(root,config,task,gpus,cancelled=cancelled)
+        cleanup.callback(native.close)
         result=evaluate_programs(native,{bundle['program_id']:bundle},manifest,args.instance_ids,
                                 root/'heldout','ours_heldout',workers=len(gpus),resume=args.resume)
     from robolab.eval.benchmark_results import single_task_document

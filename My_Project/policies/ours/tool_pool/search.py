@@ -52,6 +52,7 @@ class Direction:
                 extra[field + "_ref"] = ref
                 mount_ref(store, files, ref)
         if role in ("A2", "A3"):
+            reference_assets = {}
             field = "preview" if role == "A2" else "cases"
             cases = self.preview if field == "preview" else self.cases
             index = []
@@ -63,6 +64,7 @@ class Direction:
                     references = {}
                     for key, value in c["refs"].items():
                         references[key] = {k: v for k, v in value.items() if k != "asset_files"}
+                        reference_assets.update({name:"dependencies/"+name for name in value.get("asset_files",{})})
                         files.update({"dependencies/" + name: Path(path)
                                       for name, path in value.get("asset_files", {}).items()})
                     record = dict(record, references_ref=evidence_ref(store, references))
@@ -82,6 +84,7 @@ class Direction:
                 index.append(dict(case_id=c["case_id"], case_ref=f"case_{n:02d}", file=ref,
                                   seed=c["seed"], operation=c["context"].get("operation"),
                                   input_schema=schema_names[encoded]))
+            extra["reference_asset_files"] = reference_assets
             extra["input_schemas"] = schemas
             extra[field] = index
         if role == "A3":
@@ -113,6 +116,10 @@ class Direction:
             src = store_object(store, encode(feedback))
             files[path] = src
             extra["current_feedback"] = {"file": path, "sha256": src.name}
+        if role == "A3":
+            from .services import TaskServices
+            TaskServices.publish_dependencies(self.s,set(self.versions) | set(self.tools),files)
+            extra["dependency_graph_file"] = "details/dependency_graph.json"
         packet = dict(self.packet, inner_cap=self.cap, primary_Q=self.q, direction_id=self.stage) | extra
         options = {}
         if role in ("A12", "A3"):

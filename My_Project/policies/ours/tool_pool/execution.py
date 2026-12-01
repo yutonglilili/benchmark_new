@@ -144,7 +144,13 @@ class ExecutionCache:
                 raise NativeExecutionError("old resident stop unconfirmed; cannot resume")
             ack = Path(binding["service"]).parent / "completed" / (binding["identity"] + ".json")
             if ack.exists() and read_json(ack).get("reusable"):
-                return  # NativeTrials reconstructs this exact completed trial.
+                from .monitor import load_trial_finish
+                try:
+                    finish = load_trial_finish(request_file)
+                except (RuntimeError,FileNotFoundError):
+                    finish = None
+                if finish is not None and finish["reusable"] and read_json(ack).get("trial_finish") == finish:
+                    return  # Reconstruct this exact completed, finalized trial.
             if request["task"]["task_id"] != manifest["task_id"] or request["seed"] != manifest["seed"] or request["bundle"]["program_hash"] != bundle["program_hash"]:
                 raise RuntimeError("stopped resident trial identity mismatch")
             publish(attempt / "record.json", dict(execution_id=request["execution_id"], execution_key=key,

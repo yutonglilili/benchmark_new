@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import signal
+import sys
 import threading
 from contextlib import contextmanager
 from functools import lru_cache
@@ -50,6 +51,10 @@ def resolve_model(settings):
     model.update(settings)
     model['profile'] = profile
     return model
+
+
+def model_route(model):
+    return {key:model[key] for key in ('profile','provider','name','endpoints','codex_version') if key in model}
 
 
 def agent_system_instructions(model):
@@ -115,19 +120,70 @@ def _run_model_agent(*, model_config, **kwargs):
         executable, version = verified_codex(model_config, kwargs.get('environment') if kwargs.get('environment') is not None else os.environ)
         rc, payload = run_codex_task(model_config=model_config, executable=executable, **kwargs)
         payload['runtime_version'] = version
+        payload['model_route'] = model_route(model_config)
         from robolab.benchmark.model_policy import _json
         _json(Path(kwargs['response_path']), payload)
         return rc, payload
     raise ValueError('Unsupported model runtime')
 
 
-def close_model_runtimes():
-    from robolab.benchmark.deepseek_harness_agent import close_harness_children
-    from robolab.benchmark.codex_cli_agent import close_codex_cli_sessions
-    close_harness_children()
-    close_codex_cli_sessions()
+def close_model_runtimes(model=None):
+    # Only runtimes created/imported by this process can own sessions. Cleanup
+    # must not install/import the unselected backend just to discover no jobs.
+    providers = {model["provider"]} if model else {"codex_cli", "deepseek_harness"}
+    for provider, module, closer in (
+        ("deepseek_harness", "robolab.benchmark.deepseek_harness_agent", "close_harness_children"),
+        ("codex_cli", "robolab.benchmark.codex_cli_agent", "close_codex_cli_sessions")):
+        loaded = sys.modules.get(module)
+        if provider in providers and loaded is not None:
+            getattr(loaded, closer)()
 
 
 def configured_model(environment=None):
     env = os.environ if environment is None else environment
     return json.loads(env['BENCHMARK_MODEL_CONFIG'])
+
+
+HARNESS_ONLY = {
+    "robolab/benchmark/deepseek_harness_agent.py", "robolab/benchmark/harness_native_tools.py",
+    "robolab/benchmark/harness_runtime.mjs", "robolab/benchmark/harness_transport.mjs",
+    "robolab/benchmark/harness_stage_clock.mjs", "robolab/benchmark/harness_native_tools.mjs",
+}
+CODEX_ONLY = {"robolab/benchmark/codex_cli_agent.py", "robolab/benchmark/codex_runtime.py"}
+
+
+def backend_sources(model, deployment, sources):
+    """Shared pool/budgets remain shared; only the selected transport is required."""
+    harness = model["provider"] == "deepseek_harness"
+    result = set(sources) - (CODEX_ONLY if harness else HARNESS_ONLY)
+    if not harness:
+        result.update(CODEX_ONLY)
+        result.add("/usr/bin/ls")  # Shared isolation uses the system GNU utility.
+        return sorted(result)
+    result.update(HARNESS_ONLY)
+    result.update(("configs/harness/package.json", "configs/harness/package-lock.json",
+        "configs/harness/packages/manifest.json", "configs/harness/native/coreutils/manifest.json",
+        "configs/harness/native/coreutils/ls", "configs/qwen/manifest.json", "configs/qwen/deployment.json",
+        "requirements/qwen-runtime.txt"))
+    result.update(str(p.relative_to(ROOT)) for p in (ROOT/"configs/qwen/vllm").rglob("*.py"))
+    if not deployment.get("dsh"):
+        raise ValueError("selected Harness backend requires deployment.dsh")
+    modules = Path(deployment["dsh"]).resolve().parents[3]
+    result.update(str(modules / "@deepseek-ai" / package / "lib/index.js") for package in (
+        "dsh-tools", "dsh-fs-local", "dsh-tool-fs", "dsh-tool-fs-search", "dsh-subprocess-local",
+        "dsh-bash-local", "dsh-shell-env", "dsh-jobs-local", "dsh-tool-jobs", "dsh-tool-bash", "dsh-attachment-local"))
+    result.update(str(modules/name) for name in (
+        "@deepseek-ai/dsh-compaction-basic/lib/index.js", "@deepseek-ai/dsh-compaction-basic/lib/types/types.d.ts",
+        "@deepseek-ai/dsh-compaction-basic/lib/types/region.d.ts", "@deepseek-ai/dsh-llm/lib/types/types.d.ts",
+        "@deepseek-ai/dsh-llm-pi-ai/lib/index.js", "@earendil-works/pi-ai/dist/api/simple-options.js",
+        "openai/client.js", "openai/client.mjs"))
+    return sorted(result)
+
+
+def backend_environment(model, deployment):
+    if model["provider"] == "codex_cli":
+        return {"ROBOLAB_NATIVE_LS": "/usr/bin/ls"}
+    return dict(ASPIRE_DSH_BIN=deployment["dsh"], HARNESS_DSH_BIN=deployment["dsh"],
+        HARNESS_BASE_URL=model["endpoints"][0], DSH_QWEN_THINKING_BUDGET=str(model.get("thinking_budget",0)),
+        QWEN_MAX_TOKENS=str(model["max_tokens"]), QWEN_CONTEXT_WINDOW=str(model["context_window"]),
+        ROBOLAB_NATIVE_LS=str(ROOT/"configs/harness/native/coreutils/ls"))

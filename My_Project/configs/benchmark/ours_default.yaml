@@ -1,0 +1,35 @@
+schema_version: 1
+tasks: configs/benchmark/single_skill_tasks.yaml
+runtime:
+  gpu_groups:
+  - - 0
+  - - 1
+  - - 3
+  - - 4
+  - - 5
+  - - 7
+  reserved_gpu_ids:
+  - 2
+  workers_per_task: 4
+  evaluation_mode: fast
+  record_video: true
+  record_agent_evidence: true
+  cuda_mps: true
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261022
+  execution_seconds:
+    single_skill: 300
+    composed_skill: 600
+    final_task: 900
+model:
+  profile: codex_deepseek
+services:
+  config: configs/agent_tools/services_local_models.yaml
+  sam3: http://127.0.0.1:28114
+  contact_graspnet: http://127.0.0.1:28115
+  molmo: http://127.0.0.1:28123/v1
+deployment:
+  python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+  dsh: configs/harness/node_modules/.bin/dsh
+  node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
+ours:
+  protocol_id: ours-tool-pool-v4-a12-demand

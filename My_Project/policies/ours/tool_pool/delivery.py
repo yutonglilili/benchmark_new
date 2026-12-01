@@ -73,10 +73,18 @@ def normalize_critic(value, catalog, direction, scene_entity_binding=None):
         refs.append(dict(spec, id=spec.get("name", spec["profile"]),
                          semantic=profile["semantic"], frame=profile["frame"],
                          unit=profile["unit"] or spec.get("unit")))
+    ref_ids = [r["id"] for r in refs]
+    if len(ref_ids) != len(set(ref_ids)):
+        raise ValueError("duplicate reference ID")
     checkers = []
     for index, entry in enumerate(critic.get("effects") or [{}], 1):
         spec = dict(entry)
         goal_id = spec.get("name", f"goal_{index}")
+        unknown = set(spec.get("references",ref_ids)) - set(ref_ids)
+        if unknown:
+            raise ValueError("effect references undeclared IDs: " + ", ".join(sorted(unknown)))
+        if any(c["checker_id"] == goal_id for c in checkers):
+            raise ValueError("duplicate checker ID: " + goal_id)
         checkers.append(dict(spec, goal_id=goal_id, checker_id=goal_id, Q=direction,
             goal_kind=spec.get("kind", "output_quality"),
             checkpoint=spec.get("checkpoint", "subject_output_available"),

@@ -65,6 +65,7 @@ class NativeTrials:
             "phase": phase,
             "execution_id": identity({"job_id": job_id, "root": str(self.root)}),
             "experiment_root": str(self.root),
+            "policy_tmp": str(directory / "policy-tmp"),
         }
         publish(directory / "request.json", request)
         from robolab.benchmark.aspire_execution import ROOT
@@ -113,6 +114,9 @@ class NativeTrials:
         terminal = observed["result"]
         if terminal["process_stop_cause"] == "cancelled" and self.cancelled is not None and self.cancelled.is_set():
             raise InterruptedError("native execution cancelled; stop entire task")
+        if terminal.get("error"):
+            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
+                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error=terminal["error"])
         response = directory / "native-response.json"
         if not terminal["process_tree_stopped"] or not response.is_file():
             return base | {
@@ -123,12 +127,23 @@ class NativeTrials:
                 "process_owners": terminal.get('process_owners', []),
             }
         value = read_json(response)
+        from .monitor import load_trial_finish
+        try:
+            finish = load_trial_finish(directory / "request.json")
+            if finish != value.get("trial_finish") or value.get("task_tmp") != request["policy_tmp"]:
+                raise RuntimeError("native response ownership receipt mismatch")
+        except (RuntimeError,FileNotFoundError) as exc:
+            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
+                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error=str(exc))
+        if not finish["reusable"]:
+            return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,
+                process_tree_stopped=terminal.get("service_process_tree_stopped",False),error="trial finalization is not trusted",trial_finish=finish)
         trial = value["trial"]
         if trial.get("status") != "complete":
             return base | {
                 "terminal_label": "UNKNOWN",
                 "trusted_terminal": False,
-                "process_tree_stopped": True,
+                "process_tree_stopped": terminal.get("service_process_tree_stopped",False),
                 "error": trial.get("error", "native executor has no trusted terminal"),
             }
         native_path = Path(trial["native_result"])
@@ -173,11 +188,13 @@ class NativeTrials:
             },
         )
         return base | {
+            "trial_finish": finish,
+            "service_process_tree_stopped": terminal.get("service_process_tree_stopped",False),
             "resident_lifecycle": terminal.get("isolation_scope", "retired"),
             "resident_job": terminal.get("resident_job"),
             "terminal_label": "S" if success else "F",
             "trusted_terminal": True,
-            "process_tree_stopped": True,
+            "process_tree_stopped": finish["process_tree_stopped"],
             "progress": progress,
             "original_occurred_at": trial["started_at"],
             "trace_ref": str(directory / "trace.json"),

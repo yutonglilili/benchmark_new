@@ -19,11 +19,27 @@ class TestReport:
         self.selected = selected
         self.records = []
         self.planned = None
+        self.active = None
+        self.pending = None
+        self.accounted = 0
         self.state = "incomplete"
+        self.save()
+
+    def plan(self, checks):
+        self.pending = [dict(c) for c in checks]
+        self.planned = len(self.pending)
         self.save()
 
     def add(self, record):
         record = dict(record)
+        planned = self.pending is None
+        if self.pending is not None:
+            match = next((i for i,c in enumerate(self.pending) if all(record.get(k)==v for k,v in c.items())),None)
+            if match is not None:
+                self.pending.pop(match)
+                planned = True
+        if planned and record["status"] != "not_run":
+            self.accounted += 1
         if getattr(self, "log_file", None):
             record["output_log"] = self.log_file
             record["output_log_start"] = (getattr(self, "active", None) or {}).get("log_start")
@@ -31,7 +47,7 @@ class TestReport:
         detail = self.directory / f"check_{index:03d}.json"
         save_json(detail, encode(record))
         self.records.append({key: (record[key][:240] if key == "message" else record[key]) for key in
-            ("kind", "case_ref", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
+            ("candidate", "kind", "case_ref", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
             if key in record} | {"detail_file": str(detail)})
         self.save()
         return index
@@ -40,12 +56,12 @@ class TestReport:
         counts = Counter(r["status"] for r in self.records)
         for status in ("completed", "error", "not_run", "timeout", "interrupted"):
             counts.setdefault(status, 0)
-        accounted = sum(r["kind"] in ("format", "binding", "evaluate", "effect") for r in self.records)
+        accounted = self.accounted
         errors = Counter(r.get("error_type", "unknown") for r in self.records if r["status"] == "error")
         verdicts = Counter(str(r["verdict"]) for r in self.records if "verdict" in r)
         unavailable = Counter(name + ": " + reason[:240] for r in self.records
                               for name, reason in r.get("unavailable", {}).items())
-        failures = [{key: r[key] for key in ("case_ref", "kind", "error_type", "message", "detail_file") if key in r}
+        failures = [{key: r[key] for key in ("candidate", "case_ref", "kind", "error_type", "message", "detail_file") if key in r}
                     for r in self.records if r["status"] in ("error", "timeout", "interrupted")]
         # All categories are visible; per-case verbose errors live in detail files.
         summary = dict(state=self.state, selected=self.selected, counts=dict(counts),
@@ -68,6 +84,8 @@ class TestReport:
 
     def finish(self, state="complete"):
         self.state = state
+        for check in list(self.pending or []):
+            self.add(dict(check,status="not_run",message="planned check did not run: "+state))
         self.active = None
         return self.save()
 

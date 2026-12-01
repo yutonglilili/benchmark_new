@@ -83,6 +83,6 @@ def run_call(request, neutral, scratch):
                 else "error"
             ),
             "error": type(exc).__name__ + ": " + str(exc),
-            "traceback": traceback.format_exc(limit=5),
+            "traceback": traceback.format_exc(),
         }
     return response

@@ -55,6 +55,7 @@ def classify(service, record, bundle):
                 result = dict(
                     effect_id=eid,
                     goal_id=key,
+                    epoch_id=final["epoch_id"],
                     Q=spec["Q"],
                     subjects=ids,
                     checker_id=spec["checker_id"],

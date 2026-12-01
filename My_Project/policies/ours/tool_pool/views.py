@@ -300,7 +300,7 @@ def stage_overview(stage, role, packet, documents):
     paths = {}
     for key in ("current_program", "target_file", "contract_file", "prepare_source_ref", "critic_file",
                 "critic_code_ref", "execution_stats_file", "current_feedback", "reference_profiles_file",
-                "execution_baseline_file", "matrix_file", "formal_tools_file", "candidates_file"):
+                "execution_baseline_file", "matrix_file", "dependency_graph_file", "formal_tools_file", "candidates_file"):
         value = packet.get(key)
         if isinstance(value, str):
             paths[key] = value

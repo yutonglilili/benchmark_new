@@ -4,6 +4,15 @@ import json
 from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 
+def stage_runtime_revision():
+    import hashlib
+    names=("agent.py","search.py","services.py","builder.py","preparation.py","self_test.py",
+           "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
+           "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
+           "runtime_public.py","published_references.py","reference_core.py","views.py")
+    return identity({name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names})
+
+
 class ModelCalls:
     """Ours stage adapter over the shared durable model execution service."""
 
@@ -232,7 +241,7 @@ class Stages:
                 "ours_delivery.py": "delivery.py", "self_test.py": "self_test.py", "tool_runtime.py": "runtime_public.py",
                 "reference_core.py": "reference_core.py", "critic_math.py": "critic_math.py",
                 "critic_template.py": "critic_template.py", "self_test_worker.py": "self_test_worker.py", "published_references.py": "published_references.py",
-                "dependency_core.py": "dependency_core.py", "call_core.py": "call_core.py", "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
+                "scoring_core.py": "scoring_core.py", "dependency_core.py": "dependency_core.py", "call_core.py": "call_core.py", "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
             }.items():
                 link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
             link_object(store, workspace / "inputs/self_test_isolation.py",
@@ -257,7 +266,9 @@ class Stages:
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   conversation=conversation, host_tools=host_tools))
+                                                   conversation=conversation, host_tools=host_tools, execution_semantics=stage_runtime_revision()))
+        if capability.get("execution_semantics") != stage_runtime_revision():
+            raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
         job = identity([str(self.root), stage, packet, prompt, grants])
         if capability.get("host_tools") != host_tools:
             raise RuntimeError("issued stage capability changed")

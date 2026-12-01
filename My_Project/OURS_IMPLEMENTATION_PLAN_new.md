@@ -18,6 +18,8 @@
 
 一个方向每外轮仅执行一次 A12，target、preparer、case 集合和 critic 在本方向全部内轮固定。A3 每轮只交 0–5 个候选。评分和错误保留为后续外轮的历史证据；最终只交原排名 Top1；多内轮能力和每内轮五候选保留，当前默认分配仍为 0/1。候选的传递依赖随 Top1 完整封装。失败 case 按零贡献参与固定 case 总体比较，至少有一个有效分数的候选可以排名。相同得分比较有分 case 数和稳定身份。
 
+正式排名及 A3 可选自测共用无 I/O 的 scoring_core.quantize/aggregate（records 重新导出）：先在每个 seed 内对已执行 case 等权，再对 seed 等权，以 Fraction 精确计算后量化为百万分之一的整数 score_q。score 是 score_q/1000000 的展示值。执行错误行没有伪造 score，但按正式规则贡献零；至少一行真实 score 才有效，不因部分错误新增整候选无效门槛。未运行不同于执行错误，部分选择必须标明范围；未完成批次不发布可比较总分。原正式排序和平局规则不变。
+
 ### 1.2 Agent 与脚本的职责
 
 | 阶段 | Agent 交付 | 脚本职责 |
@@ -34,6 +36,8 @@
 交付后只检查执行需要的文件和入口、数据可读性及返回格式。删除复杂 JSON Schema、好坏样例排序校准、确定性校准及输出使用的 opcode 证明。
 
 `delivery.py` 只检查执行器实际消费的字段容器和入口类型，并作为 `ours_delivery.py` 发布给 Agent 的本地自测。A12 的 references、effects、subject_roles、参数及选择器类型在交付时处理，不允许延迟到真实效果结算才抛类型异常。A5 的可选 notes/groups 不可用时记录警告，合法增删替换仍可原子完成；不可执行的核心操作按交付失败处理。缺省／空的可选集合统一处理，不做任务质量验收。
+
+reference/checker ID 重复或 effect 引用未声明 ID 属于结构错误；已声明但不可用的必要 reference 仍使 effect 为 unknown，evaluate 保留原缺参考行为，{} 默认 critic 仍合法。context_operations 省略/null/[] 在冻结前统一为空列表，非法类型拒绝；冻结后修改仍拒绝。相同 execution 的合法多 program view 可去重，证据内容冲突报完整性错误。
 
 验收失败只记录一次，脚本不追加 prompt 让 Agent 修订。A12 失败使该方向交空集，A3 失败消耗当前内轮且可进入下一内轮，A4 无有效程序使该外轮结算失败，A5 失败保留当前池并完成结算。候选代码和 critic 异常在 case 记录中保留。离线输出超过实际文件限额、运行中主动退出或本地数值库崩溃均留下 case 错误，不能按缺少完整响应直接阻塞全部方向；worker 尚未初始化的错误单列为基础设施故障。合法程序仍参与后续选择。
 
@@ -61,6 +65,14 @@
 
 v4 的阶段归属使用完整 `outer_XX/<direction>/target_critic`，准备和 self_test 的工具时间归入同一 A12，计量收据仍按 response_id 去重。准备子任务的资源期限不另计一份逻辑阶段或 3000 秒预算；连接恢复只消耗原剩余预算。物理时间分开保留首次 resident 启动、每 trial 程序准备/reset/活动策略/采证收尾与服务退役；常驻服务总寿命不能重复摊入每 trial，也不能把并行工作时间之和称作任务墙钟。native-response.json 的 resident_metrics 记录请求边界和 prepare_program 耗时，既有原生事件及 facts.collection 仍保留。当前无新版真实 token、费用或耗时收益结论。
 
+
+### 1.5 当前模型入口与依赖边界
+
+本次选定 Codex CLI + DeepSeek API。模型参数唯一默认来源为 configs/models/codex_deepseek.yaml：deepseek-flash、https://api.deepseek.com、DEEPSEEK_API_KEY、Codex 0.170.0；上下文、推理、预算及工具期限维持现值。优先级仍为 profile 默认 < 该 profile overrides < model 直接字段。Ours 无 --config 时选择普通静态 configs/benchmark/ours_default.yaml，任务/GPU/workers/视觉服务/导航缓存/部署资源与通用 default.yaml 相同；其他方法仍用通用默认，显式 --config 优先，status 不解析配置。node4 preset 仅改为 codex_deepseek 并移除 Qwen 模型覆盖，不改变其资源。start_ours_campaign.sh 只转发 run --architecture ours，不再叠加模型默认或新参数。
+
+实际链路是 ModelCalls → model_job → model_runtime → run_codex_task → Codex app-server → 所选 DeepSeek endpoint；无 Harness 包装或自动回退。prepare_cases/self_test 保留 Codex 动态工具返回格式。model_runtime 集中维护选中后端的源码/环境分支；递归收集后再过滤未选后端文件。Codex 的解析、plan、环境、preflight 和退出不读取 DSH/npm/Qwen 安装，不导入未选 Harness；共享 harness_model_pool 和端点租约/排队/亲和变量保留，感知/机器人/预算仍共享。选中后端必要文件缺失直接报错。Codex 隔离使用已指纹登记的 /usr/bin/ls；Harness 默认仍用既有打包二进制。退出只清理当前已导入且选中的模型运行时。resolved.json 保存实际模型/源码配置，run.json、invocations 和模型响应保留不含密钥的 model_route（profile/provider/name/endpoints/版本）。Harness 旧实验不能自动续接 Codex。
+
+新运行的根 resolved.json 记录初始生效配置；恢复保留该历史原件，将本次生效的源码/资源配置另存 invocations/<本次身份>/resolved.json，并由 run.json 和 invocations.jsonl 的 resolved_config 指向它。两者均是运行收据，不是第二个默认配置来源。
 
 ## 2. 完整执行链路
 
@@ -121,9 +133,13 @@ fixtures 是 JSONL：每行显式指定索引中的 case_ref，可提供 output 
 
 结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘（A12 自测进程内重定向文件描述符 1/2，包含 Python、原生写入及继承标准流的子进程；finally 刷新并恢复），不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
 
+TestReport 的 active 从 None 开始，setup/import/依赖/case 当前检查均持久记录；state=complete 仅表示计划流程正常结束，可含明确计数的测试错误。未加载计划时 planned_checks/unfinished_checks 为 null；已知计划未运行的项列 not_run。超时/取消/工作包错误保留已有结果和正常 JSON 摘要，CLI 非零退出；低分和 READY=false 不导致错误退出。每条候选详情/索引保留 candidate、case_ref、kind，调用前清空本项 response/result，远端完整 traceback 和详情位置不关联上一项。timeout 在安装信号/timer 前校验正且有限，结束恢复原 handler/timer。
+
 使用现有 grep 定位、read_file 的 start_line/end_line 分页、edit_file 精确当前文本和 copy_file 局部复用；编辑失败先读当前文本。共享 workspace tools 的分页、输出上限、日志落盘及短写入回执保持原样。本次不裁剪阶段内已有消息。新增脚本生成的 outer_facts.json、本方向冻结状态和全局工具调用关系，均只投影本阶段已授权材料，不引入额外模型总结。
 
 A3 的全部可引用前内轮候选及其传递依赖挂到 inputs/dependencies，previous_tools 列出实际别名模块。A4 冻结完整的本次允许目录，支持运行时计算工具名，不再以 AST 中是否出现完整字符串推测工具使用。文件按共享对象引用保存；S10 记录可用目录，不把“已挂载”记作“已使用”。实际调用由 Monitor 记录。A4/A5 仅补充各方向候选的紧凑排名摘要，不恢复逐 case 的离线输出／诊断，跨不同 critic 的数值不视为可直接比较。
+
+TaskServices 以正式工具和允许继承的前内轮候选为根，生成 details/dependency_graph.json（version → code_file/code_sha256/public_dependencies）的完整装载闭包；含被替换但仍被依赖的旧版本。formal_tools/previous_tools 才授予直接选择能力，闭包节点不加入 available/aliases。Builder 正式打包、TaskServices 正式离线调用与自测共用 dependency_core 的发现/遍历/recorded-read 绑定。每批自测仅建一次不可变文件/资产索引，按需读源码；候选语法/未知导入/实现错误保留并继续独立候选；冻结图/文件/case/critic 或隔离损坏令整批 incomplete，不伪造成候选质量零分。每次调用仍用独立解释器、模块/RNG/scratch 与原读取权限。
 
 效果评估的 evaluation／epoch 编号不写入执行入口 code.py；机器人只能取得工具／别名／公开 API 的运行目录。物理缓存身份使用实际代码、preparer、工具绑定、公开运行时和环境输入，不使用评分记录编号；执行后的效果归类仍绑定当前评估记录。新参考确实需要旧执行未采集的数据时，记录补采原因后重新执行。只改评估记录且实际执行目录不变时复用物理执行。
 
@@ -138,6 +154,8 @@ A3 的全部可引用前内轮候选及其传递依赖挂到 inputs/dependencies
 相同请求重用版本及逐 entry 进度；失败尝试保留，修正草稿后显式产生新版本。纯 InputUnavailable 且没有有效 case 的方向按 NO_COMPATIBLE_INPUT 退出，不强行生成 critic；实际实现异常和基础设施错误独立记录。恢复沿原 thread、workspace、准备版本与剩余预算。A12 只有一份 agent_stage_seconds（默认 3000 秒），模型、准备、自测都计时；准备子进程标为 stage_subtask，只有单次资源期限和取消/父进程身份，不创建第二个 business 阶段或逻辑预算。只有既有模型接入排队可扣除，准备计算不记为排队。取消、超时以及模型父进程消失会清理子任务；停止未确认不重派。
 
 每阶段 inputs/outer_facts.json 由现有当前程序、授权 trace 和数据文件索引生成。每方向独立写 direction_notes.json 的少量 rationale、verified_conventions、known_issues、hypotheses；脚本追加实际 target、case 来源、准备版本与 epoch，冻结 direction_state.json。事实与判断分开，下一外轮重新生成，不持续追加探索日志。A3 只读本方向状态。A4/A5 读取交付摘要与 details/tool_usage.json，分别列程序可用工具、trace 中实际调用次数/返回状态/seed 覆盖、效果检查次数/结果/主体工具。注册或挂载不算实际调用，不让 Agent 手工维护哈希和映射。
+
+效果摘要的身份保留 goal_id、checker_id、epoch_id、contract_hash、Q 及主体版本；不同工具/critic 的同名 goal_1 不合并，同一身份跨执行聚合。联合效果每个 effect_id 在同一执行中只计一次，重复 ID 内容冲突报错；实际工具次数仍只来自 calls。trace/context 索引的 execution 去重允许多个 program view，内容校验不能因去重省略。
 
 ### 3.1.2 按需 sampler 与统一自测（v4）
 
@@ -254,6 +272,12 @@ A12、A3 的查询必须落在各自可见记录或明确供应输入来源的�
 每批任务从同一已提交池建立私有分支，互不看到批内其他任务更新。批末合并新增和无冲突修改。互斥旧版本替换保留批初条目并记录冲突，下一批继承合并池。私有分支的原交付、统计和冲突证据保留。
 
 每任务独立 GPU，单卡最多四个原生 worker。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认执行器和模块不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
+
+资源所有权分为稳定 service_tmp（OursTrialExecutor.task_tmp/resident 身份）与每 execution/attempt 的 policy-tmp；逐请求 --ours-trial-request 携带后者，不通过常驻环境变量切换。PolicyProcess 创建即登记到本 trial Monitor，包括主 policy 和 tool worker，异常清空 env._policy_process 不丢句柄。PrivilegedResident.run 是 trial 统一收尾者：执行结束 → 关闭所有登记策略/写入者并确认 → finalize 已冻结 capture/封存 context/monitor → 发布当前 request/execution 绑定回执 → 决定复用。Monitor.close_processes 与 seal 分离，不以原生结果文件或 complete/reusable 单字段作为证明。实际 cwd、/tmp/scratch、输出均属于本次 policy 目录，native-response.task_tmp 记录该真实路径；不公开整个 service/实验/facts。共享 ResidentLift2Evaluator.run 仅新增可选 policy_task_tmp，缺省仍保持 ASPIRE 原目录和同 trial 多轮解释器状态。
+
+PolicyProcess.close 幂等且保留停止句柄/状态，有界 5+1 秒等待沿既有 reaper 路径处理；正常 launcher 等待 namespace PID1 退出才能证明子树停止。强杀 launcher/后台回收未确认不以 PID 消失或 process=None 充作成功，不删除仍可能被使用的临时资源，改由既有 ProcessJobs/service retirement 退场。关闭一个失败仍尝试其他进程，保留原异常和清理诊断。monitor.json.trial_finish（ours-trial-ownership-v1）绑定请求摘要、execution/seed/phase/program/policy_tmp、各进程证明及执行/证据完整性；response 和 ack 必须一致，ResidentSlots/NativeTrials/恢复读取端共同核验。trial policy_tree 与 service_process_tree_stopped 分开，健康空闲服务不冒称整个服务停止。正常成功、任务失败及原正常 policy timeout 均须证明停止且证据完整才可复用；reset/transport/rebuild/采证失败或停止未知保留 UNKNOWN 并退役，无可信 S/F。用户取消清理后退出，同 request 只观察原执行，旧 service 未停止不允许新 attempt。
+
+独立 ours_family.evaluate 在 NativeTrials 创建后立即向既有 ExitStack 注册 close，正常/异常/取消按 native.close → mps.close → 环境恢复退出；evaluate_programs phase 前关闭上一服务的责任保留。主 campaign 沿既有 finally 关闭，不另设总清理器。
 
 MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着参数和分支。GPU 所有权锁防止重复占用，持久所有权记录防止未清理的服务在启动器退出后被误认为已释放；只允许相同实验清理自己的遗留服务，不按路径猜测接管历史服务。
 
@@ -688,3 +712,33 @@ services.wave 的分类键及分类收据均包含并校验 interpretation_revis
 本地自测采用现有 Bash 命名空间加每调用更窄的 Landlock、独立解释器/scratch/随机状态和拥有子进程的 subreaper；原因是外层工具沙箱不允许再创建嵌套 user namespace。正式离线 worker 继续使用原独立 OS jail。两者共用计算、读取绑定和返回检查，测试专门验证分离会话子进程的回收，不用一个常驻 Python 模块跨 case 执行。
 
 后续最小真实验证依次为：（1）新建 v4 实验目录，用冻结工作包分别验证两后端 A12 prepare→critic→self_test→A3 与一次同会话连接恢复，核验冻结身份和预算；（2）同 slot 同场景 seed A→B→A（独立受控请求，确认第三次 A 实际执行而非执行结果缓存命中），核对 request/程序/采证/政策状态不串用，并验证任务失败可复用、取消/基础设施异常可确认退役及阶段隔离；（3）一个完整外轮，验证五方向独立推进、最多五个 Top1 工具及五个有效程序、同 seed 矩阵/原 incumbent 规则和 A4/A5 独立会话。全部输出另建目录，完成后再依据 §1.4 的逐响应收据、原生事件和采证计时评估收益，不重写旧记录。
+
+## 7. Codex 默认入口与执行契约修复（2026-12-01）
+
+本轮开始核对的 HEAD 为 fe01b0d1814a1eeae5d30a6278df681932fa7763，工作区干净；未回退或操作已有实验。原规范备份在 /data-training/lyt/outputs/ours_codex_fixes_20261201_181444/spec_before.md。§5/§6 历史记录保留；其中“自测与正式统一”“trial 资源隔离”原验收覆盖不足，不能据其通过数推断已验证本节修复的错误分支。当前规范的 §1、§3、§4 已同步真实边界。
+
+| 根因 | 唯一共享实现与变更入口 |
+|---|---|
+| 默认配置与未选后端依赖 | 新 ours_default.yaml；benchmark.py 按 architecture 选静态默认、显式配置优先。node4 只切模型。model_runtime.backend_sources/backend_environment/close_model_runtimes 集中分支，unified 递归后应用过滤；Codex 不依赖 Harness/npm/Qwen 安装，保留共享端点池与预算。模型 YAML 本身、通用默认和 wrapper 不改。 |
+| trial 所有权、目录和证明 | PolicyProcess 创建登记/有界停止证明 → Monitor.close_processes → PrivilegedResident.finalize/seal → robot_job response/ack → ResidentSlots/NativeTrials/ExecutionCache 校验。service_tmp 固定、policy_tmp 每 attempt 独立；共享 resident 仅增加缺省兼容参数。独立 evaluate 立即注册 native.close。 |
+| 依赖不完整 | dependency_core.dependency_closure 为打包/正式离线/自测共用遍历；TaskServices 发布小型装载图，顶层选择权限不扩张。删除 Builder 和正式/自测各自的递归，合法被替换/未入池旧版本仍可作为传递依赖装载。 |
+| 自测分数和终态不一致 | 原 records 精确评分原样提取 scoring_core，再重新导出；self_test/TestReport 统一 seed 等权、有效性、计划/活动检查、错误/未执行/中断/未完成及详情归属。候选自身错误继续下一候选；冻结材料/隔离错误终止为 incomplete。 |
+| 结构/摘要身份丢失 | delivery 共用引用声明与重复 ID 检查；operations 在 preparation 冻结前统一；context_index 接受合法 program view、核对 trace/seed/outcome；effects/records/summaries 保留 epoch/contract/checker/Q/subject 身份并去重联合事件。 |
+
+这些是工程正确性修复，未改变当前 v4 方法参数：A12、阶段独立会话、五方向并行、0/1、五候选、原排名 Top1、最多五份不同有效程序以及 seed/Fix/incumbent/validation/held-out 规则均保持。自测仍是同阶段预算内可选辅助。没有提高预算/重试或降低隔离；未处理 Harness 独有 JS 返回错误。共享 PolicyProcess/landlock 与 resident 缺省路径保留 ASPIRE/CAP-X 行为，CPU 测试验证同 trial 多次 execute 继续保留状态。
+
+新签发 capability.execution_semantics 覆盖工作包、依赖和执行公共模块，缺少或不匹配时要求使用原运行时；解释身份纳入 normalization/依赖/评分核心。物理 execution_protocol_hash 使用 public_native_resident_trial_ownership_v3，源码及系统工具进入相应指纹，旧缺失所有权证明的收据不作为新可信结果。旧会话/输入/case/epoch/wave/S/F/原始失败均不迁移、不重评、不重写。进行中的旧实验应保留原冻结源码/配置/运行时；本次新版默认和验证后运行应另建目录。Harness 旧实验不得通过换默认 provider 续接。
+
+可直接使用的入口（尖括号内容必须替换；真实运行本轮未执行）：
+
+```bash
+bash scripts/benchmark.sh plan --architecture ours
+bash scripts/benchmark.sh plan --architecture ours --config configs/benchmark/ours24_single_skill_fix_node4.yaml
+ROBOLAB_CODEX_EXECUTABLE="<CODEX_0.170.0_EXECUTABLE>" bash scripts/ours/start_ours_campaign.sh --tasks <TASK_ID> --ours-fix-source "<COMPLETED_FIX_RUN>" --output "/data-training/lyt/outputs/<NEW_RUN>"
+```
+
+DEEPSEEK_API_KEY 由既有环境提供，不记录密钥。真实本机版本探测为 codex-cli 0.172.0，严格 runtime preflight 因与固定 0.170.0 不同而拒绝（runtime_preflight.json）；未更改 profile、安装或全局认证。真实验收前须通过已有 ROBOLAB_CODEX_EXECUTABLE 指向匹配版本，不能修改期望版本绕过。本轮两份实际 plan 和环境解析通过，不联系模型/视觉服务；--check 的真实视觉服务连通检查未执行。
+
+验收输出唯一新目录为 /data-training/lyt/outputs/ours_codex_fixes_20261201_181444/。完整无模型回归使用部署 Python、OURS_TEST_OUTPUT 和 HOME/TMPDIR/XDG/actor/runtime 存储均指向该目录，命令为 `python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py' -v`。regression_final.log 为 173 项通过；加入专用验收脚本回归并补齐最后的隔离指纹后，冻结源码的 acceptance_verified.log 为 174 项全部通过（81.658 秒，0 失败/0 跳过）。accept_script_test.log 单独核验专用脚本的 CPU mock 控制流。AST 解析 122 个 Python 文件及最终 git diff --check 均通过；Ours 默认/node4、ASPIRE/CAP-X 通用默认的实际 plan 均通过，未启动服务。新增测试包括被替换依赖闭包、语法/导入错误后独立候选继续、冻结图/case 损坏、深层 traceback、两 seed 不等 case 评分、全错/部分错/READY=false/部分选择、import timeout、取消、defer、timer 恢复、旧阶段/模型拒绝续接；真实 CPU namespace/Landlock 验证主 policy/tool 及 detached writer 回收、A→B→A 临时文件隔离和同 trial 状态延续。模拟边界明确为 Codex/provider 传输、Isaac executor/采证失败与 MPS 故障；这些测试没有启动实际模型、Isaac、CUDA 或 MPS。开发中失败日志保留。最终检查及后续新日志索引见 validation.json。
+
+后续真实最小验收仅在专用新目录执行：（1）匹配版本的 Codex A12 prepare→critic→self_test→独立 A3，注入一次连接中断并核对原 thread/准备版本/剩余预算；（2）`python scripts/ours/accept_resident.py --task-id <TASK_ID> --bundle "<CURRENT_BUNDLE_JSON>" --seeds <A> <B> --gpu <GPU_ID> --output "/data-training/lyt/outputs/<RESIDENT_ACCEPTANCE>"`，脚本直接调用现有 NativeTrials，同 slot 发三次独立请求，确认三个 execution 与目录、同一 service 及最终关闭；没有正式 cache-bypass 参数，也不经过外层物理结果缓存；（3）专用运行分别验证正常任务失败、policy timeout、取消/基础设施退役及 development→validation→held-out phase 边界；（4）一个完整外轮，核对五方向独立推进、Top1/五程序/固定 critic 与评测规则。真实 API、Isaac resident 跨 seed/程序、PhysX/CUDA 重置、真实采证封存及 MPS 退场均仍未验证，CPU/mock 不替代这些验收。未报告未经对照实测的 token/耗时收益。

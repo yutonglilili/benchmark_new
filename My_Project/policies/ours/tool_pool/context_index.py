@@ -82,15 +82,20 @@ def merge_contexts(waves, directory):
     target = directory / "index.json"
     if target.exists():
         return ContextIndex(target)
-    rows, seen = [], set()
+    rows, seen, traces = [], {}, {}
     for wave in waves[-3:]:
         for r in wave["rows"]:
             eid = r["execution_id"]
+            if r["trace_ref"] not in traces:
+                trace = Path(r["trace_ref"]).read_bytes()
+                traces[r["trace_ref"]] = (trace,hashlib.sha256(trace).hexdigest())
+            trace,trace_sha256 = traces[r["trace_ref"]]
+            execution = (trace_sha256,r["seed"],r["task_outcome"])
             if eid in seen:
+                if seen[eid] != execution:
+                    raise RuntimeError("conflicting execution context evidence: "+eid)
                 continue
-            seen.add(eid)
-            trace = Path(r["trace_ref"]).read_bytes()
-            trace_sha256 = hashlib.sha256(trace).hexdigest()
+            seen[eid] = execution
             import json
             source = json.loads(trace)
             if not source.get("monitor_ref"):

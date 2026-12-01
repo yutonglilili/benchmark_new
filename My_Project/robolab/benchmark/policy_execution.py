@@ -201,7 +201,7 @@ class PublicPolicyExecutionMixin:
             if activity is not None:
                 activity(False)
             self.low_level_env.set_execution_check(None)
-            if self._policy_process.process is None:
+            if self._policy_process is not None and self._policy_process.process is None:
                 self._policy_process = None
 
     def close(self):
@@ -211,7 +211,7 @@ class PublicPolicyExecutionMixin:
 
 class PolicyProcess:
     def __init__(self, workspace: Path | None, import_directory: Path | None, *, task_tmp: Path | None,
-                 public_directory: Path | None = None):
+                 public_directory: Path | None = None, owner_role="policy"):
         from robolab.benchmark.readonly_evidence import reference_bindings
         from robolab.benchmark.workspace_tools import _sandbox_directory, _tool_environment
         runtime_directory = os.environ.get('ROBOLAB_POLICY_RUNTIME_DIR')
@@ -221,6 +221,18 @@ class PolicyProcess:
         self.process = None
         self.channel = None
         self.ready = False
+        self._started = False
+        self._forced = False
+        self._stopped = threading.Event()
+        self._confirmed = False
+        self._closing = False
+        self._reaper = None
+        self._returncode = None
+        self._launcher_pid = None
+        self._close_error = None
+        monitor = trial_monitor.get()
+        if monitor is not None:
+            monitor.register_process(self, owner_role)
         try:
             if task_tmp is None:
                 self.owned_tmp = tempfile.TemporaryDirectory(prefix='policy-tmp-', dir=Path(self.sandbox.name).parent)
@@ -271,7 +283,9 @@ class PolicyProcess:
                     env=environment, cwd='/', close_fds=True)
             finally:
                 child.close()
-            self.channel.send({'workspace': str(workspace), 'imports': str(import_directory) if import_directory else None,
+            self._started = True
+            self._launcher_pid = self.process.pid
+            self.channel.send({'native_ls': os.environ.get("ROBOLAB_NATIVE_LS"), 'workspace': str(workspace), 'imports': str(import_directory) if import_directory else None,
                                'task_tmp': str(task_tmp), 'sandbox': self.sandbox.name,
                                'bindings': {str(k): str(v) for k, v in bindings.items()},
                                'readonly': list(map(str, readonly)), 'writable': list(map(str, writable))})
@@ -343,42 +357,80 @@ class PolicyProcess:
         finally:
             output.update(stdout=stdout.getvalue(), stderr=stderr.getvalue())
 
+    def stop_receipt(self):
+        return dict(process_tree_stopped=self._confirmed, launcher_pid=self._launcher_pid,
+                    returncode=self._returncode, namespace_ready=self.ready, forced_launcher_kill=self._forced,
+                    reaper_pending=bool(self._reaper and self._reaper.is_alive()), error=self._close_error,
+                    resources_retained=not self._confirmed)
+
+    def wait_stopped(self, timeout=0):
+        self._stopped.wait(timeout)
+        return self.stop_receipt()
+
     def close(self):
+        """Idempotent bounded close, retaining the handle even after reaper handoff.
+
+        A normal launcher exit follows waitpid(namespace PID 1). A SIGKILL of
+        the launcher only requests PDEATHSIG; it is not a subtree stop proof.
+        Ours must retire the service in that branch. Other callers may keep
+        ignoring the return value, with the same 5+1 second close limits.
+        """
+        if self._closing:
+            return self.stop_receipt()
+        self._closing = True
         atexit.unregister(self.close)
-        process, self.process = self.process, None
+        process = self.process
         if self.channel is not None:
             self.channel.connection.close()
             self.channel = None
         resources = (self.sandbox, self.empty_workspace, self.owned_tmp)
-        self.empty_workspace = self.owned_tmp = None
+        for resource in resources:
+            if resource is not None:
+                resource._finalizer.detach()
 
-        def cleanup():
-            if process is not None:
-                process.wait()
-                process.stdout.close()
-            for resource in resources:
-                if resource is not None:
-                    resource.cleanup()
+        def settle():
+            try:
+                if process is not None:
+                    self._returncode = process.wait()
+                    if process.stdout is not None:
+                        process.stdout.close()
+                self._confirmed = not self._started or (not self._forced and self._returncode is not None and self._returncode >= 0)
+                if self._confirmed:
+                    for resource in resources:
+                        if resource is not None:
+                            resource.cleanup()
+                    self.process = None
+                    self.empty_workspace = self.owned_tmp = None
+                else:
+                    # Do not let TemporaryDirectory GC delete files still in
+                    # use by namespace teardown. The service owns retirement.
+                    for resource in resources:
+                        if resource is not None:
+                            resource._finalizer.detach()
+            except Exception as exc:
+                self._close_error = f"{type(exc).__name__}: {exc}"
+                self._confirmed = False
+            finally:
+                self._stopped.set()
 
-        if process is not None:
-            if process.poll() is None:
-                process.terminate()
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self._forced = True
+                process.kill()
                 try:
-                    process.wait(timeout=5)
+                    process.wait(timeout=1)
                 except subprocess.TimeoutExpired:
-                    # Killing the owned launcher kills namespace PID 1 via
-                    # PDEATHSIG, which also kills all of its descendants.
-                    process.kill()
-                    try:
-                        process.wait(timeout=1)
-                    except subprocess.TimeoutExpired:
-                        # Namespace destruction can remain in the kernel long
-                        # after SIGKILL. Keep its files alive until reaped, but
-                        # do not block the simulator's terminal trial result.
-                        threading.Thread(target=cleanup, daemon=True,
-                                         name='policy-process-reaper').start()
-                        return
-        cleanup()
+                    for resource in resources:
+                        if resource is not None:
+                            resource._finalizer.detach()
+                    self._reaper = threading.Thread(target=settle, daemon=True, name='policy-process-reaper')
+                    self._reaper.start()
+                    return self.stop_receipt()
+        settle()
+        return self.stop_receipt()
 
 
 def _serve(channel, config):
@@ -386,7 +438,8 @@ def _serve(channel, config):
     workspace = Path(config['workspace'])
     bindings = {Path(k): Path(v) for k, v in config['bindings'].items()}
     readonly = tuple(map(Path, config['readonly']))
-    enter_task_tmp(Path(config['task_tmp']), bindings, readonly=readonly, actor_root=Path(config['sandbox']))
+    enter_task_tmp(Path(config['task_tmp']), bindings, readonly=readonly, actor_root=Path(config['sandbox']),
+                   native_ls=Path(config['native_ls']) if config.get('native_ls') else None)
     Path('/tmp/scratch').mkdir(exist_ok=True)
     _install_policy(workspace, private_rw_roots=tuple(map(Path, config['writable'])), read_only_roots=readonly)
     os.environ.pop('PYTHONPATH', None)

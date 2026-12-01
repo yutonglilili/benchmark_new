@@ -53,6 +53,8 @@ class Monitor:
         self.scopes, self.calls, self.counts = {}, {}, Counter()
         self.contexts, self.open_scopes, self.active = [], [], []
         self.worker = None
+        self.processes = []
+        self._process_cleanup = None
 
     def save_context(self, name, value, args=(), kwargs=None):
         capture = "capture_" + str(len(self.contexts) + 1)
@@ -106,8 +108,8 @@ class Monitor:
                 return value
             return call
         public = {name: wrap(name, fn) for name, fn in functions.items() if name in names}
-        if self.sites:
-            self.worker = PolicyProcess(env.execution_directory, env.import_directory, task_tmp=env.execution_task_tmp)
+        if self.sites and self.worker is None:
+            self.worker = PolicyProcess(env.execution_directory, env.import_directory, task_tmp=env.execution_task_tmp, owner_role="tool")
             self.worker.prepare(env._check_policy_execution)
         def nested(op, key, payload):
             if op == "enter":
@@ -186,14 +188,42 @@ class Monitor:
         self.collect(ref, site["version"], key, "after")
         return value
 
-    def finish(self):
-        if self.worker:
-            self.worker.close()
+    def register_process(self, process, role):
+        if not any(p is process for _,p in self.processes):
+            self.processes.append((role,process))
+
+    def close_processes(self):
+        if self._process_cleanup is not None:
+            return self._process_cleanup
+        receipts, errors = [], []
+        for role,process in self.processes:
+            try:
+                process.close()
+            except BaseException as exc:
+                errors.append(dict(role=role, error=f"{type(exc).__name__}: {exc}"))
+            try:
+                receipt = process.wait_stopped(timeout=0)
+            except BaseException as exc:
+                receipt = dict(process_tree_stopped=False,error=f"{type(exc).__name__}: {exc}")
+            receipts.append(dict(receipt,role=role))
+        self._process_cleanup = dict(process_tree_stopped=all(r["process_tree_stopped"] for r in receipts) and not errors,
+                                     processes=receipts, errors=errors)
+        return self._process_cleanup
+
+    def seal(self, trial_finish=None):
         from .context_index import write_contexts
         from .storage import identity
         index = write_contexts(self.root / "context-index", observation_data(self.contexts))
         publish(self.root / "monitor.json", dict(calls=list(self.calls.values()),
-            contexts_index=dict(file="context-index/index.json", sha256=identity(index))))
+            contexts_index=dict(file="context-index/index.json", sha256=identity(index)),
+            **({"trial_finish":trial_finish} if trial_finish is not None else {})))
+
+    def finish(self):
+        receipt = self.close_processes()
+        if not receipt["process_tree_stopped"]:
+            raise RuntimeError("trial policy process stop unconfirmed")
+        self.seal()
+        return receipt
 
 
 def load_monitor(path):
@@ -221,3 +251,27 @@ def load_monitor(path):
         record = dict(record, contexts=contexts)
         record.pop("contexts_index")
     return observation_data(record)
+
+
+def load_trial_finish(request_path):
+    """One bound receipt contract for resident dispatch and native acceptance."""
+    from .storage import read_json, identity
+    path = Path(request_path)
+    request = read_json(path)
+    receipt = read_json(path.parent / "monitor.json").get("trial_finish")
+    expected = dict(revision="ours-trial-ownership-v1", request_id=identity([str(path),request]),
+        execution_id=request["execution_id"], seed=request["seed"], phase=request["phase"],
+        program_hash=request["bundle"]["program_hash"], policy_tmp=request["policy_tmp"])
+    if not isinstance(receipt,dict) or any(receipt.get(k) != v for k,v in expected.items()):
+        raise RuntimeError("missing or mismatched trial ownership receipt")
+    for field in ("process_tree_stopped","evidence_complete","execution_complete","reusable"):
+        if type(receipt.get(field)) is not bool:
+            raise RuntimeError("invalid trial ownership receipt: " + field)
+    processes = receipt.get("processes")
+    if not isinstance(processes,list) or any(not isinstance(p,dict) or type(p.get("process_tree_stopped")) is not bool for p in processes):
+        raise RuntimeError("invalid per-process stop receipts")
+    if receipt["process_tree_stopped"] and (any(not p["process_tree_stopped"] for p in processes) or receipt.get("errors")):
+        raise RuntimeError("trial stop receipt contradicts process cleanup")
+    if receipt["reusable"] != (receipt["process_tree_stopped"] and receipt["evidence_complete"] and receipt["execution_complete"]):
+        raise RuntimeError("inconsistent trial ownership receipt")
+    return receipt

@@ -155,18 +155,7 @@ def allocate(wave, seeds, cfg):
     return result
 
 
-def quantize(value):
-    scaled = (value if isinstance(value, Fraction) else Fraction(str(value))) * 1000000
-    magnitude = abs(scaled)
-    rounded = (2 * magnitude.numerator + magnitude.denominator) // (2 * magnitude.denominator)
-    return rounded if scaled >= 0 else -rounded
-
-
-def aggregate(rows):
-    by_seed = defaultdict(list)
-    for row in rows:
-        by_seed[row["seed"]].append(Fraction(str(row.get("score", 0))))
-    return quantize(sum(sum(scores) / len(scores) for scores in by_seed.values()) / len(by_seed))
+from .scoring_core import quantize, aggregate
 
 
 def winner(rows, incumbent, seeds, *, progress_first=False):
@@ -189,6 +178,10 @@ def winner(rows, incumbent, seeds, *, progress_first=False):
         )
 
     return min(groups, key=rank)
+
+
+def goal_identity(effect):
+    return identity([effect["goal_id"],effect["checker_id"],effect.get("epoch_id"),effect["contract_hash"],effect["Q"]])
 
 
 def statistics(waves, versions):
@@ -214,7 +207,14 @@ def statistics(waves, versions):
             seen.add(t["execution_id"])
             calls = {c["invocation_id"]: c for c in t["calls"]}
             independent = defaultdict(list)
+            effects_seen = {}
             for e in t["effects"]:
+                eid = e.get("effect_id",identity(e))
+                if eid in effects_seen:
+                    if effects_seen[eid] != e:
+                        raise RuntimeError("conflicting effect record: " + eid)
+                    continue
+                effects_seen[eid] = e
                 subjects = set(e["subjects"])
                 if not subjects or not subjects <= calls.keys():
                     raise RuntimeError("effect subject missing from actual invocation index")
@@ -223,8 +223,9 @@ def statistics(waves, versions):
                     independent[next(iter(subjects))].append(e)
                 for v in {calls[i]["version"] for i in subjects}:
                     entry = result.setdefault(v, empty())
-                    key = identity([e["goal_id"], e["checker_id"], e["contract_hash"], e["Q"]])
-                    goal = entry[field].setdefault(key, {"goal_id": e["goal_id"], "Q": e["Q"], "outcomes": Counter()})
+                    key = goal_identity(e)
+                    goal = entry[field].setdefault(key, {"goal_id": e["goal_id"], "checker_id":e["checker_id"], "epoch_id":e.get("epoch_id"),
+                                                               "contract_hash":e["contract_hash"], "Q": e["Q"], "outcomes": Counter()})
                     goal["outcomes"][e["status"]] += 1
                     condition = identity([e["status"], e["reason"], sorted(e["measurements"])])
                     bucket = goal.setdefault("conditions", {}).setdefault(

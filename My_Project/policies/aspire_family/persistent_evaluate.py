@@ -386,6 +386,7 @@ class ResidentLift2Evaluator:
         passthrough: list[str],
         *,
         request_id: str,
+        policy_task_tmp: Path | None = None,
     ) -> None:
         self.inspection_session = None
         print(f"[ASPIRE] Resident Isaac log: {self.kit_log_path}", flush=True)
@@ -443,8 +444,8 @@ class ResidentLift2Evaluator:
             seed_file=None if args.seed_file is None else str(args.seed_file.resolve()),
         )
         preparation_event(request_id, 'program_files_started')
-        self.env.execution_directory, self.env.import_directory = program_context(frozen, self.task_tmp)
-        self.env.execution_task_tmp = self.task_tmp
+        self.env.execution_directory, self.env.import_directory = program_context(frozen, policy_task_tmp or self.task_tmp)
+        self.env.execution_task_tmp = policy_task_tmp or self.task_tmp
         preparation_event(request_id, 'program_files_finished')
         args.program_workspace = self.env.execution_directory
         self.env.oracle_code = args.replay_code.read_text(encoding="utf-8")

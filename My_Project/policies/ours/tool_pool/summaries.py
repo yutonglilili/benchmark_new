@@ -24,10 +24,20 @@ def tool_usage(waves, programs):
                 status = call.get("status", "unknown")
                 item["statuses"][status] = item["statuses"].get(status, 0) + 1
                 item["seeds"] = sorted(set([*item["seeds"], trial["seed"]]))
+            seen_effects = {}
             for effect in trial.get("effects", []):
+                from .storage import identity
+                eid = effect.get("effect_id",identity(effect))
+                if eid in seen_effects:
+                    if seen_effects[eid] != effect:
+                        raise RuntimeError("conflicting effect record: " + eid)
+                    continue
+                seen_effects[eid] = effect
                 checker = effect["checker_id"]
-                key = effect["goal_id"] + "/" + checker if effect.get("goal_id") else checker
-                item = row["effect_checks"].setdefault(key, dict(checker_id=checker, goal_id=effect.get("goal_id"),
+                key = identity([effect.get("goal_id"),checker,effect.get("contract_hash"),effect.get("epoch_id"),
+                                effect.get("Q"),sorted({c["version"] for c in trial.get("calls",[]) if c["invocation_id"] in effect["subjects"]})])
+                item = row["effect_checks"].setdefault(key, dict(checker_id=checker, goal_id=effect.get("goal_id"), contract_hash=effect.get("contract_hash"),
+                                                                             epoch_id=effect.get("epoch_id"), Q=effect.get("Q"),
                                                                              count=0, outcomes={}, seeds=[]))
                 item["count"] += 1
                 status = effect["status"]

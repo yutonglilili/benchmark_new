@@ -143,6 +143,7 @@ def physical_checksums(config):
                 "policies/ASPIRE/aspire/sim/cap/",
             )
         ) or name in {
+            "/usr/bin/ls",
             "robolab/benchmark/aspire_execution.py",
             "robolab/benchmark/readonly_evidence.py",
             "robolab/benchmark/landlock_exec.py",
@@ -237,7 +238,7 @@ def make_task_manifest(config, task, initial_file):
         "execution_config_hash": native_config_hash(config, task, "ours_development"),
         "execution_protocol_hash": identity(
             {
-                "protocol": "public_native_resident_trial_isolation_v2",
+                "protocol": "public_native_resident_trial_ownership_v3",
                 "trusted_terminal": "native_single_trial_v1",
                 "selection_attempt": "earliest_trusted_attempt_v1",
                 "execution_seconds": config["runtime"]["execution_seconds"][task["tier"]],

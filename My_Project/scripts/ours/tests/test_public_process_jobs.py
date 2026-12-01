@@ -10,7 +10,8 @@ from robolab.benchmark.process_job import ProcessJobs, _process_identity
 
 class PublicJobTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path('/data-training/lyt/outputs/ours_evo_core_public_job_checks') / uuid4().hex
+        from test_tool_pool import work
+        self.root = work()
         self.jobs = ProcessJobs(self.root/'jobs')
 
     def request(self, code, *, seconds=5, purpose='business'):

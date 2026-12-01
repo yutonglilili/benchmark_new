@@ -40,14 +40,28 @@ class TaskServices:
         return Builder.verify(read_json(self.root / "programs" / identifier(pid) / "bundle.json"))
 
     def dependency_files(self, ids):
-        result = {}
-        for v in ids:
-            if v in {a["tool_id"] for a in self.manifest["public_api"]}:
-                continue
-            impl = self.pool.artifact(v)["implementation"]
-            result.update(self.dependency_files(impl["public_dependencies"]))
-            result["tool_" + v + ".py"] = impl["code"]
-        return result
+        from .dependency_core import dependency_closure
+        graph = dependency_closure(ids, {a["tool_id"] for a in self.manifest["public_api"]},
+                                   lambda v:self.pool.artifact(v)["implementation"])
+        return {"tool_"+v+".py":node["code"] for v,node in graph.items()}
+
+    def publish_dependencies(self, roots, material):
+        import hashlib
+        from .dependency_core import dependency_closure, DependencyError
+        public = {a["tool_id"] for a in self.manifest["public_api"]}
+        graph = dependency_closure(roots,public,lambda v:self.pool.artifact(v)["implementation"])
+        index_file = "details/dependency_graph.json"
+        index = __import__("json").loads(material[index_file]) if index_file in material else {}
+        for version,node in graph.items():
+            file = "dependencies/tool_"+version+".py"
+            data = node["code"].encode()
+            entry = dict(code_file=file,public_dependencies=node["public_dependencies"],code_sha256=hashlib.sha256(data).hexdigest())
+            if version in index and index[version] != entry:
+                raise DependencyError("conflicting frozen dependency: "+version)
+            index[version] = entry
+            material[file] = data
+        material[index_file] = encode(index)
+        return index_file
 
     def offline_bindings(self, dependencies, context):
         from .dependency_core import offline_bindings
@@ -103,9 +117,9 @@ class TaskServices:
                 impl[field + "_file"] = path
             module_file = "dependencies/tool_" + names[v] + ".py"
             material[module_file] = material[impl["code_file"]]
-            material.update({"dependencies/" + k: val.encode() for k, val in self.dependency_files(impl["public_dependencies"]).items()})
             descriptions[v] = {**artifact, **t, "implementation": impl, "selection_name": names[v],
                                "selection_module_file": module_file}
+        TaskServices.publish_dependencies(self,tools,material)
         return descriptions
 
     def stats(self, waves, candidates):
@@ -212,6 +226,7 @@ class TaskServices:
             execution_stats={v: e for v, e in self.stats(waves, {}).items() if v in offered},
             task_instruction=self.manifest["task_instruction"],
             current_program=current,
+            dependency_graph_file="details/dependency_graph.json",
             formal_tools=self.describe(offered, material),
         ), material
 

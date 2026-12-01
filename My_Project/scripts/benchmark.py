@@ -306,7 +306,7 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['plan','check','run','status'])
     parser.add_argument('--architecture',choices=['aspire','aspire-transfer','capx','ours'])
-    parser.add_argument('--config',type=Path,default=ROOT/'configs/benchmark/default.yaml')
+    parser.add_argument('--config',type=Path)
     parser.add_argument('--tasks',nargs='+')
     parser.add_argument('--gpus',type=lambda value: [int(gpu) for gpu in value.split(',')],nargs='+',
                         help='One GPU group per task slot, e.g. --gpus 0 1 5 6 7 3,4')
@@ -335,7 +335,8 @@ def main(argv=None):
     if not args.architecture:parser.error('--architecture is required')
     if args.architecture == 'ours' and args.phases:
         parser.error('Ours imports a completed Fix and runs its full tool-pool protocol; --phases is not an Ours selector')
-    cfg=resolve(args.config,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
+    config_path=args.config or ROOT/('configs/benchmark/ours_default.yaml' if args.architecture=='ours' else 'configs/benchmark/default.yaml')
+    cfg=resolve(config_path,args.architecture,tasks=args.tasks,gpus=args.gpus,mode=args.mode,skill_library=args.skill_library)
     if args.ours_fix_source:
         if args.architecture != 'ours':
             parser.error('--ours-fix-source belongs to Ours')
@@ -416,6 +417,10 @@ def main(argv=None):
                 'execution_tools': current_config['execution_tools'],
             }
         else:write_json(frozen,cfg)
+        # Preserve the original experiment config; a resume records its actual
+        # repaired sources/placement without rewriting that historical file.
+        effective_resolved=root/'invocations'/str(time.time_ns())/'resolved.json' if args.resume else frozen
+        if args.resume:write_json(effective_resolved,cfg)
         invocation_started=time.time()
         started_at=json.loads((root/'run.json').read_text())['started_at'] if args.resume else invocation_started
         record={'architecture':args.architecture,'config_sha256':cfg['config_sha256'],'status':'running',
@@ -427,6 +432,9 @@ def main(argv=None):
                 'started_at':started_at,'invocation_started_at':invocation_started,'pid':os.getpid(),
                 'gpu_groups':cfg['runtime']['gpu_groups'],'workers_per_task':cfg['runtime']['workers_per_task'],
                 'cuda_mps':cfg['runtime']['cuda_mps']}
+        from robolab.benchmark.model_runtime import model_route
+        record['model_route']=model_route(cfg['model'])
+        record['resolved_config']=str(effective_resolved)
         record['process_start_ticks']=process_start_ticks(os.getpid())
         if args.concurrent_with:
             record['concurrent_with'] = str(args.concurrent_with.resolve())
@@ -467,7 +475,6 @@ def main(argv=None):
                     cleanup.callback(signal.signal, sig, signal.signal(sig, terminate))
                 if args.architecture=='capx':rc=run_capx(cfg,root,args.resume)
                 else:
-                    from robolab.benchmark.aspire import AspireCampaign, AspireTransfer
                     mps=MpsPool(selected_runtime_gpu_ids(cfg),root/'mps',
                                 enabled=cfg['runtime']['cuda_mps'])
                     try:
@@ -476,6 +483,7 @@ def main(argv=None):
                             from policies.ours.campaign import OursCampaign
                             campaign=OursCampaign(cfg,root/'ours',resume=args.resume)
                         else:
+                            from robolab.benchmark.aspire import AspireCampaign, AspireTransfer
                             campaign=(AspireTransfer if args.architecture == 'aspire-transfer' else AspireCampaign)(cfg,root/'aspire')
                             if args.phases is not None:
                                 allowed = set(campaign.phases)
@@ -486,7 +494,7 @@ def main(argv=None):
                         rc=campaign.run(task_ids=args.resume_tasks) if args.resume_tasks else campaign.run()
                     finally:
                         from robolab.benchmark.model_runtime import close_model_runtimes
-                        close_model_runtimes()
+                        close_model_runtimes(cfg["model"])
                         from robolab.benchmark.aspire_execution import _close_resident_executors
                         _close_resident_executors()
                         mps.close()

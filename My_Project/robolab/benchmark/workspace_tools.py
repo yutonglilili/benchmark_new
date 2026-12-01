@@ -389,7 +389,7 @@ def _python_syntax(path: Path, content: str | bytes) -> dict:
 
 def _tool_environment(workspace: Path, *, temporary_directory: Path | None = None) -> dict[str, str]:
     from robolab.eval.runtime_setup import NUMERIC_ENVIRONMENT
-    environment = {key: os.environ[key] for key in ('PATH', 'LANG', 'LC_ALL', 'TZ') if key in os.environ}
+    environment = {key: os.environ[key] for key in ('PATH', 'LANG', 'LC_ALL', 'TZ', 'ROBOLAB_NATIVE_LS') if key in os.environ}
     environment.update(NUMERIC_ENVIRONMENT)
     environment.update(PATH=str(Path(sys.executable).parent) + os.pathsep + environment.get('PATH', os.defpath),
                        HOME=str(Path.home()), TMPDIR=str(temporary_directory if temporary_directory is not None else scratch_directory(workspace)),

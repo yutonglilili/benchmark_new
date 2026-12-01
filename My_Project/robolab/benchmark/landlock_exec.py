@@ -23,7 +23,7 @@ _LIBC = ctypes.CDLL(None, use_errno=True)
 
 
 def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), actor_root: Path | None = None,
-                   readonly_root: bool = False, expose_proc: bool = True) -> None:
+                   readonly_root: bool = False, expose_proc: bool = True, native_ls: Path | None = None) -> None:
     """Mount one task's persistent /tmp in this child, never in the controller.
 
     Only explicitly supplied paths beneath host /tmp survive the mount (for
@@ -104,9 +104,10 @@ def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), 
         # ABI v1 cannot restrict connections to pathname Unix sockets. Expose
         # only the task and runtime filesystem, so a guessed host socket path
         # cannot bypass the network namespace through the shared host root.
-        # Use the packaged, unmodified GNU executable inside this namespace.
-        # The host's ls is not a runtime dependency and is never overwritten.
-        native_ls = Path(__file__).resolve().parents[2] / 'configs/harness/native/coreutils/ls'
+        # Bind the selected GNU utility at the stable public path. Harness
+        # retains its packaged binary; Codex fingerprints the system binary.
+        native_ls = native_ls or Path(os.environ.get('ROBOLAB_NATIVE_LS',
+            str(Path(__file__).resolve().parents[2] / 'configs/harness/native/coreutils/ls')))
         bindings = {**bindings, Path('/usr/bin/ls'): native_ls}
         readonly = (*readonly, Path('/usr/bin/ls'))
         roots = {path: True for path in runtime_read_roots()

@@ -18,6 +18,9 @@ def tool_dependencies(code, available, aliases):
             modules.update(a.name for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             modules.add(node.module)
+    unknown = {m for m in modules if m.startswith("tool_") and m[5:] not in aliases and m[5:] not in available}
+    if unknown:
+        raise ValueError("unauthorized/unknown tool import: " + ", ".join(sorted(unknown)))
     mapping = {"tool_" + name: "tool_" + version for name, version in aliases.items()}
     deps = {aliases[m[5:]] for m in modules if m.startswith("tool_") and m[5:] in aliases}
     deps.update(v for v, entry in available.items() if entry.get("locked") and entry["name"] in names)
@@ -28,16 +31,41 @@ def tool_dependencies(code, available, aliases):
     return code, sorted(deps)
 
 
-def offline_bindings(dependencies, context, api, get_dependencies, frozen_reads):
-    bindings = {}
-    def visit(module, deps):
-        if module in bindings:
+class DependencyError(RuntimeError):
+    """A frozen dependency graph is missing, conflicting or cyclic."""
+
+
+def dependency_closure(roots, public, get_node):
+    graph, visiting = {}, set()
+    def visit(version):
+        if version in public or version in graph:
             return
-        bindings[module] = [api[v] for v in deps if v in api]
-        for v in deps:
-            if v not in api:
-                visit("tool_" + v, get_dependencies(v))
-    visit("submitted", dependencies)
+        if version in visiting:
+            raise DependencyError("cyclic frozen dependency: " + version)
+        visiting.add(version)
+        try:
+            node = get_node(version)
+        except (KeyError,FileNotFoundError) as exc:
+            raise DependencyError("missing frozen dependency: " + version) from exc
+        if not isinstance(node,dict):
+            raise DependencyError("invalid frozen dependency node: " + version)
+        deps = node.get("public_dependencies")
+        if not isinstance(deps,list) or any(not isinstance(v,str) for v in deps):
+            raise DependencyError("invalid dependencies for " + version)
+        for dependency in deps:
+            visit(dependency)
+        visiting.remove(version)
+        graph[version] = node
+    for version in sorted(set(roots)):
+        visit(version)
+    return graph
+
+
+def offline_bindings(dependencies, context, api, get_dependencies, frozen_reads):
+    graph = dependency_closure(dependencies,api,lambda v:dict(public_dependencies=get_dependencies(v)))
+    bindings = {"submitted":[api[v] for v in dependencies if v in api]}
+    for version,node in graph.items():
+        bindings["tool_"+version] = [api[v] for v in node["public_dependencies"] if v in api]
     names = {name for group in bindings.values() for name in group}
     if not names:
         return {}

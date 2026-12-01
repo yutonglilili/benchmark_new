@@ -63,7 +63,7 @@ class StageOverview(unittest.TestCase):
             (workspace/"outputs/submission/file.py").write_text("pass")
             seen.append(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
-        service=SimpleNamespace(root=task,shared=shared,stages=stages,calls=SimpleNamespace(python=__import__("sys").executable))
+        service=SimpleNamespace(root=task,shared=shared,stages=stages,manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
         direction=Direction(service,1,"perception",1,dict(formal_tools={},task_instruction="generic"),
             {"base.txt":b"original evidence"},[],{})
         direction.preview=[dict(case_id=f"case{seed}",seed=seed,canonical_seed_id=seed,

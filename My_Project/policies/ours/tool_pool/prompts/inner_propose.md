@@ -42,3 +42,10 @@ Read direction_state for this direction's frozen current conclusions. A3 must no
 change target, preparer, critic, thresholds or cases. Final handoff selects the
 original ranking's Top1 across all inner rounds; up to five candidates per round
 and previous-round dependency imports remain supported.
+
+The host-generated dependency_graph_file is loader metadata for the complete
+frozen closure, including superseded versions needed by allowed tools. Only
+formal_tools and previous_tools grant direct selection/import aliases; graph
+nodes alone do not grant new selectable tools. Batch score_q uses the same
+seed-balanced integer quantization as formal ranking; score is its display value.
+Partial or interrupted tests are explicitly marked and are not formal totals.

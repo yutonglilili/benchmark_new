@@ -472,7 +472,7 @@ def run(inputs):
         self.assertEqual(usage["allowed_tools"],["unused","used"])
         self.assertNotIn("unused",usage["actual_calls"])
         self.assertEqual(usage["actual_calls"]["used"]["count"],1)
-        self.assertEqual(usage["effect_checks"]["quality"]["count"],1)
+        self.assertEqual(next(iter(usage["effect_checks"].values()))["count"],1)
         wave["rows"][0]["effects"]=[dict(checker_id="quality",goal_id=goal,status="pass",subjects=["call"]) for goal in ("first","second")]
         [usage]=tool_usage([wave],{"p":dict(registry=dict(tools={"used":{}},api={"public.read":"read"}))})
         self.assertEqual(usage["public_api"],["public.read"])

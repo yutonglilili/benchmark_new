@@ -24,11 +24,19 @@ def read_json(path):
     return json.loads(Path(path).read_text())
 
 
+def read_reference(ref):
+    import hashlib
+    data = (INPUTS/ref["file"]).read_bytes()
+    if ref.get("sha256") and hashlib.sha256(data).hexdigest() != ref["sha256"]:
+        raise RuntimeError("published reference integrity failure: "+ref["file"])
+    return json.loads(data)
+
+
 def load_case(path, parameters=None):
     record = read_json(INPUTS / path)
-    case = dict(record, inputs=restore_public(read_json(INPUTS / record["inputs_ref"]["file"])),
-                context=restore_public(read_json(INPUTS / record["context_ref"]["file"])))
-    refs = restore_public(read_json(INPUTS / record["references_ref"]["file"])) if "references_ref" in record else {}
+    case = dict(record, inputs=restore_public(read_reference(record["inputs_ref"])),
+                context=restore_public(read_reference(record["context_ref"])))
+    refs = restore_public(read_reference(record["references_ref"])) if "references_ref" in record else {}
     return SimpleNamespace(**public_case(case)), make_api(refs, parameters or {})
 
 
@@ -157,7 +165,37 @@ class SelfTestStopped(BaseException):
     pass
 
 
-def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout_seconds=None):
+def install_stop_handlers(timeout, stop):
+    import math
+    import signal
+    import time
+    if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
+        raise ValueError("timeout-seconds must be positive and finite")
+    handlers = {sig:signal.getsignal(sig) for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGALRM)}
+    previous = signal.getitimer(signal.ITIMER_REAL)
+    started = time.monotonic()
+    for sig in handlers:
+        signal.signal(sig,stop)
+    if timeout is not None:
+        signal.setitimer(signal.ITIMER_REAL,timeout)
+    return handlers, previous, started
+
+
+def restore_stop_handlers(saved):
+    if saved is None:
+        return
+    import signal
+    import time
+    handlers, previous, started = saved
+    signal.setitimer(signal.ITIMER_REAL,0)
+    for sig,handler in handlers.items():
+        signal.signal(sig,handler)
+    delay,interval = previous
+    if delay:
+        signal.setitimer(signal.ITIMER_REAL,max(1e-6,delay-(time.monotonic()-started)),interval)
+
+
+def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout_seconds=None, role="A2", cases=None):
     """Optional function tests. Explicit outputs/events only; never a simulator."""
     from datetime import datetime
     from uuid import uuid4
@@ -174,21 +212,39 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
     fixtures = Path(fixtures).resolve() if fixtures else None
     if not out.resolve().is_relative_to(workspace / "outputs/self_test"):
         raise ValueError("self-test results must be under outputs/self_test/<run_id>")
-    if timeout_seconds is not None and timeout_seconds <= 0:
-        raise ValueError("timeout-seconds must be positive")
     report = TestReport(out, dict(format=True, bind_preview=list(bind_preview), fixtures=str(fixtures) if fixtures else None))
-    old_handlers = {}
+    saved_signals = None
     def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
-    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
-        old_handlers[signum] = signal.signal(signum, stop)
-    if timeout_seconds is not None:
-        signal.setitimer(signal.ITIMER_REAL, timeout_seconds)
     details = Path(out) / "function_output.log"
     report.log_file = str(details)
     state = "complete"
     try:
+        saved_signals = install_stop_handlers(timeout_seconds,stop)
+        report.active = dict(kind="setup")
+        if role == "A12":
+            check("A1", directory)
+            target = read_json(directory / "target.json")
+            if target.get("defer"):
+                if (INPUTS/"prepared_bundle.json").exists():
+                    raise ValueError("cannot defer after freezing a preview")
+                report.plan([dict(kind="format")])
+                report.add(dict(kind="format",status="completed",message="deferred target; no critic required"))
+                print(json.dumps(report.finish("complete")))
+                return 0
+            bundle = read_json(INPUTS / "prepared_bundle.json")
+            from ours_delivery import text_list
+            target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
+            frozen = dict(bundle["target"])
+            frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
+            if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
+                raise ValueError("target differs from prepared bundle")
+            import hashlib
+            if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != bundle["prepare_sha256"]:
+                raise ValueError("preparer differs from prepared bundle")
+            bind_preview = [r["case_ref"] for r in bundle["preview"]] if list(cases or ["all"]) == ["all"] else list(cases)
         with details.open("w") as log, capture_output(log):
+            report.active = dict(kind="format")
             warnings = check("A2", directory)
             report.add(dict(kind="format", status="completed", warnings=warnings))
             selected = [{"case_ref": name} for name in bind_preview]
@@ -201,9 +257,14 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                         if not isinstance(fixture, dict) or not isinstance(fixture.get("case_ref"), str):
                             raise ValueError("fixture line " + str(number) + " requires case_ref")
                         selected.append(dict(fixture, fixture_line=number))
-            report.planned = 1 + (3 * len(selected) if selected else 2)
+            checks = [dict(kind="binding",case_ref=f["case_ref"]) for f in selected]
+            checks += [dict(kind=kind,case_ref=f["case_ref"]) for f in selected for kind in ("evaluate","effect")]
+            if not selected:
+                checks = [dict(kind="evaluate"),dict(kind="effect")]
+            report.plan(checks)
+            report.planned += 1  # format was already checked
+            report.active = dict(kind="import")
             report.save()
-
             imported = isolated_call("import", (directory / "critic.py").read_text(), {"inputs": {}}, out)
             if imported["status"] != "ok":
                 raise RemoteCallError(imported)
@@ -234,7 +295,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                         report.add(dict(kind=kind, case_ref=name, status="not_run",
                                         message="no explicit " + field + " sample"))
                         continue
-                    result = None
+                    result = response = None
                     try:
                         if kind == "evaluate":
                             response = isolated_call("critic", (directory / "critic.py").read_text(),
@@ -275,7 +336,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                             record = dict(kind=kind, case_ref=name, status="completed", assessment=result,
                                           verdict=result["status"], unavailable=missing,
                                           interpretation="explicit function sample; no physical effect validation")
-                        record["call_detail"] = response.get("detail_path") if "response" in locals() else None
+                        record["call_detail"] = response.get("detail_path") if response else None
                         report.add(record)
                     except (Exception, SystemExit) as exc:
                         try:
@@ -294,10 +355,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
         report.add(dict(kind="setup", status="error", error_type=getattr(exc, "remote_type", type(exc).__name__),
                         message=str(exc), traceback=traceback.format_exc()))
     finally:
-        if timeout_seconds is not None:
-            signal.setitimer(signal.ITIMER_REAL, 0)
-        for signum, handler in old_handlers.items():
-            signal.signal(signum, handler)
+        restore_stop_handlers(saved_signals)
         summary = report.finish(state)
     summary["function_output_log"] = str(details)
     summary["log_scope"] = "stdout/stderr captured by this local test only"
@@ -361,121 +419,162 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
 
 
 def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
+    if role == "A12":
+        return run_a2_tests(directory,fixtures=fixtures,out=out,timeout_seconds=timeout_seconds,role=role,cases=cases)
     from datetime import datetime
     from uuid import uuid4
     from test_report import TestReport
     from public_codec import encode
+    from dependency_core import tool_dependencies, offline_bindings, dependency_closure, DependencyError
+    from scoring_core import aggregate
+    import hashlib
+    import re
     import signal
     import traceback
     directory = Path(directory).resolve()
-    if role == "A12":
-        check("A1", directory)
-        if read_json(directory / "target.json").get("defer"):
-            print(json.dumps(dict(format_ok=True, deferred=True)))
-            return 0
-        bundle = read_json(INPUTS / "prepared_bundle.json")
-        import hashlib
-        target = read_json(directory / "target.json")
-        if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in bundle["target"].items() if k not in ("target_id","primary_Q","Q")}:
-            raise ValueError("target differs from prepared bundle")
-        if hashlib.sha256((directory / "prepare_inputs.py").read_text().encode()).hexdigest() != bundle["prepare_sha256"]:
-            raise ValueError("preparer differs from prepared bundle")
-        selected = [r["case_ref"] for r in bundle["preview"]] if list(cases) == ["all"] else list(cases)
-        # The binding and fixture runner uses the same normalize/reference core.
-        return run_a2_tests(directory, bind_preview=selected, fixtures=fixtures, out=out, timeout_seconds=timeout_seconds)
-    if role != "A3":
-        raise ValueError("batch tests are available for A12/A3")
-    check("A3", directory)
     out = Path(out).resolve() if out else INPUTS.parent / "outputs/self_test" / (datetime.now().strftime("%Y%m%d_%H%M%S")+"_"+uuid4().hex[:8])
     if not out.is_relative_to(INPUTS.parent / "outputs/self_test"):
         raise ValueError("self-test results must be under outputs/self_test")
-    report = TestReport(out, dict(role=role, cases=list(cases)))
-    packet = read_json(INPUTS / "stage_context.json")
-    config = read_json(INPUTS / packet["critic_file"])
-    critic = (INPUTS / packet["critic_code_ref"]["file"]).read_text()
-    entries = packet["cases"]
-    if list(cases) != ["all"]:
-        entries = [r for r in entries if r["case_ref"] in cases]
-        if set(cases) != {r["case_ref"] for r in entries}:
-            raise ValueError("unknown fixed case selection")
-    helpers = {str(p.relative_to(INPUTS / "dependencies")):p.read_bytes()
-               for p in (INPUTS / "dependencies").rglob("*.py")}
-    catalog = read_json(INPUTS / packet["formal_tools_file"])
-    from dependency_core import tool_dependencies, offline_bindings
-    native = {v:entry["name"] for v,entry in catalog.items() if entry.get("locked")}
-    previous = packet.get("previous_tools", {})
-    aliases = {entry["selection_name"]:v for v,entry in catalog.items() if "selection_name" in entry}
-    aliases.update({alias:entry["version"] for alias,entry in previous.items()})
-    implementations = {v:entry["implementation"] for v,entry in catalog.items() if not entry.get("locked")}
-    implementations.update({entry["version"]:entry for entry in previous.values()})
-    available = dict(catalog, **{v:{} for v in implementations})
-    summaries = []
-    old_handlers = {}
-    def stop(signum, frame):
+    report = TestReport(out,dict(role=role,cases=list(cases)))
+    summaries, candidate_rows, entries, names = [], {}, [], []
+    saved_signals = None
+    state = "incomplete"
+    def stop(signum,frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
-    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
-        old_handlers[signum] = signal.signal(signum, stop)
-    if timeout_seconds:
-        signal.setitimer(signal.ITIMER_REAL, timeout_seconds)
-    state = "complete"
+    def active(kind,**values):
+        report.active = dict(kind=kind,**values)
+        report.save()
+    def call_error(response):
+        if response["status"] == "infrastructure_error":
+            error = DependencyError(response.get("error","isolated infrastructure failed"))
+            error.response = response
+            raise error
+        raise RemoteCallError(response)
     try:
-        for name in read_json(directory / "submit.json")["candidates"]:
-            source, dependencies = tool_dependencies((directory / name / "tool.py").read_text(), available, aliases)
-            selected_helpers = {}
-            def visit(v):
-                if v in native:
-                    return
-                filename = "tool_" + v + ".py"
-                if filename in selected_helpers:
-                    return
-                selected_helpers[filename] = helpers[filename]
-                for dep in implementations[v]["public_dependencies"]:
-                    visit(dep)
-            for v in dependencies:
-                visit(v)
-            scores, ready, errors = [], 0, 0
+        active("setup")
+        if role != "A3":
+            raise ValueError("batch role must be A3")
+        saved_signals = install_stop_handlers(timeout_seconds,stop)
+        packet = read_json(INPUTS/"stage_context.json")
+        config = read_json(INPUTS/packet["critic_file"])
+        critic = (INPUTS/packet["critic_code_ref"]["file"]).read_text()
+        if hashlib.sha256(critic.encode()).hexdigest() != packet["critic_code_ref"]["sha256"]:
+            raise DependencyError("fixed critic integrity failure")
+        names = text_list(read_json(directory/"submit.json").get("candidates"),"candidates")
+        if len(names)>5 or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}",n) for n in names):
+            raise ValueError("candidates must name up to five local folders")
+        all_entries = packet["cases"]
+        entries = all_entries if list(cases)==["all"] else [r for r in all_entries if r["case_ref"] in cases]
+        if list(cases)!=["all"] and set(cases)!={r["case_ref"] for r in entries}:
+            raise ValueError("unknown fixed case selection")
+        report.plan([dict(kind="import")] + [check for name in names for check in
+            [dict(kind="candidate_load",candidate=name)] + [dict(kind="evaluate",candidate=name,case_ref=e["case_ref"]) for e in entries]])
+        # One immutable graph/file index for the whole batch. Dependencies are
+        # loader nodes, never extra selectable aliases or available roots.
+        graph = read_json(INPUTS/packet["dependency_graph_file"])
+        paths = {str(p.relative_to(INPUTS)):p for p in INPUTS.rglob("*") if p.is_file()}
+        catalog = read_json(INPUTS/packet["formal_tools_file"])
+        previous = packet.get("previous_tools",{})
+        native = {v:e["name"] for v,e in catalog.items() if e.get("locked")}
+        aliases = {e["selection_name"]:v for v,e in catalog.items() if "selection_name" in e}
+        aliases.update({alias:e["version"] for alias,e in previous.items()})
+        available = dict(catalog,**{e["version"]:{} for e in previous.values()})
+        def node(version):
+            if version not in graph:
+                raise DependencyError("missing frozen dependency node: "+version)
+            return graph[version]
+        closure = dependency_closure(set(catalog)|{e["version"] for e in previous.values()},native,node)
+        for version,n in closure.items():
+            if n["code_file"] not in paths:
+                raise DependencyError("missing frozen dependency file: "+version)
+        assets = {name:paths[file] for name,file in packet.get("reference_asset_files",{}).items()}
+        active("import")
+        imported = isolated_call("import",critic,{"inputs":{}},out,assets=assets)
+        if imported["status"] != "ok":
+            error = DependencyError("fixed critic import failed: "+imported.get("error",str(imported)))
+            error.response = imported
+            raise error
+        report.add(dict(kind="import",status="completed",call_detail=imported.get("detail_path")))
+        for name in names:
+            rows = candidate_rows[name] = []
+            active("candidate_load",candidate=name)
+            try:
+                source = (directory/name/"tool.py").read_text()
+                python_entries(source,("run",))
+                if not isinstance(read_json(directory/name/"card.json"),dict):
+                    raise ValueError("card.json must be an object")
+                source,deps = tool_dependencies(source,available,aliases)
+            except (ValueError,SyntaxError,FileNotFoundError) as exc:
+                report.add(dict(kind="candidate_load",candidate=name,status="error",error_type=type(exc).__name__,
+                                message=str(exc),traceback=traceback.format_exc()))
+                for e in entries:
+                    report.add(dict(kind="evaluate",candidate=name,case_ref=e["case_ref"],status="not_run",message="candidate could not load"))
+                continue
+            selected = dependency_closure(deps,native,node)
+            helpers = {}
+            for v,n in selected.items():
+                data = paths[n["code_file"]].read_bytes()
+                if hashlib.sha256(data).hexdigest()!=n["code_sha256"]:
+                    raise DependencyError("frozen dependency checksum mismatch: "+v)
+                helpers["tool_"+v+".py"] = data
+            report.add(dict(kind="candidate_load",candidate=name,status="completed"))
             for entry in entries:
-                report.active = dict(candidate=name, case_ref=entry["case_ref"], kind="candidate")
-                report.save()
+                response = result = None
+                active("evaluate",step="binding",candidate=name,case_ref=entry["case_ref"])
+                # Fixed input/binding failures abort the batch. They are not
+                # evidence that a submitted candidate has a quality score.
+                case,_ = load_case(entry["file"],config["parameters"])
+                record = read_json(INPUTS/entry["file"])
+                refs = read_reference(record["references_ref"])
+                request = dict(inputs=case.inputs,**offline_bindings(deps,case.context,native,
+                               lambda v:node(v)["public_dependencies"],FROZEN_READS))
+                row = dict(seed=case.seed,case_id=case.case_id,case_ref=entry["case_ref"])
                 try:
-                    case, api = load_case(entry["file"], config["parameters"])
-                    record = read_json(INPUTS / entry["file"])
-                    context = case.context
-                    request = dict(inputs=case.inputs, **offline_bindings(dependencies, context, native,
-                        lambda v:implementations[v]["public_dependencies"], FROZEN_READS))
-                    raw = isolated_call("tool", source, request, out, helpers=selected_helpers)
-                    if raw["status"] != "ok":
-                        raise RemoteCallError(raw)
-                    refs = read_json(INPUTS / record["references_ref"]["file"])
-                    result = isolated_call("critic", critic, dict(inputs=vars(case), output=raw["output"],
-                        references=refs, parameters=config["parameters"]), out,
-                        assets={str(p.relative_to(INPUTS / "dependencies")):p for p in (INPUTS / "dependencies").rglob("*") if p.is_file()})
+                    active("evaluate",step="tool",candidate=name,case_ref=entry["case_ref"])
+                    response = isolated_call("tool",source,request,out,helpers=helpers)
+                    if response["status"] != "ok":call_error(response)
+                    active("evaluate",step="critic",candidate=name,case_ref=entry["case_ref"])
+                    result = isolated_call("critic",critic,dict(inputs=vars(case),output=response["output"],
+                        references=refs,parameters=config["parameters"]),out,assets=assets)
                     value = assessment(result)
                     if value is None:
-                        if result["status"] != "ok":
-                            raise RemoteCallError(result)
+                        if result["status"] != "ok":call_error(result)
                         raise ValueError("invalid finite score")
-                    scores.append(value["score"])
-                    ready += value.get("ready") is True
-                    report.add(dict(kind="evaluate", case_ref=entry["case_ref"], candidate=name, status="completed",
-                                    score=value["score"], ready=value.get("ready",False), assessment=value, output=raw["output"]))
-                except (Exception, SystemExit) as exc:
-                    errors += 1
-                    report.add(dict(kind="evaluate", case_ref=entry["case_ref"], candidate=name, status="error",
-                                    error_type=getattr(exc, "remote_type", type(exc).__name__), message=str(exc), traceback=traceback.format_exc(),
-                                    call_response=getattr(exc,"response",None)))
-            summaries.append(dict(candidate=name, score=sum(scores)/len(entries) if entries else None,
-                                  valid_cases=len(scores), case_count=len(entries), ready=ready, errors=errors))
+                    row.update(score=value["score"],ready=value.get("ready",False))
+                    report.add(dict(kind="evaluate",candidate=name,status="completed",
+                                    assessment=value,**row,output=response["output"],call_detail=result.get("detail_path")))
+                except DependencyError:
+                    raise
+                except (Exception,SystemExit) as exc:
+                    row["error"] = str(exc)
+                    report.add(dict(kind="evaluate",candidate=name,case_ref=entry["case_ref"],status="error",
+                        error_type=getattr(exc,"remote_type",type(exc).__name__),message=str(exc),traceback=traceback.format_exc(),
+                        call_response=getattr(exc,"response",None)))
+                rows.append(row)
+        state = "complete"
     except SelfTestStopped as exc:
         state = str(exc)
+        report.add(dict(report.active or {},status=state,message=state))
+    except (Exception,SystemExit) as exc:
+        state = "incomplete"
+        report.add(dict(report.active or dict(kind="setup"),status="error",error_type=type(exc).__name__,
+                        message=str(exc),traceback=traceback.format_exc(),call_response=getattr(exc,"response",None)))
     finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        for signum,handler in old_handlers.items():
-            signal.signal(signum, handler)
+        restore_stop_handlers(saved_signals)
+        for name in names:
+            rows = candidate_rows.get(name,[])
+            valid = any("score" in r for r in rows)
+            complete = state=="complete" and len(rows)==len(entries) and bool(entries)
+            score_q = aggregate(rows) if complete and valid else None
+            summaries.append(dict(candidate=name,score_q=score_q,score=score_q/1000000 if score_q is not None else None,
+                valid=valid,complete=complete,formal_comparable=complete and len(entries)==len(packet["cases"]),
+                case_refs=[e["case_ref"] for e in entries],valid_cases=sum("score" in r for r in rows),
+                case_count=len(entries),executed_cases=len(rows),ready=sum(r.get("ready") is True for r in rows),
+                errors=sum("error" in r for r in rows)))
+        (out/"candidates.json").write_text(json.dumps(encode(summaries),allow_nan=False))
         summary = report.finish(state)
-    (out / "candidates.json").write_text(json.dumps(encode(summaries), allow_nan=False))
-    print(json.dumps(dict(summary, candidates=summaries)))
-    return int(state != "complete" or summary["counts"].get("error",0) > 0)
+    print(json.dumps(dict(summary,candidates=summaries)))
+    return int(state!="complete" or summary["counts"].get("error",0)>0)
 
 
 if __name__ == "__main__":

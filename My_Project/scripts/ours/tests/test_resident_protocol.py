@@ -14,6 +14,16 @@ from policies.ours.tool_pool.storage import identity, publish, read_json
 from policies.ours.tool_pool.resident_slots import ResidentSlots, SLOT
 
 
+def mock_finish(path, request, *, reusable=True):
+    # Simulated executor boundary only; real interpreter stop tests live separately.
+    receipt=dict(revision="ours-trial-ownership-v1",request_id=identity([str(path),request]),
+        execution_id=request["execution_id"],seed=request["seed"],phase=request["phase"],
+        program_hash=request["bundle"]["program_hash"],policy_tmp=request["policy_tmp"],
+        process_tree_stopped=True,evidence_complete=True,execution_complete=reusable,reusable=reusable,processes=[])
+    publish(path.parent/"monitor.json",dict(trial_finish=receipt))
+    return receipt
+
+
 class FakeJobs:
     def __init__(self):
         self.states={};self.services={};self.submissions=0;self.active=0;self.maximum=0
@@ -35,8 +45,9 @@ class FakeJobs:
             self.active+=1;self.maximum=max(self.maximum,self.active);time.sleep(.01)
             self.trace.append((request["seed"],request["phase"],request["execution_id"]))
             reusable=request.get("ordinary_failure",True)
-            publish(request_path.parent/"native-response.json",dict(trial=dict(status="complete"),resident_request_id=entry["identity"]))
-            publish(root/"completed"/file.name,dict(identity=entry["identity"],reusable=reusable))
+            finish=mock_finish(request_path,request,reusable=reusable)
+            publish(request_path.parent/"native-response.json",dict(trial=dict(status="complete"),task_tmp=request["policy_tmp"],resident_request_id=entry["identity"],trial_finish=finish))
+            publish(root/"completed"/file.name,dict(identity=entry["identity"],reusable=reusable,trial_finish=finish))
             self.active-=1
         return self.states[job]
 
@@ -53,7 +64,8 @@ class ResidentProtocol(unittest.TestCase):
     def request(self,root,seed,phase="ours_development",**extra):
         path=root/("trial_"+str(seed)+"_"+str(time.time_ns()))/"request.json"
         publish(path,dict(config=dict(runtime=dict(execution_seconds={"one":1})),task=dict(tier="one"),
-                         gpu=0,seed=seed,phase=phase,experiment_root=str(root),execution_id=identity(str(path)),**extra))
+                         gpu=0,seed=seed,phase=phase,experiment_root=str(root),execution_id=identity(str(path)),
+                         bundle=dict(program_hash="program"),policy_tmp=str(path.parent/"policy-tmp"),**extra))
         return path
 
     def test_a_b_a_reuses_service_and_keeps_requests_and_phases_separate(self):
@@ -163,13 +175,15 @@ class ResidentProtocol(unittest.TestCase):
                 [submitted]=codes.values()
                 context=read_json(submitted.with_name("code.py.context.json"))
                 observed.append((seeds[0],submitted,context["working_directory"],self.task_tmp))
+                request_path=submitted.parent.parent/"request.json"
+                mock_finish(request_path,read_json(request_path))
                 return dict(candidates=[dict(trials=[dict(status="complete",task_completed=False)])])
             def close(self):self.closed=True
         # One outstanding request at a time, as the real slot client enforces.
         def producer():
             for i,seed in enumerate((1,2,1)):
                 directory=root/f"trial{i}";path=directory/"request.json"
-                request=dict(cfg,seed=seed,execution_id=f"execution{i}",bundle=dict(program_hash=f"p{i}",
+                request=dict(cfg,seed=seed,execution_id=f"execution{i}",policy_tmp=str(directory/"policy-tmp"),bundle=dict(program_hash=f"p{i}",
                     code=str(code),files={"runtime.py":str(runtime)}))
                 publish(path,request);token=identity([str(path),request])
                 publish(service/"requests"/(token+".json"),dict(request=str(path),identity=token))

@@ -9,10 +9,10 @@ from .builder import Builder
 from .storage import publish, publish_bytes, read_json
 
 
-def prepare_program(bundle, directory, execution_id, *, task_tmp=None):
+def prepare_program(bundle, directory, execution_id):
     """Preserve executable bytes and grant imports through read-only mounts."""
     directory = Path(directory)
-    workspace, task_tmp = directory / "workspace", task_tmp or directory / "task-tmp"
+    workspace, task_tmp = directory / "workspace", directory / "policy-tmp"
     for folder in ("inputs", "outputs", "evidence"):
         (workspace / folder).mkdir(parents=True, exist_ok=True)
     from robolab.benchmark.readonly_evidence import bind_task_tmp, register_public_files
@@ -28,7 +28,7 @@ def prepare_program(bundle, directory, execution_id, *, task_tmp=None):
     publish(
         submitted.with_name("code.py.context.json"),
         {
-            "working_directory": "/tmp/" + runtime_name,
+            "working_directory": str(task_tmp / runtime_name),
             "import_directory": str(Path(bundle["files"]["runtime.py"]).parent),
         },
     )
@@ -71,8 +71,8 @@ def single_main():
             {bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"]
         )
         row = summary["candidates"][0]["trials"][0]
-        effective_tmp = directory / "native/tmp" if request["phase"] in executor.evaluation_phases else task_tmp
-        publish(directory / "native-response.json", {"trial": row, "task_tmp": str(effective_tmp)})
+        from .monitor import load_trial_finish
+        publish(directory / "native-response.json", {"trial": row, "task_tmp": str(task_tmp), "trial_finish":load_trial_finish(request_path)})
     finally:
         executor.close()
 
@@ -118,16 +118,24 @@ def serve(path):
             began = time.monotonic()
             directory = request_path.parent
             bundle = Builder.verify(request["bundle"])
-            submitted, _, _, _ = prepare_program(bundle, directory, request["execution_id"], task_tmp=root / "task-tmp")
+            submitted, _, policy_tmp, _ = prepare_program(bundle, directory, request["execution_id"])
+            if str(policy_tmp) != request["policy_tmp"]:
+                raise RuntimeError("prepared policy directory does not match request")
             prepared_seconds = time.monotonic()-began
             summary = executor.evaluate({bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"])
             row = summary["candidates"][0]["trials"][0]
-            reusable = row.get("status") == "complete"
-            publish(directory / "native-response.json", dict(trial=row, task_tmp=str(root / "task-tmp"),
+            from .monitor import load_trial_finish
+            try:
+                finish = load_trial_finish(request_path)
+            except (RuntimeError,FileNotFoundError) as exc:
+                finish = None
+                row = dict(row,status="infrastructure_error",error=str(exc))
+            reusable = row.get("status") == "complete" and finish is not None and finish["reusable"]
+            publish(directory / "native-response.json", dict(trial=row, task_tmp=str(policy_tmp), trial_finish=finish,
                                                               resident_request_id=envelope["identity"],
                 resident_metrics=dict(request_received_at=received_at, request_finished_at=time.time(),
                     prepare_program_seconds=prepared_seconds, request_seconds=time.monotonic()-began)))
-            publish(root / "completed" / pending[0].name, dict(identity=envelope["identity"], reusable=reusable))
+            publish(root / "completed" / pending[0].name, dict(identity=envelope["identity"], reusable=reusable,trial_finish=finish))
             if not reusable:
                 break
     finally:

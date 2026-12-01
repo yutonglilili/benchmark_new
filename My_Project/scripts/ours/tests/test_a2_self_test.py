@@ -216,7 +216,8 @@ print("consistent")
         r,s=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/timeout","--timeout-seconds","1"])
         self.assertEqual(r.returncode,1,r.stderr);self.assertEqual(s["state"],"timeout")
         self.assertEqual(s["counts"]["timeout"],1);self.assertEqual(s["ready_false"],1)
-        self.assertEqual(s["unfinished_checks"],1)
+        self.assertEqual(s["unfinished_checks"],2)  # both effects lack explicit fixtures
+        self.assertEqual(s["counts"]["not_run"],2)
         self.assertTrue((w/"outputs/self_test/timeout/index.json").is_file())
 
     def test_historical_reference_assets_bind_inside_real_workspace(self):

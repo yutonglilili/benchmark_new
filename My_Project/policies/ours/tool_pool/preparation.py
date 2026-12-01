@@ -22,7 +22,7 @@ def draft(root, stage, q):
         return dict(target=target, prepare=None, contract=None)
     if not isinstance(target.get("objective"), str):
         raise DeliveryError("target.json needs an objective")
-    text_list(target.get("context_operations"), "context_operations")
+    target["context_operations"] = text_list(target.get("context_operations"), "context_operations")
     prepare = regular_file(root, "prepare_inputs.py").read_text()
     python_entries(prepare, ("prepare_inputs",))
     contract = dict(primary_Q=q, Q=[q], objective=target["objective"],
