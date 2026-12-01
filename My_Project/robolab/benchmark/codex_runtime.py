@@ -155,7 +155,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         role_root, turn, session_id, response_path, log_path, environment=None,
         request_policy=None, timeout_seconds=None, request_timeout_seconds=None,
         cancel_event=None, workspace_instructions=None, system_prompt=None,
-        completion_contract=None, phase_budget_path=None, executable=None):
+        completion_contract=None, phase_budget_path=None, executable=None, host_tools=None):
     workspace, role_root = Path(workspace), Path(role_root)
     env = dict(os.environ if environment is None else environment)
     if not model_config.get('use_environment_proxy', True):
@@ -190,6 +190,9 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     tools = [] if completion_contract else [
         {'name': t['name'], 'description': t['description'], 'inputSchema': t['parameters']}
         for t in WORKSPACE_TOOLS]
+    from .stage_tools import StageTools
+    stage_tools = StageTools(workspace, host_tools)
+    tools += [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in stage_tools.schemas]
     events = Path(response_path).with_suffix('.events.jsonl')
     events.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
@@ -206,7 +209,8 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         if stop.is_set():
             raise TimeoutError('Stage cancelled')
         started = time.monotonic()
-        result = execute_workspace_tool(workspace, name, arguments, cancel_event=stop)
+        result = (stage_tools.execute(name, arguments, cancel_event=stop) if stage_tools.handles(name)
+                  else execute_workspace_tool(workspace, name, arguments, cancel_event=stop))
         try:
             details = json.loads(result) if isinstance(result, str) else {}
         except ValueError:
@@ -287,7 +291,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         rc = 1
     except (OSError, HTTPException, RuntimeError, ValueError) as exc:
         usage_complete = usage_complete and not invocation_running
-        failure = stop.stop_result(str(exc)) if stop.failed.is_set() else dict(terminal_reason='adapter_error', result=str(exc))
+        failure = stop.stop_result(str(exc)) if stop.is_set() else dict(terminal_reason='adapter_error', result=str(exc))
         payload.update(is_error=True, **failure)
         rc = 1
     finally:

@@ -66,10 +66,11 @@ class FinalFlow(unittest.TestCase):
         row=dict(execution_id='same-physical-execution',trace_ref=str(trace),seed=1,
                  task_outcome='failure',program_id='program')
         service=TaskServices.__new__(TaskServices)
+        service.root,service.outer=root,1
         waves=[dict(rows=[row],fresh=[row]),dict(rows=[row],fresh=[]),dict(rows=[row],fresh=[])]
         result=service.contexts(waves)
         self.assertEqual(len(result),1)
-        self.assertEqual(result[0]['context']['observation'],dict(value=3))
+        self.assertEqual(result.load(result[0])['context']['observation'],dict(value=3))
 
     def test_effect_exception_keeps_after_operation_but_not_completion(self):
         monitor = Monitor(work(), dict(registry=dict(sites=[])), lambda *args: None)

@@ -91,7 +91,7 @@ class Followup(unittest.TestCase):
         (w/"outputs/f.jsonl").write_text('{"case_ref":"case_01","output":{"raise":true}}\n')
         r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/fds"])
         self.assertEqual(r.returncode,1)
-        text=(w/"outputs/self_test/fds/function_output.log").read_text()
+        text="".join(p.read_text() for p in (w/"outputs/self_test/fds").rglob("*.log"))
         for marker in ("PYTHON-MARKER","FD-OUT-MARKER","FD-ERR-MARKER","CHILD-MARKER","CHILD-ERR"):
             self.assertIn(marker,text);self.assertNotIn(marker,r.stdout)
         self.assertIn("ValueError",s["error_types"])

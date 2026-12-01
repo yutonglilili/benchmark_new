@@ -49,8 +49,10 @@ def sample_reading(index_path, source, sample, method, args, kwargs=None):
                 or query.get("kwargs", {}) != (kwargs or {})):
             continue
         file = index_path.parent / query["manifest"]
-        if not file.resolve().is_relative_to(index_path.parent.resolve()) or source["files"].get(str(file)) != sha_file(file):
+        if not file.resolve().is_relative_to(index_path.parent.resolve()) or str(file) not in source["files"]:
             raise RuntimeError("unsealed reference")
+        if query["files_sha256"].get(file.name) != source["files"][str(file)]:
+            raise RuntimeError("unsealed reference manifest")
         for name, sha in query["files_sha256"].items():
             payload = file.parent / name
             if source["files"].get(str(payload)) != sha or sha_file(payload) != sha:

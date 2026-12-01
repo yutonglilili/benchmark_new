@@ -20,7 +20,7 @@ def _search_directions(s, outer, waves, reference, allowed, budgets):
         if budgets[q]["inner_cap"] == 0:
             publish(directory / q / "search_exit.json", dict(stop_reason="ZERO_BUDGET", inner_used=0))
             return publish(path, {})
-        packet, materials = s.packet(waves, q, "A1", reference)
+        packet, materials = s.packet(waves, q, "A12", reference)
         if not packet["history"]["traces"]:
             packet["execution_baseline_file"] = "details/execution_baseline.json"
             baseline = bootstrap_summary(waves[-1], contexts)
@@ -28,11 +28,11 @@ def _search_directions(s, outer, waves, reference, allowed, budgets):
             for context in contexts:
                 if context["execution_id"] not in baseline_ids:
                     continue
-                operation = context["context"]["operation"]
+                operation = context.get("operation") if hasattr(contexts, "load") else context["context"]["operation"]
                 entry = baseline["public_operations"].get(operation)
                 if entry is not None and "example_file" not in entry:
                     entry["example_file"] = f"bootstrap/observation_{len(materials):03d}.json"
-                    materials[entry["example_file"]] = encode(context["context"])
+                    materials[entry["example_file"]] = encode((contexts.load(context) if hasattr(contexts, "load") else context)["context"])
             materials[packet["execution_baseline_file"]] = encode(baseline)
         direction = Direction(s, outer, q, budgets[q]["inner_cap"], packet, materials, contexts,
                               {v: allowed[v] for v in packet["formal_tools"]})
@@ -47,6 +47,18 @@ def _search_directions(s, outer, waves, reference, allowed, budgets):
         for result in workers.map(run_direction, DIRECTIONS):
             candidates.update(result)
     return candidates
+
+
+def delivery_summaries(s, outer, candidates):
+    result = []
+    for q in DIRECTIONS:
+        path = s.root / f"outer_{outer:02d}" / q / "direction_state.json"
+        if path.exists():
+            state = read_json(path)
+            result.append(dict(direction=q, objective=state["target"]["objective"],
+                epoch_id=state["epoch_id"],
+                handoff=[dict(version=v, ranking=c["ranking"]) for v,c in candidates.items() if c["epoch_id"] == state["epoch_id"]]))
+    return result
 
 
 def run_task(s, start_pool):
@@ -100,6 +112,7 @@ def run_task(s, start_pool):
             publish(directory / "C_t.json", candidates)
             publish(directory / "direction_views.json", dict(stage="S08", directions={q: str(directory/q/"handoff.json") for q in DIRECTIONS}))
             packet, materials = s.packet(waves, None, "A4", reference)
+            packet["direction_summaries"] = delivery_summaries(s, outer, candidates)
             packet.update(candidates=s.describe(candidates, materials, "candidate"),
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
             try:
@@ -125,6 +138,7 @@ def run_task(s, start_pool):
         stats_ref = identity(stats)
         publish(s.shared / "statistics" / (stats_ref + ".json"), stats)
         packet, materials = s.packet(waves, None, "A5", evolution)
+        packet["direction_summaries"] = delivery_summaries(s, outer, candidates)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
         choices = s.tool_choices(allowed, "pool_tool") | s.tool_choices(candidates, "candidate")

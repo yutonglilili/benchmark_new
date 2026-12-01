@@ -1,0 +1,180 @@
+"""A12 host capability: frozen requests, resumable sampling and read-only publication."""
+import hashlib
+from collections import Counter
+from pathlib import Path
+
+from .storage import encode, identity, locked, publish, read_json
+from .context_index import ContextIndex, ordered_entries, load_source
+
+SAMPLER = "balanced-outcome-program-demand-v1"
+
+
+def preparation_revision():
+    return identity({name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                     for name in ("preparation.py","context_index.py")})
+
+
+def draft(root, stage, q):
+    from .agent import regular_file, submission_json, DeliveryError
+    from .delivery import python_entries, text_list
+    target = submission_json(root, "target.json")
+    if target.get("defer"):
+        return dict(target=target, prepare=None, contract=None)
+    if not isinstance(target.get("objective"), str):
+        raise DeliveryError("target.json needs an objective")
+    text_list(target.get("context_operations"), "context_operations")
+    prepare = regular_file(root, "prepare_inputs.py").read_text()
+    python_entries(prepare, ("prepare_inputs",))
+    contract = dict(primary_Q=q, Q=[q], objective=target["objective"],
+                    input_description=target.get("input_description", ""),
+                    output_description=target.get("output_description", ""))
+    target = dict(target, target_id=identity([stage, target]), primary_Q=q, Q=[q])
+    return dict(target=target, prepare=prepare, contract=contract)
+
+
+def prepare(capability, workspace, cancelled):
+    """No agent path/command arguments. All host addresses come from the issuer."""
+    from .sandbox import IsolatedCalls
+    from .views import evidence_ref, link_object, mount_ref, snapshot, value_schema
+    cfg = capability
+    root, workspace = Path(cfg["root"]), Path(workspace)
+    with locked(root / "prepare.lock"):
+        if cancelled is not None and cancelled.is_set():
+            raise InterruptedError("A12 preparation cancelled")
+        request = draft(workspace / "outputs/submission", cfg["direction_stage"], cfg["q"])
+        if request["target"].get("defer"):
+            return dict(ok=True, deferred=True)
+        index = ContextIndex(cfg["source_index"])
+        if index.digest != cfg["source_identity"]:
+            raise RuntimeError("frozen source index changed")
+        calls = IsolatedCalls(root / "offline", python=cfg["python"],
+                              execution_seconds=cfg["execution_seconds"], cancelled=cancelled,
+                              stage_subtask=True, parent_budget_path=cfg.get("parent_budget_path"))
+        dependencies = calls.semantic_identity()
+        request.update(source_identity=index.digest, preparation_revision=preparation_revision(), sampler=SAMPLER, sampling_seed=cfg["sampling_seed"],
+                       limits=dict(python=cfg["python"], execution_seconds=cfg["execution_seconds"]),
+                       stage=cfg["stage"], dependencies=dependencies)
+        version = identity(request)
+        frozen = root / "prepared.json"
+        if frozen.exists():
+            existing = read_json(frozen)
+            if existing["version"] != version:
+                raise ValueError("target/preparer/I/O contract is frozen by the first successful preparation")
+            return existing["summary"]
+        attempt = root / "versions" / version
+        publish(attempt / "request.json", request)
+        complete = attempt / "complete.json"
+        if complete.exists():
+            result = read_json(complete)
+        else:
+            operations = {cfg["operation_aliases"].get(op, op) for op in request["target"].get("context_operations", [])}
+            entries = [r for r in index if not operations or r["operation"] in operations]
+            cases, exclusions, accepted_ids = [], [], set()
+            sampler = ordered_entries(entries, sampling_seed=cfg["sampling_seed"], stage=cfg["stage"])
+            row = next(sampler, None)
+            while row is not None:
+                if cancelled is not None and cancelled.is_set():
+                    raise InterruptedError("A12 preparation cancelled")
+                progress = attempt / "progress" / (row["entry_id"] + ".json")
+                if progress.exists():
+                    trial = read_json(progress)
+                else:
+                    context = index.load(row, source=False)
+                    response = calls.execute("prepare", request["prepare"], {"inputs": context["context"]})
+                    if response["status"] == "ok" and (not isinstance(response["output"], dict) or response["output"].get("__ours_type__", "dict") != "dict"):
+                        response = dict(status="error", error="prepare_inputs must return an input dictionary")
+                    trial = publish(progress, dict(entry=row, response=response))
+                if trial["entry"] != row:
+                    raise RuntimeError("preparation progress entry changed")
+                response = trial["response"]
+                ok = response["status"] == "ok"
+                if ok:
+                    c = index.load(row, source=False)
+                    case_id = identity([version, row["entry_id"], response["output"]])
+                    if case_id in accepted_ids:
+                        ok = False
+                        exclusions.append(dict(entry_id=row["entry_id"], status="duplicate"))
+                    else:
+                        accepted_ids.add(case_id)
+                        cases.append(dict(c, case_id=case_id, canonical_seed_id=c["seed"],
+                                          source_context_ref=[c["execution_id"], c["capture_id"]], inputs=response["output"],
+                                          source_ref=dict(file=row["trace_ref"], sha256=row["trace_sha256"])))
+                else:
+                    exclusions.append(dict(entry_id=row["entry_id"], status=response["status"], error=response.get("error"),
+                                           traceback=response.get("traceback")))
+                try:
+                    row = sampler.send(ok)
+                except StopIteration:
+                    row = None
+            result = dict(version=version, cases=cases, exclusions=exclusions, attempted=len(cases)+len(exclusions))
+            publish(complete, result)
+        store = Path(cfg["object_store"])
+        files, preview, schemas, sources = {}, [], {}, {}
+        prefix = "prepared/" + version
+        for n, c in enumerate(result["cases"], 1):
+            record = {k: v for k, v in c.items() if k not in ("inputs", "context", "source_ref")}
+            for field in ("inputs", "context"):
+                record[field + "_ref"] = evidence_ref(store, c[field])
+                mount_ref(store, files, record[field + "_ref"])
+            ref = c["source_ref"]
+            if ref["sha256"] not in sources:
+                sources[ref["sha256"]] = load_source(ref)
+            snapshots = snapshot(sources[ref["sha256"]], c["capture_id"], c["execution_id"])
+            fact = f"snapshots/{c['execution_id']}/{c['capture_id']}/facts.json"
+            record["snapshot_file"] = fact if fact in snapshots else None
+            files.update(snapshots)
+            name = prefix + f"/case_{n:02d}.json"
+            files[name] = encode(record)
+            layout = value_schema(c["inputs"])
+            sid = identity(layout)
+            schemas[sid] = layout
+            preview.append(dict(case_ref=f"case_{n:02d}", case_id=c["case_id"], file=name,
+                                seed=c["seed"], operation=c["context"].get("operation"), input_schema=sid))
+        bundle = dict(version=version, preview=preview, input_schemas=schemas,
+                      prepare_sha256=hashlib.sha256(request["prepare"].encode()).hexdigest(),
+                      target=request["target"], preparation_contract=request["contract"])
+        files[prefix + "/bundle.json"] = encode(bundle)
+        files[prefix + "/errors.json"] = encode(result["exclusions"])
+        for name, data in files.items():
+            link_object(store, workspace / "inputs" / name, data)
+        summary = dict(ok=True, preparation_version=version, case_count=len(preview),
+                       seeds=sorted({c["seed"] for c in result["cases"]}),
+                       seed_counts=dict(Counter(str(c["seed"]) for c in result["cases"])),
+                       index_path="inputs/" + prefix + "/bundle.json", field_schemas_path="inputs/" + prefix + "/bundle.json",
+                       source_seed_count=len({r["seed"] for r in index}),
+                       seed_coverage=len({c["seed"] for c in result["cases"]})/len({r["seed"] for r in index}) if len(index) else 0.,
+                       exclusion_counts=dict(Counter(e["status"] for e in result["exclusions"])),
+                       errors_path="inputs/" + prefix + "/errors.json", attempted=result["attempted"])
+        # Zero inputs is a terminal direction exit, not a frozen successful preview.
+        if preview:
+            link_object(store, workspace / "inputs/prepared_bundle.json", encode(bundle))
+            publish(frozen, dict(version=version, request=request, result=str(complete),
+                                 result_identity=identity(result), summary=summary))
+        elif any(e["status"] != "input_unavailable" for e in result["exclusions"]):
+            return dict(summary, ok=False, error="no valid input; correct the draft and explicitly retry")
+        else:
+            from robolab.benchmark.model_policy import _json
+            _json(root / "no_compatible.json", dict(version=version, summary=summary))
+        return summary
+
+
+def load_prepared(capability, submission):
+    cfg = capability
+    frozen = read_json(Path(cfg["root"]) / "prepared.json")
+    from .sandbox import IsolatedCalls
+    if (frozen["request"]["dependencies"] != IsolatedCalls.semantic_identity()
+            or frozen["request"]["preparation_revision"] != preparation_revision()):
+        raise RuntimeError("prepared execution/helpers version changed; use the original runtime")
+    current = draft(submission, cfg["direction_stage"], cfg["q"])
+    if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
+        raise ValueError("final target/preparer differs from prepared version")
+    result = read_json(frozen["result"])
+    if identity(result) != frozen["result_identity"]:
+        raise RuntimeError("prepared result integrity failure")
+    sources, cases = {}, []
+    for case in result["cases"]:
+        ref = case["source_ref"]
+        if ref["sha256"] not in sources:
+            sources[ref["sha256"]] = load_source(ref)
+        cases.append({k:v for k,v in case.items() if k != "source_ref"} | {"source":sources[ref["sha256"]]})
+    return current, cases, frozen["version"]

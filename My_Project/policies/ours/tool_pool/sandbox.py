@@ -1,3 +1,4 @@
+import hashlib
 import re
 import signal
 from pathlib import Path
@@ -15,14 +16,26 @@ class IsolatedCalls:
     Every call has a fresh interpreter and scratch.
     """
 
-    def __init__(self, root, *, python, execution_seconds=300, cancelled=None):
+    def __init__(self, root, *, python, execution_seconds=300, cancelled=None, stage_subtask=False, parent_budget_path=None):
         from robolab.benchmark.process_job import ProcessJobs
 
         self.root = experiment_root(root)
         self.python, self.seconds, self.cancelled = str(python), execution_seconds, cancelled
         self.jobs = ProcessJobs(self.root / "jobs")
+        self.stage_subtask, self.parent_budget_path = stage_subtask, parent_budget_path
 
     def call(self, source, request, *, call_id, public_files=None):
+        original_call_id = call_id
+        if self.stage_subtask:
+            sequence = 0
+            while True:
+                candidate = original_call_id + "_subtask_" + str(sequence)
+                previous = self.jobs.query(candidate)
+                if previous["state"] == "terminal" and previous["result"]["process_stop_cause"] == "cancelled" and previous["result"]["process_tree_stopped"]:
+                    sequence += 1
+                    continue
+                call_id = candidate
+                break
         request = request | {"memory_mb": 4096, "max_bytes": 32 * 1024 * 1024}
         directory = self.root / "calls" / identity(call_id)
         for name in ("input", "scratch", "jail"):
@@ -51,6 +64,19 @@ class IsolatedCalls:
                 "OMP_NUM_THREADS": "1",
             },
         )
+        if self.stage_subtask:
+            from robolab.benchmark.process_job import _process_identity
+            import os
+            for name in ("budget_path", "budget_id", "seconds", "purpose"):
+                spec.pop(name)
+            spec.update(budget_owner="stage_subtask", resource_seconds=self.seconds,
+                        parent_owner=_process_identity(os.getpid()), parent_budget_path=self.parent_budget_path)
+        issued = self.jobs.directory(call_id) / "request.json"
+        if self.stage_subtask and issued.exists():
+            previous_spec = read_json(issued)["request"]
+            if {k:v for k,v in spec.items() if k != "parent_owner"} != {k:v for k,v in previous_spec.items() if k != "parent_owner"}:
+                raise RuntimeError("issued stage subtask changed")
+            spec = previous_spec
         self.jobs.submit(call_id, spec)
         while True:
             state = self.jobs.wait(call_id, cancelled=self.cancelled, observe_seconds=30)
@@ -59,6 +85,9 @@ class IsolatedCalls:
             if state["state"] != "terminal":
                 return {"status": "infrastructure_error", "error": state["error"]}
             terminal = state["result"]
+            if (self.stage_subtask and terminal["process_stop_cause"] == "cancelled" and terminal["process_tree_stopped"]
+                    and not (self.cancelled is not None and self.cancelled.is_set())):
+                return self.call(source, request, call_id=original_call_id, public_files=public_files)
             if terminal["process_stop_cause"] == "cancelled":
                 raise InterruptedError("offline job cancelled; stop the entire task")
             if not terminal["process_tree_stopped"]:
@@ -97,6 +126,15 @@ class IsolatedCalls:
                 }
             return read_json(result)
 
+    @staticmethod
+    def semantic_identity():
+        folder = Path(__file__).parent
+        names = ("sandbox.py", "worker.py", "call_core.py", "runtime_public.py", "dependency_core.py",
+                 "ours_public_api.py", "ours_critic_api.py", "critic_math.py")
+        sources = {name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in names}
+        sources["codec"] = hashlib.sha256((folder.parent/"runtime.py").read_bytes()).hexdigest()
+        return identity(sources)
+
     def execute(self, mode, code, request, helpers=None):
         api = Path(__file__).with_name("ours_critic_api.py")
         # Candidate processes get public inputs and interface definitions only.
@@ -111,9 +149,12 @@ class IsolatedCalls:
             raise ValueError("invalid isolated job fields")
         files = dict(helpers or {})
         files["ours_public_api.py"] = api.with_name("ours_public_api.py").read_bytes()
+        files["call_core.py"] = api.with_name("call_core.py").read_bytes()
+        files["tool_runtime.py"] = api.with_name("runtime_public.py").read_bytes()
         files["public_codec.py"] = api.parent.parent.joinpath("runtime.py").read_bytes()
         if mode in ("critic", "effect"):
             files["ours_critic_api.py"] = api.read_bytes()
+            files["critic_math.py"] = api.with_name("critic_math.py").read_bytes()
             refs = {key: dict(ref) for key, ref in request["references"].items()}
             for ref in refs.values():
                 assets = ref.pop("asset_files", {})
@@ -125,6 +166,7 @@ class IsolatedCalls:
             request = dict(request, references=refs)
         job_id = "offline_" + identity(
             [
+                self.semantic_identity(), dict(python=self.python, execution_seconds=self.seconds, memory_mb=4096, max_bytes=32*1024*1024),
                 mode,
                 code,
                 request,

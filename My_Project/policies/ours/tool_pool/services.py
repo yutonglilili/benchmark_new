@@ -5,7 +5,7 @@ from .execution import ExecutionCache
 from .agent import DeliveryError, Stages, identifier
 from .builder import Builder
 from .native import NativeTrials
-from .monitor import observation_data
+from .monitor import observation_data, load_monitor
 from .sandbox import IsolatedCalls
 from .storage import identity, encode
 from .records import history, rng_for, statistics
@@ -50,28 +50,11 @@ class TaskServices:
         return result
 
     def offline_bindings(self, dependencies, context):
+        from .dependency_core import offline_bindings
         from .sandbox import FROZEN_READS
-
-        api = {row["tool_id"]: row["name"] for row in self.manifest["public_api"]}
-        bindings = {}
-
-        def visit(module, deps):
-            if module in bindings:
-                return
-            bindings[module] = [api[v] for v in deps if v in api]
-            for v in deps:
-                if v not in api:
-                    visit("tool_" + v, self.pool.artifact(v)["implementation"]["public_dependencies"])
-
-        visit("submitted", dependencies)
-        names = {name for group in bindings.values() for name in group}
-        if not names:
-            return {}
-        packet = {"native_bindings": {key: group for key, group in bindings.items() if group}}
-        op = context.get("operation")
-        if op in FROZEN_READS and op in names:
-            packet["recorded_read"] = {key: context[key] for key in ("operation", "args", "kwargs", "observation")}
-        return packet
+        return offline_bindings(dependencies, context,
+            {row["tool_id"]:row["name"] for row in self.manifest["public_api"]},
+            lambda v:self.pool.artifact(v)["implementation"]["public_dependencies"], FROZEN_READS)
 
     def offered_tools(self):
         result = {}
@@ -157,28 +140,8 @@ class TaskServices:
         return [[{k: row[k] for k in fields} for row in wave["rows"]] for wave in waves]
 
     def contexts(self, waves):
-        result, seen = [], set()
-        for wave in waves[-3:]:
-            for r in wave["rows"]:
-                if r["execution_id"] in seen:
-                    continue
-                seen.add(r["execution_id"])
-                source = read_json(r["trace_ref"])
-                if not source.get("monitor_ref"):
-                    continue
-                for c in observation_data(read_json(source["monitor_ref"])["contexts"]):
-                    result.append(
-                        dict(
-                            context=c,
-                            capture_id=c["capture_id"],
-                            source=source,
-                            seed=r["seed"],
-                            outcome=r["task_outcome"],
-                            program=r["program_id"],
-                            execution_id=r["execution_id"],
-                        )
-                    )
-        return result
+        from .context_index import merge_contexts
+        return merge_contexts(waves, self.root / f"outer_{self.outer:02d}" / "context-index")
 
     def packet(self, waves, q, role, P):
         selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
@@ -197,7 +160,7 @@ class TaskServices:
                 if eid not in selection["traces"]:
                     continue
                 native = read_json(t["trace_ref"])
-                monitor = observation_data(read_json(native["monitor_ref"])) if native.get("monitor_ref") else {}
+                monitor = load_monitor(native["monitor_ref"]) if native.get("monitor_ref") else {}
                 if q:
                     from .views import direction_attachments, direction_trace, snapshot
 
@@ -239,7 +202,12 @@ class TaskServices:
                     material[program_dir + name] = Path(path)
             entry = "policy.py" if "policy.py" in P["files"] else "code.py"
             current = dict(program_id=P["program_id"], file=program_dir + entry)
+        if q is None:
+            from .summaries import tool_usage
+            programs = {r["program_id"]: self.program(r["program_id"]) for w in waves[-3:] for r in w["rows"]}
+            material["details/tool_usage.json"] = encode(tool_usage(waves, programs))
         return dict(
+            **({"tool_usage_file": "details/tool_usage.json"} if q is None else {}),
             history=selection,
             execution_stats={v: e for v, e in self.stats(waves, {}).items() if v in offered},
             task_instruction=self.manifest["task_instruction"],
@@ -280,7 +248,7 @@ class TaskServices:
                 programs[bundle["program_id"]] = bundle
             except (ValueError, KeyError, TypeError, SyntaxError, FileNotFoundError) as exc:
                 errors[folder.name] = str(exc)
-            if len(programs) == 8:
+            if len(programs) == 5:
                 break
         return programs, errors
 

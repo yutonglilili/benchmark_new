@@ -1,0 +1,50 @@
+"""Small factual projections of already authorized records; no model summaries."""
+
+
+def tool_usage(waves, programs):
+    rows = {}
+    for pid, bundle in programs.items():
+        rows[pid] = dict(program_id=pid, allowed_tools=sorted(bundle["registry"]["tools"]),
+                         public_api=sorted(bundle["registry"].get("api", {})),
+                         actual_calls={}, effect_checks={}, executions=0, seeds=[])
+    seen = set()
+    for wave in waves[-3:]:
+        for trial in wave["rows"]:
+            key = trial["execution_id"], trial["program_id"]
+            if key in seen:
+                continue
+            seen.add(key)
+            row = rows[trial["program_id"]]
+            row["executions"] += 1
+            row["seeds"].append(trial["seed"])
+            for call in trial.get("calls", []):
+                version = call["version"]
+                item = row["actual_calls"].setdefault(version, dict(count=0, statuses={}, seeds=[]))
+                item["count"] += 1
+                status = call.get("status", "unknown")
+                item["statuses"][status] = item["statuses"].get(status, 0) + 1
+                item["seeds"] = sorted(set([*item["seeds"], trial["seed"]]))
+            for effect in trial.get("effects", []):
+                checker = effect["checker_id"]
+                key = effect["goal_id"] + "/" + checker if effect.get("goal_id") else checker
+                item = row["effect_checks"].setdefault(key, dict(checker_id=checker, goal_id=effect.get("goal_id"),
+                                                                             count=0, outcomes={}, seeds=[]))
+                item["count"] += 1
+                status = effect["status"]
+                item["outcomes"][status] = item["outcomes"].get(status, 0) + 1
+                item["seeds"] = sorted(set([*item["seeds"], trial["seed"]]))
+                item["subject_versions"] = sorted(set(item.get("subject_versions", [])) |
+                    {c["version"] for c in trial.get("calls", []) if c["invocation_id"] in effect["subjects"]})
+    for row in rows.values():
+        row["seeds"] = sorted(set(row["seeds"]))
+    return list(rows.values())
+
+
+def facts(packet, material):
+    """Only project what this packet already grants, including direction filters."""
+    traces = [name for name in material if name.startswith("traces/") and not name.endswith("_observations.json")]
+    return dict(current_program=packet.get("current_program"), representative_traces=sorted(traces),
+                execution_stats_file="details/execution_stats.json", trace_count=len(traces),
+                context_examples_file=packet.get("execution_baseline_file"),
+                data_files=sorted(name for name in material if name.startswith(("attachments/", "bootstrap/"))),
+                scope="only current packet material; no additional evidence grants")

@@ -31,10 +31,14 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
         from .tool_pool.monitor import Monitor
         from .tool_pool.storage import read_json
 
-        bundle_file = os.environ.get("LYT_OURS_TRIAL_REQUEST")
+        bundle_file = getattr(frozen, "ours_trial_request", None)
         if bundle_file is None:
             return super().run(frozen, passthrough, request_id=request_id)
         request = read_json(bundle_file)
+        if request["seed"] != frozen.instance_ids[0] or request["phase"] != frozen.protocol:
+            raise RuntimeError("resident trial seed/phase does not match current request")
+        if Path(frozen.replay_code).read_bytes() != Path(request["bundle"]["code"]).read_bytes():
+            raise RuntimeError("resident request program identity mismatch")
         root = Path(bundle_file).parent
         recorder = None
         ik_model = None
@@ -73,9 +77,11 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
             return super().run(frozen, passthrough, request_id=request_id)
         finally:
             trial_monitor.reset(token)
-            monitor.finish()
-            if recorder is not None:
-                recorder.finalize()
+            try:
+                monitor.finish()
+            finally:
+                if recorder is not None:
+                    recorder.finalize()
 
 
 def configure_facts(env_cfg_type, **kwargs):
@@ -102,6 +108,18 @@ def configure_facts(env_cfg_type, **kwargs):
 
 def main():
     # Adaptations are confined to this dedicated child; no shared source edits.
+    original_parser = shared.parse_frozen_command
+    def parse(command):
+        command = list(command)
+        request = None
+        if "--ours-trial-request" in command:
+            index = command.index("--ours-trial-request")
+            request = command[index + 1]
+            del command[index:index + 2]
+        frozen, passthrough = original_parser(command)
+        frozen.ours_trial_request = request
+        return frozen, passthrough
+    shared.parse_frozen_command = parse
     shared.ResidentLift2Evaluator = PrivilegedResident
     return shared.main()
 

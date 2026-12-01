@@ -33,14 +33,17 @@ ordinary list indices; select one shared index only after receiving the lists.
 Add inputs and inputs/dependencies to PYTHONPATH. Use
 public_codec.restore_public to decode __ours_type__ arrays and public values.
 self_test.load_case("cases/case_01.json", parameters) loads referenced inputs and
-context, returning (case, api); A2 uses self_test.load_a2_case("case_01"). Read the
+context, returning (case, api); A12 uses self_test.load_a2_case("case_01"). Read the
 actual case index for available filenames. case.inputs and case.context are
 dictionaries; api.resolve(name) returns an object with .available, .value, .unit,
 .frame and .semantic. Transport files and case_ref are metadata, not extra fields
-of the critic's case object. A2's loader returns their locations in diagnostics.
+of the critic's case object. A12's loader returns their locations in diagnostics.
 
-Optional format check: python inputs/self_test.py A1 outputs/submission
-Replace A1 with the current role. This uses the controller's field/entry checks;
+Batch checks: python inputs/self_test.py A12 outputs/submission --cases all
+Use A3 for candidate batches. Or call the host self_test tool to run and await
+the same checks. A12 calls prepare_cases before critic tests. The script loads
+cases/references and assembles fixtures; do not write your own loader. It uses
+the controller's field/entry checks and isolated single-call core;
 it does not run a simulator or prove algorithm quality. Test useful numerical
 cases yourself, edit and rerun within this turn, then submit. No self-test report,
 read receipt, hashes, dependency list or source-version declaration is required.
@@ -55,5 +58,5 @@ the current text and correct it; do not guess old_text from an earlier summary.
 Avoid whole-file echoes when only a function changed. Bash already saves large
 output and returns its preview/path; inspect that file instead of copying the
 same log again. The optional test_report.TestReport helper saves numerical details
-and prints a summary when used by the A2 self-test CLI; other local tests may use
+and prints a summary when used by the A12/A3 self-test CLI; other local tests may use
 it too. No additional tests, reports, repairs or stage budget are required.

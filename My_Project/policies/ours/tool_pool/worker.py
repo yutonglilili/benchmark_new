@@ -1,14 +1,11 @@
 """One fresh public tool or private critic call inside the shared OS jail."""
 
 import faulthandler
-import importlib.util
 import json
 import os
 from pathlib import Path
-import random
 import resource
 import sys
-import traceback
 
 from policies.ours.runtime import encode, restore_public
 from policies.ours.tool_pool.runtime_public import same_value
@@ -55,75 +52,8 @@ def main():
     except BaseException as exc:
         response = {"status": "infrastructure_error", "error": type(exc).__name__ + ": " + str(exc)}
     else:
-        importing = True
-        try:
-            Path("/tmp/ready.json").write_text(json.dumps({"ready": True, "cpu": cpu}))
-            # Initialization and imports are reset too, before loading the tool.
-            random.seed(0)
-            np.random.seed(0)
-            spec = importlib.util.spec_from_file_location("submitted", neutral / "submitted.py")
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            importing = False
-            inputs = restore_public(request["inputs"])
-            from types import SimpleNamespace
-
-            mode = request["mode"]
-            if mode == "prepare":
-                value = module.prepare_inputs(inputs)
-                response = {"status": "ok", "output": encode(value)}
-            elif mode == "tool":
-                if "native_bindings" in request:
-                    from functools import partial
-                    from importlib import import_module
-                    from ours_public_api import InputUnavailable
-
-                    saved = restore_public(request.get("recorded_read"))
-
-                    def replay(name, *args, **kwargs):
-                        if (saved is None or saved["operation"] != name
-                                or not same_value(list(args), saved["args"])
-                                or not same_value(kwargs, saved["kwargs"])):
-                            raise InputUnavailable("no matching public read at this capture: " + name)
-                        from copy import deepcopy
-                        return deepcopy(saved["observation"])
-
-                    for module_name, names in request["native_bindings"].items():
-                        bound = module if module_name == "submitted" else import_module(module_name)
-                        callbacks = {name: partial(replay, name) for name in names}
-                        bound.public = SimpleNamespace(**callbacks)
-                        for name, callback in callbacks.items():
-                            setattr(bound, name, callback)
-                value = module.run(inputs)
-                response = {"status": "ok", "output": encode(value)}
-            elif mode in ("critic", "effect"):
-                from ours_critic_api import make_api, effect_event
-
-                refs = restore_public(request["references"])
-
-                api = make_api(refs, request["parameters"])
-                if mode == "critic":
-                    value = module.evaluate(restore_public(request["output"]), SimpleNamespace(**inputs), api)
-                else:
-                    value = module.check_effect(effect_event(inputs), api)
-                response = {"status": "ok", "assessment": value}
-            else:
-                raise ValueError("invalid offline mode")
-        except BaseException as exc:
-            response = {
-                "status": (
-                    "import_error"
-                    if importing
-                    else "input_unavailable"
-                    if type(exc).__name__ == "InputUnavailable" and type(exc).__module__ == "ours_public_api"
-                    else "reference_error"
-                    if type(exc).__name__ == "ReferenceUnavailable"
-                    else "error"
-                ),
-                "error": type(exc).__name__ + ": " + str(exc),
-                "traceback": traceback.format_exc(limit=5),
-            }
+        from call_core import run_call
+        response = run_call(request, neutral, Path("/tmp"))
     try:
         data = json.dumps(response, allow_nan=False)
     except (TypeError, ValueError, OverflowError, MemoryError) as exc:

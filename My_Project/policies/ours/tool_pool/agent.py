@@ -19,7 +19,7 @@ class ModelCalls:
 
         direction = "|".join(DIRECTIONS)
         if not isinstance(conversation, str) or not re.fullmatch(
-            rf"outer_[0-9]{{2,}}/(?:(?:{direction})/(?:target|critic|inner_[0-9]{{2,}})|programs|maintenance)",
+            rf"outer_[0-9]{{2,}}/(?:(?:{direction})/(?:target|critic|target_critic|inner_[0-9]{{2,}})|programs|maintenance)",
             conversation,
         ):
             raise RuntimeError("invalid logical stage conversation")
@@ -48,7 +48,7 @@ class ModelCalls:
                 conversation_root=str(root), job_id=job_id, turn=turn, session_id=native_id,
             ))
 
-    def run(self, job_id, *, workspace, prompt, budget, purpose, conversation):
+    def run(self, job_id, *, workspace, prompt, budget, purpose, conversation, host_tools=None):
         import sys
         from robolab.benchmark.aspire_execution import ROOT
         from .storage import publish
@@ -76,6 +76,7 @@ class ModelCalls:
             seconds=state["limit_seconds"],
             instructions="Follow the current stage packet. Inputs are read-only; save the named files in outputs/submission/.",
         )
+        request["host_tools"] = host_tools
         request.update(self.conversation_turn(conversation, job_id))
         publish(directory / "request.json", request)
         spec = dict(
@@ -108,6 +109,7 @@ class ModelCalls:
 
 PROMPTS = {
     "A1": "target_define",
+    "A12": "target_critic",
     "A2": "critic_prepare",
     "A3": "inner_propose",
     "A4": "program_compose",
@@ -169,7 +171,7 @@ class Stages:
         spec, python = self.assets
         return prepare_assets(spec, self.root.parent.parent / "library/objects", python)
 
-    def run(self, stage, role, packet, material=None, *, accept=None):
+    def run(self, stage, role, packet, material=None, *, accept=None, host_tools=None):
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.readonly_evidence import bind_task_tmp
 
@@ -193,7 +195,7 @@ class Stages:
                 raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
         else:
             interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
-            packet = dict(packet, package_stage={"A1": "S02", "A2": "S04", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
+            packet = dict(packet, package_stage={"A12": "S02-S05", "A1": "S02", "A2": "S04", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
             from .views import link_object
 
             store = self.root.parent.parent / "library/objects"
@@ -209,6 +211,9 @@ class Stages:
                 )
                 link_object(store, prompt_file, prompt.encode())
             material = dict(material or {})
+            from .summaries import facts
+            material["outer_facts.json"] = encode(facts(packet, material))
+            packet["outer_facts_file"] = "outer_facts.json"
             overview_documents = {}
             for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas"):
                 if key in packet:
@@ -225,10 +230,13 @@ class Stages:
             for target, source in {
                 "ours_public_api.py": "ours_public_api.py", "ours_critic_api.py": "ours_critic_api.py",
                 "ours_delivery.py": "delivery.py", "self_test.py": "self_test.py", "tool_runtime.py": "runtime_public.py",
-                "reference_core.py": "reference_core.py", "published_references.py": "published_references.py",
-                "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
+                "reference_core.py": "reference_core.py", "critic_math.py": "critic_math.py",
+                "critic_template.py": "critic_template.py", "self_test_worker.py": "self_test_worker.py", "published_references.py": "published_references.py",
+                "dependency_core.py": "dependency_core.py", "call_core.py": "call_core.py", "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
             }.items():
                 link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
+            link_object(store, workspace / "inputs/self_test_isolation.py",
+                        Path(__file__).resolve().parents[3] / "robolab/benchmark/landlock_exec.py")
             from .views import stage_overview
 
             overview = stage_overview(stage, role, packet, overview_documents)
@@ -248,9 +256,11 @@ class Stages:
                 for p in (workspace / "inputs").rglob("*") if p.is_file()
             }
             conversation = stage
-            publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   conversation=conversation))
+            capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
+                                                   conversation=conversation, host_tools=host_tools))
         job = identity([str(self.root), stage, packet, prompt, grants])
+        if capability.get("host_tools") != host_tools:
+            raise RuntimeError("issued stage capability changed")
         budget = BudgetHandle(budget_path, budget_id=job, seconds=self.seconds)
         purpose = "business"
         current_job = job
@@ -264,8 +274,9 @@ class Stages:
             if not receipt.exists():
                 if conversation != stage:
                     raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
+                options = {"host_tools": host_tools} if host_tools else {}
                 stop = self.backend.run(current_job, workspace=workspace, prompt=prompt,
-                                        budget=budget, purpose=purpose, conversation=conversation)
+                                        budget=budget, purpose=purpose, conversation=conversation, **options)
                 cause = stop["process_stop_cause"]
                 payload = stop.get("model_response", {}).get("payload", {})
                 reason = payload.get("terminal_reason")

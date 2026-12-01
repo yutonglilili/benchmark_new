@@ -117,8 +117,22 @@ def save(reading, output_dir, *, array_cache=None, **summary_options):
             if value.dtype.hasobject:
                 raise PrivilegedDataError('unsupported_snapshot_array', 'object arrays cannot be cached as numerical evidence')
             digest.update(json.dumps([name, value.dtype.str, list(value.shape)]).encode())
-            if value.size:
-                digest.update(memoryview(np.ascontiguousarray(value)).cast('B'))
+            # Only detached, read-only owned arrays can use object memoization.
+            # The memo belongs to one trusted recorder.finalize(), holds owners
+            # alive, and is cleared before another trial. Mutable arrays rehash.
+            memo = array_cache.setdefault("immutable_array_hashes", {})
+            cached = memo.get(id(value))
+            immutable = value.flags.owndata and not value.flags.writeable
+            if immutable and cached is not None and cached[0] is value:
+                block = cached[1]
+            else:
+                block_hash = hashlib.sha256()
+                if value.size:
+                    block_hash.update(memoryview(np.ascontiguousarray(value)).cast('B'))
+                block = block_hash.digest()
+                if immutable:
+                    memo[id(value)] = (value, block)
+            digest.update(block)
         identity = digest.hexdigest()
     previous = array_cache.get(identity) if array_cache is not None else None
     if previous is not None and Path(previous).is_file():

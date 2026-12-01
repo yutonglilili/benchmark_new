@@ -184,7 +184,7 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
         cancel_event=None, phase_budget_path: str | None = None,
         system_prompt: str | None = None,
         workspace_instructions: str | None = None,
-        request_policy: dict | None = None) -> tuple[int, dict]:
+        request_policy: dict | None = None, host_tools=None) -> tuple[int, dict]:
     started = time.monotonic()
     env = dict(os.environ if environment is None else environment)
     if request_policy is None:
@@ -326,6 +326,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                 raise ValueError("Qwen thinking budget must be non-negative")
             if not completion_contract:
                 native_tools = NativeTools(workspace, modules, model)
+                from .stage_tools import StageTools
+                stage_tools = StageTools(workspace, host_tools)
             payload["tool_backend"] = BACKEND
             patch_path = home / "benchmark.patch.json"
             if workspace_instructions is not None:
@@ -390,7 +392,7 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                       "guidance_refresh_seconds": guidance_refresh_seconds,
                       "budget_guidance_mode": budget_guidance_mode,
                       "research_temperature": research_temperature,
-                      "tools": native_tools.tools if native_tools is not None else [],
+                      "tools": (native_tools.tools + stage_tools.schemas) if native_tools is not None else [],
                       "native_tool_sections": native_tools.sections if native_tools is not None else [],
                       "tool_backend": BACKEND,
                       "request_policy": request_policy,
@@ -444,7 +446,10 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                                 NativeTools.check_closeout(closeout, message['name'], message['arguments'])
                             if native_tools is None:
                                 raise RuntimeError("Tools are unavailable in this stage")
-                            result = native_tools.execute(message["name"], message["arguments"], cancel_event=cancel_event)
+                            result = (stage_tools.execute(message["name"], message["arguments"], cancel_event=cancel_event,
+                                before_publish=lambda: native_tools.stop_jobs(cancel_event=cancel_event))
+                                if stage_tools.handles(message["name"]) else
+                                native_tools.execute(message["name"], message["arguments"], cancel_event=cancel_event))
                         except (OSError, ValueError, TypeError, RuntimeError) as exc:
                             result = json.dumps({'ok': False, 'error': f'{type(exc).__name__}: {exc}'})
                         tool_calls.append({'name': message['name'], 'seconds': time.monotonic() - tool_started,

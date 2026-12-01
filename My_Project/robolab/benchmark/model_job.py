@@ -55,6 +55,7 @@ def main():
         request_policy=policy,
         workspace_instructions=request.get("instructions"),
         system_prompt=request.get("system_prompt"),
+        host_tools=request.get("host_tools"),
     )
     _json(root / "response.json", {"returncode": code, "payload": payload})
     return code

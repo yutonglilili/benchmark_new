@@ -130,6 +130,29 @@ class ExecutionCache:
         root = Path(request["experiment_root"])
         job_id = "native_" + identity(dict(key=key, attempt=sequence, phase=request["phase"]))
         jobs = ProcessJobs(root / "native-jobs")
+        resident_dispatch = attempt / "resident_dispatch.json"
+        if resident_dispatch.exists():
+            binding = read_json(resident_dispatch)
+            service = read_json(binding["service"])
+            job_id = binding["job_id"]
+            if service["job_id"] != job_id or binding["identity"] != identity([str(request_file), request]):
+                raise RuntimeError("native resident dispatch identity changed")
+            state = jobs.query(job_id)
+            if state["state"] != "terminal":
+                return  # Reattach to the original live service; never duplicate it.
+            if not state["result"]["process_tree_stopped"]:
+                raise NativeExecutionError("old resident stop unconfirmed; cannot resume")
+            ack = Path(binding["service"]).parent / "completed" / (binding["identity"] + ".json")
+            if ack.exists() and read_json(ack).get("reusable"):
+                return  # NativeTrials reconstructs this exact completed trial.
+            if request["task"]["task_id"] != manifest["task_id"] or request["seed"] != manifest["seed"] or request["bundle"]["program_hash"] != bundle["program_hash"]:
+                raise RuntimeError("stopped resident trial identity mismatch")
+            publish(attempt / "record.json", dict(execution_id=request["execution_id"], execution_key=key,
+                original_execution_manifest=manifest, task_id=manifest["task_id"], seed_id=manifest["seed"],
+                source_program_hash=bundle["program_hash"], attempt_sequence=sequence, origin="real_execution",
+                phase=request["phase"].removeprefix("ours_"), terminal_label="UNKNOWN", trusted_terminal=False,
+                process_tree_stopped=True, stop_receipt=str(jobs.directory(job_id)/"result.json"), error="resident trial interrupted"))
+            return
         state = jobs.query(job_id)
         if state["state"] != "terminal" or state["result"]["process_stop_cause"] != "cancelled":
             return
@@ -308,6 +331,8 @@ def run_native_slots(jobs, cache, run_seed):
     from robolab.benchmark.cuda_mps import MpsResourceUnavailable, quarantined_mps_gpus, recover_quarantined_mps
 
     def run_slot(slot):
+        from .resident_slots import SLOT
+        SLOT.set(slot)
         completed = []
         queue = queues[str(cache.gpus[slot])]
         while True:
@@ -336,15 +361,26 @@ def run_native_slots(jobs, cache, run_seed):
                     errors.append(error)
         if not errors:
             return results
+        retire = getattr(cache, "retire_native", None)
+        native = getattr(getattr(cache, "run_trial", None), "__self__", None)
+        retire = retire or getattr(native, "close", None)
+        retirement_error = None
+        if retire:
+            try:
+                retire()
+            except RuntimeError as exc:
+                retirement_error = exc
         gpus = quarantined_mps_gpus(cache.gpus)
+        if retirement_error and not gpus:
+            raise retirement_error
         if recovery:
             raise errors[0]
-        # Every slot is now stopped or terminal. No new native dispatch overlaps recovery.
-        # An isolated UNKNOWN (for example an allocator failure) needs a new
-        # attempt, but does not require resetting a healthy MPS service.
-        # ExecutionCache still refuses dispatch until original owners have exited.
+        # Join slots before coordinated recovery. Unconfirmed clients remain
+        # quarantined; recovery must stop their original identities first.
         for gpu in gpus:
             recover_quarantined_mps(gpu)
+        if retirement_error:
+            retire()  # Require explicit stopped identities after MPS recovery.
         cache.resume = True
 
 

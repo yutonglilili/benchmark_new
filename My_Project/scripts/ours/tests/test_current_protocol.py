@@ -28,6 +28,20 @@ def check_effect(event,api):
 '''
 
 
+def indexed(root, contexts):
+    from policies.ours.tool_pool.context_index import write_contexts, ContextIndex, VERSION
+    from policies.ours.tool_pool.storage import publish, identity
+    rows=[]
+    for i,c in enumerate(contexts):
+        entry=write_contexts(root/f"source{i}", [dict(c["context"],capture_id=c["capture_id"])])["entries"][0]
+        source=root/f"source{i}/trace.json";publish(source,c["source"])
+        rows.append(dict(entry, data_file=str(root/f"source{i}/contexts.jsonl"), trace_ref=str(source), trace_sha256=__import__("hashlib").sha256(source.read_bytes()).hexdigest(),
+                         entry_id=identity([c["execution_id"],c["capture_id"]]),
+                         **{k:c[k] for k in ("seed","outcome","program","execution_id")}))
+    path=root/"context-index.json";publish(path,dict(version=VERSION,entries=rows))
+    return ContextIndex(path)
+
+
 class ProtocolTests(unittest.TestCase):
     def test_zero_budget_skips_agent_and_failed_a2_still_delivers_all_handoffs(self):
         from policies.ours.tool_pool.config import DIRECTIONS
@@ -52,13 +66,14 @@ class ProtocolTests(unittest.TestCase):
         calls=IsolatedCalls(root/'offline',python=PYTHON)
         seen=[]
         class Deliver:
-            def run(self,stage,role,packet,files,*,accept):
+            def run(self,stage,role,packet,files,*,accept,host_tools=None):
                 seen.append((role,packet.get('inner')))
-                draft=root/'delivery'/stage; draft.mkdir(parents=True)
-                if role=='A1':
+                draft=Path(host_tools["workspace"])/"outputs/submission" if role=="A12" else root/"delivery"/stage; draft.mkdir(parents=True)
+                if role=='A12':
                     (draft/'target.json').write_text('{"objective":"estimate"}')
                     (draft/'prepare_inputs.py').write_text(PREPARE)
-                elif role=='A2':
+                    from policies.ours.tool_pool.preparation import prepare
+                    prepare(host_tools,Path(host_tools['workspace']),None)
                     (draft/'critic.json').write_text('{}')
                     (draft/'critic.py').write_text(CRITIC)
                 else:
@@ -73,10 +88,10 @@ class ProtocolTests(unittest.TestCase):
             offline_bindings=lambda *args:{},dependency_files=lambda ids:{})
         contexts=[dict(context=dict(operation='observe',observation=dict(value=1)),seed=1,
             execution_id='one',capture_id='capture_1',source={},outcome='failure',program='fix')]
-        direction=Direction(service,1,'perception',3,dict(formal_tools={}),{},contexts,{})
+        direction=Direction(service,1,'perception',3,dict(formal_tools={}),{},indexed(root,contexts),{})
         result=direction.run()
-        self.assertEqual(len(result),2)
-        self.assertEqual(seen,[('A1',None),('A2',None),('A3',1),('A3',2),('A3',3)])
+        self.assertEqual(len(result),1)
+        self.assertEqual(seen,[('A12',None),('A3',1),('A3',2),('A3',3)])
         self.assertEqual(read_json(direction.root/'search_exit.json')['inner_used'],3)
         self.assertEqual(len(direction.critic['effect_checkers']),1)
 
@@ -86,14 +101,15 @@ class ProtocolTests(unittest.TestCase):
         calls = IsolatedCalls(root/'offline', python=PYTHON)
         seen = []
         class Deliver:
-            def run(self, stage, role, packet, files, *, accept):
+            def run(self, stage, role, packet, files, *, accept, host_tools=None):
                 seen.append(role)
-                draft = root/'delivery'/stage
+                draft = Path(host_tools["workspace"])/"outputs/submission" if role=="A12" else root/"delivery"/stage
                 draft.mkdir(parents=True)
-                if role == 'A1':
+                if role == 'A12':
                     (draft/'target.json').write_text(json.dumps(dict(objective='estimate value')))
                     (draft/'prepare_inputs.py').write_text(PREPARE)
-                elif role == 'A2':
+                    from policies.ours.tool_pool.preparation import prepare
+                    prepare(host_tools,Path(host_tools['workspace']),None)
                     (draft/'critic.json').write_text(json.dumps(dict(effects=[dict(name='value')],references=[])))
                     (draft/'critic.py').write_text(CRITIC.replace('    return {"score":',
                         '    if case.inputs["value"] == 2: raise ValueError("controlled reference error")\n    return {"score":',1))
@@ -119,10 +135,15 @@ class ProtocolTests(unittest.TestCase):
         service.offline_bindings=lambda ids,context:TaskServices.offline_bindings(service,ids,context)
         contexts=[dict(context=dict(operation='observe',observation=dict(value=2 if seed==12 else 1)),seed=seed,
             execution_id=str(seed),capture_id='capture_1',source={},outcome='failure',program='fix') for seed in range(1,13)]
-        direction=Direction(service,1,'perception',3,dict(formal_tools={}),{},contexts,{})
+        direction=Direction(service,1,'perception',3,dict(formal_tools={}),{},indexed(root,contexts),{})
         result=direction.run()
-        self.assertEqual(seen,['A1','A2','A3','A3','A3'])
-        self.assertEqual(len(result),3)
+        self.assertEqual(seen,['A12','A3','A3','A3'])
+        self.assertEqual(len(result),1)
+        self.assertEqual(list(result),direction.ranked()[:1])
+        winner=next(iter(result))
+        dependencies=service.dependency_files(pool.artifact(winner)["implementation"]["public_dependencies"])
+        self.assertEqual(len(dependencies),2)
+        self.assertTrue(all(name.startswith("tool_") for name in dependencies))
         self.assertTrue(all(sum('score' in r for r in rows)==11 for rows in direction.result_rows.values()))
         self.assertTrue(all(r['label']=='error' for rows in direction.result_rows.values() for r in rows if r['seed']==12))
         self.assertEqual(read_json(direction.root/'search_exit.json')['inner_used'],3)

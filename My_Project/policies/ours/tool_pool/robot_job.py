@@ -9,10 +9,10 @@ from .builder import Builder
 from .storage import publish, publish_bytes, read_json
 
 
-def prepare_program(bundle, directory, execution_id):
+def prepare_program(bundle, directory, execution_id, *, task_tmp=None):
     """Preserve executable bytes and grant imports through read-only mounts."""
     directory = Path(directory)
-    workspace, task_tmp = directory / "workspace", directory / "task-tmp"
+    workspace, task_tmp = directory / "workspace", task_tmp or directory / "task-tmp"
     for folder in ("inputs", "outputs", "evidence"):
         (workspace / folder).mkdir(parents=True, exist_ok=True)
     from robolab.benchmark.readonly_evidence import bind_task_tmp, register_public_files
@@ -35,11 +35,10 @@ def prepare_program(bundle, directory, execution_id):
     return submitted, workspace, task_tmp, runtime_name
 
 
-def main():
+def single_main():
     request_path = Path(sys.argv[1])
     request = read_json(request_path)
     config, task = request["config"], request["task"]
-    os.environ["LYT_OURS_TRIAL_REQUEST"] = str(request_path.resolve())
     directory = request_path.parent
     from robolab.benchmark.storage import prepare_storage
     from robolab.benchmark.unified import environment
@@ -76,6 +75,69 @@ def main():
         publish(directory / "native-response.json", {"trial": row, "task_tmp": str(effective_tmp)})
     finally:
         executor.close()
+
+
+def serve(path):
+    """One service owns the executor across serial trial requests."""
+    import time
+    from .storage import identity
+    from robolab.benchmark.storage import prepare_storage
+    from robolab.benchmark.unified import environment
+    from policies.ours_family.execution import OursTrialExecutor
+    cfg = read_json(path)
+    root = path.parent
+    os.environ.update(prepare_storage(environment(cfg["config"], Path(cfg["experiment_root"]))))
+    home = root / "home"; home.mkdir(exist_ok=True)
+    os.environ["HOME"] = str(home)
+    if not os.environ.get("LYT_NAVIGATION_MAP_CACHE_DIR"):
+        raise ValueError("resident requires an explicit fixed navigation cache")
+    workspace = root / "workspace"
+    for name in ("inputs", "outputs", "evidence"):
+        (workspace / name).mkdir(parents=True, exist_ok=True)
+    executor = OursTrialExecutor(cfg["config"], cfg["task"], [cfg["gpu"]],
+                                 task_tmp=root / "task-tmp", workspace=workspace)
+    def cancel(signum, frame):
+        executor.cancelled.set()
+        raise KeyboardInterrupt("resident service cancelled")
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, cancel)
+    try:
+        while not (root / "stop.json").exists():
+            pending = [p for p in sorted((root / "requests").glob("*.json")) if not (root / "completed" / p.name).exists()]
+            if not pending:
+                time.sleep(.1)
+                continue
+            envelope = read_json(pending[0])
+            request_path = Path(envelope["request"])
+            request = read_json(request_path)
+            if envelope["identity"] != identity([str(request_path), request]):
+                raise RuntimeError("resident request identity changed")
+            if any(cfg[k] != request[k] for k in ("config", "task", "gpu", "phase", "experiment_root")):
+                raise RuntimeError("cross-slot or cross-phase trial request")
+            received_at = time.time()
+            began = time.monotonic()
+            directory = request_path.parent
+            bundle = Builder.verify(request["bundle"])
+            submitted, _, _, _ = prepare_program(bundle, directory, request["execution_id"], task_tmp=root / "task-tmp")
+            prepared_seconds = time.monotonic()-began
+            summary = executor.evaluate({bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"])
+            row = summary["candidates"][0]["trials"][0]
+            reusable = row.get("status") == "complete"
+            publish(directory / "native-response.json", dict(trial=row, task_tmp=str(root / "task-tmp"),
+                                                              resident_request_id=envelope["identity"],
+                resident_metrics=dict(request_received_at=received_at, request_finished_at=time.time(),
+                    prepare_program_seconds=prepared_seconds, request_seconds=time.monotonic()-began)))
+            publish(root / "completed" / pending[0].name, dict(identity=envelope["identity"], reusable=reusable))
+            if not reusable:
+                break
+    finally:
+        executor.close()
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--serve":
+        return serve(Path(sys.argv[2]))
+    return single_main()
 
 
 if __name__ == "__main__":

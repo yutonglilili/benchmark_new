@@ -1,29 +1,28 @@
 # Ours 实现方案与验收记录
 
-目标协议 `ours-tool-pool-v3`，当前实现更新于 2026-11-30。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。
+目标协议 `ours-tool-pool-v4-a12-demand`，当前实现更新于 2026-12-01。v3 的实验记录、评分和已签发工作包封存；新协议不得静默接续旧阶段。本文件是工作区唯一的 Ours 架构、方法决定和验收说明。上一版全文、源码及校验清单已保存于实验数据盘。
 
 ## 1. 本次确认的方法
 
 完整实验依次执行 ASPIRE Fix 程序导入、当前任务 W₀、演化、冻结、validation、程序选择、held-out 和实验完成。Fix 的历史得分不作为当前 W₀。程序来源信息由脚本记录。
 
-每个完整逻辑 Agent 阶段独立创建 Codex thread，会话身份由实验根目录、任务和完整 stage 路径共同确定。A1→A2、A2→A3、A3 跨内轮、A4→A5、跨外轮及跨方向均不继承聊天、推理或压缩摘要。一个阶段内部的读写、测试和多次模型响应仍使用同一 thread；连接恢复沿用该阶段的 thread、workspace、scratch 和原剩余预算。五方向继续由原控制器独立并行推进，全部封存后进入 A4，不增加总控 Agent 或 Codex 子 Agent。同阶段仍用 Codex 自动压缩，模型上下文保持 131072、自动压缩阈值保持 104857。
+每个完整逻辑 Agent 阶段独立创建 Codex thread，会话身份由实验根目录、任务和完整 stage 路径共同确定。A12 在同一会话内完成 target、preparer、宿主真实 case 准备、critic 和自测。A12→A3、A3 跨内轮、A4→A5、跨外轮及跨方向均不继承完整聊天、推理或压缩摘要。一个阶段内部的读写、测试和多次模型响应仍使用同一 thread；连接恢复沿用该阶段的 thread、workspace、scratch 和原剩余预算。五方向继续由原控制器独立并行推进，全部封存后进入 A4，不增加总控 Agent 或 Codex 子 Agent。同阶段仍用 Codex 自动压缩，模型上下文保持 131072、自动压缩阈值保持 104857。
 
 第一外轮仅把 Fix 和 W₀ 当参考，开发赢家从新程序中产生。之后以演化最佳程序作为当前程序，从本轮新程序和上一轮演化最佳程序中选新赢家。单技能先比任务成功数再比平均进度，组合任务先比平均进度再比成功数。完全相同的成绩优先保留已有演化程序。Fix 在演化结束后的 validation 才与演化程序比较。
 
-每外轮最多八个新程序，默认最多五外轮。某外轮没有有效新程序时记录失败并消耗该外轮，已有演化程序继续作为后续起点。第一轮失败后，后续工作包以执行历史和任务信息为依据建立程序。全部外轮均无演化程序时，冻结记录 final=null，Fix 完成最终评测。W₀ 已全成功时可直接进入最终评测。
+每外轮最多五个有效、内容去重的新程序，默认最多五外轮。某外轮没有有效新程序时记录失败并消耗该外轮，已有演化程序继续作为后续起点。第一轮失败后，后续工作包以执行历史和任务信息为依据建立程序。全部外轮均无演化程序时，冻结记录 final=null，Fix 完成最终评测。W₀ 已全成功时可直接进入最终评测。
 
 ### 1.1 内轮预算
 
 以最新已结算开发波中新增真实执行的局部表现分配；复用执行记录不重复增加预算证据。已知结果覆盖率至少 50%，并且覆盖至少 50% 开发 seed 时视为证据足够。证据足够且失败率≤10%分配 0 轮，其余分配最多 1 轮。首次缺少局部效果证据分配 1 轮。0 轮直接交空集，跳过方向推理；非零方向本外轮只执行一次 A3 和离线评分。2026-11-27 用户要求本轮先取消多内轮，当前默认由原 0/3 改为 0/1。
 
-一个方向每外轮仅执行一次 A2，critic 在本方向全部内轮固定。A3 每轮只交 0–5 个候选。评分和错误保留为后续外轮的历史证据；当前单内轮结束时交本轮 Top3。失败 case 按零贡献参与固定 case 总体比较，至少有一个有效分数的候选可以排名。相同得分比较有分 case 数和稳定身份。
+一个方向每外轮仅执行一次 A12，target、preparer、case 集合和 critic 在本方向全部内轮固定。A3 每轮只交 0–5 个候选。评分和错误保留为后续外轮的历史证据；最终只交原排名 Top1；多内轮能力和每内轮五候选保留，当前默认分配仍为 0/1。候选的传递依赖随 Top1 完整封装。失败 case 按零贡献参与固定 case 总体比较，至少有一个有效分数的候选可以排名。相同得分比较有分 case 数和稳定身份。
 
 ### 1.2 Agent 与脚本的职责
 
 | 阶段 | Agent 交付 | 脚本职责 |
 |---|---|---|
-| A1 | target.json、prepare_inputs.py，目标和输入输出说明 | 分配方向和目标身份，准备真实输入预览 |
-| A2 | critic.py、critic.json，离线评分、L2 读取与真实效果判定 | 供应接口与记录，加载交付并固定本方向 critic |
+| A12 | target.json、prepare_inputs.py、critic.py、critic.json；可选 direction_notes.json | 同会话提供 prepare_cases 与 self_test，快照准备请求、发布只读 case、最终绑定参考并冻结 |
 | A3 | submit.json 列出候选目录，每目录 tool.py、card.json | 识别导入依赖，执行所有 case、评分、排名和归档 |
 | A4 | 各程序目录中的 policy.py，可带 helpers/*.py | 冻结当前允许工具目录和文件依赖，真实执行并记录实际调用 |
 | A5 | pool_update.json 中的增删替换、分组及简短经验 | 原子发布目录和统计，记录本波维护结果 |
@@ -34,9 +33,9 @@
 
 交付后只检查执行需要的文件和入口、数据可读性及返回格式。删除复杂 JSON Schema、好坏样例排序校准、确定性校准及输出使用的 opcode 证明。
 
-`delivery.py` 只检查执行器实际消费的字段容器和入口类型，并作为 `ours_delivery.py` 发布给 Agent 的本地自测。A2 的 references、effects、subject_roles、参数及选择器类型在交付时处理，不允许延迟到真实效果结算才抛类型异常。A5 的可选 notes/groups 不可用时记录警告，合法增删替换仍可原子完成；不可执行的核心操作按交付失败处理。缺省／空的可选集合统一处理，不做任务质量验收。
+`delivery.py` 只检查执行器实际消费的字段容器和入口类型，并作为 `ours_delivery.py` 发布给 Agent 的本地自测。A12 的 references、effects、subject_roles、参数及选择器类型在交付时处理，不允许延迟到真实效果结算才抛类型异常。A5 的可选 notes/groups 不可用时记录警告，合法增删替换仍可原子完成；不可执行的核心操作按交付失败处理。缺省／空的可选集合统一处理，不做任务质量验收。
 
-验收失败只记录一次，脚本不追加 prompt 让 Agent 修订。A1/A2 失败使该方向交空集，A3 失败消耗当前内轮且可进入下一内轮，A4 无有效程序使该外轮结算失败，A5 失败保留当前池并完成结算。候选代码和 critic 异常在 case 记录中保留。离线输出超过实际文件限额、运行中主动退出或本地数值库崩溃均留下 case 错误，不能按缺少完整响应直接阻塞全部方向；worker 尚未初始化的错误单列为基础设施故障。合法程序仍参与后续选择。
+验收失败只记录一次，脚本不追加 prompt 让 Agent 修订。A12 失败使该方向交空集，A3 失败消耗当前内轮且可进入下一内轮，A4 无有效程序使该外轮结算失败，A5 失败保留当前池并完成结算。候选代码和 critic 异常在 case 记录中保留。离线输出超过实际文件限额、运行中主动退出或本地数值库崩溃均留下 case 错误，不能按缺少完整响应直接阻塞全部方向；worker 尚未初始化的错误单列为基础设施故障。合法程序仍参与后续选择。
 
 模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
 
@@ -60,19 +59,19 @@
 项目的 Codex 复算入口为 `python scripts/reporting/codex_cost.py RUN`，其中 RUN 包含 `runtime-storage/codex`。可传 `--tariffs FILE`；每条价目含 `model`、带时区的 `from`/ `until`（左闭右开）、`currency`、`source` 和每百万的 `cache_hit`、`cache_miss`、`output`。统一使用本次部署的费率。工具返回实验、任务、阶段及 turn 的已知用量，以及有依据的费用小计。ASPIRE 共用协调器的 turn 需用其任务收据另行归属；缺乏证据时保留为未归属。
 
 
+v4 的阶段归属使用完整 `outer_XX/<direction>/target_critic`，准备和 self_test 的工具时间归入同一 A12，计量收据仍按 response_id 去重。准备子任务的资源期限不另计一份逻辑阶段或 3000 秒预算；连接恢复只消耗原剩余预算。物理时间分开保留首次 resident 启动、每 trial 程序准备/reset/活动策略/采证收尾与服务退役；常驻服务总寿命不能重复摊入每 trial，也不能把并行工作时间之和称作任务墙钟。native-response.json 的 resident_metrics 记录请求边界和 prepare_program 耗时，既有原生事件及 facts.collection 仍保留。当前无新版真实 token、费用或耗时收益结论。
+
+
 ## 2. 完整执行链路
 
 | 步骤 | 执行内容 | 分支 |
 |---|---|---|
 | S00 | 导入完成的 Fix 程序及实际文件依赖，当前任务运行十二开发 seed 得 W₀ | W₀ 全成功进入冻结，否则开始外轮 |
 | S01 | 从上次开发波分配五方向 0/1 预算 | 0 轮直接封存空交付 |
-| S02 → A1 | 准备方向包与当前目录，独立会话定义目标和 prepare_inputs | 无有效目标结束本方向 |
-| S03 | 按实际公开 context 准备每 seed 最多四个输入，保留排除原因 | 无输入结束本方向 |
-| S04 → A2 | 提供预览目录、任务资产、L2 接口及交付样例，独立会话可用 A2 草稿自测 | 一次提交，失败结束本方向 |
-| S05 | 固定 critic、实际 case 和参考读取配置 | 参考缺失记录不可用，其他 case 可继续 |
+| S02–S05 → A12 | outer_XX/<direction>/target_critic 新会话；先交草稿并调用宿主 prepare_cases，读取真实预览后继续 critic、自测，最后一次验收 | defer / 无兼容输入退出；准备失败可在原预算内显式重试；正式交付失败结束方向 |
 | S06 → A3 | 独立会话提供固定 critic、case 目录、上一内轮正式反馈与候选摘要 | 提交候选或空列表 |
-| S07 | 真实离线运行、逐 case 评分和历史 Top3 | 当前最多一轮，评分后结束方向 |
-| S08 | 汇合五方向交付和最多十五个候选 | 全部 handoff 到齐进入 A4 |
+| S07 | 真实离线运行、逐 case 评分和历史候选排名，方向最终 Top1 | 当前最多一轮，评分后结束方向 |
+| S08 | 汇合五方向交付和最多五个新工具；不为共享资料阻塞各方向的 A12→A3 | 全部 handoff 到齐进入 A4 |
 | S09 → A4 | 准备全局真实执行包与目录，独立会话生成完整程序 | 一次提交各程序目录 |
 | S10 | 加载和封装有效程序与实际工具引用 | 某程序无效记录错误，其余继续 |
 | S11 | 新程序和已有演化程序在相同开发 seed 执行 | 首次建立演化程序时不把 Fix 加入候选矩阵 |
@@ -102,27 +101,27 @@ validation 与 held-out 复用共享 Benchmark 执行器、任务计分和选择
 
 prepare_inputs(context) 返回一个工具输入字典。记录缺少数据时可抛出 InputUnavailable。工具导出 run(inputs)，公开 API 在真实执行时以 public.<name> 和裸函数名提供。离线公开读取仅回放同一 capture 的真实调用和参数，无法推进仿真。生成工具可通过 tool_<selection_name> 模块导入，系统解析真实依赖。
 
-A2 的 evaluate(output, case, api) 返回非负有限 score（不做分数质量校准），可带 measurements 和 ready。check_effect(event, api) 返回 pass/fail/unknown，可带 measurements 和 reason；后两项缺省时脚本保存空对象和空文字。参考配置描述实际读取需要的 profile 和实体、相机或关节选择器，固定单位及语义由接口目录供应。critic 负责自己的参数、效果和 READY 语义。未列 effects 时默认用一项 subject_output_available 上的 output_quality 检查，仍调用该 Agent 交付的 check_effect。所有推理工作区提供同版 ours_public_api.py、ours_critic_api.py 与工具别名模块，供 Agent 在正常 turn 内自测；不因未提供自测报告而拒收。真实任务打分标准对 Agent 隐藏。
+A12 的 evaluate(output, case, api) 返回非负有限 score（不做分数质量校准），可带 measurements 和 ready。check_effect(event, api) 返回 pass/fail/unknown，可带 measurements 和 reason；后两项缺省时脚本保存空对象和空文字。参考配置描述实际读取需要的 profile 和实体、相机或关节选择器，固定单位及语义由接口目录供应。critic 负责自己的参数、效果和 READY 语义。未列 effects 时默认用一项 subject_output_available 上的 output_quality 检查，仍调用该 Agent 交付的 check_effect。所有推理工作区提供同版 ours_public_api.py、ours_critic_api.py 与工具别名模块，供 Agent 在正常 turn 内自测；不因未提供自测报告而拒收。真实任务打分标准对 Agent 隐藏。
 
 A4 可在 helpers/ 保存普通局部模块，以 from helpers.<module> import <function> 导入；模块封装为独立包，避免覆盖运行时文件。A4 导出 run_task(public, tools)。通过 tools.latest_observation() 取得公开 context。使用 with tools.effect(context) as scope 包围工具调用与相关公开动作，scope.call(selection_name, inputs=None, role="output") 执行工具。inputs 省略时自动调用冻结 preparer。系统分配调用 ID、scope、检查点和模块绑定。多输出联合检查可以在实际调用中指定语义角色。普通内部依赖调用也保留调用记录，但没有独立检查点绑定时统计为 unknown，不借用上层工具的 pass 充作自身成功。
 
 A5 的 add、remove、replace 决策操作工具别名，notes 和 groups 为可选文字。一次 replace 的 old/new 列表支持一对一、多对一和一对多，系统执行原子事务并记录对应关系。初始公开 API 固定。生成工具可在无真实调用、全 unknown 或存在失败时入池，统计由脚本按 execution_id 和 invocation 去重生成。
 
-五阶段使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。先读 inputs/overview.json 的当前目录，再按需读 stage_context.json 及详细原件；没有强制全读。目录只投影已授权 packet/material，列阶段、必交文件、程序/目标/critic、工具短别名与签名及详细契约位置、case ID/操作/seed/文件入口。overview.json 使用多行 JSON，只保留各索引前三项预览、总数及 overview_cases.jsonl / overview_tools.jsonl 全量分页索引入口；完整去重 schema 仅放在 details/input_schemas.json，不再内嵌目录。数组仅显示 type/shape/dtype，不显示数值；单位和坐标系只用既有声明，不猜测。所有原件保留，A4/A5 不通过目录获得离线 case 或 result。目录与辅助代码正常冻结并登记，阶段恢复继续使用原冻结输入。
+A12/A3/A4/A5 使用同一结构：目标、当前材料、交付格式、接口规则、建议工作顺序、本地自测。先读 inputs/overview.json 的当前目录，再按需读 stage_context.json 及详细原件；没有强制全读。目录只投影已授权 packet/material，列阶段、必交文件、程序/目标/critic、工具短别名与签名及详细契约位置、case ID/操作/seed/文件入口。overview.json 使用多行 JSON，只保留各索引前三项预览、总数及 overview_cases.jsonl / overview_tools.jsonl 全量分页索引入口；完整去重 schema 仅放在 details/input_schemas.json，不再内嵌目录。数组仅显示 type/shape/dtype，不显示数值；单位和坐标系只用既有声明，不猜测。所有原件保留，A4/A5 不通过目录获得离线 case 或 result。目录与辅助代码正常冻结并登记，阶段恢复继续使用原冻结输入。
 
-self_test.py 保留可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放。load_a2_case(case_ref, critic_json) 从当前 preview 索引解析 case_ref，每次重读草稿 critic.json 并调用 delivery.normalize_critic，与正式 accept_critic 共用默认值、引用 ID、参数和 effect/checkpoint 解释。facts.SealedEvidence 用宿主封印读取，published_references.PublishedEvidence 只用已授权 SnapshotScene；两者调用同一 reference_core 计算参考，不另写几何/关节/相机算法。get_pose 两条路径均通过 Pose.from_privileged 解码，只依据明确 quaternion_xyzw / quaternion_wxyz 字段转换；非字符串或空主体返回 unavailable，evaluate 仍可处理缺参考，effect 缺必要参考保持 unknown。当前任务已验证名称与 prim 对应关系、捕获别名随材料发布，不读取宿主私有名称库。缺 phase、query、reset anchor、名称校验或单位相机帧兼容性时保留 unavailable；manifest、数组及 stamp 的完整性错误明确报错。未发布 reset anchor 时不能用当前姿态代替它。正式 S05 仍只按最终交付创建 epoch 和绑定 case。
+self_test.py 保留可选格式命令、引用式 case 加载、普通模块加载和同捕获公开读数回放。load_a2_case(case_ref, critic_json)（保留的兼容函数名，现用于 A12） 从当前 preview 索引解析 case_ref，每次重读草稿 critic.json 并调用 delivery.normalize_critic，与正式 accept_critic 共用默认值、引用 ID、参数和 effect/checkpoint 解释。facts.SealedEvidence 用宿主封印读取，published_references.PublishedEvidence 只用已授权 SnapshotScene；两者调用同一 reference_core 计算参考，不另写几何/关节/相机算法。get_pose 两条路径均通过 Pose.from_privileged 解码，只依据明确 quaternion_xyzw / quaternion_wxyz 字段转换；非字符串或空主体返回 unavailable，evaluate 仍可处理缺参考，effect 缺必要参考保持 unknown。当前任务已验证名称与 prim 对应关系、捕获别名随材料发布，不读取宿主私有名称库。缺 phase、query、reset anchor、名称校验或单位相机帧兼容性时保留 unavailable；manifest、数组及 stamp 的完整性错误明确报错。未发布 reset anchor 时不能用当前姿态代替它。正式 S05 仍只按最终交付创建 epoch 和绑定 case。
 
 加载后的 case 与正式 worker 一致；case_ref、inputs_ref/context_ref/references_ref、snapshot_file 只用于加载与诊断，不给 critic 增加专有字段。API/event 对象、有限分数和 effect 返回检查与正式执行共用。以下命令是可选能力，不是新的交付门槛：
 
-    python inputs/self_test.py A2 outputs/submission
-    python inputs/self_test.py A2 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01
-    python inputs/self_test.py A2 outputs/submission --fixtures outputs/function_samples.jsonl --out outputs/self_test/functions_01
+    python inputs/self_test.py A12 outputs/submission
+    python inputs/self_test.py A12 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01
+    python inputs/self_test.py A12 outputs/submission --fixtures outputs/function_samples.jsonl --out outputs/self_test/functions_01
 
-fixtures 是 JSONL：每行显式指定索引中的 case_ref，可提供 output 或 event；output 必须为适用的已有授权输出或 A2 自编函数样例，不自动生成理想输出、不把 inputs 当 output。缺 output/event 明记未执行。evaluate 仍能自行处理不可用参考；effect 缺必要参考时为 unknown。低分或 READY=false 是函数完成而不是执行异常；非法返回/NaN 不修复成合法分数。人工事件只验证函数，不证明真实物理效果；不新增事件回放系统。
+fixtures 是 JSONL：每行显式指定索引中的 case_ref，可提供 output 或 event；output 必须为适用的已有授权输出或 A12 自编函数样例，不自动生成理想输出、不把 inputs 当 output。缺 output/event 明记未执行。evaluate 仍能自行处理不可用参考；effect 缺必要参考时为 unknown。低分或 READY=false 是函数完成而不是执行异常；非法返回/NaN 不修复成合法分数。人工事件只验证函数，不证明真实物理效果；不新增事件回放系统。
 
-结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘（A2 自测进程内重定向文件描述符 1/2，包含 Python、原生写入及继承标准流的子进程；finally 刷新并恢复），不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
+结果仅保存到本阶段 outputs/self_test/<run_id>/，与 submission 分开；终端打印检查、完成/错误/未执行/超时等计数、全部异常类别、不可用原因、评分/READY简述和详情位置。详细返回及数组、完整 Python traceback 和本次捕获 stdout/stderr 落盘（A12 自测进程内重定向文件描述符 1/2，包含 Python、原生写入及继承标准流的子进程；finally 刷新并恢复），不重复复制已有 Bash 长日志。测试进行中持久记录 active_check 和 incomplete；捕获到中断/可选本地 timeout 时保存已有结果。SIGKILL 等不可捕获终止不能补造终态，保留 incomplete。--timeout-seconds 仅限制本地测试，不增加阶段预算。报告不传下一阶段、不入池、不写正式评分或影响分配，也不要求必交或修订重试。
 
-使用现有 grep 定位、read_file 的 start_line/end_line 分页、edit_file 精确当前文本和 copy_file 局部复用；编辑失败先读当前文本。共享 workspace tools 的分页、输出上限、日志落盘及短写入回执保持原样。本次不裁剪阶段内已有消息，也不增加发现筛选、记忆摘要或额外交接。
+使用现有 grep 定位、read_file 的 start_line/end_line 分页、edit_file 精确当前文本和 copy_file 局部复用；编辑失败先读当前文本。共享 workspace tools 的分页、输出上限、日志落盘及短写入回执保持原样。本次不裁剪阶段内已有消息。新增脚本生成的 outer_facts.json、本方向冻结状态和全局工具调用关系，均只投影本阶段已授权材料，不引入额外模型总结。
 
 A3 的全部可引用前内轮候选及其传递依赖挂到 inputs/dependencies，previous_tools 列出实际别名模块。A4 冻结完整的本次允许目录，支持运行时计算工具名，不再以 AST 中是否出现完整字符串推测工具使用。文件按共享对象引用保存；S10 记录可用目录，不把“已挂载”记作“已使用”。实际调用由 Monitor 记录。A4/A5 仅补充各方向候选的紧凑排名摘要，不恢复逐 case 的离线输出／诊断，跨不同 critic 的数值不视为可直接比较。
 
@@ -130,11 +129,33 @@ A3 的全部可引用前内轮候选及其传递依赖挂到 inputs/dependencies
 
 作用域以实际 OS 工作区和公开引用挂载为准：inputs/evidence 只读，outputs 可写，/tmp 隔离。最终文件由 outputs/submission 收取。删除 Ours 请求中不实际生效的逐路径 scope 声明；这不扩大宿主仓库、其他任务或 held-out 的读取权限。上下文仍按文件索引自主读取，阶段切换不自动挂载以前的临时文件。
 
+### 3.1.1 A12 准备冻结与共享记录（v4）
+
+宿主 capability 只授予当前 A12 的 `prepare_cases({})`：固定 submission 的 target.json/prepare_inputs.py、当前外轮冻结源索引、采样配置和只读发布位置。描述经 ModelCalls → model_job → model_runtime 同时送到 Codex 和 DeepSeek Harness 的受控动态分派。普通 Bash/read 权限不变；Agent 不获得全量索引或宿主私有路径。发布前停止本会话后台工具工作；新材料写入 inputs/prepared/<version>/，inputs/prepared_bundle.json 是首次成功后的固定入口，原始 stage_context.json 和 overview.json 不覆盖。Hardlink 发布在原只读目录内直接可见；显式引用挂载发生变化时 Harness 沿现有签名检查停止旧执行器、重开挂载，存在后台作业则拒绝在旧挂载继续读取。
+
+每次请求开始快照 target、preparer、准备 I/O contract、源索引身份、采样配置和 worker/helpers 语义。准备 contract 只含目标、Q 与输入输出描述，不要求尚未生成的 local goals。首个非空正式预览固定上述内容和 case 集；critic 可继续修改。最终验收重新校验 target/preparer；此时才 normalize critic、绑定参考、填写 final contract.local_goals/primary_goal_ids、创建 epoch 并冻结。A3 不能修改这些材料。
+
+相同请求重用版本及逐 entry 进度；失败尝试保留，修正草稿后显式产生新版本。纯 InputUnavailable 且没有有效 case 的方向按 NO_COMPATIBLE_INPUT 退出，不强行生成 critic；实际实现异常和基础设施错误独立记录。恢复沿原 thread、workspace、准备版本与剩余预算。A12 只有一份 agent_stage_seconds（默认 3000 秒），模型、准备、自测都计时；准备子进程标为 stage_subtask，只有单次资源期限和取消/父进程身份，不创建第二个 business 阶段或逻辑预算。只有既有模型接入排队可扣除，准备计算不记为排队。取消、超时以及模型父进程消失会清理子任务；停止未确认不重派。
+
+每阶段 inputs/outer_facts.json 由现有当前程序、授权 trace 和数据文件索引生成。每方向独立写 direction_notes.json 的少量 rationale、verified_conventions、known_issues、hypotheses；脚本追加实际 target、case 来源、准备版本与 epoch，冻结 direction_state.json。事实与判断分开，下一外轮重新生成，不持续追加探索日志。A3 只读本方向状态。A4/A5 读取交付摘要与 details/tool_usage.json，分别列程序可用工具、trace 中实际调用次数/返回状态/seed 覆盖、效果检查次数/结果/主体工具。注册或挂载不算实际调用，不让 Agent 手工维护哈希和映射。
+
+### 3.1.2 按需 sampler 与统一自测（v4）
+
+Monitor 写出每 execution 的 contexts.jsonl 与 offset/length/SHA256 轻量索引；旧格式首次读取时在新实验中建旁路索引，不重写原证据。每外轮合并最近三波、execution 去重一次，五方向共享宿主索引。索引含 entry/execution/capture、seed/program/outcome/operation、公开筛选字段、内容和源 trace 校验身份及定位引用，不含大数组。
+
+每 seed 先按 operation 等声明条件筛元数据，再按 failure/success 分桶、program 分组。桶内 entry 和 program 顺序由固定 sampling_seed、阶段身份、seed 和 entry ID 的内容摘要排序；program 轮转，每次取该组一条。优先尝试已接受有效数较少的 outcome，平手固定 failure 在先；桶或 program 耗尽后继续剩余者。只加载当前候选并隔离执行 preparer，有效才计数，每 seed 四条即停；不足四条保留实际数量，零条保持退出语义。相同 execution/capture 重复只保留一条，内容冲突报完整性错误。逐条进度持久化，恢复重放相同顺序，完成顺序不能决定集合。缓存身份含源内容、preparer、采样版本与 helpers/执行核心版本。
+
+critic_math.py 提供 finite_array、distance3、direction_error、orientation_error_xyzw、axial_transverse、boundary_distance 以及结果装配函数；输入形状、共同坐标系和单位、角度弧度、非法值抛错在接口中说明，不内置任务阈值。critic_template.py 可直接复制修改，evaluate 与 output_quality 共用测量函数；execution_effect 仍需真实 checkpoint 和 subjects。参考继续复用 reference_core、ours_critic_api、profile/normalize/binding，缺参考、实现异常与基础设施故障不合并成零分。
+
+可直接执行：`python inputs/self_test.py A12 outputs/submission --cases all`，可另加 `--fixtures outputs/samples.jsonl`；A3 使用 `python inputs/self_test.py A3 outputs/submission --cases all`。等价宿主 `self_test({"cases":["all"]})` 会调度并等待长测试，模型只收短汇总和详情目录。A12 自动加载 prepared bundle、normalize、绑定并汇总参考；无 output/event fixture 明记 not_run，不将 inputs 当输出，不制造理想输出。合成 event 仅检查函数行为。
+
+A3 自动加载候选和传递依赖、固定 case/critic，复用正式 dependency_core 的依赖发现和 recorded public reads 绑定。正式 worker 与自测共同使用 call_core、ours_critic_api 和数值 helpers，每调用新解释器、随机状态、scratch、资源与只读边界；传入独立可变视图，不复用已导入模块。低分/READY=false 是完成而不是异常；缺参考和错误保持原分类。详细返回、完整 traceback 与子进程日志保存 outputs/self_test/<run>/，自测不写正式池、分数或 epoch。helpers 随工作包、隔离环境、正式 worker 一起发布，源码身份进入缓存；自测和正式记录分开保存。
+
 ### 3.2 L2 接口、参考绑定与历史 IK
 
 每个参考都绑定到当前 case 的目标实体和采集时刻。最小元数据为 `entity`、`semantic`、`frame`、`unit`、`capture_id`；图像还含 `camera_id` 和图像帧。输出“可见点云 OBB 中心”时，应按同帧可见区域构造该中心，不能拿物体 prim 原点代替；指定目标由输入／任务绑定，不能让候选改成离其输出最近的另一个物体。
 
-公开查询词和采证目录中的实体 ID 可能不同。对已核实的场景，S04 随新发出的 A2 工作包交付名称对应表和修订号。S05 把修订号绑定到 critic 的参考声明，离线评价和真实检查点沿用该版本。解析时核对该次采集目录中的完整场景 prim，优先尊重采集时已经登记的实体和别名，还须满足原有时刻、相机、帧和单位条件。未经核实的名称保留不可用。已发出的旧工作包、已结束的方向及已冻结的旧 critic 沿用原口径，原始物理执行和 Benchmark 任务评分保持封存。
+公开查询词和采证目录中的实体 ID 可能不同。对已核实的场景，A12 随新发出的工作包交付名称对应表和修订号。S05 把修订号绑定到 critic 的参考声明，离线评价和真实检查点沿用该版本。解析时核对该次采集目录中的完整场景 prim，优先尊重采集时已经登记的实体和别名，还须满足原有时刻、相机、帧和单位条件。未经核实的名称保留不可用。已发出的旧工作包、已结束的方向及已冻结的旧 critic 沿用原口径，原始物理执行和 Benchmark 任务评分保持封存。
 
 | 能力层 | 功能与权限 |
 |---|---|
@@ -162,9 +183,9 @@ L2 原生入口共 13 个，包含一个目录和 12 个只读测量。目录直
 
 实际测量分两步。仿真采集器在调用前后记录已配置的通道，S07 的离线评价和 S12 的真实效果检查再按实体、时刻、坐标系与单位选取所需参考。采集器可记录的原生数据、快照可派生的测量、critic 可声明的参考类型各有自己的范围。
 
-A2 自行组合测量，在 `evaluate` 和 `check_effect` 中给出离线评分及真实效果判定。当前工作包为每种参考列出主体类型、语义、单位、坐标系与可用选择字段。读取面板本身的位姿直接用实体；读取关节可绑定上下文中的关节 ID，也可在绑定实体的同时显式声明 `joint_id`。后者逐个检查点核对关节 prim 和 USD 两端刚体，只有与当前实体精确相连才可取数。同名关节处于不同子树时目录提供可区分的完整标识。没有选关节时沿用直接查询语义，实体到关节的自动选择仍待决定。
+A12 自行组合测量，在 `evaluate` 和 `check_effect` 中给出离线评分及真实效果判定。当前工作包为每种参考列出主体类型、语义、单位、坐标系与可用选择字段。读取面板本身的位姿直接用实体；读取关节可绑定上下文中的关节 ID，也可在绑定实体的同时显式声明 `joint_id`。后者逐个检查点核对关节 prim 和 USD 两端刚体，只有与当前实体精确相连才可取数。同名关节处于不同子树时目录提供可区分的完整标识。没有选关节时沿用直接查询语义，实体到关节的自动选择仍待决定。
 
-A2 声明的 26 类参考由上述读取器及封存的仿真事实提供。各行均隐含同一次执行的 capture 与采样边界。实体／关节参考可通过 `entity_binding` 从公开 context 字段选择，也可通过 `entity_id` 显式指定已记录场景目录中的精确 ID，二者择一。后者适用于公开调用参数是自由查询文字、与登记 ID 不同的情况，由 A2 自行选定实际资产，评测脚本按 ID 读取。关节可直接选择关节 ID，或选择实体后显式给出 `joint_id`。返回记录含 `available`、`value`、语义、坐标系、单位和采集编号；critic 使用已声明的参考 ID 调用 `reference_api.resolve(id)`。
+A12 声明的 26 类参考由上述读取器及封存的仿真事实提供。各行均隐含同一次执行的 capture 与采样边界。实体／关节参考可通过 `entity_binding` 从公开 context 字段选择，也可通过 `entity_id` 显式指定已记录场景目录中的精确 ID，二者择一。后者适用于公开调用参数是自由查询文字、与登记 ID 不同的情况，由 A12 自行选定实际资产，评测脚本按 ID 读取。关节可直接选择关节 ID，或选择实体后显式给出 `joint_id`。返回记录含 `available`、`value`、语义、坐标系、单位和采集编号；critic 使用已声明的参考 ID 调用 `reference_api.resolve(id)`。
 
 | 参考名 | 输入主体／附加绑定 | 输出及用途 |
 |---|---|---|
@@ -195,9 +216,9 @@ A2 声明的 26 类参考由上述读取器及封存的仿真事实提供。各�
 | `contact_points` | sensor_id、目标实体 | 每个传感器刚体的接触点、法线、法向力及分离量，核对接触位置 |
 | `held_target` | 目标实体、手臂 | 布尔值，核对指定手臂当时持有的对象 |
 
-参考默认读取检查点的 after 边界。若同一次调用采集了前后两端，A2 可分别以 `sample_phase` 声明 before、after，再在自己的判定中计算变化。只有 after 的公开观测无法补出 before。缺少离线评分所需事实时逐 case 保存不可用记录，由 critic 决定能否给分，S12 缺少真实检查所需事实时把该项记为 unknown 并记录缺失引用。S11 检查缓存执行是否满足新声明的采集需求。外轮以 Benchmark 的任务结果结算，A2 的局部工具判定单独统计。
+参考默认读取检查点的 after 边界。若同一次调用采集了前后两端，A12 可分别以 `sample_phase` 声明 before、after，再在自己的判定中计算变化。只有 after 的公开观测无法补出 before。缺少离线评分所需事实时逐 case 保存不可用记录，由 critic 决定能否给分，S12 缺少真实检查所需事实时把该项记为 unknown 并记录缺失引用。S11 检查缓存执行是否满足新声明的采集需求。外轮以 Benchmark 的任务结果结算，A12 的局部工具判定单独统计。
 
-A1、A2、A3 的查询必须落在各自可见记录或明确供应输入来源的封存快照上；没有快照支持时返回 unavailable。不能查询当前活跃环境，冒充另一个历史时刻。L2 的通用测量仍可用于这些快照。
+A12、A3 的查询必须落在各自可见记录或明确供应输入来源的封存快照上；没有快照支持时返回 unavailable。不能查询当前活跃环境，冒充另一个历史时刻。L2 的通用测量仍可用于这些快照。
 
 快照文件另带 `SnapshotScene` 本地解码和分析方法。这些调用使用已采集的数据；下表补充原生读取器之外的公共方法，便于检查完整接口范围。
 
@@ -225,14 +246,14 @@ A1、A2、A3 的查询必须落在各自可见记录或明确供应输入来源�
 
 以下两项沿用之前的待定状态，本轮清理不替用户作决定：
 
-- 未指定 joint_id 时，是否允许脚本自动沿实体关系选择关节。现行实现需要 A2 显式选择实体／关节，名称对应只处理已核实的同一实体。
-- Agent 自编新底层仿真采集器的交付和运行权限。现行实现允许 A2 组合现有 L2 参考和普通数值算法，尚不安装 Agent 编写的仿真插件。
+- 未指定 joint_id 时，是否允许脚本自动沿实体关系选择关节。现行实现需要 A12 显式选择实体／关节，名称对应只处理已核实的同一实体。
+- Agent 自编新底层仿真采集器的交付和运行权限。现行实现允许 A12 组合现有 L2 参考和普通数值算法，尚不安装 Agent 编写的仿真插件。
 
 ## 4. 并行、物理执行与 MPS
 
 每批任务从同一已提交池建立私有分支，互不看到批内其他任务更新。批末合并新增和无冲突修改。互斥旧版本替换保留批初条目并记录冲突，下一批继承合并池。私有分支的原交付、统计和冲突证据保留。
 
-每任务独立 GPU，单卡最多四个原生 worker。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
+每任务独立 GPU，单卡最多四个原生 worker。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认执行器和模块不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
 
 MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着参数和分支。GPU 所有权锁防止重复占用，持久所有权记录防止未清理的服务在启动器退出后被误认为已释放；只允许相同实验清理自己的遗留服务，不按路径猜测接管历史服务。
 
@@ -248,7 +269,7 @@ MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着�
 
 supervisor 在 status.json 发布 running、cleanup、terminal 状态；cleanup 记录更新时间、活跃 PID 与截止时间，并兼容四 worker 正常退出排队。停止失败也发布 result.json，不再无限等待；控制器能识别仍存活但清理已过期的 supervisor。原生有效执行仍使用既有启动 watchdog 和活动策略预算，不额外套缩短评测的总墙钟时限。UNKNOWN 与可信任务失败分开记录。
 
-## 5. 本次实现与验收
+## 5. v3 实现与验收（历史，原记录保留）
 
 本轮将 v2.11 的已完成六任务记录作为历史证据。旧源码、文档和原测试完整归档于 /data-training/lyt/outputs/ours_simplification_20261127_000827/before.tar.gz，校验清单为同目录 before_sha256.json。历史成绩和原始实验文件保持原路径。额外共用文件与相关说明修改前的全文／校验清单分别见同目录 additional_before.tar.gz、related_docs_before.tar.gz、shared_evaluation_selection_before.py 及其校验记录。
 
@@ -593,3 +614,77 @@ services.wave 的分类键及分类收据均包含并校验 interpretation_revis
 验收使用部署环境 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python。日志、合成 fixture 及核对结果位于 /data-training/lyt/outputs/ours_followup_repairs_20261130/。新增回归覆盖三种姿态参考的正式/隔离工作区一致性、五类主体×有无名称验证、自测 Python/fd/子进程输出及异常、codec 原始/编码 schema 一致性、48 case×多数组布局目录的实际 read_file 分页、解释缓存命中/换版/保留旧件及恢复拒绝。既有回归继续覆盖 checksum/stamp、timeout/部分完成、阶段 start/resume、剩余预算、冻结输入与材料访问范围。最终全套回归 124 项通过、0 失败、0 环境阻断（regression_complete.log，34.699 秒）；计数与日志见该目录 final_verification.json；mock 的分类/模型分支不是实际模型或物理任务试验。
 
 阶段独立会话、同阶段续接、五方向并行、131072/104857 上下文设置、阶段预算、0/1 分配、候选数、READY、评分、排序和 seed 保持。未增加强制自测、修订、记忆或历史裁剪。此次验证不能证明 token/费用已下降；真实效果仍需后续固定条件的新实验。
+
+
+### 5.11 新版三任务演化对照启动（2026-11-30）
+
+按用户授权新建 goal，使用 §5.6 同份 ASPIRE Fix，仅重新执行 Ours W₀、演化及正式 validation/held-out，不重新生成 Fix。新目录 /data-training/lyt/outputs/ours_independent_stage_three_tasks_deepseek_20261130_025353；task_15 / task_12 / task_11 分别初始分配 GPU 1 / 2 / 6，每卡四 worker、三任务并行、五方向并行、批内私有池及批末保守合并。使用 §5.9–5.10 新会话与修复实现，保持现有 0/1 内轮、五外轮上限、模型、预算、131072/104857、评分及 seed。旧实验完全保留；旧 Fix 为输入来源，其历史成绩不充当本次执行结果。
+
+监控目录每10秒更新流程、阶段及错误，每30秒增量去重统计原生 usage；resource_watch 每20秒记录 GPU/进程显存与模型阶段 usage 变化，超过180秒无 usage 变化仅发出检查标记，不自动判定模型停滞或杀进程。持续检查实际日志、进程与作业终态。代码问题保存证据后修复，冻结输入不热改，解释版本不兼容拒绝混用；方法问题由用户决定。外部 GPU 占用影响仿真时按用户授权安全换卡或扩为两卡，迁移必须沿现有退出证明、收据及物理缓存规则，不操作其他用户进程。当前状态以 run/run.json、monitoring/status.json 和 resource_health.json 为准，启动并不代表已完成或 token 已降低。
+
+首外轮早期实测（本实验 monitoring/w0_complete.json、first_real_A1_A2_A3_sessions.json、first_real_A4_scope_and_thread.json）：W₀ 三任务依次为 0/12、2/12、0/12；15 个方向均获得非空预览，每方向 12–48 case。已观察到三条 A1→A2→A3 链的九个独立原生 thread；抓取五方向全部退出后才启动独立 A4 thread，其目录无离线 case/schema，仍可读原授权程序、候选和真实执行记录。A2 绑定/显式样例自测已在真实阶段使用，单位不匹配草稿经 Agent 自测修订；少量草稿/fixture/提前调用错误保留在本阶段报告，不改正式交付、不新增回修。曾出现一次较长 usage 间隔，原 worker 后续自行恢复连续响应，无人工重连或预算重置。此处仅为中间链路证据，不代表全部外轮、真实候选执行、最终评测或 token 节省已验证。
+
+首外轮 S10/S11 实测补充：15 个 A2 均一次正式接收，15 个方向各用 1 内轮后退出（9 READY、6 MAX_ROUNDS），没有正式阶段拒收或整方向输入失效。三个 A4 分别主动交付 8/5/6 个程序，全部接收、无程序拒收；实际矩阵为 96/60/72 case，GPU 1/2/6 各四 worker 已同时执行。证据见 monitoring/first_outer_all_A2_accepted.json、first_outer_all_inner_complete.json、first_outer_A4_acceptance_summary.json。首批真实调用检查区分“部署注册”与“实际调用”：早期已结束程序未调用候选工具，记录并保留该 Agent 选择，不加调用门槛；不能因此声称真实效果 checker 已全面覆盖。一次较长收尾在原期限内形成可信记录且进程树停止，无强制重启；部分 IK/分割/终止后运动/限位拒绝另列为公开技能失败路径，未放宽物理规则。当前成功数和最终结算仍以运行收据为准，实验尚未完成。
+
+监控修订 usage_gap_visibility_01：首外轮已结束 48 个逻辑阶段的封装终态中，task_15/outer_01/motion/target 标记 response_stream_disconnected，完整用量未知；同阶段原 worker 后续继续完成，没有重发逻辑阶段或重置预算。实时原生 response-ID 总账原先只显示已取得计量，现额外列 completed_wrapper_usage_gaps 与 completed_wrappers_checked，保留 wrapper usage_accounting 作为缺口定位，不把其 known_usage 再加进总账。此次只重启只读观察器；前后已知计量完全一致：输入 207618173（命中 196939492、未命中 10678681），输出 4105082，其中思考 2391212（输出子集），3899 个唯一计量响应。合计 211723255 仅为当前已知部分，不是完整收费量，缺失部分不补零、不估算。原始模型/物理收据不改，修订及验证位于本实验 monitoring/revisions/usage_gap_visibility_01/verified.json。
+
+2026-11-30 后续观测：开门第5外轮四个 A1 结束后的 S03 输入准备完整耗时约37–38分钟，取代进行中暂记的20–30分钟。实查最近三波共有276个去重执行、11110个 get_object_pose 观测；四方向均选择该操作。make_preview 当前逐个运行 preparer，完整取得有效候选后再按每seed最多4个做既有平衡采样，因此脚本耗时随观测数增加；作业持续完成并更替，四方向最终各取得48个预览case，未发生死锁。未提前截断或改变采样/seed；只给本实验 poll.py 增加 post_agent_script_seconds 展示，避免将这部分混作 Agent 推理时间。证据：monitoring/slow_preview_context_count.json、slow_preview_diagnosis.json、slow_preview_completed.json。
+
+相同时点的已结束 Agent 阶段比较保存在 monitoring/comparison_20261130/：219个已结束阶段中198个与旧Ours同任务/外轮/方向/角色阶段可做完整计量配对，排除任一侧用量不完整和旧版未发生模型请求者。配对已知 token 为旧690.524387M、新951.306052M（+37.8%）；A1/A2/A3/A4/A5 单阶段平均分别约变化−0.8%/+66.8%/+30.2%/+6.9%/+79.5%，本次不能宣称 token 已降低。这是当前演化轨迹的描述性比较，不是仅改变会话边界的控制实验；阶段推理耗时与 S03 脚本耗时分开统计，未知用量不补零。详见该目录 report.json、new_completed_stages.csv、paired_stages.csv。
+
+后续真实效果判定证据：task_11 第3外轮存在36次带 scope 的候选调用，输出质量效果分类为34 pass、1 fail、1 unknown，checker错误0。fail为观测显示抽屉面但工具未报出测量；unknown为候选自身抛出“the observed samples do not define a face plane”，按未正常返回处理，不补为pass。该批只覆盖 output_quality，未据此声称全部 execution_effect/checkpoint 分支已实测。已只读核验本实验1032份分类收据均带当前 interpretation_revision，无旧版混用，也未做重分类或物理重跑。证据位于 monitoring/settled_wave_effects_audit.json、task11_outer03_nonpass_effects.json、live_classification_revision_audit.json。
+
+本实验 task_11 已完成全链路（该任务结算时，其余两任务仍在运行，goal 未完成）：5外轮开发最佳为8/12、10/12、10/12、11/12、11/12；validation 的 Fix 为0/12、演化最佳为10/12，选择演化程序58f75bae0fa941917577408791d8e354a4f3ceaaac7550c140a5f5979b22e1ed。选择发布先于 held-out 派发；held-out seed25–48共24条、15成功9失败（62.5%），无缺seed，全部可信且执行进程树停止。已复核选定冻结包32个文件哈希、validation与held-out共48条原始trace校验和；task_11作用域进程扫描无残留。批末合并尚未发布，私有MPS/整个campaign所有权仍随其他任务保留，不提前声称全实验结束。证据：monitoring/task11_final_completion_verified.json、task11_final_trace_checksums_verified.json、task11_finished_process_scan.json，正式结果 run/ours/tasks/task_11/final/report.json。
+
+截至2026-11-30 17:31，三个任务全部219个A1/A2/A3阶段已正式接收（task_15、task_12各75个，task_11为69个）；73个方向各执行1次内轮，45个READY、28个MAX_ROUNDS，另2个方向为ZERO_BUDGET，未签发模型阶段。无失效方向、无空预览，正式离线记录仅见正常执行或准备器的input_unavailable筛选状态。15个A4也均正式接收，无单程序构建拒收或整组失效。这里的接收与READY不代表评分设计正确或任务成功；草稿自测错误仍按原记录保留。核对依据：monitoring/all_tasks_inner_completion_verified.json、all_tasks_A2_completion_verified.json、all_tasks_A4_completion_verified.json。此前已结束的247个模型阶段原始终态均为returned/completed，无阶段超时或中断（model_terminal_audit_20261130_1717.json）；usage缺口仍按上述规则保留未知。
+
+截至2026-11-30 17:31，task_12已完成5外轮，开发最佳依次为3/12、4/12、7/12、7/12、7/12。第5外轮8个新程序完成96条执行，与已有演化最佳12条组成108条比较记录；仍选择f1437973b45b2f0863ca40aeab60b9e9e81e667b430b7ca8cdb79dfe707356e1。A5接收后以MAX_OUTER_ROUNDS冻结，初始Fix为1b3e5e95bacaf378d7c894dd4493050b6fed7a3ebbc3f54f704939a8f620d90b；两冻结包共43个文件通过Builder.verify。已实际派发GPU2上的ours_validation、seed13–16，完整validation集合为seed13–24、两程序共24条；当时尚未发布selection或最终报告，不能把演化结束视为实验完成。task_15仍在第5外轮开发仿真。证据：monitoring/task12_outer05_wave_verified.json、task12_final_validation_start_verified.json，以及任务freeze.json；未热改冻结输入、迁移旧记录、调整并发/预算/seed或修改运行代码。
+
+2026-11-30 18:23补充终验：task_12已发布S20 complete，validation为Fix 1/12、演化最佳6/12，按原validation规则选择上述演化程序。selection发布先于首批held-out派发；held-out seed25–48完整24条、7成功17失败（29.17%），仅执行选定程序。已逐条核对validation/held-out共48条可信终态、进程树停止、trace及登记原始文件SHA256和完整调用索引，并复核两冻结包43个文件；正式报告与原始成功数一致。任务作用域进程扫描无残留；共享服务及campaign私有MPS仍随task_15保留。失败样例检查中已查13个失败程序均正常退出，日志集中于感知未定位、IK/轨迹/抓取失败及硬限位拒绝，未放宽物理规则或修改成绩。证据：monitoring/task12_validation_selection_verified.json、task12_final_completion_verified.json、task12_finished_process_scan.json、task12_heldout_failure_inspection_1813_v2.json，正式结果 run/ours/tasks/task_12/final/report.json。当前仅task_15尚在运行，批末合并与整个goal仍未完成。
+
+2026-11-30 19:23补充Agent链路终验：三个任务全部249个逻辑Agent阶段（task_15/task_12各85、task_11为79）均正式接收、returned/completed；249个原生thread ID互不相同，249份实际原生配置均保持131072/104857。没有新增阶段回修或A3回退A2。证据：monitoring/all_agent_stages_completion_verified.json。task_15第5外轮以新程序01ec135a8e1f6b21879848c56f412bffe0e8a2da6c4f4fff0d03aaba7384fe9c取得4/12，五外轮开发最佳依次3/12、3/12、3/12、3/12、4/12；最后A5接收后按MAX_OUTER_ROUNDS冻结。初始Fix为5391392a20a6ea8ce0c65dcfc6c8677010b7c1a1c57e367f040ee4a63d3b2199，两冻结包共59个文件通过Builder.verify。已启动GPU1、四worker的validation（seed13–24、两程序共24条），此时尚未结算，未启动held-out。证据：monitoring/task15_outer05_wave_verified.json、task15_final_validation_start_verified.json；批末实际发布文件是library/batches/batch_01/merge.json，必须等三个任务全部完成后核验，不能以任务演化结束或不存在result.json作为合并判据。
+
+249阶段的Agent用量已按§1.4完成独立快照核对：22149个唯一计量响应，已知输入1197778410＝命中1135186416＋未命中62591994，输出22145195（其中思考12691249为输出子集），已知总计1219923605。逐阶段、逐任务及总账完全一致；task_15首外轮motion/A1的1处usage缺口仍未知，不把这些已知数称作完整收费量。已知任务合计依次为401.841707M、415.290911M、402.790987M，首项含缺口。对223组两侧均计量完整的同阶段样本，旧794.155877M、新1070.290769M（+34.77%）；A1–A5单阶段平均token变化依次+2.47%/+56.15%/+31.50%/+1.25%/+82.93%。其中配对A2的单次计量响应平均输入从60787降至55689，但每阶段响应数从83.81升至142.86，不能只据单次输入减少判断阶段节省。普通与压缩响应均计入，未把工具调用数当响应数；这仍是不同实际演化轨迹的描述性比较，不是单因素因果结论。Agent时间含模型和阶段内工具工作，S03与物理执行另计，并发阶段工作时间之和不是任务墙钟。快照、完整逐阶段CSV、配对CSV、各阶段汇总与响应量分解位于monitoring/agent_usage_complete_20261130_1923/；仅用已有计量解析生成，未增加模型调用、重算正式成绩或覆盖原始记录。
+
+2026-11-30 20:01历史故障补核：task_15第3外轮实际发生过4条MPS相关UNKNOWN尝试（seed1/3/5/6），不能把当前告警为空解释为整次实验没有MPS故障。故障窗口约12:07–12:26，包含当时正在运行的case，不能全部算作纯额外损失或把四个并行尝试耗时相加当墙钟。原事件记录为退役客户端时MPS控制命令阻塞，随后ps命令30秒超时并隔离服务；既有协调器待槽位退出后重启私有服务。四条原UNKNOWN仍原样保留且不参与S/F成绩；已逐条核对原process_owners与recovery_clearance相同、原进程身份已退出、清理时间早于同execution_key的attempt1重跑，四个重跑结果均为可信且进程树停止的F。证据：monitoring/mps_four_unknown_recovery_verified.json、对应attempt0的recovery_clearance.json及run/mps/gpu-1/p-bn9rmdbn/automatic-recovery.json。底层超时原因不据此归咎于Agent或critic，也不据恢复成功承诺不会再发生MPS超时。
+
+底层watch本来已保留UNKNOWN计数及清理证明，漏显发生在只读poll简报省略已恢复历史，观察时又只引用了当前告警。现复用已有计数，在简报及live_samples中增加historical_native_errors，独立显示UNKNOWN4条、已确认清理4条，不将已恢复项冒充当前阻塞。备份、差异与验证位于monitoring/revisions/native_history_visibility_01/；已知usage总账前后完全一致，不重启控制器、不修改运行代码/方法、不迁移会话或改写原始失败记录。抓取完整时间拆分位于monitoring/timing_breakdown_20261130_1946/：当时521条事件齐全的已结束物理记录（4条UNKNOWN另列）平均准备64.8秒、code活跃176.8秒、结束后处理41.9秒；code预算300秒，启动/准备看门狗600秒，结果收尾期限120秒。五外轮墙钟合计965.4分钟，其中仿真及等待609.1分钟、并行方向段含离线脚本268.9分钟、A4为57.8分钟、A5为22.0分钟、其余脚本7.6分钟；MPS故障窗口已包含在这些墙钟内，不能再加一遍。第3外轮关键方向的输入准备与A2工作包发布单独耗时44.0分钟，属于逐观测preparer和采样流程，不是仿真环境启动。task_15的validation现已完成（Fix2/12、演化6/12），按原规则选择演化程序后再派发held-out，核验见monitoring/task15_validation_selection_verified.json；最终held-out与批末合并仍在等待，goal未完成。
+
+
+2026-11-30 仿真耗时比较补核（只读分析，不改运行设置）：以ASPIRE正式单技能实验aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full与本次实验的去重物理结果、runner显式事件为依据，开发阶段task_15/task_12/task_11每次trial平均总时长分别为ASPIRE221.9/217.6/231.0秒，Ours283.7/247.5/186.0秒；样本量分别480/480/480与480/420/384。ASPIRE实际为6worker，本次为4worker；旧ASPIRE复用worker resident，本次robot_job每seed构建executor并在finally关闭，Ours全部开发trial都有application_start事件。不能将并发差异或不同演化程序造成的总墙钟差归因于单一因素。Ours开发trial的准备/code活跃/结束后处理平均秒数依次为task_15 62.0/177.0/44.7、task_12 61.6/178.1/7.9、task_11 62.4/118.4/5.2；ASPIRE依次66.8/151.4/3.7、41.3/174.2/2.1、70.5/157.1/3.4。此处结束后处理严格指policy_finished至native trial finished，包含Monitor.finish与FactRecorder.finalize，不包含robot_job外层executor.close全部耗时，不应笼统称作进程退出耗时。开发采证索引的collection直接记录：含W0的task_15共492条，materialize_save平均42.54秒、每条保存约165.0MB；task_12共432条为5.78秒/43.4MB，task_11共396条为3.33秒/23.7MB。说明抓取快照物化、数组存储与校验是实测收尾开销，不能只把它归于模型推理。证据：monitoring/aspire_execution_timing_comparison_20261130_2004/{comparison.json,execution_timing.csv,fact_recording_costs.json}。
+
+方向段为五方向异步A1→输入准备→A2→参考绑定→A3（当前最多1内轮）→离线评价→屏障的墙钟，并非仅内循环。search.make_preview当前遍历全部符合操作筛选的上下文、逐条隔离执行prepare，再按seed最多采样4条；task_12第5外轮上下文来自最近3波276个执行，其中get_object_pose有11110条，四方向输入准备实测37.4–38.0分钟，最终各48个case。脚本化不代表常数级处理；隔离进程启动、数组恢复与序列化会随观测数重复发生。本次只解释现有行为，未提前抽样、削减证据或取消隔离。方向关键路径逐段计时见monitoring/timing_breakdown_20261130_1946/critical_direction_breakdown.json。
+
+
+2026-11-30 实验最终完成：控制器20:12:37正常退出（returncode=0），总墙钟62313.7秒，即17小时18分34秒。三个任务均完成五外轮演化、冻结、两程序validation及选定后24 seed held-out；task_15 validation Fix2/12、演化6/12，held-out演化3/24；task_12为1/12、6/12、7/24；task_11为0/12、10/12、15/24。三项均按既有validation规则选演化程序，全部72条held-out原生执行成功完成，任务失败与执行错误分开。task_15最终48条validation/held-out逐条校验原trace与封印文件checksum、seed、程序、可信终态和停止状态，两个冻结包共59文件通过Builder.verify，补齐此前待验项。批末保守合并经纯函数重放，三个分支与任务pool_end一致、冲突0、初始30个锁定工具原样保留；新池df9b5ecfaac295449bcecd000d3cc83fdfcd3f16bb17b6c54f1c5608cf9ba66f，快照与聚合统计内容身份均校验通过。
+
+终态核验未发现本实验控制器、Agent、worker或监控残留进程，三私有MPS cleanup均stopped=true，当前无MPS进程；未终止共享视觉服务或其他用户进程。483个冻结运行源码摘要与启动清单一致，实验期间没有热改运行代码或提示词。完整收尾证明：monitoring/task15_final_completion_verified.json、final_batch_merge_verified.json、final_cleanup_and_source_verified.json、campaign_completion_audit.json；此前task11/task12终验文件保留。观察脚本修订、4条MPS历史UNKNOWN及其清理重跑、1处未知usage缺口均保留，不用最终正常结束掩盖这些限制。原先等待held-out和批末合并的记录为当时状态，现由本段及终验文件结算。
+
+
+2026-11-30 最终运行报告（已有正式证据的只读派生统计）：monitoring/final_experiment_report_20261130/report.html及ours_three_tasks_report.zip给出三任务15外轮、249个Agent阶段的逐方向时间与token、75个方向槽位的关键脚本区间、W0/validation/held-out墙钟和成绩、异常及限制。原预算job起止时间重新计算，命中/未命中/输出/思考与唯一响应账完全核对；task_15首轮motion/A1缺口保持未知。单实际Agent阶段平均时间A1–A5为5.52/14.70/10.57/8.36/4.47分钟，平均已知token为2.528/8.191/4.343/4.797/3.224M；A1均值含一处未知缺口。方向内时间为工作时间，并发总和不等于任务墙钟。报告按job派发至进程树停止界定整波仿真，比此前task_15按trial finished边界每波多3.6–4.1秒，相应减少其余轮间脚本，外轮总墙钟不变。五外轮合计拆分：task_15为方向268.95、A4 57.84、仿真609.40、A5 21.95、其余7.29分钟；task_12为348.57/30.70/450.63/23.73/3.10；task_11为308.34/36.85/311.56/21.42/2.21。离线调用状态快照中prepare input_unavailable是单观测筛选结果，不将其107723条直接叫作整轮故障；空preview和方向invalid均为0，73活跃方向完成1内轮，2方向按0预算跳过。局部函数CPU profiling、所有Agent临时探索异常的全文分类和真实费用账单不在此次报告证据范围。报告为HTML/CSV/JSON数据交付，不新增竞争性架构/审计Markdown；未启动模型、仿真或改原始结果。
+
+
+## 6. v4 A12 / 按需输入 / resident 实施与验收（2026-12-01）
+
+本轮按当前工作树实施，HEAD 仍为 b5bf75869a64abcead5cb17f4acf58e12b567e0f，未 reset、clean 或回退。开始时已有本规范的历史补记及 main_results/ours_single_skill3_independent_stage_inner1_20261130_results.md，均保留；修改前规范全文及身份保存于 /data-training/lyt/outputs/ours_a12_demand_offline_20261201_161013/spec_before.md。§5 的既有正文逐字保留，static_validation.json 记录核对结果。
+
+| 模块 | 实际入口与完成内容 |
+|---|---|
+| A12 | search.Direction.run → outer_XX/Q/target_critic；preparation.prepare/load_prepared、stage_tools.StageTools 贯通 ModelCalls/model_job/model_runtime/Codex/Harness。首次准备快照、幂等进度、目标/preparer/准备 contract/case 冻结与最终 critic/goals/epoch 冻结分开；epoch 含准备版本与 case 身份。defer、无兼容输入退出，正式交付失败不加模型修复循环。 |
+| 预算和恢复 | 一个 business 模型阶段，默认 3000 秒；prepare 的 ProcessJobs 标 stage_subtask，继承父阶段归属和取消、只有调用资源期限，不建子阶段预算。父进程消失时收回；已确认停止的取消子调用在原 A12 内续接，未确认停止不重复执行。 |
+| 共享记录 | summaries.facts/工具关系表投影已有授权包；每方向 direction_state.json 是当前冻结快照。A4/A5 只拿目标与正式 Top1 排名摘要，不拿方向私有 case、参考值、完整笔记或自测详情。实际调用/effect 由 calls/effects 去重统计，registry 仅表示可用。 |
+| 输入 | context_index.py 共享轻量索引、execution 去重、offset/SHA256 定位；新 monitor.json 引用单份 contexts.jsonl，不重复内嵌大 context；旧格式建旁路。仅当前候选读 context，通过后才按引用载入源 trace 元数据，同一准备/验收内复用解析；不预载全量 arrays。failure/success 平衡、program 轮转，每 seed 四个有效 case 停止，逐 entry 进度决定恢复顺序。 |
+| critic / 自测 | critic_math.py、critic_template.py 随工作包和正式 worker 发布；reference_core/ours_critic_api/delivery normalization 不替换。call_core.py 和 dependency_core.py 共用单次执行、依赖解析与 recorded-read 语义。A12/A3 的 self_test CLI 和宿主工具实际可执行；没有 fixture 明记 not_run；完整输出与日志保存在阶段 outputs/self_test。 |
+| 候选 | A3 每内轮仍可交五候选，支持多个内轮，默认分配继续 0/1；最终只发布原排序 Top1，自动包含传递依赖。A4 最多五份有效去重程序，方向与程序不强制一对一。seed、Fix、incumbent、validation 选择及 held-out 规则不变。 |
+| resident / 采证 | resident_slots.py 管理 ProcessJobs 监督的 robot_job --serve，一 slot 串行、多 trial 复用 executor。每请求命令携带来源身份；Monitor/FactRecorder/policy/scratch 隔离，基础设施失败退役，健康任务失败可复用。开发/validation/held-out 分服务，阶段边界和任务 finally 清理；MPS 故障保留 UNKNOWN，确认原身份停止后才续跑。ASPIRE 默认路径不改。 |
+| 编码与校验 | 原数组 NPZ 表示、dtype/shape/stamp/query 状态和预算不放宽。只对 finalize 内持有的不可写自有数组复用编码摘要；跨 trial 清空。新 FileDigests 只在单次封存批次内对同 inode 别名去重，后续校验重新 hash，不依赖文件时间戳跨次缓存。参考 manifest 去掉重复 hash，完整性和损坏错误仍保留。 |
+
+工程优化包括索引/按需加载、短摘要、公共计算/模板、统一隔离自测、worker 常驻与采证重复工作消除；A12 阶段结构、按需采样集合、方向 Top1 和五程序上限属于方法协议变更，统一使用 ours-tool-pool-v4-a12-demand。旧 v3 的 protocol.json、wave、epoch、case、评分和完成波次不迁移；配置版本与 interpretation/source 身份检查阻止静默兼容。
+
+离线验收目录为 /data-training/lyt/outputs/ours_a12_demand_offline_20261201_161013/。完整 `unittest discover -s scripts/ours/tests` 在 final_verified.log 为 152 项通过（acceptance.log 同样为 152 项通过）；其中 MPS unavailable 行是受控错误分支测试的模拟输出，没有启动或停止真实 MPS/GPU 服务。新增 test_a12_demand_protocol.py 与 test_resident_protocol.py 覆盖两后端 mock 同会话准备后继续、单 business 预算和恢复、准备幂等/冻结/取消/超时、确定性分层采样及停止、无 fixture、统一评分、输入/module/scratch/随机状态隔离、脱离进程组子进程清理、五候选/多内轮/Top1 依赖、五程序去重、真实调用关系，以及 resident 串行/请求/阶段/退役、lossless 数组和损坏检测。原有针对参考、完整流程、MPS 退休、会话和数据边界测试继续运行。AST 检查 117 个 Python 文件通过；git diff --check 通过。最后的 epoch 绑定还以 final_epoch_protocol.log 和 final_a12.log 定向复验，两个定向文件分别 9/19 项通过，关系表的同名 checker 分组/公开 API 列另以 usage_final.log 单项通过；结果见对应日志及 validation.json。开发中失败的测试日志原样保留。
+
+本轮未启动任何付费模型、Isaac/SimulationApp、GPU 仿真或完整 benchmark，也未接管/停止已有实验。两后端测试替代的是提供方传输；resident 测试替代的是仿真 executor，不能称作真实模型或真实仿真验证。真实 tool-stream 恢复、CUDA/PhysX 跨 trial 状态、场景拓扑切换、MPS 故障退休与真实采证开销仍待独立小规模实验。不能由 mock、case 数量或代码结构宣称 token/耗时已经下降。
+
+本地自测采用现有 Bash 命名空间加每调用更窄的 Landlock、独立解释器/scratch/随机状态和拥有子进程的 subreaper；原因是外层工具沙箱不允许再创建嵌套 user namespace。正式离线 worker 继续使用原独立 OS jail。两者共用计算、读取绑定和返回检查，测试专门验证分离会话子进程的回收，不用一个常驻 Python 模块跨 case 执行。
+
+后续最小真实验证依次为：（1）新建 v4 实验目录，用冻结工作包分别验证两后端 A12 prepare→critic→self_test→A3 与一次同会话连接恢复，核验冻结身份和预算；（2）同 slot 同场景 seed A→B→A（独立受控请求，确认第三次 A 实际执行而非执行结果缓存命中），核对 request/程序/采证/政策状态不串用，并验证任务失败可复用、取消/基础设施异常可确认退役及阶段隔离；（3）一个完整外轮，验证五方向独立推进、最多五个 Top1 工具及五个有效程序、同 seed 矩阵/原 incumbent 规则和 A4/A5 独立会话。全部输出另建目录，完成后再依据 §1.4 的逐响应收据、原生事件和采证计时评估收益，不重写旧记录。

@@ -1,8 +1,6 @@
 """Freeze program code and the complete catalog available to its tool calls."""
 import ast
 import hashlib
-import io
-import tokenize
 from pathlib import Path
 
 from .agent import DeliveryError, regular_file
@@ -14,29 +12,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def tool_dependencies(code, available, aliases):
-    """Resolve ordinary tool imports and public API uses without a second declaration."""
-    tree = ast.parse(code)
-    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
-    names.update(n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute))
-    names.update(n.args[1].value for n in ast.walk(tree)
-                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr"
-                 and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant)
-                 and isinstance(n.args[1].value, str))
-    modules = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            modules.update(a.name for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            modules.add(node.module)
-    mapping = {"tool_" + name: "tool_" + version for name, version in aliases.items()}
-    deps = {aliases[m[5:]] for m in modules if m.startswith("tool_") and m[5:] in aliases}
-    deps.update(v for v, entry in available.items() if entry.get("locked") and entry["name"] in names)
-    deps.update(v for v in available if "tool_" + v in modules)
-    tokens = tokenize.generate_tokens(io.StringIO(code).readline)
-    code = tokenize.untokenize(t._replace(string=mapping.get(t.string, t.string)) if t.type == tokenize.NAME else t
-                               for t in tokens)
-    return code, sorted(deps)
+from .dependency_core import tool_dependencies
 
 
 def runtime_registry(registry):

@@ -14,7 +14,7 @@ def assessment(result):
     if not isinstance(value, dict) or result["status"] != "ok":
         return None
     score = value.get("score")
-    if type(score) not in (int, float) or (isinstance(score, float) and not isfinite(score)):
+    if type(score) not in (int, float) or score < 0 or (isinstance(score, float) and not isfinite(score)):
         return None
     return value
 

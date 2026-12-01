@@ -191,8 +191,11 @@ class DataBoundaries(TestCase):
         trace = root / "trace.json"
         publish(trace, {"monitor_ref": str(monitor)})
         service = TaskServices.__new__(TaskServices)
+        service.root, service.outer = root, 1
         row = dict(trace_ref=str(trace), program_id="p", task_outcome="failure", seed=1, execution_id="e")
-        [case] = service.contexts([{"rows": [row]}])
+        index = service.contexts([{"rows": [row]}])
+        [entry] = index
+        case = index.load(entry)
         self.assertEqual(case["context"]["observation"], {"head_camera": raw["head_camera"]})
         self.assertEqual(read_json(monitor)["contexts"][0]["observation"], raw)
 

@@ -156,8 +156,11 @@ def physical_checksums(config):
             "policies/ours/tool_pool/monitor.py",
             "policies/ours/tool_pool/runtime_public.py",
             "policies/ours/tool_pool/facts.py",
+            "policies/ours/tool_pool/checksums.py",
             "policies/ours/tool_pool/historical_ik.py",
             "policies/ours/tool_pool/robot_job.py",
+            "policies/ours/tool_pool/resident_slots.py",
+            "policies/ours/tool_pool/context_index.py",
             "policies/aspire_family/persistent_evaluate.py",
             "policies/aspire_family/evaluate.py",
             "configs/agent_tools/lift2_curobo.yaml",
@@ -234,7 +237,7 @@ def make_task_manifest(config, task, initial_file):
         "execution_config_hash": native_config_hash(config, task, "ours_development"),
         "execution_protocol_hash": identity(
             {
-                "protocol": "public_native_active_policy_v1",
+                "protocol": "public_native_resident_trial_isolation_v2",
                 "trusted_terminal": "native_single_trial_v1",
                 "selection_attempt": "earliest_trusted_attempt_v1",
                 "execution_seconds": config["runtime"]["execution_seconds"][task["tier"]],

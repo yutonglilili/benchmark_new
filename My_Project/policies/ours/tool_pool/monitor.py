@@ -189,4 +189,35 @@ class Monitor:
     def finish(self):
         if self.worker:
             self.worker.close()
-        publish(self.root / "monitor.json", dict(calls=list(self.calls.values()), contexts=self.contexts))
+        from .context_index import write_contexts
+        from .storage import identity
+        index = write_contexts(self.root / "context-index", observation_data(self.contexts))
+        publish(self.root / "monitor.json", dict(calls=list(self.calls.values()),
+            contexts_index=dict(file="context-index/index.json", sha256=identity(index))))
+
+
+def load_monitor(path):
+    """Read legacy inline contexts or the new single-copy seekable stream."""
+    import hashlib
+    import json
+    from .storage import read_json
+    path = Path(path)
+    record = read_json(path)
+    if "contexts_index" in record:
+        ref = record["contexts_index"]
+        if ref["file"] != "context-index/index.json":
+            raise RuntimeError("invalid monitor context index path")
+        data = (path.parent / ref["file"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+            raise RuntimeError("monitor context index changed")
+        index = json.loads(data)
+        contexts = []
+        with (path.parent / "context-index/contexts.jsonl").open("rb") as stream:
+            for entry in index["entries"]:
+                stream.seek(entry["offset"]);content=stream.read(entry["length"])
+                if hashlib.sha256(content).hexdigest() != entry["sha256"]:
+                    raise RuntimeError("monitor context changed")
+                contexts.append(json.loads(content))
+        record = dict(record, contexts=contexts)
+        record.pop("contexts_index")
+    return observation_data(record)

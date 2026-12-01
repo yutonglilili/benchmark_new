@@ -1,5 +1,5 @@
 ## A4 goal and inputs
-Write up to eight complete task programs. current_program is Fix in the first
+Write up to five complete task programs. current_program is Fix in the first
 outer round, then the evolutionary best program when one exists. Review the
 current candidate catalog, compact direction rankings, real execution summaries,
 formal tools, usage statistics and task assets. Try new candidates when useful;
@@ -37,3 +37,7 @@ The controller freezes modules, tools and call metadata. A function/helper you
 write here remains ordinary program code, not a newly registered pool tool.
 No integration plan, deployment manifest, binding IDs, hashes, dependency lists
 or coverage declarations are required. The host records actual tool use.
+
+At most five valid distinct programs are accepted. Tool directions do not map
+one-to-one to programs; combine or omit tools as useful. tool_usage_file separates
+allowed tools from actual calls and effect checks; registration is not usage.

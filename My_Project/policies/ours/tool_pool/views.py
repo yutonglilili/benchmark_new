@@ -74,6 +74,10 @@ def bootstrap_summary(wave, contexts):
     for c in contexts:
         if c["execution_id"] not in included:
             continue
+        if hasattr(contexts, "load"):
+            if c["operation"] in operations:
+                continue
+            c = contexts.load(c)
         ctx = c["context"]
         op = ctx.get("operation")
         if not isinstance(op, str) or "observation" not in ctx or op in operations:
@@ -286,6 +290,7 @@ def value_schema(value, depth=0):
 def stage_overview(stage, role, packet, documents):
     """Pure projection of this authorized packet, with no history interpretation."""
     required = {
+        "A12": ["target.json", "prepare_inputs.py", "critic.json", "critic.py"],
         "A1": ["target.json", "prepare_inputs.py (unless defer)"],
         "A2": ["critic.json", "critic.py"],
         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],

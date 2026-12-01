@@ -9,9 +9,13 @@ from .storage import publish
 def evaluate_programs(native, bundles, manifest, seeds, output, phase, *, workers, resume):
     from robolab.benchmark.aspire_execution import summarize
 
+    if hasattr(native, "close"):
+        native.close()  # Phase boundary; no development resident enters evaluation.
+
     cache = ExecutionCache(Path(output)/'executions_store', resume=resume,
         run_trial=lambda b,m,d,a: native.run(b,m,d,a,phase=phase))
     cache.workers, cache.gpus = workers, native.gpus
+    cache.retire_native = getattr(native, "close", None)
     jobs = [(pid, bundle, seed) for pid, bundle in bundles.items() for seed in seeds]
     def run_seed(job):
         pid, bundle, seed = job

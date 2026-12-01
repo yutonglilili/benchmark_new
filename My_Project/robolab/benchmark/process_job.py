@@ -185,10 +185,11 @@ def supervise(directory):
     # Robot jobs already have the public resident executor's active-policy
     # clock, startup watchdog and finalization rules. Wrapping them in another
     # 300-second wall timer would silently change the evaluation protocol.
-    nested_execution = request.get('budget_owner') == 'native_executor'
+    subtask = request.get('budget_owner') == 'stage_subtask'
+    nested_execution = subtask or request.get('budget_owner') == 'native_executor'
     budget = None if nested_execution else BudgetHandle(
         request['budget_path'], budget_id=request['budget_id'], seconds=request['seconds'])
-    deadline = None
+    deadline = time.time()+request["resource_seconds"] if subtask else None
     if budget is not None:
         reservation = budget.reserve(job_id, input_hash=_fingerprint(request), purpose=request.get('purpose', 'business'))
         if reservation['job'] is None:
@@ -201,7 +202,7 @@ def supervise(directory):
         key: os.environ[key] for key in ('PATH', 'LANG', 'LD_LIBRARY_PATH') if key in os.environ}
     env.update(request.get('environment', {}))
     env.update(PYTHONDONTWRITEBYTECODE='1')
-    if deadline is not None:
+    if budget is not None:
         env.update(BENCHMARK_JOB_DEADLINE=str(deadline), BENCHMARK_BUDGET_ID=request['budget_id'])
     process, cause, returncode, error = None, 'worker_error', None, None
     try:
@@ -211,10 +212,12 @@ def supervise(directory):
             _json(directory / 'worker.json', {'owner': _process_identity(process.pid)})
             _json(directory / 'status.json', dict(phase='running', started_at=time.time(), worker_pid=process.pid))
             while True:
-                if interrupted[0] or (directory / 'cancel.json').exists():
+                parent = request.get('parent_owner')
+                orphan = subtask and parent is not None and _process_identity(parent['pid']) != parent
+                if interrupted[0] or orphan or (directory / 'cancel.json').exists():
                     cause = 'cancelled'
                     break
-                if budget is not None and budget.snapshot()['remaining_seconds'] <= 0:
+                if (budget is not None and budget.snapshot()['remaining_seconds'] <= 0) or (subtask and time.time() >= deadline):
                     cause = 'timeout'
                     break
                 returncode = process.poll()
@@ -261,7 +264,8 @@ def supervise(directory):
                 quarantine_mps(mps_record, error + f'; job: {directory}')
         _json(directory / 'result.json', {'process_stop_cause': cause, 'returncode': returncode,
             'process_tree_stopped': tree_stopped, 'stopped_at': stopped_at, 'error': error,
-            'budget_id': request.get('budget_id'), 'budget_owner': 'native_executor' if nested_execution else 'supervisor',
+            'budget_id': request.get('budget_id'), 'budget_owner': request.get('budget_owner') if nested_execution else 'supervisor',
+            'parent_budget_path': request.get('parent_budget_path'),
             'process_owners': [*observed_owners.values(), _process_identity(os.getpid())],
             'remaining_seconds': budget.snapshot()['remaining_seconds'] if budget is not None else None})
         _json(directory / 'status.json', dict(phase='terminal', stopped_at=stopped_at,

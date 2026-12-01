@@ -295,7 +295,8 @@ print("reloaded")
         r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/long"])
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertLess(len(r.stdout),5000)
-        self.assertIn("x"*30000,(w/"outputs/self_test/long/function_output.log").read_text())
+        logs=list((w/"outputs/self_test/long/calls").glob("*/stdout.log"))
+        self.assertEqual(sum("x"*30000 in p.read_text() for p in logs),1)
         self.assertNotIn("x"*100,r.stdout)
 
     def test_index_integrity_is_checked_even_when_capture_is_missing(self):

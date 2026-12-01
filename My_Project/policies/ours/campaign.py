@@ -87,7 +87,11 @@ class OursCampaign:
                 history_file = root / "interruptions" / f"{interrupted.stat().st_mtime_ns}.json"
                 publish_bytes(history_file, interrupted.read_bytes())
                 interrupted.unlink()
-            result, end = run_task(service, start)
+            try:
+                result, end = run_task(service, start)
+            finally:
+                if hasattr(getattr(service, "native", None), "close"):
+                    service.native.close()
             if result["status"] == "complete":
                 publish(root / "pool_end.json", {"pool_ref": end})
             return result, end, service

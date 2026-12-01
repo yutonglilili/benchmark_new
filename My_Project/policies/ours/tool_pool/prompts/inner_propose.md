@@ -32,18 +32,13 @@ readers. Keep reusable code separate from instance observations stored in inputs
 
 ## Work sequence and optional tests
 Inspect useful prior errors and cases, make concrete computational changes, test
-representative cases, then save the candidate set once. For example:
-  from self_test import load_case, load_module, bind_recorded_reads
-  import json
-  packet = json.load(open("inputs/stage_context.json"))
-  parameters = json.load(open("inputs/"+packet["critic_file"]))["parameters"]
-  case, api = load_case("cases/case_01.json", parameters)
-  tool = load_module("outputs/submission/proposal_one/tool.py")
-  bind_recorded_reads(tool, case.context)  # only needed for public-read calls
-  output = tool.run(case.inputs)
-  critic = load_module("inputs/" + packet["critic_code_ref"]["file"])
-  score = critic.evaluate(output, case, api)
-  json.dumps(score, allow_nan=False)
-Read the actual case filename from the current index. Ordinary pure functions
-need no public-read binding. Test failures are useful evidence; do not fabricate
-results. The host runs its own cases after this turn, without a repair query.
+representative cases, then save the candidate set once. Use the batch entry directly:
+  python inputs/self_test.py A3 outputs/submission --cases all
+Or call host self_test with {"cases":["all"]}; the host waits for completion.
+The script loads dependencies, fixed cases/references and recorded reads, runs
+isolated candidate/case calls and the fixed critic, and saves details separately.
+It returns score/READY/coverage/errors; low scores are not runtime errors.
+Read direction_state for this direction's frozen current conclusions. A3 must not
+change target, preparer, critic, thresholds or cases. Final handoff selects the
+original ranking's Top1 across all inner rounds; up to five candidates per round
+and previous-round dependency imports remain supported.

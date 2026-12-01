@@ -33,6 +33,8 @@ class NativeTrials:
         self.root = experiment_root(root)
         self.config, self.task, self.gpus, self.cancelled = config, task, list(gpus), cancelled
         self.jobs = ProcessJobs(self.root / "native-jobs")
+        from .resident_slots import ResidentSlots
+        self.residents = ResidentSlots(self.root / "resident-workers", self.jobs, config["deployment"]["python"], cancelled)
         if not self.gpus:
             raise ValueError("native execution requires a worker GPU allocation")
 
@@ -80,11 +82,8 @@ class NativeTrials:
             "inherit_environment": True,
             "mps_record": json.loads(os.environ.get(MAP_KEY, '{}')).get(str(request['gpu'])),
         }
-        self.jobs.submit(job_id, spec)
-        while True:
-            observed = self.jobs.wait(job_id, cancelled=self.cancelled, observe_seconds=30)
-            if observed["state"] != "running":
-                break
+        observed = self.residents.dispatch(directory / "request.json", spec)
+        job_id = observed.get("resident_job", job_id)
         base = dict(
             execution_id=request["execution_id"],
             execution_key=key,
@@ -112,7 +111,7 @@ class NativeTrials:
                 "process_owners": [*observed.get('status', {}).get('process_owners', []), observed.get('owner'), worker],
             }
         terminal = observed["result"]
-        if terminal["process_stop_cause"] == "cancelled":
+        if terminal["process_stop_cause"] == "cancelled" and self.cancelled is not None and self.cancelled.is_set():
             raise InterruptedError("native execution cancelled; stop entire task")
         response = directory / "native-response.json"
         if not terminal["process_tree_stopped"] or not response.is_file():
@@ -150,15 +149,15 @@ class NativeTrials:
         # Single-skill public scoring defines completion progress as 0/1;
         # composed-task progress is read only from the native task scorer.
         progress = trial["progress"]["score"] if "progress" in trial else float(success)
-        files = {str(native_path): sha_file(native_path), str(response): sha_file(response)}
+        from .checksums import FileDigests
         monitor_path = directory / "monitor.json"
         monitor = read_json(monitor_path)
-        files[str(monitor_path)] = sha_file(monitor_path)
+        paths = [native_path, response, monitor_path]
+        paths.extend(file for file in (directory / "context-index").glob("*") if file.is_file())
         facts = directory / "facts"
         for root in [facts, *public_evidence_roots(trial)]:
-            for file in root.rglob("*"):
-                if file.is_file() and not file.is_symlink():
-                    files[str(file)] = sha_file(file)
+            paths.extend(file for file in root.rglob("*") if file.is_file() and not file.is_symlink())
+        files = FileDigests().batch(paths)
         private_index = str(facts / "index.json") if (facts / "index.json").exists() else None
         from .monitor import call_index
 
@@ -174,6 +173,8 @@ class NativeTrials:
             },
         )
         return base | {
+            "resident_lifecycle": terminal.get("isolation_scope", "retired"),
+            "resident_job": terminal.get("resident_job"),
             "terminal_label": "S" if success else "F",
             "trusted_terminal": True,
             "process_tree_stopped": True,
@@ -188,3 +189,6 @@ class NativeTrials:
             "native_trial": trial,
             "execution_seconds": trial["execution_wall_seconds"],
         }
+
+    def close(self):
+        self.residents.close()
