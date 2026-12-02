@@ -336,6 +336,7 @@ class ResidentReplayExecutor:
             policy_active_since: float | None = None
             activity_events = False
             cancellation_requested = False
+            external_cancel_deadline = None
             assert process.stdin is not None and process.stdout is not None
             try:
                 process.stdin.write(json.dumps(request, sort_keys=True) + "\n")
@@ -354,11 +355,27 @@ class ResidentReplayExecutor:
             preparation_phase = 'request_sent'
             try:
                 while response is None:
+                    if (external_cancel_deadline is None and self.cancelled is not None
+                            and self.cancelled.is_set()):
+                        # Let the native trial owner stop policy writers and seal
+                        # frozen evidence before retiring its CUDA context. The
+                        # existing result grace bounds this, without resetting it.
+                        external_cancel_deadline = time.monotonic() + _POLICY_RESULT_GRACE_SECONDS
+                        log.write(PERSISTENT_EVENT_PREFIX + json.dumps(dict(
+                            request_id=request_id, event='supervisor_external_cancel_requested',
+                            time=time.time(), pid=process.pid), sort_keys=True) + '\n')
+                        log.flush()
+                        try:
+                            process.send_signal(signal.SIGINT)
+                        except ProcessLookupError:
+                            pass
                     deadline = (
                         startup_deadline
                         if policy_deadline is None
                         else policy_deadline
                     )
+                    if external_cancel_deadline is not None:
+                        deadline = min(deadline, external_cancel_deadline)
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         active_timeout = policy_active_since is not None or (
@@ -457,6 +474,8 @@ class ResidentReplayExecutor:
                         # otherwise delay the next outer-loop check and even
                         # admit a late terminal result as an on-time result.
                         deadline = startup_deadline if policy_deadline is None else policy_deadline
+                        if external_cancel_deadline is not None:
+                            deadline = min(deadline, external_cancel_deadline)
                         if time.monotonic() >= deadline:
                             break
                         raw_line, _, remainder = stdout_buffer.partition(b"\n")
@@ -467,7 +486,8 @@ class ResidentReplayExecutor:
                                 line[len(PERSISTENT_RESULT_PREFIX):]
                             )
                             if candidate.get("request_id") == request_id:
-                                if cancellation_requested and not candidate.get('policy_timed_out'):
+                                if (cancellation_requested and external_cancel_deadline is None
+                                        and not candidate.get('policy_timed_out')):
                                     raise ResidentInfrastructureError(
                                         'Cancelled policy returned no native timeout acknowledgement')
                                 response = candidate
@@ -529,6 +549,9 @@ class ResidentReplayExecutor:
                                 )
             finally:
                 selector.close()
+            if external_cancel_deadline is not None:
+                self.close(force=False)
+                raise InterruptedError("Campaign cancelled")
             if response.get("status") == "recycle":
                 self.close(force=False)
                 if recycled:

@@ -16,7 +16,8 @@ def stage_runtime_revision(model=None):
     shared=['robolab/benchmark/'+name+'.py' for name in
             ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy')]
     shared += ['policies/ours/inner/snapshot.py','policies/ours/inner/measurements.py','policies/ours/runtime.py']
-    from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY
+    from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY,NATIVE_LS_SOURCES
+    shared += list(NATIVE_LS_SOURCES)
     selected=CODEX_ONLY if (model or {}).get('provider')=='codex_cli' else HARNESS_ONLY if (model or {}).get('provider')=='deepseek_harness' else ()
     sources.update({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in [*shared,*selected]})
     return identity(sources)
@@ -53,14 +54,19 @@ class ModelCalls:
             if turns:
                 previous = read_json(turns[-1])
                 response = self.root / "calls" / identity(previous["job_id"]) / "response.json"
-                native_id = read_json(response)["payload"].get("session_id") if response.exists() else None
+                payload = read_json(response)["payload"] if response.exists() else {}
+                native_id = payload.get("session_id")
                 confirmed = root / "native_thread.json"
                 if confirmed.is_file():
                     registered = read_json(confirmed)["session_id"]
                     if native_id and native_id != registered:
                         raise RuntimeError(f"native response changed conversation in {root}")
                     native_id = registered
-                if not native_id or (previous["turn"] > 1 and native_id != previous["session_id"]):
+                from robolab.benchmark.codex_runtime import reconciled_turn_state
+                unstarted = (self.model.get("provider") == "codex_cli" and not native_id
+                             and not confirmed.exists() and reconciled_turn_state(payload) == "not_submitted")
+                if (not native_id and not unstarted) or (previous["turn"] > 1
+                        and previous["session_id"] is not None and native_id != previous["session_id"]):
                     raise RuntimeError(f"native conversation identity lost in {root}")
             return publish(root / f"turn_{turn:05}.json", dict(
                 conversation_root=str(root), job_id=job_id, turn=turn, session_id=native_id,
@@ -96,6 +102,8 @@ class ModelCalls:
         )
         request["host_tools"] = host_tools
         request.update(self.conversation_turn(conversation, job_id))
+        if self.cancelled is not None and self.cancelled.is_set():
+            raise InterruptedError("stage cancelled while waiting for its conversation")
         publish(directory / "request.json", request)
         spec = dict(
             argv=[sys.executable, "-B", "-m", "robolab.benchmark.model_job", str(directory / "request.json")],
@@ -200,6 +208,7 @@ class Stages:
 
     def run(self, stage, role, packet, material=None, *, accept=None, host_tools=None):
         from robolab.benchmark.budget_handle import BudgetHandle
+        from robolab.benchmark.codex_runtime import reconciled_turn_state
         from robolab.benchmark.readonly_evidence import bind_task_tmp
 
         path = self.root / "stages" / stage
@@ -292,6 +301,7 @@ class Stages:
             raise RuntimeError("issued stage capability changed")
         budget = BudgetHandle(budget_path, budget_id=job, seconds=self.seconds)
         purpose = "business"
+        stage_prompt = prompt
         current_job = job
         reconnects = 0
         attempt = path
@@ -325,7 +335,8 @@ class Stages:
                 connection_error = reason in ("cli_error", "api_error") or (
                     reason == "adapter_error" and detail.startswith("<urlopen error ")
                     and "connection refused" in detail)
-                if interrupted and (not connection_error or not payload.get("session_id")):
+                unstarted = codex and reconciled_turn_state(payload) == "not_submitted"
+                if interrupted and (not connection_error or (not payload.get("session_id") and not unstarted)):
                     raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
                 publish(receipt, dict(job=current_job, stop=cause,
                         model_terminal_reason=reason, interrupted=interrupted,
@@ -343,7 +354,12 @@ class Stages:
                     raise RuntimeError(f"model connection failed in {stage}: {terminal['model_terminal_reason']}")
                 reconnects += 1
                 purpose = "infrastructure_recovery"
-                prompt = "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission."
+                original = read_json(terminal["response_ref"]) if codex else {}
+                payload = original.get("payload", original)
+                # A CLI bootstrap failure has no conversation to remember the role prompt.
+                prompt = (stage_prompt if codex and not payload.get("session_id")
+                          and reconciled_turn_state(payload) == "not_submitted" else
+                          "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.")
             else:
                 archive = self.seal_submission(workspace, attempt, current_job)
                 if codex and not terminal.get('delivery_eligible'):

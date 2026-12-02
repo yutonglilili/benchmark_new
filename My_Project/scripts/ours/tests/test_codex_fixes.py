@@ -19,6 +19,29 @@ PROJECT = Path(__file__).resolve().parents[3]
 
 
 class CodexConfiguration(unittest.TestCase):
+    def test_codex_uses_original_gnu_ls_for_chained_namespace_commands(self):
+        from robolab.benchmark.model_runtime import backend_environment
+        from robolab.benchmark.readonly_evidence import bind_task_tmp
+        from robolab.benchmark.workspace_tools import _dispatch_tool
+        root=work();workspace=root/'workspace';workspace.mkdir()
+        (workspace/'inputs').mkdir();(workspace/'outputs').mkdir()
+        bind_task_tmp(workspace,root/'scratch')
+        with patch.dict(os.environ,backend_environment(dict(provider='codex_cli'),{})):
+            result=json.loads(_dispatch_tool(workspace,'bash',dict(command='ls -d inputs && echo after-ls')))
+        self.assertEqual(result['returncode'],0,result)
+        self.assertEqual(result['stdout'],'inputs\nafter-ls\n')
+
+    def test_shared_gnu_bytes_enter_stage_runtime_identity(self):
+        from robolab.benchmark.model_runtime import NATIVE_LS
+        from policies.ours.tool_pool.agent import stage_runtime_revision
+        before=stage_runtime_revision(dict(provider='codex_cli'));read=Path.read_bytes
+        def changed(path,*args,**kwargs):
+            data=read(path,*args,**kwargs)
+            return data+b'changed' if path==PROJECT/NATIVE_LS else data
+        with patch.object(Path,'read_bytes',changed):
+            after=stage_runtime_revision(dict(provider='codex_cli'))
+        self.assertNotEqual(before,after)
+
     def test_default_resources_and_model_precedence(self):
         from robolab.benchmark.model_runtime import resolve_model
         default=yaml.safe_load((PROJECT/"configs/benchmark/default.yaml").read_text())
@@ -56,14 +79,17 @@ class CodexConfiguration(unittest.TestCase):
         original=Path.read_bytes
         def guarded(path,*args,**kwargs):
             name=str(path)
-            if any(token in name for token in ("configs/harness/","configs/qwen/","node_modules/","deepseek_harness_agent.py","harness_native_tools.py")):
+            shared_gnu = name in {str(PROJECT / path) for path in ("configs/harness/native/coreutils/ls", "configs/harness/native/coreutils/manifest.json")}
+            if not shared_gnu and any(token in name for token in ("configs/harness/","configs/qwen/","node_modules/","deepseek_harness_agent.py","harness_native_tools.py")):
                 raise AssertionError("unselected backend accessed: "+name)
             return original(path,*args,**kwargs)
         with patch.object(Path,"read_bytes",guarded):
             cfg=resolve(PROJECT/"configs/benchmark/ours_default.yaml","ours")
             cfg["deployment"].pop("dsh")
             env=environment(cfg,work())
-        self.assertEqual(env["ROBOLAB_NATIVE_LS"],"/usr/bin/ls")
+        self.assertEqual(env["ROBOLAB_NATIVE_LS"],str(PROJECT/"configs/harness/native/coreutils/ls"))
+        self.assertNotIn("/usr/bin/ls",cfg["source_sha256"])
+        self.assertIn("configs/harness/native/coreutils/ls",cfg["source_sha256"])
         self.assertIn("DSH_MODEL_POOL_NAME",env)
         self.assertIn("robolab/benchmark/harness_model_pool.py",cfg["source_sha256"])
         self.assertNotIn("robolab/benchmark/deepseek_harness_agent.py",cfg["source_sha256"])
@@ -207,7 +233,10 @@ for i in (1,2,1):
         main.prepare(check);tool.prepare(check)
         code="from pathlib import Path\\nassert not Path('/tmp/scratch/prior').exists()\\nPath('/tmp/scratch/prior').write_text('this trial')\\n"
         if number==0:
+            code+="import signal,threading,time\\nsignal.signal(signal.SIGTERM,signal.SIG_IGN)\\nthreading.Thread(target=lambda: time.sleep(300),daemon=False).start()\\n"
             code+="import subprocess,sys,time\\nsubprocess.Popen([sys.executable,'-c',\\\"from pathlib import Path;import time; p=Path('/tmp/scratch/writer');[(p.write_text(str(i)),time.sleep(.02)) for i in range(500)]\\\"],start_new_session=True)\\ntime.sleep(.1)\\n"
+        else:
+            code+="import atexit\\natexit.register(lambda: Path('/tmp/scratch/graceful_exit').write_text('EOF finalization'))\\n"
         result=main.execute(code,{}, {},{},check,{})
         assert result['ok'],result
         result=main.execute("assert Path('/tmp/scratch/prior').read_text()=='this trial'",{}, {},{},check,{})
@@ -216,13 +245,25 @@ for i in (1,2,1):
             forbidden=str(root/'policy_0/scratch/prior')
             result=tool.execute("from pathlib import Path\\ntry: Path("+repr(forbidden)+").read_text()\\nexcept OSError: pass\\nelse: raise AssertionError('previous trial exposed')",{}, {},{},check,{})
             assert result['ok'],result
+        if number:
+            send=main.process.send_signal
+            def delayed_signal(sig):
+                time.sleep(.1)  # Host scheduling delay must not expose EOF first.
+                send(sig)
+            main.process.send_signal=delayed_signal
         proof=monitor.close_processes()
         assert proof['process_tree_stopped'],proof
         assert {p['role'] for p in proof['processes']}=={'policy','tool'}
+        if number==0:
+            policy=next(p for p in proof['processes'] if p['role']=='policy')
+            assert policy['namespace_kill_requested'],policy
+            assert not policy['forced_launcher_kill'],policy
         assert main.close()['process_tree_stopped']
         receipts.append(proof)
         if number==0:
             writer=tmp/'scratch/writer';before=writer.read_bytes();time.sleep(.15);assert writer.read_bytes()==before
+        else:
+            assert not (tmp/'scratch/graceful_exit').exists(),'RPC EOF started interpreter finalization before termination'
     finally:trial_monitor.reset(token)
 (root/'receipts.json').write_text(json.dumps(receipts))
 ''')
@@ -231,11 +272,55 @@ for i in (1,2,1):
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(len(read_json(root/"receipts.json")),3)
 
+    def test_close_gives_namespace_exit_the_existing_wait_without_python_finalizers(self):
+        from robolab.benchmark.policy_execution import PolicyProcess
+        from robolab.benchmark.landlock_exec import NAMESPACE_KILL_SIGNAL
+        p=PolicyProcess.__new__(PolicyProcess)
+        p._closing=False;p._started=True;p._forced=False;p._stopped=threading.Event();p._confirmed=False
+        p._namespace_kill_requested=False;p._reaper=None;p._returncode=None;p._launcher_pid=123
+        p._close_error=None;p.ready=True;p.channel=None
+        p.sandbox=MagicMock();p.empty_workspace=p.owned_tmp=None
+        process=p.process=MagicMock();process.poll.return_value=None
+        events=[]
+        process.send_signal.side_effect=lambda sig:events.append(("namespace",sig))
+        def wait(timeout=None):
+            events.append(("wait",timeout))
+            # Two seconds of kernel namespace teardown fit the existing first
+            # wait, but not the old one-second wait after Python finalization.
+            if ("namespace",NAMESPACE_KILL_SIGNAL) in events and (timeout is None or timeout>=2):return 137
+            raise subprocess.TimeoutExpired("namespace teardown",timeout)
+        process.wait.side_effect=wait
+        receipt=p.close()
+        self.assertTrue(receipt["process_tree_stopped"],receipt)
+        self.assertEqual(events[:2],[("namespace",NAMESPACE_KILL_SIGNAL),("wait",5)])
+        process.terminate.assert_not_called();process.kill.assert_not_called()
+        p.sandbox.cleanup.assert_called_once()
+        self.assertTrue(p.close()["process_tree_stopped"])
+        process.send_signal.assert_called_once_with(NAMESPACE_KILL_SIGNAL)
+
+    def test_close_keeps_rpc_open_until_stop_wait_settles(self):
+        from robolab.benchmark.policy_execution import PolicyProcess
+        p=PolicyProcess.__new__(PolicyProcess)
+        p._closing=False;p._started=True;p._forced=False;p._stopped=threading.Event();p._confirmed=False
+        p._namespace_kill_requested=False;p._reaper=None;p._returncode=None;p._launcher_pid=123
+        p._close_error=None;p.ready=True;p.channel=channel=MagicMock()
+        p.sandbox=MagicMock();p.empty_workspace=p.owned_tmp=None
+        process=p.process=MagicMock();process.poll.return_value=None
+        def wait(timeout=None):
+            channel.connection.close.assert_not_called()
+            return 137
+        process.wait.side_effect=wait
+        self.assertTrue(p.close()['process_tree_stopped'])
+        channel.connection.close.assert_called_once();self.assertIsNone(p.channel)
+        self.assertTrue(p.close()['process_tree_stopped'])
+        channel.connection.close.assert_called_once()
+
     def test_close_retains_unconfirmed_handle_and_other_processes_still_close(self):
         from robolab.benchmark.policy_execution import PolicyProcess
         from policies.ours.tool_pool.monitor import Monitor
         p=PolicyProcess.__new__(PolicyProcess)
         p._closing=False;p._started=True;p._forced=False;p._stopped=threading.Event();p._confirmed=False
+        p._namespace_kill_requested=False
         p._reaper=None;p._returncode=None;p._launcher_pid=123;p._close_error=None;p.ready=True;p.channel=None
         p.sandbox=MagicMock();p.empty_workspace=p.owned_tmp=None
         process=p.process=MagicMock();process.poll.return_value=None
@@ -247,7 +332,7 @@ for i in (1,2,1):
         try:
             receipt=p.close();self.assertFalse(receipt["process_tree_stopped"])
             self.assertIs(p.process,process);self.assertTrue(receipt["reaper_pending"])
-            p.close();process.kill.assert_called_once();p.sandbox.cleanup.assert_not_called()
+            p.close();process.kill.assert_not_called();p.sandbox.cleanup.assert_not_called()
         finally:done.set()
         self.assertFalse(p.wait_stopped(2)["process_tree_stopped"])
         monitor=Monitor(work(),dict(registry=dict(sites=[])),lambda *args:None)
@@ -256,6 +341,77 @@ for i in (1,2,1):
         monitor.register_process(first,"policy");monitor.register_process(second,"tool")
         receipt=monitor.close_processes();second.close.assert_called_once();self.assertFalse(receipt["process_tree_stopped"])
         self.assertEqual(len(receipt["processes"]),2)
+        first.wait_stopped.assert_called_once_with(timeout=0)
+        second.wait_stopped.assert_called_once_with(timeout=0)
+
+    def test_delayed_namespace_exit_retains_original_launcher_and_eventual_proof(self):
+        from robolab.benchmark.policy_execution import PolicyProcess
+        p=PolicyProcess.__new__(PolicyProcess)
+        p._closing=False;p._started=True;p._forced=False;p._stopped=threading.Event();p._confirmed=False
+        p._namespace_kill_requested=False;p._reaper=None;p._returncode=None;p._launcher_pid=123
+        p._close_error=None;p.ready=True;p.channel=channel=MagicMock()
+        p.sandbox=MagicMock();p.empty_workspace=p.owned_tmp=None
+        process=p.process=MagicMock();process.poll.return_value=None
+        done=threading.Event()
+        def wait(timeout=None):
+            if timeout is not None:raise subprocess.TimeoutExpired('kernel namespace exit',timeout)
+            if not done.wait(2):raise RuntimeError('test exit was not released')
+            return 137
+        process.wait.side_effect=wait
+        try:
+            receipt=p.close();self.assertFalse(receipt['process_tree_stopped'])
+            self.assertTrue(receipt['reaper_pending']);self.assertFalse(receipt['forced_launcher_kill'])
+            self.assertIs(p.process,process);process.kill.assert_not_called()
+            channel.connection.close.assert_not_called();p.sandbox.cleanup.assert_not_called()
+        finally:done.set()
+        self.assertTrue(p.wait_stopped(2)['process_tree_stopped'])
+        self.assertIsNone(p.process);channel.connection.close.assert_called_once()
+        p.sandbox.cleanup.assert_called_once()
+
+    def test_trial_owner_stops_all_writers_then_shares_remaining_result_grace(self):
+        from policies.ours.tool_pool.monitor import Monitor
+        monitor=Monitor(work(),dict(registry=dict(sites=[])),lambda *args:None)
+        clock={'now':10.};events=[];waits=[]
+        first,second=MagicMock(),MagicMock()
+        first.close.side_effect=lambda:events.append('close policy')
+        second.close.side_effect=lambda:events.append('close tool')
+        def wait_one(timeout):
+            self.assertEqual(events,['close policy','close tool'])
+            waits.append(timeout);clock['now']=80.
+            return dict(process_tree_stopped=True)
+        def wait_two(timeout):
+            waits.append(timeout);return dict(process_tree_stopped=True)
+        first.wait_stopped.side_effect=wait_one;second.wait_stopped.side_effect=wait_two
+        monitor.register_process(first,'policy');monitor.register_process(second,'tool')
+        with patch('policies.ours.tool_pool.monitor.time.monotonic',side_effect=lambda:clock['now']):
+            monitor.begin_finalization();clock['now']=30.
+            monitor.begin_finalization()  # Repeated stop cannot renew the interval.
+            receipt=monitor.close_processes()
+        self.assertTrue(receipt['process_tree_stopped']);self.assertEqual(waits,[100.,50.])
+        self.assertIs(monitor.close_processes(),receipt)
+        first.close.assert_called_once();second.close.assert_called_once()
+
+    def test_policy_completion_begins_existing_finalization_before_finished_event(self):
+        from robolab.benchmark.policy_execution import PublicPolicyExecutionMixin,trial_monitor
+        for outcome in ('complete','policy_error','setup_error'):
+            events=[];process=MagicMock();monitor=MagicMock()
+            monitor.bind.side_effect=lambda functions,observation,inputs,env:(functions,observation,inputs)
+            monitor.begin_finalization.side_effect=lambda:events.append('begin finalization')
+            env=PublicPolicyExecutionMixin()
+            env._policy_process=process;env._apis={};env._exec_globals=dict(INPUTS={})
+            env._check_policy_execution=lambda:None;env._get_observation=lambda:{}
+            env.low_level_env=MagicMock()
+            env.policy_execution_activity=lambda active:events.append(('activity',active))
+            if outcome=='setup_error':process.prepare.side_effect=ValueError('setup')
+            elif outcome=='policy_error':process.execute.side_effect=RuntimeError('policy')
+            else:process.execute.return_value=dict(ok=True)
+            token=trial_monitor.set(monitor)
+            try:
+                if outcome=='complete':self.assertEqual(env._exec_user_code('pass'),dict(ok=True))
+                else:
+                    with self.assertRaises(ValueError if outcome=='setup_error' else RuntimeError):env._exec_user_code('pass')
+            finally:trial_monitor.reset(token)
+            self.assertEqual(events,[] if outcome=='setup_error' else [('activity',True),'begin finalization',('activity',False)])
 
     def test_resident_owns_process_even_if_env_reference_is_cleared(self):
         from policies.ours.resident import PrivilegedResident,shared

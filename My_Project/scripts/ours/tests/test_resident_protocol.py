@@ -6,7 +6,7 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 import numpy as np
 from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
@@ -56,6 +56,27 @@ class FakeJobs:
 
 
 class ResidentProtocol(unittest.TestCase):
+    def test_inflight_cancel_retires_resident_before_executor_pool_join(self):
+        from robolab.benchmark.aspire_execution import ResidentReplayExecutor
+        from robolab.benchmark.cuda_mps import MpsClientTerminationError
+        for cleanup_error in (None,MpsClientTerminationError('retirement not confirmed')):
+            with self.subTest(cleanup_error=cleanup_error):
+                event=threading.Event();resident=ResidentReplayExecutor(cwd=work(),task_tmp=work(),cancel_event=event)
+                process=MagicMock();process.pid=12345;process.poll.return_value=None
+                def start():event.set();return process
+                def response(_fd,_size):
+                    request=json.loads(process.stdin.write.call_args.args[0])
+                    return ('__ROBOLAB_PERSISTENT_RESULT__='+json.dumps(dict(request_id=request['request_id'],
+                        status='failed',returncode=1,fatal=True,error='KeyboardInterrupt: cancelled'))+'\n').encode()
+                with patch.object(resident,'_start',side_effect=start),patch.object(resident,'close',side_effect=cleanup_error) as close,patch('robolab.benchmark.aspire_execution.selectors.DefaultSelector') as selector,patch('robolab.benchmark.aspire_execution.os.read',side_effect=response):
+                    with self.assertRaises(MpsClientTerminationError if cleanup_error else InterruptedError):
+                        resident.run(['fixture'],log=MagicMock(),timeout_seconds=300)
+                close.assert_called_once_with(force=False)
+                import signal
+                process.send_signal.assert_called_once_with(signal.SIGINT)
+                selector.return_value.select.assert_called_once()
+                selector.return_value.close.assert_called_once()
+
     def test_original_finalized_trial_can_be_rebuilt_while_service_retirement_is_unconfirmed(self):
         root,jobs,slots=self.setup();path=self.request(root,1)
         first=slots.dispatch(path,{})
@@ -218,6 +239,36 @@ class ResidentProtocol(unittest.TestCase):
         self.assertEqual(len({row[1] for row in observed}),3)
         self.assertEqual(len({row[2] for row in observed}),3)
         self.assertEqual(len({row[3] for row in observed}),1)
+
+    def test_service_cancellation_cannot_interrupt_existing_executor_close(self):
+        import signal
+        from policies.ours.tool_pool.robot_job import serve
+        for cancel_during_trial in (False,True):
+            with self.subTest(cancel_during_trial=cancel_during_trial):
+                root=work();service=root/'service';handlers={};closed=[]
+                cfg=dict(config={},task={},gpu=0,phase='ours_development',experiment_root=str(root))
+                publish(service/'service.json',cfg)
+                if cancel_during_trial:
+                    path=root/'trial/request.json'
+                    request=dict(cfg,seed=1,execution_id='fixture',policy_tmp=str(path.parent/'policy-tmp'),bundle=sealed_bundle(root/'program'))
+                    publish(path,request);token=identity([str(path),request])
+                    publish(service/'requests'/(token+'.json'),dict(request=str(path),identity=token))
+                else:publish(service/'stop.json',dict(stop=True))
+                class Executor:
+                    def __init__(self,*args,**kwargs):self.cancelled=threading.Event()
+                    def evaluate(self,*args):handlers[signal.SIGTERM](signal.SIGTERM,None)
+                    def close(self):
+                        for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGTERM):handlers[sig](sig,None)
+                        closed.append(self.cancelled.is_set())
+                with patch.dict(os.environ,{'LYT_NAVIGATION_MAP_CACHE_DIR':str(root/'navigation-cache')}), \
+                     patch('robolab.benchmark.storage.prepare_storage',return_value={}), \
+                     patch('robolab.benchmark.unified.environment',return_value={}), \
+                     patch('policies.ours_family.execution.OursTrialExecutor',Executor), \
+                     patch('policies.ours.tool_pool.robot_job.signal.signal',side_effect=lambda sig,handler:handlers.__setitem__(sig,handler)):
+                    if cancel_during_trial:
+                        with self.assertRaises(KeyboardInterrupt):serve(service/'service.json')
+                    else:serve(service/'service.json')
+                self.assertEqual(closed,[True])
 
 
 class RecordingIntegrity(unittest.TestCase):

@@ -11,6 +11,75 @@ from policies.ours.privileged.output import load
 from policies.ours.tool_pool.agent import Stages
 
 class CaptureBudgetResume(unittest.TestCase):
+    def finalize_fixture(self, rows, *, budget, serial=False, delayed=False):
+        import time
+        from concurrent.futures import ThreadPoolExecutor
+        root=work();rec=FactRecorder.__new__(FactRecorder)
+        rec.directory=root;rec.max_bytes=budget;rec.saved_bytes=0;rec._saved_inodes=set()
+        rec._pending=[];rec._pending_bytes=0;rec._array_cache={};rec._finalized=False
+        rec.capture_seconds=0.;rec.index={'calls':{}}
+        for n,(data,source,geometry) in enumerate(rows):
+            entry={'status':'pending'};rec.index['calls'][str(n)]=entry
+            rec._pending.append((entry,str(n),'after',Reading(data,Stamp(0,n,n,float(n)),source),geometry,0))
+        class Serial:
+            def __init__(self,**kwargs):pass
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def map(self,fn,values):return map(fn,values)
+        original=Reading.save
+        def save(reading,*args,**kwargs):
+            if delayed and reading.source=='slow':time.sleep(.05)
+            return original(reading,*args,**kwargs)
+        with patch.object(Reading,'save',save),patch('concurrent.futures.ThreadPoolExecutor',Serial if serial else ThreadPoolExecutor):
+            rec.finalize()
+        self.assertEqual(rec._array_cache,{})
+        return rec
+
+    def test_parallel_archive_order_keeps_serial_byte_budget_and_accepted_links(self):
+        array=np.random.default_rng(7).normal(size=4000);array.flags.writeable=False
+        rows=[({'values':array},'slow',False),({'values':array,'padding':'x'*8192},'fast',False)]
+        rows += [({'values':array},'slow' if i%2 else 'fast',False) for i in range(6)]
+        serial=self.finalize_fixture(rows,budget=35000,serial=True)
+        parallel=self.finalize_fixture(rows,budget=35000,delayed=True)
+        self.assertEqual(serial.saved_bytes,parallel.saved_bytes)
+        def statuses(rec):return [(e['status'],e.get('code')) for e in rec.index['calls'].values()]
+        self.assertEqual(statuses(serial),statuses(parallel))
+        self.assertEqual(statuses(parallel)[1],('unavailable','evidence_budget'))
+        arrays=[]
+        for n,e in parallel.index['calls'].items():
+            if e['status']!='ok':continue
+            path=parallel.directory/e['manifest'];reading=load(path)
+            np.testing.assert_array_equal(reading.data['values'],array)
+            self.assertEqual(reading.stamp,Stamp(0,int(n),int(n),float(n)))
+            arrays.append(path.with_name('arrays.npz').stat().st_ino)
+        self.assertGreater(len(arrays),4)
+        self.assertEqual(len(set(arrays)),1)
+
+    def test_parallel_serialization_keeps_independent_errors_and_joins_workers(self):
+        rows=[({'x':np.arange(6).reshape(2,3)},'good',False),
+              ({'x':np.array([object()],dtype=object)},'bad!',False),
+              ({'x':np.arange(6,dtype=np.float32)},'good',False)]
+        rec=self.finalize_fixture(rows,budget=100000)
+        self.assertEqual([e['status'] for e in rec.index['calls'].values()],['ok','unavailable','ok'])
+        self.assertEqual(rec.index['calls']['1']['code'],'unsupported_snapshot_array')
+        self.assertTrue(rec._finalized)
+        self.assertEqual(rec._pending,[])
+        value=load(rec.directory/rec.index['calls']['2']['manifest']).data['x']
+        self.assertEqual(value.dtype,np.dtype('float32'))
+
+    def test_parallel_geometry_materializes_only_frozen_sampled_values(self):
+        captured={'meshes':[dict(transform_world=np.eye(4),_snapshot_points=np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]),
+                _snapshot_normals=None,_snapshot_holes=[],face_vertex_indices=np.array([0,1,2]))]}
+        rows=[(captured,'mesh',True) for _ in range(5)]
+        serial=self.finalize_fixture(rows,budget=100000,serial=True)
+        parallel=self.finalize_fixture(rows,budget=100000)
+        self.assertEqual(serial.saved_bytes,parallel.saved_bytes)
+        for e in parallel.index['calls'].values():
+            self.assertEqual(e['status'],'ok')
+            mesh=load(parallel.directory/e['manifest']).data['meshes'][0]
+            np.testing.assert_array_equal(mesh['vertices_world'],captured['meshes'][0]['_snapshot_points'])
+            np.testing.assert_array_equal(mesh['bounds_world'],[[0,0,0],[1,1,0]])
+
     def record(self, shared):
         root=work();rec=FactRecorder.__new__(FactRecorder)
         rec.directory=root;rec.max_bytes=42000;rec.saved_bytes=0;rec._saved_inodes=set()

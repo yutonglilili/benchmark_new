@@ -41,11 +41,13 @@ reference/checker ID 重复或 effect 引用未声明 ID 属于结构错误；�
 
 验收失败只记录一次，脚本不追加 prompt 让 Agent 修订。A12 失败使该方向交空集，A3 失败消耗当前内轮且可进入下一内轮，A4 无有效程序使该外轮结算失败，A5 失败保留当前池并完成结算。候选代码和 critic 异常在 case 记录中保留。离线输出超过实际文件限额、运行中主动退出或本地数值库崩溃均留下 case 错误，不能按缺少完整响应直接阻塞全部方向；worker 尚未初始化的错误单列为基础设施故障。合法程序仍参与后续选择。
 
-模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
+模型连接故障仅在原进程已停止、原生会话已知和原预算仍有剩余时同阶段原 thread 续接一次。启动器在 thread 创建前失败时，仅原收据明确 not_submitted、无 native_thread 登记且原控制／停止 gate 通过，才使用这同一次 infrastructure_recovery 创建首个实际 thread；重发原完整阶段提示词，沿用原 workspace、逻辑会话和剩余预算，不再记一份 business。未知／已提交但缺身份仍暂停，不新增恢复次数。正常阶段预算仍为 3,000 秒。人工取消直接保存现场。执行基础设施错误单独记录，UNKNOWN 不计作任务失败。新阶段会话登记在任务 model/conversations/stages/<完整 stage>/，沿用 job 幂等登记、锁和 native_thread.json 校验；恢复 job_id 改变不重置会话或阶段预算。首次 turn 经原运行时 thread/start，恢复经 thread/resume，不 fork 旧对话。此布局仅用于新实验；缺少新会话登记的旧未结束阶段必须由原运行时处理，不迁移原会话，也不重写已签发输入。旧终态收据保持封存。
 
 模型池接入的传输等待与阶段预算分开：队列单次轮询仍为 1 秒，接入 HTTP 传输最多等待 30 秒；续租及释放维持各自的短期限。socket 超时只有在真实阶段／阶段组预算耗尽或取消时才按相应终态处理。RPC 另保存 method、发送/ACK 状态和已确认 thread/turn；turn/start 已写而 ACK 丢失保持 unresolved，不能盲目续派发。正常已知终态不额外查询。原生 turn 状态、required_files_at_deadline 交付资格、验收接受、阶段可继续与清理事实分开；文件齐全不改写原生 completed。原 writer 整树确认停止后可封存并验收具备资格的交付，清理或 turn 未决则保存结果并在 Stages 唯一出口抛基础设施暂停；恢复先核对原 response/清理，再从相同 sealed_submission 幂等重建，不新增模型 job 或预算。原 lease 取得即落盘，正常退出只 release 一次、HTTP 期限仍为 3 秒；首次 gate 只检查原释放结果，不重复 release。恢复确认原 writer 停止后，仅在原释放未确认时对同一 lease 再 release 一次；已确认不请求，失败保持暂停，不循环补偿。writer/workspace/native turn 的必要检查保留，未知 turn 不能靠 lease 已释放解除。无明确继续资格的交付不先验收。
 
 现有 call.cleanup.json 的准入占位记录以 control_finalized=false 区分。只有原续租线程确认停止，lease_lost 的布尔事实与 stop_reason、terminal_reason、native_terminal_reason、completion_basis 均已确定，才发布可恢复的终结事实；后者保留 deadline 文件资格。缺最终 stage response 时，recover_call_payload 从同一原 native/checkpoint 恢复已知用量，并读取这些控制事实，经过同一 Stages gate。缺字段、占位记录或续租线程未确认均保持未知并暂停；writer 后来停止不能补造此前未丢租约。租约曾失效而 native completed 的调用在两条路径均不放行，不重跑推理、不重复累计已知用量。
+
+reconciled_turn_state 对 unresolved 只检查 native_responses 最后一项对应的 RPC/usage 证据，保留原 call/thread/turn、ACK 和 terminal_seen 校验；证据不足仍 unresolved，不回溯较早调用的完成记录。已明确的其他 native_turn_state 保持原值。
 
 <a id="token-cost"></a>
 
@@ -72,7 +74,7 @@ v4 的阶段归属使用完整 `outer_XX/<direction>/target_critic`，准备和 
 
 本次选定 Codex CLI + DeepSeek API。模型参数唯一默认来源为 configs/models/codex_deepseek.yaml：deepseek-flash、https://api.deepseek.com、DEEPSEEK_API_KEY、Codex 0.170.0；上下文、推理、预算及工具期限维持现值。优先级仍为 profile 默认 < 该 profile overrides < model 直接字段。Ours 无 --config 时选择普通静态 configs/benchmark/ours_default.yaml，任务/GPU/workers/视觉服务/导航缓存/部署资源与通用 default.yaml 相同；其他方法仍用通用默认，显式 --config 优先，status 不解析配置。node4 preset 仅改为 codex_deepseek 并移除 Qwen 模型覆盖，不改变其资源。start_ours_campaign.sh 只转发 run --architecture ours，不再叠加模型默认或新参数。
 
-实际链路是 ModelCalls → model_job → model_runtime → run_codex_task → Codex app-server → 所选 DeepSeek endpoint；无 Harness 包装或自动回退。prepare_cases/self_test 保留 Codex 动态工具返回格式。model_runtime 集中维护选中后端的源码/环境分支；递归收集后再过滤未选后端文件。Codex 的解析、plan、环境、preflight 和退出不读取 DSH/npm/Qwen 安装，不导入未选 Harness；共享 harness_model_pool 和端点租约/排队/亲和变量保留，感知/机器人/预算仍共享。选中后端必要文件缺失直接报错。Codex 隔离使用已指纹登记的 /usr/bin/ls；Harness 默认仍用既有打包二进制。退出只清理当前已导入且选中的模型运行时。resolved.json 保存实际模型/源码配置，run.json、invocations 和模型响应保留不含密钥的 model_route（profile/provider/name/endpoints/版本）。Harness 旧实验不能自动续接 Codex。
+实际链路是 ModelCalls → model_job → model_runtime → run_codex_task → Codex app-server → 所选 DeepSeek endpoint；无 Harness 包装或自动回退。prepare_cases/self_test 保留 Codex 动态工具返回格式。model_runtime 集中维护选中后端的源码/环境分支；递归收集后再过滤未选后端文件。Codex 的解析、plan、环境、preflight 和退出不读取 DSH/npm/Qwen 安装，不导入未选 Harness；共享 harness_model_pool 和端点租约/排队/亲和变量保留，感知/机器人/预算仍共享。选中后端必要文件缺失直接报错。两后端隔离命令统一复用现有 configs/harness/native/coreutils/ls 及其 manifest；这是共享的静态 GNU 工具，均进入源码、阶段与物理指纹，不要求 Harness JS/npm/Qwen 安装，不依赖本机异常的 /usr/bin/ls。退出只清理当前已导入且选中的模型运行时。resolved.json 保存实际模型/源码配置，run.json、invocations 和模型响应保留不含密钥的 model_route（profile/provider/name/endpoints/版本）。Harness 旧实验不能自动续接 Codex。
 
 新运行的根 resolved.json 记录初始生效配置；恢复保留该历史原件，将本次生效的源码/资源配置另存 invocations/<本次身份>/resolved.json，并由 run.json 和 invocations.jsonl 的 resolved_config 指向它。两者均是运行收据，不是第二个默认配置来源。资源占用统一由 benchmark.read_effective_run_config 跟随 run.resolved_config，在 run 状态和 flock owner 验证后读取。仅字段缺失的 legacy run 使用根配置并应用原 GPU 覆盖；显式空值、越界、丢失、结构错误或 allocation 矛盾均报错，不回退 frozen 配置。历史实验身份消费者仍读原文件，不重算其 config_sha256。
 
@@ -178,7 +180,7 @@ A3 自动加载候选和传递依赖、固定 case/critic，复用正式 depende
 
 公共参考仅由既有 SealedEvidence 复用当前实例的轻量解析 index；删除额外 NPZ bytes、解码数组/query memo、容量计量和命中 deepcopy。每次实际 query 重读并核对 manifest/NPZ 的原摘要，用同份已验证 bytes 解码，临时 buffer 与必要返回数组按正常调用生命周期保留。不同 query 获得独立解码结果，后续 query 能拒绝同一实例来源的新损坏；不缓存 verified=true 再裸读路径。query/phase/capture、stamp/type/shape、scene binding 和权限不变。published SnapshotScene 也从同次校验的 manifest/NPZ bytes 解码。
 
-FactRecorder.finalize 先完成每个 reading 的独立序列化/唯一 inode 存储预算，再以本 finalize 局部 FileDigests memo 对共享 NPZ inode 摘要一次；ctime/mtime/size/inode 检查保留，下一次验证没有持久 digest 缓存。trajectory 检查每次只读一份 collider，点级测量仍走相同数值函数。A3 自测只解析冻结声明路径，不 rglob snapshots，但仍检查全部授权根的依赖闭包，候选只接收所选 helpers。输入、helper、critic、公开读与引用绑定的权限和评分算法未变。
+FactRecorder.finalize 仅对 capture 时冻结的数据分批并行序列化，每批至多四个 CPU 编码任务，不再访问当前场景；沿用相同 np.savez_compressed、数组/dtype/shape/stamp 与返回格式。每批完成后仍按原 capture 顺序提交唯一 inode 存储预算与单项错误。相同内容由轻量摘要锁避免重复编码，首个接受硬链接固定为后续复用来源，后项超预算删除不影响前项身份；不缓存额外 NPZ 字节或解码数组。最后以本 finalize 局部 FileDigests memo 对共享 NPZ inode 摘要一次；ctime/mtime/size/inode 检查保留，下一次验证没有持久 digest 缓存。固定并发不增加后处理期限，全部计入原请求墙钟。trajectory 检查每次只读一份 collider，点级测量仍走相同数值函数。A3 自测只解析冻结声明路径，不 rglob snapshots，但仍检查全部授权根的依赖闭包，候选只接收所选 helpers。输入、helper、critic、公开读与引用绑定的权限和评分算法未变。
 
 A12/A3 自测共用 check_call 对可信 runner 状态分类：草稿/候选普通错误可继续独立检查，基础设施或固定材料完整性错误越过局部分支，以 incomplete 终止后续调用并补 not_run。A3 普通 critic case 错误按 critic 归属和原分母处理，READY=false/低分不作为错误。父进程与 owned child 的 monotonic 分段写在本次 calls 详情（材料化/encode、Popen、wait/cleanup、可信 import/隔离、submitted import/函数、输出写入）；父等待与子时间重叠，不能相加当墙钟；正式 execute 在返回 case/error 对象前移除原始 timing，时序仍留在 worker 详情，避免诊断值进入分数或科研身份。每次调用仍是新解释器/模块/RNG/scratch。
 
@@ -288,15 +290,23 @@ A12、A3 的查询必须落在各自可见记录或明确供应输入来源的�
 
 每批任务从同一已提交池建立私有分支，互不看到批内其他任务更新。批末合并新增和无冲突修改。互斥旧版本替换保留批初条目并记录冲突，下一批继承合并池。私有分支的原交付、统计和冲突证据保留。
 
-每任务独立 GPU，单卡最多四个原生 worker。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认执行器和模块不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
+每任务使用互不重叠的 GPU 组，Ours 资源校验的单卡上限为六 worker（保留早先三卡各六的授权能力，不改变其他默认）。2026-12-02 本轮按用户最新指令实际使用六卡、各三 worker，每任务两卡共六 worker；旧四 worker 实验记录保留。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认执行器和模块不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
 
 资源所有权分为稳定 service_tmp（OursTrialExecutor.task_tmp/resident 身份）与每 execution/attempt 的 policy-tmp；逐请求 --ours-trial-request 携带后者，不通过常驻环境变量切换。PolicyProcess 创建即登记到本 trial Monitor，包括主 policy 和 tool worker，异常清空 env._policy_process 不丢句柄。PrivilegedResident.run 是 trial 统一收尾者：执行结束 → 关闭所有登记策略/写入者并确认 → finalize 已冻结 capture/封存 context/monitor → 发布当前 request/execution 绑定回执 → 决定复用。Monitor.close_processes 与 seal 分离，不以原生结果文件或 complete/reusable 单字段作为证明。实际 cwd、/tmp/scratch、输出均属于本次 policy 目录，native-response.task_tmp 记录该真实路径；不公开整个 service/实验/facts。共享 ResidentLift2Evaluator.run 仅新增可选 policy_task_tmp，缺省仍保持 ASPIRE 原目录和同 trial 多轮解释器状态。
 
-PolicyProcess.close 幂等且保留停止句柄/状态，有界 5+1 秒等待沿既有 reaper 路径处理；正常 launcher 等待 namespace PID1 退出才能证明子树停止。强杀 launcher/后台回收未确认不以 PID 消失或 process=None 充作成功，不删除仍可能被使用的临时资源，改由既有 ProcessJobs/service retirement 退场。关闭一个失败仍尝试其他进程，保留原异常和清理诊断。monitor.json.trial_finish（ours-trial-ownership-v1）绑定请求摘要、execution/seed/phase/program/policy_tmp、各进程证明及执行/证据完整性；response 和 ack 必须一致，ResidentSlots/NativeTrials/恢复读取端共同核验。trial policy_tree 与 service_process_tree_stopped 分开，健康空闲服务不冒称整个服务停止。正常成功、任务失败及原正常 policy timeout 均须证明停止且证据完整才可复用；reset/transport/rebuild/采证失败或停止未知保留 UNKNOWN 并退役，无可信 S/F。用户取消清理后退出，同 request 只观察原执行，旧 service 未停止不允许新 attempt。
+PolicyProcess.close 幂等且保留停止句柄/状态；已 ready 的 namespace 发出 SIGKILL 后若原五秒等待未结束，保留可信 launcher 并沿既有 reaper 等待，未 ready 的 bootstrap 仍使用原 5+1 秒关闭。正常 launcher 等待 namespace PID1 退出才能证明子树停止。强杀 launcher/后台回收未确认不以 PID 消失或 process=None 充作成功，不删除仍可能被使用的临时资源，改由既有 ProcessJobs/service retirement 退场。关闭一个失败仍尝试其他进程，保留原异常和清理诊断。monitor.json.trial_finish（ours-trial-ownership-v1）绑定请求摘要、execution/seed/phase/program/policy_tmp、各进程证明及执行/证据完整性；response 和 ack 必须一致，ResidentSlots/NativeTrials/恢复读取端共同核验。trial policy_tree 与 service_process_tree_stopped 分开，健康空闲服务不冒称整个服务停止。正常成功、任务失败及原正常 policy timeout 均须证明停止且证据完整才可复用；reset/transport/rebuild/采证失败或停止未知保留 UNKNOWN 并退役，无可信 S/F。用户取消清理后退出，同 request 只观察原执行，旧 service 未停止不允许新 attempt。ResidentReplayExecutor.run 在原接收循环内也检查当前 cancel_event，包括 Isaac 初始化；首次取消向原 native 进程发送一次 SIGINT，使原 trial owner 先停止 writer、封存冻结证据，再由同一 worker 调既有 close(force=False) 退出 service，并抛 InterruptedError。取消接收截止点为原启动／物理截止点与取消时刻加同一个 120 秒后处理常量的较早者，不续期；没有响应或退役失败仍走现有严格退役并保留原错误，不能产生可信 S/F 或自动重跑。TrialExecutor.close 沿原 pool.shutdown 等待 worker 收束，不增清理器／重试；正常超时和任务判定不变。
+
+进程身份读取的 ENOENT／ESRCH 退出竞态统一处理：只有 /proc 根仍可验证且该 PID 目录确已消失才返回无进程；目录仍存在、权限不足、身份不完整或 /proc 不可用继续报检查错误。该判断不替代 Supervisor 的 subreaper／ECHILD 整树证明，不据采样补签旧 false 收据。
+
+停止等待期间保留 RPC 通道，待原 process.wait 结束才释放通道，避免提前 EOF 触发解释器自行析构并与强制停止重叠。namespace 已 ready 时，close 直接由可信 launcher 的专用 SIGUSR2 handler 向自己 fork 的 PID1 发 SIGKILL，launcher 继续 waitpid；原五秒快速等待未完成时交给同一既有 reaper，不强杀正在确认 namespace 的 launcher，也不提前清空句柄或删除资源。最终仍须真实 wait 返回、资源收尾完成才能证明停止；bootstrap 未 ready 保持原 TERM 五秒→强杀／一秒／既有 reaper 路径，强杀分支仍不能生成可信整树证明。
+
+Ours 的 PublicPolicyExecutionMixin 在既有 policy_execution_finished 事件之前通知当前 Monitor.begin_finalization，截止点取自同一个 aspire_execution._POLICY_RESULT_GRACE_SECONDS（当前原值 120 秒），重复通知不延长。Monitor.close_processes 先向本 trial 所有登记进程请求停止，再以同一绝对截止点的剩余量等待其原停止事件；setup 未执行过 policy 时不新发后处理等待。外层原 Supervisor 期限仍有最终效力，主动取消导致外层期限更早时照常退役，不因内部等待刷新外层计时。没有第二份业务预算、重试或新 reaper；等待计入原 native 后处理和 resident request_seconds 墙钟，不归为排队／恢复排除。原 policy 执行限额、Agent 阶段预算、ASPIRE/CAP-X 的 trial 内解释器状态和默认目录保持。
 
 独立 ours_family.evaluate 在 NativeTrials 创建后立即向既有 ExitStack 注册 close，正常/异常/取消按 native.close → mps.close → 环境恢复退出；evaluate_programs phase 前关闭上一服务的责任保留。主入口、CAP-X/manual 与验收入口使用原 ExitStack/现有 closer；cleanup_on_exit 只是保留主要异常、附加清理错误的适配器，不拥有资源。MpsPool.close 尝试全部 _owned，任一未确认则汇总抛错并保留 owner/quarantine；全部确认才正常返回。业务收据不因清理失败被改写，整体也不宣布关闭成功。模型池在 lease/writer 清理完成前保持可用。
 
 MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着参数和分支。GPU 所有权锁防止重复占用，持久所有权记录防止未清理的服务在启动器退出后被误认为已释放；只允许相同实验清理自己的遗留服务，不按路径猜测接管历史服务。
+
+MPS 的有界 /proc helper 在全局控制器检查中先按 Linux comm（含截断形式）选择 MPS 候选，再严格校验 exe 和原 GPU 环境，候选读取未知仍报错。新服务在原 owner record 保存 process_cgroup；退出／恢复仅扫描该原 cgroup 及其子组，并继续精确匹配原 pipe/log 后核对 PID/start/boot 身份。cgroup 无法读取／层级不明，或范围内环境读取失败仍阻断。缺原 cgroup 的旧收据必须使用原运行时，不在恢复时填当前 cgroup；不以无关系统进程的 exe/environ 权限限制阻断本服务，也不吞掉所有 PermissionError。
 
 退出和恢复共用一处跨进程事务锁，删除重复进程内锁及另一套恢复锁。队列按活跃等待者分配足够的事务等待时间，四 worker 同时退出不再受固定 90 秒排队限制。控制命令、服务启动、/proc 检查和清理均有截止时间；进程已 SIGKILL 但仍不能退出时，命令执行器不会再次无限 wait／communicate。/proc 检查在有界辅助进程中进行，避免驱动异常使主控制器卡在读取进程信息。
 
@@ -309,6 +319,8 @@ MPS 由启动器按 GPU 创建本实验私有服务，删除共享服务附着�
 服务已隔离时，仍存活客户端的退出请求立即交给该服务的恢复协调器，不再排队反复查询已失联服务；等待锁期间若另一个请求触发隔离，取得锁后同样不再发送控制命令。原始隔离原因保留，退出错误仍明确返回，不能据此标记客户端已退出。
 
 同一批原生 case 的一次恢复预算也覆盖进程已确认停止的独立基础设施 UNKNOWN（如 PhysX 显存分配失败）。收齐槽终态后通过同一执行缓存续跑，已可信的 case 直接复用，UNKNOWN 另建 attempt；只有隔离标记存在时才恢复 MPS，健康服务不重启。仍不能确认旧进程退出则缓存拒绝重派，第二遍仍失败即上报，不追加 Agent 推理、任务失败或无限重试。监控在 UNKNOWN 收据产生后即告警，不等其他槽结束；后续可信 attempt 完成后转为历史异常。
+
+2026-12-02 用户要求基础设施故障先处置再继续：run_native_slots 首个异常即在原队列加锁停止本波新 seed 领取，在途调用先收束；随后仍只沿原关闭／隔离／停止证明和一次恢复流程，不跳过 UNKNOWN 发布不完整波次。未处理的异常或取消同样停止新派发并保留原异常，不新增自动恢复。robot_job.serve 在进入既有 executor.close 前置位原 cancelled Event，重复取消不再中断关闭过程；初次运行期取消仍按原 KeyboardInterrupt 传播，没有第二套清理器。
 
 _process_identity 只有确认 PID 消失或 zombie 才返回 None，权限、/proc、boot-id 或解析错误保持 ProcessInspectionError；子进程枚举不以缺失 glob 抹掉错误，继续尝试已知归属的清理并保留诊断。supervisor 在 status.json 发布 running、cleanup、terminal 状态；cleanup 记录更新时间、活跃 PID 与截止时间，并兼容四 worker 正常退出排队。停止失败也发布 result.json，不再无限等待；控制器能识别仍存活但清理已过期的 supervisor。原生有效执行仍使用既有启动 watchdog 和活动策略预算，不额外套缩短评测的总墙钟时限。UNKNOWN 与可信任务失败分开记录。
 
@@ -847,3 +859,223 @@ bash scripts/benchmark.sh plan --architecture capx
 兼容性沿现有 execution_semantics、source_manifest 和解释身份机制：相关源码变化由原指纹收集；旧 issued stage 或不完整/已加工的 UNKNOWN 不迁移、不删字段转换或补签，缺终结控制事实仍暂停。已完成历史记录、分数和原始收据保留原运行时解释；进行中旧实验必须保留原冻结运行时，新版真实验收另建目录，不接管旧会话。
 
 后续真实验收仍待用户单独启动：先提供匹配 Codex 0.170.0 可执行文件、已有 DEEPSEEK_API_KEY 和合法完成 Fix／冻结工作包，使用既有 `scripts/ours/start_ours_campaign.sh --tasks "<TASK_ID>" --ours-fix-source "<COMPLETED_FIX_RUN>" --output "/data-training/lyt/outputs/<NEW_CODEX_ACCEPTANCE>"`，可用现有 ROBOLAB_CODEX_EXECUTABLE 指定该版本。核对一次 A12→独立 A3、同阶段断线恢复和一次 release 失败后的原租约处理。再使用 §7 的 accept_resident 命令在专用目录直接调用 NativeTrials，逐请求独立身份与目录完成 A→B→A，不经过外层物理缓存，核对底层 simulator_identity；显式将 LYT_NAVIGATION_MAP_CACHE_DIR 放在该次验收目录，执行中保持固定。分别验证 timeout/cancel 退场、任务失败可复用及 phase 边界，最后一个完整外轮。条件不足保持未验证，不由本轮 CPU 结果替代。
+
+2026-12-02 同日局部修正（起点 HEAD=9eb6fa37189c8319b23eccfc02ea30cc9b2624fd，工作区干净）：仅修 reconciled_turn_state 回溯较早完成调用的问题，新增两项行为测试：早调用已完成、末调用证据不足／身份不符仍 unresolved；末调用自身证据完整则 ended，已有明确状态不变。修前测试复现，修后部署 Python 执行 `python -B -m unittest test_cleanup_boundaries.CodexBoundaries test_followup_176e008.CodexControl test_stage_sessions -v`（PYTHONPATH 含项目及 scripts/ours/tests），**18 项 CPU 回归通过，1.328 秒**；两个修改 Python 文件的 AST 和 git diff --check 通过。证据在 `/data-training/lyt/outputs/ours_last_native_turn_20261202_011758/`。未改方法参数、恢复次数、预算、会话或版本要求，未新增状态管理／兜底；未调用真实模型或 GPU，真实验收继续按既有流程。
+
+## 10. 三任务六 worker 真实实验（2026-12-02，已完成）
+
+本轮 0724 正式目录的三任务、冻结评测、批末合并及本次资源退出均已完成并复验；最终结果与证据索引见本节末[本轮最终验收](#ours-20261202-final)。下面按时间保留准备、早期失败和运行中记录，其中“尚未完成”等描述属于当时状态；不将早期中断目录的成绩、会话、case 或费用混入本次正式目录。
+
+用户明确授权启动并以 goal 实时监督，代码异常保留现场后修复，方法冲突仍询问用户。独立目录 `/data-training/lyt/outputs/ours_three_tasks_codex_a12_6workers_20261202_014008/`，正式运行目录为其 `run/`。task_15 抓取杯子／task_12 开门／task_11 开抽屉分别选 GPU 6／1／4，每卡六 worker，task_batch_size=3、同批私有分支。选择时三卡为显存占用较低的卡（约 11.3／8.4／21.2 GiB），仍有外部负载，不接管或停止外部进程。仅将统一配置的 Ours 上限四改六；默认 preset 资源不改，具体分配写入实验 config/benchmark.yaml。方向内轮仍按 0/1，最多五外轮、五方向并行、固定 critic、Top1／五程序、3000 秒预算和原评分／评测不变。
+
+沿用原三任务的完成 Fix，来源 `/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full`，三个最终 Fix replay 与源码摘要已由 _selected_fix_program 校验，不导入历史成绩。新目录私有 npm 安装 @openai/codex@0.170.0，经 ROBOLAB_CODEX_EXECUTABLE 指定，未修改全局 0.172.0 或项目版本要求；DeepSeek 参数继续来自唯一 codex_deepseek profile，凭据由已有项目 .env 提供，不写入日志。HOME/TMPDIR/cache、模型运行目录及显式 LYT_NAVIGATION_MAP_CACHE_DIR 均在本次目录；导航缓存执行中不移动。
+
+启动前 plan/check 均通过，现有视觉服务健康，相关 CPU 回归 23 项通过（1.676 秒），日志 logs/prelaunch_cpu.log；launch/resolved_plan.json、launch/preflight.json 和 launch/gpu_selection.csv 保留实际依据。此前 reconciled_turn_state 的未提交修复保留并进入本轮源码身份。后续实际进度以 run/run.json、原生回执和 monitoring 证据为准；启动／CPU 通过不能代表真实实验已完成、常驻验收或 token 降低。
+
+首次实际启动在 MpsPool._start 的服务创建前失败：同 UID 系统进程 PID 404430 `(sd-pam)` 的 /proc/404430/exe 不可读；environ 也为 PermissionError，而进程身份仍存在，按原严格规则不能忽略。该进程属于 user@1006.service/init.scope，不属于本次 session；sudo 非交互读取需要密码。此项当前归为环境读取能力阻挡，未降低扫描／停止证明标准、关闭 MPS 或操作该系统进程。控制器已退出，原 run.json/日志保留 failed，模型作业和原生请求均为零、本次无 MPS owner 收据；monitoring/status.json 记录实际状态。已请求提供具备必要 /proc 读取能力的环境／由管理员处理权限，goal 尚未完成，不将配置与启动尝试称为三任务实验已运行。
+
+用户随后明确要求直接修复基建问题并继续原 goal。已修正上述初始归类：触发条件为系统权限限制，代码缺口为全 UID 扫描没有先限定需检查的进程范围。cuda_mps._SCAN/_processes/MpsPool._start 现采用 §4 的控制器候选／原 cgroup 范围；没有修改 sudo、系统权限、GPU 外部进程、停止证明或重试次数。真实主机 /proc 两种扫描通过（real_proc_scope_probe.json，不启动 MPS），新增三项行为回归连同原退出／身份边界共 21 项通过、1.642 秒，logs/mps_scope_cpu.log；原始失败和源码在 monitoring/revisions/mps_scope_1796149563656281954/ 保留。完整回归和真实恢复结果另依后续收据结算。
+
+该修复完整 CPU 回归为 222 项通过、86.710 秒，logs/mps_scope_full_cpu.log；恢复前 check 再次通过。原 --resume 启动已成功，控制器 PID 38247，三个私有 MPS 服务均 ready，run/mps/services.json 含原 process_cgroup；三任务各六个原生 service 的 ProcessJobs 活句柄已核对，正在 W₀ 首次 Isaac 初始化。失败启动的 run.json/resolved.json/controller.log 原字节归档于同一 revision，根 run.json 现为本次调用的 running 状态，invocations 和 source-repair-resumes.jsonl 记录源码修复；未覆盖原生收据。monitoring/poll.py 仅生成只读运行快照，没有派发／重试／评分写入职责。此时还不能声称真实 trial 收尾、跨 trial 复用或实验完成；后续以正式回执更新。
+
+后续真实 W₀ 暴露冷缓存首次 RTX/RtPso 编译、USD/材质及 PhysX SDF cooking 接近或超过原 600 秒初始化期限；部分进入策略的 trial 达到原 300 秒物理期限。此时尚无模型作业，不能称为模型超时或把“脚本化”理解为定时完成。首条可信 F 的正式 trial_finish 已复验整树停止、evidence_complete 和 reusable，下一独立 policy_tmp 使用相同 resident；完整 A→B→A 尚未验收。初始化／采证未完成及服务停止未确认只保留 UNKNOWN，不计作 F，也不发布完整波次。原始失败均保留，不能按 owners 后来消失把 false 收据补签成 true。
+
+进一步定位到 robot_job.serve 的取消 handler 在 executor.close 正在等待退出时再次抛 KeyboardInterrupt，导致关闭中断、仿真后代残留。已由现有控制器 SIGINT 取消入口停止新派发并收束；旧控制器已退出，三个私有 MPS 的 cleanup.json 均 stopped=true，原残留身份已消失，证明见 monitoring/revisions/resident_close_signal_1796150851519782551/stop_verified.json。修复为 §4 的既有 cancelled Event 幂等关闭，并增加本波异常派发闸门；相关 CPU 回归先为 40 项通过／9.386 秒、再为 52 项通过／12.355 秒。原始取消重入已在 CPU 夹具复现，测试只替代模拟器边界。
+
+用户随后授权分散单卡负载：新配置为 task_15=[6,7]、task_12=[1,3]、task_11=[2,4]，每卡三 worker、每任务仍六 worker，总计十八，保留 0/1 内轮及全部原预算／种子／评分。旧三卡分配原件保存在 launch/benchmark_three_gpu.yaml，不改旧请求。已核对六卡没有本 UID 的外部 MPS 控制器；代码修复改变 public_runtime_hash，新旧物理 execution_key 不同，不混用旧 false 停止收据或旧部分成绩。旧 W₀ 尚无完整波次、模型作业为零；下一调用以新源码身份重新形成完整 W₀，保留全部旧尝试。原目录缓存已由失败调用产生并保持原路径，恢复可复用，不扩大期限或在运行中迁移导航缓存。
+
+最终基建代码 CPU 回归为 **225 项通过、87.898 秒**，原目录 logs/infra_complete_full_cpu.log；原服务关闭信号、异常／取消停止新派发及严格停止证明均有针对性覆盖，AST/diff --check 通过。旧调用最终停止后，70 个已记录原进程身份逐一核验均消失，原三卡 MPS cleanup 均 stopped=true；这只是整体退出核验，旧 stopped=false 收据保持原样。由于旧 slot 的原收尾证明不兼容，未绕过 require_stopped 在旧运行继续，旧目录完整保留为失败现场。
+
+六卡可信实验另建 `/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_030106/`，正式目录为其 run/；新配置/plan/check、Codex 0.170.0 和源码差异均保留，初始 PID 204993，running。一次性启动准备在新目录 fresh-output 校验后、所有 native/Agent 派发前暂停已确认身份的本次控制器，复制独立的 shader/CUDA/OptiX/纹理／导航缓存副本，随后恢复；约 6.575 秒计入启动墙钟，没有排除真实计算、额外逻辑阶段或常驻调度。只复制缓存，不复制 case、trace、成绩、原收据或模型会话；不使用可写硬链接、不修改旧缓存、不更改运行中的导航路径。记录见 launch/cache_preparation.json。此时仅证明新调用已启动，W₀ 和后续三任务结果仍待真实收据验收。
+
+六卡运行首次 UNKNOWN 已触发受控全局停止，没有继续模型阶段。实际故障为 task_12/seed4 的策略约 163 秒正常返回后，PolicyProcess.close 强杀 launcher 并转 reaper，无法确认 namespace 整树停止，故未封存 monitor；不是该条策略超时。失败及取消在 monitoring/revisions/first_infra_1796152153046587711/，六卡 MPS 后续均 stopped=true、控制器退出。修复为上面的现有 launcher 内 namespace 升级关闭；真实 CPU namespace 测试加入忽略 TERM、non-daemon 线程和脱离进程组 writer，确认原 5+1 秒内全部停止且不强杀 launcher。相关 41 项回归通过／15.134 秒，完整 **225 项通过／92.617 秒**，logs/namespace_shutdown_cpu.log、namespace_full_cpu.log；未放宽停止或证据规则。
+
+重新进行完整三任务前，先用原专用 accept_resident.py 直接 NativeTrials 在 GPU3 验收 task_12 的 seed4→1→4，目录 `/data-training/lyt/outputs/ours_namespace_acceptance_task12_20261202_031730/`，无外层物理缓存、额外 cache-bypass 参数或正式评分写入。其第一个 A 已产生可信 F、整树停止并复用服务，B 在执行；此时尚不能称为三次常驻及最终退出验收通过。GPU 过程中是否实际触发升级分支按 processes.namespace_kill_requested 如实记录，不将 CPU 强制分支冒充 GPU 已触发。
+
+专用 GPU 验收现已完成：seed4→1→4 三次均为可信 F、process_tree_stopped/evidence_complete/reusable=true；三组 request/execution/policy_tmp 独立，底层 Isaac process/application_instance 完全相同。三份 trace 经正式 load_trace 复验，最后 native Supervisor 原收据整树停止、MPS cleanup stopped=true、控制器及记录的原进程身份均已退出；证据为该目录 launch/final_verification.json 和 run/acceptance.json。GPU 三次走正常 TERM 退出，namespace 升级分支只由前述真实 CPU namespace 测试覆盖，未声称 GPU 已触发强制分支。完整三任务另用新目录 `/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_032958/`，配置/plan/check 已通过，仍按同六卡每卡三 worker；旧失败 slot/成绩/回执不移植。
+
+上述新三任务调用已由正常 start_ours_campaign.sh 启动，控制器 PID 371338；六个私有 MPS ready、十八个原生 service 活句柄已核对，当前为 W₀ 初始化。启动缓存准备在首次派发前完成，独立副本耗时约 7.064 秒并计入启动墙钟，详见该目录 launch/cache_preparation.json；正式请求、原生收据及成绩均为新生成。此为运行中状态，不代表 W₀／外轮／最终评测完成。
+
+随后十八路并发运行在 task_15/seed4 和 task_12/seed5 的正常任务终止后，再现 namespace 停止未确认；已在首次观察后 SIGINT 全局停止，没有进入模型阶段，最终十八 service 与六 MPS 均已退出，原 UNKNOWN 未补签。该失败目录为上一段 032958，原现场在 monitoring/revisions/first_infra_1796153808183142390/。此前顺序耗尽 TERM 五秒后仅余一秒等待 namespace，GPU 并发下不足；现改为已 ready 直接终止其 namespace，将原五秒用于内核整树退出，最后一秒及退场规则不变。旧函数的新增行为负例已复现，局部 45 项 CPU 回归通过／10.484 秒，日志 namespace_immediate_before.log、namespace_immediate_cpu.log；真实 CPU namespace 的隔离与 writer 停止测试继续通过。新 GPU 专用验收 `/data-training/lyt/outputs/ours_namespace_close_acceptance_task12_20261202_034023/` 用原 accept_resident.py 执行 seed5→4→5（包含刚才出错 seed），当前进行中，不据启动断言通过。
+
+本次关闭顺序修正的完整离线回归为 **226 项通过／86.712 秒**，032958 目录 logs/namespace_immediate_full_cpu.log；同目录 stop_verified.json 逐一核验 107 个原进程身份均已退出，未因此改写任一旧 false 收据。真实 GPU seed5→4→5 验收仍在执行，完整三任务尚未完成。
+
+新关闭顺序的真实 GPU seed5→4→5 已完整通过（S→F→S），三条 processes 均 namespace_kill_requested=true、returncode=137、forced_launcher_kill=false、reaper_pending=false，证明已由原 launcher 等到 namespace PID1 退出；三份 trace 复验、独立身份/目录、同一 Isaac 进程及最终 service/MPS 退出均通过，证据为 034023 验收目录 launch/final_verification.json。随后完整三任务用 `/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_034236/` 启动，控制器 PID 490772，配置及模型/方法与上一调用一致，仅新 policy_execution 源码指纹改变；启动前缓存独立复制约 7.079 秒。真实十八路并发和后续模型／评测仍以该运行原始收据核验，不能以专用单 slot 验收替代。
+
+后续 034236 的十八路并发仍在 task_15/seed1 与 task_11/seed4 正常结束后出现 namespace 未确认，故串行 S→F→S 通过不能覆盖并发验收。观察到原 UNKNOWN 即停止全局新派发，原现场在 monitoring/revisions/observed_fault_1796155062629607696/；六 MPS 与控制器最终退出，未继续模型阶段。另做十八路真实 CPU namespace 并发探针，全部停止（最慢约 0.65 秒），只排除单纯 CPU 进程数量，不冒充 GPU 修复验收；日志 logs/parallel_namespace_cpu.log。当前继续诊断，尚未宣称根因完整修复。专用 strace CPU namespace 探针通过；GPU 冷缓存诊断 `/data-training/lyt/outputs/ours_native_close_trace_task_15_20261202_040300/` 未进入策略即受控停止，没有有效任务结果。预热缓存的 task11 原 NativeTrials 专用诊断在 `/data-training/lyt/outputs/ours_native_close_trace_task11_warm_20261202_040753/`，只跟踪进程/信号以定位，不计入正式成绩或性能对照，不改变任何期限／重试。
+
+诊断取消又暴露 /proc/stat 的 ESRCH 退出竞态，process_job._process_identity 现与 ENOENT 使用同一现存目录核验，新增已消失 PID／仍存在 PID 两种行为检查；修改前故障注入已复现，相关 **49 项 CPU 回归通过／4.550 秒**，日志为 034236/logs/esrch_identity_cpu.log。原 GPU6 诊断 MPS 退出未确认收据完整保留，沿原 MpsPool 同 owner_root 恢复并关闭资源（未派发 native／模型请求），新一代 MPS stopped=true、旧 false 与原 native 收据字节未改；见 040300/launch/mps_cleanup_recovery/result.json。暖缓存单 slot task11 首条为可信 F，跟踪显示 SIGUSR2→PID1 SIGKILL→waitpid 约 35 毫秒，未复现并发问题，已受控停止后续诊断；不能外推十八路修复验收。
+
+为定位剩余并发故障，专用目录 `/data-training/lyt/outputs/ours_close_parallel_native_diagnostic_20261202_041842/` 直接调用原 NativeTrials，三任务各执行开发 seed1–6，六卡每卡三 slot，总十八路；无 ExecutionCache 查询、重试、模型阶段、外轮或正式评分写入。启动缓存于 native 派发前独立复制；用 --seccomp-bpf 的 strace 只跟踪进程／信号，CPU namespace 先验证未关闭隔离。控制器 PID 655701，当前进行中。该部分开发 seed 探针不构成完整 W₀、真实性能对照或三任务实验完成；原失败现场和 §8／§9 历史结果继续保留。
+
+十八路跟踪已复现 task_15/seed5 故障：RPC 先关闭后，PID1 在 SIGKILL 到达前已进入解释器退出（先恢复 SIGINT／SIGTERM 默认处理），随后原五秒 wait 未完成并强杀 launcher。原完整 syscall 跟踪及提取在 041842/logs/process_signal.strace、launch/failing_policy_signal_trace.txt、failing_namespace_signal_trace.txt；首次失败即由诊断共享 cancel 终止其余请求，不跑模型／下一轮。最终六 MPS 均 stopped=true，原 Native service 的 false 停止证明继续保留，diagnostic.closed=false，不以事后 PID 消失补签。
+
+PolicyProcess.close 的局部修正将原 RPC 释放移到既有 settle/process.wait 之后，沿用原终止／reaper／保留资源／严格证明，不增加状态层、期限或重试。旧函数的新行为负例已复现；83 项相关 CPU 回归通过／13.180 秒，完整 **228 项通过／84.965 秒**，日志为 041842/logs/rpc_order_before.log、rpc_order_targeted_cpu.log、rpc_order_full_cpu.log。真实 CPU namespace 测试额外注入 0.1 秒宿主发送延迟，确认 IPC 保持至停止、不提前触发 atexit，并继续覆盖非 daemon 线程、独立 writer 和跨 trial 隔离；故障注入不是 GPU 结果。
+
+修后相同十八路首批负载在 `/data-training/lyt/outputs/ours_close_parallel_native_verify_20261202_043004/` 进行，无 strace、无模型／外轮／重试，控制器 PID 729458；仍仅每任务 seed1–6 的专用 NativeTrials 部分验证，尚未判定通过，也未恢复完整三任务。旧运行的原始成绩、trace、Supervisor 收据及 §8 历史统计保持。
+
+043004 的非 strace 十八路验证仍复现早期 launcher 强杀，首次失败自动取消其余请求，六 MPS 最终 stopped=true；旧 UNKNOWN 和原 Supervisor 的 false 回执保持。RPC 顺序修正不是完整解决，当前确认另一契约不一致：外层本来有 120 秒结果后处理，内部五秒即杀掉仍等待 PID1 的可信 launcher，主动失去后续 proof。现按 §4 保留同一 launcher/reaper，Ours owner 仅消耗原后处理剩余量统一确认所有 writer；未确认依旧停止复用，没有增加总后处理期限或放宽证明。
+
+新增旧函数负例、延迟 namespace 退出后原句柄取得真实 proof、所有 writer 先停止／共同剩余截止点、finished 事件挂接及 setup 不领新等待等 CPU 回归；相关 **86 项通过／13.560 秒**，完整 **231 项通过／85.411 秒**，位于 043004/logs/finalization_before.log、finalization_targeted_cpu.log、finalization_full_cpu.log。Kernel 迟退出由计数／事件桩注入，真实 CPU namespace／隔离回归继续通过，不将其冒充 GPU 内核已验证。
+
+新同负载、无 strace 的十八路专用验证在 `/data-training/lyt/outputs/ours_close_owner_deadline_verify_20261202_044848/`，控制器 PID 838966，仍只直接 NativeTrials 执行三任务各 seed1–6，不派发模型／外轮或正式评分。当前正在执行，完整三任务入口尚未恢复；原模型配置／版本、0/1 内轮、五方向／Top1／五程序和全部评测规则保持。
+
+原 owner 截止点修正的十八路真实验证已通过：17 F／1 S、无 UNKNOWN，18 条 trace 全部经正式 load_trace 验证，18 个 service 原始 Supervisor 的 job/request/stop_scope 整树停止证明与六个 MPS cleanup 全部通过，当前关键生产源码摘要与验证配置一致。证据为 044848/launch/final_verification.json，diagnostic.all_trusted=true／closed=true；仅证明首六个开发 seed 的并发执行／封存／退场，不当作完整 W₀、A12 API 或 A→B→A 全部验收。
+
+完整三任务已在预备的新目录 `/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_043412/` 正常启动，控制器 PID 907306（started=1370993886），实际启动时间以 launch/controller.json 为准。最新源代码 plan/check 已重跑，较早未派发的 plan/preflight 原件归档在 launch/plans_before_finalization/；旧失败运行不续用。仍为 task15=[6,7]、task12=[1,3]、task11=[2,4]，各卡三 worker，0/1 内轮和全部原协议／期限不改。派发前缓存独立复制约 6.906 秒，计入启动墙钟，详见 launch/cache_preparation.json。当前十八 service 正在 W₀ 初始化；此时还没有真实 Codex 阶段或完整三任务结果，后续由原始作业／波次／评测及退出收据验收。
+
+043412 的 task11 W₀ 已完成十二条可信 F；首轮五方向 A12 在 native thread/turn 创建前约 0.2 秒内全部因私有 npm JS 启动器 exec 同包原生二进制被 Landlock 拒绝（EACCES）而停止。没有模型 turn 提交；原 usage_unknown 保留，不改写成零费用。观察后取消全局，十八 service 原 Supervisor 停止及六 MPS cleanup 均确认；已有 W₀ 和原始失败保留。现通过既有 ROBOLAB_CODEX_EXECUTABLE 指向同包同版本 0.170.0 原生 ELF，原只读授权可直接覆盖该执行文件，不扩大普通工具／安装目录权限，不改全局安装或认证；真实隔离 initialize+thread/start 检查通过且 turn/start=0，verification/native_codex_bootstrap/result.json。
+
+ModelCalls.conversation_turn／Stages.run 局部补齐明确未提交的启动恢复，沿原 gate、单次恢复和 BudgetHandle，首个实际 thread 接收完整原角色提示词，非 not_submitted 丢身份仍拒绝。新增两项 CPU 行为回归（模型与 gate 边界用桩），完整 **233 项通过／84.176 秒**，logs/codex_bootstrap_full_cpu.log。五份未被 Agent 读取的 A12 capability 仅显式更新此次 bootstrap 修复的 execution_semantics；先核验各原 Supervisor、无 thread／turn／工具执行／准备版本／草稿，原 capability 字节、输入摘要、预算及模型回执身份均归档在 monitoring/revisions/prethread_bootstrap_repair_1796160468392260420/repair.json。没有通用迁移接口，全部原 inputs/prompt/grants/budget/preparation 不变；已被 Agent 使用或证据不足的旧阶段仍禁止迁移。
+
+首次 Codex 修复恢复调用 PID1061200 被操作性监督检查误停：累计旧 UNKNOWN 的原停止时间早于本次调用，实际来自上次人工取消；现只按原 terminal.stopped_at 识别本次新故障，旧取消记录完整保留。误停在 Isaac 初始化中暴露另一个真实缺口：ResidentReplayExecutor.run 原来只在 _start 检查取消，TrialExecutor.close 的 pool.shutdown 等在执行中的 worker，直到 MPS 协调期限耗尽。四份原 Supervisor false 不补签；后来所有已记录原身份退出、十二份 MPS 清理 true 也不能使旧运行获得可恢复资格。五个 bootstrap 恢复模型均未派发。
+
+该循环已补原 cancel_event 检查并调用现有 close(force=True)，没有新增执行器／清理器／等待期限。取消／退役失败边界以桩验证，相关 **73 项通过／19.119 秒**，完整 **234 项通过／87.143 秒**，目录 /data-training/lyt/outputs/ours_codex_inflight_cancel_fix_20261202_0535/；这不是 GPU 取消验收。因旧 false 证据不能安全续接，原失败实验封存，新相同方法实验在 /data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_053345/ 正常启动，PID1101204；不导入旧成绩、case、模型会话或预算，不把它称为原阶段续跑。plan/check 通过，仍六卡各三 worker，原协议／全部参数不变，派发前独立缓存复制约 6.632 秒计入启动墙钟。当前为真实 W₀ 运行，尚未确认新 Codex A12 API、真实取消或三任务完成。
+
+053345 三任务 W₀ 均已完整封存（task15=1 S/11 F、task12=1 S/11 F、task11=12 F，无 UNKNOWN），初期十六条 trace 经正式 load_trace 复验；465 项冻结源码摘要初验一致。十五方向真实 Codex thread/turn/start 均有 ACK，prepare_cases 与 A3 已实际走通；此时仍未完成完整外轮和最终评测，不据此声称整轮验收或性能收益。
+
+随后真实工具记录再次定位到本机 /usr/bin/ls 输出正常但返回 255，导致链式 Bash 提前结束；真实 CPU namespace 亦可复现。原版项目 GNU ls 与既有 manifest 摘要一致，三项同隔离链式命令返回零。当前 Codex backend_environment 选择系统 ls 是基建缺口；拟复用项目已有的静态 GNU 工具（不是 Harness JS/npm 运行时），并将其作为共享依赖进入 stage/physical 指纹，候选四项定向 CPU 测试通过（proposed_gnu_cpu.log；新函数仅加载在独立测试进程，运行源码尚未修改）。
+
+工具字节同时属于 IsolatedCalls.semantic_identity，load_prepared 对当前外轮的固定准备版本严格比较，故不能中途替换 helper 或补签旧 case 身份。操作性维护最初在现有 conversation turns.lock 暂停后续派发，发现上述冻结边界后已恢复第一外轮正常推进，仅持有第二至第五外轮入口锁；先按原运行时完整封存第一外轮，再在无活动模型/原生 trial 时统一部署修复、正常 --resume，下一外轮新建准备版本。锁为本次人工维护操作，不增加生产状态机／重试／会话或方法屏障，不排除已派发调用真实耗时；原工具错误与费用保留，旧外轮不重新评分。依据和候选补丁在 monitoring/revisions/gnu_ls_shared_repair/，当前该修复仍待外轮边界正式实施与完整回归。
+
+
+053345 后续十五方向 A12/A3 和三份 A4 均已提交，三任务各有五个有效去重完整程序；这仍不是完整外轮或最终实验结果。task15 新程序 seed11 在 policy 约 214 秒正常结束后，FactRecorder.finalize 的大网格 np.savez_compressed 超过原 120 秒后处理期限。首次观察 deadline 即取消全局，未将该 UNKNOWN 作为 F 继续；原现场见 monitoring/revisions/npz_finalize_failure/。取消时立即强退 resident 又触发 MPS ps 超时，十八份 service 原 Supervisor 中十五份停止证明为 false；这些原件封存，不以事后 PID 消失补签。六份原 MPS owner 记录及二十四份原收据已按摘要归档；GPU6 原 owner 清理曾遇瞬时 /proc environ 权限失败，后来仅沿原 MpsPool 恢复关闭成功。未忽略权限错误或放宽范围。旧 service 证明不足，旧运行不能安全续接，保留全部费用、会话、case 和成绩，不移植到下一新实验。
+
+本轮局部修复：冻结采证采用上述至多四线程编码、原顺序预算提交；外部取消改为原 native SIGINT 收尾再退出，继续使用原 120 秒上限；GNU ls 复用正式部署，进入模型/阶段/物理指纹。ModelCalls 在取得原 conversation turn 锁后再次检查取消，避免排队时取消后仍提交 business job。此前人工维护锁均已释放。GNU 变更会改变 IsolatedCalls helper 身份，不能静默重绑旧 prepared case；此前拟在外轮边界部署的计划因实际基础设施故障提前停止而终止，未执行旧外轮迁移／重新评分。
+
+离线输出为 /data-training/lyt/outputs/ours_finalize_and_cancel_fix_20261202_0710/：相关 **41 项通过／1.746 秒**，完整 **240 项通过／87.602 秒**。边界取消和乱序完成由桩注入，真实 CPU namespace 测试保留隔离。相同编码器的大网格 CPU 压力样本共 24 项，串行 46.721 秒、四线程 12.330 秒；两者均接受 19／拒绝 5、唯一文件 264441325 字节，每项状态及 reading JSON/NPZ 摘要完全一致。样本来自已冻结诊断输入，不写正式评分；不能据此声称真实 GPU 或完整实验的收益比例。
+
+先行真实 GPU 验收位于 /data-training/lyt/outputs/ours_native_finalize_acceptance_20261202_0718/：直接使用现有 NativeTrials 和上轮冻结的新程序，六卡各三 worker，十八路包含上述故障 program/seed；随后同 slot 实际程序 A→Fix B→A 和主动取消／退场。无模型、外层物理缓存或正式外轮写入，所有 request/execution/输出目录独立。当前正在执行，尚未将 CPU 结果当作真实取消／重采证验收；三任务正式实验仍待该验收后以新目录继续。
+
+
+0718 真实 GPU 验收已通过：24 条正常回放均有可信 S/F（4 S／20 F），三任务程序 A→Fix B→A 各复用相同原 service/Isaac process/application_instance，request/execution/policy_tmp 独立；三条活动策略主动取消均保持 cancelled，不产生 S/F、不重试。24 条 trace 全部经正式 load_trace 验证，18 份原 Supervisor job/request/stop_scope 整树停止证明、6 份 MPS cleanup 和 466 个冻结源文件摘要均通过。完整证据为该目录 launch/final_verification.json、run/acceptance.json。初始 A 与回放 A 的物理数据、stamp 和数组一致；场景重建后的 renderer instance_ids 重新分配，原读数和摘要未改，诊断比较见 initial_A_semantic_comparison.json。task15 相同 A 的结果曾 F→S，不能据此宣称任务轨迹/结果逐位确定或收益。此前故障 seed11 采证收尾约 56.97 秒，Fix B 大采证约 68.70 秒，均在原 120 秒内；仅为本次真实样本，不是正式性能对照。
+
+下一正式三任务目录为 /data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/，已用当前源码通过 plan/check，保持 Codex 原生 0.170.0、DeepSeek 路由、六卡各三 worker、0/1 内轮和全部原方法／评测期限。启动后由该目录 launch/controller.json 与 run 原始收据记实际进度；不导入旧失败实验的分数、case、会话或预算，也不据验收通过声称三任务已完成。
+
+
+0724 目录正式调用已启动，实际控制器 PID1770667（started=1371943006），十八个 native service 在 W₀ 初始化；每任务六 worker、分在两卡。派发前独立缓存复制约 6.609 秒计入启动墙钟，466 项源码摘要初验一致。专用只读观察器每 20 秒检查原收据、任务中断和活动 native deadline；新基建故障只向绑定本次身份的控制器 SIGINT 一次并保留现场，不重启、不补评分、不改变生产恢复次数。证据为 launch/cache_preparation.json、monitoring/source_integrity_initial.json、launch/observer.json。当前是运行中状态，尚无完整外轮、validation/held-out 或三任务完成结论。
+
+
+0724 正式运行的 W₀ 已完整通过：task15=0 S/12 F、task12=2 S/10 F、task11=0 S/12 F；36 条 trace 全部按原 load_trace 和 trial_finish 复验，证据 monitoring/W0_verified.json。十五个 A12 已实际使用独立原生 Codex thread，真实 prepare_cases 只读材料可以读取，后续 A3 沿本方向固定材料独立推进。task11 的 motion/recovery 分别因可选 direction_notes 字段不是 text/list 而按既有交付规则交空，原 invalid_delivery.json 保留，没有补模型轮次／改写失败；其他三方向正常交原排名 Top1。task12 五方向均交 Top1，五个有效去重 A4 程序已由唯一 Builder.verify 复验并进入真实第一外轮，见 monitoring/task12_outer01_programs_verified.json。首批新 trial 均为可信 S/F、无基建 UNKNOWN；首批抽样程序实际新工具调用数为零，不能把可用 registry 条目当实际使用，也不以部分波次声称效果提升。详见 monitoring/first_top1_verified.json、first_new_program_traces_verified.json。当前第一外轮／最终评测仍未完成。
+
+
+0724 三任务第一外轮现均已进入原生仿真：每任务接受五个完整且去重的程序，Builder.verify 对源码、公开依赖、helpers、registry 与原摘要全部通过，见 monitoring/task11_outer01_programs_verified.json、task12_outer01_programs_verified.json、task15_outer01_programs_verified.json。正式新工具交付分别为 3／5／5，不强制工具方向与程序一一对应。31 个实际原生 thread 互异（15 A12、13 A3、3 A4），会话边界复核见 outer01_model_sessions_verified.json；此项没有强制断线，不冒充真实恢复验收。当前尚未完成第一外轮及最终评测；已有部分可信 S/F 和工具调用样本不作为完整成绩或收益结论。
+
+
+0724 三任务首外轮现均已完整完成 S12→A5→S15，已按原流程进入第二外轮：开发赢家 task11=8/12、task12=2/12、task15=2/12，均非 validation/held-out 结果。36 条 W₀ 与 180 条新程序 trial 共 216 条均为可信 S/F，无基建 UNKNOWN；三份完整 wave 的原始绑定、文件摘要和 trial_finish 已由正式 reader 复验。每任务 72 条执行保持原六个 resident 身份、72 个独立 policy_tmp；34 个首轮原生 Agent thread 互异。总收据 monitoring/first_outer_all_tasks_verified.json，逐波详见 task*_outer01_wave_verified.json；尚未请求最终 service 退役，不能把试验收尾误作整个 service 停止。
+
+第二外轮 task11/task12 五方向仍各 1 轮；task15 的 manipulation/motion 根据首轮十个 seed 的真实局部 pass、known_coverage=1、failure_rate=0，沿原 0/1 规则分配 0 轮，其他三方向各 1 轮。没有改模型配置、预算、采样或阈值。task11 跨轮当前程序等于原官方首轮赢家、五个 A12 使用新 thread，见 task11_outer02_handoff_verified.json。已核对 task15 两条 sandbox_rc=1：原 300 秒 policy-code 限额耗尽，真实动作/轨迹执行及一次策略越升降关节上限的请求在原日志中；对应 writer 停止和封存均确认，按原正常 policy timeout 保持 F，不改结果／预算／生成程序，见 task15_policy_timeout_diagnosis.json。这些不属于旧采证后处理超时的修复回归。完整三任务冻结、最终评测、分支合并与退出验收仍待后续真实收据。
+
+
+0724 的 task11 第二外轮新程序 60 条均为可信 S；连同旧 incumbent 复用视图的完整 72 条 wave 原绑定／文件／trial_finish 复验通过，官方赢家为 12/12，见 monitoring/task_11_outer02_wave_verified.json。已按原 DEVELOPMENT_ALL_SUCCESS 条件完成 A5／冻结并启动 validation，未人为缩减外轮或 seed；尚不能作为 held-out 成绩。进入 validation 前，六份原 development service Supervisor result 已逐一核对原 job/request 身份及 subreaper_owned_descendants_v2 停止证明，见 task11_development_retirement_verified.json。
+
+操作性观察器补齐 final/validation/executions_store 与 final/heldout/executions_store 的独立计数、活动请求和基建 deadline／原停止时间检查；普通 policy timeout 不作为基建 deadline。未完成的日志尾行暂不解析，观察超时仅继续观察同一原句柄，不判业务终态／不重派。八项 CPU 故障注入通过，控制器信号和后续调度用计数桩替代，无真实模型／GPU 测试派发，日志在 monitoring/revisions/evaluation_observer_20261202_102002/cpu_tests.log。仅替换本实验只读 observer，主控制器 PID1770667、源代码／预算／评分／评测流程均未改；旧 observer 源码、身份和摘要已归档，新 observer PID2616718，实际以 launch/observer.json 为准。开发、validation、held-out 任一新基建故障均按既有操作性 SIGINT 一次停止本控制器；不新增恢复或清理框架。
+
+0724 的 task11 validation 已完成：原 Fix 0/12、冻结 Evo 11/12，进度分分别为 0 和 0.92；按原共享 validation 选择函数选 Evo，再仅对该赢家执行 seeds25..48 held-out。24 份原始绑定／文件摘要、冻结程序包、seeds13..24 完整性与六份原 validation Supervisor 整树停止证明均复验通过，见 monitoring/task_11_validation_verified.json。补充验证脚本 verify_evaluation_phase.py 只读取既有正式 reader／Builder／选择函数与原回执，不派发、不改评分。此时 held-out 仍在运行，task12 第三外轮、task15 第二外轮继续；尚非三任务完成或最终清理验收。
+
+0724 的 task11 随后完成 S20／任务退出：所选 Evo 在 held-out seeds25..48 为 23/24 成功，进度分 0.96；原 Fix 不额外执行 held-out。48 条 evaluation 记录、S20 与冻结状态／正式 summary／selection 的一致性、私有 pool_end 身份均核验通过；开发／validation／held-out 各六份、合计十八份原 Supervisor 整树停止证明齐全，阶段 service 集互异，原前阶段停止时间早于后阶段 trial 开始。证据为 monitoring/task_11_heldout_verified.json 与 task_11_completed_task_verified.json。task15 第二外轮完整 72 条 wave 原证据复验通过，官方开发赢家 3/12；task12 第三外轮继续。全局分支合并、其余任务最终评测与 campaign MPS 退出尚未完成，不将单任务结果当成整个 goal 完成。
+
+task11 开发阶段工具关系由现有 summaries.tool_usage 对 W₀ 及两份已验证 wave 投影，见 monitoring/task_11_development_tool_usage.json。冻结赢家的十二条开发执行允许八个生成工具，但实际生成工具调用为零，391 次实际调用均为原公开 API，未触发对应生成工具效果检查；不得把 registry 可用项当成实际调用或将该程序成绩归因为生成工具收益。此统计范围是开发阶段，不冒充 held-out 效果分类或消融结论；未为提高工具使用率改写已冻结程序／提示词／评分。
+
+task11 二十二份实际模型阶段原 response 与 native_thread 登记、独立预算路径、正常释放／清理及 Codex 0.170.0 均复核一致，二十二个 thread 互异；没有新增 business／恢复调用，未强制断线，不能替代恢复故障验收。另逐一核对二十四份 held-out executed_code.py 与冻结代码摘要相同，seed33 是 sandbox_rc=0、execution_success=true 的正常任务失败。分别见 monitoring/task_11_complete_model_sessions_verified.json、task_11_heldout_executed_code_verified.json。当前 466 个运行源码仍与启动 manifest 一致，source_integrity_after_task11_20261202_1048.json 留存本次检查；其余任务和全局退出仍未完成。
+
+第三外轮 task12 五方向各交原排名 Top1，十个 A12/A3 原生 thread 互异，固定材料身份已核对并记录于 monitoring/task_12_outer03_direction_handoffs_verified.json；A4 仍在运行，不将工具交付当成完整程序／wave 已完成。perception A3 期间三条 Bash 错误分别指向 Agent 临时 stdin 脚本除零、越界及缺少 scratch 脚本，同阶段已有可选自测 148 项检查正常结束、0 执行错误；原诊断见 task12_outer03_perception_tool_errors_checked.json，不构成评分／READY 质量通过或新增回归测试。没有为此追加模型修复轮次或修改运行代码。task15 第三外轮按原局部证据给 perception 0 轮，其余四方向各 1 轮，继续独立推进。
+
+task12 第三外轮随后接受五个有效去重完整程序，正式 Builder.verify 对代码、helpers／公开依赖及原排名 Top1 映射复验通过，见 monitoring/task_12_outer03_programs_verified.json；六个原 development worker 已开始执行本轮，尚未形成完整 wave，不提前报告本轮赢家或可信成绩。task15 最后一个 A3 仍在执行，当前主控制器和原作业句柄存活、没有新基建 UNKNOWN；全局 goal 保持未完成。
+
+task15 第三外轮随后完成四个原排名 Top1 交付、perception 原 0 轮交空，八个 A12/A3 thread 独立、固定材料身份与原交付映射复验通过，见 monitoring/task_15_outer03_direction_handoffs_verified.json；独立 A4 已启动。另只读检查三任务前两外轮合计 384 个不同 execution 中的异常调用，164 份原摘要验证的 monitor 共 351 条 raised 文本未命中所查的连接／传输／隔离／MPS 故障标记；常见为 IK 无解、关节限位、分割点不足及已终止 episode 的动作禁用。完整原文和检查范围保留于 completed_development_error_text_audit_20261202_1124.json；这只是诊断筛查，不改写 S/F、不派发测试，不将标记未命中当成排除所有潜在故障的证明。当前第三外轮和全局收尾仍待完成。
+
+task15 第三外轮 A4 随后接受五个有效去重完整程序，代码、helpers／公开依赖与四个原 Top1 交付关系经正式 Builder.verify 复验通过，证据为 monitoring/task_15_outer03_programs_verified.json；原六个 development worker 已开始本轮真实执行。task12 同时继续第三外轮，两任务尚未形成完整 wave；没有调整 worker、预算、采样或评测规则，也不将部分执行当成外轮完成。
+
+0724 当前已完成模型阶段的用量检查按 §1.4 复用 scripts/reporting/codex_cost.py：86 个逻辑阶段／86 个已报用量 business job，6,945 份不同原生响应，命中输入 358,913,256、未命中输入 19,073,989、输出 6,802,984 token（其中 reasoning 3,970,018），输入加输出总数 384,790,229；无冲突 ID、无重复累计、无未归属阶段或缺用量标记。原报告为 monitoring/token_checkpoint_after_outer03_models_20261202_1133.json，范围仅本次目录内 task11 两外轮、task12/task15 三外轮至 A4 的已完成模型阶段，不含旧中断运行／历史 Fix 的模型费用，不代表第三外轮物理评测或整个实验完成。未提供账户适用费率，6,945 响应均保持未定价、金额为 null，不将 CLI 的零金额当免费或据此声称 token／耗时收益。
+
+当前 483 条已完成物理记录的只读快照逐一复用 bound_dispatch／load_trial_finish，并以原 trace 摘要验证 monitor 字节：483 个 execution ID、483 个 policy_tmp 均不同，request／monitor／native-response 的当次身份与收尾内容一致，执行 workspace 位于当次 policy_tmp 内，均有可信 S/F 与已确认的当次策略停止和封存。详见 monitoring/completed_trial_ownership_checkpoint_20261202_1138.json。此项排除当时仍活动的 trial，不重新复验所有 trace 资产、不证明尚在运行的 task12/task15 service 已退役，不替代最终完整 wave 与全局退出验收。
+
+第三外轮物理身份计划复用现有 bundle_execution_manifest／execution_key 核对：task12/task15 各五个新程序、60 个不同程序-seed 执行键，分别与原 120／132 个已完成物理键无交集；incumbent 视图另行复用，不重跑其十二 seed。见 monitoring/outer03_physical_identity_plan_verified.json。补充复核脚本 verify_wave.py 现要求波次程序集合恰等于原 deployment_manifest 加上一轮官方 incumbent，防止漏掉整个程序但其余 seed 齐全时误称完整波次；旧复核脚本原字节归档于 monitoring/revisions/wave_checker_cohort_20261202_1155/。隔离副本中删除某程序全部十二行，实际新脚本明确拒绝，missing_program_regression.json 留存结果；仅为补充验证器 CPU 故障注入，零模型／GPU／native 派发，不更改生产调度、评分或此前验收记录。
+
+task12 第三外轮正式 wave 随后生成：60 条新执行与原 incumbent 十二条复用视图组成完整 72 行、六程序矩阵，全部原始绑定／文件摘要／trial_finish 与上述精确程序集合复验通过，官方开发赢家为 6/12（第二外轮为 5/12）。见 monitoring/task_12_outer03_wave_verified.json，其 checker_sha256 记录实际复核脚本版本。此时原 A5 进行中，未达到全开发 seed 成功，不将开发成绩当成 validation／held-out；task15 第三外轮仍在真实执行，全局 goal 和最终清理尚未完成。
+
+task12 随后完成原 A5／S15，第四外轮按原局部证据给 manipulation 0 轮（十二 seed 局部 pass、known_coverage=1），其余四方向各 1 轮；这不是整任务十二 seed 全成功，仍以第三外轮 6/12 的程序继续开发。task15 第三外轮随后完成并通过同一完整复核：72 行、六程序及全部原始绑定／文件／trial_finish 齐全，官方赢家仍为原第二外轮 incumbent、3/12，新程序未超过其成绩，原 A5 正在执行。见 monitoring/task_15_outer03_wave_verified.json。两任务第三外轮共 120 条新物理执行均为可信 S/F，没有新增基建 UNKNOWN；当前 466 个运行源码仍与原 manifest 一致，source_integrity_after_outer03_20261202_1211.json 留存本次核对。未据此结束 goal；剩余开发按原停止条件推进，最终评测、批次分支合并和全局 MPS 退出仍待实际完成。
+
+task15 随后完成原第三外轮 A5／S15，第四外轮按原局部证据给 manipulation／motion 各 0 轮、navigation／perception／recovery 各 1 轮；两任务现均继续第四外轮，没有将方向局部通过视为整任务全成功，也未改为固定跑满五外轮。task11 已冻结完成的 held-out 23/24 及原收据保持不变；最终三任务报告、分支合并和 MPS 退出仍未齐备。
+
+第四外轮两任务的 A4 随后各接受五个有效去重完整程序，代码／helpers／公开依赖和原 Top1 映射经唯一 Builder.verify 复验通过；task12 当前新 Top1 四个、task15 三个，零轮方向交空。分别见 monitoring/task_12_outer04_programs_verified.json、task_15_outer04_programs_verified.json，两任务原六个 development worker 均已开始本轮。现有执行身份函数另核对各 60 个不同物理键，与前 180／192 个物理键交集均为零，见 outer04_physical_identity_plan.json；该诊断只报告缓存交集，不增加强制重跑或 cache-bypass 规则，完整 wave 尚未完成。
+
+截至第四外轮 A4 的 104 个实际逻辑阶段，原 request／native_thread 登记对应 104 个不同 thread、104 个独立原预算路径，每阶段只有一个 business 调用，选定 model/profile/endpoint/version/context/reasoning/budget 均与原 resolved 配置一致。103 份已结束原响应的 ended／control_finalized／cleanup_confirmed／lease_lost=false 及 Codex 0.170.0 已核对，另一个当时活动的 A4 由其随后原响应补齐，总计 104 份正常结束；没有覆盖原检查或新增恢复调用。证据为 monitoring/model_session_budget_checkpoint_outer04_20261202_1244.json 与 model_session_budget_checkpoint_outer04_completion.json。此项核验正常真实路径，未强制制造模型断线，不将其当作真实恢复故障验收；当前仍需完成剩余开发、validation／held-out、分支合并和全局退出。
+
+同一统计入口随后更新第四外轮 A4 结束后的用量快照：104 阶段均有归属和已报用量，8,470 份不同已知原生响应；命中输入 435,261,282、未命中输入 23,458,410、输出 8,161,718 token（其中 reasoning 4,702,063），输入加输出总数 466,881,410，无冲突／重复累计或缺用量标记。见 monitoring/token_checkpoint_after_outer04_models_20261202_1304.json。范围仍仅本次 0724 目录已完成模型阶段，不含旧中断运行／历史 Fix，实验尚未结束；没有账户适用费率或提供方账单，全部响应保持未定价，金额为 null，不声称实付费用或收益比例。
+
+第四外轮两份完整 wave 随后均通过同一正式 reader 复验：各五个新程序加原 incumbent，72 行、六程序、十二 seed 的精确集合、全部原始文件摘要与 trial_finish 均齐全；新增物理执行各 60 条均为可信 S/F，无新增基建 UNKNOWN。task12 官方开发赢家仍为第三外轮 incumbent、6/12，新程序未超过它，原 A5／S15 后进入第五外轮，五方向按原证据各分配 1 轮。task15 官方开发赢家为新程序 b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929、7/12（第三外轮为 3/12），此时原 A5 进行中。证据为 monitoring/task_12_outer04_wave_verified.json、task_15_outer04_wave_verified.json；source_integrity_after_outer04_20261202_1336.json 确认 466 个运行源码仍与原 manifest 一致。上述为开发阶段记录，不提前当作 validation／held-out 或三任务完成；不增加第六外轮，仍待剩余开发、最终评测、分支合并及全局清理。
+
+task15 随后完成原第四外轮 A5／S15，进入最后第五外轮，按原证据给 perception 0 轮、其余四方向各 1 轮；task12 第五外轮五方向各 1 轮已独立推进 A12→A3。当前两任务开发最佳分别为 6/12、7/12，均未达到全开发 seed 成功，仍按 max_outer_rounds=5 和 0/1 内轮推进，不添加第六外轮或验收后模型修复。task11 完成的 held-out 23/24 与原收据继续冻结，最终三任务评测、工具池批次合并及全局退出未完成。
+
+
+0724 的 task12 第五外轮 A4 已接受五个有效去重完整程序及五方向原排名 Top1，代码、helpers 与公开依赖由原 Builder.verify 复验通过，见 monitoring/task_12_outer05_programs_verified.json；原六个 development worker 已开始本轮真实执行，尚未生成完整 wave，不提前报告本轮赢家。task15 第五外轮最后的 motion A12 在原会话／原 3000 秒预算内完成，已进入独立 A3，其余非零预算方向已交原 Top1。没有新增模型修复轮次、预算或第六外轮。task11 第二外轮 12/12 后按既有 S15 全成功提前停止规则冻结，五外轮是上限；其 validation 与 held-out 次序及既有 23/24 成绩保持不变，仍待其余任务、批次合并和全局退出。
+
+
+0724 的 task12 第五外轮随后完成：60 条新物理执行为 15 S／45 F，无新增基建 UNKNOWN；原 incumbent 十二条复用视图合成完整 72 行、六程序矩阵。原部署程序集合加 incumbent、十二开发 seed、全部原始绑定／文件摘要／trial_finish 复验通过，官方赢家仍为第三外轮 faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932、6/12，五外轮开发最佳依次为 2/12、5/12、6/12、6/12、6/12。证据为 monitoring/task_12_outer05_wave_verified.json；此时原 A5 进行中，尚未据此宣告冻结评测或任务完成。另对当时十三条新增 F 的原 trace 作诊断复验，均 sandbox_rc=0、execution_success=true，1,450 次实际调用均正常返回，见 task12_outer05_failure_calls_checkpoint_20261202_1430.json；这是有限范围诊断，不替代全部后续失败检查。
+
+task15 第五外轮最后的 motion A3 模型调用在原 3000 秒预算内正常完成，实际已记用时约 2725.74 秒，原正常响应、cleanup 和 Supervisor 整树停止证明已核对；候选由宿主原规则验收后提交原排名 Top1，A4 随后独立开始。四个非零预算方向各交一个 Top1、perception 零轮交空；八个 A12/A3 thread、准备版本／epoch 及 A12 正式草稿字节摘要一致，见 monitoring/task_15_outer05_direction_handoffs_verified.json。只读补充核验器 verify_model_sessions.py 复用原 ProcessJobs／confirm_original_stop，已核对 task11 全部二十二个阶段的配置、独立会话／预算、原清理回执和原 Supervisor 绑定／停止证明，见 task_11_model_sessions_and_supervisor_verified.json；不新增执行器／模型或 GPU 派发，不将正常路径当作强制恢复测试。466 个运行源码仍与原 resolved manifest 一致，source_integrity_outer05_20261202_1435.json 留存本次检查；全局最终评测、分支合并和 MPS 退出仍未完成。
+
+
+0724 的 task12 原 A5／S15 随后完成，以 MAX_OUTER_ROUNDS 冻结并进入 validation seeds13..24，未增加第六外轮。Fix 为 1b3e5e95bacaf378d7c894dd4493050b6fed7a3ebbc3f54f704939a8f620d90b，Evo 仍为上述第三外轮程序，冻结私有池 1881b8bbb0a2f650791746bad084e2f47953e59e86147f2b0709904550c44e7e；两程序包分别 3／30 个文件通过 Builder.verify，六份原 development Supervisor 的 job/request 摘要与整树停止证明一致。见 monitoring/task_12_development_retirement_verified.json；此时 validation 刚启动，未发布其成绩或 held-out。task12 全部五十八个实际模型阶段的独立会话、原预算、配置、清理回执和原 Supervisor 整树停止证明复验通过，均正常 completed，无新增 business／恢复调用；见 task_12_model_sessions_and_supervisor_verified.json。这仍不替代强制连接恢复测试。
+
+task12 冻结 Evo 的开发工具使用投影复用 summaries.tool_usage，对全部开发 wave 中该程序的视图按原 execution/program 去重：十二条实际开发执行可用十二个生成工具，实际生成工具调用为零，1,273 次调用均为原公开 API，无未分类版本、无对应效果检查。见 monitoring/task_12_development_tool_usage.json。此统计仅为开发范围，不冒充 validation／held-out 调用或消融结论，也不能将程序成绩归因为生成工具效果；没有为提高调用率修改冻结程序或评分。当前 task15 第五外轮 A4、task12 最终评测及全局收尾仍在进行。
+
+
+0724 的 task15 第五外轮 A4 随后正式接受五个有效且去重的完整程序，原 Builder.verify 对源码、helpers、公开依赖以及四个原 Top1 的交付映射复验通过，见 monitoring/task_15_outer05_programs_verified.json；原六个 development worker 已开始本轮真实执行。此时尚未形成完整 wave，不提前报告第五轮赢家或最终成绩。task12 继续已冻结的 validation，task11 已完成的原记录保持不变；最终剩余评测、批次合并与全局退出仍未完成。
+
+
+0724 的 task12 validation 随后完整完成：Fix 1/12、冻结 Evo 4/12，原进度分 0.08／0.33，共享 validation_mean_progress_then_task_success_rate 规则选择 Evo faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932。两程序 seeds13..24 的完整 24 条原始绑定／文件／trial_finish、冻结程序包、正式 selection 及六份原 validation Supervisor 的 job/request 摘要和整树停止证明均复验通过，见 monitoring/task_12_validation_verified.json。随后仅对所选 Evo 启动 held-out seeds25..48，不额外执行未选 Fix、不追加模型或修改冻结程序。此时 held-out 尚未完成，task15 第五外轮真实开发仍在执行；不能将 validation 或单任务阶段完成当作三任务实验及全局退出完成。
+
+
+0724 的 task12 随后完成 held-out／S20／任务退出：所选 Evo 在 seeds25..48 为 6/24 成功，进度分 0.25，24 条 execution_success 均为 true。全部 24 条 held-out 原始绑定／文件／trial_finish、冻结程序包与六份原 held-out Supervisor 退役证明复验通过，见 monitoring/task_12_heldout_verified.json。S20 与原 freeze／validation／held-out／selection／pool_end 一致；348 条物理记录、348 个独立 policy_tmp、十八份原三阶段 service 整树停止证明齐全，service 集互异，原前阶段停止时间早于后阶段真实 trial 开始。见 task_12_completed_task_package_and_exit_verified.json。
+
+补充核验器 verify_completed_task.py 只复用既有 Builder.verify(contents=True)、reference_bindings、load_trial_finish、ProcessJobs／confirm_original_stop 和正式 validation 选择函数：bundle.code 是路径，入口字节通过原 Builder 验真取得；入口 wrapper 相同本身不足以识别 policy。因此逐条还核对原 request 的完整冻结 bundle、execution manifest／key、实际 submitted code/context、当次 policy_tmp／working directory、准确 import directory 及唯一公开只读绑定。task12 全部二十五个冻结包和 task11 全部十一个冻结包均验证，Task11 对应 180 条记录、180 个策略目录、十八份原 service 退役证明、二十四份 held-out 入口亦通过，见 task_11_completed_task_package_and_exit_verified.json；旧核验报告保留。首次补充 probe 误对路径字符串取摘要而中止，未写通过收据、未影响正式运行，纠正记录在 checker_probe_correction_20261202_1545.json。此项是原证据 CPU 只读核验，不是新增模型／GPU 测试或 OS 逐调用审计。此时 task15 第五外轮仍在真实开发，全局分支合并与 MPS 退出尚未完成。
+
+
+0724 的 task15 第五外轮随后完整完成：60 条新物理执行为 23 S／37 F，无新增基建 UNKNOWN；原 incumbent 十二条复用视图合成 72 行、六程序矩阵。原部署程序集合加 incumbent、十二开发 seed、全部原始绑定／文件摘要／trial_finish 复验通过，见 monitoring/task_15_outer05_wave_verified.json。官方赢家仍为第四外轮 b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929、7/12，五外轮开发最佳依次为 2/12、3/12、3/12、7/12、7/12；此时原 A5 正在执行，未提前宣告冻结评测或任务完成。运行源码 466 项仍与原 resolved manifest 一致，见 source_integrity_after_task12_20261202_1555.json；当前仍需 task15 最终评测、私有分支批末合并与全局 MPS／控制器退出。
+
+
+0724 的 task15 原 A5／S15 随后完成，以 MAX_OUTER_ROUNDS 冻结并启动 validation seeds13..24。Fix 为 5391392a20a6ea8ce0c65dcfc6c8677010b7c1a1c57e367f040ee4a63d3b2199，Evo 为上述第四外轮程序，冻结私有池为 0424b78ff2199f15be2b77ce5715d5d4e6b6807a8121dc688e279ab28a3bdb19；两冻结程序包分别 3／27 个文件通过 Builder.verify，六份原 development Supervisor 的 job/request 摘要及整树停止证明齐全，见 monitoring/task_15_development_retirement_verified.json。此时 validation 刚开始，尚未报告其成绩或 held-out。task15 冻结 Evo 的十二条开发执行可用九个生成工具，但实际生成工具调用为零，708 次调用均为原公开 API，无未分类版本或对应效果检查；现有 summaries.tool_usage 按原 execution/program 去重，见 task_15_development_tool_usage.json。三份冻结 Evo 在各自开发执行中均未实际调用生成工具，不能据其成绩证明生成工具的效果；此统计不冒充最终评测调用或消融。
+
+全部 128 个实际逻辑模型阶段现已正常结束（task11／12／15 分别 22／58／48），原 request、独立会话／预算路径、所选完整模型配置、cleanup 和原 Supervisor job/request／整树停止证明逐一复验通过；128 个原生 thread 互异，每阶段只有原一次 business 调用，未新增模型修复或恢复 job。见 monitoring/model_sessions_and_supervisor_final_verified.json；这是正常真实路径核验，不替代强制连接恢复测试。
+
+按 §1.4 复用 scripts/reporting/codex_cost.py，全部 128 阶段均已报用量，10,700 份不同原生响应：命中输入 547,233,628、未命中输入 29,638,330、输入共 576,871,958，输出 10,168,887（reasoning 5,846,779 为输出子集），输入加输出总数 587,040,845 token；无冲突／重复累计、未归属或已知缺用量标记。见 monitoring/token_final_model_stages_20261202_161703.json。此为本次 0724 正式目录模型阶段的最终已知用量，物理评测仍在进行，不包括较早中断目录和共用历史 Fix 生成，也不作为整个 goal 的累计开支。未提供账户适用费率／提供方账单，全部 10,700 响应未定价、金额为 null，不将其当免费或声称 token／耗时收益。全局 goal 仍待 task15 最终评测、批末合并及资源退出。
+
+
+0724 的 task15 validation 随后完整完成：Fix 1/12、冻结 Evo 7/12，原进度分 0.08／0.58，按共享 validation_mean_progress_then_task_success_rate 规则选择第四外轮 Evo b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929。两程序 seeds13..24 的完整 24 条原始绑定／文件／trial_finish、冻结程序包、正式 selection 及六份原 validation Supervisor job/request／整树停止证明均复验通过，见 monitoring/task_15_validation_verified.json。随后仅对所选 Evo 启动 held-out seeds25..48，不额外执行未选 Fix，不调用模型修复或调整评分。此时 held-out 尚未完成；三任务全部最终结果、批末合并与全局退出仍待实际核验。
+
+
+<a id="ours-20261202-final"></a>
+### 10.1 本轮最终验收（2026-12-02，完成）
+
+正式目录为 `/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/`。主运行于本地时间 2026-12-02 16:47:45 正常完成，`run/run.json` 为 `status=complete, returncode=0`，本次 CLI 墙钟约 32,907.99 秒；较早修复／中断尝试及启动前缓存准备另有原记录，不混作该 CLI 时长或本目录成绩。
+
+| 任务 | 本次 W₀（／12） | 实际外轮 | 冻结开发赢家（／12） | validation：Fix／Evo（各／12） | held-out：所选 Evo（／24） |
+|---|---:|---:|---:|---:|---:|
+| task15 抓取杯子 | 0 | 5 | 7 | 1／7 | 15 |
+| task12 开门 | 2 | 5 | 6 | 1／4 | 6 |
+| task11 开抽屉 | 0 | 2 | 12 | 0／11 | 23 |
+
+开发 seeds1..12、validation seeds13..24、held-out seeds25..48；三个任务均按原 validation 选择函数选 Evo，再仅运行所选程序的 held-out。task11 在第二外轮达到开发 12/12，完成原 A5 后按既有 DEVELOPMENT_ALL_SUCCESS 提前冻结；其余两项按五外轮上限冻结。正式 held-out 合计 **44/72**，微平均成功率约 **61.11%**，原进度分汇总 **0.61**；72 条 held-out execution_success 均为 true，任务失败保持原成绩，不手改冻结程序或重跑挑选 seed。
+
+六卡各三 worker 的原分配、五方向并行、0/1 内轮、A3 五候选／原排名 Top1、A4 最多五程序、独立阶段会话、Codex 0.170.0／DeepSeek、131072 上下文及原预算／期限均保持启动配置。全部 128 个 Agent 阶段（task11／12／15 为 22／58／48）正常结束，128 个独立原生 thread、128 份原阶段预算及原 Supervisor 停止证明齐全，无新增 business／恢复调用；正式运行期间没有热改运行源码，466 项源码摘要与启动 manifest 一致。此前用户已有源码改动仍保留，启动版本为 HEAD `9eb6fa37189c8319b23eccfc02ea30cc9b2624fd` 加原工作区差异。
+
+退出后复用生产 `bound_dispatch / load_trace / load_trial_finish` 重新检查全部 **888 条物理记录**（744 条开发、72 条 validation、72 条 held-out）和 **2,658,209 个文件引用**；后者包含重复引用，不是独立文件数量。888 个 execution ID／policy_tmp 均独立，原始绑定、全部 trace 文件、固定 cohort 与当次策略停止／封存通过。三个任务各十八份、合计 **54 份原 native Supervisor 整树停止证明**齐全，开发→validation→held-out service 集互异，原先阶段停止早于后阶段真实 trial 开始。完整冻结包、实际 submitted entry/context、import directory 与公开只读绑定另由既有 Builder／reference_bindings 复验，避免仅凭共用入口 wrapper 的摘要识别不同 policy。
+
+批末只在三任务完成后发布。复用原 `merge_snapshots`、`TaskServices.stats` 与 `aggregate_documents` 复算完全一致，零冲突，最终池为 `c24fab21712af3dd36165f5dfe3240bc77065a34eb8f375965a7d164aa46e576`，50 项工具中 30 项固定公开 API、20 项生成工具。控制器与只读观察器原身份均已退出；六份原 MPS cleanup 均 stopped=true，经现有按 pipe/log/cgroup 限定的 CPU 检查未见本次存活进程，原所有权释放，无本次 quarantine。未启动、接管或清理其他实验／外部服务。
+
+最终只读证据入口均在正式目录 `monitoring/`：
+
+- `final_completion_audit.json`：配置／方法、888 个唯一执行和目录、54 个原 service、128 个模型阶段、源文件及证据索引。
+- `task_*_all_physical_traces_final_verified.json` 与同名前缀 `.log`：退出后的全部物理文件复验，三个 CPU 核验进程均零退出；不是重评分或额外仿真。
+- `task_*_completed_task_package_and_exit_verified.json`、`task_*_validation_verified.json`、`task_*_heldout_verified.json`：三个任务原包、阶段与最终评测。
+- `model_sessions_and_supervisor_final_verified.json`、`campaign_merge_and_summary_final_verified.json`、`campaign_resource_exit_final_verified.json`：模型身份／预算／停止、官方合并／统计复算、原资源退出。
+- `token_final_model_stages_20261202_161703.json`：按 §1.4 的 10,700 个唯一原生响应，输入 576,871,958（命中 547,233,628／未命中 29,638,330）、输出 10,168,887（reasoning 5,846,779 为输出子集），总计 **587,040,845 tokens**；无重复、冲突、已知用量缺口或未归属。仅为本正式目录，不含旧中断尝试与历史共用 Fix；没有账户费率／账单，10,700 响应均未定价、金额 null，不称免费或整个 goal 的累计开支。
+
+边界：本次完整真实实验验证了正常 Codex／GPU 路径；没有主动制造真实 Codex API 断线，不将正常结束和既有 CPU 故障注入冒充真实恢复验收。此前独立 GPU A→B→A／主动取消证据仍见 0718 目录及本节原记录；不声称轨迹／结果逐位确定。三份冻结 Evo 在各自十二条开发执行中生成工具调用均为零（原公开 API 调用分别 708／1,273／391），不将注册数量当实际使用，也不能将成绩归因于生成工具的实际执行。没有冻结工作包的受控前后对照，不宣称 token／耗时下降比例。
+
+补充核验过程中两次操作性 probe 错误已纠正：一次误对 bundle.code 路径字符串而非已验源码字节取摘要，另一次退出检查片段重复关键字导致解析失败；均在写入通过报告前中止，未派发模型／仿真或修改正式记录。修正后的原读取器核验、资源退出检查和最终汇总均通过。这些不计作实验基建故障或新的单元回归项。最终文档／实际工作区 diff 与 `git diff --check` 结果另见 `final_delivery_verified.json`；§8 原 TXT 摘要、205 项结果及其历史验证边界保持原文。
+
+本次逐阶段耗时／token、逐轮关键链路、resident／采证与异常统计另存为[三任务结果快照](main_results/ours_single_skill3_independent_stage_inner1_20261202_results.md)，仅为用户指定的 `main_results` 结果记录，不替代本规范。CSV／JSON及只读提取、渲染和校验脚本位于本实验 `monitoring/final_experiment_report_20261202_181056/`；采用A12及resident的实际计时边界，不照搬旧版A1/A2或逐seed重启的口径，不重跑模型／仿真或修改原评分。

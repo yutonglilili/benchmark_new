@@ -125,8 +125,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
             raise ValueError('ASPIRE must use the shared model time policy, not method-specific timeouts')
     elif architecture == 'ours':
         from policies.ours.tool_pool.config import resolve_config
-        if any(workers // len(group) > 4 for group in groups):
-            raise ValueError('Ours supports at most four native workers per GPU')
+        if any(workers // len(group) > 6 for group in groups):
+            raise ValueError('Ours supports at most six native workers per GPU')
         config['ours'] = resolve_config(config.get('ours', {}), catalog['seeds']['development'])
     else:
         capx = config['capx']

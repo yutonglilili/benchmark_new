@@ -402,9 +402,10 @@ def bundle_execution_manifest(bundle, task_manifest, seed):
 
 
 def run_native_slots(jobs, cache, run_seed):
-    """Join slots, then retry one interrupted cohort using verified cache records."""
+    """Stop dispatch on faults, join in-flight slots, then verify one recovery."""
     from concurrent.futures import ThreadPoolExecutor
     from queue import Empty, Queue
+    from threading import Event, Lock
     from robolab.benchmark.cuda_mps import MpsResourceUnavailable, quarantined_mps_gpus, recover_quarantined_mps
 
     def run_slot(slot):
@@ -413,16 +414,24 @@ def run_native_slots(jobs, cache, run_seed):
         completed = []
         queue = queues[str(cache.gpus[slot])]
         while True:
-            try:
-                job = queue.get_nowait()
-            except Empty:
-                return completed, None
+            with dispatch:
+                if stopping.is_set():
+                    return completed, None
+                try:
+                    job = queue.get_nowait()
+                except Empty:
+                    return completed, None
             try:
                 completed.append(run_seed(job))
-            except (NativeExecutionError, MpsResourceUnavailable) as exc:
-                return completed, exc
+            except BaseException as exc:
+                with dispatch:
+                    stopping.set()
+                if isinstance(exc,(NativeExecutionError, MpsResourceUnavailable)):
+                    return completed, exc
+                raise
 
     for recovery in range(2):
+        stopping, dispatch = Event(), Lock()
         # Preserve each seed's GPU, while sharing its queue among that GPU's
         # workers. Fast slots can take remaining work from slow seed groups.
         queues = {str(gpu): Queue() for gpu in cache.gpus}

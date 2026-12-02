@@ -117,6 +117,17 @@ class IdentityAndOwnership(unittest.TestCase):
         confirm_original_stop(good,binding=dict(job_id='original'))
         with self.assertRaises(RuntimeError):confirm_original_stop(good,binding=dict(job_id='other'))
 
+    def test_proc_esrch_requires_pid_disappearance_and_preserves_live_unknown(self):
+        read=Path.read_text
+        for pid,gone in ((999999999,True),(os.getpid(),False)):
+            def lookup_error(path,*args,**kwargs):
+                if str(path)==f'/proc/{pid}/stat':raise ProcessLookupError(3,'No such process')
+                return read(path,*args,**kwargs)
+            with self.subTest(pid_gone=gone),patch.object(Path,'read_text',lookup_error):
+                if gone:self.assertIsNone(process_job._process_identity(pid))
+                else:
+                    with self.assertRaises(process_job.ProcessInspectionError):process_job._process_identity(pid)
+
     def test_empty_proc_sample_is_not_proof_while_subreaper_still_owns_children(self):
         clock=iter(range(0,1000,2))
         with patch.object(process_job,'_descendants',return_value=set()),patch.object(process_job.os,'waitpid',return_value=(0,0)), \
@@ -159,6 +170,93 @@ class IdentityAndOwnership(unittest.TestCase):
 
 
 class CodexBoundaries(unittest.TestCase):
+    def test_cancel_while_waiting_for_conversation_cannot_submit_business_job(self):
+        from policies.ours.tool_pool.agent import ModelCalls
+        from robolab.benchmark.budget_handle import BudgetHandle
+        root=work();event=threading.Event();calls=ModelCalls(root/'model',dict(provider='codex_cli'),cancelled=event)
+        budget=BudgetHandle(root/'budget.json',budget_id='same-stage',seconds=30)
+        def conversation(*args):event.set();return {}
+        with patch.object(calls,'conversation_turn',side_effect=conversation),patch.object(calls.jobs,'submit') as submit:
+            with self.assertRaisesRegex(InterruptedError,'conversation'):
+                calls.run('one-business',workspace=root,prompt='original',budget=budget,purpose='business',conversation='outer_01/motion/target_critic')
+        submit.assert_not_called()
+        self.assertEqual(budget.snapshot()['jobs'],{})
+        self.assertFalse((calls.root/'calls'/identity('one-business')/'request.json').exists())
+
+    def test_prethread_bootstrap_recovery_keeps_prompt_workspace_and_budget(self):
+        from policies.ours.tool_pool.agent import Stages, ModelCalls
+        root=work();stage=Stages(root,dict(provider='codex_cli'),3000,None);seen=[]
+        calls=ModelCalls(root/'model',dict(provider='codex_cli'))
+        def run(job,*,workspace,prompt,budget,purpose,conversation,**kwargs):
+            turn=calls.conversation_turn(conversation,job)
+            before=budget.snapshot()
+            budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
+            budget.finish(job,stopped_at=time.time(),process_tree_stopped=True)
+            seen.append((purpose,prompt,workspace,budget.path,before['remaining_seconds'],turn))
+            response=calls.root/'calls'/identity(job)/'response.json'
+            payload=dict(terminal_reason='cli_error' if len(seen)==1 else 'completed',
+                         native_turn_state='not_submitted' if len(seen)==1 else 'ended',
+                         session_id=None if len(seen)==1 else 'first-real-thread')
+            publish(response,dict(payload=payload))
+            if len(seen)>1:(workspace/'outputs/submission/tool.py').write_text('pass')
+            return dict(process_stop_cause='worker_error' if len(seen)==1 else 'returned',
+                        process_tree_stopped=True,model_response=read_json(response),model_response_ref=str(response))
+        with patch.object(stage.backend,'run',side_effect=run),patch.object(stage,'continue_stage') as gate:
+            for _ in range(2):stage.run('outer_01/motion/target_critic','A12',{})
+        self.assertEqual([r[0] for r in seen],['business','infrastructure_recovery'])
+        self.assertEqual(seen[0][1:4],seen[1][1:4])
+        self.assertIn('prepare_cases',seen[1][1])
+        self.assertLess(seen[1][4],seen[0][4])
+        self.assertEqual((seen[1][5]['turn'],seen[1][5]['session_id']),(2,None))
+        self.assertEqual(gate.call_count,4)
+
+    def test_missing_native_thread_is_not_a_bootstrap_recovery_without_proof(self):
+        from policies.ours.tool_pool.agent import ModelCalls, Stages
+        for state in ('unresolved','ended',None):
+            with self.subTest(state=state):
+                root=work();calls=ModelCalls(root/'model',dict(provider='codex_cli'))
+                calls.conversation_turn('outer_01/motion/target_critic','first')
+                publish(calls.root/'calls'/identity('first')/'response.json',
+                        dict(payload=dict(native_turn_state=state,session_id=None)))
+                with self.assertRaisesRegex(RuntimeError,'identity lost'):
+                    calls.conversation_turn('outer_01/motion/target_critic','second')
+        stage=Stages(work(),dict(provider='codex_cli'),3000,None)
+        result=dict(process_stop_cause='worker_error',process_tree_stopped=True,
+                    model_response=dict(payload=dict(terminal_reason='cli_error',native_turn_state='ended',session_id=None)))
+        with patch.object(stage.backend,'run',return_value=result) as dispatch:
+            with self.assertRaisesRegex(RuntimeError,'interrupted'):stage.run('outer_01/motion/target_critic','A12',{})
+        self.assertEqual(dispatch.call_count,1)
+
+    def test_reconciliation_does_not_reuse_earlier_terminal_for_last_unresolved_call(self):
+        for fault in ('missing_rpc','missing_checkpoint','call','thread','turn','ack','terminal'):
+            with self.subTest(last_call_evidence=fault):
+                root=work();paths=[root/'codex_call_001/response.json',root/'codex_call_002/response.json']
+                for number,path in enumerate(paths,1):
+                    request=dict(call=str(path.resolve()),method='turn/start',write_state='ack_confirmed',thread_id='same-thread',turn_id=f'turn-{number}')
+                    saved=dict(call=str(path.resolve()),thread_id='same-thread',turn_id=f'turn-{number}',terminal_seen=True)
+                    if number==2:
+                        if fault=='call':saved['call']=str(paths[0].resolve())
+                        elif fault=='thread':saved['thread_id']='other-thread'
+                        elif fault=='turn':saved['turn_id']='turn-1'
+                        elif fault=='ack':request['write_state']='written_unacknowledged'
+                        elif fault=='terminal':saved['terminal_seen']=False
+                    if number==1 or fault!='missing_rpc':publish(path.with_suffix('.rpc.json'),request)
+                    if number==1 or fault!='missing_checkpoint':publish(path.with_suffix('.usage.json'),saved)
+                payload=dict(native_turn_state='unresolved',session_id='same-thread',native_responses=list(map(str,paths)))
+                self.assertEqual(runtime.reconciled_turn_state(payload),'unresolved')
+        self.assertEqual(runtime.reconciled_turn_state(dict(native_turn_state='unresolved',native_responses=[])),'unresolved')
+
+    def test_reconciliation_accepts_last_call_bound_terminal_and_preserves_known_state(self):
+        root=work();earlier=root/'codex_call_001/response.json';last=root/'codex_call_002/response.json'
+        publish(earlier.with_suffix('.rpc.json'),dict(method='turn/start',write_state='written_unacknowledged'))
+        publish(earlier.with_suffix('.usage.json'),dict(terminal_seen=False))
+        publish(last.with_suffix('.rpc.json'),dict(call=str(last.resolve()),method='turn/start',write_state='ack_confirmed',thread_id='same-thread',turn_id='last-turn'))
+        publish(last.with_suffix('.usage.json'),dict(call=str(last.resolve()),thread_id='same-thread',turn_id='last-turn',terminal_seen=True))
+        payload=dict(native_turn_state='unresolved',session_id='same-thread',native_responses=[str(earlier),str(last)])
+        self.assertEqual(runtime.reconciled_turn_state(payload),'ended')
+        for state in ('ended','not_submitted'):
+            self.assertEqual(runtime.reconciled_turn_state(dict(native_turn_state=state)),state)
+
     def test_rpc_send_ack_loss_and_thread_ack_persist_without_replay(self):
         root=work();session=cli._CodexAppServerSession.__new__(cli._CodexAppServerSession)
         session._next_id=1;session.thread_id=None;session.environment=dict(BENCHMARK_CODEX_CALL_PATH=str(root/'response.json'),BENCHMARK_CONVERSATION_ROOT=str(root/'conversation'))

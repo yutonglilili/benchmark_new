@@ -198,6 +198,9 @@ class PublicPolicyExecutionMixin:
             self._check_policy_execution()
             return result
         finally:
+            monitor = trial_monitor.get()
+            if monitor is not None:
+                monitor.begin_finalization()
             if activity is not None:
                 activity(False)
             self.low_level_env.set_execution_check(None)
@@ -223,6 +226,7 @@ class PolicyProcess:
         self.ready = False
         self._started = False
         self._forced = False
+        self._namespace_kill_requested = False
         self._stopped = threading.Event()
         self._confirmed = False
         self._closing = False
@@ -360,6 +364,7 @@ class PolicyProcess:
     def stop_receipt(self):
         return dict(process_tree_stopped=self._confirmed, launcher_pid=self._launcher_pid,
                     returncode=self._returncode, namespace_ready=self.ready, forced_launcher_kill=self._forced,
+                    namespace_kill_requested=self._namespace_kill_requested,
                     reaper_pending=bool(self._reaper and self._reaper.is_alive()), error=self._close_error,
                     resources_retained=not self._confirmed)
 
@@ -370,19 +375,23 @@ class PolicyProcess:
     def close(self):
         """Idempotent bounded close, retaining the handle even after reaper handoff.
 
-        A normal launcher exit follows waitpid(namespace PID 1). A SIGKILL of
-        the launcher only requests PDEATHSIG; it is not a subtree stop proof.
-        Ours must retire the service in that branch. Other callers may keep
-        ignoring the return value, with the same 5+1 second close limits.
+        A normal launcher exit follows waitpid(namespace PID 1). Once ready,
+        close terminates that namespace through the still-waiting launcher;
+        untrusted Python finalizers must not consume the namespace exit wait.
+        Killing the launcher only requests PDEATHSIG, not a subtree stop proof.
+        A ready namespace may still be in kernel exit after the bounded wait;
+        retain its launcher in the existing reaper so the trial owner can
+        confirm exit within the original result-finalization deadline.
+        Bootstrap failures retain the original 5+1 second close limits.
+        Keep RPC open through the stop wait: EOF must not start interpreter
+        finalization before the namespace termination request is delivered.
         """
         if self._closing:
             return self.stop_receipt()
         self._closing = True
         atexit.unregister(self.close)
         process = self.process
-        if self.channel is not None:
-            self.channel.connection.close()
-            self.channel = None
+        channel = self.channel
         resources = (self.sandbox, self.empty_workspace, self.owned_tmp)
         for resource in resources:
             if resource is not None:
@@ -394,6 +403,9 @@ class PolicyProcess:
                     self._returncode = process.wait()
                     if process.stdout is not None:
                         process.stdout.close()
+                if channel is not None:
+                    channel.connection.close()
+                    self.channel = None
                 self._confirmed = not self._started or (not self._forced and self._returncode is not None and self._returncode >= 0)
                 if self._confirmed:
                     for resource in resources:
@@ -414,21 +426,29 @@ class PolicyProcess:
                 self._stopped.set()
 
         if process is not None and process.poll() is None:
-            process.terminate()
+            if self.ready:
+                from .landlock_exec import NAMESPACE_KILL_SIGNAL
+                self._namespace_kill_requested = True
+                try:process.send_signal(NAMESPACE_KILL_SIGNAL)
+                except ProcessLookupError:pass
+            else:
+                process.terminate()
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                self._forced = True
-                process.kill()
-                try:
-                    process.wait(timeout=1)
-                except subprocess.TimeoutExpired:
-                    for resource in resources:
-                        if resource is not None:
-                            resource._finalizer.detach()
-                    self._reaper = threading.Thread(target=settle, daemon=True, name='policy-process-reaper')
-                    self._reaper.start()
-                    return self.stop_receipt()
+                if not self.ready:
+                    self._forced = True
+                    process.kill()
+                    try:
+                        process.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    else:
+                        settle()
+                        return self.stop_receipt()
+                self._reaper = threading.Thread(target=settle, daemon=True, name='policy-process-reaper')
+                self._reaper.start()
+                return self.stop_receipt()
         settle()
         return self.stop_receipt()
 

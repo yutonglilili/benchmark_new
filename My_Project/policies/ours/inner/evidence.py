@@ -213,7 +213,8 @@ class FactRecorder:
         from ..tool_pool.checksums import FileDigests
         digests,memo=FileDigests(),{}
         publications=[]
-        for entry, key, phase, reading, geometry, raw_bytes in self._pending:
+        def serialize(item):
+            entry, key, phase, reading, geometry, raw_bytes = item
             try:
                 if geometry:
                     from ..privileged.backend import IsaacBackend
@@ -223,6 +224,16 @@ class FactRecorder:
                 summary = reading.save(self.directory / key / phase, array_cache=self._array_cache)
                 path = Path(summary['output']['artifact']['manifest_path'])
                 files = (path, path.parent / 'arrays.npz')
+                return entry, reading, files, None
+            except Exception as exc:
+                return entry, reading, None, exc
+
+        def commit(value):
+            entry, reading, files, error = value
+            try:
+                if error is not None:
+                    raise error
+                path, payload = files
                 stored = {(p.stat().st_dev, p.stat().st_ino): p.stat().st_size for p in files}
                 count = sum(size for key, size in stored.items() if key not in self._saved_inodes)
                 if self.saved_bytes + count > self.max_bytes:
@@ -233,10 +244,25 @@ class FactRecorder:
                 entry.pop('code', None); entry.pop('reason', None)
                 self.saved_bytes += count
                 self._saved_inodes.update(stored)
+                # A concurrent encoder can first own a later reading's archive.
+                # Pin the cache to an accepted hardlink before rejected folders
+                # are removed; the byte budget still commits in capture order.
+                key = self._array_cache['archive_identity_by_path'][str(payload)]
+                accepted = self._array_cache.setdefault('accepted_archives', {})
+                self._array_cache[key] = accepted.setdefault(key, payload)
                 publications.append((entry,files))
             except Exception as exc:
                 entry.update(status='unavailable', code=exc.code if isinstance(exc, PrivilegedDataError)
                              else 'serialization_error', reason=f'{type(exc).__name__}: {exc}')
+        from concurrent.futures import ThreadPoolExecutor
+        # Bounded batches keep temporary archives and materialized arrays small.
+        # Only frozen values enter workers; live USD/physics stays on capture.
+        workers = min(4, max(1, len(self._pending)))
+        with ThreadPoolExecutor(max_workers=workers) as encoder:
+            for start in range(0, len(self._pending), workers):
+                values = list(encoder.map(serialize, self._pending[start:start+workers]))
+                for value in values:
+                    commit(value)
         # Finish all archive hardlinks before hashing: no ctime exceptions or
         # cross-finalize digest cache, and each reading retains its own failure.
         for entry,files in publications:
@@ -247,6 +273,7 @@ class FactRecorder:
                 entry.update(status='unavailable',code='serialization_error',reason=f'{type(exc).__name__}: {exc}')
         self.index['collection'] = {'capture_seconds': self.capture_seconds,
             'materialize_save_seconds': time.monotonic() - began, 'geometry_deferred': True,
+            'serialization_workers': workers,
             'pending_owned_bytes': self._pending_bytes, 'serialized_bytes': self.saved_bytes,
             'serialized_byte_accounting': 'unique_file_inodes', 'max_bytes': self.max_bytes}
         self.directory.mkdir(parents=True, exist_ok=True)

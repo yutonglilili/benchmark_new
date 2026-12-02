@@ -16,6 +16,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ('harness_qwen', 'codex_deepseek')
+# A checked-in GNU utility shared by isolation, independent of either model runtime.
+NATIVE_LS = 'configs/harness/native/coreutils/ls'
+NATIVE_LS_SOURCES = (NATIVE_LS, 'configs/harness/native/coreutils/manifest.json')
 
 
 @lru_cache(maxsize=4)
@@ -153,14 +156,13 @@ def backend_sources(model, deployment, sources):
     """Shared pool/budgets remain shared; only the selected transport is required."""
     harness = model["provider"] == "deepseek_harness"
     result = set(sources) - (CODEX_ONLY if harness else HARNESS_ONLY)
+    result.update(NATIVE_LS_SOURCES)
     if not harness:
         result.update(CODEX_ONLY)
-        result.add("/usr/bin/ls")  # Shared isolation uses the system GNU utility.
         return sorted(result)
     result.update(HARNESS_ONLY)
     result.update(("configs/harness/package.json", "configs/harness/package-lock.json",
-        "configs/harness/packages/manifest.json", "configs/harness/native/coreutils/manifest.json",
-        "configs/harness/native/coreutils/ls", "configs/qwen/manifest.json", "configs/qwen/deployment.json",
+        "configs/harness/packages/manifest.json", "configs/qwen/manifest.json", "configs/qwen/deployment.json",
         "requirements/qwen-runtime.txt"))
     result.update(str(p.relative_to(ROOT)) for p in (ROOT/"configs/qwen/vllm").rglob("*.py"))
     if not deployment.get("dsh"):
@@ -178,9 +180,10 @@ def backend_sources(model, deployment, sources):
 
 
 def backend_environment(model, deployment):
+    native = {"ROBOLAB_NATIVE_LS": str(ROOT / NATIVE_LS)}
     if model["provider"] == "codex_cli":
-        return {"ROBOLAB_NATIVE_LS": "/usr/bin/ls"}
+        return native
     return dict(ASPIRE_DSH_BIN=deployment["dsh"], HARNESS_DSH_BIN=deployment["dsh"],
         HARNESS_BASE_URL=model["endpoints"][0], DSH_QWEN_THINKING_BUDGET=str(model.get("thinking_budget",0)),
         QWEN_MAX_TOKENS=str(model["max_tokens"]), QWEN_CONTEXT_WINDOW=str(model["context_window"]),
-        ROBOLAB_NATIVE_LS=str(ROOT/"configs/harness/native/coreutils/ls"))
+        **native)

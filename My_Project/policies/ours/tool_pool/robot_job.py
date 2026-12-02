@@ -97,6 +97,8 @@ def serve(path):
     executor = OursTrialExecutor(cfg["config"], cfg["task"], [cfg["gpu"]],
                                  task_tmp=root / "task-tmp", workspace=workspace)
     def cancel(signum, frame):
+        if executor.cancelled.is_set():
+            return  # A repeated stop must not interrupt the existing closer.
         executor.cancelled.set()
         raise KeyboardInterrupt("resident service cancelled")
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -139,6 +141,7 @@ def serve(path):
             if not reusable:
                 break
     finally:
+        executor.cancelled.set()
         executor.close()
 
 

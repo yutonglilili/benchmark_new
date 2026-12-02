@@ -128,6 +128,7 @@ def public_tool_catalog(tool_ids=None):
 
 def physical_checksums(config):
     from robolab.benchmark.unified import ROOT
+    from robolab.benchmark.model_runtime import NATIVE_LS_SOURCES
 
     physical_sources = {}
     for name, digest in config["source_sha256"].items():
@@ -143,7 +144,7 @@ def physical_checksums(config):
                 "policies/ASPIRE/aspire/sim/cap/",
             )
         ) or name in {
-            "/usr/bin/ls",
+            *NATIVE_LS_SOURCES,
             "robolab/benchmark/aspire_execution.py",
             "robolab/benchmark/readonly_evidence.py",
             "robolab/benchmark/landlock_exec.py",

@@ -182,11 +182,26 @@ from pathlib import Path
 r=json.loads(__import__('sys').argv[1]); result=[]
 __import__('sys').path.insert(0,r.pop('module_root'))
 from robolab.benchmark.process_job import _process_identity
+def cgroups(text):
+ groups=dict(line.rsplit(':',1) for line in text.splitlines())
+ if not groups or any(not path.startswith('/') for path in groups.values()):
+  raise ValueError('invalid process cgroup membership')
+ return groups
+scope=cgroups(r['process_cgroup']) if not r.get('controllers') else None
 for p in Path('/proc').iterdir():
  if not p.name.isdigit(): continue
  try:
   if p.stat().st_uid!=os.getuid(): continue
-  if r.get('controllers') and (p/'exe').readlink().name!='nvidia-cuda-mps-control': continue
+  if r.get('controllers'):
+   # Linux comm can be truncated; only MPS candidates need an exe read.
+   names=('nvidia-cuda-mps-control','nvidia-cuda-mps-server')
+   if (p/'comm').read_text().strip() not in {*names,*(name[:15] for name in names)}: continue
+   if (p/'exe').readlink().name!='nvidia-cuda-mps-control': continue
+  else:
+   current=cgroups((p/'cgroup').read_text())
+   if current.keys()!=scope.keys(): raise ValueError('process cgroup hierarchy changed')
+   if any(current[key]!=path and not current[key].startswith(path.rstrip('/')+'/')
+          for key,path in scope.items()): continue
   env=dict(x.split(b'=',1) for x in (p/'environ').read_bytes().split(b'\0') if b'=' in x)
   if r.get('controllers'):
    visible=os.fsdecode(env.get(b'CUDA_VISIBLE_DEVICES',b''))
@@ -201,6 +216,8 @@ print(json.dumps(result))
 
 
 def _processes(record, *, controllers=False):
+    if not controllers and not record.get('process_cgroup'):
+        raise MpsClientTerminationError('MPS record lacks original process cgroup; use its original runtime')
     query = dict(record, controllers=controllers,module_root=str(Path(__file__).resolve().parents[2]))
     result = _run([sys.executable, '-B', '-c', _SCAN, json.dumps(query)], record, timeout=5)
     if result.returncode:
@@ -314,7 +331,10 @@ class MpsPool:
             lock_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
             pipe = Path(tempfile.mkdtemp(prefix='p-', dir=lock_dir))
             log = self.root/f'gpu-{gpu}'/pipe.name; log.mkdir(parents=True)
-            record = dict(gpu=str(gpu), uuid=uuid, pipe=str(pipe), log=str(log), owner_root=str(self.root))
+            process_cgroup=Path('/proc/self/cgroup').read_text()
+            if not process_cgroup.strip():raise MpsResourceUnavailable('cannot establish original MPS process cgroup')
+            record = dict(gpu=str(gpu), uuid=uuid, pipe=str(pipe), log=str(log), owner_root=str(self.root),
+                          process_cgroup=process_cgroup)
             foreign = _processes(record, controllers=True)
             if foreign:
                 raise MpsResourceUnavailable(f'GPU {gpu} already has an external MPS controller: {foreign}')

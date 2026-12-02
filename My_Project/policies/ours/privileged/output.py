@@ -134,16 +134,23 @@ def save(reading, output_dir, *, array_cache=None, **summary_options):
                     memo[id(value)] = (value, block)
             digest.update(block)
         identity = digest.hexdigest()
-    previous = array_cache.get(identity) if array_cache is not None else None
-    if previous is not None and Path(previous).is_file():
-        try:
-            os.link(previous, payload)
-        except OSError:
-            shutil.copyfile(previous, payload)
-    else:
-        np.savez_compressed(payload, **arrays)
+    from contextlib import nullcontext
+    import threading
+    lock = (array_cache.setdefault('archive_locks', {}).setdefault(identity, threading.Lock())
+            if array_cache is not None else nullcontext())
+    with lock:
+        previous = array_cache.get(identity) if array_cache is not None else None
+        if previous is not None and Path(previous).is_file():
+            try:
+                os.link(previous, payload)
+            except OSError:
+                shutil.copyfile(previous, payload)
+        else:
+            np.savez_compressed(payload, **arrays)
+            if array_cache is not None:
+                array_cache[identity] = payload
         if array_cache is not None:
-            array_cache[identity] = payload
+            array_cache.setdefault('archive_identity_by_path', {})[str(payload)] = identity
     path = directory / "reading.json"
     path.write_text(json.dumps(manifest, allow_nan=False) + "\n")
     return summarize(reading, artifact={"manifest_path": str(path), "arrays_path": str(directory / "arrays.npz")},

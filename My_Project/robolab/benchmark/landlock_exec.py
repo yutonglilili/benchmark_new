@@ -20,6 +20,9 @@ import shutil
 
 
 _LIBC = ctypes.CDLL(None, use_errno=True)
+# Escalate inside the owned PID namespace while its trusted launcher keeps
+# waiting for PID 1, preserving the whole-tree exit proof.
+NAMESPACE_KILL_SIGNAL = signal.SIGUSR2
 
 
 def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), actor_root: Path | None = None,
@@ -85,6 +88,7 @@ def enter_task_tmp(directory: Path, bindings: dict[Path, Path], *, readonly=(), 
                     pass
             signal.signal(signal.SIGTERM, forward)
             signal.signal(signal.SIGINT, forward)
+            signal.signal(NAMESPACE_KILL_SIGNAL, lambda _signum, _frame: forward(signal.SIGKILL, None))
             _, status = os.waitpid(child, 0)
             code = os.waitstatus_to_exitcode(status)
             os._exit(code if code >= 0 else 128 - code)

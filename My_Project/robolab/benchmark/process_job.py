@@ -39,12 +39,12 @@ def _process_identity(pid):
         if fields[0] == 'Z':
             return None
         return {'pid': pid, 'started': fields[19], 'boot_id': boot}
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ProcessLookupError) as exc:
         # A missing boot-id/stat while the PID still exists is not exit proof.
         try:
             Path('/proc').stat()
             Path(f'/proc/{pid}').stat()
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
             if not Path('/proc').is_dir():
                 raise ProcessInspectionError('proc filesystem unavailable') from exc
             return None

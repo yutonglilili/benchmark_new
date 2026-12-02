@@ -106,21 +106,30 @@ class FinalFlow(unittest.TestCase):
     def test_mps_recovery_joins_slots_and_only_touches_this_tasks_gpu(self):
         cache = SimpleNamespace(workers=4, gpus=[7]*4, resume=False)
         finished = threading.Event(); completed = {}; lock = threading.Lock(); recovered = []
+        entered=threading.Barrier(4);failed=threading.Event();active=[0]
         jobs = [('program', None, seed) for seed in range(1,9)]
         def run(job):
             seed = job[2]
-            if seed == 1 and not cache.resume:
-                raise NativeExecutionError('lost client acknowledgement')
-            with lock:
-                completed[seed] = completed.get(seed,0)+1
-                if {2,3,4,6,7,8} <= completed.keys():
-                    finished.set()
-            return seed
+            with lock:active[0]+=1
+            try:
+                if not cache.resume:
+                    if seed<=4:entered.wait(timeout=5)
+                    if seed==1:
+                        failed.set()
+                        raise NativeExecutionError('lost client acknowledgement')
+                    self.assertTrue(failed.wait(5))
+                with lock:
+                    completed[seed] = completed.get(seed,0)+1
+                    if {2,3,4} <= completed.keys():finished.set()
+                return seed
+            finally:
+                with lock:active[0]-=1
         def quarantined(gpus):
             self.assertEqual(gpus, [7]*4)
             return ['7']
         def recover(gpu):
             self.assertTrue(finished.is_set(), 'recovery overlapped a running sibling slot')
+            self.assertEqual(active[0],0)
             recovered.append(gpu)
         with patch('robolab.benchmark.cuda_mps.quarantined_mps_gpus', side_effect=quarantined), \
                 patch('robolab.benchmark.cuda_mps.recover_quarantined_mps', side_effect=recover):
@@ -128,6 +137,31 @@ class FinalFlow(unittest.TestCase):
         self.assertEqual(sorted(rows), list(range(1,9)))
         self.assertEqual(recovered, ['7'])
         self.assertTrue(cache.resume)
+
+    def test_infrastructure_failure_stops_pending_dispatch_until_original_recovery(self):
+        cache=SimpleNamespace(workers=1,gpus=[4],resume=False)
+        jobs=[('program',None,seed) for seed in range(1,5)];calls=[];retired=[]
+        def run(job):
+            calls.append((cache.resume,job[2]))
+            if not cache.resume:raise NativeExecutionError('infrastructure fault')
+            self.assertEqual(retired,[True])
+            return job[2]
+        cache.retire_native=lambda:retired.append(True)
+        with patch('robolab.benchmark.cuda_mps.quarantined_mps_gpus',return_value=[]):
+            self.assertEqual(run_native_slots(jobs,cache,run),[1,2,3,4])
+        self.assertEqual(calls,[(False,1),(True,1),(True,2),(True,3),(True,4)])
+
+    def test_unhandled_fault_or_cancel_stops_dispatch_without_automatic_recovery(self):
+        for failure in (RuntimeError('damaged frozen input'),KeyboardInterrupt('cancel')):
+            cache=SimpleNamespace(workers=1,gpus=[4],resume=False);calls=[]
+            def run(job):
+                calls.append(job[2])
+                raise failure
+            with patch('robolab.benchmark.cuda_mps.quarantined_mps_gpus') as recover:
+                with self.assertRaises(type(failure)):
+                    run_native_slots([('program',None,i) for i in (1,2,3)],cache,run)
+            self.assertEqual(calls,[1]);recover.assert_not_called()
+            self.assertFalse(cache.resume)
 
     def test_isolated_native_failure_retries_without_resetting_healthy_mps(self):
         cache = SimpleNamespace(workers=2, gpus=[4]*2, resume=False)

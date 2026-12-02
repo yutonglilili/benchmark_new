@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+import time
 from .storage import publish
 
 
@@ -55,6 +56,7 @@ class Monitor:
         self.worker = None
         self.processes = []
         self._process_cleanup = None
+        self._finalization_deadline = None
 
     def save_context(self, name, value, args=(), kwargs=None):
         capture = "capture_" + str(len(self.contexts) + 1)
@@ -192,6 +194,13 @@ class Monitor:
         if not any(p is process for _,p in self.processes):
             self.processes.append((role,process))
 
+    def begin_finalization(self):
+        # Start before publishing the existing policy-finished event. This is
+        # bounded by the supervisor's original result grace, not another budget.
+        from robolab.benchmark.aspire_execution import _POLICY_RESULT_GRACE_SECONDS
+        if self._finalization_deadline is None:
+            self._finalization_deadline = time.monotonic() + _POLICY_RESULT_GRACE_SECONDS
+
     def close_processes(self):
         if self._process_cleanup is not None:
             return self._process_cleanup
@@ -201,8 +210,12 @@ class Monitor:
                 process.close()
             except BaseException as exc:
                 errors.append(dict(role=role, error=f"{type(exc).__name__}: {exc}"))
+        # Request every stop before waiting for any individual writer. All
+        # waits consume the same remaining native finalization interval.
+        for role,process in self.processes:
+            remaining = max(0., self._finalization_deadline-time.monotonic()) if self._finalization_deadline is not None else 0
             try:
-                receipt = process.wait_stopped(timeout=0)
+                receipt = process.wait_stopped(timeout=remaining)
             except BaseException as exc:
                 receipt = dict(process_tree_stopped=False,error=f"{type(exc).__name__}: {exc}")
             receipts.append(dict(receipt,role=role))

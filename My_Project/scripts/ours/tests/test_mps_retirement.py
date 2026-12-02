@@ -5,12 +5,67 @@ import multiprocessing
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 import unittest
 from unittest.mock import patch
 
 from robolab.benchmark import cuda_mps
 from test_tool_pool import work
+
+
+class MpsProcessScope(unittest.TestCase):
+    def scan(self, entries, *, controllers=False, denied=()):
+        import io
+        from robolab.benchmark import process_job
+        root=work();proc=root/'proc';proc.mkdir()
+        for pid,values in entries.items():
+            directory=proc/str(pid);directory.mkdir()
+            for name,value in values.items():
+                path=directory/name
+                if name=='exe':path.symlink_to(value)
+                else:path.write_bytes(value.encode() if isinstance(value,str) else value)
+        read_bytes,read_text,readlink=Path.read_bytes,Path.read_text,Path.readlink
+        def guarded(original):
+            def read(path,*args,**kwargs):
+                if (int(path.parent.name),path.name) in denied:raise PermissionError('protected fixture '+str(path))
+                return original(path,*args,**kwargs)
+            return read
+        query=dict(gpu='6',uuid='GPU-test',pipe='/owned/pipe',log='/owned/log',controllers=controllers,
+                   process_cgroup='0::/experiment.scope\n',module_root=str(Path(cuda_mps.__file__).resolve().parents[2]))
+        output=io.StringIO()
+        with patch.object(Path,'iterdir',return_value=[proc/str(pid) for pid in entries]), \
+             patch.object(Path,'read_bytes',guarded(read_bytes)),patch.object(Path,'read_text',guarded(read_text)), \
+             patch.object(Path,'readlink',guarded(readlink)),patch.object(process_job,'_process_identity',return_value={'pid':'alive'}), \
+             patch.object(sys,'argv',['scan',json.dumps(query)]),patch.object(sys,'path',list(sys.path)),patch('sys.stdout',output):
+            exec(compile(cuda_mps._SCAN,'mps-process-scan','exec'),{})
+        return json.loads(output.getvalue())
+
+    def test_controller_scan_skips_protected_non_mps_but_checks_real_candidates(self):
+        entries={1:dict(comm='(sd-pam)\n'),2:dict(comm='nvidia-cuda-mps\n',exe='/usr/bin/nvidia-cuda-mps-control',
+                     environ=b'CUDA_VISIBLE_DEVICES=6\0'),
+                 3:dict(comm='nvidia-cuda-mps\n',exe='/usr/bin/nvidia-cuda-mps-control',environ=b'CUDA_VISIBLE_DEVICES=1\0')}
+        self.assertEqual(self.scan(entries,controllers=True,denied={(1,'exe'),(1,'environ')}),[2])
+        for field in ('comm','exe','environ'):
+            with self.subTest(protected_candidate=field),self.assertRaises(PermissionError):
+                self.scan(entries,controllers=True,denied={(2,field)})
+
+    def test_owned_scan_uses_original_cgroup_including_children_and_keeps_unknown_strict(self):
+        env=b'CUDA_MPS_PIPE_DIRECTORY=/owned/pipe\0CUDA_MPS_LOG_DIRECTORY=/owned/log\0'
+        entries={1:dict(cgroup='0::/system.scope\n'),2:dict(cgroup='0::/experiment.scope\n',environ=env),
+                 3:dict(cgroup='0::/experiment.scope/child\n',environ=env),
+                 4:dict(cgroup='0::/experiment.scope-other\n',environ=env),
+                 5:dict(cgroup='0::/experiment.scope\n',environ=b'CUDA_MPS_PIPE_DIRECTORY=/foreign\0')}
+        self.assertEqual(self.scan(entries,denied={(1,'environ')}),[2,3])
+        for pid,field in ((1,'cgroup'),(2,'environ'),(3,'environ')):
+            with self.subTest(unknown_scope_or_owned=(pid,field)),self.assertRaises(PermissionError):
+                self.scan(entries,denied={(pid,field)})
+
+    def test_missing_original_cgroup_cannot_be_substituted_during_cleanup(self):
+        with patch.object(cuda_mps,'_run') as run:
+            with self.assertRaisesRegex(cuda_mps.MpsClientTerminationError,'original process cgroup'):
+                cuda_mps._processes(dict(pipe='/p',log='/l'))
+        run.assert_not_called()
 
 
 def retire_in_process(record, barrier):

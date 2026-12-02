@@ -97,24 +97,25 @@ def settle_call_cleanup(response_path,workspace=None,*,writer_stopped=False,resu
 
 
 def reconciled_turn_state(payload):
-    """Use only a checkpoint bound to the acknowledged original call/turn.
+    """Use only a checkpoint bound to the last native call's acknowledged turn.
 
     No guessed thread/read RPC or latest-turn fallback. An unacknowledged
     turn/start without such correlation remains unresolved and blocks replay.
     """
     state=payload.get('native_turn_state','unresolved')
     if state!='unresolved':return state
-    for name in reversed(payload.get('native_responses',[])):
-        path=Path(name)
-        rpc=path.with_suffix('.rpc.json');checkpoint=path.with_suffix('.usage.json')
-        if not rpc.exists() or not checkpoint.exists():continue
-        request=json.loads(rpc.read_bytes());saved=json.loads(checkpoint.read_bytes())
-        if (request.get('call')==str(path.resolve()) and saved.get('call')==str(path.resolve())
-                and request.get('write_state')=='ack_confirmed' and request.get('method')=='turn/start'
-                and request.get('thread_id')==saved.get('thread_id')==payload.get('session_id')
-                and request.get('turn_id') and request['turn_id']==saved.get('turn_id')
-                and saved.get('terminal_seen') is True):
-            return 'ended'
+    calls=payload.get('native_responses',[])
+    if not calls:return 'unresolved'
+    path=Path(calls[-1])
+    rpc=path.with_suffix('.rpc.json');checkpoint=path.with_suffix('.usage.json')
+    if not rpc.exists() or not checkpoint.exists():return 'unresolved'
+    request=json.loads(rpc.read_bytes());saved=json.loads(checkpoint.read_bytes())
+    if (request.get('call')==str(path.resolve()) and saved.get('call')==str(path.resolve())
+            and request.get('write_state')=='ack_confirmed' and request.get('method')=='turn/start'
+            and request.get('thread_id')==saved.get('thread_id')==payload.get('session_id')
+            and request.get('turn_id') and request['turn_id']==saved.get('turn_id')
+            and saved.get('terminal_seen') is True):
+        return 'ended'
     return 'unresolved'
 
 
