@@ -178,7 +178,7 @@ class CodexBoundaries(unittest.TestCase):
         def conversation(*args):event.set();return {}
         with patch.object(calls,'conversation_turn',side_effect=conversation),patch.object(calls.jobs,'submit') as submit:
             with self.assertRaisesRegex(InterruptedError,'conversation'):
-                calls.run('one-business',workspace=root,prompt='original',budget=budget,purpose='business',conversation='outer_01/motion/target_critic')
+                calls.run('one-business',workspace=root,prompt='original',budget=budget,purpose='business',conversation='outer_01/analysis')
         submit.assert_not_called()
         self.assertEqual(budget.snapshot()['jobs'],{})
         self.assertFalse((calls.root/'calls'/identity('one-business')/'request.json').exists())
@@ -202,7 +202,7 @@ class CodexBoundaries(unittest.TestCase):
             return dict(process_stop_cause='worker_error' if len(seen)==1 else 'returned',
                         process_tree_stopped=True,model_response=read_json(response),model_response_ref=str(response))
         with patch.object(stage.backend,'run',side_effect=run),patch.object(stage,'continue_stage') as gate:
-            for _ in range(2):stage.run('outer_01/motion/target_critic','A12',{})
+            for _ in range(2):stage.run('outer_01/analysis','A12',{})
         self.assertEqual([r[0] for r in seen],['business','infrastructure_recovery'])
         self.assertEqual(seen[0][1:4],seen[1][1:4])
         self.assertIn('prepare_cases',seen[1][1])
@@ -215,16 +215,16 @@ class CodexBoundaries(unittest.TestCase):
         for state in ('unresolved','ended',None):
             with self.subTest(state=state):
                 root=work();calls=ModelCalls(root/'model',dict(provider='codex_cli'))
-                calls.conversation_turn('outer_01/motion/target_critic','first')
+                calls.conversation_turn('outer_01/analysis','first')
                 publish(calls.root/'calls'/identity('first')/'response.json',
                         dict(payload=dict(native_turn_state=state,session_id=None)))
                 with self.assertRaisesRegex(RuntimeError,'identity lost'):
-                    calls.conversation_turn('outer_01/motion/target_critic','second')
+                    calls.conversation_turn('outer_01/analysis','second')
         stage=Stages(work(),dict(provider='codex_cli'),3000,None)
         result=dict(process_stop_cause='worker_error',process_tree_stopped=True,
                     model_response=dict(payload=dict(terminal_reason='cli_error',native_turn_state='ended',session_id=None)))
         with patch.object(stage.backend,'run',return_value=result) as dispatch:
-            with self.assertRaisesRegex(RuntimeError,'interrupted'):stage.run('outer_01/motion/target_critic','A12',{})
+            with self.assertRaisesRegex(RuntimeError,'interrupted'):stage.run('outer_01/analysis','A12',{})
         self.assertEqual(dispatch.call_count,1)
 
     def test_reconciliation_does_not_reuse_earlier_terminal_for_last_unresolved_call(self):
@@ -313,12 +313,12 @@ class CodexBoundaries(unittest.TestCase):
         def accept(path):accepted.append(path);return path
         def release(state):return dict(state,confirmed=False)
         with patch.object(stages.backend,'run',side_effect=backend),patch.object(runtime,'release_lease',side_effect=release),patch.object(runtime,'finish_workspace_jobs'):
-            with self.assertRaisesRegex(RuntimeError,'paused'):stages.run('outer_01/motion/inner_01','A3',{},accept=accept)
+            with self.assertRaisesRegex(RuntimeError,'paused'):stages.run('outer_01/problems/p01/inner_01','A3',{},accept=accept)
         self.assertEqual(len(dispatched),1);self.assertEqual(len(accepted),1)
-        self.assertTrue((root/'stages/outer_01/motion/inner_01/acceptance.json').exists())
+        self.assertTrue((root/'stages/outer_01/problems/p01/inner_01/acceptance.json').exists())
         def confirm(state):state['confirmed']=True;return state
         with patch.object(stages.backend,'run',side_effect=AssertionError('no redispatch')),patch.object(runtime,'release_lease',side_effect=confirm),patch.object(runtime,'finish_workspace_jobs'):
-            stages.run('outer_01/motion/inner_01','A3',{},accept=accept)
+            stages.run('outer_01/problems/p01/inner_01','A3',{},accept=accept)
         self.assertEqual(len(accepted),2);self.assertEqual(accepted[0],accepted[1])
 
     def test_single_release_preserves_completed_model_and_usage(self):
@@ -391,7 +391,7 @@ class CodexBoundaries(unittest.TestCase):
             return dict(process_stop_cause='worker_error',process_tree_stopped=True,model_response=dict(payload=payload),model_response_ref=str(root/'response.json'))
         with patch.object(stages.backend,'run',side_effect=backend),patch.object(runtime,'finish_workspace_jobs'):
             for _ in range(2):
-                with self.assertRaisesRegex(RuntimeError,'paused'):stages.run('outer_01/motion/inner_01','A3',{})
+                with self.assertRaisesRegex(RuntimeError,'paused'):stages.run('outer_01/problems/p01/inner_01','A3',{})
         self.assertEqual(len(dispatched),1)
 
 
@@ -407,12 +407,12 @@ class TrustedDataAndLocalWork(unittest.TestCase):
             self.assertTrue((kwargs['workspace']/'inputs'/packet['reference_profiles_file']).is_file())
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         with patch.object(stages.backend,'run',side_effect=backend):
-            stages.run('outer_01/perception/target_critic','A12',dict(primary_Q='perception',reference_profiles=reference_catalog()))
+            stages.run('outer_01/analysis','A12',dict(primary_Q='perception',reference_profiles=reference_catalog()))
         prompt=prompts[0]
         self.assertEqual(prompt.count('## A12 goal'),1)
         for stale in ('target_file','contract_file','prepare_source_ref','Format only (unchanged)'):
             self.assertNotIn(stale,prompt)
-        for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','NOT tested'):
+        for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not tested'):
             self.assertIn(current,prompt)
 
     def wave(self):
@@ -450,23 +450,6 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         self.assertEqual(baseline['public_operations']['first']['capture_id'],'2');self.assertEqual(contexts.loads,3)
         measure('bootstrap_counts',dict(new_loads=contexts.loads,old_five_direction_loads=25,summary=baseline))
 
-    def test_zero_work_skips_contexts_and_active_packets_stay_parallel(self):
-        from policies.ours.tool_pool.controller import _search_directions
-        from policies.ours.tool_pool.config import DIRECTIONS
-        root=work();service=SimpleNamespace(root=root,contexts=MagicMock(),packet=MagicMock())
-        budgets={q:dict(inner_cap=0) for q in DIRECTIONS}
-        self.assertEqual(_search_directions(service,1,[],None,{},budgets),{})
-        service.contexts.assert_not_called();service.packet.assert_not_called()
-        barrier=threading.Barrier(len(DIRECTIONS));entered=[]
-        def packet(waves,q,*args):
-            entered.append(q);barrier.wait(timeout=10)
-            return dict(history=dict(traces=[{}]),formal_tools={}),{}
-        service.packet.side_effect=packet
-        budgets={q:dict(inner_cap=1) for q in DIRECTIONS}
-        with patch('policies.ours.tool_pool.controller.Direction') as direction:
-            direction.return_value.run.return_value={}
-            _search_directions(service,2,[],None,{},budgets)
-        self.assertEqual(set(entered),set(DIRECTIONS));service.contexts.assert_called_once()
 
     def test_demand_preparation_loads_each_success_once_and_restores_without_preparer(self):
         from test_a12_demand_protocol import setup_stage
@@ -566,10 +549,10 @@ raise SystemExit(t.run_batch('A3','outputs/submission',out='outputs/self_test/no
         self.assertEqual(result.returncode,0,result.stderr+result.stdout)
         summary=json.loads(result.stdout);self.assertEqual(summary['candidates'][0]['score_q'],2000000)
         timing=list((workspace/'outputs/self_test/no_scan/calls').glob('*/parent_timing.json'))
-        self.assertEqual(len(timing),3)
+        self.assertEqual(len(timing),7)
         self.assertTrue(all(read_json(p)['wall_seconds']>0 for p in timing))
         measure('cpu_worker_timing',dict(wall_seconds=sum(read_json(p)['wall_seconds'] for p in timing),
-            overlapping_parent_timings=[read_json(p) for p in timing],scope='one import + one tool + one critic; real CPU isolation'))
+            overlapping_parent_timings=[read_json(p) for p in timing],scope='one import + three tools and critics; real CPU isolation'))
 
     def test_worker_diagnostics_do_not_change_formal_result_or_call_identity(self):
         from policies.ours.tool_pool.sandbox import IsolatedCalls

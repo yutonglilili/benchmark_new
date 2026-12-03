@@ -239,9 +239,9 @@ class DataBoundaries(TestCase):
     def test_deadline_before_final_wrapper_can_continue_registered_thread(self):
         from policies.ours.tool_pool.agent import ModelCalls
         calls = ModelCalls(work() / "model", {})
-        first = calls.conversation_turn("outer_01/motion/critic", "first")
+        first = calls.conversation_turn("outer_01/analysis", "first")
         publish(Path(first["conversation_root"]) / "native_thread.json", {"session_id": "confirmed"})
-        second = calls.conversation_turn("outer_01/motion/critic", "second")
+        second = calls.conversation_turn("outer_01/analysis", "second")
         self.assertEqual((second["turn"], second["session_id"]), (2, "confirmed"))
 
     def test_direction_trace_preserves_outcome_and_related_consumer_only(self):
@@ -280,7 +280,7 @@ class DataBoundaries(TestCase):
             return {"process_stop_cause": "returned", "process_tree_stopped": True}
         with patch.object(stages.backend, "run", side_effect=run):
             for _ in range(2):
-                archive = stages.run("outer_01/motion/inner_01", "A3", {"primary_Q": "motion"})
+                archive = stages.run("outer_01/problems/p01/inner_01", "A3", {"primary_Q": "motion"})
                 self.assertEqual((archive / "tool.py").read_text(), "pass")
         self.assertEqual([x[-1] for x in seen], ["business", "infrastructure_recovery"])
         self.assertEqual(seen[0][:3], seen[1][:3])

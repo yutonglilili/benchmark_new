@@ -100,7 +100,12 @@ class Builder:
         return self.seal(files, dict(tools={}, sites=[], aliases={},
             api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]}))
 
-    def build(self, directory, offered, aliases):
+    def build(self, directory, offered, aliases, *, inherited=None):
+        if inherited is not None:
+            previous = self.verify(inherited)["registry"]["aliases"]
+            if any(a in aliases and aliases[a] != v for a,v in previous.items()):
+                raise DeliveryError("cannot rebind an inherited frozen alias")
+            aliases = dict(previous) | aliases
         policy = regular_file(directory, "policy.py").read_text()
         files = {"policy.py": policy}
         helpers = directory / "helpers"

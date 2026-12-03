@@ -4,6 +4,73 @@ This module is also published for local self-tests. It does not evaluate tool
 quality, require provenance, or request a second Agent turn.
 """
 import ast
+import re
+
+DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
+MIN_PROBLEMS, MAX_PROBLEMS = 1, 3
+MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
+
+
+def candidate_names(value):
+    names = text_list(value, "candidates")
+    if (len(names) != NEW_CANDIDATES or len(set(names)) != len(names)
+            or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", n) or n in (".", "..") for n in names)):
+        raise ValueError("candidates must name exactly three distinct local folders")
+    return names
+
+
+def problem_manifest(value, tools, selections):
+    rows = value.get("problems")
+    if not isinstance(rows, list) or not MIN_PROBLEMS <= len(rows) <= MAX_PROBLEMS:
+        raise ValueError("problems.json must select 1–3 problems")
+    result = []
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or row.get("id") != f"p{i:02d}" or row.get("Q") not in DIRECTIONS:
+            raise ValueError("problem IDs must be consecutive p01..p03 with a valid Q")
+        if any(not isinstance(row.get(k), str) or not row[k].strip() or len(row[k]) > 4000
+               for k in ("problem", "use_plan")):
+            raise ValueError("problem and use_plan require concrete nonempty text (max 4000 characters)")
+        source = row.get("source_tool")
+        if source is not None and not isinstance(source, str):
+            raise ValueError("source_tool must be a catalog alias/version or null")
+        source = selections.get(source, source)
+        if row.get("kind") == "improve_existing":
+            if source not in tools or tools[source].get("locked", True):
+                raise ValueError("source_tool must resolve to an active unlocked generated version")
+        elif row.get("kind") != "new_tool" or source is not None:
+            raise ValueError("new_tool requires null source_tool; kind must be new_tool or improve_existing")
+        result.append({k: row[k] for k in ("id", "Q", "kind", "problem", "use_plan")} | {"source_tool": source})
+    return result
+
+
+def program_plan(value, folders, problems):
+    variants = value.get("variants")
+    if not isinstance(variants, list) or not 1 <= len(variants) <= MAX_PROGRAMS:
+        raise ValueError("program_plan requires 1–5 variants")
+    names = [r.get("folder") for r in variants if isinstance(r, dict)]
+    if len(names) != len(variants) or len(set(names)) != len(names) or set(names) != set(folders):
+        raise ValueError("program_plan variants must match submitted folders exactly")
+    baseline = value.get("baseline")
+    if baseline not in names:
+        raise ValueError("baseline must name a submitted program")
+    tested = set()
+    for row in variants:
+        ids = text_list(row.get("candidates"), "variant candidates")
+        if len(ids) != len(set(ids)) or not set(ids) <= set(problems):
+            raise ValueError("variant must select current problem IDs")
+        relation = row.get("relation")
+        if relation not in ("shared_control", "tool_ablation", "joint_test", "program_comparison"):
+            raise ValueError("invalid program relation")
+        if row["folder"] == baseline and (ids or relation != "shared_control"):
+            raise ValueError("B must be shared_control with no current candidates")
+        if relation == "tool_ablation" and len(ids) != 1 or relation == "joint_test" and len(ids) < 2:
+            raise ValueError("ablation selects one candidate; joint_test selects at least two")
+        tested.update(ids)
+    omitted = value.get("not_tested", {})
+    if (not isinstance(omitted, dict) or set(omitted) != set(problems) - tested
+            or any(not isinstance(v, str) or not v.strip() for v in omitted.values())):
+        raise ValueError("not_tested must explain every untried candidate")
+    return value
 
 
 def text_list(value, field):

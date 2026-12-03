@@ -41,7 +41,7 @@ class Pool:
                 publish(path, dict(version=key, implementation=implementation, card=draft if self.branch is None else {}))
         return key
 
-    def transaction(self, base, candidates, proposal, wave, stats_ref, *, selections):
+    def transaction(self, base, candidates, proposal, wave, stats_ref, *, selections, eligibility=None):
         proposal, warnings = pool_proposal(proposal)
         data = self.load(base)
         tools = data["tools"]
@@ -59,6 +59,12 @@ class Pool:
             v = version(name)
             if v not in candidates:
                 raise DeliveryError("add needs a current candidate: " + name)
+            evidence = (eligibility or {}).get(v, {})
+            if (evidence.get("version") != v or evidence.get("wave_id") != wave
+                    or not evidence.get("actual_calls") or evidence.get("eligible") is not True
+                    or not (evidence.get("primary_effects", {}).get("pass", 0)
+                            or evidence.get("positive_task_comparisons"))):
+                raise DeliveryError("candidate lacks verified real trial evidence: " + name)
             if v not in tools:
                 artifact = self.artifact(v)
                 tools[v] = dict(version=v, locked=False, card=artifact["card"],

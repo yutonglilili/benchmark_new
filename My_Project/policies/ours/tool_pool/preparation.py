@@ -9,6 +9,23 @@ from .context_index import ContextIndex, ordered_entries, load_source
 SAMPLER = "balanced-outcome-program-demand-v1"
 
 
+def problem_capability(capability, workspace, problem_id, *, submission=None):
+    """Resolve a small ID whitelist; the model never supplies host paths."""
+    from .agent import submission_json
+    from .delivery import problem_manifest
+    cfg = capability
+    rows = problem_manifest(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"),
+                            cfg["formal_tools"], cfg["selections"])
+    if not isinstance(problem_id, str) or problem_id not in {r["id"] for r in rows}:
+        raise ValueError("problem_id must select a declared p01..p03")
+    row = next(r for r in rows if r["id"] == problem_id)
+    return dict(cfg, root=str(Path(cfg["root"]) / "problems" / problem_id / "target_critic"),
+                direction_stage=cfg["stage"].rsplit("/", 1)[0] + "/problems/" + problem_id,
+                q=row["Q"], problem=row, submission_relative="problems/" + problem_id,
+                publication_prefix="prepared/" + problem_id,
+                bundle_path="prepared/" + problem_id + "/bundle.json")
+
+
 def preparation_revision():
     return identity({name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                      for name in ("preparation.py","context_index.py")})
@@ -18,10 +35,9 @@ def draft(root, stage, q):
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
     target = submission_json(root, "target.json")
-    if target.get("defer"):
-        return dict(target=target, prepare=None, contract=None)
-    if not isinstance(target.get("objective"), str):
+    if target.get("defer") or not isinstance(target.get("objective"), str) or not target["objective"].strip():
         raise DeliveryError("target.json needs an objective")
+    target = {k:v for k,v in target.items() if k not in ("Q", "primary_Q", "target_id")}
     target["context_operations"] = text_list(target.get("context_operations"), "context_operations")
     prepare = regular_file(root, "prepare_inputs.py").read_text()
     python_entries(prepare, ("prepare_inputs",))
@@ -41,9 +57,9 @@ def prepare(capability, workspace, cancelled):
     with locked(root / "prepare.lock"):
         if cancelled is not None and cancelled.is_set():
             raise InterruptedError("A12 preparation cancelled")
-        request = draft(workspace / "outputs/submission", cfg["direction_stage"], cfg["q"])
-        if request["target"].get("defer"):
-            return dict(ok=True, deferred=True)
+        request = draft(workspace / "outputs/submission" / cfg.get("submission_relative", ""), cfg["direction_stage"], cfg["q"])
+        if "problem" in cfg:
+            request["problem"] = cfg["problem"]
         index = ContextIndex(cfg["source_index"])
         if index.digest != cfg["source_identity"]:
             raise RuntimeError("frozen source index changed")
@@ -111,7 +127,7 @@ def prepare(capability, workspace, cancelled):
             publish(complete, result)
         store = Path(cfg["object_store"])
         files, preview, schemas, sources = {}, [], {}, {}
-        prefix = "prepared/" + version
+        prefix = cfg.get("publication_prefix", "prepared") + "/" + version
         evidence_key,evidence=None,None
         for n, c in enumerate(result["cases"], 1):
             record = {k: v for k, v in c.items() if k not in ("inputs", "context", "source_ref")}
@@ -150,9 +166,9 @@ def prepare(capability, workspace, cancelled):
                        seed_coverage=len({c["seed"] for c in result["cases"]})/len({r["seed"] for r in index}) if len(index) else 0.,
                        exclusion_counts=dict(Counter(e["status"] for e in result["exclusions"])),
                        errors_path="inputs/" + prefix + "/errors.json", attempted=result["attempted"])
-        # Zero inputs is a terminal direction exit, not a frozen successful preview.
+        # Empty inputs remain an explicit failed preparation, never a frozen preview.
         if preview:
-            link_object(store, workspace / "inputs/prepared_bundle.json", encode(bundle))
+            link_object(store, workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json"), encode(bundle))
             publish(frozen, dict(version=version, request=request, result=str(complete),
                                  result_identity=identity(result), summary=summary))
         elif any(e["status"] != "input_unavailable" for e in result["exclusions"]):
@@ -171,6 +187,8 @@ def load_prepared(capability, submission):
             or frozen["request"]["preparation_revision"] != preparation_revision()):
         raise RuntimeError("prepared execution/helpers version changed; use the original runtime")
     current = draft(submission, cfg["direction_stage"], cfg["q"])
+    if "problem" in cfg and frozen["request"].get("problem") != cfg["problem"]:
+        raise ValueError("problem metadata differs from prepared version")
     if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
         raise ValueError("final target/preparer differs from prepared version")
     result = read_json(frozen["result"])

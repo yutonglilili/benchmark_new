@@ -11,13 +11,14 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list
+from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, problem_manifest, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
 from dependency_core import DependencyError
 
 INPUTS = Path(__file__).resolve().parent
+PROBLEM_ID = None
 sys.path.insert(0, str(INPUTS / "dependencies"))
 
 
@@ -49,8 +50,9 @@ def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
     try:
         packet = read_json(INPUTS / "stage_context.json")
         if not isinstance(packet,dict):raise TypeError("stage context must be an object")
-        if (INPUTS / "prepared_bundle.json").exists():
-            prepared=read_json(INPUTS / "prepared_bundle.json")
+        bundle = INPUTS / ("prepared/" + PROBLEM_ID + "/bundle.json" if PROBLEM_ID else "prepared_bundle.json")
+        if bundle.exists():
+            prepared=read_json(bundle)
             if not isinstance(prepared,dict):raise TypeError("prepared bundle must be an object")
             packet = dict(packet, **{k:v for k,v in prepared.items() if k in ("preview", "input_schemas")})
         entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
@@ -58,7 +60,7 @@ def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
         if not isinstance(profiles,dict):raise TypeError("reference profiles must be an object")
         if any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
             raise TypeError("invalid fixed reference profile")
-        primary_q, scene_binding = packet["primary_Q"], packet.get("scene_entity_binding")
+        primary_q, scene_binding = (prepared["target"]["primary_Q"] if PROBLEM_ID else packet["primary_Q"]), packet.get("scene_entity_binding")
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
     if len(entries) != 1:
@@ -152,21 +154,24 @@ def check(role, directory):
             text_list(target.get("context_operations"), "context_operations")
             python_entries((directory / "prepare_inputs.py").read_text(), ("prepare_inputs",))
     elif role == "A12":
+        if obj("target.json").get("defer"):
+            raise ValueError("A12 requires a nonempty evaluable problem")
         check("A1", directory)
-        if not obj("target.json").get("defer"):
-            check("A2", directory)
+        check("A2", directory)
     elif role == "A2":
         critic_config(obj("critic.json"))
         python_entries((directory / "critic.py").read_text(), ("evaluate", "check_effect"))
     elif role == "A3":
-        for name in text_list(obj("submit.json").get("candidates"), "candidates"):
+        for name in candidate_names(obj("submit.json").get("candidates")):
             python_entries((directory / name / "tool.py").read_text(), ("run",))
             if not isinstance(read_json(directory / name / "card.json"), dict):
                 raise ValueError("card.json must contain an object")
     elif role == "A4":
         folders = [p for p in directory.iterdir() if p.is_dir()]
-        if not folders:
-            raise ValueError("no program folders")
+        from ours_delivery import program_plan
+        packet = read_json(INPUTS / "stage_context.json")
+        catalog = read_json(INPUTS / packet["candidates_file"]) if "candidates_file" in packet else {}
+        program_plan(obj("program_plan.json"), [p.name for p in folders], {c["problem_id"] for c in catalog.values()})
         for folder in folders:
             python_entries((folder / "policy.py").read_text(), ("run_task",))
     elif role == "A5":
@@ -269,14 +274,9 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
             check("A1", directory)
             target = read_json(directory / "target.json")
             if target.get("defer"):
-                if (INPUTS/"prepared_bundle.json").exists():
-                    raise ValueError("cannot defer after freezing a preview")
-                report.plan([dict(kind="format")])
-                report.add(dict(kind="format",status="completed",message="deferred target; no critic required"))
-                print(json.dumps(report.finish("complete")))
-                return 0
+                raise ValueError("A12 requires a nonempty evaluable problem")
             try:
-                bundle = read_json(INPUTS / "prepared_bundle.json")
+                bundle = read_json(INPUTS / ("prepared/"+PROBLEM_ID+"/bundle.json" if PROBLEM_ID else "prepared_bundle.json"))
                 frozen = dict(bundle["target"])
                 prepare_sha256 = bundle["prepare_sha256"]
                 preview_refs = [r["case_ref"] for r in bundle["preview"]]
@@ -522,8 +522,7 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
         if hashlib.sha256(critic.encode()).hexdigest() != packet["critic_code_ref"]["sha256"]:
             raise DependencyError("fixed critic integrity failure")
         names = text_list(read_json(directory/"submit.json").get("candidates"),"candidates")
-        if len(names)>5 or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}",n) for n in names):
-            raise ValueError("candidates must name up to five local folders")
+        names = candidate_names(names)
         all_entries = packet["cases"]
         entries = all_entries if list(cases)==["all"] else [r for r in all_entries if r["case_ref"] in cases]
         if list(cases)!=["all"] and set(cases)!={r["case_ref"] for r in entries}:
@@ -656,7 +655,14 @@ if __name__ == "__main__":
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--timeout-seconds", type=float)
+    parser.add_argument("--problem-id", choices=["p01", "p02", "p03"])
     args = parser.parse_args()
+    if args.role == "A12":
+        if args.problem_id is None:
+            parser.error("A12 requires --problem-id from problems.json")
+        PROBLEM_ID = args.problem_id
+        args.directory = args.directory / "problems" / PROBLEM_ID
+
     if args.role in ("A12", "A3") and (args.cases is not None or args.role == "A12"):
         raise SystemExit(run_batch(args.role, args.directory, cases=args.cases or args.bind_preview or ["all"], fixtures=args.fixtures,
                                    out=args.out, timeout_seconds=args.timeout_seconds))

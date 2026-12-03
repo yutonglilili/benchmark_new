@@ -119,7 +119,7 @@ class Followup(unittest.TestCase):
             self.assertIs(r.get("ok"),True,r)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stage.backend,"run",side_effect=backend):
-            stage.run("outer_01/motion/critic","A2",packet)
+            stage.run("outer_01/analysis","A2",packet)
 
     def test_interpretation_revision_scope_and_incompatible_resume(self):
         root=work()

@@ -2,7 +2,7 @@ from pathlib import Path
 from .storage import read_json, publish
 from .execution import ExecutionCache
 
-from .agent import DeliveryError, Stages, identifier
+from .agent import DeliveryError, Stages, identifier, submission_json
 from .builder import Builder
 from .native import NativeTrials
 from .monitor import observation_data, load_monitor
@@ -103,7 +103,7 @@ class TaskServices:
     @staticmethod
     def tool_choices(tools, prefix):
         generated = sorted(v for v, t in tools.items() if not t.get("locked"))
-        return {f"{prefix}_{i:02d}": v for i, v in enumerate(generated, 1)}
+        return {tools[v].get("selection_name", f"{prefix}_{i:02d}"): v for i, v in enumerate(generated, 1)}
 
     def describe(self, tools, material, prefix="pool_tool"):
         names = {v: name for name, v in self.tool_choices(tools, prefix).items()}
@@ -164,12 +164,6 @@ class TaskServices:
         selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
                             evaluations=self.shared / "evaluations")
         offered = self.offered_tools()
-        if q:
-            offered = {
-                v: t
-                for v, t in offered.items()
-                if t.get("locked") or q in self.pool.artifact(v)["implementation"]["contract"]["Q"]
-            }
         material = {}
         for w in waves[-3:]:
             for t in w["fresh"]:
@@ -236,40 +230,81 @@ class TaskServices:
             formal_tools=self.describe(offered, material),
         ), material
 
-    def programs(self, draft, allowed, candidates, base):
+    def program_tools(self, allowed, candidates, incumbent):
+        """Preserve incumbent aliases before allocating active-library aliases."""
+        offered = dict(allowed)
+        inherited = incumbent["registry"] if incumbent else dict(aliases={},sites=[])
+        aliases = dict(inherited["aliases"])
+        sites = {r["version"]:r for r in inherited["sites"]}
+        for v in set(aliases.values()) - offered.keys():
+            site = sites[v]
+            epoch = read_json(self.shared / "epochs" / (site["epoch_id"] + ".json"))
+            offered[v] = dict(version=v,locked=False,evaluation=site["evaluation"],epoch_id=site["epoch_id"],
+                              checkers=epoch["critic"]["effect_checkers"],reference_profiles=epoch["critic"]["references"])
+        for v,t in sorted(offered.items()):
+            if t.get("locked") or v in candidates or v in aliases.values():
+                continue
+            n = 1
+            while f"pool_tool_{n:02d}" in aliases:
+                n += 1
+            aliases[f"pool_tool_{n:02d}"] = v
+        for v,t in candidates.items():
+            name = t["selection_name"]
+            if name in aliases and aliases[name] != v:
+                raise DeliveryError("candidate alias conflicts with frozen incumbent: " + name)
+            aliases[name] = v
+        for name,v in reversed(list(aliases.items())):
+            offered[v] = dict(offered[v], selection_name=name)
+        return offered, aliases
+
+    def programs(self, draft, allowed, candidates, base, incumbent=None):
         directory = self.root / f"outer_{self.outer:02d}"
         manifest = directory / "deployment_manifest.json"
         if manifest.is_file():
             programs = {pid: self.program(pid) for pid in read_json(manifest)["programs"]}
         else:
-            programs, errors = self._build_programs(draft, allowed, candidates)
+            programs, errors = self._build_programs(draft, allowed, candidates, incumbent)
             if not programs:
-                raise DeliveryError(" | ".join(f"{label}: {message}" for label, message in errors.items())
-                                    or "no complete program")
-            for label, message in errors.items():
-                publish(directory / "rejected_programs" / (label + ".json"), dict(error=message))
-        publish(manifest, dict(base_pool_ref=base, candidate_bundle_ref=identity(candidates),
-                               programs={pid: bundle["registry"] for pid, bundle in programs.items()}))
-        publish(directory / "catalog_receipt.json",
-                dict(stage="S10", available_candidates=sorted(candidates),
-                     accepted_programs=sorted(programs)))
+                raise DeliveryError(" | ".join(f"{label}: {message}" for label,message in errors.items()) or "no complete program")
+            for label,message in errors.items():
+                publish(directory / "rejected_programs" / (label + ".json"),dict(error=message))
+        publish(manifest,dict(base_pool_ref=base,candidate_bundle_ref=identity(candidates),
+                             programs={pid:b["registry"] for pid,b in programs.items()}))
+        publish(directory / "catalog_receipt.json",dict(stage="S10",available_candidates=sorted(candidates),accepted_programs=sorted(programs)))
         return programs
 
-    def _build_programs(self, draft, allowed, candidates):
-        choices = self.tool_choices({v: t for v, t in allowed.items() if v not in candidates}, "pool_tool")
-        choices.update(self.tool_choices(candidates, "candidate"))
-        programs, errors = {}, {}
-        for folder in sorted(draft.iterdir()):
-            if not folder.is_dir():
-                continue
+    def _build_programs(self, draft, allowed, candidates, incumbent=None):
+        from .delivery import program_plan
+        offered, choices = self.program_tools(allowed,candidates,incumbent)
+        by_problem = {c["problem_id"]:v for v,c in candidates.items()}
+        folders = [p.name for p in draft.iterdir() if p.is_dir()]
+        plan = program_plan(submission_json(draft,"program_plan.json"),folders,by_problem)
+        programs, errors, accepted = {}, {}, {}
+        inherited = incumbent["registry"]["aliases"] if incumbent else {}
+        formal = {a:v for a,v in choices.items() if v not in candidates}
+        for row in plan["variants"]:
+            folder = identifier(row["folder"])
             try:
-                bundle = self.builder.build(folder, allowed, choices)
+                selected = {a:v for a,v in choices.items() if v in {by_problem[p] for p in row["candidates"]}}
+                requested = row.get("tools",list(formal))
+                if not isinstance(requested,list) or not set(requested) <= formal.keys():
+                    raise DeliveryError("tools must select published formal aliases")
+                bindings = {**inherited, **{a:formal[a] for a in requested}, **selected}
+                bundle = self.builder.build(draft/folder,offered,bindings, inherited=incumbent)
+                if bundle["program_id"] in programs:
+                    raise DeliveryError("duplicate program bytes/registry")
                 programs[bundle["program_id"]] = bundle
+                accepted[folder] = bundle["program_id"]
             except (ValueError, KeyError, TypeError, SyntaxError, FileNotFoundError) as exc:
-                errors[folder.name] = str(exc)
-            if len(programs) == 5:
-                break
+                errors[folder] = str(exc)
+        publish(self.root / f"outer_{self.outer:02d}" / "program_plan.json", dict(plan,programs=accepted,
+                incumbent=incumbent["program_id"] if incumbent else None))
         return programs, errors
+
+    def trial_report(self, wave, candidates):
+        from .trial_report import trial_report
+        plan = read_json(self.root / f"outer_{self.outer:02d}" / "program_plan.json")
+        return trial_report(wave,plan,candidates,self.seeds,self.pool)
 
     def wave(self, matrix, programs, incumbent, outer, bootstrap=False):
         from .effects import classify

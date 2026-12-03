@@ -1,72 +1,41 @@
-## A12 goal
-Define one useful computational tool goal for this direction. Inspect the task,
-current program and relevant execution evidence. When no direction-labelled tool
-trace exists, execution_baseline_file supplies W0 summaries and public observation
-examples. It is not an empty experiment. Assets and supplied API contracts can
-help interpret names, return shapes, units and coordinate frames.
+## A12 goal: one task analysis, 1–3 independent problems
+Read the current program, matrix and global_package.file; direction_packages lists
+five existing direction packets to inspect as needed. execution_baseline_file
+provides W0 public summaries/examples even without labelled generated-tool calls.
+Select 1–3 concrete computational tool problems. Two may share the same Q.
+Q is one of perception/navigation/manipulation/motion/recovery; define it once.
+Tool Pool includes locked original public APIs and immutable generated tools.
+Never modify a locked API or overwrite an active generated implementation.
 
-## Deliverables
-Write target.json and prepare_inputs.py. target.json needs objective (text).
-input_description and output_description explain fields, units and frames.
-Optional context_operations lists the exact saved context.operation names the
-preparer can accept. Public calls normally use bare API names; the automatic
-initial capture uses initial_observation, which is also a valid filter value.
-Inspect the actual operation fields. If you only support particular operations,
-list them so the script filters other operations before launching the preparer.
-Omit the list only when inspecting all available operations is useful; this can
-launch many preparation calls as execution history grows. The preparer still
-checks data availability within the selected operations.
-A preparer receives ONE saved context, not the complete episode. It cannot fetch
-new observations or combine unrelated captures. Its context has operation, args,
-kwargs and observation; target_entity, input_camera, input_frame and capture_stamp
-may be present. Return a tool-input dictionary. Raise
-ours_public_api.InputUnavailable(reason) for an incompatible context.
+## Submission and host preparation
+Write outputs/submission/problems.json:
+{"problems":[{"id":"p01","Q":"perception","kind":"new_tool",
+"source_tool":null,"problem":"Observable capability gap and evidence",
+"use_plan":"Real input source, invocation condition, downstream use and expected observation"}]}
+IDs are consecutive p01..p03. For improve_existing, source_tool is an active
+unlocked formal tool's selection_name. Keep reusable functionality in the tool
+goal; task-specific need and intended use belong in problem/use_plan.
 
-Generic structural example, not a task solution:
-  target.json:
-    {"objective":"Estimate a scalar from a public observation",
-     "input_description":"value: finite scalar in the observation's units",
-     "output_description":"value: scalar estimate in the same units"}
-  prepare_inputs.py:
-    from ours_public_api import InputUnavailable
-    def prepare_inputs(context):
-        obs = context.get("observation")
-        if not isinstance(obs, dict) or "value" not in obs:
-            raise InputUnavailable("scalar value not present")
-        return {"value": float(obs["value"])}
-If no useful goal is supported, deliver target.json as
-  {"defer":true,"reason":"Explain why the current evidence is insufficient"}
-No preparer is needed for defer.
+For each pXX write problems/pXX/target.json and prepare_inputs.py. Target needs
+objective, input_description/output_description (fields, units, frames) and
+optional context_operations (exact saved operation names). Host supplies Q.
+prepare_inputs(context) receives ONE real saved public context with operation,
+args, kwargs, observation and any recorded target/camera/frame fields. Return a
+dictionary, or raise ours_public_api.InputUnavailable for incompatible contexts.
+Never combine unrelated captures or fabricate new observations.
 
+Call prepare_cases({"problem_id":"p01"}). Read its returned index_path directly
+from workspace (it includes inputs/). The host uses the full frozen context index,
+not the direction packet's selected traces, and freezes this problem's target,
+preparer, contract and cases on first success. Each problem has its own path
+inputs/prepared/p01/bundle.json. Do not change frozen bytes or problem metadata.
+Failed preparation can be corrected within this session and original budget.
+No defer/empty problem path: every submitted problem requires nonempty valid cases.
 
-## One session, one stage budget
-After writing target.json and prepare_inputs.py, call the host tool prepare_cases
-with {}. Read the returned index_path (also inputs/prepared_bundle.json after
-a successful nonempty preview). It contains the real preview index and field schemas. The first
-successful preview freezes target, preparer, preparation I/O contract and cases.
-Do not change them afterwards. An unsuccessful preparation can be corrected and
-explicitly retried in this same session and remaining budget. Repeating identical
-requests reuses progress. Zero compatible inputs ends this direction; do not
-invent a critic. Defer before preparation when no supported target exists.
-Then write critic.json and critic.py here, without starting another session.
-Use inputs/critic_template.py and critic_math.py for reference/output plumbing and
-small numerical operations. Write optional direction_notes.json with rationale,
-verified_conventions, known_issues, hypotheses. Keep facts and hypotheses separate,
-brief, and link statements to case refs, traces or tests. IDs are host-generated.
-Call self_test with {"cases":["all"]} or with fixtures:"outputs/samples.jsonl";
-the host waits for long tests. All work shares the existing 3000-second budget.
-
-## Fixed critic from prepared materials
-Write ONE fixed critic: offline score/READY and real-execution effect checks.
-Open the returned index_path directly relative to the workspace: it already
-contains inputs/. The bundle embeds target, preparation_contract, preview and
-input_schemas; prepare_sha256 is a checksum, not a source path. Your preparer
-source remains outputs/submission/prepare_inputs.py. Read the reference catalog
-at inputs/<stage_context.reference_profiles_file>; that reference is relative to
-inputs. Only successful preparation with a usable preview publishes the optional
-inputs/prepared_bundle.json alias. Defer, failure or zero compatible cases must
-not assume that alias exists. Inspect only published assets and recorded facts.
-The critic stays fixed for this outer round; A3 cannot request a revision.
+Then write problems/pXX/critic.json and critic.py plus optional direction_notes.json.
+Use critic_template.py, critic_math.py and the reference_profiles_file catalog.
+Each problem's evaluate/READY and real-execution checker stay fixed for all its A3
+rounds. Do not prescribe A4's entire control structure. No additional Agent session.
 
 ## Deliverables and call objects
 Write critic.py and critic.json. Required Python entries:
@@ -156,45 +125,17 @@ critic.py:
       return {"status":"pass" if error <= api.parameters["tolerance"] else "fail",
               "measurements":{"error":error},"reason":"explicit output comparison"}
 
-## Work sequence and optional tests
-Inspect actual previews and reference availability, implement scoring and real
-effect checks, and test useful numerical and missing-data cases. Use finite
-nonnegative scores, larger is better. Error/missing cases contribute zero to
-fixed-case ranking; READY is your decision, without host quality calibration.
+## Optional tests in this same session
+Call self_test({"problem_id":"p01","cases":["all"]}) or run:
+python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
+Optional --fixtures outputs/samples.jsonl supplies explicit output/event samples
+and --out outputs/self_test/<new_run> preserves details. Without output samples,
+numerical evaluate/check_effect were not tested. No physical validation occurs.
+For an imported loader set self_test.PROBLEM_ID="p01" before load_a2_case(
+"case_01", "outputs/submission/problems/p01/critic.json"). Use actual preview refs.
+Unavailable references stay unknown; integrity errors remain errors. Do not alter
+thresholds after acceptance. All problems share the original 3000-second budget.
 
-Use the supplied loader; do not rebuild ordinary snapshot/reference plumbing:
-  from self_test import load_a2_case, load_module
-  case, api, diagnostics = load_a2_case(
-      "case_01", "outputs/submission/critic.json")
-  critic = load_module("outputs/submission/critic.py")
-case_01 comes from the preview INDEX, not a field inside a case. The loader
-rereads your current critic.json and binds only published facts using the formal
-reference rules. It returns the formal case shape; case_ref, snapshot paths and
-binding diagnostics are in diagnostics, not extra critic fields. Missing data
-remains unavailable; integrity failures are errors. No new epoch is created.
-
-Optional structural/binding checks without numerical fixtures:
-  python inputs/self_test.py A12 outputs/submission
-Reference availability only:
-  python inputs/self_test.py A12 outputs/submission --bind-preview case_01 case_02 --out outputs/self_test/binding_01
-For numerical tests supply your OWN contract-compatible output or an applicable
-authorized existing output. Nothing generates ideal outputs or treats inputs as
-outputs. Example outputs/function_samples.jsonl, deliberately artificial:
-  {"case_ref":"case_01","output":{"position_world":[0.0,0.0,0.0]}}
-Optional explicit effect-function sample on a separate JSONL line:
-  {"case_ref":"case_01","event":{"checker_id":"position_output","goal_kind":"output_quality","public_context":{},"checkpoint":{"reached":true,"event":"subject_output_available"},"subjects":[{"subject_role":"output","inputs":{},"output":{"position_world":[0.0,0.0,0.0]}}]}}
-Run:
-  python inputs/self_test.py A12 outputs/submission --fixtures outputs/function_samples.jsonl --out outputs/self_test/functions_01
-Use a new output directory for each run. Detailed returns, arrays, traceback and
-function stdout/stderr are saved there; the terminal prints a short summary.
-No output/event sample means the corresponding function was NOT tested.
-Unavailable references still reach evaluate; required missing effect references
-produce unknown. Low score or READY=false is a completed function test, not a
-program exception. A function returning does not prove your scoring is correct;
-synthetic events do not validate physical effects. Tests and reports are optional,
-stay in this stage, are not submissions and do not alter formal scores or budgets.
-
-Batch command (actual CLI):
-  python inputs/self_test.py A12 outputs/submission --cases all
-The script loads the prepared bundle automatically. No fixtures means evaluate
-and check_effect are explicitly untested. Synthetic events test functions only.
+The prepared bundle includes target, preparation_contract, preview, input_schemas
+and prepare_sha256. The checksum is metadata; the preparer source stays in your
+problem submission directory. The reference_profiles_file path is relative to inputs.

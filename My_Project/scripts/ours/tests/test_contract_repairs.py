@@ -15,7 +15,7 @@ from test_tool_pool import work, PYTHON, sealed_bundle, stopped_attempt
 from policies.ours.tool_pool.agent import Stages, DeliveryError
 from policies.ours.tool_pool.builder import Builder
 from policies.ours.tool_pool.pool import Pool
-from policies.ours.tool_pool.search import Direction, assessment
+from policies.ours.tool_pool.search import ProblemSearch, assessment
 from policies.ours.tool_pool.records import aggregate, quantize
 from policies.ours.tool_pool.execution import EXECUTION_FIELDS, ExecutionCache, bundle_execution_manifest, execution_key
 from policies.ours.tool_pool.storage import publish, read_json
@@ -97,15 +97,15 @@ class ContractRepairs(unittest.TestCase):
         candidates={v:dict(evaluation='eval')}
         for notes in ([],['wrong container'],{'candidate_01':23}):
             result=pool.transaction(pool.initial,candidates,dict(add=['candidate_01'],notes=notes),
-                                    'wave','stats',selections={'candidate_01':v})
+                                    'wave','stats',selections={'candidate_01':v}, eligibility={v:dict(version=v,wave_id="wave",actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates})
             self.assertIn(v,pool.load(result)['tools'])
         self.assertTrue(list((root/'library/maintenance_warnings').glob('*.json')))
         with self.assertRaises(ValueError):
-            pool.transaction(pool.initial,candidates,dict(add=1),'wave','stats',selections={})
+            pool.transaction(pool.initial,candidates,dict(add=1),'wave','stats',selections={}, eligibility={v:dict(version=v,wave_id="wave",actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates})
 
     def test_a2_bad_consumed_field_is_a_delivery_error_before_real_execution(self):
         root=work(); stages=Stages(root,{},3000,threading.Event())
-        direction=Direction.__new__(Direction)
+        direction=ProblemSearch.__new__(ProblemSearch)
         def backend(job,**kwargs):
             dst=kwargs['workspace']/'outputs/submission'
             (dst/'critic.json').write_text('{"effects":[{"subject_roles":1}]}')
@@ -113,8 +113,8 @@ class ContractRepairs(unittest.TestCase):
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         stages.backend.run=backend
         with self.assertRaisesRegex(DeliveryError,'subject_roles must be a list'):
-            stages.run('outer_01/motion/critic','A2',dict(primary_Q='motion'),accept=direction.accept_critic)
-        self.assertTrue((root/'stages/outer_01/motion/critic/rejection.json').exists())
+            stages.run('outer_01/analysis','A2',dict(primary_Q='motion'),accept=direction.accept_critic)
+        self.assertTrue((root/'stages/outer_01/analysis/rejection.json').exists())
 
     def test_large_finite_scores_and_seed_means_do_not_use_decimal_context_precision(self):
         for score in (1e30,1e308,10**400):
@@ -283,9 +283,12 @@ class ContractRepairs(unittest.TestCase):
                 (dst/'critic.json').write_text('{}')
                 (dst/'critic.py').write_text('def evaluate(output,case,api): return {"score":1}\ndef check_effect(event,api): return {"status":"pass"}')
             elif role=='S06':
-                (dst/'submit.json').write_text('{"candidates":["estimate"]}')
+                (dst/'submit.json').write_text('{"candidates":["estimate","other","third"]}')
+                for name in ("other","third"):
+                    (dst/name).mkdir();(dst/name/"tool.py").write_text("def run(inputs): return inputs");(dst/name/"card.json").write_text("{}")
                 (dst/'estimate').mkdir();(dst/'estimate/tool.py').write_text('def run(inputs): return inputs');(dst/'estimate/card.json').write_text('{}')
             elif role=='S09':
+                (dst/'program_plan.json').write_text('{"baseline":"program","variants":[{"folder":"program","candidates":[],"relation":"shared_control"}]}')
                 (dst/'program').mkdir();(dst/'program/policy.py').write_text('def run_task(public,tools): pass')
             else:(dst/'pool_update.json').write_text('{}')
             agent_role={'S02':'A1','S04':'A2','S06':'A3','S09':'A4','S13':'A5'}[role]

@@ -109,7 +109,7 @@ class A2SelfTest(unittest.TestCase):
             (workspace/"outputs/submission/critic.py").write_text(code)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stages.backend,"run",side_effect=backend):
-            stages.run("outer_01/perception/critic","A2",packet,material)
+            stages.run("outer_01/analysis","A2",packet,material)
         return saved["workspace"],source,sample,context
 
     def run_cli(self,w,args):

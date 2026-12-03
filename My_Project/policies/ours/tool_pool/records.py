@@ -2,11 +2,11 @@
 
 from collections import Counter, defaultdict
 from fractions import Fraction
-import math
 import random
 
 from .config import DIRECTIONS
 from .storage import identity, read_json
+from .scoring_core import quantize, aggregate
 
 LABELS = ("improve", "regress", "tie", "error")
 
@@ -112,50 +112,6 @@ def history(waves, q, rng, *, evaluations=None):
     )
     return {"traces": [r["execution_id"] for r in selected], "results": [r["result_id"] for r in results]}
 
-
-def allocate(wave, seeds, cfg):
-    result = {}
-    for q in DIRECTIONS:
-        known, counts = set(), Counter({label: 0 for label in ("fail", "pass", "unknown")})
-        seen = set()
-        for trace in wave["fresh"]:
-            if trace["execution_id"] in seen:
-                continue
-            seen.add(trace["execution_id"])
-            if trace["seed"] not in seeds:
-                raise ValueError("budget seed is not in the frozen cohort")
-            label = verdict(effects_for(trace, q))
-            if label:
-                counts[label] += 1
-                if label != "unknown":
-                    known.add(trace["seed"])
-        k = counts["fail"] + counts["pass"]
-        r = Fraction(counts["fail"], k) if k else None
-        c = Fraction(k, counts.total()) if counts.total() else None
-        cap = 1
-        rule = "INSUFFICIENT_OBSERVATION"
-        if (
-            len(known) >= math.ceil(len(seeds) * Fraction(str(cfg["min_known_seed_fraction"])))
-            and c is not None
-            and c >= Fraction(str(cfg["min_known_coverage"]))
-            and r is not None
-        ):
-            rule = "OBSERVED_FAILURE"
-            if r <= Fraction(str(cfg["low_failure_rate"])):
-                cap = 0
-                rule = "LOW_OBSERVED_FAILURE"
-        result[q] = {
-            "inner_cap": cap,
-            "rule": rule,
-            "counts": dict(counts),
-            "known_seed_count": len(known),
-            "failure_rate": float(r) if r is not None else None,
-            "known_coverage": float(c) if c is not None else None,
-        }
-    return result
-
-
-from .scoring_core import quantize, aggregate
 
 
 def winner(rows, incumbent, seeds, *, progress_first=False):

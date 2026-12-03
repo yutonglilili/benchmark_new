@@ -10,7 +10,7 @@ from test_tool_pool import work
 from policies.ours.runtime import encode
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.reference_bindings import reference_catalog
-from policies.ours.tool_pool.search import Direction
+from policies.ours.tool_pool.search import ProblemSearch
 from policies.ours.tool_pool.storage import read_json
 from policies.ours.tool_pool.views import value_schema, stage_overview
 
@@ -64,7 +64,7 @@ class StageOverview(unittest.TestCase):
             seen.append(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         service=SimpleNamespace(root=task,shared=shared,stages=stages,manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
-        direction=Direction(service,1,"perception",1,dict(formal_tools={},task_instruction="generic"),
+        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",kind="new_tool",source_tool=None,use_plan="consume value"),dict(formal_tools={},task_instruction="generic"),
             {"base.txt":b"original evidence"},[],{})
         direction.preview=[dict(case_id=f"case{seed}",seed=seed,canonical_seed_id=seed,
             source_context_ref=[f"exec{seed}","capture_1"],execution_id=f"exec{seed}",capture_id="capture_1",
@@ -82,7 +82,7 @@ class StageOverview(unittest.TestCase):
         def backend(job,*,workspace,**kwargs):
             (workspace/"outputs/submission/file.py").write_text("pass")
             return dict(process_stop_cause="returned",process_tree_stopped=True)
-        key="outer_01/motion/target"
+        key="outer_01/analysis"
         with patch.object(stages.backend,"run",side_effect=backend) as mock:
             stages.run(key,"A1",dict(task_instruction="original",formal_tools={}))
             p=stages.root/"stages"/key

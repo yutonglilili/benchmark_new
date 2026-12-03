@@ -52,7 +52,8 @@ def tool_usage(waves, programs):
 
 def facts(packet, material):
     """Only project what this packet already grants, including direction filters."""
-    traces = [name for name in material if name.startswith("traces/") and not name.endswith("_observations.json")]
+    traces = [name for name in material if name.startswith(("traces/", "history/global/traces/"))
+              and not name.endswith("_observations.json")]
     return dict(current_program=packet.get("current_program"), representative_traces=sorted(traces),
                 execution_stats_file="details/execution_stats.json", trace_count=len(traces),
                 context_examples_file=packet.get("execution_baseline_file"),

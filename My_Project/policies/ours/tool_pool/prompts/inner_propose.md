@@ -1,22 +1,21 @@
 ## A3 goal and inputs
-Propose up to five reusable computational tools for the fixed direction goal.
+Propose exactly three distinct NEW implementations for this frozen problem.
 Use target_file, contract_file, prepare_source_ref, critic_file, critic_code_ref,
 cases and current_feedback. Inspect relevant assets as needed. In the first inner
 round there is no previous-round feedback. Later rounds provide scores/errors,
-candidate summaries and selected detailed records. previous_tools lists earlier
-inner-round modules that this turn can import. Tool aliases apply to the current
+candidate summaries and selected detailed records. previous_tools lists only the previous Top1
+and its necessary modules that this turn can import. Tool aliases apply to the current
 packet; use them rather than remembered bindings from a previous outer round.
 
 ## Deliverables
 submit.json names candidate folders:
-  {"candidates":["proposal_one","proposal_two"]}
+  {"candidates":["proposal_one","proposal_two","proposal_three"]}
 Each folder contains tool.py with run(inputs), and card.json, for example:
   {"name":"Scalar estimator","purpose":"Estimate a scalar",
    "method":"Describe the computation and known limitations"}
 Generic tool.py interface:
   def run(inputs):
       return {"value":float(inputs["value"])}
-If no proposal is supported, submit {"candidates":[],"reason":"Explain why"}.
 No critic revision or alternate stage action is accepted.
 
 ## Runtime and dependency rules
@@ -38,10 +37,11 @@ Or call host self_test with {"cases":["all"]}; the host waits for completion.
 The script loads dependencies, fixed cases/references and recorded reads, runs
 isolated candidate/case calls and the fixed critic, and saves details separately.
 It returns score/READY/coverage/errors; low scores are not runtime errors.
-Read direction_state for this direction's frozen current conclusions. A3 must not
-change target, preparer, critic, thresholds or cases. Final handoff selects the
-original ranking's Top1 across all inner rounds; up to five candidates per round
-and previous-round dependency imports remain supported.
+Read problem_state for this problem's frozen current conclusions. A3 must not
+change target, preparer, critic, thresholds or cases. Each problem has at most three rounds, three new implementations each. The old
+Top1 is reused without rescoring, and wins ties. Only current Top1 READY=true on
+ALL fixed cases stops early; otherwise deliver Top1 at MAX_ROUNDS. U_ref is the
+first valid generated candidate, not proof of improvement over a formal tool.
 
 The host-generated dependency_graph_file is loader metadata for the complete
 frozen closure, including superseded versions needed by allowed tools. Only

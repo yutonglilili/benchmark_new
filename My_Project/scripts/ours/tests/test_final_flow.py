@@ -86,8 +86,8 @@ class FinalFlow(unittest.TestCase):
     def test_native_conversations_are_stage_local_and_recovery_reuses_identity(self):
         from policies.ours.tool_pool.config import DIRECTIONS
         root = work(); calls = ModelCalls(root, {})
-        stages = [f'outer_01/{q}/{role}' for q in DIRECTIONS for role in ('target','critic','inner_01','inner_02')]
-        stages += ['outer_01/programs','outer_01/maintenance','outer_02/perception/target']
+        stages = ['outer_01/analysis'] + [f'outer_01/problems/p0{p}/inner_0{r}' for p in (1,2,3) for r in (1,2,3)]
+        stages += ['outer_01/programs','outer_01/maintenance','outer_02/analysis']
         for name in stages:
             first = calls.conversation_turn(name, name+'_first')
             # A native provider assigns its own real thread after the first turn.
@@ -99,7 +99,7 @@ class FinalFlow(unittest.TestCase):
             self.assertEqual([first['turn'],second['turn']], [1,2])
             self.assertEqual(calls.conversation_turn(name, name+'_recover'), second)
         self.assertEqual(len(list((root/'conversations/stages').rglob('native_thread.json'))),len(stages))
-        for name in ('motion','outer','../target','outer_01/nope/target','/outer_01/motion/target'):
+        for name in ('motion','outer','../target','outer_01/nope/target','/outer_01/analysis'):
             with self.assertRaisesRegex(RuntimeError,'invalid logical stage'):
                 calls.conversation_turn(name,'invalid')
 
@@ -284,6 +284,7 @@ class FinalFlow(unittest.TestCase):
                     self_test = {'results','diagnostics','cases','preview'} & set(self_test_paths)
                     if self_test:raise AssertionError('offline records leaked to global package')
                     if role=='A4':
+                        publish(submission/'program_plan.json',dict(baseline='program',variants=[dict(folder='program',candidates=[],relation='shared_control')]))
                         (submission/'program').mkdir(exist_ok=True)
                         (submission/'program/policy.py').write_text('def run_task(public,tools): pass\n')
                     else:(submission/'pool_update.json').write_text('{}')
@@ -293,7 +294,7 @@ class FinalFlow(unittest.TestCase):
                 patch('policies.ours.campaign.public_tool_catalog',return_value=api), \
                 patch.object(OursCampaign,'_manifest',lambda campaign,task:manifests[task['task_id']]), \
                 patch('policies.ours.tool_pool.evaluation.native_config_hash',side_effect=lambda c,t,p:p), \
-                patch('policies.ours.tool_pool.controller._search_directions',return_value={}):
+                patch('policies.ours.tool_pool.controller._search_problems',return_value={}):
             campaign=OursCampaign(config,root/'campaign',fix_source=root,services_type=Services)
             self.assertEqual(campaign.run(),0)
             count=len(native_calls)
@@ -309,7 +310,7 @@ class FinalFlow(unittest.TestCase):
             self.assertEqual(report['evaluation']['winner'], frozen['final'])
             self.assertEqual(report['evaluation']['selected_result']['trial_count'],24)
             calls=[call for call in native_calls if call[0]==tid]
-            self.assertEqual(sum(call[1]=='ours_validation' for call in calls),24)
+            self.assertEqual(sum(call[1]=='ours_validation' for call in calls),12)
             self.assertEqual(sum(call[1]=='ours_heldout' for call in calls),24)
             self.assertTrue(all(call[2]==frozen['final'] for call in calls if call[1]=='ours_heldout'))
         self.assertEqual(read_json(root/'campaign/state.json')['tasks'],{t:dict(status='complete') for t in tids})

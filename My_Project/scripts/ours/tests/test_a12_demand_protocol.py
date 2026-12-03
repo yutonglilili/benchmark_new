@@ -29,7 +29,7 @@ def setup_stage(root=None, count=16):
             observation=dict(value=i)), seed=1, execution_id="exec", capture_id=f"capture_{i}",
             source={}, outcome="success" if i % 2 else "failure", program=f"p{i % 4}"))
     index = indexed(root, contexts)
-    stage = "outer_01/perception/target_critic"
+    stage = "outer_01/analysis"
     workspace = root / "ours/tasks/task/stages" / stage / "workspace"
     for name in ("inputs", "outputs/submission", "evidence"):
         (workspace / name).mkdir(parents=True, exist_ok=True)
@@ -41,6 +41,18 @@ def setup_stage(root=None, count=16):
     (draft / "target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
     (draft / "prepare_inputs.py").write_text(PREPARE)
     return root, cfg, workspace, index
+
+
+def host_fixture(cfg, workspace):
+    """Wrap the existing primitive preparation fixture in the v5 problem envelope."""
+    sub=Path(workspace)/"outputs/submission"
+    sub.mkdir(parents=True,exist_ok=True)
+    publish(sub/"problems.json",dict(problems=[dict(id="p01",Q="perception",kind="new_tool",source_tool=None,
+        problem="Estimate public value",use_plan="Consume observed value in next control action")]))
+    folder=sub/"problems/p01";folder.mkdir(parents=True,exist_ok=True)
+    (folder/"target.json").write_text('{"objective":"estimate"}')
+    (folder/"prepare_inputs.py").write_text(PREPARE)
+    return dict(cfg,formal_tools={},selections={})
 
 
 class DemandSampler(unittest.TestCase):
@@ -187,12 +199,13 @@ class A12Preparation(unittest.TestCase):
 
     def test_capability_rejects_paths_and_other_roles_and_preserves_bash_permissions(self):
         root, cfg, workspace, index = setup_stage(count=1)
+        cfg=host_fixture(cfg,workspace)
         tools = StageTools(workspace, cfg)
         with self.assertRaisesRegex(ValueError, "no paths"):
             tools.execute("prepare_cases", {"command":"cat /etc/passwd"})
         self.assertFalse(StageTools(workspace, dict(cfg,role="A3")).handles("prepare_cases"))
         from robolab.benchmark.workspace_tools import execute_workspace_tool
-        first = json.loads(tools.execute("prepare_cases", {}))
+        first = json.loads(tools.execute("prepare_cases", {"problem_id":"p01"}))
         result = json.loads(execute_workspace_tool(workspace,"read_file",json.dumps(dict(path=first["index_path"]))))
         self.assertTrue(result["ok"])
         denied = json.loads(execute_workspace_tool(workspace,"read_file",json.dumps(dict(path=str(index.path)))))
@@ -204,6 +217,7 @@ class ProviderFlows(unittest.TestCase):
         root,cfg,_,index=setup_stage(count=1)
         stages=Stages(root/"reconnect-task",{},3000,None)
         cfg=dict(cfg,workspace=str(stages.root/"stages"/cfg["stage"]/"workspace"))
+        cfg=host_fixture(cfg,cfg["workspace"])
         now=[100.];records=[]
         def backend(job,*,workspace,budget,purpose,conversation,host_tools,**kwargs):
             budget.clock=lambda:now[0]
@@ -214,7 +228,7 @@ class ProviderFlows(unittest.TestCase):
             if purpose=="business":
                 (sub/"target.json").write_text('{"objective":"estimate"}')
                 (sub/"prepare_inputs.py").write_text(PREPARE)
-            result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{}))
+            result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             records.append((str(workspace),remaining,result["preparation_version"],purpose))
             now[0]+=5
             budget.finish(job,stopped_at=now[0],process_tree_stopped=True)
@@ -235,12 +249,13 @@ class ProviderFlows(unittest.TestCase):
     def test_codex_one_native_turn_prepares_then_continues_critic(self):
         from robolab.benchmark.codex_runtime import run_codex_task
         root, cfg, workspace, index = setup_stage(count=1)
+        cfg=host_fixture(cfg,workspace)
         seen = []
         def native(**kwargs):
             seen.append(kwargs["session_id"])
             names = {t["name"] for t in kwargs["dynamic_tools"]}
             self.assertIn("prepare_cases", names)
-            result = json.loads(kwargs["tool_handler"]("prepare_cases", "{}"))
+            result = json.loads(kwargs["tool_handler"]("prepare_cases", '{"problem_id":"p01"}'))
             loaded = json.loads(kwargs["tool_handler"]("read_file", json.dumps(dict(path=result["index_path"]))))
             self.assertTrue(loaded["ok"])
             (workspace/"outputs/submission/critic.py").write_text(CRITIC)
@@ -257,14 +272,15 @@ class ProviderFlows(unittest.TestCase):
     def test_harness_one_driver_prepares_then_reads_new_bundle(self):
         from robolab.benchmark.deepseek_harness_agent import run_deepseek_harness_agent
         root, cfg, workspace, index = setup_stage(count=1)
+        cfg=host_fixture(cfg,workspace)
         native = MagicMock(tools=[], sections=[], cleanup_history=[])
         def read(name, args, **kwargs):
-            self.assertTrue((workspace/"inputs/prepared_bundle.json").is_file())
+            self.assertTrue((workspace/"inputs/prepared/p01/bundle.json").is_file())
             (workspace/"outputs/submission/critic.py").write_text(CRITIC)
             return json.dumps(dict(ok=True))
         native.execute.side_effect = read
-        messages = [dict(type="tool",id="prepare",name="prepare_cases",arguments={}),
-                    dict(type="tool",id="read",name="read",arguments={"file_path":"inputs/prepared_bundle.json"}),
+        messages = [dict(type="tool",id="prepare",name="prepare_cases",arguments={"problem_id":"p01"}),
+                    dict(type="tool",id="read",name="read",arguments={"file_path":"inputs/prepared/p01/bundle.json"}),
                     dict(type="final",payload=dict(is_error=False,terminal_reason="completed",result="critic saved"))]
         child = MagicMock(stdout=io.StringIO("\n".join(json.dumps(m) for m in messages)+"\n"),stdin=io.StringIO())
         child.wait.return_value=0;child.poll.return_value=0
@@ -302,6 +318,7 @@ class ProviderFlows(unittest.TestCase):
         # Use a new workspace for the real stage issuer (no pre-issued files).
         stages=Stages(root/"stage-task",{},3000,None)
         cfg=dict(cfg,workspace=str(stages.root/"stages"/cfg["stage"]/"workspace"))
+        cfg=host_fixture(cfg,cfg["workspace"])
         calls=[]
         def backend(job,*,workspace,budget,purpose,conversation,host_tools,**kwargs):
             calls.append((job,str(budget.path),purpose,conversation))
@@ -309,7 +326,7 @@ class ProviderFlows(unittest.TestCase):
             sub=workspace/"outputs/submission"
             (sub/"target.json").write_text('{"objective":"estimate"}')
             (sub/"prepare_inputs.py").write_text(PREPARE)
-            result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{}))
+            result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             self.assertEqual(result["case_count"],1)
             (sub/"critic.json").write_text('{}');(sub/"critic.py").write_text(CRITIC)
             budget.finish(job,stopped_at=time.time(),process_tree_stopped=True)
@@ -353,9 +370,9 @@ class BatchAndHandoff(unittest.TestCase):
         from robolab.benchmark.process_job import _process_identity
         self.assertIsNone(_process_identity(int(pid)))
 
-    def test_five_candidates_two_rounds_original_top1_keeps_transitive_dependencies(self):
+    def test_three_candidates_two_rounds_original_top1_keeps_transitive_dependencies(self):
         from policies.ours.tool_pool.pool import Pool
-        from policies.ours.tool_pool.search import Direction
+        from policies.ours.tool_pool.search import ProblemSearch
         from policies.ours.tool_pool.services import TaskServices
         from policies.ours.tool_pool.delivery import normalize_critic
         from policies.ours.tool_pool.reference_bindings import reference_catalog
@@ -364,7 +381,8 @@ class BatchAndHandoff(unittest.TestCase):
             calls=IsolatedCalls(root/"offline",python=PYTHON),formal=pool.load(pool.initial),manifest=dict(public_api=[]))
         service.dependency_files=lambda ids:TaskServices.dependency_files(service,ids)
         service.offline_bindings=lambda ids,context:TaskServices.offline_bindings(service,ids,context)
-        direction=Direction(service,1,"perception",2,{}, {},[],{})
+        service.outer=1
+        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",kind="new_tool",source_tool=None,use_plan="consume value"),{}, {},[],{})
         direction.target=dict(Q=["perception"])
         direction.prepare=PREPARE;direction.contract=dict(Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[])
         direction.critic=normalize_critic({},reference_catalog(),"perception")
@@ -372,83 +390,23 @@ class BatchAndHandoff(unittest.TestCase):
         direction.cases=[dict(case_id="case",seed=1,inputs={"value":1},context={},source={},refs={},capture_id="capture",execution_id="e")]
         for inner in (1,2):
             draft=root/f"inner{inner}";draft.mkdir()
-            names=[f"c{i}" for i in range(1,6)];publish(draft/"submit.json",dict(candidates=names))
+            names=[f"c{i}" for i in range(1,4)];publish(draft/"submit.json",dict(candidates=names))
             for i,name in enumerate(names,1):
                 folder=draft/name;folder.mkdir();publish(folder/"card.json",{})
                 source=(f'def run(inputs): return {{"value":{i}}}\n' if inner==1 else
-                        'from tool_round_01_tool_05 import run as previous\n'+
+                        'from tool_round_01_tool_03 import run as previous\n'+
                         f'def run(inputs): return {{"value":previous(inputs)["value"]+{i*10}}}\n')
                 (folder/"tool.py").write_text(source)
-            direction.propose(draft,inner);direction.score_all()
-        self.assertEqual(len(direction.versions),10)
+            direction.propose(draft,inner);direction.score_all();direction.champion=direction.ranked()[0]
+        self.assertEqual(len(direction.versions),6)
         original=direction.ranked();handoff=direction.final()
         self.assertEqual(list(handoff),original[:1])
         winner=original[0]
-        self.assertEqual(direction.result_rows[winner][0]["score"],55)
+        self.assertEqual(direction.result_rows[winner][0]["score"],33)
         dependencies=service.dependency_files(pool.artifact(winner)["implementation"]["public_dependencies"])
         self.assertEqual(len(dependencies),1)
-        self.assertIn('"value":5',next(iter(dependencies.values())))
+        self.assertIn('"value":3',next(iter(dependencies.values())))
 
-    def test_a12_no_fixtures_a3_batch_matches_formal_and_isolates_state(self):
-        from policies.ours.tool_pool.pool import Pool
-        from policies.ours.tool_pool.search import Direction
-        from policies.ours.tool_pool.services import TaskServices
-        root=work();task=root/"ours/tasks/fixture";shared=root/"ours/library"
-        pool=Pool(shared,[]);stages=Stages(task,{},60,None)
-        calls=IsolatedCalls(task/"offline",python=PYTHON,execution_seconds=5)
-        contexts=[dict(context=dict(capture_id=f"capture_{n}",operation="observe",args=[],kwargs={},observation=dict(value=n)),
-            seed=1,execution_id="e",capture_id=f"capture_{n}",source={},outcome="failure",program="p") for n in (1,2)]
-        service=SimpleNamespace(root=task,shared=shared,pool=pool,calls=calls,stages=stages,seed=0,
-            formal=pool.load(pool.initial),manifest=dict(public_api=[]))
-        service.offline_bindings=lambda *args: {}
-        service.dependency_files=lambda *args: {}
-        summaries=[]
-        def backend(job,*,workspace,host_tools,**kwargs):
-            submission=workspace/"outputs/submission"
-            if host_tools["role"]=="A12":
-                (submission/"target.json").write_text('{"objective":"estimate"}')
-                (submission/"prepare_inputs.py").write_text(PREPARE)
-                host=StageTools(workspace,host_tools)
-                self.assertTrue(json.loads(host.execute("prepare_cases",{}))["ok"])
-                (submission/"critic.json").write_text('{}');(submission/"critic.py").write_text(CRITIC)
-                epochs_before=list((shared/"epochs").glob("*"))
-                result=json.loads(host.execute("self_test",{"cases":["all"]}))
-                self.assertTrue(result["ok"],result)
-                report=json.loads(result["stdout"])
-                self.assertEqual(report["counts"]["not_run"],4)
-                self.assertEqual(list((shared/"epochs").glob("*")),epochs_before)
-            else:
-                (submission/"submit.json").write_text('{"candidates":["one"]}')
-                folder=submission/"one";folder.mkdir()
-                (folder/"card.json").write_text('{}')
-                (folder/"tool.py").write_text('''from pathlib import Path
-count=0
-def run(inputs):
-    global count
-    count+=1
-    assert count==1
-    import random,numpy as np
-    assert random.random()==0.8444218515250481
-    assert float(np.random.random())==0.5488135039273248
-    assert not Path("marker").exists()
-    Path("marker").write_text("trial")
-    inputs["changed"]=True
-    return {"value":inputs["value"]}
-''')
-                before=list(shared.rglob("evaluations/*.json"))
-                result=json.loads(StageTools(workspace,host_tools).execute("self_test",{"cases":["all"]}))
-                self.assertTrue(result["ok"],result)
-                summaries.append(json.loads(result["stdout"])["candidates"][0])
-                self.assertEqual(list(shared.rglob("evaluations/*.json")),before)
-            return dict(process_stop_cause="returned",process_tree_stopped=True)
-        direction=Direction(service,1,"perception",1,dict(formal_tools={}),{},indexed(root,contexts),{})
-        with patch.object(stages.backend,"run",side_effect=backend):
-            result=direction.run()
-        self.assertEqual(len(result),1)
-        [rows]=direction.result_rows.values()
-        self.assertEqual(summaries[0]["score"],sum(r["score"] for r in rows)/len(rows))
-        self.assertEqual(summaries[0]["valid_cases"],2)
-        self.assertTrue(all("changed" not in c["inputs"] for c in direction.cases))
 
     def test_five_distinct_valid_programs_and_usage_counts_do_not_infer_calls(self):
         from policies.ours.tool_pool.services import TaskServices
@@ -458,14 +416,16 @@ def run(inputs):
         root=work();pool=Pool(root/"library",[])
         service=TaskServices.__new__(TaskServices)
         service.builder=Builder(root,pool,dict(public_api=[],dependency_lock_hash="lock"))
+        service.root=root;service.outer=1
         draft=root/"draft";draft.mkdir()
-        for n in range(9):
+        for n in range(5):
             folder=draft/f"p{n}";folder.mkdir()
             # p1 duplicates p0; p2 is invalid. Both must leave room for five valid programs.
-            code='def run_task(public,tools): pass\n' if n<2 else 'invalid (' if n==2 else f'def run_task(public,tools): return {n}\n'
+            code='def run_task(public,tools): pass\n' if n==0 else 'invalid (' if n==2 else f'def run_task(public,tools): return {n}\n'
             (folder/"policy.py").write_text(code)
+        publish(draft/"program_plan.json",dict(baseline="p0",variants=[dict(folder=f"p{n}",candidates=[],relation="shared_control" if n==0 else "program_comparison") for n in range(5)]))
         programs,errors=service._build_programs(draft,{}, {})
-        self.assertEqual(len(programs),5)
+        self.assertEqual(len(programs),4)
         self.assertIn("p2",errors)
         wave=dict(rows=[dict(program_id="p",execution_id="e",seed=1,calls=[dict(version="used",status="returned",invocation_id="call")],
             effects=[dict(checker_id="quality",status="pass",subjects=["call"])])])

@@ -307,16 +307,20 @@ class FixedA12Materials(unittest.TestCase):
     def workspace(self):
         from test_a2_self_test import A2SelfTest
         workspace,*_=A2SelfTest().package()
+        (workspace/'outputs/submission/problems/p01').mkdir(parents=True)
+        import shutil
+        for name in ('critic.py','critic.json'):
+            shutil.copyfile(workspace/'outputs/submission'/name,workspace/'outputs/submission/problems/p01'/name)
         target=dict(objective='fixture');prepare='def prepare_inputs(context): return context\n'
-        (workspace/'outputs/submission/target.json').write_text(json.dumps(target))
-        (workspace/'outputs/submission/prepare_inputs.py').write_text(prepare)
+        (workspace/'outputs/submission/problems/p01/target.json').write_text(json.dumps(target))
+        (workspace/'outputs/submission/problems/p01/prepare_inputs.py').write_text(prepare)
         packet=read_json(workspace/'inputs/stage_context.json')
-        publish(workspace/'inputs/prepared_bundle.json',dict(target=target,prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),
+        publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=dict(target,primary_Q=packet['primary_Q']),prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),
             preview=packet['preview'],input_schemas={}))
         fixture=workspace/'outputs/samples.jsonl';fixture.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in (1,2,3)))
         return workspace
     def run_cli(self,workspace,name,extra=()):
-        result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--fixtures','outputs/samples.jsonl',
+        result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--problem-id','p01','--fixtures','outputs/samples.jsonl',
             '--out','outputs/self_test/'+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=30)
         (workspace/'outputs'/f'{name}.stdout').write_text(result.stdout);(workspace/'outputs'/f'{name}.stderr').write_text(result.stderr)
         self.assertTrue(result.stdout,result.stderr)
@@ -327,7 +331,7 @@ class FixedA12Materials(unittest.TestCase):
                 workspace=self.workspace();inputs=workspace/'inputs';packet=read_json(inputs/'stage_context.json')
                 if damage=='stage_context':file=inputs/'stage_context.json';content='{bad json'
                 elif damage=='reference_profiles':file=inputs/packet['reference_profiles_file'];content='{bad json'
-                elif damage=='prepared':file=inputs/'prepared_bundle.json';content='{bad json'
+                elif damage=='prepared':file=inputs/'prepared/p01/bundle.json';content='{bad json'
                 else:
                     file=inputs/'snapshots/exec/capture_1/facts.json';value=read_json(file);del value['execution_id'];content=json.dumps(value)
                 file.unlink();file.write_text(content)
@@ -340,7 +344,7 @@ class FixedA12Materials(unittest.TestCase):
     def test_draft_bad_case_and_fixture_keep_user_error_classification(self):
         for damage in ('draft','case_ref','fixture'):
             workspace=self.workspace()
-            if damage=='draft':(workspace/'outputs/submission/critic.json').write_text('{"references":[{"profile":"unknown_profile","name":"origin","entity_binding":"context.target_entity"}]}')
+            if damage=='draft':(workspace/'outputs/submission/problems/p01/critic.json').write_text('{"references":[{"profile":"unknown_profile","name":"origin","entity_binding":"context.target_entity"}]}')
             elif damage=='case_ref':(workspace/'outputs/samples.jsonl').write_text('{"case_ref":"unknown_case","output":{"score":2}}\n')
             else:(workspace/'outputs/samples.jsonl').write_text('{invalid fixture\n')
             result,summary=self.run_cli(workspace,'user')

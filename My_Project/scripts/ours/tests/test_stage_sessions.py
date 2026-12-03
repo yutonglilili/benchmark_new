@@ -84,14 +84,14 @@ class StageSessions(unittest.TestCase):
             return dict(process_stop_cause="returned", process_tree_stopped=True)
         with patch.object(stages.backend, "run", side_effect=backend):
             for _ in range(2):
-                stages.run("outer_01/motion/critic", "A2", {})
+                stages.run("outer_01/analysis", "A2", {})
         self.assertEqual(len(calls), 2)
         self.assertEqual([x[0]["turn"] for x in calls], [1,2])
         self.assertEqual(calls[0][2], calls[1][2])
 
     def test_legacy_frozen_input_is_not_migrated_to_new_conversation(self):
         stages = Stages(work()/"ours/tasks/fixture", {}, 30, None)
-        stage = "outer_01/motion/critic"
+        stage = "outer_01/analysis"
         base = stages.root/"stages"/stage
         workspace = base/"workspace/inputs";workspace.mkdir(parents=True)
         publish(workspace/"stage_context.json", {})

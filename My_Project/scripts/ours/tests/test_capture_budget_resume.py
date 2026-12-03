@@ -125,9 +125,9 @@ class CaptureBudgetResume(unittest.TestCase):
     def test_resume_reuses_issued_package_without_another_agent_turn(self):
         stage,run=self.stages()
         with patch.object(stage.backend,'run',side_effect=run) as backend:
-            stage.run('outer_01/motion/inner_01','A3',{'primary_Q':'motion','note':'issued'},{'note.txt':b'issued'})
-            stage.run('outer_01/motion/inner_01','A3',{'primary_Q':'motion','note':'later helper revision'},{'note.txt':b'later'})
-        workspace=stage.root/'stages/outer_01/motion/inner_01/workspace'
+            stage.run('outer_01/problems/p01/inner_01','A3',{'primary_Q':'motion','note':'issued'},{'note.txt':b'issued'})
+            stage.run('outer_01/problems/p01/inner_01','A3',{'primary_Q':'motion','note':'later helper revision'},{'note.txt':b'later'})
+        workspace=stage.root/'stages/outer_01/problems/p01/inner_01/workspace'
         self.assertEqual(json.loads((workspace/'inputs/stage_context.json').read_text())['note'],'issued')
         self.assertEqual((workspace/'inputs/note.txt').read_bytes(),b'issued')
         self.assertEqual(backend.call_count,1)
@@ -139,7 +139,7 @@ class CaptureBudgetResume(unittest.TestCase):
         with patch.object(stage.backend,'run',side_effect=run) as backend:
             for accept in (reject,lambda p:seen.append('revalidated')):
                 with self.assertRaisesRegex(ValueError,'original rejection'):
-                    stage.run('outer_01/motion/inner_01','A3',{'primary_Q':'motion'},accept=accept)
+                    stage.run('outer_01/problems/p01/inner_01','A3',{'primary_Q':'motion'},accept=accept)
         self.assertEqual(seen,['validated'])
         self.assertEqual(backend.call_count,1)
 
@@ -156,7 +156,7 @@ class CaptureBudgetResume(unittest.TestCase):
             (workspace/'outputs/submission/tool.py').write_text('pass\n')
             return {'process_stop_cause':'returned','process_tree_stopped':True}
         with patch.object(stage.backend,'run',side_effect=run):
-            result=stage.run('outer_01/motion/inner_01','A3',{'primary_Q':'motion'})
+            result=stage.run('outer_01/problems/p01/inner_01','A3',{'primary_Q':'motion'})
         self.assertEqual((result/'tool.py').read_text(),'pass\n')
         self.assertEqual([x[0] for x in calls],['business','infrastructure_recovery'])
         self.assertEqual(calls[0][1:],calls[1][1:])
@@ -168,7 +168,7 @@ class CaptureBudgetResume(unittest.TestCase):
                'result':'invalid adapter configuration','session_id':'known-native'}}}
         with patch.object(stage.backend,'run',return_value=error) as backend:
             with self.assertRaisesRegex(RuntimeError,'adapter_error'):
-                stage.run('outer_01/motion/inner_01','A3',{'primary_Q':'motion'})
+                stage.run('outer_01/problems/p01/inner_01','A3',{'primary_Q':'motion'})
         self.assertEqual(backend.call_count,1)
 
     def test_reference_subject_selector_is_checked_before_binding(self):

@@ -7,10 +7,10 @@ from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 def stage_runtime_revision(model=None):
     import hashlib
-    names=("agent.py","search.py","services.py","builder.py","preparation.py","self_test.py",
+    names=("agent.py","config.py","defaults.json","pool.py","records.py","controller.py","search.py","services.py","builder.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
-           "runtime_public.py","published_references.py","reference_core.py","views.py")
+           "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py","trial_report.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
@@ -34,11 +34,8 @@ class ModelCalls:
 
     def conversation_turn(self, conversation, job_id):
         import re
-        from .config import DIRECTIONS
-
-        direction = "|".join(DIRECTIONS)
         if not isinstance(conversation, str) or not re.fullmatch(
-            rf"outer_[0-9]{{2,}}/(?:(?:{direction})/(?:target|critic|target_critic|inner_[0-9]{{2,}})|programs|maintenance)",
+            r"outer_[0-9]{2,}/(?:analysis|problems/p0[1-3]/inner_0[1-3]|programs|maintenance)",
             conversation,
         ):
             raise RuntimeError("invalid logical stage conversation")
@@ -251,7 +248,7 @@ class Stages:
             material["outer_facts.json"] = encode(facts(packet, material))
             packet["outer_facts_file"] = "outer_facts.json"
             overview_documents = {}
-            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas"):
+            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas", "trial_report"):
                 if key in packet:
                     file = f"details/{key}.json"
                     overview_documents[key] = packet.pop(key)

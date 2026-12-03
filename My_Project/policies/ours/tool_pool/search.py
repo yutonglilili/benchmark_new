@@ -1,4 +1,4 @@
-"""Independent direction search with a fixed critic and the allocated round cap."""
+"""One shared analysis and independent problem searches over frozen evaluations."""
 import hashlib
 import sys
 from collections import Counter, defaultdict
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .agent import DeliveryError, identifier, regular_file, submission_json
 from .builder import tool_dependencies
-from .delivery import critic_config, normalize_critic, python_entries
+from .delivery import critic_config, normalize_critic, python_entries, candidate_names, MAX_INNER_ROUNDS
 from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
@@ -19,15 +19,21 @@ def require(ok, reason):
         raise DeliveryError(reason)
 
 
-class Direction:
-    def __init__(self, svc, outer, q, cap, packet, material, contexts, tools):
-        self.s, self.q, self.cap = svc, q, cap
+class ProblemSearch:
+    def __init__(self, svc, outer, problem, packet, material, contexts, tools):
+        self.s, self.q, self.cap = svc, problem["Q"], MAX_INNER_ROUNDS
+        self.problem = problem
+        self.champion = None
         self.packet, self.material, self.contexts, self.tools = packet, material, contexts, tools
         self.choices = {t["selection_name"]: v for v, t in packet.get("formal_tools", {}).items()
                         if "selection_name" in t}
         self.role = "A12"
-        self.stage = f"outer_{outer:02d}/{q}"
+        self.stage = f"outer_{outer:02d}/problems/{problem['id']}"
         self.root = svc.root / self.stage
+        from .sandbox import IsolatedCalls
+        self.calls = IsolatedCalls(self.root / "offline", python=svc.calls.python,
+                                  execution_seconds=svc.calls.seconds,
+                                  cancelled=svc.calls.cancelled) if isinstance(svc.calls, IsolatedCalls) else svc.calls
         self.versions, self.outputs, self.result_rows, self.result_records = {}, {}, {}, {}
         self.summaries, self.case_records = [], {}
         self.preview, self.cases, self.feedback = [], [], None
@@ -93,7 +99,8 @@ class Direction:
             extra[field] = index
         if role == "A3":
             previous = {}
-            for version, (inner, order) in self.versions.items():
+            for version in ([self.champion] if self.champion else []):
+                inner, order = self.versions[version]
                 impl = self.s.pool.artifact(version)["implementation"]
                 alias = f"round_{inner:02d}_tool_{order+1:02d}"
                 files[f"dependencies/tool_{alias}.py"] = impl["code"].encode()
@@ -122,9 +129,9 @@ class Direction:
             extra["current_feedback"] = {"file": path, "sha256": src.name}
         if role == "A3":
             from .services import TaskServices
-            TaskServices.publish_dependencies(self.s,set(self.versions) | set(self.tools),files)
+            TaskServices.publish_dependencies(self.s,({self.champion} if self.champion else set()) | set(self.tools),files)
             extra["dependency_graph_file"] = "details/dependency_graph.json"
-        packet = dict(self.packet, inner_cap=self.cap, primary_Q=self.q, direction_id=self.stage) | extra
+        packet = dict(self.packet, inner_cap=self.cap, primary_Q=self.q, problem=self.problem) | extra
         options = {}
         if role in ("A12", "A3"):
             options["host_tools"] = self.stage_capability(role, name)
@@ -132,46 +139,39 @@ class Direction:
 
     def stage_capability(self, role, name):
         workspace = self.s.root / "stages" / self.stage / name / "workspace"
-        cfg = dict(role=role, stage=self.stage + "/" + name, workspace=str(workspace.resolve()),
-                   python=getattr(self.s.calls, "python", sys.executable),
-                   parent_budget_path=str(workspace.parent / "budget.json"))
-        if role == "A12":
-            cfg.update(root=str(self.root / "target_critic"), direction_stage=self.stage, q=self.q,
-                       source_index=str(self.contexts.path), source_identity=self.contexts.digest,
-                       sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
-                       execution_seconds=self.s.calls.seconds, operation_aliases={})
-            for tool_id, entry in self.tools.items():
-                if entry.get("locked"):
-                    qualified = tool_id.partition("@")[0]
-                    cfg["operation_aliases"].update({tool_id: qualified.rsplit(".", 1)[-1],
-                                                    qualified: qualified.rsplit(".", 1)[-1]})
-        return cfg
+        return dict(role=role, stage=self.stage + "/" + name, workspace=str(workspace.resolve()),
+                    python=getattr(self.s.calls, "python", sys.executable),
+                    parent_budget_path=str(workspace.parent / "budget.json"))
 
-    def accept_a12(self, root):
-        from .preparation import draft, load_prepared
-        cfg = self.stage_capability("A12", "target_critic")
-        current = draft(root, self.stage, self.q)
-        if current["target"].get("defer"):
-            require(not (Path(cfg["root"]) / "prepared.json").exists(), "cannot defer after freezing a preview")
-            publish(self.root / "search_exit.json", dict(stop_reason="DEFER", inner_used=0,
-                    reason=current["target"].get("reason", "")))
-            return False
-        frozen = Path(cfg["root"]) / "prepared.json"
-        if not frozen.exists():
-            empty = Path(cfg["root"]) / "no_compatible.json"
-            require(empty.exists(), "call prepare_cases before submitting A12")
-            # A no-input receipt only applies to the exact attempted draft.
-            receipt = read_json(empty)
-            req = read_json(Path(cfg["root"]) / "versions" / receipt["version"] / "request.json")
-            require(all(current[k] == req[k] for k in ("target", "prepare", "contract")), "no-input draft changed")
-            publish(self.root / "search_exit.json", dict(stop_reason="NO_COMPATIBLE_INPUT", inner_used=0))
-            return False
+    def accept_prepared(self, root, cfg):
+        from .preparation import load_prepared
         current, self.preview, self.preparation_version = load_prepared(cfg, root)
+        require(bool(self.preview), "every problem needs nonempty frozen cases")
         self.target, self.prepare = current["target"], current["prepare"]
         self.contract = dict(current["contract"], local_goals=[], primary_goal_ids=[])
+        self.preparation_capability = cfg
         self.accept_critic(root)
-        self.direction_state = self.freeze_state(root)
-        return True
+        self.problem_state = self.freeze_state(root)
+        return self.problem_state
+
+    def load_state(self, state):
+        from .preparation import load_prepared
+        cfg = state["preparation_capability"]
+        root = Path(state["source_submission"])
+        require(all(hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest() == digest
+                    for name,digest in state["source_files"].items()), "frozen problem sources changed")
+        current, self.preview, self.preparation_version = load_prepared(cfg, root)
+        self.target, self.prepare = current["target"], current["prepare"]
+        self.contract = state["facts"]["final_contract"]
+        self.critic, self.critic_code, self.epoch = state["critic"], state["critic_code"], state["epoch_id"]
+        self.cases = []
+        from .facts import SealedEvidence
+        for c in self.preview:
+            evidence = SealedEvidence(c["source"])
+            self.cases.append(dict(c, refs={r["id"]:resolve(r,c["context"],c["source"],c["capture_id"],"after",evidence=evidence)
+                                          for r in self.critic["references"]}))
+        require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
+        self.problem_state = state
 
     def freeze_state(self, root):
         # The writer supplies judgments only. File/case/epoch identities are host generated.
@@ -181,7 +181,9 @@ class Direction:
         for key, value in notes.items():
             require(isinstance(value, (str, list)), key + " must be text or a list")
             notes[key] = value[:1600] if isinstance(value,str) else value[:8]
-        state = dict(target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
+        state = dict(problem=self.problem, preparation_capability=self.preparation_capability,
+                     source_submission=str(root.resolve()),
+                     critic=self.critic, critic_code=self.critic_code, target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
                      case_ids=[c["case_id"] for c in self.cases],
                      facts=dict(preparation_contract={k:v for k,v in self.contract.items() if k not in ("local_goals","primary_goal_ids")},
                          final_contract=self.contract,
@@ -190,21 +192,17 @@ class Direction:
                      source_files={name:hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest()
                                    for name in ("target.json","prepare_inputs.py","critic.json","critic.py")},
                      judgments=notes, source_contexts=[c["source_context_ref"] for c in self.cases])
-        publish(self.root / "direction_state.json", state)
+        publish(self.root / "problem_state.json", state)
         return state
 
     def run(self):
-        extra = dict(reference_profiles=reference_catalog())
-        extra.update(package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "target_critic/workspace/inputs/stage_context.json"))
-        if not self.stage_call("A12", "target_critic", extra, self.accept_a12):
-            return {}
         used, ended = 0, False
         while used < self.cap:
             used += 1
             name = f"inner_{used:02d}"
             extra = dict(target=self.target, contract=self.contract, prepare_source=self.prepare,
                          critic=self.critic, critic_code=self.critic_code, current_feedback=self.feedback,
-                         direction_state=self.direction_state, preparation_version=self.preparation_version,
+                         problem_state={k:v for k,v in self.problem_state.items() if k not in ("preparation_capability", "source_submission", "critic_code", "critic")}, preparation_version=self.preparation_version,
                          inner=used, inner_cap=self.cap)
             try:
                 self.stage_call("A3", name, extra, lambda root: self.propose(root, used))
@@ -212,20 +210,23 @@ class Direction:
                 self.summaries.append(dict(inner=used, error=str(exc)))
             self.score_all()
             top = self.ranked()
-            rows = self.result_rows.get(top[0], []) if top else []
+            self.champion = top[0] if top else None
+            rows = self.result_rows.get(self.champion, [])
             ended = bool(rows and len(rows) == len(self.cases) and all(r.get("ready") is True for r in rows))
             publish(self.root / name / "receipt.json", dict(stage="S07", inner_used=used,
-                    epoch_id=self.epoch, top=top, ready=ended))
+                    epoch_id=self.epoch, top=top, ready=ended,
+                    new_versions=[v for v,(n,_) in self.versions.items() if n == used],
+                    errors=[r for r in self.summaries if r.get("inner") == used and "error" in r]))
             if ended:
                 break
         publish(self.root / "search_exit.json", dict(stop_reason="READY" if ended else "MAX_ROUNDS",
-                inner_used=used, inner_cap=self.cap, epoch_id=self.epoch))
+                inner_used=used, inner_cap=self.cap, epoch_id=self.epoch, top1=self.champion,
+                error=None if self.champion else "NO_VALID_CANDIDATE"))
         return self.final()
 
     def propose(self, root, inner):
         sub = submission_json(root, "submit.json")
-        names = sub["candidates"]
-        require(isinstance(names, list) and len(names) <= 5, "submit.json candidates lists up to five folders")
+        names = candidate_names(sub.get("candidates"))
         for order, name in enumerate(names):
             try:
                 self.new_tool(root / identifier(name), inner, order)
@@ -237,7 +238,7 @@ class Direction:
         critic = critic_config(submission_json(root, "critic.json"))
         code = regular_file(root, "critic.py").read_text()
         python_entries(code, ("evaluate", "check_effect"))
-        binding = package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "target_critic/workspace/inputs/stage_context.json")
+        binding = package_binding(self.s.root.name, self.s.root / "stages" / f"outer_{self.s.outer:02d}/analysis/workspace/inputs/stage_context.json")
         critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"))
         refs, checkers = critic["references"], critic["effect_checkers"]
         from .facts import SealedEvidence
@@ -258,15 +259,14 @@ class Direction:
 
     def new_tool(self, root, inner, order):
         code = regular_file(root, "tool.py").read_text()
-        available = {**self.tools, **{v: {} for v in self.versions}}
+        available = {**self.tools, **({self.champion: {}} if self.champion else {})}
         aliases = dict(self.choices)
-        aliases.update({f"round_{n:02d}_tool_{i+1:02d}": v for v, (n, i) in self.versions.items()})
+        aliases.update({f"round_{n:02d}_tool_{i+1:02d}": v for v, (n, i) in self.versions.items() if v == self.champion})
         code, deps = tool_dependencies(code, available, aliases)
         card = submission_json(root, "card.json")
         impl = dict(code=code, contract=self.contract, prepare=self.prepare, public_dependencies=deps)
         version = self.s.pool.store_tool(impl, card)
-        if version in self.s.formal["tools"] or version in self.versions:
-            return
+        require(version not in self.s.formal["tools"] and version not in self.versions, "candidate must be a distinct new implementation")
         self.versions[version] = (inner, order)
         self.summaries.append(dict(selection_name=f"round_{inner:02d}_tool_{order+1:02d}",
                                    version=version, inner=inner, order=order))
@@ -287,7 +287,7 @@ class Direction:
                 if key not in self.outputs:
                     deps = impl["public_dependencies"]
                     bindings = self.s.offline_bindings(deps, c["context"]) if deps else {}
-                    self.outputs[key] = self.s.calls.execute(
+                    self.outputs[key] = self.calls.execute(
                         "tool",
                         impl["code"],
                         dict(inputs=c["inputs"], **bindings),
@@ -306,7 +306,7 @@ class Direction:
                 )
                 if raw["status"] == "ok":
                     row["output"] = raw["output"]
-                    result = self.s.calls.execute(
+                    result = self.calls.execute(
                         "critic",
                         self.critic_code,
                         dict(
@@ -366,7 +366,7 @@ class Direction:
             details.extend(
                 sample(
                     [r for r in all_rows if r["inner"] == n],
-                    108 - len(details),
+                    12 - len(details),
                     LABELS,
                     lambda r: r["label"],
                     lambda r: r["version"],
@@ -379,7 +379,7 @@ class Direction:
         detailed_ids = {r["result_id"] for r in details}
         errors = [r for r in all_rows if "error" in r and r["result_id"] not in detailed_ids]
         top3 = []
-        for v in valid[:3]:
+        for v in valid[:1]:
             scores = [
                 {k: r[k] for k in ("case_id", "score", "error_domain") if k in r}
                 | {k: value for k, value in self.result_records[r["result_id"]].items() if k == "measurements_ref"}
@@ -388,10 +388,10 @@ class Direction:
             top3.append(dict(version=v, code_ref=evidence_ref(store, self.s.pool.artifact(v)["implementation"]["code"], "py"),
                              rows_ref=evidence_ref(store, scores)))
         self.feedback = dict(
-            candidate_summaries=self.summaries,
+            candidate_summaries=self.summaries[-3:],
             top3=top3,
             diagnostics=[diagnostics[r["result_id"]] for r in details],
-            errors=[diagnostics[r["result_id"]] for r in errors[:108-len(details)]],
+            errors=[diagnostics[r["result_id"]] for r in errors[:12-len(details)]],
             U_ref=ref,
         )
 
@@ -402,7 +402,8 @@ class Direction:
             if any("score" in r for r in rows)
         ]
         return sorted(valid, key=lambda v: (-aggregate(self.result_rows[v]),
-                                            -sum("score" in r for r in self.result_rows[v]), v))
+                                            -sum("score" in r for r in self.result_rows[v]),
+                                            v != self.champion, v))
 
     def final(self):
         result = {}
@@ -427,6 +428,9 @@ class Direction:
             publish(self.s.shared / "evaluations" / (key + ".json"), final)
             result[v] = dict(
                 version=v,
+                problem_id=self.problem["id"], Q=self.q, use_plan=self.problem["use_plan"],
+                source_tool=self.problem["source_tool"],
+                selection_name=f"trial_w{self.s.outer:02d}_{self.problem['id']}",
                 evaluation=key,
                 epoch_id=self.epoch,
                 checkers=self.critic["effect_checkers"],
@@ -435,3 +439,45 @@ class Direction:
                              valid_case_count=final["valid_case_count"], case_count=final["case_count"]),
             )
         return result
+
+
+class Analysis:
+    """One A12 stage; reuse the existing per-problem preparation and critic binder."""
+    def __init__(self, svc, outer, packet, materials, contexts, tools):
+        self.s, self.outer = svc, outer
+        self.packet, self.materials, self.contexts, self.tools = packet, materials, contexts, tools
+        self.stage = f"outer_{outer:02d}/analysis"
+
+    def capability(self):
+        workspace = self.s.root / "stages" / self.stage / "workspace"
+        aliases = {}
+        for tool_id, entry in self.tools.items():
+            if entry.get("locked"):
+                qualified = tool_id.partition("@")[0]
+                aliases.update({tool_id:qualified.rsplit(".",1)[-1], qualified:qualified.rsplit(".",1)[-1]})
+        return dict(role="A12", stage=self.stage, workspace=str(workspace.resolve()),
+                    root=str(self.s.root / f"outer_{self.outer:02d}"),
+                    source_index=str(self.contexts.path), source_identity=self.contexts.digest,
+                    sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
+                    python=getattr(self.s.calls,"python",sys.executable), execution_seconds=self.s.calls.seconds,
+                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases,
+                    formal_tools={v:dict(locked=t.get("locked",False)) for v,t in self.tools.items()},
+                    selections={t["selection_name"]:v for v,t in self.packet["formal_tools"].items() if "selection_name" in t})
+
+    def accept(self, root):
+        from .delivery import problem_manifest
+        from .preparation import problem_capability
+        cfg = self.capability()
+        rows = problem_manifest(submission_json(root,"problems.json"),cfg["formal_tools"],cfg["selections"])
+        states = []
+        for problem in rows:
+            p = ProblemSearch(self.s,self.outer,problem,{}, {},self.contexts,self.tools)
+            pcfg = problem_capability(cfg, cfg["workspace"], problem["id"], submission=root)
+            require((Path(pcfg["root"])/"prepared.json").is_file(), "call prepare_cases for " + problem["id"])
+            states.append(p.accept_prepared(root/"problems"/problem["id"],pcfg))
+        return states
+
+    def run(self):
+        packet = dict(self.packet, reference_profiles=reference_catalog())
+        packet.update(package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "workspace/inputs/stage_context.json"))
+        return self.s.stages.run(self.stage,"A12",packet,self.materials,accept=self.accept,host_tools=self.capability())

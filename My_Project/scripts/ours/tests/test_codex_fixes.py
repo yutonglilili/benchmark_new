@@ -114,10 +114,10 @@ class CodexConfiguration(unittest.TestCase):
     def test_old_stage_and_harness_provider_cannot_silently_resume(self):
         from policies.ours.tool_pool.agent import Stages
         workspace=batch_workspace({})
-        stages=Stages(workspace.parents[4],{},30,None)
+        stages=Stages(workspace.parents[5],{},30,None)
         with patch("policies.ours.tool_pool.agent.stage_runtime_revision",return_value="changed"),patch.object(stages.backend,"run") as model:
             with self.assertRaisesRegex(RuntimeError,"original runtime"):
-                stages.run("outer_01/perception/inner_01","A3",{})
+                stages.run("outer_01/problems/p01/inner_01","A3",{})
             model.assert_not_called()
         from scripts.benchmark import validate_resume_config
         from robolab.benchmark.unified import resolve
@@ -474,6 +474,9 @@ for i in (1,2,1):
 
 
 def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=None):
+    candidates=dict(candidates)
+    while len(candidates)<3:
+        candidates[f"extra_{len(candidates)}"] = 'def run(x): return {"score":0}\n'
     from policies.ours.tool_pool.agent import Stages
     from policies.ours.tool_pool.pool import Pool
     from policies.ours.tool_pool.services import TaskServices
@@ -503,7 +506,7 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
             folder=submission/name;folder.mkdir();(folder/"tool.py").write_text(source);(folder/"card.json").write_text('{}')
         saved.append(workspace)
         return dict(process_stop_cause="returned",process_tree_stopped=True)
-    with patch.object(stages.backend,"run",side_effect=backend):stages.run("outer_01/perception/inner_01","A3",packet,material)
+    with patch.object(stages.backend,"run",side_effect=backend):stages.run("outer_01/problems/p01/inner_01","A3",packet,material)
     return saved[0]
 
 
@@ -522,8 +525,8 @@ class DependencyAndScoring(unittest.TestCase):
         (workspace/"outputs/submission/target.json").write_text('{"defer":true}')
         result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A12","outputs/submission","--out","outputs/self_test/defer"],
                               cwd=workspace,capture_output=True,text=True,timeout=10)
-        self.assertEqual(result.returncode,0,result.stderr)
-        self.assertEqual(json.loads(result.stdout)["state"],"complete")
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("requires --problem-id",result.stderr)
         probe='''import signal,sys
 sys.path.insert(0,'inputs')
 from self_test import install_stop_handlers,restore_stop_handlers
@@ -600,8 +603,8 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         contract=dict(primary_Q="perception",Q=["perception"],primary_goal_ids=[],local_goals=[])
         a=pool.store_tool(dict(code='def run(x): return {"score":2}\n',prepare='def prepare_inputs(c): return {}',contract=contract,public_dependencies=[]),{})
         b=pool.store_tool(dict(code=f'from tool_{a} import run as previous\ndef run(x): return previous(x)\n',prepare='def prepare_inputs(c): return {}',contract=contract,public_dependencies=[a]),{})
-        first=pool.transaction(pool.initial,{a:dict(evaluation="a")},dict(add=["a"]),"wave1","stats",selections={"a":a})
-        second=pool.transaction(first,{b:dict(evaluation="b")},dict(replace=[dict(old=["a"],new=["b"])]),"wave2","stats",selections={"a":a,"b":b})
+        first=pool.transaction(pool.initial,{a:dict(evaluation="a")},dict(add=["a"]),"wave1","stats",selections={"a":a},eligibility={a:dict(version=a,wave_id="wave1",actual_calls=1,primary_effects={"pass":1},eligible=True)})
+        second=pool.transaction(first,{b:dict(evaluation="b")},dict(replace=[dict(old=["a"],new=["b"])]),"wave2","stats",selections={"a":a,"b":b},eligibility={b:dict(version=b,wave_id="wave2",actual_calls=1,primary_effects={"pass":1},eligible=True)})
         self.assertNotIn(a,pool.load(second)["tools"])
         workspace=batch_workspace({"bad":"this is (", "good":"from tool_pool_tool_01 import run as previous\ndef run(x): return previous(x)\n"},tools={b:dict(evaluation="b")},pool=pool)
         result,summary=run_batch_cli(workspace,"replacement")
@@ -628,16 +631,16 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         workspace=batch_workspace(candidates,values=values)
         result,summary=run_batch_cli(workspace,"scores")
         self.assertEqual(result.returncode,0,result.stderr)
-        a,b=summary["candidates"];self.assertEqual((a["score"],b["score"]),(5,3))
+        a,b=summary["candidates"][:2];self.assertEqual((a["score"],b["score"]),(5,3))
         self.assertEqual(a["score_q"],aggregate([dict(seed=seed,score=value) for seed,value in values]))
-        self.assertEqual(summary["ready_false"],10)
+        self.assertEqual(summary["ready_false"],15)
         result,summary=run_batch_cli(workspace,"subset","--cases","case_01")
         self.assertFalse(summary["candidates"][0]["formal_comparable"])
         workspace=batch_workspace({"partial":'def run(x):\n if x["value"]==0: raise ValueError("case error")\n return {"score":10}\n',
                                    "all_error":'def run(x): raise RuntimeError("all error")\n'},values=values)
         result,summary=run_batch_cli(workspace,"errors")
         self.assertEqual(summary["state"],"complete");self.assertEqual(result.returncode,1)
-        a,b=summary["candidates"];self.assertEqual(a["score"],5);self.assertTrue(a["valid"])
+        a,b=summary["candidates"][:2];self.assertEqual(a["score"],5);self.assertTrue(a["valid"])
         self.assertFalse(b["valid"]);self.assertIsNone(b["score_q"])
 
     def test_setup_timeout_and_unfinished_json_never_claim_success(self):
