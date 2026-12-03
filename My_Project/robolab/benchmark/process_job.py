@@ -29,14 +29,14 @@ class ProcessInspectionError(RuntimeError):
     """The original process scope cannot currently be checked."""
 
 
-def _process_identity(pid):
+def _process_identity(pid, *, include_zombie=False):
     try:
         text = Path(f'/proc/{pid}/stat').read_text()
         fields = text[text.rindex(')')+2:].split()
         boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
         if not boot or not fields[19].isdigit():
             raise ValueError('invalid process identity')
-        if fields[0] == 'Z':
+        if fields[0] == 'Z' and not include_zombie:
             return None
         return {'pid': pid, 'started': fields[19], 'boot_id': boot}
     except (FileNotFoundError, ProcessLookupError) as exc:
@@ -202,22 +202,33 @@ class ProcessJobs:
                 with (directory / 'supervisor.log').open('ab') as log:
                     process = subprocess.Popen([sys.executable, '-B', '-m', __name__, '--supervise', str(directory)],
                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-                owner = None
-                def reap_supervisor():
+                owner, launch_recorded = None, False
+                def reap_supervisor(owner, launch_recorded):
                     try:
                         returncode = process.wait()
                         _json(directory / 'supervisor_reaped.json', dict(job_id=job_id,
-                              owner=owner, pid=process.pid, returncode=returncode, reaped_at=time.time()))
+                              owner=owner, pid=process.pid, returncode=returncode, reaped_at=time.time(),
+                              launch_recorded=launch_recorded))
                     finally:
                         with self._waiters_lock:
                             self._waiters.pop(job_id, None)
-                waiter = threading.Thread(target=reap_supervisor, daemon=True,
-                                          name=f'process-job-reap-{process.pid}')
-                with self._waiters_lock:
-                    self._waiters[job_id] = waiter
-                waiter.start()
-                owner = _process_identity(process.pid)
-                _json(directory / 'launch.json', {'owner': owner})
+                try:
+                    # A short-lived child may already be a zombie. It has not
+                    # been waited yet, so its original identity is still readable.
+                    # This diagnostic option is never used as live/tree proof.
+                    owner = _process_identity(process.pid, include_zombie=True)
+                    if owner is None:
+                        raise ProcessInspectionError("supervisor identity unavailable before reap")
+                    _json(directory / 'launch.json', {'owner': owner})
+                    launch_recorded = True
+                finally:
+                    # Reap the launched child even if identity/launch diagnostics
+                    # fail. Arguments are fixed before the waiter can execute.
+                    waiter = threading.Thread(target=reap_supervisor, args=(owner, launch_recorded), daemon=True,
+                                              name=f'process-job-reap-{process.pid}')
+                    with self._waiters_lock:
+                        self._waiters[job_id] = waiter
+                    waiter.start()
         return self.query(job_id)
 
     def query(self, job_id):

@@ -3,6 +3,11 @@ from contextlib import contextmanager
 import importlib
 
 
+def require_declared(registry, version):
+    if version not in registry["required_tool_sites"]:
+        raise ValueError("program dependency declaration error: undeclared generated tool version: " + str(version))
+
+
 def same_value(a, b):
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(same_value(a[k], b[k]) for k in a)
@@ -49,6 +54,7 @@ class Scope:
 
     def call(self, name, inputs=None, *, role="output"):
         version = self.runtime.registry["aliases"].get(name, name)
+        require_declared(self.runtime.registry, version)
         if inputs is None:
             inputs = importlib.import_module("prepare_" + version).prepare_inputs(self.context)
         return self.runtime.invoke("tool", self.identifier, version,

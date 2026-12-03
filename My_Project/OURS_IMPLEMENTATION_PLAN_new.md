@@ -1,6 +1,6 @@
 # Ours 实现方案与验收记录
 
-当前协议 `ours-tool-pool-v5-agent-maintenance`，2026-12-03 生命周期与仓库清理。实际基线 HEAD=b9d7acfcd773b1e98df1f79057b6a39ee9234049；初始 tracked 工作区干净，仅用户任务书未跟踪，未回滚后续有效修复。本文件是唯一长期方法/实现/验收规范，现行规则为 §1–§4，§5–§12 为历史记录，§13 为本次验收。两份重复 vNext 已完整归档至 `/data-training/lyt/ours_specs_lifecycle_20261203/`（含 sha256.json）后移除；R2 原归档继续保留。历史 CPU/GPU 成绩不代替本次验收。
+当前协议 `ours-tool-pool-v5-explicit-requirements`（2026-12-03）。本轮实际基线 HEAD=6811578c666a91f785050fc9116c916587bc9e4e，tracked 工作区干净，仅用户 todo.md 未跟踪；未回滚已有修复。本文件是唯一长期方法/实现/验收规范：现行方法见 §1–§4，本轮验收见 §14，§5–§13 为按当时版本保留的历史记录。旧一次性任务书及修改前全文/checksum 已保存于 `/data-training/lyt/outputs/ours_explicit_requirements_20261203_145228/input_archive/`，不再保留第二份仓库规范。
 
 ## 1. 本次确认的方法
 
@@ -20,7 +20,7 @@ problems.json 每项只定义 id/Q/problem/use_plan。顺序 p01..p03；Q 只由
 |---|---|---|
 | A12 outer_XX/analysis | problems.json；每问题 target/preparer/critic；明确的使用设想 | 白名单 problem_id 准备完整历史 context，冻结 case、契约、critic 和独立 epoch |
 | A3 outer_XX/problems/pXX/inner_0N | submit.json 三目录，各 tool.py/card.json | 原隔离 worker 正式评分、冠军缓存、READY 和 Top1 交付 |
-| A4 outer_XX/programs | 1–5 个不同完整 policy.py 程序，允许 helpers/*.py | 数量验收、原 Builder 封存、冻结别名、真实开发执行、按官方成绩选赢家 |
+| A4 outer_XX/programs | 1–5 个不同完整 policy.py 程序，允许 helpers/*.py | 数量验收、每程序 tool_requirements.json 声明验收、原 Builder 封存、冻结别名、真实开发执行、按官方成绩选赢家 |
 | A5 outer_XX/maintenance | pool_update.json；综合真实成绩、调用和效果自主维护工具池 | 当前候选身份、locked、实现/依赖与原子事务结构校验 |
 
 A4 以任务成功为第一目标，主动优先探索合适新候选的真实输入、有效调用和输出消费。可以自行设计有意义对照；没有强制 B、程序角色、program_plan.json、not_tested 表或使用次数 bonus。超过五个目录明确拒收，不按排序截断。工具注册、依赖、导入不算实际调用；真实状态仍取 monitor/wave。
@@ -29,7 +29,7 @@ A5 的 add/replace.new 必须指向本轮合法 C_t，不能临时写新实现�
 
 ### 1.3 冻结、预算与恢复
 
-保留独立阶段会话、原阶段 3000 秒、既有离线调用时限、原生 CLI/DeepSeek、执行隔离、可信缓存、进程树停止证明、取消和原预算恢复；没有新增 Agent、模型响应次数硬限制、重试兜底、常驻不可信 worker、奖励数据库或经验平台。旧 protocol_id 明确拒绝，旧在途工件须原 runtime，不做新旧 parser 兼容。
+保留独立阶段会话、原阶段 3000 秒、既有离线调用时限、原生 CLI/DeepSeek、执行隔离、可信缓存、进程树停止证明、取消和原预算恢复；没有新增 Agent、模型响应次数硬限制、重试兜底、常驻不可信 worker、奖励数据库或经验平台。旧 protocol_id 明确拒绝，旧在途工件须原 runtime，不做新旧 parser 兼容。本轮协议 ID 更新为 ours-tool-pool-v5-explicit-requirements；Builder.seal 必须接收声明文件，Builder.initial 为原 Fix/W0 自动加入空声明且保留 Fix 源码字节。缺声明的旧封存包直接拒绝，不能默认补空；stage_runtime_revision 继续绑定当前 Builder/delivery/self_test/runtime 等源。声明文件摘要及 runtime_registry.required_tool_sites 进入原物理身份，不能与不同执行合同静默复用。
 
 现行只有 A12/A3/A4/A5。旧 A1/A2 PROMPTS、编号、CLI 分支及提示文件删除，critic 绑定测试迁移为 A12。当前部署 alias 先继承原 incumbent 确切版本，新候选使用 trial_wXX_pXX，碰撞拒绝；未入池赢家依赖和已删除活动条目的历史实现仍可重放。
 
@@ -194,7 +194,7 @@ A12、A3 的查询必须落在各自可见记录或明确供应输入来源的�
 
 每任务使用互不重叠的 GPU 组，Ours 资源校验的单卡上限为六 worker（保留早先三卡各六的授权能力，不改变其他默认）。2026-12-02 本轮按用户最新指令实际使用六卡、各三 worker，每任务两卡共六 worker；旧四 worker 实验记录保留。v4 的每 slot 由 durable ProcessJobs 监督一个 robot_job --serve，复用 OursTrialExecutor/SimulationApp；同 slot 通过跨进程锁串行处理请求。request、程序、seed、目录、Monitor、FactRecorder 及 policy 进程按 trial 独立；当前请求通过命令参数绑定，不能继承上次 LYT_OURS_TRIAL_REQUEST。普通任务失败仍可复用，基础设施失败必须退役；未确认停止不重派。开发、validation、held-out 分服务与 scratch，阶段边界先关闭前服务，任务 finally 清理所有槽位。ASPIRE 默认物理执行协议不变。seed 按既有映射固定到 GPU，同卡 worker 共享该 GPU 的待执行队列，不再将 seed 模余组永久固定到某一个 worker；多卡组的 worker 不跨 GPU 取任务。所有输出、日志、会话、缓存和 scratch 位于 /data-training/lyt/outputs/。导航缓存路径显式设定，执行期间保持固定。
 
-Builder 从冻结 policy.py/helpers/*.py 的显式、静态可解析 .call 声明导出 required_tool_sites，封存并由 verify 重新推导核验；完整 aliases/sites/工具权限不缩减。PublicPolicyExecutionMixin 在环境和公开 API 可用、policy 代码尚未执行的 Monitor.bind 边界预检：空集合零 tool worker；非空复用原 PolicyProcess 和注册/停止机制，仅创建一个，prepare 后通过同一 runtime.dispatch 的 prepare_only 分支导入依赖，不调用 run 或物理 API。预热失败在动作前退出；实际 dispatch 不再启动 worker。monitor.tool_preflight 记录需要数、prepare/preload 秒数及真实外层调用数，嵌套调用仍用原 calls 关联。
+Builder 的工具预检唯一来源是每个 A4 程序目录必需的 tool_requirements.json：{"aliases":["trial_w01_p01","pool_tool_02"]}，不使用生成工具时必须显式交 {"aliases":[]}。宿主只校验对象/字符串列表/去重/当前可用 alias，解析为确切版本 required_tool_sites；原声明文件与 registry 同时封存并由 verify 按原 alias 复验。已删除变量传播、字符串/作用域推理和任意 .call 扫描；普通 client.call、变量、分支、getattr(scope,"call") 不再被静态规则误判。完整工具 catalog/aliases/sites 仍可供 A4 选择；声明的是可能使用，实际使用只计 Monitor.calls。PublicPolicyExecutionMixin 在环境和公开 API 可用、policy 代码尚未执行的 Monitor.bind 边界预检：空集合零 tool worker；非空复用原 PolicyProcess 和注册/停止机制，仅创建一个，prepare 后通过同一 runtime.dispatch 的 prepare_only 分支导入依赖，不调用 run 或物理 API。预热失败在动作前退出；实际 dispatch 不再启动 worker。Scope.call 在 preparer 导入前检查声明，Monitor.invoke 在真实 dispatch/调用记账前用自己的冻结 registry 再检查一次；绕过 Scope 或篡改 policy 端 registry 也不能调用未声明版本。此类错误明确为 program dependency declaration error，属于程序合同错误，不归为工具离线效果或仿真器故障。嵌套依赖沿原闭包预加载，无需把内部依赖另作直接 alias 声明。monitor.tool_preflight 记录需要数、prepare/preload 秒数及真实外层调用数，嵌套调用仍用原 calls 关联。
 
 资源所有权分为稳定 service_tmp（OursTrialExecutor.task_tmp/resident 身份）与每 execution/attempt 的 policy-tmp；逐请求 --ours-trial-request 携带后者，不通过常驻环境变量切换。PolicyProcess 创建即登记到本 trial Monitor，包括主 policy 和 tool worker，异常清空 env._policy_process 不丢句柄。PrivilegedResident.run 是 trial 统一收尾者：执行结束 → 关闭所有登记策略/写入者并确认 → finalize 已冻结 capture/封存 context/monitor → 发布当前 request/execution 绑定回执 → 决定复用。Monitor.close_processes 与 seal 分离，不以原生结果文件或 complete/reusable 单字段作为证明。实际 cwd、/tmp/scratch、输出均属于本次 policy 目录，native-response.task_tmp 记录该真实路径；不公开整个 service/实验/facts。共享 ResidentLift2Evaluator.run 仅新增可选 policy_task_tmp，缺省仍保持 ASPIRE 原目录和同 trial 多轮解释器状态。
 
@@ -203,6 +203,8 @@ PolicyProcess.close 幂等且保留停止句柄/状态；已 ready 的 namespace
 进程身份读取的 ENOENT／ESRCH 退出竞态统一处理：只有 /proc 根仍可验证且该 PID 目录确已消失才返回无进程；目录仍存在、权限不足、身份不完整或 /proc 不可用继续报检查错误。该判断不替代 Supervisor 的 subreaper／ECHILD 整树证明，不据采样补签旧 false 收据。
 
 停止等待期间保留 RPC 通道，待原 process.wait 结束才释放通道，避免提前 EOF 触发解释器自行析构并与强制停止重叠。namespace 已 ready 时，close 直接由可信 launcher 的专用 SIGUSR2 handler 向自己 fork 的 PID1 发 SIGKILL，launcher 继续 waitpid；原五秒快速等待未完成时交给同一既有 reaper，不强杀正在确认 namespace 的 launcher，也不提前清空句柄或删除资源。最终仍须真实 wait 返回、资源收尾完成才能证明停止；bootstrap 未 ready 保持原 TERM 五秒→强杀／一秒／既有 reaper 路径，强杀分支仍不能生成可信整树证明。
+
+工具预检位于 policy_execution_activity(True) 之前：policy prepare→初始观测→Monitor.bind 公开 API/需求/worker prepare/preload→policy_execution_started。ResidentReplayExecutor.run 的原启动 watchdog 从请求开始生效，收到 trial_started(policy_activity_events=True) 后沿原规则重置启动期限；在 policy_execution_started 前仍由该启动 deadline（原值 600 秒）覆盖预检，之后才切到原活动策略余额。setup/preload 卡死走原 ResidentInfrastructureTimeout→原 Supervisor/MPS 清理，不新增超时或改变任务执行预算。
 
 Ours 的 PublicPolicyExecutionMixin 在既有 policy_execution_finished 事件之前通知当前 Monitor.begin_finalization，截止点取自同一个 aspire_execution._POLICY_RESULT_GRACE_SECONDS（当前原值 120 秒），重复通知不延长。Monitor.close_processes 先向本 trial 所有登记进程请求停止，再以同一绝对截止点的剩余量等待其原停止事件；setup 未执行过 policy 时不新发后处理等待。外层原 Supervisor 期限仍有最终效力，主动取消导致外层期限更早时照常退役，不因内部等待刷新外层计时。没有第二份业务预算、重试或新 reaper；等待计入原 native 后处理和 resident request_seconds 墙钟，不归为排队／恢复排除。原 policy 执行限额、Agent 阶段预算、ASPIRE/CAP-X 的 trial 内解释器状态和默认目录保持。
 
@@ -1156,3 +1158,57 @@ OURS_TEST_OUTPUT="/data-training/lyt/outputs/<本轮验收>/tests" \
 没有进行本次真实 GPU/Isaac 完整 trial、真实 DeepSeek/Codex 推理或完整任务成功率实验。Resident 推理期间 idle 时长/显存成本、Isaac 冷启/重启成本、GPU 真实取消/namespace teardown/MPS 隔离与恢复、真实模型的预检及会话恢复仍需新实验收据；未改变驻留周期，也未把历史成绩移作本次通过。现有 requests 的依赖版本警告保留在日志，本次未改环境；MPS unavailable 为预期故障注入。
 
 全仓外围手工队列的 detached launch record 与 teleop daemon 仍按其宿主进程范围保留，没有本轮独立退出实测；teleop 未发现独立 stop/join API，不能宣称其线程级退出已验收。外部部署服务的停止也不在本次 trial owner 范围。§3.3 的两项待定方法继续待定。本轮没有删除唯一执行证据、临时转移运行中缓存或为旧入口叠加兼容层。
+
+## 14. 显式工具需求、预检边界与 waiter 竞态修复（2026-12-03）
+
+本轮按用户 todo.md 顺序执行，以 6811578c666a91f785050fc9116c916587bc9e4e 为起点；基线 262 项 CPU 测试通过（128.833 秒）。唯一证据根目录：`/data-training/lyt/outputs/ours_explicit_requirements_20261203_145228/`。所有日志、真实进程收据、GPU 缓存/导航缓存和 scratch 位于数据盘；无付费模型调用，不使用 held-out 调试。
+
+### 14.1 最终接口与修复
+
+| 范围 | 当前实现与验收边界 |
+|---|---|
+| A4 声明 | 每目录 policy.py、可选 helpers、必需 tool_requirements.json；仅 aliases 字符串列表，拒绝遗漏、重复及未知 alias；同版本多 alias 只准备一次。完整可用目录不缩减，不强制使用候选或声明全部池。|
+| Builder | build 读取原声明；seal 从声明及冻结 alias 推导版本；verify 同时核对文件摘要、声明/版本集合、原闭包及入口；不再分析调用源码。Python AST 只保留语法和入口函数检查。|
+| Fix/W0/恢复 | initial 自动加空声明，原 Fix 源码不改；缺文件旧包拒收；两份 Ours 配置与唯一 defaults 使用新 protocol_id，原模型/预算/worker 数不变。旧实验须原运行时，原 stage_runtime_revision 身份门槛保留。|
+| Runtime/Monitor | Scope 在 preparer 前、宿主在计账/dispatch 前核对确切版本；动态访问合法；未声明是程序依赖错误，不创建新 worker，不虚报实际调用，不作基础设施 UNKNOWN 或离线效果错误。原 preload/dispatch、Monitor 进程注册/停止证明不另实现。|
+| 预检时限 | 原启动 watchdog 覆盖 policy 活动计时前的准备；实测 CPU 子进程模拟预检阻塞，只触发原基础设施期限及清理，不消耗/重置策略预算。预检真正失败仍不可作为可信 S/F；未 ready 的停止未确认及目录保留边界继续保护。|
+| Waiter | 启动 supervisor→读取真实 owner（允许读取尚未 wait 的 zombie 身份，仅用于诊断）→发布 launch.json→finally 启动 waiter。线程参数固定 owner/launch_recorded；身份采集/写 launch 出错也确保 wait/reap 和移除实例句柄。默认进程存活查询仍排除 zombie；诊断收据不替代 subreaper_owned_descendants_v2。|
+| 文档清理 | 一次性 OURS_RUNTIME_LIFECYCLE_AND_REPOSITORY_CLEANUP_CODEX_TASK.md 的有效边界已经在 §1–§4/§13/本节保留，原全文和 SHA256 在 input_archive；根目录删除该任务书，当前 README 无该任务书引用。AGENTS.md 唯一规范约束保持。用户当前 todo.md 作为未跟踪输入保留，不作为架构规范。|
+
+### 14.2 CPU 与不变性
+
+最终完整回归：268 项通过，143.895 秒（regression_release.log；前一次 regression_final.log 为 142.171 秒）；关键 Builder/问题流/真实 waiter/运行时所有权定向 69 项通过，48.736 秒（targeted2.log）。没有新增一次性测试模块；原 AST 特例断言已替换为显式声明及实际动态调用测试，保护三候选/Top1/READY、问题隔离、冻结别名、真实进程与恢复的既有用例继续保留。最终 diff 审查还将语法检查限定于 .py 文件，JSON 只由声明 schema 校验，已在最终回归覆盖。
+
+T01/T02/T03/T04/T05/T06/T08/T09/T10/T11/T12：test_worker_preflight 的无工具/单工具/多工具/条件分支/getattr/普通 client.call/宿主绕过/registry 篡改/嵌套/异常与取消；首次真实 run 的计数从 1 开始，preload 不执行 run。T07/T13/T14：显式 schema、冻结文件/版本集合、旧包拒收和原跨轮别名不可重绑。T15/T16：test_public_process_jobs 的真实短命 zombie、owner 获取失败、launch 发布失败、正确 PID/owner/returncode 及句柄清除；T17：test_problem_evolution 与 test_final_flow 的现有 CPU 全链路，以及 test_current_protocol 的发布工作区 A4 self_test 格式验收。原 startup watchdog 由 test_runtime_ownership 的真实阻塞子进程测试覆盖。
+
+Python 3.11.16 对 84 个相关/变更 Python 文件的 compile 检查通过，不写 pycache；关键源文件字节不变核对 45 项，Supervisor 整树停止/query/wait/cancel、Monitor.bind/close 和原 runtime.dispatch 的 AST 保持。固定 CPU fixture 的 6 组 prepare 中，每组 11 次尝试、8 个有效 case、3 次 InputUnavailable；原输入/来源/seed/排除/critic score/score_q 与历史选择逐项一致，源码 revision 使 case_id 可变化，未冒称跨版本身份相同。证据为 invariants.json、release_protected_ast.json、case_rebuffer_comparison.json。最终回归收集 306 份真实 CPU 解释器/监督进程收据（release_cpu_stop_proofs.json），复核无非预期 owned PID 存活；未 ready bootstrap 的未确认停止和资源保留仍作为预期故障保护，没有补签成功。
+
+耗时对照：基线 262 项 128.833 秒，最终 268 项 143.895 秒；用例数量和覆盖增加，不据此推断运行时性能退化。相同固定 fixture 的六组 prepare 累计为修改前 5.029466 秒、修改后 5.137766 秒，均使用原隔离调用机制；仅一次串行测量，期间有真实 native probe 并行，不能据此宣称性能改善或显著退化。
+
+### 14.3 Worker 计时与真实 Isaac 验收
+
+下表为最终实际 CPU namespace fixture 的测量样本，不代表 Isaac 启动时间。全部首次实际调用均复用已准备的同一 worker。完整原始收据见 release_cpu_worker_timings.json / release_cpu_stop_proofs.json。
+
+| 场景 | 声明版本数 | Tool Worker | Prepare 秒 | Preload 秒 | 实际外层调用 | 首次调用额外启动 |
+|---|---:|---:|---:|---:|---:|---|
+| 无生成工具 | 0 | 0 | 0.000000 | 0.000000 | 0 | 无 |
+| 一个生成工具 | 1 | 1 | 1.472785 | 0.002006 | 2 | 无 |
+| 多个生成工具 | 2 | 1 | 1.661778 | 0.002390 | 2 | 无 |
+| 含嵌套依赖 | 2 | 1 | 1.625222 | 0.002318 | 2 | 无 |
+
+真实 Isaac 5.0 小规模执行已在 GPU 3、task_04 的 development seed 1 完成；使用仓库已有 node4 配置、Builder/Pool/NativeTrials/ResidentSlots/MPS，未调用模型，没有使用 held-out。三个正常退出均得到可信原生终止和停止证明，任务标签为 F，因为程序只检查公开读操作和工具生命周期，不执行完成任务的操作，不能报告任务成功率。三个 trial 复用同一 Resident 服务，最终取消时才按原 owner 退役。
+
+| 真实场景 | Tool Worker | Prepare 秒 | Preload 秒 | 实际外层／嵌套调用 | 原生 execution 秒 |
+|---|---:|---:|---:|---:|---:|
+| 无生成工具（首次冷启） | 0 | 0 | 0 | 0／0 | 402.919716 |
+| 单工具（同服务） | 1 | 1.649631 | 0.017466 | 1／0 | 17.529558 |
+| 嵌套工具（同服务） | 1 | 1.654492 | 0.017530 | 1／1 | 18.497812 |
+| 活动 policy 有界取消 | 1 | 1.658879 | 0.017693 | 0／0 | 19.725973 |
+
+单工具及嵌套依赖的模块加载时间早于 policy_execution_started，run 时间晚于该事件；实际调用没有再次创建 Worker。四个冻结 bundle、原 execution_id/manifest、三个可信 trace checksum 和 Monitor 收据逐项复核。取消使用原取消事件和期限，policy 在宿主观察取消后 0.070553 秒停止，Resident 整树在 6.926868 秒停止；原 subreaper_owned_descendants_v2 收据无 inspection_errors，supervisor 已 wait/reap，MPS cleanup.stopped=true。独立复查 12 个已记录进程（包括 zombie 检查）全部消失，原 MPS 有界 cgroup/pipe/log 检查也无存活 owned process。
+
+证据见 gpu_acceptance/ 和 gpu_receipt_audit.json。外部实验验收脚本原本按“取消后返回 UNKNOWN record”编写，但 NativeTrials 的既有合同是抛出 InterruptedError；因此原 gpu_acceptance/report.json 保留 failed 和完整 traceback，未覆盖或补造取消 record。独立收据核查 passed_receipt_audit 只证明上述实际生命周期条件，不把原脚本进程称为正常通过。首次独立核查还保留跨 cgroup /proc 权限错误与探针自进程识别的失败日志，最终改用原 MPS 有界作用域检查并核对探针已 wait/reap，未忽略存活进程。GPU 运行后生产代码仅作上述 .py 语法检查范围收敛；冻结程序/工具/registry 字节继续 verify，通过的最终 CPU 回归覆盖该修改，未改 Monitor、dispatch、原生执行或 owner 代码。
+
+GPU 冷启与同一 Resident 内热试次不可当成修改前后的性能比较；本次未进行成对 GPU 基线实验。真实模型推理、完整 A12→A5 演化/恢复、正式任务成功率、Resident 推理期间 idle 显存和冷重启取舍仍未验收。Isaac/驱动警告及 requests 依赖警告保留原日志，没有改环境、任务预算或部署模型。
+
+本轮不是完整 Agent 演化实验，不报告新成功率、token/费用收益或 Resident idle/重启优化收益。§3.3 的两项待定方法继续待定；上一轮外围 teleop/手工 detached 启动的独立退出仍在其原验收范围之外。历史结果与原始执行证据不删除、不混算。

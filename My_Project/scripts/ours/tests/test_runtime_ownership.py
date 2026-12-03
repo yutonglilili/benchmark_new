@@ -27,6 +27,34 @@ import threading
 
 
 class RuntimeOwnership(unittest.TestCase):
+    def test_existing_startup_watchdog_bounds_preflight_before_policy_activity(self):
+        import json
+        import os
+        import signal
+        import time
+        from robolab.benchmark.aspire_execution import ResidentReplayExecutor, ResidentInfrastructureTimeout
+        root=work();script=root/'preflight_stall.py'
+        script.write_text('import json,sys,time\nr=json.loads(sys.stdin.readline())\n'
+            'print("__ROBOLAB_PERSISTENT_EVENT__="+json.dumps(dict(request_id=r["request_id"],event="trial_started",policy_activity_events=True)),flush=True)\n'
+            'time.sleep(30)\n')
+        process=subprocess.Popen([sys.executable,'-B',str(script)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True)
+        resident=ResidentReplayExecutor(cwd=root,task_tmp=root/'tmp');stops=[]
+        def close(*,force=False):
+            stops.append(force)
+            if process.poll() is None:os.killpg(process.pid,signal.SIGKILL)
+            process.communicate(timeout=5)
+        began=time.monotonic()
+        try:
+            with (root/'watchdog.log').open('w') as log,patch.object(resident,'_start',return_value=process),patch.object(resident,'close',close):
+                with self.assertRaises(ResidentInfrastructureTimeout):resident.run(['fixture'],log=log,timeout_seconds=30,startup_timeout_seconds=1)
+            self.assertLess(time.monotonic()-began,5);self.assertEqual(stops,[True])
+            text=(root/'watchdog.log').read_text()
+            self.assertIn('supervisor_infrastructure_deadline',text)
+            self.assertNotIn('supervisor_policy_cancel_requested',text)
+            self.assertIsNone(_process_identity(process.pid))
+        finally:
+            if process.poll() is None:close(force=True)
+
     def test_swallowed_worker_bootstrap_error_cannot_become_trusted_task_failure(self):
         from policies.ours.resident import PrivilegedResident, shared
         from policies.ours.tool_pool.storage import publish, read_json
@@ -453,7 +481,7 @@ class IdentityAndOwnership(unittest.TestCase):
                 elif mutation=='escape':bundle=dict(bundle,files=dict(bundle['files'],**{'code.py':bundle['code']}))
                 else:
                     bundle=Builder(root,None,dict(dependency_lock_hash='fixture-lock')).seal(
-                        {'code.py':'pass','tool_v.py':'def run(x):return x','prepare_v.py':'def prepare_inputs(x):return x'},
+                        {'code.py':'pass','tool_requirements.json':'{"aliases":[]}', 'tool_v.py':'def run(x):return x','prepare_v.py':'def prepare_inputs(x):return x'},
                         dict(tools={'v':dict(module='tool_v',dependencies=['missing'])},aliases={},api={},sites=[]))
                 cache=ExecutionCache(root/'cache',run_trial=MagicMock())
                 with patch.object(cache,'_lookup') as lookup:
@@ -479,7 +507,7 @@ class IdentityAndOwnership(unittest.TestCase):
 
     def test_pending_execution_keeps_original_source_when_current_view_changes(self):
         root=work();one=sealed_bundle(root)
-        two=Builder(root,None,dict(dependency_lock_hash='fixture-lock')).seal({'code.py':'pass\n'},
+        two=Builder(root,None,dict(dependency_lock_hash='fixture-lock')).seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},
             dict(tools={},aliases={},api={},sites=[],study='another research view'))
         self.assertNotEqual(one['program_hash'],two['program_hash'])
         m=dict.fromkeys(EXECUTION_FIELDS,'fixture')|dict(task_id='task',seed=1)

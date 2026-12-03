@@ -11,6 +11,20 @@ MIN_PROBLEMS, MAX_PROBLEMS = 1, 3
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
 
 
+def tool_requirements(value, aliases):
+    """Resolve explicit possible tool uses; never infer use from Python source."""
+    if not isinstance(value, dict) or set(value) != {"aliases"}:
+        raise ValueError('tool_requirements.json must contain only {"aliases": [...]}')
+    names = value["aliases"]
+    if (not isinstance(names, list) or any(not isinstance(n,str) or not n for n in names)
+            or len(set(names)) != len(names)):
+        raise ValueError("tool_requirements.json aliases must be distinct nonempty strings")
+    unknown = set(names) - aliases.keys()
+    if unknown:
+        raise ValueError("tool_requirements.json unknown aliases: " + ", ".join(sorted(unknown)))
+    return sorted({aliases[n] for n in names})
+
+
 def candidate_names(value):
     names = text_list(value, "candidates")
     if (len(names) != NEW_CANDIDATES or len(set(names)) != len(names)

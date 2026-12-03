@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, MAX_PROGRAMS
+from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, tool_requirements, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
@@ -164,8 +164,16 @@ def check(role, directory):
         folders = [p for p in directory.iterdir() if p.is_dir()]
         if not 1 <= len(folders) <= MAX_PROGRAMS:
             raise ValueError("A4 requires one to five program folders")
+        packet = read_json(INPUTS / "stage_context.json")
+        aliases = dict(packet.get("inherited_aliases", {}))
+        for kind in ("formal_tools", "candidates"):
+            if kind + "_file" in packet:
+                for version, tool in read_json(INPUTS / packet[kind + "_file"]).items():
+                    if not tool.get("locked"):
+                        aliases[tool["selection_name"]] = version
         for folder in folders:
             python_entries((folder / "policy.py").read_text(), ("run_task",))
+            tool_requirements(read_json(folder / "tool_requirements.json"), aliases)
     elif role == "A5":
         return pool_proposal(obj("pool_update.json"))[1]
     else:

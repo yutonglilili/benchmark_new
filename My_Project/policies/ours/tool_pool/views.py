@@ -292,7 +292,7 @@ def stage_overview(stage, role, packet, documents):
     required = {
         "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py"],
         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
-        "A4": ["<program>/policy.py"],
+        "A4": ["<program>/policy.py", "<program>/tool_requirements.json"],
         "A5": ["pool_update.json"],
     }
     paths = {}

@@ -39,6 +39,7 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
     builder = Builder(root,pool,dict(public_api=[],dependency_lock_hash='fixture'))
     draft=root/'draft';draft.mkdir()
     (draft/'policy.py').write_text('def run_task(public,tools): pass\n')
+    publish(draft/'tool_requirements.json',dict(aliases=[]))
     bundle=builder.build(draft,offered,{f'pool_tool_{i:02d}':v for i,v in enumerate(offered,1)})
     rows=[];tracked=[]
     version=next(iter(offered))

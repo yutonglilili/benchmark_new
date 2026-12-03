@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, write_program
 from test_current_protocol import indexed, PREPARE, CRITIC
 from policies.ours.tool_pool.agent import Stages, DeliveryError
 from policies.ours.tool_pool.builder import Builder
@@ -86,7 +86,7 @@ def service_fixture(count=1, ready=True, q_sequence=None):
                 if row['candidates']:
                     alias=next(c['selection_name'] for c in catalog.values() if c['problem_id']==row['candidates'][0])
                     code=f'def run_task(public, tools):\n    with tools.effect({{}}) as scope:\n        return scope.call({alias!r})\n'
-                (folder/'policy.py').write_text(code)
+                write_program((folder/'policy.py').parent, code, aliases=[alias] if row['candidates'] else [])
         elif role=='A5':
             catalog=read_json(workspace/'inputs'/packet['candidates_file'])
             publish(draft/'pool_update.json',dict(add=[c['selection_name'] for c in catalog.values()]))
@@ -154,7 +154,7 @@ class ProblemEvolution(unittest.TestCase):
 
     def test_complete_outer_cpu_pipeline_and_fix_incumbent(self):
         svc,roles,_=service_fixture()
-        initial=svc.builder.seal({'code.py':'pass\n'},dict(tools={},aliases={},api={},sites=[]))
+        initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
         matrices=[]
         def execute(programs,incumbent,*args,**kwargs):
@@ -208,7 +208,7 @@ class ProblemEvolution(unittest.TestCase):
             return v,dict(version=v,locked=False,evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[])
         a,old=tool(1);b,new=tool(2)
         publish(svc.shared/'epochs/epoch.json',dict(critic=dict(effect_checkers=[],references=[])))
-        draft=work();(draft/'policy.py').write_text('def run_task(public,tools): return tools.call("candidate_01")')
+        draft=work();write_program((draft/'policy.py').parent, 'def run_task(public,tools): return tools.call("candidate_01")', aliases=['candidate_01'])
         incumbent=svc.builder.build(draft,{a:old},{'candidate_01':a})
         candidates={b:dict(new,problem_id='p01',selection_name='trial_w02_p01')}
         offered,aliases=svc.program_tools(candidates,candidates,incumbent)
@@ -223,7 +223,7 @@ class ProblemEvolution(unittest.TestCase):
 
     def test_w0_all_success_invokes_no_agents_and_keeps_fix(self):
         svc,roles,_=service_fixture()
-        initial=svc.builder.seal({'code.py':'pass\n'},dict(tools={},aliases={},api={},sites=[]))
+        initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
         rows=[dict(seed=s,execution_id=str(s),task_outcome='success') for s in svc.seeds]
         svc.wave=lambda *args,**kwargs:dict(rows=rows,fresh=rows,wave_id='w0')
@@ -292,7 +292,7 @@ class ProblemEvolution(unittest.TestCase):
             draft=work()
             for i in range(n):
                 folder=draft/f'p{i}';folder.mkdir()
-                (folder/'policy.py').write_text(f'def run_task(public,tools): return {i}\n')
+                write_program((folder/'policy.py').parent, f'def run_task(public,tools): return {i}\n', aliases=[])
             if n>5:
                 with self.assertRaisesRegex(DeliveryError,'one to five'):svc._build_programs(draft,{}, {})
             else:

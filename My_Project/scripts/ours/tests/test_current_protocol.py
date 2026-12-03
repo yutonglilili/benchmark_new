@@ -6,7 +6,7 @@ import json
 import threading
 import unittest
 from unittest.mock import patch
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, write_program
 from policies.ours.tool_pool.agent import Stages, DeliveryError
 from policies.ours.tool_pool.builder import Builder
 from policies.ours.tool_pool.config import DEFAULTS
@@ -107,7 +107,7 @@ class ProtocolTests(unittest.TestCase):
         draft=root/'draft';draft.mkdir()
         (draft/'helpers').mkdir()
         (draft/'helpers/runtime.py').write_text('def passthrough(value): return value\n')
-        (draft/'policy.py').write_text('from helpers.runtime import passthrough\ndef run_task(public,tools):\n    with tools.effect({"observation":{"value":1}}) as scope:\n        output=scope.call("candidate_01")\n        public.move(passthrough(output["value"]))\n')
+        write_program((draft/'policy.py').parent, 'from helpers.runtime import passthrough\ndef run_task(public,tools):\n    with tools.effect({"observation":{"value":1}}) as scope:\n        output=scope.call("candidate_01")\n        public.move(passthrough(output["value"]))\n', aliases=['candidate_01'])
         offered={v:dict(evaluation='eval',epoch_id='epoch',checkers=[],reference_profiles=[])}
         bundle=Builder(root,pool,dict(public_api=API,dependency_lock_hash='lock')).build(draft,offered,dict(candidate_01=v))
         monitor=Monitor(root/'trace',bundle,lambda *args:None)
@@ -132,6 +132,22 @@ class ProtocolTests(unittest.TestCase):
 
 
 class RuntimeContracts(unittest.TestCase):
+    def test_a4_published_self_test_checks_explicit_declarations(self):
+        from robolab.benchmark.workspace_tools import execute_workspace_tool
+        for declaration,valid in ((None,False),({'aliases':['unknown']},False),({'aliases':['available']},True),({'aliases':[]},True)):
+            stage=Stages(work()/'task',{},30,threading.Event())
+            def backend(job,*,workspace,**kwargs):
+                folder=workspace/'outputs/submission/program';folder.mkdir()
+                (folder/'policy.py').write_text('def run_task(public,tools): pass')
+                if declaration is not None:(folder/'tool_requirements.json').write_text(json.dumps(declaration))
+                result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py A4 outputs/submission'))))
+                self.assertEqual(result['returncode']==0,valid,result)
+                if valid:self.assertIn('"format_ok": true',result['stdout'])
+                else:self.assertIn('tool_requirements.json',result['stdout']+result['stderr'])
+                return dict(process_stop_cause='returned',process_tree_stopped=True)
+            with patch.object(stage.backend,'run',backend):
+                stage.run('outer_01/programs','A4',dict(formal_tools={'v':dict(selection_name='available')}))
+
     def test_documented_public_codec_is_available_in_all_real_offline_modes(self):
         from policies.ours.tool_pool.sandbox import IsolatedCalls
         from policies.ours.runtime import restore_public
@@ -162,14 +178,14 @@ class RuntimeContracts(unittest.TestCase):
                               contract=dict(primary_Q='motion',Q=['motion'],primary_goal_ids=[],local_goals=[]),
                               public_dependencies=[]),{})
         draft=root/'draft';draft.mkdir()
-        (draft/'policy.py').write_text('def run_task(public,tools):\n with tools.effect({"value":3}) as scope:\n  scope.call("candidate_01")\n')
+        write_program((draft/'policy.py').parent, 'def run_task(public,tools):\n with tools.effect({"value":3}) as scope:\n  scope.call("candidate_01")\n', aliases=['candidate_01'])
         offered={v:dict(evaluation='eval',epoch_id='epoch',checkers=[],reference_profiles=[])}
         bundle=Builder(root,pool,dict(public_api=[],dependency_lock_hash='lock')).build(draft,offered,dict(candidate_01=v))
         self.assertIn('public_codec.py',bundle['files'])
         package=Path(bundle['files']['policy.py']).parent
         code=('import sys,importlib;sys.path.insert(0,sys.argv[1]);'
               'from runtime import Runtime;import policy;'
-              'registry={"aliases":{"candidate_01":sys.argv[2]}};'
+              'registry={"aliases":{"candidate_01":sys.argv[2]},"required_tool_sites":[sys.argv[2]]};'
               'invoke=lambda mode,scope,version,value: value;'
               'policy.run_task(None,Runtime(registry,invoke));'
               'assert importlib.import_module("tool_"+sys.argv[2]).run({"value":3})=={"value":3}')
@@ -238,7 +254,7 @@ class RuntimeContracts(unittest.TestCase):
                   contract=dict(primary_Q='motion',Q=['motion'],local_goals=[],primary_goal_ids=[]),public_dependencies=[])
         version=pool.store_tool(impl,{})
         draft=root/'draft';draft.mkdir()
-        (draft/'policy.py').write_text('def run_task(public,tools):\n name="candidate_"+str(1).zfill(2)\n with tools.effect({}) as scope: scope.call(name,{"value":2})\n')
+        write_program((draft/'policy.py').parent, 'def run_task(public,tools):\n name="candidate_"+str(1).zfill(2)\n with tools.effect({}) as scope: scope.call(name,{"value":2})\n', aliases=['candidate_01'])
         builder=Builder(root,pool,dict(public_api=[],dependency_lock_hash='lock'))
         offered={version:dict(evaluation='old',epoch_id='old',checkers=[],reference_profiles=[])}
         first=builder.build(draft,offered,{'candidate_01':version})
@@ -396,7 +412,7 @@ class RuntimeContracts(unittest.TestCase):
                 for name in ('one','two','three'):
                     (dst/name).mkdir();(dst/name/'tool.py').write_text('def run(inputs): return inputs');(dst/name/'card.json').write_text('{}')
             elif role=='S09':
-                (dst/'program').mkdir();(dst/'program/policy.py').write_text('def run_task(public,tools): pass')
+                (dst/'program').mkdir();write_program((dst/'program/policy.py').parent, 'def run_task(public,tools): pass', aliases=[])
             else:(dst/'pool_update.json').write_text('{}')
             agent_role={'S02-S05':'A12','S06':'A3','S09':'A4','S13':'A5'}[role]
             options=' --problem-id p01' if agent_role=='A12' else ''

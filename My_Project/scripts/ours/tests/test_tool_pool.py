@@ -11,7 +11,15 @@ def work():
 def sealed_bundle(root, code='pass\n'):
     from policies.ours.tool_pool.builder import Builder
     return Builder(Path(root),None,{'dependency_lock_hash':'fixture-lock'}).seal(
-        {'code.py':code},dict(tools={},aliases={},api={},sites=[]))
+        {'code.py':code,'tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
+
+
+def write_program(folder, source, aliases=()):
+    """Explicit A4 fixture delivery; no source inference or runtime defaults."""
+    import json
+    folder=Path(folder)
+    (folder/'policy.py').write_text(source)
+    (folder/'tool_requirements.json').write_text(json.dumps(dict(aliases=list(aliases))))
 
 
 def stopped_attempt(root, attempt, bundle, manifest, sequence, *, stopped=True):

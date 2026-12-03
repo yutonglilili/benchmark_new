@@ -202,6 +202,10 @@ class Monitor:
                 row["consumers"].append(event)
             self.collect(event["checkpoint"], "scope", scope, "after")
             return
+        if op != "tool":
+            raise ValueError("unknown tool runtime operation: " + str(op))
+        from .runtime_public import require_declared
+        require_declared(self.registry, key)
         site = self.sites[key]
         row = self.begin(site["version"], key, payload["inputs"], scope=scope,
                          context=public_value(state["context"]), subject_role=payload["subject_role"])

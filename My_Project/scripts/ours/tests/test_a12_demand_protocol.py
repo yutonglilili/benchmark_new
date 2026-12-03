@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, write_program
 from test_current_protocol import indexed, PREPARE, CRITIC
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.context_index import ordered_entries, write_contexts
@@ -422,7 +422,7 @@ class BatchAndHandoff(unittest.TestCase):
             folder=draft/f"p{n}";folder.mkdir()
             # p1 duplicates p0; p2 is invalid. Both must leave room for five valid programs.
             code='def run_task(public,tools): pass\n' if n==0 else 'invalid (' if n==2 else f'def run_task(public,tools): return {n}\n'
-            (folder/"policy.py").write_text(code)
+            write_program((folder/"policy.py").parent, code, aliases=[])
         programs,errors=service._build_programs(draft,{}, {})
         self.assertEqual(len(programs),4)
         self.assertIn("p2",errors)

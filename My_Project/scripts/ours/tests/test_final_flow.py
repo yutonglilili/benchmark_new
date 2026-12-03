@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from test_tool_pool import trace_row, work, PYTHON
+from test_tool_pool import trace_row, work, PYTHON, write_program
 from policies.ours.campaign import OursCampaign
 from policies.ours.tool_pool.agent import ModelCalls
 from policies.ours.tool_pool.config import DEFAULTS
@@ -285,7 +285,7 @@ class FinalFlow(unittest.TestCase):
                     if self_test:raise AssertionError('offline records leaked to global package')
                     if role=='A4':
                         (submission/'program').mkdir(exist_ok=True)
-                        (submission/'program/policy.py').write_text('def run_task(public,tools): pass\n')
+                        write_program((submission/'program/policy.py').parent, 'def run_task(public,tools): pass\n', aliases=[])
                     else:(submission/'pool_update.json').write_text('{}')
                     return dict(process_stop_cause='returned',process_tree_stopped=True)
                 self.stages.backend.run=deliver

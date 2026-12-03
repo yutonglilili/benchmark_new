@@ -82,6 +82,49 @@ if __name__ == '__main__':
 
 
 class WaiterOwnership(unittest.TestCase):
+    def test_short_lived_supervisor_and_diagnostic_initialization_failures_are_reaped(self):
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from test_tool_pool import work
+        from robolab.benchmark import process_job
+        original_popen, original_identity, original_json = subprocess.Popen, process_job._process_identity, process_job._json
+        for fault in ('short','identity','launch'):
+            with self.subTest(fault=fault):
+                jobs=ProcessJobs(work()/'jobs');children=[];captured=[]
+                def spawn(*args,**kwargs):
+                    child=original_popen([sys.executable,'-c','import sys;sys.exit(7)'],**kwargs)
+                    children.append(child);return child
+                def identity(pid,**kwargs):
+                    if kwargs.get('include_zombie'):
+                        if fault=='identity':raise process_job.ProcessInspectionError('identity fault')
+                        until=time.monotonic()+5
+                        while time.monotonic()<until:
+                            fields=Path(f'/proc/{pid}/stat').read_text().rpartition(') ')[2].split()
+                            if fields[0]=='Z':break
+                            time.sleep(.005)
+                        else:self.fail('short child did not become zombie')
+                        self.assertIsNone(original_identity(pid))
+                        value=original_identity(pid,**kwargs);captured.append(value);return value
+                    return original_identity(pid,**kwargs)
+                def write(path,value):
+                    if fault=='launch' and Path(path).name=='launch.json':raise OSError('launch fault')
+                    return original_json(path,value)
+                with patch.object(process_job.subprocess,'Popen',spawn),patch.object(process_job,'_process_identity',identity),patch.object(process_job,'_json',write):
+                    request=dict(argv=['unused'],cwd=str(Path.cwd()),budget_owner='native_executor',inherit_environment=False)
+                    if fault=='short':jobs.submit('owned',request)
+                    else:
+                        with self.assertRaises(process_job.ProcessInspectionError if fault=='identity' else OSError):jobs.submit('owned',request)
+                    with jobs._waiters_lock:waiters=list(jobs._waiters.values())
+                    for waiter in waiters:waiter.join(timeout=5);self.assertFalse(waiter.is_alive())
+                receipt=json.loads((jobs.directory('owned')/'supervisor_reaped.json').read_text())
+                self.assertEqual(receipt['pid'],children[0].pid);self.assertEqual(receipt['returncode'],7)
+                self.assertIsNone(original_identity(children[0].pid));self.assertEqual(jobs._waiters,{})
+                self.assertEqual(receipt['launch_recorded'],fault=='short')
+                if fault=='identity':self.assertIsNone(receipt['owner'])
+                else:self.assertEqual(receipt['owner'],captured[0])
+                if fault=='short':self.assertEqual(receipt['owner'],json.loads((jobs.directory('owned')/'launch.json').read_text())['owner'])
+
     def test_real_supervisor_waiter_has_instance_owner_and_reap_receipt(self):
         import json
         from test_tool_pool import work
@@ -93,5 +136,7 @@ class WaiterOwnership(unittest.TestCase):
         self.assertFalse(waiter.is_alive())
         record=json.loads((jobs.directory('owned')/'supervisor_reaped.json').read_text())
         self.assertEqual(record['job_id'],'owned');self.assertIsNone(_process_identity(record['pid']))
+        self.assertEqual(record['owner'],json.loads((jobs.directory('owned')/'launch.json').read_text())['owner'])
+        self.assertTrue(record['launch_recorded'])
         self.assertEqual(jobs.query('owned')['state'],'terminal')
         self.assertEqual(jobs._waiters,{})

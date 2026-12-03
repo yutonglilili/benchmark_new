@@ -24,6 +24,7 @@ or weaken a better task strategy to increase usage counts.
 
 Submit **one to five** distinct, runnable, full programs in separate folders:
   <proposal_name>/policy.py
+  <proposal_name>/tool_requirements.json
   <proposal_name>/helpers/*.py       (optional)
 Each policy.py defines run_task(public, tools).
 
@@ -60,7 +61,12 @@ with tools.effect(context) as scope: value = scope.call(alias)
 Consume value in subsequent decisions/actions, then close the interval.
 Optional structure check: python inputs/self_test.py A4 outputs/submission
 
-Use explicit, statically resolvable Scope.call aliases in policy/helpers. The host
-freezes required declarations solely to prepare one tool interpreter before policy
-actions. Runtime-computed names that cannot be resolved from source are rejected
-at delivery with a source location. This does not reduce the available registry.
+Each tool_requirements.json must contain {"aliases":["exact_selection_name", ...]}.
+Declare the generated tools this program may call, including conditional branches;
+variables and dynamic access to scope.call are allowed for declared versions. Use
+{"aliases":[]} when no generated tool is needed. Choose from the full authorized
+catalog; do not list the entire pool as insurance or force every candidate into a
+program. The host freezes exact versions and preloads them before policy actions.
+An undeclared actual call is a program dependency error. Declarations are possible
+uses; only Monitor's actual calls demonstrate use. Consume useful tool outputs in
+task decisions/actions. Public API calls need no generated-tool declaration.
