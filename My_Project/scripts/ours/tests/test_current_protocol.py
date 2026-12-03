@@ -59,7 +59,7 @@ class ProtocolTests(unittest.TestCase):
                 return dict(process_stop_cause='returned',process_tree_stopped=True)
             stages.backend.run=call
             with self.assertRaises(DeliveryError):
-                stages.run('outer_01/analysis','A1',{},accept=lambda draft: (_ for _ in ()).throw(ValueError('missing required function')))
+                stages.run('outer_01/analysis','A12',{},accept=lambda draft: (_ for _ in ()).throw(ValueError('missing required function')))
             self.assertEqual(events,['business','infrastructure_recovery'] if disconnect else ['business'])
             self.assertFalse(list((root/'stages').rglob('read_plan.json')))
 
@@ -71,10 +71,10 @@ class ProtocolTests(unittest.TestCase):
             versions.append(pool.store_tool(dict(code=f'def run(x): return {n}',public_dependencies=[]),dict(name=str(n))))
         candidates={v:dict(evaluation='evaluation') for v in versions}
         choices=dict(zip(['one','two','three'],versions))
-        first=pool.transaction(pool.initial,candidates,dict(add=['one']), 'wave','stats',selections=choices,eligibility={v:dict(version=v,wave_id='wave',actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates})
+        first=pool.transaction(pool.initial,candidates,dict(add=['one']), 'wave','stats',selections=choices)
         ends={}
         for name in ('two','three'):
-            ends[name]=pool.load(pool.transaction(first,candidates,dict(replace=[dict(old=['one'],new=[name])]),'wave2','stats2',selections=choices,eligibility={v:dict(version=v,wave_id='wave2',actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates}))
+            ends[name]=pool.load(pool.transaction(first,candidates,dict(replace=[dict(old=['one'],new=[name])]),'wave2','stats2',selections=choices))
         merged,conflicts=merge_snapshots(pool.load(first),ends)
         self.assertIn(versions[0],merged['tools'])
         self.assertIn(API[0]['tool_id'],merged['tools'])

@@ -97,13 +97,13 @@ class ContractRepairs(unittest.TestCase):
         candidates={v:dict(evaluation='eval')}
         for notes in ([],['wrong container'],{'candidate_01':23}):
             result=pool.transaction(pool.initial,candidates,dict(add=['candidate_01'],notes=notes),
-                                    'wave','stats',selections={'candidate_01':v}, eligibility={v:dict(version=v,wave_id="wave",actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates})
+                                    'wave','stats',selections={'candidate_01':v})
             self.assertIn(v,pool.load(result)['tools'])
         self.assertTrue(list((root/'library/maintenance_warnings').glob('*.json')))
         with self.assertRaises(ValueError):
-            pool.transaction(pool.initial,candidates,dict(add=1),'wave','stats',selections={}, eligibility={v:dict(version=v,wave_id="wave",actual_calls=1,primary_effects={"pass":1},eligible=True) for v in candidates})
+            pool.transaction(pool.initial,candidates,dict(add=1),'wave','stats',selections={})
 
-    def test_a2_bad_consumed_field_is_a_delivery_error_before_real_execution(self):
+    def test_a12_bad_consumed_field_is_a_delivery_error_before_real_execution(self):
         root=work(); stages=Stages(root,{},3000,threading.Event())
         direction=ProblemSearch.__new__(ProblemSearch)
         def backend(job,**kwargs):
@@ -113,7 +113,7 @@ class ContractRepairs(unittest.TestCase):
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         stages.backend.run=backend
         with self.assertRaisesRegex(DeliveryError,'subject_roles must be a list'):
-            stages.run('outer_01/analysis','A2',dict(primary_Q='motion'),accept=direction.accept_critic)
+            stages.run('outer_01/analysis','A12',dict(primary_Q='motion'),accept=direction.accept_critic)
         self.assertTrue((root/'stages/outer_01/analysis/rejection.json').exists())
 
     def test_large_finite_scores_and_seed_means_do_not_use_decimal_context_precision(self):
@@ -276,25 +276,27 @@ class ContractRepairs(unittest.TestCase):
         def backend(job,**kwargs):
             workspace=kwargs['workspace'];dst=workspace/'outputs/submission'
             role=read_json(workspace/'inputs/stage_context.json')['package_stage']
-            if role=='S02':
-                (dst/'target.json').write_text('{"objective":"generic scalar"}')
-                (dst/'prepare_inputs.py').write_text('def prepare_inputs(context): return {}')
-            elif role=='S04':
-                (dst/'critic.json').write_text('{}')
-                (dst/'critic.py').write_text('def evaluate(output,case,api): return {"score":1}\ndef check_effect(event,api): return {"status":"pass"}')
+            if role=='S02-S05':
+                import hashlib
+                folder=dst/'problems/p01';folder.mkdir(parents=True)
+                target={'objective':'scalar','context_operations':['observe']}
+                prepare='def prepare_inputs(context): return {}'
+                (folder/'target.json').write_text(json.dumps(target));(folder/'prepare_inputs.py').write_text(prepare)
+                (folder/'critic.json').write_text('{}')
+                (folder/'critic.py').write_text('def evaluate(output,case,api): return {"score":1}\ndef check_effect(event,api): return {"status":"pass"}')
+                publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=target,prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),preview=[]))
             elif role=='S06':
-                (dst/'submit.json').write_text('{"candidates":["estimate","other","third"]}')
-                for name in ("other","third"):
-                    (dst/name).mkdir();(dst/name/"tool.py").write_text("def run(inputs): return inputs");(dst/name/"card.json").write_text("{}")
-                (dst/'estimate').mkdir();(dst/'estimate/tool.py').write_text('def run(inputs): return inputs');(dst/'estimate/card.json').write_text('{}')
+                (dst/'submit.json').write_text('{"candidates":["one","two","three"]}')
+                for name in ('one','two','three'):
+                    (dst/name).mkdir();(dst/name/'tool.py').write_text('def run(inputs): return inputs');(dst/name/'card.json').write_text('{}')
             elif role=='S09':
-                (dst/'program_plan.json').write_text('{"baseline":"program","variants":[{"folder":"program","candidates":[],"relation":"shared_control"}]}')
                 (dst/'program').mkdir();(dst/'program/policy.py').write_text('def run_task(public,tools): pass')
             else:(dst/'pool_update.json').write_text('{}')
-            agent_role={'S02':'A1','S04':'A2','S06':'A3','S09':'A4','S13':'A5'}[role]
-            result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py {agent_role} outputs/submission'))))
+            agent_role={'S02-S05':'A12','S06':'A3','S09':'A4','S13':'A5'}[role]
+            options=' --problem-id p01' if agent_role=='A12' else ''
+            result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py {agent_role} outputs/submission{options}'))))
             self.assertTrue(result['ok'],result)
-            self.assertIn('"format_ok": true',result['stdout'])
+            self.assertIn('"state": "complete"' if agent_role=="A12" else '"format_ok": true',result['stdout'])
             denied=json.loads(execute_workspace_tool(workspace,'write_file',json.dumps(dict(path='inputs/stage_context.json',content='overwrite'))))
             self.assertFalse(denied['ok'])
             denied=json.loads(execute_workspace_tool(workspace,'read_file',json.dumps(dict(path='/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md'))))
@@ -304,6 +306,6 @@ class ContractRepairs(unittest.TestCase):
             seen.append(agent_role)
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         stages.backend.run=backend
-        for role in ('A1','A2','A3','A4','A5'):
+        for role in ('A12','A3','A4','A5'):
             stages.run('check/'+role,role,dict(primary_Q='motion',formal_tools={}))
-        self.assertEqual(seen,['A1','A2','A3','A4','A5'])
+        self.assertEqual(seen,['A12','A3','A4','A5'])

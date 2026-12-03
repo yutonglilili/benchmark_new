@@ -14,8 +14,7 @@ def problem_capability(capability, workspace, problem_id, *, submission=None):
     from .agent import submission_json
     from .delivery import problem_manifest
     cfg = capability
-    rows = problem_manifest(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"),
-                            cfg["formal_tools"], cfg["selections"])
+    rows = problem_manifest(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"))
     if not isinstance(problem_id, str) or problem_id not in {r["id"] for r in rows}:
         raise ValueError("problem_id must select a declared p01..p03")
     row = next(r for r in rows if r["id"] == problem_id)
@@ -39,6 +38,8 @@ def draft(root, stage, q):
         raise DeliveryError("target.json needs an objective")
     target = {k:v for k,v in target.items() if k not in ("Q", "primary_Q", "target_id")}
     target["context_operations"] = text_list(target.get("context_operations"), "context_operations")
+    if not target["context_operations"] or any(not op.strip() for op in target["context_operations"]):
+        raise DeliveryError("context_operations must list nonempty exact recorded operation names")
     prepare = regular_file(root, "prepare_inputs.py").read_text()
     python_entries(prepare, ("prepare_inputs",))
     contract = dict(primary_Q=q, Q=[q], objective=target["objective"],
@@ -63,6 +64,10 @@ def prepare(capability, workspace, cancelled):
         index = ContextIndex(cfg["source_index"])
         if index.digest != cfg["source_identity"]:
             raise RuntimeError("frozen source index changed")
+        operations = {cfg["operation_aliases"].get(op, op) for op in request["target"]["context_operations"]}
+        unknown = operations - {r["operation"] for r in index}
+        if unknown:
+            raise ValueError("context_operations contains unknown recorded operations: " + ", ".join(sorted(unknown)))
         calls = IsolatedCalls(root / "offline", python=cfg["python"],
                               execution_seconds=cfg["execution_seconds"], cancelled=cancelled,
                               stage_subtask=True, parent_budget_path=cfg.get("parent_budget_path"))
@@ -83,8 +88,7 @@ def prepare(capability, workspace, cancelled):
         if complete.exists():
             result = read_json(complete)
         else:
-            operations = {cfg["operation_aliases"].get(op, op) for op in request["target"].get("context_operations", [])}
-            entries = [r for r in index if not operations or r["operation"] in operations]
+            entries = [r for r in index if r["operation"] in operations]
             cases, exclusions, accepted_ids = [], [], set()
             sampler = ordered_entries(entries, sampling_seed=cfg["sampling_seed"], stage=cfg["stage"])
             row = next(sampler, None)

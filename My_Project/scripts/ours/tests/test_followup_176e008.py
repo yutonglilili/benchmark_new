@@ -305,18 +305,8 @@ class CodexControl(unittest.TestCase):
 
 class FixedA12Materials(unittest.TestCase):
     def workspace(self):
-        from test_a2_self_test import A2SelfTest
-        workspace,*_=A2SelfTest().package()
-        (workspace/'outputs/submission/problems/p01').mkdir(parents=True)
-        import shutil
-        for name in ('critic.py','critic.json'):
-            shutil.copyfile(workspace/'outputs/submission'/name,workspace/'outputs/submission/problems/p01'/name)
-        target=dict(objective='fixture');prepare='def prepare_inputs(context): return context\n'
-        (workspace/'outputs/submission/problems/p01/target.json').write_text(json.dumps(target))
-        (workspace/'outputs/submission/problems/p01/prepare_inputs.py').write_text(prepare)
-        packet=read_json(workspace/'inputs/stage_context.json')
-        publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=dict(target,primary_Q=packet['primary_Q']),prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),
-            preview=packet['preview'],input_schemas={}))
+        from test_a12_critic_self_test import A12CriticSelfTest
+        workspace,*_=A12CriticSelfTest().package()
         fixture=workspace/'outputs/samples.jsonl';fixture.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in (1,2,3)))
         return workspace
     def run_cli(self,workspace,name,extra=()):

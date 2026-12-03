@@ -284,7 +284,6 @@ class FinalFlow(unittest.TestCase):
                     self_test = {'results','diagnostics','cases','preview'} & set(self_test_paths)
                     if self_test:raise AssertionError('offline records leaked to global package')
                     if role=='A4':
-                        publish(submission/'program_plan.json',dict(baseline='program',variants=[dict(folder='program',candidates=[],relation='shared_control')]))
                         (submission/'program').mkdir(exist_ok=True)
                         (submission/'program/policy.py').write_text('def run_task(public,tools): pass\n')
                     else:(submission/'pool_update.json').write_text('{}')

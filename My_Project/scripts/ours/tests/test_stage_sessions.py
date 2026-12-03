@@ -84,7 +84,7 @@ class StageSessions(unittest.TestCase):
             return dict(process_stop_cause="returned", process_tree_stopped=True)
         with patch.object(stages.backend, "run", side_effect=backend):
             for _ in range(2):
-                stages.run("outer_01/analysis", "A2", {})
+                stages.run("outer_01/analysis", "A12", {})
         self.assertEqual(len(calls), 2)
         self.assertEqual([x[0]["turn"] for x in calls], [1,2])
         self.assertEqual(calls[0][2], calls[1][2])
@@ -96,10 +96,10 @@ class StageSessions(unittest.TestCase):
         workspace = base/"workspace/inputs";workspace.mkdir(parents=True)
         publish(workspace/"stage_context.json", {})
         (base/"prompt.txt").write_text("original")
-        publish(base/"capability.json", dict(stage=stage, role="A2", files={}))
+        publish(base/"capability.json", dict(stage=stage, role="A12", files={}))
         with patch.object(stages.backend, "run") as run:
             with self.assertRaisesRegex(RuntimeError, "previous conversation layout"):
-                stages.run(stage, "A2", {})
+                stages.run(stage, "A12", {})
             run.assert_not_called()
         self.assertNotIn("conversation", read_json(base/"capability.json"))
         self.assertFalse((base/"budget.json").exists())

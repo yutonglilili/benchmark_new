@@ -1,6 +1,6 @@
 """Optional local checks over exactly the published stage files; no simulator.
 
-Run: python inputs/self_test.py A2 outputs/submission
+Run: python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
 Import load_case, load_module and bind_recorded_reads for numerical checks.
 Passing these structural checks does not prove algorithm or effect quality.
 """
@@ -11,14 +11,13 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, problem_manifest, MAX_PROGRAMS
+from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
 from dependency_core import DependencyError
 
 INPUTS = Path(__file__).resolve().parent
-PROBLEM_ID = None
 sys.path.insert(0, str(INPUTS / "dependencies"))
 
 
@@ -42,25 +41,25 @@ def load_case(path, parameters=None):
     return SimpleNamespace(**public_case(case)), make_api(refs, parameters or {})
 
 
-def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
-    """Bind a draft critic to one indexed preview, without creating an epoch."""
+def load_prepared_case(problem_id, case_ref, critic_json=None):
+    """Bind an A12 critic to its own frozen problem preview without an epoch."""
+    if problem_id not in ("p01", "p02", "p03"):
+        raise ValueError("problem_id must select p01..p03")
     from ours_storage import load_json
     from published_references import PublishedEvidence, resolve_published
 
     try:
         packet = read_json(INPUTS / "stage_context.json")
         if not isinstance(packet,dict):raise TypeError("stage context must be an object")
-        bundle = INPUTS / ("prepared/" + PROBLEM_ID + "/bundle.json" if PROBLEM_ID else "prepared_bundle.json")
-        if bundle.exists():
-            prepared=read_json(bundle)
-            if not isinstance(prepared,dict):raise TypeError("prepared bundle must be an object")
-            packet = dict(packet, **{k:v for k,v in prepared.items() if k in ("preview", "input_schemas")})
+        prepared=read_json(INPUTS / "prepared" / problem_id / "bundle.json")
+        if not isinstance(prepared,dict):raise TypeError("prepared bundle must be an object")
+        packet = dict(packet, **{k:v for k,v in prepared.items() if k in ("preview", "input_schemas")})
         entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
         profiles = read_json(INPUTS / packet["reference_profiles_file"])
         if not isinstance(profiles,dict):raise TypeError("reference profiles must be an object")
         if any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
             raise TypeError("invalid fixed reference profile")
-        primary_q, scene_binding = (prepared["target"]["primary_Q"] if PROBLEM_ID else packet["primary_Q"]), packet.get("scene_entity_binding")
+        primary_q, scene_binding = prepared["target"]["primary_Q"], packet.get("scene_entity_binding")
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
     if len(entries) != 1:
@@ -78,7 +77,7 @@ def load_a2_case(case_ref, critic_json="outputs/submission/critic.json"):
             raise DependencyError("preview snapshot execution/capture identity mismatch")
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise DependencyError("fixed preview materials could not be loaded") from exc
-    critic_path = Path(critic_json)
+    critic_path = Path(critic_json or ("outputs/submission/problems/" + problem_id + "/critic.json"))
     if not critic_path.is_absolute():
         critic_path = INPUTS.parent / critic_path
     # These declarations are Agent drafts, not trusted packet data.
@@ -146,19 +145,14 @@ def check(role, directory):
         if not isinstance(value, dict):
             raise ValueError(name + " must contain an object")
         return value
-    if role == "A1":
+    if role == "A12":
         target = obj("target.json")
-        if not target.get("defer"):
-            if not isinstance(target.get("objective"), str):
-                raise ValueError("objective must be text")
-            text_list(target.get("context_operations"), "context_operations")
-            python_entries((directory / "prepare_inputs.py").read_text(), ("prepare_inputs",))
-    elif role == "A12":
-        if obj("target.json").get("defer"):
-            raise ValueError("A12 requires a nonempty evaluable problem")
-        check("A1", directory)
-        check("A2", directory)
-    elif role == "A2":
+        if not isinstance(target.get("objective"), str) or not target["objective"].strip() or target.get("defer"):
+            raise ValueError("A12 requires an evaluable objective")
+        operations = text_list(target.get("context_operations"), "context_operations")
+        if not operations or any(not op.strip() for op in operations):
+            raise ValueError("context_operations must list nonempty recorded operation names")
+        python_entries((directory / "prepare_inputs.py").read_text(), ("prepare_inputs",))
         critic_config(obj("critic.json"))
         python_entries((directory / "critic.py").read_text(), ("evaluate", "check_effect"))
     elif role == "A3":
@@ -168,14 +162,14 @@ def check(role, directory):
                 raise ValueError("card.json must contain an object")
     elif role == "A4":
         folders = [p for p in directory.iterdir() if p.is_dir()]
-        from ours_delivery import program_plan
-        packet = read_json(INPUTS / "stage_context.json")
-        catalog = read_json(INPUTS / packet["candidates_file"]) if "candidates_file" in packet else {}
-        program_plan(obj("program_plan.json"), [p.name for p in folders], {c["problem_id"] for c in catalog.values()})
+        if not 1 <= len(folders) <= MAX_PROGRAMS:
+            raise ValueError("A4 requires one to five program folders")
         for folder in folders:
             python_entries((folder / "policy.py").read_text(), ("run_task",))
     elif role == "A5":
         return pool_proposal(obj("pool_update.json"))[1]
+    else:
+        raise ValueError("unknown self-test role: " + str(role))
     return []
 
 class RemoteCallError(ValueError):
@@ -243,7 +237,7 @@ def restore_stop_handlers(saved):
         signal.setitimer(signal.ITIMER_REAL,max(1e-6,delay-(time.monotonic()-started)),interval)
 
 
-def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout_seconds=None, role="A2", cases=None):
+def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
     """Optional function tests. Explicit outputs/events only; never a simulator."""
     from datetime import datetime
     from uuid import uuid4
@@ -253,14 +247,14 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
     from public_codec import encode
 
     workspace = INPUTS.parent.resolve()
-    directory = Path(directory).resolve()
+    directory = Path(directory).resolve() / "problems" / problem_id
     out = Path(out) if out else workspace / "outputs/self_test" / (
         datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:8])
     out = out.resolve()
     fixtures = Path(fixtures).resolve() if fixtures else None
     if not out.resolve().is_relative_to(workspace / "outputs/self_test"):
         raise ValueError("self-test results must be under outputs/self_test/<run_id>")
-    report = TestReport(out, dict(format=True, bind_preview=list(bind_preview), fixtures=str(fixtures) if fixtures else None))
+    report = TestReport(out, dict(format=True, problem_id=problem_id, cases=list(cases), fixtures=str(fixtures) if fixtures else None))
     saved_signals = None
     def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
@@ -270,29 +264,29 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
     try:
         saved_signals = install_stop_handlers(timeout_seconds,stop)
         report.active = dict(kind="setup")
-        if role == "A12":
-            check("A1", directory)
-            target = read_json(directory / "target.json")
-            if target.get("defer"):
-                raise ValueError("A12 requires a nonempty evaluable problem")
-            try:
-                bundle = read_json(INPUTS / ("prepared/"+PROBLEM_ID+"/bundle.json" if PROBLEM_ID else "prepared_bundle.json"))
-                frozen = dict(bundle["target"])
-                prepare_sha256 = bundle["prepare_sha256"]
-                preview_refs = [r["case_ref"] for r in bundle["preview"]]
-                frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
-            except (OSError,ValueError,KeyError,TypeError) as exc:
-                raise DependencyError("fixed prepared bundle could not be loaded") from exc
-            target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
-            if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
-                raise ValueError("target differs from prepared bundle")
-            import hashlib
-            if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != prepare_sha256:
-                raise ValueError("preparer differs from prepared bundle")
-            bind_preview = preview_refs if list(cases or ["all"]) == ["all"] else list(cases)
+        if problem_id not in ("p01", "p02", "p03"):
+            raise ValueError("problem_id must select p01..p03")
+        target = read_json(directory / "target.json")
+        if target.get("defer"):
+            raise ValueError("A12 requires a nonempty evaluable problem")
+        try:
+            bundle = read_json(INPUTS / ("prepared/"+problem_id+"/bundle.json"))
+            frozen = dict(bundle["target"])
+            prepare_sha256 = bundle["prepare_sha256"]
+            preview_refs = [r["case_ref"] for r in bundle["preview"]]
+            frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            raise DependencyError("fixed prepared bundle could not be loaded") from exc
+        target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
+        if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
+            raise ValueError("target differs from prepared bundle")
+        import hashlib
+        if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != prepare_sha256:
+            raise ValueError("preparer differs from prepared bundle")
+        bind_preview = preview_refs if list(cases or ["all"]) == ["all"] else list(cases)
         with details.open("w") as log, capture_output(log):
             report.active = dict(kind="format")
-            warnings = check("A2", directory)
+            warnings = check("A12", directory)
             report.add(dict(kind="format", status="completed", warnings=warnings))
             selected = [{"case_ref": name} for name in bind_preview]
             if fixtures:
@@ -313,7 +307,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
             report.active = dict(kind="import")
             report.save()
             imported = isolated_call("import", (directory / "critic.py").read_text(), {"inputs": {}}, out)
-            check_call(imported, role=role, step="import")
+            check_call(imported, role="A12", step="import")
             report.add(dict(kind="import",status="completed",call_detail=imported.get("detail_path")))
             if not selected:
                 report.add(dict(kind="evaluate", status="not_run", message="no indexed cases or explicit output samples"))
@@ -324,7 +318,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                 report.active = dict(case_ref=name, kind="binding", fixture_line=fixture.get("fixture_line"),log_start=log.tell())
                 report.save()
                 try:
-                    case, api, diag = load_a2_case(name, Path(directory) / "critic.json")
+                    case, api, diag = load_prepared_case(problem_id, name, Path(directory) / "critic.json")
                     report.add(dict(kind="binding", case_ref=name, status="completed",
                                     diagnostics=diag, unavailable=diag["unavailable"]))
                 except (DependencyError, OSError):
@@ -351,7 +345,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                                 dict(inputs=public_case(vars(case)), output=fixture[field], references=diag["references"],
                                      parameters=diag["config"]["parameters"]), out, assets=diag["assets"])
                             result = response.get("assessment")
-                            check_call(response, role=role, step=kind)
+                            check_call(response, role="A12", step=kind)
                             json.dumps(result, allow_nan=False)
                             if assessment({"status": "ok", "assessment": result}) is None:
                                 raise ValueError("invalid finite score returned by evaluate")
@@ -376,7 +370,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
                                     dict(inputs=fixture[field], references=effect_refs, parameters=diag["config"]["parameters"]),
                                     out, assets=diag["assets"])
                                 result = response.get("assessment")
-                                check_call(response, role=role, step=kind)
+                                check_call(response, role="A12", step=kind)
                             json.dumps(result, allow_nan=False)
                             if not valid_verdict(result):
                                 raise ValueError("invalid effect verdict")
@@ -404,7 +398,7 @@ def run_a2_tests(directory, *, bind_preview=(), fixtures=None, out=None, timeout
         report.add(dict(report.active or dict(kind="setup"), status="error",
                         error_type=getattr(exc, "remote_type", type(exc).__name__),
                         message=str(exc), traceback=traceback.format_exc(), call_response=getattr(exc,"response",None),
-                        role=getattr(exc,"role",role), step=getattr(exc,"step",None)))
+                        role=getattr(exc,"role","A12"), step=getattr(exc,"step",None)))
     finally:
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)
@@ -486,8 +480,6 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
 
 
 def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
-    if role == "A12":
-        return run_a2_tests(directory,fixtures=fixtures,out=out,timeout_seconds=timeout_seconds,role=role,cases=cases)
     from datetime import datetime
     from uuid import uuid4
     from test_report import TestReport
@@ -648,10 +640,9 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role", choices=["A1", "A2", "A12", "A3", "A4", "A5"])
+    parser.add_argument("role", choices=["A12", "A3", "A4", "A5"])
     parser.add_argument("directory", type=Path)
     parser.add_argument("--cases", nargs="+", default=None)
-    parser.add_argument("--bind-preview", nargs="+", default=[])
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--timeout-seconds", type=float)
@@ -660,15 +651,11 @@ if __name__ == "__main__":
     if args.role == "A12":
         if args.problem_id is None:
             parser.error("A12 requires --problem-id from problems.json")
-        PROBLEM_ID = args.problem_id
-        args.directory = args.directory / "problems" / PROBLEM_ID
-
-    if args.role in ("A12", "A3") and (args.cases is not None or args.role == "A12"):
-        raise SystemExit(run_batch(args.role, args.directory, cases=args.cases or args.bind_preview or ["all"], fixtures=args.fixtures,
+        raise SystemExit(run_critic_self_test(args.directory, problem_id=args.problem_id,
+            cases=args.cases or ["all"], fixtures=args.fixtures, out=args.out, timeout_seconds=args.timeout_seconds))
+    if args.role == "A3" and args.cases is not None:
+        raise SystemExit(run_batch(args.role, args.directory, cases=args.cases, fixtures=args.fixtures,
                                    out=args.out, timeout_seconds=args.timeout_seconds))
-    if args.bind_preview or args.fixtures or args.out or args.timeout_seconds is not None:
-        if args.role != "A2":
-            parser.error("preview/fixture tests are available for A2 only")
-        raise SystemExit(run_a2_tests(args.directory, bind_preview=args.bind_preview,
-            fixtures=args.fixtures, out=args.out, timeout_seconds=args.timeout_seconds))
+    if args.problem_id or args.fixtures or args.out or args.timeout_seconds is not None:
+        parser.error("these options require an A12 or A3 batch self-test")
     print(json.dumps(dict(format_ok=True, warnings=check(args.role, args.directory))))

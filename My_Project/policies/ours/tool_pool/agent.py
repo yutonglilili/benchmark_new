@@ -7,10 +7,10 @@ from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 def stage_runtime_revision(model=None):
     import hashlib
-    names=("agent.py","config.py","defaults.json","pool.py","records.py","controller.py","search.py","services.py","builder.py","preparation.py","self_test.py",
+    names=("agent.py","config.py","defaults.json","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
-           "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py","trial_report.py")
+           "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
@@ -140,9 +140,7 @@ class ModelCalls:
 
 
 PROMPTS = {
-    "A1": "target_define",
     "A12": "target_critic",
-    "A2": "critic_prepare",
     "A3": "inner_propose",
     "A4": "program_compose",
     "A5": "pool_maintain",
@@ -204,6 +202,8 @@ class Stages:
         return prepare_assets(spec, self.root.parent.parent / "library/objects", python)
 
     def run(self, stage, role, packet, material=None, *, accept=None, host_tools=None):
+        if role not in PROMPTS:
+            raise ValueError("unknown Ours role: " + str(role))
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.codex_runtime import reconciled_turn_state
         from robolab.benchmark.readonly_evidence import bind_task_tmp
@@ -228,7 +228,7 @@ class Stages:
                 raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
         else:
             interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
-            packet = dict(packet, package_stage={"A12": "S02-S05", "A1": "S02", "A2": "S04", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
+            packet = dict(packet, package_stage={"A12": "S02-S05", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
             from .views import link_object
 
             store = self.root.parent.parent / "library/objects"
@@ -248,7 +248,7 @@ class Stages:
             material["outer_facts.json"] = encode(facts(packet, material))
             packet["outer_facts_file"] = "outer_facts.json"
             overview_documents = {}
-            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas", "trial_report"):
+            for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas"):
                 if key in packet:
                     file = f"details/{key}.json"
                     overview_documents[key] = packet.pop(key)

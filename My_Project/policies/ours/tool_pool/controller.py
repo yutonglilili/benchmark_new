@@ -1,6 +1,5 @@
 """Develop an evolutionary program, then compare it with Fix on independent seeds."""
 from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
 
 from .agent import DeliveryError, submission_json
 from .config import DIRECTIONS
@@ -11,48 +10,12 @@ from .storage import encode, identity, publish, read_json
 from .views import bootstrap_summary
 
 
-def _route_packet(packet, material, prefix):
-    """Prefix file references, including references embedded in JSON evidence."""
-    import json
-    names = {name:(name if name.startswith(("payloads/", "dependencies/", "snapshots/")) else prefix + "/" + name) for name in material}
-    def routed(value):
-        if isinstance(value, str):
-            return names.get(value, value)
-        if isinstance(value, list):
-            return [routed(v) for v in value]
-        if isinstance(value, dict):
-            return {k:routed(v) for k,v in value.items()}
-        return value
-    files = {}
-    for name, value in material.items():
-        if name.endswith(".json"):
-            data = value.read_bytes() if hasattr(value,"read_bytes") else value
-            try:
-                value = encode(routed(json.loads(data)))
-            except (ValueError, TypeError, UnicodeDecodeError):
-                pass
-        files[names[name]] = value
-    return routed(packet), files
-
-
 def _search_problems(s, outer, waves, reference, allowed):
     directory = s.root / f"outer_{outer:02d}"
     contexts = s.contexts(waves)
-    packet, materials = s.packet(waves,None,"A12",reference)
-    packet, materials = _route_packet(packet,materials,"history/global")
-    materials["history/global/packet.json"] = encode(packet)
-    packet["global_package"] = dict(file="history/global/packet.json",trace_count=len(packet["history"]["traces"]))
-    entries = {}
-    for q in DIRECTIONS:
-        qp, qm = s.packet(waves,q,"A12",reference)
-        qp, qm = _route_packet(qp,qm,"history/directions/"+q)
-        entry = "history/directions/" + q + "/packet.json"
-        materials.update(qm)
-        materials[entry] = encode(qp)
-        entries[q] = dict(file=entry,trace_count=len(qp["history"]["traces"]))
-    packet["direction_packages"] = entries
+    packet, materials = s.analysis_packet(waves, reference)
     packet["matrix"] = s.matrix_scores(waves)
-    # W0 public examples are independent of checker-labelled direction traces.
+    # Public examples describe the latest completed wave, independently of Q selection.
     baseline, examples = bootstrap_summary(waves[-1], contexts)
     packet["execution_baseline_file"] = "bootstrap/execution_baseline.json"
     for n,(operation,data) in enumerate(examples.items(),1):
@@ -159,8 +122,6 @@ def run_task(s, start_pool):
             w = publish(wave_file, dict(w, winner=selected, before=before))
         waves.append(w)
         seen.update(r["execution_id"] for r in w["rows"])
-        comparison = s.trial_report(w, candidates)
-        publish(directory / "trial_report.json", comparison)
         stats = s.stats(waves, candidates)
         stats_ref = identity(stats)
         publish(s.shared / "statistics" / (stats_ref + ".json"), stats)
@@ -168,11 +129,10 @@ def run_task(s, start_pool):
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
-        packet["trial_report"] = comparison
         choices = s.tool_choices(allowed, "pool_tool") | s.tool_choices(candidates, "candidate")
         def maintain(draft):
             proposal = submission_json(draft, "pool_update.json")
-            return s.pool.transaction(pool_ref, candidates, proposal, w["wave_id"], stats_ref, selections=choices, eligibility=comparison["eligibility"])
+            return s.pool.transaction(pool_ref, candidates, proposal, w["wave_id"], stats_ref, selections=choices)
         try:
             pool_ref = s.stages.run(f"outer_{outer:02d}/maintenance", "A5", packet, materials, accept=maintain)
             reason = "PUBLISHED"

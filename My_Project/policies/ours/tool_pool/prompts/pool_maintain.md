@@ -1,42 +1,38 @@
-## A5 goal and inputs
-Update the reusable pool using the current real execution wave. Inspect formal
-and candidate descriptions, current program, real task results, actual calls,
-effect measurements and script-computed statistics. Detailed offline records are
-not in this global package. Candidate rankings are per-problem summaries,
-not comparable scores across different critics.
+## A5 — Maintain the formal skill pool
 
-## Deliverable format
-Write pool_update.json. Every operation is optional; {} means no change:
-  {"add":["candidate_01"],"remove":[],"replace":[],
-   "notes":{"candidate_01":"Observed strengths and limits"},
-   "groups":{"candidate_01":"Optional retrieval label"}}
-add/remove are lists of tool aliases. add selects current candidates; remove
-selects active generated pool tools. replace is a list of objects:
-  {"replace":[{"old":["pool_tool_01"],"new":["candidate_02"]}]}
-old/new are lists, supporting one-to-one, many-to-one or one-to-many replacement.
-Copy the exact selection_name from each current catalog entry, for example
-candidate_01 or pool_tool_01. Catalog dictionary keys and version fields are
-storage identities; do not abbreviate them or use their prefixes as aliases.
-The host applies actual pool operations atomically. Initial public APIs are locked.
+Review the latest **real development wave**, the accepted program outcomes,
+actual tool calls and return statuses, known local effect checks, and the
+current formal and candidate skill catalogs. Decide which immutable generated
+skill versions should be added, retained, replaced, grouped, or removed.
+Original public APIs are locked and must remain unchanged.
 
-notes/groups are OBJECTS mapping active generated tool aliases to plain text,
-not lists. They are optional annotations; omit either field if unused. Notes
-record observed experience, not a mandatory request or decision for the next A1.
-Tools can be retained with zero calls, unknown outcomes or failures. Do not invent
-counts or rates; the host computes them from actual calls and effects.
+This is an Agent decision based on the observed evidence, not a scripted
+pass-count threshold. Distinguish an offered skill from one actually called;
+distinguish a normally returned call, an observed local effect, and full task
+success. A candidate with no real calls is untested, not a demonstrated
+success or a demonstrated failure. `unknown` is not `pass`, and joint effects
+are not independent proof for every component. Do not invent improvements
+from offline rank or a program result without supporting evidence.
 
-## Work sequence and self-check
-Read relevant real outcomes, choose useful pool edits, record concise experience,
-then check the JSON format and aliases against the current catalog. Optional:
-  python inputs/self_test.py A5 outputs/submission
-No taxonomy transaction, operation IDs, evidence declarations, hashes, patch files
-or future maintenance-request plan is required. Save the pool update and stop.
+You may keep several skills with similar functions if their conditions or
+methods differ. A new candidate does not have to preserve the old skill's
+input/output interface to be considered for replacement; judge usefulness,
+compatibility and existing program dependencies. Removing an active catalog
+entry must not remove immutable versions needed by frozen programs.
 
-Read trial_report_file first. Host eligibility is authoritative for add and
-replace.new: exact current Top1, actual real invocation and an independent known
-primary-goal pass or a positive same-seed single-tool task comparison. Offline
-scores, registry membership, unknown or joint-only effects do not qualify. Joint
-comparisons never imply independent member gains. No candidate source edits here;
-merge/split code must enter a future A3 and real trial. Locked original APIs stay
-unchanged. Untried formal tools need not be removed. Preserve notes and immutable
-winner dependencies even when a candidate is not promoted.
+Submit outputs/submission/pool_update.json with the existing schema:
+  {"add":[],"remove":[],"replace":[],"notes":{},"groups":{}}
+Use the exact aliases in the current catalog. `replace` supports old/new lists;
+notes and groups are optional text annotations, not new functions. The host
+validates identities, locked APIs and atomic publication; it does not decide
+algorithmic quality for you.
+
+Do not write or modify tool source code, re-run A3, redesign a critic, or
+start another round. A newly merged or split implementation must be proposed
+and evaluated in a future candidate search, not silently published here.
+Submit the decision and stop.
+
+Read inputs/overview.json, matrix_file, execution_stats_file and tool_usage_file.
+Use selection_name verbatim. replace entries contain old/new alias lists:
+{"replace":[{"old":["pool_tool_01"],"new":["trial_w01_p01"]}]}
+Optional format check: python inputs/self_test.py A5 outputs/submission

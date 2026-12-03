@@ -409,7 +409,7 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         with patch.object(stages.backend,'run',side_effect=backend):
             stages.run('outer_01/analysis','A12',dict(primary_Q='perception',reference_profiles=reference_catalog()))
         prompt=prompts[0]
-        self.assertEqual(prompt.count('## A12 goal'),1)
+        self.assertEqual(prompt.count('## A12 —'),1)
         for stale in ('target_file','contract_file','prepare_source_ref','Format only (unchanged)'):
             self.assertNotIn(stale,prompt)
         for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not tested'):
@@ -465,7 +465,7 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         measure('preparation_counts',dict(candidates=12,accepted=4,old_success_loads=8,new_success_loads=4,preparer_calls=4))
 
     def test_reference_payloads_reload_with_independent_values_and_light_index_reuse(self):
-        from test_a2_self_test import fixture
+        from test_a12_critic_self_test import fixture
         from policies.ours.tool_pool.facts import SealedEvidence
         from policies.ours.privileged import output
         root=work();source,sample=fixture(root)
@@ -509,9 +509,9 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         measure('digest_counts',dict(readings=len(entries),old_npz_hashes=2,new_npz_hashes=1,hash_bytes=sum(p.stat().st_size for p in hashed)))
 
     def test_a12_infrastructure_stops_fixtures_draft_error_continues(self):
-        from test_a2_self_test import A2SelfTest
+        from test_a12_critic_self_test import A12CriticSelfTest
         for status,expected,state in [('infrastructure_error',1,'incomplete'),('error',2,'complete')]:
-            workspace,*_=A2SelfTest().package()
+            workspace,*_=A12CriticSelfTest().package()
             fixtures=workspace/'outputs/fixtures.jsonl'
             fixtures.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in [1,2]))
             script='''import sys,json
@@ -524,7 +524,7 @@ def invoke(mode,*args,**kwargs):
  if len(calls)==2:return {'status':sys.argv[1],'error':'injected worker boundary'}
  return {'status':'ok','assessment':{'score':3,'ready':False}}
 t.isolated_call=invoke
-rc=t.run_a2_tests('outputs/submission',fixtures='outputs/fixtures.jsonl',out='outputs/self_test/fault')
+rc=t.run_critic_self_test('outputs/submission',problem_id="p01",fixtures='outputs/fixtures.jsonl',out='outputs/self_test/fault')
 open('outputs/calls.json','w').write(json.dumps(calls))
 raise SystemExit(rc)
 '''

@@ -55,7 +55,7 @@ class StageOverview(unittest.TestCase):
                 self.assertNotIn("case_ref",record)
                 self.assertEqual(record["seed"],row["seed"])
             self.assertFalse(list((workspace/"inputs").rglob("should_stay.json")))
-            if index["package_stage"]=="S04":
+            if not seen:
                 report=workspace/"outputs/self_test";report.mkdir()
                 (report/"should_stay.json").write_text('{"local_only":true}')
             else:
@@ -64,16 +64,16 @@ class StageOverview(unittest.TestCase):
             seen.append(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         service=SimpleNamespace(root=task,shared=shared,stages=stages,manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
-        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",kind="new_tool",source_tool=None,use_plan="consume value"),dict(formal_tools={},task_instruction="generic"),
+        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),dict(formal_tools={},task_instruction="generic"),
             {"base.txt":b"original evidence"},[],{})
         direction.preview=[dict(case_id=f"case{seed}",seed=seed,canonical_seed_id=seed,
             source_context_ref=[f"exec{seed}","capture_1"],execution_id=f"exec{seed}",capture_id="capture_1",
             inputs=encode(dict(points=np.full((2,3),seed,dtype=np.float32))),
             context=dict(operation="get_object_pose"),source={},outcome="failure",program="p") for seed in (1,2)]
         with patch.object(stages.backend,"run",side_effect=backend):
-            direction.stage_call("A2","critic",dict(reference_profiles=reference_catalog()),None)
             direction.cases=direction.preview
             direction.stage_call("A3","inner_01",dict(current_feedback={}),None)
+            direction.stage_call("A3","inner_02",dict(current_feedback={}),None)
         self.assertEqual(len(seen),2)
         self.assertFalse(list((shared/"epochs").glob("*")))
 
@@ -84,10 +84,10 @@ class StageOverview(unittest.TestCase):
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         key="outer_01/analysis"
         with patch.object(stages.backend,"run",side_effect=backend) as mock:
-            stages.run(key,"A1",dict(task_instruction="original",formal_tools={}))
+            stages.run(key,"A12",dict(task_instruction="original",formal_tools={}))
             p=stages.root/"stages"/key
             original=(p/"workspace/inputs/overview.json").read_bytes()
             self.assertIn("inputs/overview.json",read_json(p/"capability.json")["files"])
-            stages.run(key,"A1",dict(task_instruction="changed",formal_tools={"new":{}}))
+            stages.run(key,"A12",dict(task_instruction="changed",formal_tools={"new":{}}))
             self.assertEqual((p/"workspace/inputs/overview.json").read_bytes(),original)
             self.assertEqual(mock.call_count,1)

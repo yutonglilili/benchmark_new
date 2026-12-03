@@ -58,7 +58,7 @@ def mount_result(shared, files, name, path):
 
 
 def bootstrap_summary(wave, contexts):
-    """Small public W0 view for directions without a checker-labelled invocation."""
+    """Public observation examples from the latest completed wave."""
     seeds, examples = [], {}
     for row in sorted(wave["rows"], key=lambda r: r["seed"]):
         seed = {k: row[k] for k in ("seed", "execution_id", "task_outcome", "progress")}
@@ -291,16 +291,14 @@ def stage_overview(stage, role, packet, documents):
     """Pure projection of this authorized packet, with no history interpretation."""
     required = {
         "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py"],
-        "A1": ["target.json", "prepare_inputs.py (unless defer)"],
-        "A2": ["critic.json", "critic.py"],
         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
-        "A4": ["program_plan.json", "<program>/policy.py"],
+        "A4": ["<program>/policy.py"],
         "A5": ["pool_update.json"],
     }
     paths = {}
     for key in ("current_program", "target_file", "contract_file", "prepare_source_ref", "critic_file",
                 "critic_code_ref", "execution_stats_file", "current_feedback", "reference_profiles_file",
-                "execution_baseline_file", "matrix_file", "dependency_graph_file", "formal_tools_file", "candidates_file", "trial_report_file", "global_package"):
+                "execution_baseline_file", "matrix_file", "dependency_graph_file", "formal_tools_file", "candidates_file", "global_package"):
         value = packet.get(key)
         if isinstance(value, str):
             paths[key] = value
@@ -326,7 +324,7 @@ def stage_overview(stage, role, packet, documents):
                 short["code_file"] = impl["code_file"]
             tools.append(short)
     # Global roles never gain case access through the directory.
-    case_field = "preview" if role == "A2" else "cases" if role == "A3" else None
+    case_field = "cases" if role == "A3" else None
     cases = [{key: row[key] for key in ("case_ref", "case_id", "file", "seed", "operation", "input_schema")
               if key in row} for row in packet.get(case_field, [])] if case_field else []
     return dict(stage=stage, role=role, direction=packet.get("primary_Q"),

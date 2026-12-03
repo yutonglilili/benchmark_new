@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-import test_a2_self_test as a2_tests
-from test_a2_self_test import fixture, CRITIC
+import test_a12_critic_self_test as critic_tests
+from test_a12_critic_self_test import fixture, CRITIC
 from test_tool_pool import work, PYTHON
 from policies.ours.privileged.types import Reading, Stamp
 from policies.ours.tool_pool.storage import identity, encode, read_json
@@ -22,8 +22,8 @@ from robolab.benchmark.workspace_tools import execute_workspace_tool
 
 
 class Followup(unittest.TestCase):
-    package = a2_tests.A2SelfTest.package
-    run_cli = a2_tests.A2SelfTest.run_cli
+    package = critic_tests.A12CriticSelfTest.package
+    run_cli = critic_tests.A12CriticSelfTest.run_cli
 
     def test_pose_formats_match_all_three_references(self):
         for order in ("xyzw","wxyz"):
@@ -42,13 +42,13 @@ class Followup(unittest.TestCase):
                 return source,sample
             cfg=dict(references=[dict(profile=p,name=p,entity_id="item") for p in
                 ("entity_origin","entity_orientation","rotation_since_reset")])
-            with patch("test_a2_self_test.fixture",side_effect=captured):
+            with patch("test_a12_critic_self_test.fixture",side_effect=captured):
                 w,src,_,ctx=self.package(config=cfg)
             normalized=normalize_critic(cfg,reference_catalog(),"perception")
             refs={s["id"]:resolve(s,ctx,src,"capture_1","after") for s in normalized["references"]}
             self.assertTrue(all(v["available"] for v in refs.values()))
             (w/"outputs/expected.json").write_bytes(encode(refs))
-            script='import sys,json;sys.path.insert(0,"inputs");from self_test import load_a2_case;c,a,d=load_a2_case("case_01");assert d["references"]==json.load(open("outputs/expected.json"))'
+            script='import sys,json;sys.path.insert(0,"inputs");from self_test import load_prepared_case;c,a,d=load_prepared_case("p01","case_01");assert d["references"]==json.load(open("outputs/expected.json"))'
             r=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(script)))))
             self.assertEqual(r.get("returncode"),0,r)
 
@@ -63,7 +63,7 @@ class Followup(unittest.TestCase):
         facts=read_json(w/"inputs/snapshots/exec/capture_1/facts.json")
         local=w/facts["root"]/Path(sample["queries"][0]["manifest"]).parent/"arrays.npz"
         local.unlink();local.write_bytes(b"corrupt synthetic fixture")
-        result,summary=self.run_cli(w,["--bind-preview","case_01","--out","outputs/self_test/checksum"])
+        result,summary=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/checksum"])
         self.assertEqual(result.returncode,1,result.stderr)
         self.assertIn("DependencyError",summary["error_types"])
         self.assertEqual(summary["state"],"incomplete")
@@ -103,7 +103,7 @@ class Followup(unittest.TestCase):
 
     def test_48_case_directory_readable_and_schema_external(self):
         root=work();stage=Stages(root/"ours/tasks/t",{},30,None)
-        packet=dict(primary_Q="motion",formal_tools={},preview=[dict(case_ref=f"case_{i:02}",case_id=str(i),seed=(i-1)//4+1,
+        packet=dict(primary_Q="motion",formal_tools={},cases=[dict(case_ref=f"case_{i:02}",case_id=str(i),seed=(i-1)//4+1,
             file=f"preview/case_{i:02}.json",input_schema=f"s{i}") for i in range(1,49)],
             input_schemas={f"s{i}":dict(type="dict",fields={f"f{k}":dict(type="ndarray",shape=[i,k],dtype="float32") for k in range(80)}) for i in range(1,49)})
         def backend(job,*,workspace,**kwargs):
@@ -119,7 +119,7 @@ class Followup(unittest.TestCase):
             self.assertIs(r.get("ok"),True,r)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stage.backend,"run",side_effect=backend):
-            stage.run("outer_01/analysis","A2",packet)
+            stage.run("outer_01/problems/p01/inner_01","A3",packet)
 
     def test_interpretation_revision_scope_and_incompatible_resume(self):
         root=work()

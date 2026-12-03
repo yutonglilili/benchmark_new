@@ -2,7 +2,7 @@ from pathlib import Path
 from .storage import read_json, publish
 from .execution import ExecutionCache
 
-from .agent import DeliveryError, Stages, identifier, submission_json
+from .agent import DeliveryError, Stages, identifier
 from .builder import Builder
 from .native import NativeTrials
 from .monitor import observation_data, load_monitor
@@ -160,75 +160,110 @@ class TaskServices:
         from .context_index import merge_contexts
         return merge_contexts(waves, self.root / f"outer_{self.outer:02d}" / "context-index")
 
-    def packet(self, waves, q, role, P):
+    def analysis_packet(self, waves, incumbent):
+        """Six original history projections, one common catalog and assembly cache."""
+        from .config import DIRECTIONS
+        cache = {}
+        packet, material = self.packet(waves, None, "A12", incumbent,
+                                       prefix="history/global/", _cache=cache)
+        global_file = "history/global/packet.json"
+        # Stages publishes these common documents exactly once at these paths.
+        common = {k:v for k,v in packet.items() if k not in ("formal_tools", "execution_stats")}
+        common.update(formal_tools_file="details/formal_tools.json", execution_stats_file="details/execution_stats.json")
+        material[global_file] = encode(common)
+        packet["global_package"] = dict(file=global_file, trace_count=len(packet["history"]["traces"]))
+        packet["direction_packages"] = {}
+        for q in DIRECTIONS:
+            prefix = "history/directions/" + q + "/"
+            qp, qm = self.packet(waves, q, "A12", incumbent, prefix=prefix, shared=common, _cache=cache)
+            file = prefix + "packet.json"
+            material.update(qm)
+            material[file] = encode(qp)
+            packet["direction_packages"][q] = dict(file=file, trace_count=len(qp["history"]["traces"]))
+        return packet, material
+
+    def packet(self, waves, q, role, P, *, prefix="", shared=None, _cache=None):
         selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
                             evaluations=self.shared / "evaluations")
-        offered = self.offered_tools()
+        cache = {} if _cache is None else _cache
+        programs = cache.setdefault("programs", {})
+        traces = cache.setdefault("traces", {})
+        snapshots = cache.setdefault("snapshots", {})
         material = {}
+        def program(pid):
+            if pid not in programs:
+                programs[pid] = self.program(pid)
+            return programs[pid]
+        def mount_program(bundle):
+            # Share frozen program sources at stable paths, including old dependencies.
+            directory = "programs/" + bundle["program_id"] + "/"
+            for name,path in bundle["files"].items():
+                if name != "registry.json":
+                    material[directory + name] = Path(path)
+            entry = "policy.py" if "policy.py" in bundle["files"] else "code.py"
+            return directory + entry
         for w in waves[-3:]:
             for t in w["fresh"]:
                 eid = t["execution_id"]
                 if eid not in selection["traces"]:
                     continue
-                native = load_trace(t,verify_files=False)
-                monitor = load_monitor(native["monitor_ref"],data=native.read(native["monitor_ref"]),read=native.read) if native.get("monitor_ref") else {}
-                from .facts import SealedEvidence
-                evidence=SealedEvidence(native)
+                if eid not in traces:
+                    from .facts import SealedEvidence
+                    native = load_trace(t, verify_files=False)
+                    monitor = load_monitor(native["monitor_ref"], data=native.read(native["monitor_ref"]), read=native.read) if native.get("monitor_ref") else {}
+                    traces[eid] = native, monitor, SealedEvidence(native)
+                native, monitor, evidence = traces[eid]
                 if q:
                     from .views import direction_attachments, direction_trace, snapshot
-
                     row, selected_monitor, captures = direction_trace(t, q, monitor)
-                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures,store=self.shared/'objects')
-                    material.update({f"attachments/{eid}/{name}": data for name, data in attachments.items()})
-                    monitor = selected_monitor
+                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures, store=self.shared/"objects")
+                    material.update({prefix + f"attachments/{eid}/{name}": data for name,data in attachments.items()})
                     for capture in captures:
-                        material.update(snapshot(native,capture,eid,evidence=evidence,store=self.shared/'objects'))
+                        key = eid,capture
+                        if key not in snapshots:
+                            snapshots[key] = snapshot(native,capture,eid,evidence=evidence,store=self.shared/"objects")
+                        material.update(snapshots[key])
+                    selected = selected_monitor
                 else:
-                    row = {k: v for k, v in t.items() if k not in ("trace_ref","execution_record")}
-                    row["calls"] = [{k: v for k, v in c.items() if k != "evaluation_ref"}
-                                    for c in t["calls"]]
-                program = self.program(t["program_id"])
-                row["program"] = program["hashes"]
+                    row = {k:v for k,v in t.items() if k not in ("trace_ref", "execution_record")}
+                    row["calls"] = [{k:v for k,v in c.items() if k != "evaluation_ref"} for c in t["calls"]]
+                    selected = monitor
+                bundle = program(t["program_id"])
+                row["program"] = bundle["hashes"]
+                entry = mount_program(bundle)
                 if q:
-                    entry = "policy.py" if "policy.py" in program["files"] else "code.py"
-                    row["program_file"] = f"programs/{t['program_id']}/{entry}"
-                material["traces/" + eid + ".json"] = encode(row)
-                for file, path in program["files"].items():
-                    if file != "registry.json":
-                        material["programs/" + t["program_id"] + "/" + file] = Path(path)
-                if monitor:
-                    material["traces/" + eid + "_observations.json"] = encode(monitor)
+                    row["program_file"] = entry
+                material[prefix + "traces/" + eid + ".json"] = encode(row)
+                if selected:
+                    material[prefix + "traces/" + eid + "_observations.json"] = encode(selected)
                 if q:
                     continue
                 for file in native.get("files", {}):
                     path = Path(file)
                     if "agent_evidence" in path.parts:
-                        within = path.parts[path.parts.index("agent_evidence") + 1 :]
                         from .views import store_object
-                        material["attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/'objects',native.read(path))
+                        within = path.parts[path.parts.index("agent_evidence") + 1:]
+                        material[prefix + "attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/"objects",native.read(path))
         for rid in selection.get("results", []):
-            mount_result(self.shared, material, "results/" + rid + ".json", self.shared / "results" / (rid + ".json"))
-        current = None
-        if P is not None:
-            program_dir = "programs/" + P["program_id"] + "/"
-            for name, path in P["files"].items():
-                if name != "registry.json":
-                    material[program_dir + name] = Path(path)
-            entry = "policy.py" if "policy.py" in P["files"] else "code.py"
-            current = dict(program_id=P["program_id"], file=program_dir + entry)
+            mount_result(self.shared,material,prefix + "results/" + rid + ".json",self.shared/"results"/(rid + ".json"))
+        if shared is not None:
+            return dict(history=selection, task_instruction=shared["task_instruction"],
+                        current_program=shared["current_program"], formal_tools_file=shared["formal_tools_file"],
+                        execution_stats_file=shared["execution_stats_file"], dependency_graph_file=shared["dependency_graph_file"]), material
+        current = dict(program_id=P["program_id"],file=mount_program(P)) if P is not None else None
         if q is None:
             from .summaries import tool_usage
-            programs = {r["program_id"]: self.program(r["program_id"]) for w in waves[-3:] for r in w["rows"]}
-            material["details/tool_usage.json"] = encode(tool_usage(waves, programs))
-        return dict(
-            **({"tool_usage_file": "details/tool_usage.json"} if q is None else {}),
-            history=selection,
-            execution_stats={v: e for v, e in self.stats(waves, {}).items() if v in offered},
-            task_instruction=self.manifest["task_instruction"],
-            current_program=current,
-            dependency_graph_file="details/dependency_graph.json",
-            formal_tools=self.describe(offered, material),
-        ), material
+            for w in waves[-3:]:
+                for r in w["rows"]:
+                    program(r["program_id"])
+            usage_file = prefix + "details/tool_usage.json"
+            material[usage_file] = encode(tool_usage(waves,programs))
+        offered = self.offered_tools()
+        return dict(**({"tool_usage_file":usage_file} if q is None else {}), history=selection,
+                    execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered},
+                    task_instruction=self.manifest["task_instruction"], current_program=current,
+                    dependency_graph_file="details/dependency_graph.json",
+                    formal_tools=self.describe(offered,material)), material
 
     def program_tools(self, allowed, candidates, incumbent):
         """Preserve incumbent aliases before allocating active-library aliases."""
@@ -274,37 +309,22 @@ class TaskServices:
         return programs
 
     def _build_programs(self, draft, allowed, candidates, incumbent=None):
-        from .delivery import program_plan
-        offered, choices = self.program_tools(allowed,candidates,incumbent)
-        by_problem = {c["problem_id"]:v for v,c in candidates.items()}
-        folders = [p.name for p in draft.iterdir() if p.is_dir()]
-        plan = program_plan(submission_json(draft,"program_plan.json"),folders,by_problem)
-        programs, errors, accepted = {}, {}, {}
-        inherited = incumbent["registry"]["aliases"] if incumbent else {}
-        formal = {a:v for a,v in choices.items() if v not in candidates}
-        for row in plan["variants"]:
-            folder = identifier(row["folder"])
+        from .delivery import MAX_PROGRAMS
+        folders = sorted(p for p in draft.iterdir() if p.is_dir())
+        if not 1 <= len(folders) <= MAX_PROGRAMS:
+            raise DeliveryError("A4 requires one to five program folders")
+        offered, choices = self.program_tools(allowed, candidates, incumbent)
+        programs, errors = {}, {}
+        for folder in folders:
             try:
-                selected = {a:v for a,v in choices.items() if v in {by_problem[p] for p in row["candidates"]}}
-                requested = row.get("tools",list(formal))
-                if not isinstance(requested,list) or not set(requested) <= formal.keys():
-                    raise DeliveryError("tools must select published formal aliases")
-                bindings = {**inherited, **{a:formal[a] for a in requested}, **selected}
-                bundle = self.builder.build(draft/folder,offered,bindings, inherited=incumbent)
+                identifier(folder.name)
+                bundle = self.builder.build(folder, offered, choices, inherited=incumbent)
                 if bundle["program_id"] in programs:
                     raise DeliveryError("duplicate program bytes/registry")
                 programs[bundle["program_id"]] = bundle
-                accepted[folder] = bundle["program_id"]
             except (ValueError, KeyError, TypeError, SyntaxError, FileNotFoundError) as exc:
-                errors[folder] = str(exc)
-        publish(self.root / f"outer_{self.outer:02d}" / "program_plan.json", dict(plan,programs=accepted,
-                incumbent=incumbent["program_id"] if incumbent else None))
+                errors[folder.name] = str(exc)
         return programs, errors
-
-    def trial_report(self, wave, candidates):
-        from .trial_report import trial_report
-        plan = read_json(self.root / f"outer_{self.outer:02d}" / "program_plan.json")
-        return trial_report(wave,plan,candidates,self.seeds,self.pool)
 
     def wave(self, matrix, programs, incumbent, outer, bootstrap=False):
         from .effects import classify

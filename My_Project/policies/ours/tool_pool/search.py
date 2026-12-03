@@ -11,7 +11,7 @@ from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
 from .storage import encode, identity, publish, read_json
-from .views import evidence_ref, link_object, mount_ref, mount_result, snapshot, store_object, value_schema
+from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
 
 
 def require(ok, reason):
@@ -57,13 +57,11 @@ class ProblemSearch:
                 ref = evidence_ref(store, extra.pop(field), "py")
                 extra[field + "_ref"] = ref
                 mount_ref(store, files, ref)
-        if role in ("A2", "A3"):
+        if role == "A3":
             reference_assets = {}
-            field = "preview" if role == "A2" else "cases"
-            cases = self.preview if field == "preview" else self.cases
+            field, cases = "cases", self.cases
             index = []
             schemas, schema_names = {}, {}
-            evidence_key,evidence=None,None
             for n, c in enumerate(cases, 1):
                 ref = f"{field}/case_{n:02d}.json"
                 record = self.case_record(c)
@@ -76,16 +74,9 @@ class ProblemSearch:
                                       for name, path in value.get("asset_files", {}).items()})
                     record = dict(record, references_ref=evidence_ref(store, references))
                     mount_ref(store, files, record["references_ref"])
-                from .facts import SealedEvidence
-                key=(c['execution_id'],identity(c['source'].get('files',{})))
-                if key!=evidence_key:evidence_key,evidence=key,SealedEvidence(c['source'])
-                snapshot_files = snapshot(c["source"], c["capture_id"], c["execution_id"],evidence=evidence,store=store)
-                facts_file = f"snapshots/{c['execution_id']}/{c['capture_id']}/facts.json"
-                record = dict(record, snapshot_file=facts_file if facts_file in snapshot_files else None)
                 files[ref] = encode(record)
                 for key in ("inputs_ref", "context_ref"):
                     mount_ref(store, files, record[key])
-                files.update(snapshot_files)
                 layout = value_schema(c["inputs"])
                 encoded = encode(layout)
                 if encoded not in schema_names:
@@ -133,7 +124,7 @@ class ProblemSearch:
             extra["dependency_graph_file"] = "details/dependency_graph.json"
         packet = dict(self.packet, inner_cap=self.cap, primary_Q=self.q, problem=self.problem) | extra
         options = {}
-        if role in ("A12", "A3"):
+        if role == "A3":
             options["host_tools"] = self.stage_capability(role, name)
         return self.s.stages.run(self.stage + "/" + name, role, packet, files, accept=accept, **options)
 
@@ -429,7 +420,6 @@ class ProblemSearch:
             result[v] = dict(
                 version=v,
                 problem_id=self.problem["id"], Q=self.q, use_plan=self.problem["use_plan"],
-                source_tool=self.problem["source_tool"],
                 selection_name=f"trial_w{self.s.outer:02d}_{self.problem['id']}",
                 evaluation=key,
                 epoch_id=self.epoch,
@@ -460,15 +450,13 @@ class Analysis:
                     source_index=str(self.contexts.path), source_identity=self.contexts.digest,
                     sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
                     python=getattr(self.s.calls,"python",sys.executable), execution_seconds=self.s.calls.seconds,
-                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases,
-                    formal_tools={v:dict(locked=t.get("locked",False)) for v,t in self.tools.items()},
-                    selections={t["selection_name"]:v for v,t in self.packet["formal_tools"].items() if "selection_name" in t})
+                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases)
 
     def accept(self, root):
         from .delivery import problem_manifest
         from .preparation import problem_capability
         cfg = self.capability()
-        rows = problem_manifest(submission_json(root,"problems.json"),cfg["formal_tools"],cfg["selections"])
+        rows = problem_manifest(submission_json(root,"problems.json"))
         states = []
         for problem in rows:
             p = ProblemSearch(self.s,self.outer,problem,{}, {},self.contexts,self.tools)

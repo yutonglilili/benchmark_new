@@ -102,7 +102,7 @@ def merge_contexts(waves, directory):
                 if seen[eid]!=signature:raise RuntimeError('conflicting execution context evidence: '+eid)
                 continue
             seen[eid]=signature;originals[eid]=signature
-            traces[eid]=load_trace(row)
+            traces[eid]=load_trace(row,verify_files=False)
     expected={eid:identity(value) for eid,value in originals.items()}
     rows=[]
     for wave in waves[-3:]:

@@ -292,7 +292,7 @@ class RecordingIntegrity(unittest.TestCase):
         self.assertEqual(index.load(entry)["context"],monitor.contexts[0])
 
     def test_lossless_arrays_stamp_dtype_shape_status_and_corruption(self):
-        from test_a2_self_test import fixture
+        from test_a12_critic_self_test import fixture
         from policies.ours.inner.snapshot import SnapshotScene
         from policies.ours.tool_pool.views import snapshot
         root=work();source,sample=fixture(root)

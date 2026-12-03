@@ -33,4 +33,4 @@ deployment:
   dsh: configs/harness/node_modules/.bin/dsh
   node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
 ours:
-  protocol_id: ours-tool-pool-v5-problem-evolution
+  protocol_id: ours-tool-pool-v5-agent-maintenance

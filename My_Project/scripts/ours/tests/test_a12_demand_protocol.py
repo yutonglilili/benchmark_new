@@ -47,10 +47,10 @@ def host_fixture(cfg, workspace):
     """Wrap the existing primitive preparation fixture in the v5 problem envelope."""
     sub=Path(workspace)/"outputs/submission"
     sub.mkdir(parents=True,exist_ok=True)
-    publish(sub/"problems.json",dict(problems=[dict(id="p01",Q="perception",kind="new_tool",source_tool=None,
+    publish(sub/"problems.json",dict(problems=[dict(id="p01",Q="perception",
         problem="Estimate public value",use_plan="Consume observed value in next control action")]))
     folder=sub/"problems/p01";folder.mkdir(parents=True,exist_ok=True)
-    (folder/"target.json").write_text('{"objective":"estimate"}')
+    (folder/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
     (folder/"prepare_inputs.py").write_text(PREPARE)
     return dict(cfg,formal_tools={},selections={})
 
@@ -226,7 +226,7 @@ class ProviderFlows(unittest.TestCase):
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
             if purpose=="business":
-                (sub/"target.json").write_text('{"objective":"estimate"}')
+                (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
                 (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             records.append((str(workspace),remaining,result["preparation_version"],purpose))
@@ -324,7 +324,7 @@ class ProviderFlows(unittest.TestCase):
             calls.append((job,str(budget.path),purpose,conversation))
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
-            (sub/"target.json").write_text('{"objective":"estimate"}')
+            (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
             (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             self.assertEqual(result["case_count"],1)
@@ -354,9 +354,9 @@ class NumericalHelpers(unittest.TestCase):
 
 class BatchAndHandoff(unittest.TestCase):
     def test_self_test_reaps_detached_children_after_call(self):
-        from test_a2_self_test import A2SelfTest, CRITIC as FIXTURE_CRITIC
+        from test_a12_critic_self_test import A12CriticSelfTest, CRITIC as FIXTURE_CRITIC
         import re
-        test=A2SelfTest()
+        test=A12CriticSelfTest()
         code=FIXTURE_CRITIC.replace('    if output.get("raise"):', '''    import subprocess,sys
     child=subprocess.Popen([sys.executable,"-c","import time;time.sleep(60)"],start_new_session=True)
     print("OWNED_CHILD",child.pid,flush=True)
@@ -382,7 +382,7 @@ class BatchAndHandoff(unittest.TestCase):
         service.dependency_files=lambda ids:TaskServices.dependency_files(service,ids)
         service.offline_bindings=lambda ids,context:TaskServices.offline_bindings(service,ids,context)
         service.outer=1
-        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",kind="new_tool",source_tool=None,use_plan="consume value"),{}, {},[],{})
+        direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),{}, {},[],{})
         direction.target=dict(Q=["perception"])
         direction.prepare=PREPARE;direction.contract=dict(Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[])
         direction.critic=normalize_critic({},reference_catalog(),"perception")
@@ -423,7 +423,6 @@ class BatchAndHandoff(unittest.TestCase):
             # p1 duplicates p0; p2 is invalid. Both must leave room for five valid programs.
             code='def run_task(public,tools): pass\n' if n==0 else 'invalid (' if n==2 else f'def run_task(public,tools): return {n}\n'
             (folder/"policy.py").write_text(code)
-        publish(draft/"program_plan.json",dict(baseline="p0",variants=[dict(folder=f"p{n}",candidates=[],relation="shared_control" if n==0 else "program_comparison") for n in range(5)]))
         programs,errors=service._build_programs(draft,{}, {})
         self.assertEqual(len(programs),4)
         self.assertIn("p2",errors)

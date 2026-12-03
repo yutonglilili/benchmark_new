@@ -11,19 +11,18 @@ from policies.ours.tool_pool.agent import Stages, DeliveryError
 from policies.ours.tool_pool.builder import Builder
 from policies.ours.tool_pool.config import DEFAULTS, resolve_config
 from policies.ours.tool_pool.controller import _search_problems, run_task
-from policies.ours.tool_pool.delivery import candidate_names, problem_manifest, program_plan
+from policies.ours.tool_pool.delivery import candidate_names, problem_manifest
 from policies.ours.tool_pool.pool import Pool
 from policies.ours.tool_pool.preparation import prepare, problem_capability
 from policies.ours.tool_pool.sandbox import IsolatedCalls
 from policies.ours.tool_pool.search import ProblemSearch
 from policies.ours.tool_pool.services import TaskServices
 from policies.ours.tool_pool.storage import publish, read_json
-from policies.ours.tool_pool.trial_report import trial_report
 from robolab.benchmark.stage_tools import StageTools
 
 
 def problem(n=1, q='perception'):
-    return dict(id=f'p{n:02d}',Q=q,kind='new_tool',source_tool=None,
+    return dict(id=f'p{n:02d}',Q=q,
                 problem='Estimate the observed scalar robustly',use_plan='Read observe.value, call on that context and consume value in the next move')
 
 
@@ -43,7 +42,7 @@ def service_fixture(count=1, ready=True):
                    execution_id=f'fix_{n}',capture_id=f'capture_{n}',source={},outcome='failure',program='fix') for n in (1,2)]
     index=indexed(root,contexts)
     svc.contexts=lambda waves:index
-    def packet(waves,q,role,reference):
+    def packet(waves,q,role,reference,**kwargs):
         files={}; formal=svc.describe(svc.offered_tools(),files)
         return dict(task_instruction='scalar',formal_tools=formal,history={'traces':[]},current_program=None),files
     svc.packet=packet
@@ -81,7 +80,6 @@ def service_fixture(count=1, ready=True):
             variants=[dict(folder='baseline',candidates=[],relation='shared_control')]
             for pid in ids:
                 variants.append(dict(folder=pid,candidates=[pid],relation='tool_ablation'))
-            publish(draft/'program_plan.json',dict(baseline='baseline',variants=variants))
             for row in variants:
                 folder=draft/row['folder'];folder.mkdir()
                 code='def run_task(public, tools):\n    pass\n'
@@ -98,18 +96,15 @@ def service_fixture(count=1, ready=True):
 
 
 class ProblemEvolution(unittest.TestCase):
-    def test_manifest_limits_source_lock_and_three_distinct_folders(self):
-        for n in (1,2,3):self.assertEqual(len(problem_manifest(dict(problems=[problem(i) for i in range(1,n+1)]),{},{})),n)
+    def test_manifest_limits_and_three_distinct_folders(self):
+        for n in (1,2,3):self.assertEqual(len(problem_manifest(dict(problems=[problem(i) for i in range(1,n+1)]))),n)
         for rows in ([],[problem(i) for i in range(1,5)],[problem(2)]):
-            with self.assertRaises(ValueError):problem_manifest(dict(problems=rows),{},{})
-        p=problem();p.update(kind='improve_existing',source_tool='api')
-        with self.assertRaises(ValueError):problem_manifest(dict(problems=[p]),{'api':{'locked':True}},{})
-        p['source_tool']='alias'
-        self.assertEqual(problem_manifest(dict(problems=[p]),{'v':{'locked':False}},{'alias':'v'})[0]['source_tool'],'v')
+            with self.assertRaises(ValueError):problem_manifest(dict(problems=rows))
+        self.assertEqual(set(problem_manifest(dict(problems=[problem()]))[0]),{'id','Q','problem','use_plan'})
         for names in ([],['a'],['a','b'],['a','b','c','d'],['a','a','b'],['../a','b','c']):
             with self.assertRaises(ValueError):candidate_names(names)
         self.assertEqual(candidate_names(['a','b','c']),['a','b','c'])
-        with self.assertRaises(ValueError):resolve_config({'protocol_id':'ours-tool-pool-v4-a12-demand'},list(range(12)))
+        with self.assertRaises(ValueError):resolve_config({'protocol_id':'ours-tool-pool-v5-problem-evolution'},list(range(12)))
         with self.assertRaises(ValueError):resolve_config({'direction_round_allocation':{}},list(range(12)))
 
     def test_one_analysis_same_q_independence_ready_and_resume(self):
@@ -186,36 +181,21 @@ class ProblemEvolution(unittest.TestCase):
         self.assertEqual([r for r,_ in roles],['A12','A3','A4','A5'])
         self.assertEqual(matrices,[None,initial['program_id']])
         self.assertEqual(len(svc.pool.load(ref)['tools']),1)
-        report=read_json(svc.root/'outer_01/trial_report.json')
-        self.assertEqual(report['comparisons'][0]['gained_seeds'],[5,6,7,8])
-        self.assertTrue(next(iter(report['eligibility'].values()))['eligible'])
+        self.assertFalse((svc.root/'outer_01/trial_report.json').exists())
+        self.assertFalse((svc.root/'outer_01/program_plan.json').exists())
         self.assertFalse((svc.root/'outer_01/direction_budget.json').exists())
 
-    def test_trial_eligibility_unknown_joint_wrong_epoch_and_pool_atomicity(self):
+    def test_agent_may_add_unknown_or_untested_candidate_with_structural_checks(self):
         svc,_,_=service_fixture()
         impl=dict(code='def run(x): return x',prepare=PREPARE,public_dependencies=[],
                   contract=dict(primary_goal_ids=['goal'],Q=['perception']))
         v=svc.pool.store_tool(impl,{})
         candidates={v:dict(evaluation='ev',epoch_id='epoch',problem_id='p01')}
-        row=dict(task_id='task',program_id='trial',seed=1,execution_id='real',task_outcome='failure',progress=0.,
-                 calls=[dict(invocation_id='call',version=v,status='returned')],effects=[])
-        plan=dict(baseline='base',variants=[],programs={})
-        def report():return trial_report(dict(wave_id='wave',rows=[row]),plan,candidates,[1],svc.pool)['eligibility']
-        for status,joint,epoch,expected in [('unknown',False,'epoch',False),('pass',True,'epoch',False),
-                                            ('pass',False,'wrong',False),('pass',False,'epoch',True)]:
-            row['effects']=[dict(subjects=['call'],goal_id='goal',status=status,joint_goal=joint,epoch_id=epoch)]
-            evidence=report();self.assertEqual(evidence[v]['eligible'],expected)
-            if expected:
-                accepted=svc.pool.transaction(svc.pool.initial,candidates,dict(add=['new']),'wave','stats',
-                                              selections={'new':v},eligibility=evidence)
-                self.assertIn(v,svc.pool.load(accepted)['tools'])
-            else:
-                with self.assertRaises(DeliveryError):
-                    svc.pool.transaction(svc.pool.initial,candidates,dict(add=['new']),'wave','stats',selections={'new':v},eligibility=evidence)
-        row['calls']=[];row['effects']=[]
+        accepted=svc.pool.transaction(svc.pool.initial,candidates,dict(add=['new']),'wave','stats',selections={'new':v})
+        self.assertIn(v,svc.pool.load(accepted)['tools'])
         with self.assertRaises(DeliveryError):
-            svc.pool.transaction(svc.pool.initial,candidates,dict(add=['new']),'wave','stats',selections={'new':v},eligibility=report())
-        # Removing a previously verified generated tool does not require a new trial.
+            svc.pool.transaction(accepted,candidates,dict(remove=['new'],add=['missing']),'later','stats',selections={'new':v})
+        self.assertIn(v,svc.pool.load(accepted)['tools'])
         removed=svc.pool.transaction(accepted,{},dict(remove=['old']),'later','stats',selections={'old':v})
         self.assertNotIn(v,svc.pool.load(removed)['tools'])
         self.assertTrue((svc.shared/'artifacts'/(v+'.json')).exists())
@@ -281,14 +261,13 @@ class ProblemEvolution(unittest.TestCase):
         analysis=Analysis(svc,1,dict(formal_tools={}),{},svc.contexts([]),{})
         draft=work();publish(draft/'problems.json',dict(problems=[problem()]))
         folder=draft/'problems/p01';folder.mkdir(parents=True)
-        publish(folder/'target.json',dict(objective='unavailable'))
+        publish(folder/'target.json',dict(objective='unavailable',context_operations=['observe']))
         (folder/'prepare_inputs.py').write_text('def prepare_inputs(context): return {}')
         with self.assertRaisesRegex(DeliveryError,'prepare_cases'):analysis.accept(draft)
         empty=work();publish(empty/'problems.json',dict(problems=[]))
         with self.assertRaisesRegex(ValueError,'1–3'):analysis.accept(empty)
 
     def test_direction_tags_do_not_hide_cross_q_tools_and_packets_keep_references(self):
-        from policies.ours.tool_pool.controller import _route_packet
         from policies.ours.tool_pool.storage import encode
         import hashlib
         svc,_,_=service_fixture()
@@ -301,25 +280,25 @@ class ProblemEvolution(unittest.TestCase):
         # Use the real packet method, which still routes the original Q history.
         packet,files=TaskServices.packet(svc,[],'perception','A3',None)
         self.assertEqual(set(packet['formal_tools']),set(offered))
-        payload=encode(dict(value=1));digest=hashlib.sha256(payload).hexdigest()
-        key='payloads/'+digest+'.json'
-        row=encode(dict(inputs_ref=dict(file=key,sha256=digest),program_file='programs/p/policy.py'))
-        routed,material=_route_packet(dict(current_program={'file':'programs/p/policy.py'}),
-                                      {key:payload,'traces/e.json':row,'programs/p/policy.py':b'pass'},'history/global')
-        self.assertEqual(material[key],payload)
-        projected=json.loads(material['history/global/traces/e.json'])
-        self.assertEqual(projected['inputs_ref']['sha256'],digest)
-        self.assertEqual(projected['inputs_ref']['file'],key)
-        self.assertEqual(projected['program_file'],'history/global/programs/p/policy.py')
-        self.assertEqual(routed['current_program']['file'],projected['program_file'])
+        del svc.packet
+        shared,material=svc.analysis_packet([],None)
+        self.assertEqual(set(shared['formal_tools']),set(offered))
+        for q,entry in shared['direction_packages'].items():
+            projected=json.loads(material[entry['file']])
+            self.assertNotIn('formal_tools',projected)
+            self.assertNotIn('execution_stats',projected)
+            self.assertEqual(projected['formal_tools_file'],'details/formal_tools.json')
 
-    def test_program_plan_cardinality_candidates_and_omissions(self):
-        for n in (1,2,3):
-            ids=[f'p{i:02d}' for i in range(1,n+1)]
-            rows=[dict(folder='B',candidates=[],relation='shared_control')]
-            rows += [dict(folder=p,candidates=[p],relation='tool_ablation') for p in ids]
-            self.assertEqual(len(program_plan(dict(baseline='B',variants=rows),[r['folder'] for r in rows],ids)['variants']),n+1)
-            omitted=dict(baseline='B',variants=rows[:1],not_tested={p:'No compatible live input under this strategy' for p in ids})
-            self.assertEqual(program_plan(omitted,['B'],ids),omitted)
-            with self.assertRaises(ValueError):program_plan(dict(baseline='B',variants=rows[:1]),['B'],ids)
-        with self.assertRaises(ValueError):program_plan(dict(baseline='B',variants=rows*2),['B'],ids)
+    def test_free_program_folders_one_to_five_and_six_rejected(self):
+        svc,_,_=service_fixture()
+        for n in (1,2,3,5,6):
+            draft=work()
+            for i in range(n):
+                folder=draft/f'p{i}';folder.mkdir()
+                (folder/'policy.py').write_text(f'def run_task(public,tools): return {i}\n')
+            if n>5:
+                with self.assertRaisesRegex(DeliveryError,'one to five'):svc._build_programs(draft,{}, {})
+            else:
+                programs,errors=svc._build_programs(draft,{}, {})
+                self.assertEqual(len(programs),n);self.assertEqual(errors,{})
+                self.assertFalse((draft/'program_plan.json').exists())

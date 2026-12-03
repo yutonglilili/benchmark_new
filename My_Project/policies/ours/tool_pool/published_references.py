@@ -1,4 +1,4 @@
-"""A2 transport over only the snapshots published in the current workspace."""
+"""A12 preview transport over only the snapshots published in the current workspace."""
 import hashlib
 from pathlib import Path
 
