@@ -1,8 +1,10 @@
 # Formal single-skill manual code
 
+> 2026-12-03 复核：以下数值是原 16-seed 冻结验证记录，保留原比较范围；当前正式协议为 48 seed（12/12/24），见根目录 BENCHMARK_WORKFLOW.md。缺失的历史外部报告已明确标出，不声称本次重新运行。
+
 This directory contains exactly one fixed public-API program for each canonical task `task_01` through `task_24`. Source task numbering and pre-migration files are historical evidence in the external archive.
 
-[Historical validation records](/data-training/lyt/outputs/manual_single_skill_final_20261020/README.md) · [Code manifest](MANIFEST.json)
+Historical validation records（历史路径当前缺失：`/data-training/lyt/outputs/manual_single_skill_final_20261020/README.md`） · [Code manifest](MANIFEST.json)
 
 | Task | Successes | Rate |
 |---|---:|---:|

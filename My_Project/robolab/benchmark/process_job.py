@@ -177,6 +177,8 @@ class ProcessJobs:
         from .storage import output_path
         self.root = output_path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        self._waiters = {}
+        self._waiters_lock = threading.Lock()
 
     def directory(self, job_id):
         return self.root / _fingerprint(job_id)
@@ -200,7 +202,20 @@ class ProcessJobs:
                 with (directory / 'supervisor.log').open('ab') as log:
                     process = subprocess.Popen([sys.executable, '-B', '-m', __name__, '--supervise', str(directory)],
                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-                threading.Thread(target=process.wait, daemon=True).start()
+                owner = None
+                def reap_supervisor():
+                    try:
+                        returncode = process.wait()
+                        _json(directory / 'supervisor_reaped.json', dict(job_id=job_id,
+                              owner=owner, pid=process.pid, returncode=returncode, reaped_at=time.time()))
+                    finally:
+                        with self._waiters_lock:
+                            self._waiters.pop(job_id, None)
+                waiter = threading.Thread(target=reap_supervisor, daemon=True,
+                                          name=f'process-job-reap-{process.pid}')
+                with self._waiters_lock:
+                    self._waiters[job_id] = waiter
+                waiter.start()
                 owner = _process_identity(process.pid)
                 _json(directory / 'launch.json', {'owner': owner})
         return self.query(job_id)

@@ -93,8 +93,9 @@ Task_33、34 可以先送完任意一个，也可以先抓取两个再一次送�
 
 ## 验证与边界
 
-CPU 回归：在包含 torch、pytest 的环境执行
-`python -m pytest tests/assets/test_combo_skill_tasks.py -q`。
+旧 `tests/assets/test_combo_skill_tasks.py` 已移除。当前人工集成入口为
+`python scripts/validation/check_combo_tasks_isaac.py --headless --all-seeds --report /data-training/lyt/outputs/<独立验收>/report.json`；
+该脚本加载 Isaac，不能称为纯 CPU 单元测试。`--live` 才执行指定任务的 reset/step。
 
 包围盒判定不会证明内腔无碰撞遮挡；门驱动回弹、饼干盒夹持可行性、垃圾桶
 开口等属于资产与动作可行性问题，不能由成功条件测试代替。完整策略成功率

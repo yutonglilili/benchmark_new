@@ -600,7 +600,7 @@ def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeo
                         error = ValueError("invalid finite score")
                         error.role, error.step = "critic", "evaluate"
                         raise error
-                    row.update(score=value["score"],ready=value.get("ready",False))
+                    row.update(score=value["score"],ready=value["ready"])
                     report.add(dict(kind="evaluate",candidate=name,status="completed",
                                     assessment=value,**row,output=response["output"],call_detail=result.get("detail_path")))
                 except DependencyError:

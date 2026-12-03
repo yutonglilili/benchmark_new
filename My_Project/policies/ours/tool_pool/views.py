@@ -328,7 +328,7 @@ def stage_overview(stage, role, packet, documents):
     cases = [{key: row[key] for key in ("case_ref", "case_id", "file", "seed", "operation", "input_schema")
               if key in row} for row in packet.get(case_field, [])] if case_field else []
     return dict(stage=stage, role=role, direction=packet.get("primary_Q"),
-                task_instruction=packet.get("task_instruction"), direction_packages=packet.get("direction_packages",{}),
+                task_instruction=packet.get("task_instruction"), direction_overview=packet.get("direction_overview",{}),
                 required_submission_files=required[role], entrypoints=paths, tools=tools, cases=cases,
                 input_schemas={},
                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,

@@ -48,7 +48,7 @@ def _release_resident_resources(process, runtime) -> None:
         runtime.cleanup()
 
 
-def _defer_resident_cleanup(process, runtime) -> None:
+def _defer_resident_cleanup(process, runtime) -> dict:
     # A killed process may still be inside native/kernel teardown. Keep its
     # namespace files until reaping finishes, without blocking the task slot.
     # If this launcher exits first, leave those files for later inspection.
@@ -56,14 +56,43 @@ def _defer_resident_cleanup(process, runtime) -> None:
     if finalizer is not None:
         finalizer.detach()
 
+    # A small handle on the existing owner, not another cleanup service. The
+    # receipt lives outside the temporary jail that the original reaper frees.
+    state = dict(owner_pid=os.getpid(), resident_pid=process.pid, started_at=time.time(),
+                 pending=True, resources_released=False)
+    folder = getattr(runtime, 'name', None)
+    receipt = Path(folder).parent / 'resident-cleanup' / f'{process.pid}.json' if isinstance(folder,str) else None
+    def record():
+        if receipt is not None:
+            try:
+                write_json(receipt,state)
+            except OSError as exc:
+                # Retain the handle and complete wait/release even if a
+                # diagnostic filesystem write fails.
+                state['receipt_error'] = f'{type(exc).__name__}: {exc}'
+    process._resident_cleanup = state
+    record()
+
     def reap():
         try:
-            process.communicate()
-        finally:
+            try:
+                process.communicate()
+            except BaseException as exc:
+                state['error'] = f'{type(exc).__name__}: {exc}'
+            # A broken pipe is not process exit. Keep the original blocking
+            # wait owner even when diagnostic output cannot be drained.
             process.wait()
             _release_resident_resources(process, runtime)
+            state['resources_released'] = True
+        except BaseException as exc:
+            state['error'] = f'{type(exc).__name__}: {exc}'
+        finally:
+            state.update(pending=False, completed_at=time.time(), returncode=process.returncode)
+            record()
 
-    threading.Thread(target=reap, name='resident-cleanup', daemon=True).start()
+    process._resident_cleanup_thread = threading.Thread(target=reap, name=f'resident-cleanup-{process.pid}', daemon=True)
+    process._resident_cleanup_thread.start()
+    return state
 
 
 _POLICY_RESULT_GRACE_SECONDS = 120
@@ -303,7 +332,7 @@ class ResidentReplayExecutor:
         finally:
             if not retained:
                 if process.poll() is None:
-                    _defer_resident_cleanup(process, runtime)
+                    self._resident_cleanup_state = _defer_resident_cleanup(process, runtime)
                 else:
                     _release_resident_resources(process, runtime)
 

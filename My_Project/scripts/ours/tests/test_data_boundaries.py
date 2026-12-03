@@ -1,12 +1,11 @@
 """Retained data, pricing and native-boundary regressions after protocol simplification."""
+
 import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
-
 import numpy as np
-
 from policies.ours.runtime import encode, restore_public
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.execution import EXECUTION_FIELDS, ExecutionCache, execution_key
@@ -17,6 +16,11 @@ from policies.ours.tool_pool.native import sha_file
 from policies.ours.tool_pool.monitor import Monitor
 from policies.ours.tool_pool.storage import identity, publish, read_json
 from test_tool_pool import PYTHON, work, sealed_bundle, stopped_attempt, trace_row
+from test_tool_pool import work, PYTHON, sealed_bundle, stopped_attempt, trace_row
+from unittest.mock import MagicMock, patch
+import hashlib
+import subprocess
+import unittest
 
 
 class DataBoundaries(TestCase):
@@ -169,7 +173,7 @@ class DataBoundaries(TestCase):
                               _check_policy_execution=lambda: None, low_level_env=Mock(),
                               _apis={"api": SimpleNamespace(functions=lambda: {"read": lambda: raw})},
                               _policy_api_function=lambda fn: fn, _policy_process=Mock())
-        monitor = Monitor(work(), {"registry": {"api": {"read@1": "read"}, "sites": []}}, lambda *args: None)
+        monitor = Monitor(work(), {"registry": {"api": {"read@1": "read"}, "sites": [], "required_tool_sites": []}}, lambda *args: None)
         for active in (None, monitor):
             token = trial_monitor.set(active)
             try:
@@ -461,3 +465,177 @@ class DataBoundaries(TestCase):
             self.assertFalse(evaluate("door handle", 0)["available"])
             self.assertFalse(evaluate("door", 1)["available"])
 
+
+def measure(name, values):
+    from policies.ours.runtime import encode
+    publish(work()/(name+'.json'),encode(values))
+
+
+class TrustedDataAndLocalWork(unittest.TestCase):
+    def test_expanded_a12_prompt_uses_current_prepared_fields_and_path_bases(self):
+        from policies.ours.tool_pool.agent import Stages
+        from policies.ours.tool_pool.reference_bindings import reference_catalog
+        root=work();stages=Stages(root,{},3000,None);prompts=[]
+        def backend(job,**kwargs):
+            prompts.append(kwargs['prompt'])
+            (kwargs['workspace']/'outputs/submission/target.json').write_text('{"defer":true}')
+            packet=read_json(kwargs['workspace']/'inputs/stage_context.json')
+            self.assertTrue((kwargs['workspace']/'inputs'/packet['reference_profiles_file']).is_file())
+            return dict(process_stop_cause='returned',process_tree_stopped=True)
+        with patch.object(stages.backend,'run',side_effect=backend):
+            stages.run('outer_01/analysis','A12',dict(primary_Q='perception',reference_profiles=reference_catalog()))
+        prompt=prompts[0]
+        self.assertEqual(prompt.count('## A12 —'),1)
+        for stale in ('target_file','contract_file','prepare_source_ref','Format only (unchanged)'):
+            self.assertNotIn(stale,prompt)
+        for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not tested'):
+            self.assertIn(current,prompt)
+
+    def wave(self):
+        root=work();monitor=root/'monitor.json';trace=root/'trace.json'
+        publish(monitor,dict(contexts=[dict(capture_id='c',operation='observe',args=[],kwargs={},observation=dict(value=1))]))
+        publish(trace,dict(monitor_ref=str(monitor)))
+        return root,monitor,trace,trace_row(trace,monitor)
+
+    def test_original_trace_projection_checked_before_new_and_cached_indexes(self):
+        from policies.ours.tool_pool.context_index import merge_contexts
+        from policies.ours.tool_pool.interpretation import validate_wave
+        for damage in ('trace','monitor','index','missing-proof'):
+            root,monitor,trace,row=self.wave();wave=dict(rows=[row,dict(row,program_id='legal-view')])
+            original=trace.read_bytes();index=merge_contexts([wave],root/'merged')
+            self.assertEqual(len(index),1);validate_wave(wave)
+            if damage=='trace':trace.unlink();trace.write_text('{}')
+            elif damage=='monitor':monitor.unlink();monitor.write_text('{}')
+            elif damage=='index':
+                value=read_json(index.path);value['entries'][0]['seed']=99;index.path.unlink();index.path.write_text(json.dumps(value))
+            else:wave['rows']=[{k:v for k,v in row.items() if k!='execution_record'}]
+            with self.assertRaises((RuntimeError,KeyError)):merge_contexts([wave],root/'merged')
+            if damage!='trace':self.assertEqual(trace.read_bytes(),original)
+
+    def test_bootstrap_one_pass_retains_distinct_example_and_summary_selection(self):
+        from policies.ours.tool_pool.views import bootstrap_summary
+        class Index(list):
+            loads=0
+            def load(self,row,**kwargs):self.loads+=1;return row
+        contexts=Index([dict(execution_id='e',seed=1,capture_id=str(n),operation=op,
+            context=dict(operation=op,args=[],kwargs={},**value)) for n,(op,value) in enumerate([
+                ('first',{}),('second',dict(observation=2)),('first',dict(observation=1))])])
+        wave=dict(rows=[dict(seed=1,execution_id='e',task_outcome='failure',progress=0,calls=[])])
+        baseline,examples=bootstrap_summary(wave,contexts)
+        self.assertEqual(list(examples),['first','second']);self.assertNotIn('observation',json.loads(examples['first']))
+        self.assertEqual(baseline['public_operations']['first']['capture_id'],'2');self.assertEqual(contexts.loads,3)
+        measure('bootstrap_counts',dict(new_loads=contexts.loads,old_five_direction_loads=25,summary=baseline))
+
+
+    def test_demand_preparation_loads_each_success_once_and_restores_without_preparer(self):
+        from test_a12_demand_protocol import setup_stage
+        from policies.ours.tool_pool.preparation import prepare
+        from policies.ours.tool_pool.context_index import ContextIndex
+        from policies.ours.tool_pool.sandbox import IsolatedCalls
+        root,cfg,workspace,index=setup_stage(count=12);original=ContextIndex.load;loads=[]
+        def load(instance,row,**kwargs):loads.append(row['entry_id']);return original(instance,row,**kwargs)
+        with patch.object(ContextIndex,'load',load),patch.object(IsolatedCalls,'execute',return_value=dict(status='ok',output=dict(value=1))) as execute:
+            result=prepare(cfg,workspace,None)
+            self.assertEqual(result['case_count'],4);self.assertEqual(len(loads),4);self.assertEqual(execute.call_count,4)
+            prepare(cfg,workspace,None);self.assertEqual(len(loads),4);self.assertEqual(execute.call_count,4)
+        measure('preparation_counts',dict(candidates=12,accepted=4,old_success_loads=8,new_success_loads=4,preparer_calls=4))
+
+    def test_reference_payloads_reload_with_independent_values_and_light_index_reuse(self):
+        from test_a12_critic_self_test import fixture
+        from policies.ours.tool_pool.facts import SealedEvidence
+        from policies.ours.privileged import output
+        root=work();source,sample=fixture(root)
+        evidence=SealedEvidence(source);actual=output.np.load;count=[]
+        self.assertIs(evidence.index,evidence.index)
+        def decode(*args,**kwargs):count.append(1);return actual(*args,**kwargs)
+        with patch.object(output.np,'load',side_effect=decode):
+            first=evidence.read(sample,'get_body_velocity',['item'])
+            first['linear_world_m_s']=np.array([99,99,99])
+            second=evidence.read(sample,'get_body_velocity',['item'])
+        self.assertEqual(second['linear_world_m_s'][0],1);self.assertEqual(len(count),2)
+        self.assertTrue(np.array_equal(SealedEvidence(source).read(sample,'get_body_velocity',['item'])['linear_world_m_s'],second['linear_world_m_s']))
+        query=next(q for q in sample['queries'] if q['method']=='get_body_velocity')
+        path=Path(source['private_fact_index']).parent/query['manifest'];npz=path.parent/'arrays.npz'
+        npz.unlink();npz.write_bytes(b'changed')
+        with self.assertRaises(RuntimeError):evidence.read(sample,'get_body_velocity',['item'])
+        with self.assertRaises(RuntimeError):SealedEvidence(source).read(sample,'get_body_velocity',['item'])
+        measure('reference_counts',dict(repeated_queries=2,npz_loads=len(count),scope='no payload/array memo'))
+
+    def test_trajectory_loads_colliders_once_and_matches_point_checks(self):
+        from policies.ours.inner.measurements import candidate_trajectory_check,candidate_pose_check
+        scene=SimpleNamespace(get_collision_geometry=MagicMock(return_value=SimpleNamespace(data=dict(shapes=[dict(prim_path='box',bounds_world=[[0,0,0],[1,1,1]])]))))
+        points=np.array([[2,2,2],[.5,.5,.5],[3,3,3.]])
+        result=candidate_trajectory_check(scene,points);self.assertEqual(result['first_violation_index'],1)
+        scene.get_collision_geometry.assert_called_once()
+        self.assertFalse(candidate_pose_check(scene,dict(position=points[1]))['collision_free_at_point'])
+        measure('collider_counts',dict(points=3,old_loads=3,new_loads=1,result=result))
+
+    def test_shared_npz_hashed_once_per_finalize_without_cross_batch_digest_cache(self):
+        from test_capture_budget_resume import CaptureBudgetResume
+        from policies.ours.tool_pool import checksums
+        actual=hashlib.file_digest;hashed=[]
+        def count(stream,*args,**kwargs):
+            hashed.append(Path(stream.name));return actual(stream,*args,**kwargs)
+        with patch.object(checksums.hashlib,'file_digest',side_effect=count):
+            recorder,entries,arrays=CaptureBudgetResume().record(True)
+        npz=[p for p in hashed if p.suffix=='.npz']
+        self.assertEqual(len(npz),1);self.assertEqual([e['status'] for e in entries],['ok','ok'])
+        path=npz[0];path.write_bytes(b'changed')
+        self.assertNotEqual(checksums.FileDigests()(path),entries[0]['files_sha256']['arrays.npz'])
+        measure('digest_counts',dict(readings=len(entries),old_npz_hashes=2,new_npz_hashes=1,hash_bytes=sum(p.stat().st_size for p in hashed)))
+
+    def test_a12_infrastructure_stops_fixtures_draft_error_continues(self):
+        from test_a12_critic_self_test import A12CriticSelfTest
+        for status,expected,state in [('infrastructure_error',1,'incomplete'),('error',2,'complete')]:
+            workspace,*_=A12CriticSelfTest().package()
+            fixtures=workspace/'outputs/fixtures.jsonl'
+            fixtures.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in [1,2]))
+            script='''import sys,json
+sys.path.insert(0,'inputs')
+import self_test as t
+calls=[]
+def invoke(mode,*args,**kwargs):
+ calls.append(mode)
+ if mode=='import':return {'status':'ok'}
+ if len(calls)==2:return {'status':sys.argv[1],'error':'injected worker boundary'}
+ return {'status':'ok','assessment':{'score':3,'ready':False,'measurements':{}}}
+t.isolated_call=invoke
+rc=t.run_critic_self_test('outputs/submission',problem_id="p01",fixtures='outputs/fixtures.jsonl',out='outputs/self_test/fault')
+open('outputs/calls.json','w').write(json.dumps(calls))
+raise SystemExit(rc)
+'''
+            result=subprocess.run([PYTHON,'-B','-c',script,status],cwd=workspace,capture_output=True,text=True)
+            summary=read_json(workspace/'outputs/self_test/fault/summary.json')
+            self.assertEqual(summary['state'],state,result.stderr)
+            self.assertEqual(read_json(workspace/'outputs/calls.json').count('critic'),expected)
+            self.assertEqual(summary['counts']['error'],1)
+            if state=='incomplete':self.assertGreater(summary['counts']['not_run'],0)
+
+    def test_declared_helper_paths_do_not_walk_snapshots_and_all_roots_are_checked(self):
+        from test_offline_scoring import batch_workspace
+        workspace=batch_workspace(dict(one='def run(inputs):return {"score":2}'))
+        script='''import sys,json
+from pathlib import Path
+sys.path.insert(0,'inputs')
+import self_test as t
+Path.rglob=lambda *args:(_ for _ in ()).throw(AssertionError('unexpected recursive scan'))
+raise SystemExit(t.run_batch('A3','outputs/submission',out='outputs/self_test/no_scan'))
+'''
+        result=subprocess.run([PYTHON,'-B','-c',script],cwd=workspace,capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr+result.stdout)
+        summary=json.loads(result.stdout);self.assertEqual(summary['candidates'][0]['score_q'],2000000)
+        timing=list((workspace/'outputs/self_test/no_scan/calls').glob('*/parent_timing.json'))
+        self.assertEqual(len(timing),7)
+        self.assertTrue(all(read_json(p)['wall_seconds']>0 for p in timing))
+        measure('cpu_worker_timing',dict(wall_seconds=sum(read_json(p)['wall_seconds'] for p in timing),
+            overlapping_parent_timings=[read_json(p) for p in timing],scope='one import + three tools and critics; real CPU isolation'))
+
+    def test_worker_diagnostics_do_not_change_formal_result_or_call_identity(self):
+        from policies.ours.tool_pool.sandbox import IsolatedCalls
+        calls=IsolatedCalls(work(),python=PYTHON)
+        values=[dict(status='error',error='submitted error',timing=dict(function_seconds=t)) for t in (1.,2.)]
+        with patch.object(calls,'call',side_effect=values) as dispatch:
+            first=calls.execute('tool','def run(inputs): raise ValueError()',dict(inputs={}))
+            second=calls.execute('tool','def run(inputs): raise ValueError()',dict(inputs={}))
+        self.assertEqual(first,second);self.assertNotIn('timing',first)
+        self.assertEqual(dispatch.call_args_list[0].kwargs['call_id'],dispatch.call_args_list[1].kwargs['call_id'])

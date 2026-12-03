@@ -1,8 +1,8 @@
 ## A12 — Select task bottlenecks and define evaluable skill goals
 
 In this **one** outer-round analysis, inspect the current control program,
-the task-level results, the global history packet, and only the direction
-packets that help explain relevant failures. Select one to three concrete,
+the task-level results, the global history packet, and lightweight direction_overview counts. The host builds the selected Q
+packets only after this analysis accepts the problems. Select one to three concrete,
 non-duplicate skill problems that could improve this task. Assign each
 problem exactly one of the existing five Q labels. Multiple problems may
 share Q. A Q label selects relevant experience; it does not force a search
@@ -32,7 +32,7 @@ READY is checked later by the host, not predicted here. Keep the number of
 problems small enough for the current stage time and actual input evidence.
 
 ## Paths and technical contract
-Read inputs/overview.json, global_package.file and direction_packages. The
+Read inputs/overview.json, global_package.file and direction_overview. The
 execution_baseline_file describes the latest completed wave, not necessarily W0.
 Write outputs/submission/problems.json:
 {"problems":[{"id":"p01","Q":"perception","problem":"Observed bottleneck and evidence",
@@ -50,9 +50,26 @@ selectors, subject_roles and checkpoint details; use critic_math.py and the
 reference_profiles_file catalog (relative to inputs). Missing physical references
 remain unavailable. Do not guess fields or units.
 
-Optional self_test({"problem_id":"p01","cases":["all"]}), or:
+Use self_test({"problem_id":"p01","cases":["all"]}), or:
 python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
 Optional --fixtures outputs/samples.jsonl and --out outputs/self_test/<new_run>
 preserve explicit numerical checks. Without output/event samples those functions
 were not tested. For Python use load_prepared_case("p01","case_01",critic_path).
 Checks do not prove physical task success. Stay in this stage's original budget.
+
+Define score from the actual functional objective and observable metrics, not
+function completion, output existence or formatting. Better outputs score higher.
+Always return score (finite and nonnegative), ready (strict bool), and measurements
+(dict) with the metrics explaining score. Define READY as a fixed, reference-
+supported acceptance condition, never score>0 or a statement of completion. The
+same inputs/references/parameters must give deterministic results. Offline quality
+is not robot success; missing physical checkpoint evidence makes effect unknown.
+
+Use the fewest necessary recorded context_operations; a Q label is not a reason
+to list all operations in that domain. Each context must supply its own inputs.
+Keep prepare_inputs to extraction, validation, conversion and missing-data reports;
+put the candidate algorithm in tool.py. Do not scan traces or read external files.
+Inspect coverage before accepting a problem. Within this A12, self-test a few
+representative cases with explicit better/worse output fixtures: verify ordering,
+measurements, READY and reference binding. Test unknown for absent physical evidence.
+No event fixture means the effect function has not had a numerical sample test.

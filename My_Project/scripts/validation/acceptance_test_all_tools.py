@@ -1656,9 +1656,9 @@ class AcceptanceRunner:
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task-file", default=str(PROJECT_ROOT / "robolab/tasks/apple_plate.py"))
+    parser.add_argument("--task-file", required=True)
     parser.add_argument("--service-config", default=str(PROJECT_ROOT / "configs/agent_tools/services_remote_models.yaml"))
-    parser.add_argument("--output-dir", default=str(Path("/data-training/lyt/outputs/all_tools_final_acceptance")))
+    parser.add_argument("--output-dir", required=True)
     parser.add_argument("--object-name", default="apple")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--registration-decimation", type=int, default=8)
@@ -1680,6 +1680,11 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = _parse_args()
+    args.task_file = str(Path(args.task_file).expanduser().resolve(strict=True))
+    from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
+    args.output_dir = output_path(args.output_dir)
+    args.output_dir.mkdir(parents=True, exist_ok=False)
+    os.environ.update(prepare_storage(storage_environment(args.output_dir)))
     from isaaclab.app import AppLauncher
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app

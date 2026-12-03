@@ -186,9 +186,16 @@ def main():
     parser.add_argument("--live", type=int)
     parser.add_argument("--progress-check", action="store_true",
                         help="Verify live progress with legacy subtask recording disabled")
-    parser.add_argument("--report", default="/tmp/combo_task_checks/report.json")
+    parser.add_argument("--report", required=True, help="New report under /data-training/lyt/outputs/<experiment>/")
     AppLauncher.add_app_launcher_args(parser)
     args = parser.parse_args()
+    from robolab.benchmark.storage import output_path, storage_environment, prepare_storage
+    args.report = str(output_path(args.report))
+    if Path(args.report).exists():
+        raise FileExistsError(args.report)
+    report_root = Path(args.report).parent
+    report_root.mkdir(parents=True, exist_ok=True)
+    os.environ.update(prepare_storage(storage_environment(report_root)))
     launcher = AppLauncher(args)
     backend = None
     report = {"loads": [], "live": None}

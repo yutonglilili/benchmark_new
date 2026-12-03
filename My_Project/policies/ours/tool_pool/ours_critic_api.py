@@ -1,6 +1,5 @@
 """Critic call objects shared by the offline worker and local self-tests."""
 from types import SimpleNamespace
-from math import isfinite
 
 
 def public_case(case):
@@ -13,8 +12,15 @@ def assessment(result):
     value = result.get("assessment")
     if not isinstance(value, dict) or result["status"] != "ok":
         return None
-    score = value.get("score")
-    if type(score) not in (int, float) or score < 0 or (isinstance(score, float) and not isfinite(score)):
+    if type(value.get("ready")) is not bool or not isinstance(value.get("measurements"),dict):
+        return None
+    try:
+        from critic_math import score_result
+    except ImportError:
+        from .critic_math import score_result
+    try:
+        score_result(value.get("score"),value["ready"],value["measurements"])
+    except (ValueError,TypeError,OverflowError):
         return None
     return value
 

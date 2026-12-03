@@ -1,5 +1,7 @@
 # ASPIRE 重构规则、问题基线与实施记录
 
+> 历史重构及实现证据索引（2026-12-03 复核）。下文旧 Goal、调度状态、路径和当时参数按历史保留，不作为当前三方法规范或启动授权。当前跨方法协议见 [BENCHMARK_WORKFLOW.md](BENCHMARK_WORKFLOW.md)，ASPIRE 当前入口与边界见 [bootstrap 说明](policies/aspire_family/README.md)，Ours 仅见 [唯一规范](OURS_IMPLEMENTATION_PLAN_new.md)。旧 `outputs/` 证据按同名目录在 `/data-training/lyt/outputs/` 查找；缺失条目仅为历史摘要，不代表本轮已复跑。
+
 **当前演化与评测边界决定（2026-10-17；seed 扩增于 2026-10-29 对齐）：** 本次用户要求覆盖下文历史“固定五代”规则：每个任务仍进入 Evo，最多五代；每代候选完成本次配置完整开发 cohort 的真实评测后，只要存在全 cohort 成功的候选，就保留该成功候选并结束演化，随后完成开发总结和技能晋升，再按 2026-10-29 确认的共同规则执行 validation 选版与仅赢家 held-out。记录实际代数和停止原因，不要求生成不存在的后续代结果。生成期 Fix 基线只提供与最终代码匹配的开发集汇总，不提供 held-out 汇总；validation 缺失则保持未完成，不能用 held-out 补选。ASPIRE 的两次一小时交付延期已移除，恢复公共 30＋20 分钟上限。三方法公共预加载、执行隔离、线程/随机状态、上下文检查的当前规则见 [评测流程](BENCHMARK_WORKFLOW.md)。历史实验和下文实施记录不改写为新协议结果。
 
 

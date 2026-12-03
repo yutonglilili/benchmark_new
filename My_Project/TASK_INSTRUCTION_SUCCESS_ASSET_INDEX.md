@@ -1,5 +1,7 @@
 # 单 skill、组合 skill 与最终评测任务索引
 
+> 2026-12-03 源码索引复核：任务表、登记入口及引用文件按当前工作树核对；本轮未重新运行真实 Isaac 资产或任务验收。
+
 本文件汇总任务指令、成功判定和资产索引。单 skill 与组合 skill 使用各自的正式 task Python 定义和优化后的 `scene.usda`；两类任务均使用 evaluation seed **25–48（24 个 seed）**，development 为 1–12，validation 为 13–24。
 
 资产索引由三部分组成：任务文件（指令与判定）、`scene.usda`（场景入口）和 `seeds/manifest.json`（seed/初始状态索引）。下面的 MOVABLE/TARGETS/JOINTS 是任务代码中实际引用的 prim 索引。

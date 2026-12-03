@@ -20,7 +20,7 @@ manual、ASPIRE、Ours、CAP-X 的公开 Lift2 工具共用同一运行时；方
 |入口与配置|`scripts/benchmark.py`、`robolab/benchmark/unified.py`|解析任务/服务/部署/方法配置，创建 MPS 和模型请求池，持有运行锁与取消信号。|
 |ASPIRE 方法|`robolab/benchmark/aspire.py`|决定阶段、prompt、三轮 Fix、五代 Evo、父代/最终选择、技能晋升时机；不处理 HTTP 重试或物理仿真细节。|
 |Agent 会话与工具|`agent_session.py`、`model_runtime.py`、`model_policy.py`、两个后端适配、`harness_native_tools.py/.mjs` 与 `workspace_tools.py`|持久会话、阶段完成事实、公共交付检查、工具调用与错误传递；各后端使用自己的原生上下文管理。|
-|Provider 与传输|已安装 `dsh-llm-pi-ai`/`pi-ai`；`harness_transport.mjs`|provider 构造 Qwen 请求；传输只做副本准入、获配后计时、租约及 usage 观测，不重写 prompt/请求 JSON。|
+|Provider 与传输|`codex_runtime.py`/`codex_cli_agent.py`；可选 Harness 的 `harness_transport.mjs`|Ours 默认 Codex app-server＋DeepSeek；Harness/Qwen 为可选。所选后端处理传输、租约和 usage；参数差异见 README。|
 |物理执行|`aspire_execution.py`、原生 `run_frozen_program.py` / `persistent_evaluate.py`|代码版本、seed、worker/resident 生命周期，读取原生 benchmark_results；模型不可控制 GPU 或访问 held-out 执行。|
 |公开证据|`aspire_workspace.py`|只读任务/API 和指定公开源码副本，以及当前共享技能视图；发布公开 traces、summaries、RGB-D/关键帧，隔离私有几何与 predicate。独立文件副本，无 hardlink 相互覆盖。|
 |最终评测与报告|`evaluation_selection.py`、`aspire_reports.py`|ASPIRE／Ours 共用 validation 选版、仅赢家 held-out；平均进度优先、成功率次之、完全同分选最终版；validation 缺失保持未完成，不用 held-out 补选。|

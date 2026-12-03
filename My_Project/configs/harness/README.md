@@ -1,12 +1,12 @@
 # Harness 部署与请求契约
 
-本文的 Qwen 参数、依赖修复和 tokenize 行为仅适用于 harness_qwen profile。项目现在还支持 codex_deepseek profile；统一选择、密钥及参数差异见根目录 README。两个后端由 model_runtime.py 分派，共用 model_policy.py 的阶段预算与交付检查。Codex 不加载 Harness 插件或 Qwen 请求字段。
+本文的 Qwen 参数、依赖修复和 tokenize 行为仅适用于 harness_qwen profile。Ours 当前默认 codex_deepseek，Harness 是可选后端；统一选择、密钥及参数差异见根目录 README。两个后端由 model_runtime.py 分派，共用 model_policy.py 的阶段预算与交付检查。Codex 不加载 Harness 插件或 Qwen 请求字段。
 
 当前 Harness 文件、图片、搜索、Bash 和后台任务均由官方 0.1.5-rc.2 工具包执行，入口为 `harness_native_tools.py/.mjs`。模型与 API 会话留在外侧；每个工作区复用一个无密钥、无主机网络的隔离执行器。只读根、只读输入/公开引用、可写 outputs/（Coordinator 为 working/）、独立任务 /tmp、私有 PID/network/IPC 命名空间和能力清零共同限制权限。原生工具 `read/read_image/write/edit/glob/grep/bash/job_output/job_list/job_kill` 取代 Harness 原先的自建八工具；Codex 当前仍用原共享工具。阶段预算和机器人 API 白名单不因此改变。
 
 外层根目录及未发布路径均不可写，避免仅 chroot 后路径骨架仍可写；不叠加会阻止原生原子写入的 Landlock ABI1。新增或撤回公开引用、替换单文件引用 inode 时刷新工作区挂载；有运行中的后台命令时先通过 job_output/job_kill 处理它，job 控制仍可用。阶段结束取消所有作业并回收执行器。无隔离机制失败时的裸跑回退。旧 Harness 历史不会静默改换工具。用户明确要求原生工具续跑已中断的 ASPIRE Evo 时，可先执行 `scripts/maintenance/migrate_harness_workspace_tools.py` 的审查／应用流程，保留同任务 SDK 历史、原响应、已用及剩余预算；冻结配置仅在完整迁移审计记录匹配时允许该工具后端变化，其他方法／seed变化仍拒绝。迁移后的首个恢复 turn 明确说明新工具名称，历史记录不改写；其他模型／身份切换仍需新实验。
 
-ASPIRE／Ours 新运行共用 `configs/benchmark/default.yaml`：`delivery_mode: progressive`、Qwen low、thinking 4096、temperature 1、普通请求总输出 20480、上下文 131072。Ours 后端实验直接继承，不再另设预算 0。原总硬截止 50 分钟不变；progressive 取消 30 分钟工具与工作方式切换，只在开始及剩余 15% 时提醒，压缩后恢复任务要求，声明了交付修订的方法可在原剩余预算内反馈错误；Ours 不启用交付修订。原八工具、任务沙箱和验证能力保留到硬截止，legacy 只保留为历史解释，不再允许新运行选择。Ours 的方法与验收以[唯一目标文档](../../OURS_IMPLEMENTATION_PLAN_new.md)为准。以下旧实现的历史验收索引为 `/data-training/lyt/outputs/qwen_shared_delivery_20261022/acceptance.json`；阶段交付与数学检查不等于完整任务成功率。下文历史 30＋20 限制与收尾 4096 描述只适用于 legacy。
+显式选择 Harness 时使用 `configs/models/harness_qwen.yaml`（通用 `configs/benchmark/default.yaml` 仍选择它）：`delivery_mode: progressive`、Qwen low、thinking 4096、temperature 1、普通请求总输出 20480、上下文 131072。这些 Qwen 参数仅适用于 Harness；Ours Codex 的实际 applied/enforced 状态见唯一 Ours 规范 §1.5。原总硬截止 50 分钟不变；progressive 取消 30 分钟工具与工作方式切换，只在开始及剩余 15% 时提醒，压缩后恢复任务要求，声明了交付修订的方法可在原剩余预算内反馈错误；Ours 不启用交付修订。原八工具、任务沙箱和验证能力保留到硬截止，legacy 只保留为历史解释，不再允许新运行选择。Ours 的方法与验收以[唯一目标文档](../../OURS_IMPLEMENTATION_PLAN_new.md)为准。以下旧实现的历史验收索引为 `/data-training/lyt/outputs/qwen_shared_delivery_20261022/acceptance.json`；阶段交付与数学检查不等于完整任务成功率。下文历史 30＋20 限制与收尾 4096 描述只适用于 legacy。
 
 共享environment固定保留思考、system工作区规则及实际tokenizer reasoning normalization，避免旧实验shell配置污染。progressive不加载头尾工具结果裁剪插件；原始结果能进入摘要，自动压缩仍存在且可能遗漏信息。分页读取及大输出文件仍有效。摘要沿用low／4096／14336。显式`DSH_QWEN_THINKING_BUDGET=0`仅省略独立思考上限，仍开启thinking；不是当前共享默认。真实模型诊断与受控测试分开记录，不承诺任意复杂任务固定时间内正确完成。
 

@@ -59,3 +59,8 @@ returns a saved public context, so obtain the relevant public observation first.
 with tools.effect(context) as scope: value = scope.call(alias)
 Consume value in subsequent decisions/actions, then close the interval.
 Optional structure check: python inputs/self_test.py A4 outputs/submission
+
+Use explicit, statically resolvable Scope.call aliases in policy/helpers. The host
+freezes required declarations solely to prepare one tool interpreter before policy
+actions. Runtime-computed names that cannot be resolved from source are rejected
+at delivery with a source location. This does not reduce the available registry.

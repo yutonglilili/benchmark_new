@@ -12,7 +12,7 @@ def same_value(a, b):
     return np.array_equal(a, b, equal_nan=True) if np.asarray(a).dtype.kind in "fc" else np.array_equal(a, b)
 
 
-def dispatch(site, public, value, registry, nested=None):
+def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
     def load(version):
         entry = registry["tools"][version]
         for dep in entry["dependencies"]:
@@ -37,7 +37,8 @@ def dispatch(site, public, value, registry, nested=None):
             module.run = run
         return module
     root = load(site["version"])
-    return getattr(root, "_sealed_entry", root.run)(value)
+    if not prepare_only:
+        return getattr(root, "_sealed_entry", root.run)(value)
 
 
 class Scope:

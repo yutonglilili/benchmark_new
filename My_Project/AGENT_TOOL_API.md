@@ -1,7 +1,7 @@
 # Lift2 Agent Tool API（唯一权威说明）
 
 本文是本项目当前 Lift2 Agent Tool API 的唯一人工维护说明。审计基于提交
-`d6986d6f` 之后工作区内的当前源码，核对日期为 2026-09-18。若本文与运行时
+`b9d7acfcd773b1e98df1f79057b6a39ee9234049` 及本轮工作区，核对日期为 2026-12-03（源码/白名单核对；未运行本轮真实 Tool 验收）。若本文与运行时
 不一致，以 `robolab/agent_tools/tools/*.py` 中的 `ToolSpec`、任务文件的
 `agent_tools` 白名单，以及实际绑定的 `BoundToolPool` 为最终事实；应随即修订
 本文，而不是另建第二份 API 文档。
@@ -97,10 +97,10 @@ Agent prompt 中每个 Tool 只显示 `函数名 + Python signature + ToolSpec s
 ### 4.1 `get_env_observation`
 
 ```python
-get_env_observation() -> tuple[np.ndarray, np.ndarray]
+get_env_observation() -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
-- **Agent 可见说明：** “Return ego RGB and metric depth images.”
+- **Agent 可见说明：** “Return native 160x120 ego RGB and metric depth images in metres.”
 - **输入：** 无。
 - **输出：** `(rgb, depth)`；head camera 的 `rgb` 为 `uint8 H×W×3`，`depth`
   为 `float32 H×W`、单位米。正无穷深度会被截到该帧最大有限深度。
@@ -112,10 +112,10 @@ get_env_observation() -> tuple[np.ndarray, np.ndarray]
 ### 4.2 `segment_sam3_text_prompt`
 
 ```python
-segment_sam3_text_prompt(rgb: np.ndarray, text_prompt: str) -> list[dict[str, Any]]
+segment_sam3_text_prompt(rgb: 'np.ndarray', text_prompt: 'str') -> 'list[dict[str, Any]]'
 ```
 
-- **Agent 可见说明：** “Segment image objects from a text prompt.”
+- **Agent 可见说明：** “Return SAM3 candidate image masks and model scores for a text prompt; these do not verify object identity.”
 - **输入：** RGB 数组和文本类别/描述。
 - **输出：** SAM3 原始候选列表；每项由 service client 标准化为包含布尔 `mask`
   及 `score`，并可含 `box`、`label` 的字典。Tool 不替 Agent 按阈值删结果。
@@ -126,10 +126,10 @@ segment_sam3_text_prompt(rgb: np.ndarray, text_prompt: str) -> list[dict[str, An
 ### 4.3 `segment_sam3_point_prompt`
 
 ```python
-segment_sam3_point_prompt(rgb: np.ndarray, point_coords: tuple[float, float]) -> list[dict[str, Any]]
+segment_sam3_point_prompt(rgb: 'np.ndarray', point_coords: 'tuple[float, float]') -> 'list[dict[str, Any]]'
 ```
 
-- **Agent 可见说明：** “Segment the object at one image point.”
+- **Agent 可见说明：** “Return SAM3 candidate masks from one image point; masks and scores are model estimates, not verified object boundaries.”
 - **输入：** RGB 数组；图像像素坐标 `(x, y)`。
 - **输出：** 与文本分割相同形式的 SAM3 候选列表。
 - **内部逻辑：** RGB 转 PIL 后调用 SAM3 point endpoint；调试模式保存原图/overlay并记 trace。
@@ -138,10 +138,10 @@ segment_sam3_point_prompt(rgb: np.ndarray, point_coords: tuple[float, float]) ->
 ### 4.4 `point_prompt_molmo`
 
 ```python
-point_prompt_molmo(image: np.ndarray, text_prompt: str) -> dict[str, tuple[int | None, int | None]]
+point_prompt_molmo(image: 'np.ndarray', text_prompt: 'str') -> 'dict[str, tuple[int | None, int | None]]'
 ```
 
-- **Agent 可见说明：** “Locate one described object in an image with Molmo.”
+- **Agent 可见说明：** “Request Molmo's estimated pixel location for a described object; the optional coordinates do not verify identity or visibility.”
 - **输入：** 图像数组和一个文本描述。
 - **输出：** prompt/label 到像素 `(x, y)` 的映射；无法定位时对应 `(None, None)`。
 - **内部逻辑：** 图像转 PIL，调用 Molmo point client，解析归一化点到真实像素；有有效点时
@@ -151,7 +151,7 @@ point_prompt_molmo(image: np.ndarray, text_prompt: str) -> dict[str, tuple[int |
 ### 4.5 `get_sam3_mask`
 
 ```python
-get_sam3_mask(object_name: str) -> np.integer
+get_sam3_mask(object_name: 'str') -> 'np.integer'
 ```
 
 - **Agent 可见说明：** “Return the pixel count of the highest-score SAM3 mask.”
@@ -164,13 +164,10 @@ get_sam3_mask(object_name: str) -> np.integer
 ### 4.6 `get_object_pose`
 
 ```python
-get_object_pose(object_name: str, return_bbox_extent: bool = False,
-                min_score: float | None = None)
-  -> tuple[position, quaternion_wxyz, extent_or_none, points, obb]
-     | tuple[None, None, None, None, None]
+get_object_pose(object_name: 'str', return_bbox_extent: 'bool' = False, min_score: 'float | None' = None, mask: 'np.ndarray | None' = None) -> 'tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray, Any] | tuple[None, None, None, None, None]'
 ```
 
-- **Agent 可见说明：** “Estimate object geometry from the current RGB-D view using SAM3. Returns (position, quaternion_wxyz, extent, points, obb): position is the world OBB center (3,), quaternion is WXYZ (4,), extent is (3,) only when return_bbox_extent=True, and points is the segmented world point cloud (N, 3). Failure returns five None values. For large verified surfaces, min_score may be set within [0.05, 0.50]; docking, call table=get_object_pose('kitchen counter') and apple=get_object_pose('apple'), then get_navigation_pose(table[3], apple[3]); never pass the single OBB center at index 0.”
+- **Agent 可见说明：** “Estimate visible segmented geometry from the current RGB-D view using SAM3 or the supplied mask. Returns (position, quaternion_wxyz, extent, points, obb): position is the world OBB center (3,), quaternion is WXYZ (4,), extent is (3,) only when return_bbox_extent=True, and points is the segmented world point cloud (N, 3). This partial-view OBB is not the physical object origin, center of mass or ground-truth orientation. A low-score detection returns five None values; no detections raises ValueError. Service/geometry errors propagate. For surfaces whose region you have checked in public images, min_score may be set within [0.05, 0.50]. For docking, call table=get_object_pose('kitchen counter') and apple=get_object_pose('apple'), then get_navigation_pose(table[3], apple[3]); never pass the single OBB center at index 0. To lift your own selected segmentation, call get_object_pose('label', mask=selected_mask). The binary mask must match the current RGB-D view; do not move between observing, segmenting and projecting. This uses public depth only, with no object truth query. Omit min_score when supplying mask.”
 - **输入：** 文本目标；是否返回 OBB extent；可选 SAM3 阈值 `[0.05, 0.50]`。
 - **输出：** world OBB center、`WXYZ` 方向、可选 extent、过滤后的 world 点云、Open3D OBB。
 - **内部逻辑：** 当前 head RGB-D → SAM3 最高分 mask → 深度反投影到 world → Open3D
@@ -181,18 +178,14 @@ get_object_pose(object_name: str, return_bbox_extent: bool = False,
 ### 4.7 `sample_grasp_pose`
 
 ```python
-sample_grasp_pose(object_name: str, pregrasp_distance_m: float = 0.06,
-                  graspnet_top_k: int = 3,
-                  grasp_depth_adjustment_m: float = 0.0)
-  -> tuple[list[(position, quaternion_xyzw)], list[(position, quaternion_xyzw)]]
-     | tuple[None, None]
+sample_grasp_pose(object_name: 'str', pregrasp_distance_m: 'float' = 0.06, graspnet_top_k: 'int' = 3, grasp_depth_adjustment_m: 'float' = 0.0) -> 'tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]] | tuple[None, None]'
 ```
 
-- **Agent 可见说明：** “Call sample_grasp_pose(object_name, pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0). It returns (pregrasp_candidates, grasp_candidates), two aligned lists of world-frame Lift2 TCP (position, quaternion_xyzw) pairs. Up to graspnet_top_k direction-filtered, diverse GraspNet proposals come first; hard-rejected proposals are not backfilled. followed by a collision-aware IK-filtered subset of fourteen geometric templates: robot-relative 44-, 60-, and 72-degree front-down, object-OBB-width-aligned top-down, forward-horizontal, left-side, right-side, and two OBB-long-axis diagonal-down geometric candidates, then front-down, top-down, forward-horizontal, clearance left-side, and clearance right-side variants shifted 15 mm away from the camera to compensate single-view near-surface center bias; corrected side poses also add 20-25 mm of OBB-scaled table clearance. The standoff is bounded to 0.03-0.18 m, GraspNet top_k to 1-5, and the optional signed grasp-depth adjustment to -0.02 through +0.04 m along each candidate's approach axis. Select the same index from both lists before calling grasp_object. All returned pregrasps reserve joint4 travel for grasp_object's 10 cm post-grasp lift. Known-infeasible candidates are omitted, so every index is local to the current observation; do not assume fixed negative indices.”
+- **Agent 可见说明：** “Call sample_grasp_pose(object_name, pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0). It returns (pregrasp_candidates, grasp_candidates), two aligned lists of world-frame Lift2 TCP (position, quaternion_xyzw) pairs. Up to graspnet_top_k direction-filtered, diverse GraspNet proposals come first; hard-rejected proposals are not backfilled. These are followed by a pregrasp-IK-screened subset of fourteen geometric templates when the planner supports screening: robot-relative 44-, 60-, and 72-degree front-down, object-OBB-width-aligned top-down, forward-horizontal, left-side, right-side, and two OBB-long-axis diagonal-down geometric candidates, then front-down, top-down, forward-horizontal, clearance left-side, and clearance right-side variants shifted 15 mm away from the camera to compensate single-view near-surface center bias; corrected side poses also add 20-25 mm of OBB-scaled table clearance. Standoff is bounded to 0.03-0.18 m, GraspNet top_k to 1-5, and the optional signed grasp-depth adjustment to -0.02 through +0.04 m along each candidate's approach axis. Select the same index from both lists before calling grasp_object. The normal CuRobo screen checks left-arm (arm=0) pregrasp IK with a requested 10 cm joint4 reserve. It does not validate the grasp pose, full approach/lift trajectory, external scene obstacles or physical grasp stability. Backends without that screen may return unscreened geometric proposals. Candidates rejected by the available screen are omitted, so indices are local; do not assume fixed negative indices. A low-score detection returns (None, None); no detections raises ValueError.”
 - **输入：** 目标文本；预抓距离 `[0.03,0.18] m`；GraspNet 上限 `1..5`；沿候选
   接近轴的抓取深度修正 `[-0.02,0.04] m`。
 - **输出：** 两个等长列表；同一 index 才是一对 pregrasp/grasp。所有 pose 是 world
-  Lift2 TCP、四元数 `XYZW`。无可行候选返回 `(None, None)`。
+  Lift2 TCP、四元数 `XYZW`。低分检测返回 `(None, None)`；无检测可抛出 ValueError，筛选后候选可能为空。
 - **内部逻辑：** 当前 RGB-D 上 SAM3 → Contact-GraspNet；将 camera grasp frame 转为
   Lift2 TCP，过滤 OBB 外接触、过度向上接近和远侧向内接近，按原分数与机器人侧/向下偏好
   排序并做位置/角度多样性过滤；随后加入 14 种几何模板。每个候选经有 joint4 抬升余量的
@@ -203,7 +196,7 @@ sample_grasp_pose(object_name: str, pregrasp_distance_m: float = 0.06,
 ### 4.8 `get_current_joint_positions`
 
 ```python
-get_current_joint_positions() -> np.ndarray
+get_current_joint_positions() -> 'np.ndarray'
 ```
 
 - **Agent 可见说明：** “Return the complete fixed-order 20D Lift2 joint state.”
@@ -213,7 +206,7 @@ get_current_joint_positions() -> np.ndarray
 ### 4.9 `get_current_eef_pose`
 
 ```python
-get_current_eef_pose(arm: int = 0) -> tuple[np.ndarray, np.ndarray]
+get_current_eef_pose(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
 - **Agent 可见说明：** “Return selected TCP world XYZ and XYZW quaternion.”
@@ -223,7 +216,7 @@ get_current_eef_pose(arm: int = 0) -> tuple[np.ndarray, np.ndarray]
 ### 4.10 `get_robot_relative_eef_pose`
 
 ```python
-get_robot_relative_eef_pose(arm: int = 0) -> tuple[np.ndarray, np.ndarray]
+get_robot_relative_eef_pose(arm: 'int' = 0) -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
 - **Agent 可见说明：** “Return selected base-relative TCP XYZ and XYZW quaternion.”
@@ -233,19 +226,17 @@ get_robot_relative_eef_pose(arm: int = 0) -> tuple[np.ndarray, np.ndarray]
 ### 4.11 `get_robot_position`
 
 ```python
-get_robot_position() -> tuple[np.ndarray, np.ndarray, np.ndarray]
+get_robot_position() -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'
 ```
 
-- **Agent 可见说明：** “Return base world XYZ, XYZW quaternion, and yaw.”
+- **Agent 可见说明：** “Return base world XYZ, its XYZW quaternion, and yaw in radians. The quaternion maps base-local vectors into world coordinates. Yaw is the base +X heading about world +Z; for a level base, base +X points along (cos(yaw), sin(yaw), 0) in world coordinates.”
 - **输出：** world base position、XYZW quaternion、0-D numpy yaw（弧度）。
 - **范围：** 只读。
 
 ### 4.12 `solve_ik`
 
 ```python
-solve_ik(position: np.ndarray, quaternion_wxyz: np.ndarray, arm: int = 0,
-         offset_translation=(0.0, 0.0, 0.0), include_lift: bool = True)
-  -> np.ndarray
+solve_ik(position: 'np.ndarray', quaternion_wxyz: 'np.ndarray', arm: 'int' = 0, offset_translation: 'np.ndarray | tuple[float, float, float]' = (0.0, 0.0, 0.0), include_lift: 'bool' = True) -> 'np.ndarray'
 ```
 
 - **Agent 可见说明：** “Solve one arm IK with current-state warm start and deterministic multi-start recovery, then return a complete 20D target. This is a read-only IK query: it does not plan a trajectory or move the robot. include_lift=True jointly solves the selected arm and joint4 while keeping the mobile base fixed.”
@@ -260,11 +251,10 @@ solve_ik(position: np.ndarray, quaternion_wxyz: np.ndarray, arm: int = 0,
 ### 4.13 `move_to_joint_positions`
 
 ```python
-move_to_joint_positions(target_joint_positions: np.ndarray,
-                        max_steps: int = 20, settle_steps: int = 10) -> bool
+move_to_joint_positions(target_joint_positions: 'np.ndarray', max_steps: 'int' = 20, settle_steps: 'int' = 10) -> 'bool'
 ```
 
-- **Agent 可见说明：** “Directly execute a complete Lift2 joint target.”
+- **Agent 可见说明：** “Directly execute the lift and arm entries of a complete 20D Lift2 joint target. Wheel changes are rejected and finger entries ignored. True reports joint-target completion within tolerance, not a collision-free path or continued object holding.”
 - **输入：** 有限的完整 20D target；控制步预算和 settle 步数。
 - **输出：** 活跃关节在容差内到达则 `True`，否则 `False`。
 - **内部逻辑：** 拒绝修改前三个 base joints；忽略 target 中四个 gripper placeholder，
@@ -274,8 +264,7 @@ move_to_joint_positions(target_joint_positions: np.ndarray,
 ### 4.14 `goto_home_joint_position`
 
 ```python
-goto_home_joint_position(arm: int = 0, max_steps: int = 300,
-                         settle_steps: int = 10) -> bool
+goto_home_joint_position(arm: 'int' = 0, max_steps: 'int' = 300, settle_steps: 'int' = 10) -> 'bool'
 ```
 
 - **Agent 可见说明：** “Return the selected Lift2 arm to its configured initial joint pose. Base joints, shared lift, the other arm, and grippers are preserved.”
@@ -286,11 +275,10 @@ goto_home_joint_position(arm: int = 0, max_steps: int = 300,
 ### 4.15 `move_hand`
 
 ```python
-move_hand(target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0,
-          allow_lift: bool = True) -> bool
+move_hand(target_pose: 'tuple[np.ndarray, np.ndarray]', arm: 'int' = 0, allow_lift: 'bool' = True) -> 'bool'
 ```
 
-- **Agent 可见说明：** “Collision-aware motion to a world XYZ/XYZW TCP target. By default CuRobo may coordinate joint4 with the selected arm while the base and other arm remain fixed; set allow_lift=False to lock joint4.”
+- **Agent 可见说明：** “Collision-aware motion to a world XYZ/XYZW TCP target. By default CuRobo may coordinate joint4 with the selected arm while the base and other arm remain fixed; set allow_lift=False to lock joint4. Collision checks cover robot self-collision and joint limits only; external scene obstacles are ignored. True reports motion completion, not object retention or task success.”
 - **输入：** world `(position, quaternion_xyzw)`；arm；是否允许 joint4。
 - **输出：** CuRobo 规划并执行、满足终点判据则 `True`，否则 `False`。
 - **内部逻辑：** CuRobo arm planner 规划后交 trajectory executor，随后 `settle_robot()`；
@@ -301,10 +289,10 @@ move_hand(target_pose: tuple[np.ndarray, np.ndarray], arm: int = 0,
 ### 4.16 `lift_arm`
 
 ```python
-lift_arm(arm: int = 0) -> bool
+lift_arm(arm: 'int' = 0) -> 'bool'
 ```
 
-- **Agent 可见说明：** “Lift the selected TCP 10 cm along robot-base +Z with CuRobo while preserving its orientation.”
+- **Agent 可见说明：** “Attempt a 10 cm TCP lift along robot-base +Z, preserving orientation: use joint4 travel first, then fixed-lift CuRobo arm c-space planning for any remainder. True reports robot-motion completion, not object elevation or stable holding; external scene obstacles are not checked by the arm planner.”
 - **输入/输出：** arm；达到目标返回 bool。
 - **内部逻辑：** 目标是当前 TCP 沿 base `+Z` 10 cm。优先只升 joint4、保持闭合后的手臂
   构型；不足部分使用固定 lift 的精确 IK/CuRobo c-space，接触起点被 CuRobo 拒绝时有直接
@@ -314,7 +302,7 @@ lift_arm(arm: int = 0) -> bool
 ### 4.17 `move_lift`
 
 ```python
-move_lift(target_position: float, max_steps: int = 240) -> bool
+move_lift(target_position: 'float', max_steps: 'int' = 240) -> 'bool'
 ```
 
 - **Agent 可见说明：** “Move the shared dual-arm platform to an absolute joint4 position within [0.0, 0.46] meters. target_position is not a world Z coordinate or TCP/end-effector height. max_steps is a simulation control-step budget, not seconds. Returns True only when measured joint4 reaches the target within tolerance; otherwise False. Invalid or out-of-range values raise ValueError.”
@@ -325,10 +313,10 @@ move_lift(target_position: float, max_steps: int = 240) -> bool
 ### 4.18 `open_gripper`
 
 ```python
-open_gripper(arm: int = 0) -> None
+open_gripper(arm: 'int' = 0) -> 'None'
 ```
 
-- **Agent 可见说明：** “Open the selected gripper.”
+- **Agent 可见说明：** “Command the selected gripper open for a bounded control interval. When its prior command and measured aperture are already fully open, maintain opening and confirm it over three control steps; otherwise use the normal interval of up to 32 steps. Returns None, without confirming measured opening or object release.”
 - **输入/输出：** arm；公开返回恒为 `None`。
 - **内部逻辑：** 清理该臂 tracked grasp／持物状态并命令张开，记录实际状态。当前抓取不会建立需要解除的 fixed joint。
 - **范围：** robot motion。调用者不能从返回值判断到达，应看状态/trace。
@@ -336,10 +324,10 @@ open_gripper(arm: int = 0) -> None
 ### 4.19 `close_gripper`
 
 ```python
-close_gripper(arm: int = 0) -> None
+close_gripper(arm: 'int' = 0) -> 'bool'
 ```
 
-- **Agent 可见说明：** “Close the selected gripper.”
+- **Agent 可见说明：** “Command the selected gripper closed. Return True when current contact with a task object is detected or both fingers reach the empty closed position. This does not prove bilateral contact, stable holding or target identity. False means neither condition was observed; the close command remains active. Verify grasp retention during subsequent motion using public feedback.”
 - **输入/输出：** arm；公开返回恒为 `None`。
 - **内部逻辑：** 最多 48 控制步分段收拢，随后保持完全闭合命令/力；采集双指接触快照，
   但单独调用本 Tool 不建立 grasp retention 约束。
@@ -348,10 +336,10 @@ close_gripper(arm: int = 0) -> None
 ### 4.20 `check_object_in_hand`
 
 ```python
-check_object_in_hand(arm: int = 0) -> bool
+check_object_in_hand(arm: 'int' = 0) -> 'bool'
 ```
 
-- **Agent 可见说明：** “Return whether the selected gripper has an active verified grasp hold or both fingers currently contact the same object. Returns only a boolean; contact alone does not prove a successful lift.”
+- **Agent 可见说明：** “Return whether the selected gripper is commanded closed and has runtime retention bookkeeping or currently detected contact with a task object on at least one finger. The formal grasp_object path creates no retention attachment. True does not verify semantic identity, bilateral contact, stable holding or successful lifting; False means the reported condition is absent, not proof of an empty hand.”
 - **输入/输出：** arm；当前物理持物／双指接触检查通过时为 `True`；不表示存在固定约束。
 - **内部逻辑：** 查询 runtime retention/tracked contact；当前检查失败会清理陈旧 tracked state。
 - **范围：** 只读。它不返回对象名，也不能单独证明物体已被抬离支撑面。
@@ -359,12 +347,10 @@ check_object_in_hand(arm: int = 0) -> bool
 ### 4.21 `grasp_object`
 
 ```python
-grasp_object(pregrasp_pose: tuple[np.ndarray, np.ndarray],
-             grasp_pose: tuple[np.ndarray, np.ndarray], object_name: str,
-             arm: int = 0) -> dict[str, Any]
+grasp_object(pregrasp_pose: 'tuple[np.ndarray, np.ndarray]', grasp_pose: 'tuple[np.ndarray, np.ndarray]', object_name: 'str', arm: 'int' = 0) -> 'dict[str, Any]'
 ```
 
-- **Agent 可见说明：** “Execute one explicitly selected pregrasp/grasp pose pair with the selected arm: open the gripper, use CuRobo with joint4 enabled to move to pregrasp, use fixed-lift IK for the short grasp approach, close the gripper, then automatically lift 10 cm along robot-base +Z using joint4 first so the closed arm configuration stays fixed; any distance beyond joint4 travel uses an exact CuRobo c-space arm plan. Return a result dictionary containing success, phase flags, object_name, failure_phase, and failure_code. success is True only when pregrasp and grasp are reached, target contact is retained after the post-grasp lift, and that lift reaches its target. When success is False, do not transport or place the object; inspect failure_phase and failure_code.”
+- **Agent 可见说明：** “Execute one explicitly selected pregrasp/grasp pose pair with the selected arm: open the gripper, use CuRobo with joint4 enabled to move to pregrasp, use fixed-lift IK for the short grasp approach, close the gripper, then automatically lift 10 cm along robot-base +Z using joint4 first so the closed arm configuration stays fixed; any distance beyond joint4 travel uses a CuRobo c-space arm plan. Return a result dictionary containing success, phase flags, object_name, failure_phase, and failure_code. success is True when pregrasp, grasp and lift motion criteria are met and the post-lift sample reports finger contact with a task object. This does not verify bilateral contact, the same object before/after lifting, object elevation, semantic identity or continued holding. object_retained aliases that contact sample; gripper_closed reports the close command, not measured finger closure. No synthetic attachment is created. The input object_name is a descriptive label; the returned name can instead be a contacted object's runtime identifier. Inspect phase flags, failure_phase/failure_code and subsequent public observations when deciding how to continue or recover.”
 - **输入：** 明确的一对 world Lift2 TCP pose，均为 `(XYZ, XYZW)`；目标文本；arm。
   不接受候选列表，调用者必须先选同一 index。
 - **输出：** 始终尽量返回结构化字典。稳定字段包括 `success`, `object_name`, `arm`,
@@ -386,17 +372,16 @@ grasp_object(pregrasp_pose: tuple[np.ndarray, np.ndarray],
 ### 4.22 `get_navigation_pose`
 
 ```python
-get_navigation_pose(P_table: np.ndarray, P_object: np.ndarray)
-  -> tuple[float, float, float]
+get_navigation_pose(P_table: 'np.ndarray', P_object: 'np.ndarray') -> 'tuple[float, float, float]'
 ```
 
-- **Agent 可见说明：** “Inputs P_table and P_object must be segmented world-frame point clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never pass the OBB center at [0]. Example: table=get_object_pose('kitchen counter'); apple=get_object_pose('apple'); goal=get_navigation_pose(table[3], apple[3]). Returns world-frame (x, y, yaw). It uses only those point clouds plus the Lift2 self model: median object center and a 0.02 m docking search. It first tries the nearest convex-hull edge; for concave/partial supports it falls back to a bounded target-radial search over robot-facing, side, opposite, and diagonal approaches. Every returned pose is checked by navigate_to_pose's exact full-scene planner within 0.80 m. Arms and grippers are excluded, and the same body footprint is reused by the paired navigate_to_pose call.”
+- **Agent 可见说明：** “Inputs P_table and P_object must be segmented world-frame point clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never pass the OBB center at [0]. Example: table=get_object_pose('kitchen counter'); apple=get_object_pose('apple'); goal=get_navigation_pose(table[3], apple[3]). Returns world-frame (x, y, yaw). It combines those point clouds and the Lift2 body model with the runtime occupancy-grid route planner: median object center and a 0.02 m docking search. It first tries the nearest convex-hull edge; for concave/partial supports it falls back to a bounded target-radial search over robot-facing, side, opposite, and diagonal approaches. Every returned pose is checked by navigate_to_pose's planar occupancy-grid planner within the 0.80 m search bounds. Arms and grippers are excluded; current free manipulation props are excluded from both environment occupancy and robot footprint, regardless of grasp state. Furniture, appliances, walls and articulated doors/drawers remain obstacles. Raises ValueError when neither search finds a footprint-free reachable pose within its 0.80 m search bounds. A returned pose does not verify arm reachability, manipulation success or full 3D clearance.”
 - **输入：** support/table 与 target 的 world `(N,3)` 点云，通常是
   `get_object_pose(...)[3]`。
 - **输出：** world `(x,y,yaw)`。
 - **内部逻辑：** 目标点云中位数 → support XY convex hull → 距目标最近边和向外法向 →
   从边界起以 2 cm 递增到 0.80 m 搜索。每个 pose 同时检查局部 support raster 与
-  `navigate_to_pose` 使用的完整 USD 2 cm occupancy/SE(2) planner。若 convex hull 对凹形或
+  `navigate_to_pose` 使用的家具/墙体/关节部件 2 cm occupancy/SE(2) planner（排除自由可抓取物）。若 convex hull 对凹形或
   局部点云失真，则以目标为中心按“当前机器人侧、左右、对侧、四个对角”从 0.28 m 到
   0.80 m 径向搜索。使用 body-only footprint，并把同一 footprint snapshot/已准备规划传给
   紧接的导航。
@@ -405,11 +390,10 @@ get_navigation_pose(P_table: np.ndarray, P_object: np.ndarray)
 ### 4.23 `measure_surface_clearance`
 
 ```python
-measure_surface_clearance(P_surface: np.ndarray,
-                          surface_kind: str = 'tabletop_edge') -> dict
+measure_surface_clearance(P_surface: 'np.ndarray', surface_kind: 'str' = 'tabletop_edge') -> 'dict'
 ```
 
-- **Agent 可见说明：** “Observation-only fine-docking primitive. Given a segmented world-frame surface point cloud P_surface shaped (N,3), report the signed clearance from its nearest XY boundary to the Lift2 chassis/torso collision footprint; arms and grippers are excluded. surface_kind is 'tabletop_edge' or 'vertical_front'. The tool does not move any joint and does not call a vision model.”
+- **Agent 可见说明：** “Observation-only fine-docking primitive. Given a segmented world-frame surface point cloud P_surface shaped (N,3), report the signed clearance from its nearest XY boundary to the Lift2 chassis/torso collision footprint; arms and grippers are excluded. surface_kind is 'tabletop_edge' or 'vertical_front'. The tool does not move any joint and does not call a vision model. This estimate depends on the supplied partial surface and body model; it does not verify full-scene clearance or a safe next movement.”
 - **输入：** 至少 3 个有限 world 点；kind 仅允许上述两个字符串。
 - **输出：** `success`, `surface_kind`, `body_clearance_m`, base-center 距离、该方向 body
   extent、最近边界点/边、外法向、推荐前进方向、base pose、点数和 measurement model。
@@ -420,10 +404,10 @@ measure_surface_clearance(P_surface: np.ndarray,
 ### 4.24 `get_room_context`
 
 ```python
-get_room_context() -> dict
+get_room_context() -> 'dict'
 ```
 
-- **Agent 可见说明：** “Return the current semantic room (kitchen, living_room, dining_room, or bedroom), all named fixed destinations, and a saved floorplan image made from navigate_to_pose's exact 2 cm occupancy grid with the robot marked. This tool only observes.”
+- **Agent 可见说明：** “Return the current semantic room (kitchen, living_room, dining_room, or bedroom), all named fixed destinations, and a saved floorplan image made from navigate_to_pose's 2 cm occupancy grid with the robot marked. The grid approximates scene geometry; it is not a live full-3D collision guarantee. This tool only observes. Read current_room, which can be None.”
 - **输出：** `success`, `current_room`, base world pose、2 cm map 图片路径、resolution/origin/size、
   四个 room polygon 与全部 named destinations，并报告 cache 命中信息。
 - **内部逻辑：** 用 base XY 在 `configs/navigation/lift2_rooms_v1.json` polygon 中分类；
@@ -433,10 +417,10 @@ get_room_context() -> dict
 ### 4.25 `get_room_navigation_route`
 
 ```python
-get_room_navigation_route(destination: str) -> dict
+get_room_navigation_route(destination: 'str') -> 'dict'
 ```
 
-- **Agent 可见说明：** “Plan a collision-checked route from the current base pose to a named fixed destination such as 'kitchen.transfer' or 'living_room.observation_1'. Returns the world-frame goal, route waypoints, distance, and route map but performs no motion. Pass the returned mapping directly to navigate_to_pose to execute it.”
+- **Agent 可见说明：** “Plan a planar footprint/grid-checked route from the current base pose to a named fixed destination such as 'kitchen.transfer' or 'living_room.observation_1'. Returns the world-frame goal, route waypoints, distance, and route map but performs no motion. Pass a successful returned mapping directly to navigate_to_pose to execute it. Planning and execution use the chassis/torso, excluding arm/gripper projections and free manipulation props. Read success explicitly. The route does not prove completed navigation, future contact retention or full 3D clearance.”
 - **输入：** `room.point` 或配置支持的 alias。当前固定点为：
   `kitchen.transfer`, `kitchen.observation_1`, `living_room.transfer`,
   `living_room.observation_1`, `living_room.observation_2`, `dining_room.transfer`,
@@ -451,12 +435,10 @@ get_room_navigation_route(destination: str) -> dict
 ### 4.26 `navigate_relative`
 
 ```python
-navigate_relative(forward_m: float = 0.0, lateral_m: float = 0.0,
-                  delta_yaw: float = 0.0, *, final_xy_tolerance: float = 0.01,
-                  final_yaw_tolerance: float = 0.05235987755982989) -> dict
+navigate_relative(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'dict'
 ```
 
-- **Agent 可见说明：** “Make one exact bounded base adjustment in the robot's current local frame: +forward_m is forward, +lateral_m is left, and +delta_yaw turns left. Translation is limited to 1 m and yaw to 45 degrees per call. It uses the same full-scene 2 cm occupancy map and Lift2 footprint as navigate_to_pose, tries no fallback candidates, and succeeds only at the requested target.”
+- **Agent 可见说明：** “Attempt one bounded base adjustment in the robot's current local frame: +forward_m is forward, +lateral_m is left, and +delta_yaw turns left. Translation is limited to 1 m and yaw to 45 degrees per call. It uses the same full-scene 2 cm occupancy map and Lift2 footprint as navigate_to_pose, tries no fallback candidates, and reports success only within 0.01 m and 3 degrees by default. Optional final_xy_tolerance (0.002..0.01 m) and final_yaw_tolerance (0.25..3 degrees, in radians) can tighten the goal. Intermediate path is not guaranteed to be a hinge arc. Read the result's success field.”
 - **输入：** robot-local forward/left 米数和左转弧度；平移范数最多 1 m，绝对 yaw 最多 45°。
 - **输出：** 结构化 dict，含 success、请求 local delta/world goal、final pose、位置/yaw 误差、
   `fallback_candidates_used=False` 及底层 planner 诊断。
@@ -469,10 +451,10 @@ navigate_relative(forward_m: float = 0.0, lateral_m: float = 0.0,
 ### 4.27 `find_object_base_rotate`
 
 ```python
-find_object_base_rotate(object_name: str) -> bool
+find_object_base_rotate(object_name: 'str') -> 'bool'
 ```
 
-- **Agent 可见说明：** “Rotate the base until SAM3 detects the requested object.”
+- **Agent 可见说明：** “Search up to five base headings for a SAM3 text-prompt detection with score >0.1, stopping at the first reported detection. May reuse a positive or negative cached result within 0.03 m/5 degrees of the cached base pose without scanning. True is a model detection, not verified identity; False does not prove the object is absent.”
 - **输入/输出：** 目标文本；任一停稳视角 SAM3 最高分严格大于 0.1 时 `True`，全部失败 `False`。
 - **内部逻辑：** 以调用起始 yaw 为基准依次检查绝对 offset `0°, +72°, +144°, -144°, -72°`；
   第一帧不转，之后以 1.2 rad/s 转到目标并停稳后才渲染/分割。运动步数按角路径/仿真 dt
@@ -482,10 +464,10 @@ find_object_base_rotate(object_name: str) -> bool
 ### 4.28 `navigate_to_pose`
 
 ```python
-navigate_to_pose(pose_2d) -> dict
+navigate_to_pose(pose_2d)
 ```
 
-- **Agent 可见说明：** “Navigate toward a requested world-frame (x, y, yaw) using five candidates: the requested goal followed by poses 10 cm left, right, back, and forward in its local frame. Each candidate route is checked once before execution by sweeping the current Lift2 planar footprint over the USD-derived obstacle grid; execution performs no online collision replanning. success=True only when the requested goal is reached. A reached nearby pose returns success=False and alternative_candidate_reached=True; inspect candidate_number, selected_candidate_pose, requested_goal_reached, movement_performed, and candidate_attempts, then let the calling agent decide what to do next.”
+- **Agent 可见说明：** “Navigate toward a requested world-frame (x, y, yaw) using five candidates: the requested goal followed by poses 10 cm left, right, back, and forward in its local frame. Each candidate route is checked once before execution by sweeping the selected current Lift2 body/full footprint over the furniture/appliance/wall obstacle grid, including articulated doors/drawers. Free manipulation props are excluded from both occupancy and robot footprint in every grasp state. Execution monitors bilateral contact; loss stops motion, refreshes state and returns PAYLOAD_CONTACT_LOST without another candidate. It performs no online collision replanning. Read the explicit success field, not bool(result). success=True only when the requested goal is reached within its tolerances. Grid/footprint checks are not full-3D or future collision guarantees. A reached nearby pose returns success=False and alternative_candidate_reached=True; inspect candidate_number, selected_candidate_pose, requested_goal_reached, movement_performed, and candidate_attempts, then let the calling agent decide what to do next.”
 - **输入：** world `(x,y,yaw)`，或 `get_room_navigation_route` 返回的成功 dict。
 - **输出：** 结构化 dict，核心字段为 `success`, `candidate_number` (1..5),
   `candidate_count`, `selected_candidate_pose`, `requested_goal_reached`,
@@ -504,10 +486,10 @@ navigate_to_pose(pose_2d) -> dict
 ### 4.29 `save_current_observation`
 
 ```python
-save_current_observation(name: str) -> None
+save_current_observation(name: 'str') -> 'None'
 ```
 
-- **Agent 可见说明：** “Save the active head observation and, in full mode, the external view.”
+- **Agent 可见说明：** “Save the active head RGB observation as public evidence. In full mode an external view is also saved for the operator only; it is not a public robot observation. Returns None.”
 - **输入/输出：** artifact 名称（会清洗非法字符）；返回 `None`。
 - **内部逻辑：** 保存 `observations/<name>_rgb.png`；full 模式若可用，再保存
   `<name>_external_rgb.png`，并写 artifact trace。
@@ -516,10 +498,10 @@ save_current_observation(name: str) -> None
 ### 4.30 `write_video`
 
 ```python
-write_video(name: str) -> None
+write_video(name: 'str') -> 'None'
 ```
 
-- **Agent 可见说明：** “Write the RGB video streams enabled by the evaluation mode.”
+- **Agent 可见说明：** “Write available previously recorded RGB frames for streams enabled by the evaluation mode; this does not start a new recording. Ego and wrist videos are public; shoulder RGB and external views are operator-only. A saved video does not imply complete episode coverage.”
 - **输入/输出：** 文件名 stem；返回 `None`。
 - **内部逻辑：** 把 runtime **此前已经采集**的 frame buffers 用 H.264、30 fps 写成 MP4。
   fast/diagnostic 通常写 ego、left/right wrist；full 还可写 rgb 和 external_ego。没有帧的 stream

@@ -133,7 +133,7 @@ Harness 当前采用官方原生文件/图片/搜索/Bash/job工具，工具在�
 ## 时间与资源
 
 - ASPIRE/Ours 每模型阶段统一采用 `time_budget.stage_seconds=3000`，单阶段总上限50分钟，全程保持工具权限；旧1800＋1200秒配置拒收。开始、临近截止及压缩恢复时给出指导。Harness／Qwen 使用 low／4096 思考及单次总输出 20480；Codex 使用 profile 中的原生 reasoning effort 与能力记录；摘要及工具执行计入原阶段预算，模型准入排队及恢复期间行政停机不消耗有效余额；resume接回原job而不重置预算；交付修订策略由各方法规范规定，无请求次数限额。legacy 的限制收尾仅用于解释旧运行。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
-- ASPIRE 演化代耗尽模型预算且交付未完成时，若已有完整有效评测代，则停止演化，使用此前最佳候选继续既定 validation／赢家 held-out；失败代不参与选版，也不追加预算。确认记录与适用边界见 [历史确认归档](/data-training/lyt/ours_architecture_archive_20261103/OURS_IMPLEMENTATION_PLAN.f05fad6d844945b8f4d43f35b14d1f04f06031b5fa96073238fbf2d5ecb928c3.md)第16.2.1节；该链接仅记录ASPIRE历史决议，Ours当前以[唯一规范](OURS_IMPLEMENTATION_PLAN_new.md)为准。
+- ASPIRE 演化代耗尽模型预算且交付未完成时，若已有完整有效评测代，则停止演化，使用此前最佳候选继续既定 validation／赢家 held-out；失败代不参与选版，也不追加预算。确认记录与适用边界见 历史确认归档（历史路径当前缺失：`/data-training/lyt/ours_architecture_archive_20261103/OURS_IMPLEMENTATION_PLAN.f05fad6d844945b8f4d43f35b14d1f04f06031b5fa96073238fbf2d5ecb928c3.md`）第16.2.1节；该链接仅记录ASPIRE历史决议，Ours当前以[唯一规范](OURS_IMPLEMENTATION_PLAN_new.md)为准。
 - 三种方法共用最终请求的精确上下文容量检查及原生压缩/超限恢复。模型池只负责副本准入和租约，队列等待如实记录，不增加方法侧重试。
 - Isaac 启动/场景加载与策略运行边界分开。执行时间来自任务 tier 的 `runtime.execution_seconds`，不是模型预算。默认每任务四个 seed worker，具体并发以统一配置为准。
 - 按空闲 GPU 槽动态领取任务。任务级代码／框架失败持久化后，槽位立即领取下一任务，不原地重试、不退休；显式 resume 可重排失败 checkpoint。Fix 阶段先完成队列，再分别开展独立演化，失败 Fix 不阻塞其他已冻结任务。每个 worker 管自己的 resident Isaac 子进程，取消时结束整个进程组。

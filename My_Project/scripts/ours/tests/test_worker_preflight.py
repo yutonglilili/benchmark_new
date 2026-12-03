@@ -1,0 +1,121 @@
+"""Frozen required declarations and real CPU policy/tool interpreter ownership."""
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from test_tool_pool import work
+from policies.ours.tool_pool.agent import DeliveryError
+from policies.ours.tool_pool.builder import Builder, required_tool_sites
+from policies.ours.tool_pool.monitor import Monitor
+from policies.ours.tool_pool.pool import Pool
+from policies.ours.tool_pool.storage import read_json
+from robolab.benchmark.policy_execution import PolicyProcess, trial_monitor
+
+
+class WorkerPreflight(unittest.TestCase):
+    def bundle(self, policy, *, bad=False, nested=False):
+        root=work();pool=Pool(root/'library',[])
+        prepare='def prepare_inputs(context): return {"value":2}\n'
+        dep=pool.store_tool(dict(code='def run(x): return {"value":x["value"]+1}\n',prepare=prepare,public_dependencies=[],contract={}),{})
+        source='def run(x): return {"value":x["value"]*2}\n'
+        if nested:source=f'from tool_{dep} import run as dependency\ndef run(x): return dependency(x)\n'
+        if bad:source='raise ValueError("bad tool import")\ndef run(x):return x\n'
+        version=pool.store_tool(dict(code=source,prepare=prepare,public_dependencies=[dep] if nested else [],contract={}),{})
+        offered={v:dict(evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[]) for v in (dep,version)}
+        builder=Builder(root,pool,dict(public_api=[dict(tool_id='move@1',name='move')],dependency_lock_hash='lock'))
+        draft=root/'draft';draft.mkdir();(draft/'policy.py').write_text(policy)
+        bundle=builder.build(draft,offered,dict(candidate=version,other=dep))
+        return root,builder,bundle,version
+
+    def execute(self, bundle, *, cancel=False, expect_stopped=True):
+        root=Path(bundle['code']).parent;workspace=root/'workspace';tmp=root/'policy-tmp';tmp.mkdir()
+        actions=[];monitor=Monitor(root/'record',bundle,lambda *args:None)
+        env=SimpleNamespace(execution_directory=workspace,import_directory=Path(bundle['files']['policy.py']).parent,
+                            execution_task_tmp=tmp,_check_policy_execution=lambda:None)
+        token=trial_monitor.set(monitor)
+        policy=None;error=None
+        try:
+            policy=PolicyProcess(workspace,env.import_directory,task_tmp=tmp)
+            policy.prepare(env._check_policy_execution)
+            functions,obs,inputs=monitor.bind(dict(move=lambda v:actions.append(v)),{}, {},env)
+            if cancel:raise InterruptedError('controller cancellation')
+            result=policy.execute(Path(bundle['code']).read_text(),obs,inputs,functions,env._check_policy_execution,{})
+            if not result['ok']:error=RuntimeError(result['stderr'])
+        except BaseException as exc:error=exc
+        finally:
+            monitor.begin_finalization();receipt=monitor.close_processes();trial_monitor.reset(token)
+        self.assertEqual(receipt['process_tree_stopped'],expect_stopped,receipt)
+        if expect_stopped:
+            self.assertTrue(all(not p['reaper_pending'] and not p['resources_retained'] for p in receipt['processes']),receipt)
+        from policies.ours.tool_pool.storage import publish
+        publish(root/"cpu_preflight_receipt.json",dict(scope="real CPU policy/tool interpreters, no native simulation",
+            cleanup=receipt,tool_preflight=monitor.tool_preflight,actions=actions,error=str(error) if error else None))
+        return monitor,actions,error,receipt
+
+    def test_no_tool_declarations_or_only_public_api_never_start_tool_worker(self):
+        for source in ('def run_task(public,tools):\n marker="candidate"\n public.move(7)\n',
+                       'def run_task(public,tools): pass\n'):
+            _,_,bundle,_=self.bundle(source)
+            self.assertEqual(bundle['registry']['required_tool_sites'],[])
+            monitor,actions,error,receipt=self.execute(bundle)
+            self.assertIsNone(error);self.assertIsNone(monitor.worker)
+            self.assertEqual([r['role'] for r in receipt['processes']],['policy'])
+            self.assertEqual(len(bundle['registry']['aliases']),2)
+
+    def test_preload_before_first_action_one_worker_and_nested_calls_preserved(self):
+        source='def run_task(public,tools):\n with tools.effect({}) as scope:\n  result=scope.call("candidate")\n  public.move(result["value"])\n  scope.call("other",{"value":4})\n'
+        _,_,bundle,version=self.bundle(source,nested=True)
+        monitor,actions,error,receipt=self.execute(bundle)
+        self.assertIsNone(error,error);self.assertEqual(actions,[3])
+        self.assertEqual([r['role'] for r in receipt['processes']],['policy','tool'])
+        self.assertEqual(monitor.tool_preflight['actual_calls'],2)
+        self.assertEqual(monitor.tool_preflight['required_tool_count'],2)
+        self.assertGreater(monitor.tool_preflight['preload_seconds'],0)
+        self.assertEqual(len([c for c in monitor.calls.values() if c.get('parent_invocation')]),1)
+        self.assertTrue(any(c['version']==version for c in monitor.calls.values()))
+
+    def test_bootstrap_import_failure_policy_error_and_cancel_keep_stop_proof(self):
+        source='def run_task(public,tools):\n public.move(9)\n with tools.effect({}) as scope: scope.call("candidate")\n'
+        for bad,cancel in ((True,False),(False,True),(False,False)):
+            body=source if bad or cancel else source+' raise ValueError("policy error")\n'
+            _,_,bundle,_=self.bundle(body,bad=bad)
+            monitor,actions,error,receipt=self.execute(bundle,cancel=cancel)
+            self.assertIsNotNone(error)
+            self.assertEqual(actions,[] if bad or cancel else [9])
+            self.assertEqual(len(receipt['processes']),2)
+
+    def test_alias_resolution_source_identity_and_permissions(self):
+        src={'policy.py':'def run_task(public,tools):\n alias="candidate_"+str(1).zfill(2)\n with tools.effect({}) as scope: scope.call(alias)\n'}
+        self.assertEqual(required_tool_sites(src,{'candidate_01':'v'}),['v'])
+        for code in ('scope.call(public.choice())','scope.call("absent")','name="candidate_01"\nname+=public.suffix()\nscope.call(name)',
+                     'fn=scope.call\nfn("candidate_01")', 'name="candidate_01"\nimport name\nscope.call(name)',
+                     'name="candidate_01"\nfor name in values: scope.call(name)',
+                     'name="candidate_01"\nname,other=public.values\nscope.call(name)'):
+            with self.assertRaises(DeliveryError):required_tool_sites({'policy.py':code},{'candidate_01':'v'})
+        for code in ('f=lambda: scope.call("candidate_01")',
+                     'class Program:\n def run(self): scope.call("candidate_01")',
+                     'alias="candidate_01"\nclass Program:\n alias="absent"\n def run(self): scope.call(alias)',
+                     'def helper(value=scope.call("candidate_01")): pass'):
+            self.assertEqual(required_tool_sites({'helpers/use.py':code},{'candidate_01':'v'}),['v'])
+        _,builder,bundle,_=self.bundle('def run_task(public,tools):\n with tools.effect({}) as scope: scope.call("candidate")\n')
+        files={name:Path(path).read_bytes() for name,path in bundle['files'].items() if name not in ('registry.json','runtime.py')}
+        with patch('policies.ours.tool_pool.builder.required_tool_sites',return_value=[]):
+            forged=builder.seal(files,bundle['registry'])
+        with self.assertRaisesRegex(RuntimeError,'required tool sites'):Builder.verify(forged)
+
+    def test_prepare_failure_stops_registered_worker_before_actions(self):
+        source='def run_task(public,tools):\n public.move(1)\n with tools.effect({}) as scope: scope.call("candidate")\n'
+        _,_,bundle,_=self.bundle(source)
+        prepare=PolicyProcess.prepare
+        def fail_tool(process,check):
+            if any(role=='tool' and p is process for role,p in trial_monitor.get().processes):
+                raise RuntimeError('injected bootstrap failure')
+            return prepare(process,check)
+        with patch.object(PolicyProcess,'prepare',fail_tool):
+            monitor,actions,error,receipt=self.execute(bundle,expect_stopped=False)
+        self.assertEqual(actions,[]);self.assertIn('bootstrap failure',str(error))
+        self.assertEqual(len(receipt['processes']),2)
+        tool=next(p for p in receipt['processes'] if p['role']=='tool')
+        self.assertFalse(tool['namespace_ready']);self.assertTrue(tool['resources_retained'])
+        self.assertFalse(tool['process_tree_stopped'])  # Original owner must retire through its supervisor.

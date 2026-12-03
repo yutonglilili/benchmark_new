@@ -1,5 +1,7 @@
 # Benchmark 场景优化规范
 
+> 2026-12-03 源码索引复核：任务表、登记入口及引用文件按当前工作树核对；本轮未重新运行真实 Isaac 资产或任务验收。
+
 > 本文件是项目中唯一有效的场景优化规范。活动区当前只包含正式的 24 个
 > `Task_01`–`Task_24` 单 skill 场景。原始 50 个场景、旧优化集合和旧 small
 > 集合仅作为追溯证据保存在 `/data-training/lyt/archive/single_skill_tasks_legacy_20261028/`。
@@ -261,9 +263,15 @@ scripts/assets/validate_all_single_skill_seeds.sh --physics-samples-per-partitio
 
 ## 9. 当前仓库状态判断
 
+2026-12-03 以正式任务表与当前 seed manifest 核对：24 个单技能任务、10 个组合任务，每任务 48 seed（12/12/24），单技能共 1152、组合共 480。路径入口仍由两份任务 YAML 精确指定；本次只有 CPU 源码/manifest 核对，没有重新执行物理或交互验收。
+
+以下为原 16-seed 版本的历史状态，不能代替当前 48-seed 验收：
+
 当前 24 个正式场景已经生成到 `assets/optimized_single_skill_tasks`，每个任务包含 16 个冻结 seed，共 384 个 seed。抓放任务中的盘子、篮子和桌面架已作为静态碰撞目标处理，只有被搬运的小物体保留 dynamic。对于 A2/B2 一类家具根节点非均匀缩放的场景，生成器会把根缩放下放到直接刚体 link 并补偿 link 平移，避免旋转门产生 PhysX 无法表示的 shear/ScaleOrientation，同时保留门的 dynamic、collider 和 RevoluteJoint。正式任务和 seed 的静态路径检查已通过；Isaac Sim 的 Play 验证受运行环境许可限制时应明确记录为跳过。
 
-## 10. 2026-10-15 独立几何优化版本（单 skill24 + 组合10）
+## 10. 2026-10-15 独立几何优化版本（历史，单 skill24 + 组合10）
+
+下文两个 geometry_optimized_20261015 目录当前已不在工作区，相关运行/发布状态只表示当时记录；不能当作现存可复核资产或本轮验收。历史输出按同名目录在 /data-training/lyt/outputs/ 查找，缺失内容不补造。
 
 用户另行授权视觉与碰撞几何优化。原场景和外部资产继续只读；新版本位于
 `assets/geometry_optimized_20261015`，尚处于真实环境验证阶段，当前033评测没有切换资产。

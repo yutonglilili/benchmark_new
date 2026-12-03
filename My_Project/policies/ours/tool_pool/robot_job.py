@@ -96,10 +96,23 @@ def serve(path):
         (workspace / name).mkdir(parents=True, exist_ok=True)
     executor = OursTrialExecutor(cfg["config"], cfg["task"], [cfg["gpu"]],
                                  task_tmp=root / "task-tmp", workspace=workspace)
+    def event(name, **details):
+        import json
+        row = dict(event=name, at=time.time(), owner_pid=os.getpid(), job_id=cfg["job_id"],
+                   task_id=cfg["task"].get("task_id"), gpu=cfg["gpu"], phase=cfg["phase"], **details)
+        try:
+            with (root/"lifecycle.jsonl").open("a") as stream:
+                stream.write(json.dumps(row)+"\n")
+        except OSError as exc:
+            # Diagnostics cannot prevent the original executor closer. The
+            # authoritative stop proof remains the supervisor's terminal.
+            print(f"resident lifecycle diagnostic failed: {exc}", file=sys.stderr)
+    event("service_started")
     def cancel(signum, frame):
         if executor.cancelled.is_set():
             return  # A repeated stop must not interrupt the existing closer.
         executor.cancelled.set()
+        event("stop_requested", reason="signal", signal=signum)
         raise KeyboardInterrupt("resident service cancelled")
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, cancel)
@@ -123,6 +136,7 @@ def serve(path):
             submitted, _, policy_tmp, _ = prepare_program(bundle, directory, request["execution_id"],entry_bytes)
             if str(policy_tmp) != request["policy_tmp"]:
                 raise RuntimeError("prepared policy directory does not match request")
+            event("request_started", request_id=envelope["identity"])
             prepared_seconds = time.monotonic()-began
             summary = executor.evaluate({bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"])
             row = summary["candidates"][0]["trials"][0]
@@ -138,11 +152,19 @@ def serve(path):
                 resident_metrics=dict(request_received_at=received_at, request_finished_at=time.time(),
                     prepare_program_seconds=prepared_seconds, request_seconds=time.monotonic()-began)))
             publish(root / "completed" / pending[0].name, dict(identity=envelope["identity"], reusable=reusable,trial_finish=finish))
+            event("request_finished", request_id=envelope["identity"], reusable=reusable)
             if not reusable:
                 break
     finally:
+        event("stop_requested", reason="service_finally")
         executor.cancelled.set()
-        executor.close()
+        try:
+            executor.close()
+        except BaseException as exc:
+            event("executor_close_failed", error=f"{type(exc).__name__}: {exc}")
+            raise
+        else:
+            event("executor_closed")
 
 
 def main():

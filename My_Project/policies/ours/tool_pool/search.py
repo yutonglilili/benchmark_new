@@ -309,7 +309,7 @@ class ProblemSearch:
                     )
                     value = assessment(result)
                     if value is not None:
-                        row.update(score=value["score"], measurements=value.get("measurements", {}), ready=value.get("ready", False))
+                        row.update(score=value["score"], measurements=value["measurements"], ready=value["ready"])
                     else:
                         row.update(
                             error_domain="critic",

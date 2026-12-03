@@ -1,4 +1,6 @@
-"""Reproducible CPU I/O and preparation comparison; never starts a model or GPU.
+"""Fixed CPU regression benchmark (historical R2 name), never a runtime entry.
+
+Reproducible I/O and preparation comparison; never starts a model or GPU.
 
 Run the same worker against two source roots and one immutable fixture. Outputs
 must be on the experiment filesystem. Timings include real isolated CPU workers.
@@ -116,20 +118,14 @@ def worker(fixture,output):
     for n in range(5):
         offered_calls.clear();describe_calls.clear();stats_calls.clear()
         started=time.perf_counter()
-        if hasattr(svc,'analysis_packet'):
-            packet,material=svc.analysis_packet(waves,data['bundle'])
-            selected={'global':packet['history']}
-            selected.update({q:json.loads(material[e['file']])['history'] for q,e in packet['direction_packages'].items()})
-        else:
-            from policies.ours.tool_pool.controller import _route_packet
-            material={};selected={}
-            for q in (None,'perception','navigation','manipulation','motion','recovery'):
-                packet,files=svc.packet(waves,q,'A12',data['bundle'])
-                selected[q or 'global']=packet['history']
-                prefix='history/'+('global' if q is None else 'directions/'+q)
-                projected,files=_route_packet(packet,files,prefix)
-                files[prefix+'/packet.json']=encode(projected)
-                material.update(files)
+        packet,material=svc.analysis_packet(waves,data['bundle'])
+        selected={'global':packet['history']}
+        chosen=['manipulation','manipulation','navigation']
+        requested=sorted(set(chosen)) if 'direction_overview' in packet else chosen
+        for i,q in enumerate(requested):
+            qp,qm=svc.packet(waves,q,'A3',data['bundle'])
+            selected[q]=qp['history']
+            material.update({f'post_analysis/{i}/'+name:value for name,value in qm.items()})
         elapsed=time.perf_counter()-started
         size=sum(len(v) if isinstance(v,bytes) else Path(v).stat().st_size for v in material.values())
         packets.append(dict(seconds=elapsed,files=len(material),logical_bytes=size,catalog_calls=len(offered_calls),
@@ -150,11 +146,11 @@ def worker(fixture,output):
             frozen=read_json(Path(cfg['root'])/'prepared.json');cases=read_json(frozen['result'])['cases']
             scores=[];calls=IsolatedCalls(workspace/'score',python=sys.executable)
             for case in cases:
-                result=calls.execute('critic','def evaluate(output,case,api): return {"score":float(output["value"]),"ready":True}\n',
+                result=calls.execute('critic','def evaluate(output,case,api): return {"score":float(output["value"]),"ready":True,"measurements":{}}\n',
                                      dict(inputs=dict(inputs=case['inputs'],context=case['context']),output=case['inputs'],references={},parameters={}))
                 scores.append(result['assessment']['score'])
             timings=[read_json(p) for p in (workspace/'host/offline').glob('calls/*/parent_timing.json')]
-            records.append(dict(seconds=elapsed,attempted=summary['attempted'],valid=summary['case_count'],exclusions=summary['exclusion_counts'],
+            records.append(dict(seconds=elapsed,attempted=summary['attempted'],valid=summary['case_count'],exclusions=summary['exclusion_counts'],diagnostics=summary.get('diagnostics'),
                 score_q=aggregate([dict(seed=c['seed'],score=score) for c,score in zip(cases,scores)]),
                 cases=[dict(source=c['source_context_ref'],seed=c['seed'],inputs=c['inputs'],case_id=c['case_id']) for c in cases],scores=scores,
                 parent_timings=timings))

@@ -440,11 +440,22 @@ def run_native_slots(jobs, cache, run_seed):
             queues[str(gpu)].put(job)
         results = []
         errors = []
-        with ThreadPoolExecutor(max_workers=cache.workers) as workers:
-            for completed, error in workers.map(run_slot, range(cache.workers)):
-                results.extend(completed)
-                if error is not None:
-                    errors.append(error)
+        if cache.workers == 1:
+            from .resident_slots import SLOT
+            token = SLOT.set(0)
+            try:
+                completed,error = run_slot(0)
+            finally:
+                SLOT.reset(token)
+            results.extend(completed)
+            if error is not None:
+                errors.append(error)
+        else:
+            with ThreadPoolExecutor(max_workers=cache.workers) as workers:
+                for completed,error in workers.map(run_slot,range(cache.workers)):
+                    results.extend(completed)
+                    if error is not None:
+                        errors.append(error)
         if not errors:
             return results
         retire = getattr(cache, "retire_native", None)

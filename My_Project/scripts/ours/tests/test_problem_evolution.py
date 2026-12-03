@@ -26,7 +26,7 @@ def problem(n=1, q='perception'):
                 problem='Estimate the observed scalar robustly',use_plan='Read observe.value, call on that context and consume value in the next move')
 
 
-def service_fixture(count=1, ready=True):
+def service_fixture(count=1, ready=True, q_sequence=None):
     root=work(); task=root/'ours/tasks/fixture'; shared=root/'ours/library'
     pool=Pool(shared,[])
     svc=TaskServices.__new__(TaskServices)
@@ -53,7 +53,7 @@ def service_fixture(count=1, ready=True):
         roles.append((role,str(workspace)))
         draft=workspace/'outputs/submission'
         if role=='A12':
-            publish(draft/'problems.json',dict(problems=[problem(n) for n in range(1,count+1)]))
+            publish(draft/'problems.json',dict(problems=[problem(n, q=q_sequence[n-1] if q_sequence else "perception") for n in range(1,count+1)]))
             host=StageTools(workspace,host_tools)
             for n in range(1,count+1):
                 folder=draft/'problems'/f'p{n:02d}';folder.mkdir(parents=True)
@@ -109,7 +109,7 @@ class ProblemEvolution(unittest.TestCase):
 
     def test_one_analysis_same_q_independence_ready_and_resume(self):
         svc,roles,prepared=service_fixture(2)
-        wave=dict(rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
         result=_search_problems(svc,1,[wave],None,{})
         self.assertEqual(len(result),2)
         self.assertEqual([r for r,_ in roles].count('A12'),1)
@@ -237,7 +237,7 @@ class ProblemEvolution(unittest.TestCase):
     def test_second_round_ready_and_three_problem_nine_round_cache(self):
         for count,ready,expected_rounds in ((1,"output['value']>=10",2),(3,False,9)):
             svc,roles,_=service_fixture(count,ready)
-            wave=dict(rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
+            wave=dict(fresh=[],rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
             original=IsolatedCalls.execute;counted=[]
             def counting(calls,mode,*args,**kwargs):
                 if str(calls.root).endswith('/problems/p01/offline'):
@@ -283,11 +283,8 @@ class ProblemEvolution(unittest.TestCase):
         del svc.packet
         shared,material=svc.analysis_packet([],None)
         self.assertEqual(set(shared['formal_tools']),set(offered))
-        for q,entry in shared['direction_packages'].items():
-            projected=json.loads(material[entry['file']])
-            self.assertNotIn('formal_tools',projected)
-            self.assertNotIn('execution_stats',projected)
-            self.assertEqual(projected['formal_tools_file'],'details/formal_tools.json')
+        self.assertEqual(len(shared['direction_overview']),5)
+        self.assertFalse(any(name.startswith('history/directions/') for name in material))
 
     def test_free_program_folders_one_to_five_and_six_rejected(self):
         svc,_,_=service_fixture()
@@ -302,3 +299,30 @@ class ProblemEvolution(unittest.TestCase):
                 programs,errors=svc._build_programs(draft,{}, {})
                 self.assertEqual(len(programs),n);self.assertEqual(errors,{})
                 self.assertFalse((draft/'program_plan.json').exists())
+
+    def test_selected_unique_q_packets_are_built_only_after_analysis_and_are_independent(self):
+        svc,roles,_=service_fixture(3,q_sequence=['manipulation','manipulation','navigation'])
+        calls=[];original=svc.packet;received={}
+        def packet(waves,q,role,*args,**kwargs):
+            calls.append((q,role,len(roles)))
+            pp,pm=original(waves,q,role,*args,**kwargs)
+            pp['isolation_probe']={'value':1}
+            return pp,pm
+        svc.packet=packet
+        class ObservedSearch(ProblemSearch):
+            def __init__(self,service,outer,problem,pp,pm,*args):
+                received[problem['id']]=(pp,pm)
+                super().__init__(service,outer,problem,pp,pm,*args)
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
+        with patch('policies.ours.tool_pool.controller.ProblemSearch',ObservedSearch):
+            result=_search_problems(svc,1,[wave],None,{})
+        self.assertEqual(len(result),3)
+        self.assertEqual([(q,r) for q,r,_ in calls],[(None,'A12'),('manipulation','A3'),('navigation','A3')])
+        self.assertTrue(all(count>=1 for q,_,count in calls if q is not None))
+        self.assertEqual([r for r,_ in roles].count('A3'),3)
+        states=[read_json(svc.root/f'outer_01/problems/p0{n}/problem_state.json') for n in (1,2,3)]
+        self.assertEqual(len({s['epoch_id'] for s in states}),3)
+        a,am=received['p01'];b,bm=received['p02']
+        self.assertIsNot(a,b);self.assertIsNot(am,bm)
+        a['isolation_probe']['value']=2;am['new']=b'new'
+        self.assertEqual(b['isolation_probe']['value'],1);self.assertNotIn('new',bm)

@@ -161,7 +161,7 @@ class TaskServices:
         return merge_contexts(waves, self.root / f"outer_{self.outer:02d}" / "context-index")
 
     def analysis_packet(self, waves, incumbent):
-        """Six original history projections, one common catalog and assembly cache."""
+        """Global evidence and lightweight Q counts before A12 selects problems."""
         from .config import DIRECTIONS
         cache = {}
         packet, material = self.packet(waves, None, "A12", incumbent,
@@ -172,14 +172,12 @@ class TaskServices:
         common.update(formal_tools_file="details/formal_tools.json", execution_stats_file="details/execution_stats.json")
         material[global_file] = encode(common)
         packet["global_package"] = dict(file=global_file, trace_count=len(packet["history"]["traces"]))
-        packet["direction_packages"] = {}
+        packet["direction_overview"] = {}
         for q in DIRECTIONS:
-            prefix = "history/directions/" + q + "/"
-            qp, qm = self.packet(waves, q, "A12", incumbent, prefix=prefix, shared=common, _cache=cache)
-            file = prefix + "packet.json"
-            material.update(qm)
-            material[file] = encode(qp)
-            packet["direction_packages"][q] = dict(file=file, trace_count=len(qp["history"]["traces"]))
+            selected = history(waves,q,rng_for(self.seed,self.task["task_id"],self.outer,q,"A12"),
+                               evaluations=self.shared/"evaluations")
+            packet["direction_overview"][q] = dict(trace_count=len(selected["traces"]),
+                                                   result_count=len(selected.get("results",[])))
         return packet, material
 
     def packet(self, waves, q, role, P, *, prefix="", shared=None, _cache=None):

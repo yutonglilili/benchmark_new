@@ -1,4 +1,5 @@
 """CPU-only lifecycle/recording checks; these are not Isaac validation."""
+
 import json
 import os
 from pathlib import Path
@@ -7,11 +8,16 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, MagicMock
-
 import numpy as np
 from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
 from policies.ours.tool_pool.storage import identity, publish, read_json
 from policies.ours.tool_pool.resident_slots import ResidentSlots, SLOT
+from policies.ours.tool_pool.execution import ExecutionCache,EXECUTION_FIELDS,execution_key,NativeExecutionError
+from policies.ours.tool_pool.native import NativeTrials,sha_file
+from policies.ours.tool_pool.resident_slots import ResidentSlots
+from policies.ours.tool_pool.storage import publish,read_json,identity,encode
+from robolab.benchmark.process_job import ProcessJobs,_fingerprint
+from test_tool_pool import work,PYTHON,sealed_bundle
 
 
 def mock_finish(path, request, *, reusable=True):
@@ -246,7 +252,7 @@ class ResidentProtocol(unittest.TestCase):
         for cancel_during_trial in (False,True):
             with self.subTest(cancel_during_trial=cancel_during_trial):
                 root=work();service=root/'service';handlers={};closed=[]
-                cfg=dict(config={},task={},gpu=0,phase='ours_development',experiment_root=str(root))
+                cfg=dict(config={},task={},gpu=0,phase='ours_development',experiment_root=str(root),job_id='fixture-service')
                 publish(service/'service.json',cfg)
                 if cancel_during_trial:
                     path=root/'trial/request.json'
@@ -276,7 +282,7 @@ class RecordingIntegrity(unittest.TestCase):
         from policies.ours.tool_pool.monitor import Monitor, load_monitor
         from policies.ours.tool_pool.context_index import merge_contexts
         import hashlib
-        root=work();monitor=Monitor(root,dict(registry=dict(sites=[])),lambda *args:None)
+        root=work();monitor=Monitor(root,dict(registry=dict(sites=[],required_tool_sites=[])),lambda *args:None)
         monitor.contexts=[dict(capture_id="capture_1",operation="initial_observation",args=[],kwargs={},
                                observation={"values":[1,2,3]})]
         monitor.finish()
@@ -326,3 +332,100 @@ class RecordingIntegrity(unittest.TestCase):
         old=digests(a);b.write_bytes(b"modified")
         self.assertNotEqual(digests(a),old)
 
+
+class ReceiptJobs(ProcessJobs):
+    """Replace simulator service creation only; query reads actual frozen receipts."""
+    def __init__(self,root,fault=None):
+        super().__init__(root);self.services={};self.submissions=0;self.fault=fault
+    def submit(self,job,spec):
+        self.submissions+=1;self.services[job]=Path(spec['argv'][-1]).parent
+        publish(self.directory(job)/'request.json',dict(job_id=job,request=spec))
+    def query(self,job):
+        return super().query(job) if (self.directory(job)/'result.json').exists() else dict(state='running')
+    def wait(self,job,**kwargs):
+        state=self.query(job)
+        if state['state']!='running' or kwargs.get('observe_seconds')!=.2:return state
+        service=self.services[job]
+        for entry in (service/'requests').glob('*.json'):
+            request_path=Path(read_json(entry)['request']);request=read_json(request_path)
+            from test_resident_protocol import mock_finish
+            finish=mock_finish(request_path,request)
+            token=identity([str(request_path),request])
+            if self.fault=='success':
+                monitor=request_path.parent/'monitor.json';monitor.unlink();publish(monitor,dict(trial_finish=finish,calls=[]))
+                native=request_path.parent/'raw.json'
+                publish(native,dict(architectures=dict(ours=dict(protocols={request['phase']:dict(tasks=dict(task=dict(trials=[
+                    dict(instance_id=request['seed'],executed_code_sha256=request['bundle']['hashes']['code.py'])])))}))))
+                publish(request_path.parent/'native-response.json',dict(resident_request_id=token,trial_finish=finish,task_tmp=request['policy_tmp'],
+                    trial=dict(status='complete',native_result=str(native),task_completed=False,started_at=1,execution_wall_seconds=.1,artifact_dir=str(request_path.parent/'raw'))))
+                publish(service/'completed'/entry.name,dict(identity=token,reusable=True,trial_finish=finish))
+                return self.cancel(job)
+            publish(request_path.parent/'native-response.json',dict(resident_request_id=token,trial_finish=finish,
+                task_tmp='wrong policy path',trial=dict(status='complete')))
+            publish(service/'completed'/entry.name,dict(identity=token,reusable=True,trial_finish=finish))
+        return state
+    def cancel(self,job):
+        spec=read_json(self.directory(job)/'request.json')
+        terminal=dict(job_id=job,request_identity=_fingerprint(spec),stop_scope='subreaper_owned_descendants_v2',
+            process_stop_cause='cancelled',process_tree_stopped=self.fault!='stop_false',error=None,process_owners=[])
+        if self.fault=='job':terminal['job_id']='another job'
+        if self.fault=='request':terminal['request_identity']='another request'
+        publish(self.directory(job)/'result.json',terminal)
+        return self.query(job)
+
+
+class OriginalReceipts(unittest.TestCase):
+    def fixture(self,fault=None):
+        root=work();bundle=sealed_bundle(root);cfg=dict(deployment=dict(python=PYTHON));task=dict(task_id='task')
+        native=NativeTrials(root,cfg,task,[0],cancelled=threading.Event())
+        jobs=ReceiptJobs(root/'native-jobs',fault);native.jobs=jobs
+        native.residents=ResidentSlots(root/'resident-workers',jobs,PYTHON,native.cancelled)
+        manifest=dict.fromkeys(EXECUTION_FIELDS,'fixed')|dict(task_id='task',seed=1)
+        subsequent=[]
+        def run(b,m,directory,sequence):
+            if sequence==0:return native.run(b,m,directory,sequence)
+            subsequent.append(sequence)  # No GPU/native dispatch is permitted here.
+            trace=directory/'trace.json';publish(trace,dict(complete=True,files={},tool_call_index=[]))
+            return dict(execution_id='counted-followup',execution_key=execution_key(m),original_execution_manifest=m,
+                source_program_hash=b['program_hash'],task_id='task',seed_id=1,attempt_sequence=sequence,
+                terminal_label='F',trusted_terminal=True,trace_ref=str(trace),trace_checksum=sha_file(trace),tool_call_index=[])
+        return root,bundle,manifest,ExecutionCache(root,run_trial=run),jobs,subsequent
+
+    def test_raw_supervisor_identity_survives_actual_native_slot_cache_chain(self):
+        for missing in (False,True):
+            with self.subTest(missing_record=missing):
+                root,bundle,m,cache,jobs,next_calls=self.fixture()
+                with self.assertRaises(NativeExecutionError):cache.ensure(bundle,m)
+                attempt=root/'executions'/execution_key(m)/'attempts/0';record=read_json(attempt/'record.json')
+                raw_path=jobs.directory(record['stop_evidence']['job_id'])/'result.json'
+                raw=read_json(raw_path);old_raw=raw_path.read_bytes();old_unknown=(attempt/'record.json').read_bytes()
+                self.assertEqual(record['stop_evidence']['terminal'],raw)
+                self.assertEqual(record['stop_evidence']['terminal_identity'],identity(raw))
+                self.assertIsNone(raw['error']);self.assertNotIn('service_process_tree_stopped',raw)
+                self.assertIn('invalid trial finalization',record['diagnostics']['receipt_error'])
+                if missing:(attempt/'record.json').unlink()  # This new fixture simulates the crash window.
+                cache.resume=True;result,_=cache.ensure(bundle,m)
+                self.assertTrue(result['trusted_terminal']);self.assertEqual(next_calls,[1]);self.assertEqual(jobs.submissions,1)
+                self.assertEqual(raw_path.read_bytes(),old_raw)
+                self.assertEqual(read_json(attempt/'record.json')['stop_evidence']['terminal'],raw)
+                if not missing:self.assertEqual((attempt/'record.json').read_bytes(),old_unknown)
+
+    def test_bad_scope_and_bound_identity_still_block_followup(self):
+        for fault in ('stop_false','job','request','phase','missing_receipt'):
+            with self.subTest(fault=fault):
+                root,bundle,m,cache,jobs,next_calls=self.fixture(fault)
+                with self.assertRaises(NativeExecutionError):cache.ensure(bundle,m)
+                attempt=root/'executions'/execution_key(m)/'attempts/0';record=read_json(attempt/'record.json')
+                if fault=='phase':
+                    dispatch=read_json(attempt/'resident_dispatch.json');file=Path(dispatch['service']);data=read_json(file)
+                    file.unlink();publish(file,dict(data,phase='ours_heldout'))
+                if fault=='missing_receipt':(jobs.directory(record['stop_evidence']['job_id'])/'result.json').unlink()
+                cache.resume=True
+                with self.assertRaises((RuntimeError,OSError)):cache.ensure(bundle,m)
+                self.assertEqual(next_calls,[]);self.assertEqual(jobs.submissions,1)
+
+    def test_successful_native_record_reads_service_diagnostics_without_altering_receipt(self):
+        root,bundle,m,cache,jobs,next_calls=self.fixture('success')
+        record,_=cache.ensure(bundle,m)
+        self.assertTrue(record['trusted_terminal']);self.assertTrue(record['service_process_tree_stopped'])
+        self.assertEqual(jobs.submissions,1);self.assertEqual(next_calls,[])

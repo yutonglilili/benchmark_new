@@ -8,8 +8,10 @@ This sample threshold illustrates the interface; it is not a benchmark rule.
 A12 critic/reference contract:
 ## Deliverables and call objects
 Write critic.py and critic.json. Required Python entries:
-  evaluate(output, case, api) -> {"score": finite_number,
-      "measurements": JSON_object, "ready": boolean}
+  evaluate(output, case, api) -> {"score": finite_nonnegative_number,
+      "measurements": dict, "ready": strict_bool}
+All three keys are required; score excludes bool, NaN and infinity. Invalid
+returns are critic errors. Use score_result rather than filling missing keys.
   check_effect(event, api) -> {"status":"pass"|"fail"|"unknown",
       "measurements": JSON_object, "reason": text}
 case is an object; case.inputs and case.context are dictionaries. event is an

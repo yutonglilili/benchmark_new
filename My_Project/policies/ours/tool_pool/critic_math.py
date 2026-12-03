@@ -69,7 +69,7 @@ def boundary_distance(point, bounds):
 
 def score_result(score, ready=False, measurements=None):
     """Assemble a formal evaluate return; errors remain errors."""
-    if type(score) not in (int, float) or not math.isfinite(score) or score < 0 or type(ready) is not bool:
+    if type(score) not in (int, float) or (isinstance(score,float) and not math.isfinite(score)) or score < 0 or type(ready) is not bool:
         raise ValueError("invalid finite nonnegative score/READY")
     if measurements is not None and not isinstance(measurements, dict):
         raise ValueError("measurements must be an object")

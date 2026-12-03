@@ -439,3 +439,25 @@ class BatchAndHandoff(unittest.TestCase):
         self.assertEqual(len(usage["effect_checks"]),2)
         self.assertTrue(all(check["count"]==1 for check in usage["effect_checks"].values()))
 
+
+
+class PreparationDiagnostics(unittest.TestCase):
+    def test_diagnostics_are_outside_frozen_inputs_and_case_identity(self):
+        root,cfg,workspace,index=setup_stage(count=2)
+        first=prepare(cfg,workspace,None)
+        diagnostics=first['diagnostics']
+        self.assertEqual(diagnostics['filtered_context_count'],2)
+        self.assertGreaterEqual(diagnostics['elapsed_seconds'],0)
+        self.assertGreater(diagnostics['isolated_call_count'],0)
+        self.assertGreater(diagnostics['isolated_wall_seconds'],0)
+        frozen=read_json(Path(cfg['root'])/'prepared.json')
+        self.assertNotIn('diagnostics',frozen['request'])
+        result=read_json(frozen['result'])
+        self.assertNotIn('diagnostics',result)
+        second=work();(second/'outputs/submission').mkdir(parents=True)
+        (second/'outputs/submission/target.json').write_bytes((workspace/'outputs/submission/target.json').read_bytes())
+        (second/'outputs/submission/prepare_inputs.py').write_bytes((workspace/'outputs/submission/prepare_inputs.py').read_bytes())
+        other=dict(cfg,root=str(second/'prepare'))
+        prepare(other,second,None)
+        again=read_json(read_json(second/'prepare/prepared.json')['result'])
+        self.assertEqual(result['cases'],again['cases'])

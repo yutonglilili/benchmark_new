@@ -1,27 +1,114 @@
-"""Follow-up regressions: real workspace readers and synthetic sealed data only."""
-import json
-import hashlib
-from pathlib import Path
-import shutil
-import unittest
-from unittest.mock import patch
-import numpy as np
+"""Domain regression tests using CPU fixtures; no model or GPU execution."""
 
-import test_a12_critic_self_test as critic_tests
-from test_a12_critic_self_test import fixture, CRITIC
-from test_tool_pool import work, PYTHON
+from pathlib import Path
 from policies.ours.privileged.types import Reading, Stamp
-from policies.ours.tool_pool.storage import identity, encode, read_json
-from policies.ours.tool_pool.reference_bindings import resolve, reference_catalog
+from policies.ours.runtime import encode as public_encode
+from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.delivery import normalize_critic
 from policies.ours.tool_pool.interpretation import interpretation_revision, check_waves, DEPENDENCIES
-from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.reference_bindings import resolve, reference_catalog
+from policies.ours.tool_pool.storage import encode, identity, publish, read_json
+from policies.ours.tool_pool.storage import identity, encode, read_json
+from policies.ours.tool_pool.storage import publish,read_json,identity,encode
 from policies.ours.tool_pool.views import value_schema
-from policies.ours.runtime import encode as public_encode
 from robolab.benchmark.workspace_tools import execute_workspace_tool
+from test_a12_critic_self_test import fixture, CRITIC
+from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
+from test_tool_pool import work,PYTHON,sealed_bundle
+from unittest.mock import patch
+import hashlib
+import json
+import numpy as np
+import shutil
+import subprocess
+import test_a12_critic_self_test as critic_tests
+import unittest
 
 
-class Followup(unittest.TestCase):
+class StructuralAndSummary(unittest.TestCase):
+    def test_references_duplicate_ids_and_default_contract(self):
+        from policies.ours.tool_pool.delivery import normalize_critic
+        from policies.ours.tool_pool.reference_bindings import reference_catalog
+        catalog=reference_catalog()
+        ref=dict(name="origin",profile="entity_origin",entity_binding="context.target_entity")
+        for config in (dict(references=[ref,ref]),dict(effects=[dict(name="same"),dict(name="same")]),dict(effects=[dict(references=["missing"])])):
+            with self.assertRaises(ValueError):normalize_critic(config,catalog,"perception")
+        self.assertEqual(len(normalize_critic({},catalog,"perception")["effect_checkers"]),1)
+
+    def test_operations_null_and_execution_views_and_conflicts(self):
+        from policies.ours.tool_pool.preparation import draft
+        from policies.ours.tool_pool.context_index import merge_contexts
+        root=work();sub=root/"submission";sub.mkdir();(sub/"prepare_inputs.py").write_text('def prepare_inputs(c): return {}')
+        values=[]
+        for extra in ({},{"context_operations":None},{"context_operations":[]}):
+            (sub/"target.json").write_text(json.dumps(dict(objective="same",**extra)))
+            with self.assertRaisesRegex(ValueError,"context_operations"):draft(sub,"stage","perception")
+        (sub/"target.json").write_text('{"objective":"same","context_operations":"observe"}')
+        with self.assertRaises(ValueError):draft(sub,"stage","perception")
+        monitor=root/"monitor.json";publish(monitor,dict(contexts=[dict(capture_id="c",operation="observe",observation={})]))
+        trace=root/"trace.json";publish(trace,dict(monitor_ref=str(monitor)))
+        row=trace_row(trace,monitor,program="a");original=row["execution_record"]
+        index=merge_contexts([dict(rows=[row,dict(row,program_id="b")])],root/"merged")
+        self.assertEqual(len(index),1)
+        other=root/"other_trace.json";publish(other,dict(monitor_ref=str(monitor),conflict=True))
+        with self.assertRaisesRegex(RuntimeError,"conflicting"):
+            merge_contexts([dict(rows=[row,dict(row,trace_ref=str(other),execution_record=dict(original,trace_ref=str(other)))])],root/"conflict")
+        with self.assertRaisesRegex(RuntimeError,"conflicting"):
+            merge_contexts([dict(rows=[row,dict(row,seed=2)])],root/"conflicting_seed")
+
+    def test_same_names_preserve_epoch_contract_and_joint_counts(self):
+        from policies.ours.tool_pool.summaries import tool_usage
+        calls=[dict(invocation_id="one",version="a",status="returned"),dict(invocation_id="two",version="b",status="returned")]
+        effects=[dict(effect_id=str(i),goal_id="goal_1",checker_id="goal_1",epoch_id=str(i),contract_hash=str(i),Q="motion",status="pass",subjects=[c["invocation_id"]]) for i,c in enumerate(calls)]
+        joint=dict(effects[0],effect_id="joint",subjects=["one","two"])
+        trial=dict(execution_id="e",program_id="p",seed=1,calls=calls,effects=[*effects,joint,joint])
+        [usage]=tool_usage([dict(rows=[trial])],{"p":dict(registry=dict(tools={"a":{},"b":{}}))})
+        self.assertEqual(len(usage["effect_checks"]),3)
+        self.assertEqual(sum(v["count"] for v in usage["effect_checks"].values()),3)
+        self.assertEqual({v["epoch_id"] for v in usage["effect_checks"].values()},{"0","1"})
+
+
+class FixedA12Materials(unittest.TestCase):
+    def workspace(self):
+        from test_a12_critic_self_test import A12CriticSelfTest
+        workspace,*_=A12CriticSelfTest().package()
+        fixture=workspace/'outputs/samples.jsonl';fixture.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in (1,2,3)))
+        return workspace
+    def run_cli(self,workspace,name,extra=()):
+        result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--problem-id','p01','--fixtures','outputs/samples.jsonl',
+            '--out','outputs/self_test/'+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=30)
+        (workspace/'outputs'/f'{name}.stdout').write_text(result.stdout);(workspace/'outputs'/f'{name}.stderr').write_text(result.stderr)
+        self.assertTrue(result.stdout,result.stderr)
+        return result,json.loads(result.stdout.splitlines()[-1])
+    def test_fixed_packet_profiles_prepared_and_snapshot_identity_abort_first_binding(self):
+        for damage in ('stage_context','reference_profiles','facts_identity','prepared'):
+            with self.subTest(damage=damage):
+                workspace=self.workspace();inputs=workspace/'inputs';packet=read_json(inputs/'stage_context.json')
+                if damage=='stage_context':file=inputs/'stage_context.json';content='{bad json'
+                elif damage=='reference_profiles':file=inputs/packet['reference_profiles_file'];content='{bad json'
+                elif damage=='prepared':file=inputs/'prepared/p01/bundle.json';content='{bad json'
+                else:
+                    file=inputs/'snapshots/exec/capture_1/facts.json';value=read_json(file);del value['execution_id'];content=json.dumps(value)
+                file.unlink();file.write_text(content)
+                result,summary=self.run_cli(workspace,'fixed')
+                self.assertEqual(result.returncode,1);self.assertEqual(summary['state'],'incomplete')
+                self.assertEqual(summary['error_types'],dict(DependencyError=1));self.assertEqual(summary['counts']['error'],1)
+                if damage!='prepared':
+                    self.assertGreater(summary['counts']['not_run'],1)
+                    self.assertEqual(len(list((workspace/'outputs/self_test/fixed/calls').iterdir())),1)
+    def test_draft_bad_case_and_fixture_keep_user_error_classification(self):
+        for damage in ('draft','case_ref','fixture'):
+            workspace=self.workspace()
+            if damage=='draft':(workspace/'outputs/submission/problems/p01/critic.json').write_text('{"references":[{"profile":"unknown_profile","name":"origin","entity_binding":"context.target_entity"}]}')
+            elif damage=='case_ref':(workspace/'outputs/samples.jsonl').write_text('{"case_ref":"unknown_case","output":{"score":2}}\n')
+            else:(workspace/'outputs/samples.jsonl').write_text('{invalid fixture\n')
+            result,summary=self.run_cli(workspace,'user')
+            self.assertEqual(result.returncode,1);self.assertNotIn('DependencyError',summary['error_types'])
+            self.assertEqual(summary['state'],'incomplete' if damage=='fixture' else 'complete')
+
+
+class CriticEvidenceBoundaries(unittest.TestCase):
     package = critic_tests.A12CriticSelfTest.package
     run_cli = critic_tests.A12CriticSelfTest.run_cli
 

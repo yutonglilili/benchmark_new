@@ -18,15 +18,17 @@ policies/ASPIRE/aspire/sim/.claude/lift2/
 
 ## Native Lift2 Trial
 
+以下为独立冻结程序回放示例；替换为实际冻结代码路径，不在此命令选择研究模型。正式模型选择走根目录 README 的 profile 配置。
+
 ```bash
 /home/lyt/miniconda3/envs/lyt_isaac50/bin/python scripts/evaluate.py \
   --architecture aspire \
-  --task-file robolab/tasks/apple_plate.py \
-  --model gpt-5.5 \
-  --server-url http://127.0.0.1:8110/chat/completions \
+  --task-file robolab/tasks/single_skill_tasks/task_01_nav2_microwave.py \
+  --replay-code /data-training/lyt/outputs/frozen_program/code.py \
   --service-config configs/agent_tools/services_remote_models.yaml \
-  --instance-ids 7 42 105 \
+  --instance-ids 25 26 \
   --protocol aspire_native \
+  --output-dir /data-training/lyt/outputs/aspire_native_acceptance \
   --evaluation-mode fast \
   --record-video \
   --headless

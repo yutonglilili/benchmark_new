@@ -1,5 +1,6 @@
 """A12 host capability: frozen requests, resumable sampling and read-only publication."""
 import hashlib
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -53,6 +54,7 @@ def prepare(capability, workspace, cancelled):
     """No agent path/command arguments. All host addresses come from the issuer."""
     from .sandbox import IsolatedCalls
     from .views import evidence_ref, link_object, mount_ref, snapshot, value_schema
+    began = time.monotonic()
     cfg = capability
     root, workspace = Path(cfg["root"]), Path(workspace)
     with locked(root / "prepare.lock"):
@@ -162,7 +164,12 @@ def prepare(capability, workspace, cancelled):
         files[prefix + "/errors.json"] = encode(result["exclusions"])
         for name, data in files.items():
             link_object(store, workspace / "inputs" / name, data)
-        summary = dict(ok=True, preparation_version=version, case_count=len(preview),
+        timing_rows = [read_json(p) for p in (root/"offline/calls").glob("*/parent_timing.json")]
+        summary = dict(diagnostics=dict(elapsed_seconds=time.monotonic()-began,
+                       filtered_context_count=sum(r["operation"] in operations for r in index),
+                       isolated_call_count=len(timing_rows),
+                       isolated_wall_seconds=sum(r["wall_seconds"] for r in timing_rows),
+                       elapsed_scope="current successful invocation; frozen summary is reused"),ok=True, preparation_version=version, case_count=len(preview),
                        seeds=sorted({c["seed"] for c in result["cases"]}),
                        seed_counts=dict(Counter(str(c["seed"]) for c in result["cases"])),
                        index_path="inputs/" + prefix + "/bundle.json", field_schemas_path="inputs/" + prefix + "/bundle.json",

@@ -72,7 +72,7 @@ class FinalFlow(unittest.TestCase):
         self.assertEqual(result.load(result[0])['context']['observation'],dict(value=3))
 
     def test_effect_exception_keeps_after_operation_but_not_completion(self):
-        monitor = Monitor(work(), dict(registry=dict(sites=[])), lambda *args: None)
+        monitor = Monitor(work(), dict(registry=dict(sites=[],required_tool_sites=[])), lambda *args: None)
         with self.assertRaisesRegex(ValueError, 'policy error'):
             with Runtime({}, monitor.invoke).effect({'observation': {}}):
                 event = monitor.scopes[monitor.open_scopes[-1]]['event']

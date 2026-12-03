@@ -1,25 +1,78 @@
-"""R2 regression coverage for accessed-evidence checks and shared assembly."""
-import hashlib
-import json
-from pathlib import Path
-from types import SimpleNamespace
-import unittest
-from unittest.mock import patch
+"""Domain regression tests using CPU fixtures; no model or GPU execution."""
 
-from test_tool_pool import work, trace_row, PYTHON
-from test_a12_demand_protocol import setup_stage
+from pathlib import Path
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.context_index import merge_contexts, write_contexts
 from policies.ours.tool_pool.execution import verify_trace
+from policies.ours.tool_pool.native import NativeTrials,sha_file
+from policies.ours.tool_pool.pool import Pool
 from policies.ours.tool_pool.preparation import prepare
 from policies.ours.tool_pool.records import history, rng_for
 from policies.ours.tool_pool.services import TaskServices
-from policies.ours.tool_pool.pool import Pool
 from policies.ours.tool_pool.storage import publish, read_json
+from policies.ours.tool_pool.storage import publish,read_json,identity,encode
+from policies.ours.tool_pool.views import link_object
 from scripts.ours.benchmark_r2_cpu import make_fixture
+from test_a12_demand_protocol import setup_stage
+from test_tool_pool import work, trace_row, PYTHON
+from test_tool_pool import work,PYTHON,sealed_bundle
+from unittest.mock import patch
+import hashlib
+import json
+import unittest
 
 
-class R2IO(unittest.TestCase):
+class PacketAttachments(unittest.TestCase):
+    def fixture(self):
+        root=work();service=TaskServices.__new__(TaskServices)
+        service.root=root/'task';service.shared=root/'library';service.pool=Pool(service.shared,[])
+        service.formal=service.pool.load(service.pool.initial);service.prior_waves=[]
+        service.task=dict(task_id='task');service.seed=0;service.outer=1
+        service.manifest=dict(task_instruction='fixture',public_api=[])
+        bundle=sealed_bundle(service.root);evidence=root/'capture/agent_evidence';evidence.mkdir(parents=True)
+        files={};calls=[];contexts=[];index=[]
+        for i,operation in enumerate(('get_object_pose','get_robot_state'),1):
+            binary=evidence/f'rgb{i}.bin';binary.write_bytes(f'original-{i}'.encode())
+            manifest=evidence/f'obs{i}.json';publish(manifest,dict(public_value=i,full_prompt=['private recipe'],
+                image=dict(path=binary.name,sha256=sha_file(binary))))
+            files.update({str(binary):sha_file(binary),str(manifest):sha_file(manifest)})
+            calls.append(dict(invocation_id=f'invoke{i}',version=f'read{i}',call_site=operation,call_no=i,status='returned',
+                consumers=[],context=dict(capture_id=f'capture{i}')))
+            contexts.append(dict(capture_id=f'capture{i}',operation=operation,observation={}))
+            index.append(dict(tool_id=f'read{i}',manifest=manifest.name))
+        index_file=evidence/'evidence-index.jsonl';index_file.write_bytes(b''.join(encode(r)+b'\n' for r in index))
+        files[str(index_file)]=sha_file(index_file)
+        monitor=root/'monitor.json';publish(monitor,dict(calls=calls,contexts=contexts));files[str(monitor)]=sha_file(monitor)
+        trace=root/'trace.json';publish(trace,dict(complete=True,files=files,monitor_ref=str(monitor),tool_call_index=[]))
+        row=dict(execution_id='execution',task_id='task',seed=1,seed_id=1,program_id=bundle['program_id'],task_outcome='failure',progress=0,
+            trace_ref=str(trace),trace_checksum=sha_file(trace),tool_call_index=[],calls=calls,
+            effects=[dict(Q='perception',subjects=['invoke1'],status='fail',goal_id='goal',checker_id='goal',epoch_id='epoch',contract_hash='contract',reason='fixture',measurements={})])
+        return service,[dict(rows=[row],fresh=[row])],evidence
+
+    def test_actual_a12_a4_a5_packets_reject_changed_index_json_and_binary(self):
+        for role,q in (('A12','perception'),('A4',None),('A5',None)):
+            for name in ('evidence-index.jsonl','obs1.json','rgb1.bin'):
+                with self.subTest(role=role,attachment=name):
+                    service,waves,evidence=self.fixture();file=evidence/name
+                    file.unlink();file.write_bytes(b'changed')
+                    with self.assertRaisesRegex(RuntimeError,'changed'):service.packet(waves,q,role,None)
+
+    def test_verified_bytes_publish_after_original_paths_change_without_widening_direction(self):
+        for role,q in (('A12','perception'),('A4',None),('A5',None)):
+            service,waves,evidence=self.fixture();packet,materials=service.packet(waves,q,role,None)
+            names={name for name in materials if name.startswith('attachments/')}
+            if q:
+                self.assertEqual(names,{'attachments/execution/rgb1.bin','attachments/execution/obs1.json'})
+                projected=json.loads(materials['attachments/execution/obs1.json'])
+                self.assertNotIn('full_prompt',projected);self.assertEqual(projected['public_value'],1)
+            else:self.assertEqual(len(names),5)
+            original=(evidence/'rgb1.bin').read_bytes();(evidence/'rgb1.bin').unlink();(evidence/'rgb1.bin').write_bytes(b'replaced after verification')
+            dst=service.root/'publication/inputs/rgb.bin'
+            link_object(service.shared/'objects',dst,materials['attachments/execution/rgb1.bin'])
+            self.assertEqual(dst.read_bytes(),original)
+
+
+class PackagePreparationIO(unittest.TestCase):
     def source(self, indexed=False):
         root=work();monitor=root/'monitor.json';trace=root/'trace.json'
         contexts=[dict(capture_id='c',operation='observe',args=[],kwargs={},observation={'value':1})]
@@ -90,21 +143,21 @@ class R2IO(unittest.TestCase):
         self.assertEqual((offered.call_count,describe.call_count,stats.call_count),(1,1,1))
         self.assertEqual(load.call_count,4)
         self.assertEqual(packet['history'],history(waves,None,rng_for(0,'fixture-task',1,None,'A12'),evaluations=svc.shared/'evaluations'))
-        for q,entry in packet['direction_packages'].items():
-            qp=json.loads(material[entry['file']])
-            self.assertEqual(qp['history'],history(waves,q,rng_for(0,'fixture-task',1,q,'A12'),evaluations=svc.shared/'evaluations'))
-            self.assertNotIn('formal_tools',qp);self.assertNotIn('execution_stats',qp)
+        self.assertFalse(any(name.startswith('history/directions/') for name in material))
+        for q in packet['direction_overview']:
+            qp,qm=svc.packet(waves,q,'A3',data['bundle'])
+            self.assertEqual(qp['history'],history(waves,q,rng_for(0,'fixture-task',1,q,'A3'),evaluations=svc.shared/'evaluations'))
+            self.assertEqual(set(qp['formal_tools']),set(data['offered']))
             for eid in qp['history']['traces']:
-                row=json.loads(material[f'history/directions/{q}/traces/{eid}.json'])
-                self.assertIn(row['program_file'],material)
+                row=json.loads(qm[f'traces/{eid}.json'])
+                self.assertIn(row['program_file'],qm)
         stages=Stages(root/'ours/tasks/task',{},30,None)
         def backend(job,*,workspace,**kwargs):
             context=read_json(workspace/'inputs/stage_context.json')
-            for e in context['direction_packages'].values():
-                qp=read_json(workspace/'inputs'/e['file'])
-                catalog=read_json(workspace/'inputs'/qp['formal_tools_file'])
-                self.assertEqual(set(catalog),set(data['offered']))
-                self.assertTrue((workspace/'inputs'/qp['execution_stats_file']).is_file())
+            self.assertEqual(len(context['direction_overview']),5)
+            self.assertFalse(any((workspace/'inputs/history/directions').glob('*')))
+            catalog=read_json(workspace/'inputs'/context['formal_tools_file'])
+            self.assertEqual(set(catalog),set(data['offered']))
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         with patch.object(stages.backend,'run',side_effect=backend):stages.run('outer_01/analysis','A12',packet,material)
 

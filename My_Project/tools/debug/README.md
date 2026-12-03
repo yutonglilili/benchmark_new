@@ -8,7 +8,7 @@
 
 ```bash
 python tools/debug/inspect_navigation_map.py \
-  --map output/navigation_debug/maps/<scene>.npz
+  --map /data-training/lyt/outputs/<实验名>/navigation_debug/maps/<scene>.npz
 ```
 
 ## `inspect_subtask_status.py`
@@ -17,5 +17,5 @@ python tools/debug/inspect_navigation_map.py \
 
 ```bash
 python tools/debug/inspect_subtask_status.py \
-  output/<run>/<task>/run_0.hdf5 --episode 0
+  /data-training/lyt/outputs/<实验名>/<task>/run_0.hdf5 --episode 0
 ```

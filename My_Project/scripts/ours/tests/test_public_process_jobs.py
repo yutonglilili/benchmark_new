@@ -79,3 +79,19 @@ class PublicJobTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WaiterOwnership(unittest.TestCase):
+    def test_real_supervisor_waiter_has_instance_owner_and_reap_receipt(self):
+        import json
+        from test_tool_pool import work
+        jobs=ProcessJobs(work()/'jobs')
+        jobs.submit('owned',dict(argv=[sys.executable,'-c','import time;time.sleep(.3)'],cwd=str(Path.cwd()),
+                                budget_owner='native_executor',inherit_environment=False))
+        with jobs._waiters_lock:waiter=jobs._waiters['owned']
+        waiter.join(timeout=5)
+        self.assertFalse(waiter.is_alive())
+        record=json.loads((jobs.directory('owned')/'supervisor_reaped.json').read_text())
+        self.assertEqual(record['job_id'],'owned');self.assertIsNone(_process_identity(record['pid']))
+        self.assertEqual(jobs.query('owned')['state'],'terminal')
+        self.assertEqual(jobs._waiters,{})

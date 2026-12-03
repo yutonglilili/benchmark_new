@@ -1,8 +1,8 @@
 """Develop an evolutionary program, then compare it with Fix on independent seeds."""
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 
 from .agent import DeliveryError, submission_json
-from .config import DIRECTIONS
 from .execution import execute_wave
 from .records import winner
 from .search import Analysis, ProblemSearch
@@ -24,12 +24,14 @@ def _search_problems(s, outer, waves, reference, allowed):
         materials[file] = data
     materials[packet["execution_baseline_file"]] = encode(baseline)
     states = Analysis(s,outer,packet,materials,contexts,allowed).run()
+    packet_by_q = {q:s.packet(waves,q,"A3",reference) for q in sorted({state["problem"]["Q"] for state in states})}
     def run_problem(state):
         problem = state["problem"]
         path = directory/"problems"/problem["id"]/"handoff.json"
         if path.exists():
             return read_json(path)
-        pp, pm = s.packet(waves,problem["Q"],"A3",reference)
+        shared_packet, shared_material = packet_by_q[problem["Q"]]
+        pp, pm = deepcopy(shared_packet), dict(shared_material)
         search = ProblemSearch(s,outer,problem,pp,pm,contexts,allowed)
         search.load_state(state)
         result = search.run()

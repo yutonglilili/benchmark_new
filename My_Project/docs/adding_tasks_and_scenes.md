@@ -26,7 +26,7 @@ from robolab.registrations.full_scene import (
     register_full_scene_envs,
 )
 
-register_full_scene_envs("robolab/tasks/apple_plate.py")
+register_full_scene_envs("robolab/tasks/single_skill_tasks/task_01_nav2_microwave.py")
 ```
 
 ## 成功判定

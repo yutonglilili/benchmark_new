@@ -22,16 +22,7 @@ from policies.ours.tool_pool.storage import identity, encode as json_bytes
 from policies.ours.tool_pool.views import snapshot
 from robolab.benchmark.workspace_tools import execute_workspace_tool
 
-CRITIC = '''def evaluate(output,case,api):
-    assert not any(hasattr(case,k) for k in ("case_ref","snapshot_file","inputs_ref","context_ref","references_ref"))
-    if output.get("raise"): raise ValueError("explicit fixture error")
-    if output.get("nan"): return {"score":float("nan")}
-    if output.get("bad"): return {"score":True}
-    return {"score":output["score"],"ready":False,"measurements":{"available":api.resolve("origin").available}}
-def check_effect(event,api):
-    if event.public_context.get("bad"): return {"status":"invalid"}
-    return {"status":"pass","measurements":{}}
-'''
+CRITIC = 'def evaluate(output,case,api):\n    assert not any(hasattr(case,k) for k in ("case_ref","snapshot_file","inputs_ref","context_ref","references_ref"))\n    if output.get("raise"): raise ValueError("explicit fixture error")\n    if output.get("nan"): return {"score":float("nan")}\n    if output.get("bad"): return {"score":True}\n    return {"score":output["score"],"ready":False,"measurements":{"available":api.resolve("origin").available}}\ndef check_effect(event,api):\n    if event.public_context.get("bad"): return {"status":"invalid"}\n    return {"status":"pass","measurements":{}}\n'
 
 
 def fixture(root):
@@ -384,3 +375,20 @@ print("verified")
         self.assertEqual(s["unfinished_checks"],3)
         self.assertEqual(s["counts"]["completed"],1)
         self.assertIn("RuntimeError",s["error_types"])
+
+
+class CriticReturnContract(unittest.TestCase):
+    def test_exact_evaluate_contract_and_goal_ordering(self):
+        from policies.ours.tool_pool.ours_critic_api import assessment
+        from policies.ours.tool_pool.critic_math import score_result
+        good=score_result(2,True,{'error':0})
+        self.assertEqual(assessment({'status':'ok','assessment':good}),good)
+        invalid=[{k:v for k,v in good.items() if k!=field} for field in good]
+        invalid += [dict(good,ready=v) for v in ('true',1,None)]
+        invalid += [dict(good,score=v) for v in (float('nan'),float('inf'),-1,True,'2')]
+        invalid += [dict(good,measurements=v) for v in ([],None,'x')]
+        for value in invalid:
+            with self.subTest(value=value):self.assertIsNone(assessment({'status':'ok','assessment':value}))
+        def evaluate(error):return score_result(1/(1+error),error<=.1,{'distance':error})
+        self.assertGreater(evaluate(0)['score'],evaluate(2)['score'])
+        self.assertTrue(evaluate(0)['ready']);self.assertFalse(evaluate(2)['ready'])

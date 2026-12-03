@@ -1,12 +1,14 @@
 # 组合 skill manual code
 
+> 2026-12-03 复核：以下数值是原 16-seed 冻结验证记录，保留原比较范围；当前正式协议为 48 seed（12/12/24），见根目录 BENCHMARK_WORKFLOW.md。缺失的历史外部报告已明确标出，不声称本次重新运行。
+
 这里保留组合任务每个任务成功率最高的一套完整冻结程序。每个任务只有一个 active source，位于 `fixed/<task>/<version>/`；对应的 `VALIDATION.json` 固定了 16 个原始 seed、成功/失败记录、源码哈希和原始视频路径。结果不跨版本拼接成功 seed，整理过程没有重新执行仿真。
 
 当前集合与汇总结果：
 
 - 固定代码索引：[FIXED_PROGRAM_CATALOG.json](FIXED_PROGRAM_CATALOG.json)
 - 源码哈希清单：[MANIFEST.json](MANIFEST.json)
-- 组合结果记录：[/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md](/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md)；该目录内含完整逐 seed report、trace、视频、HDF5 和源码，不依赖外部 artifact 路径。
+- 组合结果记录：/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md（历史路径当前缺失：`/data-training/lyt/outputs/manual_combo_skill_final_20261025/README.md`）；该目录内含完整逐 seed report、trace、视频、HDF5 和源码，不依赖外部 artifact 路径。
 - 历史逐 seed 报告和视频根目录：`/data-training/lyt/outputs/manual_combo_solvability_20261017_035125/`、`/data-training/lyt/outputs/benchmark_manual_suites/manual_combo_solvability_20261017_035125/`
 
 | 任务 | 固定版本 | 成功率 |

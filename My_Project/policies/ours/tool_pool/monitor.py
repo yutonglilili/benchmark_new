@@ -54,6 +54,10 @@ class Monitor:
         self.scopes, self.calls, self.counts = {}, {}, Counter()
         self.contexts, self.open_scopes, self.active = [], [], []
         self.worker = None
+        self.tool_preflight = dict(required_tool_count=len(self.registry["required_tool_sites"]),
+                                   worker_needed=bool(self.registry["required_tool_sites"]),
+                                   status="not_started" if self.registry["required_tool_sites"] else "not_needed",
+                                   prepare_seconds=0., preload_seconds=0., actual_calls=0)
         self.processes = []
         self._process_cleanup = None
         self._finalization_deadline = None
@@ -110,9 +114,6 @@ class Monitor:
                 return value
             return call
         public = {name: wrap(name, fn) for name, fn in functions.items() if name in names}
-        if self.sites and self.worker is None:
-            self.worker = PolicyProcess(env.execution_directory, env.import_directory, task_tmp=env.execution_task_tmp, owner_role="tool")
-            self.worker.prepare(env._check_policy_execution)
         def nested(op, key, payload):
             if op == "enter":
                 parent = self.calls[self.active[-1]]
@@ -127,7 +128,36 @@ class Monitor:
             row["status"] = "returned" if op == "return" else "raised"
             row["output" if op == "return" else "error"] = public_value(payload)
             self.collect(key, row["version"], row["call_site"], "after")
+        required = self.registry["required_tool_sites"]
+        if required and self.worker is None:
+            self.tool_preflight["status"] = "preparing"
+            began = time.monotonic()
+            self.worker = PolicyProcess(env.execution_directory, env.import_directory,
+                                        task_tmp=env.execution_task_tmp, owner_role="tool")
+            self.worker.prepare(env._check_policy_execution)
+            self.tool_preflight["prepare_seconds"] = time.monotonic()-began
+            def no_action(*args, **kwargs):
+                raise RuntimeError("public API calls are forbidden during tool preflight")
+            began = time.monotonic()
+            delivery = []
+            code = ("import runtime\nfrom types import SimpleNamespace\n"
+                + "public=SimpleNamespace(**{k:globals()[k] for k in " + repr(sorted(public)) + "},obs=obs)\n"
+                + "try:\n    registry,required=_arguments()\n"
+                + "    for version in required:\n        runtime.dispatch(dict(version=version),public,None,registry,nested=_nested,prepare_only=True)\n"
+                + "except Exception as exc:\n    _complete(False,type(exc).__name__,str(exc))\n"
+                + "else:\n    _complete(True,'',None)\n")
+            result = self.worker.execute(code, observation, {},
+                dict({name:no_action for name in public}, _nested=nested, _arguments=lambda:(self.registry,required),
+                     _complete=lambda *r:delivery.append(r)), env._check_policy_execution, {})
+            self.tool_preflight["preload_seconds"] = time.monotonic()-began
+            if not result["ok"] or len(delivery)!=1 or not delivery[0][0]:
+                self.tool_preflight["error"] = delivery[0][2] if delivery else result
+                raise RuntimeError("tool worker preflight failed: " + str(self.tool_preflight["error"]))
+            self.tool_preflight["status"] = "ready"
         def dispatch(site, value):
+            if self.worker is None or not self.worker.ready:
+                raise RuntimeError("tool worker was not prepared before policy execution")
+            self.tool_preflight["actual_calls"] += 1
             args = dict(site=site, value=value, registry=self.registry)
             delivery = []
             code = ("import runtime\nfrom types import SimpleNamespace\n"
@@ -227,7 +257,7 @@ class Monitor:
         from .context_index import write_contexts
         from .storage import identity
         index = write_contexts(self.root / "context-index", observation_data(self.contexts))
-        publish(self.root / "monitor.json", dict(calls=list(self.calls.values()),
+        publish(self.root / "monitor.json", dict(calls=list(self.calls.values()), tool_preflight=self.tool_preflight,
             contexts_index=dict(file="context-index/index.json", sha256=identity(index)),
             **({"trial_finish":trial_finish} if trial_finish is not None else {})))
 
