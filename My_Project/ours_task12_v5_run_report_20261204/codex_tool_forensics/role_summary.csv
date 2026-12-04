@@ -1,0 +1,5 @@
+﻿role,logical_stages,model_responses,tool_responses,compaction_responses,no_tool_responses,internal_tool_calls,direct_read_file_calls,explicit_file_read_references,bash_calls,repeated_file_paths,verified_repeated_full_file_paths,verified_full_file_extra_reads,repeated_command_groups,repeated_command_extra_calls,self_test_invocations,max_context_input_tokens,input_tokens,output_tokens,total_tokens,tool_output_utf8_bytes,max_single_tool_output_utf8_bytes,tool_wall_seconds_sum,nonzero_shell_calls,tool_outputs_truncated,dynamic_python_read_sites,case_related_bash_calls,test_report_related_bash_calls,possible_delivery_mutation_calls,command_python_parse_notes
+A12,2,293,286,5,2,329,4,270,308,62,11,18,0,0,8,104894,15486677,229429,15716106,1208068,68352,154.038,11,5,43,79,21,31,0
+A3,3,200,193,4,3,222,2,165,196,38,10,11,0,0,6,105705,10338835,253795,10592630,920013,37612,695.053,5,6,32,40,1,30,0
+A4,2,165,160,3,2,191,6,178,182,35,6,9,0,0,7,105329,9181058,147829,9328887,847093,68483,43.53,6,0,23,0,2,20,0
+A5,2,86,84,0,2,92,9,74,80,16,0,0,0,0,3,89782,4148900,39062,4187962,318700,28983,16.529,5,1,17,1,1,3,0

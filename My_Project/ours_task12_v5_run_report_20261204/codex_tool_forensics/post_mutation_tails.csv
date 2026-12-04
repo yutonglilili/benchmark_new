@@ -1,0 +1,10 @@
+﻿stage,role,last_possible_mutation_ordinal,tail_tool_calls,tail_responses_with_tools,tail_bash_calls,tail_self_tests,tail_output_bytes,tail_response_input_tokens,tail_ordinals,caveat
+outer_01/maintenance,A5,263,4,4,3,1,5101,271320,"[268, 275, 282, 289]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_01/problems/p02/inner_01,A3,214,4,4,4,1,5208,290526,"[221, 226, 233, 240]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_02/maintenance,A5,272,1,1,1,1,305,89508,[277],"Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_02/problems/p01/inner_01,A3,438,17,13,17,3,62014,380846,"[443, 450, 467, 469, 477, 479, 487, 494, 496, 504, 511, 518, 520, 528, 535, 542, 549]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_01/problems/p01/inner_01,A3,619,4,4,4,1,4673,196873,"[626, 631, 638, 643]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_02/programs,A4,317,0,0,0,0,0,0,[],"Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_02/analysis,A12,988,44,37,43,3,85876,1845424,"[995, 1002, 1009, 1016, 1018, 1024, 1031, 1038, 1045, 1050, 1057, 1064, 1071, 1078, 1085, 1102, 1103, 1112, 1113, 1122, 1123, 1132, 1139, 1146, 1148, 1156, 1163, 1170, 1172, 1180, 1187, 1194, 1199, 1206, 1213, 1220, 1227, 1234, 1239, 1244, 1251, 1253, 1261, 1268]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_01/analysis,A12,791,4,4,4,2,5286,316232,"[798, 805, 812, 819]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
+outer_01/programs,A4,855,3,3,3,2,3179,226264,"[862, 869, 878]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."

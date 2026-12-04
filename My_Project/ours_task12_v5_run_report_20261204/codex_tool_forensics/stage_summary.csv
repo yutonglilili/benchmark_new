@@ -1,0 +1,10 @@
+﻿stage,role,model_responses,tool_responses,compaction_responses,no_tool_responses,internal_tool_calls,direct_read_file_calls,explicit_file_read_references,bash_calls,repeated_file_paths,verified_repeated_full_file_paths,verified_full_file_extra_reads,repeated_command_groups,repeated_command_extra_calls,self_test_invocations,max_context_input_tokens,input_tokens,output_tokens,total_tokens,tool_output_utf8_bytes,max_single_tool_output_utf8_bytes,tool_wall_seconds_sum,nonzero_shell_calls,tool_outputs_truncated,dynamic_python_read_sites,case_related_bash_calls,test_report_related_bash_calls,possible_delivery_mutation_calls,command_python_parse_notes
+outer_01/analysis,A12,116,113,2,1,129,4,112,117,28,6,9,0,0,5,104685,6004128,96391,6100519,589425,68352,73.126,3,2,6,24,8,22,0
+outer_01/maintenance,A5,45,44,0,1,45,2,43,42,9,0,0,0,0,1,69719,1952056,18267,1970323,139445,16181,8.631,3,1,5,0,1,1,0
+outer_01/problems/p01/inner_01,A3,88,85,2,1,99,0,66,87,15,5,5,0,0,1,105705,4605007,119298,4724305,407639,30548,276.593,2,0,2,15,0,10,0
+outer_01/problems/p02/inner_01,A3,39,38,0,1,38,0,33,30,7,0,0,0,0,1,74298,1791959,22973,1814932,156927,29951,58.892,1,3,8,7,0,11,0
+outer_01/programs,A4,121,118,2,1,142,3,138,136,27,5,8,0,0,5,105329,6452029,111237,6563266,576286,68352,33.878,3,0,14,0,2,12,0
+outer_02/analysis,A12,177,173,3,1,200,0,158,191,34,5,9,0,0,3,104894,9482549,133038,9615587,618643,16748,80.912,8,3,37,55,13,9,0
+outer_02/maintenance,A5,41,40,0,1,47,7,31,38,7,0,0,0,0,2,89782,2196844,20795,2217639,179255,28983,7.898,2,0,12,1,0,2,0
+outer_02/problems/p01/inner_01,A3,73,70,2,1,85,2,66,79,16,5,6,0,0,4,104342,3941869,111524,4053393,355447,37612,359.568,2,3,22,18,1,9,0
+outer_02/programs,A4,44,42,1,1,49,3,40,46,8,1,1,0,0,2,104766,2729029,36592,2765621,270807,68483,9.652,3,0,9,0,0,8,0

@@ -1,0 +1,25 @@
+﻿stage,role,response_id,response_sequence,call_id,ordinal,self_test_role,arguments,shell_returncode,pipeline_may_mask_exit,observed_states,tool_wall_seconds
+outer_01/analysis,A12,b00a319e-0c59-4d9c-8b41-c5456c400af9,104,call_00_OMoSP1QYX6KHclHpgfBH7953,742,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples_p01.jsonl --out outputs/self_test/p01_run1 2>,0,True,"[""complete""]",2.845
+outer_01/analysis,A12,c337283c-3a21-4e3d-b0ce-6dd4f5afda5d,106,call_00_X98eivNb7vCxv5fN75Pt8365,756,A12,outputs/submission --problem-id p02 --cases all --fixtures outputs/samples_p02.jsonl --out outputs/self_test/p02_run1 2>,0,True,"[""complete""]",2.215
+outer_01/analysis,A12,2ae0ed1e-4eac-47fd-abc7-357ca812ba4e,108,call_00_6fGOYQhjvE26sENTOJ1j9332,770,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples_p01.jsonl --out outputs/self_test/p01_run2 2>,0,True,"[""complete""]",3.528
+outer_01/analysis,A12,bb2c89ca-159e-4769-a535-3db7b9d3ffba,112,call_00_MBSPggVsHBnctV2uiXpr9016,798,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples_p01.jsonl --out outputs/self_test/p01_run3 2>,0,True,"[""complete""]",4.181
+outer_01/analysis,A12,2407591b-fdfc-46c6-af7c-283e4d747ae9,113,call_00_gkHou9z6uMmkSREsTyp03077,805,A12,outputs/submission --problem-id p02 --cases all --fixtures outputs/samples_p02.jsonl --out outputs/self_test/p02_run2 2>,0,True,"[""complete""]",2.176
+outer_01/maintenance,A5,325f9a8a-bf10-4a36-b6bf-591971acc1c8,41,call_00_ET_IeNEuUMeIiZCNNINryr64732,268,A5,outputs/submission,0,False,[],0.209
+outer_01/problems/p01/inner_01,A3,5949086e-304c-4823-9c62-a7d16d6b3e77,85,call_00_ET_tqBR9epajnkyHIClMngo8531,631,A3,outputs/submission --cases all 2>,0,True,"[""complete""]",68.293
+outer_01/problems/p02/inner_01,A3,c50e5a16-f1c7-467b-9e7f-6a72c243b0c8,36,call_00_ET_7hHxtoZWYiSRe3H8UcCB9006,226,A3,outputs/submission --cases all 2>,0,True,"[""complete""]",53.417
+outer_01/programs,A4,27da6b1e-5bc3-4efc-b953-fc81eef47f0d,61,call_01_hH7Ho1izv8SZqo1hagtC0812,465,A4,outputs/submission,0,False,[],0.314
+outer_01/programs,A4,b27a8d69-b4ac-4109-ae97-3e87eb4e9d07,70,call_00_N72FrIby6hzvA4Khwn7E3221,539,A4,outputs/submission,0,False,[],0.37
+outer_01/programs,A4,f20ca4a9-f808-4526-a0e0-ab485d2b3aeb,115,call_00_xcBppHcmGqzAV9c8zASJ7082,841,A4,outputs/submission,0,True,[],0.373
+outer_01/programs,A4,11c572ed-9b53-4bf7-acb0-0441984c1ecb,118,call_00_l0qucUIgX6FNBVlg2DXt0827,862,A4,outputs/submission,0,True,[],0.273
+outer_01/programs,A4,ac61224d-1072-4abd-9956-3a85dba0a595,120,call_00_aYNl8u4m8z7ffggFDaNg1772,878,A4,outputs/submission,0,True,[],0.372
+outer_02/analysis,A12,bc7faa62-7ba8-4586-bcd2-9ce5939e515a,141,call_00_wsviZGS6qukr3BepTKm43941,1009,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples.jsonl --out outputs/self_test/p01_run1 2>,0,True,"[""complete""]",4.421
+outer_02/analysis,A12,ced65e27-1dc1-4da7-8215-e56a125abfd8,157,call_00_2unL5PpM9T6Y8w0Ez2Gz8371,1132,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples.jsonl --out outputs/self_test/p01_final 2>,0,True,"[""complete""]",4.619
+outer_02/analysis,A12,b09209df-7eb7-48e4-97b1-a0d001da7eb1,176,call_00_XJAOOSu1jXMHv4ZOzPdr3439,1268,A12,outputs/submission --problem-id p01 --cases all --fixtures outputs/samples.jsonl --out outputs/self_test/p01_final2 2>,0,True,"[""complete""]",3.728
+outer_02/maintenance,A5,eea416a7-1fa6-4e59-b41f-eb5efa17f939,38,call_01_ET_0vt8PUjz5swyQjdHhsIT3601,263,A5,../outputs/submission,0,False,[],0.255
+outer_02/maintenance,A5,1605dbfb-746c-4f48-86da-e7b168098ddf,40,call_00_ET_VPDxDoNlboSlgBY6idQS5060,277,A5,../outputs/submission,0,False,[],0.206
+outer_02/problems/p01/inner_01,A3,066388fc-f266-4dc4-8d26-d883e0088ff4,54,call_00_ET_4YbM3mzHSDmrj7hQ1yBW2675,408,A3,outputs/submission --cases all 2>,0,True,"[""complete""]",68.299
+outer_02/problems/p01/inner_01,A3,7ce222aa-4827-46b4-9079-b212b1b1b548,59,call_00_ET_JHgeoXb4vIu3S4OJlpl40203,443,A3,outputs/submission --cases all 2>,0,True,[],64.106
+outer_02/problems/p01/inner_01,A3,77e82c8e-19c2-4f62-9215-f902b0e65659,64,call_00_9UFvWOWLdwAD2ZYRseoA9422,487,A3,outputs/submission --cases all 2>,0,True,"[""complete""]",64.724
+outer_02/problems/p01/inner_01,A3,37c76c55-9d9b-4f99-9d91-b7f43ccf0ed3,72,call_00_YmBa96sGHG1FrLig5nBz3183,549,A3,outputs/submission --cases all 2>,0,True,[],64.009
+outer_02/programs,A4,94382f21-8f99-4ca2-9b3e-42d87e7326d7,38,call_00_km72X55a9LGhPIO2CM9U3257,273,A4,outputs/submission 2>,0,True,[],0.206
+outer_02/programs,A4,b1c6197f-2e26-4e5c-9968-69395f7ae952,42,call_00_3kQIDigOaeKPiibtGmuy2646,307,A4,outputs/submission,0,False,[],0.205

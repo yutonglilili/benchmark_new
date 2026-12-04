@@ -1,0 +1,276 @@
+﻿stage,role,window,call_id,tool,ordinal,timestamp,history_sequence,sampled_through_sequence,native_file,arguments_utf8_bytes,response_id,response_sequence,command,arguments_summary,command_sha256,output_ordinal,output_timestamp,output_history_sequence,output_window,output_chars,output_utf8_bytes,output_sha256,body_stdout_bytes,body_content_bytes,output_truncated,fallback_token_limit_override,started_at_ms,completed_at_ms,tool_wall_seconds,returncode,ok,nonzero_returncode,diagnostic_exception_types,stderr_excerpt,explicit_read_references,unresolved_dynamic_python_io,parser_notes,self_test_invocations,write_paths,possible_delivery_mutation,external_script_unknown_writes,case_related,test_report_related,compile_check,first_next_response_id,first_next_input_tokens,first_next_input_delta,first_history_confirmed_response_id,exact_output_token_count,output_token_note
+outer_01/analysis,A12,2,call_00_D3JiLDp8tpNO32VTZagv8112,bash,763,2026-12-03T18:40:28.325Z,330,328,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/f9491316fad85a24224fbef9/sessions/2026/12/04/rollout-2026-12-04T02-32-01-01a23d2d-803c-78f1-a613-4138a903cd6e.jsonl,639,01df37d7-b4fa-431a-9b0a-83e34a51cbb2,107,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'
+import numpy as np
+from self_test import load_prepared_case
+rows=[]
+for i in range(1,49):
+    c,a,_=load_prepared_case('p02','case_%02d'%i)
+    rows.append(np.asarray(c.inputs['joint_positions'],float))
+Q=np.array(rows)
+print('min',np.round(Q.min(0),4))
+print('max',np.round(Q.max(0),4))
+print('std',np.round(Q.std(0),4))
+print('uniq counts',[len(np.unique(np.round(Q[:,j],6))) for j in range(20)])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'\nimport numpy as np\nfrom self_test import load_prepared_case\nrows=[]\nfor i in range(1,49):\n    c,a,_=load_prepared_case('p02','case_%02d'%i)\n    rows.append(np.asarray(c.inputs['joint_positions'],float))\nQ=np.array(rows)\nprint('min',np.round(Q.min(0),4))\nprint('max',np.round(Q.max(0),4))\nprint('std',np.round(Q.std(0),4))\nprint('uniq counts',[len(np.unique(np.round(Q[:,j],6))) for j in range(20)])\nEOF""}",c996b10b5044ed0980612fa360673fdf87c1eb30d51dd12a810820f32c3bbab4,766,2026-12-03T18:40:28.715Z,331,2,889,889,df5f651fe562d136b00ab46daddf13d35241e30ca2a2bd36158400421b21450a,819,0,False,12000,1796323228333,1796323228707,0.374,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,2ae0ed1e-4eac-47fd-abc7-357ca812ba4e,73125,1021,2ae0ed1e-4eac-47fd-abc7-357ca812ba4e,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_spJceeH9hd2zpIBl1UpT6665,bash,777,2026-12-03T18:40:37.848Z,336,334,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/f9491316fad85a24224fbef9/sessions/2026/12/04/rollout-2026-12-04T02-32-01-01a23d2d-803c-78f1-a613-4138a903cd6e.jsonl,734,aec6a578-59ad-4957-a070-0bc57f737d3c,109,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'
+import time,numpy as np
+from self_test import load_prepared_case, load_module
+m=load_module('outputs/submission/problems/p01/critic.py')
+sizes=[];times=[]
+for i in range(1,49):
+    c,a,_=load_prepared_case('p01','case_%02d'%i)
+    P=np.asarray(c.inputs['cloud'],float); sizes.append(len(P))
+    t=time.time(); m._dominant_plane(P,0.02); times.append(time.time()-t)
+print('max points',max(sizes),'min',min(sizes),'mean time %.3f'%np.mean(times),'max time %.3f'%max(times),'total %.2f'%sum(times))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'\nimport time,numpy as np\nfrom self_test import load_prepared_case, load_module\nm=load_module('outputs/submission/problems/p01/critic.py')\nsizes=[];times=[]\nfor i in range(1,49):\n    c,a,_=load_prepared_case('p01','case_%02d'%i)\n    P=np.asarray(c.inputs['cloud'],float); sizes.append(len(P))\n    t=time.time(); m._dominant_plane(P,0.02); times.append(time.time()-t)\nprint('max points',max(sizes),'min',min(sizes),'mean time %.3f'%np.mean(times),'max time %.3f'%max(times),'total %.2f'%sum(times))\nEOF""}",2c58bd16bf5fcc0e7921e275a5d70a244a833b4e0655bcd2c3cf8caf5ae2d085,780,2026-12-03T18:40:38.336Z,337,2,171,171,76682fc53da99edf93dd3e8f2b531500941bfe8296420977fcd807b7e132bc4a,0,0,False,12000,1796323237859,1796323238333,0.474,1,False,True,"[""TypeError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 7, in <module>
+TypeError: len() of unsized object
+",0,0,[],0,[],False,False,True,False,False,fb8bec37-d9d4-4c6f-80d7-62ff29817d6d,74921,810,fb8bec37-d9d4-4c6f-80d7-62ff29817d6d,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_d0yhNNNice57IfGc8Pn55719,bash,784,2026-12-03T18:40:39.882Z,339,337,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/f9491316fad85a24224fbef9/sessions/2026/12/04/rollout-2026-12-04T02-32-01-01a23d2d-803c-78f1-a613-4138a903cd6e.jsonl,849,fb8bec37-d9d4-4c6f-80d7-62ff29817d6d,110,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'
+import numpy as np,time
+from self_test import load_prepared_case, load_module
+m=load_module('outputs/submission/problems/p01/critic.py')
+sizes=[];times=[];bad=[]
+for i in range(1,49):
+    c,a,_=load_prepared_case('p01','case_%02d'%i)
+    cl=c.inputs['cloud']
+    if cl is None: bad.append((i,c.inputs.get('point_count'),c.inputs.get('missing'))); continue
+    P=np.asarray(cl,float); sizes.append(len(P))
+    t=time.time(); m._dominant_plane(P,0.02); times.append(time.time()-t)
+print('bad',bad)
+print('max',max(sizes),'min',min(sizes),'mean %.3f max %.3f total %.2f'%(np.mean(times),max(times),sum(times)))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies:. python - <<'EOF'\nimport numpy as np,time\nfrom self_test import load_prepared_case, load_module\nm=load_module('outputs/submission/problems/p01/critic.py')\nsizes=[];times=[];bad=[]\nfor i in range(1,49):\n    c,a,_=load_prepared_case('p01','case_%02d'%i)\n    cl=c.inputs['cloud']\n    if cl is None: bad.append((i,c.inputs.get('point_count'),c.inputs.get('missing'))); continue\n    P=np.asarray(cl,float); sizes.append(len(P))\n    t=time.time(); m._dominant_plane(P,0.02); times.append(time.time()-t)\nprint('bad',bad)\nprint('max',max(sizes),'min',min(sizes),'mean %.3f max %.3f total %.2f'%(np.mean(times),max(times),sum(times)))\nEOF""}",9636d130550a35054395bdaee8725723a356893da95f097d0ef1ce2b6fbed903,787,2026-12-03T18:40:41.879Z,340,2,1829,1829,44dfe58b918691e26b728f24a58ca6d9aec18d594279b67a9cce7d02578556a7,1770,0,False,12000,1796323239892,1796323241869,1.977,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,c1f899e1-2b08-4d69-ad7b-a93b2d5cfa4c,75931,1010,c1f899e1-2b08-4d69-ad7b-a93b2d5cfa4c,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,1,call_00_d4tRnNHnMz7pjH7gN4e78662,bash,632,2026-12-03T19:49:32.593Z,273,271,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,852,4e63c602-2247-4410-9f8f-cf1112e81775,90,"cd ""$(pwd)""; python - <<'EOF'
+import json,glob
+from collections import Counter
+p=glob.glob('inputs/prepared/p01/*/bundle.json')[0].rsplit('/',1)[0]
+c=Counter(); rows=[]
+for n in range(1,49):
+    r=json.load(open(f'{p}/case_{n:02d}.json'))
+    case=json.load(open('inputs/'+r['file'])) if False else None
+    rows.append(r)
+# inputs are in files referenced by inputs_ref dict; inspect one
+r=rows[0]; print(r['inputs_ref'], r['context_ref'])
+print(open('inputs/'+json.load(open('inputs/'+glob.glob('inputs/prepared/p01/*/bundle.json')[0])['preview'][0]['file'])) if False else '')
+EOF
+ls inputs/prepared/p01/*/case_01.json; python - <<'EOF'
+import json,glob
+f=glob.glob('inputs/prepared/p01/*/case_01.json')[0]
+r=json.load(open(f))
+print(json.dumps(r['inputs_ref'])[:600])
+print(json.dumps(r['context_ref'])[:800])
+EOF","{""command"": ""cd \""$(pwd)\""; python - <<'EOF'\nimport json,glob\nfrom collections import Counter\np=glob.glob('inputs/prepared/p01/*/bundle.json')[0].rsplit('/',1)[0]\nc=Counter(); rows=[]\nfor n in range(1,49):\n    r=json.load(open(f'{p}/case_{n:02d}.json'))\n    case=json.load(open('inputs/'+r['file'])) if False else None\n    rows.append(r)\n# inputs are in files referenced by inputs_ref dict; inspect one\nr=rows[0]; print(r['inputs_ref'], r['context_ref'])\nprint(open('inputs/'+json.load(open('inputs/'+glob.glob('inputs/prepared/p01/*/bundle.json')[0])['preview'][0]['file'])) if False else '')\nEOF\nls inputs/prepared/p01/*/case_01.json; python - <<'EOF'\nimport json,glob\nf=glob.glob('inputs/prepared/p01/*/case_01.json')[0]\nr=json.load(open(f))\nprint(json.dumps(r['inputs_ref'])[:600])\nprint(json.dumps(r['context_ref'])[:800])\nEOF""}",a4cf768d9a6fe1981537fe62273ef51476595a121bae700472c63f713acb0972,635,2026-12-03T19:49:32.820Z,274,1,853,853,84a215e89cd24d6822dbac4ce02b97a7b381ea5701fda2fdd5458dc212981882,775,0,False,12000,1796327372603,1796327372812,0.209,0,True,False,[],,0,5,[],0,[],False,False,True,False,False,f3433dd0-f0f9-4f0b-89ac-c24eed858e8c,83798,867,f3433dd0-f0f9-4f0b-89ac-c24eed858e8c,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,1,call_00_1Pe0IlPx7zBxTv7Lujzy8142,bash,646,2026-12-03T19:49:36.780Z,279,277,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,814,e0227c98-b753-4bbc-9834-d083b3983018,92,"cd ""$(pwd)""; python - <<'EOF'
+import json,glob,os
+D=os.path.dirname(glob.glob('inputs/prepared/p01/*/bundle.json')[0])
+from collections import Counter
+rows=[]
+for n in range(1,49):
+    r=json.load(open(f'{D}/case_{n:02d}.json'))
+    ctx=json.load(open('inputs/'+r['context_ref']['file']))
+    facts=json.load(open('inputs/'+r['snapshot_file']))
+    ents=list(facts['after']['catalog']['entities'])
+    q=[ (x['method'],tuple(x['args'])) for x in facts['after']['queries']]
+    rows.append((n,r['seed'],ctx.get('target_entity'),ctx.get('input_frame'),r['snapshot_file'].split('/')[-3],ents[:3],('get_surface_geometry',ctx.get('target_entity')) in q))
+print(Counter(r[2] for r in rows))
+for r in rows[:12]: print(r)
+print('surface match', sum(r[6] for r in rows), 'of', len(rows))
+EOF","{""command"": ""cd \""$(pwd)\""; python - <<'EOF'\nimport json,glob,os\nD=os.path.dirname(glob.glob('inputs/prepared/p01/*/bundle.json')[0])\nfrom collections import Counter\nrows=[]\nfor n in range(1,49):\n    r=json.load(open(f'{D}/case_{n:02d}.json'))\n    ctx=json.load(open('inputs/'+r['context_ref']['file']))\n    facts=json.load(open('inputs/'+r['snapshot_file']))\n    ents=list(facts['after']['catalog']['entities'])\n    q=[ (x['method'],tuple(x['args'])) for x in facts['after']['queries']]\n    rows.append((n,r['seed'],ctx.get('target_entity'),ctx.get('input_frame'),r['snapshot_file'].split('/')[-3],ents[:3],('get_surface_geometry',ctx.get('target_entity')) in q))\nprint(Counter(r[2] for r in rows))\nfor r in rows[:12]: print(r)\nprint('surface match', sum(r[6] for r in rows), 'of', len(rows))\nEOF""}",c37a918caa28d4c2e56cd5a82f443ce87e1ac58913a6916400332227cdb01327,649,2026-12-03T19:49:37.005Z,280,1,2416,2416,ff016e8290b466c82988a17b1f6d6f931eea92d356472a6336f44aaecb52e311,2345,0,False,12000,1796327376789,1796327376997,0.208,0,True,False,[],,0,3,[],0,[],False,False,True,False,False,f034a44d-a86c-4894-9c3d-ae8e8c75dbd5,86819,1700,f034a44d-a86c-4894-9c3d-ae8e8c75dbd5,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,1,call_00_bJwP0257NAAmHy5rAh6F3078,bash,707,2026-12-03T19:50:19.238Z,305,303,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,3359,6369c700-abdc-4a86-a637-df4084aa351b,101,"cd ""$(pwd)""; PYTHONPATH=inputs:inputs/dependencies timeout 500 python -u - <<'EOF' 2>&1 | tail -70
+import sys, json, math
+import numpy as np
+sys.path.insert(0,'inputs')
+import self_test as st
+
+def tool(inputs):
+    cloud=np.asarray(inputs['cloud'],float)
+    box=inputs['reported_box']
+    R=np.asarray(box['axes'],float); cols=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]
+    ext=np.asarray(box['extent'],float); prior=cols[int(np.argmin(ext))]
+    proj=cloud@prior; off=float(np.median(proj))
+    inl=np.abs(proj-off)<=0.012
+    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)
+    pts=cloud[inl]
+    if len(pts)>=6:
+        C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C); normal=V[:,0]
+        if float(normal@prior)<0: normal=-normal
+    else:
+        normal=prior
+    centroid=pts.mean(0)
+    point=centroid + (off-float(centroid@normal))*normal
+    centre=np.asarray(box['center'],float)
+    if float((point-centre)@normal)<0: normal=-normal
+    C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C)
+    axis_a=V[:,2]; axis_a=axis_a-(axis_a@normal)*normal; axis_a/=np.linalg.norm(axis_a)
+    axis_b=np.cross(normal,axis_a); axis_b/=np.linalg.norm(axis_b)
+    sizes=[]
+    for a in (axis_a,axis_b):
+        p=pts@a; sizes.append(float(np.percentile(p,98)-np.percentile(p,2)))
+    order=sorted(range(2),key=lambda i:-sizes[i])
+    axes=[axis_a,axis_b]
+    resid=pts@normal-off
+    rms=float(np.sqrt(np.mean(resid**2)))
+    frac=float(inl.sum())/len(cloud)
+    accepted = bool(inl.sum()>=6 and rms<=0.01 and max(sizes)>=0.02 and frac>=0.2)
+    return dict(accepted=accepted, surface_point=[float(v) for v in point], surface_normal=[float(v) for v in normal],
+                surface_axes=[[float(v) for v in axes[i]] for i in order],
+                surface_size=[float(sizes[i]) for i in order], support_count=int(inl.sum()),
+                inlier_fraction=frac, rms=rms, confidence=float(min(1,frac)*math.exp(-rms/0.01)) if accepted else 0.0,
+                reason='' if accepted else 'no coherent face')
+
+import importlib.util
+spec=importlib.util.spec_from_file_location('crit','outputs/submission/problems/p01/critic.py')
+crit=importlib.util.module_from_spec(spec); spec.loader.exec_module(crit)
+rows=[]
+for n in range(1,49):
+    ref=f'case_{n:02d}'
+    case, api, diag = st.load_prepared_case('p01', ref, 'outputs/submission/problems/p01/critic.json')
+    inp=case.inputs
+    if inp.get('cloud') is None or inp.get('reported_box') is None or inp['reported_box'].get('extent') is None:
+        rows.append((ref,'missing',None,None,None,None,None)); continue
+    out=tool(inp)
+    res=crit.evaluate(out, case, api)
+    m=res['measurements']
+    rows.append((ref, inp.get('target_entity'), inp['point_count'], [round(x,3) for x in inp['reported_box']['extent']],
+                 out['accepted'], round(res['score'],3), res['ready'],
+                 {k:(round(v,4) if isinstance(v,(int,float)) else v) for k,v in m.items() if k in ('normal_error_deg','long_axis_error_deg','size_error_m','point_to_cloud_m','plane_rms_m','inlier_fraction','recomputed_support','centre_offset_m','support_count_error')}))
+for r in rows: print(r)
+print('valid',sum(1 for r in rows if r[1]!='missing'),'accepted',sum(1 for r in rows if r[4] is True),'ready',sum(1 for r in rows if r[6] is True))
+EOF","{""command"": ""cd \""$(pwd)\""; PYTHONPATH=inputs:inputs/dependencies timeout 500 python -u - <<'EOF' 2>&1 | tail -70\nimport sys, json, math\nimport numpy as np\nsys.path.insert(0,'inputs')\nimport self_test as st\n\ndef tool(inputs):\n    cloud=np.asarray(inputs['cloud'],float)\n    box=inputs['reported_box']\n    R=np.asarray(box['axes'],float); cols=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]\n    ext=np.asarray(box['extent'],float); prior=cols[int(np.argmin(ext))]\n    proj=cloud@prior; off=float(np.median(proj))\n    inl=np.abs(proj-off)<=0.012\n    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)\n    pts=cloud[inl]\n    if len(pts)>=6:\n        C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C); normal=V[:,0]\n        if float(normal@prior)<0: normal=-normal\n    else:\n        normal=prior\n    centroid=pts.mean(0)\n    point=centroid + (off-float(centroid@normal))*normal\n    centre=np.asarray(box['center'],float)\n    if float((point-centre)@normal)<0: normal=-normal\n    C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C)\n    axis_a=V[:,2]; axis_a=axis_a-(axis_a@normal)*normal; axis_a/=np.linalg.norm(axis_a)\n    axis_b=np.cross(normal,axis_a); axis_b/=np.linalg.norm(axis_b)\n    sizes=[]\n    for a in (axis_a,axis_b):\n        p=pts@a; sizes.append(float(np.percentile(p,98)-np.percentile(p,2)))\n    order=sorted(range(2),key=lambda i:-sizes[i])\n    axes=[axis_a,axis_b]\n    resid=pts@normal-off\n    rms=float(np.sqrt(np.mean(resid**2)))\n    frac=float(inl.sum())/len(cloud)\n    accepted = bool(inl.sum()>=6 and rms<=0.01 and max(sizes)>=0.02 and frac>=0.2)\n    return dict(accepted=accepted, surface_point=[float(v) for v in point], surface_normal=[float(v) for v in normal],\n                surface_axes=[[float(v) for v in axes[i]] for i in order],\n                surface_size=[float(sizes[i]) for i in order], support_count=int(inl.sum()),\n                inlier_fraction=frac, rms=rms, confidence=float(min(1,frac)*math.exp(-rms/0.01)) if accepted else 0.0,\n                reason='' if accepted else 'no coherent face')\n\nimport importlib.util\nspec=importlib.util.spec_from_file_location('crit','outputs/submission/problems/p01/critic.py')\ncrit=importlib.util.module_from_spec(spec); spec.loader.exec_module(crit)\nrows=[]\nfor n in range(1,49):\n    ref=f'case_{n:02d}'\n    case, api, diag = st.load_prepared_case('p01', ref, 'outputs/submission/problems/p01/critic.json')\n    inp=case.inputs\n    if inp.get('cloud') is None or inp.get('reported_box') is None or inp['reported_box'].get('extent') is None:\n        rows.append((ref,'missing',None,None,None,None,None)); continue\n    out=tool(inp)\n    res=crit.evaluate(out, case, api)\n    m=res['measurements']\n    rows.append((ref, inp.get('target_entity'), inp['point_count'], [round(x,3) for x in inp['reported_box']['extent']],\n                 out['accepted'], round(res['score'],3), res['ready'],\n                 {k:(round(v,4) if isinstance(v,(int,float)) else v) for k,v in m.items() if k in ('normal_error_deg','long_axis_error_deg','size_error_m','point_to_cloud_m','plane_rms_m','inlier_fraction','recomputed_support','centre_offset_m','support_count_error')}))\nfor r in rows: print(r)\nprint('valid',sum(1 for r in rows if r[1]!='missing'),'accepted',sum(1 for r in rows if r[4] is True),'ready',sum(1 for r in rows if r[6] is True))\nEOF""}",944b05db07d9a6f0d0b117fb1601b6b66f4f87978138ede585d277f27c4fcd92,710,2026-12-03T19:50:20.032Z,306,1,8498,8498,cde0f25053cb1fb1835a29776e5cc4547f3a6b6cc9fd82dde8f1b6a5e4ea98a6,8392,0,False,12000,1796327419249,1796327420023,0.774,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,7e739850-eeea-4180-8825-8d2b161ff644,102734,5776,7e739850-eeea-4180-8825-8d2b161ff644,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,1,call_00_4oG0x8LGk7oURvsdtnwt9547,bash,714,2026-12-03T19:50:25.093Z,308,306,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,3260,7e739850-eeea-4180-8825-8d2b161ff644,102,"cd ""$(pwd)""; PYTHONPATH=inputs:inputs/dependencies timeout 500 python -u - <<'EOF' 2>&1 | tail -45
+import sys, json, math
+import numpy as np
+sys.path.insert(0,'inputs')
+import self_test as st
+
+def tool(inputs):
+    cloud=np.asarray(inputs['cloud'],float)
+    box=inputs['reported_box']
+    R=np.asarray(box['axes'],float); cols=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]
+    ext=np.asarray(box['extent'],float); prior=cols[int(np.argmin(ext))]
+    proj=cloud@prior; off=float(np.median(proj)); inl=np.abs(proj-off)<=0.012
+    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)
+    pts=cloud[inl]
+    if len(pts)>=6:
+        C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C); normal=V[:,0]
+        if float(normal@prior)<0: normal=-normal
+    else:
+        normal=prior
+    proj2=cloud@normal; off=float(np.median(proj2[inl] if inl.sum()>=3 else proj2))
+    inl=np.abs(proj2-off)<=0.012
+    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)
+    pts=cloud[inl]
+    centroid=pts.mean(0)
+    point=centroid + (off-float(centroid@normal))*normal
+    centre=np.asarray(box['center'],float)
+    if float((point-centre)@normal)<0: normal=-normal
+    C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C)
+    axis_a=V[:,2]; axis_a=axis_a-(axis_a@normal)*normal; axis_a/=np.linalg.norm(axis_a)
+    axis_b=np.cross(normal,axis_a); axis_b/=np.linalg.norm(axis_b)
+    sizes=[]
+    for a in (axis_a,axis_b):
+        p=pts@a; sizes.append(float(np.percentile(p,98)-np.percentile(p,2)))
+    order=sorted(range(2),key=lambda i:-sizes[i]); axes=[axis_a,axis_b]
+    resid=pts@normal-off; rms=float(np.sqrt(np.mean(resid**2)))
+    frac=float(inl.sum())/len(cloud)
+    accepted = bool(inl.sum()>=6 and rms<=0.01 and max(sizes)>=0.02 and frac>=0.2)
+    return dict(accepted=accepted, surface_point=[float(v) for v in point], surface_normal=[float(v) for v in normal],
+                surface_axes=[[float(v) for v in axes[i]] for i in order],
+                surface_size=[float(sizes[i]) for i in order], support_count=int(inl.sum()),
+                inlier_fraction=frac, rms=rms, confidence=float(min(1,frac)*math.exp(-rms/0.01)) if accepted else 0.0,
+                reason='' if accepted else 'no coherent face')
+
+import importlib.util
+spec=importlib.util.spec_from_file_location('crit','outputs/submission/problems/p01/critic.py')
+crit=importlib.util.module_from_spec(spec); spec.loader.exec_module(crit)
+for n in range(1,49):
+    ref=f'case_{n:02d}'
+    case, api, diag = st.load_prepared_case('p01', ref, 'outputs/submission/problems/p01/critic.json')
+    inp=case.inputs
+    if inp.get('cloud') is None or inp.get('reported_box') is None or inp['reported_box'].get('extent') is None:
+        continue
+    out=tool(inp); res=crit.evaluate(out, case, api); m=res['measurements']
+    print(ref, inp.get('target_entity'), inp['point_count'], [round(x,3) for x in inp['reported_box']['extent']], 'acc',out['accepted'],'score',round(res['score'],3),'ready',res['ready'],
+          {k:(round(v,4) if isinstance(v,(int,float)) else v) for k,v in m.items() if k in ('normal_error_deg','long_axis_error_deg','size_error_m','point_to_cloud_m','plane_rms_m','inlier_fraction','recomputed_support','centre_offset_m')})
+EOF","{""command"": ""cd \""$(pwd)\""; PYTHONPATH=inputs:inputs/dependencies timeout 500 python -u - <<'EOF' 2>&1 | tail -45\nimport sys, json, math\nimport numpy as np\nsys.path.insert(0,'inputs')\nimport self_test as st\n\ndef tool(inputs):\n    cloud=np.asarray(inputs['cloud'],float)\n    box=inputs['reported_box']\n    R=np.asarray(box['axes'],float); cols=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]\n    ext=np.asarray(box['extent'],float); prior=cols[int(np.argmin(ext))]\n    proj=cloud@prior; off=float(np.median(proj)); inl=np.abs(proj-off)<=0.012\n    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)\n    pts=cloud[inl]\n    if len(pts)>=6:\n        C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C); normal=V[:,0]\n        if float(normal@prior)<0: normal=-normal\n    else:\n        normal=prior\n    proj2=cloud@normal; off=float(np.median(proj2[inl] if inl.sum()>=3 else proj2))\n    inl=np.abs(proj2-off)<=0.012\n    if int(inl.sum())<3: inl=np.ones(len(cloud),bool)\n    pts=cloud[inl]\n    centroid=pts.mean(0)\n    point=centroid + (off-float(centroid@normal))*normal\n    centre=np.asarray(box['center'],float)\n    if float((point-centre)@normal)<0: normal=-normal\n    C=pts-pts.mean(0); w,V=np.linalg.eigh(C.T@C)\n    axis_a=V[:,2]; axis_a=axis_a-(axis_a@normal)*normal; axis_a/=np.linalg.norm(axis_a)\n    axis_b=np.cross(normal,axis_a); axis_b/=np.linalg.norm(axis_b)\n    sizes=[]\n    for a in (axis_a,axis_b):\n        p=pts@a; sizes.append(float(np.percentile(p,98)-np.percentile(p,2)))\n    order=sorted(range(2),key=lambda i:-sizes[i]); axes=[axis_a,axis_b]\n    resid=pts@normal-off; rms=float(np.sqrt(np.mean(resid**2)))\n    frac=float(inl.sum())/len(cloud)\n    accepted = bool(inl.sum()>=6 and rms<=0.01 and max(sizes)>=0.02 and frac>=0.2)\n    return dict(accepted=accepted, surface_point=[float(v) for v in point], surface_normal=[float(v) for v in normal],\n                surface_axes=[[float(v) for v in axes[i]] for i in order],\n                surface_size=[float(sizes[i]) for i in order], support_count=int(inl.sum()),\n                inlier_fraction=frac, rms=rms, confidence=float(min(1,frac)*math.exp(-rms/0.01)) if accepted else 0.0,\n                reason='' if accepted else 'no coherent face')\n\nimport importlib.util\nspec=importlib.util.spec_from_file_location('crit','outputs/submission/problems/p01/critic.py')\ncrit=importlib.util.module_from_spec(spec); spec.loader.exec_module(crit)\nfor n in range(1,49):\n    ref=f'case_{n:02d}'\n    case, api, diag = st.load_prepared_case('p01', ref, 'outputs/submission/problems/p01/critic.json')\n    inp=case.inputs\n    if inp.get('cloud') is None or inp.get('reported_box') is None or inp['reported_box'].get('extent') is None:\n        continue\n    out=tool(inp); res=crit.evaluate(out, case, api); m=res['measurements']\n    print(ref, inp.get('target_entity'), inp['point_count'], [round(x,3) for x in inp['reported_box']['extent']], 'acc',out['accepted'],'score',round(res['score'],3),'ready',res['ready'],\n          {k:(round(v,4) if isinstance(v,(int,float)) else v) for k,v in m.items() if k in ('normal_error_deg','long_axis_error_deg','size_error_m','point_to_cloud_m','plane_rms_m','inlier_fraction','recomputed_support','centre_offset_m')})\nEOF""}",bbf1dc5fdd511c3fad3e7415a848d64bfe5120615cdb13caa0d61906268cacd3,717,2026-12-03T19:50:25.888Z,309,1,6597,6597,e6b794038d5da9a2cc3af87411c15067831f3034149b4ef71e65c2eecfee3749,6518,0,False,12000,1796327425106,1796327425879,0.773,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,83d23a70-4f47-4557-b7f4-090387791370,83810,-18924,,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,2,call_00_mmUUruIF49QRw2XW4kPA8469,bash,960,2026-12-03T19:53:15.519Z,417,415,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,914,652bb378-a1c1-4611-86ff-110d3155f643,134,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 600 python - <<'EOF'
+import sys, json, numpy as np
+sys.path.insert(0,'inputs')
+from self_test import load_prepared_case, load_module
+critic = load_module('outputs/submission/problems/p01/critic.py')
+from types import SimpleNamespace
+rows=[]
+for i in range(1,49):
+    ref='case_%02d'%i
+    try:
+        case, api, diag = load_prepared_case(""p01"", ref, 'outputs/submission/problems/p01/critic.json')
+    except Exception as e:
+        rows.append((ref,'ERR',str(e))); continue
+    un=diag['unavailable']
+    rows.append((ref, case.inputs.get('target_entity'), case.inputs.get('point_count'), {k:(v[:40] if isinstance(v,str) else v) for k,v in un.items()}))
+for r in rows: print(r)
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 600 python - <<'EOF'\nimport sys, json, numpy as np\nsys.path.insert(0,'inputs')\nfrom self_test import load_prepared_case, load_module\ncritic = load_module('outputs/submission/problems/p01/critic.py')\nfrom types import SimpleNamespace\nrows=[]\nfor i in range(1,49):\n    ref='case_%02d'%i\n    try:\n        case, api, diag = load_prepared_case(\""p01\"", ref, 'outputs/submission/problems/p01/critic.json')\n    except Exception as e:\n        rows.append((ref,'ERR',str(e))); continue\n    un=diag['unavailable']\n    rows.append((ref, case.inputs.get('target_entity'), case.inputs.get('point_count'), {k:(v[:40] if isinstance(v,str) else v) for k,v in un.items()}))\nfor r in rows: print(r)\nEOF""}",573fb093e7e364bb054e6b0a541704a5a60488a7c7fde0b3d2957a4294185c77,963,2026-12-03T19:53:16.110Z,418,2,4822,4822,feb91180a20acd22b952bb9348de2a8be39a812432caded8372dda2ad2d7c9e9,4717,0,False,12000,1796327595528,1796327596103,0.575,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,587909fd-2c0f-451f-a05b-9f844974682d,77793,2999,587909fd-2c0f-451f-a05b-9f844974682d,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,2,call_00_j6aE0Zqujz93h2N2iYHn5029,bash,967,2026-12-03T19:53:20.058Z,420,418,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,2450,587909fd-2c0f-451f-a05b-9f844974682d,135,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 900 python - <<'EOF'
+import sys, json, numpy as np
+sys.path.insert(0,'inputs')
+from self_test import load_prepared_case, load_module
+from types import SimpleNamespace
+critic = load_module('outputs/submission/problems/p01/critic.py')
+def good(inp, half=0.008, params=None):
+    cloud=np.asarray(inp['cloud'],float); box=inp['reported_box']
+    c=np.asarray(box['center'],float); ext=np.asarray(box['extent'],float); R=np.asarray(box['axes'],float)
+    axes=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]
+    fs=critic._face_candidates(cloud,c,ext,axes,params)
+    f=fs[0]; n=f['normal']; fp=f['origin']; d=(cloud-fp)@n; mask=np.abs(d)<=0.008
+    pts=cloud[mask]; m=pts.mean(axis=0); point=m-np.dot(m-fp,n)*n
+    other=[i for i in range(3) if i!=f['axis']]
+    long_=other[int(np.argmax([ext[i] for i in other]))]; mid=other[int(np.argmin([ext[i] for i in other]))]
+    return dict(accepted=True, surface_point=[float(x) for x in point], surface_normal=[float(x) for x in n],
+        surface_axes=[[float(x) for x in axes[long_]],[float(x) for x in axes[mid]]],
+        surface_size=[float(ext[long_]),float(ext[mid])], support_count=int(f['support']),
+        inlier_fraction=float(f['support']/len(cloud)), rms=float(f['rms']), confidence=0.8, reason=""fit"")
+for i in range(1,49):
+    ref='case_%02d'%i
+    case, api, diag = load_prepared_case(""p01"", ref, 'outputs/submission/problems/p01/critic.json')
+    inp=case.inputs
+    if not inp.get('cloud'): continue
+    s=critic._params(api)
+    out=good(inp, params=s)
+    m=critic._measure(out, inp, api)
+    if not m: print(ref,'no measure'); continue
+    print(ref, inp['target_entity'], m.get('case_supported'), 'score', round(critic._quality(m,s),3),
+          'ready', critic._ready(m,s), 'vis', None if m.get('visible_center_offset_m') is None else round(m['visible_center_offset_m'],4),
+          'bounds', None if m.get('visual_bounds_distance_m') is None else round(m['visual_bounds_distance_m'],4),
+          'frac', round(m.get('face_fraction') or 0,3), 'inpl', round(m.get('inplane_offset_m') or 0,4), round(m.get('inplane_offset_limit_m') or 0,4),
+          'p2c', round(m.get('point_to_cloud_m') or 0,4), 'rms', m.get('face_rms_m'))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 900 python - <<'EOF'\nimport sys, json, numpy as np\nsys.path.insert(0,'inputs')\nfrom self_test import load_prepared_case, load_module\nfrom types import SimpleNamespace\ncritic = load_module('outputs/submission/problems/p01/critic.py')\ndef good(inp, half=0.008, params=None):\n    cloud=np.asarray(inp['cloud'],float); box=inp['reported_box']\n    c=np.asarray(box['center'],float); ext=np.asarray(box['extent'],float); R=np.asarray(box['axes'],float)\n    axes=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]\n    fs=critic._face_candidates(cloud,c,ext,axes,params)\n    f=fs[0]; n=f['normal']; fp=f['origin']; d=(cloud-fp)@n; mask=np.abs(d)<=0.008\n    pts=cloud[mask]; m=pts.mean(axis=0); point=m-np.dot(m-fp,n)*n\n    other=[i for i in range(3) if i!=f['axis']]\n    long_=other[int(np.argmax([ext[i] for i in other]))]; mid=other[int(np.argmin([ext[i] for i in other]))]\n    return dict(accepted=True, surface_point=[float(x) for x in point], surface_normal=[float(x) for x in n],\n        surface_axes=[[float(x) for x in axes[long_]],[float(x) for x in axes[mid]]],\n        surface_size=[float(ext[long_]),float(ext[mid])], support_count=int(f['support']),\n        inlier_fraction=float(f['support']/len(cloud)), rms=float(f['rms']), confidence=0.8, reason=\""fit\"")\nfor i in range(1,49):\n    ref='case_%02d'%i\n    case, api, diag = load_prepared_case(\""p01\"", ref, 'outputs/submission/problems/p01/critic.json')\n    inp=case.inputs\n    if not inp.get('cloud'): continue\n    s=critic._params(api)\n    out=good(inp, params=s)\n    m=critic._measure(out, inp, api)\n    if not m: print(ref,'no measure'); continue\n    print(ref, inp['target_entity'], m.get('case_supported'), 'score', round(critic._quality(m,s),3),\n          'ready', critic._ready(m,s), 'vis', None if m.get('visible_center_offset_m') is None else round(m['visible_center_offset_m'],4),\n          'bounds', None if m.get('visual_bounds_distance_m') is None else round(m['visual_bounds_distance_m'],4),\n          'frac', round(m.get('face_fraction') or 0,3), 'inpl', round(m.get('inplane_offset_m') or 0,4), round(m.get('inplane_offset_limit_m') or 0,4),\n          'p2c', round(m.get('point_to_cloud_m') or 0,4), 'rms', m.get('face_rms_m'))\nEOF""}",469c26e8e396d9d1c907670c13717880cef9c7bb019e0fe68cfa56cc88e139f6,970,2026-12-03T19:53:20.684Z,421,2,2698,2698,b606ac2347b1b96fb7dbb051054e147c3ce1229081f5f4266cbf6f3ead331274,2619,0,False,12000,1796327600068,1796327600676,0.608,0,True,False,[],,0,0,[],0,[],False,False,True,False,False,c8636f66-bde1-4d82-84ad-a3848591865a,79969,2176,c8636f66-bde1-4d82-84ad-a3848591865a,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_02/analysis,A12,2,call_00_uvcYjM34N7sF37MKOcdC9520,bash,1057,2026-12-03T19:54:31.415Z,459,457,/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/runtime-storage/codex/eba900d153a10b11e01e6404/sessions/2026/12/04/rollout-2026-12-04T03-44-14-01a23d6f-9b86-7d01-83c9-6edf95faa4cd.jsonl,2209,ca64573b-3ad6-443e-99e6-5ca9dfef6211,148,"cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 900 python - <<'EOF'
+import sys, json, numpy as np
+sys.path.insert(0,'inputs')
+from self_test import load_prepared_case, load_module
+from types import SimpleNamespace
+critic = load_module('outputs/submission/problems/p01/critic.py')
+def fit(inp, params):
+    cloud=np.asarray(inp['cloud'],float); box=inp['reported_box']
+    c=np.asarray(box['center'],float); ext=np.asarray(box['extent'],float); R=np.asarray(box['axes'],float)
+    axes=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]
+    fs=critic._face_candidates(cloud,c,ext,axes,params); f=fs[0]; n=f['normal']; fp=f['origin']
+    mask=np.abs((cloud-fp)@n)<=params['slab_half_thickness_m']; m=cloud[mask].mean(axis=0); point=m-np.dot(m-fp,n)*n
+    other=[i for i in range(3) if i!=f['axis']]
+    long_=other[int(np.argmax([ext[i] for i in other]))]; mid=other[int(np.argmin([ext[i] for i in other]))]
+    return dict(accepted=True, surface_point=[float(x) for x in point], surface_normal=[float(x) for x in n],
+        surface_axes=[[float(x) for x in axes[long_]],[float(x) for x in axes[mid]]],
+        surface_size=[float(ext[long_]),float(ext[mid])], support_count=int(f['support']),
+        inlier_fraction=round(float(f['support']/len(cloud)),6), rms=round(float(f['rms']),6), confidence=0.8, reason=""fit"")
+rows=[]
+for i in range(1,49):
+    ref='case_%02d'%i
+    case, api, diag = load_prepared_case(""p01"", ref, 'outputs/submission/problems/p01/critic.json')
+    inp=case.inputs; s=critic._params(api)
+    if not inp.get('cloud') or inp.get('reported_box') is None:
+        rows.append((ref, inp.get('target_entity'), 'no-observation', None, None, None)); continue
+    out=fit(inp,s); r=critic.evaluate(out, SimpleNamespace(inputs=inp, context=case.context), api); m=r['measurements']
+    rows.append((ref, inp.get('target_entity'), len(inp['cloud']), round(r['score'],3), r['ready'], m.get('case_supported')))
+for r in rows: print(r)
+json.dump(rows, open('/tmp/p01_scan.json','w'), default=str)
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 900 python - <<'EOF'\nimport sys, json, numpy as np\nsys.path.insert(0,'inputs')\nfrom self_test import load_prepared_case, load_module\nfrom types import SimpleNamespace\ncritic = load_module('outputs/submission/problems/p01/critic.py')\ndef fit(inp, params):\n    cloud=np.asarray(inp['cloud'],float); box=inp['reported_box']\n    c=np.asarray(box['center'],float); ext=np.asarray(box['extent'],float); R=np.asarray(box['axes'],float)\n    axes=[R[:,i]/np.linalg.norm(R[:,i]) for i in range(3)]\n    fs=critic._face_candidates(cloud,c,ext,axes,params); f=fs[0]; n=f['normal']; fp=f['origin']\n    mask=np.abs((cloud-fp)@n)<=params['slab_half_thickness_m']; m=cloud[mask].mean(axis=0); point=m-np.dot(m-fp,n)*n\n    other=[i for i in range(3) if i!=f['axis']]\n    long_=other[int(np.argmax([ext[i] for i in other]))]; mid=other[int(np.argmin([ext[i] for i in other]))]\n    return dict(accepted=True, surface_point=[float(x) for x in point], surface_normal=[float(x) for x in n],\n        surface_axes=[[float(x) for x in axes[long_]],[float(x) for x in axes[mid]]],\n        surface_size=[float(ext[long_]),float(ext[mid])], support_count=int(f['support']),\n        inlier_fraction=round(float(f['support']/len(cloud)),6), rms=round(float(f['rms']),6), confidence=0.8, reason=\""fit\"")\nrows=[]\nfor i in range(1,49):\n    ref='case_%02d'%i\n    case, api, diag = load_prepared_case(\""p01\"", ref, 'outputs/submission/problems/p01/critic.json')\n    inp=case.inputs; s=critic._params(api)\n    if not inp.get('cloud') or inp.get('reported_box') is None:\n        rows.append((ref, inp.get('target_entity'), 'no-observation', None, None, None)); continue\n    out=fit(inp,s); r=critic.evaluate(out, SimpleNamespace(inputs=inp, context=case.context), api); m=r['measurements']\n    rows.append((ref, inp.get('target_entity'), len(inp['cloud']), round(r['score'],3), r['ready'], m.get('case_supported')))\nfor r in rows: print(r)\njson.dump(rows, open('/tmp/p01_scan.json','w'), default=str)\nEOF""}",c421ecd1ec4a7096583783647c5091735aefb7351d298c1da527fe5fbc68da3b,1060,2026-12-03T19:54:32.104Z,460,2,2942,2942,5cba2701da0d79af4d8f8503bc902751947bd4a82132ccdc3e784e4a222f801f,2837,0,False,12000,1796327671423,1796327672095,0.672,0,True,False,[],,0,0,[],0,"[""/tmp/p01_scan.json""]",False,False,True,False,False,0f3d4e27-e4ec-44ae-bcb0-4fd33895a061,101808,3235,0f3d4e27-e4ec-44ae-bcb0-4fd33895a061,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
