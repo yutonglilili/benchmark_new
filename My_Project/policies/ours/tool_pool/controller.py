@@ -110,7 +110,8 @@ def run_task(s, start_pool):
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
             try:
                 programs = s.stages.run(f"outer_{outer:02d}/programs", "A4", packet, materials,
-                    accept=lambda draft: s.programs(draft, allowed | candidates, candidates, pool_ref, incumbent=reference))
+                    accept=lambda draft: s.programs(draft, allowed | candidates, candidates, pool_ref, incumbent=reference),
+                    host_tools=s.stage_capability(f"outer_{outer:02d}/programs", "A4"))
             except DeliveryError as exc:
                 publish(directory / "invalid_program_set.json", dict(error=str(exc)))
                 programs = {}
@@ -131,12 +132,14 @@ def run_task(s, start_pool):
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
+        packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)
         choices = s.tool_choices(allowed, "pool_tool") | s.tool_choices(candidates, "candidate")
         def maintain(draft):
             proposal = submission_json(draft, "pool_update.json")
             return s.pool.transaction(pool_ref, candidates, proposal, w["wave_id"], stats_ref, selections=choices)
         try:
-            pool_ref = s.stages.run(f"outer_{outer:02d}/maintenance", "A5", packet, materials, accept=maintain)
+            pool_ref = s.stages.run(f"outer_{outer:02d}/maintenance", "A5", packet, materials, accept=maintain,
+                                   host_tools=s.stage_capability(f"outer_{outer:02d}/maintenance", "A5"))
             reason = "PUBLISHED"
         except DeliveryError as exc:
             publish(directory / "maintenance_failed.json", dict(error=str(exc)))

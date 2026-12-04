@@ -4,8 +4,13 @@ from types import SimpleNamespace
 
 def public_case(case):
     """The critic sees public case data, never transport files or host readers."""
-    hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref"}
+    hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref"}
     return {key: value for key, value in case.items() if key not in hidden}
+
+
+def applicability_case(case):
+    """No candidate, output, case ID, seed, outcome or host transport metadata."""
+    return {key: case[key] for key in ("inputs", "context")}
 
 
 def assessment(result):

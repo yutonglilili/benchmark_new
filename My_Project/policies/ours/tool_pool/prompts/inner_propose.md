@@ -17,20 +17,23 @@ threshold.
 
 Submit submit.json naming three folders, each containing tool.py with
 run(inputs) and card.json describing function, method and applicability.
-You may perform relevant local tests with the supplied self_test interface;
+Use the mandatory Host self_test interface;
 these tests are not separate formal scores or live simulation. Refer only
 to available frozen tool aliases and authorized public APIs. Deliver the
 implementations and stop. No program generation, pool update or new
 sampling stage belongs here.
 
-Read inputs/overview.json and target_file, contract_file, prepare_source_ref,
-critic_file, critic_code_ref, cases, current_feedback and previous_tools.
-submit.json: {"candidates":["one","two","three"]}. Every folder has tool.py
-run(inputs) and card.json with name/purpose/method/applicability/limitations.
-Only formal_tools and previous_tools provide selectable aliases. dependency_graph_file
-is loader metadata, not extra direct permissions. U_ref is the first valid generated
-candidate, not evidence of improvement over a formal tool. Imports may reference
-published tool_<alias> modules and their frozen transitive dependencies.
-python inputs/self_test.py A3 outputs/submission --cases all
-Or call self_test({"cases":["all"]}). Fixed references are already bound; snapshots
-are not needed for this batch. Offline recorded reads do not advance simulation.
+Use the frozen objective, output_schema and existing formal feedback in task_packet.
+Submit submit.json {"candidates":["one","two","three"]}; each folder has tool.py
+run(inputs) and card.json (function, method, applicability and limitations).
+Selectable imports come only from formal_tools and previous_tools aliases;
+dependency_graph_file is loader metadata, not extra permission.
+Run mandatory self_test({}) once for the three candidates. It runs only the
+Host-selected smoke_case_ids (five, or all actual unique cases when fewer).
+This checks execution, dependencies, codec and the complete hard output schema,
+including declared public rejection cases. It never evaluates quality or READY.
+Do not recreate an evaluator, sweep cases, rank candidates or tune against smoke
+scores. Repair hard runtime/contract failures; unchanged candidates reuse trusted
+checks, changed code repeats the same fixed smoke set. --cases all is rejected.
+Do not modify the frozen target, critic, case plan or evidence. Submit and stop
+when all three final versions pass. Host later performs full-case quality scoring.

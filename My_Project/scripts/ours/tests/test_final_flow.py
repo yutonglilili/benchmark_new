@@ -1,3 +1,4 @@
+import json
 """Final evaluation, task barriers and recovery use the same native cohort path."""
 import hashlib
 from pathlib import Path
@@ -287,6 +288,9 @@ class FinalFlow(unittest.TestCase):
                         (submission/'program').mkdir(exist_ok=True)
                         write_program((submission/'program/policy.py').parent, 'def run_task(public,tools): pass\n', aliases=[])
                     else:(submission/'pool_update.json').write_text('{}')
+                    from robolab.benchmark.stage_tools import StageTools
+                    result=json.loads(StageTools(workspace,kwargs['host_tools']).execute('self_test',{}))
+                    if not result['passed']:raise AssertionError(result)
                     return dict(process_stop_cause='returned',process_tree_stopped=True)
                 self.stages.backend.run=deliver
         with patch('policies.ours.tool_pool.services.NativeTrials',Native), \

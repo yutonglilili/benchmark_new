@@ -24,7 +24,7 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
     root=work();pool=pool or Pool(root/"ours/library",[])
     service=TaskServices.__new__(TaskServices);service.pool=pool;service.manifest=dict(public_api=[])
     material={};catalog=TaskServices.describe(service,tools or {},material)
-    packet=dict(formal_tools=catalog,dependency_graph_file="details/dependency_graph.json",cases=[],
+    packet=dict(contract={"output_schema":{"normal":{},"rejection":None}},formal_tools=catalog,dependency_graph_file="details/dependency_graph.json",cases=[],
                 critic=normalize_critic({},reference_catalog(),"perception"))
     code=critic or "def evaluate(output, case, api):\n    return {'score': output['score'], 'ready': False, 'measurements': {}}\n\ndef check_effect(event, api):\n    return {'status': 'unknown'}\n"
     packet["critic_code_ref"]=evidence_ref(pool.root/"objects",code,"py");mount_ref(pool.root/"objects",material,packet["critic_code_ref"])
@@ -35,6 +35,8 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
             record[field+"_ref"]=ref;mount_ref(pool.root/"objects",material,ref)
         file=f"cases/case{n}.json";material[file]=encode(record)
         packet["cases"].append(dict(case_ref=f"case_{n:02d}",case_id=record["case_id"],file=file,seed=seed))
+    packet["smoke_case_ids"]=[r["case_id"] for r in packet["cases"][:5]]
+    packet["case_plan"]=[dict(case_id=r["case_id"],seed=r["seed"],evaluation_status="quality",reason="fixture") for r in packet["cases"]]
     stages=Stages(root/"ours/tasks/fixture",{},30,None);saved=[]
     def backend(job,*,workspace,**kwargs):
         submission=workspace/"outputs/submission"
@@ -48,8 +50,7 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
 
 
 def run_batch_cli(workspace, name, *extra):
-    result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--cases","all",
-                           "--out","outputs/self_test/"+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=40)
+    result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--out","outputs/self_test/"+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=40)
     (workspace/"outputs"/(name+".stdout")).write_text(result.stdout)
     (workspace/"outputs"/(name+".stderr")).write_text(result.stderr)
     if not result.stdout:raise AssertionError(result.stderr)
@@ -94,7 +95,7 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         workspace=batch_workspace(candidates)
         result,summary=run_batch_cli(workspace,"deep")
         self.assertEqual(result.returncode,1);self.assertEqual(summary["state"],"complete")
-        self.assertTrue(summary["candidates"][2]["valid"]);self.assertEqual(summary["candidates"][2]["score_q"],0)
+        self.assertTrue(summary["candidates"][2]["passed"]);self.assertNotIn("score_q",summary["candidates"][2])
         from policies.ours.runtime import restore_public
         detail=next(restore_public(read_json(r["detail_file"])) for r in read_json(workspace/"outputs/self_test/deep/index.json")["records"]
                     if r.get("candidate")=="deep" and r["status"]=="error")
@@ -105,12 +106,12 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         path=workspace/"inputs"/case["inputs_ref"]["file"];path.unlink();path.write_text('{}')
         result,summary=run_batch_cli(workspace,"corrupted_case")
         self.assertEqual(summary["state"],"incomplete")
-        self.assertTrue(all(c["score_q"] is None for c in summary["candidates"]))
+        self.assertFalse(summary["passed"])
 
     def test_interrupted_batch_keeps_partial_rows_without_comparable_total(self):
         workspace=batch_workspace({"one":'def run(x):\n import time\n if x["value"]==2: time.sleep(10)\n return {"score":1}\n'},values=[(1,1),(2,2)])
         out=workspace/"outputs/self_test/cancel"
-        child=subprocess.Popen([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--cases","all","--out","outputs/self_test/cancel"],
+        child=subprocess.Popen([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--out","outputs/self_test/cancel"],
                                cwd=workspace,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         import signal
         try:
@@ -118,7 +119,7 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
             while time.monotonic()<until:
                 if (out/"summary.json").exists():
                     current=read_json(out/"summary.json")
-                    if current["ready_false"]==1 and (current.get("active_check") or {}).get("case_ref")=="case_02":break
+                    if current["counts"]["completed"]==1 and (current.get("active_check") or {}).get("case_ref")=="case_02":break
                 time.sleep(.03)
             else:self.fail("second case never became active")
             child.send_signal(signal.SIGINT)
@@ -128,8 +129,8 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         (workspace/"outputs/cancel.stdout").write_text(stdout);(workspace/"outputs/cancel.stderr").write_text(stderr)
         summary=json.loads(stdout.splitlines()[-1]);candidate=summary["candidates"][0]
         self.assertEqual(summary["state"],"interrupted");self.assertEqual(child.returncode,1)
-        self.assertEqual(candidate["executed_cases"],1);self.assertIsNone(candidate["score_q"])
-        self.assertFalse(candidate["formal_comparable"]);self.assertEqual(summary["counts"]["interrupted"],1)
+        self.assertEqual(candidate["executed_cases"],1);self.assertNotIn("score_q",candidate)
+        self.assertFalse(candidate["passed"]);self.assertEqual(summary["counts"]["interrupted"],1)
 
     def test_pool_replace_keeps_hidden_closure_without_direct_selection(self):
         from policies.ours.tool_pool.pool import Pool
@@ -146,15 +147,15 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         workspace=batch_workspace({"bad":"this is (", "good":"from tool_pool_tool_01 import run as previous\ndef run(x): return previous(x)\n"},tools={b:dict(evaluation="b")},pool=pool)
         result,summary=run_batch_cli(workspace,"replacement")
         self.assertEqual(result.returncode,1);self.assertEqual(summary["state"],"complete")
-        good=summary["candidates"][1];self.assertEqual(good["score_q"],2000000)
-        self.assertTrue(good["valid"])
+        good=summary["candidates"][1];self.assertTrue(good["passed"])
+        self.assertTrue(good["passed"])
         with self.assertRaisesRegex(ValueError,"unauthorized"):
             tool_dependencies(f'from tool_{a} import run', {b:{}},{"pool_tool_01":b})
         service=SimpleNamespace(pool=pool,manifest=dict(public_api=[]))
         code,deps=tool_dependencies('from tool_pool_tool_01 import run',{b:{}},{"pool_tool_01":b})
         response=IsolatedCalls(root/"formal",python=PYTHON).execute("tool",code,dict(inputs={}),TaskServices.dependency_files(service,deps))
         from policies.ours.runtime import restore_public
-        self.assertEqual(restore_public(response["output"])["score"],good["score"])
+        self.assertEqual(restore_public(response["output"])["score"],2)
         # The frozen graph includes the replaced A; removing it is a package fault.
         index=workspace/"inputs/details/dependency_graph.json";graph=read_json(index);graph.pop(a);index.unlink();index.write_text(json.dumps(graph))
         result,summary=run_batch_cli(workspace,"broken_graph")
@@ -168,23 +169,22 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         workspace=batch_workspace(candidates,values=values)
         result,summary=run_batch_cli(workspace,"scores")
         self.assertEqual(result.returncode,0,result.stderr)
-        a,b=summary["candidates"][:2];self.assertEqual((a["score"],b["score"]),(5,3))
-        self.assertEqual(a["score_q"],aggregate([dict(seed=seed,score=value) for seed,value in values]))
-        self.assertEqual(summary["ready_false"],15)
+        self.assertTrue(all(c["passed"] for c in summary["candidates"]))
+        self.assertNotIn("ready_false",summary)
+        self.assertEqual(aggregate([dict(seed=seed,score=value) for seed,value in values]),5000000)
         result,summary=run_batch_cli(workspace,"subset","--cases","case_01")
-        self.assertFalse(summary["candidates"][0]["formal_comparable"])
+        self.assertNotEqual(result.returncode,0);self.assertFalse(summary["passed"])
         workspace=batch_workspace({"partial":'def run(x):\n if x["value"]==0: raise ValueError("case error")\n return {"score":10}\n',
                                    "all_error":'def run(x): raise RuntimeError("all error")\n'},values=values)
         result,summary=run_batch_cli(workspace,"errors")
         self.assertEqual(summary["state"],"complete");self.assertEqual(result.returncode,1)
-        a,b=summary["candidates"][:2];self.assertEqual(a["score"],5);self.assertTrue(a["valid"])
-        self.assertFalse(b["valid"]);self.assertIsNone(b["score_q"])
+        self.assertFalse(summary["candidates"][0]["passed"]);self.assertFalse(summary["candidates"][1]["passed"])
 
     def test_setup_timeout_and_unfinished_json_never_claim_success(self):
-        workspace=batch_workspace({"one":'def run(x): return {"score":1}\n'},critic="import time\ntime.sleep(5)\n\ndef evaluate(o, c, a):\n    return {'score': 1, 'ready': False, 'measurements': {}}\n\ndef check_effect(e, a):\n    return {'status': 'unknown'}\n")
+        workspace=batch_workspace({"one":'import time\ntime.sleep(5)\ndef run(x): return {"score":1}\n'},critic="import time\ntime.sleep(5)\n\ndef evaluate(o, c, a):\n    return {'score': 1, 'ready': False, 'measurements': {}}\n\ndef check_effect(e, a):\n    return {'status': 'unknown'}\n")
         result,summary=run_batch_cli(workspace,"import_timeout","--timeout-seconds","0.2")
         self.assertEqual(result.returncode,1);self.assertEqual(summary["state"],"timeout")
-        self.assertTrue(summary["counts"]["not_run"]);self.assertIsNone(summary["candidates"][0]["score_q"])
+        self.assertTrue(summary["counts"]["not_run"]);self.assertFalse(summary["passed"])
         result,summary=run_batch_cli(workspace,"bad_timeout","--timeout-seconds","-1")
         self.assertEqual(summary["state"],"incomplete");self.assertIn("ValueError",summary["error_types"])
         self.assertIsNone(summary["planned_checks"])

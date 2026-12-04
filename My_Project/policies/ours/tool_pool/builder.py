@@ -16,6 +16,7 @@ def digest(data):
 
 from .dependency_core import tool_dependencies, dependency_closure
 from .delivery import tool_requirements
+from .validation import validate_program_submission
 
 
 def runtime_registry(registry):
@@ -23,8 +24,9 @@ def runtime_registry(registry):
 
 
 class Builder:
-    def __init__(self, root, pool, manifest):
+    def __init__(self, root, pool, manifest, *, python=None):
         self.root, self.pool, self.manifest = root, pool, manifest
+        self.python = python or __import__("sys").executable
 
     @staticmethod
     def verify(bundle, *, contents=False):
@@ -106,7 +108,7 @@ class Builder:
         return self.seal(files, dict(tools={}, sites=[], aliases={},
             api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]}))
 
-    def build(self, directory, offered, aliases, *, inherited=None):
+    def build(self, directory, offered, aliases, *, inherited=None, check_receipt=None):
         if inherited is not None:
             previous = self.verify(inherited)["registry"]["aliases"]
             if any(a in aliases and aliases[a] != v for a,v in previous.items()):
@@ -116,13 +118,16 @@ class Builder:
         files = {"policy.py": policy,
                  "tool_requirements.json": regular_file(directory,"tool_requirements.json").read_bytes()}
         helpers = directory / "helpers"
+        if helpers.is_symlink():
+            raise DeliveryError("helpers must be a local directory")
         if helpers.is_dir():
             files["helpers/__init__.py"] = ""
             for file in sorted(helpers.glob("*.py")):
-                files["helpers/" + file.name] = file.read_text()
+                files["helpers/" + file.name] = regular_file(directory, "helpers/" + file.name).read_text()
         for name, source in files.items():
             if name.endswith(".py"):
                 ast.parse(source)
+        validate_program_submission(files, aliases, inherited=inherited["registry"]["aliases"] if inherited else None)
         registry = dict(tools={}, sites=[], aliases=dict(aliases),
                         api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]})
 
@@ -145,7 +150,19 @@ class Builder:
             + f"public=SimpleNamespace(**{{k:globals()[k] for k in {names!r}}},obs=obs)\n"
             + "policy.run_task(public,runtime.Runtime(_ours_invoke('registry',None,None,{}),_ours_invoke))\n"
         )
-        tree = ast.parse(policy)
-        if not any(isinstance(n, ast.FunctionDef) and n.name == "run_task" for n in tree.body):
-            raise DeliveryError("policy.py needs run_task(public, tools)")
+        if check_receipt is not None:
+            from .trusted_checks import manifest
+            prefix = directory.name + "/"
+            checked = {n[len(prefix):]:h for n,h in check_receipt["binding"]["sources"].items() if n.startswith(prefix)}
+            if (check_receipt["passed"] is not True or check_receipt["binding"]["role"] != "A4"
+                    or manifest(directory) != checked):
+                raise DeliveryError("program check receipt does not match sealed sources")
+        else:
+            from .sandbox import IsolatedCalls
+            response = IsolatedCalls(self.root / "program_checks", python=self.python).execute("import", policy,
+                dict(inputs={}, entries={"run_task": ["public", "tools"]}),
+                {k:v for k,v in files.items() if k.endswith(".py") and k not in ("policy.py", "code.py")} |
+                    {"runtime.py":Path(__file__).with_name("runtime_public.py").read_bytes()})
+            if response["status"] != "ok":
+                raise DeliveryError("program import contract: " + str(response.get("error")))
         return self.seal(files, registry)

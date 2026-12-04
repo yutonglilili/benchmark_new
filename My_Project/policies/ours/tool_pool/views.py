@@ -290,7 +290,7 @@ def value_schema(value, depth=0):
 def stage_overview(stage, role, packet, documents):
     """Pure projection of this authorized packet, with no history interpretation."""
     required = {
-        "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py"],
+        "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py", "problems/pXX/critic_fixtures.jsonl"],
         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
         "A4": ["<program>/policy.py", "<program>/tool_requirements.json"],
         "A5": ["pool_update.json"],
@@ -333,3 +333,86 @@ def stage_overview(stage, role, packet, documents):
                 input_schemas={},
                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,
                 note="Directory of this packet only; no conversation memory or test reports.")
+
+
+def task_packet(stage, role, packet, documents, material):
+    """One deterministic decision entry, strictly projecting already granted files."""
+    import ast
+    import json
+    overview = stage_overview(stage, role, packet, documents)
+    facts = {}
+    def add(name, value, source, version=None):
+        facts[name] = dict(value=value, source=source, scope=stage, version=version)
+        if value is None:
+            facts[name]["unavailable_reason"] = "not supplied in this authorized stage"
+    def document(name):
+        ref = packet.get(name)
+        path = ref.get("file") if isinstance(ref, dict) else ref
+        if not path or path not in material:
+            return None
+        data = material[path]
+        return json.loads(data.read_bytes() if isinstance(data, Path) else data)
+    add("objective", dict(task=packet.get("task_instruction"), problem=packet.get("problem"),
+        target=documents.get("target"), contract=documents.get("contract")), "inputs/stage_context.json", packet.get("preparation_version"))
+    add("deliverables", overview["required_submission_files"], "Host stage contract")
+    add("results", documents.get("matrix", []), packet.get("matrix_file", "inputs/stage_context.json"))
+    add("feedback", document("current_feedback"),
+        packet.get("current_feedback", "inputs/stage_context.json"))
+    matrix = documents.get("matrix", [])
+    outcomes = {}
+    for row in matrix[-1] if matrix else []:
+        item = outcomes.setdefault(row["program_id"], dict(executions=0, outcomes={}))
+        item["executions"] += 1
+        status = row["task_outcome"]
+        item["outcomes"][status] = item["outcomes"].get(status, 0) + 1
+    add("program_results", outcomes, packet.get("matrix_file", "inputs/stage_context.json"))
+    tools = []
+    for kind in ("formal_tools", "candidates"):
+        for version, entry in sorted(documents.get(kind, {}).items()):
+            impl = entry.get("implementation", {})
+            tools.append(dict(version=version, alias=entry.get("selection_name", entry.get("name")),
+                signature=entry.get("signature", "run(inputs)"), locked=entry.get("locked", False),
+                contract=impl.get("contract", entry.get("contract")), card_judgment=entry.get("card", {}),
+                use_plan=entry.get("use_plan"), dependencies=impl.get("public_dependencies", []),
+                code_file=impl.get("code_file"), prepare_file=impl.get("prepare_file"),
+                source=packet[kind + "_file"]))
+    add("tools", tools, "authorized formal_tools/candidates", [t["version"] for t in tools])
+    current = packet.get("current_program")
+    locations = []
+    if current and current["file"] in material:
+        data = material[current["file"]]
+        source = data.read_bytes() if isinstance(data, Path) else data
+        locations = [dict(name=n.name, line=n.lineno) for n in ast.walk(ast.parse(source))
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    add("program", dict(entry=current, functions=locations, inherited_aliases=packet.get("inherited_aliases", {})),
+        current["file"] if current else "inputs/stage_context.json", current.get("program_id") if current else None)
+    add("baseline", document("execution_baseline_file"), packet.get("execution_baseline_file"))
+    add("tool_usage", document("tool_usage_file"), packet.get("tool_usage_file"))
+    add("problem_summaries", packet.get("problem_summaries", []), "inputs/stage_context.json")
+    add("references", documents.get("reference_profiles", {}), packet.get("reference_profiles_file"))
+    critic = documents.get("critic", {})
+    add("critic", dict(interfaces=dict(classify_case="classify_case(case, api) -> {evaluation_status, reason}",
+        evaluate="evaluate(output, case, api) -> {score, ready, measurements}",
+        check_effect="check_effect(event, api) -> {status, measurements, reason}"),
+        parameters=critic.get("parameters"), references=critic.get("references"), effect_checkers=critic.get("effect_checkers")),
+        packet.get("critic_file", "inputs/critic_template.py"))
+    add("directions", packet.get("direction_overview", {}), "inputs/stage_context.json")
+    smoke_schemas = {r.get("input_schema") for r in overview["cases"] if r["case_id"] in packet.get("smoke_case_ids", [])}
+    add("cases", dict(smoke_case_ids=packet.get("smoke_case_ids"),
+        smoke_coverage=packet.get("smoke_coverage"), input_schemas={k:v for k,v in documents.get("input_schemas", {}).items() if k in smoke_schemas},
+        case_plan=packet.get("case_plan"), registered=overview["cases"]), "inputs/stage_context.json", packet.get("preparation_version"))
+    add("maintenance_evidence", packet.get("maintenance_evidence", []), "Host deduplicated wave statistics")
+    examples = dict(reader="python inputs/packet_reader.py --sections objective results tools",
+        self_test={"A12": 'self_test({"problem_id":"p01"})', "A3":"self_test({})", "A4":"self_test({})", "A5":"self_test({})"}[role])
+    if role in ("A12", "A3"):
+        args = "'case_01', problem_id='p01'" if role == "A12" else "'case_01'"
+        examples["case_reader"] = "from packet_reader import read_case; r=read_case(" + args + "); case,api,diagnostics=r.case,r.api,r.diagnostics"
+    if role == "A4":
+        examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias)\n    # Consume value in real public actions inside this scope."
+    if role == "A12":
+        examples["output_schema"] = dict(normal={"type":"number"}, rejection={"type":"null"})
+        examples["critic_fixture"] = dict(id="better", role="better", case_ref="case_01", output=1,
+            expected=dict(score_min=1, ready=True))
+    return dict(stage=stage, role=role, facts=facts, entrypoints=overview["entrypoints"], examples=examples,
+        stop_condition="Current final bytes have a passed Host self_test receipt; submit and stop.",
+        detail_scope="Only this packet's authorized evidence; raw files remain available by reference.")

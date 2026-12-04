@@ -46,7 +46,7 @@ class PacketAttachments(unittest.TestCase):
         trace=root/'trace.json';publish(trace,dict(complete=True,files=files,monitor_ref=str(monitor),tool_call_index=[]))
         row=dict(execution_id='execution',task_id='task',seed=1,seed_id=1,program_id=bundle['program_id'],task_outcome='failure',progress=0,
             trace_ref=str(trace),trace_checksum=sha_file(trace),tool_call_index=[],calls=calls,
-            effects=[dict(Q='perception',subjects=['invoke1'],status='fail',goal_id='goal',checker_id='goal',epoch_id='epoch',contract_hash='contract',reason='fixture',measurements={})])
+            effects=[dict(goal_kind='output_quality',reason_code='criterion_observed',checkpoint_ref='invoke1',Q='perception',subjects=['invoke1'],status='fail',goal_id='goal',checker_id='goal',epoch_id='epoch',contract_hash='contract',reason='fixture',measurements={})])
         return service,[dict(rows=[row],fresh=[row])],evidence
 
     def test_actual_a12_a4_a5_packets_reject_changed_index_json_and_binary(self):
@@ -122,7 +122,7 @@ class PackagePreparationIO(unittest.TestCase):
         root,cfg,workspace,index=setup_stage(count=1)
         target=workspace/'outputs/submission/target.json'
         for operations in (None,[],[''],['unknown']):
-            target.write_text(json.dumps(dict(objective='value',context_operations=operations)))
+            target.write_text(json.dumps(dict(objective='value',context_operations=operations,output_schema={'normal':{},'rejection':None})))
             with patch('policies.ours.tool_pool.sandbox.IsolatedCalls.execute',side_effect=AssertionError('must not execute')):
                 with self.assertRaisesRegex(ValueError,'context_operations'):prepare(cfg,workspace,None)
 

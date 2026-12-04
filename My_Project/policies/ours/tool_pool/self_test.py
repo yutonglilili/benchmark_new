@@ -1,8 +1,9 @@
-"""Optional local checks over exactly the published stage files; no simulator.
+"""CLI diagnostics using the required stage checker; no simulator.
 
 Run: python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
-Import load_case, load_module and bind_recorded_reads for numerical checks.
-Passing these structural checks does not prove algorithm or effect quality.
+Use packet_reader.read_case and its named case/api/diagnostics fields.
+Final acceptance requires the Host self_test receipt for current bytes. CLI
+reports alone are untrusted diagnostics, not algorithm or physical validation.
 """
 import argparse
 import importlib.util
@@ -16,29 +17,40 @@ from ours_critic_api import make_api, effect_event, public_case, assessment, val
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
 from dependency_core import DependencyError
+from validation import (output_contract, validate_output, classification, validate_plan,
+                        validate_program_submission, canonical_value)
+from ours_critic_api import applicability_case
 
 INPUTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(INPUTS / "dependencies"))
 
 
 def read_json(path):
-    return json.loads(Path(path).read_text())
+    from ours_storage import load_json
+    return load_json(path)
 
 
 def read_reference(ref):
     import hashlib
-    data = (INPUTS/ref["file"]).read_bytes()
+    data = declared_path(ref["file"]).read_bytes()
     if ref.get("sha256") and hashlib.sha256(data).hexdigest() != ref["sha256"]:
         raise DependencyError("published reference integrity failure: "+ref["file"])
     return json.loads(data)
 
 
 def load_case(path, parameters=None):
-    record = read_json(INPUTS / path)
-    case = dict(record, inputs=restore_public(read_reference(record["inputs_ref"])),
-                context=restore_public(read_reference(record["context_ref"])))
-    refs = restore_public(read_reference(record["references_ref"])) if "references_ref" in record else {}
-    return SimpleNamespace(**public_case(case)), make_api(refs, parameters or {})
+    try:
+        record = read_json(declared_path(path))
+        case = dict(record, inputs=restore_public(read_reference(record["inputs_ref"])),
+                    context=restore_public(read_reference(record["context_ref"])))
+        refs = restore_public(read_reference(record["references_ref"])) if "references_ref" in record else {}
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise DependencyError("fixed case/payload could not be decoded: " + str(path)) from exc
+    return CaseRead(SimpleNamespace(**public_case(case)), make_api(refs, parameters or {}),
+                    dict(case_file=path, references=refs))
+
+
+from packet_reader import CaseRead
 
 
 def load_prepared_case(problem_id, case_ref, critic_json=None):
@@ -68,7 +80,7 @@ def load_prepared_case(problem_id, case_ref, critic_json=None):
     try:
         record = read_json(INPUTS / entry["file"])
         if not isinstance(record,dict):raise TypeError("preview case must be an object")
-        case, _ = load_case(entry["file"])
+        case = load_case(entry["file"]).case
         facts = read_json(INPUTS / record["snapshot_file"]) if record.get("snapshot_file") else None
         if record.get("snapshot_file") and not isinstance(facts,dict):raise TypeError("snapshot must be an object")
         capture_id = record["capture_id"]
@@ -103,7 +115,7 @@ def load_prepared_case(problem_id, case_ref, critic_json=None):
         references=references, assets=assets,
         unavailable={key: ref.get("reason", "unavailable") for key, ref in references.items() if not ref["available"]},
         snapshot_file=record.get("snapshot_file"))
-    return case, make_api(decoded, config["parameters"]), diagnostics
+    return CaseRead(case, make_api(decoded, config["parameters"]), diagnostics)
 
 
 def load_module(path):
@@ -147,6 +159,7 @@ def check(role, directory):
         return value
     if role == "A12":
         target = obj("target.json")
+        output_contract(target.get("output_schema"))
         if not isinstance(target.get("objective"), str) or not target["objective"].strip() or target.get("defer"):
             raise ValueError("A12 requires an evaluable objective")
         operations = text_list(target.get("context_operations"), "context_operations")
@@ -154,7 +167,7 @@ def check(role, directory):
             raise ValueError("context_operations must list nonempty recorded operation names")
         python_entries((directory / "prepare_inputs.py").read_text(), ("prepare_inputs",))
         critic_config(obj("critic.json"))
-        python_entries((directory / "critic.py").read_text(), ("evaluate", "check_effect"))
+        python_entries((directory / "critic.py").read_text(), ("classify_case", "evaluate", "check_effect"))
     elif role == "A3":
         for name in candidate_names(obj("submit.json").get("candidates")):
             python_entries((directory / name / "tool.py").read_text(), ("run",))
@@ -172,8 +185,14 @@ def check(role, directory):
                     if not tool.get("locked"):
                         aliases[tool["selection_name"]] = version
         for folder in folders:
-            python_entries((folder / "policy.py").read_text(), ("run_task",))
-            tool_requirements(read_json(folder / "tool_requirements.json"), aliases)
+            files = {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+            validate_program_submission(files, aliases, inherited=packet.get("inherited_aliases"))
+            response = isolated_call("import", files["policy.py"].decode(),
+                dict(inputs={}, entries={"run_task": ["public", "tools"]}),
+                INPUTS.parent / "outputs/program_checks" / folder.name,
+                helpers={k:v for k,v in files.items() if k.startswith("helpers/")} |
+                    {"helpers/__init__.py": b"", "runtime.py": (INPUTS / "tool_runtime.py").read_bytes()})
+            check_call(response, role="A4", step="import")
     elif role == "A5":
         return pool_proposal(obj("pool_update.json"))[1]
     else:
@@ -246,179 +265,167 @@ def restore_stop_handlers(saved):
 
 
 def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
-    """Optional function tests. Explicit outputs/events only; never a simulator."""
+    """The A12 acceptance checker: full input plan, bindings and independent fixtures."""
     from datetime import datetime
     from uuid import uuid4
+    from test_report import TestReport
+    from validation import check_fixture
+    import hashlib
     import signal
     import traceback
-    from test_report import TestReport, capture_output
-    from public_codec import encode
-
-    workspace = INPUTS.parent.resolve()
     submission = Path(directory).resolve()
     directory = submission / "problems" / problem_id
-    out = Path(out) if out else workspace / "outputs/self_test" / (
-        datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:8])
-    out = out.resolve()
-    fixtures = Path(fixtures).resolve() if fixtures else None
-    if not out.resolve().is_relative_to(workspace / "outputs/self_test"):
-        raise ValueError("self-test results must be under outputs/self_test/<run_id>")
-    report = TestReport(out, dict(format=True, problem_id=problem_id, cases=list(cases), fixtures=str(fixtures) if fixtures else None))
-    saved_signals = None
+    out = Path(out).resolve() if out else INPUTS.parent / "outputs/self_test" / (datetime.now().strftime("%Y%m%d_%H%M%S")+"_"+uuid4().hex[:8])
+    if not out.is_relative_to(INPUTS.parent / "outputs/self_test"):
+        raise ValueError("self-test results must be under outputs/self_test")
+    report = TestReport(out, dict(role="A12", problem_id=problem_id))
+    state, saved_signals, case_plan = "incomplete", None, []
+    fixture_results, not_tested = {}, []
     def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
-    details = Path(out) / "function_output.log"
-    report.log_file = str(details)
-    state = "complete"
+    def call(mode, code, request, assets):
+        response = isolated_call(mode, code, request, out, assets=assets)
+        check_call(response, role="A12", step=mode)
+        return response
     try:
-        saved_signals = install_stop_handlers(timeout_seconds,stop)
-        report.active = dict(kind="setup")
-        if problem_id not in ("p01", "p02", "p03"):
-            raise ValueError("problem_id must select p01..p03")
-        target = read_json(directory / "target.json")
-        if target.get("defer"):
-            raise ValueError("A12 requires a nonempty evaluable problem")
+        saved_signals = install_stop_handlers(timeout_seconds, stop)
+        if list(cases) != ["all"]:
+            raise ValueError("A12 validation requires the complete prepared case plan")
         try:
-            bundle = read_json(INPUTS / ("prepared/"+problem_id+"/bundle.json"))
-            frozen_problem = bundle["problem"]
-            frozen = dict(bundle["target"])
-            prepare_sha256 = bundle["prepare_sha256"]
-            preview_refs = [r["case_ref"] for r in bundle["preview"]]
-            frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
-        except (OSError,ValueError,KeyError,TypeError) as exc:
+            bundle = read_json(INPUTS / "prepared" / problem_id / "bundle.json")
+        except (OSError, ValueError) as exc:
             raise DependencyError("fixed prepared bundle could not be loaded") from exc
+        target = read_json(directory / "target.json")
         problems = problem_manifest(read_json(submission / "problems.json"))
-        if next((p for p in problems if p["id"] == problem_id), None) != frozen_problem:
+        if next((p for p in problems if p["id"] == problem_id), None) != bundle["problem"]:
             raise ValueError("problem metadata differs from prepared bundle")
-        target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
-        if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
+        if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in bundle["target"].items() if k not in ("target_id","primary_Q","Q")}:
             raise ValueError("target differs from prepared bundle")
-        import hashlib
-        if hashlib.sha256((directory/"prepare_inputs.py").read_text().encode()).hexdigest() != prepare_sha256:
+        if hashlib.sha256((directory / "prepare_inputs.py").read_bytes()).hexdigest() != bundle["prepare_sha256"]:
             raise ValueError("preparer differs from prepared bundle")
-        bind_preview = preview_refs if list(cases or ["all"]) == ["all"] else list(cases)
-        with details.open("w") as log, capture_output(log):
-            report.active = dict(kind="format")
-            warnings = check("A12", directory)
-            report.add(dict(kind="format", status="completed", warnings=warnings))
-            selected = [{"case_ref": name} for name in bind_preview]
-            if fixtures:
-                with Path(fixtures).open() as stream:
-                    for number, line in enumerate(stream, 1):
-                        if not line.strip():
-                            continue
-                        fixture = json.loads(line)
-                        if not isinstance(fixture, dict) or not isinstance(fixture.get("case_ref"), str):
-                            raise ValueError("fixture line " + str(number) + " requires case_ref")
-                        selected.append(dict(fixture, fixture_line=number))
-            checks = [dict(kind="binding",case_ref=f["case_ref"]) for f in selected]
-            checks += [dict(kind=kind,case_ref=f["case_ref"]) for f in selected for kind in ("evaluate","effect")]
-            if not selected:
-                checks = [dict(kind="evaluate"),dict(kind="effect")]
-            report.plan([dict(kind="import"),*checks])
-            report.planned += 1  # format was already checked
-            report.active = dict(kind="import")
+        check("A12", directory)
+        code = (directory / "critic.py").read_text()
+        fixtures_path = Path(fixtures).resolve() if fixtures else directory / "critic_fixtures.jsonl"
+        if not fixtures_path.is_relative_to(submission):
+            raise ValueError("critic fixtures must be part of the submitted problem")
+        samples = [json.loads(line) for line in fixtures_path.read_text().splitlines() if line.strip()]
+        if not samples or len(samples) > 64 or len({f["id"] for f in samples}) != len(samples):
+            raise ValueError("provide 1–64 distinct finite critic fixtures")
+        roles = {f.get("role") for f in samples if "output" in f}
+        if not {"better", "worse", "boundary"} <= roles:
+            raise ValueError("independent better/worse/boundary output fixtures are required")
+        if any(f.get("role") == "boundary" and type(f.get("expected", {}).get("ready")) is not bool for f in samples):
+            raise ValueError("boundary fixture needs an independent strict READY answer")
+        imported = call("import", code, dict(inputs={}, entries={"classify_case":["case","api"],
+            "evaluate":["output","case","api"], "check_effect":["event","api"]}), {})
+        report.add(dict(kind="import", status="completed", call_detail=imported.get("detail_path")))
+        loaded_cases = {}
+        for entry in bundle["preview"]:
+            name = entry["case_ref"]
+            report.active = dict(kind="case_plan", case_ref=name, step="binding")
             report.save()
-            imported = isolated_call("import", (directory / "critic.py").read_text(), {"inputs": {}}, out)
-            check_call(imported, role="A12", step="import")
-            report.add(dict(kind="import",status="completed",call_detail=imported.get("detail_path")))
-            if not selected:
-                report.add(dict(kind="evaluate", status="not_run", message="no indexed cases or explicit output samples"))
-                report.add(dict(kind="effect", status="not_run", message="no explicit event samples"))
-            for fixture in selected:
-                name = fixture["case_ref"]
-                print("case", name, "binding", flush=True)
-                report.active = dict(case_ref=name, kind="binding", fixture_line=fixture.get("fixture_line"),log_start=log.tell())
-                report.save()
-                try:
-                    case, api, diag = load_prepared_case(problem_id, name, Path(directory) / "critic.json")
-                    report.add(dict(kind="binding", case_ref=name, status="completed",
-                                    diagnostics=diag, unavailable=diag["unavailable"]))
-                except (DependencyError, OSError):
-                    raise
-                except (Exception, SystemExit) as exc:
-                    report.add(dict(kind="binding", case_ref=name, status="error",
-                        error_type=getattr(exc, "remote_type", type(exc).__name__), message=str(exc), traceback=traceback.format_exc()))
-                    for kind in ("evaluate", "effect"):
-                        report.add(dict(kind=kind, case_ref=name, status="not_run", message="case binding failed"))
-                    continue
-                for kind, field in (("evaluate", "output"), ("effect", "event")):
-                    print("case", name, kind, "fixture", fixture.get("fixture_line"), flush=True)
-                    report.active = dict(case_ref=name, kind=kind, fixture_line=fixture.get("fixture_line"),
-                                         log_start=log.tell())
-                    report.save()
-                    if field not in fixture:
-                        report.add(dict(kind=kind, case_ref=name, status="not_run",
-                                        message="no explicit " + field + " sample"))
-                        continue
-                    result = response = None
-                    try:
-                        if kind == "evaluate":
-                            response = isolated_call("critic", (directory / "critic.py").read_text(),
-                                dict(inputs=public_case(vars(case)), output=fixture[field], references=diag["references"],
-                                     parameters=diag["config"]["parameters"]), out, assets=diag["assets"])
-                            result = response.get("assessment")
-                            check_call(response, role="A12", step=kind)
-                            json.dumps(result, allow_nan=False)
-                            if assessment({"status": "ok", "assessment": result}) is None:
-                                raise ValueError("invalid finite score returned by evaluate")
-                            record = dict(kind=kind, case_ref=name, status="completed", assessment=result,
-                                          score=result["score"])
-                            if type(result.get("ready")) is bool:
-                                record["ready"] = result["ready"]
-                        else:
-                            event = restore_public(fixture[field])
-                            spec = next((s for s in diag["config"]["effect_checkers"]
-                                         if s["checker_id"] == event["checker_id"]), None)
-                            if spec is None:
-                                raise ValueError("event checker_id is not declared in critic.json")
-                            missing = {key: diag["unavailable"][key] for key in spec["reference_ids"]
-                                       if key in diag["unavailable"]}
-                            if missing:
-                                result = dict(status="unknown", measurements={}, reason="missing same-checkpoint reference")
-                            else:
-                                effect_refs = {key: ref for key, ref in diag["references"].items()
-                                               if key in spec["reference_ids"]}
-                                response = isolated_call("effect", (directory / "critic.py").read_text(),
-                                    dict(inputs=fixture[field], references=effect_refs, parameters=diag["config"]["parameters"]),
-                                    out, assets=diag["assets"])
-                                result = response.get("assessment")
-                                check_call(response, role="A12", step=kind)
-                            json.dumps(result, allow_nan=False)
-                            if not valid_verdict(result):
-                                raise ValueError("invalid effect verdict")
-                            record = dict(kind=kind, case_ref=name, status="completed", assessment=result,
-                                          verdict=result["status"], unavailable=missing,
-                                          interpretation="explicit function sample; no physical effect validation")
-                        record["call_detail"] = response.get("detail_path") if response else None
-                        report.add(record)
-                    except DependencyError:
-                        raise
-                    except (Exception, SystemExit) as exc:
-                        try:
-                            raw = encode(result)
-                        except TypeError:
-                            raw = {"unsupported_type": type(result).__name__}
-                        report.add(dict(kind=kind, case_ref=name, status="error", error_type=getattr(exc, "remote_type", type(exc).__name__),
-                                        message=str(exc), traceback=traceback.format_exc(), raw_result=raw,
-                                        call_response=getattr(exc,"response",None)))
+            loaded = load_prepared_case(problem_id, name, directory / "critic.json")
+            case, _, diag = loaded
+            config = diag["config"]
+            if any(type(r.get("required")) is not bool for r in config["references"]):
+                raise ValueError("A12 must declare required true/false for every reference")
+            required = {r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}
+            request = dict(inputs=applicability_case(vars(case)), references=required, parameters=config["parameters"])
+            value = call("classify", code, request, diag["assets"])["assessment"]
+            again = call("classify", code, request, diag["assets"])["assessment"]
+            if value != again:
+                raise ValueError("nondeterministic input applicability")
+            if value["evaluation_status"] == "expected_rejection" and target["output_schema"]["rejection"] is None:
+                raise ValueError("expected_rejection requires an explicit public rejection output schema")
+            row = dict(value, case_id=case.case_id, seed=case.seed, references=diag["references"])
+            case_plan.append(row); loaded_cases[name] = loaded
+            report.add(dict(kind="case_plan", case_ref=name, status="completed", classification=value,
+                unavailable=diag["unavailable"]))
+        validate_plan(case_plan, config["references"])
+        for fixture in samples:
+            report.active = dict(kind="fixture", fixture_line=fixture["id"], step="fixture")
+            report.save()
+            if "case_ref" in fixture:
+                case, _, diag = loaded_cases[fixture["case_ref"]]
+            else:
+                case = SimpleNamespace(**restore_public(fixture["case"]))
+                if set(vars(case)) != {"inputs", "context"}:
+                    raise ValueError("synthetic fixture case contains only inputs/context")
+                refs = restore_public(fixture.get("references", {}))
+                if set(refs) != {r["id"] for r in config["references"]}:
+                    raise ValueError("synthetic fixture reference names differ from critic declaration")
+                for spec in config["references"]:
+                    ref = refs[spec["id"]]
+                    if type(ref.get("available")) is not bool or any(ref.get(k) != spec[k] for k in ("semantic", "frame", "unit")):
+                        raise ValueError("synthetic fixture reference binding/unit mismatch")
+                diag = dict(references=refs, config=config, assets={})
+            if "output" in fixture:
+                validate_output(fixture["output"], target["output_schema"])
+                request = dict(inputs=public_case(vars(case)), output=fixture["output"],
+                    references=diag["references"], parameters=config["parameters"])
+                response = call("critic", code, request, diag["assets"])
+                result = assessment(response)
+                if result is None:
+                    raise ValueError("invalid finite quality assessment")
+                if result != call("critic", code, request, diag["assets"])["assessment"]:
+                    raise ValueError("nondeterministic evaluate")
+                optional = {r["id"] for r in config["references"] if not r["required"]}
+                if optional:
+                    disabled = {k:(dict(ref, available=False, value=None, reason="optional diagnostic fixture")
+                        if k in optional else ref) for k,ref in diag["references"].items()}
+                    control = assessment(call("critic", code, dict(request, references=disabled), diag["assets"]))
+                    if control is None or (control["score"], control["ready"]) != (result["score"], result["ready"]):
+                        raise ValueError("optional diagnostic reference changed quality score/READY")
+            elif "event" in fixture:
+                event = restore_public(fixture["event"])
+                spec = next(g for g in config["effect_checkers"] if g["checker_id"] == event["checker_id"])
+                if event["goal_kind"] != spec["goal_kind"] or event["checkpoint"]["event"] != spec["checkpoint"]:
+                    raise ValueError("event fixture checker kind/checkpoint binding mismatch")
+                refs = {k:v for k,v in diag["references"].items() if k in spec["reference_ids"]}
+                roles = sorted(s["subject_role"] for s in event["subjects"])
+                wanted = sorted(spec.get("subject_roles") or [spec["subject_role"]])
+                if roles != wanted or not event["checkpoint"]["reached"] or any(not r["available"] for r in refs.values()):
+                    result = dict(status="unknown", measurements={}, reason="checkpoint/reference unavailable")
+                else:
+                    result = call("effect", code, dict(inputs=fixture["event"], references=refs, parameters=config["parameters"]), diag["assets"])["assessment"]
+                if not valid_verdict(result):
+                    raise ValueError("invalid effect verdict")
+            else:
+                request = dict(inputs=applicability_case(vars(case)),
+                    references={r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}, parameters=config["parameters"])
+                result = call("classify", code, request, diag["assets"])["assessment"]
+            check_fixture(fixture, result)
+            fixture_results[fixture["id"]] = result
+            report.add(dict(kind="fixture", status="completed", fixture_line=fixture["id"], assessment=result,
+                **{k:result[k] for k in ("score", "ready") if k in result},
+                **({"verdict":result["status"]} if "status" in result else {})))
+        better = [fixture_results[f["id"]]["score"] for f in samples if f.get("role") == "better"]
+        worse = [fixture_results[f["id"]]["score"] for f in samples if f.get("role") == "worse"]
+        if min(better) <= max(worse):
+            raise ValueError("independent better/worse ordering violated")
+        for spec in config["effect_checkers"]:
+            if not any("event" in f and restore_public(f["event"])["checker_id"] == spec["checker_id"] for f in samples):
+                not_tested.append(dict(checker_id=spec["checker_id"], goal_kind=spec["goal_kind"], reason="no independent event fixture"))
+        covered = {f["expected"].get("evaluation_status") for f in samples if "output" not in f and "event" not in f}
+        for branch in sorted({r["evaluation_status"] for r in case_plan} - covered):
+            not_tested.append(dict(applicability=branch, reason="no independent classification fixture"))
+        state = "complete"
     except SelfTestStopped as exc:
         state = str(exc)
-        report.add(dict(kind=(report.active or {}).get("kind", "run"),
-                        case_ref=(report.active or {}).get("case_ref"), status=state, message=state))
+        report.add(dict(report.active or {}, status=state, message=state))
     except (Exception, SystemExit) as exc:
-        state = "incomplete"
-        report.add(dict(report.active or dict(kind="setup"), status="error",
-                        error_type=getattr(exc, "remote_type", type(exc).__name__),
-                        message=str(exc), traceback=traceback.format_exc(), call_response=getattr(exc,"response",None),
-                        role=getattr(exc,"role","A12"), step=getattr(exc,"step",None)))
+        report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
+            error_domain="infrastructure" if isinstance(exc,DependencyError) else "critic", reason_code="critic_validation_error", message=str(exc), traceback=traceback.format_exc(),
+            call_response=getattr(exc,"response",None)))
     finally:
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)
-    summary["function_output_log"] = str(details)
-    summary["log_scope"] = "stdout/stderr captured by this local test only"
-    print(json.dumps(summary, ensure_ascii=False))
-    return 1 if state != "complete" or summary["counts"].get("error") else 0
+    passed = state == "complete" and not summary["counts"].get("error")
+    summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested,
+        fixture_sha256=hashlib.sha256(fixtures_path.read_bytes()).hexdigest() if 'fixtures_path' in locals() and fixtures_path.is_file() else None)
+    (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
+    print(json.dumps({k:v for k,v in summary.items() if k != "case_plan"}))
+    return int(not passed)
 
 
 def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seconds=300):
@@ -445,7 +452,7 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
     materializing = time.monotonic()
     (root / "input/submitted.py").write_text(source)
     files = {name: (INPUTS / name).read_bytes() for name in
-             ("ours_public_api.py", "ours_critic_api.py", "critic_math.py", "public_codec.py", "tool_runtime.py")}
+             ("ours_public_api.py", "ours_critic_api.py", "critic_math.py", "public_codec.py", "tool_runtime.py", "validation.py")}
     files.update(helpers or {})
     files.update({name:Path(path).read_bytes() for name,path in (assets or {}).items()})
     for name,data in files.items():
@@ -492,163 +499,119 @@ def isolated_call(mode, source, request, out, *, helpers=None, assets=None, seco
     return value
 
 
-def run_batch(role, directory, *, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
+def run_batch(role, directory, *, cases=None, fixtures=None, out=None, timeout_seconds=None):
+    """Exactly the Host-frozen smoke set; never import or execute a critic."""
     from datetime import datetime
     from uuid import uuid4
     from test_report import TestReport
-    from public_codec import encode
-    from dependency_core import tool_dependencies, offline_bindings, dependency_closure, DependencyError
-    from scoring_core import aggregate
+    from dependency_core import tool_dependencies, offline_bindings, dependency_closure
     import hashlib
-    import re
     import signal
     import traceback
     directory = Path(directory).resolve()
     out = Path(out).resolve() if out else INPUTS.parent / "outputs/self_test" / (datetime.now().strftime("%Y%m%d_%H%M%S")+"_"+uuid4().hex[:8])
     if not out.is_relative_to(INPUTS.parent / "outputs/self_test"):
         raise ValueError("self-test results must be under outputs/self_test")
-    report = TestReport(out,dict(role=role,cases=list(cases)))
-    summaries, candidate_rows, entries, names = [], {}, [], []
-    saved_signals = None
+    report = TestReport(out, dict(role=role, mode="hard_smoke"))
+    summaries, saved_signals = [], None
     state = "incomplete"
-    def stop(signum,frame):
+    def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
-    def active(kind,**values):
-        report.active = dict(kind=kind,**values)
-        report.save()
     try:
-        active("setup")
-        if role != "A3":
-            raise ValueError("batch role must be A3")
-        saved_signals = install_stop_handlers(timeout_seconds,stop)
-        packet = read_json(INPUTS/"stage_context.json")
-        config = read_json(INPUTS/packet["critic_file"])
-        critic = (INPUTS/packet["critic_code_ref"]["file"]).read_text()
-        if hashlib.sha256(critic.encode()).hexdigest() != packet["critic_code_ref"]["sha256"]:
-            raise DependencyError("fixed critic integrity failure")
-        names = text_list(read_json(directory/"submit.json").get("candidates"),"candidates")
-        names = candidate_names(names)
-        all_entries = packet["cases"]
-        entries = all_entries if list(cases)==["all"] else [r for r in all_entries if r["case_ref"] in cases]
-        if list(cases)!=["all"] and set(cases)!={r["case_ref"] for r in entries}:
-            raise ValueError("unknown fixed case selection")
-        report.plan([dict(kind="import")] + [check for name in names for check in
-            [dict(kind="candidate_load",candidate=name)] + [dict(kind="evaluate",candidate=name,case_ref=e["case_ref"]) for e in entries]])
-        # One immutable graph/file index for the whole batch. Dependencies are
-        # loader nodes, never extra selectable aliases or available roots.
-        graph = read_json(INPUTS/packet["dependency_graph_file"])
-        paths = {}
-        catalog = read_json(INPUTS/packet["formal_tools_file"])
-        previous = packet.get("previous_tools",{})
+        if role != "A3" or cases is not None or fixtures is not None:
+            raise ValueError("A3 uses only frozen smoke_case_ids; --cases/--fixtures are not authorized")
+        saved_signals = install_stop_handlers(timeout_seconds, stop)
+        packet = read_json(INPUTS / "stage_context.json")
+        contract = read_json(INPUTS / packet["contract_file"])["output_schema"]
+        output_contract(contract)
+        smoke = packet["smoke_case_ids"]
+        entries = [r for r in packet["cases"] if r["case_id"] in smoke]
+        if not smoke or len(smoke) > 5 or len(set(smoke)) != len(smoke) or {e["case_id"] for e in entries} != set(smoke):
+            raise DependencyError("invalid frozen smoke case set")
+        names = candidate_names(read_json(directory / "submit.json").get("candidates"))
+        graph = read_json(INPUTS / packet["dependency_graph_file"])
+        catalog = read_json(INPUTS / packet["formal_tools_file"])
+        previous = packet.get("previous_tools", {})
         native = {v:e["name"] for v,e in catalog.items() if e.get("locked")}
         aliases = {e["selection_name"]:v for v,e in catalog.items() if "selection_name" in e}
-        aliases.update({alias:e["version"] for alias,e in previous.items()})
-        available = dict(catalog,**{e["version"]:{} for e in previous.values()})
+        aliases.update({a:e["version"] for a,e in previous.items()})
+        available = dict(catalog, **{e["version"]:{} for e in previous.values()})
         def node(version):
             if version not in graph:
-                raise DependencyError("missing frozen dependency node: "+version)
+                raise DependencyError("missing frozen dependency node: " + version)
             return graph[version]
-        closure = dependency_closure(set(catalog)|{e["version"] for e in previous.values()},native,node)
-        for version,n in closure.items():
-            paths.setdefault(n["code_file"], declared_path(n["code_file"]))
-        for file in packet.get("reference_asset_files",{}).values():
-            paths.setdefault(file, declared_path(file))
-        assets = {name:paths[file] for name,file in packet.get("reference_asset_files",{}).items()}
-        active("import")
-        imported = isolated_call("import",critic,{"inputs":{}},out,assets=assets)
-        if imported["status"] != "ok":
-            error = DependencyError("fixed critic import failed: "+imported.get("error",str(imported)))
-            error.response = imported
-            raise error
-        report.add(dict(kind="import",status="completed",call_detail=imported.get("detail_path")))
+        cache_file = INPUTS / "trusted_check_cache.json"
+        cache = read_json(cache_file) if cache_file.is_file() else {}
+        report.plan([dict(kind="smoke", candidate=n, case_ref=e["case_ref"]) for n in names for e in entries])
         for name in names:
-            rows = candidate_rows[name] = []
-            active("candidate_load",candidate=name)
+            rows = []
+            report.active = dict(kind="candidate_load", candidate=name, step="load", file=name + "/tool.py")
+            candidate = dict(candidate=name, passed=False, case_count=len(entries), rows=rows,
+                             cached=name in cache, executed_cases=0)
+            summaries.append(candidate)
             try:
-                source = (directory/name/"tool.py").read_text()
-                python_entries(source,("run",))
-                if not isinstance(read_json(directory/name/"card.json"),dict):
+                source = (directory / name / "tool.py").read_text()
+                python_entries(source, ("run",))
+                if not isinstance(read_json(directory / name / "card.json"), dict):
                     raise ValueError("card.json must be an object")
-                source,deps = tool_dependencies(source,available,aliases)
-            except (ValueError,SyntaxError,FileNotFoundError) as exc:
-                report.add(dict(kind="candidate_load",candidate=name,status="error",error_type=type(exc).__name__,
-                                message=str(exc),traceback=traceback.format_exc()))
-                for e in entries:
-                    report.add(dict(kind="evaluate",candidate=name,case_ref=e["case_ref"],status="not_run",message="candidate could not load"))
-                continue
-            selected = dependency_closure(deps,native,node)
-            helpers = {}
-            for v,n in selected.items():
-                data = paths[n["code_file"]].read_bytes()
-                if hashlib.sha256(data).hexdigest()!=n["code_sha256"]:
-                    raise DependencyError("frozen dependency checksum mismatch: "+v)
-                helpers["tool_"+v+".py"] = data
-            report.add(dict(kind="candidate_load",candidate=name,status="completed"))
-            for entry in entries:
-                response = result = None
-                active("evaluate",step="binding",candidate=name,case_ref=entry["case_ref"])
-                # Fixed input/binding failures abort the batch. They are not
-                # evidence that a submitted candidate has a quality score.
-                case,_ = load_case(entry["file"],config["parameters"])
-                record = read_json(INPUTS/entry["file"])
-                if any(record.get(k)!=entry[k] for k in ("case_id","seed") if k in entry):
-                    raise DependencyError("fixed case index identity mismatch: "+entry["case_ref"])
-                if (not record.get("execution_id") or not record.get("capture_id")
-                        or record.get("source_context_ref",[record["execution_id"],record["capture_id"]]) != [record["execution_id"],record["capture_id"]]):
-                    raise DependencyError("fixed case execution/capture binding mismatch")
-                refs = read_reference(record["references_ref"])
-                request = dict(inputs=case.inputs,**offline_bindings(deps,case.context,native,
-                               lambda v:node(v)["public_dependencies"],FROZEN_READS))
-                row = dict(seed=case.seed,case_id=case.case_id,case_ref=entry["case_ref"])
-                try:
-                    active("evaluate",step="tool",candidate=name,case_ref=entry["case_ref"])
-                    response = isolated_call("tool",source,request,out,helpers=helpers)
-                    check_call(response, role="tool", step="execute")
-                    active("evaluate",step="critic",candidate=name,case_ref=entry["case_ref"])
-                    result = isolated_call("critic",critic,dict(inputs=vars(case),output=response["output"],
-                        references=refs,parameters=config["parameters"]),out,assets=assets)
-                    value = assessment(result)
-                    if value is None:
-                        check_call(result, role="critic", step="evaluate")
-                        error = ValueError("invalid finite score")
-                        error.role, error.step = "critic", "evaluate"
-                        raise error
-                    row.update(score=value["score"],ready=value["ready"])
-                    report.add(dict(kind="evaluate",candidate=name,status="completed",
-                                    assessment=value,**row,output=response["output"],call_detail=result.get("detail_path")))
-                except DependencyError:
-                    raise
-                except (Exception,SystemExit) as exc:
-                    row["error"] = str(exc)
-                    report.add(dict(kind="evaluate",candidate=name,case_ref=entry["case_ref"],status="error",
-                        error_type=getattr(exc,"remote_type",type(exc).__name__),message=str(exc),traceback=traceback.format_exc(),
-                        call_response=getattr(exc,"response",None), role=getattr(exc,"role",(report.active or {}).get("step")),
-                        step=getattr(exc,"step",(report.active or {}).get("step"))))
-                rows.append(row)
+                source, deps = tool_dependencies(source, available, aliases)
+                selected = dependency_closure(deps, native, node)
+                helpers = {}
+                for v,n in selected.items():
+                    data = declared_path(n["code_file"]).read_bytes()
+                    if hashlib.sha256(data).hexdigest() != n["code_sha256"]:
+                        raise DependencyError("frozen dependency checksum mismatch: " + v)
+                    helpers["tool_" + v + ".py"] = data
+                for entry in entries:
+                    report.active = dict(kind="smoke", candidate=name, case_ref=entry["case_ref"], step="tool", file=name + "/tool.py")
+                    report.save()
+                    if name in cache:
+                        old = next(r for r in cache[name]["rows"] if r["case_ref"] == entry["case_ref"])
+                        row = dict(old, cached=True)
+                    else:
+                        loaded = load_case(entry["file"])
+                        case = loaded.case
+                        if case.case_id != entry["case_id"] or case.seed != entry["seed"]:
+                            raise DependencyError("fixed case index identity mismatch")
+                        request = dict(inputs=case.inputs, **offline_bindings(deps, case.context, native,
+                            lambda v:node(v)["public_dependencies"], FROZEN_READS))
+                        response = isolated_call("tool", source, request, out, helpers=helpers)
+                        check_call(response, role="A3", step="tool")
+                        branch = validate_output(response["output"], contract)
+                        plan = next(r for r in packet["case_plan"] if r["case_id"] == entry["case_id"])
+                        if plan["evaluation_status"] == "expected_rejection" and branch != "rejection":
+                            raise ValueError("frozen public-input case requires the explicit rejection branch")
+                        row = dict(case_ref=entry["case_ref"], case_id=entry["case_id"], status="completed",
+                            hard_contract_ok=True, branch=branch, call_detail=response.get("detail_path"))
+                    rows.append(row)
+                    candidate["executed_cases"] = 0 if name in cache else len(rows)
+                    report.add(dict(row, kind="smoke", candidate=name))
+            except DependencyError:
+                raise
+            except (Exception, SystemExit) as exc:
+                report.add(dict(report.active or {}, kind="smoke", candidate=name, status="error",
+                    error_domain="candidate", reason_code="hard_contract_error", error_type=type(exc).__name__,
+                    message=str(exc), traceback=traceback.format_exc(), call_response=getattr(exc, "response", None)))
+            passed = len(rows) == len(entries) and all(r["hard_contract_ok"] for r in rows)
+            candidate["passed"] = passed
         state = "complete"
     except SelfTestStopped as exc:
         state = str(exc)
-        report.add(dict(report.active or {},status=state,message=state))
-    except (Exception,SystemExit) as exc:
-        state = "incomplete"
-        report.add(dict(report.active or dict(kind="setup"),status="error",error_type=type(exc).__name__,
-                        message=str(exc),traceback=traceback.format_exc(),call_response=getattr(exc,"response",None)))
+        report.add(dict(report.active or {}, status=state, message=state))
+    except (Exception, SystemExit) as exc:
+        report.add(dict(report.active or dict(kind="setup"), status="error", error_type=type(exc).__name__,
+            error_domain="infrastructure" if isinstance(exc,DependencyError) else "delivery",
+            reason_code="fixed_material_error" if isinstance(exc,DependencyError) else "setup_contract_error",
+            message=str(exc), traceback=traceback.format_exc()))
     finally:
         restore_stop_handlers(saved_signals)
-        for name in names:
-            rows = candidate_rows.get(name,[])
-            valid = any("score" in r for r in rows)
-            complete = state=="complete" and len(rows)==len(entries) and bool(entries)
-            score_q = aggregate(rows) if complete and valid else None
-            summaries.append(dict(candidate=name,score_q=score_q,score=score_q/1000000 if score_q is not None else None,
-                valid=valid,complete=complete,formal_comparable=complete and len(entries)==len(packet["cases"]),
-                case_refs=[e["case_ref"] for e in entries],valid_cases=sum("score" in r for r in rows),
-                case_count=len(entries),executed_cases=len(rows),ready=sum(r.get("ready") is True for r in rows),
-                errors=sum("error" in r for r in rows)))
-        (out/"candidates.json").write_text(json.dumps(encode(summaries),allow_nan=False))
+        (out / "candidates.json").write_text(json.dumps(summaries, allow_nan=False))
         summary = report.finish(state)
-    print(json.dumps(dict(summary,candidates=summaries)))
-    return int(state!="complete" or summary["counts"].get("error",0)>0)
+    passed = state == "complete" and len(summaries) == 3 and all(c["passed"] for c in summaries) and not summary["counts"].get("error")
+    summary.update(passed=passed, candidates=summaries)
+    (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
+    print(json.dumps(summary))
+    return int(not passed)
 
 
 if __name__ == "__main__":
@@ -666,9 +629,22 @@ if __name__ == "__main__":
             parser.error("A12 requires --problem-id from problems.json")
         raise SystemExit(run_critic_self_test(args.directory, problem_id=args.problem_id,
             cases=args.cases or ["all"], fixtures=args.fixtures, out=args.out, timeout_seconds=args.timeout_seconds))
-    if args.role == "A3" and args.cases is not None:
+    if args.role == "A3":
         raise SystemExit(run_batch(args.role, args.directory, cases=args.cases, fixtures=args.fixtures,
                                    out=args.out, timeout_seconds=args.timeout_seconds))
-    if args.problem_id or args.fixtures or args.out or args.timeout_seconds is not None:
+    if args.problem_id or args.fixtures or args.cases or args.timeout_seconds is not None:
         parser.error("these options require an A12 or A3 batch self-test")
-    print(json.dumps(dict(format_ok=True, warnings=check(args.role, args.directory))))
+    import traceback
+    out = (args.out or INPUTS.parent / "outputs/self_test/structure").resolve()
+    if not out.is_relative_to(INPUTS.parent / "outputs/self_test"):
+        parser.error("results must be under outputs/self_test")
+    out.mkdir(parents=True, exist_ok=False)
+    try:
+        warnings = check(args.role, args.directory)
+        summary = dict(state="complete", passed=True, warnings=warnings, failures=[])
+    except (Exception, SystemExit) as exc:
+        summary = dict(state="complete", passed=False, failures=[dict(error_domain="delivery", reason_code="contract_error",
+            message=str(exc), traceback=traceback.format_exc())])
+    (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
+    print(json.dumps(summary))
+    raise SystemExit(int(not summary["passed"]))

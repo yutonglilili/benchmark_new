@@ -57,7 +57,7 @@ def service_fixture(count=1, ready=True, q_sequence=None):
             host=StageTools(workspace,host_tools)
             for n in range(1,count+1):
                 folder=draft/'problems'/f'p{n:02d}';folder.mkdir(parents=True)
-                publish(folder/'target.json',dict(objective=f'Estimate value {n}',context_operations=['observe']))
+                publish(folder/'target.json',dict(objective=f'Estimate value {n}',context_operations=['observe'],output_schema={'normal':{},'rejection':None}))
                 (folder/'prepare_inputs.py').write_text(PREPARE)
                 result=json.loads(host.execute('prepare_cases',{'problem_id':f'p{n:02d}'}))
                 if not result.get('ok'):raise AssertionError(result)
@@ -65,9 +65,16 @@ def service_fixture(count=1, ready=True, q_sequence=None):
                 publish(folder/'critic.json',{})
                 code=CRITIC.replace('"ready":False','"ready":'+(ready if isinstance(ready,str) else str(ready)))
                 (folder/'critic.py').write_text(code)
+                fixture_rows=[]
+                for fid,value in [('better',2),('worse',0),('boundary',1)]:
+                    is_ready=ready if type(ready) is bool else value>=10
+                    fixture_rows.append(dict(id=fid,role=fid,case_ref='case_01',output={'value':value},
+                        expected=dict(score_min=value,score_max=value,ready=is_ready)))
+                (folder/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(r) for r in fixture_rows)+'\n')
             # Exercise the actual published loader and jailed batch test.
-            result=json.loads(host.execute('self_test',{'problem_id':'p01','cases':['all']}))
-            if not result.get('ok'):raise AssertionError(result)
+            for n in range(1,count+1):
+                result=json.loads(host.execute('self_test',{'problem_id':f'p{n:02d}'}))
+                if not result.get('passed'):raise AssertionError(result)
         elif role=='A3':
             publish(draft/'submit.json',dict(candidates=['one','two','three']))
             for i,name in enumerate(['one','two','three'],1):
@@ -90,6 +97,9 @@ def service_fixture(count=1, ready=True, q_sequence=None):
         elif role=='A5':
             catalog=read_json(workspace/'inputs'/packet['candidates_file'])
             publish(draft/'pool_update.json',dict(add=[c['selection_name'] for c in catalog.values()]))
+        if role != 'A12':
+            result=json.loads(StageTools(workspace,host_tools).execute('self_test',{}))
+            if not result.get('passed'):raise AssertionError(result)
         return dict(process_stop_cause='returned',process_tree_stopped=True)
     svc.stages.backend.run=backend
     return svc,roles,prepared
@@ -160,6 +170,9 @@ class ProblemEvolution(unittest.TestCase):
         svc,_,_=service_fixture()
         search=ProblemSearch(svc,1,problem(),{}, {},[],{})
         search.result_rows={'old':[{'seed':1,'score':2}],'new':[{'seed':1,'score':2}],'ready_low':[{'seed':1,'score':1,'ready':True}]}
+        search.case_plan=[dict(case_id='x',seed=1,evaluation_status='quality',reason='fixture')]
+        for rows in search.result_rows.values():
+            for row in rows:row.update(case_id='x',evaluation_status='scored',hard_contract_ok=True,ready=row.get('ready',False))
         search.versions={'old':(1,0),'new':(2,0),'ready_low':(2,1)};search.champion='old'
         self.assertEqual(search.ranked()[0],'old')
         search.cases=[{'case_id':'x'}];search.epoch='epoch';search.problem_state={};search.preparation_version='prep'
@@ -193,7 +206,7 @@ class ProblemEvolution(unittest.TestCase):
                                      task_outcome='success' if seed <= (8 if sites else 4) else 'failure',progress=float(bool(sites))))
             return dict(complete=True,rows=rows)
         svc.wave=lambda matrix,programs,incumbent,outer,**kwargs:dict(wave_id=f'w{outer}',outer=outer,rows=matrix['rows'],fresh=matrix['rows'])
-        svc.stats=lambda *args:{}
+        svc.stats=lambda *args,**kwargs:{}
         svc.evaluate_frozen=lambda initial,final,state:dict(final=final['program_id'])
         with patch('policies.ours.tool_pool.controller.execute_wave',side_effect=execute):
             _,ref=run_task(svc,svc.pool.initial)
@@ -280,7 +293,7 @@ class ProblemEvolution(unittest.TestCase):
         analysis=Analysis(svc,1,dict(formal_tools={}),{},svc.contexts([]),{})
         draft=work();publish(draft/'problems.json',dict(problems=[problem()]))
         folder=draft/'problems/p01';folder.mkdir(parents=True)
-        publish(folder/'target.json',dict(objective='unavailable',context_operations=['observe']))
+        publish(folder/'target.json',dict(objective='unavailable',context_operations=['observe'],output_schema={'normal':{},'rejection':None}))
         (folder/'prepare_inputs.py').write_text('def prepare_inputs(context): return {}')
         with self.assertRaisesRegex(DeliveryError,'prepare_cases'):analysis.accept(draft)
         empty=work();publish(empty/'problems.json',dict(problems=[]))
@@ -295,7 +308,7 @@ class ProblemEvolution(unittest.TestCase):
             v=svc.pool.store_tool(dict(code='def run(x): return x',prepare=PREPARE,public_dependencies=[],
                                       contract=dict(Q=[q],primary_goal_ids=[])),{})
             offered[v]=dict(version=v,locked=False)
-        svc.offered_tools=lambda:offered;svc.stats=lambda *args:{}
+        svc.offered_tools=lambda:offered;svc.stats=lambda *args,**kwargs:{}
         # Use the real packet method, which still routes the original Q history.
         packet,files=TaskServices.packet(svc,[],'perception','A3',None)
         self.assertEqual(set(packet['formal_tools']),set(offered))

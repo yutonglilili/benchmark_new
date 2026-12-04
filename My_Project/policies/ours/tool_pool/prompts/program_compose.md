@@ -42,7 +42,7 @@ incumbent bindings remain fixed. Public APIs may be called directly and
 ordinary local helpers remain program code, not registered pool tools.
 
 Inspect relevant evidence and code once, implement the chosen programs, and
-run concise import/signature/control-flow checks. A local stub is not a
+run the supplied mandatory program contract check with self_test({}). A local stub is not a
 physics simulation; do not build a substitute simulator or reinterpret
 local checks as task success. The official development execution and
 scoring are performed by the host after submission.
@@ -51,8 +51,8 @@ Deliver only the complete program folders, then stop. Do not redo A12 problem
 selection, revise A3 candidates/critics, maintain the pool, or perform
 another stage's work. No new policy-reward or tool-usage bonus exists.
 
-Read inputs/overview.json, current_program, candidates_file, problem_summaries,
-formal_tools_file, matrix_file and tool_usage_file. current_program is the incumbent;
+Use task_packet for program locations, candidate I/O/use_plan, exact aliases,
+results and relevant failures. Read linked source only for the next concrete edit. current_program is the incumbent;
 candidates are this outer round's Top1s and formal_tools are active library skills.
 Call scope.call using the exact published selection_name (trial_wXX_pXX for a new
 candidate); inherited aliases retain their exact versions. tools.latest_observation()
@@ -68,7 +68,9 @@ The live API may return Open3D geometry objects while saved contexts carry their
 numeric dictionary representation. Do not replace geometry with None through a
 hand-written JSON converter or invent entity/camera/frame metadata. The existing
 context interface already preserves the representation used by offline cases.
-Optional structure check: python inputs/self_test.py A4 outputs/submission
+Mandatory final check: self_test({}); the CLI is a debugging tool only.
+It shares layout/signature/helper/dependency checks with Builder, without executing
+robot actions or guessing dynamic scope.call names. Passing does not prove task success.
 
 Each tool_requirements.json must contain {"aliases":["exact_selection_name", ...]}.
 Declare the generated tools this program may call, including conditional branches;

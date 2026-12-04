@@ -488,7 +488,7 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         self.assertEqual(prompt.count('## A12 —'),1)
         for stale in ('target_file','contract_file','prepare_source_ref','Format only (unchanged)'):
             self.assertNotIn(stale,prompt)
-        for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not tested'):
+        for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not_tested'):
             self.assertIn(current,prompt)
 
     def wave(self):
@@ -584,12 +584,10 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         self.assertNotEqual(checksums.FileDigests()(path),entries[0]['files_sha256']['arrays.npz'])
         measure('digest_counts',dict(readings=len(entries),old_npz_hashes=2,new_npz_hashes=1,hash_bytes=sum(p.stat().st_size for p in hashed)))
 
-    def test_a12_infrastructure_stops_fixtures_draft_error_continues(self):
+    def test_a12_infrastructure_and_critic_errors_stop_before_acceptance(self):
         from test_a12_critic_self_test import A12CriticSelfTest
-        for status,expected,state in [('infrastructure_error',1,'incomplete'),('error',2,'complete')]:
+        for status,domain in [('infrastructure_error','infrastructure'),('error','critic')]:
             workspace,*_=A12CriticSelfTest().package()
-            fixtures=workspace/'outputs/fixtures.jsonl'
-            fixtures.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in [1,2]))
             script='''import sys,json
 sys.path.insert(0,'inputs')
 import self_test as t
@@ -597,19 +595,21 @@ calls=[]
 def invoke(mode,*args,**kwargs):
  calls.append(mode)
  if mode=='import':return {'status':'ok'}
- if len(calls)==2:return {'status':sys.argv[1],'error':'injected worker boundary'}
- return {'status':'ok','assessment':{'score':3,'ready':False,'measurements':{}}}
+ if mode=='classify':return {'status':'ok','assessment':{'evaluation_status':'quality','reason':'public input usable'}}
+ return {'status':sys.argv[1],'error':'injected worker boundary'}
 t.isolated_call=invoke
-rc=t.run_critic_self_test('outputs/submission',problem_id="p01",fixtures='outputs/fixtures.jsonl',out='outputs/self_test/fault')
+rc=t.run_critic_self_test('outputs/submission',problem_id="p01",out='outputs/self_test/fault')
 open('outputs/calls.json','w').write(json.dumps(calls))
 raise SystemExit(rc)
 '''
             result=subprocess.run([PYTHON,'-B','-c',script,status],cwd=workspace,capture_output=True,text=True)
             summary=read_json(workspace/'outputs/self_test/fault/summary.json')
-            self.assertEqual(summary['state'],state,result.stderr)
-            self.assertEqual(read_json(workspace/'outputs/calls.json').count('critic'),expected)
-            self.assertEqual(summary['counts']['error'],1)
-            if state=='incomplete':self.assertGreater(summary['counts']['not_run'],0)
+            self.assertNotEqual(result.returncode,0);self.assertFalse(summary['passed'])
+            self.assertEqual(summary['state'],'incomplete')
+            self.assertEqual(read_json(workspace/'outputs/calls.json').count('critic'),1)
+            from policies.ours.runtime import restore_public
+            details=[restore_public(read_json(p)) for p in sorted((workspace/'outputs/self_test/fault').glob('check_*.json'))]
+            self.assertEqual(details[-1]['error_domain'],domain)
 
     def test_declared_helper_paths_do_not_walk_snapshots_and_all_roots_are_checked(self):
         from test_offline_scoring import batch_workspace
@@ -623,12 +623,12 @@ raise SystemExit(t.run_batch('A3','outputs/submission',out='outputs/self_test/no
 '''
         result=subprocess.run([PYTHON,'-B','-c',script],cwd=workspace,capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr+result.stdout)
-        summary=json.loads(result.stdout);self.assertEqual(summary['candidates'][0]['score_q'],2000000)
+        summary=json.loads(result.stdout);self.assertEqual(summary['candidates'][0]['passed'],True)
         timing=list((workspace/'outputs/self_test/no_scan/calls').glob('*/parent_timing.json'))
-        self.assertEqual(len(timing),7)
+        self.assertEqual(len(timing),3)
         self.assertTrue(all(read_json(p)['wall_seconds']>0 for p in timing))
         measure('cpu_worker_timing',dict(wall_seconds=sum(read_json(p)['wall_seconds'] for p in timing),
-            overlapping_parent_timings=[read_json(p) for p in timing],scope='one import + three tools and critics; real CPU isolation'))
+            overlapping_parent_timings=[read_json(p) for p in timing],scope='three hard smoke tool calls; no critic; real CPU isolation'))
 
     def test_worker_diagnostics_do_not_change_formal_result_or_call_identity(self):
         from policies.ours.tool_pool.sandbox import IsolatedCalls

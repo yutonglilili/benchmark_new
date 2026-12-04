@@ -16,7 +16,7 @@ existing generated skill. Treat the new implementation as an independent
 candidate; do not require matching the old input/output or overwrite it.
 
 Write problems.json and, per problem, target.json, prepare_inputs.py,
-critic.json, critic.py. Specify nonempty, exact `context_operations` from
+critic.json, critic.py and critic_fixtures.jsonl. Specify nonempty, exact `context_operations` from
 the published observation examples. Each preparer consumes ONE real saved
 public context; do not combine captures or invent simulator states. Call
 prepare_cases(problem_id) for each problem, inspect valid-case coverage and
@@ -32,13 +32,14 @@ READY is checked later by the host, not predicted here. Keep the number of
 problems small enough for the current stage time and actual input evidence.
 
 ## Paths and technical contract
-Read inputs/overview.json, global_package.file and direction_overview. The
+Use task_packet objective/results/baseline/tools/directions/references first.
+Full source and evidence are available by the exact linked paths. The
 execution_baseline_file describes the latest completed wave, not necessarily W0.
 Write outputs/submission/problems.json:
 {"problems":[{"id":"p01","Q":"perception","problem":"Observed bottleneck and evidence",
 "use_plan":"Real inputs, invocation condition, output consumption and expected observation"}]}
 IDs are consecutive p01..p03. Write problems/pXX/target.json (objective,
-input_description, output_description and nonempty exact context_operations),
+input_description, output_description, output_schema and nonempty exact context_operations),
 prepare_inputs.py, critic.json, critic.py; optional direction_notes.json stays brief.
 Call prepare_cases({"problem_id":"p01"}); its index_path includes inputs/.
 inputs/prepared/p01/bundle.json includes problem, target, preparation_contract,
@@ -53,14 +54,43 @@ selectors, subject_roles and checkpoint details; use critic_math.py and the
 reference_profiles_file catalog (relative to inputs). Missing physical references
 remain unavailable. Do not guess fields or units.
 
-Use self_test({"problem_id":"p01","cases":["all"]}), or:
-python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
-Optional --fixtures outputs/samples.jsonl and --out outputs/self_test/<new_run>
-preserve explicit numerical checks. Without output/event samples those functions
-were not tested. For Python use load_prepared_case("p01","case_01",critic_path).
-Run the existing self_test again after your final submission edits so frozen
-problem metadata, target and preparer are checked against the published bundle.
-Checks do not prove physical task success. Stay in this stage's original budget.
+Submit output_schema in target.json BEFORE prepare_cases: {"normal":JSON_SCHEMA,
+"rejection":JSON_SCHEMA_OR_NULL}. Both branches use JSON Schema 2020-12 over
+canonical public values. Ordinary dict/list/scalar/null remain ordinary JSON;
+ndarray becomes {"__ours_array__":true,"dtype":"float32","shape":[N,3],"items":[...]};
+tuple becomes {"__ours_tuple__":[...]}. Validate every item, not a truncated display.
+Complex array items use {"__ours_complex__":[real,imag]}; datetime/timedelta arrays
+retain dtype and use string items. Nonfinite numeric components are invalid.
+Branch schemas must be disjoint. None/rejection is legal only when declared.
+First successful prepare freezes problem/use_plan, target/output_schema/preparer
+and real cases. Do not change them while refining critic and independent fixtures.
+critic.py defines classify_case(case,api), evaluate(output,case,api), check_effect(event,api).
+classify_case sees ONLY public inputs/context and required references, no candidate,
+output, case ID or outcome. Return {"evaluation_status":"quality"|"expected_rejection"|
+"unscorable","reason":TEXT}. Public insufficiency/out-of-domain means an explicit
+rejection branch; missing private required evidence on otherwise usable input means
+unscorable, never a rejection the deployed tool cannot know. Required references
+must be available for quality; zero quality rejects this problem. Optional references
+are diagnostic and must not affect quality weights, denominator or classification.
+Every critic.json reference explicitly declares required:true or false.
+Write 1–64 finite independent critic_fixtures.jsonl rows with unique id, role,
+case_ref (or synthetic case {inputs,context} plus literal declared references),
+output/event, and independent expected answers. Better/worse/boundary output rows
+are required; better score must exceed worse. expected may include score_min,
+score_max, ready, status, evaluation_status and literal measurements. Boundary
+fixtures specify ready; allowed rejection and missing-reference branches need
+independent classification fixtures. Invariants may use critic_math primitives
+with explicit canonical unit and operands. Fixtures are unit tests, not new real cases.
+Example row: {"id":"good","role":"better","case_ref":"case_01","output":{"value":1},
+"expected":{"score_min":1,"ready":true}}. Add independent worse and boundary rows.
+Event fixtures identify checker_id, goal_kind, public_context, subjects and checkpoint
+{reached,event}. An absent checkpoint/reference cannot produce pass. Uncovered
+branches are reported not_tested; do not claim physical validation.
+Run mandatory self_test({"problem_id":"p01"}) after final edits. This checks the full
+prepared case plan, bindings, signatures, strict score/READY, fixtures and determinism
+and issues a Host receipt for these exact bytes. CLI reports alone are not receipts.
+Use packet_reader.read_case('case_01',problem_id='p01') and named result fields
+case, api, diagnostics for targeted binding questions. Keep the original stage budget.
 
 Define score from the actual functional objective and observable metrics, not
 function completion, output existence or formatting. Better outputs score higher.

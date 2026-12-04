@@ -10,11 +10,13 @@ def stage_runtime_revision(model=None):
     names=("agent.py","config.py","defaults.json","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
-           "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py")
+           "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
+           "validation.py","trusted_checks.py","packet_reader.py","checksums.py","storage.py",
+           "facts.py","reference_bindings.py","task_assets.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
-            ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy')]
+            ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy','budget_handle','readonly_evidence')]
     shared += ['policies/ours/inner/snapshot.py','policies/ours/inner/measurements.py','policies/ours/runtime.py']
     from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY,NATIVE_LS_SOURCES
     shared += list(NATIVE_LS_SOURCES)
@@ -204,6 +206,8 @@ class Stages:
     def run(self, stage, role, packet, material=None, *, accept=None, host_tools=None):
         if role not in PROMPTS:
             raise ValueError("unknown Ours role: " + str(role))
+        if host_tools is not None:
+            host_tools = dict(host_tools, validator_revision=stage_runtime_revision())
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.codex_runtime import reconciled_turn_state
         from robolab.benchmark.readonly_evidence import bind_task_tmp
@@ -240,7 +244,7 @@ class Stages:
                 prompt = (
                     (prompts / "common.md").read_text() + "\n"
                     + (prompts / (PROMPTS[role] + ".md")).read_text()
-                    + "\nUse inputs/stage_context.json. Save deliverables in outputs/submission/."
+                    + "\nStart with inputs/task_packet.json. Save deliverables in outputs/submission/."
                 )
                 link_object(store, prompt_file, prompt.encode())
             material = dict(material or {})
@@ -266,6 +270,7 @@ class Stages:
                 "reference_core.py": "reference_core.py", "critic_math.py": "critic_math.py",
                 "critic_template.py": "critic_template.py", "self_test_worker.py": "self_test_worker.py", "published_references.py": "published_references.py",
                 "scoring_core.py": "scoring_core.py", "dependency_core.py": "dependency_core.py", "call_core.py": "call_core.py", "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
+                "validation.py": "validation.py", "packet_reader.py": "packet_reader.py",
             }.items():
                 link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
             link_object(store, workspace / "inputs/self_test_isolation.py",
@@ -284,6 +289,9 @@ class Stages:
                 overview[category] = entries[:3]
             link_object(store, workspace / "inputs/overview.json",
                         json.dumps(overview, ensure_ascii=False, indent=2, allow_nan=False).encode())
+            from .views import task_packet
+            decision = task_packet(stage, role, packet, overview_documents, material)
+            link_object(store, workspace / "inputs/task_packet.json", encode(decision))
             grants = {
                 str(p.relative_to(workspace)): p.stat().st_size
                 for p in (workspace / "inputs").rglob("*") if p.is_file()
@@ -364,6 +372,9 @@ class Stages:
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
                 error=read_json(rejected)["error"] if rejected.exists() else None
                 try:
+                    if host_tools and accept is not None and not error:
+                        from .trusted_checks import require_receipts
+                        require_receipts(host_tools, archive)
                     value = accept(archive) if accept and not error else archive
                 except (ValueError, KeyError, TypeError, SyntaxError) as exc:
                     publish(attempt / "rejection.json", dict(error=str(exc)))

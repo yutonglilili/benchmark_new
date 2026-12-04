@@ -35,6 +35,8 @@ def draft(root, stage, q):
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
     target = submission_json(root, "target.json")
+    from .validation import output_contract
+    output_contract(target.get("output_schema"))
     if target.get("defer") or not isinstance(target.get("objective"), str) or not target["objective"].strip():
         raise DeliveryError("target.json needs an objective")
     target = {k:v for k,v in target.items() if k not in ("Q", "primary_Q", "target_id")}
@@ -45,7 +47,7 @@ def draft(root, stage, q):
     python_entries(prepare, ("prepare_inputs",))
     contract = dict(primary_Q=q, Q=[q], objective=target["objective"],
                     input_description=target.get("input_description", ""),
-                    output_description=target.get("output_description", ""))
+                    output_description=target.get("output_description", ""), output_schema=target["output_schema"])
     target = dict(target, target_id=identity([stage, target]), primary_Q=q, Q=[q])
     return dict(target=target, prepare=prepare, contract=contract)
 

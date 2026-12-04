@@ -51,7 +51,7 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
         unused=directory/'unused.bin';unused.write_bytes(b'x'*attachment_bytes)
         trace=directory/'trace.json';publish(trace,dict(monitor_ref=str(monitor),files={str(unused):hashlib.sha256(unused.read_bytes()).hexdigest()}))
         row=trace_row(trace,monitor,execution=f'e{n}',seed=n%2+1,program=bundle['program_id'],outcome='failure' if n<2 else 'success')
-        effects=[dict(effect_id=f'effect{n}_{q}',subjects=['call'],goal_id='g',checker_id='g',epoch_id='epoch',
+        effects=[dict(goal_kind="output_quality",reason_code="criterion_observed",checkpoint_ref="fixture",effect_id=f'effect{n}_{q}',subjects=['call'],goal_id='g',checker_id='g',epoch_id='epoch',
                       contract_hash='contract',Q=q,status='unknown',reason='fixture',measurements={})
                  for q in ('perception','navigation','manipulation','motion','recovery')]
         row.update(task_id='fixture-task',progress=0.,calls=[call],effects=effects)
@@ -138,7 +138,7 @@ def worker(fixture,output):
         for n in range(1,count+1):
             workspace=output/f'prepare{count}_{n}'
             sub=workspace/'outputs/submission';sub.mkdir(parents=True)
-            publish(sub/'target.json',dict(objective='value',context_operations=['observe']))
+            publish(sub/'target.json',dict(objective='value',context_operations=['observe'],output_schema={'normal':{},'rejection':None}))
             (sub/'prepare_inputs.py').write_text('from ours_public_api import InputUnavailable\ndef prepare_inputs(c):\n v=c["observation"]["value"]\n if v==0: raise InputUnavailable("zero")\n return {"value":v}\n')
             cfg=dict(root=str(workspace/'host'),direction_stage=f'outer_01/problems/p{n:02d}',q='perception',
                      source_index=str(index.path),source_identity=index.digest,python=sys.executable,execution_seconds=300,

@@ -141,7 +141,7 @@ class IsolatedCalls:
     def semantic_identity():
         folder = Path(__file__).parent
         names = ("sandbox.py", "worker.py", "call_core.py", "runtime_public.py", "dependency_core.py",
-                 "ours_public_api.py", "ours_critic_api.py", "critic_math.py", "scoring_core.py")
+                 "ours_public_api.py", "ours_critic_api.py", "critic_math.py", "scoring_core.py", "validation.py")
         sources = {name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in names}
         sources["codec"] = hashlib.sha256((folder.parent/"runtime.py").read_bytes()).hexdigest()
         benchmark = folder.parents[2]/"robolab/benchmark"
@@ -150,7 +150,8 @@ class IsolatedCalls:
         import os
         if os.environ.get("ROBOLAB_NATIVE_LS"):
             sources["native_ls"] = hashlib.sha256(Path(os.environ["ROBOLAB_NATIVE_LS"]).read_bytes()).hexdigest()
-        return identity(sources)
+        from importlib.metadata import version
+        return identity(dict(sources=sources, libraries={name:version(name) for name in ("numpy", "jsonschema", "referencing", "jsonschema-specifications")}))
 
     def execute(self, mode, code, request, helpers=None):
         api = Path(__file__).with_name("ours_critic_api.py")
@@ -160,6 +161,8 @@ class IsolatedCalls:
             "prepare": {"inputs"},
             "critic": {"inputs", "output", "references", "parameters"},
             "effect": {"inputs", "references", "parameters"},
+            "classify": {"inputs", "references", "parameters"},
+            "import": {"inputs", "entries"},
         }
         optional = {"tool": {"native_bindings", "recorded_read"}}.get(mode, set())
         if set(request) - optional != fields[mode]:
@@ -169,7 +172,8 @@ class IsolatedCalls:
         files["call_core.py"] = api.with_name("call_core.py").read_bytes()
         files["tool_runtime.py"] = api.with_name("runtime_public.py").read_bytes()
         files["public_codec.py"] = api.parent.parent.joinpath("runtime.py").read_bytes()
-        if mode in ("critic", "effect"):
+        files["validation.py"] = api.with_name("validation.py").read_bytes()
+        if mode in ("critic", "effect", "classify"):
             files["ours_critic_api.py"] = api.read_bytes()
             files["critic_math.py"] = api.with_name("critic_math.py").read_bytes()
             refs = {key: dict(ref) for key, ref in request["references"].items()}

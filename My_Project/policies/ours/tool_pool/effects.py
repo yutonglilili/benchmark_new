@@ -69,17 +69,23 @@ def classify(service, record, bundle):
                     scope_id=c["scope"],
                     consumer_event_ids=[event["checkpoint"]] if event else [],
                     status="unknown",
+                    reason_code="checkpoint_unreached",
+                    error_domain=None,
+                    evaluation_complete=True,
                     measurements={},
                     reason="checkpoint or subject unavailable",
                 )
                 effects[eid] = result
                 if any(t["status"] != "returned" for t in subjects):
                     result["reason"] = "subject invocation did not return"
+                    result["error_domain"] = "candidate"
                     continue
                 roles = [t.get("subject_role", "output") for t in subjects]
                 required_roles = spec.get("subject_roles") or [spec.get("subject_role")]
                 if sorted(roles) != sorted(required_roles):
                     result["reason"] = f"required invocation roles {sorted(required_roles)}, observed {sorted(roles)}"
+                    result["reason_code"] = "binding_error"
+                    result["error_domain"] = "binding"
                     continue
                 if spec["goal_kind"] == "execution_effect":
                     if not event:
@@ -92,16 +98,23 @@ def classify(service, record, bundle):
                     for r in critic["references"]
                     if r["id"] in spec["reference_ids"]
                 }
+                result["reference_availability"] = {rid:{k:r.get(k) for k in ("available", "reason", "reason_code", "frame", "unit", "capture_id", "phase")}
+                    for rid,r in refs.items()}
                 if any(not r["available"] for r in refs.values()):
                     result["reason"] = "missing same-checkpoint reference"
                     result["missing_references"] = {rid: r.get("reason", "unavailable") for rid, r in refs.items()
                                                     if not r["available"]}
+                    result["reason_code"] = "binding_error" if any(r.get("reason_code") == "binding_error" for r in refs.values() if not r["available"]) else "reference_unavailable"
+                    result["error_domain"] = "binding" if result["reason_code"] == "binding_error" else "reference"
                     continue
                 args = dict(
                     checker_id=spec["checker_id"],
                     goal_kind=spec["goal_kind"],
                     public_context=context,
-                    checkpoint=dict(reached=True, event=spec["checkpoint"]),
+                    checkpoint=dict(reached=True, event=spec["checkpoint"], operations=[dict(operation,
+                        **({k:actual[operation["invocation_id"]][k] for k in ("inputs", "output", "status")}
+                           if operation.get("invocation_id") in actual else {"unavailable_reason":"public invocation identity unavailable"}))
+                        for operation in event["operations"]] if event else []),
                     subjects=[
                         {"invocation_id": t["invocation_id"], "subject_role": t.get("subject_role", "output"),
                          "output": t["output"], "inputs": t["inputs"]}
@@ -120,9 +133,11 @@ def classify(service, record, bundle):
                 verdict = out.get("assessment", {})
                 if out.get("status") == "ok" and valid_verdict(verdict):
                     result.update(status=verdict["status"], measurements=verdict.get("measurements", {}),
-                                  reason=verdict.get("reason", ""))
+                                  reason=verdict.get("reason", ""), reason_code="criterion_observed" if verdict["status"] != "unknown" else "checker_unknown")
                 else:
                     result["error_domain"] = "checker"
+                    result["reason_code"] = "checker_error"
+                    result["evaluation_complete"] = False
                     result["reason"] = "effect checker error: " + str(out.get("error", "invalid return"))
     calls = call_index(actual.values())
     for call in calls:

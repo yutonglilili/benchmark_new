@@ -10,6 +10,7 @@ DEPENDENCIES = (
     "policies/ours/tool_pool/reference_core.py", "policies/ours/tool_pool/reference_bindings.py",
     "policies/ours/tool_pool/scene_entity_names.json", "policies/ours/tool_pool/ours_critic_api.py",
     "policies/ours/tool_pool/critic_math.py", "policies/ours/tool_pool/scoring_core.py",
+    "policies/ours/tool_pool/validation.py",
     "policies/ours/tool_pool/delivery.py", "policies/ours/tool_pool/dependency_core.py", "policies/ours/tool_pool/records.py",
     "policies/ours/tool_pool/monitor.py", "policies/ours/tool_pool/storage.py",
     "policies/ours/tool_pool/call_core.py", "policies/ours/tool_pool/sandbox.py", "policies/ours/tool_pool/worker.py",

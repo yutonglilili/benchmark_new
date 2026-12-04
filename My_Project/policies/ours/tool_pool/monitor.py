@@ -51,6 +51,9 @@ class Monitor:
     def __init__(self, root, bundle, collect):
         self.root, self.registry, self.collect = Path(root), bundle["registry"], collect
         self.sites = {s["call_site"]: s for s in self.registry["sites"]}
+        self.scope_before_required = any(r["checkpoint"] == "consumer_completed" and
+            r["reference"].get("sample_phase", "after") == "before"
+            for s in self.registry["sites"] for r in s.get("capture_requirements", []))
         self.scopes, self.calls, self.counts = {}, {}, Counter()
         self.contexts, self.open_scopes, self.active = [], [], []
         self.worker = None
@@ -110,7 +113,8 @@ class Monitor:
                 row.update(status="returned", output=public_value(value))
                 capture = self.save_context(name, value, args, kwargs)
                 for scope in self.open_scopes:
-                    self.scopes[scope]["event"]["operations"].append(dict(name=name, capture_id=capture))
+                    self.scopes[scope]["event"]["operations"].append(dict(name=name, capture_id=capture,
+                        invocation_id=row["invocation_id"]))
                 return value
             return call
         public = {name: wrap(name, fn) for name, fn in functions.items() if name in names}
@@ -190,6 +194,8 @@ class Monitor:
             identifier = str(len(self.scopes)+1)
             event = dict(uses=[], operations=[], completed=False, checkpoint="effect_"+identifier)
             self.scopes[identifier] = dict(context=payload, event=event)
+            if self.scope_before_required:
+                self.collect(event["checkpoint"], "scope", identifier, "before")
             self.open_scopes.append(identifier)
             return identifier
         state = self.scopes[scope]

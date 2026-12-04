@@ -35,7 +35,13 @@ start another round. A newly merged or split implementation must be proposed
 and evaluated in a future candidate search, not silently published here.
 Submit the decision and stop.
 
-Read inputs/overview.json, matrix_file, execution_stats_file and tool_usage_file.
+Use task_packet maintenance_evidence first: exact versions, current-wave versus
+deduplicated history, runtime/output_quality/execution_effect/task_outcomes,
+coverage, missing reasons, active state and dependencies. Read raw evidence only
+for a concrete contradiction; do not rebuild statistics or rerun tools.
+execution_effect=not_requested is valid for perception-only tools.
+Joint observations remain joint; unknown and checker_error are not pass.
 Use selection_name verbatim. replace entries contain old/new alias lists:
 {"replace":[{"old":["pool_tool_01"],"new":["trial_w01_p01"]}]}
-Optional format check: python inputs/self_test.py A5 outputs/submission
+Mandatory final format check: self_test({}). This checks the proposal contract;
+algorithmic merit remains your decision, with no scripted usage/pass/success gate.

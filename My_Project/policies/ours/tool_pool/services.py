@@ -14,6 +14,12 @@ from .views import mount_result
 
 
 class TaskServices:
+    def stage_capability(self, stage, role):
+        workspace = self.root / "stages" / stage / "workspace"
+        return dict(role=role, stage=stage, workspace=str(workspace.resolve()),
+            python=self.calls.python, parent_budget_path=str(workspace.parent / "budget.json"),
+            dependency_lock=self.manifest["dependency_lock_hash"], environment_version=self.manifest.get("environment_version"))
+
     def __init__(self, config, task, root, manifest, pool, shared, gpus, cancelled):
         self.config, self.task, self.root, self.manifest = config, task, root, manifest
         self.pool, self.shared, self.outer = pool, shared, 0
@@ -28,7 +34,7 @@ class TaskServices:
             execution_seconds=config["runtime"]["execution_seconds"][task["tier"]],
             cancelled=cancelled,
         )
-        self.builder = Builder(root, pool, manifest)
+        self.builder = Builder(root, pool, manifest, python=config["deployment"]["python"])
         self.native = NativeTrials(root, config, task, gpus, cancelled=cancelled)
         self.cache = ExecutionCache(root, run_trial=self.native.run)
         self.cache.workers = len(gpus)
@@ -125,14 +131,20 @@ class TaskServices:
         TaskServices.publish_dependencies(self,tools,material)
         return descriptions
 
-    def stats(self, waves, candidates):
+    def stats(self, waves, candidates, *, include_prior=True):
         versions = set(self.formal["tools"]) | set(candidates)
-        report = statistics([*self.prior_waves, *waves], versions)
+        report = statistics([*(self.prior_waves if include_prior else []), *waves], versions)
         for v in versions:
             if self.formal["tools"].get(v, {}).get("locked"):
                 continue
-            goals = self.pool.artifact(v)["implementation"]["contract"]["primary_goal_ids"]
+            contract = self.pool.artifact(v)["implementation"]["contract"]
+            goals = contract["primary_goal_ids"]
             entry = report[v]
+            for kind in ("output_quality", "execution_effect"):
+                if any(g["goal_kind"] == kind for g in contract.get("local_goals", [])):
+                    entry[kind]["requested"] = True
+                    if entry[kind]["status"] == "not_requested":
+                        entry[kind]["status"] = "not_observed"
             entry["primary_goals"] = {}
             for goal in goals:
                 independent = [g for g in entry["goals"].values() if g["goal_id"] == goal]
@@ -151,6 +163,27 @@ class TaskServices:
                     else "none",
                 )
         return report
+
+    def maintenance_evidence(self, waves, candidates):
+        formal = self.offered_tools()
+        offered = formal | candidates
+        history = self.stats(waves, candidates)
+        current = self.stats(waves[-1:], candidates, include_prior=False)
+        aliases = {v:a for a,v in (self.tool_choices(formal, "pool_tool") | self.tool_choices(candidates, "candidate")).items()}
+        rows = []
+        public = {row["tool_id"] for row in self.manifest["public_api"]}
+        for version in sorted(set(offered) | set(history)):
+            if version in public:
+                continue
+            tool = offered.get(version, {})
+            artifact = self.pool.artifact(version)
+            impl = artifact["implementation"]
+            rows.append(dict(version=version, alias=aliases.get(version), active=version in self.formal["tools"],
+                current_candidate=version in candidates,
+                card_judgment=artifact["card"], contract=impl["contract"], dependencies=impl["public_dependencies"],
+                current_wave=current.get(version), deduplicated_history=history.get(version),
+                evidence_ref="details/execution_stats.json", scope="real development executions; joint outcomes remain joint"))
+        return rows
 
     def matrix_scores(self, waves):
         fields = ("program_id", "seed", "task_outcome", "progress")
@@ -296,7 +329,10 @@ class TaskServices:
         if manifest.is_file():
             programs = {pid: self.program(pid) for pid in read_json(manifest)["programs"]}
         else:
-            programs, errors = self._build_programs(draft, allowed, candidates, incumbent)
+            from .trusted_checks import receipt_for
+            stage = f"outer_{self.outer:02d}/programs"
+            checked = receipt_for(self.stage_capability(stage, "A4"), draft)
+            programs, errors = self._build_programs(draft, allowed, candidates, incumbent, check_receipt=checked)
             if not programs:
                 raise DeliveryError(" | ".join(f"{label}: {message}" for label,message in errors.items()) or "no complete program")
             for label,message in errors.items():
@@ -306,7 +342,7 @@ class TaskServices:
         publish(directory / "catalog_receipt.json",dict(stage="S10",available_candidates=sorted(candidates),accepted_programs=sorted(programs)))
         return programs
 
-    def _build_programs(self, draft, allowed, candidates, incumbent=None):
+    def _build_programs(self, draft, allowed, candidates, incumbent=None, *, check_receipt=None):
         from .delivery import MAX_PROGRAMS
         folders = sorted(p for p in draft.iterdir() if p.is_dir())
         if not 1 <= len(folders) <= MAX_PROGRAMS:
@@ -316,7 +352,7 @@ class TaskServices:
         for folder in folders:
             try:
                 identifier(folder.name)
-                bundle = self.builder.build(folder, offered, choices, inherited=incumbent)
+                bundle = self.builder.build(folder, offered, choices, inherited=incumbent, check_receipt=check_receipt)
                 if bundle["program_id"] in programs:
                     raise DeliveryError("duplicate program bytes/registry")
                 programs[bundle["program_id"]] = bundle

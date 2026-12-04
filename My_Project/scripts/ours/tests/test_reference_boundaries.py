@@ -12,7 +12,7 @@ from policies.ours.tool_pool.storage import identity, encode, read_json
 from policies.ours.tool_pool.storage import publish,read_json,identity,encode
 from policies.ours.tool_pool.views import value_schema
 from robolab.benchmark.workspace_tools import execute_workspace_tool
-from test_a12_critic_self_test import fixture, CRITIC
+from test_a12_critic_self_test import fixture, CRITIC, write_samples
 from test_tool_pool import work, PYTHON
 from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
 from test_tool_pool import work,PYTHON,sealed_bundle
@@ -42,7 +42,7 @@ class StructuralAndSummary(unittest.TestCase):
         root=work();sub=root/"submission";sub.mkdir();(sub/"prepare_inputs.py").write_text('def prepare_inputs(c): return {}')
         values=[]
         for extra in ({},{"context_operations":None},{"context_operations":[]}):
-            (sub/"target.json").write_text(json.dumps(dict(objective="same",**extra)))
+            (sub/"target.json").write_text(json.dumps(dict(objective="same",output_schema={"normal":{},"rejection":None},**extra)))
             with self.assertRaisesRegex(ValueError,"context_operations"):draft(sub,"stage","perception")
         (sub/"target.json").write_text('{"objective":"same","context_operations":"observe"}')
         with self.assertRaises(ValueError):draft(sub,"stage","perception")
@@ -60,23 +60,22 @@ class StructuralAndSummary(unittest.TestCase):
     def test_same_names_preserve_epoch_contract_and_joint_counts(self):
         from policies.ours.tool_pool.summaries import tool_usage
         calls=[dict(invocation_id="one",version="a",status="returned"),dict(invocation_id="two",version="b",status="returned")]
-        effects=[dict(effect_id=str(i),goal_id="goal_1",checker_id="goal_1",epoch_id=str(i),contract_hash=str(i),Q="motion",status="pass",subjects=[c["invocation_id"]]) for i,c in enumerate(calls)]
+        effects=[dict(goal_kind="output_quality",reason_code="criterion_observed",effect_id=str(i),goal_id="goal_1",checker_id="goal_1",epoch_id=str(i),contract_hash=str(i),Q="motion",status="pass",subjects=[c["invocation_id"]]) for i,c in enumerate(calls)]
         joint=dict(effects[0],effect_id="joint",subjects=["one","two"])
-        trial=dict(execution_id="e",program_id="p",seed=1,calls=calls,effects=[*effects,joint,joint])
+        trial=dict(execution_id="e",program_id="p",seed=1,task_outcome="failure",calls=calls,effects=[*effects,joint,joint])
         [usage]=tool_usage([dict(rows=[trial])],{"p":dict(registry=dict(tools={"a":{},"b":{}}))})
-        self.assertEqual(len(usage["effect_checks"]),3)
-        self.assertEqual(sum(v["count"] for v in usage["effect_checks"].values()),3)
-        self.assertEqual({v["epoch_id"] for v in usage["effect_checks"].values()},{"0","1"})
+        self.assertEqual(len(usage["output_quality"]),3)
+        self.assertEqual(sum(v["count"] for v in usage["output_quality"].values()),3)
+        self.assertEqual({v["epoch_id"] for v in usage["output_quality"].values()},{"0","1"})
 
 
 class FixedA12Materials(unittest.TestCase):
     def workspace(self):
         from test_a12_critic_self_test import A12CriticSelfTest
         workspace,*_=A12CriticSelfTest().package()
-        fixture=workspace/'outputs/samples.jsonl';fixture.write_text(''.join(json.dumps(dict(case_ref='case_01',output=dict(score=n)))+'\n' for n in (1,2,3)))
         return workspace
     def run_cli(self,workspace,name,extra=()):
-        result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--problem-id','p01','--fixtures','outputs/samples.jsonl',
+        result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--problem-id','p01',
             '--out','outputs/self_test/'+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=30)
         (workspace/'outputs'/f'{name}.stdout').write_text(result.stdout);(workspace/'outputs'/f'{name}.stderr').write_text(result.stderr)
         self.assertTrue(result.stdout,result.stderr)
@@ -95,17 +94,16 @@ class FixedA12Materials(unittest.TestCase):
                 self.assertEqual(result.returncode,1);self.assertEqual(summary['state'],'incomplete')
                 self.assertEqual(summary['error_types'],dict(DependencyError=1));self.assertEqual(summary['counts']['error'],1)
                 if damage!='prepared':
-                    self.assertGreater(summary['counts']['not_run'],1)
-                    self.assertEqual(len(list((workspace/'outputs/self_test/fixed/calls').iterdir())),1)
+                    self.assertFalse(summary["passed"])
     def test_draft_bad_case_and_fixture_keep_user_error_classification(self):
         for damage in ('draft','case_ref','fixture'):
             workspace=self.workspace()
             if damage=='draft':(workspace/'outputs/submission/problems/p01/critic.json').write_text('{"references":[{"profile":"unknown_profile","name":"origin","entity_binding":"context.target_entity"}]}')
-            elif damage=='case_ref':(workspace/'outputs/samples.jsonl').write_text('{"case_ref":"unknown_case","output":{"score":2}}\n')
-            else:(workspace/'outputs/samples.jsonl').write_text('{invalid fixture\n')
+            elif damage=='case_ref':write_samples(workspace,[dict(case_ref='unknown_case',output={'score':2})])
+            else:(workspace/'outputs/submission/problems/p01/critic_fixtures.jsonl').write_text('{invalid fixture\n')
             result,summary=self.run_cli(workspace,'user')
             self.assertEqual(result.returncode,1);self.assertNotIn('DependencyError',summary['error_types'])
-            self.assertEqual(summary['state'],'incomplete' if damage=='fixture' else 'complete')
+            self.assertEqual(summary['state'],'incomplete')
 
 
 class CriticEvidenceBoundaries(unittest.TestCase):
@@ -150,7 +148,7 @@ class CriticEvidenceBoundaries(unittest.TestCase):
         facts=read_json(w/"inputs/snapshots/exec/capture_1/facts.json")
         local=w/facts["root"]/Path(sample["queries"][0]["manifest"]).parent/"arrays.npz"
         local.unlink();local.write_bytes(b"corrupt synthetic fixture")
-        result,summary=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/checksum"])
+        result,summary=self.run_cli(w,["--cases","all","--out","outputs/self_test/checksum"])
         self.assertEqual(result.returncode,1,result.stderr)
         self.assertIn("DependencyError",summary["error_types"])
         self.assertEqual(summary["state"],"incomplete")
@@ -163,10 +161,10 @@ class CriticEvidenceBoundaries(unittest.TestCase):
                     p=w/"inputs/stage_context.json";v=read_json(p);v["scene_entity_binding"]=["fixture","fixture"]
                     if supplied:v["scene_entity_validation"]={}
                     p.unlink();p.write_bytes(encode(v))
-                    (w/"outputs/f.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
-                    r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/types"])
+                    write_samples(w,[dict(case_ref="case_01",output=dict(score=0))])
+                    r,s=self.run_cli(w,["--out","outputs/self_test/types"])
                     self.assertEqual(r.returncode,0,r.stderr)
-                    self.assertEqual(s["ready_false"],1)
+                    self.assertEqual(s["ready_false"],4)
 
     def test_fd_and_child_output_are_captured_on_exception(self):
         extra='''    import os, subprocess, sys
@@ -176,8 +174,8 @@ class CriticEvidenceBoundaries(unittest.TestCase):
     subprocess.run([sys.executable,"-c","import sys;print('CHILD-MARKER');print('CHILD-ERR',file=sys.stderr)"])
 '''
         w,*_=self.package(code=CRITIC.replace('    if output.get("raise"):',extra+'    if output.get("raise"):'))
-        (w/"outputs/f.jsonl").write_text('{"case_ref":"case_01","output":{"raise":true}}\n')
-        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/fds"])
+        write_samples(w,[dict(case_ref="case_01",output={"raise":True})])
+        r,s=self.run_cli(w,["--out","outputs/self_test/fds"])
         self.assertEqual(r.returncode,1)
         text="".join(p.read_text() for p in (w/"outputs/self_test/fds").rglob("*.log"))
         for marker in ("PYTHON-MARKER","FD-OUT-MARKER","FD-ERR-MARKER","CHILD-MARKER","CHILD-ERR"):

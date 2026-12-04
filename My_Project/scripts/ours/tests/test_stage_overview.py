@@ -64,7 +64,7 @@ class StageOverview(unittest.TestCase):
             (workspace/"outputs/submission/file.py").write_text("pass")
             seen.append(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
-        service=SimpleNamespace(root=task,shared=shared,stages=stages,method=dict(DEFAULTS),manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
+        service=SimpleNamespace(root=task,shared=shared,stages=stages,method=dict(DEFAULTS),manifest=dict(public_api=[],dependency_lock_hash="fixture"),calls=SimpleNamespace(python=__import__("sys").executable))
         direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),dict(formal_tools={},task_instruction="generic"),
             {"base.txt":b"original evidence"},[],{})
         direction.preview=[dict(case_id=f"case{seed}",seed=seed,canonical_seed_id=seed,
@@ -73,6 +73,8 @@ class StageOverview(unittest.TestCase):
             context=dict(operation="get_object_pose"),source={},outcome="failure",program="p") for seed in (1,2)]
         with patch.object(stages.backend,"run",side_effect=backend):
             direction.cases=direction.preview
+            direction.smoke={"smoke_case_ids":[r["case_id"] for r in direction.cases]}
+            direction.case_plan=[dict(case_id=r["case_id"],seed=r["seed"],evaluation_status="quality",reason="fixture") for r in direction.cases]
             direction.stage_call("A3","inner_01",dict(current_feedback={}),None)
             direction.stage_call("A3","inner_02",dict(current_feedback={}),None)
         self.assertEqual(len(seen),2)

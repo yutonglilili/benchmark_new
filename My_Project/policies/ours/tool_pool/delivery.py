@@ -89,7 +89,10 @@ def critic_config(value):
                 example = "context.input_camera" if key == "camera_binding" else "context.input_frame"
                 raise ValueError(ref["profile"] + " requires " + key + "; for the recorded public context use " + example)
         for key, item in ref.items():
-            if key != "unit" and not isinstance(item, str):
+            if key == "required":
+                if type(item) is not bool:
+                    raise ValueError("reference required must be bool")
+            elif key != "unit" and not isinstance(item, str):
                 raise ValueError("reference " + key + " must be a string")
         if ref.get("sample_phase", "after") not in ("before", "after", "terminal"):
             raise ValueError("sample_phase must be before, after or terminal")

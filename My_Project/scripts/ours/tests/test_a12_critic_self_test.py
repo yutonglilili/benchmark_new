@@ -22,7 +22,9 @@ from policies.ours.tool_pool.storage import identity, encode as json_bytes
 from policies.ours.tool_pool.views import snapshot
 from robolab.benchmark.workspace_tools import execute_workspace_tool
 
-CRITIC = 'def evaluate(output,case,api):\n    assert not any(hasattr(case,k) for k in ("case_ref","snapshot_file","inputs_ref","context_ref","references_ref"))\n    if output.get("raise"): raise ValueError("explicit fixture error")\n    if output.get("nan"): return {"score":float("nan")}\n    if output.get("bad"): return {"score":True}\n    return {"score":output["score"],"ready":False,"measurements":{"available":api.resolve("origin").available}}\ndef check_effect(event,api):\n    if event.public_context.get("bad"): return {"status":"invalid"}\n    return {"status":"pass","measurements":{}}\n'
+CLASSIFY = 'def classify_case(case,api):\n    return {"evaluation_status":"quality","reason":"public input is usable; references are diagnostic"}\n'
+
+CRITIC = 'def evaluate(output,case,api):\n    assert not any(hasattr(case,k) for k in ("case_ref","snapshot_file","inputs_ref","context_ref","references_ref"))\n    if output.get("raise"): raise ValueError("explicit fixture error")\n    if output.get("nan"): return {"score":float("nan")}\n    if output.get("bad"): return {"score":True}\n    return {"score":output["score"],"ready":False,"measurements":{}}\ndef check_effect(event,api):\n    if event.public_context.get("bad"): return {"status":"invalid"}\n    return {"status":"pass","measurements":{}}\n'
 
 
 def fixture(root):
@@ -68,6 +70,19 @@ def fixture(root):
     return source,sample
 
 
+def write_samples(workspace, rows=()):
+    """Explicit new-protocol unit fixtures, independent of generated estimates."""
+    samples=[]
+    for i,row in enumerate(rows):
+        samples.append(dict(id=f"sample_{i}",expected={"ready":False} if "output" in row else {"status":"unknown"}) | row)
+    for role,value in (("better",2),("worse",0),("boundary",1)):
+        samples.append(dict(id=role,role=role,case_ref="case_01",output=dict(score=value),
+            expected=dict(score_min=value,score_max=value,ready=False)))
+    path=workspace/"outputs/submission/problems/p01/critic_fixtures.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in samples)+"\n")
+    return str(path.relative_to(workspace))
+
+
 class A12CriticSelfTest(unittest.TestCase):
     def package(self, config=None, context=None, code=CRITIC, historical=False):
         root=work();source,sample=fixture(root)
@@ -84,6 +99,8 @@ class A12CriticSelfTest(unittest.TestCase):
             source["files"][str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
         context=context or dict(operation="get_object_pose",target_entity="item",input_camera="cam",input_frame=7,arm=0)
         config=config if config is not None else dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")])
+        for ref in config.get("references",[]):ref.setdefault("required",False)
+        code=CLASSIFY+code if "def classify_case(" not in code else code
         packet=dict(primary_Q="perception",formal_tools={},reference_profiles=reference_catalog(),
                     preview=[dict(case_ref="case_01",case_id="one",file="preview/case_01.json")])
         material=snapshot(source,"capture_1","exec")
@@ -94,7 +111,7 @@ class A12CriticSelfTest(unittest.TestCase):
             "values/input.json":json_bytes(encode(dict(points=np.ones((2,3))))),
             "values/context.json":json_bytes(encode(context))})
         prepare_source='def prepare_inputs(context): return context\n'
-        target=dict(objective="fixture",context_operations=[context.get("operation","get_object_pose")])
+        target=dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")])
         problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
             problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
@@ -107,6 +124,7 @@ class A12CriticSelfTest(unittest.TestCase):
             (folder/"prepare_inputs.py").write_text(prepare_source)
             (folder/"critic.json").write_text(json.dumps(config))
             (folder/"critic.py").write_text(code)
+            write_samples(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stages.backend,"run",side_effect=backend):
             stages.run("outer_01/analysis","A12",packet,material)
@@ -175,66 +193,57 @@ print("consistent")
     def test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown(self):
         w,*_=self.package(context=dict(target_entity="missing",operation="observe"))
         event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={},
-                   checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(inputs={},output={},subject_role="output")])
-        (w/"outputs/fixtures.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=0),event=event))+"\n")
-        result,summary=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/functions"])
-        self.assertEqual(result.returncode,0,result.stderr)
-        self.assertEqual(summary["ready_false"],1)
-        self.assertEqual(summary["scores"],dict(min=0,max=0))
+            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
+        write_samples(w,[dict(case_ref="case_01",output=dict(score=0)),dict(case_ref="case_01",event=event)])
+        r,summary=self.run_cli(w,["--out","outputs/self_test/functions"])
+        self.assertEqual(r.returncode,0,r.stderr+str(summary));self.assertTrue(summary["passed"])
+        self.assertEqual(summary["scores"],dict(min=0,max=2))
         self.assertEqual(summary["effect_statuses"],{"unknown":1})
         self.assertTrue(summary["reference_unavailable"])
-        self.assertLess(len(result.stdout),5000)
         self.assertFalse(list(w.parents[3].glob("**/epochs/*.json")))
 
     def test_invalid_returns_exceptions_and_unexecuted_functions_are_distinct(self):
+        for i,output in enumerate((dict(nan=True),dict(bad=True),{"raise":True})):
+            w,*_=self.package();write_samples(w,[dict(case_ref="case_01",output=output)])
+            result,summary=self.run_cli(w,["--out",f"outputs/self_test/invalid{i}"])
+            self.assertNotEqual(result.returncode,0);self.assertFalse(summary["passed"])
+            self.assertEqual(summary["counts"]["error"],1)
+            self.assertTrue(any("traceback" in p.read_text() for p in (w/f"outputs/self_test/invalid{i}").glob("check_*.json")))
         w,*_=self.package()
-        rows=[dict(case_ref="case_01",output=x) for x in (dict(nan=True),dict(bad=True),dict(raise_=True))]
-        rows[2]["output"]={"raise":True}
-        (w/"outputs/fixtures.jsonl").write_text("\n".join(map(json.dumps,rows))+"\n")
-        result,s=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/invalid"])
-        self.assertEqual(result.returncode,1,result.stderr)
-        self.assertEqual(s["counts"]["error"],3);self.assertEqual(s["counts"]["not_run"],5)
-        self.assertIn("ValueError",s["error_types"])
-        details=list((w/"outputs/self_test/invalid").glob("check_*.json"))
-        self.assertTrue(any("Traceback" in p.read_text() for p in details))
-        result,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/bind"])
-        self.assertEqual(result.returncode,0,result.stderr)
-        self.assertEqual(s["counts"]["not_run"],2)
-        result,s=self.run_cli(w,[])
-        self.assertEqual(s["state"],"complete");self.assertEqual(s["counts"]["error"],0)
+        result,summary=self.run_cli(w,["--cases","case_01"])
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("complete prepared case plan",json.dumps(summary))
 
     def test_camera_phase_units_missing_query_and_integrity(self):
         spec=dict(profile="visible_geometry",name="v",entity_id="item",camera_binding="context.input_camera",time_binding="context.input_frame")
         w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",input_frame=8))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/frame"])
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/frame"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
         spec.update(profile="joint_position",entity_id="slide",unit="deg");spec.pop("camera_binding");spec.pop("time_binding")
-        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[spec])))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/unit"])
+        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/unit"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("unit mismatch" in k for k in s["reference_unavailable"]))
         spec.update(profile="entity_origin",entity_id="item",sample_phase="terminal");spec.pop("unit")
-        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[spec])))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/phase"])
+        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/phase"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("phase" in k for k in s["reference_unavailable"]))
-        spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[spec])))
+        spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
         # Replace a workspace link only; the host's original immutable evidence is untouched.
         facts_file=w/"inputs/snapshots/exec/capture_1/facts.json"
         facts=json.loads(facts_file.read_text())
         q=w/facts["root"]/Path(facts["after"]["queries"][0]["manifest"]).parent/"arrays.npz"
         q.unlink();q.write_bytes(b"corrupt")
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/integrity"])
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/integrity"])
         self.assertEqual(r.returncode,1,r.stderr);self.assertIn("DependencyError",s["error_types"])
 
     def test_timeout_reports_partial_and_keeps_completed_results(self):
         code=CRITIC.replace('    if output.get("raise"):', '    if output.get("sleep"): __import__("time").sleep(10)\n    if output.get("raise"):')
         w,*_=self.package(code=code)
-        (w/"outputs/fixtures.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=0)))+"\n"+
-            json.dumps(dict(case_ref="case_01",output=dict(sleep=True)))+"\n")
-        r,s=self.run_cli(w,["--fixtures","outputs/fixtures.jsonl","--out","outputs/self_test/timeout","--timeout-seconds","1"])
-        self.assertEqual(r.returncode,1,r.stderr);self.assertEqual(s["state"],"timeout")
-        self.assertEqual(s["counts"]["timeout"],1);self.assertEqual(s["ready_false"],1)
-        self.assertEqual(s["unfinished_checks"],4)  # both effects lack explicit fixtures
-        self.assertEqual(s["counts"]["not_run"],4)
+        write_samples(w,[dict(case_ref="case_01",output=dict(score=0)),dict(case_ref="case_01",output=dict(sleep=True))])
+        r,summary=self.run_cli(w,["--out","outputs/self_test/timeout","--timeout-seconds","3"])
+        self.assertNotEqual(r.returncode,0);self.assertEqual(summary["state"],"timeout")
+        self.assertFalse(summary["passed"]);self.assertEqual(summary["counts"]["timeout"],1)
+        self.assertGreaterEqual(summary["counts"]["completed"],2)
         self.assertTrue((w/"outputs/self_test/timeout/index.json").is_file())
 
     def test_historical_reference_assets_bind_inside_real_workspace(self):
@@ -258,33 +267,25 @@ print("historical assets bound")
 
     def test_current_draft_is_reloaded_and_function_tests_run_inside_os_jail(self):
         w,*_=self.package()
-        code='''import sys,json
-sys.path.insert(0,"inputs")
-from self_test import load_prepared_case
-a,b,d=load_prepared_case("p01","case_01")
-p="outputs/submission/problems/p01/critic.json"
-v=json.load(open(p));v["parameters"]={"current":7};json.dump(v,open(p,"w"))
-a,b,d=load_prepared_case("p01","case_01")
-assert b.parameters=={"current":7}
-assert not hasattr(a,"snapshot_file")
-print("reloaded")
-'''
+        code="import sys;sys.path.insert(0,'inputs');from self_test import load_prepared_case; r=load_prepared_case('p01','case_01');assert r.case.inputs['points'].shape==(2,3);assert not hasattr(r.case,'snapshot_file')"
         result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
-        self.assertEqual(result.get("returncode"),0,result)
-        (w/"outputs/fixtures.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
-        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B inputs/self_test.py A12 outputs/submission --problem-id p01 --fixtures outputs/fixtures.jsonl --out outputs/self_test/jailed"))))
-        self.assertEqual(result.get("returncode"),0,result)
-        self.assertEqual(json.loads(result["stdout"])["ready_false"],1)
+        self.assertEqual(result["returncode"],0,result)
+        config=w/"outputs/submission/problems/p01/critic.json";value=json.loads(config.read_text());value["parameters"]={"current":7};config.write_text(json.dumps(value))
+        code="import sys;sys.path.insert(0,'inputs');from self_test import load_prepared_case;assert load_prepared_case('p01','case_01').api.parameters=={'current':7}"
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
+        self.assertEqual(result["returncode"],0,result)
+        result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B inputs/self_test.py A12 outputs/submission --problem-id p01 --out outputs/self_test/jailed"))))
+        self.assertEqual(result["returncode"],0,result)
+        self.assertTrue(json.loads(result["stdout"])["passed"])
 
     def test_undeclared_reference_and_invalid_effect_do_not_pass(self):
-        w,*_=self.package(config={})
-        event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={"bad":True},
-            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[])
-        (w/"outputs/f.jsonl").write_text(json.dumps(dict(case_ref="case_01",output=dict(score=1),event=event))+"\n")
-        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/invalid"])
-        self.assertEqual(r.returncode,1,r.stderr)
-        self.assertEqual(s["counts"]["error"],2)
-        self.assertIn("ReferenceUnavailable",s["error_types"]);self.assertIn("ValueError",s["error_types"])
+        for config,code in (({},CRITIC.replace('    if output.get("raise"):', '    api.resolve("undeclared")\n    if output.get("raise"):')),
+                            ({},CRITIC.replace('"status":"pass"','"status":"invalid"'))):
+            w,*_=self.package(config=config,code=code)
+            event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={},checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
+            write_samples(w,[dict(case_ref="case_01",event=event,expected={"status":"pass"})])
+            r,summary=self.run_cli(w,["--out","outputs/self_test/invalid"])
+            self.assertNotEqual(r.returncode,0);self.assertFalse(summary["passed"])
 
     def test_missing_name_validation_and_reset_anchor_are_explicitly_unavailable(self):
         w,*_=self.package(dict(references=[dict(profile="rotation_since_reset",entity_id="item",name="reset")]))
@@ -295,26 +296,25 @@ print("reloaded")
         case_file=w/"inputs/preview/case_01.json"
         case=json.loads(case_file.read_text());case["capture_id"]="capture_2"
         case_file.unlink();case_file.write_text(json.dumps(case))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/reset"])
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/reset"])
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertTrue(any("reset anchor" in msg for msg in s["reference_unavailable"]))
         idx=w/"inputs/stage_context.json";packet=json.loads(idx.read_text());packet["scene_entity_binding"]=["fixture","fixture"]
         idx.unlink();idx.write_text(json.dumps(packet))
-        config={"references":[dict(profile="entity_origin",name="alias",entity_binding="context.unknown_name")]}
+        config={"references":[dict(profile="entity_origin",name="alias",required=False,entity_binding="context.unknown_name")]}
         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(config))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/names"])
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/names"])
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertTrue(s["reference_unavailable"])
 
     def test_long_function_stdout_is_saved_once_not_returned_to_terminal(self):
         code=CRITIC.replace('    if output.get("raise"):', '    print("local-test-log:"+"x"*30000)\n    if output.get("raise"):')
         w,*_=self.package(code=code)
-        (w/"outputs/f.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
-        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/long"])
-        self.assertEqual(r.returncode,0,r.stderr)
+        r,summary=self.run_cli(w,["--out","outputs/self_test/long"])
+        self.assertEqual(r.returncode,0,r.stderr+str(summary))
         self.assertLess(len(r.stdout),5000)
         logs=list((w/"outputs/self_test/long/calls").glob("*/stdout.log"))
-        self.assertEqual(sum("x"*30000 in p.read_text() for p in logs),1)
+        self.assertEqual(sum("x"*30000 in p.read_text() for p in logs),9)  # determinism plus optional-reference control
         self.assertNotIn("x"*100,r.stdout)
 
     def test_index_integrity_is_checked_even_when_capture_is_missing(self):
@@ -341,7 +341,7 @@ print("reloaded")
         facts=json.loads(facts_path.read_text());facts["after"]["queries"][0]["files_sha256"]["reading.json"]=digest
         local_manifest=w/facts["root"]/query["manifest"];local_manifest.unlink();local_manifest.write_bytes(bad)
         facts_path.unlink();facts_path.write_bytes(json_bytes(facts))
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/stamp"])
+        r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/stamp"])
         self.assertEqual(r.returncode,1,r.stderr)
         self.assertIn("DependencyError",s["error_types"])
 
@@ -374,9 +374,9 @@ print("verified")
         code=CRITIC.replace('    if event.public_context.get("bad"):', '    api.resolve("extra")\n    if event.public_context.get("bad"):')
         w,source,_,context=self.package(config=config,code=code)
         event=dict(checker_id="only_origin",goal_kind="output_quality",public_context={},
-            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[])
-        (w/"outputs/f.jsonl").write_text(json.dumps(dict(case_ref="case_01",event=event))+"\n")
-        r,s=self.run_cli(w,["--fixtures","outputs/f.jsonl","--out","outputs/self_test/subset"])
+            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
+        write_samples(w,[dict(case_ref="case_01",event=event,expected={"status":"pass"})])
+        r,s=self.run_cli(w,["--out","outputs/self_test/subset"])
         self.assertEqual(r.returncode,1,r.stderr)
         self.assertIn("ReferenceUnavailable",s["error_types"])
         from policies.ours.tool_pool.sandbox import IsolatedCalls
@@ -388,12 +388,10 @@ print("verified")
 
     def test_import_failure_reports_unfinished_selected_checks(self):
         w,*_=self.package(code='raise RuntimeError("explicit import failure")\n'+CRITIC)
-        r,s=self.run_cli(w,["--cases","case_01","--out","outputs/self_test/import_failure"])
-        self.assertEqual(r.returncode,1,r.stderr)
-        self.assertEqual(s["state"],"incomplete")
-        self.assertEqual(s["unfinished_checks"],3)
-        self.assertEqual(s["counts"]["completed"],1)
-        self.assertIn("RuntimeError",s["error_types"])
+        r,summary=self.run_cli(w,["--out","outputs/self_test/import_failure"])
+        self.assertNotEqual(r.returncode,0);self.assertEqual(summary["state"],"incomplete")
+        self.assertFalse(summary["passed"])
+        self.assertIn("explicit import failure",json.dumps(summary))
 
 
 class CriticReturnContract(unittest.TestCase):

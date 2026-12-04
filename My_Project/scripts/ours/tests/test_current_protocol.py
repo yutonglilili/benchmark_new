@@ -36,7 +36,9 @@ import time
 
 API = [dict(tool_id="lift2.move@1", name="move")]
 PREPARE = 'def prepare_inputs(ctx): return {"value":ctx["observation"]["value"]}\n'
-CRITIC = '''def evaluate(output,case,api):
+CRITIC = '''def classify_case(case,api):
+    return {"evaluation_status":"quality","reason":"recorded public scalar"}
+def evaluate(output,case,api):
     return {"score":float(output['value']),"measurements":{},"ready":False}
 def check_effect(event,api):
     return {"status":"pass","reason":"observed output","measurements":{}}
@@ -142,7 +144,7 @@ class RuntimeContracts(unittest.TestCase):
                 if declaration is not None:(folder/'tool_requirements.json').write_text(json.dumps(declaration))
                 result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py A4 outputs/submission'))))
                 self.assertEqual(result['returncode']==0,valid,result)
-                if valid:self.assertIn('"format_ok": true',result['stdout'])
+                if valid:self.assertIn('"passed": true',result['stdout'])
                 else:self.assertIn('tool_requirements.json',result['stdout']+result['stderr'])
                 return dict(process_stop_cause='returned',process_tree_stopped=True)
             with patch.object(stage.backend,'run',backend):
@@ -245,7 +247,7 @@ class RuntimeContracts(unittest.TestCase):
             self.assertEqual(total,quantize(score))
         self.assertEqual(quantize('0.0000005'),1)
         self.assertEqual(quantize('-0.0000005'),-1)
-        self.assertEqual(aggregate([dict(seed=1,score=2),dict(seed=2)]),1000000)
+        with self.assertRaises(KeyError):aggregate([dict(seed=1,score=2),dict(seed=2)])
         self.assertIsNone(assessment(dict(status='ok',assessment=dict(score=float('inf')))))
 
     def bundles(self):
@@ -394,42 +396,28 @@ class RuntimeContracts(unittest.TestCase):
 
     def test_each_published_role_can_run_its_local_format_command_inside_jail(self):
         from robolab.benchmark.workspace_tools import execute_workspace_tool
-        root=work();stages=Stages(root,{},3000,threading.Event());seen=[]
-        def backend(job,**kwargs):
-            workspace=kwargs['workspace'];dst=workspace/'outputs/submission'
-            role=read_json(workspace/'inputs/stage_context.json')['package_stage']
-            if role=='S02-S05':
-                import hashlib
-                folder=dst/'problems/p01';folder.mkdir(parents=True)
-                target={'objective':'scalar','context_operations':['observe']}
-                problem=dict(id='p01',Q='perception',problem='Observe a scalar',use_plan='Consume the observed scalar')
-                publish(dst/'problems.json',dict(problems=[problem]))
-                prepare='def prepare_inputs(context): return {}'
-                (folder/'target.json').write_text(json.dumps(target));(folder/'prepare_inputs.py').write_text(prepare)
-                (folder/'critic.json').write_text('{}')
-                (folder/'critic.py').write_text("def evaluate(output, case, api):\n    return {'score': 1, 'ready': False, 'measurements': {}}\n\ndef check_effect(event, api):\n    return {'status': 'pass'}\n")
-                publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=target,problem=problem,prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),preview=[]))
-            elif role=='S06':
-                (dst/'submit.json').write_text('{"candidates":["one","two","three"]}')
-                for name in ('one','two','three'):
-                    (dst/name).mkdir();(dst/name/'tool.py').write_text('def run(inputs): return inputs');(dst/name/'card.json').write_text('{}')
-            elif role=='S09':
-                (dst/'program').mkdir();write_program((dst/'program/policy.py').parent, 'def run_task(public,tools): pass', aliases=[])
-            else:(dst/'pool_update.json').write_text('{}')
-            agent_role={'S02-S05':'A12','S06':'A3','S09':'A4','S13':'A5'}[role]
-            options=' --problem-id p01' if agent_role=='A12' else ''
-            result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py {agent_role} outputs/submission{options}'))))
-            self.assertTrue(result['ok'],result)
-            self.assertIn('"state": "complete"' if agent_role=="A12" else '"format_ok": true',result['stdout'])
+        from test_a12_critic_self_test import A12CriticSelfTest
+        from test_offline_scoring import batch_workspace
+        for role in ('A12','A3','A4','A5'):
+            if role=='A12':workspace=A12CriticSelfTest().package()[0]
+            elif role=='A3':workspace=batch_workspace({'one':'def run(x): return 1'})
+            else:
+                stages=Stages(work(),{},30,None);saved=[]
+                def backend(job,*,workspace,**kwargs):
+                    sub=workspace/'outputs/submission'
+                    if role=='A4':
+                        (sub/'program').mkdir();write_program(sub/'program','def run_task(public,tools): pass',aliases=[])
+                    else:publish(sub/'pool_update.json',{})
+                    saved.append(workspace)
+                    return dict(process_stop_cause='returned',process_tree_stopped=True)
+                stages.backend.run=backend;stages.run('format/'+role,role,dict(formal_tools={}))
+                workspace=saved[0]
+            options=' --problem-id p01' if role=='A12' else ''
+            result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py {role} outputs/submission{options} --out outputs/self_test/in_jail'))))
+            self.assertTrue(result['ok'],result);self.assertTrue(json.loads(result['stdout'])['passed'])
             denied=json.loads(execute_workspace_tool(workspace,'write_file',json.dumps(dict(path='inputs/stage_context.json',content='overwrite'))))
             self.assertFalse(denied['ok'])
             denied=json.loads(execute_workspace_tool(workspace,'read_file',json.dumps(dict(path='/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md'))))
             self.assertFalse(denied['ok'])
-            for name in ('self_test.py','ours_delivery.py','ours_critic_api.py','tool_runtime.py'):
+            for name in ('self_test.py','ours_delivery.py','ours_critic_api.py','tool_runtime.py','validation.py','packet_reader.py'):
                 self.assertTrue((workspace/'inputs'/name).is_file())
-            seen.append(agent_role)
-            return dict(process_stop_cause='returned',process_tree_stopped=True)
-        stages.backend.run=backend
-        for role in ('A12','A3','A4','A5'):
-            stages.run('check/'+role,role,dict(primary_Q='motion',formal_tools={}))
-        self.assertEqual(seen,['A12','A3','A4','A5'])

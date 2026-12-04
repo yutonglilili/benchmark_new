@@ -2,12 +2,18 @@
 
 critic.json: {"parameters":{"tolerance":0.001},
  "references":[{"name":"origin","profile":"entity_origin",
-                "entity_binding":"context.target_entity"}]}
+                "required":true,"entity_binding":"context.target_entity"}]}
 This sample threshold illustrates the interface; it is not a benchmark rule.
 
 A12 critic/reference contract:
 ## Deliverables and call objects
 Write critic.py and critic.json. Required Python entries:
+  classify_case(case, api) -> {"evaluation_status":"quality"|
+      "expected_rejection"|"unscorable", "reason": text}
+The classifier receives inputs/context only and required references, no candidate,
+output, ID, seed or old outcome. It runs before candidates; its common full-case
+plan is frozen. Missing private required evidence is unscorable, not a public
+input rejection. Optional references are diagnostic, never weights or masks.
   evaluate(output, case, api) -> {"score": finite_nonnegative_number,
       "measurements": dict, "ready": strict_bool}
 All three keys are required; score excludes bool, NaN and infinity. Invalid
@@ -27,7 +33,7 @@ reference; no live robot or solver service is available here.
 All three top-level fields are optional: parameters (object), references (list
 of objects), effects (list of objects). {} is valid. Omitting effects creates one
 output_quality check at subject_output_available, with subject_role="output".
-Each reference needs profile (a catalog key) and optionally name (its lookup name).
+Each reference needs profile (a catalog key), required (strict bool), and optionally name.
 Use entity_id for an exact recorded entity/joint/camera ID, or entity_binding such
 as "context.target_entity". Robot references can use robot_id. Use the catalog's
 other selectors where needed: joint_id, sensor_id, camera_binding, time_binding,
@@ -70,6 +76,12 @@ output. The checker sees only subjects and references at its real checkpoint.
 
 """
 from critic_math import distance3, score_result, effect_result
+
+
+def classify_case(case, api):
+    if not api.resolve("origin").available:
+        return {"evaluation_status":"unscorable", "reason":"required private origin unavailable"}
+    return {"evaluation_status":"quality", "reason":"public input and required origin available"}
 
 
 def measure_output(output, api):

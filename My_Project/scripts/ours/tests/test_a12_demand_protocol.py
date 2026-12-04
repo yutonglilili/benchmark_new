@@ -39,7 +39,7 @@ def setup_stage(root=None, count=16):
         source_identity=index.digest, sampling_seed=0, object_store=str(root / "ours/library/objects"),
         python=PYTHON, execution_seconds=10, operation_aliases={})
     draft = workspace / "outputs/submission"
-    (draft / "target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
+    (draft / "target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
     (draft / "prepare_inputs.py").write_text(PREPARE)
     return root, cfg, workspace, index
 
@@ -51,7 +51,7 @@ def host_fixture(cfg, workspace):
     publish(sub/"problems.json",dict(problems=[dict(id="p01",Q="perception",
         problem="Estimate public value",use_plan="Consume observed value in next control action")]))
     folder=sub/"problems/p01";folder.mkdir(parents=True,exist_ok=True)
-    (folder/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
+    (folder/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
     (folder/"prepare_inputs.py").write_text(PREPARE)
     return dict(cfg,formal_tools={},selections={})
 
@@ -227,7 +227,7 @@ class ProviderFlows(unittest.TestCase):
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
             if purpose=="business":
-                (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
+                (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
                 (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             records.append((str(workspace),remaining,result["preparation_version"],purpose))
@@ -325,7 +325,7 @@ class ProviderFlows(unittest.TestCase):
             calls.append((job,str(budget.path),purpose,conversation))
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
-            (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"]}')
+            (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
             (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             self.assertEqual(result["case_count"],1)
@@ -364,12 +364,13 @@ class BatchAndHandoff(unittest.TestCase):
     if output.get("raise"):''')
         workspace,*_=test.package(code=code)
         (workspace/"outputs/fixture.jsonl").write_text('{"case_ref":"case_01","output":{"score":0}}\n')
-        result,summary=test.run_cli(workspace,["--fixtures","outputs/fixture.jsonl","--out","outputs/self_test/child"])
+        result,summary=test.run_cli(workspace,["--out","outputs/self_test/child"])
         self.assertEqual(result.returncode,0,result.stderr)
         logs="".join(p.read_text() for p in (workspace/"outputs/self_test/child").rglob("stdout.log"))
-        [pid]=re.findall(r"OWNED_CHILD (\d+)",logs)
+        pids=re.findall(r"OWNED_CHILD (\d+)",logs)
+        self.assertEqual(len(pids),9)
         from robolab.benchmark.process_job import _process_identity
-        self.assertIsNone(_process_identity(int(pid)))
+        for pid in pids:self.assertIsNone(_process_identity(int(pid)))
 
     def test_three_candidates_two_rounds_original_top1_keeps_transitive_dependencies(self):
         from policies.ours.tool_pool.pool import Pool
@@ -379,13 +380,14 @@ class BatchAndHandoff(unittest.TestCase):
         from policies.ours.tool_pool.reference_bindings import reference_catalog
         root=work();pool=Pool(root/"library",[])
         service=SimpleNamespace(root=root/"task",shared=root/"library",pool=pool,seed=0,method=dict(DEFAULTS),
-            calls=IsolatedCalls(root/"offline",python=PYTHON),formal=pool.load(pool.initial),manifest=dict(public_api=[]))
+            calls=IsolatedCalls(root/"offline",python=PYTHON),formal=pool.load(pool.initial),manifest=dict(public_api=[],dependency_lock_hash="fixture"))
         service.dependency_files=lambda ids:TaskServices.dependency_files(service,ids)
         service.offline_bindings=lambda ids,context:TaskServices.offline_bindings(service,ids,context)
         service.outer=1
         direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),{}, {},[],{})
         direction.target=dict(Q=["perception"])
-        direction.prepare=PREPARE;direction.contract=dict(Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[])
+        direction.case_plan=[dict(case_id="case",seed=1,evaluation_status="quality",reason="fixture")]
+        direction.prepare=PREPARE;direction.contract=dict(output_schema={"normal":{},"rejection":None},Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[])
         direction.critic=normalize_critic({},reference_catalog(),"perception")
         direction.critic_code=CRITIC;direction.epoch="fixed-epoch"
         direction.cases=[dict(case_id="case",seed=1,inputs={"value":1},context={},source={},refs={},capture_id="capture",execution_id="e")]
@@ -427,18 +429,18 @@ class BatchAndHandoff(unittest.TestCase):
         programs,errors=service._build_programs(draft,{}, {})
         self.assertEqual(len(programs),4)
         self.assertIn("p2",errors)
-        wave=dict(rows=[dict(program_id="p",execution_id="e",seed=1,calls=[dict(version="used",status="returned",invocation_id="call")],
-            effects=[dict(checker_id="quality",status="pass",subjects=["call"])])])
+        wave=dict(rows=[dict(program_id="p",execution_id="e",seed=1,task_outcome="failure",calls=[dict(version="used",status="returned",invocation_id="call")],
+            effects=[dict(goal_kind="output_quality",reason_code="criterion_observed",checker_id="quality",status="pass",subjects=["call"])])])
         [usage]=tool_usage([wave,wave],{"p":dict(registry=dict(tools={"unused":{},"used":{}}))})
         self.assertEqual(usage["allowed_tools"],["unused","used"])
-        self.assertNotIn("unused",usage["actual_calls"])
-        self.assertEqual(usage["actual_calls"]["used"]["count"],1)
-        self.assertEqual(next(iter(usage["effect_checks"].values()))["count"],1)
-        wave["rows"][0]["effects"]=[dict(checker_id="quality",goal_id=goal,status="pass",subjects=["call"]) for goal in ("first","second")]
+        self.assertNotIn("unused",usage["runtime"]["actual_calls"])
+        self.assertEqual(usage["runtime"]["actual_calls"]["used"]["count"],1)
+        self.assertEqual(next(iter(usage["output_quality"].values()))["count"],1)
+        wave["rows"][0]["effects"]=[dict(goal_kind="output_quality",reason_code="criterion_observed",checker_id="quality",goal_id=goal,status="pass",subjects=["call"]) for goal in ("first","second")]
         [usage]=tool_usage([wave],{"p":dict(registry=dict(tools={"used":{}},api={"public.read":"read"}))})
         self.assertEqual(usage["public_api"],["public.read"])
-        self.assertEqual(len(usage["effect_checks"]),2)
-        self.assertTrue(all(check["count"]==1 for check in usage["effect_checks"].values()))
+        self.assertEqual(len(usage["output_quality"]),2)
+        self.assertTrue(all(check["count"]==1 for check in usage["output_quality"].values()))
 
 
 
