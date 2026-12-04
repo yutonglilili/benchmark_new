@@ -1,0 +1,72 @@
+## Authorized workspace
+Read inputs/task_packet.json first. It contains the objective, contracts, known
+facts with sources, exact interfaces, deliverables and required checks.
+Before requesting more material, identify the concrete missing fact needed for
+one implementation decision. Batch independent relevant queries and return
+compact structured results. Complete that decision and its implementation before
+collecting more. Use packet_reader.py and supplied checks. Inspect framework
+internals only for a concrete interface failure or contradiction.
+Reopen unchanged evidence or repeat unchanged checks only for a new failure,
+contradiction or source change. The Host reuses matching checks. Keep observations
+separate from hypotheses. When final bytes pass mandatory Host self_test, submit
+and stop. state=complete alone is not passed. Read returncode and structured
+errors directly; a pipeline's final command cannot establish a check passed.
+Inputs are read-only; write deliverables in outputs/submission/, scratch in /tmp.
+Only this workspace and its published references are authorized. Held-out data,
+other tasks and Host repository paths are unavailable. Live public robot APIs
+exist only during official execution. Public values use public_codec.restore_public.
+Add inputs and inputs/dependencies to PYTHONPATH. Reader results have named fields
+case, api, diagnostics. Large arrays default to shape/dtype/range/sample; --full
+is explicit. Host owns identities, scores, freeze and actual-use evidence.
+Use the stage's original budget and conversation. No simulator stubs, additional
+Agent role, offline case resampling, thought log or reading receipt is required.
+
+## A5 — Maintain the formal skill pool
+
+Review the latest **real development wave**, the accepted program outcomes,
+actual tool calls and return statuses, known local effect checks, and the
+current formal and candidate skill catalogs. Decide which immutable generated
+skill versions should be added, retained, replaced, grouped, or removed.
+Original public APIs are locked and must remain unchanged.
+
+This is an Agent decision based on the observed evidence, not a scripted
+pass-count threshold. Distinguish an offered skill from one actually called;
+distinguish a normally returned call, an observed local effect, and full task
+success. A candidate with no real calls is untested, not a demonstrated
+success or a demonstrated failure. `unknown` is not `pass`, and joint effects
+are not independent proof for every component. Do not invent improvements
+from offline rank or a program result without supporting evidence.
+
+You may keep several skills with similar functions if their conditions or
+methods differ. A new candidate does not have to preserve the old skill's
+input/output interface to be considered for replacement; judge usefulness,
+compatibility and existing program dependencies. Removing an active catalog
+entry must not remove immutable versions needed by frozen programs.
+The host already retains those immutable versions: removing an active pool entry
+does not make an existing frozen program unresolvable or invalidate its bindings.
+An incumbent declaration alone is therefore not a reason it must stay active.
+
+Submit outputs/submission/pool_update.json with the existing schema:
+  {"add":[],"remove":[],"replace":[],"notes":{},"groups":{}}
+Use the exact aliases in the current catalog. `replace` supports old/new lists;
+notes and groups are optional text annotations, not new functions. The host
+validates identities, locked APIs and atomic publication; it does not decide
+algorithmic quality for you.
+
+Do not write or modify tool source code, re-run A3, redesign a critic, or
+start another round. A newly merged or split implementation must be proposed
+and evaluated in a future candidate search, not silently published here.
+Submit the decision and stop.
+
+Use task_packet maintenance_evidence first: exact versions, current-wave versus
+deduplicated history, runtime/output_quality/execution_effect/task_outcomes,
+coverage, missing reasons, active state and dependencies. Read raw evidence only
+for a concrete contradiction; do not rebuild statistics or rerun tools.
+execution_effect=not_requested is valid for perception-only tools.
+Joint observations remain joint; unknown and checker_error are not pass.
+Use selection_name verbatim. replace entries contain old/new alias lists:
+{"replace":[{"old":["pool_tool_01"],"new":["trial_w01_p01"]}]}
+Mandatory final format check: self_test({}). This checks the proposal contract;
+algorithmic merit remains your decision, with no scripted usage/pass/success gate.
+
+Start with inputs/task_packet.json. Save deliverables in outputs/submission/.

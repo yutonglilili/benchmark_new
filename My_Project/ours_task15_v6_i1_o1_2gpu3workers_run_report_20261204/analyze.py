@@ -1,0 +1,122 @@
+"""Export task_15 v6 analysis from frozen receipts only. No experiment re-execution."""
+from report_common import *
+from fractions import Fraction
+import subprocess
+run=read(RUN/'run.json');cfg=read(RUN/'resolved.json');final=read(TASK/'final/report.json');freeze=read(TASK/'freeze.json')
+assert run['status']=='complete' and run['returncode']==0
+acceptance=read(BASE/'delivery_verification.json');owner=read(BASE/'real_owner_proof.json');assert acceptance['passed'] and owner['final_clean']
+programs={};delivery=TASK/'stages/outer_01/programs/sealed_submission'
+by_policy={sha(p):p.parent.name for p in delivery.glob('*/policy.py')}
+for directory in sorted((TASK/'programs').iterdir()):
+ bundle=read(directory/'bundle.json');registry=read(directory/'registry.json')
+ if directory.name==freeze['initial']:name='imported_Fix_W0'
+ else:
+  policy=Path(bundle['files']['policy.py']);SOURCES[str(policy)]=sha(policy);name=by_policy[sha(policy)]
+ assert all(sha(Path(p))==bundle['hashes'][name] for name,p in bundle['files'].items())
+ for p in bundle['files'].values():SOURCES[str(p)]=sha(Path(p))
+ programs[directory.name]=dict(name=name,outer=0 if directory.name==freeze['initial'] else 1,code_path=bundle['code'],declared_tools=len(registry['required_tool_sites']),aliases=registry['aliases'],frozen_files=len(bundle['files']),bundle=str(directory/'bundle.json'))
+problem_rows=[];case_rows=[];score_rows=[];candidate_rows=[];definitions=[];top_versions=set()
+for state_path in sorted(TASK.glob('outer_*/problems/p*/problem_state.json')):
+ root=state_path.parent;state=read(state_path);outer=int(root.parents[1].name.split('_')[-1]);pid=root.name
+ prepared=read(root/'target_critic/prepared.json');frozen=read(root/'target_critic/frozen_cases.json');receipt=read(root/'inner_01/receipt.json');exit_state=read(root/'search_exit.json');handoff=read(root/'handoff.json')
+ index=read(root.parents[1]/'context-index/index.json');lookup={(x['execution_id'],x['capture_id']):x for x in index['entries']};summary=prepared['summary'];top=exit_state['top1'];top_versions.add(top)
+ problem_rows.append(dict(outer=outer,problem=pid,Q=state['problem']['Q'],epoch=state['epoch_id'],case_count=len(frozen['cases']),source_executions=len({c['execution_id'] for c in frozen['cases']}),full_index_executions=len(index['source_identities']),full_index_contexts=len(index['entries']),operation_filtered_contexts=summary['diagnostics']['filtered_context_count'],attempted=summary['attempted'],isolated_calls=summary['diagnostics']['isolated_call_count'],prepare_seconds=summary['diagnostics']['elapsed_seconds'],isolated_wall_seconds=summary['diagnostics']['isolated_wall_seconds'],case_source_operations=state['target']['context_operations'],seed_coverage=summary['seed_coverage'],exclusions=summary['exclusion_counts'],case_plan_counts=dict(Counter(p['evaluation_status'] for p in state['case_plan'])),smoke_case_ids=state['smoke']['smoke_case_ids'],new_candidates=len(receipt['new_versions']),inner_used=exit_state['inner_used'],stop_reason=exit_state['stop_reason'],top1=top,top1_score_q=handoff[top]['ranking']['score_q']))
+ plan={p['case_id']:p for p in state['case_plan']}
+ for c in frozen['cases']:case_rows.append(dict(outer=outer,problem=pid,Q=state['problem']['Q'],**c,context_operation=lookup[c['execution_id'],c['capture_id']]['operation'],applicability=plan[c['case_id']]['evaluation_status'],applicability_reason=plan[c['case_id']]['reason'],smoke=c['case_id'] in state['smoke']['smoke_case_ids']))
+ measurements=[read(p) for p in sorted((root/'measurements').glob('*/*.json'))]
+ for m in measurements:score_rows.append(dict(outer=outer,problem=pid,**m))
+ submission=read(TASK/f'stages/outer_{outer:02d}/problems/{pid}/inner_01/sealed_submission/submit.json')
+ for position,version in enumerate(receipt['new_versions']):
+  rows=[r for r in measurements if r['version']==version];seeds=defaultdict(list)
+  for r in rows:
+   if r['evaluation_status']=='scored':seeds[r['seed']].append(Fraction(str(r['score'])))
+  score=sum(sum(v)/len(v) for v in seeds.values())/len(seeds);score_q=int(score*1000000+Fraction(1,2))
+  candidate_rows.append(dict(outer=outer,problem=pid,Q=state['problem']['Q'],candidate=submission['candidates'][position],version=version,rank=receipt['top'].index(version)+1,top1=version==top,score_q=score_q,mean_score=mean(r['score'] for r in rows),min_score=min(r['score'] for r in rows),max_score=max(r['score'] for r in rows),ready_true=sum(r['ready'] is True for r in rows),ready_false=sum(r['ready'] is False for r in rows),valid_cases=len(rows),errors=sum(r.get('error_domain') is not None for r in rows),case_statuses=dict(Counter(r['evaluation_status'] for r in rows))))
+ definitions.append(dict(outer=outer,problem=pid,definition=state['problem'],target=state['target'],critic=state['critic'],preparation_summary=summary,case_plan=state['case_plan'],smoke=state['smoke'],search_exit=exit_state,source_submission=state['source_submission'],frozen_source_files=state['source_files']))
+csv_out('problems',problem_rows);csv_out('cases',case_rows);csv_out('candidate_case_scores',score_rows);csv_out('candidates',candidate_rows);save('problem_definitions.json',definitions)
+trials=[];generated=[];public=Counter();record_paths=[*TASK.glob('executions/*/attempts/*/record.json'),*TASK.glob('final/*/executions_store/executions/*/attempts/*/record.json')]
+for path in sorted(record_paths):
+ record=read(path);native=record['native_trial'];trace=read(record['trace_ref']);monitor=read(trace['monitor_ref']);response=read(path.with_name('native-response.json'));metrics=response['resident_metrics'];preflight=monitor['tool_preflight'];pid=record['source_program_hash'];phase=record['phase'];cohort='W0' if phase=='development' and pid==freeze['initial'] else 'outer_01' if phase=='development' else phase
+ assert record['trusted_terminal'] and record['process_tree_stopped'] and native['returncode']==0
+ row=dict(cohort=cohort,phase=phase,program=programs[pid]['name'],program_hash=pid,seed=record['seed_id'],outcome=record['terminal_label'],success=native['task_completed'],progress=record['progress'],gpu=native['worker_gpu_id'],started_at=native['started_at'],finished_at=native['finished_at'],started_local=local_time(native['started_at']),finished_local=local_time(native['finished_at']),execution_seconds=record['execution_seconds'],native_wall_seconds=native['execution_wall_seconds'],resident_request_seconds=metrics['request_seconds'],prepare_program_seconds=metrics['prepare_program_seconds'],required_tool_count=preflight['required_tool_count'],tool_worker_needed=preflight['worker_needed'],tool_prepare_seconds=preflight['prepare_seconds'],tool_preload_seconds=preflight['preload_seconds'],generated_calls=sum(c['version'] in top_versions for c in record['tool_call_index']),public_calls=sum(c['version'].startswith('lift2.') for c in record['tool_call_index']),total_calls=len(record['tool_call_index']),trusted=record['trusted_terminal'],trial_tree_stopped=record['process_tree_stopped'],execution_id=record['execution_id'],execution_key=record['execution_key'],record_path=str(path),trace_path=record['trace_ref'],trace_checksum=record['trace_checksum'],native_result=native['native_result'],artifact_dir=native['artifact_dir'])
+ trials.append(row)
+ for c in record['tool_call_index']:public[cohort,c['version'],c['status']]+=1
+ for c in monitor['calls']:
+  if c['version'] in top_versions:generated.append(dict(cohort=cohort,phase=phase,program=programs[pid]['name'],execution_id=record['execution_id'],seed=record['seed_id'],version=c['version'],invocation_id=c['invocation_id'],status=c['status'],parent_invocation=c['parent_invocation'],context_operation=c.get('context',{}).get('operation'),consumer_count=len(c.get('consumers',[])),consumer_operation_count=sum(len(x['operations']) for x in c.get('consumers',[])),context_capture=c.get('context',{}).get('capture_id')))
+assert len(trials)==84 and len({r['execution_id'] for r in trials})==84 and len(generated)==410
+csv_out('trials',trials);csv_out('generated_tool_calls',generated);csv_out('api_call_counts',[dict(cohort=k[0],version=k[1],status=k[2],calls=v) for k,v in sorted(public.items())])
+groups=defaultdict(list)
+for row in trials:groups[row['cohort'],row['program_hash']].append(row)
+program_rows=[]
+for (cohort,pid),rows in sorted(groups.items()):
+ n=len(rows);s=sum(r['success'] for r in rows);stats=distribution([r['execution_seconds'] for r in rows]);lo,hi=wilson(s,n)
+ program_rows.append(dict(cohort=cohort,program=programs[pid]['name'],program_hash=pid,trials=n,successes=s,success_rate=s/n,wilson95_low=lo,wilson95_high=hi,success_seeds=sorted(r['seed'] for r in rows if r['success']),failure_seeds=sorted(r['seed'] for r in rows if not r['success']),mean_raw_progress=mean(r['progress'] for r in rows),execution_mean_seconds=stats['mean'],execution_median_seconds=stats['median'],execution_p95_seconds=stats['p95'],execution_min_seconds=stats['min'],execution_max_seconds=stats['max'],native_cohort_span_seconds=max(r['finished_at'] for r in rows)-min(r['started_at'] for r in rows),sum_execution_seconds=stats['sum'],generated_calls=sum(r['generated_calls'] for r in rows),public_calls=sum(r['public_calls'] for r in rows),declared_tool_count=programs[pid]['declared_tools'],frozen_file_count=programs[pid]['frozen_files']))
+csv_out('program_results',program_rows)
+phase_rows=[];distributions={}
+for cohort in ('W0','outer_01','validation','heldout'):
+ rows=[r for r in trials if r['cohort']==cohort];a=min(r['started_at'] for r in rows);b=max(r['finished_at'] for r in rows);stats={f:distribution([r[f] for r in rows]) for f in ['execution_seconds','native_wall_seconds','resident_request_seconds','prepare_program_seconds','tool_prepare_seconds','tool_preload_seconds','generated_calls','public_calls']};distributions[cohort]=stats
+ phase_rows.append(dict(cohort=cohort,fresh_trials=len(rows),successes=sum(r['success'] for r in rows),first_start=a,last_finish=b,wall_seconds=b-a,summed_execution_seconds=stats['execution_seconds']['sum'],execution_mean_seconds=stats['execution_seconds']['mean'],execution_median_seconds=stats['execution_seconds']['median'],execution_p95_seconds=stats['execution_seconds']['p95'],mean_active_execution_concurrency=stats['execution_seconds']['sum']/(b-a),six_slot_execution_coverage_proxy=stats['execution_seconds']['sum']/(6*(b-a)),trials_per_hour=len(rows)*3600/(b-a),gpu_trials=dict(Counter(str(r['gpu']) for r in rows)),generated_calls=sum(r['generated_calls'] for r in rows),public_calls=sum(r['public_calls'] for r in rows)))
+csv_out('execution_phases',phase_rows);save('execution_distributions.json',distributions)
+responses=[r for r in csv_read(BASE/'model_evidence/model_responses.csv') if r['experiment']=='real-task15-acceptance']
+for row in responses:
+ for k in ('ordinal','window','tool_call_count','input_tokens','cached_input_tokens','output_tokens','reasoning_output_tokens','total_tokens'):row[k]=int(row[k])
+ row['cache_hit_input_tokens']=row['cached_input_tokens'];row['cache_miss_input_tokens']=row['input_tokens']-row['cached_input_tokens']
+ row.pop('experiment')
+assert len(responses)==274 and len({r['response_id'] for r in responses})==274
+csv_out('model_responses',responses);tokens={k:sum(r[k] for r in responses) for k in ['input_tokens','cached_input_tokens','cache_hit_input_tokens','cache_miss_input_tokens','output_tokens','reasoning_output_tokens','total_tokens']};tokens['responses']=len(responses)
+stages=[];agent_spans=[]
+for file in sorted(TASK.glob('stages/**/capability.json')):
+ cap=read(file);root=file.parent;budget=read(root/'budget.json');accepted=read(root/'acceptance.json');terminal=read(root/'terminal.json');jobs=list(budget['jobs'].values());assert len(jobs)==1 and accepted['reconnects']==0;job=jobs[0];a,b=job['started_at'],job['stopped_at'];agent_spans.append((a,b));rr=[r for r in responses if r['stage']==cap['stage']];counts={k:sum(r[k] for r in rr) for k in tokens if k!='responses'}
+ stages.append(dict(outer=1,stage=cap['stage'],role=cap['role'],started_at=a,stopped_at=b,started_local=local_time(a),stopped_local=local_time(b),budget_used_seconds=budget['used_seconds'],budget_limit_seconds=budget['limit_seconds'],budget_used_fraction=budget['used_seconds']/budget['limit_seconds'],responses=len(rr),compactions=sum(r['response_kind']=='compaction' for r in rr),reconnects=accepted['reconnects'],**counts,input_cache_hit_fraction=counts['cache_hit_input_tokens']/counts['input_tokens'],output_reasoning_fraction=counts['reasoning_output_tokens']/counts['output_tokens'],mean_input_tokens_per_response=counts['input_tokens']/len(rr),mean_output_tokens_per_response=counts['output_tokens']/len(rr)))
+stages.sort(key=lambda r:r['started_at']);csv_out('agent_stages',stages)
+roles=[dict(role=r['role'],stages=1,summed_stage_seconds=r['budget_used_seconds'],**{k:r[k] for k in tokens},compactions=r['compactions'],total_token_fraction=r['total_tokens']/tokens['total_tokens']) for r in stages];csv_out('agent_roles',roles)
+save('model_response_distributions.json',{stage['stage']:{k:distribution([r[k] for r in responses if r['stage']==stage['stage']]) for k in ['input_tokens','cached_input_tokens','output_tokens','reasoning_output_tokens','total_tokens']} for stage in stages})
+effects=[];waves=[]
+for file in [TASK/'wave_00.json',TASK/'outer_01/wave.json']:
+ w=read(file);fresh={r['execution_id'] for r in w['fresh']}
+ waves.append(dict(outer=w['outer'],rows=len(w['rows']),fresh=len(w['fresh']),reused=len(w['rows'])-len(w['fresh']),winner=w.get('winner',freeze['initial']),winner_name=programs[w.get('winner',freeze['initial'])]['name'],wave_id=w['wave_id']))
+ for row in w['rows']:
+  for effect in row['effects']:effects.append(dict(outer=w['outer'],fresh=row['execution_id'] in fresh,execution_id=row['execution_id'],program_hash=row['program_id'],program=programs[row['program_id']]['name'],seed=row['seed'],task_outcome=row['task_outcome'],**effect))
+csv_out('effect_observations',effects);csv_out('waves',waves)
+maintenance=read(TASK/'outer_01/maintenance_receipt.json');lib=TASK.parents[1]/'library';before=read(lib/'snapshots'/(maintenance['before']+'.json'));after=read(lib/'snapshots'/(maintenance['after']+'.json'))
+latest=max(Path(r['record_path']).stat().st_mtime for r in trials if r['cohort']=='outer_01');wave_time=(TASK/'outer_01/wave.json').stat().st_mtime;issued_time=(TASK/'stages/outer_01/maintenance/capability.json').stat().st_mtime
+pool=[dict(outer=1,before_count=len(before['tools']),after_count=len(after['tools']),added_versions=sorted(set(after['tools'])-set(before['tools'])),removed_versions=sorted(set(before['tools'])-set(after['tools'])),changed_existing_versions=[k for k in before['tools'] if k in after['tools'] and before['tools'][k]!=after['tools'][k]],pool_before=maintenance['before'],pool_after=maintenance['after'],latest_native_record_at=latest,wave_published_at=wave_time,A5_capability_published_at=issued_time,trials_before_wave_before_A5=latest<=wave_time<=issued_time,reason=maintenance['reason'])]
+csv_out('pool_changes',pool);save('pool_decision.json',read(TASK/'stages/outer_01/maintenance/sealed_submission/pool_update.json'))
+self_tests=[]
+for cap in sorted(TASK.glob('stages/**/capability.json')):
+ role=read(cap)['role'];stage=str(cap.parent.relative_to(TASK/'stages'))
+ for path in sorted((cap.parent/'host_checks/runs').glob('*/receipt.json')):
+  receipt=read(path);summary_path=path.parent/'workspace/outputs/self_test/check/summary.json';summary=read(summary_path);modes=Counter()
+  for req in (summary_path.parent/'calls').glob('*/input/request.json'):modes[read(req)['mode']]+=1
+  self_tests.append(dict(stage=stage,role=role,invocation=path.parent.name,kind='Host_authoritative',state=summary['state'],passed=receipt['passed'],returncode=receipt['returncode'],counts=summary.get('counts',{}),executed_worker_calls=sum(modes.values()),worker_modes=dict(modes),case_coverage=receipt['public'].get('case_coverage'),candidate_smoke=receipt['public'].get('candidates'),source_version=receipt['public']['source_version'],not_tested=summary.get('not_tested',[]),failures=receipt['public']['failures'],path=str(summary_path),receipt_path=str(path)))
+csv_out('self_tests',self_tests)
+paired=[]
+for phase in ('development','validation'):
+ left={r['seed']:r for r in trials if r['phase']==phase and r['program_hash']==freeze['initial']};right={r['seed']:r for r in trials if r['phase']==phase and r['program_hash']==freeze['final']}
+ for seed,a in sorted(left.items()):
+  z=right[seed];paired.append(dict(phase=phase,seed=seed,initial_success=a['success'],final_success=z['success'],transition=('S' if a['success'] else 'F')+'->'+('S' if z['success'] else 'F'),initial_progress=a['progress'],final_progress=z['progress'],initial_execution_seconds=a['execution_seconds'],final_execution_seconds=z['execution_seconds'],same_execution=a['execution_id']==z['execution_id'],note='initial=final, identical physical record; no independent before/after improvement estimate'))
+csv_out('initial_final_paired_seeds',paired)
+resident=[]
+for service_path in sorted(TASK.glob('resident-workers/*/slot_*/generation_*/service.json')):
+ service=read(service_path);clear=read(service_path.parent/'retirement_clearance.json');stop=read(service_path.parent/'service_stopped.json');job_dir=TASK/'native-jobs'/hashlib.sha256(service['job_id'].encode()).hexdigest()
+ candidates=[p for p in (TASK/'native-jobs').glob('*/result.json') if json.loads(p.read_bytes()).get('job_id')==service['job_id']]
+ assert len(candidates)==1;terminal=read(candidates[0]);assert terminal['process_tree_stopped']
+ resident.append(dict(phase=service['phase'],gpu=service['gpu'],job_id=service['job_id'],slot=service_path.parents[1].name,stopped_at=clear['confirmed_at'],original_stop_bound=clear['binding'].get('job_id')==service['job_id'],scope=clear['scope'],original_tree_stopped=terminal['process_tree_stopped'],service=str(service_path),stop_proof=str(service_path.parent/'retirement_clearance.json')))
+csv_out('resident_services',resident)
+job_rows=[]
+for path in sorted(RUN.rglob('result.json')):
+ result=read(path)
+ if not isinstance(result,dict) or not result.get('stop_scope'):continue
+ root=path.parent;launch=root/'launch.json';dispatched=root/'dispatched.json';start=read(dispatched).get('reserved_at') if dispatched.exists() else None;launch_data=read(launch) if launch.exists() else {};identity=launch_data.get('owner',{})
+ job_rows.append(dict(directory=str(root),job_id=result['job_id'],request_identity=result['request_identity'],owner_pid=identity.get('pid'),owner_start_ticks=identity.get('started'),owner_boot_id=identity.get('boot_id'),reserved_at=start,stopped_at=result['stopped_at'],reservation_to_stop_seconds=result['stopped_at']-start if start is not None else None,stop_cause=result['process_stop_cause'],returncode=result['returncode'],tree_stopped=result['process_tree_stopped'],stop_scope=result['stop_scope']))
+csv_out('supervised_jobs',job_rows)
+prior=[];old_model=read(BASE/'model_evidence/summary.json')
+for name in ['real-task15-short','real-task15-isolation-v2','real-task15-final']:
+ root=BASE/name/'execution';state=read(root/'run.json') if (root/'run.json').exists() else {};records=[read(p) for p in (root/'ours/tasks/task_15').glob('executions/*/attempts/*/record.json')];rr=[x for x in old_model['roles'] if x['experiment']==name]
+ prior.append(dict(attempt=name,status=state.get('status','launch_rejected_before_run'),trusted_trials=sum(r.get('trusted_terminal') is True for r in records),untrusted_attempt_records=sum(r.get('trusted_terminal') is not True for r in records),model_responses=sum(r['responses'] for r in rr),total_tokens=sum(r['total_tokens'] for r in rr),included_in_main_tables=False,root=str(root)))
+csv_out('prior_attempts',prior)
+agent_union=union_seconds(agent_spans);physical_spans=[(p['first_start'],p['last_finish']) for p in phase_rows];physical_union=union_seconds(physical_spans);combined=union_seconds(agent_spans+physical_spans);overlap=agent_union+physical_union-combined
+frozen_manifest=read(BASE/'real-task15-acceptance/launch/frozen_runtime.sha256.json');matches={name:sha(REPO/name)==digest for name,digest in frozen_manifest.items()};save('runtime_source_comparison.json',dict(run_source_manifest_sha256=run['source_manifest_sha256'],analysis_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),current_files_match_frozen=all(matches.values()),per_file=matches))
+summary=dict(title='Ours v6 task_15 杯子放入打开柜子：完整实验与取证报告',report_generated_local=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(),run=str(RUN),task='task_15_cup_opened_cabinet',scope='仅 real-task15-acceptance 完整运行；中断/拒绝旧尝试另列；整理过程无模型/GPU/CPU回归重跑',method_reference=str(REPO/'OURS_IMPLEMENTATION_PLAN_new.md')+'#token-cost',analysis_origin=read(HERE/'report_origin.json'),run_git_commit=final['benchmark'].get('git_commit'),source_manifest_sha256=run['source_manifest_sha256'],config_sha256=run['config_sha256'],controller=dict(status=run['status'],returncode=run['returncode'],started_local=local_time(run['started_at']),finished_local=local_time(run['finished_at']),wall_seconds=run['invocation_wall_seconds']),configuration=dict(runtime=cfg['runtime'],ours=cfg['ours'],model={k:cfg['model'][k] for k in ['name','provider','profile','codex_version','context_window','reasoning_effort']},actual_gpu_slots=[3,3,3,6,6,6],seeds=cfg['seeds']),freeze=freeze,selection=read(TASK/'final/selection.json'),programs=programs,program_results=program_rows,stages=stages,roles=roles,phases=phase_rows,problems=problem_rows,candidates=candidate_rows,pool_changes=pool,token_totals=tokens,input_cache_hit_fraction=tokens['cached_input_tokens']/tokens['input_tokens'],output_reasoning_fraction=tokens['reasoning_output_tokens']/tokens['output_tokens'],time_accounting=dict(summed_agent_budget_seconds=sum(s['budget_used_seconds'] for s in stages),union_agent_intervals_seconds=agent_union,union_physical_cohort_spans_seconds=physical_union,intersection_seconds=overlap,uncovered_controller_seconds=run['invocation_wall_seconds']-combined,note='Agent含Host工具等待，物理批次跨度含reset/采证；区间外时间不归因为单一CPU开销，覆盖代理不是GPU利用率。'),quality_observations=dict(all_wave_rows_including_reuse=len(effects),fresh_only=sum(e['fresh'] for e in effects),fresh_statuses=dict(Counter(e['status'] for e in effects if e['fresh'])),goal_kinds=dict(Counter(e['goal_kind'] for e in effects)),execution_effect='not_requested',consumer_operations_in_real_generated_calls=sum(c['consumer_operation_count'] for c in generated)),generated_calls_by_phase=dict(Counter(c['phase'] for c in generated)),evidence_counts=dict(trials=len(trials),native_responses=len(responses),generated_calls=len(generated),formal_case_measurements=len(score_rows),frozen_cases=len(case_rows),frozen_programs=len(programs),source_files_verified=len(frozen_manifest),supervisor_results=len(job_rows),resident_services=len(resident)),self_tests=dict(invocations=len(self_tests),states=dict(Counter(r['state'] for r in self_tests)),passed=sum(r['passed'] for r in self_tests),note='6次Host权威检查包括A12三次（两次失败后改fixtures），A3/A4/A5各一次。CLI诊断另由原生工具取证；complete与passed分开。'),CPU=read(BASE/'regression-final-acceptance/result.json'),lifecycle={k:owner[k] for k in ['final_clean','owner_identity_count','supervisor_result_count','unconfirmed_supervisor_results','mps_cleanup']},performance_comparison=read(BASE/'performance/comparison-final.json'),prior_attempts=prior,unresolved_and_unverified=read(BASE/'observed_limitations.json')['items'],data_dictionary=dict(trials='84条去重物理记录，execution_id为主键；validation和heldout独立ExecutionCache已完整扫描。',cases='48条固定case；case_id连同outer/problem/epoch解释；smoke子集5条，正式不缩减。',candidate_case_scores='3候选各48条，quality下共同分母；配对案例不是144个独立场景。',model_responses='按response_id去重；命中输入在输入内，reasoning在输出内；不重复累加turn累计值。',generated_tool_calls='只统计Top1真实调用，不含公开API；api_call_counts已经含它们，不能再相加。',effects='wave解释保留fresh标记；output_quality不是物理/任务成功，也不证明语义身份识别。',pairing='initial与final同一bundle，配对表同一execution，不是独立A/B。',statistics='分位数线性插值q*(n-1)，总体标准差；Wilson95%仅描述样本不做受控提升断言。',fees='按规范§1.4，无账户费率不估算金额；视觉服务、共享Fix、助手会话不计入当前Agent账本。',protocol='v6的Host smoke/共同比较，与旧v5不同；跨任务/CLI/问题数/程序数的token差不能归因架构。'))
+save('summary.json',summary);save('source_checksums.json',SOURCES);save('table_row_counts.json',TABLES)
+print(json.dumps(dict(output=str(HERE),tables=TABLES,token_total=tokens['total_tokens'],source_files=len(SOURCES))))

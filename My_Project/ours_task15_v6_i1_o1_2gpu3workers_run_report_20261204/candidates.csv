@@ -1,0 +1,4 @@
+﻿outer,problem,Q,candidate,version,rank,top1,score_q,mean_score,min_score,max_score,ready_true,ready_false,valid_cases,errors,case_statuses
+1,p01,perception,vector_geometry_gate,9e4c109481fb33fc31bb18909819e63d0a178eae0404019e6f907863d73dbe7a,2,False,1000000,1.0,1.0,1.0,48,0,48,0,"{""scored"": 48}"
+1,p01,perception,sorted_scan_gate,6bb7c04ab3b7a67809261a472c570d29d27733ec29a3cda0157fe03064e95121,1,True,1000000,1.0,1.0,1.0,48,0,48,0,"{""scored"": 48}"
+1,p01,perception,observation_first_gate,c4ffcc4fd405f65c889bcce94125d3fb980ed9e178402ebe4e8120100a156242,3,False,1000000,1.0,1.0,1.0,48,0,48,0,"{""scored"": 48}"

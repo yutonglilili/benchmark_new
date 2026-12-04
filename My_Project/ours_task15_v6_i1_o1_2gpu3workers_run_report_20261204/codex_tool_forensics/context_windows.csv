@@ -1,0 +1,9 @@
+﻿stage,window,responses,ordinary_responses,first_response,last_response,first_ordinary_input_tokens,last_ordinary_input_tokens,max_input_tokens,tool_calls,tool_output_utf8_bytes
+outer_01/analysis,0,38,37,1,38,3893,104951,104951,37,294816
+outer_01/analysis,1,25,24,39,63,6950,104001,104001,32,205606
+outer_01/analysis,2,33,33,64,96,7350,93204,93204,39,151941
+outer_01/maintenance,0,31,31,1,31,2666,44931,44931,30,103317
+outer_01/problems/p01/inner_01,0,38,38,1,38,2574,85232,85232,40,190802
+outer_01/programs,0,36,35,1,36,3141,105946,105957,37,286448
+outer_01/programs,1,33,32,37,69,5787,104474,104474,32,253384
+outer_01/programs,2,40,40,70,109,6882,80281,80281,43,110902

@@ -1,0 +1,8 @@
+{
+  "error": "No package metadata was found for numpy",
+  "cause": "Default analysis Python 3.14 did not have the experiment dependencies; receipt identity checks require the original Python environment",
+  "corrected_command": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B verify_delivery.py",
+  "experiment_records_unchanged": true,
+  "native_ls_requirement": "The original ROBOLAB_NATIVE_LS path must also be restored from immutable Host job request environments; semantic identity correctly refuses a different isolation fingerprint.",
+  "final_verification_passed": true
+}

@@ -1,0 +1,294 @@
+﻿stage,role,window,call_id,tool,ordinal,timestamp,history_sequence,sampled_through_sequence,native_file,arguments_utf8_bytes,response_id,response_sequence,command,arguments_summary,command_sha256,output_ordinal,output_timestamp,output_history_sequence,output_window,output_chars,output_utf8_bytes,output_sha256,body_stdout_bytes,body_content_bytes,output_truncated,fallback_token_limit_override,started_at_ms,completed_at_ms,tool_wall_seconds,returncode,ok,nonzero_returncode,diagnostic_exception_types,stderr_excerpt,explicit_read_references,unresolved_dynamic_python_io,parser_notes,self_test_invocations,host_self_test,cli_self_test_invocations,write_paths,possible_delivery_mutation,external_script_unknown_writes,case_related,test_report_related,compile_check,first_next_response_id,first_next_input_tokens,first_next_input_delta,first_history_confirmed_response_id,exact_output_token_count,output_token_note
+outer_01/analysis,A12,0,call_00_emEwBZ1JMMdxE9brhFR25854,bash,110,2026-12-04T13:12:13.659Z,45,43,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,2060,0c30bb96-1289-458c-93c7-3697d00ed5e6,18,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'
+import json,glob,os,sys
+sys.path.insert(0,'inputs')
+from public_codec import restore_public
+import numpy as np
+for f in sorted(glob.glob('inputs/history/global/traces/*_observations.json')):
+    d=json.load(open(f))
+    fin=d['trial_finish']
+    tr=json.load(open(f.replace('_observations','')))
+    print('='*80)
+    print('seed',fin['seed'],'outcome',tr['task_outcome'],'progress',tr['progress'],'calls',len(d['calls']))
+    for c in d['calls']:
+        site=c['call_site']; out=restore_public(c['output'])
+        extra=''
+        if site=='grasp_object':
+            extra=str({k:out.get(k) for k in ('success','object_retained','contact_after_lift','contact_mode_after_lift','failure_phase','failure_code','error') if isinstance(out,dict)})
+        elif site in ('check_object_in_hand','move_lift','move_to_joint_positions','goto_home_joint_position','open_gripper','close_gripper'):
+            extra=repr(out)
+        elif site=='navigate_relative' and isinstance(out,dict):
+            extra=str({k:out.get(k) for k in ('success','failure_code','final_position_error_m','requested_local_delta')})
+        elif site=='navigate_to_pose' and isinstance(out,dict):
+            extra=str({k:out.get(k) for k in ('success','alternative_candidate_reached','failure_code','distance_from_requested_goal_m')})
+        elif site=='get_object_pose':
+            try:
+                pts=np.asarray(out[3]); extra='n=%d center=%s extent=%s'%(len(pts), np.round(np.median(pts,0),3).tolist() if len(pts) else None, np.round(np.asarray(out[2]),3).tolist())
+            except Exception as e: extra='ERR '+repr(e)[:80]
+        elif site=='get_current_joint_positions':
+            extra='j4=%.3f'%float(np.asarray(out)[3])
+        elif site=='move_hand':
+            extra=repr(out)
+        print('%3d %-32s %s'%(c['call_no'],site,extra[:260]))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'\nimport json,glob,os,sys\nsys.path.insert(0,'inputs')\nfrom public_codec import restore_public\nimport numpy as np\nfor f in sorted(glob.glob('inputs/history/global/traces/*_observations.json')):\n    d=json.load(open(f))\n    fin=d['trial_finish']\n    tr=json.load(open(f.replace('_observations','')))\n    print('='*80)\n    print('seed',fin['seed'],'outcome',tr['task_outcome'],'progress',tr['progress'],'calls',len(d['calls']))\n    for c in d['calls']:\n        site=c['call_site']; out=restore_public(c['output'])\n        extra=''\n        if site=='grasp_object':\n            extra=str({k:out.get(k) for k in ('success','object_retained','contact_after_lift','contact_mode_after_lift','failure_phase','failure_code','error') if isinstance(out,dict)})\n        elif site in ('check_object_in_hand','move_lift','move_to_joint_positions','goto_home_joint_position','open_gripper','close_gripper'):\n            extra=repr(out)\n        elif site=='navigate_relative' and isinstance(out,dict):\n            extra=str({k:out.get(k) for k in ('success','failure_code','final_position_error_m','requested_local_delta')})\n        elif site=='navigate_to_pose' and isinstance(out,dict):\n            extra=str({k:out.get(k) for k in ('success','alternative_candidate_reached','failure_code','distance_from_requested_goal_m')})\n        elif site=='get_object_pose':\n            try:\n                pts=np.asarray(out[3]); extra='n=%d center=%s extent=%s'%(len(pts), np.round(np.median(pts,0),3).tolist() if len(pts) else None, np.round(np.asarray(out[2]),3).tolist())\n            except Exception as e: extra='ERR '+repr(e)[:80]\n        elif site=='get_current_joint_positions':\n            extra='j4=%.3f'%float(np.asarray(out)[3])\n        elif site=='move_hand':\n            extra=repr(out)\n        print('%3d %-32s %s'%(c['call_no'],site,extra[:260]))\nEOF""}",014c012e8f359f8a46edbc6f74e0833b69285f1f5c571398c7bf25b0fc974ed4,113,2026-12-04T13:12:14.083Z,46,0,30286,30286,6a38ad47f6bdedc01b3f9c3d6343b0248a26eb82a97cfbb5aae1e92ff242e90f,29683,0,False,12000,1796389933666,1796389934078,0.412,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 12, in <module>
+KeyError: 'output'
+",0,2,[],0,False,0,[],False,False,False,False,False,79324ca4-e938-4f79-95da-4cf6f352f3ea,58550,9862,79324ca4-e938-4f79-95da-4cf6f352f3ea,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_QE7uOJk7hxjpT83wLXE54079,bash,117,2026-12-04T13:12:24.377Z,48,46,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,2409,79324ca4-e938-4f79-95da-4cf6f352f3ea,19,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'
+import json,glob,sys
+sys.path.insert(0,'inputs')
+from public_codec import restore_public
+import numpy as np
+def summ(site,out,args):
+    if site=='grasp_object' and isinstance(out,dict):
+        return str({k:out.get(k) for k in ('success','object_retained','contact_after_lift','contact_mode_after_lift','failure_phase','failure_code')})
+    if site in ('check_object_in_hand','move_lift','move_to_joint_positions','goto_home_joint_position','open_gripper','close_gripper','move_hand'):
+        return repr(out)[:120]
+    if site=='navigate_relative' and isinstance(out,dict):
+        return str({k:out.get(k) for k in ('success','failure_code','final_position_error_m')})+' req='+str(out.get('requested_local_delta'))
+    if site=='navigate_to_pose' and isinstance(out,dict):
+        return str({k:out.get(k) for k in ('success','alternative_candidate_reached','failure_code','distance_from_requested_goal_m')})
+    if site=='get_object_pose':
+        try:
+            pts=np.asarray(out[3]); 
+            if pts.ndim==2 and len(pts): return 'prompt=%r n=%d c=%s ext=%s'%(args.get('a'),len(pts),np.round(np.median(pts,0),3).tolist(),np.round(np.asarray(out[2]),3).tolist())
+            return 'prompt=%r NO POINTS out0=%s'%(args.get('a'),str(out[0])[:40])
+        except Exception as e: return 'prompt=%r ERR %s'%(args.get('a'),repr(e)[:60])
+    if site=='get_current_joint_positions':
+        return 'j4=%.3f'%float(np.asarray(out)[3])
+    return ''
+for f in sorted(glob.glob('inputs/history/global/traces/*_observations.json')):
+    d=json.load(open(f)); tr=json.load(open(f.replace('_observations','')))
+    print('='*70,'seed',d['trial_finish']['seed'],tr['task_outcome'],'calls',len(d['calls']))
+    if d['trial_finish']['seed'] not in (2,3,4,5,7,11,12): continue
+    ctx={c['call_no']:c for c in d['contexts']}
+    for c in d['calls']:
+        site=c['call_site']
+        try: out=restore_public(c.get('output'))
+        except Exception as e: out='DECODE_ERR'
+        cc=ctx.get(c['call_no'],{})
+        args={'a':cc.get('operation'),'args':cc.get('args')}
+        s=summ(site,out,args)
+        print('%3s %-28s %s %s'%(c['call_no'],site,str(args['args'])[:50],s[:230]))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'\nimport json,glob,sys\nsys.path.insert(0,'inputs')\nfrom public_codec import restore_public\nimport numpy as np\ndef summ(site,out,args):\n    if site=='grasp_object' and isinstance(out,dict):\n        return str({k:out.get(k) for k in ('success','object_retained','contact_after_lift','contact_mode_after_lift','failure_phase','failure_code')})\n    if site in ('check_object_in_hand','move_lift','move_to_joint_positions','goto_home_joint_position','open_gripper','close_gripper','move_hand'):\n        return repr(out)[:120]\n    if site=='navigate_relative' and isinstance(out,dict):\n        return str({k:out.get(k) for k in ('success','failure_code','final_position_error_m')})+' req='+str(out.get('requested_local_delta'))\n    if site=='navigate_to_pose' and isinstance(out,dict):\n        return str({k:out.get(k) for k in ('success','alternative_candidate_reached','failure_code','distance_from_requested_goal_m')})\n    if site=='get_object_pose':\n        try:\n            pts=np.asarray(out[3]); \n            if pts.ndim==2 and len(pts): return 'prompt=%r n=%d c=%s ext=%s'%(args.get('a'),len(pts),np.round(np.median(pts,0),3).tolist(),np.round(np.asarray(out[2]),3).tolist())\n            return 'prompt=%r NO POINTS out0=%s'%(args.get('a'),str(out[0])[:40])\n        except Exception as e: return 'prompt=%r ERR %s'%(args.get('a'),repr(e)[:60])\n    if site=='get_current_joint_positions':\n        return 'j4=%.3f'%float(np.asarray(out)[3])\n    return ''\nfor f in sorted(glob.glob('inputs/history/global/traces/*_observations.json')):\n    d=json.load(open(f)); tr=json.load(open(f.replace('_observations','')))\n    print('='*70,'seed',d['trial_finish']['seed'],tr['task_outcome'],'calls',len(d['calls']))\n    if d['trial_finish']['seed'] not in (2,3,4,5,7,11,12): continue\n    ctx={c['call_no']:c for c in d['contexts']}\n    for c in d['calls']:\n        site=c['call_site']\n        try: out=restore_public(c.get('output'))\n        except Exception as e: out='DECODE_ERR'\n        cc=ctx.get(c['call_no'],{})\n        args={'a':cc.get('operation'),'args':cc.get('args')}\n        s=summ(site,out,args)\n        print('%3s %-28s %s %s'%(c['call_no'],site,str(args['args'])[:50],s[:230]))\nEOF""}",417349a675ecd47ea15cd6c7cb236665897f9d9c9263bc09bf9701b813b71649,120,2026-12-04T13:12:24.656Z,49,0,683,683,ef585d877e4fa6642fea813413416d08c2a45cf278a9bf6c46343a0d212e0c87,477,0,False,12000,1796389944383,1796389944653,0.27,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 27, in <module>
+  File ""<stdin>"", line 27, in <dictcomp>
+KeyError: 'call_no'
+",0,2,[],0,False,0,[],False,False,False,False,False,826b4c0d-6b13-4af0-9111-802161a16970,60326,1776,826b4c0d-6b13-4af0-9111-802161a16970,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ytwFgIBtBGRzixo8E6RW4563,bash,345,2026-12-04T13:16:37.967Z,148,146,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,532,8243b0b2-aad9-47a1-a110-7b6b4153519c,50,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && ls inputs/history/global/traces | head -3 && ls inputs/history/global/traces/$(ls inputs/history/global/traces | head -1) && python - <<'EOF'
+import json,glob
+f=sorted(glob.glob('inputs/history/global/traces/*/*_observations.json'))[0]
+d=json.load(open(f))
+print(type(d), list(d)[:10] if isinstance(d,dict) else len(d))
+print(json.dumps(d)[:1200])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && ls inputs/history/global/traces | head -3 && ls inputs/history/global/traces/$(ls inputs/history/global/traces | head -1) && python - <<'EOF'\nimport json,glob\nf=sorted(glob.glob('inputs/history/global/traces/*/*_observations.json'))[0]\nd=json.load(open(f))\nprint(type(d), list(d)[:10] if isinstance(d,dict) else len(d))\nprint(json.dumps(d)[:1200])\nEOF""}",3771228cadbb4f9b7a663d421f2e68f815a8a4ecd172ad88fb71bce86df445fb,348,2026-12-04T13:16:38.280Z,149,1,498,498,4e901c0ced035796279d3f377b6461b6504af39cb8f7824c783fff68165a77eb,322,0,False,12000,1796390197974,1796390198147,0.173,1,False,True,"[""IndexError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 2, in <module>
+IndexError: list index out of range
+",0,1,[],0,False,0,[],False,False,False,False,False,fa97e152-03e0-437a-b4ca-d56388e93b36,74412,12171,fa97e152-03e0-437a-b4ca-d56388e93b36,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_28apiPskJiRPLm3iGii26997,bash,569,2026-12-04T13:21:25.802Z,246,244,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,882,64a12e16-8115-49b1-8905-8dc0d9404b67,79,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs python3 - <<'EOF'
+import json, numpy as np
+from public_codec import restore_public
+b=json.load(open('inputs/prepared/p01/bundle.json'))
+root='inputs/prepared/p01/'
+rows=[]
+for e in b['preview']:
+    r=json.load(open(root+e['file']))
+    inp=restore_public(json.load(open(root+r['inputs_ref']['file'])))
+    P=np.asarray(inp['points'],float)
+    n=len(P)
+    if n>=4:
+        lo,hi=np.percentile(P,[2.5,97.5],axis=0); ext=hi-lo
+    else:
+        ext=np.zeros(3)
+    rows.append((e['case_ref'],e['seed'],inp['requested_name'],n,[round(x,3) for x in ext],inp['missing'], r['capture_id']))
+for x in sorted(rows,key=lambda t:(t[1],t[0])): print(x)
+print('total',len(rows))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs python3 - <<'EOF'\nimport json, numpy as np\nfrom public_codec import restore_public\nb=json.load(open('inputs/prepared/p01/bundle.json'))\nroot='inputs/prepared/p01/'\nrows=[]\nfor e in b['preview']:\n    r=json.load(open(root+e['file']))\n    inp=restore_public(json.load(open(root+r['inputs_ref']['file'])))\n    P=np.asarray(inp['points'],float)\n    n=len(P)\n    if n>=4:\n        lo,hi=np.percentile(P,[2.5,97.5],axis=0); ext=hi-lo\n    else:\n        ext=np.zeros(3)\n    rows.append((e['case_ref'],e['seed'],inp['requested_name'],n,[round(x,3) for x in ext],inp['missing'], r['capture_id']))\nfor x in sorted(rows,key=lambda t:(t[1],t[0])): print(x)\nprint('total',len(rows))\nEOF""}",d2cbc75672d59abba4f98f04bd2fb59fc7090bbc790b35a0c1c0b31744758c43,572,2026-12-04T13:21:26.018Z,247,2,305,305,1ab013637dadb41ce5d2137f8c47ee58b3e8934d21f7ee858429cdf76cf1f7db,0,0,False,12000,1796390485809,1796390486015,0.206,1,False,True,"[""FileNotFoundError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 7, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'inputs/prepared/p01/prepared/p01/874648ac3848adaf013f4514ef65ae29641ecd81301e36094f07eebe57c58a78/case_01.json'
+",1,2,[],0,False,0,[],False,False,True,False,False,082dce45-8f8a-4e6d-ba2b-822079c4eef7,61601,955,082dce45-8f8a-4e6d-ba2b-822079c4eef7,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_Si1v7GLaNRS10j6ldysb9484,bash,605,2026-12-04T13:22:34.471Z,262,260,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,1735,476f5abc-7e9a-4a08-a5c9-81209b1dce4b,84,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python3 - <<'EOF'
+import json, numpy as np, importlib.util
+from packet_reader import read_case
+b=json.load(open('inputs/prepared/p01/bundle.json'))
+spec=importlib.util.spec_from_file_location('critic','outputs/submission/problems/p01/critic.py')
+critic=importlib.util.module_from_spec(spec); spec.loader.exec_module(critic)
+from types import SimpleNamespace
+ok_quality=0
+for e in b['preview']:
+    r=read_case(e['case_ref'],problem_id='p01')
+    case,api,diag=r.case,r.api,r.diagnostics
+    cls=critic.classify_case(case,api)
+    ref=critic.reference_geometry(case.context, api.parameters, case.inputs)
+    oracle={""usable"":ref[""usable""],""reason"":""x"",""anchor_world"":ref[""anchor_world""],
+            ""center_world"":ref[""center_world""],""extent_m"":ref[""extent_m""],
+            ""point_count"":ref[""point_count""],""inlier_fraction"":ref[""inlier_fraction""]}
+    sc,rdy,m=critic.evaluate(oracle,case,api)
+    bad=dict(oracle); bad[""usable""]= not ref[""usable""]; bad[""anchor_world""]=None; bad[""center_world""]=None; bad[""extent_m""]=None; bad[""inlier_fraction""]=None
+    sb,rb,mb=critic.evaluate(bad,case,api)
+    flag='' if (sc>0.999 and rdy) else '  <<< ORACLE FAIL'
+    if cls['evaluation_status']=='quality': ok_quality+=1
+    print(e['case_ref'],e['seed'],cls['evaluation_status'],ref['requested_name'],ref['point_count'],round(float(ref['size_limit_m']),2),ref['usable'],'score',round(sc,4),rdy,'| bad',round(sb,4),rb,flag)
+print('quality',ok_quality)
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python3 - <<'EOF'\nimport json, numpy as np, importlib.util\nfrom packet_reader import read_case\nb=json.load(open('inputs/prepared/p01/bundle.json'))\nspec=importlib.util.spec_from_file_location('critic','outputs/submission/problems/p01/critic.py')\ncritic=importlib.util.module_from_spec(spec); spec.loader.exec_module(critic)\nfrom types import SimpleNamespace\nok_quality=0\nfor e in b['preview']:\n    r=read_case(e['case_ref'],problem_id='p01')\n    case,api,diag=r.case,r.api,r.diagnostics\n    cls=critic.classify_case(case,api)\n    ref=critic.reference_geometry(case.context, api.parameters, case.inputs)\n    oracle={\""usable\"":ref[\""usable\""],\""reason\"":\""x\"",\""anchor_world\"":ref[\""anchor_world\""],\n            \""center_world\"":ref[\""center_world\""],\""extent_m\"":ref[\""extent_m\""],\n            \""point_count\"":ref[\""point_count\""],\""inlier_fraction\"":ref[\""inlier_fraction\""]}\n    sc,rdy,m=critic.evaluate(oracle,case,api)\n    bad=dict(oracle); bad[\""usable\""]= not ref[\""usable\""]; bad[\""anchor_world\""]=None; bad[\""center_world\""]=None; bad[\""extent_m\""]=None; bad[\""inlier_fraction\""]=None\n    sb,rb,mb=critic.evaluate(bad,case,api)\n    flag='' if (sc>0.999 and rdy) else '  <<< ORACLE FAIL'\n    if cls['evaluation_status']=='quality': ok_quality+=1\n    print(e['case_ref'],e['seed'],cls['evaluation_status'],ref['requested_name'],ref['point_count'],round(float(ref['size_limit_m']),2),ref['usable'],'score',round(sc,4),rdy,'| bad',round(sb,4),rb,flag)\nprint('quality',ok_quality)\nEOF""}",8dcc40f2f792812f7297c7d5aaa60c90b3ec0231507a95dd0ad8e11940395a87,608,2026-12-04T13:22:34.808Z,263,2,205,205,a744e7df32c8ae155624589167e68440b64d5069013e5b32cf4f892fd6a896b7,0,0,False,12000,1796390554482,1796390554805,0.323,1,False,True,"[""TypeError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 19, in <module>
+TypeError: '>' not supported between instances of 'str' and 'float'
+",1,0,[],0,False,0,[],False,False,True,False,False,af0e86ec-1bd1-4947-912f-538355945ec1,78501,793,af0e86ec-1bd1-4947-912f-538355945ec1,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_uJJJmVU8fjj8y3SiItHf8020,self_test,640,2026-12-04T13:23:12.160Z,277,275,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,21,ac1e5437-85f1-468d-9730-1baafaaf67b4,89,,"{""problem_id"": ""p01""}",,643,2026-12-04T13:23:39.229Z,278,2,1594,1594,112ac30cfe2cd55da087e1a159385b159887c6e4674d035a6729c1370d507820,0,0,False,12000,1796390592167,1796390619222,27.055,1,,True,[],,0,0,[],1,True,0,[],False,False,False,False,False,9bc55304-3cb6-4740-b0c4-65eff9005ec8,88404,1136,9bc55304-3cb6-4740-b0c4-65eff9005ec8,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,2,call_00_ET_dBOQ2uHqM6kZHTjxTlOU6655,self_test,659,2026-12-04T13:23:48.312Z,285,284,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl,21,dd04692b-5083-4d59-955b-ff9e6ee2028f,92,,"{""problem_id"": ""p01""}",,662,2026-12-04T13:24:15.534Z,286,2,1440,1440,6f5c8e206ba5d21484a697fafdba7444522e37c40e77cf65af631469695d27bf,0,0,False,12000,1796390628319,1796390655525,27.206,1,,True,[],,0,0,[],1,True,0,[],False,False,False,False,False,b77ef00e-2658-4386-a685-e2327fe7e9a1,90721,658,b77ef00e-2658-4386-a685-e2327fe7e9a1,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_8xqhDBZHkJOPR2xBhUO39679,bash,128,2026-12-04T13:25:54.956Z,53,51,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/4b521088438830f3a9e8c7b9/sessions/2026/12/04/rollout-2026-12-04T21-25-06-01a2413a-dccb-7590-8500-50c542fdd48d.jsonl,1305,296b81d8-8dc4-4d8a-9f12-0cd75a368d1b,21,"cd inputs; PYTHONPATH=.:dependencies python - <<'EOF'
+import json, numpy as np
+from packet_reader import read_case
+p=json.load(open('stage_context.json'))
+rows=[]
+for r in p['cases']:
+    try:
+        case,api,diag=read_case(r['case_ref'])
+    except Exception as e:
+        rows.append((r['case_ref'],'ERR',str(e))); continue
+    inp=case.inputs; ctx=case.context
+    pts=inp.get('points')
+    P=np.asarray(pts,dtype=float) if pts is not None else None
+    obs=ctx.get('observation')
+    obs_pts = None
+    if isinstance(obs,(list,tuple)) and len(obs)>3:
+        try: obs_pts=np.asarray(obs[3],dtype=float)
+        except Exception: obs_pts='bad'
+    rows.append(dict(ref=r['case_ref'], status=r['evaluation_status'], name=inp.get('requested_name'),
+        tgt=inp.get('target_entity'), args=ctx.get('args'), kwargs=ctx.get('kwargs'),
+        op=inp.get('operation'), n_in=inp.get('point_count'),
+        pts_shape=(P.shape if P is not None else None),
+        obs_shape=(obs_pts.shape if obs_pts is not None else None),
+        same=(P is not None and obs_pts is not None and P.shape==obs_pts.shape and np.allclose(P,obs_pts,equal_nan=True)),
+        missing=inp.get('missing'), keys=sorted(inp.keys())))
+for row in rows: print(json.dumps(row, default=str))
+EOF","{""command"": ""cd inputs; PYTHONPATH=.:dependencies python - <<'EOF'\nimport json, numpy as np\nfrom packet_reader import read_case\np=json.load(open('stage_context.json'))\nrows=[]\nfor r in p['cases']:\n    try:\n        case,api,diag=read_case(r['case_ref'])\n    except Exception as e:\n        rows.append((r['case_ref'],'ERR',str(e))); continue\n    inp=case.inputs; ctx=case.context\n    pts=inp.get('points')\n    P=np.asarray(pts,dtype=float) if pts is not None else None\n    obs=ctx.get('observation')\n    obs_pts = None\n    if isinstance(obs,(list,tuple)) and len(obs)>3:\n        try: obs_pts=np.asarray(obs[3],dtype=float)\n        except Exception: obs_pts='bad'\n    rows.append(dict(ref=r['case_ref'], status=r['evaluation_status'], name=inp.get('requested_name'),\n        tgt=inp.get('target_entity'), args=ctx.get('args'), kwargs=ctx.get('kwargs'),\n        op=inp.get('operation'), n_in=inp.get('point_count'),\n        pts_shape=(P.shape if P is not None else None),\n        obs_shape=(obs_pts.shape if obs_pts is not None else None),\n        same=(P is not None and obs_pts is not None and P.shape==obs_pts.shape and np.allclose(P,obs_pts,equal_nan=True)),\n        missing=inp.get('missing'), keys=sorted(inp.keys())))\nfor row in rows: print(json.dumps(row, default=str))\nEOF""}",683f3ca9746fcd09b6c0d80bbea83007bce09931d025c1e62301f7a395f495af,131,2026-12-04T13:25:55.286Z,54,0,167,167,8b8150305b9969d556664c30cbbcfec001ea4435953e1d18b4b3ae292fc9478f,0,0,False,12000,1796390754963,1796390755283,0.32,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 18, in <module>
+KeyError: 'evaluation_status'
+",1,0,[],0,False,0,[],False,False,True,False,False,17db95f0-c9f8-49a8-9013-422f594f81aa,38539,551,17db95f0-c9f8-49a8-9013-422f594f81aa,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,1,call_00_mY158wrZto9lJbsVDNiR1207,bash,433,2026-12-04T13:35:06.132Z,180,178,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/2a2d6bbd1e0a6b0e8a9aa3f0/sessions/2026/12/04/rollout-2026-12-04T21-29-54-01a2413f-40d9-7563-85ea-20747f2ac055.jsonl,1851,81c4707a-824d-4189-bb85-eef0b3c86841,68,"cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && PYTHONPATH=inputs:inputs/dependencies python - <<'EOF'
+import json,glob
+from public_codec import restore_public
+import numpy as np
+for name,seed in [('220c7d503447181edd1090c7c4600d5150cf6a8678a929b8652a389d143faf30',10),
+                  ('c384739e64552a77e38211463fd78983af07ccf9a51fa6db8086c552b595570a',12),
+                  ('8e6054c91bd470362d0af821436837cf540092fb9f8ee52094d62ae089f09a8e',5),
+                  ('b4b373e1d22abe61d563facb851ea7e109afcf1353b5a7d084810b1a6a050418',7)]:
+    d=json.load(open('inputs/traces/%s_observations.json'%name))
+    full=json.load(open('inputs/traces/%s.json'%name))
+    print('==== seed',seed, full.get('task_outcome'))
+    for c in d['calls']:
+        site=c.get('call_site'); out=restore_public(c.get('output'))
+        if site in ('grasp_object','check_object_in_hand','navigate_relative','move_to_joint_positions','move_lift','open_gripper','goto_home_joint_position','solve_ik','move_hand','save_current_observation','navigate_to_pose'):
+            if site=='grasp_object':
+                o=out or {}
+                print('  ',c['call_no'],site,'success=%s after=%s/%s fc=%s'%(o.get('success'),o.get('contact_after_lift'),o.get('contact_mode_after_lift'),o.get('failure_code')))
+            elif site=='solve_ik':
+                print('  ',c['call_no'],site,'ok' if out is not None else 'None')
+            else:
+                s=json.dumps(out) if not isinstance(out,(bool,float,int,str,type(None))) else out
+                print('  ',c['call_no'],site,str(s)[:160], '| in', json.dumps(restore_public(c.get('inputs')))[:100] if site in ('navigate_relative','move_lift','move_hand') else '')
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && PYTHONPATH=inputs:inputs/dependencies python - <<'EOF'\nimport json,glob\nfrom public_codec import restore_public\nimport numpy as np\nfor name,seed in [('220c7d503447181edd1090c7c4600d5150cf6a8678a929b8652a389d143faf30',10),\n                  ('c384739e64552a77e38211463fd78983af07ccf9a51fa6db8086c552b595570a',12),\n                  ('8e6054c91bd470362d0af821436837cf540092fb9f8ee52094d62ae089f09a8e',5),\n                  ('b4b373e1d22abe61d563facb851ea7e109afcf1353b5a7d084810b1a6a050418',7)]:\n    d=json.load(open('inputs/traces/%s_observations.json'%name))\n    full=json.load(open('inputs/traces/%s.json'%name))\n    print('==== seed',seed, full.get('task_outcome'))\n    for c in d['calls']:\n        site=c.get('call_site'); out=restore_public(c.get('output'))\n        if site in ('grasp_object','check_object_in_hand','navigate_relative','move_to_joint_positions','move_lift','open_gripper','goto_home_joint_position','solve_ik','move_hand','save_current_observation','navigate_to_pose'):\n            if site=='grasp_object':\n                o=out or {}\n                print('  ',c['call_no'],site,'success=%s after=%s/%s fc=%s'%(o.get('success'),o.get('contact_after_lift'),o.get('contact_mode_after_lift'),o.get('failure_code')))\n            elif site=='solve_ik':\n                print('  ',c['call_no'],site,'ok' if out is not None else 'None')\n            else:\n                s=json.dumps(out) if not isinstance(out,(bool,float,int,str,type(None))) else out\n                print('  ',c['call_no'],site,str(s)[:160], '| in', json.dumps(restore_public(c.get('inputs')))[:100] if site in ('navigate_relative','move_lift','move_hand') else '')\nEOF""}",0ca9df508a9f65202f096cf9f27b974dff4d1c5fdc609eb51307519ccb1ee984,436,2026-12-04T13:35:06.410Z,181,1,1614,1614,53c554436b1a3604f3c206a5f8471c4f44eb27db7109deac1a06844bc1e19ba1,667,0,False,12000,1796391306139,1796391306407,0.268,1,False,True,"[""TypeError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 21, in <module>
+  File ""/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/__init__.py"", line 231, in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py"", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py"", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File ""/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py"", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type ndarray is not JSON serializable
+",0,2,[],0,False,0,[],False,False,False,False,False,fa067ee6-6787-4f81-9a7c-07fb14e91e47,91001,-13473,,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_SAtHAy22Obqb5cc4zUPP0587,bash,555,2026-12-04T13:37:59.907Z,233,231,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/2a2d6bbd1e0a6b0e8a9aa3f0/sessions/2026/12/04/rollout-2026-12-04T21-29-54-01a2413f-40d9-7563-85ea-20747f2ac055.jsonl,614,10890664-729f-4475-be58-d08874f8f4b8,83,"cd /tmp && python build.py && ls -R /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/outputs/submission && python -c ""
+import ast,sys
+for n in ['gated_placement','gated_grasp_reseat','payload_safe_carry']:
+    p='/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/outputs/submission/%s/policy.py'%n
+    src=open(p).read(); ast.parse(src); print(n, len(src.splitlines()), 'lines ok')
+""","{""command"": ""cd /tmp && python build.py && ls -R /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/outputs/submission && python -c \""\nimport ast,sys\nfor n in ['gated_placement','gated_grasp_reseat','payload_safe_carry']:\n    p='/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/outputs/submission/%s/policy.py'%n\n    src=open(p).read(); ast.parse(src); print(n, len(src.splitlines()), 'lines ok')\n\""""}",f7ae6e081a156b9d747bdb959aa6bacefd204925c563ba888d56c61782ffed2c,558,2026-12-04T13:38:00.088Z,234,2,615,615,bd513c12ca3f2ebd829914429be1dd234f72f088ac9ca327069dcef39c3ec616,0,0,False,12000,1796391479913,1796391480085,0.172,1,False,True,"[""AssertionError""]","Traceback (most recent call last):
+  File ""/tmp/build.py"", line 479, in <module>
+    text = text + HEAD2 + indent(FLOWS[name](flow)) + TAIL
+                                 ^^^^^^^^^^^^^^^^^
+  File ""/tmp/build.py"", line 372, in flow_C
+    sub('''def align_for_insert(cloud_pts, gap=0.14, max_steps=3, tol=0.035):''',
+  File ""/tmp/build.py"", line 366, in sub
+    assert text.count(old) == 1, (text.count(old), old[:80])
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: (0, 'def align_for_insert(cloud_pts, gap=0.14, max_steps=3, tol=0.035):')
+",0,1,[],0,False,0,[],True,True,False,False,False,0ef898e9-a8a9-44dc-841f-5143cbd9a117,55766,900,0ef898e9-a8a9-44dc-841f-5143cbd9a117,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_oRvhadv4HN8TrcVdv88f4223,bash,562,2026-12-04T13:38:08.460Z,236,234,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/2a2d6bbd1e0a6b0e8a9aa3f0/sessions/2026/12/04/rollout-2026-12-04T21-29-54-01a2413f-40d9-7563-85ea-20747f2ac055.jsonl,1827,0ef898e9-a8a9-44dc-841f-5143cbd9a117,84,"cd /tmp && python - <<'EOF'
+import pathlib
+p = pathlib.Path('/tmp/build.py'); s = p.read_text()
+
+old = """"""def flow_C(text):
+    def sub(old, new):
+        nonlocal text
+        assert text.count(old) == 1, (text.count(old), old[:80])
+        text = text.replace(old, new)
+
+    text = flow_A(text)
+
+    # stepwise, payload-checked base alignment
+""""""
+new = """"""def head_C(text):
+    def sub(old, new):
+        nonlocal text
+        assert text.count(old) == 1, (text.count(old), old[:80])
+        text = text.replace(old, new)
+
+    # stepwise, payload-checked base alignment
+""""""
+assert s.count(old) == 1
+s = s.replace(old, new)
+
+# close head_C after the in-hand guard insertion and start flow_C fresh
+old2 = """"""        if gain < 0.008:''')
+
+    sub('''    if moving and cab is not None:
+        try:
+            align_for_insert(cab[""pts""])
+            placed = carry_insert(cab[""pts""], grip_offset, cup_h)''',""""""
+new2 = """"""        if gain < 0.008:''')
+    return text
+
+
+def flow_C(text):
+    def sub(old, new):
+        nonlocal text
+        assert text.count(old) == 1, (text.count(old), old[:80])
+        text = text.replace(old, new)
+
+    text = flow_A(text)
+
+    sub('''    if moving and cab is not None:
+        try:
+            align_for_insert(cab[""pts""])
+            placed = carry_insert(cab[""pts""], grip_offset, cup_h)''',""""""
+assert s.count(old2) == 1
+s = s.replace(old2, new2)
+
+old3 = """"""    text = common_edits(text)
+    text = text + GATE_CODE""""""
+new3 = """"""    text = common_edits(text)
+    if name == ""payload_safe_carry"":
+        text = head_C(text)
+    text = text + GATE_CODE""""""
+assert s.count(old3) == 1
+s = s.replace(old3, new3)
+p.write_text(s)
+print(""patched"")
+EOF
+python /tmp/build.py","{""command"": ""cd /tmp && python - <<'EOF'\nimport pathlib\np = pathlib.Path('/tmp/build.py'); s = p.read_text()\n\nold = \""\""\""def flow_C(text):\n    def sub(old, new):\n        nonlocal text\n        assert text.count(old) == 1, (text.count(old), old[:80])\n        text = text.replace(old, new)\n\n    text = flow_A(text)\n\n    # stepwise, payload-checked base alignment\n\""\""\""\nnew = \""\""\""def head_C(text):\n    def sub(old, new):\n        nonlocal text\n        assert text.count(old) == 1, (text.count(old), old[:80])\n        text = text.replace(old, new)\n\n    # stepwise, payload-checked base alignment\n\""\""\""\nassert s.count(old) == 1\ns = s.replace(old, new)\n\n# close head_C after the in-hand guard insertion and start flow_C fresh\nold2 = \""\""\""        if gain < 0.008:''')\n\n    sub('''    if moving and cab is not None:\n        try:\n            align_for_insert(cab[\""pts\""])\n            placed = carry_insert(cab[\""pts\""], grip_offset, cup_h)''',\""\""\""\nnew2 = \""\""\""        if gain < 0.008:''')\n    return text\n\n\ndef flow_C(text):\n    def sub(old, new):\n        nonlocal text\n        assert text.count(old) == 1, (text.count(old), old[:80])\n        text = text.replace(old, new)\n\n    text = flow_A(text)\n\n    sub('''    if moving and cab is not None:\n        try:\n            align_for_insert(cab[\""pts\""])\n            placed = carry_insert(cab[\""pts\""], grip_offset, cup_h)''',\""\""\""\nassert s.count(old2) == 1\ns = s.replace(old2, new2)\n\nold3 = \""\""\""    text = common_edits(text)\n    text = text + GATE_CODE\""\""\""\nnew3 = \""\""\""    text = common_edits(text)\n    if name == \""payload_safe_carry\"":\n        text = head_C(text)\n    text = text + GATE_CODE\""\""\""\nassert s.count(old3) == 1\ns = s.replace(old3, new3)\np.write_text(s)\nprint(\""patched\"")\nEOF\npython /tmp/build.py""}",49ee050818cf707183a1173322e5bd8bfe0b49c0770be3e06938ce5db30c2db1,565,2026-12-04T13:38:08.679Z,237,2,606,606,b11397d276b9844c2861be8d84d45be17d08197e0e1dbfc7e5f59dcbf603a242,8,0,False,12000,1796391488467,1796391488676,0.209,1,False,True,"[""AssertionError""]","Traceback (most recent call last):
+  File ""/tmp/build.py"", line 489, in <module>
+    text = text + HEAD2 + indent(FLOWS[name](flow)) + TAIL
+                                 ^^^^^^^^^^^^^^^^^
+  File ""/tmp/build.py"", line 403, in flow_C
+    sub('''    if moving and cab is not None:
+  File ""/tmp/build.py"", line 398, in sub
+    assert text.count(old) == 1, (text.count(old), old[:80])
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: (0, '    if moving and cab is not None:\n        try:\n            align_for_insert(cab')
+",0,2,[],0,False,0,"[""<dynamic Python write>""]",True,True,False,False,False,959c6362-7fd5-4cc6-bd32-e2ed71c0efbf,56851,1085,959c6362-7fd5-4cc6-bd32-e2ed71c0efbf,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."

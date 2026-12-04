@@ -1,0 +1,27 @@
+{
+  "checked_at": 1796395962.9747758,
+  "supervisor_records": 459,
+  "owner_identities": 452,
+  "live_owners": [],
+  "nonconfirmed_records": [
+    {
+      "file": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/regression-final-acceptance/cases/7a271f637c9341899edb8d6b6195fed2/result.json",
+      "stopped": false,
+      "cause": "worker_error",
+      "scope": "subreaper_owned_descendants_v2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/regression-final-acceptance/cases/c4cf785f746f4d4289f9fc592d0c25de/result.json",
+      "stopped": false,
+      "cause": "worker_error",
+      "scope": "subreaper_owned_descendants_v2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/regression-final-acceptance/cases/c72c7494f64e472fa64fbe7d95dd3575/native-jobs/d6f33c2619a3bea553e9bab8948197c2648a30d438b10a4e40ab2e2746ca51d7/result.json",
+      "stopped": false,
+      "cause": "cancelled",
+      "scope": "subreaper_owned_descendants_v2"
+    }
+  ],
+  "note": "CPU suite contains intentional timeout, malformed/unknown stop, and synthetic supervisor records. Owner absence does not upgrade an unconfirmed whole-tree result."
+}

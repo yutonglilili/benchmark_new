@@ -1,0 +1,1 @@
+{"args":["the open cabinet",true],"capture_id":"capture_20","capture_stamp":{"env_id":0,"episode_step":22,"sim_step":418,"simulation_time_s":3.4833335150033236},"input_camera":"head_camera","input_frame":3,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"the open cabinet"}

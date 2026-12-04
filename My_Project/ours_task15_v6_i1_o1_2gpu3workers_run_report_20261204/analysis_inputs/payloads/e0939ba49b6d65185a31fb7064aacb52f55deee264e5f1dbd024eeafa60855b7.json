@@ -1,0 +1,1 @@
+{"args":["cup",true],"capture_id":"capture_34","capture_stamp":{"env_id":0,"episode_step":57,"sim_step":698,"simulation_time_s":5.816666970029473},"input_camera":"head_camera","input_frame":4,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"cup"}

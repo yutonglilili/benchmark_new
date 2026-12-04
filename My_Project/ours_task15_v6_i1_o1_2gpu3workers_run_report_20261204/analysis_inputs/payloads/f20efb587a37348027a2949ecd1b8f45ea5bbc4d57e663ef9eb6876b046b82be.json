@@ -1,0 +1,1 @@
+{"args":["wooden cabinet",true],"capture_id":"capture_23","capture_stamp":{"env_id":0,"episode_step":21,"sim_step":410,"simulation_time_s":3.4166668448597193},"input_camera":"head_camera","input_frame":3,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"wooden cabinet"}

@@ -1,0 +1,1 @@
+{"__ours_type__":"dict","items":{"anchor_world":null,"center_world":null,"extent_m":null,"inlier_fraction":null,"point_count":14482,"reason":"oversized_detection: robust size 1.373 m exceeds the 0.90 m generic limit for 'open cabinet' (14482 points, 0.40 inliers, replayed recorded read)","usable":false}}

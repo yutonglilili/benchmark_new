@@ -1,0 +1,93 @@
+{
+  "rebuffer_choices_unchanged": true,
+  "case_protocol": [
+    {
+      "problem_count": 1,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    },
+    {
+      "problem_count": 2,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    },
+    {
+      "problem_count": 2,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    },
+    {
+      "problem_count": 3,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    },
+    {
+      "problem_count": 3,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    },
+    {
+      "problem_count": 3,
+      "attempts_equal": true,
+      "cases_equal": true,
+      "exclusions_equal": true,
+      "scores_equal": true,
+      "score_q_equal": true
+    }
+  ],
+  "packet_median_seconds": [
+    0.01734093204140663,
+    0.01773424819111824
+  ],
+  "prepare_seconds": [
+    4.841582326218486,
+    4.891052542254329
+  ],
+  "raw_metrics": [
+    "performance/baseline-v2/metrics.json",
+    "performance/new-final/metrics.json"
+  ],
+  "a3": [
+    {
+      "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/performance/baseline-source",
+      "workspace": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/performance/a3-baseline/cases/83315ba9352e4df59be332c4de229a88/ours/tasks/fixture/stages/outer_01/problems/p01/inner_01/workspace",
+      "returncode": 0,
+      "wall_seconds": 49.60372092947364,
+      "case_count": 48,
+      "candidate_count": 3,
+      "isolated_calls": {
+        "critic": 144,
+        "tool": 144,
+        "import": 1
+      },
+      "state": "complete"
+    },
+    {
+      "source": "/home/lyt/benchmark_new/My_Project",
+      "workspace": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/performance/a3-release/cases/048b5452a2d3420680834a104dc00108/ours/tasks/fixture/stages/outer_01/problems/p01/inner_01/workspace",
+      "returncode": 0,
+      "wall_seconds": 3.4561768881976604,
+      "case_count": 48,
+      "candidate_count": 3,
+      "isolated_calls": {
+        "tool": 15
+      },
+      "state": "complete"
+    }
+  ]
+}

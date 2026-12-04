@@ -1,0 +1,500 @@
+[
+  {
+    "reference_file": "canonical_before_report_update.sha256.json",
+    "new_file": "canonical_before_report_update.sha256.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "problems.csv",
+    "new_file": "problems.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "model_responses.csv",
+    "new_file": "model_responses.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "table_row_counts.json",
+    "new_file": "table_row_counts.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "resident_services.csv",
+    "new_file": "resident_services.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "pool_changes.csv",
+    "new_file": "pool_changes.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "execution_distributions.json",
+    "new_file": "execution_distributions.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "checksums.json",
+    "new_file": "checksums.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "deleted_files.json",
+    "new_file": "deleted_files.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "analyze.py",
+    "new_file": "analyze.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "render_report.py",
+    "new_file": "render_report.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "api_call_counts.csv",
+    "new_file": "api_call_counts.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "report_bundle.zip",
+    "new_file": "report_bundle.zip",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "problem_definitions.json",
+    "new_file": "problem_definitions.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "package.sha256.json",
+    "new_file": "package.sha256.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "report.html",
+    "new_file": "report.html",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "agent_time_and_tokens.svg",
+    "new_file": "agent_time_and_tokens.svg",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "execution_durations.svg",
+    "new_file": "execution_durations.svg",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "self_tests.csv",
+    "new_file": "self_tests.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "trials.csv",
+    "new_file": "trials.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "candidate_case_scores.csv",
+    "new_file": "candidate_case_scores.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "execution_durations.png",
+    "new_file": "execution_durations.png",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "canonical_after_report_update.sha256.json",
+    "new_file": "canonical_after_report_update.sha256.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "cases.csv",
+    "new_file": "cases.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "candidates.csv",
+    "new_file": "candidates.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "aspire_outer_token_comparison.csv",
+    "new_file": "aspire_outer_token_comparison.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "agent_time_and_tokens.png",
+    "new_file": "agent_time_and_tokens.png",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "execution_phases.csv",
+    "new_file": "execution_phases.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "source_checksums.json",
+    "new_file": "source_checksums.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "supervised_jobs.csv",
+    "new_file": "supervised_jobs.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "canonical_report_addendum.diff",
+    "new_file": "canonical_report_addendum.diff",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "summary.json",
+    "new_file": "summary.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "agent_roles.csv",
+    "new_file": "agent_roles.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "generated_tool_calls.csv",
+    "new_file": "generated_tool_calls.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "runtime_acceptance.diff",
+    "new_file": "runtime_acceptance.diff",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "local_copy.json",
+    "new_file": "local_copy.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "initial_final_paired_seeds.csv",
+    "new_file": "initial_final_paired_seeds.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "original_report_checksums.json",
+    "new_file": "original_report_checksums.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "agent_stages.csv",
+    "new_file": "agent_stages.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "program_results.csv",
+    "new_file": "program_results.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "effect_observations.csv",
+    "new_file": "effect_observations.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "model_response_distributions.json",
+    "new_file": "model_response_distributions.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "waves.csv",
+    "new_file": "waves.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "verify_and_package.py",
+    "new_file": "verify_and_package.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "verification.json",
+    "new_file": "verification.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "codex_tool_forensics/case_work_commands.csv",
+    "new_file": "codex_tool_forensics/case_work_commands.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/self_test_invocations.csv",
+    "new_file": "codex_tool_forensics/self_test_invocations.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/supplemental_summary.json",
+    "new_file": "codex_tool_forensics/supplemental_summary.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/post_mutation_tails.csv",
+    "new_file": "codex_tool_forensics/post_mutation_tails.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/checksums.json",
+    "new_file": "codex_tool_forensics/checksums.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "codex_tool_forensics/identical_self_test_groups.csv",
+    "new_file": "codex_tool_forensics/identical_self_test_groups.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/explicit_48_case_loops.csv",
+    "new_file": "codex_tool_forensics/explicit_48_case_loops.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/supplemental_evidence.py",
+    "new_file": "codex_tool_forensics/supplemental_evidence.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/package.sha256.json",
+    "new_file": "codex_tool_forensics/package.sha256.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "codex_tool_forensics/repeated_commands.csv",
+    "new_file": "codex_tool_forensics/repeated_commands.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/repeated_full_read_events.csv",
+    "new_file": "codex_tool_forensics/repeated_full_read_events.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/context_input_history.png",
+    "new_file": "codex_tool_forensics/context_input_history.png",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/report.html",
+    "new_file": "codex_tool_forensics/report.html",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/tool_outputs.jsonl",
+    "new_file": "codex_tool_forensics/tool_outputs.jsonl",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/stage_tool_time_partition.csv",
+    "new_file": "codex_tool_forensics/stage_tool_time_partition.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/role_summary.csv",
+    "new_file": "codex_tool_forensics/role_summary.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/context_input_history.svg",
+    "new_file": "codex_tool_forensics/context_input_history.svg",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/repeated_read_subcommands.csv",
+    "new_file": "codex_tool_forensics/repeated_read_subcommands.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/file_read_references.csv",
+    "new_file": "codex_tool_forensics/file_read_references.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/response_operations.csv",
+    "new_file": "codex_tool_forensics/response_operations.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/codex_tool_forensics_bundle.zip",
+    "new_file": "codex_tool_forensics/codex_tool_forensics_bundle.zip",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  },
+  {
+    "reference_file": "codex_tool_forensics/analyze_native_tools.py",
+    "new_file": "codex_tool_forensics/analyze_native_tools.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/self_test_snapshot_comparison.csv",
+    "new_file": "codex_tool_forensics/self_test_snapshot_comparison.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/source_checksums.json",
+    "new_file": "codex_tool_forensics/source_checksums.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/largest_tool_outputs.csv",
+    "new_file": "codex_tool_forensics/largest_tool_outputs.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/stage_summary.csv",
+    "new_file": "codex_tool_forensics/stage_summary.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/shell_nonzero_calls.csv",
+    "new_file": "codex_tool_forensics/shell_nonzero_calls.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/compactions.csv",
+    "new_file": "codex_tool_forensics/compactions.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/context_windows.csv",
+    "new_file": "codex_tool_forensics/context_windows.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/repeated_files.csv",
+    "new_file": "codex_tool_forensics/repeated_files.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/summary.json",
+    "new_file": "codex_tool_forensics/summary.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/supplemental_source_checksums.json",
+    "new_file": "codex_tool_forensics/supplemental_source_checksums.json",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/stderr_diagnostics.csv",
+    "new_file": "codex_tool_forensics/stderr_diagnostics.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/compaction_transitions.csv",
+    "new_file": "codex_tool_forensics/compaction_transitions.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/render_forensics.py",
+    "new_file": "codex_tool_forensics/render_forensics.py",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/verify_and_publish.py",
+    "new_file": null,
+    "status": "consolidated",
+    "note": "Parent verify_and_package.py verifies and packages both reports."
+  },
+  {
+    "reference_file": "codex_tool_forensics/tool_calls.csv",
+    "new_file": "codex_tool_forensics/tool_calls.csv",
+    "status": "equivalent_file_present",
+    "note": "Content corresponds to task15 v6, not copied task12 results."
+  },
+  {
+    "reference_file": "codex_tool_forensics/verification.json",
+    "new_file": "codex_tool_forensics/verification.json",
+    "status": "produced_by_final_packaging",
+    "note": "Verified during finalization."
+  }
+]

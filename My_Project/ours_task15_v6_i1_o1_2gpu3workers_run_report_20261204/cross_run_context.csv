@@ -1,0 +1,3 @@
+﻿run_label,task,protocol,max_inner,max_outer,logical_stages,problems,physical_trials,responses,tokens,controller_wall_seconds,comparison
+task15_v6_this_run,task_15_cup_opened_cabinet,ours-tool-pool-v6-frozen-case-plan,1,1,4,1,84,274,14138076,6659.915316820145,"Different task, protocol, round/problem/program/trial counts; descriptive only, not controlled savings."
+task12_v5_reference,task_12_open_doorB1,ours-tool-pool-v5-explicit-requirements,1,2,9,3,144,744,39825585,10803.505282640457,"Different task, protocol, round/problem/program/trial counts; descriptive only, not controlled savings."

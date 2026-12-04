@@ -1,0 +1,13 @@
+--- a/OURS_IMPLEMENTATION_PLAN_new.md
++++ b/OURS_IMPLEMENTATION_PLAN_new.md
+@@ -1440,3 +1440,10 @@
+ 分析脚本曾漏扫 final/validation、final/heldout 独立 ExecutionCache，已修正为完整三阶段读取，原监控快照与 monitoring_correction.json 保留；未改变原实验、seed、评分或执行。A5 notes 的 3/36 分子笔误仍保留为 Agent 自写判断，Host 表、CSV 与报告按真实 2/36 统计。此前 v2 的未确认停止仍维持恢复拒绝，不用当前成功覆盖旧失败。
+ 
+ 最终交付核对 31 项全部通过，见 delivery_verification.json；复核使用原 lyt_isaac50 Python 3.11 及原 Host job 记录的 ROBOLAB_NATIVE_LS，不能用缺包/缺工具身份的分析环境替代。运行原件、停止证明和源版本未改写，原阶段预算未续期。
++
++
++### 16.5 task_15 v6 独立实验分析包
++
++用户要求参照 task_12 v5 报告文件集另建目录。本次完整报告为 [task_15 v6 实验与分析报告](/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204/report.html)，[原生工具取证](/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204/codex_tool_forensics/report.html) 与同目录 report_bundle.zip 分别提供可检索页面、CSV/JSON、图表、冻结小型源码/packet/Host快照、case输入与候选输出/测量载荷、原始媒体索引及校验。按用户随后明确要求，已将此分析包从输出盘移到项目根目录；原始实验日志、模型会话、视频和缓存仍位于输出盘。未新增 CPU/GPU/模型运行。
++
++主表限定 real-task15-acceptance 的 84 条可信执行和 274 条原生响应。额外原生取证确认 Host self_test 六次之外还有 CLI 诊断尝试六次，按权威/非权威分别计量；A4 的 bytecode 布局错误、重复输出目录错误与 echo/tail 掩盖退出码现象保留，不把 shell rc=0 当作检查通过。同一 task_15 的历史 ASPIRE 673 条原生响应已按原逻辑 turn 对账，逐外轮与独立收尾另列；版本/工作量不同，只作描述性消耗对照。费用仍统一沿 §1.4。

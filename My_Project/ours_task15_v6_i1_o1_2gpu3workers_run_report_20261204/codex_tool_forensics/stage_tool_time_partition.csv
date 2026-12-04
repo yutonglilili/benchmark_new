@@ -1,0 +1,5 @@
+﻿stage,role,stage_budget_used_seconds,tool_interval_union_seconds,tool_interval_sum_seconds,outside_tool_intervals_seconds,outside_tool_intervals_note
+outer_01/analysis,A12,818.6429715156555,117.44000244140625,117.56600260734558,701.2029690742493,Includes generation/network/orchestration; not pure model compute.
+outer_01/problems/p01/inner_01,A3,199.25190901756287,10.662001132965088,10.73500108718872,188.58990788459778,Includes generation/network/orchestration; not pure model compute.
+outer_01/programs,A4,626.1319842338562,27.713000297546387,27.729000329971313,598.4189839363098,Includes generation/network/orchestration; not pure model compute.
+outer_01/maintenance,A5,74.8978214263916,8.260000467300415,8.260000467300415,66.63782095909119,Includes generation/network/orchestration; not pure model compute.

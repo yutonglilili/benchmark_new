@@ -1,0 +1,10 @@
+{
+  "full_source_execution_count": 12,
+  "full_context_count": 814,
+  "filtered_context_count": 197,
+  "global_trace_count": 12,
+  "sampled_cases": 48,
+  "case_source_executions": 12,
+  "cases_from_executions_outside_global_view": [],
+  "note": "This real W0 index has 12 executions, and global view also contains all 12. It validates full sampling here, not the beyond-global-view branch; CPU regression covers that boundary."
+}

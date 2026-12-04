@@ -1,0 +1,8 @@
+{
+  "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204/model_responses.csv": "9f5fae3fb43725ed85645bd932f558cb998701688921c20f5438af5f861a0016",
+  "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204/summary.json": "9868bedb64bca772bd1a3a2537fd21bf15380113be759aef9d3017d711b806a5",
+  "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/e1bb6146ef8dee1e198e5757/sessions/2026/12/04/rollout-2026-12-04T21-11-24-01a2412e-53fa-7412-bcb8-d0c0856fcc40.jsonl": "9629344cbf27634a0eec5d0d46b3db2121ad9e7cb786fdb51d46e35553e8ad94",
+  "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/d4e1481606c3d4a2805a9b16/sessions/2026/12/04/rollout-2026-12-04T22-12-30-01a24166-4383-7220-8183-18b4810820ec.jsonl": "ff0b02ccb7ab78cbe2809e5f7b0e22ff18b0f81f4f2f720e2d3c08ae509cb5a1",
+  "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/4b521088438830f3a9e8c7b9/sessions/2026/12/04/rollout-2026-12-04T21-25-06-01a2413a-dccb-7590-8500-50c542fdd48d.jsonl": "aea994fe4d430fa49f8d66a966aff19c193fbcdb042c4ae935d9da1a87ca0e2a",
+  "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/runtime-storage/codex/2a2d6bbd1e0a6b0e8a9aa3f0/sessions/2026/12/04/rollout-2026-12-04T21-29-54-01a2413f-40d9-7563-85ea-20747f2ac055.jsonl": "01d3cb0c9666385433e18bd0e47617fbcc424d17d8ae6ca50fce4cee06719765"
+}
