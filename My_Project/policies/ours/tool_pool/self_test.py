@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, tool_requirements, MAX_PROGRAMS
+from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, problem_manifest, tool_requirements, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
@@ -255,7 +255,8 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
     from public_codec import encode
 
     workspace = INPUTS.parent.resolve()
-    directory = Path(directory).resolve() / "problems" / problem_id
+    submission = Path(directory).resolve()
+    directory = submission / "problems" / problem_id
     out = Path(out) if out else workspace / "outputs/self_test" / (
         datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:8])
     out = out.resolve()
@@ -279,12 +280,16 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             raise ValueError("A12 requires a nonempty evaluable problem")
         try:
             bundle = read_json(INPUTS / ("prepared/"+problem_id+"/bundle.json"))
+            frozen_problem = bundle["problem"]
             frozen = dict(bundle["target"])
             prepare_sha256 = bundle["prepare_sha256"]
             preview_refs = [r["case_ref"] for r in bundle["preview"]]
             frozen["context_operations"] = text_list(frozen.get("context_operations"),"context_operations")
         except (OSError,ValueError,KeyError,TypeError) as exc:
             raise DependencyError("fixed prepared bundle could not be loaded") from exc
+        problems = problem_manifest(read_json(submission / "problems.json"))
+        if next((p for p in problems if p["id"] == problem_id), None) != frozen_problem:
+            raise ValueError("problem metadata differs from prepared bundle")
         target["context_operations"] = text_list(target.get("context_operations"),"context_operations")
         if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in frozen.items() if k not in ("target_id","primary_Q","Q")}:
             raise ValueError("target differs from prepared bundle")

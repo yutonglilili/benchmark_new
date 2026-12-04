@@ -95,11 +95,13 @@ class A12CriticSelfTest(unittest.TestCase):
             "values/context.json":json_bytes(encode(context))})
         prepare_source='def prepare_inputs(context): return context\n'
         target=dict(objective="fixture",context_operations=[context.get("operation","get_object_pose")])
+        problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
-            prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
+            problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
         stages=Stages(root/"ours/tasks/fixture",{},30,threading.Event());saved={}
         def backend(job,*,workspace,**kwargs):
             saved["workspace"]=workspace
+            (workspace/"outputs/submission/problems.json").write_text(json.dumps(dict(problems=[problem])))
             folder=workspace/"outputs/submission/problems/p01";folder.mkdir(parents=True)
             (folder/"target.json").write_text(json.dumps(target))
             (folder/"prepare_inputs.py").write_text(prepare_source)
@@ -115,6 +117,23 @@ class A12CriticSelfTest(unittest.TestCase):
             cwd=w,capture_output=True,text=True,timeout=20,env={"PATH":"/usr/bin:/bin","HOME":str(w/".tmp"),
               "TMPDIR":str(w/".tmp"),"PYTHONDONTWRITEBYTECODE":"1","OPENBLAS_NUM_THREADS":"1"})
         return result,json.loads(result.stdout) if result.stdout else {}
+
+    def test_self_test_rejects_problem_metadata_changed_after_preparation(self):
+        w,_,_,_=self.package()
+        path=w/"outputs/submission/problems.json"
+        original=json.loads(path.read_text())
+        for field,value in (("problem","Reworded bottleneck"),("use_plan","Reworded use"),("Q","motion")):
+            with self.subTest(field=field):
+                changed=json.loads(json.dumps(original));changed["problems"][0][field]=value
+                path.write_text(json.dumps(changed))
+                result,summary=self.run_cli(w,["--cases","all"])
+                self.assertEqual(result.returncode,1,result.stderr)
+                self.assertIn("ValueError",summary["error_types"])
+                self.assertIn("problem metadata differs",json.dumps(summary))
+        path.write_text(json.dumps(original))
+        result,summary=self.run_cli(w,["--cases","all"])
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(summary["counts"]["error"],0)
 
     def test_shared_normalization_and_all_published_profile_values(self):
         specs=[]

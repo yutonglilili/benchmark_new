@@ -56,9 +56,18 @@ formal_tools_file, matrix_file and tool_usage_file. current_program is the incum
 candidates are this outer round's Top1s and formal_tools are active library skills.
 Call scope.call using the exact published selection_name (trial_wXX_pXX for a new
 candidate); inherited aliases retain their exact versions. tools.latest_observation()
-returns a saved public context, so obtain the relevant public observation first.
-with tools.effect(context) as scope: value = scope.call(alias)
-Consume value in subsequent decisions/actions, then close the interval.
+returns the normalized saved public context with its original capture metadata.
+Save it immediately after the relevant public observation, before another API
+call changes the latest context. Use that saved context for the frozen preparer:
+    observation = public.get_object_pose(query)
+    context = tools.latest_observation()
+    with tools.effect(context) as scope:
+        value = scope.call(alias)
+        # Consume value in task decisions/public actions inside this interval.
+The live API may return Open3D geometry objects while saved contexts carry their
+numeric dictionary representation. Do not replace geometry with None through a
+hand-written JSON converter or invent entity/camera/frame metadata. The existing
+context interface already preserves the representation used by offline cases.
 Optional structure check: python inputs/self_test.py A4 outputs/submission
 
 Each tool_requirements.json must contain {"aliases":["exact_selection_name", ...]}.

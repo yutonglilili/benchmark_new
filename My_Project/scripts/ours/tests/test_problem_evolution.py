@@ -106,6 +106,25 @@ class ProblemEvolution(unittest.TestCase):
         self.assertEqual(candidate_names(['a','b','c']),['a','b','c'])
         with self.assertRaises(ValueError):resolve_config({'protocol_id':'ours-tool-pool-v5-problem-evolution'},list(range(12)))
         with self.assertRaises(ValueError):resolve_config({'direction_round_allocation':{}},list(range(12)))
+        self.assertEqual(resolve_config({},list(range(12)))["max_inner_rounds"],3)
+        for cap in (0,4,True,"1"):
+            with self.assertRaises(ValueError):resolve_config({'max_inner_rounds':cap},list(range(12)))
+
+    def test_explicit_one_inner_round_keeps_three_candidates_top1_and_frozen_cases(self):
+        svc,roles,_=service_fixture(ready=False)
+        svc.method=resolve_config(dict(max_inner_rounds=1,max_outer_rounds=2),svc.seeds)
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=n,execution_id=f'fix_{n}',task_outcome='failure',progress=0,calls=[]) for n in (1,2)])
+        result=_search_problems(svc,1,[wave],None,{})
+        self.assertEqual([role for role,_ in roles],['A12','A3'])
+        self.assertEqual(len(result),1)
+        root=svc.root/'outer_01/problems/p01'
+        exit=read_json(root/'search_exit.json')
+        self.assertEqual((exit['inner_cap'],exit['inner_used'],exit['stop_reason']),(1,1,'MAX_ROUNDS'))
+        receipt=read_json(root/'inner_01/receipt.json')
+        self.assertEqual(len(receipt['new_versions']),3)
+        self.assertFalse(receipt['ready'])
+        self.assertEqual(receipt['epoch_id'],read_json(root/'problem_state.json')['epoch_id'])
+        self.assertFalse((root/'inner_02').exists())
 
     def test_one_analysis_same_q_independence_ready_and_resume(self):
         svc,roles,prepared=service_fixture(2)

@@ -160,6 +160,8 @@ def prepare(capability, workspace, cancelled):
         bundle = dict(version=version, preview=preview, input_schemas=schemas,
                       prepare_sha256=hashlib.sha256(request["prepare"].encode()).hexdigest(),
                       target=request["target"], preparation_contract=request["contract"])
+        if "problem" in request:
+            bundle["problem"] = request["problem"]
         files[prefix + "/bundle.json"] = encode(bundle)
         files[prefix + "/errors.json"] = encode(result["exclusions"])
         for name, data in files.items():

@@ -41,8 +41,11 @@ IDs are consecutive p01..p03. Write problems/pXX/target.json (objective,
 input_description, output_description and nonempty exact context_operations),
 prepare_inputs.py, critic.json, critic.py; optional direction_notes.json stays brief.
 Call prepare_cases({"problem_id":"p01"}); its index_path includes inputs/.
-inputs/prepared/p01/bundle.json includes target, preparation_contract, preview,
-input_schemas and prepare_sha256. First success freezes this problem and its cases.
+inputs/prepared/p01/bundle.json includes problem, target, preparation_contract,
+preview, input_schemas and prepare_sha256. First success freezes the complete
+problem entry (id, Q, problem and use_plan), target, preparer and cases. Do not
+rewrite even the problem/use_plan wording after that success. Finish those
+fields before prepare_cases; later critic work must keep them unchanged.
 The preparer source stays in your problem submission directory.
 
 Read inputs/critic_template.py for evaluate/check_effect objects, reference
@@ -55,6 +58,8 @@ python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
 Optional --fixtures outputs/samples.jsonl and --out outputs/self_test/<new_run>
 preserve explicit numerical checks. Without output/event samples those functions
 were not tested. For Python use load_prepared_case("p01","case_01",critic_path).
+Run the existing self_test again after your final submission edits so frozen
+problem metadata, target and preparer are checked against the published bundle.
 Checks do not prove physical task success. Stay in this stage's original budget.
 
 Define score from the actual functional objective and observable metrics, not

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .agent import DeliveryError, identifier, regular_file, submission_json
 from .builder import tool_dependencies
-from .delivery import critic_config, normalize_critic, python_entries, candidate_names, MAX_INNER_ROUNDS
+from .delivery import critic_config, normalize_critic, python_entries, candidate_names
 from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
@@ -21,7 +21,7 @@ def require(ok, reason):
 
 class ProblemSearch:
     def __init__(self, svc, outer, problem, packet, material, contexts, tools):
-        self.s, self.q, self.cap = svc, problem["Q"], MAX_INNER_ROUNDS
+        self.s, self.q, self.cap = svc, problem["Q"], svc.method["max_inner_rounds"]
         self.problem = problem
         self.champion = None
         self.packet, self.material, self.contexts, self.tools = packet, material, contexts, tools

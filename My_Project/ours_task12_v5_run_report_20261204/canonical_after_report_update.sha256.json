@@ -1,0 +1,6 @@
+{
+  "path": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md",
+  "sha256": "6d3e04a5d1b419a35109c704542517a01e25aeea4f20d4db57f37707942c0bfe",
+  "old_archive": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/analysis_report_20261204_144812/canonical_before_report_update.md",
+  "reconstruction_diff": "canonical_report_addendum.diff"
+}

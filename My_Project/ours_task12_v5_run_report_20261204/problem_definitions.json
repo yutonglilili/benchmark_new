@@ -1,0 +1,400 @@
+[
+  {
+    "outer": 1,
+    "problem": "p01",
+    "definition": {
+      "Q": "perception",
+      "id": "p01",
+      "problem": "get_object_pose results are consumed as if the returned cloud were the door, and there is no validation of the surface geometry that is actually observed. In the 12 recorded executions the door/handle prompt ladder returned no cloud at all 147 times, and several returned clouds are demonstrably not the door: 'cabinet door' / 'bedside table door' / 'door' each returned the same 100-point cloud centred at [6.503, 0.030, 0.830], about 1.9 m from the table, in seeds 5, 6 and 9; 'door handle' returned 28 points at [3.972, -0.460, 1.184] in seed 3; and in seed 12 consecutive handle/door calls moved the cloud centre from [4.568, -0.699, 1.135] (n=9442) to [4.518, -0.467, 1.084] (n=800), a 0.3 m jump between two samples of the same part. After the arm parks on the bar, re-observation frequently returns None again (seed 12 calls 47-49 and 52-56, seed 10 calls 72-86), so the policy never re-establishes the surface it is pulling. The program's gate only rejects clouds that are None or far from a reference point; nothing measures whether the cloud really contains one coherent planar surface, how thick it is, how many points support it, or how large it is, even though those are exactly the quantities the pre-grasp pose and the hinge arc are built from. Sought reusable functionality: a self-contained estimator that turns ONE raw get_object_pose result into a validated dominant planar surface of the observed object (unit outward normal, a point on the surface, two unit in-plane axes, in-plane size in metres, number of supporting points, acceptance flag and confidence), so that downstream geometry is only ever built on a surface the data supports.",
+      "use_plan": "Real public source: one get_object_pose(target) capture taken from the head camera right after the base is docked and before any solve_ik / move_to_joint_positions. Invocation: once per fresh cloud (and again after every re-observation attempt), before the pre-grasp pose or the pull arc is computed. Output consumption: surface_normal is the approach direction, surface_point + surface_size define the face rectangle, and surface_axes give the pull plane in which the hinge arc is generated; an accepted=false answer must send the policy back to re-observe from a different viewpoint instead of seating the arm on the cloud. What may be observed offline: the declared plane is scored against the saved cloud (angular error to the dominant observed surface, in-plane support count, slab thickness, size agreement, acceptance); whether the door physically opens remains unknown without physical checkpoint evidence."
+    },
+    "target": {
+      "Q": [
+        "perception"
+      ],
+      "context_operations": [
+        "get_object_pose"
+      ],
+      "input_description": "Exactly one public get_object_pose context: operation, args, kwargs, target_entity, input_camera, input_frame, capture_stamp and observation = [position(3), orientation_xyzw(4), mask/extent or null, cloud(N,3) in world metres, oriented_box{R(3,3), center(3), extent(3), color(3)}]. The preparer forwards the raw cloud, the reported pose/box metadata and any missing-field report; it performs no plane fitting.",
+      "objective": "From one saved get_object_pose capture of a scene object, recover the dominant planar surface that the cloud actually supports and decide whether that cloud is usable: return the unit outward surface normal (world), a point on the surface (world metres), two mutually orthogonal unit in-plane axes, the in-plane size in metres, the number of cloud points that support the surface, an acceptance flag and a confidence in [0,1]. The surface must be the one the data supports (most populated thin slab), not the pose that the detector reported, so that a cloud that does not contain a coherent surface is not accepted.",
+      "output_description": "JSON object with: accepted (bool), surface_normal (3, unit, world, pointing away from the object), surface_point (3, world metres, on the observed surface), surface_axes (2x3, unit, in-plane, mutually orthogonal and orthogonal to the normal), surface_size (2, metres, in-plane width and height), support_count (int >= 0, cloud points the answer rests on), confidence (0..1).",
+      "primary_Q": "perception",
+      "target_id": "5d0e4bac70db3f994520067bbe4179a2e56f9e9b1c0e536185ae9dd965eee4a2"
+    },
+    "critic": {
+      "effect_checkers": [
+        {
+          "Q": "perception",
+          "checker_id": "surface_estimate_quality",
+          "checkpoint": "subject_output_available",
+          "goal_id": "surface_estimate_quality",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "surface_estimate_quality",
+          "reference_ids": [
+            "visible_center"
+          ],
+          "references": [
+            "visible_center"
+          ],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "effects": [
+        {
+          "checkpoint": "subject_output_available",
+          "kind": "output_quality",
+          "name": "surface_estimate_quality",
+          "references": [
+            "visible_center"
+          ],
+          "subject_role": "output"
+        }
+      ],
+      "parameters": {
+        "max_normal_error_rad": 0.2,
+        "max_point_offset_m": 0.03,
+        "max_reference_distance_m": 0.6,
+        "min_confidence": 0.5,
+        "min_size_ratio": 0.5,
+        "min_support_count": 50,
+        "min_support_fraction": 0.1,
+        "normal_scale_rad": 0.2,
+        "point_scale_m": 0.03,
+        "slab_tolerance_m": 0.02
+      },
+      "references": [
+        {
+          "camera_binding": "context.input_camera",
+          "entity_binding": "context.target_entity",
+          "frame": "world",
+          "id": "visible_center",
+          "name": "visible_center",
+          "profile": "visible_geometry",
+          "semantic": "visible_obb_center",
+          "time_binding": "context.input_frame",
+          "unit": "m"
+        }
+      ]
+    },
+    "preparation_summary": {
+      "attempted": 48,
+      "case_count": 48,
+      "diagnostics": {
+        "elapsed_scope": "current successful invocation; frozen summary is reused",
+        "elapsed_seconds": 19.336808079853654,
+        "filtered_context_count": 308,
+        "isolated_call_count": 48,
+        "isolated_wall_seconds": 14.977640146389604
+      },
+      "errors_path": "inputs/prepared/p01/60f44bb58f226a9a1ee673b9edf9b05878c39e5d782da356cd252659145a1c7b/errors.json",
+      "exclusion_counts": {},
+      "field_schemas_path": "inputs/prepared/p01/60f44bb58f226a9a1ee673b9edf9b05878c39e5d782da356cd252659145a1c7b/bundle.json",
+      "index_path": "inputs/prepared/p01/60f44bb58f226a9a1ee673b9edf9b05878c39e5d782da356cd252659145a1c7b/bundle.json",
+      "ok": true,
+      "preparation_version": "60f44bb58f226a9a1ee673b9edf9b05878c39e5d782da356cd252659145a1c7b",
+      "seed_counts": {
+        "1": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4
+      },
+      "seed_coverage": 1.0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "source_seed_count": 12
+    },
+    "search_exit": {
+      "epoch_id": "0441cab740d371bd3ff7b60fcf953a1ea4a579f41948462acc01214cf7434693",
+      "error": null,
+      "inner_cap": 1,
+      "inner_used": 1,
+      "stop_reason": "MAX_ROUNDS",
+      "top1": "1eda1e5aaf68c7d16c3ad8ee8ef32a2723b46ed68111593382beff85bab009c7"
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/sealed_submission/problems/p01"
+  },
+  {
+    "outer": 1,
+    "problem": "p02",
+    "definition": {
+      "Q": "manipulation",
+      "id": "p02",
+      "problem": "Grip state after close_gripper is inferred from a hand-tuned threshold ladder instead of a calibrated per-finger measurement, and the tool booleans disagree with the telemetry. close_gripper and check_object_in_hand both returned True while the actuated fingers read [0.0000, 0.0000] (jaws met on air) - seed 1 calls 59-61 and seed 12 calls 59-61 - and the same booleans returned True for real pinches at [0.0054, 0.0067] (seed 4 call 36) and [0.0053, 0.0065] (seed 2 call 42); one-pad closes such as [0.0000, 0.0126] (seed 4 call 75) and [0.0000, 0.0236] (seed 12 call 63) are lumped into a single 'marginal' bucket with no gap value, no per-finger contact report and no confidence, so the retry logic cannot tell 'bar was nudged out' from 'one pad caught the edge'. Across the 12 executions only 2 reached the goal, while 24 close_gripper calls produced at least a dozen non-holding pinches. Sought reusable functionality: a self-contained grip-state estimator that reads the raw 20-element joint vector, reports both finger positions and the jaw gap in metres, classifies the jaws as open / closed_empty / closed_on_object with the fixed bands, flags asymmetric (one-pad) contact, and returns a confidence, so an empty or off-centre pinch is recognised immediately from telemetry rather than from a tool boolean.",
+      "use_plan": "Real public source: one get_current_joint_positions() sample taken immediately after each close_gripper() and before any pull or retreat. Invocation: after every close_gripper call and after every re-seat, in place of the current boolean-only check. Output consumption: closed_empty means reopen and re-seat without pulling (the case recorded in seed 1 and seed 12), closed_on_object authorises the pull, asymmetric contact forces a lateral re-seat correction, open aborts the pull; the reported gap is logged with the retry step that it triggers. What may be observed offline: the reported finger indices, gap and state are checked against the recorded joint vector and the fixed gap bands; whether the pinch physically holds the bar is not observable in the saved context."
+    },
+    "target": {
+      "Q": [
+        "manipulation"
+      ],
+      "context_operations": [
+        "get_current_joint_positions"
+      ],
+      "input_description": "Exactly one public get_current_joint_positions context: operation, args, kwargs, capture_stamp and observation = a 20-element joint position vector in native units (radians for the revolute joints, metres for prismatic ones). The two left-gripper finger joints are entries 16 and 17 of the vector; entries 18 and 19 are the right-gripper fingers, which stay at the open limit 0.0440 in every recorded capture, and entries 0-15 are the body, arm and wrist joints. The preparer forwards the raw vector and its length and does no classification.",
+      "objective": "From one saved get_current_joint_positions capture, report the state of the actuated left gripper from joint telemetry alone: the two finger joint indices, both finger positions, the jaw gap in metres, a discrete jaw state using the fixed bands (open when the gap is at least 0.040 m, closed_empty when it is at most 0.0015 m, closed_on_object otherwise), an asymmetric-contact flag (exactly one finger has moved off the 0.044 m open limit while the other is still at it), and a confidence in [0,1].",
+      "output_description": "JSON object with: finger_joint_indices (two distinct integers in [0, n)), finger_positions (2, native joint units as recorded), jaw_gap_m (>= 0, metres, absolute difference of the finger positions), jaw_state ('open' | 'closed_empty' | 'closed_on_object' per the fixed bands), asymmetric_contact (bool), confidence (0..1).",
+      "primary_Q": "manipulation",
+      "target_id": "54f9680e71fe0a25f853d71397dd5f134165c1dc87a00530067ea379ee7e3a7c"
+    },
+    "critic": {
+      "effect_checkers": [
+        {
+          "Q": "manipulation",
+          "checker_id": "grip_state_quality",
+          "checkpoint": "subject_output_available",
+          "goal_id": "grip_state_quality",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "grip_state_quality",
+          "reference_ids": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "effects": [
+        {
+          "checkpoint": "subject_output_available",
+          "kind": "output_quality",
+          "name": "grip_state_quality",
+          "subject_role": "output"
+        }
+      ],
+      "parameters": {
+        "closed_empty_band_m": 0.0015,
+        "finger_indices": [
+          16,
+          17
+        ],
+        "gap_tolerance_m": 0.001,
+        "min_confidence": 0.5,
+        "open_band_m": 0.04,
+        "open_limit": 0.044,
+        "open_tolerance": 0.0005,
+        "position_tolerance": 0.0005
+      },
+      "references": []
+    },
+    "preparation_summary": {
+      "attempted": 48,
+      "case_count": 48,
+      "diagnostics": {
+        "elapsed_scope": "current successful invocation; frozen summary is reused",
+        "elapsed_seconds": 12.698355881497264,
+        "filtered_context_count": 101,
+        "isolated_call_count": 42,
+        "isolated_wall_seconds": 11.003769231960177
+      },
+      "errors_path": "inputs/prepared/p02/a34d4cd759c5eb0d69f0d2d1f51ec406cd64a9fc8a4c522d1fc3310e20a7bdee/errors.json",
+      "exclusion_counts": {},
+      "field_schemas_path": "inputs/prepared/p02/a34d4cd759c5eb0d69f0d2d1f51ec406cd64a9fc8a4c522d1fc3310e20a7bdee/bundle.json",
+      "index_path": "inputs/prepared/p02/a34d4cd759c5eb0d69f0d2d1f51ec406cd64a9fc8a4c522d1fc3310e20a7bdee/bundle.json",
+      "ok": true,
+      "preparation_version": "a34d4cd759c5eb0d69f0d2d1f51ec406cd64a9fc8a4c522d1fc3310e20a7bdee",
+      "seed_counts": {
+        "1": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4
+      },
+      "seed_coverage": 1.0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "source_seed_count": 12
+    },
+    "search_exit": {
+      "epoch_id": "fc3df510b5a50cd73895e5cbb2c97ff0a46305c2a5f543f9b539e59fbb48fad4",
+      "error": null,
+      "inner_cap": 1,
+      "inner_used": 1,
+      "stop_reason": "READY",
+      "top1": "0b7cb1bab006d64235e2bda60af1764900a2c8f7c881c5a2067680ecdfdf23c1"
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_01/analysis/sealed_submission/problems/p02"
+  },
+  {
+    "outer": 2,
+    "problem": "p01",
+    "definition": {
+      "Q": "perception",
+      "id": "p01",
+      "problem": "Observed bottleneck: the current program b42530e5 succeeds on only 3 of 12 seeds and every success depends on accidentally grasping the brown bedside-table handle; there is no reliable measurement of the handle or of the visible door leaf before the grasp. The perception skill that the policy calls, formal tool 'one' (1eda1e5a..., surface_estimate_quality), records 99 pass / 50 fail / 13 unknown over 162 attempted matrix checks. The recorded get_object_pose contexts show two concrete rejection mechanisms. (a) Handle-targeted calls return sparse clouds of 19-42 points whose reported OBB is about 0.09 x 0.03 x 0.02 m and whose point spread across the thin axis is only 3-6 mm; the tool's published constants MIN_SUPPORT=50, MIN_FRACTION=0.10 and MIN_EXTENT_M=0.10 make acceptance impossible on every such cloud even though the cloud itself is a clean thin face. (b) Partially visible door/leaf clouds with hundreds to thousands of points are rejected because the unconstrained dominant-plane search latches onto a mixture of surfaces (slab RMS 0.011-0.217 m). In the failing seeds the policy therefore never obtains a usable surface, and instead repeats get_object_pose and blind close/IK attempts (1748 get_object_pose calls and 672 solve_ik calls are recorded over the matrix) until it gives up or closes the gripper on air. The missing capability is a measurement that is conditioned on the reported part pose instead of on a global dominant plane, and that is valid for small, sparsely sampled parts.",
+      "use_plan": "Real input: one saved public get_object_pose context from the task traces (head_camera, target entity such as 'door handle'/'cabinet door'; observation carries [position, orientation_xyzw, None, cloud(N,3), oriented_box{R,center,extent,color}]). Invocation: immediately after get_object_pose returns during handle localisation and door-face verification, replacing the existing 'one' call, before solve_ik/move_hand/close_gripper. Consumption: the accepted (surface_point, surface_normal, surface_axes, surface_size) is used as the visible handle/door face frame for the pregrasp point and approach direction passed to solve_ik; accepted=False (with reason and inlier fraction) triggers one re-observation from a new camera frame instead of a blind grasp. Expected observation: on the recorded 19-42 point handle clouds the new tool accepts with a normal within 15 deg of the recorded box thin axis, a surface point within 1 cm of the cloud and in-plane sizes within 2 cm of the recorded extents, while incoherent multi-surface clouds are rejected with a low inlier fraction; the comparison is checked offline against the same recorded cloud and reported OBB."
+    },
+    "target": {
+      "Q": [
+        "perception"
+      ],
+      "context_operations": [
+        "get_object_pose"
+      ],
+      "input_description": "prepared inputs from exactly one recorded public get_object_pose context: operation, target_entity, camera (input_camera), frame (input_frame), capture_stamp, point cloud (N x 3, metres, world frame), reported position (3), reported orientation XYZW (4), and reported oriented box {center(3), extent(3), axes = R rows(3x3)}; plus point_count and a missing-data list. The preparer only extracts and validates; every field is copied from the saved context without fitting anything.",
+      "objective": "From ONE saved public get_object_pose observation of a small thin part (handle bar, door edge or visible door leaf), measure the visible planar face that the recorded point cloud supports, using the reported oriented box as a normal/scale prior: return an accept decision, a point on the visible face, its outward unit normal, two orthonormal in-plane axes, the in-plane extents, the supporting point count, the inlier fraction and the plane residual. The measurement must stay valid when the cloud has only 5-50 points (where the previous estimator always rejected) and must reject a cloud that does not support the prior face.",
+      "output_description": "dict with accepted (bool), surface_point (3 floats, metres, world), surface_normal (3 floats, unit, outward from the reported box centre), surface_axes (2 x 3 floats, orthonormal in-plane axes, longest first), surface_size (2 floats, metres, in-plane extents aligned with surface_axes), support_count (int, cloud points inside the reported slab), inlier_fraction (float 0-1), rms (float, metres, residual of the supporting points across the face), confidence (float 0-1) and reason (short text). On rejection accepted=False with the fallback geometry and a reason; the remaining fields are still present and finite.",
+      "primary_Q": "perception",
+      "target_id": "28a149bb21fcc57afdaa05b0c8cc5e6e5107011f6e40985583303b63b51ee90f"
+    },
+    "critic": {
+      "effect_checkers": [
+        {
+          "Q": "perception",
+          "checker_id": "visible_face_measurement",
+          "checkpoint": "subject_output_available",
+          "goal_id": "visible_face_measurement",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "visible_face_measurement",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "effects": [
+        {
+          "checkpoint": "subject_output_available",
+          "kind": "output_quality",
+          "name": "visible_face_measurement",
+          "references": [],
+          "subject_role": "output"
+        }
+      ],
+      "parameters": {
+        "max_axis_error_deg": 20.0,
+        "max_bounds_outside_m": 0.02,
+        "max_face_offset_m": 0.006,
+        "max_face_rms_m": 0.01,
+        "max_fraction_mismatch": 0.05,
+        "max_inplane_offset_frac": 0.6,
+        "max_inplane_offset_m": 0.05,
+        "max_normal_error_deg": 15.0,
+        "max_point_to_cloud_m": 0.012,
+        "max_size_error_m": 0.02,
+        "min_face_fraction": 0.15,
+        "min_face_support": 6,
+        "slab_half_thickness_m": 0.008,
+        "support_claim_fraction": 0.5,
+        "support_slab_max_m": 0.015,
+        "support_slab_min_m": 0.002
+      },
+      "references": [
+        {
+          "camera_binding": "context.input_camera",
+          "entity_binding": "context.target_entity",
+          "frame": "world",
+          "id": "observed_center",
+          "name": "observed_center",
+          "profile": "visible_geometry",
+          "semantic": "visible_obb_center",
+          "time_binding": "context.input_frame",
+          "unit": "m"
+        },
+        {
+          "entity_binding": "context.target_entity",
+          "frame": "world",
+          "id": "visual_bounds",
+          "name": "visual_bounds",
+          "profile": "surface_bounds",
+          "semantic": "visual_vertex_aabb_min_max",
+          "unit": "m"
+        }
+      ]
+    },
+    "preparation_summary": {
+      "attempted": 48,
+      "case_count": 48,
+      "diagnostics": {
+        "elapsed_scope": "current successful invocation; frozen summary is reused",
+        "elapsed_seconds": 18.936007719486952,
+        "filtered_context_count": 1748,
+        "isolated_call_count": 47,
+        "isolated_wall_seconds": 12.93856256827712
+      },
+      "errors_path": "inputs/prepared/p01/e727ffba2d571397b90a628ed5bbc7e4e64a7d16938334f68f8017f51d2ab0c8/errors.json",
+      "exclusion_counts": {},
+      "field_schemas_path": "inputs/prepared/p01/e727ffba2d571397b90a628ed5bbc7e4e64a7d16938334f68f8017f51d2ab0c8/bundle.json",
+      "index_path": "inputs/prepared/p01/e727ffba2d571397b90a628ed5bbc7e4e64a7d16938334f68f8017f51d2ab0c8/bundle.json",
+      "ok": true,
+      "preparation_version": "e727ffba2d571397b90a628ed5bbc7e4e64a7d16938334f68f8017f51d2ab0c8",
+      "seed_counts": {
+        "1": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4
+      },
+      "seed_coverage": 1.0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "source_seed_count": 12
+    },
+    "search_exit": {
+      "epoch_id": "e805f881944c84415cd3b87e36f69dacebd8f3f4bae71ca8015eb2d30330af2b",
+      "error": null,
+      "inner_cap": 1,
+      "inner_used": 1,
+      "stop_reason": "MAX_ROUNDS",
+      "top1": "3d4792eb8751e39ed281ac00f76b5d7c4271c65f375197b90d9e4a36cb78f2d6"
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_i1_o2_contractfix_20261204_021603/run/ours/tasks/task_12/stages/outer_02/analysis/sealed_submission/problems/p01"
+  }
+]

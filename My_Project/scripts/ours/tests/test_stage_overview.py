@@ -9,6 +9,7 @@ import numpy as np
 from test_tool_pool import work
 from policies.ours.runtime import encode
 from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.config import DEFAULTS
 from policies.ours.tool_pool.reference_bindings import reference_catalog
 from policies.ours.tool_pool.search import ProblemSearch
 from policies.ours.tool_pool.storage import read_json
@@ -63,7 +64,7 @@ class StageOverview(unittest.TestCase):
             (workspace/"outputs/submission/file.py").write_text("pass")
             seen.append(workspace)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
-        service=SimpleNamespace(root=task,shared=shared,stages=stages,manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
+        service=SimpleNamespace(root=task,shared=shared,stages=stages,method=dict(DEFAULTS),manifest=dict(public_api=[]),calls=SimpleNamespace(python=__import__("sys").executable))
         direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),dict(formal_tools={},task_instruction="generic"),
             {"base.txt":b"original evidence"},[],{})
         direction.preview=[dict(case_id=f"case{seed}",seed=seed,canonical_seed_id=seed,

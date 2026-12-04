@@ -402,11 +402,13 @@ class RuntimeContracts(unittest.TestCase):
                 import hashlib
                 folder=dst/'problems/p01';folder.mkdir(parents=True)
                 target={'objective':'scalar','context_operations':['observe']}
+                problem=dict(id='p01',Q='perception',problem='Observe a scalar',use_plan='Consume the observed scalar')
+                publish(dst/'problems.json',dict(problems=[problem]))
                 prepare='def prepare_inputs(context): return {}'
                 (folder/'target.json').write_text(json.dumps(target));(folder/'prepare_inputs.py').write_text(prepare)
                 (folder/'critic.json').write_text('{}')
                 (folder/'critic.py').write_text("def evaluate(output, case, api):\n    return {'score': 1, 'ready': False, 'measurements': {}}\n\ndef check_effect(event, api):\n    return {'status': 'pass'}\n")
-                publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=target,prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),preview=[]))
+                publish(workspace/'inputs/prepared/p01/bundle.json',dict(target=target,problem=problem,prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(),preview=[]))
             elif role=='S06':
                 (dst/'submit.json').write_text('{"candidates":["one","two","three"]}')
                 for name in ('one','two','three'):

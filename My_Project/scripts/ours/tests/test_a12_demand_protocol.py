@@ -14,6 +14,7 @@ import numpy as np
 from test_tool_pool import work, PYTHON, write_program
 from test_current_protocol import indexed, PREPARE, CRITIC
 from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.config import DEFAULTS
 from policies.ours.tool_pool.context_index import ordered_entries, write_contexts
 from policies.ours.tool_pool.preparation import prepare, load_prepared
 from policies.ours.tool_pool.storage import identity, publish, read_json
@@ -377,7 +378,7 @@ class BatchAndHandoff(unittest.TestCase):
         from policies.ours.tool_pool.delivery import normalize_critic
         from policies.ours.tool_pool.reference_bindings import reference_catalog
         root=work();pool=Pool(root/"library",[])
-        service=SimpleNamespace(root=root/"task",shared=root/"library",pool=pool,seed=0,
+        service=SimpleNamespace(root=root/"task",shared=root/"library",pool=pool,seed=0,method=dict(DEFAULTS),
             calls=IsolatedCalls(root/"offline",python=PYTHON),formal=pool.load(pool.initial),manifest=dict(public_api=[]))
         service.dependency_files=lambda ids:TaskServices.dependency_files(service,ids)
         service.offline_bindings=lambda ids,context:TaskServices.offline_bindings(service,ids,context)

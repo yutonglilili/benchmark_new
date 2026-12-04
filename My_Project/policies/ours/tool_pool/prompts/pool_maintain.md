@@ -19,6 +19,9 @@ methods differ. A new candidate does not have to preserve the old skill's
 input/output interface to be considered for replacement; judge usefulness,
 compatibility and existing program dependencies. Removing an active catalog
 entry must not remove immutable versions needed by frozen programs.
+The host already retains those immutable versions: removing an active pool entry
+does not make an existing frozen program unresolvable or invalidate its bindings.
+An incumbent declaration alone is therefore not a reason it must stay active.
 
 Submit outputs/submission/pool_update.json with the existing schema:
   {"add":[],"remove":[],"replace":[],"notes":{},"groups":{}}
