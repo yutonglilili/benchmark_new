@@ -1,0 +1,16 @@
+{
+  "add": [
+    "trial_w01_p01",
+    "trial_w01_p02"
+  ],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w01_p01": "version ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83; Q=manipulation; capability grasp_decision_quality (topdown_margin_maximax over one recorded sample_grasp_pose bundle); offered this round as a current candidate, not active before this proposal. Evidence scope: current_wave and deduplicated_history are the same 36 real development executions (failure 29, success 7 overall, seeds 1-12, 2885 public calls; linked_calls 0, so no causal attribution). Component evidence: runtime attempted 36, returned 36; output_quality requested and observed, pass 36/36, known_coverage 1.0, reason criterion_observed 36, no error domains; execution_effect not_requested, i.e. untested rather than passed; no unknown or checker_error outcomes. task_outcomes task_15 failure 13 / success 4 are joint whole-task outcomes and do not establish this component's independent benefit; quality alone is not task benefit. Limits: maximin margin is only a proxy for grasp quality (no finger-width, friction or cabinet-clearance model), poses are copied verbatim and never adjusted, and no IK/collision/reachability check is performed.",
+    "trial_w01_p02": "version 80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301; Q=navigation; capability navigation_goal_quality (nested_destination_scanner resolving one recorded room.point destination); offered this round as a current candidate, not active before this proposal. Evidence scope: current_wave and deduplicated_history are the same 36 real development executions (failure 29, success 7 overall, seeds 1-12, 2885 public calls; linked_calls 0, so no causal attribution). Component evidence: runtime attempted 5, returned 5; output_quality requested and observed, pass 5/5, known_coverage 1.0, reason criterion_observed 5, no error domains; execution_effect not_requested, i.e. untested rather than passed; no unknown or checker_error outcomes. The checked scope is only 5 of the 36 current-wave executions (the wave recorded 41 get_room_context calls); component quality on the remaining executions and environments is unobserved. task_outcomes failure 5 are joint whole-task outcomes and do not establish this component's independent benefit; quality alone is not task benefit. Limits: exact recorded mapping keys only (no name normalization), both fields are declared null when a destination is unresolved, and the reported distance is planar base-to-goal distance, not a collision-free route length. Complementary to trial_w01_p01 in the recorded policy path but separately evaluated (different epoch and case count); no joint task benefit is claimed."
+  },
+  "groups": {
+    "trial_w01_p01": "manipulation/grasp_decision",
+    "trial_w01_p02": "navigation/goal_resolution"
+  }
+}

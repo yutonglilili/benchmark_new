@@ -193,25 +193,51 @@ class TaskServices:
         from .context_index import merge_contexts
         return merge_contexts(waves, self.root / f"outer_{self.outer:02d}" / "context-index")
 
-    def analysis_packet(self, waves, incumbent):
-        """Global evidence and lightweight Q counts before A12 selects problems."""
+    def mount_current_program(self, bundle, material):
+        """Publish verified files; classify business source from the sealed manifest."""
+        bundle=Builder.verify(bundle)
+        directory="programs/"+bundle["program_id"]+"/"
+        infrastructure={"runtime.py","ours_public_api.py","public_codec.py","validation.py"}
+        infrastructure.update("tool_"+v+".py" for v in bundle["registry"].get("tools",{}))
+        infrastructure.update("prepare_"+v+".py" for v in bundle["registry"].get("tools",{}))
+        business={}
+        for name,path in bundle["files"].items():
+            if name!="registry.json":material[directory+name]=Path(path)
+            if name.endswith(".py") and name not in infrastructure and not (name=="code.py" and "policy.py" in bundle["files"]):
+                business[name]=directory+name
+        entry="policy.py" if "policy.py" in bundle["files"] else "code.py"
+        support={name:directory+name for name in bundle["files"] if name.endswith(".py") and name not in business and name!="code.py"}
+        return dict(program_id=bundle["program_id"],file=directory+entry,business_files=business,support_files=support,
+            inherited_aliases=bundle["registry"]["aliases"])
+
+    def lightweight_packet(self, waves, incumbent, role, contexts=None):
+        from .summaries import execution_facts
+        material={}
+        summary,details=execution_facts(waves,contexts)
+        material["details/public_execution_facts.json"]=encode(details)
+        offered=self.offered_tools()
+        selection=history(waves,None,rng_for(self.seed,self.task["task_id"],self.outer,None,role),
+            evaluations=self.shared/"evaluations")
+        packet=dict(history=selection,execution_summary=summary,
+            task_instruction=self.manifest["task_instruction"],
+            current_program=self.mount_current_program(incumbent,material) if incumbent else None,
+            dependency_graph_file="details/dependency_graph.json",
+            formal_tools=self.describe(offered,material),
+            execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered})
+        if contexts is not None:packet["context_catalog"]=contexts.catalog()
+        return packet,material
+
+    def analysis_packet(self, waves, incumbent, contexts=None):
+        """Light public facts; formal history/context selection remains unchanged."""
         from .config import DIRECTIONS
-        cache = {}
-        packet, material = self.packet(waves, None, "A12", incumbent,
-                                       prefix="history/global/", _cache=cache)
-        global_file = "history/global/packet.json"
-        # Stages publishes these common documents exactly once at these paths.
-        common = {k:v for k,v in packet.items() if k not in ("formal_tools", "execution_stats")}
-        common.update(formal_tools_file="details/formal_tools.json", execution_stats_file="details/execution_stats.json")
-        material[global_file] = encode(common)
-        packet["global_package"] = dict(file=global_file, trace_count=len(packet["history"]["traces"]))
-        packet["direction_overview"] = {}
+        packet,material=self.lightweight_packet(waves,incumbent,"A12",contexts)
+        packet["direction_overview"]={}
         for q in DIRECTIONS:
-            selected = history(waves,q,rng_for(self.seed,self.task["task_id"],self.outer,q,"A12"),
-                               evaluations=self.shared/"evaluations")
-            packet["direction_overview"][q] = dict(trace_count=len(selected["traces"]),
-                                                   result_count=len(selected.get("results",[])))
-        return packet, material
+            selected=history(waves,q,rng_for(self.seed,self.task["task_id"],self.outer,q,"A12"),
+                evaluations=self.shared/"evaluations")
+            packet["direction_overview"][q]=dict(trace_count=len(selected["traces"]),result_count=len(selected.get("results",[])),
+                scope="original generated-tool Q/effect Rebuffer selection; zero is not no task failures")
+        return packet,material
 
     def packet(self, waves, q, role, P, *, prefix="", shared=None, _cache=None):
         selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
@@ -281,7 +307,7 @@ class TaskServices:
             return dict(history=selection, task_instruction=shared["task_instruction"],
                         current_program=shared["current_program"], formal_tools_file=shared["formal_tools_file"],
                         execution_stats_file=shared["execution_stats_file"], dependency_graph_file=shared["dependency_graph_file"]), material
-        current = dict(program_id=P["program_id"],file=mount_program(P)) if P is not None else None
+        current = self.mount_current_program(P,material) if P is not None else None
         if q is None:
             from .summaries import tool_usage
             for w in waves[-3:]:

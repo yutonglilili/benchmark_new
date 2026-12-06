@@ -1,0 +1,14 @@
+{
+  "name": "recorded_destination_lookup",
+  "tool": "tool.py",
+  "entry": "run(inputs)",
+  "function": "Resolve the requested recorded room.point destination into its exact world SE(2) goal and the planar travel distance from the recorded base pose.",
+  "method": "Split requested_destination once at the room.point separator, index destinations_world_xyyaw[room][point] directly, copy the three recorded pose components unchanged, and compute math.hypot(destination_x - base_x, destination_y - base_y).",
+  "applicability": "One recorded get_room_context context reduced to finite base_pose_world_xyyaw, a non-empty nested destinations_world_xyyaw table, and a requested 'room.point' key present in that table; world-frame metres and radians.",
+  "dependencies": [],
+  "limitations": [
+    "Returns goal_pose_world_xyyaw=null and planar_distance_m=null when the requested key is absent or the supplied values are not usable; it never invents coordinates.",
+    "Requires the destination table to remain nested by room and point exactly as recorded; it performs no snapping, interpolation, yaw reordering or route planning.",
+    "The reported distance is straight-line planar travel, not obstacle-aware path length."
+  ]
+}

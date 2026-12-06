@@ -17,6 +17,7 @@ from policies.ours.runtime import encode, restore_public
 from policies.ours.pose_api import Pose
 from policies.ours.privileged.types import Reading, Stamp
 from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.validation import io_contract
 from policies.ours.tool_pool.delivery import normalize_critic
 from policies.ours.tool_pool.reference_bindings import resolve, reference_catalog
 from policies.ours.tool_pool.storage import identity, encode as json_bytes
@@ -116,7 +117,7 @@ class A12CriticSelfTest(unittest.TestCase):
         target=tool_contract(dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")]))
         problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
-            version="fixture_preparation",material_files=list(material),problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
+            preparation_contract=io_contract(target),version="fixture_preparation",material_files=list(material),problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
         stages=Stages(root/"ours/tasks/fixture",{},30,threading.Event());saved={}
         def backend(job,*,workspace,**kwargs):
             saved["workspace"]=workspace

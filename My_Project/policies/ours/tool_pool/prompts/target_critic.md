@@ -1,28 +1,56 @@
 ## A12 — Define 1–3 frozen evaluation problems in this one outer analysis
 
-You define a frozen evaluation problem shared by all candidate tools:
-the same frozen case input -> each independent candidate -> its output ->
-the same critic with the same context, references and parameters.
-The Host compares candidates over the same fixed evaluable cases. Inputs cannot
-pollute another candidate; only this case's recorded public reads may replay.
-Private references go only to the critic, never the deployed candidate.
+## Goal
+Define 1–3 concrete reusable capability problems from measured task bottlenecks,
+then freeze one complete evaluation contract per problem. Candidates for the
+same problem receive the same public inputs and the same critic, references,
+parameters and case plan.
 
-First identify a reusable function from measured task failures/bottlenecks and
-state where its output would change a task decision. For every quality claim,
-identify observable evidence. Decide whether this is exact computation of a
-specified mathematical function or quality optimization under common output
-semantics. Prescribe a calculation only when that calculation is the objective.
-Equal perfect scores for correct algorithms are legitimate and establish only
-the tested function, not identity, physical success or causal task improvement.
+## Deliverables
+Write outputs/submission/problems.json with consecutive p01..p03 entries.
+For each problems/pXX/, write target.json, prepare_inputs.py, critic.json,
+critic.py and critic_fixtures.jsonl using the Contract reference below.
+Optional direction_notes.json stays brief. Do not write a separate analysis plan.
 
-Define one complete input/output contract: fields, types, required/optional
-values, dtype/shape, units, frames, pose order, missing/null/empty/negative
-semantics, rejection and how A4 consumes each branch. Use standard JSON Schema
-annotations and text, not a new type language. Public input insufficiency can
-require a declared rejection. A private missing reference cannot require a
-candidate to know it should reject. Leave algorithm freedom appropriate to the
-goal. Later stages implement or consume the contract and cannot redesign it.
+## Workflow
+1. Select concrete problems from the supplied lightweight execution facts.
+   State what reusable capability is missing and which task decision consumes
+   its output. A problem intent is editable and is not a frozen contract.
+2. Batch-read materials relevant to those selected problems with packet_read.
+   Inspect recorded public inputs, exact interfaces, necessary current code and
+   reference definitions. Do not survey unrelated directions or require a full
+   target/preparer before reading diagnostic contexts.
+3. Complete problems.json, target.json and prepare_inputs.py together.
+   Define normal/rejection behavior, fields, shapes, units, frames, pose order,
+   missing values and output consumption. Distinguish exact computation of a
+   specified function from quality optimization under shared output semantics;
+   leave algorithm choice to A3 when the objective does not prescribe it.
+4. Call prepare_cases for each complete declaration and inspect coverage and
+   exclusions. The first successful preparation freezes the problem, use_plan,
+   I/O, preparer and real cases. Diagnostic selections do not select formal cases.
+5. Complete the critic and independent fixtures against those fixed cases.
+   Implement classify_case, evaluate and check_effect with declared parameters,
+   references and metrics. Cover same-case better/worse outputs, gate boundaries,
+   missing evidence and applicable effect events. A diagnostic metric alone is
+   not an enforced gate. A pass event needs its declared evidence prerequisites.
+6. Run native self_test for each complete final problem. Repair the reported
+   file, fixture, pointer or prerequisite. Do not redesign frozen inputs to
+   work around an unrelated critic/fixture error. Submit when final bytes pass.
 
+## Constraints
+prepare_inputs extracts/converts one saved real public context. It does not
+fabricate captures, implement the candidate algorithm or expose private refs.
+InputUnavailable cannot remove difficult valid cases. Missing private evidence
+is unscorable, not a rejection the candidate must infer.
+Use the existing classification, fixture, scoring and freezing protocols.
+Equal perfect scores on a fixed formula establish that computation only, not
+physical success or causal task improvement. Keep unsupported claims explicit.
+Do not implement tools, full task programs or Pool changes.
+
+## Done
+All planned final problems pass their required Host checks; submit and stop.
+
+## Contract reference
 Deliver outputs/submission/problems.json with consecutive p01..p03 entries:
 {"problems":[{"id":"p01","Q":"perception","problem":"measured bottleneck",
 "use_plan":"public input source, invocation condition, consumption and effect"}]}.
@@ -50,7 +78,7 @@ no compatible public capture, not a way to exclude difficult valid negatives.
 Call prepare_cases({"problem_id":"p01"}) after finalizing the declaration and
 contract. Inspect coverage/exclusions. The first successful prepare freezes
 problem/use_plan, target/I/O, preparer and real cases; do not reword them later.
-Read inputs/prepared/p01/bundle.json by reader for precise cases; input_schemas
+Read the prepared section using native packet_read for precise cases; input_schemas
 are sample_structure_preview_not_contract. Continue critic/fixtures on this
 fixed problem, under the same original budget.
 The bundle includes preparation_contract and prepare_sha256. The stage_context

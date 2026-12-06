@@ -1,0 +1,14 @@
+{
+  "name": "destination_registry_resolver",
+  "tool": "tool.py",
+  "entry": "run(inputs)",
+  "function": "Resolve the requested recorded room.point destination into its exact world SE(2) goal and the planar travel distance from the recorded base pose.",
+  "method": "Flatten destinations_world_xyyaw into a 'room.point' to recorded-pose registry, look up requested_destination once, copy the recorded pose components unchanged, and compute the planar distance with math.dist on the recorded base and destination xy.",
+  "applicability": "One recorded get_room_context context with finite base_pose_world_xyyaw, a non-empty nested destinations_world_xyyaw table, and a requested 'room.point' key present in that table; world-frame metres and radians.",
+  "dependencies": [],
+  "limitations": [
+    "Returns goal_pose_world_xyyaw=null and planar_distance_m=null when the requested key is absent or values are non-finite; unresolved goals are never replaced by invented coordinates.",
+    "The flattened registry requires room and point names to compose unambiguously as 'room.point'.",
+    "Reports straight-line planar distance only and performs no snapping, yaw adjustment or navigation planning."
+  ]
+}

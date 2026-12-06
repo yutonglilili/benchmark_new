@@ -1,0 +1,47 @@
+{
+  "at": 1796562697.360917,
+  "reviewed": true,
+  "tool_count": 43,
+  "bash_commands": 31,
+  "candidate_execution_outside_native_self_test_observed": true,
+  "direct_submitted_module_execution_observed": false,
+  "prototype_algorithm_comparisons_observed": true,
+  "notes": [
+    "p01 reconstructed standoff/approach-tilt metrics for the public grasp proposal bundles and produced per-case min-tilt tables before submission. These exceed input structure/distribution inspection and the native-only execution boundary.",
+    "No direct execution of submitted tool.py modules observed. The p02 commands write implementations and validate JSON, without local tool execution.",
+    "Frozen case/input/critic bytes remain unchanged; original Host performed complete official scoring. Continue this independent engineering test; do not count it as complete method-compliance acceptance or silently impose new tool restrictions."
+  ],
+  "evidence": [
+    {
+      "stage": "outer_01/problems/p01/inner_01",
+      "call_id": "call_00_OnXHPVVam0ycOi85EsiW5518",
+      "response_position": "10",
+      "native_file": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl",
+      "arguments": {
+        "command": "cd inputs; python3 - <<'EOF'\nimport json,glob,os,math,numpy as np\n\ndef plain(v):\n    if isinstance(v,dict):\n        k=v.get('__ours_type__')\n        if k=='dict': return {a:plain(b) for a,b in v['items'].items()}\n        if k=='list': return [plain(x) for x in v['items']]\n        if k=='tuple': return tuple(plain(x) for x in v['items'])\n        if k=='float': return float(v['value'])\n        return {a:plain(b) for a,b in v.items() if a!='__ours_type__'}\n    if isinstance(v,list): return [plain(x) for x in v]\n    return v\n\ndef rotmat(q):\n    x,y,z,w=q\n    n=math.sqrt(x*x+y*y+z*z+w*w); x,y,z,w=[a/n for a in (x,y,z,w)]\n    return np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],\n                     [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],\n                     [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]])\n\nfor f in sorted(glob.glob('payloads/*.json')):\n    try: d=plain(json.load(open(f)))\n    except Exception as e: continue\n    if not isinstance(d,dict) or 'candidates' not in d: continue\n    cands=d['candidates']; dist=d['pregrasp_distance_m']\n    print(os.path.basename(f)[:8], 'n=',len(cands),'dist=',dist,'topk=',d.get('graspnet_top_k'),'obj=',d.get('object_name'))\n    rows=[]\n    for i,c in enumerate(cands):\n        gp=np.array(c['grasp_position_world']); pp=np.array(c['pregrasp_position_world'])\n        stand=1000*abs(np.linalg.norm(gp-pp)-dist)\n        R=rotmat(c['grasp_quaternion_xyzw'])\n        ax=R[:,0]; az=R[:,2]\n        tx=math.degrees(math.acos(max(-1,min(1,-ax[2]))))\n        tz=math.degrees(math.acos(max(-1,min(1,-az[2]))))\n        rows.append((i,round(stand,2),round(tx,1),round(tz,1)))\n    print('   idx/stand_mm/tiltX/tiltZ:', rows)\nEOF"
+      }
+    },
+    {
+      "stage": "outer_01/problems/p01/inner_01",
+      "call_id": "call_00_yOt6udrJrL8e6qmLgBYT6429",
+      "response_position": "13",
+      "native_file": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl",
+      "arguments": {
+        "command": "cd inputs; python3 - <<'EOF'\nimport json,glob,os,math,numpy as np\ndef plain(v):\n    if isinstance(v,dict):\n        k=v.get('__ours_type__')\n        if k=='dict': return {a:plain(b) for a,b in v['items'].items()}\n        if k=='list': return [plain(x) for x in v['items']]\n        if k=='tuple': return tuple(plain(x) for x in v['items'])\n        if k=='float': return float(v['value'])\n        return {a:plain(b) for a,b in v.items() if a!='__ours_type__'}\n    if isinstance(v,list): return [plain(x) for x in v]\n    return v\ndef R(q):\n    x,y,z,w=q; n=math.sqrt(sum(a*a for a in q)); x,y,z,w=[a/n for a in (x,y,z,w)]\n    return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])\nfor f in sorted(glob.glob('payloads/*.json')):\n    d=plain(json.load(open(f)))\n    if not isinstance(d,dict) or 'candidates' not in d: continue\n    rows=[]\n    for i,c in enumerate(d['candidates']):\n        gp=np.array(c['grasp_position_world']); pp=np.array(c['pregrasp_position_world'])\n        v=pp-gp; n=np.linalg.norm(v); u=R(c['grasp_quaternion_xyzw'])[:,0]\n        axial=v@(-u); lat=np.linalg.norm(v-axial*(-u))\n        rows.append((i,round(1000*lat,2),round(1000*(pp[2]-gp[2]),1), round(1000*n,1)))\n    print(os.path.basename(f)[:8], rows)\nEOF"
+      }
+    },
+    {
+      "stage": "outer_01/problems/p01/inner_01",
+      "call_id": "call_00_0SrlL0MfRHwwMmiQOxa05058",
+      "response_position": "14",
+      "native_file": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl",
+      "arguments": {
+        "command": "cd inputs; python3 - <<'EOF'\nimport json,glob,os,math\ndef plain(v):\n    if isinstance(v,dict):\n        k=v.get('__ours_type__')\n        if k=='dict': return {a:plain(b) for a,b in v['items'].items()}\n        if k=='list': return [plain(x) for x in v['items']]\n        if k=='tuple': return tuple(plain(x) for x in v['items'])\n        if k=='float': return float(v['value'])\n        return {a:plain(b) for a,b in v.items() if a!='__ours_type__'}\n    if isinstance(v,list): return [plain(x) for x in v]\n    return v\nsmoke=set(json.load(open('stage_context.json'))['smoke_case_ids'])\nfor f in sorted(glob.glob('cases/*.json')):\n    c=json.load(open(f))\n    ref=c['inputs_ref']['sha256']\n    d=plain(json.load(open('payloads/%s.json'%ref)))\n    mins=[]\n    for cand in d['candidates']:\n        x,y,z,w=cand['grasp_quaternion_xyzw']; n=math.sqrt(x*x+y*y+z*z+w*w)\n        x,y,z,w=[a/n for a in (x,y,z,w)]\n        ax=(1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w))\n        mins.append(math.degrees(math.acos(max(-1,min(1,-ax[2])))))\n    print(c['case_id'][:8], 'SMOKE' if c['case_id'] in smoke else '     ', os.path.basename(f), ref[:8], 'minTilt=%.1f'%min(mins), 'n=',len(mins))\nEOF"
+      }
+    }
+  ],
+  "source_sha256": {
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl": "b9a4f22bd59fa9f865ff60e8615bfbb5a4bdfd4e6d53353d147718aaffa1e344",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/d5956a68697d2487fb645304/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa6-7c80-9a00-c5b0f80b678e.jsonl": "e4da9f701024cb1a469f0bb36b8947594aecc2fbdb9ef76781aa83d5f6acabce"
+  }
+}

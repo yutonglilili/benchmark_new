@@ -1,0 +1,76 @@
+{
+  "at": 1796563124.7229636,
+  "rows": [
+    {
+      "problem": "p01",
+      "cases": 16,
+      "unique_input_payloads": 16,
+      "source_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "input_payload_sha256": [
+        "da2ef1a074fa1b71e4eba5c402ef807aa82839bbdbc886480b1312f4022db50e",
+        "69c1d140ef6a5737b3ebd0bb61012d5ace06c6754cc7b3dd4dddcee5400c6d8d",
+        "7cfc1e6ea4444bd7833e1ca0276ba4c3d829e08fc74d8823aece176a44dfc775",
+        "09ef36931ce35463637df6d1b1063268ce85e8f3c7fdff2e532b0e9dabb69b91",
+        "7492b62c06a1551b443b99bb30bcbaac5045786c35a013f0989ec61f44afe8ce",
+        "4e621800e3a6249533adda750f55e878cabcdb75eed5376fdfc80c3070fa354b",
+        "997c214db5e9c14ab0557af395cb3feec0cc35cffb8f1b0eb640bbd1562051ca",
+        "5c7c68188cfdd4ccb1457fdca563101abf9608ee1e48230ce0c26dcc33556266",
+        "4aaea48f0f935da3d272cc42d105a2ac9d165c840b6b708a5aaf29844c4a1482",
+        "87b9b7b8b4346d9bcc4afa12612d62b27a53d124c3da01def5a0ae4c324345a3",
+        "36c6b23a6897b79b5c8ea310062728861a1822f3a86df9bbd561de3d0a15192a",
+        "0ef32b575a7c03fcd2d8c1aba58555502f553707ab8f9167b17a76929cb64374",
+        "ee747d603ee37e1007f402fe6b8f52c372e142cfd4fdaa74642806545ac313c8",
+        "ba98deb16c0d6960964d58d13f9b167ec95756fec40f071d5efb53fa86e57393",
+        "1981afbf5eb9ff6d0f61edfe3640cdf0169a5e966f58fedb4b5675f57715502c",
+        "e9da0e2831f7030011c96041153147f599eef2a0c39ff8a17230862a09c81616"
+      ]
+    },
+    {
+      "problem": "p02",
+      "cases": 12,
+      "unique_input_payloads": 1,
+      "source_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "input_payload_sha256": [
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83",
+        "01b28b172b43a1a649e24444de420206f2e20f088b146d3d63e95b027fd80c83"
+      ]
+    }
+  ],
+  "scope": "Descriptive input-content diversity only; original source-context identities, sampling and all fixed denominators remain unchanged."
+}

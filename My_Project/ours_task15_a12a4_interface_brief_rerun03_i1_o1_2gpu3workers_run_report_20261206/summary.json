@@ -1,0 +1,863 @@
+{
+  "title": "Ours task15 A12/A4 接口与材料优化：第四轮完整工程测试记录",
+  "origin": {
+    "generated_local": "2026-12-06T22:10:13.969989+08:00",
+    "source_base": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634",
+    "run": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution",
+    "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_followup_i1_o1_2gpu3workers_partial_run_report_20261205",
+    "cpu_evidence": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/acceptance_cpu",
+    "report": "/data-training/lyt/outputs/ours_task15_a12a4_report_export_20261206_220828/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_run_report_20261206",
+    "scope": "Offline export of this execution only; raw logs/videos/sessions/cache remain on data filesystem. Explicit user requested workspace report copy.",
+    "source_run_status": "complete",
+    "report_semantics": "Incomplete phases and unconfirmed cleanup remain unknown, never zero task failures or passed acceptance.",
+    "method_reference": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md#token-cost"
+  },
+  "run_status": "complete",
+  "acceptance_status": "NOT_FULLY_ACCEPTED",
+  "infrastructure_checks_passed": true,
+  "full_method_accepted": false,
+  "acceptance_checks": {
+    "a12_semantics": true,
+    "cpu": true,
+    "controller_complete": true,
+    "pipeline": true,
+    "original_owner_cleanup": true,
+    "all_physical_evidence": true,
+    "native_accounting": true,
+    "accepted_stage_source": true,
+    "a3_native_only_review": false,
+    "a4_native_only_review": true,
+    "final_source_and_test_identity": true,
+    "reviewable_diff": true,
+    "storage_paths": true
+  },
+  "unresolved_issues": {
+    "at": 1796565529.524038,
+    "engineering_complete": true,
+    "full_method_accepted": false,
+    "items": [
+      {
+        "id": "A3_NATIVE_ONLY",
+        "status": "unresolved",
+        "description": "p01 local geometric quality-proxy comparisons outside native self_test, despite no direct submitted module execution.",
+        "evidence": "monitoring/a3_execution_boundary_review.json"
+      },
+      {
+        "id": "MODEL_WORKFLOW_EFFICIENCY",
+        "status": "observed_limit",
+        "description": "Repeated full reads, environment exploration, A4 source-generator mismatch/rework and A5 edits after a passing check remain.",
+        "evidence": "monitoring/manual_workflow_review.json"
+      },
+      {
+        "id": "CASE_GENERALIZATION",
+        "status": "coverage_limit",
+        "description": "p02 has 12 source seeds but one distinct input payload; p01 empty/malformed rejection and arbitrary future missing arguments are not covered. Fixed original denominators were preserved.",
+        "evidence": "monitoring/fixed_case_diversity.json"
+      },
+      {
+        "id": "GPU_FAULT_BRANCHES",
+        "status": "not_exercised",
+        "description": "600-second finalization failure plus two retries and pathological MPS fault branches were not triggered on real GPU; CPU fault-injection coverage is separate."
+      },
+      {
+        "id": "DIRECT_HARNESS_GPU",
+        "status": "not_run",
+        "description": "Direct DeepSeek harness backend transport/dispatch has CPU tests; this real run uses Codex CLI with the original DeepSeek deployment."
+      }
+    ]
+  },
+  "all_attempt_accounting": {
+    "generated_at": 1796565365.6368134,
+    "attempts": [
+      {
+        "attempt": 1,
+        "root": "/data-training/lyt/outputs/ours_task15_a12a4_packet_i1_o1_2gpu3workers_full_20261206_172414",
+        "controller_status": "interrupted",
+        "source_manifest_sha256": "9c4a7cee47e4fc837b0e345550794f4591f66b4744e4ab7e33388a05c851789f",
+        "problems": 1,
+        "fixed_cases": 48,
+        "programs": 1,
+        "responses": 188,
+        "tools": 205,
+        "input_tokens": 12347264,
+        "cached_input_tokens": 11537280,
+        "output_tokens": 248979,
+        "reasoning_output_tokens": 148481,
+        "total_tokens": 12596243,
+        "uncached_input_tokens": 809984,
+        "recorded_owners": 456,
+        "matching_live_owners": 0,
+        "original_supervisor_results": 206,
+        "unconfirmed_supervisor_results": 0,
+        "final_clean": false
+      },
+      {
+        "attempt": 2,
+        "root": "/data-training/lyt/outputs/ours_task15_a12a4_nativeonly_rerun01_i1_o1_2gpu3workers_full_20261206_182615",
+        "controller_status": "interrupted",
+        "source_manifest_sha256": "44c004dd416d6f696e3dcf6de87a7f58d40cb0e377268329ec2a6cd49cd4a29a",
+        "problems": 2,
+        "fixed_cases": 78,
+        "programs": 0,
+        "responses": 180,
+        "tools": 212,
+        "input_tokens": 10805033,
+        "cached_input_tokens": 10295552,
+        "output_tokens": 194065,
+        "reasoning_output_tokens": 101942,
+        "total_tokens": 10999098,
+        "uncached_input_tokens": 509481,
+        "recorded_owners": 850,
+        "matching_live_owners": 0,
+        "original_supervisor_results": 418,
+        "unconfirmed_supervisor_results": 0,
+        "final_clean": false
+      },
+      {
+        "attempt": 3,
+        "root": "/data-training/lyt/outputs/ours_task15_a12a4_contractonly_rerun02_i1_o1_2gpu3workers_full_20261206_190942",
+        "controller_status": "interrupted",
+        "source_manifest_sha256": "3361b0d4eec8bde3887e8c0574e7a7e9586a5e33b7ced70c84e0b8e1801bff65",
+        "problems": 2,
+        "fixed_cases": 48,
+        "programs": 2,
+        "responses": 245,
+        "tools": 287,
+        "input_tokens": 14909418,
+        "cached_input_tokens": 14100864,
+        "output_tokens": 272514,
+        "reasoning_output_tokens": 176097,
+        "total_tokens": 15181932,
+        "uncached_input_tokens": 808554,
+        "recorded_owners": 1020,
+        "matching_live_owners": 0,
+        "original_supervisor_results": 488,
+        "unconfirmed_supervisor_results": 0,
+        "final_clean": false
+      },
+      {
+        "attempt": 4,
+        "root": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634",
+        "controller_status": "complete",
+        "source_manifest_sha256": "cd741d5f3774c6d51a10a600bf70712d856038c568d47aed81757a614860e11b",
+        "problems": 2,
+        "fixed_cases": 28,
+        "programs": 2,
+        "responses": 262,
+        "tools": 287,
+        "input_tokens": 15924365,
+        "cached_input_tokens": 15013248,
+        "output_tokens": 251443,
+        "reasoning_output_tokens": 157430,
+        "total_tokens": 16175808,
+        "uncached_input_tokens": 911117,
+        "recorded_owners": 409,
+        "matching_live_owners": 0,
+        "original_supervisor_results": 198,
+        "unconfirmed_supervisor_results": 0,
+        "final_clean": true
+      }
+    ],
+    "total_unique_responses": 875,
+    "duplicate_response_ids": [],
+    "total_known_experiment_tokens": {
+      "input_tokens": 53986080,
+      "cached_input_tokens": 50946944,
+      "output_tokens": 967001,
+      "reasoning_output_tokens": 583950,
+      "total_tokens": 54953081
+    },
+    "accounting": "Canonical section 1.4; prior interrupted attempts are included, not hidden. Reasoning is included in output, cache is included in input. No tariff supplied.",
+    "limits": [
+      "Independent model runs chose different problems/cases/programs; these are costs, not a controlled savings estimate.",
+      "Completed pipeline and complete method compliance must be read separately in report.json.",
+      "These are experiment Agent/API usage tokens; this coding conversation is not part of the native experiment ledger."
+    ]
+  },
+  "returncode": 0,
+  "wall_seconds": 5206.006527423859,
+  "configuration": {
+    "runtime": {
+      "gpu_groups": [
+        [
+          2,
+          4
+        ]
+      ],
+      "reserved_gpu_ids": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        7
+      ],
+      "workers_per_task": 6,
+      "evaluation_mode": "fast",
+      "record_video": true,
+      "record_agent_evidence": true,
+      "cuda_mps": true,
+      "navigation_cache_seed_dir": "/data-training/lyt/outputs/navigation_cache",
+      "execution_seconds": {
+        "single_skill": 300,
+        "composed_skill": 600,
+        "final_task": 900
+      }
+    },
+    "ours": {
+      "protocol_id": "ours-tool-pool-v6-frozen-io-metric-pairs",
+      "pool_scope_id": "ours_task15_a12a4_interface_brief_rerun03_20261206_201634",
+      "development_task_order": [],
+      "task_batch_size": 1,
+      "max_outer_rounds": 1,
+      "max_inner_rounds": 1,
+      "agent_stage_seconds": 3000,
+      "sampling_seed": 0
+    },
+    "model": {
+      "provider": "codex_cli",
+      "name": "deepseek-flash",
+      "profile": "codex_deepseek",
+      "codex_version": "0.170.0",
+      "context_window": 131072,
+      "reasoning_effort": "low"
+    },
+    "seeds": {
+      "development": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "validation": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "evaluation": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ]
+    }
+  },
+  "token_totals": {
+    "input_tokens": 15924365,
+    "cached_input_tokens": 15013248,
+    "output_tokens": 251443,
+    "reasoning_output_tokens": 157430,
+    "total_tokens": 16175808
+  },
+  "stages": [
+    {
+      "outer": 1,
+      "stage": "outer_01/analysis",
+      "role": "A12",
+      "budget_used_seconds": 784.0835440158844,
+      "budget_limit_seconds": 3000,
+      "responses": 130,
+      "compactions": 3,
+      "accepted": true,
+      "rejected": false,
+      "input_tokens": 8663229,
+      "cached_input_tokens": 8194944,
+      "cache_miss_input_tokens": 468285,
+      "output_tokens": 136133,
+      "reasoning_output_tokens": 87088,
+      "total_tokens": 8799362,
+      "started_at": 1796561080.031705,
+      "stopped_at": 1796561864.1200435
+    },
+    {
+      "outer": 1,
+      "stage": "outer_01/maintenance",
+      "role": "A5",
+      "budget_used_seconds": 65.59559440612793,
+      "budget_limit_seconds": 3000,
+      "responses": 20,
+      "compactions": 0,
+      "accepted": true,
+      "rejected": false,
+      "input_tokens": 807562,
+      "cached_input_tokens": 763392,
+      "cache_miss_input_tokens": 44170,
+      "output_tokens": 9708,
+      "reasoning_output_tokens": 5345,
+      "total_tokens": 817270,
+      "started_at": 1796563329.8162842,
+      "stopped_at": 1796563395.4157403
+    },
+    {
+      "outer": 1,
+      "stage": "outer_01/problems/p01/inner_01",
+      "role": "A3",
+      "budget_used_seconds": 98.54501414299011,
+      "budget_limit_seconds": 3000,
+      "responses": 21,
+      "compactions": 0,
+      "accepted": true,
+      "rejected": false,
+      "input_tokens": 897289,
+      "cached_input_tokens": 853376,
+      "cache_miss_input_tokens": 43913,
+      "output_tokens": 20109,
+      "reasoning_output_tokens": 9766,
+      "total_tokens": 917398,
+      "started_at": 1796561866.374298,
+      "stopped_at": 1796561964.922694
+    },
+    {
+      "outer": 1,
+      "stage": "outer_01/problems/p02/inner_01",
+      "role": "A3",
+      "budget_used_seconds": 47.58284521102905,
+      "budget_limit_seconds": 3000,
+      "responses": 15,
+      "compactions": 0,
+      "accepted": true,
+      "rejected": false,
+      "input_tokens": 445191,
+      "cached_input_tokens": 415360,
+      "cache_miss_input_tokens": 29831,
+      "output_tokens": 7630,
+      "reasoning_output_tokens": 2887,
+      "total_tokens": 452821,
+      "started_at": 1796561866.3753035,
+      "stopped_at": 1796561913.961604
+    },
+    {
+      "outer": 1,
+      "stage": "outer_01/programs",
+      "role": "A4",
+      "budget_used_seconds": 360.5510199069977,
+      "budget_limit_seconds": 3000,
+      "responses": 76,
+      "compactions": 2,
+      "accepted": true,
+      "rejected": false,
+      "input_tokens": 5111094,
+      "cached_input_tokens": 4786176,
+      "cache_miss_input_tokens": 324918,
+      "output_tokens": 77863,
+      "reasoning_output_tokens": 52344,
+      "total_tokens": 5188957,
+      "started_at": 1796561988.4085176,
+      "stopped_at": 1796562348.9628046
+    }
+  ],
+  "program_results": [
+    {
+      "cohort": "W0",
+      "program": "imported_Fix_W0",
+      "program_hash": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 2,
+      "failures": 10,
+      "unknown": 0,
+      "conditional_success_rate": 0.16666666666666666,
+      "planned_seed_count": 12,
+      "mean_native_seconds": 402.5868846831533,
+      "median_native_seconds": 444.91378265060484,
+      "generated_calls": 0
+    },
+    {
+      "cohort": "heldout",
+      "program": "cup_cabinet_decision_first",
+      "program_hash": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+      "requested_trials": 24,
+      "trusted_finished_trials": 24,
+      "successes": 2,
+      "failures": 22,
+      "unknown": 0,
+      "conditional_success_rate": 0.08333333333333333,
+      "planned_seed_count": 24,
+      "mean_native_seconds": 221.27124197121398,
+      "median_native_seconds": 217.58506644237787,
+      "generated_calls": 48
+    },
+    {
+      "cohort": "outer_01",
+      "program": "cup_cabinet_incumbent_first",
+      "program_hash": "091c1414a7dcda3e5d0d0e707e4fd96768df64752add8e96a60c7a67aecedf7c",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 2,
+      "failures": 10,
+      "unknown": 0,
+      "conditional_success_rate": 0.16666666666666666,
+      "planned_seed_count": 12,
+      "mean_native_seconds": 209.85087370856976,
+      "median_native_seconds": 191.4446115810424,
+      "generated_calls": 9
+    },
+    {
+      "cohort": "outer_01",
+      "program": "cup_cabinet_decision_first",
+      "program_hash": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 3,
+      "failures": 9,
+      "unknown": 0,
+      "conditional_success_rate": 0.25,
+      "planned_seed_count": 12,
+      "mean_native_seconds": 217.3242793812727,
+      "median_native_seconds": 220.46852587908506,
+      "generated_calls": 32
+    },
+    {
+      "cohort": "validation",
+      "program": "imported_Fix_W0",
+      "program_hash": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 0,
+      "failures": 12,
+      "unknown": 0,
+      "conditional_success_rate": 0.0,
+      "planned_seed_count": 12,
+      "mean_native_seconds": 218.73989328291887,
+      "median_native_seconds": 227.18905760347843,
+      "generated_calls": 0
+    },
+    {
+      "cohort": "validation",
+      "program": "cup_cabinet_decision_first",
+      "program_hash": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 1,
+      "failures": 11,
+      "unknown": 0,
+      "conditional_success_rate": 0.08333333333333333,
+      "planned_seed_count": 12,
+      "mean_native_seconds": 186.270426383242,
+      "median_native_seconds": 185.70856306422502,
+      "generated_calls": 26
+    }
+  ],
+  "phases": [
+    {
+      "cohort": "W0",
+      "status": "completed",
+      "requested_trials": 12,
+      "trusted_finished_trials": 12,
+      "successes": 2,
+      "unknown": 0,
+      "first_start": 1796560104.1005354,
+      "last_finish": 1796561062.4665709,
+      "observed_wall_span_seconds": 958.3660354614258
+    },
+    {
+      "cohort": "outer_01",
+      "status": "completed",
+      "requested_trials": 24,
+      "trusted_finished_trials": 24,
+      "successes": 5,
+      "unknown": 0,
+      "first_start": 1796562349.9747255,
+      "last_finish": 1796563267.5333629,
+      "observed_wall_span_seconds": 917.5586373806
+    },
+    {
+      "cohort": "validation",
+      "status": "completed",
+      "requested_trials": 24,
+      "trusted_finished_trials": 24,
+      "successes": 1,
+      "unknown": 0,
+      "first_start": 1796563424.8261318,
+      "last_finish": 1796564297.9284918,
+      "observed_wall_span_seconds": 873.1023600101471
+    },
+    {
+      "cohort": "heldout",
+      "status": "completed",
+      "requested_trials": 24,
+      "trusted_finished_trials": 24,
+      "successes": 2,
+      "unknown": 0,
+      "first_start": 1796564322.2776694,
+      "last_finish": 1796565282.7442455,
+      "observed_wall_span_seconds": 960.4665760993958
+    }
+  ],
+  "problems": [
+    {
+      "outer": "outer_01",
+      "problem": "p01",
+      "Q": "manipulation",
+      "epoch": "a1ca5fb1456a7169aabaef6e7e80ea53dcc9b09e6330a94473cd6c3678a7261c",
+      "case_count": 16,
+      "case_plan_counts": {
+        "quality": 16
+      },
+      "source_executions": 12,
+      "preparation_summary": {
+        "attempted": 16,
+        "case_count": 16,
+        "diagnostics": {
+          "elapsed_scope": "current successful invocation; frozen summary is reused",
+          "elapsed_seconds": 5.8739690110087395,
+          "filtered_context_count": 16,
+          "isolated_call_count": 17,
+          "isolated_wall_seconds": 4.333200013265014
+        },
+        "errors_path": "inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/errors.json",
+        "exclusion_counts": {},
+        "field_schemas_path": "inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/bundle.json",
+        "index_path": "inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/bundle.json",
+        "ok": true,
+        "preparation_version": "80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831",
+        "seed_counts": {
+          "1": 1,
+          "10": 2,
+          "11": 1,
+          "12": 1,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 2,
+          "9": 1
+        },
+        "seed_coverage": 1.0,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source_seed_count": 12
+      },
+      "stop_reason": "READY",
+      "top1": "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83"
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p02",
+      "Q": "navigation",
+      "epoch": "cbf7d3ce250c326da0a41c49153ca93998cda5b8d71162c49005679b5c75f2a8",
+      "case_count": 12,
+      "case_plan_counts": {
+        "quality": 12
+      },
+      "source_executions": 12,
+      "preparation_summary": {
+        "attempted": 12,
+        "case_count": 12,
+        "diagnostics": {
+          "elapsed_scope": "current successful invocation; frozen summary is reused",
+          "elapsed_seconds": 4.37307121604681,
+          "filtered_context_count": 12,
+          "isolated_call_count": 12,
+          "isolated_wall_seconds": 3.0737028643488884
+        },
+        "errors_path": "inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/errors.json",
+        "exclusion_counts": {},
+        "field_schemas_path": "inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/bundle.json",
+        "index_path": "inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/bundle.json",
+        "ok": true,
+        "preparation_version": "c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a",
+        "seed_counts": {
+          "1": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1
+        },
+        "seed_coverage": 1.0,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source_seed_count": 12
+      },
+      "stop_reason": "READY",
+      "top1": "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301"
+    }
+  ],
+  "candidates": [
+    {
+      "outer": "outer_01",
+      "problem": "p01",
+      "version": "43557a4095b61ad06fed259cc8891bb94e90ec71181cce0a9a4720d0c8fe49ab",
+      "case_count": 16,
+      "scored": 16,
+      "ready_true": 16,
+      "hard_contract_pass": 16,
+      "score_q": 2272267,
+      "mean_score": 2.2328260696434157,
+      "top1": false
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p01",
+      "version": "7b9fabb9ca6676a096b876399111c0f3c33c460cb0313def447e5dab5b87ce0d",
+      "case_count": 16,
+      "scored": 16,
+      "ready_true": 16,
+      "hard_contract_pass": 16,
+      "score_q": 2017484,
+      "mean_score": 1.9844119041283395,
+      "top1": false
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p01",
+      "version": "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83",
+      "case_count": 16,
+      "scored": 16,
+      "ready_true": 16,
+      "hard_contract_pass": 16,
+      "score_q": 2456099,
+      "mean_score": 2.4213563947742944,
+      "top1": true
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p02",
+      "version": "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301",
+      "case_count": 12,
+      "scored": 12,
+      "ready_true": 12,
+      "hard_contract_pass": 12,
+      "score_q": 3000000,
+      "mean_score": 3.0,
+      "top1": true
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p02",
+      "version": "ae0ca8a7cd2ddb93321b2efac05cf19c01c8ae9c18029fbc4655f9cf4f3ba0a5",
+      "case_count": 12,
+      "scored": 12,
+      "ready_true": 12,
+      "hard_contract_pass": 12,
+      "score_q": 3000000,
+      "mean_score": 3.0,
+      "top1": false
+    },
+    {
+      "outer": "outer_01",
+      "problem": "p02",
+      "version": "d13532cbe9b11468d8a70bea676ed70f5522ebfe3fae1678ca1dd2dbb05a157d",
+      "case_count": 12,
+      "scored": 12,
+      "ready_true": 12,
+      "hard_contract_pass": 12,
+      "score_q": 3000000,
+      "mean_score": 3.0,
+      "top1": false
+    }
+  ],
+  "owner_proof_summary": {
+    "final_clean": true,
+    "owner_identity_count": 409,
+    "supervisor_result_count": 198,
+    "unconfirmed_supervisor_results": [],
+    "mps_cleanup": [
+      {
+        "file": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/mps/gpu-2/p-s7cd4_wy/cleanup.json",
+        "stopped": true
+      },
+      {
+        "file": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/mps/gpu-4/p-elyv0hk1/cleanup.json",
+        "stopped": true
+      }
+    ]
+  },
+  "cpu": {
+    "returncode": 0,
+    "elapsed_seconds": 375.14517614245415,
+    "args": [
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/ours/tests",
+      "-p",
+      "test_*.py"
+    ]
+  },
+  "performance": {
+    "passed": true,
+    "metrics": {
+      "a12_seconds": {
+        "before": {
+          "median": 0.10485079698264599,
+          "minimum": 0.10018913447856903,
+          "maximum": 0.10700150020420551,
+          "samples": 5
+        },
+        "after": {
+          "median": 0.00983923114836216,
+          "minimum": 0.009826907888054848,
+          "maximum": 0.010064318776130676,
+          "samples": 5
+        }
+      },
+      "a12_bytes_read": {
+        "before": {
+          "median": 33562071,
+          "minimum": 33562071,
+          "maximum": 33562071,
+          "samples": 5
+        },
+        "after": {
+          "median": 7112,
+          "minimum": 7112,
+          "maximum": 7112,
+          "samples": 5
+        }
+      },
+      "initial_input_bytes": {
+        "before": {
+          "median": 33806093,
+          "minimum": 33806093,
+          "maximum": 33806093,
+          "samples": 5
+        },
+        "after": {
+          "median": 233732,
+          "minimum": 233732,
+          "maximum": 233732,
+          "samples": 5
+        }
+      },
+      "brief_chars": {
+        "before": {
+          "median": 6761,
+          "minimum": 6761,
+          "maximum": 6761,
+          "samples": 5
+        },
+        "after": {
+          "median": 21408,
+          "minimum": 21408,
+          "maximum": 21408,
+          "samples": 5
+        }
+      },
+      "read_seconds": {
+        "before": {
+          "median": 0.0008062422275543213,
+          "minimum": 0.0007598809897899628,
+          "maximum": 0.0008263643831014633,
+          "samples": 5
+        },
+        "after": {
+          "median": 0.003796027973294258,
+          "minimum": 0.0037663988769054413,
+          "maximum": 0.0038751717656850815,
+          "samples": 5
+        }
+      },
+      "a4_brief_chars": {
+        "before": {
+          "median": 4069,
+          "minimum": 4069,
+          "maximum": 4069,
+          "samples": 5
+        },
+        "after": {
+          "median": 18963,
+          "minimum": 18963,
+          "maximum": 18963,
+          "samples": 5
+        }
+      }
+    },
+    "same_formal_sources_inputs_scores": true,
+    "scope": "Same original immutable CPU fixture and baseline metrics; final current source measured independently, five construction samples. OS cold state uncontrolled. Generic interface metadata and raw-source brief projection correction. initial_input_bytes counts constructor material entries, excluding the subsequently rendered brief and task_packet; brief characters are separate. No model/GPU causal savings claim."
+  },
+  "evidence_counts": {
+    "physical_requests": 84,
+    "trusted_physical_trials": 84,
+    "model_responses": 262,
+    "model_tools": 287,
+    "fixed_cases": 28,
+    "formal_measurements": 84,
+    "generated_tool_calls": 115,
+    "host_self_tests": 9
+  },
+  "missing_outputs": [],
+  "limits": [
+    "本轮A3在native self_test之外计算几何代理质量比较表；工程链complete不能补签该方法约束。本轮成绩仅作工程观察，完整方法验收未通过。",
+    "Only original recorded outcomes are counted. Missing/infra-error trials and unreached A5/validation/heldout are unknown/unexecuted, not task failures or passed acceptance.",
+    "Task success, runtime hard-contract validity, offline score, output quality and physical effect remain separate. Partial-program success rate conditions on completed valid trials and is not final protocol success.",
+    "Token accounting follows Ours section 1.4: deduplicate response_id; cached input is included in input; reasoning included in output. No tariff/account bill, so no monetary estimate. Exact per-tool context token attribution is unavailable.",
+    "Historical v6 and new A12 may choose different problems, cases and program counts. No causal percentage-savings claim from end-to-end totals. Independent A3 replay is separately labelled and never merged into main totals.",
+    "Runtime source manifest is frozen launch evidence; analysis code never reruns robot, model, critic, or CPU regression. Latest repository may contain subsequent fixes; record source identities rather than claiming it is byte-identical.",
+    "Original false cleanup receipts stay false even if sampled owners disappeared. A completed controller alone is insufficient whole-tree proof.",
+    "Original model sessions, raw logs, simulation caches and videos stay under data filesystem. Report contains derived tables and selected immutable analysis inputs only."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "checked_at": 1796565355.879959,
+  "passed": true,
+  "traces": 84,
+  "files": 209701,
+  "unique_inodes": 132005,
+  "unique_bytes": 6519791826,
+  "elapsed_seconds": 12.131043063476682,
+  "scope": "All original trace headers/call indexes and sealed file SHA256 checked after original writer/controller/MPS shutdown. Shared inodes hashed once in this synchronous verification; no cross-call cache."
+}

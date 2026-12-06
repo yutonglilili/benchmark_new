@@ -1,27 +1,33 @@
-The Host-generated stage brief is included below, exactly once. It is rendered
-from the same versioned facts as inputs/task_packet.json and inputs/brief.md.
-Start implementing from these facts; do not first cat the whole machine packet.
-For a concrete missing fact use the published batch packet_reader by sections,
-exact tool aliases or registered source ID plus qualified functions. Interfaces
-and JSON Schema are complete contracts; sample structures are previews only.
-Reader pages label complete/source_version/export_version and next_offset. Follow
-the same query's continuation when incomplete. A complete export is not a claim
-that every original value has been displayed. Keep ordinary Bash truncation
-protection; inspect its truncated flag and do not treat previews as whole JSON.
+The Host stage brief is injected exactly once from the same versioned facts as
+inputs/task_packet.json. Use facts already present; do not reread the whole
+packet or start a directory survey. Follow this role's numbered workflow.
 
-Authoritative facts: frozen contracts/versions and Host measurements; cards and
-Agent notes are judgments. Keep observed evidence separate from hypotheses.
+Use native packet_read for a concrete missing fact. Batch independent questions
+by sections, exact aliases, registered source IDs or authorized case IDs.
+A12 may also select recorded public contexts by operation or entry_id before
+preparation. Reading does not prepare cases, freeze a problem or change grants.
+Inspect available_sections and the role-specific examples; do not guess paths.
+
+Contracts and JSON Schema are complete specifications. Observation structures
+and samples are previews. Follow continuation for an incomplete response.
+An exported_complete file is not proof that all its values were displayed.
+
+Host measurements and frozen contracts are authoritative facts. Agent notes
+are judgments. Keep observed evidence, hypotheses and missing evidence distinct.
+
+Use native self_test in the original stage budget and conversation. Final bytes
+must have passed=true, state=complete and a real returncode=0. Repair actual
+errors, then submit and stop; do not duplicate Host checks through another CLI.
+
+After compaction preserve the current workflow step, selected problem/program
+set, frozen contract versions, confirmed interfaces, evidence references,
+changed files, latest trusted result and remaining work. Continue from that
+state. Do not restart exploration or reconstruct a long reasoning transcript.
+No separate plan, reading receipt or reasoning report is required.
+
+## Workspace contract
 All displayed paths are workspace relative, including inputs/. Inputs are read
 only; save deliverables in outputs/submission/ and scratch in /tmp. Other tasks,
 held-out evidence and Host repository paths are unavailable. Live robot API calls
 exist only during official execution. Use public_codec.restore_public for values.
 Add inputs and inputs/dependencies to PYTHONPATH when importing published modules.
-
-Use native Host self_test in this stage's original budget and conversation.
-Current final bytes must have passed=true, state=complete and real returncode=0.
-Repair actual errors, then submit and stop. Do not duplicate the check through
-an operational CLI, py_compile, substitute simulator or another Agent role.
-After compaction, retain goal, contract versions, confirmed interfaces, decisions,
-changed files, latest trusted result and remaining work. Re-read a needed fact;
-do not reconstruct long reasoning or another stage's conversation. There is no
-new reading receipt, model response cap or post-terminal model repair session.

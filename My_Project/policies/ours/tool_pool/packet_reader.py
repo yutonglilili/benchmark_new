@@ -1,6 +1,7 @@
 """Batch reader over Host-published facts; no RPC, scoring or path discovery.
 
-python inputs/packet_reader.py --sections objective contract feedback
+Inspect available_sections and role-specific native packet_read examples.
+CLI: python inputs/packet_reader.py --sections objective
 python inputs/packet_reader.py --tools alias_a alias_b
 python inputs/packet_reader.py --source incumbent --functions Class.method helper
 python inputs/packet_reader.py --cases case_01 case_02 --view summary
@@ -17,40 +18,13 @@ INPUTS = Path(__file__).resolve().parent
 INLINE_CHARS = 20000
 
 
-def packet():
-    return json.loads((INPUTS / "task_packet.json").read_text())
-
-
-def authorized_path(name):
-    relative = Path(name)
-    if relative.parts[:1] == ("inputs",):
-        relative = Path(*relative.parts[1:])
-    result = INPUTS / relative
-    if relative.is_absolute() or ".." in relative.parts or result.is_symlink() or not result.resolve().is_relative_to(INPUTS.resolve()):
-        raise ValueError("unregistered workspace input path")
-    return result
-
-
-def read_case(case_id, *, problem_id=None, critic_json=None):
-    from case_data import load_case, load_prepared_case
-    role = packet()["role"]
-    if problem_id is not None:
-        if role != "A12":
-            raise ValueError("only A12 can select a prepared problem")
-        return load_prepared_case(problem_id, case_id, critic_json)
-    if role != "A3":
-        raise ValueError("only A3 has a frozen case index; A12 needs problem_id")
-    rows = json.loads((INPUTS / "stage_context.json").read_text()).get("cases", [])
-    entries = [r for r in rows if case_id in (r["case_id"], r["case_ref"])]
-    if len(entries) != 1:
-        raise ValueError("case ID is not registered in this stage")
-    return load_case(entries[0]["file"])
-
-
 def data_value(value):
     """Readable original data; unlike hard contracts, observations may contain NaN."""
     import numpy as np
-    from public_codec import encode
+    if __package__:
+        from ..runtime import encode
+    else:
+        from public_codec import encode
     if isinstance(value, np.ndarray):
         items = value.astype(str).tolist() if value.dtype.kind in "Mm" else value.tolist()
         return dict(__ours_array__=True, dtype=str(value.dtype), shape=list(value.shape), items=data_value(items))
@@ -92,76 +66,6 @@ def compact(value, *, full=False):
     return data_value(value)
 
 
-def display_diagnostics(value):
-    result = dict(value)
-    if "assets" in result:
-        result["assets"] = {name:str(Path(path).resolve().relative_to(INPUTS.parent.resolve()))
-                            for name,path in result["assets"].items()}
-    return result
-
-
-def read_sections(names, fields=None, problem_id=None):
-    issued = packet()
-    facts = dict(issued["facts"])
-    if "prepared" in names:
-        if issued["role"] != "A12" or problem_id not in ("p01", "p02", "p03"):
-            raise ValueError("prepared section requires A12 and a declared problem_id")
-        name = "prepared/" + problem_id + "/bundle.json"
-        value = json.loads(authorized_path(name).read_text())
-        facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
-    result = {}
-    for name in names:
-        if name not in facts:
-            raise ValueError("unregistered section: " + name)
-        row = facts[name]
-        if fields:
-            value = row["value"]
-            if not isinstance(value, dict) or set(fields) - value.keys():
-                raise ValueError("missing required field in " + name)
-            row = dict(row, value={k:value[k] for k in fields})
-        result[name] = row
-    return result
-
-
-def read_tools(aliases):
-    registry = packet()["tool_definitions"]
-    result = {}
-    for alias in aliases:
-        if alias not in registry:
-            raise ValueError("tool alias not registered: " + alias)
-        result[alias] = registry[alias]
-    return result
-
-
-def read_functions(source_id, functions):
-    sources = packet()["sources"]
-    if source_id not in sources:
-        raise ValueError("source ID not registered")
-    entry = sources[source_id]
-    path = authorized_path(entry["file"])
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-        raise ValueError("registered source changed")
-    source = data.decode();lines = source.splitlines(keepends=True)
-    symbols = {}
-    def visit(nodes, prefix=""):
-        for node in nodes:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                name = prefix + node.name
-                symbols.setdefault(name, []).append(node)
-                visit(node.body, name + ".")
-    visit(ast.parse(source).body)
-    result = {}
-    for name in functions:
-        if len(symbols.get(name, [])) != 1:
-            raise ValueError("qualified symbol must identify one definition: " + name)
-        node = symbols[name][0]
-        first = min([node.lineno, *[n.lineno for n in node.decorator_list]])
-        result[name] = dict(file="inputs/" + str(path.relative_to(INPUTS)), first_line=first,
-            last_line=node.end_lineno, source="".join(lines[first-1:node.end_lineno]), sha256=entry["sha256"])
-    return result
-
-
 def dumps(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
@@ -201,43 +105,244 @@ def fragments(value, pointer=""):
         raise ValueError("single unsupported oversized record")
 
 
-def response(value, *, offset=0, expected_version=None):
-    raw = dumps(value)
-    version = hashlib.sha256(raw.encode()).hexdigest()
-    if expected_version is not None and expected_version != version:
-        raise ValueError("requested page belongs to a different export version")
-    blocks = list(fragments(value))
-    if type(offset) is not int or offset < 0 or offset >= len(blocks):
-        raise ValueError("page offset out of bounds")
-    selected = [];cursor = offset
-    while cursor < len(blocks) and len(dumps(selected + [blocks[cursor]])) < 15000:
-        selected.append(blocks[cursor]);cursor += 1
-    if not selected:
-        raise ValueError("record metadata exceeds display limit")
-    result = dict(complete=cursor == len(blocks), source_version=packet()["source_version"],
-        export_version=version, offset=offset, next_offset=cursor if cursor < len(blocks) else None,
-        total_blocks=len(blocks), returned_blocks=len(selected), remaining_blocks=len(blocks)-cursor,
-        records=selected)
-    if len(raw) > 15000:
-        directory = INPUTS.parent / "outputs/reads";directory.mkdir(parents=True, exist_ok=True)
-        destination = directory / ("packet_" + version + ".json")
-        if destination.exists() and json.loads(destination.read_text()) != value:
-            raise ValueError("export content identity changed")
-        if not destination.exists():
-            from ours_storage import publish_bytes
-            publish_bytes(destination, json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2).encode())
-        result.update(export_file=str(destination.relative_to(INPUTS.parent)), exported_complete=True,
-            displayed_complete=result["complete"], remaining_records=[b["pointer"] for b in blocks[cursor:cursor+12]],
-            remaining_records_complete=len(blocks)-cursor<=12,
-            continuation="Repeat the same query with --offset " + str(cursor) + " --version " + version if cursor < len(blocks) else None)
-    requested = dict(sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
-        cases=[c["id"] for c in value.get("cases", [])])
-    result["requested"] = {k:names if len(names)<=12 else dict(count=len(names), names=names[:12], names_complete=False) for k,names in requested.items()}
-    result["requested"]["source"] = value.get("source", {}).get("id")
-    if len(dumps(result)) > INLINE_CHARS:
-        raise ValueError("reader envelope exceeded transport reserve")
-    return result
+class Reader:
+    def __init__(self, inputs_root, *, capability=None, cancel_event=None):
+        root=Path(inputs_root).absolute()
+        if root.is_symlink():raise ValueError("indirect inputs root")
+        self.inputs_root=root.resolve()
+        self.capability=capability or {}
+        self.native=capability is not None
+        self.cancel_event=cancel_event
 
+    def packet(self):
+        return json.loads((self.inputs_root / "task_packet.json").read_text())
+
+
+    def authorized_path(self, name):
+        relative = Path(name)
+        if relative.parts[:1] == ("inputs",):
+            relative = Path(*relative.parts[1:])
+        result = self.inputs_root / relative
+        if relative.is_absolute() or ".." in relative.parts or any(p.is_symlink() for p in (result,*result.parents) if p.is_relative_to(self.inputs_root)) or not result.resolve().is_relative_to(self.inputs_root.resolve()):
+            raise ValueError("unregistered workspace input path")
+        return result
+
+
+    def read_case(self, case_id, *, problem_id=None, critic_json=None, include_reference_diagnostics=False):
+        if __package__:
+            from .case_data import load_case, load_prepared_case
+        else:
+            from case_data import load_case, load_prepared_case
+        role = self.packet()["role"]
+        if problem_id is not None:
+            if role != "A12":
+                raise ValueError("only A12 can select a prepared problem")
+            return load_prepared_case(problem_id, case_id, critic_json, inputs_root=self.inputs_root,
+                include_reference_diagnostics=include_reference_diagnostics or not self.native, make_critic_api=not self.native)
+        if role != "A3":
+            raise ValueError("only A3 has a frozen case index; A12 needs problem_id")
+        rows = json.loads(self.authorized_path("stage_context.json").read_text()).get("cases", [])
+        entries = [r for r in rows if case_id in (r["case_id"], r["case_ref"])]
+        if len(entries) != 1:
+            raise ValueError("case ID is not registered in this stage")
+        return load_case(entries[0]["file"],inputs_root=self.inputs_root)
+
+
+    def display_diagnostics(self, value):
+        result = dict(value)
+        if "assets" in result:
+            result["assets"] = {name:str(Path(path).resolve().relative_to(self.inputs_root.parent.resolve()))
+                                for name,path in result["assets"].items()}
+        return result
+
+
+    def read_sections(self, names, fields=None, problem_id=None):
+        issued = self.packet()
+        facts = dict(issued["facts"])
+        if self.capability.get("role")=="A12" and "context_catalog" in names:
+            index=self.context_index()
+            facts["context_catalog"]=dict(value=index.catalog(entries=True),source="authorized public context index",version=index.digest)
+
+        if "prepared" in names:
+            if issued["role"] != "A12" or problem_id not in ("p01", "p02", "p03"):
+                raise ValueError("prepared section requires A12 and a declared problem_id")
+            name = "prepared/" + problem_id + "/bundle.json"
+            if not (self.inputs_root/name).exists():
+                facts["prepared"]=dict(value=dict(status="not_prepared",problem_id=problem_id),source="Host preparation",version=None)
+            else:
+                value = json.loads(self.authorized_path(name).read_text())
+                facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
+        available=set(facts)
+        if issued["role"]=="A12" and any((self.inputs_root/"prepared"/p/"bundle.json").is_file() for p in ("p01","p02","p03")):
+            available.add("prepared")
+        result = {}
+        for name in names:
+            if name not in facts:
+                raise ValueError("unregistered section: " + name + "; available_sections=" + ",".join(sorted(available)))
+            row = facts[name]
+            if "file_ref" in row:
+                ref=row["file_ref"]
+                data=self.authorized_path(ref["file"]).read_bytes()
+                if hashlib.sha256(data).hexdigest()!=ref["sha256"]:
+                    raise ValueError("registered section changed: "+name)
+                row=dict(row,value=json.loads(data))
+            if fields:
+                value = row["value"]
+                if not isinstance(value, dict) or set(fields) - value.keys():
+                    raise ValueError("missing required field in " + name)
+                row = dict(row, value={k:value[k] for k in fields})
+            result[name] = row
+        return result
+
+
+    def read_tools(self, aliases):
+        registry = self.packet()["tool_definitions"]
+        result = {}
+        for alias in aliases:
+            if alias not in registry:
+                raise ValueError("tool alias not registered: " + alias + "; registered=" + ",".join(sorted(registry)))
+            result[alias] = registry[alias]
+        return result
+
+
+    def read_functions(self, source_id, functions):
+        sources = self.packet()["sources"]
+        if source_id not in sources:
+            raise ValueError("source ID not registered; registered=" + ",".join(sorted(sources)))
+        entry = sources[source_id]
+        path = self.authorized_path(entry["file"])
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            raise ValueError("registered source changed")
+        source = data.decode();lines = source.splitlines(keepends=True)
+        symbols = {}
+        def visit(nodes, prefix=""):
+            for node in nodes:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    name = prefix + node.name
+                    symbols.setdefault(name, []).append(node)
+                    visit(node.body, name + ".")
+        visit(ast.parse(source).body)
+        result = {}
+        for name in functions:
+            if len(symbols.get(name, [])) != 1:
+                raise ValueError("qualified symbol must identify one definition: " + name)
+            node = symbols[name][0]
+            first = min([node.lineno, *[n.lineno for n in node.decorator_list]])
+            result[name] = dict(file="inputs/" + str(path.relative_to(self.inputs_root)), first_line=first,
+                last_line=node.end_lineno, source="".join(lines[first-1:node.end_lineno]), sha256=entry["sha256"])
+        return result
+
+
+    def response(self, value, *, offset=0, expected_version=None):
+        raw = dumps(value)
+        version = hashlib.sha256(raw.encode()).hexdigest()
+        if expected_version is not None and expected_version != version:
+            raise ValueError("requested page belongs to a different export version")
+        blocks = list(fragments(value))
+        if type(offset) is not int or offset < 0 or offset >= len(blocks):
+            raise ValueError("page offset out of bounds")
+        selected = [];cursor = offset
+        while cursor < len(blocks) and len(dumps(selected + [blocks[cursor]])) < 15000:
+            selected.append(blocks[cursor]);cursor += 1
+        if not selected:
+            raise ValueError("record metadata exceeds display limit")
+        result = dict(complete=cursor == len(blocks), source_version=self.packet()["source_version"],
+            export_version=version, offset=offset, next_offset=cursor if cursor < len(blocks) else None,
+            total_blocks=len(blocks), returned_blocks=len(selected), remaining_blocks=len(blocks)-cursor,
+            records=selected)
+        if len(raw) > 15000:
+            directory = self.inputs_root.parent / "outputs/reads"
+            if directory.resolve()!=directory:raise ValueError("indirect export directory")
+            directory.mkdir(parents=True, exist_ok=True)
+            destination = directory / ("packet_" + version + ".json")
+            if destination.is_symlink() or (destination.exists() and json.loads(destination.read_text()) != value):
+                raise ValueError("export content identity changed")
+            if not destination.exists():
+                if __package__:
+                    from .storage import publish_bytes
+                else:
+                    from ours_storage import publish_bytes
+                publish_bytes(destination, json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2).encode())
+            result.update(export_file=str(destination.relative_to(self.inputs_root.parent)), exported_complete=True,
+                displayed_complete=result["complete"], remaining_records=[b["pointer"] for b in blocks[cursor:cursor+12]],
+                remaining_records_complete=len(blocks)-cursor<=12,
+                continuation="Repeat the same query with offset=" + str(cursor) + " and version=" + version if cursor < len(blocks) else None)
+        requested = dict(sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
+            cases=[c["id"] for c in value.get("cases", [])])
+        result["requested"] = {k:names if len(names)<=12 else dict(count=len(names), names=names[:12], names_complete=False) for k,names in requested.items()}
+        result["requested"]["source"] = value.get("source", {}).get("id")
+        if len(dumps(result)) > INLINE_CHARS:
+            raise ValueError("reader envelope exceeded transport reserve")
+        return result
+
+
+    def source(self, source_id, functions=None):
+        if functions:
+            return dict(id=source_id,functions=self.read_functions(source_id,functions))
+        issued=self.packet(); registry=issued["sources"]
+        if source_id not in registry:raise ValueError("source ID not registered; registered="+",".join(sorted(registry)))
+        selected=(issued.get("program_source_ids") or [source_id]) if source_id=="incumbent" else [source_id]
+        files={}
+        for key in selected:
+            entry=registry[key];data=self.authorized_path(entry["file"]).read_bytes()
+            if hashlib.sha256(data).hexdigest()!=entry["sha256"]:raise ValueError("registered source changed")
+            files[key]=dict(entry,source=data.decode())
+        return dict(id=source_id,kind="complete_registered_source",files=files)
+
+    def context_index(self):
+        if not self.native or self.capability.get("role")!="A12":raise ValueError("materials requires A12 source capability")
+        from .context_index import ContextIndex
+        index=ContextIndex(self.capability["source_index"])
+        if index.digest!=self.capability["source_identity"]:raise RuntimeError("issued source index changed")
+        return index
+
+    def materials(self, selection, full=False):
+        index=self.context_index();rows=index.select(selection);items=[]
+        if __package__:
+            from .views import value_schema
+        for row in rows:
+            if self.cancel_event is not None and self.cancel_event.is_set():raise InterruptedError("packet_read cancelled")
+            item=index.public_entry(row)
+            context=index.load(row,source=False)["context"]
+            item["context" if full else "structure_preview"]=compact(context,full=True) if full else value_schema(context)
+            items.append(item)
+        return dict(source_identity=index.digest,matched_contexts=len(rows),selection=selection,entries=items,scope="complete selection within issued index; diagnostic only")
+
+    def query(self, arguments):
+        allowed={"sections","fields","tools","source","functions","cases","problem_id","view","full","offset","version"}
+        if self.capability.get("role")=="A12":allowed|={"materials","include_reference_diagnostics"}
+        if not isinstance(arguments,dict) or set(arguments)-allowed:raise ValueError("unsupported packet_read fields")
+        if not any(arguments.get(k) for k in ("sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
+        for k in ("sections","fields","tools","functions","cases"):
+            if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
+        for k in ("full","include_reference_diagnostics"):
+            if k in arguments and type(arguments[k]) is not bool:raise ValueError(k+" must be boolean")
+        for k in ("source","problem_id","version"):
+            if k in arguments and not isinstance(arguments[k],str):raise ValueError(k+" must be a string")
+        if arguments.get("view","summary") not in ("summary","full"):raise ValueError("unknown reader view")
+        if arguments.get("functions") and not arguments.get("source"):raise ValueError("functions requires source")
+        if arguments.get("fields") and not arguments.get("sections"):raise ValueError("fields filters sections only")
+        if arguments.get("include_reference_diagnostics") and not (arguments.get("cases") and arguments.get("problem_id")):raise ValueError("reference diagnostics requires cases and problem_id")
+        full=arguments.get("full",False) or arguments.get("view")=="full"
+        result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields"),arguments.get("problem_id")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
+        if arguments.get("source"):result["source"]=self.source(arguments["source"],arguments.get("functions"))
+        if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full)
+        for name in arguments.get("cases",[]):
+            loaded=self.read_case(name,problem_id=arguments.get("problem_id"),include_reference_diagnostics=arguments.get("include_reference_diagnostics",False))
+            result["cases"].append(dict(id=name,case=compact(vars(loaded.case),full=full),diagnostics=compact(self.display_diagnostics(loaded.diagnostics),full=full)))
+        return self.response(result,offset=arguments.get("offset",0),expected_version=arguments.get("version"))
+
+
+
+def display_diagnostics(value):return Reader(INPUTS).display_diagnostics(value)
+def packet():return Reader(INPUTS).packet()
+def authorized_path(name):return Reader(INPUTS).authorized_path(name)
+def read_case(case_id, *, problem_id=None, critic_json=None):return Reader(INPUTS).read_case(case_id,problem_id=problem_id,critic_json=critic_json)
+def read_sections(names, fields=None, problem_id=None):return Reader(INPUTS).read_sections(names,fields,problem_id)
+def read_tools(aliases):return Reader(INPUTS).read_tools(aliases)
+def read_functions(source_id, functions):return Reader(INPUTS).read_functions(source_id,functions)
+def response(value, *, offset=0, expected_version=None):return Reader(INPUTS).response(value,offset=offset,expected_version=expected_version)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -255,9 +360,7 @@ def main():
     args = parser.parse_args()
     result = dict(sections=read_sections(args.sections, args.fields, args.problem_id), cases=[], tools=read_tools(args.tools))
     if args.source:
-        if not args.functions:
-            parser.error("--source requires qualified --functions")
-        result["source"] = dict(id=args.source, functions=read_functions(args.source, args.functions))
+        result["source"] = Reader(INPUTS).source(args.source,args.functions)
     elif args.functions:
         parser.error("--functions requires registered --source")
     for name in args.cases:

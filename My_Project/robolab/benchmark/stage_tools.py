@@ -19,6 +19,14 @@ class StageTools:
                                 required=["problem_id"], additionalProperties=False)))
         if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
             analysis = self.capability["role"] == "A12"
+            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases")}
+            properties.update(source=dict(type="string"),problem_id=dict(type="string",enum=["p01","p02","p03"]),
+                view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),offset=dict(type="integer",minimum=0),version=dict(type="string"))
+            if analysis:
+                properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
+                    oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
+            self.schemas.append(dict(name="packet_read",description="Read authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+                parameters=dict(type="object",properties=properties,additionalProperties=False)))
             self.schemas.append(dict(name="self_test", description=
                 "Run and await the stage's isolated batch self-test. Returns a short summary and details path. "
                 "A3: no arguments, frozen five-case hard contract only. A12: problem_id, full critic validation. A4/A5: no arguments. Host receipts bind current code/dependencies; no formal quality scores or pool writes.",
@@ -37,6 +45,19 @@ class StageTools:
         if ("validator_revision" in self.capability
                 and self.capability["validator_revision"] != stage_runtime_revision()):
             raise RuntimeError("issued validator changed; use the original stage runtime")
+        if name == "packet_read":
+            issued=self.workspace.parent/"capability.json"
+            if issued.is_file():
+                import hashlib
+                record=json.loads(issued.read_text())
+                for key,filename in (("packet_sha256","task_packet.json"),("stage_context_sha256","stage_context.json")):
+                    if key in record and hashlib.sha256((self.workspace/"inputs"/filename).read_bytes()).hexdigest()!=record[key]:
+                        raise RuntimeError("issued task packet changed: "+filename)
+            from policies.ours.tool_pool.packet_reader import Reader
+            reader=Reader(self.workspace/"inputs",capability=self.capability,cancel_event=cancel_event)
+            if reader.packet()["role"]!=self.capability["role"]:raise RuntimeError("stage tool role mismatch")
+            if cancel_event is not None and cancel_event.is_set():raise InterruptedError("packet_read cancelled")
+            return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
         from .workspace_tools import finish_workspace_jobs
         # Publication never leaves a process in an old mount namespace.
         if before_publish:

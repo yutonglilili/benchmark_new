@@ -38,7 +38,8 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
         offered[v] = dict(version=v,locked=False,evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[])
     builder = Builder(root,pool,dict(public_api=[],dependency_lock_hash='fixture'))
     draft=root/'draft';draft.mkdir()
-    (draft/'policy.py').write_text('def run_task(public,tools): pass\n')
+    (draft/'policy.py').write_text('from helpers import auxiliary\nCONSTANT=7\ndef run_task(public,tools): return auxiliary.value()\n')
+    (draft/'helpers').mkdir();(draft/'helpers/auxiliary.py').write_text('def value():return 17\n')
     publish(draft/'tool_requirements.json',dict(aliases=[]))
     bundle=builder.build(draft,offered,{f'pool_tool_{i:02d}':v for i,v in enumerate(offered,1)})
     rows=[];tracked=[]
@@ -47,8 +48,12 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
         directory=root/f'trace{n}';directory.mkdir()
         contexts=[dict(capture_id=f'c{i}',operation='observe' if i<3 else 'irrelevant',args=[],kwargs={},observation={'value':i}) for i in range(9)]
         call=dict(invocation_id='call',version=version,status='returned',call_no=1,tool_call_no=1,call_site=version)
-        monitor=directory/'monitor.json';publish(monitor,dict(calls=[],contexts=contexts))
-        unused=directory/'unused.bin';unused.write_bytes(b'x'*attachment_bytes)
+        public_calls=[dict(invocation_id='public_return',version='fixture.public.read',call_site='observe',status='returned',capture_id='c1',output=False),
+                      dict(invocation_id='public_none',version='fixture.public.null',call_site='missing',status='returned',output=None),
+                      dict(invocation_id='public_error',version='fixture.public.action',call_site='action',status='raised',error='recorded action error')]
+        monitor=directory/'monitor.json';publish(monitor,dict(calls=public_calls,contexts=contexts))
+        (directory/'agent_evidence').mkdir()
+        unused=directory/'agent_evidence/raw.bin';unused.write_bytes(b'x'*attachment_bytes)
         trace=directory/'trace.json';publish(trace,dict(monitor_ref=str(monitor),files={str(unused):hashlib.sha256(unused.read_bytes()).hexdigest()}))
         row=trace_row(trace,monitor,execution=f'e{n}',seed=n%2+1,program=bundle['program_id'],outcome='failure' if n<2 else 'success')
         effects=[dict(goal_kind="output_quality",reason_code="criterion_observed",checkpoint_ref="fixture",effect_id=f'effect{n}_{q}',subjects=['call'],goal_id='g',checker_id='g',epoch_id='epoch',
@@ -56,7 +61,8 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
                  for q in ('perception','navigation','manipulation','motion','recovery')]
         row.update(task_id='fixture-task',progress=0.,calls=[call],effects=effects)
         rows.append(row);tracked.extend(map(str,(unused,trace,monitor)))
-    publish(root/'fixture.json',dict(waves=[dict(rows=rows,fresh=rows)],offered=offered,bundle=bundle,tracked=tracked))
+    w0=[dict(r,calls=[],effects=[],task_outcome='failure') for r in rows]
+    publish(root/'fixture.json',dict(waves=[dict(rows=rows,fresh=rows)],w0_waves=[dict(rows=w0,fresh=w0)],offered=offered,bundle=bundle,tracked=tracked))
 
 
 @contextmanager
@@ -133,6 +139,64 @@ def worker(fixture,output):
         packets.append(dict(seconds=elapsed,files=len(material),logical_bytes=size,catalog_calls=len(offered_calls),
                             describe_calls=len(describe_calls),statistics_calls=len(stats_calls)))
         selections.append(selected)
+    # One driver, immutable fixture, independent source roots; no emulated new
+    # API on the old version. Its existing public context loader is measured.
+    from policies.ours.tool_pool.views import task_packet, render_brief, bootstrap_summary
+    from policies.ours.tool_pool.context_index import ContextIndex
+    import policies.ours.tool_pool.packet_reader as reader_module
+    native_supported=hasattr(reader_module,'Reader')
+    flows=[]
+    for n in range(5):
+        context_reads=[];original_load=ContextIndex.load
+        def loaded(self,row,**kwargs):
+            context_reads.append(row['entry_id']);return original_load(self,row,**kwargs)
+        started=time.perf_counter()
+        with reads(data['tracked']) as measured,patch.object(ContextIndex,'load',new=loaded):
+            if native_supported:light,materials=svc.analysis_packet(data['w0_waves'],data['bundle'],index)
+            else:
+                light,materials=svc.analysis_packet(data['w0_waves'],data['bundle'])
+                baseline,examples=bootstrap_summary(data['w0_waves'][-1],index)
+                light['execution_baseline_file']='bootstrap/execution_baseline.json'
+                materials[light['execution_baseline_file']]=encode(baseline)
+                materials.update({'bootstrap/observation_'+str(i)+'.json':v for i,v in enumerate(examples.values())})
+            packet_seconds=time.perf_counter()-started
+        documents={};stage_packet=dict(light)
+        for key in ('formal_tools','execution_stats','matrix'):
+            if key in stage_packet:
+                documents[key]=stage_packet.pop(key);stage_packet[key+'_file']='details/'+key+'.json'
+                materials[stage_packet[key+'_file']]=encode(documents[key])
+        decision=task_packet('outer_01/analysis','A12',stage_packet,documents,materials)
+        workspace=output/('reading_'+str(n));(workspace/'inputs').mkdir(parents=True)
+        publish(workspace/'inputs/task_packet.json',decision)
+        selection=dict(operations=['observe']);selected=[r for r in index if r['operation']=='observe']
+        t=time.perf_counter();prepare_calls=[]
+        with patch.object(IsolatedCalls,'execute',side_effect=lambda *args:prepare_calls.append(args)):
+            if native_supported:
+                cap=dict(role='A12',source_index=str(index.path),source_identity=index.digest)
+                result=reader_module.Reader(workspace/'inputs',capability=cap).query(dict(materials=selection,view='summary'))
+                returns=len(json.dumps(result).encode());query_count=1;entry_query=reader_module.Reader(workspace/'inputs',capability=cap).query(dict(materials={'entry_ids':[selected[0]['entry_id']]},view='full'))
+                query_count+=1
+            else:
+                values=[index.load(r,source=False) for r in selected]
+                returns=len(encode(values));query_count=1
+                index.load(selected[0],source=False);query_count+=1
+        read_seconds=time.perf_counter()-t
+        if native_supported:pp,pm=svc.lightweight_packet(waves,data['bundle'],'A4')
+        else:pp,pm=svc.packet(waves,None,'A4',data['bundle'])
+        docs={'formal_tools':pp.pop('formal_tools')};pp['formal_tools_file']='details/formal_tools.json';pm[pp['formal_tools_file']]=encode(docs['formal_tools'])
+        a4=task_packet('outer_01/programs','A4',pp,docs,pm)
+        complete=a4['facts'].get('program_source',{}).get('value',{}).get('complete',False)
+        flows.append(dict(sample=n,cache='OS cold state uncontrolled; first sample separate, repeated process-local samples warm',
+            a12_seconds=packet_seconds,a12_bytes_read=measured['bytes'],a12_file_opens=measured['opens'],
+            raw_context_reads_before_selection=len(context_reads),initial_input_files=len(materials),
+            initial_input_bytes=sum(len(v) if isinstance(v,bytes) else Path(v).stat().st_size for v in materials.values()),
+            brief_chars=len(render_brief(decision)),native_reader_supported=native_supported,
+            read_seconds=read_seconds,read_return_bytes=returns,read_roundtrips=query_count,
+            diagnostic_prepare_worker_calls=len(prepare_calls),matched_contexts=len(selected),
+            complete_a4_business_source=complete,a4_brief_chars=len(render_brief(a4)),
+            current_business_files=sorted(data['bundle']['files']),
+            public_error_evidence=('recorded action error' in json.dumps(decision)),
+            w0_direction_counts=light['direction_overview']))
     preparations=[]
     for count in (1,2,3):
         records=[];started=time.perf_counter()
@@ -157,7 +221,7 @@ def worker(fixture,output):
                 cases=[dict(source=c['source_context_ref'],seed=c['seed'],inputs=c['inputs'],case_id=c['case_id']) for c in cases],scores=scores,
                 parent_timings=timings))
         preparations.append(dict(problem_count=count,wall_including_critic_seconds=time.perf_counter()-started,problems=records))
-    publish(output/'metrics.json',dict(context_indexes=indexes,packets=packets,selections=selections,preparations=preparations))
+    publish(output/'metrics.json',dict(context_indexes=indexes,packets=packets,selections=selections,preparations=preparations,lightweight_flows=flows))
 
 
 def main():

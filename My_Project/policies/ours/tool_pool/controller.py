@@ -7,22 +7,13 @@ from .execution import execute_wave
 from .records import winner
 from .search import Analysis, ProblemSearch
 from .storage import encode, identity, publish, read_json
-from .views import bootstrap_summary
 
 
 def _search_problems(s, outer, waves, reference, allowed):
     directory = s.root / f"outer_{outer:02d}"
     contexts = s.contexts(waves)
-    packet, materials = s.analysis_packet(waves, reference)
+    packet, materials = s.analysis_packet(waves, reference, contexts)
     packet["matrix"] = s.matrix_scores(waves)
-    # Public examples describe the latest completed wave, independently of Q selection.
-    baseline, examples = bootstrap_summary(waves[-1], contexts)
-    packet["execution_baseline_file"] = "bootstrap/execution_baseline.json"
-    for n,(operation,data) in enumerate(examples.items(),1):
-        file = f"bootstrap/observation_{n:03d}.json"
-        baseline["public_operations"][operation]["example_file"] = file
-        materials[file] = data
-    materials[packet["execution_baseline_file"]] = encode(baseline)
     states = Analysis(s,outer,packet,materials,contexts,allowed).run()
     packet_by_q = {q:s.packet(waves,q,"A3",reference) for q in sorted({state["problem"]["Q"] for state in states})}
     def run_problem(state):
@@ -101,7 +92,7 @@ def run_task(s, start_pool):
             reference = evolution
             candidates = _search_problems(s, outer, waves, reference, allowed)
             publish(directory / "C_t.json", candidates)
-            packet, materials = s.packet(waves, None, "A4", reference)
+            packet, materials = s.lightweight_packet(waves, reference, "A4")
             offered, aliases = s.program_tools(allowed | candidates, candidates, reference)
             packet["formal_tools"] = s.describe({v:t for v,t in offered.items() if v not in candidates}, materials)
             packet["inherited_aliases"] = reference["registry"]["aliases"]
@@ -129,6 +120,9 @@ def run_task(s, start_pool):
         stats_ref = identity(stats)
         publish(s.shared / "statistics" / (stats_ref + ".json"), stats)
         packet, materials = s.packet(waves, None, "A5", evolution)
+        from .summaries import execution_facts
+        packet["execution_summary"], public_details = execution_facts(waves)
+        materials["details/public_execution_facts.json"] = encode(public_details)
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))

@@ -47,6 +47,7 @@ def service_fixture(count=1, ready=True, q_sequence=None, interleaved_checks=Fal
         files={}; formal=svc.describe(svc.offered_tools(),files)
         return dict(task_instruction='scalar',formal_tools=formal,history={'traces':[]},current_program=None),files
     svc.packet=packet
+    svc.lightweight_packet=lambda waves,reference,role,contexts=None: svc.packet(waves,None,role,reference)
     roles=[];prepared=[]
     def backend(job,*,workspace,host_tools=None,**kwargs):
         packet=read_json(workspace/'inputs/stage_context.json')
@@ -192,7 +193,7 @@ class ProblemEvolution(unittest.TestCase):
         svc,roles,_=service_fixture()
         initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
-        matrices=[]
+        matrices=[];evidence={}
         def execute(programs,incumbent,*args,**kwargs):
             matrices.append(incumbent['program_id'] if incumbent else None)
             rows=[]
@@ -208,6 +209,15 @@ class ProblemEvolution(unittest.TestCase):
                     rows.append(dict(task_id='fixture',program_id=bundle['program_id'],seed=seed,
                                      execution_id=f'{bundle["program_id"]}_{seed}',calls=calls,effects=effects,
                                      task_outcome='success' if seed <= (8 if sites else 4) else 'failure',progress=float(bool(sites))))
+                    from test_tool_pool import trace_row
+                    row=rows[-1];eid=row['execution_id']
+                    if eid not in evidence:
+                        folder=svc.root/'public-facts-fixture'/eid;folder.mkdir(parents=True)
+                        monitor=folder/'monitor.json';publish(monitor,dict(calls=[],contexts=[]))
+                        trace=folder/'trace.json';publish(trace,dict(files={},monitor_ref=str(monitor)))
+                        evidence[eid]=trace_row(trace,monitor,execution=eid,seed=seed,
+                            program=bundle['program_id'],outcome=row['task_outcome'],task_id='fixture')
+                    row.update(evidence[eid])
             return dict(complete=True,rows=rows)
         svc.wave=lambda matrix,programs,incumbent,outer,**kwargs:dict(wave_id=f'w{outer}',outer=outer,rows=matrix['rows'],fresh=matrix['rows'])
         svc.stats=lambda *args,**kwargs:{}

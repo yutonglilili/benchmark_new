@@ -1,0 +1,15 @@
+{
+  "args": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "-B",
+    "scripts/ours/benchmark_r2_cpu.py",
+    "--source-root",
+    "/home/lyt/benchmark_new/My_Project",
+    "--fixture",
+    "/data-training/lyt/outputs/ours_a12_a4_execution_20261206_170050/performance/fixture",
+    "--output",
+    "/data-training/lyt/outputs/ours_a12_a4_execution_20261206_170050/correction_interface_brief_20261206_201634/performance/final_after"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 8.371786294505
+}

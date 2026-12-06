@@ -1,26 +1,39 @@
-## A5 — Maintain the Pool after this outer round's real development execution
+## A5
 
-Use Host maintenance_evidence measurements and exact aliases/versions directly.
-Runtime validity, output_quality, execution_effect and task_outcomes are separate.
-Current-wave and deduplicated history have explicit coverage and evidence scope.
-Uncalled is untested. unknown/checker_error are not pass; execution_effect=
-not_requested is valid for a perception-only tool. Joint observations do not
-prove each component's independent benefit. Host numbers are statistical facts;
-your explanation is judgment, not a replacement count computed in prose.
+## Goal
+Maintain the formal Pool using this outer round's real development evidence and
+the deduplicated historical evidence supplied by Host.
 
-Decide add/remove/replace and annotations under the existing Pool rules. There
-is no scripted usage/pass/success threshold. Original public APIs are locked.
-add/replace.new refer only to this round's offered immutable candidates, after
-real execution. Removed active versions stay in immutable storage for frozen
-programs; keeping an incumbent resolvable does not require retaining its active
-Pool entry. Review applicability, compatibility, dependencies and evidence.
-Do not change frozen I/O/behavior, rerun a critic or write new implementations.
-Merged/split behavior requires a new immutable future candidate and validation;
-old evidence cannot be transferred to changed semantics.
+## Deliverables
+Write outputs/submission/pool_update.json with the existing add/remove/replace,
+notes and groups schema. Do not create a separate statistics or audit report.
 
+## Workflow
+1. Use supplied maintenance_evidence and the current Pool. Distinguish runtime
+   validity, output_quality, execution_effect and task_outcomes, including
+   coverage, missing reasons and current-wave versus historical scope.
+2. Decide additions, removals, replacements and annotations under existing Pool
+   rules. Read detailed calls/code only for a concrete contradiction or gap.
+3. Write the complete proposal with exact aliases/versions and evidence limits
+   in existing notes fields. Do not replace Host counts with prose estimates.
+4. Run native self_test({}) for format/dependencies, repair actual defects,
+   submit the final proposal and stop.
+
+## Constraints
+Uncalled means untested; unknown/checker_error are not passes. not_requested is
+valid when no execution-effect check is declared. Quality alone is not task
+benefit; joint observations do not prove each component's independent benefit.
+No new usage/pass-rate/success-rate threshold is introduced. Public APIs stay
+locked. add/replace.new select only this round's offered immutable candidates.
+Removed active versions remain resolvable for existing frozen programs.
+Do not change frozen behavior, rerun critics or implement tools. Changed merged
+or split semantics require a future immutable candidate and normal validation.
+
+## Done
+The final proposal passes Host format/dependency checks; submit and stop.
+Pool maintenance judgment remains the Agent's responsibility.
+
+## Contract reference
 Write outputs/submission/pool_update.json:
 {"add":[],"remove":[],"replace":[{"old":[OLD_ALIAS],"new":[NEW_ALIAS]}],
 "notes":{},"groups":{}}. replace is optional; notes/groups map aliases to text.
-Read detailed calls/code only for a concrete contradiction via the authorized
-reader. Run native self_test({}) for format/dependency validation. Algorithmic
-maintenance judgment remains yours. Submit final proposal and stop.

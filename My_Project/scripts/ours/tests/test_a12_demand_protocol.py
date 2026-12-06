@@ -252,11 +252,16 @@ class ProviderFlows(unittest.TestCase):
         from robolab.benchmark.codex_runtime import run_codex_task
         root, cfg, workspace, index = setup_stage(count=1)
         cfg=host_fixture(cfg,workspace)
+        from policies.ours.tool_pool.views import task_packet
+        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},{}))
         seen = []
         def native(**kwargs):
             seen.append(kwargs["session_id"])
             names = {t["name"] for t in kwargs["dynamic_tools"]}
             self.assertIn("prepare_cases", names)
+            self.assertIn("packet_read", names)
+            page=json.loads(kwargs['tool_handler']('packet_read',json.dumps({'sections':['context_catalog']})))
+            self.assertEqual(page['records'][0]['value']['sections']['context_catalog']['value']['entry_count'],1)
             result = json.loads(kwargs["tool_handler"]("prepare_cases", '{"problem_id":"p01"}'))
             loaded = json.loads(kwargs["tool_handler"]("read_file", json.dumps(dict(path=result["index_path"]))))
             self.assertTrue(loaded["ok"])
@@ -269,19 +274,21 @@ class ProviderFlows(unittest.TestCase):
                 request_policy=dict(time_budget=dict(stage_seconds=30),deadline_at=time.time()+30),host_tools=cfg)
         self.assertEqual(rc, 0, result)
         self.assertEqual(seen, [None])
-        self.assertEqual([r["name"] for r in result["tool_calls"]], ["prepare_cases","read_file"])
+        self.assertEqual([r["name"] for r in result["tool_calls"]], ["packet_read","prepare_cases","read_file"])
 
     def test_harness_one_driver_prepares_then_reads_new_bundle(self):
         from robolab.benchmark.deepseek_harness_agent import run_deepseek_harness_agent
         root, cfg, workspace, index = setup_stage(count=1)
         cfg=host_fixture(cfg,workspace)
+        from policies.ours.tool_pool.views import task_packet
+        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},{}))
         native = MagicMock(tools=[], sections=[], cleanup_history=[])
         def read(name, args, **kwargs):
             self.assertTrue((workspace/"inputs/prepared/p01/bundle.json").is_file())
             (workspace/"outputs/submission/critic.py").write_text(CRITIC)
             return json.dumps(dict(ok=True))
         native.execute.side_effect = read
-        messages = [dict(type="tool",id="prepare",name="prepare_cases",arguments={"problem_id":"p01"}),
+        messages = [dict(type="tool",id="catalog",name="packet_read",arguments={"sections":["context_catalog"]}),dict(type="tool",id="prepare",name="prepare_cases",arguments={"problem_id":"p01"}),
                     dict(type="tool",id="read",name="read",arguments={"file_path":"inputs/prepared/p01/bundle.json"}),
                     dict(type="final",payload=dict(is_error=False,terminal_reason="completed",result="critic saved"))]
         child = MagicMock(stdout=io.StringIO("\n".join(json.dumps(m) for m in messages)+"\n"),stdin=io.StringIO())
@@ -300,6 +307,9 @@ class ProviderFlows(unittest.TestCase):
         self.assertEqual(rc,0,result)
         self.assertEqual(result["session_id"],"one-session")
         self.assertEqual(native.execute.call_count,1)
+        sent=[json.loads(line) for line in child.stdin.getvalue().splitlines()]
+        self.assertTrue(any('packet_read' in json.dumps(message) for message in sent))
+        self.assertTrue(any('entry_count' in json.dumps(message) for message in sent))
         native.stop_jobs.assert_called_once()
 
     def test_native_mount_refresh_waits_for_background_jobs(self):

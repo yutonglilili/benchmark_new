@@ -1,0 +1,116 @@
+{
+  "cpu": {
+    "returncode": 0,
+    "elapsed_seconds": 375.14517614245415,
+    "args": [
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/ours/tests",
+      "-p",
+      "test_*.py"
+    ]
+  },
+  "cpu_log": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/acceptance_cpu/regression_release.log",
+  "services": [
+    {
+      "url": "http://127.0.0.1:8114/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "sam3-default"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8115/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "contact-graspnet-pytorch"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8122/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "allenai/Molmo2-8B"
+      }
+    }
+  ],
+  "codex_version": "codex-cli 0.170.0",
+  "source_files": 468,
+  "source_manifest_sha256": "cd741d5f3774c6d51a10a600bf70712d856038c568d47aed81757a614860e11b",
+  "gpus": [
+    2,
+    4
+  ],
+  "workers_per_gpu": 3,
+  "inner_rounds": 1,
+  "outer_rounds": 1,
+  "seeds": {
+    "development": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "validation": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "evaluation": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ]
+  },
+  "result_grace_seconds": 600,
+  "finalization_retries": 2,
+  "policy_seconds": 300,
+  "agent_stage_seconds": 3000,
+  "previous_complete_run": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150",
+  "scope": "Independent formal full-method acceptance after A12/A4 material/native-reader optimization. No new model phases, response caps, scripted Pool thresholds or scientific protocol changes."
+}

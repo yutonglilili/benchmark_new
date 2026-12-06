@@ -1,0 +1,35 @@
+{
+  "091c1414a7dcda3e5d0d0e707e4fd96768df64752add8e96a60c7a67aecedf7c": {
+    "program_hash": "091c1414a7dcda3e5d0d0e707e4fd96768df64752add8e96a60c7a67aecedf7c",
+    "name": "cup_cabinet_incumbent_first",
+    "aliases": {
+      "trial_w01_p01": "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83",
+      "trial_w01_p02": "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301"
+    },
+    "required_tool_sites": [
+      "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301",
+      "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/ours/tasks/task_15/programs/091c1414a7dcda3e5d0d0e707e4fd96768df64752add8e96a60c7a67aecedf7c/bundle.json"
+  },
+  "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": {
+    "program_hash": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+    "name": "imported_Fix_W0",
+    "aliases": {},
+    "required_tool_sites": [],
+    "bundle": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/ours/tasks/task_15/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/bundle.json"
+  },
+  "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5": {
+    "program_hash": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+    "name": "cup_cabinet_decision_first",
+    "aliases": {
+      "trial_w01_p01": "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83",
+      "trial_w01_p02": "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301"
+    },
+    "required_tool_sites": [
+      "80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301",
+      "ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/ours/tasks/task_15/programs/92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5/bundle.json"
+  }
+}

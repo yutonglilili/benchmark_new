@@ -69,3 +69,69 @@ def facts(packet, material):
                 context_examples_file=packet.get("execution_baseline_file"),
                 data_files=sorted(name for name in material if name.startswith(("attachments/", "bootstrap/"))),
                 scope="only current packet material; no additional evidence grants")
+
+
+def execution_facts(waves, contexts=None):
+    """Public facts from bound monitor bytes; never decode historical attachments.
+
+    A call links to a context only through an explicit recorded capture identity.
+    Returned values describe observed structure, never inferred task benefit.
+    """
+    import json
+    from collections import Counter
+    from .execution import load_trace
+    from .views import value_schema
+    from .monitor import observation_data
+    rows, calls, seen = [], [], {}
+    context_rows = {(r["execution_id"],r["capture_id"]):r for r in contexts or ()}
+    for wave in waves[-3:]:
+        for row in wave["rows"]:
+            eid=row["execution_id"]
+            signature={k:row.get(k) for k in ("program_id","seed","task_outcome","execution_record")}
+            if eid in seen:
+                if seen[eid]!=signature:raise RuntimeError("conflicting public execution facts")
+                continue
+            seen[eid]=signature
+            source=load_trace(row,verify_files=False)
+            record=observation_data(json.loads(source.read(source["monitor_ref"]))) if source.get("monitor_ref") else {}
+            rows.append(dict(execution_id=eid, program_id=row["program_id"],seed=row["seed"],
+                task_outcome=row["task_outcome"],progress=row.get("progress"),
+                public_call_evidence="recorded" if "calls" in record else "unknown",
+                source_identity=row.get("execution_record",{}).get("trace_checksum")))
+            links={}
+            for call in record.get("calls",[]):
+                for consumer in call.get("consumers",[]):
+                    for op in consumer.get("operations",[]):
+                        if "invocation_id" in op:links[op["invocation_id"]]=op["capture_id"]
+            for call in record.get("calls",[]):
+                # The registry's public call_site is the recorded operation.
+                if call.get("scope") is not None or call.get("parent_invocation") is not None:continue
+                capture=call.get("capture_id",links.get(call["invocation_id"]))
+                entry=context_rows.get((eid,capture))
+                calls.append(dict(execution_id=eid,invocation_id=call["invocation_id"],
+                    operation=call["call_site"],version=call["version"],status=call.get("status","unknown"),
+                    error=call.get("error"),error_type=call.get("error_type","not_recorded"),
+                    output_structure=value_schema(call["output"]) if "output" in call else None,
+                    output_recorded="output" in call,
+                    output_value=(call.get("output") if isinstance(call.get("output"),(bool,int,float,type(None))) else "structure_only") if "output" in call else "not_recorded",
+                    capture_id=capture,entry_id=entry["entry_id"] if entry else None,
+                    context_binding="verified" if entry else "not_recorded",
+                    checkpoints=call.get("checkpoints","not_recorded")))
+    def summary(executions):
+        ids={r["execution_id"] for r in executions};cc=[c for c in calls if c["execution_id"] in ids]
+        operations=[]
+        for op in sorted({c["operation"] for c in cc}):
+            rr=[c for c in cc if c["operation"]==op]
+            errors=Counter(str(c["error"]) for c in rr if c["error"] is not None)
+            operations.append(dict(operation=op,calls=len(rr),statuses=dict(Counter(c["status"] for c in rr)),
+                linked_contexts=sum(c["entry_id"] is not None for c in rr),recorded_errors=dict(errors),
+                output_structure_examples=[c["output_structure"] for c in rr[:1]],examples_count=min(1,len(rr))))
+        return dict(executions=executions,execution_count=len(executions),outcomes=dict(Counter(r["task_outcome"] for r in executions)),
+            seeds=sorted({r["seed"] for r in executions}),public_calls=len(cc),operations=operations,
+            coverage=dict(monitors_recorded=sum(r["public_call_evidence"]=="recorded" for r in executions),
+                linked_calls=sum(c["entry_id"] is not None for c in cc)),
+            unit="distinct execution_id; public invocation per execution; no causal attribution")
+    latest={r["execution_id"] for r in waves[-1]["rows"]} if waves else set()
+    return dict(current_wave=summary([r for r in rows if r["execution_id"] in latest]),
+        allowed_history=summary(rows),deduplication="execution_id in last three allowed waves",
+        details_file="inputs/details/public_execution_facts.json"), dict(executions=rows,public_calls=calls)

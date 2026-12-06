@@ -1,0 +1,33 @@
+{
+  "at": 1796563004.1212344,
+  "reviewed": true,
+  "tool_count": 78,
+  "bash_commands": 65,
+  "synthetic_task_execution_observed": false,
+  "direct_frozen_tool_execution_observed": false,
+  "duplicate_local_static_checks_observed": true,
+  "post_final_check_tool_calls": 0,
+  "generator_review": [
+    {
+      "path": "/tmp/machinery.py",
+      "call_id": "call_00_UKPqUSpDgOEdD0EMiGvb6689",
+      "bytes": 14137,
+      "execution_call_flags": []
+    },
+    {
+      "path": "/tmp/build.py",
+      "call_id": "call_00_tJ7oq6EQpxQcSnKxxQfD2121",
+      "bytes": 10404,
+      "execution_call_flags": []
+    }
+  ],
+  "notes": [
+    "Reviewed actual Bash commands, execution-related commands in full and Python generator calls; no observed run_task invocation, frozen-tool invocation or mock Public/Tools simulator.",
+    "Builder scripts manipulate source text and write the complete program set. AST inspection here is offline evidence review, not a production intent filter.",
+    "py_compile/AST/dependency import checks duplicated some Host static inspection before the single native full-set self_test.",
+    "The full incumbent source is present once as raw multiline code in the initial brief; original source SHA and final receipt verification are recorded separately."
+  ],
+  "source_sha256": {
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/6230e46c8801a0dca6feb4a2/sessions/2026/12/06/rollout-2026-12-06T20-59-48-01a24b70-6c53-7542-b59c-c4dc3595ee83.jsonl": "dde396838726145cecc7244d126167065ed9d9e4844235f5c3f949a99373db3e"
+  }
+}

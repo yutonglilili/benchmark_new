@@ -142,7 +142,9 @@ class PackagePreparationIO(unittest.TestCase):
              patch.object(services,'load_trace',wraps=services.load_trace) as load:
             packet,material=svc.analysis_packet(waves,data['bundle'])
         self.assertEqual((offered.call_count,describe.call_count,stats.call_count),(1,1,1))
-        self.assertEqual(load.call_count,4)
+        self.assertEqual(load.call_count,0)
+        self.assertFalse(any("attachments/" in n or "traces/" in n for n in material))
+        self.assertEqual(packet["execution_summary"]["allowed_history"]["execution_count"],4)
         self.assertEqual(packet['history'],history(waves,None,rng_for(0,'fixture-task',1,None,'A12'),evaluations=svc.shared/'evaluations'))
         self.assertFalse(any(name.startswith('history/directions/') for name in material))
         for q in packet['direction_overview']:
@@ -169,3 +171,47 @@ class PackagePreparationIO(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'unknown Ours role'):stages.run('outer_01/analysis',role,{})
                 model.assert_not_called()
         self.assertFalse((stages.root/'stages').exists())
+
+
+class LightweightPublicFacts(unittest.TestCase):
+    def test_t02_w0_zero_effects_preserves_public_failures_without_decoding_contexts(self):
+        from policies.ours.tool_pool.summaries import execution_facts
+        root=work()/'fixture';make_fixture(root,attachment_bytes=1024)
+        data=read_json(root/'fixture.json');waves=data['w0_waves'];index=merge_contexts(waves,root/'merged')
+        with patch.object(index,'load',side_effect=AssertionError('no default raw context read')):
+            summary,details=execution_facts(waves,index)
+        self.assertEqual(summary['current_wave']['outcomes'],{'failure':4})
+        self.assertEqual(summary['allowed_history']['public_calls'],12)
+        calls=details['public_calls'];self.assertEqual(sum(c['status']=='raised' for c in calls),4)
+        self.assertEqual(sum(c['output_value'] is False for c in calls),4)
+        self.assertEqual(sum(c['context_binding']=='verified' for c in calls),4)
+        self.assertEqual(sum(c['context_binding']=='not_recorded' for c in calls),8)
+        self.assertTrue(all(c['checkpoints']=='not_recorded' for c in calls))
+        self.assertFalse(any(r['effects'] for r in waves[0]['rows']))
+
+    def test_display_shares_identical_scopes_but_native_sections_keep_full_facts(self):
+        from policies.ours.tool_pool.summaries import execution_facts
+        from policies.ours.tool_pool.views import task_packet,render_brief
+        from policies.ours.tool_pool.packet_reader import Reader
+        root=work()/'fixture';make_fixture(root,attachment_bytes=32)
+        data=read_json(root/'fixture.json');index=merge_contexts(data['w0_waves'],root/'merged')
+        summary,details=execution_facts(data['w0_waves'],index)
+        material={'details/public_execution_facts.json':encode(details)}
+        packet=task_packet('outer_01/analysis','A12',dict(execution_summary=summary,
+            scene_entity_binding='verified-scene-v1',scene_entity_names={'cup':'registered_cup'},scene_entity_validation={'cup':['registered_cup','cup_prim']}),{},material)
+        self.assertNotIn('public_calls',packet['facts']['execution_details']['value'])
+        before=json.loads(json.dumps(packet));brief=render_brief(packet)
+        displayed=json.loads(brief.split('## execution_summary\n\n',1)[1].split('\n\n##',1)[0])
+        self.assertEqual(displayed['allowed_history']['operations'],{'same_as':'current_wave.operations'})
+        self.assertEqual(packet,before)
+        workspace=work();(workspace/'inputs/details').mkdir(parents=True)
+        publish(workspace/'inputs/task_packet.json',packet)
+        publish(workspace/'inputs/details/public_execution_facts.json',details)
+        reader=Reader(workspace/'inputs',capability={'role':'A12'})
+        self.assertEqual(reader.read_sections(['execution_summary'])['execution_summary']['value'],summary)
+        self.assertEqual(reader.read_sections(['execution_details'])['execution_details']['value'],details)
+        scene=reader.read_sections(['scene'])['scene']['value']
+        self.assertEqual(scene['scene_entity_binding'],'verified-scene-v1')
+        self.assertEqual(scene['scene_entity_names'],{'cup':'registered_cup'})
+        target=workspace/'inputs/details/public_execution_facts.json';target.unlink();target.write_text('{"forged":true}')
+        with self.assertRaisesRegex(ValueError,'section changed'):reader.read_sections(['execution_details'])

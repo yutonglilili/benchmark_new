@@ -1,0 +1,86 @@
+{
+  "primary_Q": "navigation",
+  "objective": "From one recorded get_room_context destination table and the recorded base pose, resolve the requested room.point destination ('kitchen.observation_1') into its exact recorded world SE(2) goal [x_m, y_m, yaw_rad] and the planar travel distance from the recorded base pose, so that the next navigate_to_pose call targets a recorded point instead of an invented docking coordinate.",
+  "context_operations": [
+    "get_room_context"
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "base_pose_world_xyyaw",
+      "destinations_world_xyyaw",
+      "requested_destination"
+    ],
+    "properties": {
+      "base_pose_world_xyyaw": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "requested_destination": {
+        "type": "string",
+        "minLength": 3,
+        "pattern": "^[A-Za-z0-9_]+\\.[A-Za-z0-9_]+$"
+      },
+      "destinations_world_xyyaw": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    }
+  },
+  "input_description": "One recorded public get_room_context observation reduced to three fields, all in the world frame. base_pose_world_xyyaw is the robot base pose [x_m, y_m, yaw_rad] as recorded at that call (yaw is the base +X heading measured from world +X about world +Z, so negative yaw is a normal world value). destinations_world_xyyaw is the recorded nested destination table {room_name: {point_name: [x_m, y_m, yaw_rad]}}: outer keys are rooms (kitchen, living_room, dining_room, bedroom) and inner keys are that room's transfer/observation points, not every room having the same points; the recorded captures here carry four rooms and six points, and the requested point is one of them. requested_destination is the 'room.point' key to resolve ('kitchen.observation_1'); it names the entry of destinations_world_xyyaw that must be used, and a bare room name is not used here. All numbers are ordinary JSON numbers in metres or radians; negative coordinates and negative yaw are valid world values and must not be rejected. No field is nullable: an empty destination table, a non-finite number or an absent requested key is an input-contract violation, and the preparer reports it as InputUnavailable instead of preparing a case.",
+  "output_schema": {
+    "normal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal_pose_world_xyyaw",
+        "planar_distance_m"
+      ],
+      "properties": {
+        "goal_pose_world_xyyaw": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "planar_distance_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "rejection": null
+  },
+  "output_description": "Normal branch: the navigation goal decision. goal_pose_world_xyyaw must be the recorded destination pose [x_m, y_m, yaw_rad] of inputs.requested_destination copied from inputs.destinations_world_xyyaw (world frame; no re-derivation, no snapping and no yaw re-ordering) and planar_distance_m must be the planar (xy-only, z ignored) Euclidean distance in metres from inputs.base_pose_world_xyyaw[0:2] to that recorded destination xy, which is nonnegative. Comparison rules: goal_xy_error_mm = 1000 * max(|dx|, |dy|) over the two planar components, rounded to 0.001 mm; goal_yaw_error_deg = the absolute wrapped angular difference |wrap_to_(-180,180](goal_yaw - recorded_yaw)| in degrees, rounded to 0.001 deg; planar_distance_error_mm = 1000 * |planar_distance_m - hypot(destination_x - base_x, destination_y - base_y)|, rounded to 0.001 mm. Either field may be null, and null is the declared way to say the destination could not be resolved (for example a requested key that is absent from the recorded table): the normal schema still accepts it, the affected measurement is then unavailable, and such an output is never ready. Empty arrays, missing keys, non-finite numbers and negative planar_distance_m still violate the hard normal schema and are contract errors, not rejections. Rejection branch is undeclared: every recorded context used here contains the requested destination, so an unresolvable goal is expressed as null (not ready), never as a fabricated coordinate.",
+  "output_handling": {
+    "normal": "A4 consumes the decision only when the critic reports ready: it passes goal_pose_world_xyyaw as pose_2d to navigate_to_pose and may log planar_distance_m for route bookkeeping. When ready is false the goal is discarded: the policy re-reads get_room_context or chooses another recorded point, and it must not navigate to an invented coordinate or to a partially copied pose.",
+    "rejection": null
+  }
+}

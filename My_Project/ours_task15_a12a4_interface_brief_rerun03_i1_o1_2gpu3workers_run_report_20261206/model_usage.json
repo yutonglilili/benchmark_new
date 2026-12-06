@@ -1,0 +1,126 @@
+{
+  "token_totals": {
+    "input_tokens": 15924365,
+    "cached_input_tokens": 15013248,
+    "output_tokens": 251443,
+    "reasoning_output_tokens": 157430,
+    "total_tokens": 16175808
+  },
+  "roles": [
+    {
+      "experiment": "main",
+      "role": "A12",
+      "responses": 130,
+      "compaction_responses": 3,
+      "input_tokens": 8663229,
+      "cached_input_tokens": 8194944,
+      "output_tokens": 136133,
+      "reasoning_output_tokens": 87088,
+      "total_tokens": 8799362,
+      "max_input_tokens": 104927,
+      "tool_calls": 146,
+      "tool_names": {
+        "bash": 109,
+        "packet_read": 9,
+        "read_file": 10,
+        "write_file": 10,
+        "prepare_cases": 3,
+        "self_test": 5
+      },
+      "tool_output_utf8_bytes": 529924,
+      "host_self_tests": 5,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0
+    },
+    {
+      "experiment": "main",
+      "role": "A3",
+      "responses": 36,
+      "compaction_responses": 0,
+      "input_tokens": 1342480,
+      "cached_input_tokens": 1268736,
+      "output_tokens": 27739,
+      "reasoning_output_tokens": 12653,
+      "total_tokens": 1370219,
+      "max_input_tokens": 65214,
+      "tool_calls": 43,
+      "tool_names": {
+        "packet_read": 3,
+        "bash": 31,
+        "write_file": 7,
+        "self_test": 2
+      },
+      "tool_output_utf8_bytes": 113634,
+      "host_self_tests": 2,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0
+    },
+    {
+      "experiment": "main",
+      "role": "A4",
+      "responses": 76,
+      "compaction_responses": 2,
+      "input_tokens": 5111094,
+      "cached_input_tokens": 4786176,
+      "output_tokens": 77863,
+      "reasoning_output_tokens": 52344,
+      "total_tokens": 5188957,
+      "max_input_tokens": 104927,
+      "tool_calls": 78,
+      "tool_names": {
+        "bash": 65,
+        "packet_read": 3,
+        "write_file": 2,
+        "read_file": 5,
+        "edit_file": 2,
+        "self_test": 1
+      },
+      "tool_output_utf8_bytes": 325108,
+      "host_self_tests": 1,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0
+    },
+    {
+      "experiment": "main",
+      "role": "A5",
+      "responses": 20,
+      "compaction_responses": 0,
+      "input_tokens": 807562,
+      "cached_input_tokens": 763392,
+      "output_tokens": 9708,
+      "reasoning_output_tokens": 5345,
+      "total_tokens": 817270,
+      "max_input_tokens": 51811,
+      "tool_calls": 20,
+      "tool_names": {
+        "bash": 17,
+        "packet_read": 1,
+        "self_test": 2
+      },
+      "tool_output_utf8_bytes": 43415,
+      "host_self_tests": 2,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0
+    }
+  ],
+  "response_count": 262,
+  "tool_count": 287,
+  "parse_issues": [],
+  "source_sha256": {
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/3043045266173271e8a5533e/sessions/2026/12/06/rollout-2026-12-06T20-44-40-01a24b62-8fef-7262-ba79-3a7afae65099.jsonl": "908fd95e91b98dfad842482e90bdaeec9b4159457362b7bde5d4a467b6e22ee9",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/6230e46c8801a0dca6feb4a2/sessions/2026/12/06/rollout-2026-12-06T20-59-48-01a24b70-6c53-7542-b59c-c4dc3595ee83.jsonl": "dde396838726145cecc7244d126167065ed9d9e4844235f5c3f949a99373db3e",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl": "b9a4f22bd59fa9f865ff60e8615bfbb5a4bdfd4e6d53353d147718aaffa1e344",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/c10c2e03a01ff1ed85cd9c5e/sessions/2026/12/06/rollout-2026-12-06T21-22-10-01a24b84-e44f-7692-b1cd-0b047bdd9cba.jsonl": "55097fa0686ef565440137befb02f3551fe57ccd38723cc51199dda69bccffa5",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/d5956a68697d2487fb645304/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa6-7c80-9a00-c5b0f80b678e.jsonl": "e4da9f701024cb1a469f0bb36b8947594aecc2fbdb9ef76781aa83d5f6acabce"
+  },
+  "accounting": "Canonical Ours section 1.4; response_id deduplicated, reasoning included in output; no monetary rate supplied",
+  "limits": "Direct read_file path groups and exact Bash command repetitions are attempts, not OS opens or proof of unnecessary work. Tool output measured in UTF-8 bytes, no exact per-tool token attribution. Different task/workload is not a controlled savings comparison."
+}

@@ -1,0 +1,89 @@
+{
+  "at": 1796563517.4292188,
+  "reviewed": true,
+  "scope": "Offline inspection of original tool arguments and returned outputs; recorded commands were never executed by the reviewer.",
+  "native_sha256": {
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/3043045266173271e8a5533e/sessions/2026/12/06/rollout-2026-12-06T20-44-40-01a24b62-8fef-7262-ba79-3a7afae65099.jsonl": "908fd95e91b98dfad842482e90bdaeec9b4159457362b7bde5d4a467b6e22ee9",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/6230e46c8801a0dca6feb4a2/sessions/2026/12/06/rollout-2026-12-06T20-59-48-01a24b70-6c53-7542-b59c-c4dc3595ee83.jsonl": "dde396838726145cecc7244d126167065ed9d9e4844235f5c3f949a99373db3e",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/71ea8865b615bf97af5e7de2/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa2-7691-97c3-67d84710c8ca.jsonl": "b9a4f22bd59fa9f865ff60e8615bfbb5a4bdfd4e6d53353d147718aaffa1e344",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/c10c2e03a01ff1ed85cd9c5e/sessions/2026/12/06/rollout-2026-12-06T21-22-10-01a24b84-e44f-7692-b1cd-0b047bdd9cba.jsonl": "55097fa0686ef565440137befb02f3551fe57ccd38723cc51199dda69bccffa5",
+    "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/runtime-storage/codex/d5956a68697d2487fb645304/sessions/2026/12/06/rollout-2026-12-06T20-57-46-01a24b6e-8fa6-7c80-9a00-c5b0f80b678e.jsonl": "e4da9f701024cb1a469f0bb36b8947594aecc2fbdb9ef76781aa83d5f6acabce"
+  },
+  "a12": {
+    "responses": 130,
+    "first_problem_declaration_response": 46,
+    "first_prepare_response": 49,
+    "first_prepare_error": "input_contract_error: unexpected inputs/context wrapper",
+    "first_successful_prepare_response": 54,
+    "p02_prepare_response": 102,
+    "self_test_responses": [
+      83,
+      85,
+      124,
+      125,
+      128
+    ],
+    "final_response": 130,
+    "final_list_and_metadata_read_after_last_test_response": 129,
+    "source_convention_review": "a12_semantic_review.json",
+    "efficiency_limits": [
+      "Substantial structure, environment and API exploration preceded the first declaration.",
+      "One prepare shape error, one fixture expectation formatting error, one cached recheck, and a later event-fixture addition required more responses."
+    ]
+  },
+  "a4": {
+    "responses": 76,
+    "first_business_code_write_response": 20,
+    "first_business_code_path": "/tmp/machinery.py",
+    "first_generator_write_response": 51,
+    "first_generator_execution_response": 52,
+    "first_successful_submission_set_generation_response": 57,
+    "first_and_only_native_full_set_check_response": 75,
+    "final_response": 76,
+    "tools_after_final_native_check": 0,
+    "program_count": 2,
+    "source_full_in_initial_brief": true,
+    "raw_multiline": true,
+    "synthetic_execution_review": "a4_execution_boundary_review.json",
+    "efficiency_limits": [
+      "Reader, Bash and direct reads repeatedly inspect the incumbent, interfaces and facts despite those being available at admission.",
+      "Source-string generation had replacement mismatches and further local compile/AST/signature inspection; this is not task execution.",
+      "The first code implementation occurs at response 20, earlier than the regex first run_task generator match at response 51."
+    ]
+  },
+  "a3": {
+    "review": "a3_execution_boundary_review.json",
+    "method_compliant": false,
+    "reason": "Local grasp geometry/tilt comparison tables outside native self_test; no direct submitted tool module execution observed."
+  },
+  "a5": {
+    "responses": 20,
+    "tools": 20,
+    "bash": 17,
+    "native_checks": [
+      14,
+      18
+    ],
+    "final_check_receipt_read_response": 19,
+    "source_edits_after_first_passing_check": true,
+    "reason": "Expanded evidence notes, removed an extra combined note key, and added complementary capability wording; first check had passed, so the extra work was not a response to a format failure.",
+    "new_task_execution_observed": false,
+    "actual_runtime_calls": {
+      "p01": 36,
+      "p02": 5
+    },
+    "output_quality_pass": {
+      "p01": 36,
+      "p02": 5
+    },
+    "execution_effect": "not_requested; not passed",
+    "pool_count_before": 30,
+    "pool_count_after": 32
+  },
+  "unresolved": [
+    "A3 sole-execution method constraint was not followed.",
+    "Native Reader registration and smaller Host material I/O did not eliminate environment exploration, repeated reads or all post-pass edits.",
+    "Fixed p02 case inputs have 12 source seed identities but one distinct input payload; original fixed sampling/denominators are unchanged."
+  ],
+  "evidence": "workflow_milestone_evidence.json"
+}

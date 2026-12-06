@@ -1,0 +1,89 @@
+{
+  "at": 1796563425.1941838,
+  "phase": "development",
+  "owners": [
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180082,
+      "started": "1411117657"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180080,
+      "started": "1411117657"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180084,
+      "started": "1411117657"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180083,
+      "started": "1411117657"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180081,
+      "started": "1411117657"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 4180085,
+      "started": "1411117657"
+    }
+  ],
+  "matching_alive": [],
+  "original_services": [
+    {
+      "job_id": "resident_64517d2172862f3f47379bee59aece875444c4c947ef458ca1700ba4a754b4dd",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_4ce9c592d8134bbc52d43a6907c263a25934aa9a6194ede8ab5755b13efe6d52",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_fb10ad7297ac1fde15b10af974004ff3e717545af2c26dc141dd2a1ce28d4f35",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_e405a3d3c2f91fee47ae3b47ba529f8db036b25081f42575e0b20dbcd11062a5",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_af82b3c207129c560dba3602d67bb0355875a5ea59f17fffe6c0600e1b6128fe",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_a27e2540a7b95d02f73e1ee346c35cf19ea9c52ba76a20c16471d58393f9d9cf",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    }
+  ],
+  "passed": true,
+  "scope": "Original resident phase only; does not claim the task MPS server or final controller has stopped."
+}

@@ -1,0 +1,6 @@
+﻿stage,role,query_argv,distinct_tool_calls,extra_occurrences,response_sequences,windows,ordinals,caveat
+outer_01/analysis,A12,"[""sed"", ""-n"", ""1,200p"", ""inputs/critic_template.py""]",2,1,"[31, 66]","[1, 2]","[235, 498]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
+outer_01/analysis,A12,"[""cat"", ""inputs/critic_math.py""]",2,1,"[62, 108]","[1, 3]","[459, 781]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
+outer_01/analysis,A12,"[""cat"", ""outputs/submission/problems.json""]",2,1,"[64, 99]","[2, 3]","[478, 724]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
+outer_01/programs,A4,"[""cat"", ""inputs/tool_runtime.py""]",2,1,"[4, 29]","[0, 1]","[36, 210]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
+outer_01/programs,A4,"[""cat"", ""inputs/dependencies/tool_ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83.py""]",2,1,"[7, 37]","[0, 1]","[57, 262]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.

@@ -112,6 +112,7 @@ class Monitor:
                     raise
                 row.update(status="returned", output=public_value(value))
                 capture = self.save_context(name, value, args, kwargs)
+                row["capture_id"] = capture
                 for scope in self.open_scopes:
                     self.scopes[scope]["event"]["operations"].append(dict(name=name, capture_id=capture,
                         invocation_id=row["invocation_id"]))

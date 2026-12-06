@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Ours task15 A12/A4 接口与材料优化：第四轮完整工程测试记录</title><style>body{font:15px sans-serif;line-height:1.6;margin:28px}table{border-collapse:collapse;font-size:12px;display:block;overflow:auto}td,th{border:1px solid #bbb;padding:6px;max-width:400px;overflow-wrap:anywhere}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:8px}</style><h1>Ours task15 A12/A4 接口与材料优化：第四轮完整工程测试记录</h1><p>状态：<strong>complete</strong>。本报告基于原始收据离线整理；不完整阶段不补造通过结论。</p><p>原始运行：/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution</p><p style="padding:14px;background:#fff0dc;border-left:5px solid #c60"><strong>验收状态：NOT_FULLY_ACCEPTED。工程全链、84条可信执行与原清理通过；A3 sole-execution约束未通过。</strong>总墙钟5206.007秒；held-out任务2/24（8.33%）。</p><h2>明确未通过项与未验收范围</h2><pre>{
+  &quot;at&quot;: 1796565529.524038,
+  &quot;engineering_complete&quot;: true,
+  &quot;full_method_accepted&quot;: false,
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;A3_NATIVE_ONLY&quot;,
+      &quot;status&quot;: &quot;unresolved&quot;,
+      &quot;description&quot;: &quot;p01 local geometric quality-proxy comparisons outside native self_test, despite no direct submitted module execution.&quot;,
+      &quot;evidence&quot;: &quot;monitoring/a3_execution_boundary_review.json&quot;
+    },
+    {
+      &quot;id&quot;: &quot;MODEL_WORKFLOW_EFFICIENCY&quot;,
+      &quot;status&quot;: &quot;observed_limit&quot;,
+      &quot;description&quot;: &quot;Repeated full reads, environment exploration, A4 source-generator mismatch/rework and A5 edits after a passing check remain.&quot;,
+      &quot;evidence&quot;: &quot;monitoring/manual_workflow_review.json&quot;
+    },
+    {
+      &quot;id&quot;: &quot;CASE_GENERALIZATION&quot;,
+      &quot;status&quot;: &quot;coverage_limit&quot;,
+      &quot;description&quot;: &quot;p02 has 12 source seeds but one distinct input payload; p01 empty/malformed rejection and arbitrary future missing arguments are not covered. Fixed original denominators were preserved.&quot;,
+      &quot;evidence&quot;: &quot;monitoring/fixed_case_diversity.json&quot;
+    },
+    {
+      &quot;id&quot;: &quot;GPU_FAULT_BRANCHES&quot;,
+      &quot;status&quot;: &quot;not_exercised&quot;,
+      &quot;description&quot;: &quot;600-second finalization failure plus two retries and pathological MPS fault branches were not triggered on real GPU; CPU fault-injection coverage is separate.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;DIRECT_HARNESS_GPU&quot;,
+      &quot;status&quot;: &quot;not_run&quot;,
+      &quot;description&quot;: &quot;Direct DeepSeek harness backend transport/dispatch has CPU tests; this real run uses Codex CLI with the original DeepSeek deployment.&quot;
+    }
+  ]
+}</pre><h2 id="stage">Agent 阶段与 token</h2><table><tr><th>stage</th><th>role</th><th>accepted</th><th>budget_used_seconds</th><th>responses</th><th>input_tokens</th><th>cached_input_tokens</th><th>cache_miss_input_tokens</th><th>output_tokens</th><th>total_tokens</th></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>784.0835440158844</td><td>130</td><td>8663229</td><td>8194944</td><td>468285</td><td>136133</td><td>8799362</td></tr><tr><td>outer_01/maintenance</td><td>A5</td><td>True</td><td>65.59559440612793</td><td>20</td><td>807562</td><td>763392</td><td>44170</td><td>9708</td><td>817270</td></tr><tr><td>outer_01/problems/p01/inner_01</td><td>A3</td><td>True</td><td>98.54501414299011</td><td>21</td><td>897289</td><td>853376</td><td>43913</td><td>20109</td><td>917398</td></tr><tr><td>outer_01/problems/p02/inner_01</td><td>A3</td><td>True</td><td>47.58284521102905</td><td>15</td><td>445191</td><td>415360</td><td>29831</td><td>7630</td><td>452821</td></tr><tr><td>outer_01/programs</td><td>A4</td><td>True</td><td>360.5510199069977</td><td>76</td><td>5111094</td><td>4786176</td><td>324918</td><td>77863</td><td>5188957</td></tr></table><h2 id="execution">真实执行与未完成范围</h2><p>全实验生成工具真实调用115次：开发41、validation 26、held-out 48。A5入池依据为开发41次及其output_quality观测；独立评测不倒填A5证据。原生self_test共10次，对应9份唯一Host收据，差别是A12一次缓存命中。</p><table><tr><th>cohort</th><th>status</th><th>requested_trials</th><th>trusted_finished_trials</th><th>successes</th><th>unknown</th><th>observed_wall_span_seconds</th></tr><tr><td>W0</td><td>completed</td><td>12</td><td>12</td><td>2</td><td>0</td><td>958.3660354614258</td></tr><tr><td>outer_01</td><td>completed</td><td>24</td><td>24</td><td>5</td><td>0</td><td>917.5586373806</td></tr><tr><td>validation</td><td>completed</td><td>24</td><td>24</td><td>1</td><td>0</td><td>873.1023600101471</td></tr><tr><td>heldout</td><td>completed</td><td>24</td><td>24</td><td>2</td><td>0</td><td>960.4665760993958</td></tr></table><table><tr><th>cohort</th><th>program</th><th>requested_trials</th><th>planned_seed_count</th><th>trusted_finished_trials</th><th>successes</th><th>failures</th><th>unknown</th><th>generated_calls</th></tr><tr><td>W0</td><td>imported_Fix_W0</td><td>12</td><td>12</td><td>12</td><td>2</td><td>10</td><td>0</td><td>0</td></tr><tr><td>heldout</td><td>cup_cabinet_decision_first</td><td>24</td><td>24</td><td>24</td><td>2</td><td>22</td><td>0</td><td>48</td></tr><tr><td>outer_01</td><td>cup_cabinet_incumbent_first</td><td>12</td><td>12</td><td>12</td><td>2</td><td>10</td><td>0</td><td>9</td></tr><tr><td>outer_01</td><td>cup_cabinet_decision_first</td><td>12</td><td>12</td><td>12</td><td>3</td><td>9</td><td>0</td><td>32</td></tr><tr><td>validation</td><td>imported_Fix_W0</td><td>12</td><td>12</td><td>12</td><td>0</td><td>12</td><td>0</td><td>0</td></tr><tr><td>validation</td><td>cup_cabinet_decision_first</td><td>12</td><td>12</td><td>12</td><td>1</td><td>11</td><td>0</td><td>26</td></tr></table><h2 id="cases">冻结问题与正式比较</h2><table><tr><th>problem</th><th>Q</th><th>case_count</th><th>case_plan_counts</th><th>preparation_summary</th><th>stop_reason</th><th>top1</th></tr><tr><td>p01</td><td>manipulation</td><td>16</td><td>{&#x27;quality&#x27;: 16}</td><td>{&#x27;attempted&#x27;: 16, &#x27;case_count&#x27;: 16, &#x27;diagnostics&#x27;: {&#x27;elapsed_scope&#x27;: &#x27;current successful invocation; frozen summary is reused&#x27;, &#x27;elapsed_seconds&#x27;: 5.8739690110087395, &#x27;filtered_context_count&#x27;: 16, &#x27;isolated_call_count&#x27;: 17, &#x27;isolated_wall_seconds&#x27;: 4.333200013265014}, &#x27;errors_path&#x27;: &#x27;inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/errors.json&#x27;, &#x27;exclusion_counts&#x27;: {}, &#x27;field_schemas_path&#x27;: &#x27;inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/bundle.json&#x27;, &#x27;index_path&#x27;: &#x27;inputs/prepared/p01/80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831/bundle.json&#x27;, &#x27;ok&#x27;: True, &#x27;preparation_version&#x27;: &#x27;80d20e983b3470923dc31026e036ca82902abc0eb0919b96e9489ce17a556831&#x27;, &#x27;seed_counts&#x27;: {&#x27;1&#x27;: 1, &#x27;10&#x27;: 2, &#x27;11&#x27;: 1, &#x27;12&#x27;: 1, &#x27;2&#x27;: 1, &#x27;3&#x27;: 2, &#x27;4&#x27;: 2, &#x27;5&#x27;: 1, &#x27;6&#x27;: 1, &#x27;7&#x27;: 1, &#x27;8&#x27;: 2, &#x27;9&#x27;: 1}, &#x27;seed_coverage&#x27;: 1.0, &#x27;seeds&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], &#x27;source_seed_count&#x27;: 12}</td><td>READY</td><td>ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83</td></tr><tr><td>p02</td><td>navigation</td><td>12</td><td>{&#x27;quality&#x27;: 12}</td><td>{&#x27;attempted&#x27;: 12, &#x27;case_count&#x27;: 12, &#x27;diagnostics&#x27;: {&#x27;elapsed_scope&#x27;: &#x27;current successful invocation; frozen summary is reused&#x27;, &#x27;elapsed_seconds&#x27;: 4.37307121604681, &#x27;filtered_context_count&#x27;: 12, &#x27;isolated_call_count&#x27;: 12, &#x27;isolated_wall_seconds&#x27;: 3.0737028643488884}, &#x27;errors_path&#x27;: &#x27;inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/errors.json&#x27;, &#x27;exclusion_counts&#x27;: {}, &#x27;field_schemas_path&#x27;: &#x27;inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/bundle.json&#x27;, &#x27;index_path&#x27;: &#x27;inputs/prepared/p02/c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a/bundle.json&#x27;, &#x27;ok&#x27;: True, &#x27;preparation_version&#x27;: &#x27;c3931c91a3d03086fbb8c91e6e0b8b1cbb4789b9900093b585e67c8a637e3e2a&#x27;, &#x27;seed_counts&#x27;: {&#x27;1&#x27;: 1, &#x27;10&#x27;: 1, &#x27;11&#x27;: 1, &#x27;12&#x27;: 1, &#x27;2&#x27;: 1, &#x27;3&#x27;: 1, &#x27;4&#x27;: 1, &#x27;5&#x27;: 1, &#x27;6&#x27;: 1, &#x27;7&#x27;: 1, &#x27;8&#x27;: 1, &#x27;9&#x27;: 1}, &#x27;seed_coverage&#x27;: 1.0, &#x27;seeds&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], &#x27;source_seed_count&#x27;: 12}</td><td>READY</td><td>80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301</td></tr></table><table><tr><th>problem</th><th>version</th><th>case_count</th><th>ready_true</th><th>hard_contract_pass</th><th>score_q</th><th>top1</th></tr><tr><td>p01</td><td>43557a4095b61ad06fed259cc8891bb94e90ec71181cce0a9a4720d0c8fe49ab</td><td>16</td><td>16</td><td>16</td><td>2272267</td><td>False</td></tr><tr><td>p01</td><td>7b9fabb9ca6676a096b876399111c0f3c33c460cb0313def447e5dab5b87ce0d</td><td>16</td><td>16</td><td>16</td><td>2017484</td><td>False</td></tr><tr><td>p01</td><td>ca0dc15015f28666b3ce1f7356f78c893b67c2cf2265449e6efd1e01814b1c83</td><td>16</td><td>16</td><td>16</td><td>2456099</td><td>True</td></tr><tr><td>p02</td><td>80d27df9417ea8ffd923ad8210b86b6648f428efc24558786d97bd612d935301</td><td>12</td><td>12</td><td>12</td><td>3000000</td><td>True</td></tr><tr><td>p02</td><td>ae0ca8a7cd2ddb93321b2efac05cf19c01c8ae9c18029fbc4655f9cf4f3ba0a5</td><td>12</td><td>12</td><td>12</td><td>3000000</td><td>False</td></tr><tr><td>p02</td><td>d13532cbe9b11468d8a70bea676ed70f5522ebfe3fae1678ca1dd2dbb05a157d</td><td>12</td><td>12</td><td>12</td><td>3000000</td><td>False</td></tr></table><h2 id="checks">Host 自检</h2><table><tr><th>stage</th><th>role</th><th>passed</th><th>returncode</th><th>worker_modes</th><th>failures</th></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>0</td><td>{&#x27;classify&#x27;: 33, &#x27;critic&#x27;: 22, &#x27;import&#x27;: 1}</td><td>[]</td></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>0</td><td>{&#x27;critic&#x27;: 22, &#x27;classify&#x27;: 26, &#x27;effect&#x27;: 2, &#x27;import&#x27;: 1}</td><td>[]</td></tr><tr><td>outer_01/analysis</td><td>A12</td><td>False</td><td>1</td><td>{}</td><td>[{&#x27;actual&#x27;: {&#x27;atol&#x27;: 0.02, &#x27;measurements&#x27;: {&#x27;approach_tilt_deg&#x27;: 35.0}, &#x27;ready&#x27;: True}, &#x27;details_file&#x27;: &#x27;inputs/checks/bff273c0363c2586833b2ace96ef734e03449958a6f9252953e570bbc48b7753_5387cd52.json&#x27;, &#x27;details_pointer&#x27;: &#x27;/details/0&#x27;, &#x27;error_domain&#x27;: &#x27;critic&#x27;, &#x27;error_type&#x27;: &#x27;FixtureError&#x27;, &#x27;expected&#x27;: [&#x27;contract_error&#x27;, &#x27;measurements&#x27;, &#x27;ready&#x27;, &#x27;score_max&#x27;, &#x27;score_min&#x27;], &#x27;file&#x27;: &#x27;outputs/submission/problems/p01/critic_fixtures.jsonl&#x27;, &#x27;fixture_id&#x27;: &#x27;p01_f07_boundary_tilt&#x27;, &#x27;json_pointer&#x27;: &#x27;/expected&#x27;, &#x27;kind&#x27;: &#x27;fixture_preflight&#x27;, &#x27;line&#x27;: 7, &#x27;message&#x27;: &#x27;fixture expectation invalid for output&#x27;, &#x27;problem_id&#x27;: &#x27;p01&#x27;, &#x27;reason_code&#x27;: &#x27;fixture_expectation_invalid&#x27;}]</td></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>0</td><td>{&#x27;classify&#x27;: 33, &#x27;critic&#x27;: 22, &#x27;effect&#x27;: 2, &#x27;import&#x27;: 1}</td><td>[]</td></tr><tr><td>outer_01/maintenance</td><td>A5</td><td>True</td><td>0</td><td>{}</td><td>[]</td></tr><tr><td>outer_01/maintenance</td><td>A5</td><td>True</td><td>0</td><td>{}</td><td>[]</td></tr><tr><td>outer_01/problems/p01/inner_01</td><td>A3</td><td>True</td><td>0</td><td>{&#x27;tool&#x27;: 15}</td><td>[]</td></tr><tr><td>outer_01/problems/p02/inner_01</td><td>A3</td><td>True</td><td>0</td><td>{&#x27;tool&#x27;: 15}</td><td>[]</td></tr><tr><td>outer_01/programs</td><td>A4</td><td>True</td><td>0</td><td>{}</td><td>[]</td></tr></table><h2 id="forensics">模型内部工具取证</h2><table><tr><th>role</th><th>model_responses</th><th>explicit_file_read_references</th><th>bash_calls</th><th>repeated_file_paths</th><th>verified_full_file_extra_reads</th><th>tool_outputs_truncated</th><th>self_test_invocations</th><th>max_context_input_tokens</th></tr><tr><td>A12</td><td>130</td><td>130</td><td>109</td><td>28</td><td>8</td><td>1</td><td>5</td><td>104927</td></tr><tr><td>A3</td><td>36</td><td>43</td><td>31</td><td>6</td><td>0</td><td>1</td><td>2</td><td>65214</td></tr><tr><td>A4</td><td>76</td><td>88</td><td>65</td><td>18</td><td>5</td><td>0</td><td>1</td><td>104927</td></tr><tr><td>A5</td><td>20</td><td>12</td><td>17</td><td>1</td><td>0</td><td>0</td><td>2</td><td>51811</td></tr></table><p>详细命令、重复读取、压缩窗口和工具输出字节见 codex_tool_forensics；静态引用不是 OS 读取次数，也不证明无效探索。</p><h2 id="comparison">历史参考与 CPU 性能</h2><table><tr><th>role</th><th>historical_responses</th><th>current_responses</th><th>historical_total_tokens</th><th>current_total_tokens</th><th>current_stage_status</th></tr><tr><td>A12</td><td>55</td><td>130</td><td>3121325</td><td>8799362</td><td>accepted</td></tr><tr><td>A3</td><td>67</td><td>36</td><td>3563942</td><td>1370219</td><td>accepted</td></tr><tr><td>A4</td><td>87</td><td>76</td><td>5194341</td><td>5188957</td><td>accepted</td></tr><tr><td>A5</td><td>0</td><td>20</td><td>0</td><td>817270</td><td>accepted</td></tr></table><pre>{
+  &quot;cpu&quot;: {
+    &quot;returncode&quot;: 0,
+    &quot;elapsed_seconds&quot;: 375.14517614245415,
+    &quot;args&quot;: [
+      &quot;/home/lyt/miniconda3/envs/lyt_isaac50/bin/python&quot;,
+      &quot;-B&quot;,
+      &quot;-m&quot;,
+      &quot;unittest&quot;,
+      &quot;discover&quot;,
+      &quot;-s&quot;,
+      &quot;scripts/ours/tests&quot;,
+      &quot;-p&quot;,
+      &quot;test_*.py&quot;
+    ]
+  },
+  &quot;performance&quot;: {
+    &quot;passed&quot;: true,
+    &quot;metrics&quot;: {
+      &quot;a12_seconds&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 0.10485079698264599,
+          &quot;minimum&quot;: 0.10018913447856903,
+          &quot;maximum&quot;: 0.10700150020420551,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 0.00983923114836216,
+          &quot;minimum&quot;: 0.009826907888054848,
+          &quot;maximum&quot;: 0.010064318776130676,
+          &quot;samples&quot;: 5
+        }
+      },
+      &quot;a12_bytes_read&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 33562071,
+          &quot;minimum&quot;: 33562071,
+          &quot;maximum&quot;: 33562071,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 7112,
+          &quot;minimum&quot;: 7112,
+          &quot;maximum&quot;: 7112,
+          &quot;samples&quot;: 5
+        }
+      },
+      &quot;initial_input_bytes&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 33806093,
+          &quot;minimum&quot;: 33806093,
+          &quot;maximum&quot;: 33806093,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 233732,
+          &quot;minimum&quot;: 233732,
+          &quot;maximum&quot;: 233732,
+          &quot;samples&quot;: 5
+        }
+      },
+      &quot;brief_chars&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 6761,
+          &quot;minimum&quot;: 6761,
+          &quot;maximum&quot;: 6761,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 21408,
+          &quot;minimum&quot;: 21408,
+          &quot;maximum&quot;: 21408,
+          &quot;samples&quot;: 5
+        }
+      },
+      &quot;read_seconds&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 0.0008062422275543213,
+          &quot;minimum&quot;: 0.0007598809897899628,
+          &quot;maximum&quot;: 0.0008263643831014633,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 0.003796027973294258,
+          &quot;minimum&quot;: 0.0037663988769054413,
+          &quot;maximum&quot;: 0.0038751717656850815,
+          &quot;samples&quot;: 5
+        }
+      },
+      &quot;a4_brief_chars&quot;: {
+        &quot;before&quot;: {
+          &quot;median&quot;: 4069,
+          &quot;minimum&quot;: 4069,
+          &quot;maximum&quot;: 4069,
+          &quot;samples&quot;: 5
+        },
+        &quot;after&quot;: {
+          &quot;median&quot;: 18963,
+          &quot;minimum&quot;: 18963,
+          &quot;maximum&quot;: 18963,
+          &quot;samples&quot;: 5
+        }
+      }
+    },
+    &quot;same_formal_sources_inputs_scores&quot;: true,
+    &quot;scope&quot;: &quot;Same original immutable CPU fixture and baseline metrics; final current source measured independently, five construction samples. OS cold state uncontrolled. Generic interface metadata and raw-source brief projection correction. initial_input_bytes counts constructor material entries, excluding the subsequently rendered brief and task_packet; brief characters are separate. No model/GPU causal savings claim.&quot;
+  }
+}</pre><h2>前三次中止与本轮分别计量</h2><table><tr><th>attempt</th><th>controller_status</th><th>problems</th><th>fixed_cases</th><th>programs</th><th>responses</th><th>tools</th><th>total_tokens</th><th>final_clean</th></tr><tr><td>1</td><td>interrupted</td><td>1</td><td>48</td><td>1</td><td>188</td><td>205</td><td>12596243</td><td>False</td></tr><tr><td>2</td><td>interrupted</td><td>2</td><td>78</td><td>0</td><td>180</td><td>212</td><td>10999098</td><td>False</td></tr><tr><td>3</td><td>interrupted</td><td>2</td><td>48</td><td>2</td><td>245</td><td>287</td><td>15181932</td><td>False</td></tr><tr><td>4</td><td>complete</td><td>2</td><td>28</td><td>2</td><td>262</td><td>287</td><td>16175808</td><td>True</td></tr></table><p>四轮总token54,953,081；本轮16,175,808。失败消耗保留，未混入本轮任务效果；不包含编程对话用量。</p><h2 id="cleanup">原始 owner 与清理证明</h2><pre>{
+  &quot;final_clean&quot;: true,
+  &quot;owner_identity_count&quot;: 409,
+  &quot;supervisor_result_count&quot;: 198,
+  &quot;unconfirmed_supervisor_results&quot;: [],
+  &quot;mps_cleanup&quot;: [
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/mps/gpu-2/p-s7cd4_wy/cleanup.json&quot;,
+      &quot;stopped&quot;: true
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/execution/mps/gpu-4/p-elyv0hk1/cleanup.json&quot;,
+      &quot;stopped&quot;: true
+    }
+  ]
+}</pre><h2 id="limits">未解决项与统计边界</h2><ul><li>本轮A3在native self_test之外计算几何代理质量比较表；工程链complete不能补签该方法约束。本轮成绩仅作工程观察，完整方法验收未通过。</li><li>Only original recorded outcomes are counted. Missing/infra-error trials and unreached A5/validation/heldout are unknown/unexecuted, not task failures or passed acceptance.</li><li>Task success, runtime hard-contract validity, offline score, output quality and physical effect remain separate. Partial-program success rate conditions on completed valid trials and is not final protocol success.</li><li>Token accounting follows Ours section 1.4: deduplicate response_id; cached input is included in input; reasoning included in output. No tariff/account bill, so no monetary estimate. Exact per-tool context token attribution is unavailable.</li><li>Historical v6 and new A12 may choose different problems, cases and program counts. No causal percentage-savings claim from end-to-end totals. Independent A3 replay is separately labelled and never merged into main totals.</li><li>Runtime source manifest is frozen launch evidence; analysis code never reruns robot, model, critic, or CPU regression. Latest repository may contain subsequent fixes; record source identities rather than claiming it is byte-identical.</li><li>Original false cleanup receipts stay false even if sampled owners disappeared. A completed controller alone is insufficient whole-tree proof.</li><li>Original model sessions, raw logs, simulation caches and videos stay under data filesystem. Report contains derived tables and selected immutable analysis inputs only.</li></ul><pre>[]</pre><h2 id="files">数据与分析文件</h2><ul><li><a href="attempt_comparison.csv">attempt_comparison.csv</a></li><li><a href="attempt_comparison.json">attempt_comparison.json</a></li><li><a href="prior_success_reference.json">prior_success_reference.json</a></li><li><a href="unresolved_issues.json">unresolved_issues.json</a></li><li><a href="phase_spans.csv">phase_spans.csv</a></li><li><a href="native_phase_timings.csv">native_phase_timings.csv</a></li><li><a href="public_api_errors.csv">public_api_errors.csv</a></li><li><a href="raw_log_index.csv">raw_log_index.csv</a></li><li><a href="evidence/original_acceptance_report.json">evidence/original_acceptance_report.json</a></li><li><a href="evidence/behavior_acceptance_matrix.json">evidence/behavior_acceptance_matrix.json</a></li><li><a href="evidence/implementation_change_index.json">evidence/implementation_change_index.json</a></li><li><a href="evidence/deleted_files.json">evidence/deleted_files.json</a></li><li><a href="summary.json">summary.json</a></li><li><a href="agent_stages.csv">agent_stages.csv</a></li><li><a href="model_responses.csv">model_responses.csv</a></li><li><a href="program_results.csv">program_results.csv</a></li><li><a href="trials.csv">trials.csv</a></li><li><a href="cases.csv">cases.csv</a></li><li><a href="candidates.csv">candidates.csv</a></li><li><a href="candidate_case_scores.csv">candidate_case_scores.csv</a></li><li><a href="self_tests.csv">self_tests.csv</a></li><li><a href="resident_services.csv">resident_services.csv</a></li><li><a href="case_payload_index.csv">case_payload_index.csv</a></li><li><a href="candidate_payload_index.csv">candidate_payload_index.csv</a></li><li><a href="media_index.csv">media_index.csv</a></li><li><a href="analysis_inputs_manifest.json">analysis_inputs_manifest.json</a></li><li><a href="source_checksums.json">source_checksums.json</a></li><li><a href="codex_tool_forensics/tool_calls.csv">codex_tool_forensics/tool_calls.csv</a></li><li><a href="codex_tool_forensics/response_operations.csv">codex_tool_forensics/response_operations.csv</a></li><li><a href="codex_tool_forensics/repeated_files.csv">codex_tool_forensics/repeated_files.csv</a></li><li><a href="evidence/real_owner_proof.json">evidence/real_owner_proof.json</a></li><li><a href="verification.json">verification.json</a></li><li><a href="checksums.json">checksums.json</a></li><li><a href="report_bundle.zip">report_bundle.zip</a></li></ul></html>

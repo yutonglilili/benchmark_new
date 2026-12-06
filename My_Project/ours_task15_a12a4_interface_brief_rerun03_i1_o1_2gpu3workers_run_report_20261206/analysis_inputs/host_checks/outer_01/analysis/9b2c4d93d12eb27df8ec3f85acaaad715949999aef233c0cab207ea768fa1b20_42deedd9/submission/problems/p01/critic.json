@@ -1,0 +1,54 @@
+{
+  "metrics": [
+    {
+      "name": "pose_match_error_mm",
+      "role": "gate",
+      "semantic": "Max per-component deviation between the emitted world positions (grasp_pose.position_world and pregrasp_pose.position_world, metres) and the recorded sample_grasp_pose candidate named by output.selected_index (candidates[selected_index].grasp_position_world and .pregrasp_position_world), converted to millimetres and rounded to 0.001 mm; 0 means the decision re-uses the recorded poses and any nonzero value means geometry was invented or mixed.",
+      "unit": "mm",
+      "reference": "recorded sample_grasp_pose candidate positions selected by output.selected_index (world frame, metres)",
+      "applicability": "output.selected_index is an integer inside inputs.candidates and both emitted poses carry finite length-3 positions",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.001
+    },
+    {
+      "name": "pregrasp_standoff_error_mm",
+      "role": "gate",
+      "semantic": "Absolute deviation, in millimetres rounded to 0.001 mm, between the emitted pregrasp-to-grasp Euclidean distance ||grasp_pose.position_world - pregrasp_pose.position_world||_2 (world frame, metres) and the recorded inputs.pregrasp_distance_m standoff argument; it proves the emitted pair keeps the recorded approach standoff instead of collapsing or inflating it.",
+      "unit": "mm",
+      "reference": "recorded sample_grasp_pose pregrasp_distance_m argument (metres) versus the emitted world-frame positions",
+      "applicability": "output.selected_index is an integer inside inputs.candidates, both emitted positions are finite, and inputs.pregrasp_distance_m is a positive length",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 2.0
+    },
+    {
+      "name": "approach_tilt_deg",
+      "role": "gate",
+      "semantic": "Angle in degrees, rounded to 0.001 deg, between the Lift2 TCP approach axis R(q_grasp) * [1, 0, 0] (first column of the rotation matrix of output.grasp_pose.quaternion_xyzw, normalised, world frame) and world -Z (straight down). The recorded policy's face_down_quat() maps TCP +X to world (0, 0, -1) and sample_grasp_pose's top-down template has +X ~ world -Z, so 0 deg is straight down, 90 deg is a horizontal approach and 180 deg points the approach axis straight up; a candidate whose approach axis points up is not a feasible top-down grasp for a cup standing on a counter.",
+      "unit": "deg",
+      "reference": "world -Z axis and the emitted grasp quaternion (TCP +X approach axis of the recorded Lift2 pose frame)",
+      "applicability": "output.selected_index is an integer inside inputs.candidates and the emitted grasp quaternion has nonzero length",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 35.0
+    }
+  ],
+  "parameters": {
+    "pose_tolerance_mm": 0.001,
+    "standoff_tolerance_mm": 2.0,
+    "approach_tilt_tolerance_deg": 35.0
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "grasp_decision_quality",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ]
+}

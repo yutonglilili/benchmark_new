@@ -345,3 +345,195 @@ assert importlib.import_module('tool_'+{version!r}).calls==2
 
 
 if __name__=='__main__':unittest.main()
+
+
+class NativePacketReader(unittest.TestCase):
+    """A12/A4 execution-plan acceptance through the real native dispatcher."""
+    def stage(self, count=6):
+        from test_a12_demand_protocol import setup_stage
+        from policies.ours.tool_pool.views import task_packet
+        from policies.ours.tool_pool.storage import publish
+        root, cap, workspace, index = setup_stage(count=count)
+        publish(workspace/'inputs/task_packet.json', task_packet(cap['stage'],'A12',{}, {},{}))
+        return root,cap,workspace,index
+
+    def native(self, workspace, cap, **arguments):
+        from robolab.benchmark.stage_tools import StageTools
+        return json.loads(StageTools(workspace,cap).execute('packet_read',arguments))
+
+    def value(self, page):
+        self.assertTrue(page['complete'],page)
+        return page['records'][0]['value']
+
+    def test_t01_t12_materials_before_problem_never_prepare_or_cancel(self):
+        root,cap,w,index=self.stage()
+        from policies.ours.tool_pool.packet_reader import Reader
+        from robolab.benchmark.stage_tools import StageTools
+        with patch('policies.ours.tool_pool.preparation.prepare',side_effect=AssertionError('read prepared')), \
+             patch('robolab.benchmark.workspace_tools.finish_workspace_jobs') as stop:
+            barrier=unittest.mock.Mock()
+            page=json.loads(StageTools(w,cap).execute('packet_read',{'sections':['context_catalog'],'materials':{'operations':['observe']}},before_publish=barrier))
+            value=self.value(page)
+            self.assertEqual(value['materials']['matched_contexts'],len(index))
+            self.assertEqual(len(value['sections']['context_catalog']['value']['entries']),len(index))
+            self.assertNotIn(str(root),json.dumps(value))
+            stop.assert_not_called();barrier.assert_not_called()
+        self.assertFalse((Path(cap['root'])/'prepared.json').exists())
+        self.assertFalse((w/'inputs/prepared').exists())
+        self.assertEqual(self.value(self.native(w,cap,sections=['prepared'],problem_id='p01'))['sections']['prepared']['value']['status'],'not_prepared')
+
+    def test_t03_reads_do_not_change_formal_preparation_identity_or_selection(self):
+        from policies.ours.tool_pool.preparation import prepare
+        root,cap,w,index=self.stage(count=8)
+        modes=[[],[index[0]['entry_id']],[r['entry_id'] for r in index],list(reversed([r['entry_id'] for r in index]))]
+        results=[]
+        for n,entries in enumerate(modes):
+            from shutil import copytree
+            clone=root/('read_order_'+str(n));copytree(w,clone)
+            cfg=dict(cap,workspace=str(clone),root=str(root/('host_'+str(n))))
+            for eid in entries:self.native(clone,cfg,materials={'entry_ids':[eid]},view='full')
+            summary=prepare(cfg,clone,None)
+            frozen=read_json(Path(cfg['root'])/'prepared.json')
+            cases=read_json(frozen['result'])['cases']
+            results.append((summary['preparation_version'],[(c['case_id'],c['source_context_ref'],c['inputs']) for c in cases],summary['seed_counts'],summary['exclusion_counts']))
+        self.assertTrue(all(r==results[0] for r in results[1:]),results)
+
+    def test_t05_roles_unknown_identifiers_paths_and_symlinks_rejected(self):
+        root,cap,w,index=self.stage()
+        for role in ('A3','A4','A5'):
+            from policies.ours.tool_pool.packet_reader import Reader
+            with self.assertRaisesRegex(ValueError,'unsupported'):
+                Reader(w/'inputs',capability=dict(cap,role=role)).query({'materials':{'operations':['observe']}})
+        for selection in ({'entry_ids':['../private']},{'operations':['/etc/passwd']},{'operations':['observe'],'entry_ids':['x']},{'entry_ids':[]}):
+            with self.assertRaises(ValueError):self.native(w,cap,materials=selection)
+        from policies.ours.tool_pool.case_data import declared_path
+        (w/'inputs/alias').symlink_to(root,target_is_directory=True)
+        with self.assertRaises(RuntimeError):declared_path('alias/source.json',inputs_root=w/'inputs')
+
+    def test_t06_interleaved_workspace_roots_and_aliases_remain_independent(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from policies.ours.tool_pool.packet_reader import Reader
+        import sys
+        first=batch_workspace({},values=[(1,17)]);second=batch_workspace({},values=[(1,91)])
+        readers=[Reader(w/'inputs',capability={'role':'A3'}) for w in (first,second)]
+        before=list(sys.path)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            values=list(pool.map(lambda n:readers[n%2].read_case('case_01').case.inputs['value'],range(16)))
+        self.assertEqual(values,[17,91]*8);self.assertEqual(sys.path,before)
+        self.assertIsNone(readers[0].read_case('case_01').api)
+
+    def test_t07_full_long_source_pages_and_export_integrity(self):
+        from policies.ours.tool_pool.packet_reader import Reader
+        w=batch_workspace({});file=w/'inputs/long.py';text='VALUE='+repr('x'*70000)+'\n'
+        file.write_text(text);p=read_json(w/'inputs/task_packet.json');p['sources']={'incumbent':{'file':'inputs/long.py','sha256':hashlib.sha256(file.read_bytes()).hexdigest()}}
+        p['program_source_ids']=[];replace(w/'inputs/task_packet.json',p)
+        # Explicitly registered legacy packets use a single incumbent file.
+        del p['program_source_ids'];replace(w/'inputs/task_packet.json',p)
+        reader=Reader(w/'inputs',capability={'role':'A3'});page=reader.query({'source':'incumbent'});offset=0;pieces=[]
+        while True:
+            pieces.extend(r.get('value_part','') for r in page['records'] if r['pointer'].endswith('/source'))
+            if page['complete']:break
+            self.assertGreater(page['next_offset'],offset);offset=page['next_offset']
+            page=reader.query({'source':'incumbent','offset':offset,'version':page['export_version']})
+        self.assertEqual(''.join(pieces),text)
+        export=read_json(w/page['export_file']);self.assertEqual(export['source']['files']['incumbent']['source'],text)
+        replace(w/page['export_file'],{'forged':True})
+        with self.assertRaisesRegex(ValueError,'identity'):reader.query({'source':'incumbent'})
+
+    def test_t09_unknown_sections_list_actual_available_sections(self):
+        _,cap,w,_=self.stage()
+        with self.assertRaisesRegex(ValueError,'available_sections=.*objective'):self.native(w,cap,sections=['contract'])
+        for args in ({'functions':['run']},{'fields':['x'],'tools':['x']},{'sections':['objective'],'unexpected':1},{'sections':['objective'],'full':1},{'sections':['objective'],'view':'wrong'}):
+            with self.assertRaises(ValueError):self.native(w,cap,**args)
+
+    def test_t10_diagnostic_reads_preserve_trusted_self_test_receipt(self):
+        from policies.ours.tool_pool.trusted_checks import run,receipt_for
+        from policies.ours.tool_pool.packet_reader import Reader
+        w=batch_workspace({'a':'def run(x):return 1','b':'def run(x):return 2','c':'def run(x):return 3'})
+        cap=dict(role='A3',workspace=str(w),stage='outer_01/problems/p01/inner_01',python=PYTHON,parent_budget_path=str(w.parent/'budget.json'))
+        result=run(cap,w,{})
+        self.assertTrue(result['passed'],result);before=receipt_for(cap,w/'outputs/submission')
+        Reader(w/'inputs',capability=cap).query({'sections':['objective','contract']})
+        (w/'outputs/reads/generated.json').write_text('{}')
+        self.assertEqual(receipt_for(cap,w/'outputs/submission'),before)
+        with (w/'outputs/submission/a/tool.py').open('a') as f:f.write('\n# actual mutation\n')
+        with self.assertRaisesRegex(ValueError,'stale'):receipt_for(cap,w/'outputs/submission')
+
+    def test_t11_original_issued_packet_and_runtime_mutation_rejected(self):
+        from robolab.benchmark.stage_tools import StageTools
+        from policies.ours.tool_pool.agent import stage_runtime_revision
+        w=batch_workspace({});cap=dict(role='A3',workspace=str(w),validator_revision=stage_runtime_revision())
+        self.native(w,cap,sections=['objective'])
+        p=read_json(w/'inputs/task_packet.json');p['facts']['objective']['value']={'forged':True};replace(w/'inputs/task_packet.json',p)
+        with self.assertRaisesRegex(RuntimeError,'packet changed'):self.native(w,cap,sections=['objective'])
+        with self.assertRaisesRegex(RuntimeError,'validator changed'):StageTools(w,dict(cap,validator_revision='changed')).execute('packet_read',{'sections':['objective']})
+
+    def test_t12_mutating_tools_retain_publication_barrier(self):
+        _,cap,w,_=self.stage()
+        from robolab.benchmark.stage_tools import StageTools
+        with patch('robolab.benchmark.workspace_tools.finish_workspace_jobs') as stop, \
+             patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cap), \
+             patch('policies.ours.tool_pool.preparation.prepare',return_value={'ok':True}), \
+             patch('policies.ours.tool_pool.trusted_checks.run',return_value={'passed':True}):
+            barrier=unittest.mock.Mock();host=StageTools(w,cap)
+            host.execute('prepare_cases',{'problem_id':'p01'},before_publish=barrier)
+            host.execute('self_test',{'problem_id':'p01'},before_publish=barrier)
+            self.assertEqual(stop.call_count,2);self.assertEqual(barrier.call_count,2)
+
+    def test_t16_prepared_case_does_not_require_critic_and_diagnostics_are_explicit(self):
+        from policies.ours.tool_pool.packet_reader import Reader
+        import sys
+        w,*_=a12_fixture.A12CriticSelfTest().package();reader=Reader(w/'inputs',capability={'role':'A12'})
+        critic=w/'outputs/submission/problems/p01/critic.json';valid=critic.read_text();critic.unlink()
+        before=list(sys.path)
+        loaded=reader.read_case('case_01',problem_id='p01');self.assertIsNone(loaded.api)
+        self.assertNotIn('references',loaded.diagnostics)
+        loaded=reader.read_case('case_01',problem_id='p01',include_reference_diagnostics=True)
+        self.assertEqual(loaded.diagnostics['reference_diagnostics']['status'],'not_configured')
+        critic.write_text('{"references":[{}]}')
+        loaded=reader.read_case('case_01',problem_id='p01',include_reference_diagnostics=True)
+        self.assertEqual(loaded.diagnostics['reference_diagnostics']['status'],'invalid_configuration')
+        critic.write_text(valid)
+        loaded=reader.read_case('case_01',problem_id='p01',include_reference_diagnostics=True)
+        self.assertEqual(loaded.diagnostics['reference_diagnostics']['status'],'available');self.assertIsNone(loaded.api)
+        self.assertEqual(sys.path,before)
+        case=read_json(w/'inputs/preview/case_01.json');ref=w/'inputs'/case['context_ref']['file'];ref.unlink();ref.write_text('invalid JSON')
+        with self.assertRaises(RuntimeError):reader.read_case('case_01',problem_id='p01',include_reference_diagnostics=True)
+
+    def test_t18_clean_host_process_reads_without_workspace_imports(self):
+        w=batch_workspace({},values=[(1,123)])
+        code='''import json,sys
+from robolab.benchmark.stage_tools import StageTools
+from pathlib import Path
+w=Path(sys.argv[1]);before=list(sys.path)
+p=json.loads(StageTools(w,{'workspace':str(w),'role':'A3'}).execute('packet_read',{'cases':['case_01']}))
+assert p['records'][0]['value']['cases'][0]['case']['inputs']['value']==123
+assert sys.path==before
+'''
+        result=subprocess.run([PYTHON,'-B','-c',code,str(w)],capture_output=True,text=True,timeout=15)
+        self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_native_draft_and_export_symlinks_never_reach_host_targets(self):
+        from policies.ours.tool_pool.packet_reader import Reader
+        w,*_=a12_fixture.A12CriticSelfTest().package()
+        file=w/'outputs/submission/problems/p01/critic.json';file.unlink()
+        outside=work()/'critic.json';outside.write_text('{"private":true}')
+        file.symlink_to(outside)
+        with self.assertRaisesRegex(RuntimeError,'indirect critic'):
+            Reader(w/'inputs',capability={'role':'A12'}).read_case('case_01',problem_id='p01',include_reference_diagnostics=True)
+        w=batch_workspace({});directory=w/'outputs/reads';directory.rmdir()
+        outside=work()/'export';outside.mkdir();directory.symlink_to(outside,target_is_directory=True)
+        with self.assertRaisesRegex(ValueError,'indirect export'):
+            Reader(w/'inputs',capability={'role':'A3'}).response({'long':'x'*40000})
+        self.assertEqual(list(outside.iterdir()),[])
+
+    def test_context_index_and_context_bytes_mutation_rejected(self):
+        from policies.ours.tool_pool.storage import publish
+        root,cap,w,index=self.stage()
+        self.native(w,cap,materials={'entry_ids':[index[0]['entry_id']]})
+        row=index[0];data=Path(row['data_file']);data.chmod(0o644);data.write_bytes(b'corrupt')
+        with self.assertRaisesRegex(RuntimeError,'checksum'):
+            self.native(w,cap,materials={'entry_ids':[row['entry_id']]})
+        record=read_json(index.path);index.path.unlink();record['entries']=[];publish(index.path,record)
+        with self.assertRaisesRegex(RuntimeError,'index changed'):
+            self.native(w,cap,sections=['context_catalog'])

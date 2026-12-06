@@ -1,0 +1,68 @@
+{
+  "at": 1796564394.6385934,
+  "passed": true,
+  "selection": {
+    "selection_method": "validation_mean_progress_then_task_success_rate",
+    "selection_scores": {
+      "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": [
+        0.0,
+        0.0
+      ],
+      "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5": [
+        0.08,
+        0.08333333333333333
+      ]
+    },
+    "selection_score_fields": [
+      "mean_progress_score",
+      "task_success_rate"
+    ],
+    "winner": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+    "validation_winner": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5"
+  },
+  "rows": [
+    {
+      "candidate": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "complete": true,
+      "success_rate": 0.0,
+      "mean_progress_score": 0.0,
+      "requested_instance_ids": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "missing_seeds": []
+    },
+    {
+      "candidate": "92b35e524a01dd00696137009f944dc87a4e2a0032d363391fc03c19206907d5",
+      "complete": true,
+      "success_rate": 0.08333333333333333,
+      "mean_progress_score": 0.08,
+      "requested_instance_ids": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "missing_seeds": []
+    }
+  ],
+  "limits": "Official validation selector replayed on original complete seed13-24 outcomes. Held-out outcomes were not read and did not determine selection."
+}

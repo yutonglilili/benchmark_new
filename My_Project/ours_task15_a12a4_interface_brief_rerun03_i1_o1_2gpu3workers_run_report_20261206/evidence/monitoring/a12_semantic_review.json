@@ -1,0 +1,98 @@
+{
+  "at": 1796562168.436818,
+  "status": "REVIEWED_SOURCE_CONVENTIONS_NO_KNOWN_MISMATCH",
+  "rows": [
+    {
+      "problem": "p01",
+      "checked_cases": 16,
+      "case_refs": [
+        "case_01",
+        "case_02",
+        "case_03",
+        "case_04",
+        "case_05",
+        "case_06",
+        "case_07",
+        "case_08",
+        "case_09",
+        "case_10",
+        "case_11",
+        "case_12",
+        "case_13",
+        "case_14",
+        "case_15",
+        "case_16"
+      ],
+      "source_values_preserved": true
+    },
+    {
+      "problem": "p02",
+      "checked_cases": 12,
+      "case_refs": [
+        "case_01",
+        "case_02",
+        "case_03",
+        "case_04",
+        "case_05",
+        "case_06",
+        "case_07",
+        "case_08",
+        "case_09",
+        "case_10",
+        "case_11",
+        "case_12"
+      ],
+      "source_values_preserved": true
+    }
+  ],
+  "scope": "Compared every frozen prepared case against its original public observation and supplied argument values. p01 uses sample_grasp_pose XYZW TCP poses unchanged; p02 copies world XY/yaw-radian table and base pose. Fixed kitchen.observation_1 is a declared request parameter, not a captured robot instruction.",
+  "limits": [
+    "No claim of arbitrary critic correctness, physical grasp stability or causal task benefit.",
+    "p01 excludes empty/malformed proposal inputs by declared contract; these are not tested rejection behavior. p02 only exercises one requested destination in the actual frozen set.",
+    "Generated preparers contain manual codec/debug scratch logic and unused fallback defaults; only actual captured mappings are verified here, not all future argument omissions."
+  ],
+  "upstream_contracts": {
+    "sample_grasp_pose": {
+      "failure": "ValueError when there are no SAM3 detections or arguments are out of bounds; service/geometry errors propagate. A below-threshold detection returns (None, None). No feasible pose candidates returns two empty lists.",
+      "grasp_depth_adjustment_bounds_m": [
+        -0.02,
+        0.04
+      ],
+      "graspnet_top_k_bounds": [
+        1,
+        5
+      ],
+      "low_score": "(None, None)",
+      "no_graspnet_result": "geometric pose proposals, screened by available pregrasp IK support",
+      "pregrasp_distance_bounds_m": [
+        0.03,
+        0.18
+      ],
+      "quaternion": "xyzw",
+      "returns": "aligned world-frame Lift2 TCP pregrasp and grasp lists; grasp_depth_adjustment_m applies a bounded signed translation along each candidate's physical approach axis before its pregrasp is computed; up to graspnet_top_k direction-filtered diverse GraspNet poses come first (hard-rejected poses are never backfilled), followed by a pregrasp-IK-screened subset (when supported by the planner) of fourteen geometric templates: robot-relative 44-, 60-, and 72-degree front-down approaches, object-OBB-width-aligned top-down, forward-horizontal, left-side, right-side, two OBB-long-axis diagonal-down approaches with width-aligned closing, visibility-centered front-down, visibility-centered object-OBB-width-aligned top-down, visibility-centered forward-horizontal, visibility-centered clearance left-side, and visibility-centered clearance right-side; known-infeasible templates are omitted, so every candidate index is local to the current observation and fixed negative indices must not be assumed; visibility-centered poses shift 15 mm horizontally away from the camera using only observed geometry, and clearance side poses add 20-25 mm of OBB-scaled table clearance; the caller selects one shared index"
+    },
+    "get_room_context": {
+      "map_image_geometry": "The PNG is the occupancy grid flipped vertically and enlarged by an integer nearest-neighbor scale, with colored markers and a legend drawn over cells. With [W,H] = map_size_xy, scale = PNG_width/W = PNG_height/H. For zero-based PNG pixel (u,v), col = floor(u/scale), row = H-1-floor(v/scale). Its cell center in world metres is map_origin_world_xy + map_resolution_m * [col+0.5,row+0.5]. The resolution is metres per GRID CELL, not per enlarged PNG pixel. Use metadata from the same get_room_context result; the colored marker centroids are not calibration points, and annotations can cover occupancy pixels. The published implementation of rendering and grid/world conversion is inputs/public-source/robolab/core/navigation/agent_tool/occupancy_grid.py (OccupancyGrid.render_debug, world_to_grid, grid_to_world).",
+      "result_fields": {
+        "base_pose_world_xyyaw": "[x_m, y_m, yaw_rad]",
+        "current_room": "room name or null",
+        "destinations_world_xyyaw": "nested mapping {room_name: {point_name: [x_m, y_m, yaw_rad]}}. Outer keys are rooms, not individual destinations. Iterate each room's inner mapping for transfer/observation points; use room_name + '.' + point_name with get_room_navigation_route, or pass the inner pose directly to navigate_to_pose. Read actual names and coordinates from this result; do not assume every room has the same points.",
+        "map_cache_hit": "bool",
+        "map_image": "readable PNG file path",
+        "map_origin_world_xy": "[x_m, y_m]",
+        "map_resolution_m": "metres per cell",
+        "map_size_xy": "[width_cells, height_cells]",
+        "rooms": "available room names",
+        "success": "bool"
+      },
+      "returns": "current room (or null), 2 cm occupancy-map image with robot marker, base pose, and all fixed transfer/observation destinations",
+      "rooms": [
+        "kitchen",
+        "living_room",
+        "dining_room",
+        "bedroom"
+      ],
+      "scope": "Observation only: cached furniture/appliance/wall grid with live articulated-fixture overlay. Registered free manipulation props are excluded, held or released. No full3D clearance guarantee."
+    }
+  }
+}

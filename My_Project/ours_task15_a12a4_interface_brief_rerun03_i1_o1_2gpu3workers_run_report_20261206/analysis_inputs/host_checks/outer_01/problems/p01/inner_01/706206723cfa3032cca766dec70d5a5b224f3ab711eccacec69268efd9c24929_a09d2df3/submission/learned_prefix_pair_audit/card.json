@@ -1,0 +1,29 @@
+{
+  "name": "learned_prefix_pair_audit",
+  "kind": "grasp_decision",
+  "operation": "sample_grasp_pose",
+  "summary": "Reusable capability: audit each recorded sample_grasp_pose proposal pair for mutual consistency (standoff along the grasp's own approach axis, downward pregrasp) and pick one index, preferring the trusted learned prefix over the geometric templates.",
+  "method": [
+    "Split the recorded list at graspnet_top_k: earlier entries are the direction-filtered diverse learned proposals, later entries are the geometric templates.",
+    "For each candidate compute the standoff residual against pregrasp_distance_m, the lift between the pregrasp and grasp positions along world Z, and the lateral part of (pregrasp - grasp) with respect to the grasp's own approach axis (TCP +X, first rotation column).",
+    "Mark a pair consistent when the lateral residual is at most 5 mm and the pregrasp is not below the grasp by more than 5 mm; mark it feasible when the approach axis is within 35 deg of world -Z and the standoff residual is at most 2 mm.",
+    "Choose the best candidate from the first non-empty pool in the order: consistent+feasible learned prefix, consistent+feasible templates, any consistent candidate, any feasible candidate, ranked by lateral residual, then approach tilt, then standoff residual, then recorded index.",
+    "If every pool is empty, emit the recorded index with the smallest normalised violation sum and let the critic report not-ready."
+  ],
+  "applicability": "One recorded sample_grasp_pose observation for the manipulation target with at least one aligned pregrasp/grasp proposal. Useful when the caller wants an explicit check that the emitted pregrasp/grasp pair is physically coherent and that the trusted learned proposals were considered before the template poses.",
+  "dependencies": {
+    "python": "standard library only (math)",
+    "tools": [],
+    "frozen_contracts": [
+      "lift2.sample_grasp_pose@1 (up to graspnet_top_k learned poses first, geometric templates after; xyzw, world frame)",
+      "p01 output contract: selected_index names one recorded candidate, poses copied verbatim, no rejection branch"
+    ]
+  },
+  "limitations": [
+    "The learned-prefix assumption depends on the frozen sample_grasp_pose ordering; if a bundle provides fewer learned poses than graspnet_top_k some templates fall inside the prefix, which only weakens, never breaks, the preference.",
+    "The 5 mm lateral and 5 mm descent tolerances are policy judgements, not frozen metrics; the frozen gates are the standoff (2 mm) and approach tilt (35 deg).",
+    "Approach tilt uses the TCP +X axis following the recorded Lift2 face_down_quat() convention; a rotation third-column reading of the approach axis is not supported.",
+    "Poses are copied, never corrected or interpolated, so an infeasible bundle yields a not-ready decision.",
+    "No collision, IK or gripper-width reasoning is performed; cabinet-side clearance and cup diameter are not modelled."
+  ]
+}

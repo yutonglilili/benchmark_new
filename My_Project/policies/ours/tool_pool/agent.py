@@ -12,7 +12,7 @@ def stage_runtime_revision(model=None):
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py",
-           "facts.py","reference_bindings.py","task_assets.py")
+           "facts.py","reference_bindings.py","task_assets.py","monitor.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
@@ -297,7 +297,7 @@ class Stages:
             from .views import task_packet, render_brief
             decision = task_packet(stage, role, packet, overview_documents, material)
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
-            brief = render_brief(decision)
+            brief = render_brief(decision,context_window=self.backend.model.get("context_window"))
             link_object(store, workspace / "inputs/brief.md", brief.encode())
             system_prompt = ((prompts / "common.md").read_text() + "\n"
                 + (prompts / (PROMPTS[role] + ".md")).read_text())
@@ -310,7 +310,8 @@ class Stages:
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   conversation=conversation, host_tools=host_tools, system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
+                                                   conversation=conversation, host_tools=host_tools, packet_sha256=hashlib.sha256((workspace/"inputs/task_packet.json").read_bytes()).hexdigest(),
+                                                   stage_context_sha256=hashlib.sha256((workspace/"inputs/stage_context.json").read_bytes()).hexdigest(), system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
         if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
             raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
         job = identity([str(self.root), stage, packet, prompt, system_prompt, grants])

@@ -1,0 +1,54 @@
+{
+  "metrics": [
+    {
+      "name": "goal_xy_error_mm",
+      "role": "gate",
+      "semantic": "Planar error of the emitted navigation goal, in millimetres rounded to 0.001 mm: 1000 * max(|goal_x - recorded_x|, |goal_y - recorded_y|), where the recorded value is inputs.destinations_world_xyyaw[room][point] named by inputs.requested_destination (world frame, metres). 0 means the recorded destination xy was copied; any nonzero value means a snapped, invented or axis-mixed planar goal.",
+      "unit": "mm",
+      "reference": "recorded get_room_context destination pose selected by inputs.requested_destination (world frame, metres)",
+      "applicability": "inputs.requested_destination resolves inside inputs.destinations_world_xyyaw, inputs.base_pose_world_xyyaw is finite, and output.goal_pose_world_xyyaw is a finite length-3 [x_m, y_m, yaw_rad] pose",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 1.0
+    },
+    {
+      "name": "goal_yaw_error_deg",
+      "role": "gate",
+      "semantic": "Absolute wrapped angular error of the emitted goal yaw, in degrees rounded to 0.001 deg: |wrap_to_(-180, 180](goal_yaw - recorded_yaw)| in degrees, where recorded_yaw comes from the recorded destination pose named by inputs.requested_destination. Negative recorded yaw (about -pi/2 for kitchen.observation_1) is a normal world value; the wrap makes a mirrored or re-ordered yaw show up as a large error instead of a full turn.",
+      "unit": "deg",
+      "reference": "recorded get_room_context destination yaw selected by inputs.requested_destination (world frame, radians)",
+      "applicability": "inputs.requested_destination resolves inside inputs.destinations_world_xyyaw and output.goal_pose_world_xyyaw is a finite length-3 pose",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.01
+    },
+    {
+      "name": "planar_distance_error_mm",
+      "role": "gate",
+      "semantic": "Absolute deviation, in millimetres rounded to 0.001 mm, between the emitted output.planar_distance_m and hypot(recorded_destination_x - recorded_base_x, recorded_destination_y - recorded_base_y) computed from inputs.destinations_world_xyyaw and inputs.base_pose_world_xyyaw (metres). It proves the reported travel distance is measured to the recorded point and not to a substituted docking coordinate.",
+      "unit": "mm",
+      "reference": "recorded base pose inputs.base_pose_world_xyyaw versus the recorded destination pose selected by inputs.requested_destination (world frame, metres)",
+      "applicability": "inputs.requested_destination resolves inside inputs.destinations_world_xyyaw, inputs.base_pose_world_xyyaw is finite, and output.planar_distance_m is a finite nonnegative number of metres",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 1.0
+    }
+  ],
+  "parameters": {
+    "goal_xy_tolerance_mm": 1.0,
+    "goal_yaw_tolerance_deg": 0.01,
+    "planar_distance_tolerance_mm": 1.0
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "navigation_goal_quality",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ]
+}

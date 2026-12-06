@@ -1,0 +1,96 @@
+{
+  "generated_at": 1796565359.338073,
+  "roles": [
+    {
+      "role": "A12",
+      "tools": 146,
+      "tool_names": {
+        "bash": 109,
+        "packet_read": 9,
+        "read_file": 10,
+        "write_file": 10,
+        "prepare_cases": 3,
+        "self_test": 5
+      },
+      "packet_read_calls": 9,
+      "query_start_calls": 9,
+      "distinct_query_specs": 9,
+      "continuation_calls": 0,
+      "packet_returned_utf8_bytes": 100864,
+      "all_tool_output_utf8_bytes": 529924,
+      "self_test_calls": 5,
+      "self_test_cached_true": 1,
+      "self_test_tool_wall_seconds": 40.501999999999995,
+      "self_test_failed_results": 1
+    },
+    {
+      "role": "A3",
+      "tools": 43,
+      "tool_names": {
+        "packet_read": 3,
+        "bash": 31,
+        "write_file": 7,
+        "self_test": 2
+      },
+      "packet_read_calls": 3,
+      "query_start_calls": 3,
+      "distinct_query_specs": 3,
+      "continuation_calls": 0,
+      "packet_returned_utf8_bytes": 3851,
+      "all_tool_output_utf8_bytes": 113634,
+      "self_test_calls": 2,
+      "self_test_cached_true": 0,
+      "self_test_tool_wall_seconds": 8.434999999999999,
+      "self_test_failed_results": 0
+    },
+    {
+      "role": "A4",
+      "tools": 78,
+      "tool_names": {
+        "bash": 65,
+        "packet_read": 3,
+        "write_file": 2,
+        "read_file": 5,
+        "edit_file": 2,
+        "self_test": 1
+      },
+      "packet_read_calls": 3,
+      "query_start_calls": 3,
+      "distinct_query_specs": 3,
+      "continuation_calls": 0,
+      "packet_returned_utf8_bytes": 7620,
+      "all_tool_output_utf8_bytes": 325108,
+      "self_test_calls": 1,
+      "self_test_cached_true": 0,
+      "self_test_tool_wall_seconds": 1.439,
+      "self_test_failed_results": 0
+    },
+    {
+      "role": "A5",
+      "tools": 20,
+      "tool_names": {
+        "bash": 17,
+        "packet_read": 1,
+        "self_test": 2
+      },
+      "packet_read_calls": 1,
+      "query_start_calls": 1,
+      "distinct_query_specs": 1,
+      "continuation_calls": 0,
+      "packet_returned_utf8_bytes": 718,
+      "all_tool_output_utf8_bytes": 43415,
+      "self_test_calls": 2,
+      "self_test_cached_true": 0,
+      "self_test_tool_wall_seconds": 13.544,
+      "self_test_failed_results": 0
+    }
+  ],
+  "parse_issues": [],
+  "tool_count": 287,
+  "limits": [
+    "Read-only post-hoc description; regex flags are manual-review candidates, not proof of violations.",
+    "Response positions are native per-session usage positions, including compactions.",
+    "UTF-8 output bytes are not OS read bytes or exact per-tool tokens. No inference that every repetition is unnecessary.",
+    "Final packet inputs are immutable; prepared Host publication remains its existing explicit exception."
+  ]
+}

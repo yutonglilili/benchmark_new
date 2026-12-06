@@ -41,7 +41,7 @@ def stopped_attempt(root, attempt, bundle, manifest, sequence, *, stopped=True):
     return dict(execution_id=request['execution_id'],phase='development',
                 stop_evidence=dict(request=str(path),request_identity=identity(request),job_id=job_id,terminal=terminal))
 
-def trace_row(trace, monitor, *, execution='e', seed=1, program='p', outcome='failure'):
+def trace_row(trace, monitor, *, execution='e', seed=1, program='p', outcome='failure', task_id='fixture-task'):
     """Seal a CPU trace fixture with its original accepted digest projection."""
     from policies.ours.tool_pool.storage import publish,read_json
     from policies.ours.tool_pool.native import sha_file
@@ -52,9 +52,9 @@ def trace_row(trace, monitor, *, execution='e', seed=1, program='p', outcome='fa
     source.setdefault('files',{})[str(monitor)]=sha_file(monitor)
     publish(trace,source)
     from policies.ours.tool_pool.execution import EXECUTION_FIELDS,execution_key
-    manifest=dict.fromkeys(EXECUTION_FIELDS,'fixture')|dict(task_id='fixture-task',seed=seed)
+    manifest=dict.fromkeys(EXECUTION_FIELDS,'fixture')|dict(task_id=task_id,seed=seed)
     original=dict(execution_id=execution,seed_id=seed,trace_ref=str(trace),trace_checksum=sha_file(trace),
-                  tool_call_index=source['tool_call_index'],task_id='fixture-task',source_program_hash=program,
+                  tool_call_index=source['tool_call_index'],task_id=task_id,source_program_hash=program,
                   phase='development',execution_key=execution_key(manifest),original_execution_manifest=manifest)
     return dict(execution_id=execution,seed=seed,program_id=program,task_outcome=outcome,
                 trace_ref=str(trace),trace_checksum=sha_file(trace),execution_record=original)

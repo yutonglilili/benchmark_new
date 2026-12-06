@@ -130,9 +130,9 @@ class CodexOptimization(unittest.TestCase):
         from test_a12_critic_self_test import A12CriticSelfTest
         workspace=A12CriticSelfTest().package()[0]
         packet=read_json(workspace/"inputs/task_packet.json")
-        code="import sys;sys.path.insert(0,'inputs');"+packet["examples"]["case_reader"]
-        response=subprocess.run([PYTHON,"-B","-c",code],cwd=workspace,capture_output=True,text=True)
-        self.assertEqual(response.returncode,0,response.stderr)
+        arguments=json.loads(packet["examples"]["case_reader"].removeprefix("packet_read(").removesuffix(")"))
+        response=json.loads(StageTools(workspace,dict(role="A12",workspace=str(workspace))).execute("packet_read",arguments))
+        self.assertTrue(response["complete"],response)
         workspace=batch_workspace({"one":"def run(x): return None"})
         record=workspace/"inputs/cases/case1.json";value=read_json(record);del value["inputs_ref"]
         record.unlink();record.write_text(json.dumps(value))
@@ -424,3 +424,76 @@ class CodexOptimization(unittest.TestCase):
             cap=dict(role=role,stage=stage,workspace=str(workspace.resolve()),python=PYTHON,parent_budget_path=str(workspace.parent/"budget.json"))
             stages.run(stage,role,{"formal_tools":{}},accept=lambda p:True,host_tools=cap)
 
+
+
+class A4CompleteSource(unittest.TestCase):
+    def test_interface_directory_keeps_conventions_and_exact_contract_query(self):
+        from policies.ours.tool_pool.views import task_packet, render_brief
+        from policies.ours.tool_pool.packet_reader import Reader
+        contract = dict(returns='pose tuple', quaternion='wxyz', unit='metres',
+            frame='world', opaque_frame_id='sensor-A', failure='missing observation raises',
+            input_schema={'type':'object','required':['sample']},
+            output_schema={'type':'array','minItems':4})
+        entry = dict(selection_name='opaque_probe', locked=True, signature='(sample)',
+            implementation=dict(contract=contract, public_dependencies=['immutable_upstream']))
+        packet = task_packet('outer_01/analysis', 'A12',
+            {'formal_tools_file':'formal.json'}, {'formal_tools':{'version_opaque':entry}}, {})
+        brief = render_brief(packet)
+        self.assertIn('"quaternion": "wxyz"', brief)
+        self.assertIn('"opaque_frame_id": "sensor-A"', brief)
+        tool = packet['facts']['tools']['value'][0]
+        self.assertEqual(tool['dependencies'], ['immutable_upstream'])
+        self.assertEqual(tool['contract_query'], {'tools':['opaque_probe']})
+        self.assertNotIn('input_schema', tool['interface'])
+        root = work(); (root/'task_packet.json').write_text(json.dumps(packet))
+        self.assertEqual(Reader(root).read_tools(['opaque_probe'])['opaque_probe']['contract'], contract)
+
+    def test_t08_all_verified_business_modules_and_qualified_functions(self):
+        from policies.ours.tool_pool.pool import Pool
+        from policies.ours.tool_pool.services import TaskServices
+        from policies.ours.tool_pool.views import task_packet,render_brief
+        from policies.ours.tool_pool.packet_reader import Reader
+        root=work();svc=TaskServices.__new__(TaskServices);svc.root=root;svc.pool=Pool(root/'library',[])
+        builder=Builder(root,svc.pool,{'dependency_lock_hash':'fixture'})
+        sources={'code.py':'import auxiliary\nROOT_CONSTANT=7\nvalue=auxiliary.same()\n',
+            'auxiliary.py':'"""Example ``` fenced text."""\nCONSTANT=13\ndef same():return CONSTANT\n',
+            'helpers/nested/helper.py':'def same():return 17\n','tool_requirements.json':'{"aliases":[]}'}
+        bundle=builder.seal(sources,dict(tools={},aliases={},sites=[],api={}))
+        material={};current=svc.mount_current_program(bundle,material)
+        self.assertEqual(set(current['business_files']),{'code.py','auxiliary.py','helpers/nested/helper.py'})
+        p=task_packet('outer_01/programs','A4',{'current_program':current},{},material)
+        brief=render_brief(p)
+        self.assertEqual(brief.count('ROOT_CONSTANT=7'),1)
+        for name in current['business_files']:
+            self.assertIn(sources[name], brief)
+            self.assertEqual(brief.count(sources[name]), 1)
+        self.assertIn('````python', brief)
+        w=root/'reader';(w/'inputs').mkdir(parents=True)
+        for name,file in material.items():
+            target=w/'inputs'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(file.read_bytes())
+        (w/'inputs/task_packet.json').write_text(json.dumps(p))
+        reader=Reader(w/'inputs',capability={'role':'A4'})
+        full=reader.source('incumbent');self.assertEqual(len(full['files']),3)
+        self.assertIn('CONSTANT=13',full['files']['program:auxiliary.py']['source'])
+        self.assertIn('ROOT_CONSTANT=7',reader.source('incumbent')['files']['program:code.py']['source'])
+        with self.assertRaisesRegex(ValueError,'qualified symbol'):reader.source('incumbent',['same'])
+        self.assertIn('return CONSTANT',reader.source('program:auxiliary.py',['same'])['functions']['same']['source'])
+        short=render_brief(p,context_window=1)
+        self.assertIn('not fully displayed',short);self.assertNotIn('ROOT_CONSTANT=7',short)
+
+    def test_t13_contract_import_never_executes_task_or_hides_missing_helpers(self):
+        from policies.ours.tool_pool.agent import Stages
+        root=work();stages=Stages(root/'ours/tasks/task',{},30,None);saved=[]
+        def backend(job,*,workspace,host_tools,**kwargs):
+            folder=workspace/'outputs/submission/only';folder.mkdir()
+            (folder/'policy.py').write_text("def run_task(public,tools):raise RuntimeError('TASK_MUST_NOT_RUN')\n")
+            (folder/'tool_requirements.json').write_text('{"aliases":[]}')
+            cap=dict(host_tools,python=PYTHON,parent_budget_path=str(workspace.parent/'budget.json'))
+            ok=json.loads(StageTools(workspace,cap).execute('self_test',{}));self.assertTrue(ok['passed'],ok)
+            (folder/'policy.py').write_text('from missing_business_helper import value\ndef run_task(public,tools):return value()\n')
+            bad=json.loads(StageTools(workspace,cap).execute('self_test',{}));self.assertFalse(bad['passed'],bad)
+            saved.append(workspace)
+            return dict(process_stop_cause='returned',process_tree_stopped=True)
+        with patch.object(stages.backend,'run',side_effect=backend):
+            stages.run('outer_01/programs','A4',{'formal_tools':{}},host_tools=dict(role='A4',stage='outer_01/programs',workspace=str(root/'ours/tasks/task/stages/outer_01/programs/workspace'),python=PYTHON,parent_budget_path=str(root/'ours/tasks/task/stages/outer_01/programs/budget.json')))
+        self.assertEqual(len(saved),1)
