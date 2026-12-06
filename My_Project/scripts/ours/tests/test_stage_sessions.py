@@ -113,7 +113,7 @@ class StageSessions(unittest.TestCase):
         (base/"prompt.txt").write_text("original")
         publish(base/"capability.json", dict(stage=stage, role="A12", files={}))
         with patch.object(stages.backend, "run") as run:
-            with self.assertRaisesRegex(RuntimeError, "previous conversation layout"):
+            with self.assertRaisesRegex(RuntimeError, "incompatible issued stage runtime"):
                 stages.run(stage, "A12", {})
             run.assert_not_called()
         self.assertNotIn("conversation", read_json(base/"capability.json"))
@@ -240,7 +240,7 @@ class CodexBoundaries(unittest.TestCase):
         def conversation(*args):event.set();return {}
         with patch.object(calls,'conversation_turn',side_effect=conversation),patch.object(calls.jobs,'submit') as submit:
             with self.assertRaisesRegex(InterruptedError,'conversation'):
-                calls.run('one-business',workspace=root,prompt='original',budget=budget,purpose='business',conversation='outer_01/analysis')
+                calls.run('one-business',workspace=root,prompt='original',system_prompt='role instructions',budget=budget,purpose='business',conversation='outer_01/analysis')
         submit.assert_not_called()
         self.assertEqual(budget.snapshot()['jobs'],{})
         self.assertFalse((calls.root/'calls'/identity('one-business')/'request.json').exists())
@@ -254,7 +254,7 @@ class CodexBoundaries(unittest.TestCase):
             before=budget.snapshot()
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             budget.finish(job,stopped_at=time.time(),process_tree_stopped=True)
-            seen.append((purpose,prompt,workspace,budget.path,before['remaining_seconds'],turn))
+            seen.append((purpose,prompt,workspace,budget.path,before['remaining_seconds'],turn,kwargs['system_prompt']))
             response=calls.root/'calls'/identity(job)/'response.json'
             payload=dict(terminal_reason='cli_error' if len(seen)==1 else 'completed',
                          native_turn_state='not_submitted' if len(seen)==1 else 'ended',
@@ -267,7 +267,8 @@ class CodexBoundaries(unittest.TestCase):
             for _ in range(2):stage.run('outer_01/analysis','A12',{})
         self.assertEqual([r[0] for r in seen],['business','infrastructure_recovery'])
         self.assertEqual(seen[0][1:4],seen[1][1:4])
-        self.assertIn('prepare_cases',seen[1][1])
+        self.assertEqual(seen[0][6],seen[1][6])
+        self.assertIn('prepare_cases',seen[1][6])
         self.assertLess(seen[1][4],seen[0][4])
         self.assertEqual((seen[1][5]['turn'],seen[1][5]['session_id']),(2,None))
         self.assertEqual(gate.call_count,4)

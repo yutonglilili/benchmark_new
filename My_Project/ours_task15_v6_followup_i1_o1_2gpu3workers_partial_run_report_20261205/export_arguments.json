@@ -1,0 +1,8 @@
+{
+  "source_base": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712",
+  "run": "real-task15-acceptance/execution",
+  "report_dir": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_followup_i1_o1_2gpu3workers_partial_run_report_20261205",
+  "cpu_evidence": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712",
+  "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
+  "replay_base": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay"
+}

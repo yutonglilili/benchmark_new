@@ -1,0 +1,11 @@
+{
+  "returncode": 0,
+  "elapsed_seconds": 319.1844753548503,
+  "args": [
+    "discover",
+    "-s",
+    "scripts/ours/tests",
+    "-p",
+    "test_*.py"
+  ]
+}

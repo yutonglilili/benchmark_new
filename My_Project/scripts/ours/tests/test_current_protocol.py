@@ -1,3 +1,5 @@
+from test_tool_pool import diagnostic_runtime
+from test_tool_pool import tool_contract, critic_contract
 """Regressions for fixed critics, evolutionary selection and minimal program delivery."""
 
 from pathlib import Path
@@ -105,7 +107,7 @@ class ProtocolTests(unittest.TestCase):
         from policies.ours.tool_pool.monitor import Monitor
         root=work();pool=Pool(root/'library',API)
         contract=dict(Q=['motion'],primary_Q='motion',primary_goal_ids=[],local_goals=[])
-        v=pool.store_tool(dict(code='def run(x): return {"value": x["value"]+1}',prepare=PREPARE,contract=contract,public_dependencies=[]),dict(name='estimate'))
+        v=pool.store_tool(dict(code='def run(x): return {"value": x["value"]+1}',prepare=PREPARE,contract=tool_contract(contract),public_dependencies=[]),dict(name='estimate'))
         draft=root/'draft';draft.mkdir()
         (draft/'helpers').mkdir()
         (draft/'helpers/runtime.py').write_text('def passthrough(value): return value\n')
@@ -142,6 +144,7 @@ class RuntimeContracts(unittest.TestCase):
                 folder=workspace/'outputs/submission/program';folder.mkdir()
                 (folder/'policy.py').write_text('def run_task(public,tools): pass')
                 if declaration is not None:(folder/'tool_requirements.json').write_text(json.dumps(declaration))
+                diagnostic_runtime(workspace)
                 result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py A4 outputs/submission'))))
                 self.assertEqual(result['returncode']==0,valid,result)
                 if valid:self.assertIn('"passed": true',result['stdout'])
@@ -177,7 +180,7 @@ class RuntimeContracts(unittest.TestCase):
         header='from public_codec import restore_public\n'
         v=pool.store_tool(dict(code=header+'def run(inputs): return restore_public(inputs)\n',
                               prepare=header+'def prepare_inputs(context): return restore_public(context)\n',
-                              contract=dict(primary_Q='motion',Q=['motion'],primary_goal_ids=[],local_goals=[]),
+                              contract=tool_contract(dict(primary_Q='motion',Q=['motion'],primary_goal_ids=[],local_goals=[])),
                               public_dependencies=[]),{})
         draft=root/'draft';draft.mkdir()
         write_program((draft/'policy.py').parent, 'def run_task(public,tools):\n with tools.effect({"value":3}) as scope:\n  scope.call("candidate_01")\n', aliases=['candidate_01'])
@@ -199,9 +202,9 @@ class RuntimeContracts(unittest.TestCase):
         from policies.ours.tool_pool.reference_bindings import reference_catalog
         ref=dict(profile='visible_geometry',entity_id='entity')
         with self.assertRaisesRegex(ValueError,'requires camera_binding'):
-            critic_config(dict(references=[ref]))
+            critic_config(critic_contract(dict(references=[ref])))
         ref.update(camera_binding='context.input_camera',time_binding='context.input_frame')
-        self.assertEqual(critic_config(dict(references=[ref]))['references'][0],ref)
+        self.assertEqual(critic_config(critic_contract(dict(references=[ref])))['references'][0],ref)
         self.assertIn('required',reference_catalog()['visible_geometry']['selectors']['camera_binding'])
 
     def test_ordinary_dataclass_tool_imports_in_the_real_offline_worker(self):
@@ -232,7 +235,7 @@ class RuntimeContracts(unittest.TestCase):
         direction=ProblemSearch.__new__(ProblemSearch)
         def backend(job,**kwargs):
             dst=kwargs['workspace']/'outputs/submission'
-            (dst/'critic.json').write_text('{"effects":[{"subject_roles":1}]}')
+            (dst/'critic.json').write_text('{"metrics":[],"effects":[{"subject_roles":1}]}')
             (dst/'critic.py').write_text("def evaluate(output, case, api):\n    return {'score': 1, 'ready': False, 'measurements': {}}\n\ndef check_effect(event, api):\n    return {'status': 'pass'}\n")
             return dict(process_stop_cause='returned',process_tree_stopped=True)
         stages.backend.run=backend
@@ -253,7 +256,7 @@ class RuntimeContracts(unittest.TestCase):
     def bundles(self):
         root=work();pool=Pool(root/'library',[])
         impl=dict(code='def run(inputs): return inputs',prepare='def prepare_inputs(context): return context',
-                  contract=dict(primary_Q='motion',Q=['motion'],local_goals=[],primary_goal_ids=[]),public_dependencies=[])
+                  contract=tool_contract(dict(primary_Q='motion',Q=['motion'],local_goals=[],primary_goal_ids=[])),public_dependencies=[])
         version=pool.store_tool(impl,{})
         draft=root/'draft';draft.mkdir()
         write_program((draft/'policy.py').parent, 'def run_task(public,tools):\n name="candidate_"+str(1).zfill(2)\n with tools.effect({}) as scope: scope.call(name,{"value":2})\n', aliases=['candidate_01'])
@@ -394,7 +397,7 @@ class RuntimeContracts(unittest.TestCase):
         for n in range(4):publish(root/'waiters'/f'{n}.json',dict(owner=owner))
         self.assertGreaterEqual(cuda_mps.coordination_seconds(dict(log=str(root))),4*75)
 
-    def test_each_published_role_can_run_its_local_format_command_inside_jail(self):
+    def test_each_role_operational_checker_shares_format_contract_inside_jail(self):
         from robolab.benchmark.workspace_tools import execute_workspace_tool
         from test_a12_critic_self_test import A12CriticSelfTest
         from test_offline_scoring import batch_workspace
@@ -412,6 +415,8 @@ class RuntimeContracts(unittest.TestCase):
                     return dict(process_stop_cause='returned',process_tree_stopped=True)
                 stages.backend.run=backend;stages.run('format/'+role,role,dict(formal_tools={}))
                 workspace=saved[0]
+            self.assertFalse((workspace/'inputs/self_test.py').exists())
+            diagnostic_runtime(workspace)
             options=' --problem-id p01' if role=='A12' else ''
             result=json.loads(execute_workspace_tool(workspace,'bash',json.dumps(dict(command=f'{PYTHON} -B inputs/self_test.py {role} outputs/submission{options} --out outputs/self_test/in_jail'))))
             self.assertTrue(result['ok'],result);self.assertTrue(json.loads(result['stdout'])['passed'])

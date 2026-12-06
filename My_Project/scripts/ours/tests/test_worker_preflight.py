@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """Frozen required declarations and real CPU policy/tool interpreter ownership."""
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,17 +21,17 @@ class WorkerPreflight(unittest.TestCase):
     def bundle(self, policy, *, requirements=(), bad=False, nested=False, extras=0):
         root=work();pool=Pool(root/'library',[])
         prepare='def prepare_inputs(context): return {"value":2}\n'
-        dep=pool.store_tool(dict(code='def run(x): return {"value":x["value"]+1}\n',prepare=prepare,public_dependencies=[],contract={}),{})
+        dep=pool.store_tool(dict(code='def run(x): return {"value":x["value"]+1}\n',prepare=prepare,public_dependencies=[],contract=tool_contract({})),{})
         source='calls=0\ndef run(x):\n global calls\n calls+=1\n return {"value":x["value"]*2,"runs":calls}\n'
         if nested:source=f'from tool_{dep} import run as dependency\ndef run(x): return dependency(x)\n'
         if bad:source='raise ValueError("bad tool import")\ndef run(x):return x\n'
-        version=pool.store_tool(dict(code=source,prepare=prepare,public_dependencies=[dep] if nested else [],contract={}),{})
+        version=pool.store_tool(dict(code=source,prepare=prepare,public_dependencies=[dep] if nested else [],contract=tool_contract({})),{})
         offered={v:dict(evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[]) for v in (dep,version)}
         builder=Builder(root,pool,dict(public_api=[dict(tool_id='move@1',name='move')],dependency_lock_hash='lock'))
         draft=root/'draft';draft.mkdir();write_program(draft,policy,requirements)
         aliases=dict(candidate=version,other=dep)
         for i in range(extras):
-            v=pool.store_tool(dict(code=f'def run(x): return {i}\n',prepare=prepare,public_dependencies=[],contract={}),{})
+            v=pool.store_tool(dict(code=f'def run(x): return {i}\n',prepare=prepare,public_dependencies=[],contract=tool_contract({})),{})
             aliases[f'extra_{i}']=v;offered[v]=dict(evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[])
         bundle=builder.build(draft,offered,aliases)
         return root,builder,bundle,version

@@ -1,0 +1,64 @@
+{
+  "5e2f3ecbf80570ffe2940340c3cd7f2471a1dcd119c08fc3103a6ce19556eea2": {
+    "program_hash": "5e2f3ecbf80570ffe2940340c3cd7f2471a1dcd119c08fc3103a6ce19556eea2",
+    "name": "p01lift",
+    "aliases": {
+      "trial_w01_p01": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    },
+    "required_tool_sites": [
+      "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/5e2f3ecbf80570ffe2940340c3cd7f2471a1dcd119c08fc3103a6ce19556eea2/bundle.json"
+  },
+  "0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c": {
+    "program_hash": "0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c",
+    "name": "p01lead",
+    "aliases": {
+      "trial_w01_p01": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    },
+    "required_tool_sites": [
+      "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c/bundle.json"
+  },
+  "9e7c5dc7fb92b6ae8368e97c50bb5e4b689e532cf7589b79eac1058687ca839a": {
+    "program_hash": "9e7c5dc7fb92b6ae8368e97c50bb5e4b689e532cf7589b79eac1058687ca839a",
+    "name": "p01second",
+    "aliases": {
+      "trial_w01_p01": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    },
+    "required_tool_sites": [
+      "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/9e7c5dc7fb92b6ae8368e97c50bb5e4b689e532cf7589b79eac1058687ca839a/bundle.json"
+  },
+  "04be68e9bc4a75cf26550cdc07b23f3f6168c1787442032e0de56f09deb3bc86": {
+    "program_hash": "04be68e9bc4a75cf26550cdc07b23f3f6168c1787442032e0de56f09deb3bc86",
+    "name": "p01align",
+    "aliases": {
+      "trial_w01_p01": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    },
+    "required_tool_sites": [
+      "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/04be68e9bc4a75cf26550cdc07b23f3f6168c1787442032e0de56f09deb3bc86/bundle.json"
+  },
+  "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": {
+    "program_hash": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+    "name": "imported_Fix_W0",
+    "aliases": {},
+    "required_tool_sites": [],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/bundle.json"
+  },
+  "99c7a1a8cea0a049e4377dc9e0110ca25f6d3a1fea0321b7ee755fabe28cceb3": {
+    "program_hash": "99c7a1a8cea0a049e4377dc9e0110ca25f6d3a1fea0321b7ee755fabe28cceb3",
+    "name": "p01gate",
+    "aliases": {
+      "trial_w01_p01": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    },
+    "required_tool_sites": [
+      "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+    ],
+    "bundle": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/programs/99c7a1a8cea0a049e4377dc9e0110ca25f6d3a1fea0321b7ee755fabe28cceb3/bundle.json"
+  }
+}

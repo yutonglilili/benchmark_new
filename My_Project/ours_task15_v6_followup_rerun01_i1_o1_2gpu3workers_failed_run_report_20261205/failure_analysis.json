@@ -1,0 +1,2425 @@
+{
+  "rows": [
+    {
+      "run": "initial_followup",
+      "seed": 5,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/74b29d619fdc97c0f408fe4c3a4f7c869c1008ee029666cbc3c802708a1848a7/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_05/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408085.2186677,
+      "policy_active_seconds": 246.3090260028839,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 1,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/5f2317a40d68781e9dbf0e48ccb3a4985ce06977761e339458c012742125468b/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_01/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408094.7910104,
+      "policy_active_seconds": 251.77616500854492,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 11,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/2efd2b3f3342ffcc4a5561c4b58670aad5f9692a3e11b6b8dff27729f469c8b7/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_11/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408300.8061345,
+      "policy_active_seconds": 261.73033571243286,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 7,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/6d764cefe25585d1d173653be3d576c91bad195f3f4bfdfde0688838659dc055/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_07/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406588.5761428,
+      "policy_active_seconds": 205.83408284187317,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 12,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/380b1110725ada3e2486ce83abd924dc86ddd2558b004f902b685a08b2f98b26/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_12/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408289.4249382,
+      "policy_active_seconds": 107.36002564430237,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 10,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/631ccd018f64ab123aa901c67df28164bda74bacc293a9ac1bd4c92c5bd0a9eb/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_10/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408239.0829937,
+      "policy_active_seconds": 251.93592309951782,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 4,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cc314c0937ca3099a227ee73b6725ccd9dc31ecad3815ff0a9ff6c8813eb334f/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_04/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408466.5134223,
+      "policy_active_seconds": 147.11974620819092,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 9,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cd9e8e83b95dfd639b1eb07f629a94b5b357d8bd2b842cfd91c6371dcc202519/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_09/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406617.9059205,
+      "policy_active_seconds": 160.28747487068176,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 8,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/c6bd9c2771c6176aa610b2d18eb9db31d0ba9ef7c8015bbef753c1c274cf71c8/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_08/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406677.748669,
+      "policy_active_seconds": 249.17558193206787,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 1,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/f38bc45ca1d00d551399acd87ba42a181315fc08fc70ed5e3dc0c01ba538b450/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_01/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408510.6037579,
+      "policy_active_seconds": 149.25496172904968,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796408630.6046772,
+      "post_policy_seconds_to_deadline": 120.00091934204102,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/backend.py",
+          "311",
+          "materialize_surface"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "221",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "initial_followup",
+      "seed": 8,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/8ea720c6e73d9fdb442088372a45eac13962fe83daa7d495b08983c2834f2996/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_08/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408442.9018807,
+      "policy_active_seconds": 252.02150797843933,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 4,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/1d1a1f3662eb75dd888f0734904b5810d07e3ad674f2fffc277478774a7ff542/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_04/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796407923.2468946,
+      "policy_active_seconds": 86.56550645828247,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 2,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/bce35a84af5705f6b6e1e7a6fff7da60a158a7a549c2d72b3c4ffac8d0a711e3/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_02/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": null,
+      "policy_active_seconds": 0,
+      "deadline_event": "supervisor_finalization_deadline",
+      "last_phase": "policy_execution_started",
+      "deadline_at": 1796408887.4983294,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 7,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/83600c670e4c05000f41071114272f0ef9c2792b2d0ef7eae1239bd045ee69a0/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_07/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408293.596967,
+      "policy_active_seconds": 147.8218433856964,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 3,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/d60ed2e445151fb1d6fd3662dc86f0c9dd813367e431b59c2e7d6bf0c4e6990b/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_03/attempts/001/runner.log",
+      "startup_seconds": 396.9146590232849,
+      "last_policy_finish_at": 1796406366.9622076,
+      "policy_active_seconds": 195.7618339061737,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 10,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/bf76083161f0a519f032c276ff632d15594c6a60634933d0201654de5ebf34ef/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_10/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406622.722071,
+      "policy_active_seconds": 249.76122188568115,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 4,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/47c7b6ae20bee5c76db11d0e2911b9438149c4651691ee9821bcbc34b220689c/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_04/attempts/001/runner.log",
+      "startup_seconds": 396.4893970489502,
+      "last_policy_finish_at": 1796406316.3622158,
+      "policy_active_seconds": 147.15796732902527,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 2,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/528aad144bcb6fe4f04ebd6d459077daca14f60ef34779ca0d0ab3809fe510fa/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_02/attempts/001/runner.log",
+      "startup_seconds": 396.85307478904724,
+      "last_policy_finish_at": 1796406395.9898722,
+      "policy_active_seconds": 224.6839497089386,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 1,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/6674d25425e44ca2e96e3a08943615de59d5da822432c9753ff90b0512dfcb07/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_01/attempts/001/runner.log",
+      "startup_seconds": 396.98258876800537,
+      "last_policy_finish_at": 1796406325.567075,
+      "policy_active_seconds": 154.5391776561737,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 12,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/604f9d5e1a96f9d21e39f084f44acd6ee458c5a3b87ac4b0a2c83c71f5475c47/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_12/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406581.8145251,
+      "policy_active_seconds": 143.08461380004883,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 9,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/75a3996fe8f7441ecb4a537c67432f835d0a9a1fdfaf7abde0d6778949e7e4c9/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_09/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408332.167659,
+      "policy_active_seconds": 110.49259781837463,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 10,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/26f241b492a75c2de8ce700f261cba7d43fcf4d49aa3601be906b73e707e3c1f/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_10/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": null,
+      "policy_active_seconds": 0,
+      "deadline_event": "supervisor_finalization_deadline",
+      "last_phase": "policy_execution_started",
+      "deadline_at": 1796408952.0776424,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 2,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/e166db4ffa38c29790b5a84fbece7ff9dafe9695fd1ee544445b6622db196581/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_02/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408119.8006485,
+      "policy_active_seconds": 279.5677704811096,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 11,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/78589ce4220f9a42be9448ab66a87a3962be61a0a816ec60fa30c4d89790f35d/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_11/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": null,
+      "policy_active_seconds": 0,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "scene_rebuild_started",
+      "deadline_at": 1796409277.9263337,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/isaaclab/source/isaaclab/isaaclab/sim/simulation_context.py",
+          "229",
+          "__init__"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/isaaclab/source/isaaclab/isaaclab/envs/manager_based_env.py",
+          "97",
+          "__init__"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/isaaclab/source/isaaclab/isaaclab/envs/manager_based_rl_env.py",
+          "82",
+          "__init__"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/robolab/core/environments/env.py",
+          "35",
+          "__init__"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/robolab/core/environments/runtime.py",
+          "245",
+          "create_env"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/robolab/core/runtime/isaac_lift2.py",
+          "199",
+          "__init__"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ASPIRE/aspire/sim/cap/envs/simulators/lift2_robolab.py",
+          "73",
+          "__init__"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ASPIRE/aspire/sim/cap/envs/base.py",
+          "94",
+          "get_env"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ASPIRE/aspire/sim/cap/envs/tasks/base.py",
+          "298",
+          "_build_low_level"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ASPIRE/aspire/sim/cap/envs/tasks/base.py",
+          "107",
+          "__init__"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ASPIRE/aspire/sim/cap/envs/configs/instantiate.py",
+          "206",
+          "instantiate"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "378",
+          "_rebuild_for_scene"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "399",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "79",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "initial_followup",
+      "seed": 6,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/87f670c3be23b7a6ee7104f8017cc457a6beb6ff1dc81276b8b5a83c15749773/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_06/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796407980.4359212,
+      "policy_active_seconds": 143.094340801239,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 6,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/53740c7d94dd23f9802ba3bef29e31f84faab5eb7d9ceb6a6db5cf2cdc38afc0/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_06/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408628.7502089,
+      "policy_active_seconds": 245.07452940940857,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 6,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/e32c65273b5a4d6c8cb6a6495ebe8d2ecf55367deb4097f11d5321d674b7eb40/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_06/attempts/001/runner.log",
+      "startup_seconds": 396.4598648548126,
+      "last_policy_finish_at": 1796406343.883162,
+      "policy_active_seconds": 174.04553890228271,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 5,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/a666645c4e00215aba4f0a1257ecb7932c15a94bd185495d57e0640fa8e70422/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_05/attempts/001/runner.log",
+      "startup_seconds": 396.9637815952301,
+      "last_policy_finish_at": 1796406372.338653,
+      "policy_active_seconds": 202.7258768081665,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 3,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/0e8a9d193335062bb2d0713ce3c86db5a0b7fd1725001d8a4e336cc4100ea280/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_03/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": null,
+      "policy_active_seconds": 0,
+      "deadline_event": "supervisor_finalization_deadline",
+      "last_phase": "policy_execution_started",
+      "deadline_at": 1796408990.9187899,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 5,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/c34ba61aefea9a80a5eb75f143cb431934a90a2080e97b2baeeae1d83a629b08/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_05/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408529.2460198,
+      "policy_active_seconds": 169.31559562683105,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796408649.247016,
+      "post_policy_seconds_to_deadline": 120.00099611282349,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/zipfile.py",
+          "1194",
+          "write"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/format.py",
+          "735",
+          "write_array"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/npyio.py",
+          "743",
+          "_savez"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/npyio.py",
+          "710",
+          "savez_compressed"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/output.py",
+          "149",
+          "save"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/types.py",
+          "77",
+          "save"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "224",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "initial_followup",
+      "seed": 3,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cd4c00fd7a053023c87f8a334aeae3d995e912bcd1634b01f9ce639089db5417/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_03/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796408042.3749788,
+      "policy_active_seconds": 201.49298238754272,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "initial_followup",
+      "seed": 11,
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cbb82c30f191bff1601f646b686621aa37ff1742730a17915179bf19e9c15cff/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_11/attempts/001/runner.log",
+      "startup_seconds": null,
+      "last_policy_finish_at": 1796406500.6303704,
+      "policy_active_seconds": 90.3544569015503,
+      "deadline_event": null,
+      "last_phase": null,
+      "deadline_at": null,
+      "post_policy_seconds_to_deadline": null,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "rerun01",
+      "seed": 3,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/d60ed2e445151fb1d6fd3662dc86f0c9dd813367e431b59c2e7d6bf0c4e6990b/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_03/attempts/001/runner.log",
+      "startup_seconds": 572.4117212295532,
+      "last_policy_finish_at": 1796453216.7242339,
+      "policy_active_seconds": 247.32689833641052,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453336.7247179,
+      "post_policy_seconds_to_deadline": 120.00048398971558,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/backend.py",
+          "311",
+          "materialize_surface"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "221",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "rerun01",
+      "seed": 4,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/47c7b6ae20bee5c76db11d0e2911b9438149c4651691ee9821bcbc34b220689c/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_04/attempts/001/runner.log",
+      "startup_seconds": 569.6938002109528,
+      "last_policy_finish_at": 1796453148.7077227,
+      "policy_active_seconds": 179.85776495933533,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453268.7091098,
+      "post_policy_seconds_to_deadline": 120.00138711929321,
+      "blocked_stack_frames": []
+    },
+    {
+      "run": "rerun01",
+      "seed": 2,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/528aad144bcb6fe4f04ebd6d459077daca14f60ef34779ca0d0ab3809fe510fa/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_02/attempts/001/runner.log",
+      "startup_seconds": 534.6813249588013,
+      "last_policy_finish_at": 1796453129.542249,
+      "policy_active_seconds": 222.94314289093018,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453249.5431352,
+      "post_policy_seconds_to_deadline": 120.00088620185852,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/zipfile.py",
+          "1194",
+          "write"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/format.py",
+          "735",
+          "write_array"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/npyio.py",
+          "743",
+          "_savez"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/npyio.py",
+          "710",
+          "savez_compressed"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/output.py",
+          "149",
+          "save"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/types.py",
+          "77",
+          "save"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "224",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "rerun01",
+      "seed": 1,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/6674d25425e44ca2e96e3a08943615de59d5da822432c9753ff90b0512dfcb07/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_01/attempts/001/runner.log",
+      "startup_seconds": 573.0068843364716,
+      "last_policy_finish_at": 1796453170.4901404,
+      "policy_active_seconds": 200.83127856254578,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453290.4910276,
+      "post_policy_seconds_to_deadline": 120.00088715553284,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/backend.py",
+          "311",
+          "materialize_surface"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "221",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "rerun01",
+      "seed": 6,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/e32c65273b5a4d6c8cb6a6495ebe8d2ecf55367deb4097f11d5321d674b7eb40/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_06/attempts/001/runner.log",
+      "startup_seconds": 570.1813266277313,
+      "last_policy_finish_at": 1796453112.3611217,
+      "policy_active_seconds": 174.08522081375122,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453232.3621776,
+      "post_policy_seconds_to_deadline": 120.00105595588684,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/backend.py",
+          "315",
+          "materialize_surface"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "221",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    },
+    {
+      "run": "rerun01",
+      "seed": 5,
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/a666645c4e00215aba4f0a1257ecb7932c15a94bd185495d57e0640fa8e70422/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_05/attempts/001/runner.log",
+      "startup_seconds": 533.2219564914703,
+      "last_policy_finish_at": 1796453156.9638119,
+      "policy_active_seconds": 257.1858606338501,
+      "deadline_event": "supervisor_infrastructure_deadline",
+      "last_phase": "policy_execution_finished",
+      "deadline_at": 1796453276.9640977,
+      "post_policy_seconds_to_deadline": 120.00028586387634,
+      "blocked_stack_frames": [
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/privileged/backend.py",
+          "315",
+          "materialize_surface"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "221",
+          "serialize"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "58",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "83",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/thread.py",
+          "81",
+          "_worker"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "982",
+          "run"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1045",
+          "_bootstrap_inner"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "1002",
+          "_bootstrap"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/threading.py",
+          "327",
+          "wait"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "451",
+          "result"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "317",
+          "_result_or_cancel"
+        ],
+        [
+          "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/concurrent/futures/_base.py",
+          "619",
+          "result_iterator"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/inner/evidence.py",
+          "263",
+          "finalize"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "100",
+          "run"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/aspire_family/persistent_evaluate.py",
+          "595",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "170",
+          "main"
+        ],
+        [
+          "/home/lyt/benchmark_new/My_Project/policies/ours/resident.py",
+          "174",
+          "<module>"
+        ],
+        [
+          "<frozen runpy>",
+          "88",
+          "_run_code"
+        ],
+        [
+          "<frozen runpy>",
+          "198",
+          "_run_module_as_main"
+        ]
+      ]
+    }
+  ],
+  "source_sha256": {
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/74b29d619fdc97c0f408fe4c3a4f7c869c1008ee029666cbc3c802708a1848a7/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_05/attempts/001/runner.log": "93934cb7867e8e4f9a82593feee3ce8f8738ec0a67986746e325aa4597122648",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/5f2317a40d68781e9dbf0e48ccb3a4985ce06977761e339458c012742125468b/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_01/attempts/001/runner.log": "bab77ee445a02795f00ca3f29499f41757de5d1acb9474aef541e130199c0bb2",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/2efd2b3f3342ffcc4a5561c4b58670aad5f9692a3e11b6b8dff27729f469c8b7/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_11/attempts/001/runner.log": "67fecd1da4aed45c42ff1ef393cca30556a255386dec3c51140846e3782d56a2",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/6d764cefe25585d1d173653be3d576c91bad195f3f4bfdfde0688838659dc055/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_07/attempts/001/runner.log": "3c3a990af20d3bf1b833dd4160a1ab0dd369795966efecf034786cc22214c8f7",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/380b1110725ada3e2486ce83abd924dc86ddd2558b004f902b685a08b2f98b26/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_12/attempts/001/runner.log": "c7be74a05af7d2b4e5867ea7da85e1bf9902cc7b2a55b3ac9a784d9cce7907c8",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/631ccd018f64ab123aa901c67df28164bda74bacc293a9ac1bd4c92c5bd0a9eb/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_10/attempts/001/runner.log": "6c23273125954bf3e42bc693191f504dd010c3fc8873faa728aab1fd5cc52ef5",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cc314c0937ca3099a227ee73b6725ccd9dc31ecad3815ff0a9ff6c8813eb334f/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_04/attempts/001/runner.log": "29cb51ae4050f480d47be519f1ff819d3698ad284418471eb70fdc258e003a66",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cd9e8e83b95dfd639b1eb07f629a94b5b357d8bd2b842cfd91c6371dcc202519/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_09/attempts/001/runner.log": "54c159d5a744b1a08c4757f25cc54d0ca8a8a571d9435ea5e4e55d3c42e8fd19",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/c6bd9c2771c6176aa610b2d18eb9db31d0ba9ef7c8015bbef753c1c274cf71c8/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_08/attempts/001/runner.log": "dd5720125842c8f97c34cfb3cc105827938ac6db8411aa89ab51d8d72287d9fd",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/f38bc45ca1d00d551399acd87ba42a181315fc08fc70ed5e3dc0c01ba538b450/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_01/attempts/001/runner.log": "84c1447dcfa92cf1474cb0df7247173bd8ac28646c82a028a7acf40251a233f6",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/8ea720c6e73d9fdb442088372a45eac13962fe83daa7d495b08983c2834f2996/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_08/attempts/001/runner.log": "cd3aa320bd3bd5c213f72dce063ff8308137b5d7b88d777b061f64e8ab4d438c",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/1d1a1f3662eb75dd888f0734904b5810d07e3ad674f2fffc277478774a7ff542/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_04/attempts/001/runner.log": "bfbd4fbe6cc3385d4ec79e29efcffb0abcd045978e97e233247a5713454e8bae",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/bce35a84af5705f6b6e1e7a6fff7da60a158a7a549c2d72b3c4ffac8d0a711e3/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_02/attempts/001/runner.log": "aadb458e9182d6025548b27debede00300a490707416cdae837ed7cd3b242ae0",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/83600c670e4c05000f41071114272f0ef9c2792b2d0ef7eae1239bd045ee69a0/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_07/attempts/001/runner.log": "f699841119f2923a971341a9edcf9a56e372da0bce34dc48f8bb4061d4c09209",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/d60ed2e445151fb1d6fd3662dc86f0c9dd813367e431b59c2e7d6bf0c4e6990b/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_03/attempts/001/runner.log": "6e800c0b32c4c3703838296c450ebf6c515995014e4b04d5f7f55ff4ceaf8574",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/bf76083161f0a519f032c276ff632d15594c6a60634933d0201654de5ebf34ef/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_10/attempts/001/runner.log": "cdd363e9ec481b07b1c6b362884e261ee2c5be6794b99b7c6301a4a8ae5f0f2c",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/47c7b6ae20bee5c76db11d0e2911b9438149c4651691ee9821bcbc34b220689c/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_04/attempts/001/runner.log": "febab27c4f5347d14b65a29a860ffb8a77cb5deda02267ce238fb313427263a9",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/528aad144bcb6fe4f04ebd6d459077daca14f60ef34779ca0d0ab3809fe510fa/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_02/attempts/001/runner.log": "16177b1e4ba4a8e92260c0aa5e5d2e33524f0ab6b482806946e3997d8cc70e41",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/6674d25425e44ca2e96e3a08943615de59d5da822432c9753ff90b0512dfcb07/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_01/attempts/001/runner.log": "fae906ae34eb54fddf0425a510ec2fdfa712e6a5dc1dcd98e874bebb8b72a60d",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/604f9d5e1a96f9d21e39f084f44acd6ee458c5a3b87ac4b0a2c83c71f5475c47/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_12/attempts/001/runner.log": "17b2ac33a73f5f68acc68bc717767e7cab77f439ee2f9b141760655c789f94ec",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/75a3996fe8f7441ecb4a537c67432f835d0a9a1fdfaf7abde0d6778949e7e4c9/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_09/attempts/001/runner.log": "bdb9bc5fcd79bbc2c0684340cbe5e0e251c8d296a58b157fe766763e1452b32c",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/26f241b492a75c2de8ce700f261cba7d43fcf4d49aa3601be906b73e707e3c1f/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_10/attempts/001/runner.log": "6477071beb2536b93b023843c45c7c64cd006046e2e3fc4780c01ee276e38387",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/e166db4ffa38c29790b5a84fbece7ff9dafe9695fd1ee544445b6622db196581/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_02/attempts/001/runner.log": "c5201536a650f6ee6198c1435bbef9b615c4bba2b81a443f34199d659d7e394e",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/78589ce4220f9a42be9448ab66a87a3962be61a0a816ec60fa30c4d89790f35d/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_11/attempts/001/runner.log": "a0b0c620c822a9f7e2f3e546de703b427b46f4e8234d5fc33388b443a1ab6bae",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/87f670c3be23b7a6ee7104f8017cc457a6beb6ff1dc81276b8b5a83c15749773/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_06/attempts/001/runner.log": "9081f75b19b6b2744f615e40f4c3f767b3ac8b1fa041169b635e3147e41e9285",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/53740c7d94dd23f9802ba3bef29e31f84faab5eb7d9ceb6a6db5cf2cdc38afc0/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_06/attempts/001/runner.log": "e8a9db8f8e1981ac3a63fef85bb18b6c0419fea60210aaeebb7246d2507c7fce",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/e32c65273b5a4d6c8cb6a6495ebe8d2ecf55367deb4097f11d5321d674b7eb40/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_06/attempts/001/runner.log": "9eb8da2f79746f73f5362ae305a48346ac78b6d2525f70c58837fe1e7b00aa4d",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/a666645c4e00215aba4f0a1257ecb7932c15a94bd185495d57e0640fa8e70422/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_05/attempts/001/runner.log": "a0d26043ec740c6ae68a6ae8c88d24b8e7857f3bacabe60a939e4a0c0104497f",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/0e8a9d193335062bb2d0713ce3c86db5a0b7fd1725001d8a4e336cc4100ea280/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_03/attempts/001/runner.log": "b54b167d975c17fa28350fe57262982567ba77c86919748bb81367ba1677759d",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/c34ba61aefea9a80a5eb75f143cb431934a90a2080e97b2baeeae1d83a629b08/attempts/0/native/ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d/seed_05/attempts/001/runner.log": "7ed01c180fbfdf18d088564a2c62c08cf327bc2769afd84f2d7881b5e60416cb",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cd4c00fd7a053023c87f8a334aeae3d995e912bcd1634b01f9ce639089db5417/attempts/0/native/db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b/seed_03/attempts/001/runner.log": "31d207a146f40244391c1d2ab814a7dfba2aba97201848449eb0da8238b4c61b",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/executions/cbb82c30f191bff1601f646b686621aa37ff1742730a17915179bf19e9c15cff/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_11/attempts/001/runner.log": "18fc7e22a3bba31178e51916733c167c9e14d1f36f80a7095a0ba98660b56f8b",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/d60ed2e445151fb1d6fd3662dc86f0c9dd813367e431b59c2e7d6bf0c4e6990b/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_03/attempts/001/runner.log": "350488664bbda989b96db223ce1ee4593094a07190c612b1f1f42e793dca1b77",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/47c7b6ae20bee5c76db11d0e2911b9438149c4651691ee9821bcbc34b220689c/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_04/attempts/001/runner.log": "fe78c52b69c58b3c4c20a5ce969733d56361490d7c806a3e8a5709365f1f4c1b",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/528aad144bcb6fe4f04ebd6d459077daca14f60ef34779ca0d0ab3809fe510fa/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_02/attempts/001/runner.log": "c32945be5b51df98fbcf8050d8122e10fc73f50660fc9e2e2d832bf773f9f4fa",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/6674d25425e44ca2e96e3a08943615de59d5da822432c9753ff90b0512dfcb07/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_01/attempts/001/runner.log": "8fc88b22103a4d53db0ec954d8dfac6ad07f10badd41a371aa77aad3774d5fb4",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/e32c65273b5a4d6c8cb6a6495ebe8d2ecf55367deb4097f11d5321d674b7eb40/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_06/attempts/001/runner.log": "7cb393f1649addce686582059e13967002768ae463a10ba2c48cf8ab01795d8f",
+    "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/executions/a666645c4e00215aba4f0a1257ecb7932c15a94bd185495d57e0640fa8e70422/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_05/attempts/001/runner.log": "1b36867122a3a475f4aab4e0fd165efbe6adc987a99763cef44e7a0af0ecba64"
+  },
+  "observed_order": "Native post-policy evidence finalization exceeded the existing 120-second result grace, then the forced MPS client retirement/query timed out. MPS timeouts are later events, not enough to establish an independent driver root cause.",
+  "ruled_out_claim": "materialize_surface line 311 is NumPy frozen-array matmul, not a live USD attribute read. A Python stack sample alone does not prove deadlock, invalid USD thread access, or why serialization was slow.",
+  "unchanged": "No grace period, active policy limit, evidence byte quota, capture sampling, stop-proof rule or retry loop was modified.",
+  "remaining": "Need representative serialization profiling and/or a resource-isolated GPU rerun to identify the serialization slowdown and MPS retirement hang without weakening scientific or cleanup contracts."
+}

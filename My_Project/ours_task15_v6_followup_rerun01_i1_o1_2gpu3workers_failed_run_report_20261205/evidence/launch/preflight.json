@@ -1,0 +1,40 @@
+{
+  "services": [
+    {
+      "url": "http://127.0.0.1:8114/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "sam3-default"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8115/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "contact-graspnet-pytorch"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8122/health",
+      "result": {
+        "status": "ok",
+        "protocol_version": "1",
+        "model_revision": "allenai/Molmo2-8B"
+      }
+    }
+  ],
+  "source_manifest_matches_cpu_accepted_release": true,
+  "source_files": 468,
+  "original_run": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution",
+  "original_run_untouched": true,
+  "reason": "User explicitly requested a fresh real-machine retry after prior MPS termination/query timeout. No old stage resumed, no changed scientific budgets or stop-proof rules.",
+  "gpu_allocation": [
+    3,
+    6
+  ],
+  "workers_per_gpu": 3,
+  "external_gpu_workload": "Other users have CUDA processes on both selected GPUs; this experiment does not stop or modify them. GPU timing is not exclusive.",
+  "started_at": 1796452347.275776
+}

@@ -1,0 +1,12 @@
+{
+  "OURS_IMPLEMENTATION_PLAN_new.md": "d38909869bbbf5e3265edd378249234c83af9cf97dbc6c2f2d0ae95a3f63b46b",
+  "policies/ours/tool_pool/execution.py": "b9a7445bfabf8a80149056f18582a04796a169d68c0b06dd46cf5d7512fe394a",
+  "policies/ours/tool_pool/native.py": "555e0c150e64584c290f30ee4addca64d0842e406e6b2d5b9ec0b4d69aa41bd8",
+  "policies/ours/tool_pool/robot_job.py": "99f12214d5e6d8ba00e55ac468ecbdef07823a8acc8aa594cbf35f783e764639",
+  "robolab/benchmark/aspire_execution.py": "d37d4324e2d966e01484edead08165f17a9554f63c21623a01e6bfc9727c2af3",
+  "robolab/benchmark/process_job.py": "1fa1900709b656dcf8d63e7ecb6e31f4a56ee07426956852f51207cef614601b",
+  "scripts/ours/tests/test_mps_owned_cohort.py": "35b2b756e53dd5b5aa7bf46b82d529d22e99e7634ef231b8e48c6824b027a15f",
+  "scripts/ours/tests/test_native_finalization.py": "3131312788b1356784e69fa016c6ff291cbbf82f95b0a49a35c718f790081f15",
+  "scripts/ours/tests/test_runtime_ownership.py": "2fedda71c893dfa93813b7f4eb20740999dd5bff5827f4751523923bb4ff08d1",
+  "scripts/ours/tests/test_finalization_retry.py": "348c001f20af1c7684123e1290b753bc7cd6e6151fad3fca48a1386315e037f7"
+}

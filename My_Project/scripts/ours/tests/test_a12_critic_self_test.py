@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """A12 critic binding/function checks using published snapshots, without any simulator."""
 from dataclasses import asdict
 from pathlib import Path
@@ -11,7 +12,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-from test_tool_pool import work, PYTHON
+from test_tool_pool import work, PYTHON, diagnostic_runtime
 from policies.ours.runtime import encode, restore_public
 from policies.ours.pose_api import Pose
 from policies.ours.privileged.types import Reading, Stamp
@@ -74,9 +75,9 @@ def write_samples(workspace, rows=()):
     """Explicit new-protocol unit fixtures, independent of generated estimates."""
     samples=[]
     for i,row in enumerate(rows):
-        samples.append(dict(id=f"sample_{i}",expected={"ready":False} if "output" in row else {"status":"unknown"}) | row)
+        samples.append(dict(id=f"sample_{i}",role="example",answer_source={"kind":"analytic_literal","explanation":"Independent literal CPU answer supplied by this test."},expected={"ready":False} if "output" in row else {"status":"unknown"}) | row)
     for role,value in (("better",2),("worse",0),("boundary",1)):
-        samples.append(dict(id=role,role=role,case_ref="case_01",output=dict(score=value),
+        samples.append(dict(id=role,role=role,pair_id="scalar_pair",answer_source={"kind":"analytic_literal","explanation":"Analytic CPU identity: score equals the supplied scalar."},case_ref="case_01",output=dict(score=value),
             expected=dict(score_min=value,score_max=value,ready=False)))
     path=workspace/"outputs/submission/problems/p01/critic_fixtures.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in samples)+"\n")
@@ -99,6 +100,7 @@ class A12CriticSelfTest(unittest.TestCase):
             source["files"][str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
         context=context or dict(operation="get_object_pose",target_entity="item",input_camera="cam",input_frame=7,arm=0)
         config=config if config is not None else dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")])
+        config = critic_contract(config)
         for ref in config.get("references",[]):ref.setdefault("required",False)
         code=CLASSIFY+code if "def classify_case(" not in code else code
         packet=dict(primary_Q="perception",formal_tools={},reference_profiles=reference_catalog(),
@@ -111,10 +113,10 @@ class A12CriticSelfTest(unittest.TestCase):
             "values/input.json":json_bytes(encode(dict(points=np.ones((2,3))))),
             "values/context.json":json_bytes(encode(context))})
         prepare_source='def prepare_inputs(context): return context\n'
-        target=dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")])
+        target=tool_contract(dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")]))
         problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
-            problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
+            version="fixture_preparation",material_files=list(material),problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
         stages=Stages(root/"ours/tasks/fixture",{},30,threading.Event());saved={}
         def backend(job,*,workspace,**kwargs):
             saved["workspace"]=workspace
@@ -131,6 +133,7 @@ class A12CriticSelfTest(unittest.TestCase):
         return saved["workspace"],source,sample,context
 
     def run_cli(self,w,args):
+        diagnostic_runtime(w)
         result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A12","outputs/submission","--problem-id","p01",*args],
             cwd=w,capture_output=True,text=True,timeout=20,env={"PATH":"/usr/bin:/bin","HOME":str(w/".tmp"),
               "TMPDIR":str(w/".tmp"),"PYTHONDONTWRITEBYTECODE":"1","OPENBLAS_NUM_THREADS":"1"})
@@ -167,13 +170,13 @@ class A12CriticSelfTest(unittest.TestCase):
             if name in ("contact_points","contact_forces"):spec.update(sensor_id="finger")
             specs.append(spec)
         w,source,sample,context=self.package(dict(references=specs))
-        formal=normalize_critic(dict(references=specs),reference_catalog(),"perception")
+        formal=normalize_critic(critic_contract(dict(references=specs)),reference_catalog(),"perception")
         expected={s["id"]:resolve(s,context,source,"capture_1","after") for s in formal["references"]}
         self.assertTrue(all(value["available"] for value in expected.values()), expected)
         expected_file=w/"outputs/expected.json";expected_file.write_bytes(json_bytes(expected))
         program='''import sys,json
 sys.path.insert(0,"inputs")
-from self_test import load_prepared_case
+from case_data import load_prepared_case
 from public_codec import restore_public
 case,api,diagnostics=load_prepared_case("p01","case_01")
 assert diagnostics["config"] == json.load(open("outputs/config.json"))
@@ -202,6 +205,42 @@ print("consistent")
         self.assertTrue(summary["reference_unavailable"])
         self.assertFalse(list(w.parents[3].glob("**/epochs/*.json")))
 
+    def test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics(self):
+        metric=dict(name="distance_m",role="ranking",semantic="analytic distance",unit="m",
+            reference="same-case input",applicability="available checkpoint",missing="error",scopes=["output_quality"])
+        code=CRITIC.split("def check_effect",1)[0]+'def check_effect(event,api):\n    raise AssertionError("blocked checker must not run")\n'
+        for missing_reference in (True,False):
+            with self.subTest(missing_reference=missing_reference):
+                context=dict(target_entity="missing" if missing_reference else "item",operation="observe")
+                w,*_=self.package(dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")],metrics=[metric]),context=context,code=code)
+                event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={},
+                    checkpoint=dict(reached=missing_reference,event="subject_output_available"),
+                    subjects=[dict(subject_role="output",inputs={},output={})])
+                write_samples(w,[dict(case_ref="case_01",event=event)])
+                result,summary=self.run_cli(w,["--out","outputs/self_test/host_unknown"])
+                self.assertEqual(result.returncode,0,result.stderr+json.dumps(summary))
+                self.assertEqual(summary["effect_statuses"],{"unknown":1})
+                self.assertTrue(any(row.get("reason_code")=="fixture_precondition_unavailable" for row in summary["not_tested"]))
+                write_samples(w,[dict(case_ref="case_01",event=event,expected={"status":"pass"})])
+                result,summary=self.run_cli(w,["--out","outputs/self_test/wrong_expected"])
+                self.assertNotEqual(result.returncode,0)
+                self.assertIn("FixtureError",summary["error_types"])
+                message=json.dumps(summary)
+                self.assertIn("unknown",message)
+                self.assertIn("origin" if missing_reference else "checkpoint",message)
+
+    def test_executed_checker_unknown_still_enforces_declared_missing_metric_policy(self):
+        metric=dict(name="distance_m",role="ranking",semantic="analytic distance",unit="m",
+            reference="same-case input",applicability="available checkpoint",missing="error",scopes=["output_quality"])
+        code=CRITIC.split("def check_effect",1)[0]+'def check_effect(event,api):\n    return {"status":"unknown","measurements":{},"reason":"checker could not measure"}\n'
+        w,*_=self.package(dict(references=[],metrics=[metric]),code=code)
+        event=dict(checker_id="goal_1",goal_kind="output_quality",public_context={},
+            checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
+        write_samples(w,[dict(case_ref="case_01",event=event)])
+        result,summary=self.run_cli(w,["--out","outputs/self_test/checker_unknown"])
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("missing declared metric/output field: distance_m",json.dumps(summary))
+
     def test_invalid_returns_exceptions_and_unexecuted_functions_are_distinct(self):
         for i,output in enumerate((dict(nan=True),dict(bad=True),{"raise":True})):
             w,*_=self.package();write_samples(w,[dict(case_ref="case_01",output=output)])
@@ -220,14 +259,14 @@ print("consistent")
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/frame"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
         spec.update(profile="joint_position",entity_id="slide",unit="deg");spec.pop("camera_binding");spec.pop("time_binding")
-        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
+        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/unit"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("unit mismatch" in k for k in s["reference_unavailable"]))
         spec.update(profile="entity_origin",entity_id="item",sample_phase="terminal");spec.pop("unit")
-        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
+        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/phase"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("phase" in k for k in s["reference_unavailable"]))
-        spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(dict(references=[dict(spec,required=False)])))
+        spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
         # Replace a workspace link only; the host's original immutable evidence is untouched.
         facts_file=w/"inputs/snapshots/exec/capture_1/facts.json"
         facts=json.loads(facts_file.read_text())
@@ -248,12 +287,12 @@ print("consistent")
 
     def test_historical_reference_assets_bind_inside_real_workspace(self):
         w,source,_,context=self.package(dict(references=[dict(profile="historical_ik",name="ik",robot_id="robot")]),historical=True)
-        config=normalize_critic(dict(references=[dict(profile="historical_ik",name="ik",robot_id="robot")]),reference_catalog(),"perception")
+        config=normalize_critic(critic_contract(dict(references=[dict(profile="historical_ik",name="ik",robot_id="robot")])),reference_catalog(),"perception")
         formal=resolve(config["references"][0],context,source,"capture_1","after")
         (w/"outputs/expected_state.json").write_bytes(json_bytes(formal["value"]))
         code='''import sys,json
 sys.path.insert(0,"inputs")
-from self_test import load_prepared_case
+from case_data import load_prepared_case
 case,api,diagnostics=load_prepared_case("p01","case_01")
 ref=api.resolve("ik")
 assert ref.available and ref.unit=="snapshot"
@@ -267,13 +306,14 @@ print("historical assets bound")
 
     def test_current_draft_is_reloaded_and_function_tests_run_inside_os_jail(self):
         w,*_=self.package()
-        code="import sys;sys.path.insert(0,'inputs');from self_test import load_prepared_case; r=load_prepared_case('p01','case_01');assert r.case.inputs['points'].shape==(2,3);assert not hasattr(r.case,'snapshot_file')"
+        code="import sys;sys.path.insert(0,'inputs');from case_data import load_prepared_case; r=load_prepared_case('p01','case_01');assert r.case.inputs['points'].shape==(2,3);assert not hasattr(r.case,'snapshot_file')"
         result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
         self.assertEqual(result["returncode"],0,result)
         config=w/"outputs/submission/problems/p01/critic.json";value=json.loads(config.read_text());value["parameters"]={"current":7};config.write_text(json.dumps(value))
-        code="import sys;sys.path.insert(0,'inputs');from self_test import load_prepared_case;assert load_prepared_case('p01','case_01').api.parameters=={'current':7}"
+        code="import sys;sys.path.insert(0,'inputs');from case_data import load_prepared_case;assert load_prepared_case('p01','case_01').api.parameters=={'current':7}"
         result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(code)))))
         self.assertEqual(result["returncode"],0,result)
+        diagnostic_runtime(w)
         result=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B inputs/self_test.py A12 outputs/submission --problem-id p01 --out outputs/self_test/jailed"))))
         self.assertEqual(result["returncode"],0,result)
         self.assertTrue(json.loads(result["stdout"])["passed"])
@@ -302,7 +342,7 @@ print("historical assets bound")
         idx=w/"inputs/stage_context.json";packet=json.loads(idx.read_text());packet["scene_entity_binding"]=["fixture","fixture"]
         idx.unlink();idx.write_text(json.dumps(packet))
         config={"references":[dict(profile="entity_origin",name="alias",required=False,entity_binding="context.unknown_name")]}
-        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(config))
+        (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(config)))
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/names"])
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertTrue(s["reference_unavailable"])
@@ -334,7 +374,7 @@ print("historical assets bound")
         index=Path(source["private_fact_index"]);data=json.loads(index.read_text())
         data["calls"][identity("capture_1")]["after"]=sample
         index.write_bytes(json_bytes(data));source["files"][str(index)]=hashlib.sha256(index.read_bytes()).hexdigest()
-        spec=normalize_critic(dict(references=[dict(profile="entity_origin",entity_id="item")]),reference_catalog(),"perception")["references"][0]
+        spec=normalize_critic(critic_contract(dict(references=[dict(profile="entity_origin",entity_id="item")])),reference_catalog(),"perception")["references"][0]
         with self.assertRaisesRegex(RuntimeError,"stamp changed"):
             resolve(spec,context,source,"capture_1","after")
         facts_path=w/"inputs/snapshots/exec/capture_1/facts.json"
@@ -350,7 +390,7 @@ print("historical assets bound")
         index=w/"inputs/stage_context.json";packet=json.loads(index.read_text())
         packet.update(scene_entity_binding=["fixture","fixture"],scene_entity_validation={"free query":["item","item"]})
         index.unlink();index.write_bytes(json_bytes(packet))
-        normalized=normalize_critic(dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")]),
+        normalized=normalize_critic(critic_contract(dict(references=[dict(profile="entity_origin",name="origin",entity_binding="context.target_entity")])),
             reference_catalog(),"perception",["fixture","fixture"])
         with patch("policies.ours.tool_pool.reference_bindings.registered_names",return_value={"free query":("item","item")}):
             ref=resolve(normalized["references"][0],context,source,"capture_1","after")
@@ -358,7 +398,7 @@ print("historical assets bound")
         (w/"outputs/expected.json").write_bytes(json_bytes(ref))
         script='''import sys,json
 sys.path.insert(0,"inputs")
-from self_test import load_prepared_case
+from case_data import load_prepared_case
 c,a,d=load_prepared_case("p01","case_01")
 assert d["references"]["origin"]==json.load(open("outputs/expected.json"))
 assert not __import__("pathlib").Path("inputs/scene_entity_names.json").exists()
@@ -380,7 +420,7 @@ print("verified")
         self.assertEqual(r.returncode,1,r.stderr)
         self.assertIn("ReferenceUnavailable",s["error_types"])
         from policies.ours.tool_pool.sandbox import IsolatedCalls
-        normalized=normalize_critic(config,reference_catalog(),"perception")
+        normalized=normalize_critic(critic_contract(config),reference_catalog(),"perception")
         ref=resolve(normalized["references"][0],context,source,"capture_1","after")
         result=IsolatedCalls(work()/"offline_comparison",python=PYTHON).execute("effect",code,
             dict(inputs=event,references={"origin":ref},parameters={}))

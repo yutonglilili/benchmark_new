@@ -102,8 +102,22 @@ def _stop_tree(*, mps_record=None, worker_pid=None, worker_owner=None, progress=
         until = entered+grace
         while True:
             if mps_record:
+                from .cuda_mps import mps_service_stopped
+                try:
+                    cuda_stopped = mps_service_stopped(mps_record)
+                except Exception as exc:
+                    cuda_stopped = False
+                    if inspection_errors is not None and str(exc) not in inspection_errors:
+                        inspection_errors.append(str(exc))
+                if cuda_stopped:
+                    # The original MPS subreaper has proven all CUDA servers
+                    # stopped. This original owner can now stop every remaining
+                    # descendant normally, including detached policy writers.
+                    return _stop_tree(worker_pid=worker_pid,worker_owner=worker_owner,
+                                      progress=progress,inspection_errors=inspection_errors)
                 until = max(until, entered+coordination_seconds(mps_record))
-            if time.monotonic() >= until:
+            expired = time.monotonic() >= until
+            if expired and not mps_record:
                 break
             while True:
                 try:
@@ -149,10 +163,20 @@ def _stop_tree(*, mps_record=None, worker_pid=None, worker_owner=None, progress=
                 continue
             if progress is not None:
                 progress(sorted(live), time.time()+until-time.monotonic())
-            if mps_record and worker_pid not in live and time.monotonic()-entered >= 5:
-                # Let the GPU coordinator retire leftover CUDA descendants.
-                # A generic SIGKILL here would bypass MPS retirement.
-                return False
+            if mps_record and (expired or worker_pid not in live and time.monotonic()-entered >= 5):
+                # Keep this original subreaper until the private CUDA cohort
+                # is stopped. Returning here would orphan its stop proof before
+                # the coordinator could retire the remaining native children.
+                from .cuda_mps import quarantine_mps, stop_quarantined_mps
+                try:
+                    quarantine_mps(mps_record, 'Original owner stop deadline expired' if expired
+                                   else 'Original worker exited with owned descendants')
+                    stop_quarantined_mps(mps_record)
+                except Exception as exc:
+                    if inspection_errors is not None and str(exc) not in inspection_errors:
+                        inspection_errors.append(str(exc))
+                    return False
+                continue
             targets = set(live) & {worker_pid} if mps_record else set(live)
             for pid in targets - signalled:
                 try:

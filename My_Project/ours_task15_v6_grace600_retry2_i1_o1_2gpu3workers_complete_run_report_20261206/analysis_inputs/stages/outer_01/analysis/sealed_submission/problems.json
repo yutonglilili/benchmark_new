@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {
+      "id": "p01",
+      "Q": "manipulation",
+      "problem": "Grasp-candidate ordering from a recorded sample_grasp_pose capture. The incumbent program fails 19 of 29 grasp_object calls (11 GRASP_EXECUTION_FAILED with pregrasp_reached true but grasp_reached false, 8 TRAJECTORY_EXECUTION_FAILED, 3 OBJECT_NOT_RETAINED_AFTER_LIFT) while pose sampling returns usable world-frame candidates, so the reusable bottleneck is deciding which returned candidate index to attempt first. sample_grasp_pose returns a list whose length and order are local to each observation (GraspNet poses first, then 14 geometric templates), so fixed indices and ad hoc 'down-ness' tiers are not reproducible across observations. This problem fixes a deterministic, scale-free quality Q over the returned candidates (vertical approach, grasp height within the returned set, lateral centrality) and asks for the induced ordering and the best candidate's approach axis.",
+      "use_plan": "Public input source: one recorded public sample_grasp_pose capture (operation, args, kwargs and the returned pregrasp/grasp pose lists with world-frame positions and xyzw quaternions), converted by prepare_inputs.py; no private reference, no live read. Invocation condition: invoked after sample_grasp_pose returns at least one candidate for the target (orange cup); if the call returns no candidates (None/None or empty lists) the declared rejection branch is emitted instead of an ordering. Consumption: the returned ranking is consumed by the A4 program to select the shared candidate index (ranking[0]) passed to grasp_object, and approach_axis is used to check that the pregrasp is above the grasp along the descent direction before the attempt. Effect: it changes which sampled candidate is attempted first and whether a grasp is attempted at all, without changing the robot API or any other public read."
+    }
+  ]
+}

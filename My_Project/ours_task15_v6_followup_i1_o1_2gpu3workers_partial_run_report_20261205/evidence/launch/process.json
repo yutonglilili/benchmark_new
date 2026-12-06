@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "-B",
+    "scripts/benchmark.py",
+    "run",
+    "--architecture",
+    "ours",
+    "--config",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+    "--output",
+    "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution"
+  ],
+  "cwd": "/home/lyt/benchmark_new/My_Project",
+  "owner": {
+    "pid": 2484070,
+    "started": "1395682494",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "launched_at": 1796405752.4752066,
+  "log": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/launch/controller.log",
+  "output": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution",
+  "source_manifest_sha256": "0a2341b2b75fb711bb66580c88b79cefa185b9c05cca160bfb6b4ef6f2cecf76",
+  "source_files": 468,
+  "storage_environment": {
+    "HOME": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/runtime-home",
+    "TMPDIR": "/data-training/lyt/outputs/.runtime/t/b851fb2f89ba",
+    "ROBOLAB_EXPERIMENT_STORAGE_DIR": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution",
+    "LYT_NAVIGATION_MAP_CACHE_DIR": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/navigation-cache"
+  }
+}

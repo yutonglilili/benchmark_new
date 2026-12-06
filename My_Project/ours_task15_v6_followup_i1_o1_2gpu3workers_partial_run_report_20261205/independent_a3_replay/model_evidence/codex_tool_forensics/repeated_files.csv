@@ -1,0 +1,3 @@
+﻿stage,role,path,distinct_tool_calls,static_read_references,verified_full_output_calls,verified_full_output_excess,verified_full_output_bytes,response_sequences,ordinals,output_report_path,unchanged_input
+outer_01/problems/p01/inner_01,A3,inputs/validation.py,2,2,0,0,0,"[3, 4]","[29, 39]",False,True
+outer_01/problems/p01/inner_01,A3,inputs/brief.md,2,3,0,0,0,"[5, 6]","[49, 60]",False,True

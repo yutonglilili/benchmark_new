@@ -1,0 +1,5 @@
+﻿role,historical_responses,current_responses,historical_total_tokens,current_total_tokens,current_stage_status,causal_savings_claim
+A12,96,55,5760507,3121325,accepted,False
+A3,38,67,1598475,3563942,accepted,False
+A4,109,87,5996307,5194341,accepted,False
+A5,31,0,782787,0,not_run,False

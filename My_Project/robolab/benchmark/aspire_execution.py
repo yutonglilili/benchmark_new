@@ -18,7 +18,7 @@ import tempfile
 import threading
 import time
 from typing import Any, NamedTuple
-from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, terminate_mps_client, MpsClientTerminationError, ensure_mps_available
+from robolab.benchmark.cuda_mps import gpu_environment, MAP_KEY, terminate_mps_client, MpsClientTerminationError, ensure_mps_available, register_mps_client, stop_quarantined_mps
 from robolab.benchmark.readonly_evidence import reference_bindings, snapshot_path_resolver, validate_program_context
 from robolab.benchmark.unified import source_manifest_sha256
 
@@ -95,7 +95,8 @@ def _defer_resident_cleanup(process, runtime) -> dict:
     return state
 
 
-_POLICY_RESULT_GRACE_SECONDS = 120
+# Shared by the resident supervisor and Ours' writer finalization deadline.
+_POLICY_RESULT_GRACE_SECONDS = 600
 _RESIDENT_STARTUP_TIMEOUT_SECONDS = 600
 # Reuse immutable copies across revisions while a campaign is running. Keys
 # include the exact source contents; mutable Actor files are never
@@ -223,7 +224,7 @@ class ResidentInfrastructureError(RuntimeError):
 
 
 class ResidentInfrastructureTimeout(ResidentInfrastructureError):
-    """The resident did not reach the policy execution boundary in time."""
+    """Startup or result delivery exceeded its original deadline."""
 
 
 class ResidentReplayExecutor:
@@ -271,6 +272,11 @@ class ResidentReplayExecutor:
             record = next((v for v in mapping.values()
                            if v['uuid'] == environment.get('CUDA_VISIBLE_DEVICES')), None)
             _RESIDENT_PROCESSES[self.process] = ResidentResources(runtime, record)
+        try:
+            register_mps_client(self.process.pid, record)
+        except BaseException:
+            self.close(force=True)
+            raise
         return self.process
 
     def close(self, *, force: bool = False) -> None:
@@ -293,7 +299,15 @@ class ResidentReplayExecutor:
                 # every completed resident is removed from the process table.
                 process.communicate()
                 return
-            if not force and process.stdin is not None:
+            if force:
+                # Cancel through the native owner before retiring its CUDA
+                # contexts. terminate_client against a still-running Kit
+                # bypasses policy/evidence cleanup and can block MPS itself.
+                try:
+                    process.send_signal(signal.SIGINT)
+                except ProcessLookupError:
+                    pass
+            if force or process.stdin is not None:
                 try:
                     # Closing stdin requests native teardown. Drain its diagnostic
                     # output while waiting: an unread PIPE can block normal exit.
@@ -303,7 +317,20 @@ class ResidentReplayExecutor:
                     pass
             try:
                 terminate_mps_client(process.pid, mps_record)
-            except MpsClientTerminationError:
+            except MpsClientTerminationError as primary:
+                self._retirement_failed = True
+                try:
+                    stop_quarantined_mps(mps_record)
+                except BaseException as cleanup:
+                    primary.add_note('original cohort cleanup: '+repr(cleanup))
+                else:
+                    # Preserve the infrastructure error, but let the original
+                    # supervisor reap the now-stopped CUDA client and subtree.
+                    if process.poll() is None:
+                        try: os.killpg(process.pid,signal.SIGKILL)
+                        except ProcessLookupError: pass
+                    process.communicate(timeout=10)
+                    raise
                 retained = True
                 self._retirement_failed = True
                 self.process = process
@@ -345,6 +372,7 @@ class ResidentReplayExecutor:
         startup_timeout_seconds: int = _RESIDENT_STARTUP_TIMEOUT_SECONDS,
         inspection: dict | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        self.failure_phase = None
         request_id = hashlib.sha256(
             (json.dumps(command) + str(time.time_ns())).encode()
         ).hexdigest()
@@ -457,6 +485,9 @@ class ResidentReplayExecutor:
                             if stdout_buffer:
                                 log.write(stdout_buffer.decode('utf-8', errors='replace'))
                                 log.flush()
+                        self.failure_phase = ('startup' if policy_deadline is None else
+                            'finalization' if cancellation_requested or activity_events and policy_active_since is None
+                            else 'execution')
                         self.close(force=True)
                         if policy_deadline is None:
                             raise ResidentInfrastructureTimeout(
@@ -611,6 +642,12 @@ def _close_resident_executors(*, at_exit: bool = False) -> None:
             try:
                 terminate_mps_client(process.pid, resources.mps_record)
             except MpsClientTerminationError as error:
+                try:
+                    stop_quarantined_mps(resources.mps_record)
+                except BaseException as cleanup:
+                    error.add_note('original cohort cleanup: '+repr(cleanup))
+                else:
+                    return True
                 with _RESIDENT_LOCK:
                     _RESIDENT_PROCESSES[process] = resources
                 finalizer = getattr(resources.runtime, '_finalizer', None)
@@ -910,6 +947,7 @@ class TrialExecutor:
                "worker_gpu_id": self.local.gpu, 'started_at': time.time(),
                'source_manifest_sha256': self.source_manifest_sha256}
         started = time.monotonic()
+        resident = None
         try:
             task_tmp = self._evaluation_tmp(output.parent.parent) if phase in self.evaluation_phases else self.task_tmp
             resident = self._worker_resident(task_tmp)
@@ -931,6 +969,8 @@ class TrialExecutor:
             row.update(trial, instance_id=seed, status="complete", native_result=str(native), returncode=rc)
         except Exception as error:
             row.update(status="infrastructure_error", error=f"{type(error).__name__}: {error}")
+            if getattr(resident, 'failure_phase', None):
+                row['failure_phase'] = resident.failure_phase
         if row['status'] != 'complete' or not row.get('execution_success', False):
             from robolab.agent_tools.agent_evidence import seal_interrupted_agent_evidence
             for evidence in attempt.rglob('agent_evidence'):

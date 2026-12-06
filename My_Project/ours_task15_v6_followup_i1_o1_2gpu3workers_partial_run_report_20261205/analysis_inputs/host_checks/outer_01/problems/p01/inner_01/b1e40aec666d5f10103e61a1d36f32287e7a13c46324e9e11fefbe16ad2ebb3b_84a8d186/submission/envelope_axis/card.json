@@ -1,0 +1,11 @@
+{
+  "name": "envelope_axis",
+  "reusable_function": "Turn one recorded segmented cup cloud (world-frame points + OBB side lengths) into the single top-down Lift2 grasp pose the policy should execute: a laterally centred grasp point on the cup axis, rim-deep below the observed rim, with a straight-down approach direction.",
+  "method": "Outer-envelope (support-function) axis fit. A cup standing on a support shows its outer silhouette as the extreme points of the cloud in every horizontal direction, while the interior wall, the rim annulus, the bottom and table spill lie inside that silhouette. For 36 horizontal directions the outermost 12% of points are averaged into a support-function sample, giving a thin convex outline, and a circle fitted to that outline (with MAD trimming of outline outliers) yields the cup axis without being dragged by the interior/exterior mixture of the raw cloud. The grasp point sits on that axis 22 mm below the 98th-percentile rim height (clamped to stay >= 16 mm under the cloud top and >= 3 mm above its bottom); approach_axis_world is world -Z.",
+  "applicability": "One recorded get_object_pose capture of a cup-like container standing upright on a horizontal support, world frame with +Z up, cloud of at least 8 finite points, OBB extents strictly positive. Robust to interior points, table spill and partial occlusion of the wall because only the silhouette is used. Returns a pose for every delivered case (no rejection branch).",
+  "limitations": "Assumes the visible cloud is a fair sample of the cup's outer silhouette; a handle, a spout or a large occluded sector distorts the envelope and can push the axis beyond the 15.625 mm lateral tolerance, as can very sparse clouds (<25 points). The rim proxy is a cloud percentile, so a stray high outlier or a missing rim lowers accuracy. Geometric only: no reachability, collision or gripper-width check and no prediction of grasp success.",
+  "inputs": "cup_cloud_world float32 [N,3] world metres; cup_obb_extent_m float32 [3] metres; source_operation, camera_id, camera_frame are accepted but only used as record metadata.",
+  "outputs": "grasp_position_world float32 [3] (metres, world frame); approach_axis_world float32 [3] unit-length (0,0,-1).",
+  "dependencies": ["numpy"],
+  "runtime": "milliseconds per call, numpy only, no state"
+}

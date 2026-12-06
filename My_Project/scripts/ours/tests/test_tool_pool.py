@@ -58,3 +58,29 @@ def trace_row(trace, monitor, *, execution='e', seed=1, program='p', outcome='fa
                   phase='development',execution_key=execution_key(manifest),original_execution_manifest=manifest)
     return dict(execution_id=execution,seed=seed,program_id=program,task_outcome=outcome,
                 trace_ref=str(trace),trace_checksum=sha_file(trace),execution_record=original)
+
+
+def tool_contract(value=None):
+    """Explicit new-protocol CPU fixture, not a production compatibility default."""
+    result = dict(input_schema={"description":"Generic finite public CPU fixture value; individual tests constrain fields."},
+        input_description="Dimensionless CPU fixture; no physical frame or pose. Missing/null/empty and negatives are permitted unless this test's schema excludes them.",
+        output_schema={"normal":{},"rejection":None},
+        output_description="Dimensionless fixture output, interpreted by the test's independent assertions.",
+        output_handling={"normal":"Consume the returned test value.","rejection":None})
+    result.update(value or {})
+    result["output_handling"] = dict(normal="Consume the returned test value.",
+        rejection="Handle the declared rejection without interpreting reason text." if result["output_schema"]["rejection"] is not None else None)
+    return result
+
+
+def critic_contract(value=None):
+    return dict(metrics=[], **(value or {})) if "metrics" not in (value or {}) else value
+
+
+def diagnostic_runtime(workspace):
+    """Operations CLI tests explicitly install Host code; not Agent publication."""
+    from policies.ours.tool_pool.agent import checker_runtime_files
+    for name, source in checker_runtime_files().items():
+        target = Path(workspace)/"inputs"/name
+        if not target.exists():
+            target.write_bytes(source.read_bytes())

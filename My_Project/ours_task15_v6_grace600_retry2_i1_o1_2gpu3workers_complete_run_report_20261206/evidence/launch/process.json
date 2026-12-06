@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "-B",
+    "scripts/benchmark.py",
+    "run",
+    "--architecture",
+    "ours",
+    "--config",
+    "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+    "--output",
+    "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution"
+  ],
+  "cwd": "/home/lyt/benchmark_new/My_Project",
+  "owner": {
+    "pid": 3977027,
+    "started": "1404298734",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "launched_at": 1796491914.878088,
+  "log": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/launch/controller.log",
+  "output": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution",
+  "source_manifest_sha256": "be5ed70671fe5f4182f39d2bafe7f93dff4c664bdfc66ca19df0f40c8c225eb5",
+  "source_files": 468,
+  "storage_environment": {
+    "HOME": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/runtime-home",
+    "TMPDIR": "/data-training/lyt/outputs/.runtime/t/a416d359304a",
+    "ROBOLAB_EXPERIMENT_STORAGE_DIR": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution",
+    "LYT_NAVIGATION_MAP_CACHE_DIR": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/navigation-cache"
+  }
+}

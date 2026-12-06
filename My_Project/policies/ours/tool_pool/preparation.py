@@ -13,12 +13,9 @@ SAMPLER = "balanced-outcome-program-demand-v1"
 def problem_capability(capability, workspace, problem_id, *, submission=None):
     """Resolve a small ID whitelist; the model never supplies host paths."""
     from .agent import submission_json
-    from .delivery import problem_manifest
+    from .delivery import problem_entry
     cfg = capability
-    rows = problem_manifest(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"))
-    if not isinstance(problem_id, str) or problem_id not in {r["id"] for r in rows}:
-        raise ValueError("problem_id must select a declared p01..p03")
-    row = next(r for r in rows if r["id"] == problem_id)
+    row = problem_entry(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"), problem_id)
     return dict(cfg, root=str(Path(cfg["root"]) / "problems" / problem_id / "target_critic"),
                 direction_stage=cfg["stage"].rsplit("/", 1)[0] + "/problems/" + problem_id,
                 q=row["Q"], problem=row, submission_relative="problems/" + problem_id,
@@ -35,8 +32,8 @@ def draft(root, stage, q):
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
     target = submission_json(root, "target.json")
-    from .validation import output_contract
-    output_contract(target.get("output_schema"))
+    from .validation import io_contract
+    io = io_contract(target)
     if target.get("defer") or not isinstance(target.get("objective"), str) or not target["objective"].strip():
         raise DeliveryError("target.json needs an objective")
     target = {k:v for k,v in target.items() if k not in ("Q", "primary_Q", "target_id")}
@@ -45,9 +42,7 @@ def draft(root, stage, q):
         raise DeliveryError("context_operations must list nonempty exact recorded operation names")
     prepare = regular_file(root, "prepare_inputs.py").read_text()
     python_entries(prepare, ("prepare_inputs",))
-    contract = dict(primary_Q=q, Q=[q], objective=target["objective"],
-                    input_description=target.get("input_description", ""),
-                    output_description=target.get("output_description", ""), output_schema=target["output_schema"])
+    contract = dict(primary_Q=q, Q=[q], objective=target["objective"], **io)
     target = dict(target, target_id=identity([stage, target]), primary_Q=q, Q=[q])
     return dict(target=target, prepare=prepare, contract=contract)
 
@@ -114,6 +109,11 @@ def prepare(capability, workspace, cancelled):
                 response = trial["response"]
                 ok = response["status"] == "ok"
                 if ok:
+                    from .validation import validate_input
+                    validate_input(response["output"], request["contract"]["input_schema"])
+                elif response["status"] != "input_unavailable":
+                    raise ValueError("preparer execution error: " + str(response.get("error", response["status"])))
+                if ok:
                     c = context if context is not None else index.load(row, source=False)
                     case_id = identity([version, row["entry_id"], response["output"]])
                     if case_id in accepted_ids:
@@ -160,6 +160,8 @@ def prepare(capability, workspace, cancelled):
             preview.append(dict(case_ref=f"case_{n:02d}", case_id=c["case_id"], file=name,
                                 seed=c["seed"], operation=c["context"].get("operation"), input_schema=sid))
         bundle = dict(version=version, preview=preview, input_schemas=schemas,
+                      input_schemas_kind="sample_structure_preview_not_contract",
+                      material_files=sorted(files),
                       prepare_sha256=hashlib.sha256(request["prepare"].encode()).hexdigest(),
                       target=request["target"], preparation_contract=request["contract"])
         if "problem" in request:

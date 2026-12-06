@@ -1,0 +1,7 @@
+{
+  "candidates": [
+    "scalar_qrank",
+    "vector_qrank",
+    "verified_qrank"
+  ]
+}

@@ -33,6 +33,20 @@ def candidate_names(value):
     return names
 
 
+def candidate_layout(directory, names):
+    from pathlib import Path
+    directory = Path(directory)
+    allowed = {"submit.json"} | {name+"/"+file for name in names for file in ("tool.py", "card.json")}
+    actual = set()
+    for path in directory.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("candidate submission cannot contain indirect files")
+        if path.is_file():
+            actual.add(str(path.relative_to(directory)))
+    if actual != allowed:
+        raise ValueError("candidate layout requires only submit.json and each tool.py/card.json; unexpected or missing: " + str(sorted(actual ^ allowed)))
+
+
 def problem_manifest(value):
     rows = value.get("problems")
     if not isinstance(rows, list) or not MIN_PROBLEMS <= len(rows) <= MAX_PROBLEMS:
@@ -46,6 +60,17 @@ def problem_manifest(value):
             raise ValueError("problem and use_plan require concrete nonempty text (max 4000 characters)")
         result.append({k: row[k] for k in ("id", "Q", "problem", "use_plan")})
     return result
+
+
+def problem_entry(value, problem_id):
+    """Validate one declaration independently of other problems in progress."""
+    if problem_id not in ("p01", "p02", "p03"):
+        raise ValueError("invalid problem_id")
+    entries = [r for r in value.get("problems", []) if isinstance(r, dict) and r.get("id") == problem_id]
+    if len(entries) != 1:
+        raise ValueError("problem_id must identify one declared problem")
+    row = dict(entries[0], id="p01")
+    return dict(problem_manifest({"problems":[row]})[0], id=problem_id)
 
 
 def text_list(value, field):
@@ -64,6 +89,11 @@ def python_entries(source, names):
 
 
 def critic_config(value):
+    try:
+        from validation import metric_contract
+    except ImportError:
+        from .validation import metric_contract
+    metrics = metric_contract(value.get("metrics"))
     parameters = value.get("parameters") or {}
     if not isinstance(parameters, dict):
         raise ValueError("parameters must be an object")
@@ -105,7 +135,7 @@ def critic_config(value):
         for key in ("subject_roles", "references"):
             if key in effect:
                 effect[key] = text_list(effect[key], "effect " + key)
-    return dict(value, parameters=parameters, references=refs, effects=effects)
+    return dict(value, parameters=parameters, references=refs, effects=effects, metrics=metrics)
 
 
 

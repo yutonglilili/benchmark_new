@@ -1,0 +1,64 @@
+{
+  "metrics": [
+    {
+      "name": "optimal_index_ok",
+      "role": "gate",
+      "semantic": "1 when the reported best_index is an argmax of the declared dimensionless grasp quality Q computed from the public input candidates, else 0",
+      "unit": "1",
+      "reference": "public input candidates (no private reference)",
+      "applicability": "quality case with at least one non-degenerate candidate and a schema-valid normal output",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 1
+    },
+    {
+      "name": "rank_concordance",
+      "role": "gate",
+      "semantic": "fraction of candidate index pairs whose reported order agrees with descending Q (ties agree when the lower index comes first); dimensionless",
+      "unit": "1",
+      "reference": "public input candidates (no private reference)",
+      "applicability": "quality case with at least one candidate and a schema-valid normal output",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 0.9
+    },
+    {
+      "name": "quality_regret",
+      "role": "ranking",
+      "semantic": "dimensionless Q of the true argmax minus Q of the reported best_index; zero means the reported grasp candidate is optimal",
+      "unit": "1",
+      "reference": "public input candidates (no private reference)",
+      "applicability": "quality case with at least one non-degenerate candidate and a schema-valid normal output",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "parameters": {
+    "weight_vertical": 0.5,
+    "weight_height": 0.3,
+    "weight_centrality": 0.2,
+    "concordance_threshold": 0.9,
+    "regret_scale": 0.05,
+    "min_axis_norm_m": 1e-09
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "grasp_candidate_order",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ]
+}

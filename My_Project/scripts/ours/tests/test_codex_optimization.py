@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """v6 acceptance: independent CPU answers; no model/GPU claims (T01–T29)."""
 import json
 from pathlib import Path
@@ -34,12 +35,12 @@ def search_fixture(plan, code, schema=SCHEMA, critic=None):
     svc,_,_=service_fixture()
     search=ProblemSearch(svc,1,problem(),{}, {},[],{})
     search.target={"Q":["perception"]}; search.epoch="test_epoch"
-    search.contract={"output_schema":schema}; search.case_plan=plan
-    search.critic={"parameters":{}}
+    search.contract=tool_contract({"output_schema":schema}); search.case_plan=plan
+    search.critic={"parameters":{},"metrics":[]}
     search.critic_code=critic or ('def evaluate(output,case,api):\n'
         ' return {"score":0 if output is None else output,"ready":output is not None and output>=1,"measurements":{}}\n')
     search.cases=[dict(case_id=p["case_id"],seed=p["seed"],inputs={"value":i},context={},refs={}) for i,p in enumerate(plan)]
-    version=svc.pool.store_tool(dict(code=code,contract=search.contract,prepare="",public_dependencies=[]),{})
+    version=svc.pool.store_tool(dict(code=code,contract=tool_contract(search.contract),prepare="",public_dependencies=[]),{})
     search.versions={version:(1,0)}
     return search,version
 
@@ -336,7 +337,7 @@ class CodexOptimization(unittest.TestCase):
         svc,_,_=service_fixture()
         def tool(value):
             return svc.pool.store_tool(dict(code=f"def run(x): return {value}",prepare="",public_dependencies=[],
-                contract=dict(primary_goal_ids=[],local_goals=[])),{})
+                contract=tool_contract(dict(primary_goal_ids=[],local_goals=[]))),{})
         old,new=tool(1),tool(2)
         formal={old:dict(locked=False)};candidates={new:dict(selection_name="trial_w01_p01")}
         svc.formal=dict(tools=formal);svc.offered_tools=lambda:formal
@@ -363,7 +364,7 @@ class CodexOptimization(unittest.TestCase):
         self.assertEqual(checkpoints(event,"consumer_completed"),[])
 
     def test_t27_protocol_mismatch_rejected(self):
-        self.assertEqual(DEFAULTS["protocol_id"],"ours-tool-pool-v6-frozen-case-plan")
+        self.assertEqual(DEFAULTS["protocol_id"],"ours-tool-pool-v6-frozen-io-metric-pairs")
         with self.assertRaises(ValueError):resolve_config({"protocol_id":"ours-tool-pool-v5-explicit-requirements"},list(range(12)))
 
     def test_t23_reference_binding_checker_error_and_integrity_are_separate(self):
@@ -372,7 +373,7 @@ class CodexOptimization(unittest.TestCase):
         from policies.ours.tool_pool.delivery import normalize_critic
         from policies.ours.tool_pool.reference_bindings import reference_catalog,resolve
         root=work();source,_=fixture(root)
-        spec=normalize_critic(dict(references=[dict(profile="joint_position",entity_id="slide",unit="deg")]),reference_catalog(),"motion")["references"][0]
+        spec=normalize_critic(critic_contract(dict(references=[dict(profile="joint_position",entity_id="slide",unit="deg")])),reference_catalog(),"motion")["references"][0]
         result=resolve(spec,{},source,"capture_1","after")
         self.assertFalse(result["available"]);self.assertEqual(result["reason_code"],"binding_error")
         missing=resolve(dict(spec,unit="m",sample_phase="before"),{},source,"capture_1","after")

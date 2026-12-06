@@ -1,4 +1,4 @@
-"""Stage-local Host receipts over frozen bytes, using the published CLI checker.
+"""Stage-local Host receipts over frozen bytes and the injected shared checker.
 
 Receipts and successful candidate caches live outside the Agent workspace. Local
 CLI reports are diagnostics only. No score, Pool admission or repair turn here.
@@ -11,16 +11,24 @@ from pathlib import Path
 from .storage import identity, locked, publish, read_json
 
 
-def manifest(directory, *, excluded=()):
+def manifest(directory, *, excluded=(), names=None):
     directory = Path(directory)
+    if directory.is_symlink():
+        raise ValueError("indirect check directory")
     paths = []
-    for path in sorted(directory.rglob("*")):
+    resolved = directory.resolve()
+    candidates = directory.rglob("*") if names is None else (directory / name for name in names)
+    for path in sorted(candidates):
+        if path.resolve() != resolved / path.relative_to(directory):
+            raise ValueError("indirect check source or path outside issued directory")
         if any(str(path.relative_to(directory)).startswith(prefix) for prefix in excluded):
             continue
         if path.is_symlink():
             raise ValueError("indirect check source: " + str(path.relative_to(directory)))
         if path.is_file():
             paths.append(path)
+        elif names is not None:
+            raise ValueError("registered check input is missing: " + str(path.relative_to(directory)))
     from .checksums import FileDigests
     digests, result = {}, {}
     for path in paths:
@@ -35,13 +43,6 @@ def manifest(directory, *, excluded=()):
     return result
 
 
-def selected_sources(role, files, problem_id):
-    if role == "A12":
-        prefix = "problems/" + problem_id + "/"
-        return {n:h for n,h in files.items() if n == "problems.json" or n.startswith(prefix)}
-    return files
-
-
 def binding(capability, submission, problem_id=None):
     from .agent import stage_runtime_revision
     from .sandbox import IsolatedCalls
@@ -49,10 +50,24 @@ def binding(capability, submission, problem_id=None):
     if "validator_revision" in capability and capability["validator_revision"] != revision:
         raise RuntimeError("issued validator changed; use the original stage runtime")
     workspace = Path(capability["workspace"])
-    sources = selected_sources(capability["role"], manifest(submission), problem_id)
     # Published diagnostics are not scientific inputs to another check.
-    inputs = manifest(workspace / "inputs", excluded=("checks/",))
-    return dict(stage=capability["stage"], role=capability["role"], problem_id=problem_id,
+    problem = None
+    if capability["role"] == "A12":
+        from .delivery import problem_entry
+        problem = problem_entry(read_json(Path(submission) / "problems.json"), problem_id)
+        prefix = "problems/" + problem_id + "/"
+        sources = {prefix+n:h for n,h in manifest(Path(submission)/"problems"/problem_id).items()}
+        issued = read_json(workspace.parent / "capability.json")
+        stable = {name.removeprefix("inputs/") for name in issued["files"]
+                  if name.startswith("inputs/") and not name.startswith("inputs/prepared/")}
+        bundle_name = "prepared/" + problem_id + "/bundle.json"
+        bundle = read_json(workspace / "inputs" / bundle_name)
+        selected = stable | set(bundle["material_files"]) | {bundle_name}
+        inputs = manifest(workspace / "inputs", names=selected)
+    else:
+        sources = manifest(submission)
+        inputs = manifest(workspace / "inputs", excluded=("checks/",))
+    return dict(stage=capability["stage"], role=capability["role"], problem_id=problem_id, problem=problem,
         sources=sources, inputs=inputs, validator_revision=revision,
         isolation=IsolatedCalls.semantic_identity(), python=capability["python"],
         dependency_lock=capability.get("dependency_lock"), environment_version=capability.get("environment_version"),
@@ -122,6 +137,13 @@ def run(capability, workspace, arguments, cancelled=None):
                 if hashlib.sha256(data).hexdigest() != digest:
                     raise RuntimeError("self_test source changed while freezing")
                 link_object(store, clone / field / name, data)
+        if role == "A12":
+            # Only the current declaration is a scientific dependency. The
+            # complete manifest is validated once when accepting the stage.
+            publish(clone / "outputs/submission/problems.json", dict(problems=[expected["problem"]]))
+        from .agent import checker_runtime_files
+        for name, file in checker_runtime_files().items():
+            link_object(store, clone / "inputs" / name, file)
         cache, cache_keys = {}, {}
         if role == "A3":
             from .delivery import candidate_names
@@ -180,13 +202,22 @@ def run(capability, workspace, arguments, cancelled=None):
         detail = "checks/" + root.name + ".json"
         # The full report is read-only published evidence, not the trusted receipt.
         diagnostics = []
-        for p in sorted(summary_path.parent.glob("check_*.json")):
+        detail_paths = sorted(summary_path.parent.glob("check_*.json"))
+        for p in detail_paths:
             diagnostics.append(read_json(p))
         link_object(store, workspace / "inputs" / detail, __import__("json").dumps(dict(summary=summary, details=diagnostics), allow_nan=False).encode())
+        failures = []
+        for failure in summary.get("failures", [])[:5]:
+            failure = dict(failure)
+            old_detail = failure.pop("detail_file", None)
+            if old_detail:
+                failure["details_pointer"] = "/details/" + str(next(i for i,p in enumerate(detail_paths) if str(p) == old_detail))
+            failure["details_file"] = "inputs/" + detail
+            failures.append(failure)
         public = dict(passed=passed, state=summary["state"], returncode=terminal.get("returncode"),
             source_version=key, checked_sources=expected["sources"],
             cached=False, mode=expected["mode"], details_file="inputs/" + detail,
-            failures=summary.get("failures", [])[:5], not_tested=summary.get("not_tested", []),
+            failures=failures, not_tested=summary.get("not_tested", []),
             candidates=[{k:c[k] for k in ("candidate", "passed", "executed_cases", "cached", "case_count")}
                 for c in summary.get("candidates", [])])
         if role == "A12":

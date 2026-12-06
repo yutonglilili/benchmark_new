@@ -1,0 +1,65 @@
+{
+  "scope": "Identical objective/results/tools facts copied from the four sealed v6 task15 packets. Only renderer/transport differ. This is not an Agent/model replay or token measurement.",
+  "rows": [
+    {
+      "role": "A12",
+      "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/inputs/task_packet.json",
+      "source_sha256": "05e52d5f943d5f08978fba00af068e89671bcf04f2d429a1052684daaa2d0e7a",
+      "baseline_truncated": false,
+      "baseline_inline_chars": 27885,
+      "baseline_seconds": 0.16687761060893536,
+      "baseline_complete": true,
+      "current_truncated": false,
+      "current_complete": true,
+      "current_pages": 3,
+      "current_inline_chars": 29765,
+      "current_first_seconds": 0.1660842001438141,
+      "current_all_pages_seconds": 0.4978196993470192
+    },
+    {
+      "role": "A3",
+      "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace/inputs/task_packet.json",
+      "source_sha256": "475945844ef38bd3830dd7fb3070109e6a6607283634aa12e616bc6022753291",
+      "baseline_truncated": true,
+      "baseline_inline_chars": 2000,
+      "baseline_seconds": 0.11584239453077316,
+      "baseline_complete": false,
+      "current_truncated": false,
+      "current_complete": true,
+      "current_pages": 3,
+      "current_inline_chars": 37667,
+      "current_first_seconds": 0.16586913727223873,
+      "current_all_pages_seconds": 0.49800390377640724
+    },
+    {
+      "role": "A4",
+      "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/inputs/task_packet.json",
+      "source_sha256": "02a0ced21647ffcc33a1e612587f47e7204e06fd4d7c9ba5c19cb73c6746b33b",
+      "baseline_truncated": true,
+      "baseline_inline_chars": 2000,
+      "baseline_seconds": 0.16579173132777214,
+      "baseline_complete": false,
+      "current_truncated": false,
+      "current_complete": true,
+      "current_pages": 4,
+      "current_inline_chars": 38493,
+      "current_first_seconds": 0.16579975187778473,
+      "current_all_pages_seconds": 0.6631841789931059
+    },
+    {
+      "role": "A5",
+      "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/maintenance/workspace/inputs/task_packet.json",
+      "source_sha256": "0bcfa07c496decfcf6bd6b9d483f184382d255c817ab404cda914f4d3944feb8",
+      "baseline_truncated": true,
+      "baseline_inline_chars": 2000,
+      "baseline_seconds": 0.16582666523754597,
+      "baseline_complete": false,
+      "current_truncated": false,
+      "current_complete": true,
+      "current_pages": 4,
+      "current_inline_chars": 44828,
+      "current_first_seconds": 0.16593199409544468,
+      "current_all_pages_seconds": 0.6634466275572777
+    }
+  ]
+}

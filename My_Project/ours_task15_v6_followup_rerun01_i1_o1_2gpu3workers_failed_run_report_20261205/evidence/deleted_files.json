@@ -1,0 +1,13 @@
+{
+  "tracked_deleted": [],
+  "archived_workspace_task_books": [
+    {
+      "source": "/home/lyt/benchmark_new/My_Project/OURS_V6_FOLLOWUP_OPTIMIZATION_PLAN_20261205.md",
+      "archive": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/task_plan_original.md",
+      "sha256": "791e1f0637fb8cda9d0c95616c920b7dea941dc215e57517343a2d4dcdac148b",
+      "action": "archived unchanged; removed superseded untracked workspace task book",
+      "tracked_deletion": false
+    }
+  ],
+  "note": "No tracked source file was wholly deleted; superseded case loader functions were moved to case_data.py and conflicting prompt text replaced."
+}

@@ -1,0 +1,74 @@
+﻿stage,role,window,call_id,tool,ordinal,timestamp,history_sequence,sampled_through_sequence,native_file,arguments_utf8_bytes,response_id,response_sequence,command,arguments_summary,command_sha256,output_ordinal,output_timestamp,output_history_sequence,output_window,output_chars,output_utf8_bytes,output_sha256,body_stdout_bytes,body_content_bytes,output_truncated,fallback_token_limit_override,started_at_ms,completed_at_ms,tool_wall_seconds,returncode,ok,nonzero_returncode,diagnostic_exception_types,stderr_excerpt,explicit_read_references,unresolved_dynamic_python_io,parser_notes,self_test_invocations,host_self_test,cli_self_test_invocations,write_paths,possible_delivery_mutation,external_script_unknown_writes,case_related,test_report_related,compile_check,first_next_response_id,first_next_input_tokens,first_next_input_delta,first_history_confirmed_response_id,exact_output_token_count,output_token_note
+outer_01/problems/p01/inner_01,A3,0,call_00_OH3bv9WMRe2gi7OmnIq44970,bash,19,2026-12-04T18:28:48.850Z,8,6,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,94,df13e64f-fda3-4572-bec2-d85ab39dc2bf,2,"cd inputs; sed -n 1,200p case_data.py; echo ====; sed -n 1,200p public_codec.py","{""command"": ""cd inputs; sed -n 1,200p case_data.py; echo ====; sed -n 1,200p public_codec.py""}",f2114ddd11e7deb0b3fa6d23bc9d509ebe1d0e62bf358f761f5bd56cf5681d4e,23,2026-12-04T18:28:49.025Z,10,0,9877,9877,499e53735e333c3f0ef80b06c119f1726974174d30104bbdc74a9d3382f702a4,9353,0,False,12000,1796408928858,1796408928976,0.118,0,True,False,[],,2,0,[],0,False,0,[],False,False,True,False,False,afc75c33-e199-437d-a892-cba046796372,18624,4873,afc75c33-e199-437d-a892-cba046796372,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_01_k4TD6EhMak1ynNvWSzDf9455,bash,30,2026-12-04T18:28:50.274Z,14,11,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,94,afc75c33-e199-437d-a892-cba046796372,3,cd inputs; cat overview_cases.jsonl | head -5; echo ---; cat cases/case_01.json,"{""command"": ""cd inputs; cat overview_cases.jsonl | head -5; echo ---; cat cases/case_01.json""}",1bb52b8c8b651d3541880dbd96f8efbda0e296758ac64df13a77dc45f50a5057,35,2026-12-04T18:28:50.412Z,16,0,2026,2026,7d444c5367e8809929020a60ca3695d2ba1bfeb525f3937eef36c89d139285ef,1803,0,False,12000,1796408930285,1796408930404,0.119,0,True,False,[],,2,0,[],0,False,0,[],False,False,True,False,False,ca4afaa7-2309-47a6-be73-5d57e3a18a01,21699,3075,ca4afaa7-2309-47a6-be73-5d57e3a18a01,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_Hj5J5v6iyG2hUn52JEaE1064,bash,76,2026-12-04T18:29:02.844Z,36,34,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,641,02ca3c23-7a75-4b44-983a-ecb634962fa7,8,"cd inputs; PYTHONPATH=. python - <<'EOF'
+import json,glob
+import numpy as np
+from public_codec import restore_public
+rows=[]
+for f in sorted(glob.glob('cases/case_*.json')):
+    rec=json.load(open(f))
+    inp=restore_public(json.load(open(rec['inputs_ref']['file'])))
+    P=np.asarray(inp['cup_cloud_world'],dtype=np.float64)
+    e=np.asarray(inp['cup_obb_extent_m'],dtype=np.float64)
+    rows.append((f,rec['case_id'][:8],P.shape[0],e.round(4).tolist(), P.min(0).round(3).tolist(), P.max(0).round(3).tolist(),
+                 float(np.median(P[:,2])-P[:,2].min())))
+for r in rows: print(r)
+print(len(rows))
+EOF","{""command"": ""cd inputs; PYTHONPATH=. python - <<'EOF'\nimport json,glob\nimport numpy as np\nfrom public_codec import restore_public\nrows=[]\nfor f in sorted(glob.glob('cases/case_*.json')):\n    rec=json.load(open(f))\n    inp=restore_public(json.load(open(rec['inputs_ref']['file'])))\n    P=np.asarray(inp['cup_cloud_world'],dtype=np.float64)\n    e=np.asarray(inp['cup_obb_extent_m'],dtype=np.float64)\n    rows.append((f,rec['case_id'][:8],P.shape[0],e.round(4).tolist(), P.min(0).round(3).tolist(), P.max(0).round(3).tolist(),\n                 float(np.median(P[:,2])-P[:,2].min())))\nfor r in rows: print(r)\nprint(len(rows))\nEOF""}",1b845a32ea49ef3ce6066ee39eb2ebefb884dc9040d3e6692c8420d62b69f58e,79,2026-12-04T18:29:03.068Z,37,0,4369,4369,2bb4fe549c0f81fba83f00092a502aa1bcc8485f57ca894cf2e792d532748ed9,4279,0,False,12000,1796408942853,1796408943060,0.207,0,True,False,[],,0,2,[],0,False,0,[],False,False,True,False,False,5b00176f-926b-4d5b-995c-1bc33f65356b,35548,2776,5b00176f-926b-4d5b-995c-1bc33f65356b,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_GjjOIc4821Tfr76yqinH1411,bash,83,2026-12-04T18:29:33.358Z,39,37,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,930,5b00176f-926b-4d5b-995c-1bc33f65356b,9,"cd inputs; PYTHONPATH=. python - <<'EOF'
+import json, numpy as np
+from public_codec import restore_public
+def load(ref):
+    inp=restore_public(json.load(open(ref)))
+    return np.asarray(inp['cup_cloud_world'],float), np.asarray(inp['cup_obb_extent_m'],float)
+for c in ['cases/case_03.json','cases/case_13.json','cases/case_22.json','cases/case_30.json','cases/case_26.json']:
+    rec=json.load(open(c)); P,e=load(rec['inputs_ref']['file'])
+    Pc=P-P.mean(0)
+    w,v=np.linalg.eigh(np.cov(Pc[:,:2].T))
+    print(c, 'N',len(P),'extent',e.round(4))
+    print('  z quantiles', np.percentile(P[:,2],[0,5,25,50,75,95,100]).round(4))
+    print('  xy eigvals', w.round(6), 'axes', v.round(2).tolist())
+    u=Pc[:,:2]@v[:,1]; t=Pc[:,:2]@v[:,0]
+    print('  proj major range', u.min().round(4), u.max().round(4), ' minor', t.min().round(4), t.max().round(4))
+    print('  z-std per quantile of z-top:')
+EOF","{""command"": ""cd inputs; PYTHONPATH=. python - <<'EOF'\nimport json, numpy as np\nfrom public_codec import restore_public\ndef load(ref):\n    inp=restore_public(json.load(open(ref)))\n    return np.asarray(inp['cup_cloud_world'],float), np.asarray(inp['cup_obb_extent_m'],float)\nfor c in ['cases/case_03.json','cases/case_13.json','cases/case_22.json','cases/case_30.json','cases/case_26.json']:\n    rec=json.load(open(c)); P,e=load(rec['inputs_ref']['file'])\n    Pc=P-P.mean(0)\n    w,v=np.linalg.eigh(np.cov(Pc[:,:2].T))\n    print(c, 'N',len(P),'extent',e.round(4))\n    print('  z quantiles', np.percentile(P[:,2],[0,5,25,50,75,95,100]).round(4))\n    print('  xy eigvals', w.round(6), 'axes', v.round(2).tolist())\n    u=Pc[:,:2]@v[:,1]; t=Pc[:,:2]@v[:,0]\n    print('  proj major range', u.min().round(4), u.max().round(4), ' minor', t.min().round(4), t.max().round(4))\n    print('  z-std per quantile of z-top:')\nEOF""}",405d8ab07f78428071ccfd5151b4249780e9da221778e2b16f55e769a34b6d26,86,2026-12-04T18:29:33.584Z,40,0,1456,1456,6ee039298869edbf92a329078c54eb194bbca4289a2e07dcb27d12fc980bed81,1374,0,False,12000,1796408973368,1796408973574,0.206,0,True,False,[],,0,2,[],0,False,0,[],False,False,True,False,False,713238a7-0848-43cd-84b7-31dd1180cb9d,42193,6645,713238a7-0848-43cd-84b7-31dd1180cb9d,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_IdRm5nAFokMijoub70UZ3716,bash,90,2026-12-04T18:29:37.646Z,42,40,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,857,713238a7-0848-43cd-84b7-31dd1180cb9d,10,"cd inputs; PYTHONPATH=. python - <<'EOF'
+import json, numpy as np
+from public_codec import restore_public
+def load(c):
+    rec=json.load(open(c)); inp=restore_public(json.load(open(rec['inputs_ref']['file'])))
+    return np.asarray(inp['cup_cloud_world'],float)
+P=load('cases/case_03.json')
+X=P[:,:2]-P[:,:2].mean(0)
+# grid 2D occupancy, 5mm cells
+bins=np.round(X/0.005).astype(int)
+from collections import Counter
+cnt=Counter(map(tuple,bins))
+xs=[b[0] for b in cnt]; ys=[b[1] for b in cnt]
+for j in range(max(ys),min(ys)-1,-1):
+    print(''.join(str(min(cnt[(i,j)],9)) if (i,j) in cnt else '.' for i in range(min(xs),max(xs)+1)))
+print()
+# z vs radius from centroid
+r=np.linalg.norm(X,axis=1)
+print('r quantiles', np.percentile(r,[0,5,25,50,75,95,100]).round(3))
+print('corr z,r', np.corrcoef(P[:,2],r)[0,1].round(3))
+EOF","{""command"": ""cd inputs; PYTHONPATH=. python - <<'EOF'\nimport json, numpy as np\nfrom public_codec import restore_public\ndef load(c):\n    rec=json.load(open(c)); inp=restore_public(json.load(open(rec['inputs_ref']['file'])))\n    return np.asarray(inp['cup_cloud_world'],float)\nP=load('cases/case_03.json')\nX=P[:,:2]-P[:,:2].mean(0)\n# grid 2D occupancy, 5mm cells\nbins=np.round(X/0.005).astype(int)\nfrom collections import Counter\ncnt=Counter(map(tuple,bins))\nxs=[b[0] for b in cnt]; ys=[b[1] for b in cnt]\nfor j in range(max(ys),min(ys)-1,-1):\n    print(''.join(str(min(cnt[(i,j)],9)) if (i,j) in cnt else '.' for i in range(min(xs),max(xs)+1)))\nprint()\n# z vs radius from centroid\nr=np.linalg.norm(X,axis=1)\nprint('r quantiles', np.percentile(r,[0,5,25,50,75,95,100]).round(3))\nprint('corr z,r', np.corrcoef(P[:,2],r)[0,1].round(3))\nEOF""}",88e995c4bc06cdc909d97f603c2470470463306381fd1d1225a74f3f5bdbe910,93,2026-12-04T18:29:37.869Z,43,0,685,685,0dc73b549f868d8f4f0182fb3175ec338287e8e288e76ec92f6a923bdcf733dd,601,0,False,12000,1796408977656,1796408977862,0.206,0,True,False,[],,0,2,[],0,False,0,[],False,False,True,False,False,0525e94e-a6b4-4c87-a024-807e7c2f184d,43298,1105,0525e94e-a6b4-4c87-a024-807e7c2f184d,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_aD4NUOk6gPypa3zpILSd8725,bash,97,2026-12-04T18:29:44.336Z,45,43,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/runtime-storage/codex/cede4cb06ee6544fdd616e75/sessions/2026/12/05/rollout-2026-12-05T02-28-46-01a24250-e18c-71c1-a333-8a4a08fc0988.jsonl,757,0525e94e-a6b4-4c87-a024-807e7c2f184d,11,"cd inputs; PYTHONPATH=. python - <<'EOF'
+import json, numpy as np
+from public_codec import restore_public
+def load(c):
+    rec=json.load(open(c)); inp=restore_public(json.load(open(rec['inputs_ref']['file'])))
+    return np.asarray(inp['cup_cloud_world'],float)
+for c in ['cases/case_03.json','cases/case_13.json','cases/case_07.json','cases/case_22.json']:
+    P=load(c); X=P[:,:2]-np.median(P[:,:2],axis=0)
+    ang=np.degrees(np.arctan2(X[:,1],X[:,0]))%360
+    r=np.linalg.norm(X,axis=1)
+    print(c)
+    out=[]
+    for k in range(0,360,30):
+        m=(ang>=k)&(ang<k+30)
+        out.append(f'{k:3d}:{m.sum():3d}/{(np.median(r[m]) if m.any() else 0)*1000:5.1f}mm')
+    print('  ',' '.join(out))
+    print('   n',len(P))
+EOF","{""command"": ""cd inputs; PYTHONPATH=. python - <<'EOF'\nimport json, numpy as np\nfrom public_codec import restore_public\ndef load(c):\n    rec=json.load(open(c)); inp=restore_public(json.load(open(rec['inputs_ref']['file'])))\n    return np.asarray(inp['cup_cloud_world'],float)\nfor c in ['cases/case_03.json','cases/case_13.json','cases/case_07.json','cases/case_22.json']:\n    P=load(c); X=P[:,:2]-np.median(P[:,:2],axis=0)\n    ang=np.degrees(np.arctan2(X[:,1],X[:,0]))%360\n    r=np.linalg.norm(X,axis=1)\n    print(c)\n    out=[]\n    for k in range(0,360,30):\n        m=(ang>=k)&(ang<k+30)\n        out.append(f'{k:3d}:{m.sum():3d}/{(np.median(r[m]) if m.any() else 0)*1000:5.1f}mm')\n    print('  ',' '.join(out))\n    print('   n',len(P))\nEOF""}",d6e74cc14c7d643e07246a7f51bd8fb31907918df8842217e696ec8f771385c2,100,2026-12-04T18:29:44.562Z,46,0,960,960,2de4d9b21773a8d7f60c770c6f77112fd2251ec7b8df4804903203f802ac39fc,891,0,False,12000,1796408984347,1796408984553,0.206,0,True,False,[],,0,2,[],0,False,0,[],False,False,True,False,False,503474e2-dccb-4f05-bd84-a40655b7c180,45219,1921,503474e2-dccb-4f05-bd84-a40655b7c180,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."

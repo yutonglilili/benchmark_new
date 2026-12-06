@@ -1,0 +1,2 @@
+﻿stage,role,response_id,response_sequence,call_id,ordinal,self_test_role,arguments,invocation_kind,shell_returncode,pipeline_may_mask_exit,observed_states,passed,source_version,tool_wall_seconds
+outer_01/problems/p01/inner_01,A3,6df26da1-93af-48f4-b09d-b37806f7e0c4,21,call_00_j3sLlCffiNNF6ODrsPMx4503,173,A3,{},Host_authoritative,,False,"[""complete""]",True,348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5,4.308

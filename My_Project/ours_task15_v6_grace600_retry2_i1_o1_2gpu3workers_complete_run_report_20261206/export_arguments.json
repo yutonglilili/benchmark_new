@@ -1,0 +1,11 @@
+{
+  "source_base": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150",
+  "run": "execution",
+  "report_dir": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_complete_run_report_20261206",
+  "cpu_evidence": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/acceptance_cpu",
+  "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
+  "replay_base": null,
+  "staging_dir": "/data-training/lyt/outputs/ours_task15_complete_report_export_20261206_141817/package",
+  "forensics_dir": "/data-training/lyt/outputs/ours_task15_complete_report_export_20261206_141817/model_evidence/codex_tool_forensics",
+  "format_reference": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_failed_run_report_20261205"
+}

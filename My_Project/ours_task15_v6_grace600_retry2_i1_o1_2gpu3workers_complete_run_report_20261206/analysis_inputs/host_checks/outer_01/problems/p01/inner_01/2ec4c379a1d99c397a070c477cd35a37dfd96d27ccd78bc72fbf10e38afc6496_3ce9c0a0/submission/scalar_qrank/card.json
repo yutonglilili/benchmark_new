@@ -1,0 +1,34 @@
+{
+  "id": "scalar_qrank",
+  "title": "Scalar quality ordering of one sample_grasp_pose return",
+  "version": "1.0.0",
+  "contract": {
+    "problem": "p01",
+    "primary_Q": "manipulation",
+    "source_version": "6318db6cbbb715e26322bc567a0e3d787a4a961b0f96c9d4332aad41b480ad73",
+    "evaluation_version": "332a03f854ed9bd1264f4f55e069a228a4073a177984b9c28b86cac43de6ce98"
+  },
+  "reusable_function": "run(inputs) -> {'ranking': [int], 'best_index': int, 'approach_axis': [x, y, z], 'rejected': false} on the normal branch, or {'rejected': true, 'reason': str, 'ranking': null, 'best_index': null, 'approach_axis': null} on the declared rejection branch. inputs is the saved sample_grasp_pose capture: candidates[{index, pregrasp_position[3], grasp_position[3], quaternion_xyzw[4]}] plus object_name.",
+  "method": "Direct scalar transcription of the frozen quality: per candidate d = pregrasp - grasp, s_v = d_z/||d||, s_h from grasp z over the set z range, s_c from hypot(x - median_x, y - median_y) over the set maximum, Q = 0.5*s_v + 0.3*s_h + 0.2*s_c in binary64; medians are sorted element (K-1)//2 (never averaged); ranking is a key sort on (-Q, index) so descending Q wins and ties go to the lower index; approach_axis is d/||d|| of ranking[0]. Empty/spread fallbacks use 1.0 exactly as declared (thresholds 1e-9).",
+  "numerical_robustness": [
+    "single fixed arithmetic order ((0.5*s_v + 0.3*s_h) + 0.2*s_c), no compensated summation, so the result matches a straightforward float64 reference",
+    "non-finite positions, non-finite Q and ||pregrasp - grasp|| <= 1e-9 are never ranked; they become the declared rejection instead of a NaN unit axis",
+    "duplicate or non-integer candidate indices are rejected because the contract requires ranking to be a permutation of unique indices",
+    "all returned numbers are Python int/float (JSON-safe); no NumPy scalars leak into the output"
+  ],
+  "applicability": [
+    "one recorded real sample_grasp_pose return for the orange cup with 0..64 candidates",
+    "candidates in any returned order; GraspNet and geometric-template poses are treated uniformly because the quality is scale- and index-free",
+    "downstream A4 consumption: use ranking[0] as the shared candidate index and confirm the pregrasp lies above the grasp along approach_axis",
+    "zero third-party dependencies; cheap for K <= 64 and adequate as a reference implementation"
+  ],
+  "limitations": [
+    "does not call the robot, score real grasp success, or verify contact; it only orders the returned candidates by the declared public-input quality",
+    "object identity, pregrasp_distance_m, capture_id and capture_stamp are provenance and are not used as features",
+    "a capture with no candidate produces no grasp decision at all (rejection), so A4 must re-observe rather than substitute an index",
+    "Q rewards vertical approach and centrality, so a geometrically valid but laterally central low candidate outranks a higher off-centre one exactly as the contract prescribes",
+    "O(K log K) Python-level sort; for much larger candidate sets use the vector_qrank candidate"
+  ],
+  "dependencies": ["python3 standard library: math"],
+  "determinism": "pure function of the public input; independent of wall clock, RNG and candidate arrival order except through the declared index tie-break"
+}

@@ -1,0 +1,310 @@
+{
+  "checked_at": 1796453856.865294,
+  "run_status": "failed",
+  "controller_owner": {
+    "pid": 3013936,
+    "started": "1400341974",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "controller_current": null,
+  "owner_identity_count": 19,
+  "live_matching_owners": [],
+  "supervisor_result_count": 6,
+  "unconfirmed_supervisor_results": [
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/result.json",
+      "job_id": "resident_660e8de951a85e876796b8ab6b69616886a3b93f70fe5d2a4dc8836431e4e88a",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453279.4047449,
+      "process_owner_count": 3
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/result.json",
+      "job_id": "resident_36a73af031c16f0c8ae908feba33c15db394a058aeb8d044b4b094f37bbb76ec",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453350.394305,
+      "process_owner_count": 3
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/result.json",
+      "job_id": "resident_f26022b3c840d8c8f02cf6e3c3abc0e54dcd6b6991fc23c68f47b30a3e0db9d2",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453350.3078096,
+      "process_owner_count": 3
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/result.json",
+      "job_id": "resident_5c467804f9513a70d0ecf1f4d85e6bc2becdde641578b45441517b60dab20b08",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453287.711817,
+      "process_owner_count": 3
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/result.json",
+      "job_id": "resident_01e8b2f14fcc94aee788e2f6c8d043b6a4cad2421dc477ce0171e8ae49e03ad5",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453273.0647323,
+      "process_owner_count": 3
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/result.json",
+      "job_id": "resident_d23a83fcc29acea65939a4c06881d6a159b5cfc99538c9473419f72ff1e438b9",
+      "stop_scope": "subreaper_owned_descendants_v2",
+      "budget_owner": "native_executor",
+      "returncode": null,
+      "process_stop_cause": "worker_error",
+      "process_tree_stopped": false,
+      "stopped_at": 1796453350.3723543,
+      "process_owner_count": 3
+    }
+  ],
+  "mps_cleanup": [
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/mps/gpu-3/p-8m_nv944/cleanup.json",
+      "stopped": true
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/mps/gpu-6/p-mz5bh8qw/cleanup.json",
+      "stopped": true
+    }
+  ],
+  "read_errors": [],
+  "owner_identities": [
+    {
+      "owner": {
+        "pid": 3013936,
+        "started": "1400341974",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/launch/process.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014169,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014156,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014184,
+        "started": "1400342167",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/d95ee4ad972b0b8b05a8d35d657ee78ac6cfc8dc3862fc95ebf28dce6ba74b30/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014173,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014160,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014185,
+        "started": "1400342167",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/bbff990f83db0fc7273251c38bc132286aabe67f16e532d7a5e7bdb23b1c84b6/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014168,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014158,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014183,
+        "started": "1400342167",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/366889741d2901d440372efcbc7649b17567bfaac37f6e396abea39bbc4e15da/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014172,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014157,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014182,
+        "started": "1400342167",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/47077b81b2461859529fec0d36b4cc6059a2ead655afb365696b3bee7b8468e9/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014171,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014161,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014181,
+        "started": "1400342167",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/fb2d8c9cfacef15fd7302283a7a313aaa3ad65c6a8c13190fe778383ae7ec5f1/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014170,
+        "started": "1400342146",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/worker.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/result.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014159,
+        "started": "1400342140",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/owner.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/result.json",
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 3014177,
+        "started": "1400342166",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/native-jobs/684d7ce98705241f8d8d665845df29c5281be9b346cfce12eab74e66f79063e2/result.json"
+      ]
+    }
+  ],
+  "note": "Owner absence never upgrades original process_tree_stopped=false. Final cleanup requires original supervisor scope proofs plus MPS cleanup. Only this experiment is inspected; no foreign process is signalled.",
+  "final_clean": false
+}

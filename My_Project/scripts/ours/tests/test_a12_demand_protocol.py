@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """v4 behavior with real CPU workers and mocked provider/simulator transports."""
 import io
 import json
@@ -39,7 +40,7 @@ def setup_stage(root=None, count=16):
         source_identity=index.digest, sampling_seed=0, object_store=str(root / "ours/library/objects"),
         python=PYTHON, execution_seconds=10, operation_aliases={})
     draft = workspace / "outputs/submission"
-    (draft / "target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
+    (draft / "target.json").write_text('{"input_schema": {}, "input_description": "Dimensionless fixture: no physical frame, missing/null/empty/negative as permitted by schema.", "output_description": "Test value; no pose.", "output_handling": {"normal": "Consume value", "rejection": null}, "objective": "estimate", "context_operations": ["observe"], "output_schema": {"normal": {}, "rejection": null}}')
     (draft / "prepare_inputs.py").write_text(PREPARE)
     return root, cfg, workspace, index
 
@@ -51,7 +52,7 @@ def host_fixture(cfg, workspace):
     publish(sub/"problems.json",dict(problems=[dict(id="p01",Q="perception",
         problem="Estimate public value",use_plan="Consume observed value in next control action")]))
     folder=sub/"problems/p01";folder.mkdir(parents=True,exist_ok=True)
-    (folder/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
+    (folder/"target.json").write_text('{"input_schema": {}, "input_description": "Dimensionless fixture: no physical frame, missing/null/empty/negative as permitted by schema.", "output_description": "Test value; no pose.", "output_handling": {"normal": "Consume value", "rejection": null}, "objective": "estimate", "context_operations": ["observe"], "output_schema": {"normal": {}, "rejection": null}}')
     (folder/"prepare_inputs.py").write_text(PREPARE)
     return dict(cfg,formal_tools={},selections={})
 
@@ -158,9 +159,9 @@ class A12Preparation(unittest.TestCase):
         self.assertEqual(result["exclusion_counts"], {"input_unavailable":2})
         self.assertFalse((Path(cfg["root"])/"prepared.json").exists())
         file.write_text('def prepare_inputs(c): raise ValueError("bug")\n')
-        result = prepare(cfg, workspace, None)
-        self.assertFalse(result["ok"])
-        self.assertEqual(result["exclusion_counts"], {"error":2})
+        with self.assertRaisesRegex(ValueError,"preparer execution error.*bug"):
+            prepare(cfg, workspace, None)
+        self.assertFalse((Path(cfg["root"])/"prepared.json").exists())
         file.write_text(PREPARE)
         self.assertEqual(prepare(cfg, workspace, None)["case_count"], 2)
 
@@ -194,9 +195,9 @@ class A12Preparation(unittest.TestCase):
         self.assertTrue(receipts)
         self.assertTrue(all(read_json(path)["process_tree_stopped"] for path in receipts))
         cfg["root"] = str(root/"timeout");cfg["execution_seconds"] = 1
-        result = prepare(cfg, workspace, None)
-        self.assertFalse(result["ok"])
-        self.assertEqual(result["exclusion_counts"], {"resource_limit":1})
+        with self.assertRaisesRegex(ValueError,"preparer execution error.*budget exhausted"):
+            prepare(cfg, workspace, None)
+        self.assertTrue(all(read_json(path)["process_tree_stopped"] for path in (Path(cfg["root"])/"offline/jobs").glob("*/result.json")))
 
     def test_capability_rejects_paths_and_other_roles_and_preserves_bash_permissions(self):
         root, cfg, workspace, index = setup_stage(count=1)
@@ -227,7 +228,7 @@ class ProviderFlows(unittest.TestCase):
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
             if purpose=="business":
-                (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
+                (sub/"target.json").write_text('{"input_schema": {}, "input_description": "Dimensionless fixture: no physical frame, missing/null/empty/negative as permitted by schema.", "output_description": "Test value; no pose.", "output_handling": {"normal": "Consume value", "rejection": null}, "objective": "estimate", "context_operations": ["observe"], "output_schema": {"normal": {}, "rejection": null}}')
                 (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             records.append((str(workspace),remaining,result["preparation_version"],purpose))
@@ -239,7 +240,7 @@ class ProviderFlows(unittest.TestCase):
                 return dict(process_stop_cause="worker_error",process_tree_stopped=True,
                     model_response=dict(payload=dict(terminal_reason="api_error",session_id="original-thread")))
             self.assertEqual(turn["session_id"],"original-thread")
-            (sub/"critic.json").write_text('{}');(sub/"critic.py").write_text(CRITIC)
+            (sub/"critic.json").write_text('{"metrics":[]}');(sub/"critic.py").write_text(CRITIC)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stages.backend,"run",side_effect=backend):
             stages.run(cfg["stage"],"A12",{},host_tools=cfg)
@@ -325,11 +326,11 @@ class ProviderFlows(unittest.TestCase):
             calls.append((job,str(budget.path),purpose,conversation))
             budget.reserve(job,input_hash=job,purpose=purpose);budget.start(job)
             sub=workspace/"outputs/submission"
-            (sub/"target.json").write_text('{"objective":"estimate","context_operations":["observe"],"output_schema":{"normal":{},"rejection":null}}')
+            (sub/"target.json").write_text('{"input_schema": {}, "input_description": "Dimensionless fixture: no physical frame, missing/null/empty/negative as permitted by schema.", "output_description": "Test value; no pose.", "output_handling": {"normal": "Consume value", "rejection": null}, "objective": "estimate", "context_operations": ["observe"], "output_schema": {"normal": {}, "rejection": null}}')
             (sub/"prepare_inputs.py").write_text(PREPARE)
             result=json.loads(StageTools(workspace,host_tools).execute("prepare_cases",{"problem_id":"p01"}))
             self.assertEqual(result["case_count"],1)
-            (sub/"critic.json").write_text('{}');(sub/"critic.py").write_text(CRITIC)
+            (sub/"critic.json").write_text('{"metrics":[]}');(sub/"critic.py").write_text(CRITIC)
             budget.finish(job,stopped_at=time.time(),process_tree_stopped=True)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stages.backend,"run",side_effect=backend):
@@ -387,8 +388,8 @@ class BatchAndHandoff(unittest.TestCase):
         direction=ProblemSearch(service,1,dict(id="p01",Q="perception",use_plan="consume value"),{}, {},[],{})
         direction.target=dict(Q=["perception"])
         direction.case_plan=[dict(case_id="case",seed=1,evaluation_status="quality",reason="fixture")]
-        direction.prepare=PREPARE;direction.contract=dict(output_schema={"normal":{},"rejection":None},Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[])
-        direction.critic=normalize_critic({},reference_catalog(),"perception")
+        direction.prepare=PREPARE;direction.contract=tool_contract(dict(output_schema={"normal":{},"rejection":None},Q=["perception"],primary_Q="perception",local_goals=[],primary_goal_ids=[]))
+        direction.critic=normalize_critic(critic_contract({}),reference_catalog(),"perception")
         direction.critic_code=CRITIC;direction.epoch="fixed-epoch"
         direction.cases=[dict(case_id="case",seed=1,inputs={"value":1},context={},source={},refs={},capture_id="capture",execution_id="e")]
         for inner in (1,2):

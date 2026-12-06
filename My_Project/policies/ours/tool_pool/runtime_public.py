@@ -33,7 +33,10 @@ def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
             def run(inputs):
                 ref = nested("enter", version, inputs)
                 try:
+                    from validation import validate_input, validate_output
+                    validate_input(inputs, entry["contract"]["input_schema"])
                     output = fn(inputs)
+                    validate_output(output, entry["contract"]["output_schema"])
                 except Exception as exc:
                     nested("raise", ref, str(exc))
                     raise
@@ -43,7 +46,11 @@ def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
         return module
     root = load(site["version"])
     if not prepare_only:
-        return getattr(root, "_sealed_entry", root.run)(value)
+        from validation import validate_input, validate_output
+        validate_input(value, registry["tools"][site["version"]]["contract"]["input_schema"])
+        output = getattr(root, "_sealed_entry", root.run)(value)
+        validate_output(output, registry["tools"][site["version"]]["contract"]["output_schema"])
+        return output
 
 
 class Scope:

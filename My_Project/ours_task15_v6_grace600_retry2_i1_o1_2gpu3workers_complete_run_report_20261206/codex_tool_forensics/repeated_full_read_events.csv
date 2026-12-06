@@ -1,0 +1,7 @@
+﻿stage,role,path,previous_call_id,call_id,previous_response_sequence,response_sequence,previous_window,window,crossed_compaction_window,ordinal,full_content_bytes
+outer_01/analysis,A12,inputs/critic_template.py,call_00_ET_msnz7urLekwZgdS4XRDt2358,call_00_K4EPOW9g3mbFmp5Js6ls7978,3,41,0,1,True,317,7027
+outer_01/analysis,A12,inputs/ours_delivery.py,call_00_ET_IcrvF6hKYzF1fDFA7Gwd5333,call_01_f0oJQ0746skulnrGB6of1512,17,43,0,1,True,336,9936
+outer_01/analysis,A12,inputs/ours_public_api.py,call_00_ET_Ezf58IF3tZXkA0SCIL9f2984,call_00_4i87r2INHag6KV9Q8bbG6737,20,42,0,1,True,324,370
+outer_01/programs,A4,inputs/ours_public_api.py,call_00_lKktdwYlyMbAnDRiIr3q8718,call_00_8sAQYoVu0oUS3B7VspNh6253,7,51,0,1,True,356,370
+outer_01/programs,A4,inputs/public_codec.py,call_00_lKktdwYlyMbAnDRiIr3q8718,call_00_HKewjb2sHxKNCLOxn9j69206,7,63,0,1,True,436,3172
+outer_01/programs,A4,inputs/tool_runtime.py,call_00_lKktdwYlyMbAnDRiIr3q8718,call_00_tUBVsTIVVyxhmw1baXmP3474,7,48,0,1,True,337,3699

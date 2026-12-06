@@ -1,0 +1,59 @@
+{
+  "before": [
+    {
+      "at": 1796495477.9043174,
+      "owner": {
+        "pid": 3977269,
+        "started": "1404298967",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "user_ticks": 343067,
+      "system_ticks": 66702,
+      "minor_faults": 20700543,
+      "major_faults": 297,
+      "kernel_stack_error": "PermissionError(13, 'Permission denied')"
+    },
+    {
+      "at": 1796495477.904651,
+      "owner": {
+        "pid": 3977270,
+        "started": "1404298967",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "user_ticks": 324803,
+      "system_ticks": 57765,
+      "minor_faults": 23893564,
+      "major_faults": 77,
+      "kernel_stack_error": "PermissionError(13, 'Permission denied')"
+    }
+  ],
+  "after": [
+    {
+      "at": 1796495482.9054286,
+      "owner": {
+        "pid": 3977269,
+        "started": "1404298967",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "user_ticks": 343718,
+      "system_ticks": 66801,
+      "minor_faults": 20701139,
+      "major_faults": 297,
+      "kernel_stack_error": "PermissionError(13, 'Permission denied')"
+    },
+    {
+      "at": 1796495482.9057512,
+      "owner": {
+        "pid": 3977270,
+        "started": "1404298967",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "user_ticks": 325352,
+      "system_ticks": 57843,
+      "minor_faults": 23899057,
+      "major_faults": 77,
+      "kernel_stack_error": "PermissionError(13, 'Permission denied')"
+    }
+  ],
+  "clock_ticks_per_second": 100
+}

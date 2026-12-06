@@ -50,22 +50,12 @@ class MpsProcessScope(unittest.TestCase):
             with self.subTest(protected_candidate=field),self.assertRaises(PermissionError):
                 self.scan(entries,controllers=True,denied={(2,field)})
 
-    def test_owned_scan_uses_original_cgroup_including_children_and_keeps_unknown_strict(self):
-        env=b'CUDA_MPS_PIPE_DIRECTORY=/owned/pipe\0CUDA_MPS_LOG_DIRECTORY=/owned/log\0'
-        entries={1:dict(cgroup='0::/system.scope\n'),2:dict(cgroup='0::/experiment.scope\n',environ=env),
-                 3:dict(cgroup='0::/experiment.scope/child\n',environ=env),
-                 4:dict(cgroup='0::/experiment.scope-other\n',environ=env),
-                 5:dict(cgroup='0::/experiment.scope\n',environ=b'CUDA_MPS_PIPE_DIRECTORY=/foreign\0')}
-        self.assertEqual(self.scan(entries,denied={(1,'environ')}),[2,3])
-        for pid,field in ((1,'cgroup'),(2,'environ'),(3,'environ')):
-            with self.subTest(unknown_scope_or_owned=(pid,field)),self.assertRaises(PermissionError):
-                self.scan(entries,denied={(pid,field)})
+    def test_missing_service_handle_does_not_claim_stopped(self):
+        self.assertFalse(cuda_mps.mps_service_stopped(dict(log=str(work()))))
 
-    def test_missing_original_cgroup_cannot_be_substituted_during_cleanup(self):
-        with patch.object(cuda_mps,'_run') as run:
-            with self.assertRaisesRegex(cuda_mps.MpsClientTerminationError,'original process cgroup'):
-                cuda_mps._processes(dict(pipe='/p',log='/l'))
-        run.assert_not_called()
+    def test_missing_service_handle_cannot_authorize_cleanup(self):
+        with self.assertRaises(FileNotFoundError):
+            cuda_mps._stop_service(dict(log=str(work())),broken=True)
 
 
 def retire_in_process(record, barrier):

@@ -1,0 +1,35 @@
+{
+  "id": "vector_qrank",
+  "title": "Vectorised quality ordering of one sample_grasp_pose return",
+  "version": "1.0.0",
+  "contract": {
+    "problem": "p01",
+    "primary_Q": "manipulation",
+    "source_version": "6318db6cbbb715e26322bc567a0e3d787a4a961b0f96c9d4332aad41b480ad73",
+    "evaluation_version": "332a03f854ed9bd1264f4f55e069a228a4073a177984b9c28b86cac43de6ce98"
+  },
+  "reusable_function": "run(inputs) -> {'ranking': [int], 'best_index': int, 'approach_axis': [x, y, z], 'rejected': false} on the normal branch, or {'rejected': true, 'reason': str, 'ranking': null, 'best_index': null, 'approach_axis': null} on the declared rejection branch. inputs is the saved sample_grasp_pose capture: candidates[{index, pregrasp_position[3], grasp_position[3], quaternion_xyzw[4]}] plus object_name.",
+  "method": "Same frozen quality as the contract, evaluated once as (K,3) float64 arrays: d = pregrasp - grasp, norm = sqrt(dx^2 + dy^2 + dz^2), s_v = d_z/norm, s_h = (z - z_min)/spread from np.sort'ed z, medians as np.sort'ed element (K-1)//2 of grasp x and y, s_c = 1 - np.hypot(x - m_x, y - m_y)/c_max, Q = 0.5*s_v + 0.3*s_h + 0.2*s_c, then a single np.lexsort((index, -Q)) gives descending Q with ascending-index ties and the full permutation. approach_axis is d/||d|| of ranking[0]. Degenerate set ranges (< 1e-9) use the declared 1.0 fallback via pre-scaled denominators instead of division by zero. A pure-Python path with identical semantics is used if NumPy cannot be imported.",
+  "numerical_robustness": [
+    "no division by a zero spread: the s_h / s_c denominators are replaced by 1.0 exactly when the declared 1e-9 thresholds fail",
+    "explicit dx*dx + dy*dy + dz*dz norm instead of a library norm, so the arithmetic order is fixed and reproducible",
+    "explicit finiteness and minimum-norm checks (np.argmin report of the offending index) before any ranking is emitted; failures become the declared rejection",
+    "np.lexsort on (index, -Q) is stable and total, so ties are resolved by ascending index rather than by array memory order",
+    "outputs are converted back to Python int/float lists, so no NumPy scalar/array escapes into the JSON contract"
+  ],
+  "applicability": [
+    "batch or repeated ordering of recorded sample_grasp_pose captures (K up to 64 per call, arbitrary returned order)",
+    "uniform treatment of GraspNet and geometric-template candidates, since Q depends only on positions",
+    "downstream A4 consumption: ranking[0] is the shared candidate index and approach_axis checks that the pregrasp is above the grasp along the retreat direction",
+    "runs where NumPy is present; otherwise the internal pure-Python path keeps the same answers"
+  ],
+  "limitations": [
+    "orders the returned candidates only; it does not predict collision-free execution, contact or retention",
+    "object_name, pregrasp_distance_m and capture provenance are carried but never used as features",
+    "an empty candidate list yields the rejection branch, so A4 must re-observe instead of grasping",
+    "NumPy vectorisation changes the last-bit arithmetic of the medians/hypot relative to a scalar reference; only exact near-ties within 1 ulp of Q could ever order differently",
+    "exact candidate-index uniqueness is required for the permutation contract; duplicates are rejected"
+  ],
+  "dependencies": ["python3 standard library: math", "numpy (optional; pure-Python fallback keeps identical semantics)"],
+  "determinism": "pure function of the public input; deterministic for a fixed NumPy version and independent of capture ordering except through the declared index tie-break"
+}

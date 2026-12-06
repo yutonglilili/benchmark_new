@@ -1,0 +1,33 @@
+{
+  "at": 1796500192.4725595,
+  "passed": true,
+  "requirements": {
+    "sealed_evidence_after_cleanup": true,
+    "runtime_configuration": true,
+    "CPU_346_passed": true,
+    "W0_full_development_matrix": true,
+    "A12_once_1problem_12cases": true,
+    "A3_three_READY_Top1": true,
+    "A4_full_program_success_priority": true,
+    "A5_after_real_observations_and_pool_publish": true,
+    "freeze_and_validation_only_selection": true,
+    "heldout24_full_trusted": true,
+    "original_owner_and_MPS_cleanup": true,
+    "source_and_model_usage_provenance": true,
+    "original_failure_preserved": true,
+    "incremental_diff_and_empty_deletion_list": true,
+    "canonical_single_spec_updated": true
+  },
+  "run_status": "complete",
+  "trusted_physical_trials": 120,
+  "attempt_sequences_all_zero": true,
+  "deadline_events": 0,
+  "resident_jobs": 18,
+  "original_MPS_service_jobs": 2,
+  "supervisor_jobs": 430,
+  "owner_identities": 873,
+  "original_proof_final_clean": true,
+  "limits_file": "acceptance_limits.json",
+  "report_seal_pending": false,
+  "report_generated_at": 1796500192.6944644
+}

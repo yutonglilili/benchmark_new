@@ -1,0 +1,268 @@
+﻿stage,role,window,call_id,tool,ordinal,timestamp,history_sequence,sampled_through_sequence,native_file,arguments_utf8_bytes,response_id,response_sequence,command,arguments_summary,command_sha256,output_ordinal,output_timestamp,output_history_sequence,output_window,output_chars,output_utf8_bytes,output_sha256,body_stdout_bytes,body_content_bytes,output_truncated,fallback_token_limit_override,started_at_ms,completed_at_ms,tool_wall_seconds,returncode,ok,nonzero_returncode,diagnostic_exception_types,stderr_excerpt,explicit_read_references,unresolved_dynamic_python_io,parser_notes,self_test_invocations,host_self_test,cli_self_test_invocations,write_paths,possible_delivery_mutation,external_script_unknown_writes,case_related,test_report_related,compile_check,first_next_response_id,first_next_input_tokens,first_next_input_delta,first_history_confirmed_response_id,exact_output_token_count,output_token_note
+outer_01/analysis,A12,0,call_00_swKJhF45buXG0b977FmN5102,bash,290,2026-12-05T17:51:18.185Z,131,129,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/ccaef94987cf4501d350fe39/sessions/2026/12/06/rollout-2026-12-06T01-49-07-01a24752-f0d6-7923-8fb9-51ce3245c335.jsonl,1132,c25f96e7-5369-44db-996a-5e5c34282873,38,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'
+import json,glob,numpy as np,sys
+sys.path.insert(0,'inputs')
+from public_codec import restore_public
+n=0
+for E in sorted(glob.glob('inputs/history/global/attachments/*')):
+    for f in sorted(glob.glob(E+'/operations/get_object_pose_*/manifest.json')):
+        m=json.load(open(f)); nm=m['arguments']['object_name']
+        if nm not in ('open cabinet','the open cabinet','cabinet'): continue
+        d=m['result']
+        if not (isinstance(d,list) and len(d)>=5 and isinstance(d[0],dict)): continue
+        o=restore_public(d)
+        pts=np.asarray(o[3],float); ext=np.asarray(o[2],float); pos=np.asarray(o[0],float)
+        print(m['operation_id'],nm,'n',len(pts),'pos',np.round(pos,3),'ext',np.round(ext,3),
+              'mean',np.round(pts.mean(0),3),'ptp',np.round(np.ptp(pts,0),3),
+              'z5/95',np.round(np.percentile(pts[:,2],[5,95]),3))
+        n+=1
+        if n>=8: break
+    if n>=8: break
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace; python - <<'EOF'\nimport json,glob,numpy as np,sys\nsys.path.insert(0,'inputs')\nfrom public_codec import restore_public\nn=0\nfor E in sorted(glob.glob('inputs/history/global/attachments/*')):\n    for f in sorted(glob.glob(E+'/operations/get_object_pose_*/manifest.json')):\n        m=json.load(open(f)); nm=m['arguments']['object_name']\n        if nm not in ('open cabinet','the open cabinet','cabinet'): continue\n        d=m['result']\n        if not (isinstance(d,list) and len(d)>=5 and isinstance(d[0],dict)): continue\n        o=restore_public(d)\n        pts=np.asarray(o[3],float); ext=np.asarray(o[2],float); pos=np.asarray(o[0],float)\n        print(m['operation_id'],nm,'n',len(pts),'pos',np.round(pos,3),'ext',np.round(ext,3),\n              'mean',np.round(pts.mean(0),3),'ptp',np.round(np.ptp(pts,0),3),\n              'z5/95',np.round(np.percentile(pts[:,2],[5,95]),3))\n        n+=1\n        if n>=8: break\n    if n>=8: break\nEOF""}",61a8981efc69d708500838f36b49be3db9176b06d6530a53686131147097c57b,293,2026-12-05T17:51:18.410Z,132,0,211,211,d201e440abe96cc234f5fe498bc366193b33101c03b5f873b185b99fe31b803a,0,0,False,12000,1796493078199,1796493078406,0.207,1,False,True,"[""TypeError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 12, in <module>
+TypeError: float() argument must be a string or a real number, not 'dict'
+",0,1,[],0,False,0,[],False,False,False,False,False,443806d5-1ede-4d03-badc-3aa30e4d49b7,88477,-15725,,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_yP0hR9npgqF6IauDKySD9858,bash,434,2026-12-05T17:52:49.343Z,196,194,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/ccaef94987cf4501d350fe39/sessions/2026/12/06/rollout-2026-12-06T01-49-07-01a24752-f0d6-7923-8fb9-51ce3245c335.jsonl,292,9d4e06a4-78be-4b50-8f87-0399b6666b9a,55,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && ls inputs/dependencies && grep -rln ""prepared\|prepare"" inputs/*.py inputs/dependencies 2>/dev/null | head","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && ls inputs/dependencies && grep -rln \""prepared\\|prepare\"" inputs/*.py inputs/dependencies 2>/dev/null | head""}",b1a936f27f3d6d627e2ab7cc20fb11bd8b7f3140ed4b5efa964038f29f30b71f,438,2026-12-05T17:52:49.638Z,198,1,126,126,8f1b228f902204c9a6f55a7158a31a5261086f6d92cf3136a2e24023323a0346,0,0,False,12000,1796493169353,1796493169558,0.205,2,False,True,[],"ls: cannot access 'inputs/dependencies': No such file or directory
+",1,0,[],0,False,0,"[""/dev/null""]",False,False,True,False,False,b0a417eb-c5ab-4da3-a03c-0d6690465f29,60399,9397,b0a417eb-c5ab-4da3-a03c-0d6690465f29,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ijrDq0qYwMTHhMUPqAJN5814,bash,501,2026-12-05T17:54:51.924Z,226,224,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/ccaef94987cf4501d350fe39/sessions/2026/12/06/rollout-2026-12-06T01-49-07-01a24752-f0d6-7923-8fb9-51ce3245c335.jsonl,1220,1f2cda43-b9ac-4aba-9c3e-50f74c4944ab,64,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'
+import json
+base='inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/'
+b=json.load(open(base+'bundle.json'))
+c=json.load(open(base+'case_01.json'))
+print(list(c))
+for k,v in c.items():
+    if k not in ('inputs_ref','context_ref','references_ref'):
+        print(k, json.dumps(v)[:300])
+print('refs', c.get('inputs_ref'), c.get('context_ref'), c.get('references_ref'))
+p=json.load(open(base+c['inputs_ref'].split('prepared/')[-1] if c['inputs_ref'].startswith('prepared/') else base+c['inputs_ref'])) if False else None
+import sys; sys.path[:0]=['inputs']
+from public_codec import restore_public
+x=restore_public(json.load(open(base+c['inputs_ref'])))
+print(type(x), list(x) if isinstance(x,dict) else len(x))
+print(json.dumps({k:(v if not isinstance(v,list) else f'list[{len(v)}]') for k,v in x.items()},default=str)[:800])
+print(json.dumps(x['candidates'][:2])[:400])
+ctx=restore_public(json.load(open(base+c['context_ref'])))
+print('ctx', json.dumps(ctx)[:500])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'\nimport json\nbase='inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/'\nb=json.load(open(base+'bundle.json'))\nc=json.load(open(base+'case_01.json'))\nprint(list(c))\nfor k,v in c.items():\n    if k not in ('inputs_ref','context_ref','references_ref'):\n        print(k, json.dumps(v)[:300])\nprint('refs', c.get('inputs_ref'), c.get('context_ref'), c.get('references_ref'))\np=json.load(open(base+c['inputs_ref'].split('prepared/')[-1] if c['inputs_ref'].startswith('prepared/') else base+c['inputs_ref'])) if False else None\nimport sys; sys.path[:0]=['inputs']\nfrom public_codec import restore_public\nx=restore_public(json.load(open(base+c['inputs_ref'])))\nprint(type(x), list(x) if isinstance(x,dict) else len(x))\nprint(json.dumps({k:(v if not isinstance(v,list) else f'list[{len(v)}]') for k,v in x.items()},default=str)[:800])\nprint(json.dumps(x['candidates'][:2])[:400])\nctx=restore_public(json.load(open(base+c['context_ref'])))\nprint('ctx', json.dumps(ctx)[:500])\nEOF""}",73106110dce4eb66e64609143623cbd92f448a89a17584c790f103ad7703cb58,504,2026-12-05T17:54:52.111Z,227,1,1245,1245,f76d5945c1bcbea308bc386c17b222207aa90dcca85992682d26b40953cb2fc9,1023,0,False,12000,1796493291936,1796493292108,0.172,1,False,True,"[""TypeError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 13, in <module>
+TypeError: can only concatenate str (not ""dict"") to str
+",2,3,[],0,False,0,[],False,False,True,False,False,058bda5c-17e0-4dc0-a2c3-4f564b7c6641,77947,1190,058bda5c-17e0-4dc0-a2c3-4f564b7c6641,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ET_Qg5v0t0jMGVSdOXq87zD8674,bash,506,2026-12-05T17:54:53.438Z,228,227,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/ccaef94987cf4501d350fe39/sessions/2026/12/06/rollout-2026-12-06T01-49-07-01a24752-f0d6-7923-8fb9-51ce3245c335.jsonl,648,058bda5c-17e0-4dc0-a2c3-4f564b7c6641,65,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'
+import json,sys
+base='inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/'
+sys.path[:0]=['inputs']
+from public_codec import restore_public
+c=json.load(open(base+'case_01.json'))
+for key in ('inputs_ref','context_ref'):
+    x=restore_public(json.load(open(base+c[key]['file'])))
+    print(key, type(x), list(x) if isinstance(x,dict) else len(x))
+    print(json.dumps(x,default=str)[:700])
+    print()
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'\nimport json,sys\nbase='inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/'\nsys.path[:0]=['inputs']\nfrom public_codec import restore_public\nc=json.load(open(base+'case_01.json'))\nfor key in ('inputs_ref','context_ref'):\n    x=restore_public(json.load(open(base+c[key]['file'])))\n    print(key, type(x), list(x) if isinstance(x,dict) else len(x))\n    print(json.dumps(x,default=str)[:700])\n    print()\nEOF""}",c4e5a0bb6288c33c778597353b93248ba2c0835d51156a2cb7f27f0f157dbdb1,509,2026-12-05T17:54:53.623Z,229,1,358,358,ff605fc9ddd0b18d543168017cf1fdaf7cf40b5fb367045ce775e6bb6bd916ef,0,0,False,12000,1796493293446,1796493293620,0.174,1,False,True,"[""FileNotFoundError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 7, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/payloads/bb902d2cdff7af34dc6c8a88ea0c3c4dc69f81a325aee30970c387cbd500288e.json'
+",1,1,[],0,False,0,[],False,False,True,False,False,9c3098d9-91b8-4e84-b2ae-eeb5cde004b0,78368,421,9c3098d9-91b8-4e84-b2ae-eeb5cde004b0,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ET_VzSffF96FVTQNrleK43t9804,bash,511,2026-12-05T17:54:54.823Z,230,229,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/ccaef94987cf4501d350fe39/sessions/2026/12/06/rollout-2026-12-06T01-49-07-01a24752-f0d6-7923-8fb9-51ce3245c335.jsonl,768,9c3098d9-91b8-4e84-b2ae-eeb5cde004b0,66,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && find inputs/prepared -name 'bb902d*.json' | head && python - <<'EOF'
+import json,sys,glob
+sys.path[:0]=['inputs']
+from public_codec import restore_public
+f=glob.glob('inputs/prepared/p01/*/payloads/bb902d*.json')[0]
+x=restore_public(json.load(open(f)))
+print(type(x), list(x) if isinstance(x,dict) else len(x))
+print(json.dumps(x,default=str)[:900])
+ctxf=glob.glob('inputs/prepared/p01/*/payloads/2e2e24*.json')[0]
+ctx=restore_public(json.load(open(ctxf)))
+print('CTX',type(ctx), list(ctx) if isinstance(ctx,dict) else len(ctx))
+print(json.dumps(ctx,default=str)[:600])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && find inputs/prepared -name 'bb902d*.json' | head && python - <<'EOF'\nimport json,sys,glob\nsys.path[:0]=['inputs']\nfrom public_codec import restore_public\nf=glob.glob('inputs/prepared/p01/*/payloads/bb902d*.json')[0]\nx=restore_public(json.load(open(f)))\nprint(type(x), list(x) if isinstance(x,dict) else len(x))\nprint(json.dumps(x,default=str)[:900])\nctxf=glob.glob('inputs/prepared/p01/*/payloads/2e2e24*.json')[0]\nctx=restore_public(json.load(open(ctxf)))\nprint('CTX',type(ctx), list(ctx) if isinstance(ctx,dict) else len(ctx))\nprint(json.dumps(ctx,default=str)[:600])\nEOF""}",7ecd41c7fad5cbc6d424f47503168163c62f2198fccec228512789e398cf6912,514,2026-12-05T17:54:55.009Z,231,1,172,172,7360158bc8aa101e9e6e3dcdf0035979b6f90ea122807c446c52d5e1b505145d,0,0,False,12000,1796493294834,1796493295006,0.172,1,False,True,"[""IndexError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 4, in <module>
+IndexError: list index out of range
+",0,2,[],0,False,0,[],False,False,True,False,False,2afbfc11-c565-4727-924a-66a29158e5bf,78723,355,2afbfc11-c565-4727-924a-66a29158e5bf,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,0,call_00_PHLnRrFHVNdzTqcvOqqk3156,bash,169,2026-12-05T17:59:39.961Z,74,72,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,969,bec7af33-1993-4a31-8239-02d7f4144148,24,"cd .; python - <<'EOF'
+import json,glob,os,sys
+sys.path.insert(0,'inputs')
+from public_codec import restore_public
+for f in sorted(glob.glob('inputs/traces/*_observations.json')):
+    d=json.load(open(f))
+    print('==',os.path.basename(f)[:8])
+    for c in d['calls']:
+        site=c['call_site']
+        if site in ('grasp_object','sample_grasp_pose'):
+            out=restore_public(c['output'])
+            if site=='grasp_object':
+                o=out if isinstance(out,dict) else out
+                print('  grasp', c['call_no'], {k:o.get(k) for k in ('success','object_retained','failure_phase','failure_code','contact_mode_after_lift')} if isinstance(o,dict) else o)
+            else:
+                if isinstance(out,(list,tuple)) and len(out)==2 and out[0] is not None:
+                    print('  sample', c['call_no'], 'n=',len(out[0]))
+                else:
+                    print('  sample', c['call_no'], out)
+EOF","{""command"": ""cd .; python - <<'EOF'\nimport json,glob,os,sys\nsys.path.insert(0,'inputs')\nfrom public_codec import restore_public\nfor f in sorted(glob.glob('inputs/traces/*_observations.json')):\n    d=json.load(open(f))\n    print('==',os.path.basename(f)[:8])\n    for c in d['calls']:\n        site=c['call_site']\n        if site in ('grasp_object','sample_grasp_pose'):\n            out=restore_public(c['output'])\n            if site=='grasp_object':\n                o=out if isinstance(out,dict) else out\n                print('  grasp', c['call_no'], {k:o.get(k) for k in ('success','object_retained','failure_phase','failure_code','contact_mode_after_lift')} if isinstance(o,dict) else o)\n            else:\n                if isinstance(out,(list,tuple)) and len(out)==2 and out[0] is not None:\n                    print('  sample', c['call_no'], 'n=',len(out[0]))\n                else:\n                    print('  sample', c['call_no'], out)\nEOF""}",a648833b8b752aeeab651347516f5377463c0736552463f8db2070e55d5f6a74,172,2026-12-05T17:59:40.296Z,75,0,2343,2343,b063b637525615f3d8268ce3ed164a6b4c5c6e330f889f6d593577cc743fbc97,2165,0,False,12000,1796493579971,1796493580293,0.322,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 10, in <module>
+KeyError: 'output'
+",0,1,[],0,False,0,[],False,False,False,False,False,74cf3175-f4c3-4859-9852-ab0e59efa02c,60639,1261,74cf3175-f4c3-4859-9852-ab0e59efa02c,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,1,call_00_prQYwniCHm7VnTXDB46w0561,self_test,572,2026-12-05T18:04:32.956Z,244,242,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,2,2ad9d24e-32f3-4d47-8ba9-d681a18427e7,83,,{},,575,2026-12-05T18:04:36.259Z,245,1,1249,1249,34429ecebbf3d5bd9e24bf088f1fda07f3255529ce44d4893aa193ccae63352d,0,0,False,12000,1796493872964,1796493876250,3.286,1,,True,[],,0,0,[],1,True,0,[],False,False,False,False,False,643e19a1-3fba-4773-961a-5be5ed1cb7f2,95092,564,643e19a1-3fba-4773-961a-5be5ed1cb7f2,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,1,call_00_3yoFxv8izPzzns0RLG1n3808,bash,617,2026-12-05T18:04:55.832Z,263,261,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,1386,d73556f9-bc82-4a66-835d-4b6167629b66,90,"cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/workspace; python - <<'EOF'
+s=open('/tmp/build.py').read()
+old='open(""outputs/submission/p01lift/policy.py"", ""w"").write(c)\n'
+new='''open(""outputs/submission/p01lift/policy.py"", ""w"").write(c)
+
+# variant D: as C, plus the small-step base aligner instead of the one-shot
+# aligner, so the held cup approaches the opening in measured short moves
+d = c.replace(""            align_for_insert(cab[\\""pts\\""])"",
+              ""            small_base_align(cab[\\""pts\\""], gap=0.10, max_steps=4)"")
+assert d.count(""small_base_align(cab[\\""pts\\""], gap=0.10, max_steps=4)"") == 1
+open(""outputs/submission/p01align/policy.py"", ""w"").write(d)
+open(""outputs/submission/p01align/tool_requirements.json"", ""w"").write(
+    '{""aliases"": [""trial_w01_p01""]}\\n')
+'''
+assert old in s
+s=s.replace(old,new,1)
+s=s.replace('print(len(a.splitlines()), len(b.splitlines()), len(c.splitlines()))',
+            'print(len(a.splitlines()), len(b.splitlines()), len(c.splitlines()), len(d.splitlines()))')
+open('/tmp/build.py','w').write(s)
+EOF
+python /tmp/build.py && sed -n 1463,1470p outputs/submission/p01align/policy.py && cat outputs/submission/p01align/tool_requirements.json","{""command"": ""cd /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/workspace; python - <<'EOF'\ns=open('/tmp/build.py').read()\nold='open(\""outputs/submission/p01lift/policy.py\"", \""w\"").write(c)\\n'\nnew='''open(\""outputs/submission/p01lift/policy.py\"", \""w\"").write(c)\n\n# variant D: as C, plus the small-step base aligner instead of the one-shot\n# aligner, so the held cup approaches the opening in measured short moves\nd = c.replace(\""            align_for_insert(cab[\\\\\""pts\\\\\""])\"",\n              \""            small_base_align(cab[\\\\\""pts\\\\\""], gap=0.10, max_steps=4)\"")\nassert d.count(\""small_base_align(cab[\\\\\""pts\\\\\""], gap=0.10, max_steps=4)\"") == 1\nopen(\""outputs/submission/p01align/policy.py\"", \""w\"").write(d)\nopen(\""outputs/submission/p01align/tool_requirements.json\"", \""w\"").write(\n    '{\""aliases\"": [\""trial_w01_p01\""]}\\\\n')\n'''\nassert old in s\ns=s.replace(old,new,1)\ns=s.replace('print(len(a.splitlines()), len(b.splitlines()), len(c.splitlines()))',\n            'print(len(a.splitlines()), len(b.splitlines()), len(c.splitlines()), len(d.splitlines()))')\nopen('/tmp/build.py','w').write(s)\nEOF\npython /tmp/build.py && sed -n 1463,1470p outputs/submission/p01align/policy.py && cat outputs/submission/p01align/tool_requirements.json""}",fe5b59c6f275a856b36b205088685b980fb9c4d7bb3d5ea05068822b33e1ba60,620,2026-12-05T18:04:56.051Z,264,1,329,329,cfec3385d38cb71cb1c1be32d21381e2cbd26e12eb19205c85443f0adac3476b,0,0,False,12000,1796493895840,1796493896048,0.208,1,False,True,[],"Traceback (most recent call last):
+  File ""/tmp/build.py"", line 296, in <module>
+    assert d.count(""small_base_align(cab[\""pts\""], gap=0.10, max_steps=4)"") == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+",3,0,[],0,False,0,"[""/tmp/build.py""]",True,True,False,False,False,5678efe2-862e-4ccf-a7b9-a0da47bc4fa8,100544,698,5678efe2-862e-4ccf-a7b9-a0da47bc4fa8,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_vFxHJTJ57m1oulBUjvqH8566,bash,676,2026-12-05T18:05:22.728Z,286,284,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,210,aa521654-0015-4ea8-a318-8b23e14c0570,98,"cd ""$(pwd)"" && diff outputs/submission/p01lift/policy.py outputs/submission/p01align/policy.py; echo ""---rc=$?""; diff outputs/submission/p01lead/policy.py outputs/submission/p01lift/policy.py","{""command"": ""cd \""$(pwd)\"" && diff outputs/submission/p01lift/policy.py outputs/submission/p01align/policy.py; echo \""---rc=$?\""; diff outputs/submission/p01lead/policy.py outputs/submission/p01lift/policy.py""}",7490cfcc45d67f133ba34e92b382161e9ceab73e859d27bddc6bd51b59581e18,679,2026-12-05T18:05:22.862Z,287,2,244,244,cb76b2473ee83f6af971dc41ecd4b5e105fd923422224c67f4bc1ccde136de76,175,0,False,12000,1796493922736,1796493922859,0.123,1,False,True,[],,3,0,[],0,False,0,[],False,False,False,False,False,ffecfe5e-c91a-412d-879d-d349415befa8,13891,220,ffecfe5e-c91a-412d-879d-d349415befa8,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_ET_UmlCptxUAAsoM2a8RBjN6449,bash,787,2026-12-05T18:06:10.424Z,333,332,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,377,97028a30-eb96-43e3-987f-22e4f89d8e7c,115,"cd ""$(pwd)"" && python - <<'EOF'
+import json,glob
+for tr in sorted(glob.glob('inputs/traces/*.json'))[:3]:
+    d=json.load(open(tr))
+    print(tr.split('/')[-1][:8], 'progress=',json.dumps(d['progress'])[:600])
+    print('  failure_Q=',d['failure_Q'],'success_Q=',d['success_Q'])
+    print('  failure_records=',json.dumps(d['failure_records'])[:400])
+EOF","{""command"": ""cd \""$(pwd)\"" && python - <<'EOF'\nimport json,glob\nfor tr in sorted(glob.glob('inputs/traces/*.json'))[:3]:\n    d=json.load(open(tr))\n    print(tr.split('/')[-1][:8], 'progress=',json.dumps(d['progress'])[:600])\n    print('  failure_Q=',d['failure_Q'],'success_Q=',d['success_Q'])\n    print('  failure_records=',json.dumps(d['failure_records'])[:400])\nEOF""}",dde0330e670c1758f7bf8181d31db8b50699b44d4612cd687fea2d17acf561ef,790,2026-12-05T18:06:10.610Z,334,2,235,235,0d2dac1adff594eb6db1b601ba7264c1daeb6b0b90d2a0f6302308cdf2289a1e,75,0,False,12000,1796493970434,1796493970606,0.172,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 4, in <module>
+KeyError: 'progress'
+",0,1,[],0,False,0,[],False,False,False,False,False,df9ed88c-34b3-4ea7-9375-20fd9aaa9d7b,38103,256,df9ed88c-34b3-4ea7-9375-20fd9aaa9d7b,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_kbT70a2HxgSmUIVqHvgo8711,bash,794,2026-12-05T18:06:11.461Z,336,334,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,344,df9ed88c-34b3-4ea7-9375-20fd9aaa9d7b,116,"cd ""$(pwd)"" && python - <<'EOF'
+import json,glob
+for tr in sorted(glob.glob('inputs/traces/*.json')):
+    d=json.load(open(tr))
+    print('==',tr.split('/')[-1][:8],d['seed'],d['task_outcome'],'calls',len(d['calls']),'effects',len(d['effects']))
+    for c in d['calls'][-4:]:
+        print('   ',json.dumps(c)[:400])
+EOF","{""command"": ""cd \""$(pwd)\"" && python - <<'EOF'\nimport json,glob\nfor tr in sorted(glob.glob('inputs/traces/*.json')):\n    d=json.load(open(tr))\n    print('==',tr.split('/')[-1][:8],d['seed'],d['task_outcome'],'calls',len(d['calls']),'effects',len(d['effects']))\n    for c in d['calls'][-4:]:\n        print('   ',json.dumps(c)[:400])\nEOF""}",b56a98eaf86208acf23b3f31071c44d4b17d39aefc0d059193ec660d680804d5,797,2026-12-05T18:06:11.645Z,337,2,1042,1042,0f64f38adcb3377cea13aa27fc97c05406dd28e21a5697ff2f1b7fcae25e3e6a,796,0,False,12000,1796493971469,1796493971642,0.173,1,False,True,"[""KeyError""]","Traceback (most recent call last):
+  File ""<stdin>"", line 4, in <module>
+KeyError: 'seed'
+",0,1,[],0,False,0,[],False,False,False,False,False,216eeef8-7ae4-43f8-a3cd-8c50e5511023,38661,558,216eeef8-7ae4-43f8-a3cd-8c50e5511023,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_ET_yCUMIaUSwCVXyTm2DVJR1253,bash,885,2026-12-05T18:07:06.872Z,375,373,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,3640,c3b6d37a-c854-450b-9361-06000cc23715,129,"cd ""$(pwd)"" && cat > /tmp/rebuild.py <<'PYEOF'
+import os, re
+
+BASE = 'outputs/submission/p01second/policy.py'
+src = open(BASE).read()
+
+OLD_ORDER = '''def p01_order(ranked, ranking, lead):
+    """"""Consume the ordering: lead=True -> tool best first; lead=False -> tool best
+    is inserted as the second attempt and the incumbent order keeps the first.""""""
+    if not ranking:
+        return ranked
+'''
+NEW_ORDER = '''def p01_order(ranked, ranking, lead):
+    """"""Consume the ordering: lead=True -> tool best first; lead=False -> tool best
+    is inserted as the second attempt and the incumbent order keeps the first;
+    lead=None -> every incumbent attempt keeps its place and the tool answer is
+    consumed as the acceptance gate only (the declared output_handling, without
+    an unrequested reshuffle of the order this instance already validated).""""""
+    if not ranking or lead is None:
+        return ranked
+'''
+assert src.count(OLD_ORDER) == 1
+
+OLD_LOG = '''        if ranking:
+            ranked = p01_order(ranked, ranking, p01_lead)
+            log(""%s: attempt order %s""
+                % (tag, [c[""idx""] for c in ranked[:max_candidates]]))'''
+NEW_LOG = '''        if ranking:
+            ranked = p01_order(ranked, ranking, p01_lead)
+            if p01_lead is None:
+                log(""%s: p01 gate accepted this capture; incumbent order kept"" % tag)
+            log(""%s: attempt order %s""
+                % (tag, [c[""idx""] for c in ranked[:max_candidates]]))'''
+assert src.count(OLD_LOG) == 1
+
+PLACE = {
+ 'plain': '''            align_for_insert(cab[""pts""])
+            placed = carry_insert(cab[""pts""], grip_offset, cup_h)''',
+ 'lift': '''            lift_headroom(0.10)
+            align_for_insert(cab[""pts""])
+            placed = carry_insert(cab[""pts""], grip_offset, cup_h)''',
+ 'liftalign': '''            lift_headroom(0.10)
+            # stand closer to the observed opening: the recorded place failures were
+            # IK-infeasible / non-converging reach targets, not perception errors
+            small_base_align(cab[""pts""], gap=0.10, max_steps=4)
+            placed = carry_insert(cab[""pts""], grip_offset, cup_h)''',
+}
+
+PLAIN_BLOCK = PLACE['plain']
+assert src.count(PLAIN_BLOCK) == 1
+
+VARIANTS = [
+    # name,       lead mode, main candidates, place
+    ('p01gate',   None,  3, 'plain'),
+    ('p01lift',   None,  3, 'lift'),
+    ('p01align',  None,  3, 'liftalign'),
+    ('p01second', False, 3, 'liftalign'),
+    ('p01lead',   True,  2, 'liftalign'),
+]
+
+for name, mode, main_n, place in VARIANTS:
+    s = src
+    s = s.replace(OLD_ORDER, NEW_ORDER, 1)
+    s = s.replace(OLD_LOG, NEW_LOG, 1)
+    # ordering mode + candidate count on each attempt site
+    lines = s.split('\n')
+    hits = 0
+    for i, ln in enumerate(lines):
+        if 'attempt_grasp(cup' in ln or 'attempt_grasp(cup3' in ln:
+            new = re.sub(r'p01_lead=(True|False|None)', 'p01_lead=%r' % mode, ln)
+            if '"", ""grasp"", ' in new:
+                new = re.sub(r'""grasp"", \d+', '""grasp"", %d' % main_n, new)
+            hits += 1
+            lines[i] = new
+    assert hits == 3, (name, hits)
+    s = '\n'.join(lines)
+    assert s.count(PLAIN_BLOCK) == 1
+    s = s.replace(PLAIN_BLOCK, PLACE[place], 1)
+    d = 'outputs/submission/' + name
+    os.makedirs(d, exist_ok=True)
+    open(d + '/policy.py', 'w').write(s)
+    open(d + '/tool_requirements.json', 'w').write('{""aliases"": [""trial_w01_p01""]}\n')
+    print('wrote', name, mode, main_n, place, len(s))
+PYEOF
+python /tmp/rebuild.py","{""command"": ""cd \""$(pwd)\"" && cat > /tmp/rebuild.py <<'PYEOF'\nimport os, re\n\nBASE = 'outputs/submission/p01second/policy.py'\nsrc = open(BASE).read()\n\nOLD_ORDER = '''def p01_order(ranked, ranking, lead):\n    \""\""\""Consume the ordering: lead=True -> tool best first; lead=False -> tool best\n    is inserted as the second attempt and the incumbent order keeps the first.\""\""\""\n    if not ranking:\n        return ranked\n'''\nNEW_ORDER = '''def p01_order(ranked, ranking, lead):\n    \""\""\""Consume the ordering: lead=True -> tool best first; lead=False -> tool best\n    is inserted as the second attempt and the incumbent order keeps the first;\n    lead=None -> every incumbent attempt keeps its place and the tool answer is\n    consumed as the acceptance gate only (the declared output_handling, without\n    an unrequested reshuffle of the order this instance already validated).\""\""\""\n    if not ranking or lead is None:\n        return ranked\n'''\nassert src.count(OLD_ORDER) == 1\n\nOLD_LOG = '''        if ranking:\n            ranked = p01_order(ranked, ranking, p01_lead)\n            log(\""%s: attempt order %s\""\n                % (tag, [c[\""idx\""] for c in ranked[:max_candidates]]))'''\nNEW_LOG = '''        if ranking:\n            ranked = p01_order(ranked, ranking, p01_lead)\n            if p01_lead is None:\n                log(\""%s: p01 gate accepted this capture; incumbent order kept\"" % tag)\n            log(\""%s: attempt order %s\""\n                % (tag, [c[\""idx\""] for c in ranked[:max_candidates]]))'''\nassert src.count(OLD_LOG) == 1\n\nPLACE = {\n 'plain': '''            align_for_insert(cab[\""pts\""])\n            placed = carry_insert(cab[\""pts\""], grip_offset, cup_h)''',\n 'lift': '''            lift_headroom(0.10)\n            align_for_insert(cab[\""pts\""])\n            placed = carry_insert(cab[\""pts\""], grip_offset, cup_h)''',\n 'liftalign': '''            lift_headroom(0.10)\n            # stand closer to the observed opening: the recorded place failures were\n            # IK-infeasible / non-converging reach targets, not perception errors\n            small_base_align(cab[\""pts\""], gap=0.10, max_steps=4)\n            placed = carry_insert(cab[\""pts\""], grip_offset, cup_h)''',\n}\n\nPLAIN_BLOCK = PLACE['plain']\nassert src.count(PLAIN_BLOCK) == 1\n\nVARIANTS = [\n    # name,       lead mode, main candidates, place\n    ('p01gate',   None,  3, 'plain'),\n    ('p01lift',   None,  3, 'lift'),\n    ('p01align',  None,  3, 'liftalign'),\n    ('p01second', False, 3, 'liftalign'),\n    ('p01lead',   True,  2, 'liftalign'),\n]\n\nfor name, mode, main_n, place in VARIANTS:\n    s = src\n    s = s.replace(OLD_ORDER, NEW_ORDER, 1)\n    s = s.replace(OLD_LOG, NEW_LOG, 1)\n    # ordering mode + candidate count on each attempt site\n    lines = s.split('\\n')\n    hits = 0\n    for i, ln in enumerate(lines):\n        if 'attempt_grasp(cup' in ln or 'attempt_grasp(cup3' in ln:\n            new = re.sub(r'p01_lead=(True|False|None)', 'p01_lead=%r' % mode, ln)\n            if '\"", \""grasp\"", ' in new:\n                new = re.sub(r'\""grasp\"", \\d+', '\""grasp\"", %d' % main_n, new)\n            hits += 1\n            lines[i] = new\n    assert hits == 3, (name, hits)\n    s = '\\n'.join(lines)\n    assert s.count(PLAIN_BLOCK) == 1\n    s = s.replace(PLAIN_BLOCK, PLACE[place], 1)\n    d = 'outputs/submission/' + name\n    os.makedirs(d, exist_ok=True)\n    open(d + '/policy.py', 'w').write(s)\n    open(d + '/tool_requirements.json', 'w').write('{\""aliases\"": [\""trial_w01_p01\""]}\\n')\n    print('wrote', name, mode, main_n, place, len(s))\nPYEOF\npython /tmp/rebuild.py""}",5e0cd80153b8c18a098cdaa2499c7bda9860e24a0640e23dc43631c853402759,888,2026-12-05T18:07:07.055Z,376,2,234,234,7bbcd1a824b95241826b362fcb3747363896569f1fc6f92795f5dc1adaaff3e0,0,0,False,12000,1796494026881,1796494027051,0.17,1,False,True,"[""AssertionError""]","Traceback (most recent call last):
+  File ""/tmp/rebuild.py"", line 74, in <module>
+    assert hits == 3, (name, hits)
+           ^^^^^^^^^
+AssertionError: ('p01gate', 4)
+",0,0,[],0,False,0,"[""/tmp/rebuild.py""]",True,True,False,False,False,c4deb758-b1af-4f0d-bb4a-a7176a5e018d,59777,1165,c4deb758-b1af-4f0d-bb4a-a7176a5e018d,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_F3yua6WEU8g3zzY0tHsR1362,bash,892,2026-12-05T18:07:08.005Z,378,376,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,346,c4deb758-b1af-4f0d-bb4a-a7176a5e018d,130,"cd ""$(pwd)"" && python - <<'EOF'
+p='/tmp/rebuild.py'
+s=open(p).read()
+s=s.replace(""        if 'attempt_grasp(cup' in ln or 'attempt_grasp(cup3' in ln:"",
+            ""        if ln.lstrip().startswith('attempt_grasp(cup') or ln.lstrip().startswith('attempt_grasp(cup3'):"")
+open(p,'w').write(s)
+EOF
+python /tmp/rebuild.py","{""command"": ""cd \""$(pwd)\"" && python - <<'EOF'\np='/tmp/rebuild.py'\ns=open(p).read()\ns=s.replace(\""        if 'attempt_grasp(cup' in ln or 'attempt_grasp(cup3' in ln:\"",\n            \""        if ln.lstrip().startswith('attempt_grasp(cup') or ln.lstrip().startswith('attempt_grasp(cup3'):\"")\nopen(p,'w').write(s)\nEOF\npython /tmp/rebuild.py""}",4c5264597c72ed4f6f018e045ee64fb48193327a899ed5b5d3d1b04290e79447,895,2026-12-05T18:07:08.189Z,379,2,234,234,1aadf143dbfbff1066f86c82a80fb64d7cab6eb084bf0ca18b4e6470d5518de6,0,0,False,12000,1796494028014,1796494028186,0.172,1,False,True,"[""AssertionError""]","Traceback (most recent call last):
+  File ""/tmp/rebuild.py"", line 74, in <module>
+    assert hits == 3, (name, hits)
+           ^^^^^^^^^
+AssertionError: ('p01gate', 0)
+",1,0,[],0,False,0,"[""/tmp/rebuild.py""]",True,True,False,False,False,c8158b93-ba4e-4948-bc91-d3e0584ef2e4,60064,287,c8158b93-ba4e-4948-bc91-d3e0584ef2e4,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,2,call_00_yjftw1b5FMpWWVYpbaL76957,bash,911,2026-12-05T18:07:12.194Z,386,384,/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/runtime-storage/codex/f3a289f950df21f3c1f29484/sessions/2026/12/06/rollout-2026-12-06T01-59-06-01a2475c-1503-7272-8d1b-94916f92bd7c.jsonl,376,1a7f45c8-05d6-4759-9566-8a74377b549b,133,"cd ""$(pwd)"" && python - <<'EOF'
+p='/tmp/rebuild.py'
+s=open(p).read()
+s=s.replace(""""""            if '"", ""grasp"", ' in new:"""""", """"""            if ', ""grasp"", ' in new:"""""")
+open(p,'w').write(s)
+EOF
+python /tmp/rebuild.py && for f in outputs/submission/*/policy.py; do echo ""== $f""; grep -n ""attempt_grasp(cup"" $f | grep -v ""^7""; done","{""command"": ""cd \""$(pwd)\"" && python - <<'EOF'\np='/tmp/rebuild.py'\ns=open(p).read()\ns=s.replace(\""\""\""            if '\"", \""grasp\"", ' in new:\""\""\"", \""\""\""            if ', \""grasp\"", ' in new:\""\""\"")\nopen(p,'w').write(s)\nEOF\npython /tmp/rebuild.py && for f in outputs/submission/*/policy.py; do echo \""== $f\""; grep -n \""attempt_grasp(cup\"" $f | grep -v \""^7\""; done""}",b23c7b8d98f1cfd0255b592ce918d80f8c95d01ebe8924e83668885184e63444,914,2026-12-05T18:07:12.376Z,387,2,236,236,2d37222d70066ee7d4cdb1e8e2220bb1e19bfb8447e3c1794c7ac6420a2802f2,0,0,False,12000,1796494032202,1796494032373,0.171,1,False,True,[],"Traceback (most recent call last):
+  File ""/tmp/rebuild.py"", line 21, in <module>
+    assert src.count(OLD_ORDER) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+",1,0,[],0,False,0,"[""/tmp/rebuild.py""]",True,True,False,False,False,4c7e113b-e333-49a4-96f1-d9a4b6a5e0f5,61403,620,4c7e113b-e333-49a4-96f1-d9a4b6a5e0f5,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."

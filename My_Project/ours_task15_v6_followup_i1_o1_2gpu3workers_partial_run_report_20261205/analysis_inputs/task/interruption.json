@@ -1,0 +1,4 @@
+{
+  "status": "interrupted",
+  "error": "RuntimeError: original service/job stop unconfirmed; sampled owners are not whole-tree proof"
+}

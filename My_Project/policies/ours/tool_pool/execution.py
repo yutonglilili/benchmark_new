@@ -24,6 +24,7 @@ EXECUTION_FIELDS = (
     "execution_rng_policy",
     "execution_protocol_hash",
 )
+FINALIZATION_RETRIES = 2
 
 
 def execution_key(manifest):
@@ -121,6 +122,9 @@ def verify_trace(record):
 
 class NativeExecutionError(RuntimeError):
     """The physical attempt was preserved without a trusted task outcome."""
+    def __init__(self, message, *, finalization_retries_remaining=None):
+        super().__init__(message)
+        self.finalization_retries_remaining = finalization_retries_remaining
 
 
 class ExecutionCache:
@@ -188,12 +192,14 @@ class ExecutionCache:
                 confirm_original_stop(state,attempt/"recovery_clearance.json",binding=dict(job_id=job_id,
                     request_identity=identity(request),execution_id=request["execution_id"],attempt=sequence))
             except RuntimeError as exc:raise NativeExecutionError(str(exc)) from exc
+            response = read_json(attempt / "native-response.json") if (attempt / "native-response.json").exists() else {}
             publish(attempt / "record.json", dict(execution_id=request["execution_id"], execution_key=key,
                 original_execution_manifest=manifest, task_id=manifest["task_id"], seed_id=manifest["seed"],
                 source_program_hash=request["bundle"]["program_hash"], attempt_sequence=sequence, origin="real_execution",
                 phase=request["phase"].removeprefix("ours_"), terminal_label="UNKNOWN", trusted_terminal=False,
                 process_tree_stopped=True,stop_evidence=dict(request=str(request_file),request_identity=identity(request),job_id=job_id,
-                    terminal=state["result"]),stop_receipt=str(jobs.directory(job_id)/"result.json"), error="resident trial interrupted"))
+                    terminal=state["result"]),stop_receipt=str(jobs.directory(job_id)/"result.json"),
+                failure_phase=response.get("trial", {}).get("failure_phase"), error="resident trial interrupted"))
             return
         state = jobs.query(job_id)
         if state["state"] != "terminal" or state["result"]["process_stop_cause"] != "cancelled":
@@ -331,6 +337,11 @@ class ExecutionCache:
                 ):
                     raise RuntimeError("incomplete or inconsistent native record: " + str(prior))
                 sequence += 1
+            finalization_failures = sum(r.get("failure_phase") == "finalization"
+                and r["terminal_label"] == "UNKNOWN" for r in self.records(manifest))
+            if finalization_failures > FINALIZATION_RETRIES:
+                raise NativeExecutionError("finalization retry limit exhausted: " + str(directory),
+                                           finalization_retries_remaining=0)
             attempt = attempts / str(sequence)
             prior = attempt / "record.json"
             original_request=read_json(attempt/"request.json") if (attempt/"request.json").exists() else None
@@ -357,7 +368,10 @@ class ExecutionCache:
                 raise ValueError("executor claimed a trusted result without required trace evidence")
             record = publish(prior, record)
             if not record["trusted_terminal"]:
-                raise NativeExecutionError("interrupted native job: " + str(prior))
+                remaining = (FINALIZATION_RETRIES-finalization_failures
+                             if record.get("failure_phase") == "finalization" else None)
+                raise NativeExecutionError("interrupted native job: " + str(prior),
+                                           finalization_retries_remaining=remaining)
             return record, [record["execution_id"]]
 
 
@@ -402,7 +416,7 @@ def bundle_execution_manifest(bundle, task_manifest, seed):
 
 
 def run_native_slots(jobs, cache, run_seed):
-    """Stop dispatch on faults, join in-flight slots, then verify one recovery."""
+    """Drain faults before recovery; finalization gets two retries per physical key."""
     from concurrent.futures import ThreadPoolExecutor
     from queue import Empty, Queue
     from threading import Event, Lock
@@ -430,7 +444,8 @@ def run_native_slots(jobs, cache, run_seed):
                     return completed, exc
                 raise
 
-    for recovery in range(2):
+    general_recoveries = 0
+    while True:
         stopping, dispatch = Event(), Lock()
         # Preserve each seed's GPU, while sharing its queue among that GPU's
         # workers. Fast slots can take remaining work from slow seed groups.
@@ -470,8 +485,19 @@ def run_native_slots(jobs, cache, run_seed):
         gpus = quarantined_mps_gpus(cache.gpus)
         if retirement_error and not gpus:
             raise retirement_error
-        if recovery:
-            raise errors[0]
+        finalization_errors = [error for error in errors
+            if getattr(error, "finalization_retries_remaining", None) is not None]
+        exhausted = [error for error in finalization_errors if error.finalization_retries_remaining <= 0]
+        if exhausted:
+            raise exhausted[0]
+        # Quarantine withdrawals share the finalization fault's coordinator;
+        # they do not consume another seed's separate infrastructure allowance.
+        general_errors = [error for error in errors if error not in finalization_errors
+            and not (finalization_errors and isinstance(error, MpsResourceUnavailable))]
+        if general_errors:
+            if general_recoveries:
+                raise general_errors[0]
+            general_recoveries += 1
         # Join slots before coordinated recovery. Unconfirmed clients remain
         # quarantined; recovery must stop their original identities first.
         for gpu in gpus:

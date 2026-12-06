@@ -1,0 +1,4 @@
+﻿outer,stage,role,budget_used_seconds,budget_limit_seconds,responses,compactions,accepted,rejected,input_tokens,cached_input_tokens,cache_miss_input_tokens,output_tokens,reasoning_output_tokens,total_tokens,started_at,stopped_at
+1,outer_01/analysis,A12,345.99645733833313,3000,55,1,True,False,3066109,2915840,150269,55216,34051,3121325,1796406733.0707922,1796407079.0713453
+1,outer_01/problems/p01/inner_01,A3,328.8122470378876,3000,67,1,True,False,3504856,3345152,159704,59086,28494,3563942,1796407083.400094,1796407412.2171896
+1,outer_01/programs,A4,322.10067915916443,3000,87,2,True,False,5126509,4809088,317421,67832,38176,5194341,1796407474.7130394,1796407796.817245

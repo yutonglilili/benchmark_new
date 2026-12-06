@@ -276,8 +276,9 @@ class FinalFlow(unittest.TestCase):
                 def deliver(job,**kwargs):
                     workspace=kwargs['workspace']; submission=workspace/'outputs/submission'
                     packet=read_json(workspace/'inputs/stage_context.json')
-                    for helper in ('ours_public_api.py','ours_critic_api.py'):
+                    for helper in ('ours_public_api.py','packet_reader.py'):
                         if not (workspace/'inputs'/helper).is_file():raise AssertionError('missing self-test interface '+helper)
+                    if (workspace/'inputs/ours_critic_api.py').exists():raise AssertionError('private critic API leaked')
                     role='A4' if workspace.parent.name=='programs' else 'A5'
                     with guard:stages.append((self.task['task_id'],role,packet))
                     self_test_paths=[p.relative_to(workspace/'inputs').parts[0]

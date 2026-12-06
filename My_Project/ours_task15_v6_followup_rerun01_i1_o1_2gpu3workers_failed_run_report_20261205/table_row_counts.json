@@ -1,0 +1,23 @@
+{
+  "model_responses": 0,
+  "agent_roles": 0,
+  "agent_stages": 0,
+  "self_tests": 0,
+  "problems": 0,
+  "cases": 0,
+  "candidate_case_scores": 0,
+  "candidates": 0,
+  "case_payload_index": 0,
+  "candidate_payload_index": 0,
+  "trials": 6,
+  "generated_tool_calls": 0,
+  "effect_observations": 0,
+  "api_call_counts": 0,
+  "program_results": 1,
+  "execution_phases": 4,
+  "waves": 0,
+  "pool_changes": 0,
+  "media_index": 0,
+  "resident_services": 6,
+  "historical_stage_comparison": 4
+}

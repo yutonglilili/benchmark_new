@@ -1,3 +1,5 @@
+from test_tool_pool import diagnostic_runtime
+from test_tool_pool import tool_contract, critic_contract
 """Domain regression tests using CPU fixtures; no model or GPU execution."""
 
 from pathlib import Path
@@ -33,8 +35,8 @@ class StructuralAndSummary(unittest.TestCase):
         catalog=reference_catalog()
         ref=dict(name="origin",profile="entity_origin",entity_binding="context.target_entity")
         for config in (dict(references=[ref,ref]),dict(effects=[dict(name="same"),dict(name="same")]),dict(effects=[dict(references=["missing"])])):
-            with self.assertRaises(ValueError):normalize_critic(config,catalog,"perception")
-        self.assertEqual(len(normalize_critic({},catalog,"perception")["effect_checkers"]),1)
+            with self.assertRaises(ValueError):normalize_critic(critic_contract(config),catalog,"perception")
+        self.assertEqual(len(normalize_critic(critic_contract({}),catalog,"perception")["effect_checkers"]),1)
 
     def test_operations_null_and_execution_views_and_conflicts(self):
         from policies.ours.tool_pool.preparation import draft
@@ -42,7 +44,7 @@ class StructuralAndSummary(unittest.TestCase):
         root=work();sub=root/"submission";sub.mkdir();(sub/"prepare_inputs.py").write_text('def prepare_inputs(c): return {}')
         values=[]
         for extra in ({},{"context_operations":None},{"context_operations":[]}):
-            (sub/"target.json").write_text(json.dumps(dict(objective="same",output_schema={"normal":{},"rejection":None},**extra)))
+            (sub/"target.json").write_text(json.dumps(tool_contract(dict(objective="same",output_schema={"normal":{},"rejection":None},**extra))))
             with self.assertRaisesRegex(ValueError,"context_operations"):draft(sub,"stage","perception")
         (sub/"target.json").write_text('{"objective":"same","context_operations":"observe"}')
         with self.assertRaises(ValueError):draft(sub,"stage","perception")
@@ -75,6 +77,7 @@ class FixedA12Materials(unittest.TestCase):
         workspace,*_=A12CriticSelfTest().package()
         return workspace
     def run_cli(self,workspace,name,extra=()):
+        diagnostic_runtime(workspace)
         result=subprocess.run([PYTHON,'-B','inputs/self_test.py','A12','outputs/submission','--problem-id','p01',
             '--out','outputs/self_test/'+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=30)
         (workspace/'outputs'/f'{name}.stdout').write_text(result.stdout);(workspace/'outputs'/f'{name}.stderr').write_text(result.stderr)
@@ -129,17 +132,17 @@ class CriticEvidenceBoundaries(unittest.TestCase):
                 ("entity_origin","entity_orientation","rotation_since_reset")])
             with patch("test_a12_critic_self_test.fixture",side_effect=captured):
                 w,src,_,ctx=self.package(config=cfg)
-            normalized=normalize_critic(cfg,reference_catalog(),"perception")
+            normalized=normalize_critic(critic_contract(cfg),reference_catalog(),"perception")
             refs={s["id"]:resolve(s,ctx,src,"capture_1","after") for s in normalized["references"]}
             self.assertTrue(all(v["available"] for v in refs.values()))
             (w/"outputs/expected.json").write_bytes(encode(refs))
-            script='import sys,json;sys.path.insert(0,"inputs");from self_test import load_prepared_case;c,a,d=load_prepared_case("p01","case_01");assert d["references"]==json.load(open("outputs/expected.json"))'
+            script='import sys,json;sys.path.insert(0,"inputs");from case_data import load_prepared_case;c,a,d=load_prepared_case("p01","case_01");assert d["references"]==json.load(open("outputs/expected.json"))'
             r=json.loads(execute_workspace_tool(w,"bash",json.dumps(dict(command=PYTHON+" -B -c "+__import__("shlex").quote(script)))))
             self.assertEqual(r.get("returncode"),0,r)
 
     def test_payload_checksum_failure_remains_error_in_both_paths(self):
         w,source,sample,context=self.package()
-        spec=normalize_critic(dict(references=[dict(profile="entity_origin",entity_id="item")]),reference_catalog(),"perception")["references"][0]
+        spec=normalize_critic(critic_contract(dict(references=[dict(profile="entity_origin",entity_id="item")])),reference_catalog(),"perception")["references"][0]
         manifest=Path(source["private_fact_index"]).parent/sample["queries"][0]["manifest"]
         payload=manifest.parent/"arrays.npz"
         payload.unlink();payload.write_bytes(b"corrupt synthetic fixture")

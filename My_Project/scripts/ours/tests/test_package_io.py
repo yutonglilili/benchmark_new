@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """Domain regression tests using CPU fixtures; no model or GPU execution."""
 
 from pathlib import Path
@@ -122,7 +123,7 @@ class PackagePreparationIO(unittest.TestCase):
         root,cfg,workspace,index=setup_stage(count=1)
         target=workspace/'outputs/submission/target.json'
         for operations in (None,[],[''],['unknown']):
-            target.write_text(json.dumps(dict(objective='value',context_operations=operations,output_schema={'normal':{},'rejection':None})))
+            target.write_text(json.dumps(tool_contract(dict(objective='value',context_operations=operations,output_schema={'normal':{},'rejection':None}))))
             with patch('policies.ours.tool_pool.sandbox.IsolatedCalls.execute',side_effect=AssertionError('must not execute')):
                 with self.assertRaisesRegex(ValueError,'context_operations'):prepare(cfg,workspace,None)
 

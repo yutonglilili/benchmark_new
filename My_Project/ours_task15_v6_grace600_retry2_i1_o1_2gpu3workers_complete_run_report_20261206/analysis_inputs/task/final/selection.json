@@ -1,0 +1,19 @@
+{
+  "selection_method": "validation_mean_progress_then_task_success_rate",
+  "selection_scores": {
+    "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": [
+      0.08,
+      0.08333333333333333
+    ],
+    "0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c": [
+      0.17,
+      0.16666666666666666
+    ]
+  },
+  "selection_score_fields": [
+    "mean_progress_score",
+    "task_success_rate"
+  ],
+  "winner": "0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c",
+  "validation_winner": "0505716394827e71386d2d6ee78254cc5313f837cc2476f5429e53b10b0e9f5c"
+}

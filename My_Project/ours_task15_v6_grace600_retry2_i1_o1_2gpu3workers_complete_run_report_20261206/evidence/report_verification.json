@@ -1,0 +1,13 @@
+{
+  "at": 1796500288.520901,
+  "passed": true,
+  "files": 63,
+  "sha256_mismatches": [],
+  "report": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/report.html",
+  "pipeline_passed": true,
+  "source_passed": true,
+  "evidence_passed": true,
+  "final_clean": true,
+  "token_total": 14552882,
+  "scope": "Final report and linked data checksum verification; raw trace file verification is separately sealed in final_evidence_verified.json."
+}

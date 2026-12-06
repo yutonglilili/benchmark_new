@@ -1,0 +1,100 @@
+{
+  "generated_at": 1796499601.1665187,
+  "run_status": "complete",
+  "controller_wall_seconds": 7630.230912446976,
+  "rows": [
+    {
+      "phase": "W0_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796491917.1769116,
+      "finished_at": 1796492928.6581025,
+      "wall_seconds": 1011.4811909198761,
+      "trials": 12,
+      "successes": 1,
+      "summed_native_trial_seconds": 5021.499855697155,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "A12",
+      "kind": "agent_admitted_job",
+      "started_at": 1796492947.3779655,
+      "finished_at": 1796493413.282783,
+      "wall_seconds": 465.90481758117676,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "A3",
+      "kind": "agent_admitted_job",
+      "started_at": 1796493415.6936512,
+      "finished_at": 1796493529.4274776,
+      "wall_seconds": 113.73382639884949,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "A4",
+      "kind": "agent_admitted_job",
+      "started_at": 1796493546.4720364,
+      "finished_at": 1796494052.3276203,
+      "wall_seconds": 505.8555839061737,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "development_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796494055.1949735,
+      "finished_at": 1796497375.76996,
+      "wall_seconds": 3320.5749864578247,
+      "trials": 60,
+      "successes": 7,
+      "summed_native_trial_seconds": 17603.026550574228,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "A5",
+      "kind": "agent_admitted_job",
+      "started_at": 1796497488.092702,
+      "finished_at": 1796497525.8735802,
+      "wall_seconds": 37.78087830543518,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "validation_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796497557.2989445,
+      "finished_at": 1796498622.3161726,
+      "wall_seconds": 1065.0172281265259,
+      "trials": 24,
+      "successes": 3,
+      "summed_native_trial_seconds": 5154.393227433786,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "heldout_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796498646.791656,
+      "finished_at": 1796499519.8615649,
+      "wall_seconds": 873.0699088573456,
+      "trials": 24,
+      "successes": 4,
+      "summed_native_trial_seconds": 4588.793648790568,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    }
+  ],
+  "limits": [
+    "These are observed concurrent spans, not a controlled performance experiment.",
+    "Summed native worker seconds overlap; they are not controller wall time.",
+    "Host preparation/interpretation/selection and service retirement can occur between these spans; no claim they are excluded from the campaign budget."
+  ]
+}

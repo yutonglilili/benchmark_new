@@ -1,0 +1,100 @@
+{
+  "at": 1796493015.0404515,
+  "residents": {
+    "3977269": [
+      {
+        "seed": 3,
+        "received": 1796491917.1960697,
+        "collection": 34.3178390301764,
+        "label": "F"
+      },
+      {
+        "seed": 9,
+        "received": 1796492612.340332,
+        "collection": 22.14494177699089,
+        "label": "F"
+      }
+    ],
+    "3977263": [
+      {
+        "seed": 6,
+        "received": 1796491917.185234,
+        "collection": 20.443603103980422,
+        "label": "F"
+      },
+      {
+        "seed": 11,
+        "received": 1796492596.9153678,
+        "collection": 11.299990400671959,
+        "label": "F"
+      }
+    ],
+    "3977271": [
+      {
+        "seed": 2,
+        "received": 1796491917.1972454,
+        "collection": 11.023851498961449,
+        "label": "F"
+      },
+      {
+        "seed": 8,
+        "received": 1796492487.0844834,
+        "collection": 13.765026859939098,
+        "label": "F"
+      }
+    ],
+    "3977265": [
+      {
+        "seed": 4,
+        "received": 1796491917.190281,
+        "collection": 10.880545167252421,
+        "label": "F"
+      },
+      {
+        "seed": 10,
+        "received": 1796492490.9134517,
+        "collection": 9.1495246514678,
+        "label": "S"
+      }
+    ],
+    "3977261": [
+      {
+        "seed": 1,
+        "received": 1796491917.1769116,
+        "collection": 13.997590631246567,
+        "label": "F"
+      },
+      {
+        "seed": 7,
+        "received": 1796492469.6955147,
+        "collection": 14.475254504010081,
+        "label": "F"
+      }
+    ],
+    "3977270": [
+      {
+        "seed": 5,
+        "received": 1796491917.196223,
+        "collection": 22.762299180030823,
+        "label": "F"
+      },
+      {
+        "seed": 12,
+        "received": 1796492638.761589,
+        "collection": 19.489876283332705,
+        "label": "F"
+      }
+    ]
+  },
+  "first": {
+    "count": 6,
+    "median": 17.220596867613494,
+    "maximum": 34.3178390301764
+  },
+  "later": {
+    "count": 6,
+    "median": 14.12014068197459,
+    "maximum": 22.14494177699089
+  },
+  "scope": "Observed per-resident order, shared host, varying physical trajectories; no controlled causal speedup or memory-leak conclusion."
+}

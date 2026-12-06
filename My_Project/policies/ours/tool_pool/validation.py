@@ -10,7 +10,7 @@ import math
 from collections import Counter, defaultdict
 
 import numpy as np
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, SchemaError
 
 try:
     from public_codec import encode, restore_public
@@ -41,24 +41,60 @@ def canonical_value(value):
     return project(value)
 
 
+def schema_contract(schema):
+    """Complete local JSON Schema, shared by inputs and output branches."""
+    if not isinstance(schema, dict):
+        raise ValueError("contract requires a JSON Schema object")
+    def local(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in ("$ref", "$dynamicRef") and (not isinstance(item, str) or not item.startswith("#")):
+                    raise ValueError("schema references must be local; no network/file reads")
+                local(item)
+        elif isinstance(value, list):
+            for item in value:
+                local(item)
+    local(schema)
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        raise ValueError("invalid JSON Schema: " + exc.message) from exc
+    return schema
+
+
+def validate_input(value, schema):
+    schema_contract(schema)
+    failure = next(Draft202012Validator(schema).iter_errors(canonical_value(value)), None)
+    if failure is not None:
+        raise ValueError("input_contract_error: /" + "/".join(map(str, failure.absolute_path)) + ": " + failure.message)
+
+
+def io_contract(target):
+    schema_contract(target.get("input_schema"))
+    output_contract(target.get("output_schema"))
+    for key in ("input_description", "output_description"):
+        if not isinstance(target.get(key), str) or not target[key].strip():
+            raise ValueError(key + " must explain fields, units/frame, missing/null/empty/negative semantics")
+    handling = target.get("output_handling")
+    if not isinstance(handling, dict) or set(handling) != {"normal", "rejection"}:
+        raise ValueError("output_handling requires normal and rejection branch consumption rules")
+    for branch, schema in target["output_schema"].items():
+        if schema is None:
+            if handling[branch] is not None:
+                raise ValueError("undeclared output branch must have null handling: " + branch)
+        elif not isinstance(handling[branch], str) or not handling[branch].strip():
+            raise ValueError("declare how A4 consumes output branch: " + branch)
+    return {k: target[k] for k in ("input_schema", "output_schema", "input_description", "output_description", "output_handling")}
+
+
 def output_contract(value):
     if not isinstance(value, dict) or set(value) != {"normal", "rejection"}:
         raise ValueError("output_schema requires normal and rejection (schema or null)")
     if not isinstance(value["normal"], dict) or value["rejection"] is not None and not isinstance(value["rejection"], dict):
         raise ValueError("output branches must be JSON Schema objects")
-    def local_schema(schema):
-        if isinstance(schema, dict):
-            for key, item in schema.items():
-                if key in ("$ref", "$dynamicRef") and (not isinstance(item, str) or not item.startswith("#")):
-                    raise ValueError("output schema references must be local; no network/file reads")
-                local_schema(item)
-        elif isinstance(schema, list):
-            for item in schema:
-                local_schema(item)
     for schema in value.values():
         if schema is not None:
-            local_schema(schema)
-            Draft202012Validator.check_schema(schema)
+            schema_contract(schema)
     return value
 
 
@@ -147,7 +183,7 @@ def candidate_summary(rows, case_plan):
         quality_count=counts["quality"], expected_rejection_count=counts["expected_rejection"],
         unscorable_count=counts["unscorable"], case_count=len(expected), seed_coverage=dict(seeds),
         rejection_correct_rate=sum(r.get("rejection_ok") is True for r in rejection) / len(rejection) if rejection else None,
-        usable_output_rate=sum(r.get("hard_contract_ok") is True for r in rows) / len(expected) if expected else None,
+        hard_contract_pass_rate=sum(r.get("hard_contract_ok") is True for r in rows) / len(expected) if expected else None,
         evaluable_cases_ready=evaluable_ready, all_fixed_cases_verified=evaluable_ready and not counts["unscorable"],
         ready=evaluable_ready and not counts["unscorable"])
 
@@ -189,6 +225,212 @@ def validate_program_submission(files, aliases, *, inherited=None):
     return tool_requirements(json.loads(files["tool_requirements.json"]), aliases)
 
 
+def metric_contract(metrics):
+    """Small numeric gates, with literal thresholds. No expression language."""
+    if not isinstance(metrics, list):
+        raise ValueError("critic.json requires an explicit metrics list")
+    names = set()
+    for m in metrics:
+        if not isinstance(m, dict):
+            raise ValueError("metric must be an object")
+        for key in ("name", "semantic", "unit", "reference", "applicability"):
+            if not isinstance(m.get(key), str) or not m[key].strip():
+                raise ValueError("metric requires " + key)
+        if m["name"] in names:
+            raise ValueError("duplicate metric name: " + m["name"])
+        names.add(m["name"])
+        if m.get("role") not in ("gate", "ranking", "diagnostic") or m.get("missing") not in ("error", "unknown"):
+            raise ValueError("metric role or missing policy invalid")
+        if not isinstance(m.get("scopes"), list) or not m["scopes"] or set(m["scopes"]) - {"quality", "output_quality", "execution_effect"}:
+            raise ValueError("metric scopes must explicitly select quality/output_quality/execution_effect")
+        if "output_pointer" in m and (not isinstance(m["output_pointer"], str) or not m["output_pointer"].startswith("/")):
+            raise ValueError("output_pointer must be a JSON pointer")
+        if m["role"] == "gate":
+            if m.get("operator") not in ("ge", "le", "eq") or type(m.get("threshold")) not in (int, float) or not math.isfinite(m["threshold"]):
+                raise ValueError("gate requires ge/le/eq and a finite literal threshold")
+    return metrics
+
+
+def validate_metrics(result, metrics, *, scope="quality", output=None):
+    """A reported READY/pass cannot contradict any applicable necessary gate."""
+    metric_contract(metrics)
+    measurements = result.get("measurements", {})
+    accepted = result.get("ready") is True if scope == "quality" else result.get("status") == "pass"
+    for m in metrics:
+        if scope not in m["scopes"]:
+            continue
+        value = measurements.get(m["name"])
+        missing = value is None
+        if not missing and (type(value) not in (int, float) or not math.isfinite(value)):
+            raise ValueError("metric must be finite numeric: " + m["name"])
+        if "output_pointer" in m:
+            current = canonical_value(output)
+            try:
+                for field in m["output_pointer"][1:].split("/"):
+                    field = field.replace("~1", "/").replace("~0", "~")
+                    current = current[int(field)] if isinstance(current, list) else current[field]
+            except (KeyError, IndexError, TypeError, ValueError):
+                missing = True
+            else:
+                if current != value:
+                    raise ValueError("metric contradicts output field: " + m["name"])
+        if missing:
+            if m["missing"] == "error" or m["role"] == "gate" and accepted:
+                raise ValueError("missing declared metric/output field: " + m["name"])
+            continue
+        passed = m["role"] != "gate" or {"ge":value >= m.get("threshold", 0), "le":value <= m.get("threshold", 0), "eq":value == m.get("threshold", 0)}[m["operator"]]
+        if accepted and not passed:
+            raise ValueError("READY/effect contradicts necessary gate: " + m["name"])
+    return result
+
+
+class FixtureError(ValueError):
+    def __init__(self, message, fixture=None, *, pointer="", expected=None, actual=None):
+        super().__init__(message)
+        fixture = fixture or {}
+        self.location = dict(fixture_id=fixture.get("id"), line=fixture.get("_line"),
+                             json_pointer=pointer, expected=expected, actual=actual)
+
+
+def fixture_preflight(samples, target, config, case_refs):
+    """All fixture structure is checked before the first isolated worker."""
+    if not samples or len(samples) > 64 or any(not isinstance(f, dict) for f in samples):
+        raise FixtureError("provide 1–64 fixture objects")
+    ids, pairs = set(), defaultdict(list)
+    metrics = {m["name"]:m for m in metric_contract(config["metrics"])}
+    checks = {c["checker_id"]:c for c in config["effect_checkers"]}
+    for f in samples:
+        def fail(message, pointer, expected=None, actual=None):
+            raise FixtureError(message, f, pointer=pointer, expected=expected, actual=actual)
+        if not isinstance(f.get("id"), str) or not f["id"] or f["id"] in ids:
+            fail("fixture id must be unique nonempty text", "/id", "unique text", f.get("id"))
+        ids.add(f["id"])
+        kind = "output" if "output" in f else "event" if "event" in f else "classification"
+        if "event" in f and "output" in f:
+            fail("fixture selects one record type", "", "output or event", "both")
+        expected = f.get("expected")
+        allowed = {"output":{"ready", "score_min", "score_max", "measurements", "contract_error"},
+                   "event":{"status", "measurements"}, "classification":{"evaluation_status"}}[kind]
+        if not isinstance(expected, dict) or not expected or set(expected) - allowed:
+            fail("fixture expectation invalid for " + kind, "/expected", sorted(allowed), expected)
+        for k, v in expected.items():
+            valid = (type(v) is bool if k in ("ready", "contract_error") else v in ("pass", "fail", "unknown") if k == "status" else
+                     v in ("quality", "expected_rejection", "unscorable") if k == "evaluation_status" else
+                     isinstance(v, dict) if k == "measurements" else type(v) in (int,float) and math.isfinite(v) and v >= 0)
+            if not valid:
+                fail("fixture expectation type/enum invalid", "/expected/" + k, "boolean" if k == "ready" else "valid " + k, v)
+        if expected.get("score_min", 0) > expected.get("score_max", float("inf")):
+            fail("fixture score interval is reversed", "/expected/score_max")
+        if type(f.get("atol", 1e-9)) not in (int,float) or not math.isfinite(f.get("atol", 1e-9)) or f.get("atol", 1e-9) < 0:
+            fail("fixture tolerance must be finite nonnegative", "/atol")
+        for name, value in expected.get("measurements", {}).items():
+            if name not in metrics or type(value) not in (int,float) or not math.isfinite(value):
+                fail("independent measurement requires declared metric and finite answer", "/expected/measurements/"+name, sorted(metrics), value)
+        source = f.get("answer_source")
+        if (not isinstance(source, dict) or source.get("kind") not in ("analytic_literal", "trusted_operator", "independent_reference")
+                or not isinstance(source.get("explanation"), str) or not source["explanation"].strip()):
+            fail("record independent answer derivation; independent=true is not evidence", "/answer_source", "kind and explanation", source)
+        if kind != "event":
+            if ("case_ref" in f) == ("case" in f):
+                fail("fixture requires exactly one case_ref or synthetic case", "/case_ref", "one case source", f.get("case_ref"))
+            if "case_ref" in f and f["case_ref"] not in case_refs:
+                fail("fixture case is not registered", "/case_ref", sorted(case_refs), f["case_ref"])
+            if "case" in f:
+                case = restore_public(f["case"])
+                if not isinstance(case, dict) or set(case) != {"inputs", "context"}:
+                    fail("synthetic case contains inputs/context", "/case", ["inputs", "context"], case)
+                validate_input(case["inputs"], target["input_schema"])
+        else:
+            event = restore_public(f["event"])
+            if not isinstance(event, dict) or not {"checker_id","goal_kind","public_context","subjects","checkpoint"} <= event.keys():
+                fail("event requires checker_id, goal_kind, public_context, subjects, checkpoint", "/event")
+            if event["checker_id"] not in checks:
+                fail("event checker is not declared", "/event/checker_id", sorted(checks), event["checker_id"])
+            checker = checks[event["checker_id"]]
+            checkpoint = event["checkpoint"]
+            if (event["goal_kind"] != checker["goal_kind"] or not isinstance(checkpoint,dict)
+                    or type(checkpoint.get("reached")) is not bool or checkpoint.get("event") != checker["checkpoint"]
+                    or not isinstance(event["public_context"],dict) or not isinstance(event["subjects"],list)
+                    or any(not isinstance(s,dict) or not {"inputs","output","subject_role"}<=s.keys() for s in event["subjects"])):
+                fail("event kind/checkpoint/subjects binding invalid", "/event")
+            if "case_ref" in f and f["case_ref"] not in case_refs:
+                fail("event case_ref is not registered", "/case_ref", sorted(case_refs), f["case_ref"])
+            if expected.get("status") is None:
+                fail("event requires independent status", "/expected/status", ["pass","fail","unknown"])
+        if "case_ref" not in f:
+            refs = restore_public(f.get("references", {}))
+            required_refs = {r["id"]:r for r in config.get("references", [])}
+            wanted = set(checks[event["checker_id"]]["reference_ids"]) if kind == "event" else set(required_refs)
+            if not isinstance(refs,dict) or wanted - refs.keys() or refs.keys() - required_refs.keys():
+                fail("fixture reference names differ from declared binding", "/references", sorted(wanted))
+            for name, ref in refs.items():
+                spec = required_refs[name]
+                if (not isinstance(ref,dict) or type(ref.get("available")) is not bool
+                        or any(ref.get(k) != spec[k] for k in ("semantic","frame","unit"))):
+                    fail("fixture reference metadata invalid", "/references/" + name)
+        probes = f.get("gate_cases", {})
+        if not isinstance(probes,dict) or any(name not in metrics or metrics[name]["role"] != "gate" or value not in ("satisfied","boundary","failed","missing") for name,value in probes.items()):
+            fail("gate_cases must identify declared gates and probe categories", "/gate_cases")
+        if kind == "output":
+            if expected.get("contract_error") is True:
+                if f.get("role") != "example" or set(expected) != {"contract_error"}:
+                    fail("hard-negative fixture must be example with only contract_error:true", "/expected")
+                try:
+                    validate_output(f["output"], target["output_schema"])
+                except ValueError:
+                    pass
+                else:
+                    fail("expected hard-negative output actually satisfies contract", "/output")
+            else:
+                validate_output(f["output"], target["output_schema"])
+            if f.get("role") not in ("better", "worse", "boundary", "example"):
+                fail("output fixture role invalid", "/role", ["better","worse","boundary","example"], f.get("role"))
+            if f["role"] in ("better", "worse"):
+                if not isinstance(f.get("pair_id"), str) or not f["pair_id"]:
+                    fail("better/worse requires pair_id", "/pair_id", "nonempty text")
+                pairs[f["pair_id"]].append(f)
+            if f["role"] == "boundary" and "ready" not in expected:
+                fail("boundary requires independent READY", "/expected/ready", "boolean")
+    if not pairs or not any(f.get("role") == "boundary" for f in samples):
+        raise FixtureError("same-case better/worse pairs and boundary fixtures required")
+    for name, rows in pairs.items():
+        if {r["role"] for r in rows} != {"better", "worse"}:
+            raise FixtureError("pair requires better and worse: " + name, rows[0], pointer="/pair_id")
+        def binding(f):
+            return canonical_value({k:f.get(k) for k in ("case_ref", "case", "references")})
+        if any(binding(r) != binding(rows[0]) for r in rows) or len({repr(canonical_value(r["output"])) for r in rows}) != len(rows):
+            raise FixtureError("paired outputs must differ on the SAME input/context/references/parameters", rows[0], pointer="/pair_id")
+    for name, m in metrics.items():
+        if m["role"] == "gate":
+            covered = {f.get("gate_cases", {}).get(name) for f in samples}
+            if not {"satisfied", "boundary", "failed", "missing"} <= covered:
+                raise FixtureError("gate requires satisfied/boundary/failed/missing independent fixtures: " + name)
+    return pairs
+
+
+def validate_gate_probes(fixture, result, metrics):
+    """Verify actual boundary/negative coverage, not just self-reported labels."""
+    for name, kind in fixture.get("gate_cases", {}).items():
+        m = next(m for m in metrics if m["name"] == name)
+        value = result.get("measurements", {}).get(name)
+        if fixture["expected"].get("contract_error") is True:
+            # Static preflight already proved the missing/wrong output fails.
+            if kind not in ("missing", "failed"):
+                raise ValueError("hard-negative fixture cannot prove a passing boundary")
+            continue
+        if kind == "missing":
+            if value is not None or result.get("ready") is True or result.get("status") == "pass":
+                raise ValueError("missing gate probe must lack the metric and cannot accept: " + name)
+        elif value is None:
+            raise ValueError("gate probe lacks measured value: " + name)
+        elif kind == "boundary" and value != m["threshold"]:
+            raise ValueError("boundary probe is not on declared threshold: " + name)
+        elif kind in ("satisfied", "failed"):
+            passed = {"ge":value>=m["threshold"], "le":value<=m["threshold"], "eq":value==m["threshold"]}[m["operator"]]
+            if passed != (kind == "satisfied"):
+                raise ValueError("gate probe category contradicts measurement: " + name)
+
+
 def check_fixture(fixture, result):
     """Independent literal answers and trusted numerical invariants, not estimates."""
     expected = fixture.get("expected")
@@ -202,7 +444,9 @@ def check_fixture(fixture, result):
             raise ValueError("fixture score answer must be finite and nonnegative")
     for key in ("ready", "evaluation_status", "status"):
         if key in expected and (type(result.get(key)) is not type(expected[key]) or result[key] != expected[key]):
-            raise ValueError("fixture " + key + " differs from independent answer")
+            reason = "; " + str(result["reason"]) if result.get("reason") else ""
+            raise FixtureError(f"fixture {key} differs from independent answer: expected {expected[key]!r}, actual {result.get(key)!r}" + reason,
+                fixture, pointer="/expected/" + key, expected=expected[key], actual=result.get(key))
     for key, op in (("score_min", lambda a,b:a >= b), ("score_max", lambda a,b:a <= b)):
         if key in expected and not op(result["score"], expected[key]):
             raise ValueError("fixture " + key + " violated")

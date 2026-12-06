@@ -1,3 +1,4 @@
+from test_tool_pool import diagnostic_runtime
 """Retained data, pricing and native-boundary regressions after protocol simplification."""
 
 import json
@@ -477,7 +478,7 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         from policies.ours.tool_pool.reference_bindings import reference_catalog
         root=work();stages=Stages(root,{},3000,None);prompts=[]
         def backend(job,**kwargs):
-            prompts.append(kwargs['prompt'])
+            prompts.append(kwargs['system_prompt']+'\n'+kwargs['prompt'])
             (kwargs['workspace']/'outputs/submission/target.json').write_text('{"defer":true}')
             packet=read_json(kwargs['workspace']/'inputs/stage_context.json')
             self.assertTrue((kwargs['workspace']/'inputs'/packet['reference_profiles_file']).is_file())
@@ -588,6 +589,7 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         from test_a12_critic_self_test import A12CriticSelfTest
         for status,domain in [('infrastructure_error','infrastructure'),('error','critic')]:
             workspace,*_=A12CriticSelfTest().package()
+            diagnostic_runtime(workspace)
             script='''import sys,json
 sys.path.insert(0,'inputs')
 import self_test as t
@@ -614,11 +616,16 @@ raise SystemExit(rc)
     def test_declared_helper_paths_do_not_walk_snapshots_and_all_roots_are_checked(self):
         from test_offline_scoring import batch_workspace
         workspace=batch_workspace(dict(one='def run(inputs):return {"score":2}'))
+        diagnostic_runtime(workspace)
         script='''import sys,json
 from pathlib import Path
 sys.path.insert(0,'inputs')
 import self_test as t
-Path.rglob=lambda *args:(_ for _ in ()).throw(AssertionError('unexpected recursive scan'))
+original=Path.rglob
+def scan(path,*args):
+ if path.resolve().is_relative_to(Path('inputs').resolve()):raise AssertionError('unexpected input recursive scan')
+ return original(path,*args)
+Path.rglob=scan
 raise SystemExit(t.run_batch('A3','outputs/submission',out='outputs/self_test/no_scan'))
 '''
         result=subprocess.run([PYTHON,'-B','-c',script],cwd=workspace,capture_output=True,text=True,timeout=30)

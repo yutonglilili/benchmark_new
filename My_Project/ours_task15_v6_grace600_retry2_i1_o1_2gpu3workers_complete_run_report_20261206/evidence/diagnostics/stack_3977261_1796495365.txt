@@ -1,0 +1,38 @@
+Process 3977261: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python -m policies.ours.resident --task-tmp /data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/resident-workers/ours_development/slot_00/generation_00000/task-tmp
+Python v3.11.16 (/home/lyt/miniconda3/envs/lyt_isaac50/bin/python3.11)
+
+Thread 3977261 (active): "MainThread"
+    IsaacBackend.detach_surface.<locals>.detach (policies/ours/privileged/backend.py:328)
+    IsaacBackend.detach_surface (policies/ours/privileged/backend.py:339)
+    FactRecorder.finalize.<locals>.prepare (policies/ours/inner/evidence.py:221)
+    FactRecorder.finalize.<locals>.<listcomp> (policies/ours/inner/evidence.py:277)
+    FactRecorder.finalize (policies/ours/inner/evidence.py:277)
+    PrivilegedResident.run (policies/ours/resident.py:100)
+    main (policies/aspire_family/persistent_evaluate.py:597)
+    main (policies/ours/resident.py:170)
+    <module> (policies/ours/resident.py:174)
+    _run_code (<frozen runpy>:88)
+    _run_module_as_main (<frozen runpy>:198)
+Thread 3979704 (idle): "ThreadPoolExecutor-0_0"
+    _worker (concurrent/futures/thread.py:81)
+    Thread.run (threading.py:982)
+    Thread._bootstrap_inner (threading.py:1045)
+    Thread._bootstrap (threading.py:1002)
+Thread 3979775 (idle): "ThreadPoolExecutor-0_1"
+    _worker (concurrent/futures/thread.py:81)
+    Thread.run (threading.py:982)
+    Thread._bootstrap_inner (threading.py:1045)
+    Thread._bootstrap (threading.py:1002)
+Thread 3979810 (idle): "ThreadPoolExecutor-0_2"
+    _worker (concurrent/futures/thread.py:81)
+    Thread.run (threading.py:982)
+    Thread._bootstrap_inner (threading.py:1045)
+    Thread._bootstrap (threading.py:1002)
+Thread 4014809 (idle): "asyncio_0"
+    _worker (concurrent/futures/thread.py:81)
+    Thread.run (threading.py:982)
+    Thread._bootstrap_inner (threading.py:1045)
+    Thread._bootstrap (threading.py:1002)
+Thread 4024413 (idle): "Dummy-1"
+
+STDERR

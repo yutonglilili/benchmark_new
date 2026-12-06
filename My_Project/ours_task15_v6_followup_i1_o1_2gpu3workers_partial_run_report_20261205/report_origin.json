@@ -1,0 +1,12 @@
+{
+  "generated_local": "2026-12-05T15:01:08.257608+08:00",
+  "source_base": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712",
+  "run": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution",
+  "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
+  "cpu_evidence": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712",
+  "report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_followup_i1_o1_2gpu3workers_partial_run_report_20261205",
+  "scope": "Offline export of this execution only; raw logs/videos/sessions/cache remain on data filesystem. Explicit user requested workspace report copy.",
+  "source_run_status": "failed",
+  "report_semantics": "Incomplete phases and unconfirmed cleanup remain unknown, never zero task failures or passed acceptance.",
+  "method_reference": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md#token-cost"
+}

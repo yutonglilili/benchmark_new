@@ -1,0 +1,233 @@
+{
+  "controller_wall_seconds": 7630.230912446976,
+  "phase_spans": [
+    {
+      "phase": "W0_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796491917.1769116,
+      "finished_at": 1796492928.6581025,
+      "wall_seconds": 1011.4811909198761,
+      "trials": 12,
+      "successes": 1,
+      "summed_native_trial_seconds": 5021.499855697155,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "A12",
+      "kind": "agent_admitted_job",
+      "started_at": 1796492947.3779655,
+      "finished_at": 1796493413.282783,
+      "wall_seconds": 465.90481758117676,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "A3",
+      "kind": "agent_admitted_job",
+      "started_at": 1796493415.6936512,
+      "finished_at": 1796493529.4274776,
+      "wall_seconds": 113.73382639884949,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "A4",
+      "kind": "agent_admitted_job",
+      "started_at": 1796493546.4720364,
+      "finished_at": 1796494052.3276203,
+      "wall_seconds": 505.8555839061737,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "development_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796494055.1949735,
+      "finished_at": 1796497375.76996,
+      "wall_seconds": 3320.5749864578247,
+      "trials": 60,
+      "successes": 7,
+      "summed_native_trial_seconds": 17603.026550574228,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "A5",
+      "kind": "agent_admitted_job",
+      "started_at": 1796497488.092702,
+      "finished_at": 1796497525.8735802,
+      "wall_seconds": 37.78087830543518,
+      "trials": null,
+      "successes": null,
+      "summed_native_trial_seconds": null,
+      "scope": "original admitted business jobs, including their host tools; logical stage used_seconds remains separately recorded in stage_timings.csv"
+    },
+    {
+      "phase": "validation_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796497557.2989445,
+      "finished_at": 1796498622.3161726,
+      "wall_seconds": 1065.0172281265259,
+      "trials": 24,
+      "successes": 3,
+      "summed_native_trial_seconds": 5154.393227433786,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    },
+    {
+      "phase": "heldout_execution",
+      "kind": "physical_concurrent_span",
+      "started_at": 1796498646.791656,
+      "finished_at": 1796499519.8615649,
+      "wall_seconds": 873.0699088573456,
+      "trials": 24,
+      "successes": 4,
+      "summed_native_trial_seconds": 4588.793648790568,
+      "scope": "earliest original resident request_received_at to latest request_finished_at; includes per-request startup/reset/active/finalization; excludes subsequent host wave interpretation and phase retirement"
+    }
+  ],
+  "native_phase_summary": {
+    "run_status": "complete",
+    "rows": 120,
+    "cohorts": [
+      {
+        "cohort": "development",
+        "requests": 72,
+        "trusted": 72,
+        "timings": {
+          "startup_seconds": {
+            "count": 6,
+            "minimum": 400.01605224609375,
+            "maximum": 402.0644817352295,
+            "mean": 401.10969603061676,
+            "median": 401.14794516563416
+          },
+          "active_policy_seconds": {
+            "count": 72,
+            "minimum": 35.56202030181885,
+            "maximum": 276.1270980834961,
+            "mean": 165.95733382635646,
+            "median": 173.91026663780212
+          },
+          "collection_seconds": {
+            "count": 72,
+            "minimum": 8.070027451962233,
+            "maximum": 379.8762987367809,
+            "mean": 76.8550597265518,
+            "median": 22.6005321405828
+          },
+          "capture_seconds": {
+            "count": 72,
+            "minimum": 8.519245695322752,
+            "maximum": 173.3029408864677,
+            "mean": 24.584889888478855,
+            "median": 17.314864116720855
+          },
+          "native_wall_seconds": {
+            "count": 72,
+            "minimum": 78.05422541312873,
+            "maximum": 718.9292344599962,
+            "mean": 314.22953342043587,
+            "median": 286.0261753415689
+          },
+          "resident_request_seconds": {
+            "count": 72,
+            "minimum": 78.11355414427817,
+            "maximum": 718.9512517265975,
+            "mean": 314.2821925799621,
+            "median": 286.0860269665718
+          }
+        }
+      },
+      {
+        "cohort": "heldout",
+        "requests": 24,
+        "trusted": 24,
+        "timings": {
+          "startup_seconds": {
+            "count": 6,
+            "minimum": 52.13626194000244,
+            "maximum": 63.2271466255188,
+            "mean": 57.99382555484772,
+            "median": 58.70804238319397
+          },
+          "active_policy_seconds": {
+            "count": 24,
+            "minimum": 89.18908476829529,
+            "maximum": 244.06457829475403,
+            "mean": 147.5104415913423,
+            "median": 145.91270840168
+          },
+          "collection_seconds": {
+            "count": 0
+          },
+          "capture_seconds": {
+            "count": 0
+          },
+          "native_wall_seconds": {
+            "count": 24,
+            "minimum": 123.09078641422093,
+            "maximum": 279.1018308401108,
+            "mean": 191.19973536627367,
+            "median": 195.4764347989112
+          },
+          "resident_request_seconds": {
+            "count": 24,
+            "minimum": 123.13608121685684,
+            "maximum": 279.13242189772427,
+            "mean": 191.23970658665834,
+            "median": 195.50704033114016
+          }
+        }
+      },
+      {
+        "cohort": "validation",
+        "requests": 24,
+        "trusted": 24,
+        "timings": {
+          "startup_seconds": {
+            "count": 6,
+            "minimum": 53.28269386291504,
+            "maximum": 62.4331476688385,
+            "mean": 59.82454216480255,
+            "median": 60.92190074920654
+          },
+          "active_policy_seconds": {
+            "count": 24,
+            "minimum": 32.91249680519104,
+            "maximum": 260.81651496887207,
+            "mean": 173.5917087395986,
+            "median": 181.6829434633255
+          },
+          "collection_seconds": {
+            "count": 0
+          },
+          "capture_seconds": {
+            "count": 0
+          },
+          "native_wall_seconds": {
+            "count": 24,
+            "minimum": 59.89818053692579,
+            "maximum": 292.7175309844315,
+            "mean": 214.76638447640775,
+            "median": 224.10180593375117
+          },
+          "resident_request_seconds": {
+            "count": 24,
+            "minimum": 59.96072539873421,
+            "maximum": 292.74095760285854,
+            "mean": 214.80535184335895,
+            "median": 224.13885124586523
+          }
+        }
+      }
+    ],
+    "interpretation": "Native intervals are per trial and overlap between workers; never sum into controller wall time. Missing evidence remains unknown. This is observed concurrent execution, not an exclusive causal speed benchmark."
+  },
+  "scope": "共享GPU/宿主下实测；前336项与现346项CPU不是同一测试数量，不称受控加速。",
+  "comparison_scope": "Historical workloads/problems/case counts differ; no causal speedup or token savings claim."
+}

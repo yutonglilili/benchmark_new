@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """Current-packet directories keep authorized material and frozen stages unchanged."""
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,7 +33,7 @@ class StageOverview(unittest.TestCase):
         packet=dict(task_instruction="A generic instruction",formal_tools_file="details/formal_tools.json",
             preview=[dict(case_id="not-authorized",file="preview/no.json")],cases=[dict(file="cases/no.json")])
         docs={"formal_tools":{"v":dict(selection_name="pool_tool_01",card={"name":"Estimator"},
-            implementation=dict(code_file="dependencies/tool_v.py",contract=dict(input_description="world units")))}}
+            implementation=dict(code_file="dependencies/tool_v.py",contract=tool_contract(dict(input_description="world units"))))}}
         for role in ("A4","A5"):
             view=stage_overview("outer_01/programs",role,packet,docs)
             self.assertEqual(view["cases"],[]);self.assertEqual(view["input_schemas"],{})

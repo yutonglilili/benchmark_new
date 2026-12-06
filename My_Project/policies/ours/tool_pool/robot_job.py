@@ -9,6 +9,21 @@ from .builder import Builder
 from .storage import publish, publish_bytes, read_json
 
 
+def finalized_trial(row, request_path):
+    """Keep the original executor cause when the ownership receipt also fails."""
+    from .monitor import load_trial_finish
+    try:
+        finish = load_trial_finish(request_path)
+    except (RuntimeError, FileNotFoundError) as exc:
+        phase = row.get("failure_phase") or ("finalization" if row.get("status") == "complete" else None)
+        return dict(row, status="infrastructure_error", error=row.get("error") or str(exc),
+                    receipt_error=str(exc), failure_phase=phase), None
+    if row.get("status") == "complete" and not finish["reusable"]:
+        row = dict(row, status="infrastructure_error", error="trial finalization is not trusted",
+                   failure_phase="finalization")
+    return row, finish
+
+
 def prepare_program(bundle, directory, execution_id, entry_bytes):
     """Preserve executable bytes and grant imports through read-only mounts."""
     directory = Path(directory)
@@ -70,9 +85,8 @@ def single_main():
         summary = executor.evaluate(
             {bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"]
         )
-        row = summary["candidates"][0]["trials"][0]
-        from .monitor import load_trial_finish
-        publish(directory / "native-response.json", {"trial": row, "task_tmp": str(task_tmp), "trial_finish":load_trial_finish(request_path)})
+        row, finish = finalized_trial(summary["candidates"][0]["trials"][0], request_path)
+        publish(directory / "native-response.json", {"trial": row, "task_tmp": str(task_tmp), "trial_finish":finish})
     finally:
         executor.close()
 
@@ -139,13 +153,7 @@ def serve(path):
             event("request_started", request_id=envelope["identity"])
             prepared_seconds = time.monotonic()-began
             summary = executor.evaluate({bundle["program_hash"]: submitted}, [request["seed"]], directory / "native", request["phase"])
-            row = summary["candidates"][0]["trials"][0]
-            from .monitor import load_trial_finish
-            try:
-                finish = load_trial_finish(request_path)
-            except (RuntimeError,FileNotFoundError) as exc:
-                finish = None
-                row = dict(row,status="infrastructure_error",error=str(exc))
+            row, finish = finalized_trial(summary["candidates"][0]["trials"][0], request_path)
             reusable = row.get("status") == "complete" and finish is not None and finish["reusable"]
             publish(directory / "native-response.json", dict(trial=row, task_tmp=str(policy_tmp), trial_finish=finish,
                                                               resident_request_id=envelope["identity"],

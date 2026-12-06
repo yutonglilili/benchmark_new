@@ -26,14 +26,14 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
     from policies.ours.tool_pool.builder import Builder
     from policies.ours.tool_pool.storage import publish, experiment_root
     root=experiment_root(root)
-    from test_tool_pool import trace_row
+    from test_tool_pool import trace_row, tool_contract
     root.mkdir(parents=True)
     pool = Pool(root / 'library', [])
     offered = {}
     for n in range(10):
         impl = dict(code=f'def run(x): return {{"value":{n}}}\n'+'# numerical helper\n'*300,
                     prepare='def prepare_inputs(c): return c["observation"]\n',
-                    public_dependencies=[], contract=dict(Q=['perception'],primary_goal_ids=[]))
+                    public_dependencies=[], contract=tool_contract(dict(Q=['perception'],primary_goal_ids=[])))
         v = pool.store_tool(impl, dict(name=f'helper_{n}'))
         offered[v] = dict(version=v,locked=False,evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[])
     builder = Builder(root,pool,dict(public_api=[],dependency_lock_hash='fixture'))
@@ -89,6 +89,7 @@ def reads(paths):
 
 
 def worker(fixture,output):
+    from test_tool_pool import tool_contract
     from policies.ours.tool_pool.storage import read_json, publish, encode
     from policies.ours.tool_pool.context_index import merge_contexts
     from policies.ours.tool_pool.services import TaskServices
@@ -138,7 +139,7 @@ def worker(fixture,output):
         for n in range(1,count+1):
             workspace=output/f'prepare{count}_{n}'
             sub=workspace/'outputs/submission';sub.mkdir(parents=True)
-            publish(sub/'target.json',dict(objective='value',context_operations=['observe'],output_schema={'normal':{},'rejection':None}))
+            publish(sub/'target.json',tool_contract(dict(objective='value',context_operations=['observe'],output_schema={'normal':{},'rejection':None})))
             (sub/'prepare_inputs.py').write_text('from ours_public_api import InputUnavailable\ndef prepare_inputs(c):\n v=c["observation"]["value"]\n if v==0: raise InputUnavailable("zero")\n return {"value":v}\n')
             cfg=dict(root=str(workspace/'host'),direction_stage=f'outer_01/problems/p{n:02d}',q='perception',
                      source_index=str(index.path),source_identity=index.digest,python=sys.executable,execution_seconds=300,

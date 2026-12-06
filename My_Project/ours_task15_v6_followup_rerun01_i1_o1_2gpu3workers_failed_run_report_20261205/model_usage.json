@@ -1,0 +1,16 @@
+{
+  "token_totals": {
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 0
+  },
+  "roles": [],
+  "response_count": 0,
+  "tool_count": 0,
+  "parse_issues": [],
+  "source_sha256": {},
+  "accounting": "Canonical Ours section 1.4; response_id deduplicated, reasoning included in output; no monetary rate supplied",
+  "limits": "Direct read_file path groups and exact Bash command repetitions are attempts, not OS opens or proof of unnecessary work. Tool output measured in UTF-8 bytes, no exact per-tool token attribution. Different task/workload is not a controlled savings comparison."
+}

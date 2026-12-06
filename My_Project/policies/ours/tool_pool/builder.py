@@ -69,6 +69,14 @@ class Builder:
             if tool.get("module") != "tool_"+version:
                 raise RuntimeError("invalid sealed tool module")
             required.update(("tool_"+version+".py","prepare_"+version+".py"))
+            from .validation import io_contract
+            if "contract" not in tool:
+                raise RuntimeError("frozen tool lacks the current I/O protocol; use its original runtime")
+            try:
+                io_contract(tool["contract"])
+            except ValueError as exc:
+                raise RuntimeError("invalid frozen I/O contract: " + str(exc)) from exc
+            required.update(("validation.py", "public_codec.py"))
         dependency_closure(registry["tools"],registry["api"],
                            lambda v:dict(public_dependencies=registry["tools"][v].get("dependencies")))
         if not required <= files.keys():
@@ -133,7 +141,9 @@ class Builder:
 
         graph = dependency_closure(aliases.values(),registry["api"],lambda v:self.pool.artifact(v)["implementation"])
         for version,impl in graph.items():
-            registry["tools"][version] = dict(module="tool_"+version,dependencies=impl["public_dependencies"])
+            from .validation import io_contract
+            io_contract(impl["contract"])
+            registry["tools"][version] = dict(module="tool_"+version,dependencies=impl["public_dependencies"], contract=io_contract(impl["contract"]))
             files["tool_"+version+".py"] = impl["code"]
             files["prepare_"+version+".py"] = impl["prepare"]
         for version in sorted(set(aliases.values())):
@@ -144,6 +154,7 @@ class Builder:
                     if r["id"] in t["reference_ids"]]))
         files["ours_public_api.py"] = Path(__file__).with_name("ours_public_api.py").read_bytes()
         files["public_codec.py"] = Path(__file__).resolve().parent.parent.joinpath("runtime.py").read_bytes()
+        files["validation.py"] = Path(__file__).with_name("validation.py").read_bytes()
         names = sorted(registry["api"].values())
         files["code.py"] = (
             "from types import SimpleNamespace\nimport policy, runtime\n"

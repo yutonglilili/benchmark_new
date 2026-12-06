@@ -1,0 +1,221 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Ours task15 v6 follow-up 未完成运行记录</title><style>body{font:15px sans-serif;line-height:1.6;margin:28px}table{border-collapse:collapse;font-size:12px;display:block;overflow:auto}td,th{border:1px solid #bbb;padding:6px;max-width:400px;overflow-wrap:anywhere}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:8px}</style><h1>Ours task15 v6 follow-up 未完成运行记录</h1><p>状态：<strong>failed</strong>。本报告基于原始收据离线整理；不完整阶段不补造通过结论。</p><p>原始运行：/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution</p><h2 id="stage">Agent 阶段与 token</h2><table><tr><th>stage</th><th>role</th><th>accepted</th><th>budget_used_seconds</th><th>responses</th><th>input_tokens</th><th>cached_input_tokens</th><th>cache_miss_input_tokens</th><th>output_tokens</th><th>total_tokens</th></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>345.99645733833313</td><td>55</td><td>3066109</td><td>2915840</td><td>150269</td><td>55216</td><td>3121325</td></tr><tr><td>outer_01/problems/p01/inner_01</td><td>A3</td><td>True</td><td>328.8122470378876</td><td>67</td><td>3504856</td><td>3345152</td><td>159704</td><td>59086</td><td>3563942</td></tr><tr><td>outer_01/programs</td><td>A4</td><td>True</td><td>322.10067915916443</td><td>87</td><td>5126509</td><td>4809088</td><td>317421</td><td>67832</td><td>5194341</td></tr></table><h2 id="execution">真实执行与未完成范围</h2><table><tr><th>cohort</th><th>status</th><th>requested_trials</th><th>trusted_finished_trials</th><th>successes</th><th>unknown</th><th>observed_wall_span_seconds</th></tr><tr><td>W0</td><td>completed</td><td>12</td><td>12</td><td>1</td><td>0</td><td>963.5292801856995</td></tr><tr><td>outer_01</td><td>partial</td><td>20</td><td>14</td><td>0</td><td>6</td><td>1477.786298274994</td></tr><tr><td>validation</td><td>not_run</td><td>0</td><td>0</td><td>0</td><td>0</td><td>None</td></tr><tr><td>heldout</td><td>not_run</td><td>0</td><td>0</td><td>0</td><td>0</td><td>None</td></tr></table><table><tr><th>cohort</th><th>program</th><th>requested_trials</th><th>planned_seed_count</th><th>trusted_finished_trials</th><th>successes</th><th>failures</th><th>unknown</th><th>generated_calls</th></tr><tr><td>W0</td><td>imported_Fix_W0</td><td>12</td><td>12</td><td>12</td><td>1</td><td>11</td><td>0</td><td>0</td></tr><tr><td>outer_01</td><td>tool_grasp_top1_softcarry</td><td>12</td><td>12</td><td>12</td><td>0</td><td>12</td><td>0</td><td>16</td></tr><tr><td>outer_01</td><td>tool_grasp_top1</td><td>8</td><td>12</td><td>2</td><td>0</td><td>2</td><td>6</td><td>5</td></tr></table><h2 id="cases">冻结问题与正式比较</h2><table><tr><th>problem</th><th>Q</th><th>case_count</th><th>case_plan_counts</th><th>preparation_summary</th><th>stop_reason</th><th>top1</th></tr><tr><td>p01</td><td>manipulation</td><td>32</td><td>{&#x27;quality&#x27;: 32}</td><td>{&#x27;attempted&#x27;: 179, &#x27;case_count&#x27;: 32, &#x27;diagnostics&#x27;: {&#x27;elapsed_scope&#x27;: &#x27;current successful invocation; frozen summary is reused&#x27;, &#x27;elapsed_seconds&#x27;: 50.629189521074295, &#x27;filtered_context_count&#x27;: 194, &#x27;isolated_call_count&#x27;: 172, &#x27;isolated_wall_seconds&#x27;: 45.947418455034494}, &#x27;errors_path&#x27;: &#x27;inputs/prepared/p01/11cfd3cfc6149952f3f7703c73f4dc2add13faa8ed7d51d36177851b4d399939/errors.json&#x27;, &#x27;exclusion_counts&#x27;: {&#x27;input_unavailable&#x27;: 147}, &#x27;field_schemas_path&#x27;: &#x27;inputs/prepared/p01/11cfd3cfc6149952f3f7703c73f4dc2add13faa8ed7d51d36177851b4d399939/bundle.json&#x27;, &#x27;index_path&#x27;: &#x27;inputs/prepared/p01/11cfd3cfc6149952f3f7703c73f4dc2add13faa8ed7d51d36177851b4d399939/bundle.json&#x27;, &#x27;ok&#x27;: True, &#x27;preparation_version&#x27;: &#x27;11cfd3cfc6149952f3f7703c73f4dc2add13faa8ed7d51d36177851b4d399939&#x27;, &#x27;seed_counts&#x27;: {&#x27;1&#x27;: 2, &#x27;10&#x27;: 3, &#x27;11&#x27;: 3, &#x27;12&#x27;: 2, &#x27;2&#x27;: 4, &#x27;3&#x27;: 4, &#x27;4&#x27;: 2, &#x27;5&#x27;: 2, &#x27;6&#x27;: 2, &#x27;7&#x27;: 2, &#x27;8&#x27;: 4, &#x27;9&#x27;: 2}, &#x27;seed_coverage&#x27;: 1.0, &#x27;seeds&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], &#x27;source_seed_count&#x27;: 12}</td><td>MAX_ROUNDS</td><td>a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c</td></tr></table><table><tr><th>problem</th><th>version</th><th>case_count</th><th>ready_true</th><th>hard_contract_pass</th><th>score_q</th><th>top1</th></tr><tr><td>p01</td><td>a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c</td><td>32</td><td>26</td><td>32</td><td>708057</td><td>True</td></tr><tr><td>p01</td><td>dcaa076626344cdfa2442016dd7f211aa336ac81a11389c79e3c7ab3ee446470</td><td>32</td><td>26</td><td>32</td><td>705525</td><td>False</td></tr><tr><td>p01</td><td>f3cfac768156b555b487c7f43f458af7152045ce97c05150bbf186c999eac13d</td><td>32</td><td>25</td><td>32</td><td>705413</td><td>False</td></tr></table><h2 id="checks">Host 自检</h2><table><tr><th>stage</th><th>role</th><th>passed</th><th>returncode</th><th>worker_modes</th><th>failures</th></tr><tr><td>outer_01/analysis</td><td>A12</td><td>False</td><td>1</td><td>{&#x27;classify&#x27;: 64, &#x27;critic&#x27;: 1, &#x27;import&#x27;: 1}</td><td>[{&#x27;details_file&#x27;: &#x27;inputs/checks/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6.json&#x27;, &#x27;details_pointer&#x27;: &#x27;/details/33&#x27;, &#x27;error_domain&#x27;: &#x27;critic&#x27;, &#x27;error_type&#x27;: &#x27;ValueError&#x27;, &#x27;file&#x27;: &#x27;outputs/submission/problems/p01/critic_fixtures.jsonl&#x27;, &#x27;fixture_id&#x27;: &#x27;f01-lateral-centred&#x27;, &#x27;fixture_line&#x27;: &#x27;f01-lateral-centred&#x27;, &#x27;kind&#x27;: &#x27;fixture&#x27;, &#x27;line&#x27;: 1, &#x27;message&#x27;: &#x27;metric contradicts output field: lateral_offset_m&#x27;, &#x27;problem_id&#x27;: &#x27;p01&#x27;, &#x27;reason_code&#x27;: &#x27;critic_validation_error&#x27;, &#x27;step&#x27;: &#x27;fixture&#x27;}]</td></tr><tr><td>outer_01/analysis</td><td>A12</td><td>True</td><td>0</td><td>{&#x27;classify&#x27;: 66, &#x27;import&#x27;: 1, &#x27;critic&#x27;: 18}</td><td>[]</td></tr><tr><td>outer_01/problems/p01/inner_01</td><td>A3</td><td>True</td><td>0</td><td>{&#x27;tool&#x27;: 15}</td><td>[]</td></tr><tr><td>outer_01/programs</td><td>A4</td><td>True</td><td>0</td><td>{}</td><td>[]</td></tr><tr><td>outer_01/programs</td><td>A4</td><td>True</td><td>0</td><td>{}</td><td>[]</td></tr></table><h2 id="forensics">模型内部工具取证</h2><table><tr><th>role</th><th>model_responses</th><th>explicit_file_read_references</th><th>bash_calls</th><th>repeated_file_paths</th><th>verified_full_file_extra_reads</th><th>tool_outputs_truncated</th><th>self_test_invocations</th><th>max_context_input_tokens</th></tr><tr><td>A12</td><td>55</td><td>63</td><td>62</td><td>17</td><td>0</td><td>0</td><td>2</td><td>104349</td></tr><tr><td>A3</td><td>67</td><td>40</td><td>64</td><td>7</td><td>0</td><td>1</td><td>1</td><td>105303</td></tr><tr><td>A4</td><td>87</td><td>92</td><td>79</td><td>20</td><td>5</td><td>0</td><td>2</td><td>104660</td></tr><tr><td>A5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table><p>详细命令、重复读取、压缩窗口和工具输出字节见 codex_tool_forensics；静态引用不是 OS 读取次数，也不证明无效探索。</p><h2 id="comparison">历史参考与 CPU 性能</h2><table><tr><th>role</th><th>historical_responses</th><th>current_responses</th><th>historical_total_tokens</th><th>current_total_tokens</th><th>current_stage_status</th></tr><tr><td>A12</td><td>96</td><td>55</td><td>5760507</td><td>3121325</td><td>accepted</td></tr><tr><td>A3</td><td>38</td><td>67</td><td>1598475</td><td>3563942</td><td>accepted</td></tr><tr><td>A4</td><td>109</td><td>87</td><td>5996307</td><td>5194341</td><td>accepted</td></tr><tr><td>A5</td><td>31</td><td>0</td><td>782787</td><td>0</td><td>not_run</td></tr></table><pre>{
+  &quot;cpu&quot;: {
+    &quot;returncode&quot;: 0,
+    &quot;elapsed_seconds&quot;: 319.1844753548503,
+    &quot;args&quot;: [
+      &quot;discover&quot;,
+      &quot;-s&quot;,
+      &quot;scripts/ours/tests&quot;,
+      &quot;-p&quot;,
+      &quot;test_*.py&quot;
+    ]
+  },
+  &quot;performance&quot;: {
+    &quot;baseline_head&quot;: &quot;be603e8fcc041c78846cbfa8c894d77ea8e40e12&quot;,
+    &quot;scope&quot;: &quot;same CPU fixture and deployment Python/libraries; no model/GPU/time savings claim&quot;,
+    &quot;selections_equal&quot;: true,
+    &quot;prepared_sources_inputs_exclusions_scores_equal&quot;: true,
+    &quot;packet_median_seconds&quot;: {
+      &quot;baseline&quot;: 0.018491439521312714,
+      &quot;current&quot;: 0.03128651715815067
+    },
+    &quot;preparation_sum_seconds&quot;: {
+      &quot;baseline&quot;: 5.662836976349354,
+      &quot;current&quot;: 5.662163497880101
+    },
+    &quot;logical_packet_bytes&quot;: {
+      &quot;baseline&quot;: 698392,
+      &quot;current&quot;: 698392
+    },
+    &quot;note&quot;: &quot;Protocol/schema/runtime identities intentionally differ. Case IDs are not equated; compare canonical inputs, seed/source, exclusion categories, scores and selections. Both use the same new fixture; baseline worker keeps its own original target format.&quot;
+  }
+}</pre><h2 id="cleanup">原始 owner 与清理证明</h2><pre>{
+  &quot;final_clean&quot;: false,
+  &quot;owner_identity_count&quot;: 775,
+  &quot;supervisor_result_count&quot;: 378,
+  &quot;unconfirmed_supervisor_results&quot;: [
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/3da319c4251338120b3fc89283bc52b6b576da139901d268d55d9d46bbb8188f/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_44ac4a13c6b7a9846e48ebbaed9908eba31d0e8adba19dbd762ff0c202ba35d9&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796408731.3910136,
+      &quot;process_owner_count&quot;: 3
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/05209048a26e431a40c9e81c03d0afcc94d0ed6a90fae2a4360887c5eb89b8af/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_88b66c7b6ec37f17417cf782f88e081d3829e51a8be32af8f9472597d6cf809c&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796408962.305229,
+      &quot;process_owner_count&quot;: 7
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/58608c8c7ba52f17ba6da343060bc5d5a97b5f38809d2ff0c08e694405ced2ed/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_af0ee12e0ea539505cc9d8c2c587eeee308e4ebbf402d861379f69e6ad005efa&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796409288.591374,
+      &quot;process_owner_count&quot;: 3
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/d3ead1aadd254b78a21dbd321413792cefbd8b6f020c05f67632ac57d0f0a522/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_c3b55407279cae859e50c9724aa470893a48dd9fc2b4718a063bef53f6fed0b1&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796408897.7440536,
+      &quot;process_owner_count&quot;: 7
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/707b6a8845205e0257be341e65a962cbdf72c3cf9050414fec1b31f7604ef7d3/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_c0f239d084d644ccc81e24ef528add2e591aacaa93a56c6a52624812d2b8bee0&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796409001.1225984,
+      &quot;process_owner_count&quot;: 7
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/native-jobs/deb8cdf34ff89c3cb7e37c2f96e08d51489f5fa4debce99d68d483d2bd536074/result.json&quot;,
+      &quot;job_id&quot;: &quot;resident_3e4373385de8aa118d06956c907980b366a587fbf39e967e1245b4744a1fffe7&quot;,
+      &quot;stop_scope&quot;: &quot;subreaper_owned_descendants_v2&quot;,
+      &quot;budget_owner&quot;: &quot;native_executor&quot;,
+      &quot;returncode&quot;: null,
+      &quot;process_stop_cause&quot;: &quot;worker_error&quot;,
+      &quot;process_tree_stopped&quot;: false,
+      &quot;stopped_at&quot;: 1796408750.0542848,
+      &quot;process_owner_count&quot;: 3
+    }
+  ],
+  &quot;mps_cleanup&quot;: [
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/mps/gpu-3/p-lq45bz5s/cleanup.json&quot;,
+      &quot;stopped&quot;: true
+    },
+    {
+      &quot;file&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/mps/gpu-6/p-exv37tvw/cleanup.json&quot;,
+      &quot;stopped&quot;: true
+    }
+  ]
+}</pre><h2 id="limits">未解决项与统计边界</h2><ul><li>Only original recorded outcomes are counted. Missing/infra-error trials and unreached A5/validation/heldout are unknown/unexecuted, not task failures or passed acceptance.</li><li>Task success, runtime hard-contract validity, offline score, output quality and physical effect remain separate. Partial-program success rate conditions on completed valid trials and is not final protocol success.</li><li>Token accounting follows Ours section 1.4: deduplicate response_id; cached input is included in input; reasoning included in output. No tariff/account bill, so no monetary estimate. Exact per-tool context token attribution is unavailable.</li><li>Historical v6 and new A12 may choose different problems, cases and program counts. No causal percentage-savings claim from end-to-end totals. Independent A3 replay is separately labelled and never merged into main totals.</li><li>Runtime source manifest is frozen launch evidence; analysis code never reruns robot, model, critic, or CPU regression. Latest repository may contain subsequent fixes; record source identities rather than claiming it is byte-identical.</li><li>Original false cleanup receipts stay false even if sampled owners disappeared. A completed controller alone is insufficient whole-tree proof.</li><li>Original model sessions, raw logs, simulation caches and videos stay under data filesystem. Report contains derived tables and selected immutable analysis inputs only.</li></ul><pre>[
+  {
+    &quot;path&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/freeze.json&quot;,
+    &quot;reason&quot;: &quot;not produced in this execution&quot;
+  },
+  {
+    &quot;path&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/final/report.json&quot;,
+    &quot;reason&quot;: &quot;not produced in this execution&quot;
+  },
+  {
+    &quot;path&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/final/selection.json&quot;,
+    &quot;reason&quot;: &quot;not produced in this execution&quot;
+  },
+  {
+    &quot;path&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/final/validation/summary.json&quot;,
+    &quot;reason&quot;: &quot;not produced in this execution&quot;
+  },
+  {
+    &quot;path&quot;: &quot;/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/final/heldout/summary.json&quot;,
+    &quot;reason&quot;: &quot;not produced in this execution&quot;
+  }
+]</pre><h2 id="replay">独立 A3 回放</h2><p>同一冻结问题、32 个 case、原五条 smoke、三候选及相同模型/预算。只验证 A3，不计入主运行成功率或 token；不重开旧阶段。</p><pre>[
+  {
+    &quot;experiment&quot;: &quot;controlled_a3_replay&quot;,
+    &quot;role&quot;: &quot;A12&quot;,
+    &quot;responses&quot;: 0,
+    &quot;compaction_responses&quot;: 0,
+    &quot;input_tokens&quot;: 0,
+    &quot;cached_input_tokens&quot;: 0,
+    &quot;output_tokens&quot;: 0,
+    &quot;reasoning_output_tokens&quot;: 0,
+    &quot;total_tokens&quot;: 0,
+    &quot;max_input_tokens&quot;: 0,
+    &quot;tool_calls&quot;: 0,
+    &quot;tool_names&quot;: {},
+    &quot;tool_output_utf8_bytes&quot;: 0,
+    &quot;host_self_tests&quot;: 0,
+    &quot;cli_self_test_references&quot;: 0,
+    &quot;exact_repeated_command_groups&quot;: 0,
+    &quot;extra_exact_command_occurrences&quot;: 0,
+    &quot;repeated_direct_read_path_groups&quot;: 0
+  },
+  {
+    &quot;experiment&quot;: &quot;controlled_a3_replay&quot;,
+    &quot;role&quot;: &quot;A3&quot;,
+    &quot;responses&quot;: 23,
+    &quot;compaction_responses&quot;: 0,
+    &quot;input_tokens&quot;: 1057865,
+    &quot;cached_input_tokens&quot;: 1017856,
+    &quot;output_tokens&quot;: 35671,
+    &quot;reasoning_output_tokens&quot;: 22597,
+    &quot;total_tokens&quot;: 1093536,
+    &quot;max_input_tokens&quot;: 73204,
+    &quot;tool_calls&quot;: 30,
+    &quot;tool_names&quot;: {
+      &quot;bash&quot;: 20,
+      &quot;write_file&quot;: 7,
+      &quot;edit_file&quot;: 2,
+      &quot;self_test&quot;: 1
+    },
+    &quot;tool_output_utf8_bytes&quot;: 76264,
+    &quot;host_self_tests&quot;: 1,
+    &quot;cli_self_test_references&quot;: 0,
+    &quot;exact_repeated_command_groups&quot;: 0,
+    &quot;extra_exact_command_occurrences&quot;: 0,
+    &quot;repeated_direct_read_path_groups&quot;: 0
+  },
+  {
+    &quot;experiment&quot;: &quot;controlled_a3_replay&quot;,
+    &quot;role&quot;: &quot;A4&quot;,
+    &quot;responses&quot;: 0,
+    &quot;compaction_responses&quot;: 0,
+    &quot;input_tokens&quot;: 0,
+    &quot;cached_input_tokens&quot;: 0,
+    &quot;output_tokens&quot;: 0,
+    &quot;reasoning_output_tokens&quot;: 0,
+    &quot;total_tokens&quot;: 0,
+    &quot;max_input_tokens&quot;: 0,
+    &quot;tool_calls&quot;: 0,
+    &quot;tool_names&quot;: {},
+    &quot;tool_output_utf8_bytes&quot;: 0,
+    &quot;host_self_tests&quot;: 0,
+    &quot;cli_self_test_references&quot;: 0,
+    &quot;exact_repeated_command_groups&quot;: 0,
+    &quot;extra_exact_command_occurrences&quot;: 0,
+    &quot;repeated_direct_read_path_groups&quot;: 0
+  },
+  {
+    &quot;experiment&quot;: &quot;controlled_a3_replay&quot;,
+    &quot;role&quot;: &quot;A5&quot;,
+    &quot;responses&quot;: 0,
+    &quot;compaction_responses&quot;: 0,
+    &quot;input_tokens&quot;: 0,
+    &quot;cached_input_tokens&quot;: 0,
+    &quot;output_tokens&quot;: 0,
+    &quot;reasoning_output_tokens&quot;: 0,
+    &quot;total_tokens&quot;: 0,
+    &quot;max_input_tokens&quot;: 0,
+    &quot;tool_calls&quot;: 0,
+    &quot;tool_names&quot;: {},
+    &quot;tool_output_utf8_bytes&quot;: 0,
+    &quot;host_self_tests&quot;: 0,
+    &quot;cli_self_test_references&quot;: 0,
+    &quot;exact_repeated_command_groups&quot;: 0,
+    &quot;extra_exact_command_occurrences&quot;: 0,
+    &quot;repeated_direct_read_path_groups&quot;: 0
+  }
+]</pre><h2 id="files">数据与分析文件</h2><ul><li><a href="summary.json">summary.json</a></li><li><a href="agent_stages.csv">agent_stages.csv</a></li><li><a href="model_responses.csv">model_responses.csv</a></li><li><a href="program_results.csv">program_results.csv</a></li><li><a href="trials.csv">trials.csv</a></li><li><a href="cases.csv">cases.csv</a></li><li><a href="candidates.csv">candidates.csv</a></li><li><a href="candidate_case_scores.csv">candidate_case_scores.csv</a></li><li><a href="self_tests.csv">self_tests.csv</a></li><li><a href="resident_services.csv">resident_services.csv</a></li><li><a href="case_payload_index.csv">case_payload_index.csv</a></li><li><a href="candidate_payload_index.csv">candidate_payload_index.csv</a></li><li><a href="media_index.csv">media_index.csv</a></li><li><a href="analysis_inputs_manifest.json">analysis_inputs_manifest.json</a></li><li><a href="source_checksums.json">source_checksums.json</a></li><li><a href="codex_tool_forensics/tool_calls.csv">codex_tool_forensics/tool_calls.csv</a></li><li><a href="codex_tool_forensics/response_operations.csv">codex_tool_forensics/response_operations.csv</a></li><li><a href="codex_tool_forensics/repeated_files.csv">codex_tool_forensics/repeated_files.csv</a></li><li><a href="evidence/real_owner_proof.json">evidence/real_owner_proof.json</a></li><li><a href="verification.json">verification.json</a></li><li><a href="checksums.json">checksums.json</a></li><li><a href="report_bundle.zip">report_bundle.zip</a></li><li><a href="independent_a3_replay/execution_summary.json">independent_a3_replay/execution_summary.json</a></li><li><a href="independent_a3_replay/model_evidence/summary.json">independent_a3_replay/model_evidence/summary.json</a></li></ul></html>

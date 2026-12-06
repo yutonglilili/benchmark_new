@@ -1,0 +1,34 @@
+{
+  "chosen": [
+    2,
+    4
+  ],
+  "workers_per_gpu": 3,
+  "samples": [
+    {
+      "at": 1796491911.1089551,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 55 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 100 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34358 MiB, 46796 MiB, 2 %\n"
+    },
+    {
+      "at": 1796491911.850498,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 52 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 100 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34358 MiB, 46796 MiB, 2 %\n"
+    },
+    {
+      "at": 1796491912.5219884,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 58 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 100 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34358 MiB, 46796 MiB, 2 %\n"
+    },
+    {
+      "at": 1796491913.2392342,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 68 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 67 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34358 MiB, 46796 MiB, 2 %\n"
+    },
+    {
+      "at": 1796491913.8844666,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 61 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 100 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34358 MiB, 46796 MiB, 0 %\n"
+    },
+    {
+      "at": 1796491914.616382,
+      "csv": "0, GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5, 62159 MiB, 18995 MiB, 0 %\n1, GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d, 59711 MiB, 21442 MiB, 0 %\n2, GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d, 38805 MiB, 42349 MiB, 0 %\n3, GPU-635e5f6a-94d3-1343-2305-4855401e619e, 29286 MiB, 51868 MiB, 98 %\n4, GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8, 20155 MiB, 60999 MiB, 61 %\n5, GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa, 66034 MiB, 15120 MiB, 0 %\n6, GPU-878d9d22-834d-c791-2957-c67c72479ed5, 24873 MiB, 56281 MiB, 100 %\n7, GPU-b8329079-b7eb-db97-10f9-10579c408705, 34550 MiB, 46604 MiB, 8 %\n"
+    }
+  ],
+  "reason": "Same validated placement; GPU2/4 have room for three SDK workers. Shared host/GPU load is recorded; no foreign process is altered."
+}

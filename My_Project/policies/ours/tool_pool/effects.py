@@ -132,6 +132,13 @@ def classify(service, record, bundle):
                 )
                 verdict = out.get("assessment", {})
                 if out.get("status") == "ok" and valid_verdict(verdict):
+                    from .validation import validate_metrics
+                    try:
+                        validate_metrics(verdict, critic["metrics"], scope=spec["goal_kind"],
+                            output=subjects[0]["output"] if len(subjects) == 1 else None)
+                    except ValueError as exc:
+                        out = dict(status="error", error=str(exc))
+                if out.get("status") == "ok" and valid_verdict(verdict):
                     result.update(status=verdict["status"], measurements=verdict.get("measurements", {}),
                                   reason=verdict.get("reason", ""), reason_code="criterion_observed" if verdict["status"] != "unknown" else "checker_unknown")
                 else:

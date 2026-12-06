@@ -1,0 +1,84 @@
+{
+  "status": "complete",
+  "owner": {
+    "pid": 2897243,
+    "started": "1395999821",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "started_at": 1796408925.8683383,
+  "scope": "Independent fixed-problem A3 replay; accepted original stage remains sealed. No GPU, program development, Pool maintenance or original-stage repair.",
+  "original_stage": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01",
+  "epoch_id": "282767affc8e1253d4fba2377ba8802ea33986c14d9eaee80b9cd10f75c1bb35",
+  "case_ids": [
+    "7b5f6f0d7e54e3c0d455293db4961cd198f93929663d0ea36faef062d5aba9da",
+    "3df15131163ca98b6e5a5dd3fd8282a6f77a140503e44dba9f1bb4b6d1cc4bed",
+    "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+    "4ee44d6ca94b8f79ec8b545f92845000e531127b84ff30f15b43fa7f606e2de8",
+    "46a4a6c4cd4b2fd1d6c54a449f3f2ef0cdbd7809f0465b986e3c282f7702f8bb",
+    "bff590fd7ca5e40f66950ae998933ba57e89dacf9f87cf31906cd6fa0bcb8e27",
+    "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+    "4ff27cf66fa1de259bc55563569d2874a75351007779453290b0f862629481e9",
+    "38211a88514046041ae0560c11ae97b7dbe312cfaa70020e5af1f4724177c8e5",
+    "89b567f33f48d935f6ee5a5ebccf4bf08aa883f09e33a2632e92efca6ab2038b",
+    "c50f572be16cfd50296904ba824291532e55f9a6983133a7159072e72263bee1",
+    "61eb6debed544ab98fe24ce13190852c5e59a307ef38fcbeb2204125de902428",
+    "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+    "4a10293c9930a4f02a39407cb14b1250af53619cc6f47248fd7e6a4e1597dc4d",
+    "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+    "a57c0ab6c3487317e57910dd9fa4d38c2dc32df04179b3494d502a889b45bf48",
+    "3e7cdc83805999e5c03beb858fda5bb72b1895ac746e89c4912f773753a81e65",
+    "5f0bfe53f0889b361f6c553d0966e0496dcb541ef218faa3b9274ae364b55fbb",
+    "41282fa3fed79155ccc1b0c55becd9405844840b79286cc8d3e52bab59b8356b",
+    "5f82d663af68724bc10edd5e1f3192f5f01bc74ba729377d67a78d715c6b3fd8",
+    "91410d7d628ed8eb49d0caddb06571bf781cee22d0c7b81fd056546000c17c3c",
+    "bed84de35bd6a7ce195948bf7f54511b7f42161c6217d0f35b5b23c30305d420",
+    "3eedb1ee699fbf0be29f049bc76b9086616d0021f42f00f9dbb72ff8af4597d1",
+    "aea7bfa3278f4aaee0a987d75eda610605292669a79c7acf6a561f0717f8ccd1",
+    "c1932ab109e914a8964f4f1a7be5ba52b88474243baddbf2a58f27f25db4156e",
+    "89f425e2a52f4fea2715151cf7b6fe9fbf959f76bba0856ace3e0f47bf80ef09",
+    "7241416ea1f7d50ed25ac834f0225702bd56663da63d9ba5e41f7a501028fbfc",
+    "827fd5b5a4497f95d48a1279378ec8972c411cb0737e0466e17bac20d9c1d2fb",
+    "40d84b7939daec8575801ca2752535c1441e9bba0870cc28e5dca4b813f5e6fb",
+    "9e2071847d0c817ed28419306836538dac1d7ea0548f4beceea4563344b25c3d",
+    "e97121e4578c2c7aff231600dbb197085564dbdd76cd2525b69fd238732f2ead",
+    "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462"
+  ],
+  "smoke_case_ids": [
+    "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+    "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+    "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+    "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+    "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8"
+  ],
+  "model": {
+    "name": "deepseek-flash",
+    "provider": "codex_cli",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "delivery_mode": "progressive",
+    "time_budget": {
+      "stage_seconds": 3000
+    },
+    "max_tokens": 20480,
+    "request_seconds": 300,
+    "queue_wait_seconds": 0,
+    "max_inflight_per_backend": null,
+    "session_affinity": true,
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "context_window": 131072,
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "codex_version": "0.170.0",
+    "use_environment_proxy": false,
+    "profile": "codex_deepseek"
+  },
+  "source_manifest": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/source_manifest.json",
+  "candidates": [
+    "cand_a_mec_axis",
+    "cand_b_irls_circle",
+    "cand_c_midrange_median"
+  ],
+  "finished_at": 1796409091.0947623
+}

@@ -1,39 +1,37 @@
-## A3 — Evolve tools for one frozen problem
+## A3 — Implement exactly three new algorithms for this frozen problem
 
-Your scope is exactly the frozen problem in this packet. Read its target,
-input/output contract, fixed critic, case examples and relevant prior results.
-Propose **exactly three distinct new implementations** and concise reusable
-function cards. Improve the current best using observed errors, numerical
-measurements and case-specific regressions; do not merely rename a candidate.
+A12 froze the objective, complete I/O meanings, preparer, cases, evaluation
+metrics and READY. Your decisions are the algorithms, code, numerical robustness
+and permitted dependencies within that contract. Do not infer schemas from
+sample previews, reinterpret fields or revise the preparer/critic/denominator.
+Use supplied formal feedback from earlier iterations when available.
 
-An existing skill may be used as a reference or dependency, but you are
-creating **new immutable candidates**, not editing the current formal pool.
-You do not need to preserve the prior skill's interface unless required by
-this frozen problem's own contract. The host compares all new candidates on
-the same fixed cases and critic, retains the overall Top1, and exits early
-only when that Top1 is READY on all fixed cases. There are at most three
-inner rounds; do not attempt to alter the target, cases, critic or READY
-threshold.
+Submit submit.json {"candidates":["one","two","three"]} naming exactly three
+distinct new folders, each with tool.py defining run(inputs) and a concise
+card.json describing reusable function, method, applicability and limitations.
+Existing immutable skills may be references/dependencies through authorized
+formal_tools and previous_tools aliases. dependency_graph_file is loader
+metadata, not extra permission. Public reads may replay only a matching saved
+operation/arguments from this case; no new observations or robot actions.
 
-Submit submit.json naming three folders, each containing tool.py with
-run(inputs) and card.json describing function, method and applicability.
-Use the mandatory Host self_test interface;
-these tests are not separate formal scores or live simulation. Refer only
-to available frozen tool aliases and authorized public APIs. Deliver the
-implementations and stop. No program generation, pool update or new
-sampling stage belongs here.
+All authorized public cases remain readable, not only the smoke five. Reader
+case.api is None and diagnostics give public file location, not private reference
+APIs. You are not supplied executable critic/scoring workers. The native Host self_test is the sole candidate execution entry in this stage.
+Do not run candidate algorithms yourself, sweep cases, recreate quality scoring,
+compare estimators locally or tune against any surrogate quality reference.
+This includes geometric error tables, parameter sweeps and algorithm rankings
+computed from public case observations or reference implementations. A public
+upstream estimate in case.context is an observation, not an independent golden
+answer. Public cases may be inspected for input structure/distribution and
+applicability; use only supplied Host formal feedback for quality comparisons.
+Implement the three algorithm choices, check them with native Host self_test,
+repair hard failures, submit and stop. Formal comparative scoring runs only on
+Host after submission, on all frozen cases with the existing Top1/READY and inner cap.
 
-Use the frozen objective, output_schema and existing formal feedback in task_packet.
-Submit submit.json {"candidates":["one","two","three"]}; each folder has tool.py
-run(inputs) and card.json (function, method, applicability and limitations).
-Selectable imports come only from formal_tools and previous_tools aliases;
-dependency_graph_file is loader metadata, not extra permission.
-Run mandatory self_test({}) once for the three candidates. It runs only the
-Host-selected smoke_case_ids (five, or all actual unique cases when fewer).
-This checks execution, dependencies, codec and the complete hard output schema,
-including declared public rejection cases. It never evaluates quality or READY.
-Do not recreate an evaluator, sweep cases, rank candidates or tune against smoke
-scores. Repair hard runtime/contract failures; unchanged candidates reuse trusted
-checks, changed code repeats the same fixed smoke set. --cases all is rejected.
-Do not modify the frozen target, critic, case plan or evidence. Submit and stop
-when all three final versions pass. Host later performs full-case quality scoring.
+Call native self_test({}) for hard execution/dependency/codec and complete I/O
+checks on the same frozen five unique real smoke cases (all when fewer, with
+insufficient_case_count). It never runs critic or returns quality/READY/rank.
+Repair hard failures; unchanged candidates reuse trusted passes, changed code
+reruns its same fixed five. Passing all three final bytes is the stop condition.
+If the frozen contract contradicts itself, report the exact conflict and evidence;
+do not silently change the contract or start a new stage. Submit and stop.

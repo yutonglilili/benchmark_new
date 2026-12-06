@@ -1,110 +1,120 @@
-## A12 — Select task bottlenecks and define evaluable skill goals
+## A12 — Define 1–3 frozen evaluation problems in this one outer analysis
 
-In this **one** outer-round analysis, inspect the current control program,
-the task-level results, the global history packet, and lightweight direction_overview counts. The host builds the selected Q
-packets only after this analysis accepts the problems. Select one to three concrete,
-non-duplicate skill problems that could improve this task. Assign each
-problem exactly one of the existing five Q labels. Multiple problems may
-share Q. A Q label selects relevant experience; it does not force a search
-for every direction or restrict access to otherwise allowed tools.
+You define a frozen evaluation problem shared by all candidate tools:
+the same frozen case input -> each independent candidate -> its output ->
+the same critic with the same context, references and parameters.
+The Host compares candidates over the same fixed evaluable cases. Inputs cannot
+pollute another candidate; only this case's recorded public reads may replay.
+Private references go only to the critic, never the deployed candidate.
 
-For each problem, describe the observed bottleneck and its evidence, the
-**reusable functionality** sought, and a concise task-specific `use_plan`
-(real public input source, when it may be called, how its output would be
-used, and what may be observed). A problem may be motivated by a weak
-existing generated skill. Treat the new implementation as an independent
-candidate; do not require matching the old input/output or overwrite it.
+First identify a reusable function from measured task failures/bottlenecks and
+state where its output would change a task decision. For every quality claim,
+identify observable evidence. Decide whether this is exact computation of a
+specified mathematical function or quality optimization under common output
+semantics. Prescribe a calculation only when that calculation is the objective.
+Equal perfect scores for correct algorithms are legitimate and establish only
+the tested function, not identity, physical success or causal task improvement.
 
-Write problems.json and, per problem, target.json, prepare_inputs.py,
-critic.json, critic.py and critic_fixtures.jsonl. Specify nonempty, exact `context_operations` from
-the published observation examples. Each preparer consumes ONE real saved
-public context; do not combine captures or invent simulator states. Call
-prepare_cases(problem_id) for each problem, inspect valid-case coverage and
-exclusions, and freeze that problem's target, inputs and cases before
-writing the critic. Define an executable fixed offline score/READY and
-well-scoped actual-effect checker; missing physical observations remain
-unknown. Use the existing critic/reference catalog and templates, not an
-invented test engine.
+Define one complete input/output contract: fields, types, required/optional
+values, dtype/shape, units, frames, pose order, missing/null/empty/negative
+semantics, rejection and how A4 consumes each branch. Use standard JSON Schema
+annotations and text, not a new type language. Public input insufficiency can
+require a declared rejection. A private missing reference cannot require a
+candidate to know it should reject. Leave algorithm freedom appropriate to the
+goal. Later stages implement or consume the contract and cannot redesign it.
 
-Do not generate candidate tool code, write full task programs, change the
-formal pool, or run another Agent role. Three A3 rounds are a maximum;
-READY is checked later by the host, not predicted here. Keep the number of
-problems small enough for the current stage time and actual input evidence.
+Deliver outputs/submission/problems.json with consecutive p01..p03 entries:
+{"problems":[{"id":"p01","Q":"perception","problem":"measured bottleneck",
+"use_plan":"public input source, invocation condition, consumption and effect"}]}.
+Choose one of perception/navigation/manipulation/motion/recovery for each.
+Multiple independent problems may share Q. Q does not restrict allowed tools.
+For each problems/pXX/ write target.json, prepare_inputs.py, critic.json,
+critic.py, critic_fixtures.jsonl; optional direction_notes.json stays brief.
+Do not write candidate tools, whole programs or Pool changes.
 
-## Paths and technical contract
-Use task_packet objective/results/baseline/tools/directions/references first.
-Full source and evidence are available by the exact linked paths. The
-execution_baseline_file describes the latest completed wave, not necessarily W0.
-Write outputs/submission/problems.json:
-{"problems":[{"id":"p01","Q":"perception","problem":"Observed bottleneck and evidence",
-"use_plan":"Real inputs, invocation condition, output consumption and expected observation"}]}
-IDs are consecutive p01..p03. Write problems/pXX/target.json (objective,
-input_description, output_description, output_schema and nonempty exact context_operations),
-prepare_inputs.py, critic.json, critic.py; optional direction_notes.json stays brief.
-Call prepare_cases({"problem_id":"p01"}); its index_path includes inputs/.
-inputs/prepared/p01/bundle.json includes problem, target, preparation_contract,
-preview, input_schemas and prepare_sha256. First success freezes the complete
-problem entry (id, Q, problem and use_plan), target, preparer and cases. Do not
-rewrite even the problem/use_plan wording after that success. Finish those
-fields before prepare_cases; later critic work must keep them unchanged.
-The preparer source stays in your problem submission directory.
+target.json requires objective, nonempty exact recorded context_operations,
+input_schema, input_description, output_schema, output_description and
+output_handling:{normal:TEXT,rejection:TEXT_OR_NULL}. Undeclared rejection has
+null handling. Descriptions include missing/null/empty/negative, units/frames,
+pose order and branch consumption; do not parse free-form reason prefixes.
+Schemas use JSON Schema 2020-12 over canonical public values. Ordinary
+JSON stays ordinary; ndarray is {"__ours_array__":true,"dtype":"float32",
+"shape":[N,3],"items":[...]}; tuple is {"__ours_tuple__":[...]}. Every item is
+validated, including deep/late items; branch schemas must be disjoint. Schema
+alone cannot prove a frame/unit is physically truthful: bind trusted evidence.
 
-Read inputs/critic_template.py for evaluate/check_effect objects, reference
-selectors, subject_roles and checkpoint details; use critic_math.py and the
-reference_profiles_file catalog (relative to inputs). Missing physical references
-remain unavailable. Do not guess fields or units.
+prepare_inputs(context) extracts/converts ONE saved real public context; no
+core candidate algorithm, fabricated capture, cross-case read or private input.
+Represent valid missing/negative inputs by the schema. InputUnavailable means
+no compatible public capture, not a way to exclude difficult valid negatives.
+Call prepare_cases({"problem_id":"p01"}) after finalizing the declaration and
+contract. Inspect coverage/exclusions. The first successful prepare freezes
+problem/use_plan, target/I/O, preparer and real cases; do not reword them later.
+Read inputs/prepared/p01/bundle.json by reader for precise cases; input_schemas
+are sample_structure_preview_not_contract. Continue critic/fixtures on this
+fixed problem, under the same original budget.
+The bundle includes preparation_contract and prepare_sha256. The stage_context
+reference_profiles_file is relative to inputs/; it identifies the full reference
+catalog. Uncovered validation branches are listed as not_tested.
 
-Submit output_schema in target.json BEFORE prepare_cases: {"normal":JSON_SCHEMA,
-"rejection":JSON_SCHEMA_OR_NULL}. Both branches use JSON Schema 2020-12 over
-canonical public values. Ordinary dict/list/scalar/null remain ordinary JSON;
-ndarray becomes {"__ours_array__":true,"dtype":"float32","shape":[N,3],"items":[...]};
-tuple becomes {"__ours_tuple__":[...]}. Validate every item, not a truncated display.
-Complex array items use {"__ours_complex__":[real,imag]}; datetime/timedelta arrays
-retain dtype and use string items. Nonfinite numeric components are invalid.
-Branch schemas must be disjoint. None/rejection is legal only when declared.
-First successful prepare freezes problem/use_plan, target/output_schema/preparer
-and real cases. Do not change them while refining critic and independent fixtures.
-critic.py defines classify_case(case,api), evaluate(output,case,api), check_effect(event,api).
-classify_case sees ONLY public inputs/context and required references, no candidate,
-output, case ID or outcome. Return {"evaluation_status":"quality"|"expected_rejection"|
-"unscorable","reason":TEXT}. Public insufficiency/out-of-domain means an explicit
-rejection branch; missing private required evidence on otherwise usable input means
-unscorable, never a rejection the deployed tool cannot know. Required references
-must be available for quality; zero quality rejects this problem. Optional references
-are diagnostic and must not affect quality weights, denominator or classification.
-Every critic.json reference explicitly declares required:true or false.
-Write 1–64 finite independent critic_fixtures.jsonl rows with unique id, role,
-case_ref (or synthetic case {inputs,context} plus literal declared references),
-output/event, and independent expected answers. Better/worse/boundary output rows
-are required; better score must exceed worse. expected may include score_min,
-score_max, ready, status, evaluation_status and literal measurements. Boundary
-fixtures specify ready; allowed rejection and missing-reference branches need
-independent classification fixtures. Invariants may use critic_math primitives
-with explicit canonical unit and operands. Fixtures are unit tests, not new real cases.
-Example row: {"id":"good","role":"better","case_ref":"case_01","output":{"value":1},
-"expected":{"score_min":1,"ready":true}}. Add independent worse and boundary rows.
-Event fixtures identify checker_id, goal_kind, public_context, subjects and checkpoint
-{reached,event}. An absent checkpoint/reference cannot produce pass. Uncovered
-branches are reported not_tested; do not claim physical validation.
-Run mandatory self_test({"problem_id":"p01"}) after final edits. This checks the full
-prepared case plan, bindings, signatures, strict score/READY, fixtures and determinism
-and issues a Host receipt for these exact bytes. CLI reports alone are not receipts.
-Use packet_reader.read_case('case_01',problem_id='p01') and named result fields
-case, api, diagnostics for targeted binding questions. Keep the original stage budget.
+Read inputs/critic_template.py for reference selectors, call objects and event
+bindings. critic.py defines classify_case(case,api), evaluate(output,case,api),
+check_effect(event,api). classify_case sees inputs/context and required refs,
+no output, ID, seed or outcome. Freeze candidate-independent quality,
+expected_rejection and unscorable before candidates; zero quality rejects the
+problem. Missing private evidence is unscorable. Optional refs are diagnostic,
+never weights or masks. Declare required:true/false on each reference.
+The Host preserves the common denominator, seed-balanced comparison and exact
+Top1/READY rules. Hard execution/contract errors, correct rejection, missing
+reference and low quality remain separate. A3 only runs five-case hard smoke;
+formal full-case scoring belongs to Host.
 
-Define score from the actual functional objective and observable metrics, not
-function completion, output existence or formatting. Better outputs score higher.
-Always return score (finite and nonnegative), ready (strict bool), and measurements
-(dict) with the metrics explaining score. Define READY as a fixed, reference-
-supported acceptance condition, never score>0 or a statement of completion. The
-same inputs/references/parameters must give deterministic results. Offline quality
-is not robot success; missing physical checkpoint evidence makes effect unknown.
+critic.json has explicit metrics (list), parameters (object), references and
+effects (lists). Every metric has name (measurement key), role gate/ranking/
+diagnostic, semantic, unit, reference, applicability, missing:error/unknown,
+and scopes:[quality,output_quality,execution_effect] selecting applicable scopes.
+Gate metrics additionally have operator:ge/le/eq and a literal numeric threshold.
+An output_pointer may bind a measurement to an exact canonical output field.
+The shared validator rejects READY/pass that contradicts a necessary gate.
+Additional complex criteria stay in critic and require independent boundary
+samples; the shared numeric checks do not prove arbitrary mathematics.
+Ranking/diagnostic metrics do not silently become readiness gates.
+Return finite nonnegative score, strict boolean ready, and measurements object;
+check_effect returns status pass/fail/unknown, measurements and reason. Physical
+claims need actual bound checkpoints/subjects; absent evidence stays unknown.
 
-Use the fewest necessary recorded context_operations; a Q label is not a reason
-to list all operations in that domain. Each context must supply its own inputs.
-Keep prepare_inputs to extraction, validation, conversion and missing-data reports;
-put the candidate algorithm in tool.py. Do not scan traces or read external files.
-Inspect coverage before accepting a problem. Within this A12, self-test a few
-representative cases with explicit better/worse output fixtures: verify ordering,
-measurements, READY and reference binding. Test unknown for absent physical evidence.
-No event fixture means the effect function has not had a numerical sample test.
+Write 1–64 JSONL fixture objects, unique id. Output fixtures select case_ref OR
+synthetic case:{inputs,context} with literal declared references; contain output,
+role better/worse/boundary/example, independent expected score_min/score_max/
+ready/measurements. Better/worse require pair_id. Within each pair the input,
+context, references and parameters are identical and outputs differ; each pair's
+better score must exceed worse. Scores across unrelated cases are not ordered.
+Boundary fixtures explicitly specify expected.ready. Each gate covers gate_cases:
+{METRIC:"satisfied"|"boundary"|"failed"|"missing"}. Independent answer_source is
+{kind:"analytic_literal"|"trusted_operator"|"independent_reference",
+explanation:"actual derivation and evidence"}; independent=true is insufficient.
+An output that must fail the hard schema uses role:"example" with only
+expected:{contract_error:true}; its gate_cases may cover missing/failed, and
+the Host proves rejection before running a critic. Ordinary negative outputs
+remain valid schema values and need independent score/READY answers.
+Do not derive expected values through the critic/candidate helper being tested.
+Trusted numerical invariants are available with explicit units. Source declarations
+record provenance but cannot mechanically prove all independent derivations.
+Classification fixtures have expected.evaluation_status. Event fixtures have
+event:{checker_id,goal_kind,public_context,subjects,checkpoint:{reached,event}},
+references and expected.status; they need no dummy case. The static preflight
+checks all fixture shapes/enums/case and metric names before any worker.
+
+An event reaches check_effect only when its subject roles match, its checkpoint
+is reached, and every reference requested by that effect checker is available.
+Otherwise the Host records unknown without executing the checker. A pass fixture
+must supply those prerequisites. Check the reported expected/actual status and
+unavailable prerequisite before editing critic code; inventing measurements for
+an unexecuted checker cannot repair a blocked event.
+
+Run native self_test({"problem_id":"p01"}) for each complete final problem.
+It checks full case plan, I/O, reference bindings, determinism, independent paired
+answers and gate boundaries. Short failures identify fixture/file/line/pointer;
+details_file is published under inputs/checks with documented summary/details.
+Passing validates covered properties only, not arbitrary mathematics or physical
+success. Narrow unsupported claims and report limitations. Submit and stop.

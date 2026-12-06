@@ -11,7 +11,7 @@ def stage_runtime_revision(model=None):
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
-           "validation.py","trusted_checks.py","packet_reader.py","checksums.py","storage.py",
+           "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py",
            "facts.py","reference_bindings.py","task_assets.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
@@ -71,7 +71,7 @@ class ModelCalls:
                 conversation_root=str(root), job_id=job_id, turn=turn, session_id=native_id,
             ))
 
-    def run(self, job_id, *, workspace, prompt, budget, purpose, conversation, host_tools=None):
+    def run(self, job_id, *, workspace, prompt, system_prompt, budget, purpose, conversation, host_tools=None):
         import sys
         from robolab.benchmark.aspire_execution import ROOT
         from .storage import publish
@@ -87,13 +87,7 @@ class ModelCalls:
             model=self.model,
             workspace=str(workspace),
             prompt=prompt,
-            system_prompt=(
-                "You are a coding agent working in one isolated stage workspace. "
-                "Use the supplied tools to inspect authorized inputs and save the requested deliverables. "
-                "Scratch is stage-local. Robot API calls are available only at policy execution. "
-                "Use the current task and stage packet for inputs, versions and deliverables. "
-                "Distinguish observations from hypotheses."
-            ),
+            system_prompt=system_prompt,
             budget_path=str(budget.path),
             budget_id=state["budget_id"],
             seconds=state["limit_seconds"],
@@ -147,6 +141,32 @@ PROMPTS = {
     "A4": "program_compose",
     "A5": "pool_maintain",
 }
+
+
+def checker_runtime_files():
+    """Host-owned checker runtime, injected only into isolated check workspaces."""
+    names = {"ours_public_api.py":"ours_public_api.py", "ours_critic_api.py":"ours_critic_api.py",
+        "ours_delivery.py":"delivery.py", "self_test.py":"self_test.py", "tool_runtime.py":"runtime_public.py",
+        "reference_core.py":"reference_core.py", "critic_math.py":"critic_math.py",
+        "critic_template.py":"critic_template.py", "self_test_worker.py":"self_test_worker.py",
+        "published_references.py":"published_references.py", "scoring_core.py":"scoring_core.py",
+        "dependency_core.py":"dependency_core.py", "call_core.py":"call_core.py", "test_report.py":"test_report.py",
+        "ours_storage.py":"storage.py", "validation.py":"validation.py", "packet_reader.py":"packet_reader.py",
+        "case_data.py":"case_data.py"}
+    files = {target:Path(__file__).with_name(source) for target,source in names.items()}
+    files["public_codec.py"] = Path(__file__).resolve().parents[1] / "runtime.py"
+    files["self_test_isolation.py"] = Path(__file__).resolve().parents[3] / "robolab/benchmark/landlock_exec.py"
+    return files
+
+
+def published_runtime_files(role):
+    allowed = {"packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
+    if role == "A12":
+        allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py", "critic_template.py",
+                    "published_references.py", "validation.py"}
+    if role in ("A3", "A4"):
+        allowed |= {"tool_runtime.py", "validation.py"}
+    return {name:file for name,file in checker_runtime_files().items() if name in allowed}
 
 
 class DeliveryError(ValueError):
@@ -223,9 +243,14 @@ class Stages:
         issued = path / "capability.json"
         if issued.is_file():
             # A resumed turn keeps the exact input package already seen by its Agent.
+            capability = read_json(issued)
+            if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
+                raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
             packet = read_json(workspace / "inputs/stage_context.json")
             prompt = (path / "prompt.txt").read_text()
-            capability = read_json(issued)
+            system_prompt = (path / "system_prompt.txt").read_text()
+            if hashlib.sha256(system_prompt.encode()).hexdigest() != capability["system_prompt_sha256"]:
+                raise RuntimeError("issued system instructions changed")
             grants = capability["files"]
             conversation = capability.get("conversation")
             if conversation != stage and not any((path / name).is_file() for name in ("acceptance.json", "rejection.json")):
@@ -238,15 +263,6 @@ class Stages:
             store = self.root.parent.parent / "library/objects"
             prompt_file = path / "prompt.txt"
             budget_path = path / "budget.json"
-            if prompt_file.is_file():
-                prompt = prompt_file.read_text()
-            else:
-                prompt = (
-                    (prompts / "common.md").read_text() + "\n"
-                    + (prompts / (PROMPTS[role] + ".md")).read_text()
-                    + "\nStart with inputs/task_packet.json. Save deliverables in outputs/submission/."
-                )
-                link_object(store, prompt_file, prompt.encode())
             material = dict(material or {})
             from .summaries import facts
             material["outer_facts.json"] = encode(facts(packet, material))
@@ -262,19 +278,8 @@ class Stages:
             link_object(store, workspace / "inputs/stage_context.json", encode(packet))
             for name, data in {**(material or {}), **self.asset_files}.items():
                 link_object(store, workspace / "inputs" / name, data)
-            codec_path = workspace / "inputs/public_codec.py"
-            link_object(store, codec_path, Path(__file__).resolve().parents[1] / "runtime.py")
-            for target, source in {
-                "ours_public_api.py": "ours_public_api.py", "ours_critic_api.py": "ours_critic_api.py",
-                "ours_delivery.py": "delivery.py", "self_test.py": "self_test.py", "tool_runtime.py": "runtime_public.py",
-                "reference_core.py": "reference_core.py", "critic_math.py": "critic_math.py",
-                "critic_template.py": "critic_template.py", "self_test_worker.py": "self_test_worker.py", "published_references.py": "published_references.py",
-                "scoring_core.py": "scoring_core.py", "dependency_core.py": "dependency_core.py", "call_core.py": "call_core.py", "test_report.py": "test_report.py", "ours_storage.py": "storage.py",
-                "validation.py": "validation.py", "packet_reader.py": "packet_reader.py",
-            }.items():
-                link_object(store, workspace / "inputs" / target, Path(__file__).with_name(source))
-            link_object(store, workspace / "inputs/self_test_isolation.py",
-                        Path(__file__).resolve().parents[3] / "robolab/benchmark/landlock_exec.py")
+            for target, source in published_runtime_files(role).items():
+                link_object(store, workspace / "inputs" / target, source)
             from .views import stage_overview
 
             overview = stage_overview(stage, role, packet, overview_documents)
@@ -289,19 +294,26 @@ class Stages:
                 overview[category] = entries[:3]
             link_object(store, workspace / "inputs/overview.json",
                         json.dumps(overview, ensure_ascii=False, indent=2, allow_nan=False).encode())
-            from .views import task_packet
+            from .views import task_packet, render_brief
             decision = task_packet(stage, role, packet, overview_documents, material)
-            link_object(store, workspace / "inputs/task_packet.json", encode(decision))
+            link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
+            brief = render_brief(decision)
+            link_object(store, workspace / "inputs/brief.md", brief.encode())
+            system_prompt = ((prompts / "common.md").read_text() + "\n"
+                + (prompts / (PROMPTS[role] + ".md")).read_text())
+            prompt = brief
+            link_object(store, prompt_file, prompt.encode())
+            link_object(store, path / "system_prompt.txt", system_prompt.encode())
             grants = {
                 str(p.relative_to(workspace)): p.stat().st_size
                 for p in (workspace / "inputs").rglob("*") if p.is_file()
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   conversation=conversation, host_tools=host_tools, execution_semantics=stage_runtime_revision(self.backend.model)))
+                                                   conversation=conversation, host_tools=host_tools, system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
         if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
             raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
-        job = identity([str(self.root), stage, packet, prompt, grants])
+        job = identity([str(self.root), stage, packet, prompt, system_prompt, grants])
         if capability.get("host_tools") != host_tools:
             raise RuntimeError("issued stage capability changed")
         budget = BudgetHandle(budget_path, budget_id=job, seconds=self.seconds)
@@ -321,7 +333,7 @@ class Stages:
                 if conversation != stage:
                     raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
                 options = {"host_tools": host_tools} if host_tools else {}
-                stop = self.backend.run(current_job, workspace=workspace, prompt=prompt,
+                stop = self.backend.run(current_job, workspace=workspace, prompt=prompt, system_prompt=system_prompt,
                                         budget=budget, purpose=purpose, conversation=conversation, **options)
                 cause = stop["process_stop_cause"]
                 payload = stop.get("model_response", {}).get("payload", {})

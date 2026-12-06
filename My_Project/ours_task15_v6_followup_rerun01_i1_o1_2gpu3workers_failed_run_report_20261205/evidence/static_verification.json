@@ -1,0 +1,14 @@
+{
+  "ast_files": 33,
+  "historical_sections_5_to_16_unchanged": true,
+  "pending_method_section_unchanged": true,
+  "release_runtime_files": 468,
+  "runtime_changes_from_initial_run": [
+    "policies/ours/tool_pool/agent.py",
+    "policies/ours/tool_pool/case_data.py",
+    "policies/ours/tool_pool/packet_reader.py",
+    "policies/ours/tool_pool/prompts/inner_propose.md",
+    "policies/ours/tool_pool/views.py"
+  ],
+  "workspace_outputs_empty": true
+}

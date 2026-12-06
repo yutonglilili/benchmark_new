@@ -1,0 +1,5 @@
+﻿cohort,status,requested_trials,trusted_finished_trials,successes,unknown,first_start,last_finish,observed_wall_span_seconds
+W0,completed,12,12,1,0,1796405754.6581924,1796406718.1874726,963.5292801856995
+outer_01,partial,20,14,0,6,1796407800.688775,1796409278.4750733,1477.786298274994
+validation,not_run,0,0,0,0,,,
+heldout,not_run,0,0,0,0,,,

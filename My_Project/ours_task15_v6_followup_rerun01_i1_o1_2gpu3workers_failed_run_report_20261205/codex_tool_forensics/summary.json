@@ -1,0 +1,56 @@
+{
+  "model_responses": 0,
+  "tool_calls": 0,
+  "compactions": 0,
+  "roles": [
+    {
+      "role": "A12",
+      "model_responses": 0,
+      "bash_calls": 0,
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_full_file_extra_reads": 0,
+      "tool_outputs_truncated": 0,
+      "self_test_invocations": 0,
+      "max_context_input_tokens": 0,
+      "status": "not_run"
+    },
+    {
+      "role": "A3",
+      "model_responses": 0,
+      "bash_calls": 0,
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_full_file_extra_reads": 0,
+      "tool_outputs_truncated": 0,
+      "self_test_invocations": 0,
+      "max_context_input_tokens": 0,
+      "status": "not_run"
+    },
+    {
+      "role": "A4",
+      "model_responses": 0,
+      "bash_calls": 0,
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_full_file_extra_reads": 0,
+      "tool_outputs_truncated": 0,
+      "self_test_invocations": 0,
+      "max_context_input_tokens": 0,
+      "status": "not_run"
+    },
+    {
+      "role": "A5",
+      "model_responses": 0,
+      "bash_calls": 0,
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_full_file_extra_reads": 0,
+      "tool_outputs_truncated": 0,
+      "self_test_invocations": 0,
+      "max_context_input_tokens": 0,
+      "status": "not_run"
+    }
+  ],
+  "scope": "Run failed in W0 before any Agent dispatch. Zero is confirmed absent native sessions, not completed zero-cost Agent stages."
+}

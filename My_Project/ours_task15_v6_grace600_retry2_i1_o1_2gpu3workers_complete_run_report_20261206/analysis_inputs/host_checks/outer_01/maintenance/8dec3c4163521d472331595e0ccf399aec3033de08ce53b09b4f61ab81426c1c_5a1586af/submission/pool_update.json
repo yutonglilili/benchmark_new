@@ -1,0 +1,11 @@
+{
+  "add": [
+    "trial_w01_p01"
+  ],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w01_p01": "scalar_qrank v1.0.0 for contract problem p01 / goal grasp_candidate_order (Q=manipulation, evaluation_version 332a03f854ed9bd1264f4f55e069a228a4073a177984b9c28b86cac43de6ce98). Observed evidence: current-wave runtime attempted=89, statuses returned=89; output_quality requested and observed pass=89/89, known_coverage=1.0, reason criterion_observed, measurement names approach_axis_error, optimal_index_ok, quality_regret and rank_concordance; deduplicated_history reports the same 89/89 with coverage 1.0; independent goal observations 89, joint_known 0. Hard-contract self-test ranking: rank 1, score_q 1000000, 12/12 valid cases, hard_contract_pass_rate 1.0, seeds 1-12 all quality 1.0. execution_effect status=not_requested, which is expected and valid for this perception-only ordering tool; the task_15 counts (7 success / 53 failure) are joint task-level outcomes shared with the A4 programs and are not attributed to this tool alone. Dependencies: python3 standard library math only; dependency_graph public_dependencies is empty. Judgment: the tool is a deterministic, dependency-free transcription of the frozen output contract and exactly matches the checker's public-input ordering rule at full observed coverage, so it is added as the reusable p01 candidate-ordering capability; no active incumbent entry with the same semantics exists in this round's evidence, hence add with no remove/replace."
+  },
+  "groups": {}
+}

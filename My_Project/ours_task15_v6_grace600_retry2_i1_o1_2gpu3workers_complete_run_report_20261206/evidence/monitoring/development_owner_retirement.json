@@ -1,0 +1,85 @@
+{
+  "owners": [
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977261,
+      "started": "1404298965"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977269,
+      "started": "1404298967"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977271,
+      "started": "1404298967"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977263,
+      "started": "1404298966"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977270,
+      "started": "1404298967"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 3977265,
+      "started": "1404298966"
+    }
+  ],
+  "matching_alive": [],
+  "original_services": [
+    {
+      "job_id": "resident_b0d69c15ad100891974e054baf480201a326bb57cd7a32d6c89d914304cc1752",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_3226a6c9aab9f8818f65c9ba22cce6f050ab73b9d547a47e4f620a2d35987380",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_391f9025412489308dc517fbae360b9abf04081fb13b4d4af6c8e01c826065b0",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_11e2d99feed4d164ae7fb92a171a1cc55312aee47db1ee5c93a28918f6c5877c",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_4a1398d30c09f220f3a0af9f1066c07786e3d64be779728b8f51671ba279e9da",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    },
+    {
+      "job_id": "resident_f686241c8c89acc694aa78e47233e38116d7700a015f6074716ee13b3ef1de5d",
+      "state": "terminal",
+      "original_tree_stopped": true,
+      "scope": "subreaper_owned_descendants_v2",
+      "request_bound": true,
+      "returncode": 0
+    }
+  ]
+}

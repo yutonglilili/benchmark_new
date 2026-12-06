@@ -1,0 +1,365 @@
+{
+  "checked_at": 1796499594.3361626,
+  "stages": [
+    {
+      "role": "A12",
+      "stage": "outer_01/analysis",
+      "reconnects": 0,
+      "budget_jobs": 1,
+      "used_seconds": 465.9011404514313,
+      "checks": [
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/514eff3ca046f5927dcc40b6b7bd31610ca19161d0b5836aa7614db78f858aee_aede7297/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "critic_contract",
+          "counts": {
+            "completed": 23,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": [
+            {
+              "checker_id": "grasp_candidate_order",
+              "goal_kind": "output_quality",
+              "reason": "no independent event fixture"
+            }
+          ],
+          "failures": [],
+          "case_coverage": {
+            "quality": 12
+          },
+          "candidates": [],
+          "original_process_tree_stopped": true
+        },
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/929bbb75ef21a3981a261b578c7c6695cc76af4d200ea7dc1fb0bfbfa7fe4e7f_cf73d532/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "critic_contract",
+          "counts": {
+            "completed": 25,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": [],
+          "failures": [],
+          "case_coverage": {
+            "quality": 12
+          },
+          "candidates": [],
+          "original_process_tree_stopped": true
+        }
+      ]
+    },
+    {
+      "role": "A3",
+      "stage": "outer_01/problems/p01/inner_01",
+      "reconnects": 0,
+      "budget_jobs": 1,
+      "used_seconds": 113.73061037063599,
+      "checks": [
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/2ec4c379a1d99c397a070c477cd35a37dfd96d27ccd78bc72fbf10e38afc6496_3ce9c0a0/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "hard_smoke",
+          "counts": {
+            "completed": 15,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [
+            {
+              "cached": false,
+              "candidate": "scalar_qrank",
+              "case_count": 5,
+              "executed_cases": 5,
+              "passed": true
+            },
+            {
+              "cached": false,
+              "candidate": "vector_qrank",
+              "case_count": 5,
+              "executed_cases": 5,
+              "passed": true
+            },
+            {
+              "cached": false,
+              "candidate": "verified_qrank",
+              "case_count": 5,
+              "executed_cases": 5,
+              "passed": true
+            }
+          ],
+          "original_process_tree_stopped": true
+        }
+      ]
+    },
+    {
+      "role": "A4",
+      "stage": "outer_01/programs",
+      "reconnects": 0,
+      "budget_jobs": 1,
+      "used_seconds": 505.85245180130005,
+      "checks": [
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/809966be1656812597b9a3f8721b2178462ea302f99223de5aca5f15d8315332_422ab409/receipt.json",
+          "passed": false,
+          "state": "complete",
+          "mode": "program_contract",
+          "counts": {
+            "completed": 0,
+            "error": 1,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [
+            {
+              "detail_file": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/809966be1656812597b9a3f8721b2178462ea302f99223de5aca5f15d8315332_422ab409/workspace/outputs/self_test/check/check_001.json",
+              "error_domain": "delivery",
+              "kind": "structure",
+              "message": "expected 'except' or 'finally' block (policy.py, line 1466)",
+              "reason_code": "contract_error"
+            }
+          ],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        },
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/2d6ae3efd48ca572c5d860c34ce16c4b17c0b57e12c1e4857f38c49638e637a8_4e374e80/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "program_contract",
+          "counts": {
+            "completed": 0,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        },
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/2caa3eeea756dfb68fd1807c4b5c1d00b2fe8a27e0d4dfdfe53795b8805c8344_2fb220a2/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "program_contract",
+          "counts": {
+            "completed": 0,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        },
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/d1c4d9c119558688631eb28d9da943015811a5f65464699da5b1bfc5cf83f218_41c698f3/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "program_contract",
+          "counts": {
+            "completed": 0,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        },
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/f9e3ff21fc1f641eb1e2ad42d8b7d60f3dffd8fbdebccaa8693183208401a27e_2d30591b/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "program_contract",
+          "counts": {
+            "completed": 0,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        }
+      ]
+    },
+    {
+      "role": "A5",
+      "stage": "outer_01/maintenance",
+      "reconnects": 0,
+      "budget_jobs": 1,
+      "used_seconds": 37.77754545211792,
+      "checks": [
+        {
+          "receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/maintenance/host_checks/runs/8dec3c4163521d472331595e0ccf399aec3033de08ce53b09b4f61ab81426c1c_5a1586af/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "mode": "pool_format",
+          "counts": {
+            "completed": 0,
+            "error": 0,
+            "interrupted": 0,
+            "not_run": 0,
+            "timeout": 0
+          },
+          "not_tested": null,
+          "failures": [],
+          "case_coverage": null,
+          "candidates": [],
+          "original_process_tree_stopped": true
+        }
+      ]
+    }
+  ],
+  "program_delivery": {
+    "count": 5,
+    "programs": [
+      "p01align",
+      "p01gate",
+      "p01lead",
+      "p01lift",
+      "p01second"
+    ],
+    "last_contract_receipt": "/data-training/lyt/outputs/ours_task15_v6_grace600_retry2_i1_o1_2gpu3workers_full_20261206_013150/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/2d6ae3efd48ca572c5d860c34ce16c4b17c0b57e12c1e4857f38c49638e637a8_4e374e80/receipt.json",
+    "sources_match": true,
+    "failed_draft_receipts": 1,
+    "scope": "Host program contracts only; physical success requires the real development matrix."
+  },
+  "problems": [
+    {
+      "problem": "p01",
+      "cases": 12,
+      "case_plan": {
+        "quality": 12
+      },
+      "smoke": {
+        "actual_count": 5,
+        "insufficient_case_count": false,
+        "smoke_case_ids": [
+          "0b8a2109794de2236be685e7387e3b0733b815a207dbef63de2e552a2ca3b092",
+          "31bb1c421357a2d2d9c260d33b7a842fa255d2225ab70dca38180b69d4771960",
+          "44ee12b8bdf760185b67f504e69ce6884d6ccc15f7871cb743d640bd6b1b24fb",
+          "5a14456523d9191f839607c930e31ffc50a9dc7bb4997fd539cf2f65c774baa4",
+          "d78e34981983d647cf70e55ce2e2851df84f351b6ab422444be49968d71df2e0"
+        ]
+      },
+      "preparation_summary": {
+        "attempted": 268,
+        "case_count": 12,
+        "diagnostics": {
+          "elapsed_scope": "current successful invocation; frozen summary is reused",
+          "elapsed_seconds": 70.63551545701921,
+          "filtered_context_count": 268,
+          "isolated_call_count": 260,
+          "isolated_wall_seconds": 67.12758026830852
+        },
+        "errors_path": "inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/errors.json",
+        "exclusion_counts": {
+          "input_unavailable": 256
+        },
+        "field_schemas_path": "inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/bundle.json",
+        "index_path": "inputs/prepared/p01/2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4/bundle.json",
+        "ok": true,
+        "preparation_version": "2a65f5b33b045fb5e82076799db56fb44a9d7e56d602a9b25ed57862890298b4",
+        "seed_counts": {
+          "1": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1
+        },
+        "seed_coverage": 1.0,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source_seed_count": 12
+      },
+      "epoch": "332a03f854ed9bd1264f4f55e069a228a4073a177984b9c28b86cac43de6ce98",
+      "search_exit": {
+        "epoch_id": "332a03f854ed9bd1264f4f55e069a228a4073a177984b9c28b86cac43de6ce98",
+        "error": null,
+        "inner_cap": 1,
+        "inner_used": 1,
+        "stop_reason": "READY",
+        "top1": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7"
+      },
+      "handoff_count": 1,
+      "new_candidate_count": 3,
+      "comparisons": [
+        {
+          "version": "0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7",
+          "cases": 12,
+          "hard_pass": 12,
+          "ready": 12,
+          "minimum_score": 1.0,
+          "maximum_score": 1.0
+        },
+        {
+          "version": "8fca3e4b83f9a9c4c5208ca0b72b6a6655d9b9c051182833bb79a9f5828c6ce8",
+          "cases": 12,
+          "hard_pass": 12,
+          "ready": 12,
+          "minimum_score": 1.0,
+          "maximum_score": 1.0
+        },
+        {
+          "version": "628e24377a19c8a1214ac953a059b94f4eaac18f86c5555b2855a3e06ff04007",
+          "cases": 12,
+          "hard_pass": 12,
+          "ready": 12,
+          "minimum_score": 1.0,
+          "maximum_score": 1.0
+        }
+      ]
+    }
+  ],
+  "source_files": 468,
+  "source_drift": []
+}

@@ -1,0 +1,57 @@
+{
+  "checked_at": 1796410478.00657,
+  "status": "complete",
+  "owner_count": 3,
+  "live_matching_owners": [],
+  "original_results": [
+    {
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/model/jobs/7804ed49978e09b099900dcd52b58c95b062a27f1d934192f9d4cbc7c946c09b/result.json",
+      "process_tree_stopped": true,
+      "stop_scope": "subreaper_owned_descendants_v2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/jobs/1a71a6442e1f40ef9661498231b562b46f240f22a7beac365ebbb5d339fd9c8e/result.json",
+      "process_tree_stopped": true,
+      "stop_scope": "subreaper_owned_descendants_v2"
+    }
+  ],
+  "owners": [
+    {
+      "owner": {
+        "pid": 2897243,
+        "started": "1395999821",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/replay.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 2899038,
+        "started": "1395999872",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/model/jobs/7804ed49978e09b099900dcd52b58c95b062a27f1d934192f9d4cbc7c946c09b/owner.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/model/jobs/7804ed49978e09b099900dcd52b58c95b062a27f1d934192f9d4cbc7c946c09b/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/model/jobs/7804ed49978e09b099900dcd52b58c95b062a27f1d934192f9d4cbc7c946c09b/result.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/model/jobs/7804ed49978e09b099900dcd52b58c95b062a27f1d934192f9d4cbc7c946c09b/launch.json"
+      ]
+    },
+    {
+      "owner": {
+        "pid": 2914583,
+        "started": "1396015363",
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+      },
+      "sources": [
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/jobs/1a71a6442e1f40ef9661498231b562b46f240f22a7beac365ebbb5d339fd9c8e/owner.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/jobs/1a71a6442e1f40ef9661498231b562b46f240f22a7beac365ebbb5d339fd9c8e/supervisor_reaped.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/jobs/1a71a6442e1f40ef9661498231b562b46f240f22a7beac365ebbb5d339fd9c8e/result.json",
+        "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/jobs/1a71a6442e1f40ef9661498231b562b46f240f22a7beac365ebbb5d339fd9c8e/launch.json"
+      ]
+    }
+  ],
+  "all_original_job_scopes_stopped": true
+}

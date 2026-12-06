@@ -1,0 +1,1330 @@
+﻿stage,role,window,call_id,tool,ordinal,timestamp,history_sequence,sampled_through_sequence,native_file,arguments_utf8_bytes,response_id,response_sequence,command,arguments_summary,command_sha256,output_ordinal,output_timestamp,output_history_sequence,output_window,output_chars,output_utf8_bytes,output_sha256,body_stdout_bytes,body_content_bytes,output_truncated,fallback_token_limit_override,started_at_ms,completed_at_ms,tool_wall_seconds,returncode,ok,nonzero_returncode,diagnostic_exception_types,stderr_excerpt,explicit_read_references,unresolved_dynamic_python_io,parser_notes,self_test_invocations,host_self_test,cli_self_test_invocations,write_paths,possible_delivery_mutation,external_script_unknown_writes,case_related,test_report_related,compile_check,first_next_response_id,first_next_input_tokens,first_next_input_delta,first_history_confirmed_response_id,exact_output_token_count,output_token_note
+outer_01/analysis,A12,0,call_01_ET_cDdCymujnIxxgF4ffnFC3169,bash,11,2026-12-04T17:52:14.217Z,4,1,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,133,aa2f92ef-da5d-49a3-ac1b-98736183dd98,1,"cd ""$(pwd)""; ls inputs/dependencies 2>/dev/null | head; ls inputs/prepared 2>/dev/null; ls inputs/checks 2>/dev/null","{""command"": ""cd \""$(pwd)\""; ls inputs/dependencies 2>/dev/null | head; ls inputs/prepared 2>/dev/null; ls inputs/checks 2>/dev/null""}",fdd4e36da3f92adc37a9519fe438b596fc84d154d4a52d9a36b2932ef4b91337,15,2026-12-04T17:52:14.341Z,6,0,58,58,84ffa4a06d0b9361aad0c26e9b4ff460fb9dcfacc97707356b48e47f09b28a1f,0,0,False,12000,1796406734222,1796406734339,0.117,2,False,True,[],,0,0,[],0,False,0,"[""/dev/null""]",False,False,True,False,False,184153c9-8716-42dd-9dc2-bf2010cbda07,15087,374,184153c9-8716-42dd-9dc2-bf2010cbda07,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_6XLE8vBPAF7efOvEgBbW8291,bash,19,2026-12-04T17:52:15.128Z,8,6,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,303,184153c9-8716-42dd-9dc2-bf2010cbda07,2,"cd ""$(pwd)""; wc -l inputs/critic_template.py inputs/public_codec.py inputs/packet_reader.py inputs/case_data.py inputs/critic_math.py inputs/reference_core.py inputs/published_references.py inputs/validation.py inputs/ours_critic_api.py inputs/stage_context.json inputs/task_packet.json","{""command"": ""cd \""$(pwd)\""; wc -l inputs/critic_template.py inputs/public_codec.py inputs/packet_reader.py inputs/case_data.py inputs/critic_math.py inputs/reference_core.py inputs/published_references.py inputs/validation.py inputs/ours_critic_api.py inputs/stage_context.json inputs/task_packet.json""}",1e32e654baf54e0ae21a1ddbabc124e9cafd27a2722c7af8f7d35b989917f90c,23,2026-12-04T17:52:15.270Z,10,0,427,427,9b2294808eaa3f5d96264d9c2c1fdf164fcd912b9e4d51107b044bd7926be8f0,358,0,False,12000,1796406735137,1796406735256,0.119,0,True,False,[],,11,0,[],0,False,0,[],False,False,True,False,False,f87bdd95-ab27-435f-9644-0a610eb0f717,15675,588,f87bdd95-ab27-435f-9644-0a610eb0f717,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_dedxeRnJCvbOkNmeNNzY3586,bash,37,2026-12-04T17:52:17.302Z,17,15,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,131,ca814679-c899-4ea0-ac67-1672aac3e759,4,"cd ""$(pwd)""; cat inputs/case_data.py; echo ===; cat inputs/critic_math.py; echo ===; cat inputs/ours_critic_api.py","{""command"": ""cd \""$(pwd)\""; cat inputs/case_data.py; echo ===; cat inputs/critic_math.py; echo ===; cat inputs/ours_critic_api.py""}",f33c7bb7d501c80e89014c4551b1a0a619791930d0b188e2c7ab26764b4a68b0,41,2026-12-04T17:52:17.439Z,19,0,12710,12710,097ac7ba2d733a3739f977e26a4eb7f8c5ffbeab59034c10416a7e5f891fc44c,12067,0,False,12000,1796406737310,1796406737431,0.121,0,True,False,[],,3,0,[],0,False,0,[],False,False,True,False,False,1f95afff-4497-408e-b4b6-5886e35e6eb7,23422,4906,1f95afff-4497-408e-b4b6-5886e35e6eb7,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_dDWLfxm90DfAaIQ73VEV4973,bash,249,2026-12-04T17:55:23.798Z,114,112,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,10015,20d03e81-9b93-4cc5-bc6c-78b4a52840de,32,"cd ""$(pwd)""; cat > /tmp/genfix.py <<'EOF'
+""""""Independent fixture generator for p01 (expected values computed with plain math).""""""
+import json, math
+
+LAT_TOL = 0.02
+DEPTH = 0.015625
+DOWN_GATE = 0.8
+W_LAT, W_DEP, W_TILT = 50.0, 20.0, 2.0
+
+def arr3(x, y, z):
+    return {""__ours_array__"": True, ""dtype"": ""float32"", ""shape"": [3], ""items"": [x, y, z]}
+
+def cloud_obj(points):
+    return {""__ours_array__"": True, ""dtype"": ""float32"", ""shape"": [len(points), 3],
+            ""items"": [[float(a) for a in p] for p in points]}
+
+RING_TOP = [(0.52, -0.25, 0.5), (0.5141421356237309, -0.23585786437626906, 0.5),
+            (0.5, -0.23, 0.5), (0.48585786437626906, -0.23585786437626906, 0.5),
+            (0.48, -0.25, 0.5), (0.48585786437626906, -0.26414213562373094, 0.5),
+            (0.5, -0.27, 0.5), (0.5141421356237309, -0.26414213562373094, 0.5)]
+RING_BOT = [(0.51, -0.25, 0.46), (0.5070710678118655, -0.24292893218813452, 0.46),
+            (0.5, -0.24, 0.46), (0.4929289321881345, -0.24292893218813452, 0.46),
+            (0.49, -0.25, 0.46), (0.4929289321881345, -0.2570710678118655, 0.46),
+            (0.5, -0.26, 0.46), (0.5070710678118655, -0.2570710678118655, 0.46)]
+POINTS = RING_TOP + RING_BOT
+RIM = max(p[2] for p in POINTS)
+
+case_inputs = {
+    ""cup_cloud_world"": cloud_obj(POINTS),
+    ""cup_obb_extent_m"": arr3(0.11, 0.08, 0.077),
+    ""source_operation"": ""get_object_pose"",
+    ""camera_id"": ""head_camera"",
+    ""camera_frame"": 3,
+}
+context = {""target_entity"": ""orange cup"", ""input_camera"": ""head_camera"",
+           ""input_frame"": 3, ""operation"": ""get_object_pose""}
+CASE = {""inputs"": case_inputs, ""context"": context}
+ORIGIN = [0.5, -0.25, 0.45]
+
+def refs(available=True, value=None):
+    return {""cup_origin"": {""available"": available, ""value"": value,
+                           ""semantic"": ""entity_origin"", ""frame"": ""world"", ""unit"": ""m""}}
+
+def answer(pos, axis, origin, atol=1e-12):
+    lat = math.hypot(pos[0] - origin[0], pos[1] - origin[1])
+    depth = RIM - pos[2]
+    norm = math.sqrt(axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2)
+    down = -axis[2] / norm if norm > 1e-12 else 0.0
+    short = max(0.0, DEPTH - depth)
+    score = 1.0 / (1.0 + W_LAT * lat + W_DEP * short + W_TILT * (1.0 - min(1.0, max(-1.0, down))))
+    ready = bool(lat <= LAT_TOL and depth >= DEPTH and down >= DOWN_GATE)
+    return {""lateral_offset_m"": lat, ""grip_depth_m"": depth, ""approach_down_cos"": down}, score, ready
+
+def out(pos, axis):
+    return {""grasp_position_world"": arr3(*pos), ""approach_axis_world"": arr3(*axis)}
+
+fixtures = []
+def add(f):
+    f.setdefault(""atol"", 1e-12)
+    fixtures.append(f)
+
+def output_fixture(fid, role, pos, axis, origin, gate_cases, pair_id=None, available=True, src=None):
+    m, s, r = answer(pos, axis, origin)
+    f = {""id"": fid, ""case"": CASE, ""references"": refs(available, origin), ""output"": out(pos, axis),
+         ""role"": role, ""expected"": {""score_min"": max(0.0, s - 1e-9), ""score_max"": s + 1e-9,
+                                    ""ready"": r, ""measurements"": m},
+         ""gate_cases"": gate_cases,
+         ""answer_source"": {""kind"": ""analytic_literal"", ""explanation"": src or (
+             ""Bearing, drop and tilt are evaluated in closed form on the fixture literals: ""
+             ""lateral=hypot(px-ox,py-oy) with the literal trusted origin, grip_depth=(cloud max z)-pz with ""
+             ""cloud max z=0.5, approach_down_cos=-az/sqrt(ax^2+ay^2+az^2); score=1/(1+50*lateral+""
+             ""20*max(0,0.015625-depth)+2*(1-down_cos)); READY is lateral<=0.02 and depth>=0.015625 and ""
+             ""down_cos>=0.8 by hand."")}}
+    if pair_id:
+        f[""pair_id""] = pair_id
+    add(f)
+    return f
+
+# pair 1: lateral centring
+output_fixture(""f01-lateral-centred"", ""better"", (0.5, -0.25, 0.484375), (0.0, 0.0, -1.0), ORIGIN,
+               {""lateral_offset_m"": ""satisfied"", ""grip_depth_m"": ""boundary"",
+                ""approach_down_cos"": ""satisfied""}, pair_id=""pair_lateral"")
+output_fixture(""f02-lateral-off-body"", ""worse"", (0.53, -0.25, 0.48), (0.0, 0.0, -1.0), ORIGIN,
+               {""lateral_offset_m"": ""failed"", ""grip_depth_m"": ""satisfied""}, pair_id=""pair_lateral"",
+               src=""Same closed forms on these literals: lateral=hypot(0.53-0.5,0)=0.03>0.02 so the gate fails; ""
+                   ""depth=0.5-0.48=0.02>=0.015625; score=1/(1+50*0.03)=0.4, READY false."")
+# pair 2: grip depth below the rim
+output_fixture(""f03-rim-deep"", ""better"", (0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN,
+               {""grip_depth_m"": ""satisfied"", ""lateral_offset_m"": ""satisfied""}, pair_id=""pair_depth"",
+               src=""lateral=hypot(0,0)=0; depth=0.5-0.47=0.03>=0.015625; down_cos=1; score=1/(1+0)=1.0, READY true."")
+output_fixture(""f04-above-rim"", ""worse"", (0.5, -0.25, 0.497), (0.0, 0.0, -1.0), ORIGIN,
+               {""grip_depth_m"": ""failed""}, pair_id=""pair_depth"",
+               src=""depth=0.5-0.497=0.003<0.015625 so the depth gate fails (shortfall 0.012625); ""
+                   ""score=1/(1+20*0.012625)=0.7984031936127745, READY false."")
+# pair 3: approach direction
+output_fixture(""f05-vertical-approach"", ""better"", (0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN,
+               {""approach_down_cos"": ""satisfied""}, pair_id=""pair_tilt"",
+               src=""down_cos=1/1=1.0>=0.8 and both position gates satisfied; score=1.0, READY true."")
+output_fixture(""f06-tilted-approach"", ""worse"", (0.5, -0.25, 0.47), (0.96, 0.0, -0.28), ORIGIN,
+               {""approach_down_cos"": ""failed""}, pair_id=""pair_tilt"",
+               src=""axis (0.96,0,-0.28) has norm 1 so down_cos=0.28<0.8 and the approach gate fails; ""
+                   ""score=1/(1+2*(1-0.28))=0.4098360655737705, READY false."")
+# boundaries exactly on the declared thresholds
+output_fixture(""f07-boundary-lateral-and-depth"", ""boundary"", (0.52, -0.25, 0.484375), (0.0, 0.0, -1.0), ORIGIN,
+               {""lateral_offset_m"": ""boundary"", ""grip_depth_m"": ""boundary"", ""approach_down_cos"": ""satisfied""},
+               src=""lateral=hypot(0.02,0)=0.02 exactly on the 0.02 gate (hypot is correctly rounded); ""
+                   ""depth=0.5-0.484375=0.015625 exactly on the depth gate; both comparisons are inclusive so ""
+                   ""READY is true; score=1/(1+50*0.02)=0.5 by hand."")
+output_fixture(""f08-boundary-approach"", ""boundary"", (0.5, -0.25, 0.47), (0.6, 0.0, -0.8), ORIGIN,
+               {""approach_down_cos"": ""boundary""},
+               src=""axis (0.6,0,-0.8) has norm exactly 1.0 in IEEE-754, so down_cos=0.8/1.0=0.8 exactly on the ""
+                   ""gate; inclusive comparison keeps READY true; score=1/(1+2*(1-0.8))=0.7142857142857143."")
+# missing evidence: the required recorded origin is absent
+m, s, r = answer((0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN)
+missing = {""id"": ""f09-origin-unavailable"", ""case"": CASE, ""references"": refs(False, None),
+           ""output"": out((0.5, -0.25, 0.47), (0.0, 0.0, -1.0)), ""role"": ""example"",
+           ""expected"": {""score_min"": 0.0, ""score_max"": 0.0, ""ready"": False},
+           ""gate_cases"": {""lateral_offset_m"": ""missing"", ""grip_depth_m"": ""missing"",
+                          ""approach_down_cos"": ""missing""},
+           ""answer_source"": {""kind"": ""analytic_literal"", ""explanation"":
+               ""No trusted recorded cup origin exists for this synthetic case, so the lateral gate cannot be ""
+               ""measured at all; the only admissible answer is a zero score with READY false and no gate ""
+               ""measurements (the Host proved the reference 'available' flag is false before scoring).""}}
+add(missing)
+# hard contract error: 2-element position array
+bad = {""id"": ""f10-short-position-array"", ""case"": CASE, ""references"": refs(True, ORIGIN),
+       ""role"": ""example"",
+       ""output"": {""grasp_position_world"": {""__ours_array__"": True, ""dtype"": ""float32"", ""shape"": [2],
+                                           ""items"": [0.5, -0.25]},
+                  ""approach_axis_world"": arr3(0.0, 0.0, -1.0)},
+       ""expected"": {""contract_error"": True},
+       ""gate_cases"": {""lateral_offset_m"": ""missing""},
+       ""answer_source"": {""kind"": ""analytic_literal"", ""explanation"":
+           ""grasp_position_world declares shape [2] with two items, so it cannot satisfy the declared [3] ""
+           ""float32 contract; the Host must reject it before any critic runs, which is why only contract_error ""
+           ""is expected.""}}
+add(bad)
+# classification fixtures
+add({""id"": ""f11-classify-quality"", ""case"": CASE, ""references"": refs(True, ORIGIN),
+     ""expected"": {""evaluation_status"": ""quality""},
+     ""answer_source"": {""kind"": ""analytic_literal"", ""explanation"":
+         ""The synthetic case carries a readable 16-point world cloud and the required recorded cup origin is ""
+         ""available, so scoring is possible.""}})
+add({""id"": ""f12-classify-unscorable"", ""case"": CASE, ""references"": refs(False, None),
+     ""expected"": {""evaluation_status"": ""unscorable""},
+     ""answer_source"": {""kind"": ""analytic_literal"", ""explanation"":
+         ""The required private reference is declared unavailable for this case, so no lateral measurement ""
+         ""exists and the case must be unscorable rather than zero-quality.""}})
+
+with open('outputs/submission/problems/p01/critic_fixtures.jsonl', 'w') as fh:
+    for f in fixtures:
+        fh.write(json.dumps(f) + ""\n"")
+print(""wrote"", len(fixtures))
+for f in fixtures:
+    print(f[""id""], f.get(""role""), f.get(""gate_cases""), f[""expected""].get(""score_min""), f[""expected""].get(""ready""))
+EOF
+PYTHONPATH=inputs python /tmp/genfix.py","{""command"": ""cd \""$(pwd)\""; cat > /tmp/genfix.py <<'EOF'\n\""\""\""Independent fixture generator for p01 (expected values computed with plain math).\""\""\""\nimport json, math\n\nLAT_TOL = 0.02\nDEPTH = 0.015625\nDOWN_GATE = 0.8\nW_LAT, W_DEP, W_TILT = 50.0, 20.0, 2.0\n\ndef arr3(x, y, z):\n    return {\""__ours_array__\"": True, \""dtype\"": \""float32\"", \""shape\"": [3], \""items\"": [x, y, z]}\n\ndef cloud_obj(points):\n    return {\""__ours_array__\"": True, \""dtype\"": \""float32\"", \""shape\"": [len(points), 3],\n            \""items\"": [[float(a) for a in p] for p in points]}\n\nRING_TOP = [(0.52, -0.25, 0.5), (0.5141421356237309, -0.23585786437626906, 0.5),\n            (0.5, -0.23, 0.5), (0.48585786437626906, -0.23585786437626906, 0.5),\n            (0.48, -0.25, 0.5), (0.48585786437626906, -0.26414213562373094, 0.5),\n            (0.5, -0.27, 0.5), (0.5141421356237309, -0.26414213562373094, 0.5)]\nRING_BOT = [(0.51, -0.25, 0.46), (0.5070710678118655, -0.24292893218813452, 0.46),\n            (0.5, -0.24, 0.46), (0.4929289321881345, -0.24292893218813452, 0.46),\n            (0.49, -0.25, 0.46), (0.4929289321881345, -0.2570710678118655, 0.46),\n            (0.5, -0.26, 0.46), (0.5070710678118655, -0.2570710678118655, 0.46)]\nPOINTS = RING_TOP + RING_BOT\nRIM = max(p[2] for p in POINTS)\n\ncase_inputs = {\n    \""cup_cloud_world\"": cloud_obj(POINTS),\n    \""cup_obb_extent_m\"": arr3(0.11, 0.08, 0.077),\n    \""source_operation\"": \""get_object_pose\"",\n    \""camera_id\"": \""head_camera\"",\n    \""camera_frame\"": 3,\n}\ncontext = {\""target_entity\"": \""orange cup\"", \""input_camera\"": \""head_camera\"",\n           \""input_frame\"": 3, \""operation\"": \""get_object_pose\""}\nCASE = {\""inputs\"": case_inputs, \""context\"": context}\nORIGIN = [0.5, -0.25, 0.45]\n\ndef refs(available=True, value=None):\n    return {\""cup_origin\"": {\""available\"": available, \""value\"": value,\n                           \""semantic\"": \""entity_origin\"", \""frame\"": \""world\"", \""unit\"": \""m\""}}\n\ndef answer(pos, axis, origin, atol=1e-12):\n    lat = math.hypot(pos[0] - origin[0], pos[1] - origin[1])\n    depth = RIM - pos[2]\n    norm = math.sqrt(axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2)\n    down = -axis[2] / norm if norm > 1e-12 else 0.0\n    short = max(0.0, DEPTH - depth)\n    score = 1.0 / (1.0 + W_LAT * lat + W_DEP * short + W_TILT * (1.0 - min(1.0, max(-1.0, down))))\n    ready = bool(lat <= LAT_TOL and depth >= DEPTH and down >= DOWN_GATE)\n    return {\""lateral_offset_m\"": lat, \""grip_depth_m\"": depth, \""approach_down_cos\"": down}, score, ready\n\ndef out(pos, axis):\n    return {\""grasp_position_world\"": arr3(*pos), \""approach_axis_world\"": arr3(*axis)}\n\nfixtures = []\ndef add(f):\n    f.setdefault(\""atol\"", 1e-12)\n    fixtures.append(f)\n\ndef output_fixture(fid, role, pos, axis, origin, gate_cases, pair_id=None, available=True, src=None):\n    m, s, r = answer(pos, axis, origin)\n    f = {\""id\"": fid, \""case\"": CASE, \""references\"": refs(available, origin), \""output\"": out(pos, axis),\n         \""role\"": role, \""expected\"": {\""score_min\"": max(0.0, s - 1e-9), \""score_max\"": s + 1e-9,\n                                    \""ready\"": r, \""measurements\"": m},\n         \""gate_cases\"": gate_cases,\n         \""answer_source\"": {\""kind\"": \""analytic_literal\"", \""explanation\"": src or (\n             \""Bearing, drop and tilt are evaluated in closed form on the fixture literals: \""\n             \""lateral=hypot(px-ox,py-oy) with the literal trusted origin, grip_depth=(cloud max z)-pz with \""\n             \""cloud max z=0.5, approach_down_cos=-az/sqrt(ax^2+ay^2+az^2); score=1/(1+50*lateral+\""\n             \""20*max(0,0.015625-depth)+2*(1-down_cos)); READY is lateral<=0.02 and depth>=0.015625 and \""\n             \""down_cos>=0.8 by hand.\"")}}\n    if pair_id:\n        f[\""pair_id\""] = pair_id\n    add(f)\n    return f\n\n# pair 1: lateral centring\noutput_fixture(\""f01-lateral-centred\"", \""better\"", (0.5, -0.25, 0.484375), (0.0, 0.0, -1.0), ORIGIN,\n               {\""lateral_offset_m\"": \""satisfied\"", \""grip_depth_m\"": \""boundary\"",\n                \""approach_down_cos\"": \""satisfied\""}, pair_id=\""pair_lateral\"")\noutput_fixture(\""f02-lateral-off-body\"", \""worse\"", (0.53, -0.25, 0.48), (0.0, 0.0, -1.0), ORIGIN,\n               {\""lateral_offset_m\"": \""failed\"", \""grip_depth_m\"": \""satisfied\""}, pair_id=\""pair_lateral\"",\n               src=\""Same closed forms on these literals: lateral=hypot(0.53-0.5,0)=0.03>0.02 so the gate fails; \""\n                   \""depth=0.5-0.48=0.02>=0.015625; score=1/(1+50*0.03)=0.4, READY false.\"")\n# pair 2: grip depth below the rim\noutput_fixture(\""f03-rim-deep\"", \""better\"", (0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN,\n               {\""grip_depth_m\"": \""satisfied\"", \""lateral_offset_m\"": \""satisfied\""}, pair_id=\""pair_depth\"",\n               src=\""lateral=hypot(0,0)=0; depth=0.5-0.47=0.03>=0.015625; down_cos=1; score=1/(1+0)=1.0, READY true.\"")\noutput_fixture(\""f04-above-rim\"", \""worse\"", (0.5, -0.25, 0.497), (0.0, 0.0, -1.0), ORIGIN,\n               {\""grip_depth_m\"": \""failed\""}, pair_id=\""pair_depth\"",\n               src=\""depth=0.5-0.497=0.003<0.015625 so the depth gate fails (shortfall 0.012625); \""\n                   \""score=1/(1+20*0.012625)=0.7984031936127745, READY false.\"")\n# pair 3: approach direction\noutput_fixture(\""f05-vertical-approach\"", \""better\"", (0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN,\n               {\""approach_down_cos\"": \""satisfied\""}, pair_id=\""pair_tilt\"",\n               src=\""down_cos=1/1=1.0>=0.8 and both position gates satisfied; score=1.0, READY true.\"")\noutput_fixture(\""f06-tilted-approach\"", \""worse\"", (0.5, -0.25, 0.47), (0.96, 0.0, -0.28), ORIGIN,\n               {\""approach_down_cos\"": \""failed\""}, pair_id=\""pair_tilt\"",\n               src=\""axis (0.96,0,-0.28) has norm 1 so down_cos=0.28<0.8 and the approach gate fails; \""\n                   \""score=1/(1+2*(1-0.28))=0.4098360655737705, READY false.\"")\n# boundaries exactly on the declared thresholds\noutput_fixture(\""f07-boundary-lateral-and-depth\"", \""boundary\"", (0.52, -0.25, 0.484375), (0.0, 0.0, -1.0), ORIGIN,\n               {\""lateral_offset_m\"": \""boundary\"", \""grip_depth_m\"": \""boundary\"", \""approach_down_cos\"": \""satisfied\""},\n               src=\""lateral=hypot(0.02,0)=0.02 exactly on the 0.02 gate (hypot is correctly rounded); \""\n                   \""depth=0.5-0.484375=0.015625 exactly on the depth gate; both comparisons are inclusive so \""\n                   \""READY is true; score=1/(1+50*0.02)=0.5 by hand.\"")\noutput_fixture(\""f08-boundary-approach\"", \""boundary\"", (0.5, -0.25, 0.47), (0.6, 0.0, -0.8), ORIGIN,\n               {\""approach_down_cos\"": \""boundary\""},\n               src=\""axis (0.6,0,-0.8) has norm exactly 1.0 in IEEE-754, so down_cos=0.8/1.0=0.8 exactly on the \""\n                   \""gate; inclusive comparison keeps READY true; score=1/(1+2*(1-0.8))=0.7142857142857143.\"")\n# missing evidence: the required recorded origin is absent\nm, s, r = answer((0.5, -0.25, 0.47), (0.0, 0.0, -1.0), ORIGIN)\nmissing = {\""id\"": \""f09-origin-unavailable\"", \""case\"": CASE, \""references\"": refs(False, None),\n           \""output\"": out((0.5, -0.25, 0.47), (0.0, 0.0, -1.0)), \""role\"": \""example\"",\n           \""expected\"": {\""score_min\"": 0.0, \""score_max\"": 0.0, \""ready\"": False},\n           \""gate_cases\"": {\""lateral_offset_m\"": \""missing\"", \""grip_depth_m\"": \""missing\"",\n                          \""approach_down_cos\"": \""missing\""},\n           \""answer_source\"": {\""kind\"": \""analytic_literal\"", \""explanation\"":\n               \""No trusted recorded cup origin exists for this synthetic case, so the lateral gate cannot be \""\n               \""measured at all; the only admissible answer is a zero score with READY false and no gate \""\n               \""measurements (the Host proved the reference 'available' flag is false before scoring).\""}}\nadd(missing)\n# hard contract error: 2-element position array\nbad = {\""id\"": \""f10-short-position-array\"", \""case\"": CASE, \""references\"": refs(True, ORIGIN),\n       \""role\"": \""example\"",\n       \""output\"": {\""grasp_position_world\"": {\""__ours_array__\"": True, \""dtype\"": \""float32\"", \""shape\"": [2],\n                                           \""items\"": [0.5, -0.25]},\n                  \""approach_axis_world\"": arr3(0.0, 0.0, -1.0)},\n       \""expected\"": {\""contract_error\"": True},\n       \""gate_cases\"": {\""lateral_offset_m\"": \""missing\""},\n       \""answer_source\"": {\""kind\"": \""analytic_literal\"", \""explanation\"":\n           \""grasp_position_world declares shape [2] with two items, so it cannot satisfy the declared [3] \""\n           \""float32 contract; the Host must reject it before any critic runs, which is why only contract_error \""\n           \""is expected.\""}}\nadd(bad)\n# classification fixtures\nadd({\""id\"": \""f11-classify-quality\"", \""case\"": CASE, \""references\"": refs(True, ORIGIN),\n     \""expected\"": {\""evaluation_status\"": \""quality\""},\n     \""answer_source\"": {\""kind\"": \""analytic_literal\"", \""explanation\"":\n         \""The synthetic case carries a readable 16-point world cloud and the required recorded cup origin is \""\n         \""available, so scoring is possible.\""}})\nadd({\""id\"": \""f12-classify-unscorable\"", \""case\"": CASE, \""references\"": refs(False, None),\n     \""expected\"": {\""evaluation_status\"": \""unscorable\""},\n     \""answer_source\"": {\""kind\"": \""analytic_literal\"", \""explanation\"":\n         \""The required private reference is declared unavailable for this case, so no lateral measurement \""\n         \""exists and the case must be unscorable rather than zero-quality.\""}})\n\nwith open('outputs/submission/problems/p01/critic_fixtures.jsonl', 'w') as fh:\n    for f in fixtures:\n        fh.write(json.dumps(f) + \""\\n\"")\nprint(\""wrote\"", len(fixtures))\nfor f in fixtures:\n    print(f[\""id\""], f.get(\""role\""), f.get(\""gate_cases\""), f[\""expected\""].get(\""score_min\""), f[\""expected\""].get(\""ready\""))\nEOF\nPYTHONPATH=inputs python /tmp/genfix.py""}",571000239e1162ec39205b1acc7f51e46ff34114b6036c405e86f6144ea7ebee,252,2026-12-04T17:55:23.990Z,115,0,1209,1209,6bd01f8bbabe4f85487f7a06f4644e7ee23e32b04dfeaee84dfd9623921ae25d,1139,0,False,12000,1796406923808,1796406923980,0.172,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/genfix.py""]",True,True,True,False,False,a5a8e325-ea88-4e06-b77e-ba535b230122,96073,4439,a5a8e325-ea88-4e06-b77e-ba535b230122,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_FCdLtGlSNx4xeCoqqI9r0710,bash,275,2026-12-04T17:55:45.686Z,125,123,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,2355,b986cda9-6840-49a9-add3-ac2789c796b7,36,"cd ""$(pwd)""; cat > /tmp/checkfix.py <<'EOF'
+import json, sys
+sys.path[:0] = ['inputs', 'outputs/submission/problems/p01']
+from validation import fixture_preflight, check_fixture, validate_gate_probes, metric_contract, validate_output, canonical_value
+from ours_delivery import normalize_critic
+from ours_critic_api import make_api
+from public_codec import restore_public
+import critic
+
+root='outputs/submission/problems/p01/'
+target=json.load(open(root+'target.json'))
+critic_json=json.load(open(root+'critic.json'))
+profiles=json.load(open('inputs/details/reference_profiles.json'))
+config=normalize_critic(critic_json, profiles, target[""primary_Q""], [""scene-entities-v7"",""task_15""])
+fixtures=[json.loads(l) for l in open(root+'critic_fixtures.jsonl')]
+for i,f in enumerate(fixtures,1): f['_line']=i
+case_refs=set()
+pairs=fixture_preflight(fixtures, target, config, case_refs)
+print('preflight ok, pairs:', sorted(pairs))
+metrics=config['metrics']
+strict=0
+for f in fixtures:
+    refs=restore_public(f.get('references', {}))
+    api=make_api(refs, config['parameters'])
+    if 'output' in f:
+        out=restore_public(f['output'])
+        validate_output(out, target['output_schema'])
+        case=restore_public(f['case'])
+        res=critic.evaluate(out, type('C',(),{'inputs':case['inputs'],'context':case['context']})(), api)
+        check_fixture(f,res)
+        validate_gate_probes(f,res,metrics)
+    else:
+        case=restore_public(f['case'])
+        res=critic.classify_case(type('C',(),{'inputs':case['inputs'],'context':case['context']})(), api)
+        check_fixture(f,res)
+    print('ok', f['id'], res.get('score'), res.get('ready'), res.get('evaluation_status'))
+# event fixture test
+ev={""checker_id"":""grasp_pose_output"",""goal_kind"":""output_quality"",""public_context"":{""target_entity"":""orange cup""},
+    ""subjects"":[{""inputs"":restore_public(fixtures[0]['case']['inputs']),""output"":restore_public(fixtures[0]['output']),""subject_role"":""output""}],
+    ""checkpoint"":{""reached"":True,""event"":""subject_output_available""}}
+from ours_critic_api import effect_event
+api=make_api(restore_public(fixtures[0]['references']), config['parameters'])
+print('effect', critic.check_effect(effect_event(ev), api))
+EOF
+PYTHONPATH=inputs python /tmp/checkfix.py","{""command"": ""cd \""$(pwd)\""; cat > /tmp/checkfix.py <<'EOF'\nimport json, sys\nsys.path[:0] = ['inputs', 'outputs/submission/problems/p01']\nfrom validation import fixture_preflight, check_fixture, validate_gate_probes, metric_contract, validate_output, canonical_value\nfrom ours_delivery import normalize_critic\nfrom ours_critic_api import make_api\nfrom public_codec import restore_public\nimport critic\n\nroot='outputs/submission/problems/p01/'\ntarget=json.load(open(root+'target.json'))\ncritic_json=json.load(open(root+'critic.json'))\nprofiles=json.load(open('inputs/details/reference_profiles.json'))\nconfig=normalize_critic(critic_json, profiles, target[\""primary_Q\""], [\""scene-entities-v7\"",\""task_15\""])\nfixtures=[json.loads(l) for l in open(root+'critic_fixtures.jsonl')]\nfor i,f in enumerate(fixtures,1): f['_line']=i\ncase_refs=set()\npairs=fixture_preflight(fixtures, target, config, case_refs)\nprint('preflight ok, pairs:', sorted(pairs))\nmetrics=config['metrics']\nstrict=0\nfor f in fixtures:\n    refs=restore_public(f.get('references', {}))\n    api=make_api(refs, config['parameters'])\n    if 'output' in f:\n        out=restore_public(f['output'])\n        validate_output(out, target['output_schema'])\n        case=restore_public(f['case'])\n        res=critic.evaluate(out, type('C',(),{'inputs':case['inputs'],'context':case['context']})(), api)\n        check_fixture(f,res)\n        validate_gate_probes(f,res,metrics)\n    else:\n        case=restore_public(f['case'])\n        res=critic.classify_case(type('C',(),{'inputs':case['inputs'],'context':case['context']})(), api)\n        check_fixture(f,res)\n    print('ok', f['id'], res.get('score'), res.get('ready'), res.get('evaluation_status'))\n# event fixture test\nev={\""checker_id\"":\""grasp_pose_output\"",\""goal_kind\"":\""output_quality\"",\""public_context\"":{\""target_entity\"":\""orange cup\""},\n    \""subjects\"":[{\""inputs\"":restore_public(fixtures[0]['case']['inputs']),\""output\"":restore_public(fixtures[0]['output']),\""subject_role\"":\""output\""}],\n    \""checkpoint\"":{\""reached\"":True,\""event\"":\""subject_output_available\""}}\nfrom ours_critic_api import effect_event\napi=make_api(restore_public(fixtures[0]['references']), config['parameters'])\nprint('effect', critic.check_effect(effect_event(ev), api))\nEOF\nPYTHONPATH=inputs python /tmp/checkfix.py""}",edc67a8b174cd7da6455f5c19881884387f502830f4f9296e0622915c15c8554,278,2026-12-04T17:55:46.223Z,126,0,1101,1101,8636b75859a76a03190d960a326ef92ca07dded642187382112b57d604365a58,483,0,False,12000,1796406945696,1796406946216,0.52,1,False,True,"[""ValueError""]","Traceback (most recent call last):
+  File ""/tmp/checkfix.py"", line 26, in <module>
+    validate_output(out, target['output_schema'])
+  File ""/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/inputs/validation.py"", line 114, in validate_output
+    raise ValueError(""output must match exactly one hard branch; "" + ""; "".join(errors))
+ValueError: output must match exactly one hard branch; normal: grasp_position_world/shape/0: 3 was expected
+",0,0,[],0,False,0,"[""/tmp/checkfix.py""]",True,True,True,False,False,37043bce-3da4-4812-a320-a65006aba1d5,102479,1299,37043bce-3da4-4812-a320-a65006aba1d5,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,0,call_00_9xVuy70VZeSpNimK92HC7894,bash,303,2026-12-04T17:56:44.266Z,137,135,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,117,2d569386-fc4e-43c6-80b4-552b06bb82ff,40,"cd ""$(pwd)""; python inputs/packet_reader.py --sections prepared --problem-id p01 2>&1 | head -c 4000","{""command"": ""cd \""$(pwd)\""; python inputs/packet_reader.py --sections prepared --problem-id p01 2>&1 | head -c 4000""}",40a0a649852d15ac14bb6e615710ac8101104ed35dbd0a52c7698e01420b5ea7,306,2026-12-04T17:56:44.492Z,138,0,4649,4649,c33d15b833ac501f741ce8de67136c25af59850ec521f2f7dec9eaf2a86a32e7,4000,0,False,12000,1796407004275,1796407004483,0.208,0,True,False,[],,0,0,[],0,False,0,[],True,True,True,False,False,9331269b-be29-4bab-9363-aae4f41aea2a,72000,-32349,,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_01_ET_0mZid4Eaw0CELyYo8yTM1410,bash,322,2026-12-04T17:56:54.171Z,143,140,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,251,c28e6af7-b22b-448c-99c7-ea2b5640e2ad,42,cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python inputs/packet_reader.py --sections prepared --problem-id p01 2>&1 | head -80,"{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python inputs/packet_reader.py --sections prepared --problem-id p01 2>&1 | head -80""}",72272045e8707beeb2b1fed38aafbd5430561bb5ee34fbd7b1fe41a4bff3cf19,326,2026-12-04T17:56:54.363Z,145,1,10866,10866,1fdc847a5d8f764661158fa439a34b6fca245dcd9aa40f2bb64b14c41d31b8b7,9470,0,False,12000,1796407014179,1796407014354,0.175,0,True,False,[],,0,0,[],0,False,0,[],True,True,True,False,False,2aff999f-5675-4d79-a657-283d33273ac7,21643,4644,2aff999f-5675-4d79-a657-283d33273ac7,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_0MxUGverakGRPlic6vqf8512,bash,330,2026-12-04T17:56:55.899Z,147,145,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,555,2aff999f-5675-4d79-a657-283d33273ac7,43,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'
+import json,glob
+p=glob.glob('inputs/prepared/p01/*/bundle.json')
+print(p)
+b=json.load(open(p[0]))
+def walk(o,pre=''):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if isinstance(v,(dict,list)):
+                print(pre+'/'+k, type(v).__name__, len(v))
+            else:
+                print(pre+'/'+k,'=',repr(v)[:200])
+walk(b)
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'\nimport json,glob\np=glob.glob('inputs/prepared/p01/*/bundle.json')\nprint(p)\nb=json.load(open(p[0]))\ndef walk(o,pre=''):\n    if isinstance(o,dict):\n        for k,v in o.items():\n            if isinstance(v,(dict,list)):\n                print(pre+'/'+k, type(v).__name__, len(v))\n            else:\n                print(pre+'/'+k,'=',repr(v)[:200])\nwalk(b)\nEOF""}",c13b916cfe7f2a3f29c9ddc87fea5d6f371cc6e44b0a52f560acf6f55c9e2e9b,333,2026-12-04T17:56:56.090Z,148,1,520,520,25f46051400850b59d39a4b3c70ea0f4832b2c02d7072866ca733360c23c4840,453,0,False,12000,1796407015909,1796407016081,0.172,0,True,False,[],,0,1,[],0,False,0,[],False,False,True,False,False,28170693-7a25-47d1-8cae-9dc8a7bebb83,22215,572,28170693-7a25-47d1-8cae-9dc8a7bebb83,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ET_SyxsM2GUd8OC4sog2xBF6317,bash,335,2026-12-04T17:56:57.398Z,149,148,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,676,28170693-7a25-47d1-8cae-9dc8a7bebb83,44,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'
+import json,glob
+b=json.load(open(glob.glob('inputs/prepared/p01/*/bundle.json')[0]))
+print(json.dumps(b['problem'],indent=1)[:1500])
+print('TARGET keys', list(b['target']))
+print(json.dumps({k:v for k,v in b['target'].items() if k not in ('input_schema','output_schema')},indent=1)[:3000])
+print('PREP CONTRACT', json.dumps(b['preparation_contract'],indent=1)[:1500])
+print('PREVIEW[0]', json.dumps(b['preview'][0],indent=1)[:1500])
+print('PREVIEW keys', list(b['preview'][0]))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'\nimport json,glob\nb=json.load(open(glob.glob('inputs/prepared/p01/*/bundle.json')[0]))\nprint(json.dumps(b['problem'],indent=1)[:1500])\nprint('TARGET keys', list(b['target']))\nprint(json.dumps({k:v for k,v in b['target'].items() if k not in ('input_schema','output_schema')},indent=1)[:3000])\nprint('PREP CONTRACT', json.dumps(b['preparation_contract'],indent=1)[:1500])\nprint('PREVIEW[0]', json.dumps(b['preview'][0],indent=1)[:1500])\nprint('PREVIEW keys', list(b['preview'][0]))\nEOF""}",dfef412e9af2d5394e5b10142b14cea6c1142c7f01474c5f3bd22d5b29065a5d,338,2026-12-04T17:56:57.588Z,150,1,6774,6774,61ab65946cc6d441562a2935d0e3a32390b9ee42849d32d00c832d73a10ecd9c,6624,0,False,12000,1796407017406,1796407017579,0.173,0,True,False,[],,0,1,[],0,False,0,[],False,False,True,False,False,a7245ec4-32d5-40f6-9cc9-de039a6e7334,24151,1936,a7245ec4-32d5-40f6-9cc9-de039a6e7334,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_ET_uOR39Xz3GehpT07gVGgq7488,bash,340,2026-12-04T17:56:58.852Z,151,150,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,712,a7245ec4-32d5-40f6-9cc9-de039a6e7334,45,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'
+import json,glob
+b=json.load(open(glob.glob('inputs/prepared/p01/*/bundle.json')[0]))
+print('target coverage fields', [k for k in b['target'] if k not in ('input_schema','output_schema','input_description','output_description','objective')])
+for k in b['target']:
+    if k in ('output_handling','target_id','context_operations'): print(k, json.dumps(b['target'][k])[:800])
+print('target keys all', list(b['target']))
+for c in b['preview']:
+    print(c['case_ref'], c['seed'], c['input_schema'][:8], c['operation'])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && python - <<'EOF'\nimport json,glob\nb=json.load(open(glob.glob('inputs/prepared/p01/*/bundle.json')[0]))\nprint('target coverage fields', [k for k in b['target'] if k not in ('input_schema','output_schema','input_description','output_description','objective')])\nfor k in b['target']:\n    if k in ('output_handling','target_id','context_operations'): print(k, json.dumps(b['target'][k])[:800])\nprint('target keys all', list(b['target']))\nfor c in b['preview']:\n    print(c['case_ref'], c['seed'], c['input_schema'][:8], c['operation'])\nEOF""}",c68d0339af8b9862996b8d3ff593c185f5254b13a9b79647c796b1e2d8123f83,343,2026-12-04T17:56:59.041Z,152,1,2209,2209,f1d0167834015815a1347408cda93bbc996068415e21fe96aa5e044b1d33b31d,2105,0,False,12000,1796407018860,1796407019033,0.173,0,True,False,[],,0,1,[],0,False,0,[],False,False,True,False,False,071d94d4-dff5-4557-bebc-cc2629f52020,25212,1061,071d94d4-dff5-4557-bebc-cc2629f52020,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_wKO7FsIrYtC29CKsIExs7903,bash,357,2026-12-04T17:57:03.227Z,159,157,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,951,5d3360e6-dd73-47af-8fba-8b5ebf3ea753,47,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python - <<'EOF'
+import json, importlib
+from packet_reader import read_case
+import critic as C
+for ref in ['case_01','case_07','case_28']:
+    r = read_case(ref, problem_id='p01')
+    case, api, diag = r.case, r.api, r.diagnostics
+    print(ref, type(case), diag if isinstance(diag,dict) else diag)
+    cls = C.classify_case(case, api)
+    print(' classify', cls)
+    ref_ = api.resolve('cup_origin')
+    print(' ref available', ref_.available, getattr(ref_,'value',None))
+    print(' params', api.parameters)
+    inputs = case['inputs'] if isinstance(case,dict) else case.inputs
+    print(' inputs keys', list(inputs))
+    cloud = inputs['cup_cloud_world']
+    print(' cloud type', type(cloud), str(cloud)[:80])
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python - <<'EOF'\nimport json, importlib\nfrom packet_reader import read_case\nimport critic as C\nfor ref in ['case_01','case_07','case_28']:\n    r = read_case(ref, problem_id='p01')\n    case, api, diag = r.case, r.api, r.diagnostics\n    print(ref, type(case), diag if isinstance(diag,dict) else diag)\n    cls = C.classify_case(case, api)\n    print(' classify', cls)\n    ref_ = api.resolve('cup_origin')\n    print(' ref available', ref_.available, getattr(ref_,'value',None))\n    print(' params', api.parameters)\n    inputs = case['inputs'] if isinstance(case,dict) else case.inputs\n    print(' inputs keys', list(inputs))\n    cloud = inputs['cup_cloud_world']\n    print(' cloud type', type(cloud), str(cloud)[:80])\nEOF""}",ee63831ffc0705b1d6fe4c1dce00ebe8312967d53a4cd520064cbd5b16bf0b47,360,2026-12-04T17:57:03.572Z,160,1,11995,11995,d2c4965a3eab8b7382ee8a138c7637958307c70b3915f5ea4fd0352cb62cc509,11914,0,False,12000,1796407023238,1796407023562,0.324,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,e8074e3c-fa11-4b99-9327-7e89dd39a62e,33077,4305,e8074e3c-fa11-4b99-9327-7e89dd39a62e,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/analysis,A12,1,call_00_oVcMkjpYiagjVjaU9gmi0539,bash,364,2026-12-04T17:57:05.959Z,162,160,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl,957,e8074e3c-fa11-4b99-9327-7e89dd39a62e,48,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python - <<'EOF'
+import numpy as np
+from packet_reader import read_case
+import critic as C
+r = read_case('case_28', problem_id='p01')
+case, api = r.case, r.api
+cloud = np.asarray(case.inputs['cup_cloud_world'], dtype=float)
+origin = np.asarray(api.resolve('cup_origin').value, dtype=float)
+rim = cloud[:,2].max()
+out = {'grasp_position_world': np.array([origin[0], origin[1], rim-0.02], dtype=np.float32),
+       'approach_axis_world': np.array([0,0,-1], dtype=np.float32)}
+print('res', C.evaluate(out, case, api))
+bad = {'grasp_position_world': np.array([origin[0]+0.05, origin[1], rim-0.02], dtype=np.float32),
+       'approach_axis_world': np.array([1,0,0], dtype=np.float32)}
+print('bad', C.evaluate(bad, case, api))
+EOF","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && PYTHONPATH=inputs:outputs/submission/problems/p01 python - <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\nimport critic as C\nr = read_case('case_28', problem_id='p01')\ncase, api = r.case, r.api\ncloud = np.asarray(case.inputs['cup_cloud_world'], dtype=float)\norigin = np.asarray(api.resolve('cup_origin').value, dtype=float)\nrim = cloud[:,2].max()\nout = {'grasp_position_world': np.array([origin[0], origin[1], rim-0.02], dtype=np.float32),\n       'approach_axis_world': np.array([0,0,-1], dtype=np.float32)}\nprint('res', C.evaluate(out, case, api))\nbad = {'grasp_position_world': np.array([origin[0]+0.05, origin[1], rim-0.02], dtype=np.float32),\n       'approach_axis_world': np.array([1,0,0], dtype=np.float32)}\nprint('bad', C.evaluate(bad, case, api))\nEOF""}",52d90ea3a430dadece7e2f90d8d2614a80a4377b4cc0f8283199d34d08f39b2a,367,2026-12-04T17:57:06.300Z,163,1,410,410,0d19429a47c51fcac0721aecc153b3c1014545f16d3dca3e4f118f80b890f9bb,351,0,False,12000,1796407025969,1796407026291,0.322,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,9465a43e-d086-4443-905e-5cb9e4152fbd,33770,693,9465a43e-d086-4443-905e-5cb9e4152fbd,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_KN6SkIpFMsdQr8pk9R707410,bash,29,2026-12-04T17:58:07.271Z,13,11,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,54,8cf01e22-b70e-44c0-b5ae-5d81bce12dda,3,"cd .; sed -n 1,200p inputs/case_data.py","{""command"": ""cd .; sed -n 1,200p inputs/case_data.py""}",e8889c8c4e9a31bc78b3659bd1478169aacc7b913c72be93ac1e626995ea45ba,33,2026-12-04T17:58:07.519Z,15,0,6453,6453,45c1346fd24ddaae8a727ab00383d148417c1eed745fa1c43f06f8ff34a2e4dc,6119,0,False,12000,1796407087279,1796407087398,0.119,0,True,False,[],,1,0,[],0,False,0,[],False,False,True,False,False,c2dca889-1016-49fd-bc40-c64756495299,18900,3634,c2dca889-1016-49fd-bc40-c64756495299,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_01_KBx3S0nyEiR5zDPfGd665138,bash,31,2026-12-04T17:58:07.513Z,14,11,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,254,8cf01e22-b70e-44c0-b5ae-5d81bce12dda,3,"cd .; python -c ""
+import json
+st=json.load(open('inputs/stage_context.json'))
+print(json.dumps({k:v for k,v in st.items() if k!='tools' and k!='cases'}, indent=1)[:3000])
+print(len(st['cases']))
+for c in st['cases'][:6]: print(c)
+""","{""command"": ""cd .; python -c \""\nimport json\nst=json.load(open('inputs/stage_context.json'))\nprint(json.dumps({k:v for k,v in st.items() if k!='tools' and k!='cases'}, indent=1)[:3000])\nprint(len(st['cases']))\nfor c in st['cases'][:6]: print(c)\n\""""}",3f136cd217bf0bd4742643657ec519654195b2952aaa291d74665519212d5fe2,35,2026-12-04T17:58:07.698Z,16,0,4602,4602,b74c0a0f9949051d45e708cd0ff26d5be492ca3ec1ff03279063564e4ec2a12d,4234,0,False,12000,1796407087521,1796407087690,0.169,0,True,False,[],,1,0,[],0,False,0,[],False,False,True,False,False,c2dca889-1016-49fd-bc40-c64756495299,18900,3634,c2dca889-1016-49fd-bc40-c64756495299,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_sTTG50jp8y4KwcggMi3J6272,bash,39,2026-12-04T17:58:08.768Z,18,16,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,301,c2dca889-1016-49fd-bc40-c64756495299,4,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+import json
+from packet_reader import read_case
+r=read_case('case_01')
+c=r.case
+print(type(c), list(vars(c).keys()))
+for k,v in vars(c).items():
+    print('==',k, type(v))
+    print(str(v)[:600])
+print(r.diagnostics)
+""","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nimport json\nfrom packet_reader import read_case\nr=read_case('case_01')\nc=r.case\nprint(type(c), list(vars(c).keys()))\nfor k,v in vars(c).items():\n    print('==',k, type(v))\n    print(str(v)[:600])\nprint(r.diagnostics)\n\""""}",d98744fff4650d606b00d627310b2909a85a0ddda55297520aa375d93fc76322,42,2026-12-04T17:58:08.988Z,19,0,2084,2084,768d645d666934a3524d8b19a19466d59bab78611bd9abe426b1732ffb140af0,1990,0,False,12000,1796407088777,1796407088980,0.203,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,3a242f48-2b44-4dfe-8fe9-2a32ca80bb7b,20018,1118,3a242f48-2b44-4dfe-8fe9-2a32ca80bb7b,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_I2nzIRPDvCDq4kbkvwJs2612,bash,46,2026-12-04T17:58:19.996Z,21,19,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,688,3a242f48-2b44-4dfe-8fe9-2a32ca80bb7b,5,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+import numpy as np, json
+from packet_reader import read_case
+cases=[f'case_{i:02d}' for i in range(1,33)]
+for ref in cases:
+    r=read_case(ref); c=r.case
+    P=np.asarray(c.inputs['cup_cloud_world'],float); E=np.asarray(c.inputs['cup_obb_extent_m'],float)
+    obs=c.context['observation']; pos=np.asarray(obs[0],float)
+    print(ref, c.outcome, P.shape, 'ext',np.round(E,4), 'zrange', round(P[:,2].min(),4), round(P[:,2].max(),4),
+          'mean',np.round(P.mean(0),4),'median',np.round(np.median(P,0),4),'origin',np.round(pos,4), 'cam',c.inputs['camera_id'], c.inputs['camera_frame'])
+"" 2>&1 | head -40","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nimport numpy as np, json\nfrom packet_reader import read_case\ncases=[f'case_{i:02d}' for i in range(1,33)]\nfor ref in cases:\n    r=read_case(ref); c=r.case\n    P=np.asarray(c.inputs['cup_cloud_world'],float); E=np.asarray(c.inputs['cup_obb_extent_m'],float)\n    obs=c.context['observation']; pos=np.asarray(obs[0],float)\n    print(ref, c.outcome, P.shape, 'ext',np.round(E,4), 'zrange', round(P[:,2].min(),4), round(P[:,2].max(),4),\n          'mean',np.round(P.mean(0),4),'median',np.round(np.median(P,0),4),'origin',np.round(pos,4), 'cam',c.inputs['camera_id'], c.inputs['camera_frame'])\n\"" 2>&1 | head -40""}",485be5535c405920e46cf339aafe00b8e0488c2f916d7fa43fd36f140dc354cb,49,2026-12-04T17:58:20.421Z,22,0,6081,6081,f30bd932480678f0b5a53119677c9bf7fc67a702575d6a514978b480a3557dc4,5992,0,False,12000,1796407100005,1796407100412,0.407,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,233bbbb0-f46f-4549-83e5-380b5e30fa29,25266,5248,233bbbb0-f46f-4549-83e5-380b5e30fa29,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_2fZQozOtD3gJ38EwizbA5195,bash,53,2026-12-04T17:58:26.650Z,24,22,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,436,233bbbb0-f46f-4549-83e5-380b5e30fa29,6,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+import numpy as np
+from packet_reader import read_case
+r=read_case('case_13'); c=r.case
+P=np.asarray(c.inputs['cup_cloud_world'],float); o=np.asarray(c.context['observation'][0],float)
+d=P-o; rad=np.hypot(d[:,0],d[:,1])
+order=np.argsort(P[:,2])
+for i in order:
+    print(f'{P[i,2]:.4f} dx={d[i,0]*1000:7.1f} dy={d[i,1]*1000:7.1f} r={rad[i]*1000:6.1f}')
+""","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nimport numpy as np\nfrom packet_reader import read_case\nr=read_case('case_13'); c=r.case\nP=np.asarray(c.inputs['cup_cloud_world'],float); o=np.asarray(c.context['observation'][0],float)\nd=P-o; rad=np.hypot(d[:,0],d[:,1])\norder=np.argsort(P[:,2])\nfor i in order:\n    print(f'{P[i,2]:.4f} dx={d[i,0]*1000:7.1f} dy={d[i,1]*1000:7.1f} r={rad[i]*1000:6.1f}')\n\""""}",4625e2dad7c2f61cf16e20c95796854bbaf8961152974eb70a99f4de5f4df395,56,2026-12-04T17:58:26.875Z,25,0,5010,5010,d4ee9682bd8c795e766d23e73dace0ab97af99eb77c253479f71e4e0ba153e93,4826,0,False,12000,1796407106660,1796407106866,0.206,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,a19e701a-5108-47b5-bd76-f30eaf499d00,29506,4240,a19e701a-5108-47b5-bd76-f30eaf499d00,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_u12MrMD4uWAlUHU7QdIQ9873,bash,60,2026-12-04T17:58:30.599Z,27,25,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,771,a19e701a-5108-47b5-bd76-f30eaf499d00,7,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+import numpy as np
+from packet_reader import read_case
+np.set_printoptions(suppress=True)
+for ref in ['case_01','case_02','case_13','case_30']:
+    r=read_case(ref); c=r.case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    mu=P.mean(0); X=P-mu
+    U,S,Vt=np.linalg.svd(X,full_matrices=False)
+    print(ref,'sv',np.round(S/np.sqrt(len(P)),4))
+    # plane residual via z = a x + b y + c
+    A=np.c_[X[:,0],X[:,1],np.ones(len(P))]
+    coef,*_=np.linalg.lstsq(A,X[:,2],rcond=None)
+    res=X[:,2]-A@coef
+    print('  plane coef',np.round(coef,3),'resid rms',round(np.std(res)*1000,2),'mm')
+    q=np.asarray(c.context['observation'][1],float); print('  quat wxyz',np.round(q,4))
+""","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nimport numpy as np\nfrom packet_reader import read_case\nnp.set_printoptions(suppress=True)\nfor ref in ['case_01','case_02','case_13','case_30']:\n    r=read_case(ref); c=r.case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    mu=P.mean(0); X=P-mu\n    U,S,Vt=np.linalg.svd(X,full_matrices=False)\n    print(ref,'sv',np.round(S/np.sqrt(len(P)),4))\n    # plane residual via z = a x + b y + c\n    A=np.c_[X[:,0],X[:,1],np.ones(len(P))]\n    coef,*_=np.linalg.lstsq(A,X[:,2],rcond=None)\n    res=X[:,2]-A@coef\n    print('  plane coef',np.round(coef,3),'resid rms',round(np.std(res)*1000,2),'mm')\n    q=np.asarray(c.context['observation'][1],float); print('  quat wxyz',np.round(q,4))\n\""""}",f5e2b1e0e878ee0db7bc97c1ade7515cc789e9491da387736198e5a89e91304c,63,2026-12-04T17:58:30.856Z,28,0,605,605,1176592c9bdbc300f395f744227038c3f7431f0bbcb720dc2a7a1d24c89b09b8,536,0,False,12000,1796407110609,1796407110849,0.24,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,005f3ae0-5c60-46a9-865b-da71ad829d17,30641,1135,005f3ae0-5c60-46a9-865b-da71ad829d17,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_XBERqbDsp2CE7Ru6jEVR2765,bash,67,2026-12-04T17:58:37.283Z,30,28,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,1077,005f3ae0-5c60-46a9-865b-da71ad829d17,8,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+import numpy as np
+from packet_reader import read_case
+np.set_printoptions(suppress=True)
+def kasas(P,r=None):
+    x=P[:,0]; y=P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]
+    b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]; rad=np.sqrt(sol[2]+cx*cx+cy*cy)
+    return np.array([cx,cy]),rad
+rows=[]
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    r=read_case(ref); c=r.case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    def d(e): return np.linalg.norm(np.asarray(e)-o)*1000
+    med=np.median(P[:,:2],0); mean=P[:,:2].mean(0)
+    lo=np.percentile(P[:,:2],5,axis=0); hi=np.percentile(P[:,:2],95,axis=0); box=(lo+hi)/2
+    zhi=P[:,2].max(); band=P[P[:,2]>zhi-0.01][:,:2]
+    topband=np.median(band,0) if len(band)>=3 else med
+    k1,r1=kasas(P[:,:2])
+    print(f'{ref} med={d(med):5.1f} mean={d(mean):5.1f} box={d(box):5.1f} topband={d(topband):5.1f} cyl={d(k1):5.1f} R={r1*1000:5.1f}')
+""","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nimport numpy as np\nfrom packet_reader import read_case\nnp.set_printoptions(suppress=True)\ndef kasas(P,r=None):\n    x=P[:,0]; y=P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]\n    b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]; rad=np.sqrt(sol[2]+cx*cx+cy*cy)\n    return np.array([cx,cy]),rad\nrows=[]\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    r=read_case(ref); c=r.case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    def d(e): return np.linalg.norm(np.asarray(e)-o)*1000\n    med=np.median(P[:,:2],0); mean=P[:,:2].mean(0)\n    lo=np.percentile(P[:,:2],5,axis=0); hi=np.percentile(P[:,:2],95,axis=0); box=(lo+hi)/2\n    zhi=P[:,2].max(); band=P[P[:,2]>zhi-0.01][:,:2]\n    topband=np.median(band,0) if len(band)>=3 else med\n    k1,r1=kasas(P[:,:2])\n    print(f'{ref} med={d(med):5.1f} mean={d(mean):5.1f} box={d(box):5.1f} topband={d(topband):5.1f} cyl={d(k1):5.1f} R={r1*1000:5.1f}')\n\""""}",e9d9fdd69686e9736cb7cf3d68c749b54d30197ceca07bcf8043de60540b72a1,70,2026-12-04T17:58:37.626Z,31,0,2361,2361,3275ebd9b5a4f9bf26fdfcfc950f3e6cf21681d8676fbbca77a937f247c9d98f,2272,0,False,12000,1796407117293,1796407117617,0.324,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,f8503b5a-9530-4f64-8097-5b5310be3997,33431,2790,f8503b5a-9530-4f64-8097-5b5310be3997,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_xoKY9VTJw6gXbDZFrJH93612,bash,156,2026-12-04T17:59:16.912Z,69,67,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,290,e85444ea-45a1-4d89-af7a-d7191410f0b1,21,"cd .; PYTHONPATH=inputs:inputs/dependencies python -c ""
+from packet_reader import read_case
+import numpy as np
+r=read_case('case_13'); c=r.case
+for k,v in c.context.items():
+    if hasattr(v,'shape'): print(k, np.asarray(v).shape)
+    else: print(k, repr(v)[:200])
+""","{""command"": ""cd .; PYTHONPATH=inputs:inputs/dependencies python -c \""\nfrom packet_reader import read_case\nimport numpy as np\nr=read_case('case_13'); c=r.case\nfor k,v in c.context.items():\n    if hasattr(v,'shape'): print(k, np.asarray(v).shape)\n    else: print(k, repr(v)[:200])\n\""""}",bff4b1185c129ac0844b28f44e6b61b8a1d2ee3b4341f2414b0ca464c42e9a65,159,2026-12-04T17:59:17.132Z,70,0,540,540,19ce4a02772867592e7a756775b5e14be7f79b41e8c32a0ff68c52f5e52bd7df,474,0,False,12000,1796407156921,1796407157124,0.203,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,d3ad8527-4309-4e98-a423-e288309bda79,52521,2500,d3ad8527-4309-4e98-a423-e288309bda79,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_xlLQJGWP5N6ZSG76UVZ08326,bash,163,2026-12-04T17:59:24.559Z,72,70,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,4808,d3ad8527-4309-4e98-a423-e288309bda79,22,"cd .; cat > /tmp/exp1.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]; r2=sol[2]+cx*cx+cy*cy
+    return np.array([cx,cy]), float(np.sqrt(max(r2,1e-12)))
+
+def geom_fit_irls(P, c0, R0, iters=40, delta=0.004, tukey=False):
+    c=np.array(c0,float); R=float(R0)
+    d=np.hypot(P[:,0]-c[0],P[:,1]-c[1]); res=d-R
+    s=1.4826*np.median(np.abs(res-np.median(res)))+1e-9
+    for _ in range(iters):
+        d=np.hypot(P[:,0]-c[0],P[:,1]-c[1])
+        d=np.maximum(d,1e-9)
+        res=d-R
+        if tukey:
+            u=res/(4.685*s)
+            w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)
+        else:
+            a=np.maximum(np.abs(res),1e-12)
+            w=np.where(a<=delta,1.0,delta/a)
+        # jacobian rows: [-(dx)/d, -(dy)/d, -1]
+        J=np.c_[-((P[:,0]-c[0])/d), -((P[:,1]-c[1])/d), -np.ones(len(P))]
+        W=w
+        A=J.T@(W[:,None]*J); g=J.T@(W*res)
+        try:
+            step=np.linalg.solve(A+1e-9*np.eye(3), -g)
+        except np.linalg.LinAlgError:
+            break
+        c=c+step[:2]; R=R+step[2]
+        if np.linalg.norm(step)<1e-7: break
+    return c,R
+
+def kasa_fixedR(P, R0, c0=None, iters=60):
+    # solve for c only, radius fixed: minimize sum (|p-c|-R)^2
+    c=np.array(c0 if c0 is not None else P[:,:2].mean(0),float)
+    for _ in range(iters):
+        d=P[:,:2]-c; n=np.linalg.norm(d,axis=1); n=np.maximum(n,1e-9)
+        res=n-R0
+        J=-d/n[:,None]
+        A=J.T@J; g=J.T@res
+        try: step=np.linalg.solve(A+1e-12*np.eye(2),-g)
+        except np.linalg.LinAlgError: break
+        c=c+step
+        if np.linalg.norm(step)<1e-8: break
+    return c, R0
+
+def ransac_ring(P, rmin=0.015, rmax=0.065, band=0.0025, iters=2000, seed=12345):
+    X=P[:,:2]; n=len(X)
+    rng=np.random.default_rng(seed)
+    best=None; bestcount=-1
+    for _ in range(iters):
+        i,j,k=rng.choice(n,3,replace=False)
+        p1,p2,p3=X[i],X[j],X[k]
+        d=2*(p1[0]*(p2[1]-p3[1])+p2[0]*(p3[1]-p1[1])+p3[0]*(p1[1]-p2[1]))
+        if abs(d)<1e-12: continue
+        ux=((p1@​p1)*(p2[1]-p3[1])+(p2@p2)*(p3[1]-p1[1])+(p3@p3)*(p1[1]-p2[1]))/d
+        uy=((p1@p1)*(p3[0]-p2[0])+(p2@p2)*(p1[0]-p3[0])+(p3@p3)*(p2[0]-p1[0]))/d
+        c=np.array([ux,uy]); r=np.linalg.norm(p1-c)
+        if not (rmin<=r<=rmax): continue
+        cnt=int((np.abs(np.linalg.norm(X-c,axis=1)-r)<=band).sum())
+        if cnt>bestcount:
+            bestcount=cnt; best=(c,r)
+    if best is None: return None
+    c,r=best
+    inl=(np.abs(np.linalg.norm(X-c,axis=1)-r)<=band)
+    c2,r2=geom_fit_irls(P[inl],c,r)
+    return c2,r2,bestcount/inl.size
+
+def slice_fits(P, band=0.012, Rfix=None):
+    zs=P[:,2]; zmin,zmax=zs.min(),zs.max()
+    cs=[]
+    nb=int(max(1,round((zmax-zmin)/band)))
+    edges=np.linspace(zmin,zmax+1e-9,nb+1)
+    for a,b in zip(edges[:-1],edges[1:]):
+        m=(zs>=a)&(zs<b)
+        if m.sum()<8: continue
+        Q=P[m]
+        c,r=kasa_xy(Q)
+        if Rfix is not None: c,_=kasa_fixedR(Q,Rfix,c0=c)
+        cs.append(c)
+    return np.array(cs)
+
+refs=[f'case_{i:02d}' for i in range(1,33)]
+res={}
+for ref in refs:
+    r=read_case(ref); c=r.case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    E=np.asarray(c.inputs['cup_obb_extent_m'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    out={}
+    c0,R0=kasa_xy(P); out['kasa']=(c0,)
+    c1,R1=geom_fit_irls(P,c0,R0); out['irls']=(c1,R1)
+    Rprior=float(np.min(E))/2
+    c2,R2=geom_fit_irls(P,c0,Rprior) if False else kasa_fixedR(P,Rprior,c0=c0); out['fixR_min']=(c2,Rprior)
+    c3,R3=kasa_fixedR(P,0.035,c0=c0); out['fixR_35']=(c3,0.035)
+    rr=ransac_ring(P)
+    out['ransac']=(rr[0],rr[1]) if rr else (c0,R0)
+    for name in ('irls','fixR_min','fixR_35','ransac'):
+        cc=out[name][0]; out[name+'2']=(geom_fit_irls(P,cc,out[name][1])[0],out[name][1])
+    for name,(cc,R) in out.items():
+        out[name]=(cc,R)
+    sl=slice_fits(P)
+    out['slicemed']=(np.median(sl,axis=0) if len(sl) else c0,R0)
+    out['slicemean']=(sl.mean(0) if len(sl) else c0,R0)
+    out['slicemedR']=(np.median(slice_fits(P,Rfix=0.035),axis=0) if len(sl) else c0,R0)
+    row={}
+    for name,(cc,R) in out.items():
+        row[name]=float(np.linalg.norm(np.asarray(cc)-o)*1000)
+    print(ref, ' '.join(f'{k}={v:5.1f}' for k,v in row.items()))
+    res[ref]=row
+names=list(next(iter(res.values())).keys())
+print('summary (mean / max / #<=15.625):')
+for n in names:
+    v=np.array([res[r][n] for r in refs])
+    print(f'{n:12s} mean {v.mean():6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+PYTHONPATH=inputs python /tmp/exp1.py","{""command"": ""cd .; cat > /tmp/exp1.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]; r2=sol[2]+cx*cx+cy*cy\n    return np.array([cx,cy]), float(np.sqrt(max(r2,1e-12)))\n\ndef geom_fit_irls(P, c0, R0, iters=40, delta=0.004, tukey=False):\n    c=np.array(c0,float); R=float(R0)\n    d=np.hypot(P[:,0]-c[0],P[:,1]-c[1]); res=d-R\n    s=1.4826*np.median(np.abs(res-np.median(res)))+1e-9\n    for _ in range(iters):\n        d=np.hypot(P[:,0]-c[0],P[:,1]-c[1])\n        d=np.maximum(d,1e-9)\n        res=d-R\n        if tukey:\n            u=res/(4.685*s)\n            w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)\n        else:\n            a=np.maximum(np.abs(res),1e-12)\n            w=np.where(a<=delta,1.0,delta/a)\n        # jacobian rows: [-(dx)/d, -(dy)/d, -1]\n        J=np.c_[-((P[:,0]-c[0])/d), -((P[:,1]-c[1])/d), -np.ones(len(P))]\n        W=w\n        A=J.T@(W[:,None]*J); g=J.T@(W*res)\n        try:\n            step=np.linalg.solve(A+1e-9*np.eye(3), -g)\n        except np.linalg.LinAlgError:\n            break\n        c=c+step[:2]; R=R+step[2]\n        if np.linalg.norm(step)<1e-7: break\n    return c,R\n\ndef kasa_fixedR(P, R0, c0=None, iters=60):\n    # solve for c only, radius fixed: minimize sum (|p-c|-R)^2\n    c=np.array(c0 if c0 is not None else P[:,:2].mean(0),float)\n    for _ in range(iters):\n        d=P[:,:2]-c; n=np.linalg.norm(d,axis=1); n=np.maximum(n,1e-9)\n        res=n-R0\n        J=-d/n[:,None]\n        A=J.T@J; g=J.T@res\n        try: step=np.linalg.solve(A+1e-12*np.eye(2),-g)\n        except np.linalg.LinAlgError: break\n        c=c+step\n        if np.linalg.norm(step)<1e-8: break\n    return c, R0\n\ndef ransac_ring(P, rmin=0.015, rmax=0.065, band=0.0025, iters=2000, seed=12345):\n    X=P[:,:2]; n=len(X)\n    rng=np.random.default_rng(seed)\n    best=None; bestcount=-1\n    for _ in range(iters):\n        i,j,k=rng.choice(n,3,replace=False)\n        p1,p2,p3=X[i],X[j],X[k]\n        d=2*(p1[0]*(p2[1]-p3[1])+p2[0]*(p3[1]-p1[1])+p3[0]*(p1[1]-p2[1]))\n        if abs(d)<1e-12: continue\n        ux=((p1@​p1)*(p2[1]-p3[1])+(p2@p2)*(p3[1]-p1[1])+(p3@p3)*(p1[1]-p2[1]))/d\n        uy=((p1@p1)*(p3[0]-p2[0])+(p2@p2)*(p1[0]-p3[0])+(p3@p3)*(p2[0]-p1[0]))/d\n        c=np.array([ux,uy]); r=np.linalg.norm(p1-c)\n        if not (rmin<=r<=rmax): continue\n        cnt=int((np.abs(np.linalg.norm(X-c,axis=1)-r)<=band).sum())\n        if cnt>bestcount:\n            bestcount=cnt; best=(c,r)\n    if best is None: return None\n    c,r=best\n    inl=(np.abs(np.linalg.norm(X-c,axis=1)-r)<=band)\n    c2,r2=geom_fit_irls(P[inl],c,r)\n    return c2,r2,bestcount/inl.size\n\ndef slice_fits(P, band=0.012, Rfix=None):\n    zs=P[:,2]; zmin,zmax=zs.min(),zs.max()\n    cs=[]\n    nb=int(max(1,round((zmax-zmin)/band)))\n    edges=np.linspace(zmin,zmax+1e-9,nb+1)\n    for a,b in zip(edges[:-1],edges[1:]):\n        m=(zs>=a)&(zs<b)\n        if m.sum()<8: continue\n        Q=P[m]\n        c,r=kasa_xy(Q)\n        if Rfix is not None: c,_=kasa_fixedR(Q,Rfix,c0=c)\n        cs.append(c)\n    return np.array(cs)\n\nrefs=[f'case_{i:02d}' for i in range(1,33)]\nres={}\nfor ref in refs:\n    r=read_case(ref); c=r.case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    E=np.asarray(c.inputs['cup_obb_extent_m'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    out={}\n    c0,R0=kasa_xy(P); out['kasa']=(c0,)\n    c1,R1=geom_fit_irls(P,c0,R0); out['irls']=(c1,R1)\n    Rprior=float(np.min(E))/2\n    c2,R2=geom_fit_irls(P,c0,Rprior) if False else kasa_fixedR(P,Rprior,c0=c0); out['fixR_min']=(c2,Rprior)\n    c3,R3=kasa_fixedR(P,0.035,c0=c0); out['fixR_35']=(c3,0.035)\n    rr=ransac_ring(P)\n    out['ransac']=(rr[0],rr[1]) if rr else (c0,R0)\n    for name in ('irls','fixR_min','fixR_35','ransac'):\n        cc=out[name][0]; out[name+'2']=(geom_fit_irls(P,cc,out[name][1])[0],out[name][1])\n    for name,(cc,R) in out.items():\n        out[name]=(cc,R)\n    sl=slice_fits(P)\n    out['slicemed']=(np.median(sl,axis=0) if len(sl) else c0,R0)\n    out['slicemean']=(sl.mean(0) if len(sl) else c0,R0)\n    out['slicemedR']=(np.median(slice_fits(P,Rfix=0.035),axis=0) if len(sl) else c0,R0)\n    row={}\n    for name,(cc,R) in out.items():\n        row[name]=float(np.linalg.norm(np.asarray(cc)-o)*1000)\n    print(ref, ' '.join(f'{k}={v:5.1f}' for k,v in row.items()))\n    res[ref]=row\nnames=list(next(iter(res.values())).keys())\nprint('summary (mean / max / #<=15.625):')\nfor n in names:\n    v=np.array([res[r][n] for r in refs])\n    print(f'{n:12s} mean {v.mean():6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')\nEOF\nPYTHONPATH=inputs python /tmp/exp1.py""}",6f95f45b84ce3f3132aedcaa9f28c772c90f3150b3045957537225f95fbd7ee9,166,2026-12-04T17:59:24.749Z,73,0,239,241,301360f85dfc448883243bd36f5f3c572aeff200b0fbc22e62b666205ed3a9e0,0,0,False,12000,1796407164573,1796407164745,0.172,1,False,True,"[""SyntaxError""]","  File ""/tmp/exp1.py"", line 60
+    ux=((p1@​p1)*(p2[1]-p3[1])+(p2@p2)*(p3[1]-p1[1])+(p3@p3)*(p1[1]-p2[1]))/d
+            ^
+SyntaxError: invalid non-printable character U+200B
+",0,0,[],0,False,0,"[""/tmp/exp1.py""]",True,True,True,False,False,87684e07-756e-406f-8aad-1096f68e42dc,54789,2268,87684e07-756e-406f-8aad-1096f68e42dc,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_WzFk2ZwO1YtpVJsdsnvA7960,bash,182,2026-12-04T17:59:34.620Z,80,78,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,689,11a9367f-8873-4d51-8e95-38c0708a8459,25,"cd .; PYTHONPATH=inputs python - <<'EOF'
+import numpy as np
+from packet_reader import read_case
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    r=np.hypot(P[:,0]-o[0],P[:,1]-o[1])
+    ang=np.degrees(np.arctan2(P[:,1]-o[1],P[:,0]-o[0]))
+    hist,_=np.histogram(ang%360,bins=12,range=(0,360))
+    cov=int((hist>0).sum())
+    print(f'{ref} r med {np.median(r)*1000:5.1f} iqr {(np.percentile(r,75)-np.percentile(r,25))*1000:5.1f} p5 {np.percentile(r,5)*1000:5.1f} p95 {np.percentile(r,95)*1000:5.1f} cov {cov}/12 n={len(P)}')
+EOF","{""command"": ""cd .; PYTHONPATH=inputs python - <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    r=np.hypot(P[:,0]-o[0],P[:,1]-o[1])\n    ang=np.degrees(np.arctan2(P[:,1]-o[1],P[:,0]-o[0]))\n    hist,_=np.histogram(ang%360,bins=12,range=(0,360))\n    cov=int((hist>0).sum())\n    print(f'{ref} r med {np.median(r)*1000:5.1f} iqr {(np.percentile(r,75)-np.percentile(r,25))*1000:5.1f} p5 {np.percentile(r,5)*1000:5.1f} p95 {np.percentile(r,95)*1000:5.1f} cov {cov}/12 n={len(P)}')\nEOF""}",0d2e5457e20ceaa97b0a3dcbb3292ac02cccb18c1ee1c251c9765fd53445529c,185,2026-12-04T17:59:34.966Z,81,0,2153,2153,05fe2d1ea0bceb6126f416a061d524628fdc26a6c80a8e210a8f6bffb10c68c6,2064,0,False,12000,1796407174634,1796407174957,0.323,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,ecad6c40-a8c4-485e-90fb-5b918affb443,61004,2281,ecad6c40-a8c4-485e-90fb-5b918affb443,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_llFeHdNYtOsqkeK2q77h7327,bash,189,2026-12-04T17:59:39.928Z,83,81,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,717,ecad6c40-a8c4-485e-90fb-5b918affb443,26,"cd .; PYTHONPATH=inputs python - <<'EOF'
+import numpy as np
+from packet_reader import read_case
+for ref in ['case_02','case_28']:
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)
+    r=np.hypot(P[:,0]-o[0],P[:,1]-o[1])*1000
+    z=(P[:,2]-o[2])*1000
+    print(ref, 'origin', np.round(o,4))
+    # 2D hist: rows z bins (2cm), cols r bins (5mm)
+    zb=np.arange(-70,71,10); rb=np.arange(0,75,5)
+    H,_,_=np.histogram2d(z,r,bins=[zb,rb])
+    print('      ' + ''.join(f'{int(x):4d}' for x in rb[:-1]))
+    for i in range(len(zb)-1):
+        print(f'z{zb[i]:+5.0f} ' + ''.join(f'{int(v):4d}' for v in H[i]))
+EOF","{""command"": ""cd .; PYTHONPATH=inputs python - <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\nfor ref in ['case_02','case_28']:\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)\n    r=np.hypot(P[:,0]-o[0],P[:,1]-o[1])*1000\n    z=(P[:,2]-o[2])*1000\n    print(ref, 'origin', np.round(o,4))\n    # 2D hist: rows z bins (2cm), cols r bins (5mm)\n    zb=np.arange(-70,71,10); rb=np.arange(0,75,5)\n    H,_,_=np.histogram2d(z,r,bins=[zb,rb])\n    print('      ' + ''.join(f'{int(x):4d}' for x in rb[:-1]))\n    for i in range(len(zb)-1):\n        print(f'z{zb[i]:+5.0f} ' + ''.join(f'{int(v):4d}' for v in H[i]))\nEOF""}",64d7d4230cbd482d223be64ffaf196354321e4d3b0acb2a99d4ce66c34c185de,192,2026-12-04T17:59:40.188Z,84,0,2089,2089,e390dc489badc8f73fe6b5745ea8a40300860e063d9f81249346fd5b4f506994,2000,0,False,12000,1796407179938,1796407180179,0.241,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,f065756a-342a-4884-bd13-238b66fabee5,62923,1919,f065756a-342a-4884-bd13-238b66fabee5,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_ygc09oxIZrTk3hcqZ1i30036,bash,196,2026-12-04T17:59:52.052Z,86,84,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,3878,f065756a-342a-4884-bd13-238b66fabee5,27,"cd .; cat > /tmp/exp2.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def robust_cone(P, c0=None, k=4.685, iters=60):
+    """"""r_i = R0 + slope*(z_i - zbar).  params cx,cy,R0,slope robustly.""""""
+    c=np.array(kasa_xy(P)[0],float) if c0 is None else np.array(c0,float)
+    zb=float(np.median(P[:,2]))
+    R0=float(np.median(np.hypot(P[:,0]-c[0],P[:,1]-c[1])))
+    slope=0.0
+    z=P[:,2]-zb
+    for _ in range(iters):
+        dx=P[:,0]-c[0]; dy=P[:,1]-c[1]
+        d=np.maximum(np.hypot(dx,dy),1e-9)
+        pred=R0+slope*z
+        res=d-pred
+        s=1.4826*np.median(np.abs(res-np.median(res)))+1e-6
+        u=res/(k*s)
+        w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)
+        if w.sum()<8: w=np.ones(len(P))
+        J=np.c_[-dx/d, -dy/d, np.ones(len(P)), z]
+        A=J.T@(w[:,None]*J); g=J.T@(w*res)
+        try: step=np.linalg.solve(A+1e-9*np.eye(4)*np.trace(A)/4,-g)
+        except np.linalg.LinAlgError: break
+        c=c+step[:2]; R0+=step[2]; slope+=step[3]
+        if np.linalg.norm(step)<1e-9: break
+    return c, R0, slope
+
+def robust_cyl_fixed_taper(P, c0, slope=0.0, k=4.685, iters=60):
+    c=np.array(c0,float); zb=float(np.median(P[:,2])); z=P[:,2]-zb
+    R0=float(np.median(np.hypot(P[:,0]-c[0],P[:,1]-c[1])))
+    for _ in range(iters):
+        dx=P[:,0]-c[0]; dy=P[:,1]-c[1]
+        d=np.maximum(np.hypot(dx,dy),1e-9)
+        res=d-(R0+slope*z)
+        s=1.4826*np.median(np.abs(res-np.median(res)))+1e-6
+        u=res/(k*s); w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)
+        J=np.c_[-dx/d,-dy/d,np.ones(len(P))]
+        A=J.T@(w[:,None]*J); g=J.T@(w*res)
+        try: step=np.linalg.solve(A+1e-9*np.eye(3),-g)
+        except np.linalg.LinAlgError: break
+        c=c+step[:2]; R0+=step[2]
+        if np.linalg.norm(step)<1e-9: break
+    return c,R0
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    d={}
+    c1,_=kasa_xy(P); d['kasa']=c1
+    c2,_,s2=robust_cone(P,c1); d['cone']=c2
+    c3,_=robust_cyl_fixed_taper(P,c2,slope=s2); d['cone_fix']=c3
+    # per-slice kasa then median
+    zs=P[:,2]; edges=np.linspace(zs.min(),zs.max()+1e-9,9)
+    cs=[]
+    for a,b in zip(edges[:-1],edges[1:]):
+        m=(zs>=a)&(zs<b)
+        if m.sum()>=8: cs.append(kasa_xy(P[m])[0])
+    d['slicemed']=np.median(np.array(cs),axis=0) if cs else c1
+    # grid concentricity search: minimize median |r - per-slice median r| over centre
+    def cost(cc):
+        tot=0.0; n=0
+        for a,b in zip(edges[:-1],edges[1:]):
+            m=(zs>=a)&(zs<b)
+            if m.sum()<6: continue
+            r=np.hypot(P[m,0]-cc[0],P[m,1]-cc[1])
+            med=np.median(r)
+            tot+=np.abs(r-med).sum(); n+=m.sum()
+        return tot/max(n,1)
+    best=c1.copy(); bc=cost(best)
+    stepv=0.004
+    while stepv>0.0008:
+        improved=True
+        while improved:
+            improved=False
+            for dv in ([stepv,0],[-stepv,0],[0,stepv],[0,-stepv]):
+                cand=best+np.array(dv); cc=cost(cand)
+                if cc<bc-1e-9: best,bc=cand,cc; improved=True
+        stepv*=0.5
+    d['concentric']=best
+    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}
+    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))
+print('summary')
+for n in rows['case_01']:
+    v=np.array([rows[r][n] for r in rows])
+    print(f'{n:12s} mean {v.mean():6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+PYTHONPATH=inputs python /tmp/exp2.py","{""command"": ""cd .; cat > /tmp/exp2.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef robust_cone(P, c0=None, k=4.685, iters=60):\n    \""\""\""r_i = R0 + slope*(z_i - zbar).  params cx,cy,R0,slope robustly.\""\""\""\n    c=np.array(kasa_xy(P)[0],float) if c0 is None else np.array(c0,float)\n    zb=float(np.median(P[:,2]))\n    R0=float(np.median(np.hypot(P[:,0]-c[0],P[:,1]-c[1])))\n    slope=0.0\n    z=P[:,2]-zb\n    for _ in range(iters):\n        dx=P[:,0]-c[0]; dy=P[:,1]-c[1]\n        d=np.maximum(np.hypot(dx,dy),1e-9)\n        pred=R0+slope*z\n        res=d-pred\n        s=1.4826*np.median(np.abs(res-np.median(res)))+1e-6\n        u=res/(k*s)\n        w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)\n        if w.sum()<8: w=np.ones(len(P))\n        J=np.c_[-dx/d, -dy/d, np.ones(len(P)), z]\n        A=J.T@(w[:,None]*J); g=J.T@(w*res)\n        try: step=np.linalg.solve(A+1e-9*np.eye(4)*np.trace(A)/4,-g)\n        except np.linalg.LinAlgError: break\n        c=c+step[:2]; R0+=step[2]; slope+=step[3]\n        if np.linalg.norm(step)<1e-9: break\n    return c, R0, slope\n\ndef robust_cyl_fixed_taper(P, c0, slope=0.0, k=4.685, iters=60):\n    c=np.array(c0,float); zb=float(np.median(P[:,2])); z=P[:,2]-zb\n    R0=float(np.median(np.hypot(P[:,0]-c[0],P[:,1]-c[1])))\n    for _ in range(iters):\n        dx=P[:,0]-c[0]; dy=P[:,1]-c[1]\n        d=np.maximum(np.hypot(dx,dy),1e-9)\n        res=d-(R0+slope*z)\n        s=1.4826*np.median(np.abs(res-np.median(res)))+1e-6\n        u=res/(k*s); w=np.where(np.abs(u)<1,(1-u*u)**2,0.0)\n        J=np.c_[-dx/d,-dy/d,np.ones(len(P))]\n        A=J.T@(w[:,None]*J); g=J.T@(w*res)\n        try: step=np.linalg.solve(A+1e-9*np.eye(3),-g)\n        except np.linalg.LinAlgError: break\n        c=c+step[:2]; R0+=step[2]\n        if np.linalg.norm(step)<1e-9: break\n    return c,R0\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    d={}\n    c1,_=kasa_xy(P); d['kasa']=c1\n    c2,_,s2=robust_cone(P,c1); d['cone']=c2\n    c3,_=robust_cyl_fixed_taper(P,c2,slope=s2); d['cone_fix']=c3\n    # per-slice kasa then median\n    zs=P[:,2]; edges=np.linspace(zs.min(),zs.max()+1e-9,9)\n    cs=[]\n    for a,b in zip(edges[:-1],edges[1:]):\n        m=(zs>=a)&(zs<b)\n        if m.sum()>=8: cs.append(kasa_xy(P[m])[0])\n    d['slicemed']=np.median(np.array(cs),axis=0) if cs else c1\n    # grid concentricity search: minimize median |r - per-slice median r| over centre\n    def cost(cc):\n        tot=0.0; n=0\n        for a,b in zip(edges[:-1],edges[1:]):\n            m=(zs>=a)&(zs<b)\n            if m.sum()<6: continue\n            r=np.hypot(P[m,0]-cc[0],P[m,1]-cc[1])\n            med=np.median(r)\n            tot+=np.abs(r-med).sum(); n+=m.sum()\n        return tot/max(n,1)\n    best=c1.copy(); bc=cost(best)\n    stepv=0.004\n    while stepv>0.0008:\n        improved=True\n        while improved:\n            improved=False\n            for dv in ([stepv,0],[-stepv,0],[0,stepv],[0,-stepv]):\n                cand=best+np.array(dv); cc=cost(cand)\n                if cc<bc-1e-9: best,bc=cand,cc; improved=True\n        stepv*=0.5\n    d['concentric']=best\n    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}\n    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))\nprint('summary')\nfor n in rows['case_01']:\n    v=np.array([rows[r][n] for r in rows])\n    print(f'{n:12s} mean {v.mean():6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')\nEOF\nPYTHONPATH=inputs python /tmp/exp2.py""}",67734f4851372559f11c688a679c1fbc878fbe8cc80f3376155f377218ead755,199,2026-12-04T17:59:52.844Z,87,0,3707,3707,99e7cd7d37b059d5c0c51c26ad7367370e94e0493ec58e596f55bf3b7040d2c3,3612,0,False,12000,1796407192061,1796407192835,0.774,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp2.py""]",True,True,True,False,False,6c642295-d1e2-4adf-8192-98d04090d684,67258,4335,6c642295-d1e2-4adf-8192-98d04090d684,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_TzN9ug5Mr6v3ARqBMBLl7872,bash,203,2026-12-04T18:00:04.731Z,89,87,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,3212,6c642295-d1e2-4adf-8192-98d04090d684,28,"cd .; cat > /tmp/exp3.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def trimmed_kasa(P, k=2.5, iters=8):
+    Q=P
+    c,r=kasa_xy(Q)
+    for _ in range(iters):
+        d=np.hypot(Q[:,0]-c[0],Q[:,1]-c[1])
+        mad=1.4826*np.median(np.abs(d-np.median(d)))+1e-6
+        keep=np.abs(d-np.median(d))<=k*mad
+        if keep.sum()<max(8,0.4*len(P)): break
+        Q=P[keep]
+        c,r=kasa_xy(Q)
+    return c,r
+
+def bagged_kasa(P, subsets=200, frac=0.6, seed=7):
+    rng=np.random.default_rng(seed); n=len(P); cs=[]
+    m=max(8,int(round(frac*n)))
+    for _ in range(subsets):
+        idx=rng.choice(n,m,replace=False)
+        cs.append(kasa_xy(P[idx])[0])
+    cs=np.array(cs)
+    # geometric median by Weiszfeld
+    g=np.median(cs,axis=0)
+    for _ in range(100):
+        w=1/np.maximum(np.linalg.norm(cs-g,axis=1),1e-9)
+        g2=(cs*w[:,None]).sum(0)/w.sum()
+        if np.linalg.norm(g2-g)<1e-9: g=g2; break
+        g=g2
+    return g
+
+def ransac_ring(P, band=0.003, iters=1500, seed=11, rmin=0.02, rmax=0.055):
+    X=P[:,:2]; n=len(X); rng=np.random.default_rng(seed)
+    best=None; bc=-1
+    for _ in range(iters):
+        i,j,k=rng.choice(n,3,replace=False)
+        p1,p2,p3=X[i],X[j],X[k]
+        det=2*(p1[0]*(p2[1]-p3[1])+p2[0]*(p3[1]-p1[1])+p3[0]*(p1[1]-p2[1]))
+        if abs(det)<1e-10: continue
+        n1=float(p1@p1); n2=float(p2@p2); n3=float(p3@p3)
+        cx=(n1*(p2[1]-p3[1])+n2*(p3[1]-p1[1])+n3*(p1[1]-p2[1]))/det
+        cy=(n1*(p3[0]-p2[0])+n2*(p1[0]-p3[0])+n3*(p2[0]-p1[0]))/det
+        c=np.array([cx,cy]); r=np.linalg.norm(p1-c)
+        if not (rmin<=r<=rmax): continue
+        cnt=int((np.abs(np.linalg.norm(X-c,axis=1)-r)<=band).sum())
+        if cnt>bc: bc=cnt; best=c
+    if best is None: return kasa_xy(P)[0]
+    c,r=trimmed_kasa(P, k=2.0)
+    # refine around ransac solution using inliers of ring
+    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)
+    keep=np.abs(d-r0)<=band*1.5
+    if keep.sum()>=8:
+        c2,_=kasa_xy(P[keep])
+        return c2
+    return best
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    E=np.asarray(c.inputs['cup_obb_extent_m'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    d={}
+    d['kasa']=kasa_xy(P)[0]
+    d['trim']=trimmed_kasa(P)[0]
+    d['bag']=bagged_kasa(P)
+    d['ransac']=ransac_ring(P)
+    d['mean']=P[:,:2].mean(0)
+    d['median']=np.median(P[:,:2],0)
+    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}
+    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))
+print('summary')
+for n in rows['case_01']:
+    v=np.array([rows[r][n] for r in rows])
+    print(f'{n:8s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+PYTHONPATH=inputs python /tmp/exp3.py","{""command"": ""cd .; cat > /tmp/exp3.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef trimmed_kasa(P, k=2.5, iters=8):\n    Q=P\n    c,r=kasa_xy(Q)\n    for _ in range(iters):\n        d=np.hypot(Q[:,0]-c[0],Q[:,1]-c[1])\n        mad=1.4826*np.median(np.abs(d-np.median(d)))+1e-6\n        keep=np.abs(d-np.median(d))<=k*mad\n        if keep.sum()<max(8,0.4*len(P)): break\n        Q=P[keep]\n        c,r=kasa_xy(Q)\n    return c,r\n\ndef bagged_kasa(P, subsets=200, frac=0.6, seed=7):\n    rng=np.random.default_rng(seed); n=len(P); cs=[]\n    m=max(8,int(round(frac*n)))\n    for _ in range(subsets):\n        idx=rng.choice(n,m,replace=False)\n        cs.append(kasa_xy(P[idx])[0])\n    cs=np.array(cs)\n    # geometric median by Weiszfeld\n    g=np.median(cs,axis=0)\n    for _ in range(100):\n        w=1/np.maximum(np.linalg.norm(cs-g,axis=1),1e-9)\n        g2=(cs*w[:,None]).sum(0)/w.sum()\n        if np.linalg.norm(g2-g)<1e-9: g=g2; break\n        g=g2\n    return g\n\ndef ransac_ring(P, band=0.003, iters=1500, seed=11, rmin=0.02, rmax=0.055):\n    X=P[:,:2]; n=len(X); rng=np.random.default_rng(seed)\n    best=None; bc=-1\n    for _ in range(iters):\n        i,j,k=rng.choice(n,3,replace=False)\n        p1,p2,p3=X[i],X[j],X[k]\n        det=2*(p1[0]*(p2[1]-p3[1])+p2[0]*(p3[1]-p1[1])+p3[0]*(p1[1]-p2[1]))\n        if abs(det)<1e-10: continue\n        n1=float(p1@p1); n2=float(p2@p2); n3=float(p3@p3)\n        cx=(n1*(p2[1]-p3[1])+n2*(p3[1]-p1[1])+n3*(p1[1]-p2[1]))/det\n        cy=(n1*(p3[0]-p2[0])+n2*(p1[0]-p3[0])+n3*(p2[0]-p1[0]))/det\n        c=np.array([cx,cy]); r=np.linalg.norm(p1-c)\n        if not (rmin<=r<=rmax): continue\n        cnt=int((np.abs(np.linalg.norm(X-c,axis=1)-r)<=band).sum())\n        if cnt>bc: bc=cnt; best=c\n    if best is None: return kasa_xy(P)[0]\n    c,r=trimmed_kasa(P, k=2.0)\n    # refine around ransac solution using inliers of ring\n    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)\n    keep=np.abs(d-r0)<=band*1.5\n    if keep.sum()>=8:\n        c2,_=kasa_xy(P[keep])\n        return c2\n    return best\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    E=np.asarray(c.inputs['cup_obb_extent_m'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    d={}\n    d['kasa']=kasa_xy(P)[0]\n    d['trim']=trimmed_kasa(P)[0]\n    d['bag']=bagged_kasa(P)\n    d['ransac']=ransac_ring(P)\n    d['mean']=P[:,:2].mean(0)\n    d['median']=np.median(P[:,:2],0)\n    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}\n    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))\nprint('summary')\nfor n in rows['case_01']:\n    v=np.array([rows[r][n] for r in rows])\n    print(f'{n:8s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')\nEOF\nPYTHONPATH=inputs python /tmp/exp3.py""}",8965029fcaff51fc9a150317f5f1e3becea595d398b118bf59adb9256bbb059a,206,2026-12-04T18:00:05.067Z,90,0,532,532,5f1739aee2dc009d19794b733a9790877ff8af03b0a350aa21aed34a5fc25dc6,0,0,False,12000,1796407204742,1796407205064,0.322,1,False,True,"[""IndexError""]","Traceback (most recent call last):
+  File ""/tmp/exp3.py"", line 75, in <module>
+    d['ransac']=ransac_ring(P)
+                ^^^^^^^^^^^^^^
+  File ""/tmp/exp3.py"", line 55, in ransac_ring
+    c,r=trimmed_kasa(P, k=2.0)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/tmp/exp3.py"", line 19, in trimmed_kasa
+    Q=P[keep]
+      ~^^^^^^
+IndexError: boolean index did not match indexed array along dimension 0; dimension is 72 but corresponding boolean dimension is 68
+",0,0,[],0,False,0,"[""/tmp/exp3.py""]",True,True,True,False,False,ebf67f45-5f1a-4615-a671-4ba92c4f66a8,70175,2917,ebf67f45-5f1a-4615-a671-4ba92c4f66a8,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_Dy98TxU7EilmyocVl8wy1134,bash,222,2026-12-04T18:00:22.808Z,97,95,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2853,7a7d9ea4-f3ea-47e4-be36-0f97d0d702ac,31,"cd .; cat > /tmp/exp4.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def hough(P, radii=(0.025,0.030,0.035,0.040,0.045), band=0.004, step=0.002):
+    X=P[:,:2]
+    lo=X.min(0)-0.05; hi=X.max(0)+0.05
+    xs=np.arange(lo[0],hi[0],step); ys=np.arange(lo[1],hi[1],step)
+    GX,GY=np.meshgrid(xs,ys,indexing='ij')
+    best=None; bv=-1
+    ang=np.linspace(0,2*np.pi,180,endpoint=False)
+    for R in radii:
+        acc=np.zeros_like(GX)
+        for i in range(len(X)):
+            cx=X[i,0]+R*np.cos(ang); cy=X[i,1]+R*np.sin(ang)
+            ix=np.clip(((cx-xs[0])/step).round().astype(int),0,len(xs)-1)
+            iy=np.clip(((cy-ys[0])/step).round().astype(int),0,len(ys)-1)
+            acc[ix,iy]+=1
+        j=np.unravel_index(np.argmax(acc),acc.shape)
+        if acc[j]>bv: bv=acc[j]; best=np.array([xs[j[0]],ys[j[1]]])
+    # refine with LS on consensus
+    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)
+    keep=np.abs(d-r0)<=band
+    if keep.sum()>=6: return kasa_xy(P[keep])[0]
+    return best
+
+def lmeds(P, step=0.001, span=0.03):
+    X=P[:,:2]; c0=kasa_xy(P)[0]
+    best=c0.copy(); bv=np.inf
+    for sx in np.arange(-span,span+1e-12,step):
+        for sy in np.arange(-span,span+1e-12,step):
+            c=c0+np.array([sx,sy])
+            d=np.hypot(X[:,0]-c[0],X[:,1]-c[1])
+            v=np.median(np.abs(d-np.median(d)))
+            if v<bv: bv=v; best=c
+    return best
+
+def support_fit(P, ndir=24, frac=0.9):
+    X=P[:,:2]
+    pts=[]
+    for a in np.linspace(0,2*np.pi,ndir,endpoint=False):
+        u=np.array([np.cos(a),np.sin(a)])
+        pr=X@u
+        k=np.argsort(pr)[-max(1,int(round((1-frac)*len(X)))),:]
+        pts.append(X[k].mean(0))
+    pts=np.array(pts)
+    c,r=kasa_xy(pts)
+    return c,r
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    d={}
+    d['kasa']=kasa_xy(P)[0]
+    d['hough']=hough(P)
+    d['lmeds']=lmeds(P)
+    d['support']=support_fit(P)[0]
+    d['support99']=support_fit(P,frac=0.99)[0]
+    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}
+    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))
+print('summary')
+for n in rows['case_01']:
+    v=np.array([rows[r][n] for r in rows])
+    print(f'{n:10s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+timeout 900 env PYTHONPATH=inputs python /tmp/exp4.py","{""command"": ""cd .; cat > /tmp/exp4.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef hough(P, radii=(0.025,0.030,0.035,0.040,0.045), band=0.004, step=0.002):\n    X=P[:,:2]\n    lo=X.min(0)-0.05; hi=X.max(0)+0.05\n    xs=np.arange(lo[0],hi[0],step); ys=np.arange(lo[1],hi[1],step)\n    GX,GY=np.meshgrid(xs,ys,indexing='ij')\n    best=None; bv=-1\n    ang=np.linspace(0,2*np.pi,180,endpoint=False)\n    for R in radii:\n        acc=np.zeros_like(GX)\n        for i in range(len(X)):\n            cx=X[i,0]+R*np.cos(ang); cy=X[i,1]+R*np.sin(ang)\n            ix=np.clip(((cx-xs[0])/step).round().astype(int),0,len(xs)-1)\n            iy=np.clip(((cy-ys[0])/step).round().astype(int),0,len(ys)-1)\n            acc[ix,iy]+=1\n        j=np.unravel_index(np.argmax(acc),acc.shape)\n        if acc[j]>bv: bv=acc[j]; best=np.array([xs[j[0]],ys[j[1]]])\n    # refine with LS on consensus\n    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)\n    keep=np.abs(d-r0)<=band\n    if keep.sum()>=6: return kasa_xy(P[keep])[0]\n    return best\n\ndef lmeds(P, step=0.001, span=0.03):\n    X=P[:,:2]; c0=kasa_xy(P)[0]\n    best=c0.copy(); bv=np.inf\n    for sx in np.arange(-span,span+1e-12,step):\n        for sy in np.arange(-span,span+1e-12,step):\n            c=c0+np.array([sx,sy])\n            d=np.hypot(X[:,0]-c[0],X[:,1]-c[1])\n            v=np.median(np.abs(d-np.median(d)))\n            if v<bv: bv=v; best=c\n    return best\n\ndef support_fit(P, ndir=24, frac=0.9):\n    X=P[:,:2]\n    pts=[]\n    for a in np.linspace(0,2*np.pi,ndir,endpoint=False):\n        u=np.array([np.cos(a),np.sin(a)])\n        pr=X@u\n        k=np.argsort(pr)[-max(1,int(round((1-frac)*len(X)))),:]\n        pts.append(X[k].mean(0))\n    pts=np.array(pts)\n    c,r=kasa_xy(pts)\n    return c,r\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    d={}\n    d['kasa']=kasa_xy(P)[0]\n    d['hough']=hough(P)\n    d['lmeds']=lmeds(P)\n    d['support']=support_fit(P)[0]\n    d['support99']=support_fit(P,frac=0.99)[0]\n    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}\n    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))\nprint('summary')\nfor n in rows['case_01']:\n    v=np.array([rows[r][n] for r in rows])\n    print(f'{n:10s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')\nEOF\ntimeout 900 env PYTHONPATH=inputs python /tmp/exp4.py""}",0bcb4b9090a79ffd35c293a556bcfdfc4b672bb2fff1803ff7a58f6be1284df9,225,2026-12-04T18:00:23.194Z,98,0,466,466,5fc3662169c28786377cd3d8457dd835e8870924e4e73d6a10e1672f30496bc1,0,0,False,12000,1796407222818,1796407223191,0.373,1,False,True,"[""IndexError""]","Traceback (most recent call last):
+  File ""/tmp/exp4.py"", line 66, in <module>
+    d['support']=support_fit(P)[0]
+                 ^^^^^^^^^^^^^^
+  File ""/tmp/exp4.py"", line 50, in support_fit
+    k=np.argsort(pr)[-max(1,int(round((1-frac)*len(X)))),:]
+      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+",0,0,[],0,False,0,"[""/tmp/exp4.py""]",True,True,True,False,False,d8f1273d-e687-4290-a69f-ff6196d6495a,75370,2839,d8f1273d-e687-4290-a69f-ff6196d6495a,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_V1F2Mgp7Pe95rQt0dVRl7766,bash,234,2026-12-04T18:00:37.076Z,102,100,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,1850,e2f43f47-6271-442b-bd65-c8ba0e81eecf,33,"cd .; cat > /tmp/exp5.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def annulus_consensus(P, band=0.0035, step=0.0015, span=0.03, rlo=0.018, rhi=0.055, rstep=0.0015):
+    X=P[:,:2]
+    c0=kasa_xy(P)[0]
+    cs=[]
+    for sx in np.arange(-span,span+1e-12,step):
+        for sy in np.arange(-span,span+1e-12,step):
+            c=c0+np.array([sx,sy])
+            d=np.sort(np.hypot(X[:,0]-c[0],X[:,1]-c[1]))
+            # max count within a band of width 2*band
+            lo=0; best=0; bestr=d[0]
+            for hi in range(len(d)):
+                while d[hi]-d[lo]>2*band: lo+=1
+                if hi-lo+1>best and rlo<=d[lo]<=rhi:
+                    best=hi-lo+1; bestr=0.5*(d[hi]+d[lo])
+            cs.append((best,-bestr,c))
+    cs.sort(key=lambda t:(t[0],t[1]))
+    best=cs[-1][2]; cnt=cs[-1][0]
+    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)
+    keep=np.abs(d-r0)<=band*1.6
+    if keep.sum()>=8:
+        c1,_=kasa_xy(X[keep])
+        return c1,cnt
+    return best,cnt
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    c1,cnt=annulus_consensus(P)
+    e=float(np.linalg.norm(c1-o)*1000)
+    rows[ref]=e
+    print(ref,f'{e:5.1f} cnt={cnt}/{len(P)}')
+v=np.array(list(rows.values()))
+print(f'mean {v.mean():.2f} med {np.median(v):.2f} p90 {np.percentile(v,90):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+timeout 900 env PYTHONPATH=inputs python /tmp/exp5.py","{""command"": ""cd .; cat > /tmp/exp5.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef annulus_consensus(P, band=0.0035, step=0.0015, span=0.03, rlo=0.018, rhi=0.055, rstep=0.0015):\n    X=P[:,:2]\n    c0=kasa_xy(P)[0]\n    cs=[]\n    for sx in np.arange(-span,span+1e-12,step):\n        for sy in np.arange(-span,span+1e-12,step):\n            c=c0+np.array([sx,sy])\n            d=np.sort(np.hypot(X[:,0]-c[0],X[:,1]-c[1]))\n            # max count within a band of width 2*band\n            lo=0; best=0; bestr=d[0]\n            for hi in range(len(d)):\n                while d[hi]-d[lo]>2*band: lo+=1\n                if hi-lo+1>best and rlo<=d[lo]<=rhi:\n                    best=hi-lo+1; bestr=0.5*(d[hi]+d[lo])\n            cs.append((best,-bestr,c))\n    cs.sort(key=lambda t:(t[0],t[1]))\n    best=cs[-1][2]; cnt=cs[-1][0]\n    d=np.hypot(X[:,0]-best[0],X[:,1]-best[1]); r0=np.median(d)\n    keep=np.abs(d-r0)<=band*1.6\n    if keep.sum()>=8:\n        c1,_=kasa_xy(X[keep])\n        return c1,cnt\n    return best,cnt\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    c1,cnt=annulus_consensus(P)\n    e=float(np.linalg.norm(c1-o)*1000)\n    rows[ref]=e\n    print(ref,f'{e:5.1f} cnt={cnt}/{len(P)}')\nv=np.array(list(rows.values()))\nprint(f'mean {v.mean():.2f} med {np.median(v):.2f} p90 {np.percentile(v,90):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')\nEOF\ntimeout 900 env PYTHONPATH=inputs python /tmp/exp5.py""}",9e25ee1e69f1a160435add371e1d459648fef691986f89ff01ef2d06f259a3fe,237,2026-12-04T18:00:40.507Z,103,0,926,926,a888b17f17c20b9b5a9ccad20ba78cfc43adc945a935cf3a27e80d585bddec01,836,0,False,12000,1796407237086,1796407240497,3.411,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp5.py""]",True,True,True,False,False,3f101b2e-669d-4fcc-a43a-824e47f98969,79164,2185,3f101b2e-669d-4fcc-a43a-824e47f98969,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_xsC6n7Hz7zrFIOOG1WbX5594,bash,241,2026-12-04T18:00:46.662Z,105,103,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2897,3f101b2e-669d-4fcc-a43a-824e47f98969,34,"cd .; cat > /tmp/exp6.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def antipodal(P, iters=6, zslice=0.02):
+    c=P[:,:2].mean(0)
+    for _ in range(iters):
+        d=P[:,:2]-c
+        r=np.hypot(d[:,0],d[:,1]); ang=np.arctan2(d[:,1],d[:,0])
+        mids=[]
+        for i in range(len(P)):
+            if r[i]<1e-6: continue
+            # candidate partners: opposite angle within 40 deg and similar radius and z
+            da=np.abs(((ang-ang[i]+np.pi)%(2*np.pi))-np.pi)
+            opp=np.abs(da-np.pi)<np.radians(40)
+            same_z=np.abs(P[:,2]-P[i,2])<zslice
+            same_r=np.abs(r-r[i])<max(0.008,0.25*r[i])
+            m=opp&same_z&same_r
+            if m.sum()==0: continue
+            js=np.where(m)[0]
+            j=js[np.argmin(np.abs(r[js]-r[i]))]
+            mids.append(0.5*(P[i,:2]+P[j,:2]))
+        if len(mids)<4: break
+        mids=np.array(mids)
+        new=np.median(mids,axis=0)
+        if np.linalg.norm(new-c)<1e-6: c=new; break
+        c=new
+    return c
+
+def support_fit(P, ndir=36, frac=0.1):
+    X=P[:,:2]; pts=[]
+    for a in np.linspace(0,2*np.pi,ndir,endpoint=False):
+        u=np.array([np.cos(a),np.sin(a)]); pr=X@u
+        m=max(1,int(round(frac*len(X))))
+        k=np.argsort(pr)[-m:]
+        pts.append(X[k].mean(0))
+    pts=np.array(pts)
+    return kasa_xy(pts)[0], pts
+
+def support_ransac(P, ndir=36, frac=0.1):
+    c,pts=support_fit(P,ndir,frac)
+    # least squares circle on support points weighting outliers less
+    X=pts; keep=np.ones(len(X),bool)
+    for _ in range(5):
+        cc,_=kasa_xy(X[keep])
+        d=np.hypot(X[:,0]-cc[0],X[:,1]-cc[1]); med=np.median(d); mad=1.4826*np.median(np.abs(d-med))+1e-6
+        keep=np.abs(d-med)<=2.5*mad
+        if keep.sum()<4: break
+    return kasa_xy(X[keep])[0]
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    d={}
+    d['kasa']=kasa_xy(P)[0]
+    d['anti']=antipodal(P)
+    d['sup36']=support_fit(P,36,0.1)[0]
+    d['sup24']=support_fit(P,24,0.2)[0]
+    d['supR']=support_ransac(P)
+    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}
+    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))
+print('summary')
+for n in rows['case_01']:
+    v=np.array([rows[r][n] for r in rows])
+    print(f'{n:7s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+timeout 900 env PYTHONPATH=inputs python /tmp/exp6.py","{""command"": ""cd .; cat > /tmp/exp6.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef antipodal(P, iters=6, zslice=0.02):\n    c=P[:,:2].mean(0)\n    for _ in range(iters):\n        d=P[:,:2]-c\n        r=np.hypot(d[:,0],d[:,1]); ang=np.arctan2(d[:,1],d[:,0])\n        mids=[]\n        for i in range(len(P)):\n            if r[i]<1e-6: continue\n            # candidate partners: opposite angle within 40 deg and similar radius and z\n            da=np.abs(((ang-ang[i]+np.pi)%(2*np.pi))-np.pi)\n            opp=np.abs(da-np.pi)<np.radians(40)\n            same_z=np.abs(P[:,2]-P[i,2])<zslice\n            same_r=np.abs(r-r[i])<max(0.008,0.25*r[i])\n            m=opp&same_z&same_r\n            if m.sum()==0: continue\n            js=np.where(m)[0]\n            j=js[np.argmin(np.abs(r[js]-r[i]))]\n            mids.append(0.5*(P[i,:2]+P[j,:2]))\n        if len(mids)<4: break\n        mids=np.array(mids)\n        new=np.median(mids,axis=0)\n        if np.linalg.norm(new-c)<1e-6: c=new; break\n        c=new\n    return c\n\ndef support_fit(P, ndir=36, frac=0.1):\n    X=P[:,:2]; pts=[]\n    for a in np.linspace(0,2*np.pi,ndir,endpoint=False):\n        u=np.array([np.cos(a),np.sin(a)]); pr=X@u\n        m=max(1,int(round(frac*len(X))))\n        k=np.argsort(pr)[-m:]\n        pts.append(X[k].mean(0))\n    pts=np.array(pts)\n    return kasa_xy(pts)[0], pts\n\ndef support_ransac(P, ndir=36, frac=0.1):\n    c,pts=support_fit(P,ndir,frac)\n    # least squares circle on support points weighting outliers less\n    X=pts; keep=np.ones(len(X),bool)\n    for _ in range(5):\n        cc,_=kasa_xy(X[keep])\n        d=np.hypot(X[:,0]-cc[0],X[:,1]-cc[1]); med=np.median(d); mad=1.4826*np.median(np.abs(d-med))+1e-6\n        keep=np.abs(d-med)<=2.5*mad\n        if keep.sum()<4: break\n    return kasa_xy(X[keep])[0]\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    d={}\n    d['kasa']=kasa_xy(P)[0]\n    d['anti']=antipodal(P)\n    d['sup36']=support_fit(P,36,0.1)[0]\n    d['sup24']=support_fit(P,24,0.2)[0]\n    d['supR']=support_ransac(P)\n    rows[ref]={k:float(np.linalg.norm(v-o)*1000) for k,v in d.items()}\n    print(ref,' '.join(f'{k}={v:5.1f}' for k,v in rows[ref].items()))\nprint('summary')\nfor n in rows['case_01']:\n    v=np.array([rows[r][n] for r in rows])\n    print(f'{n:7s} mean {v.mean():6.2f} med {np.median(v):6.2f} p90 {np.percentile(v,90):6.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32')\nEOF\ntimeout 900 env PYTHONPATH=inputs python /tmp/exp6.py""}",8e810ca4c38451f562ae6fa0049488ae7af303da5f367eff799df12cf6fd4580,244,2026-12-04T18:00:47.407Z,106,0,2507,2507,2a566346ed85577d3e781e29652a8a45472ad212e2f8837ecf651add4272d44a,2412,0,False,12000,1796407246675,1796407247399,0.724,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp6.py""]",True,True,True,False,False,a42981b8-98fd-4f86-bb7e-cce3aad7414a,82089,2925,a42981b8-98fd-4f86-bb7e-cce3aad7414a,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_1xEMd04PjtqaHgiVrSoJ5641,bash,248,2026-12-04T18:00:53.402Z,108,106,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2129,a42981b8-98fd-4f86-bb7e-cce3aad7414a,35,"cd .; cat > /tmp/exp7.py <<'EOF'
+import numpy as np
+from packet_reader import read_case
+
+def kasa_xy(P):
+    x,y=P[:,0],P[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    cx,cy=sol[0],sol[1]
+    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))
+
+def vote_axis(P, band=0.003, step=0.0015, span=0.028, rlo=0.018, rhi=0.055, rstep=0.001, lam=4.0, nsect=24):
+    X=P[:,:2]; c0=kasa_xy(P)[0]
+    radii=np.arange(rlo,rhi+1e-12,rstep)
+    best=None; bs=-1
+    for sx in np.arange(-span,span+1e-12,step):
+        for sy in np.arange(-span,span+1e-12,step):
+            c=c0+np.array([sx,sy])
+            dx=X[:,0]-c[0]; dy=X[:,1]-c[1]
+            d=np.hypot(dx,dy); ang=np.arctan2(dy,dx)
+            # histogram of radii
+            h,_=np.histogram(d,bins=np.append(radii-rstep/2,radii[-1]+rstep/2))
+            # smooth with band: count in [r-band,r+band]
+            cs=np.convolve(h,np.ones(int(round(2*band/rstep))+1),mode='same')
+            k=int(np.argmax(cs)); R=radii[k]
+            m=np.abs(d-R)<=band
+            sect=np.unique(((ang[m]+2*np.pi)%(2*np.pi)//(2*np.pi/nsect)).astype(int)).size
+            s=m.sum()+lam*sect
+            if s>bs: bs=s; best=(c,R,m.sum(),sect)
+    c,R,n,sect=best
+    X2=P
+    d=np.hypot(X2[:,0]-c[0],X2[:,1]-c[1]); keep=np.abs(d-R)<=band*1.5
+    if keep.sum()>=8:
+        c1,_=kasa_xy(X2[keep])
+        return c1,(n,sect,R,keep.sum())
+    return c,(n,sect,R,keep.sum())
+
+rows={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    c1,info=vote_axis(P)
+    e=float(np.linalg.norm(c1-o)*1000); rows[ref]=e
+    print(ref,f'{e:5.1f} n={info[0]} sect={info[1]} R={info[2]*1000:.1f} inl={info[3]}/{len(P)}')
+v=np.array(list(rows.values()))
+print(f'mean {v.mean():.2f} med {np.median(v):.2f} p90 {np.percentile(v,90):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+timeout 900 env PYTHONPATH=inputs python /tmp/exp7.py","{""command"": ""cd .; cat > /tmp/exp7.py <<'EOF'\nimport numpy as np\nfrom packet_reader import read_case\n\ndef kasa_xy(P):\n    x,y=P[:,0],P[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    cx,cy=sol[0],sol[1]\n    return np.array([cx,cy]), float(np.sqrt(max(sol[2]+cx*cx+cy*cy,1e-12)))\n\ndef vote_axis(P, band=0.003, step=0.0015, span=0.028, rlo=0.018, rhi=0.055, rstep=0.001, lam=4.0, nsect=24):\n    X=P[:,:2]; c0=kasa_xy(P)[0]\n    radii=np.arange(rlo,rhi+1e-12,rstep)\n    best=None; bs=-1\n    for sx in np.arange(-span,span+1e-12,step):\n        for sy in np.arange(-span,span+1e-12,step):\n            c=c0+np.array([sx,sy])\n            dx=X[:,0]-c[0]; dy=X[:,1]-c[1]\n            d=np.hypot(dx,dy); ang=np.arctan2(dy,dx)\n            # histogram of radii\n            h,_=np.histogram(d,bins=np.append(radii-rstep/2,radii[-1]+rstep/2))\n            # smooth with band: count in [r-band,r+band]\n            cs=np.convolve(h,np.ones(int(round(2*band/rstep))+1),mode='same')\n            k=int(np.argmax(cs)); R=radii[k]\n            m=np.abs(d-R)<=band\n            sect=np.unique(((ang[m]+2*np.pi)%(2*np.pi)//(2*np.pi/nsect)).astype(int)).size\n            s=m.sum()+lam*sect\n            if s>bs: bs=s; best=(c,R,m.sum(),sect)\n    c,R,n,sect=best\n    X2=P\n    d=np.hypot(X2[:,0]-c[0],X2[:,1]-c[1]); keep=np.abs(d-R)<=band*1.5\n    if keep.sum()>=8:\n        c1,_=kasa_xy(X2[keep])\n        return c1,(n,sect,R,keep.sum())\n    return c,(n,sect,R,keep.sum())\n\nrows={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    c1,info=vote_axis(P)\n    e=float(np.linalg.norm(c1-o)*1000); rows[ref]=e\n    print(ref,f'{e:5.1f} n={info[0]} sect={info[1]} R={info[2]*1000:.1f} inl={info[3]}/{len(P)}')\nv=np.array(list(rows.values()))\nprint(f'mean {v.mean():.2f} med {np.median(v):.2f} p90 {np.percentile(v,90):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')\nEOF\ntimeout 900 env PYTHONPATH=inputs python /tmp/exp7.py""}",0f141387ecf709beb90bb0844fb3c967ccdddd6329c19c7f280db4fd6ccf0729,251,2026-12-04T18:00:55.756Z,109,0,1564,1564,a57b7a77740fe45c682680fdd36047347cf17a8d1fbb88a8bc954b6b36db717a,1474,0,False,12000,1796407253415,1796407255743,2.328,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp7.py""]",True,True,True,False,False,8f1b0586-ae3e-48ac-9a14-ffc66f4c7ab9,84351,2262,8f1b0586-ae3e-48ac-9a14-ffc66f4c7ab9,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_H4JLbdQztQgA5KNU6t2q6476,bash,317,2026-12-04T18:01:47.170Z,138,136,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2290,c6761d84-7c6a-4f06-a39b-0154da08c651,45,"cd .; cat > /tmp/check.py <<'EOF'
+import importlib.util, time, json, sys
+import numpy as np
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+from validation import validate_input, validate_output
+pkt=json.load(open('inputs/task_packet.json'))
+contract=pkt['facts']['contract']['value']
+inp_schema, out_schema = contract['input_schema'], contract['output_schema']
+names=['ring_ls_axis','envelope_axis','radial_vote_axis']
+mods={}
+for n in names:
+    spec=importlib.util.spec_from_file_location(n, f'outputs/submission/{n}/tool.py')
+    m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); mods[n]=m
+print('lateral(mm)/drop(mm)/cos per case')
+stats={n:[] for n in names}
+drops={n:[] for n in names}
+worst={n:0 for n in names}
+for i in range(1,33):
+    ref=f'case_{i:02d}'; c=read_case(ref).case
+    inputs=c.inputs
+    validate_input(inputs, inp_schema)
+    o=np.asarray(c.context['observation'][0],float)
+    zmax=float(np.asarray(inputs['cup_cloud_world'],float)[:,2].max())
+    line=[ref]
+    for n in names:
+        t0=time.perf_counter(); out=mods[n].run(inputs); dt=time.perf_counter()-t0
+        branch=validate_output(out, out_schema)
+        assert branch=='normal'
+        assert set(out)=={'grasp_position_world','approach_axis_world'}
+        g=np.asarray(out['grasp_position_world']); a=np.asarray(out['approach_axis_world'])
+        assert g.dtype==np.float32 and g.shape==(3,) and a.dtype==np.float32 and a.shape==(3,)
+        assert np.all(np.isfinite(g)) and np.all(np.isfinite(a)) and np.linalg.norm(a)>0
+        lat=float(np.hypot(g[0]-o[0], g[1]-o[1]))*1000
+        drop=(zmax-float(g[2]))*1000
+        cos=float(a[2]/np.linalg.norm(a))
+        stats[n].append(lat); drops[n].append(drop)
+        worst[n]=max(worst[n], dt)
+        line.append(f'{n[:6]}:{lat:5.1f}/{drop:5.1f}/{cos:+.2f}')
+    print(' '.join(line))
+for n in names:
+    v=np.array(stats[n]); d=np.array(drops[n])
+    print(f'{n:18s} lateral mean {v.mean():5.2f} med {np.median(v):5.2f} max {v.max():6.2f} gates_lat {int((v<=15.625).sum())}/32 | drop min {d.min():5.1f} max {d.max():5.1f} gates_depth {int((d>=15.625).sum())}/32 | worst runtime {worst[n]:.2f}s')
+EOF
+PYTHONPATH=inputs timeout 900 python /tmp/check.py","{""command"": ""cd .; cat > /tmp/check.py <<'EOF'\nimport importlib.util, time, json, sys\nimport numpy as np\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\nfrom validation import validate_input, validate_output\npkt=json.load(open('inputs/task_packet.json'))\ncontract=pkt['facts']['contract']['value']\ninp_schema, out_schema = contract['input_schema'], contract['output_schema']\nnames=['ring_ls_axis','envelope_axis','radial_vote_axis']\nmods={}\nfor n in names:\n    spec=importlib.util.spec_from_file_location(n, f'outputs/submission/{n}/tool.py')\n    m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); mods[n]=m\nprint('lateral(mm)/drop(mm)/cos per case')\nstats={n:[] for n in names}\ndrops={n:[] for n in names}\nworst={n:0 for n in names}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'; c=read_case(ref).case\n    inputs=c.inputs\n    validate_input(inputs, inp_schema)\n    o=np.asarray(c.context['observation'][0],float)\n    zmax=float(np.asarray(inputs['cup_cloud_world'],float)[:,2].max())\n    line=[ref]\n    for n in names:\n        t0=time.perf_counter(); out=mods[n].run(inputs); dt=time.perf_counter()-t0\n        branch=validate_output(out, out_schema)\n        assert branch=='normal'\n        assert set(out)=={'grasp_position_world','approach_axis_world'}\n        g=np.asarray(out['grasp_position_world']); a=np.asarray(out['approach_axis_world'])\n        assert g.dtype==np.float32 and g.shape==(3,) and a.dtype==np.float32 and a.shape==(3,)\n        assert np.all(np.isfinite(g)) and np.all(np.isfinite(a)) and np.linalg.norm(a)>0\n        lat=float(np.hypot(g[0]-o[0], g[1]-o[1]))*1000\n        drop=(zmax-float(g[2]))*1000\n        cos=float(a[2]/np.linalg.norm(a))\n        stats[n].append(lat); drops[n].append(drop)\n        worst[n]=max(worst[n], dt)\n        line.append(f'{n[:6]}:{lat:5.1f}/{drop:5.1f}/{cos:+.2f}')\n    print(' '.join(line))\nfor n in names:\n    v=np.array(stats[n]); d=np.array(drops[n])\n    print(f'{n:18s} lateral mean {v.mean():5.2f} med {np.median(v):5.2f} max {v.max():6.2f} gates_lat {int((v<=15.625).sum())}/32 | drop min {d.min():5.1f} max {d.max():5.1f} gates_depth {int((d>=15.625).sum())}/32 | worst runtime {worst[n]:.2f}s')\nEOF\nPYTHONPATH=inputs timeout 900 python /tmp/check.py""}",28eff8cb5d2003aaa30277d271323299200da1d93605afd6a295d92e0ba92617,320,2026-12-04T18:01:49.918Z,139,0,3209,3209,3803878d43a46079aca2fe89fe16142db20e75607aef4693cb42835e7f299f67,3116,0,False,12000,1796407307181,1796407309908,2.727,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/check.py""]",True,True,True,False,False,36c3cea2-315f-444e-8a54-4e4c818f03ac,99642,2691,36c3cea2-315f-444e-8a54-4e4c818f03ac,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_CJcYuGkzaEpJQabioQ7K7066,bash,324,2026-12-04T18:01:57.344Z,141,139,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,1024,36c3cea2-315f-444e-8a54-4e4c818f03ac,46,"cd .; cat > /tmp/sweep.py <<'EOF'
+import importlib.util, sys, numpy as np
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+def load(path,name):
+    spec=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+cases=[]
+for i in range(1,33):
+    c=read_case(f'case_{i:02d}').case
+    cases.append((f'case_{i:02d}', c.inputs, np.asarray(c.context['observation'][0],float)))
+m=load('outputs/submission/ring_ls_axis/tool.py','a')
+for sig in (2.5,3.0,3.5,4.0,5.0,99.0):
+    m.TRIM_SIGMA=sig
+    lat=[]
+    for ref,inp,o in cases:
+        g=np.asarray(m.run(inp)['grasp_position_world'],float)
+        lat.append(np.hypot(g[0]-o[0],g[1]-o[1])*1000)
+    v=np.array(lat)
+    print(f'ring_ls sigma={sig}: mean {v.mean():5.2f} med {np.median(v):5.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32 fails {[cases[i][0] for i in np.where(v>15.625)[0]]}')
+EOF
+PYTHONPATH=inputs timeout 600 python /tmp/sweep.py","{""command"": ""cd .; cat > /tmp/sweep.py <<'EOF'\nimport importlib.util, sys, numpy as np\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\ndef load(path,name):\n    spec=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m\ncases=[]\nfor i in range(1,33):\n    c=read_case(f'case_{i:02d}').case\n    cases.append((f'case_{i:02d}', c.inputs, np.asarray(c.context['observation'][0],float)))\nm=load('outputs/submission/ring_ls_axis/tool.py','a')\nfor sig in (2.5,3.0,3.5,4.0,5.0,99.0):\n    m.TRIM_SIGMA=sig\n    lat=[]\n    for ref,inp,o in cases:\n        g=np.asarray(m.run(inp)['grasp_position_world'],float)\n        lat.append(np.hypot(g[0]-o[0],g[1]-o[1])*1000)\n    v=np.array(lat)\n    print(f'ring_ls sigma={sig}: mean {v.mean():5.2f} med {np.median(v):5.2f} max {v.max():6.2f} pass {int((v<=15.625).sum())}/32 fails {[cases[i][0] for i in np.where(v>15.625)[0]]}')\nEOF\nPYTHONPATH=inputs timeout 600 python /tmp/sweep.py""}",046839abe195e23dcc66e148bebf6ae9fc1868f0ec9b55ac8b633a6fd80aa4c5,327,2026-12-04T18:01:57.736Z,142,0,610,610,fa07d33a3656469fca91eb46c959fdca6c25a532940d762dbc40f0068f477e63,547,0,False,12000,1796407317354,1796407317727,0.373,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/sweep.py""]",True,True,True,False,False,25197e33-4d32-4d5a-af3e-5adf74634ddf,101364,1722,25197e33-4d32-4d5a-af3e-5adf74634ddf,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_ItkHx3tHWVpDql0eExbO5752,bash,331,2026-12-04T18:02:00.834Z,144,142,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,990,25197e33-4d32-4d5a-af3e-5adf74634ddf,47,"cd .; PYTHONPATH=inputs python - <<'EOF'
+import importlib.util, numpy as np, sys
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+spec=importlib.util.spec_from_file_location('m','outputs/submission/ring_ls_axis/tool.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+for ref in ['case_22','case_30','case_13']:
+    c=read_case(ref).case; inp=c.inputs
+    P=m._points(inp); xy=P[:,:2]
+    print(ref,'N',len(P),'ext',np.round(np.asarray(inp['cup_obb_extent_m'],float),4))
+    print('  raw kasa', np.round(m._algebraic_circle(xy)[0],5), 'r', round(m._algebraic_circle(xy)[1],4))
+    cc,rr=m._trimmed_ring_axis(xy); print('  trimmed ',np.round(cc,5),'r',round(rr,4))
+    print('  mean',np.round(xy.mean(0),5),'median',np.round(np.median(xy,0),5))
+    print('  origin',np.round(np.asarray(c.context['observation'][0],float)[:2],5))
+    out=m.run(inp); print('  run',np.round(np.asarray(out['grasp_position_world'],float),5))
+EOF","{""command"": ""cd .; PYTHONPATH=inputs python - <<'EOF'\nimport importlib.util, numpy as np, sys\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\nspec=importlib.util.spec_from_file_location('m','outputs/submission/ring_ls_axis/tool.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\nfor ref in ['case_22','case_30','case_13']:\n    c=read_case(ref).case; inp=c.inputs\n    P=m._points(inp); xy=P[:,:2]\n    print(ref,'N',len(P),'ext',np.round(np.asarray(inp['cup_obb_extent_m'],float),4))\n    print('  raw kasa', np.round(m._algebraic_circle(xy)[0],5), 'r', round(m._algebraic_circle(xy)[1],4))\n    cc,rr=m._trimmed_ring_axis(xy); print('  trimmed ',np.round(cc,5),'r',round(rr,4))\n    print('  mean',np.round(xy.mean(0),5),'median',np.round(np.median(xy,0),5))\n    print('  origin',np.round(np.asarray(c.context['observation'][0],float)[:2],5))\n    out=m.run(inp); print('  run',np.round(np.asarray(out['grasp_position_world'],float),5))\nEOF""}",a462618dc885847558aa4028acd2a67877439669ae65e978a742961a900a97fd,334,2026-12-04T18:02:01.125Z,145,0,789,789,d7cb844143d12bab6e358543cb5cdcf2e2bd162f4459127a46b445d2e49d8875,714,0,False,12000,1796407320843,1796407321115,0.272,0,True,False,[],,0,0,[],0,False,0,[],False,False,True,False,False,dae0a1e5-4fa3-4360-801a-149b2bf0c3b5,102500,1136,dae0a1e5-4fa3-4360-801a-149b2bf0c3b5,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_6JU0LlSfExRvLaCTIH6Y8529,bash,338,2026-12-04T18:02:07.729Z,147,145,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2285,dae0a1e5-4fa3-4360-801a-149b2bf0c3b5,48,"cd .; cat > /tmp/exp8.py <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+
+def kasa(xy):
+    x,y=xy[:,0],xy[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    c=np.array([sol[0],sol[1]]); r=np.sqrt(max(sol[2]+c@c,1e-12))
+    return c,float(r)
+
+def huber_loss(res, d):
+    a=np.abs(res)
+    return np.where(a<=d,0.5*res*res, d*(a-0.5*d))
+
+def lm_refine(xy,c,R,delta=0.003,iters=40):
+    z=np.zeros(0)
+    best=(huber_loss(np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])-R,delta).sum(),c.copy(),R)
+    lam=1e-3
+    for _ in range(iters):
+        d=np.maximum(np.hypot(xy[:,0]-c[0],xy[:,1]-c[1]),1e-9)
+        res=d-R
+        J=np.c_[-((xy[:,0]-c[0])/d),-((xy[:,1]-c[1])/d),-np.ones(len(xy))]
+        w=np.where(np.abs(res)<=delta,1.0,delta/np.maximum(np.abs(res),1e-12))
+        A=J.T@(w[:,None]*J); g=J.T@(w*res)
+        # add tiny ridge for positivity
+        try:
+            step=np.linalg.solve(A+lam*np.trace(A)/3*np.eye(3),-g)
+        except np.linalg.LinAlgError: break
+        c_new=c+step[:2]; R_new=R+step[2]
+        if R_new<=1e-3: break
+        L=huber_loss(np.hypot(xy[:,0]-c_new[0],xy[:,1]-c_new[1])-R_new,delta).sum()
+        if L<best[0]:
+            best=(L,c_new,R_new); c,R=c_new,R_new; lam=max(lam*0.5,1e-9)
+        else:
+            lam*=4; 
+            if lam>1e6: break
+        if np.linalg.norm(step)<1e-8: break
+    return best[1],best[2]
+
+res={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    xy=P[:,:2]
+    c0,R0=kasa(xy); cr,Rr=lm_refine(xy,c0,R0)
+    d=dict(kasa=np.linalg.norm(c0-o)*1000, huber=np.linalg.norm(cr-o)*1000,
+           move=np.linalg.norm(cr-c0)*1000, R0=R0*1000, Rr=Rr*1000)
+    res[ref]=d
+    print(f""{ref} kasa={d['kasa']:5.1f} huber={d['huber']:5.1f} move={d['move']:4.1f} R0={d['R0']:4.1f} Rr={d['Rr']:4.1f}"")
+for k in ('kasa','huber'):
+    v=np.array([res[r][k] for r in res])
+    print(k, f'mean {v.mean():.2f} med {np.median(v):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')
+EOF
+PYTHONPATH=inputs timeout 600 python /tmp/exp8.py","{""command"": ""cd .; cat > /tmp/exp8.py <<'EOF'\nimport numpy as np, sys\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\n\ndef kasa(xy):\n    x,y=xy[:,0],xy[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    c=np.array([sol[0],sol[1]]); r=np.sqrt(max(sol[2]+c@c,1e-12))\n    return c,float(r)\n\ndef huber_loss(res, d):\n    a=np.abs(res)\n    return np.where(a<=d,0.5*res*res, d*(a-0.5*d))\n\ndef lm_refine(xy,c,R,delta=0.003,iters=40):\n    z=np.zeros(0)\n    best=(huber_loss(np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])-R,delta).sum(),c.copy(),R)\n    lam=1e-3\n    for _ in range(iters):\n        d=np.maximum(np.hypot(xy[:,0]-c[0],xy[:,1]-c[1]),1e-9)\n        res=d-R\n        J=np.c_[-((xy[:,0]-c[0])/d),-((xy[:,1]-c[1])/d),-np.ones(len(xy))]\n        w=np.where(np.abs(res)<=delta,1.0,delta/np.maximum(np.abs(res),1e-12))\n        A=J.T@(w[:,None]*J); g=J.T@(w*res)\n        # add tiny ridge for positivity\n        try:\n            step=np.linalg.solve(A+lam*np.trace(A)/3*np.eye(3),-g)\n        except np.linalg.LinAlgError: break\n        c_new=c+step[:2]; R_new=R+step[2]\n        if R_new<=1e-3: break\n        L=huber_loss(np.hypot(xy[:,0]-c_new[0],xy[:,1]-c_new[1])-R_new,delta).sum()\n        if L<best[0]:\n            best=(L,c_new,R_new); c,R=c_new,R_new; lam=max(lam*0.5,1e-9)\n        else:\n            lam*=4; \n            if lam>1e6: break\n        if np.linalg.norm(step)<1e-8: break\n    return best[1],best[2]\n\nres={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    xy=P[:,:2]\n    c0,R0=kasa(xy); cr,Rr=lm_refine(xy,c0,R0)\n    d=dict(kasa=np.linalg.norm(c0-o)*1000, huber=np.linalg.norm(cr-o)*1000,\n           move=np.linalg.norm(cr-c0)*1000, R0=R0*1000, Rr=Rr*1000)\n    res[ref]=d\n    print(f\""{ref} kasa={d['kasa']:5.1f} huber={d['huber']:5.1f} move={d['move']:4.1f} R0={d['R0']:4.1f} Rr={d['Rr']:4.1f}\"")\nfor k in ('kasa','huber'):\n    v=np.array([res[r][k] for r in res])\n    print(k, f'mean {v.mean():.2f} med {np.median(v):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32')\nEOF\nPYTHONPATH=inputs timeout 600 python /tmp/exp8.py""}",c9e2f9bb3eb3c1f7fe3e150d148e1ba95f814c5ab095c2df7bb3ca065feb50d3,341,2026-12-04T18:02:08.124Z,148,0,2006,2006,686e16c0885edf2ff34fda38438fa67d5ab359dcff4102d4616c8521054b80b2,1915,0,False,12000,1796407327744,1796407328114,0.37,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp8.py""]",True,True,True,False,False,0b2cbf70-6b3a-4e32-a60b-cfec4f51a141,105303,2803,0b2cbf70-6b3a-4e32-a60b-cfec4f51a141,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,0,call_00_VtCHjsg3624KtpvQfglA9619,bash,345,2026-12-04T18:02:16.096Z,150,148,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,2723,0b2cbf70-6b3a-4e32-a60b-cfec4f51a141,49,"cd .; cat > /tmp/exp9.py <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+
+def kasa(xy):
+    x,y=xy[:,0],xy[:,1]
+    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y
+    sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    c=np.array([sol[0],sol[1]]); r=np.sqrt(max(sol[2]+c@c,1e-12))
+    return c,float(r)
+
+BAND=0.003; STEP=0.0025; SPAN=0.035; RSTEP=0.001; NS=24; LAM=4.0
+
+def vote(xy, rlo=0.018, rhi=0.055, topk=6):
+    ref=xy.mean(0)
+    radii=np.arange(rlo,rhi+1e-12,RSTEP)
+    offs=np.arange(-SPAN,SPAN+1e-12,STEP)
+    width=int(round(2*BAND/RSTEP))+1
+    sector=2*np.pi/NS
+    cands=[]
+    for dx in offs:
+        for dy in offs:
+            c=ref+np.array([dx,dy])
+            d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])
+            h,_=np.histogram(d,bins=np.append(radii-RSTEP/2,radii[-1]+RSTEP/2))
+            sm=np.convolve(h,np.ones(width),mode='same')
+            k=int(np.argmax(sm)); r=float(radii[k])
+            ins=np.abs(d-r)<=BAND
+            n=int(ins.sum())
+            ang=np.arctan2(xy[ins,1]-c[1],xy[ins,0]-c[0]) if n else np.zeros(0)
+            sect=int(np.unique(np.floor((ang+np.pi)/sector).astype(int)).size) if n else 0
+            cands.append((n+LAM*sect, c, r, n, sect))
+    cands.sort(key=lambda t:-t[0])
+    hyps=[]
+    for s,c,r,n,sect in cands:
+        if all(np.linalg.norm(c-h[1])>0.008 for h in hyps):
+            hyps.append((s,c,r,n,sect))
+        if len(hyps)>=topk: break
+    best=None
+    for s,c,r,n,sect in hyps:
+        d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])
+        keep=np.abs(d-r)<=1.5*BAND
+        cc,rr=c,r
+        if keep.sum()>=8:
+            cc,rr=kasa(xy[keep])
+        d2=np.hypot(xy[:,0]-cc[0],xy[:,1]-cc[1])
+        cons=np.abs(d2-rr)<=BAND*1.2
+        ncons=int(cons.sum())
+        ang=np.arctan2(xy[cons,1]-cc[1],xy[cons,0]-cc[0]) if ncons else np.zeros(0)
+        sect2=int(np.unique(np.floor((ang+np.pi)/sector).astype(int)).size) if ncons else 0
+        key=(ncons+sect2, ncons)
+        if best is None or key>best[0]:
+            best=(key,cc,rr)
+    return best[1],best[2],len(hyps)
+
+out={}
+for i in range(1,33):
+    ref=f'case_{i:02d}'
+    c=read_case(ref).case
+    P=np.asarray(c.inputs['cup_cloud_world'],float)
+    o=np.asarray(c.context['observation'][0],float)[:2]
+    xy=P[:,:2]
+    cc,rr,nh=vote(xy)
+    e=np.linalg.norm(cc-o)*1000
+    out[ref]=e
+    print(f'{ref} {e:5.1f} hyp={nh} R={rr*1000:4.1f}')
+v=np.array(list(out.values()))
+print(f'mean {v.mean():.2f} med {np.median(v):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32 fails {[k for k,x in out.items() if x>15.625]}')
+EOF
+PYTHONPATH=inputs timeout 900 python /tmp/exp9.py","{""command"": ""cd .; cat > /tmp/exp9.py <<'EOF'\nimport numpy as np, sys\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\n\ndef kasa(xy):\n    x,y=xy[:,0],xy[:,1]\n    A=np.c_[2*x,2*y,np.ones(len(x))]; b=x*x+y*y\n    sol,*_=np.linalg.lstsq(A,b,rcond=None)\n    c=np.array([sol[0],sol[1]]); r=np.sqrt(max(sol[2]+c@c,1e-12))\n    return c,float(r)\n\nBAND=0.003; STEP=0.0025; SPAN=0.035; RSTEP=0.001; NS=24; LAM=4.0\n\ndef vote(xy, rlo=0.018, rhi=0.055, topk=6):\n    ref=xy.mean(0)\n    radii=np.arange(rlo,rhi+1e-12,RSTEP)\n    offs=np.arange(-SPAN,SPAN+1e-12,STEP)\n    width=int(round(2*BAND/RSTEP))+1\n    sector=2*np.pi/NS\n    cands=[]\n    for dx in offs:\n        for dy in offs:\n            c=ref+np.array([dx,dy])\n            d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])\n            h,_=np.histogram(d,bins=np.append(radii-RSTEP/2,radii[-1]+RSTEP/2))\n            sm=np.convolve(h,np.ones(width),mode='same')\n            k=int(np.argmax(sm)); r=float(radii[k])\n            ins=np.abs(d-r)<=BAND\n            n=int(ins.sum())\n            ang=np.arctan2(xy[ins,1]-c[1],xy[ins,0]-c[0]) if n else np.zeros(0)\n            sect=int(np.unique(np.floor((ang+np.pi)/sector).astype(int)).size) if n else 0\n            cands.append((n+LAM*sect, c, r, n, sect))\n    cands.sort(key=lambda t:-t[0])\n    hyps=[]\n    for s,c,r,n,sect in cands:\n        if all(np.linalg.norm(c-h[1])>0.008 for h in hyps):\n            hyps.append((s,c,r,n,sect))\n        if len(hyps)>=topk: break\n    best=None\n    for s,c,r,n,sect in hyps:\n        d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])\n        keep=np.abs(d-r)<=1.5*BAND\n        cc,rr=c,r\n        if keep.sum()>=8:\n            cc,rr=kasa(xy[keep])\n        d2=np.hypot(xy[:,0]-cc[0],xy[:,1]-cc[1])\n        cons=np.abs(d2-rr)<=BAND*1.2\n        ncons=int(cons.sum())\n        ang=np.arctan2(xy[cons,1]-cc[1],xy[cons,0]-cc[0]) if ncons else np.zeros(0)\n        sect2=int(np.unique(np.floor((ang+np.pi)/sector).astype(int)).size) if ncons else 0\n        key=(ncons+sect2, ncons)\n        if best is None or key>best[0]:\n            best=(key,cc,rr)\n    return best[1],best[2],len(hyps)\n\nout={}\nfor i in range(1,33):\n    ref=f'case_{i:02d}'\n    c=read_case(ref).case\n    P=np.asarray(c.inputs['cup_cloud_world'],float)\n    o=np.asarray(c.context['observation'][0],float)[:2]\n    xy=P[:,:2]\n    cc,rr,nh=vote(xy)\n    e=np.linalg.norm(cc-o)*1000\n    out[ref]=e\n    print(f'{ref} {e:5.1f} hyp={nh} R={rr*1000:4.1f}')\nv=np.array(list(out.values()))\nprint(f'mean {v.mean():.2f} med {np.median(v):.2f} max {v.max():.2f} pass {int((v<=15.625).sum())}/32 fails {[k for k,x in out.items() if x>15.625]}')\nEOF\nPYTHONPATH=inputs timeout 900 python /tmp/exp9.py""}",4074197cb738ad8d476816d94c3b3aca2daa5aa6ad518efdfe7b151d11f1acdb,348,2026-12-04T18:02:17.843Z,151,0,1035,1035,96d95446c596c630a0939950012d118baef1d58c1beaf512390ec2a54c04a6bd,945,0,False,12000,1796407336107,1796407337833,1.726,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/exp9.py""]",True,True,True,False,False,43693512-fd04-487c-b753-e69690b5a557,81248,-24055,,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,1,call_00_GtgvmR42We2JjlUwIyY02566,bash,393,2026-12-04T18:02:44.867Z,168,166,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,1890,0687bc8a-d7d3-4188-9156-cf5f59c52f13,56,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/rimband.py <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+
+def kasa(xy):
+    x,y=xy[:,0],xy[:,1]
+    A=np.column_stack((2*x,2*y,np.ones(len(x))))
+    b=x*x+y*y
+    s,*_=np.linalg.lstsq(A,b,rcond=None)
+    c=np.array([s[0],s[1]]); r2=s[2]+c@c
+    return c, float(np.sqrt(max(r2,1e-12)))
+
+def trim_fit(xy, rounds=4):
+    c,r=kasa(xy); keep=np.ones(len(xy),bool)
+    for _ in range(rounds):
+        d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])
+        dk=d[keep] if keep.any() else d
+        med=float(np.median(dk)); mad=1.4826*float(np.median(np.abs(dk-med)))+1e-6
+        new=np.abs(d-med)<=2.0*mad
+        if new.sum()<4 or np.array_equal(new,keep): break
+        keep=new; c,r=kasa(xy[keep])
+    return c,r,keep
+
+def rim_band(p, frac=0.35, minpts=8):
+    z=p[:,2]; zt=float(z.max()); zb=float(z.min())
+    thr=zt-frac*(zt-zb)
+    sel=p[:,2]>=thr
+    if sel.sum()<minpts: sel=np.ones(len(p),bool)
+    return trim_fit(p[sel,:2])
+
+for frac in (0.2,0.3,0.4,0.5,0.6):
+    lats=[]
+    fails=[]
+    for i in range(1,33):
+        c=read_case(f'case_{i:02d}').case
+        p=np.asarray(c.inputs['cup_cloud_world'],float).reshape(-1,3)
+        p=p[np.isfinite(p).all(1)]
+        p=np.unique(p,axis=0)
+        o=np.asarray(c.context['observation'][0],float)
+        cc,r,_=rim_band(p,frac)
+        lat=np.hypot(cc[0]-o[0],cc[1]-o[1])*1000
+        lats.append(lat)
+        if lat>15.625: fails.append((i,round(lat,1)))
+    a=np.array(lats)
+    print(f'frac {frac}: mean {a.mean():.2f} med {np.median(a):.2f} max {a.max():.2f} pass {int((a<=15.625).sum())}/32 fails {fails}')
+EOF
+PYTHONPATH=inputs python /tmp/rimband.py","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/rimband.py <<'EOF'\nimport sys, numpy as np\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\n\ndef kasa(xy):\n    x,y=xy[:,0],xy[:,1]\n    A=np.column_stack((2*x,2*y,np.ones(len(x))))\n    b=x*x+y*y\n    s,*_=np.linalg.lstsq(A,b,rcond=None)\n    c=np.array([s[0],s[1]]); r2=s[2]+c@c\n    return c, float(np.sqrt(max(r2,1e-12)))\n\ndef trim_fit(xy, rounds=4):\n    c,r=kasa(xy); keep=np.ones(len(xy),bool)\n    for _ in range(rounds):\n        d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])\n        dk=d[keep] if keep.any() else d\n        med=float(np.median(dk)); mad=1.4826*float(np.median(np.abs(dk-med)))+1e-6\n        new=np.abs(d-med)<=2.0*mad\n        if new.sum()<4 or np.array_equal(new,keep): break\n        keep=new; c,r=kasa(xy[keep])\n    return c,r,keep\n\ndef rim_band(p, frac=0.35, minpts=8):\n    z=p[:,2]; zt=float(z.max()); zb=float(z.min())\n    thr=zt-frac*(zt-zb)\n    sel=p[:,2]>=thr\n    if sel.sum()<minpts: sel=np.ones(len(p),bool)\n    return trim_fit(p[sel,:2])\n\nfor frac in (0.2,0.3,0.4,0.5,0.6):\n    lats=[]\n    fails=[]\n    for i in range(1,33):\n        c=read_case(f'case_{i:02d}').case\n        p=np.asarray(c.inputs['cup_cloud_world'],float).reshape(-1,3)\n        p=p[np.isfinite(p).all(1)]\n        p=np.unique(p,axis=0)\n        o=np.asarray(c.context['observation'][0],float)\n        cc,r,_=rim_band(p,frac)\n        lat=np.hypot(cc[0]-o[0],cc[1]-o[1])*1000\n        lats.append(lat)\n        if lat>15.625: fails.append((i,round(lat,1)))\n    a=np.array(lats)\n    print(f'frac {frac}: mean {a.mean():.2f} med {np.median(a):.2f} max {a.max():.2f} pass {int((a<=15.625).sum())}/32 fails {fails}')\nEOF\nPYTHONPATH=inputs python /tmp/rimband.py""}",4471b618524a7eda1330e9636bee8f2996b8f8652c3181379b0e5da65ccdc826,396,2026-12-04T18:02:45.499Z,169,1,515,515,036a85344f595b7402e7d6775097a90f54622cc470e2d2f0eab81ae05858c868,453,0,False,12000,1796407364879,1796407365489,0.61,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/rimband.py""]",True,True,True,False,False,d0d910ff-2a94-4323-a1fe-1638be4dc1cb,23446,1877,d0d910ff-2a94-4323-a1fe-1638be4dc1cb,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,1,call_00_lmoxuq2DkqrmYf5UAq304729,bash,400,2026-12-04T18:02:51.708Z,171,169,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,814,d0d910ff-2a94-4323-a1fe-1638be4dc1cb,57,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/ext.py <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+for i in range(1,33):
+    c=read_case(f'case_{i:02d}').case
+    p=np.asarray(c.inputs['cup_cloud_world'],float)
+    ext=np.asarray(c.inputs['cup_obb_extent_m'],float)
+    o=np.asarray(c.context['observation'][0],float)
+    r=np.hypot(p[:,0]-o[0],p[:,1]-o[1])
+    print(f'case_{i:02d} N={len(p):5d} ext={np.round(ext,3)} zspan={p[:,2].max()-p[:,2].min():.3f} r_p10={np.percentile(r,10)*1000:5.1f} r_med={np.median(r)*1000:5.1f} r_p90={np.percentile(r,90)*1000:5.1f}')
+EOF
+PYTHONPATH=inputs python /tmp/ext.py","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/ext.py <<'EOF'\nimport sys, numpy as np\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\nfor i in range(1,33):\n    c=read_case(f'case_{i:02d}').case\n    p=np.asarray(c.inputs['cup_cloud_world'],float)\n    ext=np.asarray(c.inputs['cup_obb_extent_m'],float)\n    o=np.asarray(c.context['observation'][0],float)\n    r=np.hypot(p[:,0]-o[0],p[:,1]-o[1])\n    print(f'case_{i:02d} N={len(p):5d} ext={np.round(ext,3)} zspan={p[:,2].max()-p[:,2].min():.3f} r_p10={np.percentile(r,10)*1000:5.1f} r_med={np.median(r)*1000:5.1f} r_p90={np.percentile(r,90)*1000:5.1f}')\nEOF\nPYTHONPATH=inputs python /tmp/ext.py""}",51393514af27c0acca5971db710a592748eec027afa0c7c9cac029a254ad3358,403,2026-12-04T18:02:52.052Z,172,1,2905,2905,d4a5566c3a3b28189fb1a4f82a9a5678d9a112c466cc89aa93434e543d95be22,2816,0,False,12000,1796407371718,1796407372042,0.324,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/ext.py""]",True,True,True,False,False,573d34b9-09ea-4a22-acf4-44ceb81f983e,26328,2882,573d34b9-09ea-4a22-acf4-44ceb81f983e,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/problems/p01/inner_01,A3,1,call_00_TQZJk7lM9tH2pLITIrB19551,bash,407,2026-12-04T18:02:58.155Z,174,172,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl,3136,573d34b9-09ea-4a22-acf4-44ceb81f983e,58,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/votevar.py <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'inputs')
+from packet_reader import read_case
+
+def kasa(xy):
+    x,y=xy[:,0],xy[:,1]
+    A=np.column_stack((2*x,2*y,np.ones(len(x))))
+    b=x*x+y*y
+    s,*_=np.linalg.lstsq(A,b,rcond=None)
+    c=np.array([s[0],s[1]]); r2=s[2]+c@c
+    return c, float(np.sqrt(max(r2,1e-12)))
+
+def vote(xy, r_lo, r_hi, mode, refine_local=True):
+    ref=xy.mean(0)
+    radii=np.arange(r_lo,r_hi+1e-12,0.001)
+    offs=np.arange(-0.035,0.035+1e-12,0.0025)
+    width=int(round(0.006/0.001))+1
+    sec=2*np.pi/24
+    best=(ref.copy(),None,-1.0)
+    for dx in offs:
+        for dy in offs:
+            c=ref+np.array([dx,dy])
+            d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])
+            hist,_=np.histogram(d,bins=np.append(radii-0.0005,radii[-1]+0.0005))
+            sm=np.convolve(hist,np.ones(width),mode='same')
+            k=int(np.argmax(sm)); r=float(radii[k])
+            ins=np.abs(d-r)<=0.003
+            n=int(ins.sum()); sectors=0
+            if n:
+                ang=np.arctan2(xy[ins,1]-c[1],xy[ins,0]-c[0])
+                sectors=int(np.unique(np.floor((ang+np.pi)/sec).astype(int)).size)
+            if mode=='add': score=n+4.0*sectors
+            elif mode=='mult': score=n*(sectors/24.0)**2
+            elif mode=='mult2': score=n*(sectors/24.0)**2 + 0.2*n
+            else: score=n
+            if score>best[2]: best=(c,r,score)
+    c,r,_=best
+    if refine_local:
+        offs2=np.arange(-0.004,0.004+1e-12,0.001)
+        best2=(c,r,-1.0)
+        for dx in offs2:
+            for dy in offs2:
+                cc=c+np.array([dx,dy])
+                d=np.hypot(xy[:,0]-cc[0],xy[:,1]-cc[1])
+                ins=np.abs(d-r)<=0.003; n=int(ins.sum())
+                if n>best2[2]: best2=(cc,r,n)
+        c,r,_=best2
+    # trim fit on annulus
+    d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])
+    keep=np.abs(d-r)<=0.0045
+    if keep.sum()>=8:
+        c2,r2=kasa(xy[keep])
+        if np.all(np.isfinite(c2)) and 0.005<=r2<=0.12: c=c2
+    return c,r
+
+variants=[('base',0.018,0.055,'add'),('tight',0.024,0.046,'add'),('tight_mult',0.024,0.046,'mult'),
+          ('mid',0.022,0.050,'mult2'),('mult_wide',0.018,0.055,'mult'),('tight_mult2',0.024,0.048,'mult2')]
+for name,lo,hi,mode in variants:
+    lats=[]; fails=[]
+    for i in range(1,33):
+        c=read_case(f'case_{i:02d}').case
+        p=np.asarray(c.inputs['cup_cloud_world'],float).reshape(-1,3)
+        p=np.unique(p[np.isfinite(p).all(1)],axis=0)
+        o=np.asarray(c.context['observation'][0],float)
+        cc,r=vote(p[:,:2],lo,hi,mode)
+        lat=np.hypot(cc[0]-o[0],cc[1]-o[1])*1000
+        lats.append(lat)
+        if lat>15.625: fails.append((i,round(lat,1)))
+    a=np.array(lats)
+    print(f'{name:12s} mean {a.mean():5.2f} med {np.median(a):5.2f} max {a.max():6.2f} pass {int((a<=15.625).sum())}/32 fails {fails}')
+EOF
+PYTHONPATH=inputs python /tmp/votevar.py","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace && cat > /tmp/votevar.py <<'EOF'\nimport sys, numpy as np\nsys.path.insert(0,'inputs')\nfrom packet_reader import read_case\n\ndef kasa(xy):\n    x,y=xy[:,0],xy[:,1]\n    A=np.column_stack((2*x,2*y,np.ones(len(x))))\n    b=x*x+y*y\n    s,*_=np.linalg.lstsq(A,b,rcond=None)\n    c=np.array([s[0],s[1]]); r2=s[2]+c@c\n    return c, float(np.sqrt(max(r2,1e-12)))\n\ndef vote(xy, r_lo, r_hi, mode, refine_local=True):\n    ref=xy.mean(0)\n    radii=np.arange(r_lo,r_hi+1e-12,0.001)\n    offs=np.arange(-0.035,0.035+1e-12,0.0025)\n    width=int(round(0.006/0.001))+1\n    sec=2*np.pi/24\n    best=(ref.copy(),None,-1.0)\n    for dx in offs:\n        for dy in offs:\n            c=ref+np.array([dx,dy])\n            d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])\n            hist,_=np.histogram(d,bins=np.append(radii-0.0005,radii[-1]+0.0005))\n            sm=np.convolve(hist,np.ones(width),mode='same')\n            k=int(np.argmax(sm)); r=float(radii[k])\n            ins=np.abs(d-r)<=0.003\n            n=int(ins.sum()); sectors=0\n            if n:\n                ang=np.arctan2(xy[ins,1]-c[1],xy[ins,0]-c[0])\n                sectors=int(np.unique(np.floor((ang+np.pi)/sec).astype(int)).size)\n            if mode=='add': score=n+4.0*sectors\n            elif mode=='mult': score=n*(sectors/24.0)**2\n            elif mode=='mult2': score=n*(sectors/24.0)**2 + 0.2*n\n            else: score=n\n            if score>best[2]: best=(c,r,score)\n    c,r,_=best\n    if refine_local:\n        offs2=np.arange(-0.004,0.004+1e-12,0.001)\n        best2=(c,r,-1.0)\n        for dx in offs2:\n            for dy in offs2:\n                cc=c+np.array([dx,dy])\n                d=np.hypot(xy[:,0]-cc[0],xy[:,1]-cc[1])\n                ins=np.abs(d-r)<=0.003; n=int(ins.sum())\n                if n>best2[2]: best2=(cc,r,n)\n        c,r,_=best2\n    # trim fit on annulus\n    d=np.hypot(xy[:,0]-c[0],xy[:,1]-c[1])\n    keep=np.abs(d-r)<=0.0045\n    if keep.sum()>=8:\n        c2,r2=kasa(xy[keep])\n        if np.all(np.isfinite(c2)) and 0.005<=r2<=0.12: c=c2\n    return c,r\n\nvariants=[('base',0.018,0.055,'add'),('tight',0.024,0.046,'add'),('tight_mult',0.024,0.046,'mult'),\n          ('mid',0.022,0.050,'mult2'),('mult_wide',0.018,0.055,'mult'),('tight_mult2',0.024,0.048,'mult2')]\nfor name,lo,hi,mode in variants:\n    lats=[]; fails=[]\n    for i in range(1,33):\n        c=read_case(f'case_{i:02d}').case\n        p=np.asarray(c.inputs['cup_cloud_world'],float).reshape(-1,3)\n        p=np.unique(p[np.isfinite(p).all(1)],axis=0)\n        o=np.asarray(c.context['observation'][0],float)\n        cc,r=vote(p[:,:2],lo,hi,mode)\n        lat=np.hypot(cc[0]-o[0],cc[1]-o[1])*1000\n        lats.append(lat)\n        if lat>15.625: fails.append((i,round(lat,1)))\n    a=np.array(lats)\n    print(f'{name:12s} mean {a.mean():5.2f} med {np.median(a):5.2f} max {a.max():6.2f} pass {int((a<=15.625).sum())}/32 fails {fails}')\nEOF\nPYTHONPATH=inputs python /tmp/votevar.py""}",83173ab194c648f0af7f8daebcc478c86f8a7585a3f48e399221de4717ae4db6,410,2026-12-04T18:03:06.197Z,175,1,747,747,c440980dbfd53bf4775fb3738087e5164fb0d3feb8b556ab0f0a68e9f3795a8b,684,0,False,12000,1796407378164,1796407386187,8.023,0,True,False,[],,0,0,[],0,False,0,"[""/tmp/votevar.py""]",True,True,True,False,False,7bc36a96-03d7-4420-8539-158ab2845c59,28332,2004,7bc36a96-03d7-4420-8539-158ab2845c59,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,0,call_00_ET_EDlNSPZggZJAVqKMfo378696,bash,95,2026-12-04T18:04:52.942Z,41,40,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/a7f08b59a01f4633cbc2e90d/sessions/2026/12/05/rollout-2026-12-05T02-04-35-01a2423a-bb36-7e81-9dbb-42de7d6f5a73.jsonl,297,ae6e3518-1a07-4926-9d49-077a7b22f2a3,14,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && sed -n 1,120p inputs/case_data.py; echo ====; sed -n 1,80p inputs/tool_runtime.py; echo ====; sed -n 1,60p inputs/public_codec.py","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && sed -n 1,120p inputs/case_data.py; echo ====; sed -n 1,80p inputs/tool_runtime.py; echo ====; sed -n 1,60p inputs/public_codec.py""}",a1dc2bce7f9be23c1f2d24f02b2d5ed7d34736437fde111ddee4dda2945a3779,98,2026-12-04T18:04:53.083Z,42,0,12866,12866,6722691d4905b6f7dfcaa71f7b3af475f12868cdc79cb69b474df5d49e444e56,12223,0,False,12000,1796407492951,1796407493074,0.123,0,True,False,[],,3,0,[],0,False,0,[],False,False,True,False,False,ddb6fa64-40e3-4a6d-8de8-fe908ab5c761,55547,3580,ddb6fa64-40e3-4a6d-8de8-fe908ab5c761,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."
+outer_01/programs,A4,1,call_00_HWxCxSjOsbALSsdv0E6f2779,bash,324,2026-12-04T18:07:01.140Z,136,134,/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/a7f08b59a01f4633cbc2e90d/sessions/2026/12/05/rollout-2026-12-05T02-04-35-01a2423a-bb36-7e81-9dbb-42de7d6f5a73.jsonl,345,1f27da63-7098-4b12-b8bd-d80757a95c67,49,"cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && grep -rn ""latest_observation"" --include=*.py inputs | head -30 && echo --- && wc -l inputs/ours_public_api.py inputs/case_data.py inputs/ours_storage.py inputs/public_codec.py","{""command"": ""cd /data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace && grep -rn \""latest_observation\"" --include=*.py inputs | head -30 && echo --- && wc -l inputs/ours_public_api.py inputs/case_data.py inputs/ours_storage.py inputs/public_codec.py""}",8f5ba5a9237a3f01ae704f8e519dabab963d1c10662a65d9c7deb2cc34b9cca0,327,2026-12-04T18:07:01.327Z,137,1,691,691,57b4d9d34dde7d98258ca2f664243624dd8c38051626299da5a1b5d8180cf56f,624,0,False,12000,1796407621149,1796407621319,0.17,0,True,False,[],,4,0,[],0,False,0,[],False,False,True,False,False,a16c16ac-f9a6-474b-b60b-464c762572e8,51218,486,a16c16ac-f9a6-474b-b60b-464c762572e8,,"Native receipt has response-level usage only; bytes are exact, individual tool-output tokens unavailable."

@@ -378,7 +378,7 @@ for i in (1,2,1):
             monitor.begin_finalization();clock['now']=30.
             monitor.begin_finalization()  # Repeated stop cannot renew the interval.
             receipt=monitor.close_processes()
-        self.assertTrue(receipt['process_tree_stopped']);self.assertEqual(waits,[100.,50.])
+        self.assertTrue(receipt['process_tree_stopped']);self.assertEqual(waits,[580.,530.])
         self.assertIs(monitor.close_processes(),receipt)
         first.close.assert_called_once();second.close.assert_called_once()
 

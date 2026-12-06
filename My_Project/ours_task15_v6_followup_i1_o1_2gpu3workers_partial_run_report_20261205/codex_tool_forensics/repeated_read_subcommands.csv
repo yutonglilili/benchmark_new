@@ -1,0 +1,3 @@
+﻿stage,role,query_argv,distinct_tool_calls,extra_occurrences,response_sequences,windows,ordinals,caveat
+outer_01/programs,A4,"[""cat"", ""inputs/dependencies/prepare_a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c.py""]",2,1,"[15, 45]","[0, 1]","[102, 298]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
+outer_01/programs,A4,"[""cat"", ""inputs/dependencies/tool_trial_w01_p01.py""]",2,1,"[15, 45]","[0, 1]","[102, 298]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.

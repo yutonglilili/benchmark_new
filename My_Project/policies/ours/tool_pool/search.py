@@ -6,13 +6,13 @@ from pathlib import Path
 
 from .agent import DeliveryError, identifier, regular_file, submission_json
 from .builder import tool_dependencies
-from .delivery import critic_config, normalize_critic, python_entries, candidate_names
+from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
 from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
 from .storage import encode, identity, publish, read_json
 from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
-from .validation import validate_output, candidate_summary, smoke_cases
+from .validation import validate_input, validate_output, validate_metrics, candidate_summary, smoke_cases
 
 
 def require(ok, reason):
@@ -52,30 +52,27 @@ class ProblemSearch:
     def stage_call(self, role, name, extra, accept):
         self.role = role
         files = dict(self.material)
+        if role == "A3":
+            # Keep public failure traces/attachments, not the private reference
+            # resolver's snapshots or executable scoring materials.
+            files = {n:v for n,v in files.items() if not n.startswith("snapshots/")
+                     and n not in ("snapshot.py", "privileged_measurements.py", "pose_api.py")}
+            extra.pop("critic_code", None)
+            extra.pop("critic_code_ref", None)
         store = self.s.shared / "objects"
-        for field in ("prepare_source", "critic_code"):
+        for field in ("prepare_source",):
             if field in extra:
                 ref = evidence_ref(store, extra.pop(field), "py")
                 extra[field + "_ref"] = ref
                 mount_ref(store, files, ref)
         if role == "A3":
             extra.update(smoke_case_ids=self.smoke["smoke_case_ids"], smoke_coverage=self.smoke, case_plan=self.case_plan)
-            reference_assets = {}
             field, cases = "cases", self.cases
             index = []
             schemas, schema_names = {}, {}
             for n, c in enumerate(cases, 1):
                 ref = f"{field}/case_{n:02d}.json"
                 record = self.case_record(c)
-                if c.get("refs") is not None:
-                    references = {}
-                    for key, value in c["refs"].items():
-                        references[key] = {k: v for k, v in value.items() if k != "asset_files"}
-                        reference_assets.update({name:"dependencies/"+name for name in value.get("asset_files",{})})
-                        files.update({"dependencies/" + name: path if isinstance(path,bytes) else Path(path)
-                                      for name, path in value.get("asset_files", {}).items()})
-                    record = dict(record, references_ref=evidence_ref(store, references))
-                    mount_ref(store, files, record["references_ref"])
                 files[ref] = encode(record)
                 for key in ("inputs_ref", "context_ref"):
                     mount_ref(store, files, record[key])
@@ -87,8 +84,8 @@ class ProblemSearch:
                 index.append(dict(case_id=c["case_id"], case_ref=f"case_{n:02d}", file=ref,
                                   seed=c["seed"], operation=c["context"].get("operation"),
                                   input_schema=schema_names[encoded]))
-            extra["reference_asset_files"] = reference_assets
             extra["input_schemas"] = schemas
+            extra["input_schemas_kind"] = "sample_structure_preview_not_contract"
             extra[field] = index
         if role == "A3":
             previous = {}
@@ -201,9 +198,9 @@ class ProblemSearch:
             used += 1
             name = f"inner_{used:02d}"
             extra = dict(target=self.target, contract=self.contract, prepare_source=self.prepare,
-                         critic=self.critic, critic_code=self.critic_code, current_feedback=self.feedback,
+                         evaluation_description={k:self.critic[k] for k in ("metrics", "parameters")}, current_feedback=self.feedback,
                          problem_state={k:v for k,v in self.problem_state.items() if k not in ("preparation_capability", "source_submission", "critic_code", "critic")}, preparation_version=self.preparation_version,
-                         inner=used, inner_cap=self.cap)
+                         evaluation_version=self.epoch, inner=used, inner_cap=self.cap)
             try:
                 self.stage_call("A3", name, extra, lambda root: self.propose(root, used))
             except DeliveryError as exc:
@@ -229,6 +226,7 @@ class ProblemSearch:
     def propose(self, root, inner):
         sub = submission_json(root, "submit.json")
         names = candidate_names(sub.get("candidates"))
+        candidate_layout(root, names)
         previous = set(self.versions)
         for order, name in enumerate(names):
             try:
@@ -309,6 +307,7 @@ class ProblemSearch:
             for c in self.cases:
                 key = v, c["case_id"]
                 if key not in self.outputs:
+                    validate_input(c["inputs"], impl["contract"]["input_schema"])
                     deps = impl["public_dependencies"]
                     bindings = self.s.offline_bindings(deps, c["context"]) if deps else {}
                     self.outputs[key] = self.calls.execute(
@@ -347,6 +346,12 @@ class ProblemSearch:
                                 dict(inputs=self.public(c), output=raw["output"], references=c["refs"],
                                      parameters=self.critic["parameters"]))
                             value = assessment(result)
+                            if value is not None:
+                                try:
+                                    validate_metrics(value, self.critic["metrics"], output=raw["output"])
+                                except ValueError as exc:
+                                    result = dict(status="error", error=str(exc))
+                                    value = None
                             if value is None:
                                 publish(self.root / "invalid_evaluation.json", dict(epoch_id=self.epoch,
                                     version=v, case_id=c["case_id"], error_domain="critic", response=result))

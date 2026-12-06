@@ -1,7 +1,8 @@
+from test_tool_pool import tool_contract, critic_contract
 """Domain regression tests using CPU fixtures; no model or GPU execution."""
 
 from policies.ours.tool_pool.storage import encode, identity, publish, read_json
-from test_tool_pool import work, PYTHON, sealed_bundle, trace_row
+from test_tool_pool import work, PYTHON, sealed_bundle, trace_row, diagnostic_runtime
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 import json
@@ -24,13 +25,13 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
     root=work();pool=pool or Pool(root/"ours/library",[])
     service=TaskServices.__new__(TaskServices);service.pool=pool;service.manifest=dict(public_api=[])
     material={};catalog=TaskServices.describe(service,tools or {},material)
-    packet=dict(contract={"output_schema":{"normal":{},"rejection":None}},formal_tools=catalog,dependency_graph_file="details/dependency_graph.json",cases=[],
-                critic=normalize_critic({},reference_catalog(),"perception"))
+    packet=dict(contract=tool_contract({"output_schema":{"normal":{},"rejection":None}}),formal_tools=catalog,dependency_graph_file="details/dependency_graph.json",cases=[],
+                critic=normalize_critic(critic_contract({}),reference_catalog(),"perception"))
     code=critic or "def evaluate(output, case, api):\n    return {'score': output['score'], 'ready': False, 'measurements': {}}\n\ndef check_effect(event, api):\n    return {'status': 'unknown'}\n"
-    packet["critic_code_ref"]=evidence_ref(pool.root/"objects",code,"py");mount_ref(pool.root/"objects",material,packet["critic_code_ref"])
+
     for n,(seed,value) in enumerate(values or [(1,1)],1):
         record=dict(seed=seed,case_id=f"case{n}",execution_id="e",capture_id=str(n))
-        for field,data in (("inputs",dict(value=value)),("context",{}),("references",{})):
+        for field,data in (("inputs",dict(value=value)),("context",{})):
             ref=evidence_ref(pool.root/"objects",public_encode(data) if field!="references" else data)
             record[field+"_ref"]=ref;mount_ref(pool.root/"objects",material,ref)
         file=f"cases/case{n}.json";material[file]=encode(record)
@@ -50,6 +51,7 @@ def batch_workspace(candidates, *, tools=None, pool=None, values=None, critic=No
 
 
 def run_batch_cli(workspace, name, *extra):
+    diagnostic_runtime(workspace)
     result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--out","outputs/self_test/"+name,*extra],cwd=workspace,capture_output=True,text=True,timeout=40)
     (workspace/"outputs"/(name+".stdout")).write_text(result.stdout)
     (workspace/"outputs"/(name+".stderr")).write_text(result.stderr)
@@ -60,6 +62,7 @@ def run_batch_cli(workspace, name, *extra):
 class DependencyAndScoring(unittest.TestCase):
     def test_deferred_a12_needs_no_critic_and_timer_state_is_restored(self):
         workspace=batch_workspace({})
+        diagnostic_runtime(workspace)
         (workspace/"outputs/submission/target.json").write_text('{"defer":true}')
         result=subprocess.run([PYTHON,"-B","inputs/self_test.py","A12","outputs/submission","--out","outputs/self_test/defer"],
                               cwd=workspace,capture_output=True,text=True,timeout=10)
@@ -110,6 +113,7 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
 
     def test_interrupted_batch_keeps_partial_rows_without_comparable_total(self):
         workspace=batch_workspace({"one":'def run(x):\n import time\n if x["value"]==2: time.sleep(10)\n return {"score":1}\n'},values=[(1,1),(2,2)])
+        diagnostic_runtime(workspace)
         out=workspace/"outputs/self_test/cancel"
         child=subprocess.Popen([PYTHON,"-B","inputs/self_test.py","A3","outputs/submission","--out","outputs/self_test/cancel"],
                                cwd=workspace,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
@@ -139,8 +143,8 @@ finally:signal.setitimer(signal.ITIMER_REAL,0)
         from policies.ours.tool_pool.sandbox import IsolatedCalls
         root=work();pool=Pool(root/"library",[])
         contract=dict(primary_Q="perception",Q=["perception"],primary_goal_ids=[],local_goals=[])
-        a=pool.store_tool(dict(code='def run(x): return {"score":2}\n',prepare='def prepare_inputs(c): return {}',contract=contract,public_dependencies=[]),{})
-        b=pool.store_tool(dict(code=f'from tool_{a} import run as previous\ndef run(x): return previous(x)\n',prepare='def prepare_inputs(c): return {}',contract=contract,public_dependencies=[a]),{})
+        a=pool.store_tool(dict(code='def run(x): return {"score":2}\n',prepare='def prepare_inputs(c): return {}',contract=tool_contract(contract),public_dependencies=[]),{})
+        b=pool.store_tool(dict(code=f'from tool_{a} import run as previous\ndef run(x): return previous(x)\n',prepare='def prepare_inputs(c): return {}',contract=tool_contract(contract),public_dependencies=[a]),{})
         first=pool.transaction(pool.initial,{a:dict(evaluation="a")},dict(add=["a"]),"wave1","stats",selections={"a":a})
         second=pool.transaction(first,{b:dict(evaluation="b")},dict(replace=[dict(old=["a"],new=["b"])]),"wave2","stats",selections={"a":a,"b":b})
         self.assertNotIn(a,pool.load(second)["tools"])

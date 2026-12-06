@@ -1,0 +1,4 @@
+{
+  "source": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay",
+  "scope": "Independent same-frozen-problem A3 only; never merged into main token totals or task success."
+}

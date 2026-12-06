@@ -1,0 +1,17 @@
+{"at": 1796491916.025704, "phase": "startup", "queue_seconds": 2.765469253063202e-05}
+{"at": 1796491916.0259693, "phase": "starting", "deadline_at": 1796491956.0259535}
+{"at": 1796491916.0286016, "phase": "control", "command": "get_server_list", "deadline_at": 1796491918.0285888}
+{"at": 1796491916.1640143, "phase": "control", "command": "get_server_list", "deadline_at": 1796491918.163983}
+{"at": 1796491916.2996442, "phase": "control", "command": "get_server_list", "deadline_at": 1796491918.2996116}
+{"at": 1796491916.3357368, "phase": "ready"}
+{"at": 1796491917.1931918, "phase": "registering_client", "queue_seconds": 2.8090551495552063e-05}
+{"at": 1796491917.198356, "phase": "registering_client", "queue_seconds": 3.178231418132782e-05}
+{"at": 1796491917.2046611, "phase": "registering_client", "queue_seconds": 3.309175372123718e-05}
+{"at": 1796497557.312998, "phase": "registering_client", "queue_seconds": 3.210827708244324e-05}
+{"at": 1796497557.3172293, "phase": "registering_client", "queue_seconds": 3.088079392910004e-05}
+{"at": 1796497557.4138381, "phase": "registering_client", "queue_seconds": 0.10040289536118507}
+{"at": 1796498646.8102307, "phase": "registering_client", "queue_seconds": 3.826431930065155e-05}
+{"at": 1796498646.8141873, "phase": "registering_client", "queue_seconds": 3.7999823689460754e-05}
+{"at": 1796498646.818528, "phase": "registering_client", "queue_seconds": 3.462657332420349e-05}
+{"at": 1796499544.9430463, "phase": "closing", "queue_seconds": 3.2452866435050964e-05}
+{"at": 1796499544.9438632, "phase": "control", "command": "quit", "deadline_at": 1796499554.9438465}

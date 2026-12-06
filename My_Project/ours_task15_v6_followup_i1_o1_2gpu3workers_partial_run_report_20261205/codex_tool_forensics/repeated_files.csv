@@ -1,0 +1,45 @@
+﻿stage,role,path,distinct_tool_calls,static_read_references,verified_full_output_calls,verified_full_output_excess,verified_full_output_bytes,response_sequences,ordinals,output_report_path,unchanged_input
+outer_01/programs,A4,inputs/public_codec.py,4,5,2,1,9516,"[14, 49, 75, 84]","[95, 324, 498, 564]",False,True
+outer_01/programs,A4,inputs/ours_public_api.py,3,3,2,1,740,"[13, 49, 50]","[90, 324, 331]",False,True
+outer_01/programs,A4,inputs/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/runtime.py,2,2,2,1,7398,"[9, 50]","[61, 331]",False,True
+outer_01/programs,A4,inputs/dependencies/prepare_a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c.py,2,2,2,1,7766,"[15, 45]","[102, 298]",False,True
+outer_01/programs,A4,inputs/dependencies/tool_trial_w01_p01.py,2,2,2,1,12552,"[15, 45]","[102, 298]",False,True
+outer_01/programs,A4,inputs/tool_runtime.py,3,3,1,0,3699,"[14, 37, 43]","[95, 249, 286]",False,True
+outer_01/analysis,A12,inputs/critic_template.py,2,2,1,0,7027,"[2, 3]","[19, 27]",False,True
+outer_01/analysis,A12,inputs/public_codec.py,2,2,1,0,3172,"[2, 3]","[19, 28]",False,True
+outer_01/analysis,A12,inputs/case_data.py,2,2,1,0,6119,"[2, 4]","[19, 37]",False,True
+outer_01/analysis,A12,inputs/critic_math.py,2,2,1,0,3660,"[2, 4]","[19, 37]",False,True
+outer_01/analysis,A12,inputs/published_references.py,2,2,1,0,4243,"[2, 4]","[19, 38]",False,True
+outer_01/analysis,A12,inputs/ours_critic_api.py,2,2,1,0,2280,"[2, 4]","[19, 37]",False,True
+outer_01/programs,A4,inputs/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/code.py,12,12,0,0,0,"[5, 6, 7, 8, 38, 39, 40, 41, 42, 56, 59, 66]","[39, 44, 49, 54, 259, 264, 269, 274, 279, 371, 392, 439]",False,True
+outer_01/problems/p01/inner_01,A3,inputs/task_packet.json,7,7,0,0,0,"[19, 20, 36, 37, 38, 60, 61]","[144, 149, 257, 263, 268, 421, 426]",False,True
+outer_01/programs,A4,inputs/traces/6b2c1da931904e1dfb08e78398f9207b624ee6a027af88806871e8f4bbb9eaaa_observations.json,6,6,0,0,0,"[24, 25, 26, 31, 32, 33]","[157, 162, 169, 204, 211, 218]",False,True
+outer_01/programs,A4,inputs/validation.py,5,5,0,0,0,"[16, 17, 37, 43, 44]","[109, 114, 249, 286, 291]",False,True
+outer_01/analysis,A12,inputs/validation.py,4,4,0,0,0,"[2, 9, 10, 51]","[19, 83, 90, 386]",False,True
+outer_01/analysis,A12,inputs/bootstrap/observation_002.json,4,4,0,0,0,"[8, 22, 26, 38]","[75, 180, 209, 289]",False,True
+outer_01/analysis,A12,outputs/submission/problems/p01/critic.json,4,4,0,0,0,"[31, 34, 46, 52]","[242, 263, 349, 393]",False,False
+outer_01/problems/p01/inner_01,A3,inputs/validation.py,4,5,0,0,0,"[10, 11, 12, 16]","[82, 91, 96, 125]",False,True
+outer_01/programs,A4,/tmp/gen/policy_base.py,4,4,0,0,0,"[67, 68, 70, 71]","[446, 453, 467, 472]",False,False
+outer_01/analysis,A12,inputs/reference_core.py,3,3,0,0,0,"[2, 6, 7]","[19, 58, 65]",False,True
+outer_01/analysis,A12,inputs/details/reference_profiles.json,3,3,0,0,0,"[6, 30, 31]","[57, 237, 242]",False,True
+outer_01/analysis,A12,outputs/submission/problems/p01/target.json,3,3,0,0,0,"[26, 34, 38]","[209, 263, 289]",False,False
+outer_01/programs,A4,inputs/traces/ce66bf92f00947d6f2921292e723d80f57ce266d2ac147b12069a1d8394c3fb9.json,3,3,0,0,0,"[10, 11, 54]","[71, 76, 357]",False,True
+outer_01/programs,A4,inputs/task_packet.json,3,3,0,0,0,"[19, 20, 21]","[126, 131, 136]",False,True
+outer_01/programs,A4,inputs/traces/0122ee0cb0fbf62152783d8255c6dc7de8686c288e189840322e8654588f7255_observations.json,3,3,0,0,0,"[46, 47, 48]","[305, 312, 317]",False,True
+outer_01/programs,A4,outputs/submission/tool_grasp_top1/policy.py,3,3,0,0,0,"[77, 82, 83]","[512, 550, 557]",False,False
+outer_01/analysis,A12,inputs/packet_reader.py,2,2,0,0,0,"[2, 9]","[19, 82]",False,True
+outer_01/analysis,A12,inputs/task_packet.json,2,2,0,0,0,"[2, 13]","[19, 116]",False,True
+outer_01/analysis,A12,inputs/ours_delivery.py,2,2,0,0,0,"[11, 12]","[98, 105]",False,True
+outer_01/analysis,A12,inputs/history/global/packet.json,2,2,0,0,0,"[17, 18]","[147, 152]",False,True
+outer_01/analysis,A12,/tmp/genfix.py,2,2,0,0,0,"[34, 35]","[263, 268]",False,False
+outer_01/problems/p01/inner_01,A3,inputs/packet_reader.py,2,2,0,0,0,"[2, 18]","[19, 137]",False,True
+outer_01/problems/p01/inner_01,A3,inputs/stage_context.json,2,2,0,0,0,"[2, 3]","[20, 31]",False,True
+outer_01/problems/p01/inner_01,A3,/tmp/exp1.py,2,2,0,0,0,"[23, 24]","[170, 175]",False,False
+outer_01/problems/p01/inner_01,A3,/tmp/exp3.py,2,2,0,0,0,"[29, 30]","[208, 215]",False,False
+outer_01/problems/p01/inner_01,A3,outputs/submission/ring_ls_axis/tool.py,2,3,0,0,0,"[42, 59]","[298, 414]",False,False
+outer_01/programs,A4,inputs/case_data.py,2,2,0,0,0,"[14, 49]","[95, 324]",False,True
+outer_01/programs,A4,/tmp/gen/core.py,2,3,0,0,0,"[60, 64]","[399, 427]",False,False
+outer_01/programs,A4,/tmp/gen/head.py,2,2,0,0,0,"[64, 66]","[427, 439]",False,False
+outer_01/programs,A4,/tmp/gen/tools_mid.py,2,2,0,0,0,"[64, 66]","[427, 439]",False,False
+outer_01/programs,A4,/tmp/gen/tail.py,2,2,0,0,0,"[64, 66]","[427, 439]",False,False
+outer_01/programs,A4,outputs/submission/tool_grasp_top1/tool_requirements.json,2,2,0,0,0,"[69, 82]","[460, 550]",False,False

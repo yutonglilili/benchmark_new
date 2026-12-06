@@ -1,3 +1,4 @@
+from test_tool_pool import tool_contract, critic_contract
 """Actual outputs and operation checkpoints determine each effect's subjects."""
 from types import SimpleNamespace
 import unittest
@@ -11,10 +12,10 @@ from policies.ours.tool_pool.storage import identity, publish
 class EffectIntervals(unittest.TestCase):
     def classify(self, spec, calls):
         root=work()
-        critic=dict(effect_checkers=[dict(goal_id='goal',checker_id='goal',Q='motion',
+        critic=dict(metrics=[],effect_checkers=[dict(goal_id='goal',checker_id='goal',Q='motion',
             goal_kind='output_quality',checkpoint='subject_output_available',subject_role='output',
             reference_ids=[]) | spec],references=[],parameters={})
-        epoch=dict(critic=critic,code='def check_effect(event,api): return {"status":"pass"}\n',contract={})
+        epoch=dict(critic=critic,code='def check_effect(event,api): return {"status":"pass"}\n',contract=tool_contract({}))
         epoch_id=identity(epoch);publish(root/'epochs'/(epoch_id+'.json'),epoch)
         final=dict(version='v',epoch_id=epoch_id);ev=identity(final)
         publish(root/'evaluations'/(ev+'.json'),final)

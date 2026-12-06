@@ -1,0 +1,245 @@
+{
+  "primary_Q": "manipulation",
+  "objective": "Given one recorded public get_object_pose observation of the orange cup (world-frame filtered cloud plus OBB side lengths), output the world-frame grasp point and approach direction for a top-down Lift2 grasp that is laterally centred on the recorded cup origin and at least 15.625 mm below the observed rim.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:ours:a12:p01:input",
+    "title": "One recorded public cup observation converted to a grasp-geometry query",
+    "type": "object",
+    "required": [
+      "cup_cloud_world",
+      "cup_obb_extent_m",
+      "source_operation",
+      "camera_id",
+      "camera_frame"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "cup_cloud_world": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float32"
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 4096
+              },
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "items": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 4096,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        }
+      },
+      "cup_obb_extent_m": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float32"
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "source_operation": {
+        "const": "get_object_pose"
+      },
+      "camera_id": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "camera_frame": {
+        "type": "integer",
+        "minimum": -1
+      }
+    }
+  },
+  "input_description": "Input = exactly one saved public observation, converted losslessly from the recorded get_object_pose capture. Fields: (1) cup_cloud_world: canonical float32 array of shape [N,3], N in 8..4096, the filtered cup surface points returned by the recorded tool call, XYZ in metres in the world frame (right-handed, +Z is the gravity-up normal of the counter/floor), point order is arbitrary, duplicate and outlier points are possible and must not be assumed clean; every coordinate is finite, so NaN/inf never appears and negative coordinates are ordinary world coordinates, not errors. (2) cup_obb_extent_m: canonical float32 array of shape [3], the recorded oriented-bounding-box side lengths in metres in the object frame, every entry strictly positive and finite (no zero, no negative extent). (3) source_operation: the constant string 'get_object_pose' naming the recorded public operation the values came from. (4) camera_id: the recorded camera name (a string; empty string when the capture did not record one). (5) camera_frame: the recorded integer frame index (integral; -1 when the capture did not record one). There is no null and no missing field: an incompatible capture (a different operation, a non-cup target label, a cloud with fewer than 8 points, a non-finite value, or an extent with a non-positive entry) is not representable and the preparer raises InputUnavailable instead of emitting a case, so every delivered case is solvable as recorded and no case expects a rejection. Missing/empty semantics inside a case: an empty item list is invalid by schema rather than meaning 'nothing seen'. The recorded object centre and quaternion are deliberately NOT part of the input; only the raw world cloud and the OBB side lengths are.",
+  "output_schema": {
+    "normal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:ours:a12:p01:output",
+      "title": "World-frame top-down grasp pose for the observed cup",
+      "type": "object",
+      "required": [
+        "grasp_position_world",
+        "approach_axis_world"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "grasp_position_world": {
+          "type": "object",
+          "required": [
+            "__ours_array__",
+            "dtype",
+            "shape",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "__ours_array__": {
+              "const": true
+            },
+            "dtype": {
+              "const": "float32"
+            },
+            "shape": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": 3
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        },
+        "approach_axis_world": {
+          "type": "object",
+          "required": [
+            "__ours_array__",
+            "dtype",
+            "shape",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "__ours_array__": {
+              "const": true
+            },
+            "dtype": {
+              "const": "float32"
+            },
+            "shape": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": 3
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        }
+      }
+    },
+    "rejection": null
+  },
+  "output_description": "Normal branch returns the single pose the policy should execute. grasp_position_world: canonical float32 array of shape [3], the TCP position where the gripper closes on the cup, XYZ in metres in the same world frame as the input cloud (+Z up); all three coordinates are finite and any sign is legal (negative values are ordinary world coordinates, never an error code). approach_axis_world: canonical float32 array of shape [3], a finite nonzero world-frame direction pointing from the pregrasp stand-off toward the object, i.e. the direction the gripper travels to reach grasp_position_world; the sign matters and a downward approach has a negative Z component; the vector is interpreted as a direction, so its own magnitude is not a distance. Neither field may be null or empty, and no rejection branch is declared: because the preparer only emits cases whose recorded cloud has at least 8 finite points, a candidate must always answer with a pose and must not invent a 'cannot grasp' answer. Nothing else is read: extra keys are a hard contract error. The critic judges the pose only by geometry - it never re-ranks a candidate's internal score - and never parses free-form reason text. Quality is then measured by three declared quantities, so the answering tolerance is explicit: the horizontal distance from grasp_position_world to the recorded cup origin axis must be <= 0.015625 m, the drop from the highest point of the input cloud to grasp_position_world must be >= 0.015625 m, and the cosine between the normalised approach_axis_world and world -Z must be >= 0.8.",
+  "output_handling": {
+    "normal": "A4 consumes both fields mechanically: it normalises approach_axis_world, sets pregrasp_pose = grasp_position_world - 0.06 * normalised_axis and grasp_pose = (grasp_position_world, quaternion built from the approach axis with a fixed TCP roll), then passes them to grasp_object(pregrasp, grasp, 'orange cup', arm=0). The returned pose is executed as the top-1 attempt; if the hold verification fails the same branch value is still the only pose the stage has, so a wrong lateral or vertical pose ends the grasp phase with no retry credit.",
+    "rejection": null
+  }
+}

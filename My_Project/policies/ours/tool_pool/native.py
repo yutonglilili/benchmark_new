@@ -136,7 +136,10 @@ class NativeTrials:
                                       binding=dict(job_id=job_id))
                 stopped=True
             except RuntimeError:pass
+            response_file = directory / "native-response.json"
+            response = read_json(response_file) if response_file.exists() else {}
             return base | dict(terminal_label="UNKNOWN",trusted_terminal=False,process_tree_stopped=stopped,
+                failure_phase=response.get("trial",{}).get("failure_phase"),
                 service_process_tree_stopped=stopped,trial_process_tree_stopped=finish.get("process_tree_stopped") if finish else None,
                 isolation_scope=observed_result.get("isolation_scope","service/job retirement required"),
                 process_owners=list(owners.values()),owner_identities_valid=complete and bool(raw),original_process_owners=raw,

@@ -1,9 +1,17 @@
 """Executable position-output template. Adapt fields, references and parameters.
 
-critic.json: {"parameters":{"tolerance":0.001},
+critic.json: {"metrics":[{"name":"position_error","role":"gate",
+ "semantic":"Euclidean error to independent origin","unit":"m","reference":"origin",
+ "applicability":"origin available","missing":"unknown",
+ "scopes":["quality","output_quality"],"operator":"le","threshold":0.001}],
+ "parameters":{"tolerance":0.001},
  "references":[{"name":"origin","profile":"entity_origin",
                 "required":true,"entity_binding":"context.target_entity"}]}
 This sample threshold illustrates the interface; it is not a benchmark rule.
+Keep the metric gate threshold and tolerance parameter consistent. Same-case
+pair_id fixtures need independent answers and gate satisfied/boundary/failed/
+missing coverage; missing output required by schema can use an explicit hard
+contract_error fixture. A declaration is not proof of mathematical independence.
 
 A12 critic/reference contract:
 ## Deliverables and call objects
@@ -30,8 +38,9 @@ api.evaluate_ik(name, pose, arm, include_lift) uses a supplied historical_ik
 reference; no live robot or solver service is available here.
 
 ## critic.json format
-All three top-level fields are optional: parameters (object), references (list
-of objects), effects (list of objects). {} is valid. Omitting effects creates one
+metrics is an explicit list (gate/ranking/diagnostic declarations); parameters
+(object), references and effects (lists) retain their ordinary defaults. {} is
+not the current protocol. Omitting effects creates one
 output_quality check at subject_output_available, with subject_role="output".
 Each reference needs profile (a catalog key), required (strict bool), and optionally name.
 Use entity_id for an exact recorded entity/joint/camera ID, or entity_binding such

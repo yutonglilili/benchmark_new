@@ -1,0 +1,2740 @@
+{
+  "method_reference": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md#token-cost",
+  "baseline_head": "be603e8fcc041c78846cbfa8c894d77ea8e40e12",
+  "status": "CPU passed; fixed-problem A3 replay accepted; end-to-end GPU acceptance incomplete",
+  "cpu": {
+    "baseline": {
+      "returncode": 0,
+      "elapsed_seconds": 296.36455310322344
+    },
+    "initial_312": {
+      "returncode": 0,
+      "elapsed_seconds": 321.1399917136878,
+      "args": [
+        "discover",
+        "-s",
+        "scripts/ours/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ]
+    },
+    "release_314": {
+      "returncode": 0,
+      "elapsed_seconds": 319.1844753548503,
+      "args": [
+        "discover",
+        "-s",
+        "scripts/ours/tests",
+        "-p",
+        "test_*.py"
+      ]
+    },
+    "command": "python -B -m unittest discover -s scripts/ours/tests -p test_*.py",
+    "skipped": 0
+  },
+  "stage_statistics": [
+    {
+      "role": "A12",
+      "responses": 55,
+      "compaction_responses": 1,
+      "input_tokens": 3066109,
+      "cached_input_tokens": 2915840,
+      "output_tokens": 55216,
+      "reasoning_output_tokens": 34051,
+      "total_tokens": 3121325,
+      "max_input_tokens": 104349,
+      "tool_calls": 69,
+      "tool_names": {
+        "bash": 62,
+        "write_file": 3,
+        "edit_file": 1,
+        "prepare_cases": 1,
+        "self_test": 2
+      },
+      "tool_output_utf8_bytes": 197098,
+      "host_self_tests": 2,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "main",
+      "explicit_file_read_references": 63,
+      "repeated_file_paths": 17,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 4,
+      "cache_miss_input_tokens": 150269,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 17,
+      "first_observed_submission_code_response_sequence": 25,
+      "first_code_call_id": "call_00_nT2tHTf1cXIEPdF9gTqz0477",
+      "tokens_before_first_observed_submission_code": {
+        "input_tokens": 1059545,
+        "cached_input_tokens": 1007232,
+        "output_tokens": 28972,
+        "total_tokens": 1088517
+      },
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [
+        {
+          "stage": "outer_01/analysis",
+          "budget_used_seconds": 345.99645733833313,
+          "limit_seconds": 3000,
+          "accepted": true,
+          "rejected": false
+        }
+      ],
+      "delivery_status": "accepted",
+      "budget_used_seconds": 345.99645733833313
+    },
+    {
+      "role": "A3",
+      "responses": 67,
+      "compaction_responses": 1,
+      "input_tokens": 3504856,
+      "cached_input_tokens": 3345152,
+      "output_tokens": 59086,
+      "reasoning_output_tokens": 28494,
+      "total_tokens": 3563942,
+      "max_input_tokens": 105303,
+      "tool_calls": 73,
+      "tool_names": {
+        "bash": 64,
+        "write_file": 7,
+        "edit_file": 1,
+        "self_test": 1
+      },
+      "tool_output_utf8_bytes": 154990,
+      "host_self_tests": 1,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "main",
+      "explicit_file_read_references": 40,
+      "repeated_file_paths": 7,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 1,
+      "nonzero_shell_calls": 8,
+      "cache_miss_input_tokens": 159704,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 11,
+      "first_observed_submission_code_response_sequence": 40,
+      "first_code_call_id": "call_00_qTc8wgPs6mL9PVHVyP6B2688",
+      "tokens_before_first_observed_submission_code": {
+        "input_tokens": 2000146,
+        "cached_input_tokens": 1943680,
+        "output_tokens": 32297,
+        "total_tokens": 2032443
+      },
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "budget_used_seconds": 328.8122470378876,
+          "limit_seconds": 3000,
+          "accepted": true,
+          "rejected": false
+        }
+      ],
+      "delivery_status": "accepted",
+      "budget_used_seconds": 328.8122470378876
+    },
+    {
+      "role": "A4",
+      "responses": 87,
+      "compaction_responses": 2,
+      "input_tokens": 5126509,
+      "cached_input_tokens": 4809088,
+      "output_tokens": 67832,
+      "reasoning_output_tokens": 38176,
+      "total_tokens": 5194341,
+      "max_input_tokens": 104660,
+      "tool_calls": 88,
+      "tool_names": {
+        "bash": 79,
+        "read_file": 4,
+        "write_file": 3,
+        "self_test": 2
+      },
+      "tool_output_utf8_bytes": 383919,
+      "host_self_tests": 2,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 1,
+      "scope": "main",
+      "explicit_file_read_references": 92,
+      "repeated_file_paths": 20,
+      "verified_repeated_full_file_paths": 5,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 1,
+      "cache_miss_input_tokens": 317421,
+      "cross_compaction_verified_full_reads": 5,
+      "framework_source_query_calls": 14,
+      "first_observed_submission_code_response_sequence": 69,
+      "first_code_call_id": "call_00_FKELSv5h7MyLzBJN406M2494",
+      "tokens_before_first_observed_submission_code": {
+        "input_tokens": 3872194,
+        "cached_input_tokens": 3645824,
+        "output_tokens": 55688,
+        "total_tokens": 3927882
+      },
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [
+        {
+          "stage": "outer_01/programs",
+          "budget_used_seconds": 322.10067915916443,
+          "limit_seconds": 3000,
+          "accepted": true,
+          "rejected": false
+        }
+      ],
+      "delivery_status": "accepted",
+      "budget_used_seconds": 322.10067915916443
+    },
+    {
+      "role": "A5",
+      "responses": 0,
+      "compaction_responses": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 0,
+      "max_input_tokens": 0,
+      "tool_calls": 0,
+      "tool_names": {},
+      "tool_output_utf8_bytes": 0,
+      "host_self_tests": 0,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "main",
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 0,
+      "cache_miss_input_tokens": 0,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 0,
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [],
+      "delivery_status": "not_run",
+      "budget_used_seconds": 0
+    },
+    {
+      "role": "A12",
+      "responses": 0,
+      "compaction_responses": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 0,
+      "max_input_tokens": 0,
+      "tool_calls": 0,
+      "tool_names": {},
+      "tool_output_utf8_bytes": 0,
+      "host_self_tests": 0,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "replay",
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 0,
+      "cache_miss_input_tokens": 0,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 0,
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [],
+      "delivery_status": "not_run",
+      "budget_used_seconds": 0
+    },
+    {
+      "role": "A3",
+      "responses": 23,
+      "compaction_responses": 0,
+      "input_tokens": 1057865,
+      "cached_input_tokens": 1017856,
+      "output_tokens": 35671,
+      "reasoning_output_tokens": 22597,
+      "total_tokens": 1093536,
+      "max_input_tokens": 73204,
+      "tool_calls": 30,
+      "tool_names": {
+        "bash": 20,
+        "write_file": 7,
+        "edit_file": 2,
+        "self_test": 1
+      },
+      "tool_output_utf8_bytes": 76264,
+      "host_self_tests": 1,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "replay",
+      "explicit_file_read_references": 19,
+      "repeated_file_paths": 2,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 0,
+      "cache_miss_input_tokens": 40009,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 4,
+      "first_observed_submission_code_response_sequence": 14,
+      "first_code_call_id": "call_00_jI1GHFbUtkHMVdvEzLIT5462",
+      "tokens_before_first_observed_submission_code": {
+        "input_tokens": 404183,
+        "cached_input_tokens": 368128,
+        "output_tokens": 14444,
+        "total_tokens": 418627
+      },
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "budget_used_seconds": 164.5455777645111,
+          "limit_seconds": 3000,
+          "accepted": true,
+          "rejected": false
+        }
+      ],
+      "delivery_status": "accepted",
+      "budget_used_seconds": 164.5455777645111
+    },
+    {
+      "role": "A4",
+      "responses": 0,
+      "compaction_responses": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 0,
+      "max_input_tokens": 0,
+      "tool_calls": 0,
+      "tool_names": {},
+      "tool_output_utf8_bytes": 0,
+      "host_self_tests": 0,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "replay",
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 0,
+      "cache_miss_input_tokens": 0,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 0,
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [],
+      "delivery_status": "not_run",
+      "budget_used_seconds": 0
+    },
+    {
+      "role": "A5",
+      "responses": 0,
+      "compaction_responses": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 0,
+      "max_input_tokens": 0,
+      "tool_calls": 0,
+      "tool_names": {},
+      "tool_output_utf8_bytes": 0,
+      "host_self_tests": 0,
+      "cli_self_test_references": 0,
+      "exact_repeated_command_groups": 0,
+      "extra_exact_command_occurrences": 0,
+      "repeated_direct_read_path_groups": 0,
+      "scope": "replay",
+      "explicit_file_read_references": 0,
+      "repeated_file_paths": 0,
+      "verified_repeated_full_file_paths": 0,
+      "tool_outputs_truncated": 0,
+      "nonzero_shell_calls": 0,
+      "cache_miss_input_tokens": 0,
+      "cross_compaction_verified_full_reads": 0,
+      "framework_source_query_calls": 0,
+      "first_code_limit": "Static identifiable writes to submission .py only; excludes the generating response. Earlier dynamic/external script writes can be missed; this is not all thought before implementation.",
+      "stages": [],
+      "delivery_status": "not_run",
+      "budget_used_seconds": 0
+    }
+  ],
+  "formal_candidates": [
+    {
+      "version": "a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c",
+      "cases": 32,
+      "scored": 32,
+      "ready": 26,
+      "hard_contract_pass": 32,
+      "mean_score": 0.6814510579341674,
+      "score_q": 708057,
+      "per_seed_counts": {
+        "1": 2,
+        "4": 2,
+        "11": 3,
+        "8": 4,
+        "9": 2,
+        "2": 4,
+        "6": 2,
+        "5": 2,
+        "7": 2,
+        "10": 3,
+        "12": 2,
+        "3": 4
+      }
+    },
+    {
+      "version": "dcaa076626344cdfa2442016dd7f211aa336ac81a11389c79e3c7ab3ee446470",
+      "cases": 32,
+      "scored": 32,
+      "ready": 26,
+      "hard_contract_pass": 32,
+      "mean_score": 0.6785931538673168,
+      "score_q": 705525,
+      "per_seed_counts": {
+        "11": 3,
+        "10": 3,
+        "8": 4,
+        "1": 2,
+        "4": 2,
+        "2": 4,
+        "5": 2,
+        "9": 2,
+        "6": 2,
+        "7": 2,
+        "3": 4,
+        "12": 2
+      }
+    },
+    {
+      "version": "f3cfac768156b555b487c7f43f458af7152045ce97c05150bbf186c999eac13d",
+      "cases": 32,
+      "scored": 32,
+      "ready": 25,
+      "hard_contract_pass": 32,
+      "mean_score": 0.6772438358940103,
+      "score_q": 705413,
+      "per_seed_counts": {
+        "2": 4,
+        "8": 4,
+        "5": 2,
+        "10": 3,
+        "4": 2,
+        "3": 4,
+        "11": 3,
+        "7": 2,
+        "9": 2,
+        "12": 2,
+        "6": 2,
+        "1": 2
+      }
+    }
+  ],
+  "physical_programs_partial": [
+    {
+      "program_id": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "is_fix": true,
+      "requested_trials": 12,
+      "planned_development_seeds": 12,
+      "valid_finished_trials": 12,
+      "success": 1,
+      "failure": 11,
+      "infrastructure_error": 0,
+      "generated_tool_calls_in_available_monitors": 0,
+      "valid_trial_wall_seconds_sum": 5203.320243574679,
+      "valid_trial_wall_seconds_median": 456.4235882842913
+    },
+    {
+      "program_id": "db7681bdf03a17c0ed8cd1a29b7905543b2f687751f04c3d9f644112143b3e6b",
+      "is_fix": false,
+      "requested_trials": 12,
+      "planned_development_seeds": 12,
+      "valid_finished_trials": 12,
+      "success": 0,
+      "failure": 12,
+      "infrastructure_error": 0,
+      "generated_tool_calls_in_available_monitors": 16,
+      "valid_trial_wall_seconds_sum": 3336.479325020686,
+      "valid_trial_wall_seconds_median": 312.4067539284006
+    },
+    {
+      "program_id": "ed2aec898abd538f39a9bbf30d36e3fa346231f3a19073e980b48f0f044d1f6d",
+      "is_fix": false,
+      "requested_trials": 8,
+      "planned_development_seeds": 12,
+      "valid_finished_trials": 2,
+      "success": 0,
+      "failure": 2,
+      "infrastructure_error": 6,
+      "generated_tool_calls_in_available_monitors": 5,
+      "valid_trial_wall_seconds_sum": 546.2526540476829,
+      "valid_trial_wall_seconds_median": 273.12632702384144
+    }
+  ],
+  "host_checks": [
+    {
+      "scope": "main",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/ed8b49cb161868c6f478211c40748a7d6c9786ebdf54dc7579f8aa493bc5e348_328a13a3/receipt.json",
+      "stage": "outer_01/programs",
+      "passed": true,
+      "returncode": 0,
+      "mode": "program_contract",
+      "source_digest": "d6a64f81145b6fd7ea60c916463779c97c0bf486082db67cefd3a97d61479127",
+      "failures": [],
+      "summary": {
+        "active_check": null,
+        "counts": {
+          "completed": 0,
+          "error": 0,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/ed8b49cb161868c6f478211c40748a7d6c9786ebdf54dc7579f8aa493bc5e348_328a13a3/workspace/outputs/self_test/check",
+        "effect_statuses": {},
+        "error_types": {},
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/ed8b49cb161868c6f478211c40748a7d6c9786ebdf54dc7579f8aa493bc5e348_328a13a3/workspace/outputs/self_test/check/index.json",
+        "failures": [],
+        "function_output_log": null,
+        "passed": true,
+        "planned_checks": null,
+        "ready_false": 0,
+        "ready_true": 0,
+        "reference_unavailable": {},
+        "scores": {},
+        "selected": {
+          "role": "A4"
+        },
+        "state": "complete",
+        "unfinished_checks": null,
+        "warnings": []
+      }
+    },
+    {
+      "scope": "main",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/43ff2a55a63c9d9315f382360ec3ecee8f221e394e624f76d875641a803cab5a_f7b6fd33/receipt.json",
+      "stage": "outer_01/programs",
+      "passed": true,
+      "returncode": 0,
+      "mode": "program_contract",
+      "source_digest": "2def4013d4dc6cc95ad06ac4423d7c87f27343cc63299949fde6b038ec78f52a",
+      "failures": [],
+      "summary": {
+        "active_check": null,
+        "counts": {
+          "completed": 0,
+          "error": 0,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/43ff2a55a63c9d9315f382360ec3ecee8f221e394e624f76d875641a803cab5a_f7b6fd33/workspace/outputs/self_test/check",
+        "effect_statuses": {},
+        "error_types": {},
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/host_checks/runs/43ff2a55a63c9d9315f382360ec3ecee8f221e394e624f76d875641a803cab5a_f7b6fd33/workspace/outputs/self_test/check/index.json",
+        "failures": [],
+        "function_output_log": null,
+        "passed": true,
+        "planned_checks": null,
+        "ready_false": 0,
+        "ready_true": 0,
+        "reference_unavailable": {},
+        "scores": {},
+        "selected": {
+          "role": "A4"
+        },
+        "state": "complete",
+        "unfinished_checks": null,
+        "warnings": []
+      }
+    },
+    {
+      "scope": "main",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6/receipt.json",
+      "stage": "outer_01/analysis",
+      "passed": false,
+      "returncode": 1,
+      "mode": "critic_contract",
+      "source_digest": "37e646fa70fc063547d8c1ec8cba20855eb281de850aac51efffdfe01d2807ac",
+      "failures": [
+        {
+          "details_file": "inputs/checks/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6.json",
+          "details_pointer": "/details/33",
+          "error_domain": "critic",
+          "error_type": "ValueError",
+          "file": "outputs/submission/problems/p01/critic_fixtures.jsonl",
+          "fixture_id": "f01-lateral-centred",
+          "fixture_line": "f01-lateral-centred",
+          "kind": "fixture",
+          "line": 1,
+          "message": "metric contradicts output field: lateral_offset_m",
+          "problem_id": "p01",
+          "reason_code": "critic_validation_error",
+          "step": "fixture"
+        }
+      ],
+      "summary": {
+        "active_check": null,
+        "case_plan": [
+          {
+            "case_id": "7b5f6f0d7e54e3c0d455293db4961cd198f93929663d0ea36faef062d5aba9da",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgH5UUQAAAAADQnRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 1
+          },
+          {
+            "case_id": "3df15131163ca98b6e5a5dd3fd8282a6f77a140503e44dba9f1bb4b6d1cc4bed",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fH5UUQAAAAADQnRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 1
+          },
+          {
+            "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_39",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgYp4UQAAAAGCMjBjACAAAIN8d7D8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "4ee44d6ca94b8f79ec8b545f92845000e531127b84ff30f15b43fa7f606e2de8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgZJ4UQP///7+JjBjABAAA4Nwd7D8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "46a4a6c4cd4b2fd1d6c54a449f3f2ef0cdbd7809f0465b986e3c282f7702f8bb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoCAADgt4gUQAEAACCelhjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "bff590fd7ca5e40f66950ae998933ba57e89dacf9f87cf31906cd6fa0bcb8e27",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADgt4gUQAEAAACelhjAAQAAgDpA6z8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACArA8VQP/////acxjABAAAoN8d7D8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "4ff27cf66fa1de259bc55563569d2874a75351007779453290b0f862629481e9",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_39",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAACArA8VQAEAAEDgcxjAAAAAQOQd7D8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "38211a88514046041ae0560c11ae97b7dbe312cfaa70020e5af1f4724177c8e5",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fFPgUQAEAAIDFphjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "89b567f33f48d935f6ee5a5ebccf4bf08aa883f09e33a2632e92efca6ab2038b",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgFPgUQAEAAIDFphjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "c50f572be16cfd50296904ba824291532e55f9a6983133a7159072e72263bee1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_17",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADgSj8UQAEAAOC8rBjA/v//fzpA6z8="
+                }
+              }
+            },
+            "seed": 4
+          },
+          {
+            "case_id": "61eb6debed544ab98fe24ce13190852c5e59a307ef38fcbeb2204125de902428",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAAAASz8UQAEAAOC8rBjA////fzpA6z8="
+                }
+              }
+            },
+            "seed": 4
+          },
+          {
+            "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAAMoMUQAIAAKCQkxjA////nzpA6z8="
+                }
+              }
+            },
+            "seed": 5
+          },
+          {
+            "case_id": "4a10293c9930a4f02a39407cb14b1250af53619cc6f47248fd7e6a4e1597dc4d",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAAMoMUQAAAAKCQkxjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 5
+          },
+          {
+            "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgAcIUQAAAACDFkBjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 6
+          },
+          {
+            "case_id": "a57c0ab6c3487317e57910dd9fa4d38c2dc32df04179b3494d502a889b45bf48",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fAcIUQP///x/FkBjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 6
+          },
+          {
+            "case_id": "3e7cdc83805999e5c03beb858fda5bb72b1895ac746e89c4912f773753a81e65",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAA6UoUQAAAACBeqBjA////vzpA6z8="
+                }
+              }
+            },
+            "seed": 7
+          },
+          {
+            "case_id": "5f0bfe53f0889b361f6c553d0966e0496dcb541ef218faa3b9274ae364b55fbb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAAAA6UoUQAAAACBeqBjA////nzpA6z8="
+                }
+              }
+            },
+            "seed": 7
+          },
+          {
+            "case_id": "41282fa3fed79155ccc1b0c55becd9405844840b79286cc8d3e52bab59b8356b",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///8f5jgUQAAAACAuoBjAAAAAQDpA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "5f82d663af68724bc10edd5e1f3192f5f01bc74ba729377d67a78d715c6b3fd8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_37",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADA4ncVQAAAAECGPBrA/////zlA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "91410d7d628ed8eb49d0caddb06571bf781cee22d0c7b81fd056546000c17c3c",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_48",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACg4ncVQAEAAECGPBrA/v//vzpA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "bed84de35bd6a7ce195948bf7f54511b7f42161c6217d0f35b5b23c30305d420",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_31",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADg+zgUQAEAACDyoBjAAAAAAI9C6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "3eedb1ee699fbf0be29f049bc76b9086616d0021f42f00f9dbb72ff8af4597d1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_19",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAt8oUQP7//x8+qBjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 9
+          },
+          {
+            "case_id": "aea7bfa3278f4aaee0a987d75eda610605292669a79c7acf6a561f0717f8ccd1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAt8oUQAAAACA+qBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 9
+          },
+          {
+            "case_id": "c1932ab109e914a8964f4f1a7be5ba52b88474243baddbf2a58f27f25db4156e",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAFHsUQAAAAAAOmRjAAAAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "89f425e2a52f4fea2715151cf7b6fe9fbf959f76bba0856ace3e0f47bf80ef09",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACAw+EUQAAAACBnWxjAAAAAYG4f7D8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "7241416ea1f7d50ed25ac834f0225702bd56663da63d9ba5e41f7a501028fbfc",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAFHsUQAAAAAAOmRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "827fd5b5a4497f95d48a1279378ec8972c411cb0737e0466e17bac20d9c1d2fb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoCAADAMzQUQAEAAOCcjhjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "40d84b7939daec8575801ca2752535c1441e9bba0870cc28e5dca4b813f5e6fb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAMzQUQAEAAOCcjhjAAgAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "9e2071847d0c817ed28419306836538dac1d7ea0548f4beceea4563344b25c3d",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_31",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAMzQUQAEAAOCcjhjAAgAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "e97121e4578c2c7aff231600dbb197085564dbdd76cd2525b69fd238732f2ead",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgtd4UQAAAAOB5jBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 12
+          },
+          {
+            "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgtd4UQAEAAMB5jBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 12
+          }
+        ],
+        "counts": {
+          "completed": 33,
+          "error": 1,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6/workspace/outputs/self_test/check",
+        "effect_statuses": {},
+        "error_types": {
+          "ValueError": 1
+        },
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6/workspace/outputs/self_test/check/index.json",
+        "failures": [
+          {
+            "detail_file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/1147f1ae3df349266d9307e63fc1e4849308449303fc63b1e919b64efc86d53d_2e674de6/workspace/outputs/self_test/check/check_034.json",
+            "error_domain": "critic",
+            "error_type": "ValueError",
+            "file": "outputs/submission/problems/p01/critic_fixtures.jsonl",
+            "fixture_id": "f01-lateral-centred",
+            "fixture_line": "f01-lateral-centred",
+            "kind": "fixture",
+            "line": 1,
+            "message": "metric contradicts output field: lateral_offset_m",
+            "problem_id": "p01",
+            "reason_code": "critic_validation_error",
+            "step": "fixture"
+          }
+        ],
+        "fixture_sha256": "cf5ea6213072394908b587aff3a0e2997f592d28e1478c96dfae03aa819c4387",
+        "function_output_log": null,
+        "not_tested": [],
+        "passed": false,
+        "planned_checks": null,
+        "ready_false": 0,
+        "ready_true": 0,
+        "reference_unavailable": {},
+        "scores": {},
+        "selected": {
+          "problem_id": "p01",
+          "role": "A12"
+        },
+        "state": "incomplete",
+        "unfinished_checks": null
+      }
+    },
+    {
+      "scope": "main",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/a64c9d71e68359ea357ad68f7d80bfc28b3c35f62a8e410f793842c587081aeb_2a0d4103/receipt.json",
+      "stage": "outer_01/analysis",
+      "passed": true,
+      "returncode": 0,
+      "mode": "critic_contract",
+      "source_digest": "28a36eed2e0fa31051f6e95f89620ff8b82ff3c56c26080833ec2bd565a123f6",
+      "failures": [],
+      "summary": {
+        "active_check": null,
+        "case_plan": [
+          {
+            "case_id": "7b5f6f0d7e54e3c0d455293db4961cd198f93929663d0ea36faef062d5aba9da",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgH5UUQAAAAADQnRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 1
+          },
+          {
+            "case_id": "3df15131163ca98b6e5a5dd3fd8282a6f77a140503e44dba9f1bb4b6d1cc4bed",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fH5UUQAAAAADQnRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 1
+          },
+          {
+            "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_39",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgYp4UQAAAAGCMjBjACAAAIN8d7D8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "4ee44d6ca94b8f79ec8b545f92845000e531127b84ff30f15b43fa7f606e2de8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgZJ4UQP///7+JjBjABAAA4Nwd7D8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "46a4a6c4cd4b2fd1d6c54a449f3f2ef0cdbd7809f0465b986e3c282f7702f8bb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoCAADgt4gUQAEAACCelhjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "bff590fd7ca5e40f66950ae998933ba57e89dacf9f87cf31906cd6fa0bcb8e27",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADgt4gUQAEAAACelhjAAQAAgDpA6z8="
+                }
+              }
+            },
+            "seed": 2
+          },
+          {
+            "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACArA8VQP/////acxjABAAAoN8d7D8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "4ff27cf66fa1de259bc55563569d2874a75351007779453290b0f862629481e9",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_39",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAACArA8VQAEAAEDgcxjAAAAAQOQd7D8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "38211a88514046041ae0560c11ae97b7dbe312cfaa70020e5af1f4724177c8e5",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fFPgUQAEAAIDFphjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "89b567f33f48d935f6ee5a5ebccf4bf08aa883f09e33a2632e92efca6ab2038b",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgFPgUQAEAAIDFphjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 3
+          },
+          {
+            "case_id": "c50f572be16cfd50296904ba824291532e55f9a6983133a7159072e72263bee1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_17",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADgSj8UQAEAAOC8rBjA/v//fzpA6z8="
+                }
+              }
+            },
+            "seed": 4
+          },
+          {
+            "case_id": "61eb6debed544ab98fe24ce13190852c5e59a307ef38fcbeb2204125de902428",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAAAASz8UQAEAAOC8rBjA////fzpA6z8="
+                }
+              }
+            },
+            "seed": 4
+          },
+          {
+            "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAAMoMUQAIAAKCQkxjA////nzpA6z8="
+                }
+              }
+            },
+            "seed": 5
+          },
+          {
+            "case_id": "4a10293c9930a4f02a39407cb14b1250af53619cc6f47248fd7e6a4e1597dc4d",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAAMoMUQAAAAKCQkxjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 5
+          },
+          {
+            "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACgAcIUQAAAACDFkBjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 6
+          },
+          {
+            "case_id": "a57c0ab6c3487317e57910dd9fa4d38c2dc32df04179b3494d502a889b45bf48",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///+fAcIUQP///x/FkBjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 6
+          },
+          {
+            "case_id": "3e7cdc83805999e5c03beb858fda5bb72b1895ac746e89c4912f773753a81e65",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAAAA6UoUQAAAACBeqBjA////vzpA6z8="
+                }
+              }
+            },
+            "seed": 7
+          },
+          {
+            "case_id": "5f0bfe53f0889b361f6c553d0966e0496dcb541ef218faa3b9274ae364b55fbb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAAAA6UoUQAAAACBeqBjA////nzpA6z8="
+                }
+              }
+            },
+            "seed": 7
+          },
+          {
+            "case_id": "41282fa3fed79155ccc1b0c55becd9405844840b79286cc8d3e52bab59b8356b",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAr///8f5jgUQAAAACAuoBjAAAAAQDpA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "5f82d663af68724bc10edd5e1f3192f5f01bc74ba729377d67a78d715c6b3fd8",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_37",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADA4ncVQAAAAECGPBrA/////zlA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "91410d7d628ed8eb49d0caddb06571bf781cee22d0c7b81fd056546000c17c3c",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_48",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACg4ncVQAEAAECGPBrA/v//vzpA6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "bed84de35bd6a7ce195948bf7f54511b7f42161c6217d0f35b5b23c30305d420",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_31",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADg+zgUQAEAACDyoBjAAAAAAI9C6z8="
+                }
+              }
+            },
+            "seed": 8
+          },
+          {
+            "case_id": "3eedb1ee699fbf0be29f049bc76b9086616d0021f42f00f9dbb72ff8af4597d1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_19",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAt8oUQP7//x8+qBjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 9
+          },
+          {
+            "case_id": "aea7bfa3278f4aaee0a987d75eda610605292669a79c7acf6a561f0717f8ccd1",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAt8oUQAAAACA+qBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 9
+          },
+          {
+            "case_id": "c1932ab109e914a8964f4f1a7be5ba52b88474243baddbf2a58f27f25db4156e",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAFHsUQAAAAAAOmRjAAAAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "89f425e2a52f4fea2715151cf7b6fe9fbf959f76bba0856ace3e0f47bf80ef09",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_45",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAACAw+EUQAAAACBnWxjAAAAAYG4f7D8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "7241416ea1f7d50ed25ac834f0225702bd56663da63d9ba5e41f7a501028fbfc",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAFHsUQAAAAAAOmRjAAQAAwDpA6z8="
+                }
+              }
+            },
+            "seed": 10
+          },
+          {
+            "case_id": "827fd5b5a4497f95d48a1279378ec8972c411cb0737e0466e17bac20d9c1d2fb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoCAADAMzQUQAEAAOCcjhjAAAAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "40d84b7939daec8575801ca2752535c1441e9bba0870cc28e5dca4b813f5e6fb",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoAAADAMzQUQAEAAOCcjhjAAgAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "9e2071847d0c817ed28419306836538dac1d7ea0548f4beceea4563344b25c3d",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_31",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADAMzQUQAEAAOCcjhjAAgAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 11
+          },
+          {
+            "case_id": "e97121e4578c2c7aff231600dbb197085564dbdd76cd2525b69fd238732f2ead",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_16",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgtd4UQAAAAOB5jBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 12
+          },
+          {
+            "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+            "evaluation_status": "quality",
+            "reason": "recorded world-frame cup cloud and trusted recorded cup origin available",
+            "references": {
+              "cup_origin": {
+                "available": true,
+                "capture_id": "capture_7",
+                "entity": "cup",
+                "frame": "world",
+                "phase": "after",
+                "reason_code": "reference_available",
+                "semantic": "entity_origin",
+                "unit": "m",
+                "value": {
+                  "__ours_type__": "ndarray",
+                  "npy": "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY4JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwgJ3NoYXBlJzogKDMsKSwgfSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAoBAADgtd4UQAEAAMB5jBjAAQAAoDpA6z8="
+                }
+              }
+            },
+            "seed": 12
+          }
+        ],
+        "counts": {
+          "completed": 45,
+          "error": 0,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/a64c9d71e68359ea357ad68f7d80bfc28b3c35f62a8e410f793842c587081aeb_2a0d4103/workspace/outputs/self_test/check",
+        "effect_statuses": {},
+        "error_types": {},
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/host_checks/runs/a64c9d71e68359ea357ad68f7d80bfc28b3c35f62a8e410f793842c587081aeb_2a0d4103/workspace/outputs/self_test/check/index.json",
+        "failures": [],
+        "fixture_sha256": "cf5ea6213072394908b587aff3a0e2997f592d28e1478c96dfae03aa819c4387",
+        "function_output_log": null,
+        "not_tested": [
+          {
+            "checker_id": "grasp_pose_output",
+            "goal_kind": "output_quality",
+            "reason": "no independent event fixture"
+          }
+        ],
+        "passed": true,
+        "planned_checks": null,
+        "ready_false": 4,
+        "ready_true": 5,
+        "reference_unavailable": {},
+        "scores": {
+          "max": 1.0,
+          "min": 0.0
+        },
+        "selected": {
+          "problem_id": "p01",
+          "role": "A12"
+        },
+        "state": "complete",
+        "unfinished_checks": null
+      }
+    },
+    {
+      "scope": "main",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/receipt.json",
+      "stage": "outer_01/problems/p01/inner_01",
+      "passed": true,
+      "returncode": 0,
+      "mode": "hard_smoke",
+      "source_digest": "d2600c3f18057d296df4e2195eed41a1b620a5c62a264c08e1bee02100f3ca45",
+      "failures": [],
+      "summary": {
+        "active_check": null,
+        "candidates": [
+          {
+            "cached": false,
+            "candidate": "ring_ls_axis",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/3a66f49f027248d885d5bcd71e0718be",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/fed3689947884c378e08e157d0f6e656",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/a717810cc4c24d32b810fdfd76f5cea7",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/5779fec66ce547be9603a3b9aa37a17e",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/327f09d018494441b7735c21d8a0bbdc",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "cached": false,
+            "candidate": "envelope_axis",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/f094dc5ccf984767beeb6b53d650e268",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/14345e0753e24bc78e1cb3d4d0463760",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/7eacc1b149b242e19f637415c241f039",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/0614ea23da6f430b96fbcc3b77127465",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/501d29528a4d443aba3cd267d611fb65",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "cached": false,
+            "candidate": "radial_vote_axis",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/f3a0d117b19d486e9ebe1e8772933d15",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/fa73b5b325384cdc97796978d4aa123b",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/dcb633bcebb944f1aad4b5775636a1b5",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/6704e7c7e1aa45588618237a44dd3383",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/calls/3bba195e7fda41a38489a4e32cf4bdc3",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "completed": 15,
+          "error": 0,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check",
+        "error_types": {},
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/b1e40aec666d5f10103e61a1d36f32287e7a13c46324e9e11fefbe16ad2ebb3b_84a8d186/workspace/outputs/self_test/check/index.json",
+        "failures": [],
+        "function_output_log": null,
+        "passed": true,
+        "planned_checks": 15,
+        "reference_unavailable": {},
+        "selected": {
+          "mode": "hard_smoke",
+          "role": "A3"
+        },
+        "state": "complete",
+        "unfinished_checks": 0
+      }
+    },
+    {
+      "scope": "replay",
+      "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/receipt.json",
+      "stage": "outer_01/problems/p01/inner_01",
+      "passed": true,
+      "returncode": 0,
+      "mode": "hard_smoke",
+      "source_digest": "55e9ae57a79f885dc825698e5fa768cef78a12e52b3e45673a99fe6bd936e219",
+      "failures": [],
+      "summary": {
+        "active_check": null,
+        "candidates": [
+          {
+            "cached": false,
+            "candidate": "cand_a_mec_axis",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/3a53b7793b43429382990451a95a0814",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/beee9e4975d34cbdadbe205263f43080",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/d6b6faccb65a4faa8051f90fc34f888a",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/3d55c1c0f57542589cb1d01e17e986d6",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/e44746a8ea35474b98b56854de5b7f3d",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "cached": false,
+            "candidate": "cand_b_irls_circle",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/70b7a961305d4106aef86dce8e5fb715",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/c292e8f434ab4fe8a00075cc6bc786ac",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/7a3c78fc230941b7a55974b751a327f0",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/0404fe7618fb421c84a2d26b79499c56",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/5719f0beed88436e9a1785062c4c2982",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "cached": false,
+            "candidate": "cand_c_midrange_median",
+            "case_count": 5,
+            "executed_cases": 5,
+            "passed": true,
+            "rows": [
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/bd4aee543c0e4344ba92d89fd7a2774e",
+                "case_id": "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+                "case_ref": "case_03",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/a163de62d0174a268aed8d5fc807254f",
+                "case_id": "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+                "case_ref": "case_07",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/c4f179b0cdf6470fb8b7c8f01e59f935",
+                "case_id": "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+                "case_ref": "case_13",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/cf9d72c08cde409db8a9a46c2a20e9e3",
+                "case_id": "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8",
+                "case_ref": "case_15",
+                "hard_contract_ok": true,
+                "status": "completed"
+              },
+              {
+                "branch": "normal",
+                "call_detail": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/calls/8c6d9e8a696a49498b5d1e91e107f282",
+                "case_id": "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+                "case_ref": "case_32",
+                "hard_contract_ok": true,
+                "status": "completed"
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "completed": 15,
+          "error": 0,
+          "interrupted": 0,
+          "not_run": 0,
+          "timeout": 0
+        },
+        "detail_directory": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check",
+        "error_types": {},
+        "failure_details": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/controlled_a3_replay/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/host_checks/runs/348b6a3f0e1de9ff3c9c61d7f7f062981723f69db3a8468ac3ca1ba21585a4a5_76c64e9c/workspace/outputs/self_test/check/index.json",
+        "failures": [],
+        "function_output_log": null,
+        "passed": true,
+        "planned_checks": 15,
+        "reference_unavailable": {},
+        "selected": {
+          "mode": "hard_smoke",
+          "role": "A3"
+        },
+        "state": "complete",
+        "unfinished_checks": 0
+      }
+    }
+  ],
+  "frozen_problem": {
+    "epoch": "282767affc8e1253d4fba2377ba8802ea33986c14d9eaee80b9cd10f75c1bb35",
+    "case_count": 32,
+    "case_plan_counts": {
+      "quality": 32
+    },
+    "seed_coverage": {
+      "1": 2,
+      "2": 4,
+      "3": 4,
+      "4": 2,
+      "5": 2,
+      "6": 2,
+      "7": 2,
+      "8": 4,
+      "9": 2,
+      "10": 3,
+      "11": 3,
+      "12": 2
+    },
+    "smoke": {
+      "actual_count": 5,
+      "insufficient_case_count": false,
+      "smoke_case_ids": [
+        "00378f33d32259852154b4157fd755a6ca6821b731aeed059a45891a0a974462",
+        "0495093bc4642be5e218ee91f312a60875b60c3a13b65d1001c78ecfa1781009",
+        "14477f782f299f56bcdcfed56dfcf5e451c989d1620d62774d0a355278287d03",
+        "203c572ed8ebbff481219813989c7a817ba55f3fa8abffdd6ed9502a5cbdc469",
+        "3dbc5e451e4e344d263d31bf6a4c95f084ae9afcaf64cc261df84853205ddaf8"
+      ]
+    },
+    "search_exit": {
+      "epoch_id": "282767affc8e1253d4fba2377ba8802ea33986c14d9eaee80b9cd10f75c1bb35",
+      "error": null,
+      "inner_cap": 1,
+      "inner_used": 1,
+      "stop_reason": "MAX_ROUNDS",
+      "top1": "a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c"
+    }
+  },
+  "model_and_resources": {
+    "model": {
+      "name": "deepseek-flash",
+      "provider": "codex_cli",
+      "reasoning_effort": "low",
+      "temperature": 1.0,
+      "delivery_mode": "progressive",
+      "time_budget": {
+        "stage_seconds": 3000
+      },
+      "max_tokens": 20480,
+      "request_seconds": 300,
+      "queue_wait_seconds": 0,
+      "max_inflight_per_backend": null,
+      "session_affinity": true,
+      "endpoints": [
+        "https://api.deepseek.com"
+      ],
+      "context_window": 131072,
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+      "codex_version": "0.170.0",
+      "use_environment_proxy": false,
+      "profile": "codex_deepseek"
+    },
+    "gpu_groups": [
+      [
+        3,
+        6
+      ]
+    ],
+    "workers_per_task": 6,
+    "max_inner_rounds": 1,
+    "max_outer_rounds": 1,
+    "stage_budget_seconds": 3000,
+    "context_window": 131072
+  },
+  "performance": {
+    "baseline_head": "be603e8fcc041c78846cbfa8c894d77ea8e40e12",
+    "scope": "same CPU fixture and deployment Python/libraries; no model/GPU/time savings claim",
+    "selections_equal": true,
+    "prepared_sources_inputs_exclusions_scores_equal": true,
+    "packet_median_seconds": {
+      "baseline": 0.018491439521312714,
+      "current": 0.03128651715815067
+    },
+    "preparation_sum_seconds": {
+      "baseline": 5.662836976349354,
+      "current": 5.662163497880101
+    },
+    "logical_packet_bytes": {
+      "baseline": 698392,
+      "current": 698392
+    },
+    "note": "Protocol/schema/runtime identities intentionally differ. Case IDs are not equated; compare canonical inputs, seed/source, exclusion categories, scores and selections. Both use the same new fixture; baseline worker keeps its own original target format."
+  },
+  "reader_transport": {
+    "scope": "Identical objective/results/tools facts copied from the four sealed v6 task15 packets. Only renderer/transport differ. This is not an Agent/model replay or token measurement.",
+    "rows": [
+      {
+        "role": "A12",
+        "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/inputs/task_packet.json",
+        "source_sha256": "05e52d5f943d5f08978fba00af068e89671bcf04f2d429a1052684daaa2d0e7a",
+        "baseline_truncated": false,
+        "baseline_inline_chars": 27885,
+        "baseline_seconds": 0.16687761060893536,
+        "baseline_complete": true,
+        "current_truncated": false,
+        "current_complete": true,
+        "current_pages": 3,
+        "current_inline_chars": 29765,
+        "current_first_seconds": 0.1660842001438141,
+        "current_all_pages_seconds": 0.4978196993470192
+      },
+      {
+        "role": "A3",
+        "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace/inputs/task_packet.json",
+        "source_sha256": "475945844ef38bd3830dd7fb3070109e6a6607283634aa12e616bc6022753291",
+        "baseline_truncated": true,
+        "baseline_inline_chars": 2000,
+        "baseline_seconds": 0.11584239453077316,
+        "baseline_complete": false,
+        "current_truncated": false,
+        "current_complete": true,
+        "current_pages": 3,
+        "current_inline_chars": 37667,
+        "current_first_seconds": 0.16586913727223873,
+        "current_all_pages_seconds": 0.49800390377640724
+      },
+      {
+        "role": "A4",
+        "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/programs/workspace/inputs/task_packet.json",
+        "source_sha256": "02a0ced21647ffcc33a1e612587f47e7204e06fd4d7c9ba5c19cb73c6746b33b",
+        "baseline_truncated": true,
+        "baseline_inline_chars": 2000,
+        "baseline_seconds": 0.16579173132777214,
+        "baseline_complete": false,
+        "current_truncated": false,
+        "current_complete": true,
+        "current_pages": 4,
+        "current_inline_chars": 38493,
+        "current_first_seconds": 0.16579975187778473,
+        "current_all_pages_seconds": 0.6631841789931059
+      },
+      {
+        "role": "A5",
+        "source": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/maintenance/workspace/inputs/task_packet.json",
+        "source_sha256": "0bcfa07c496decfcf6bd6b9d483f184382d255c817ab404cda914f4d3944feb8",
+        "baseline_truncated": true,
+        "baseline_inline_chars": 2000,
+        "baseline_seconds": 0.16582666523754597,
+        "baseline_complete": false,
+        "current_truncated": false,
+        "current_complete": true,
+        "current_pages": 4,
+        "current_inline_chars": 44828,
+        "current_first_seconds": 0.16593199409544468,
+        "current_all_pages_seconds": 0.6634466275572777
+      }
+    ]
+  },
+  "binding": {
+    "baseline": {
+      "input_files": 148,
+      "input_logical_bytes": 4761106,
+      "source_files": 6,
+      "median_seconds": 0.016159897670149803,
+      "runs": [
+        0.01583036035299301,
+        0.016221236437559128,
+        0.01599883660674095,
+        0.016129150986671448,
+        0.015911836177110672,
+        0.016077883541584015,
+        0.0162461306899786,
+        0.016055183485150337,
+        0.01591680385172367,
+        0.016085751354694366,
+        0.016133608296513557,
+        0.016085179522633553,
+        0.016241637989878654,
+        0.01618618704378605,
+        0.016521191224455833,
+        0.016221322119235992,
+        0.016340576112270355,
+        0.01640300266444683,
+        0.01623125746846199,
+        0.016236456111073494
+      ]
+    },
+    "current": {
+      "input_files": 50,
+      "input_logical_bytes": 1608890,
+      "source_files": 5,
+      "median_seconds": 0.010669687762856483,
+      "runs": [
+        0.010650061070919037,
+        0.010490527376532555,
+        0.010612240061163902,
+        0.010594140738248825,
+        0.010508133098483086,
+        0.010480720549821854,
+        0.010667083784937859,
+        0.010615447536110878,
+        0.010554233565926552,
+        0.010525869205594063,
+        0.010793643072247505,
+        0.010680720210075378,
+        0.01072617992758751,
+        0.010672291740775108,
+        0.010808385908603668,
+        0.010743416845798492,
+        0.010849729180335999,
+        0.010763967409729958,
+        0.011040382087230682,
+        0.010793356224894524
+      ]
+    },
+    "scope": "Binding-only CPU microbenchmark on three problems x 48 fixed 32KiB case records plus common bytes. Legacy binding function executes against current unchanged helper environment, not as a historical protocol acceptance."
+  },
+  "process_proof": {
+    "owners_checked": 775,
+    "live_matching": 0,
+    "supervisor_results": 378,
+    "unconfirmed_original_results": 6,
+    "mps_cleanup": [
+      {
+        "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/mps/gpu-3/p-lq45bz5s/cleanup.json",
+        "stopped": true
+      },
+      {
+        "file": "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/mps/gpu-6/p-exv37tvw/cleanup.json",
+        "stopped": true
+      }
+    ],
+    "final_clean": false
+  },
+  "real_failure": {
+    "run_status": "failed",
+    "run_wall_seconds": 3547.296315431595,
+    "interruption": {
+      "status": "interrupted",
+      "error": "RuntimeError: original service/job stop unconfirmed; sampled owners are not whole-tree proof"
+    },
+    "first_mps_failure": "GPU3 and GPU6 terminate_client timed out after 60s; followup ps timed out after 30s; MPS quarantined. Underlying driver/control cause not established. Original false stop receipts remain false."
+  },
+  "replay": {
+    "status": "complete",
+    "scope": "Independent fixed-problem A3 replay; accepted original stage remains sealed. No GPU, program development, Pool maintenance or original-stage repair.",
+    "same_epoch": true,
+    "same_case_ids": true,
+    "same_smoke_ids": true,
+    "candidates": [
+      "cand_a_mec_axis",
+      "cand_b_irls_circle",
+      "cand_c_midrange_median"
+    ],
+    "formal_scoring_repeated": false,
+    "gpu": false
+  },
+  "limitations": [
+    "Initial real A3 violated T11 with local geometric estimator comparisons; the accepted initial stage remains sealed. Final role instructions moved to system_prompt, user prompt contains exactly one generated brief; both frozen in job identity. A fresh independent same-problem A3 replay showed no candidate execution/quality benchmarking outside one Host smoke. This is one observation, not universal model compliance proof.",
+    "A4 in the initial run had no substitute physical stubs or diagnostic CLI invocation in native commands. Its two passing Host checks had different final source digests. Role-priority change has not had fresh A12/A4/A5 real model acceptance; final data/role display changes were not hot-applied to initial GPU run.",
+    "The fixed problem replay preserves 32 cases, exact epoch and five smoke cases, model/context/budget and three candidates. Candidate algorithms and presentation/instructions differ. Cost measurements do not isolate a single causal change or prove generalized percentage savings.",
+    "No A5, validation, held-out, winner or completed new development wave due MPS failure. Never count infrastructure errors or unstarted seeds as task failures. No GPU end-to-end pass or task improvement claim.",
+    "Original preparation kept 32 cup cases from all 12 seeds and excluded 147 contexts (including 35 unavailable clouds and other non-cup labels). Narrow cup-label applicability and exclusion choices do not demonstrate general negative-case robustness; no frozen scientific contract was silently changed.",
+    "Input schema proves structural/finite constraints only. Declared metrics, paired literals and invariants test covered properties; they do not prove arbitrary critic mathematics, independent answer provenance, physical units, task objective quality or causal effects.",
+    "Input/cache/output usage is provider response usage per canonical section 1.4; reasoning is included in output. Exact per-tool context tokens and monetary cost are unknown. Static file references are not OS read counts or proof of waste. No tariff/account bill was supplied.",
+    "Baseline vs new end-to-end runs choose different A12 goals/case counts and the new run is incomplete. Do not compare their total costs as controlled savings.",
+    "All experiment HOME/TMPDIR/cache/session/video/scratch remain under data filesystem. Current workspace outputs is absent/empty; no symlinks created."
+  ]
+}
