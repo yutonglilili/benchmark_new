@@ -4,6 +4,9 @@
 Maintain the formal Pool using this outer round's real development evidence and
 the deduplicated historical evidence supplied by Host.
 
+## Provided inputs
+Current candidates, immutable identities, actual calls, output_quality, execution_effect and whole-task outcomes with coverage.
+
 ## Deliverables
 Write outputs/submission/pool_update.json with the existing add/remove/replace,
 notes and groups schema. Do not create a separate statistics or audit report.

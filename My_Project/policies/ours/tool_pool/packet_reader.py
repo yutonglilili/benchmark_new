@@ -18,6 +18,21 @@ INPUTS = Path(__file__).resolve().parent
 INLINE_CHARS = 20000
 
 
+class ProjectionError(ValueError):
+    def __init__(self, scope, requested, available, record=None):
+        self.details = dict(code="invalid_field_projection", scope=scope,
+                            requested=requested, available=sorted(available), record=record)
+        super().__init__(json.dumps(self.details, ensure_ascii=False))
+
+
+def project_fields(value, fields, scope, record=None):
+    if fields is None:
+        return value
+    if not isinstance(value, dict) or set(fields) - value.keys():
+        raise ProjectionError(scope, fields, value.keys() if isinstance(value, dict) else (), record)
+    return {key:value[key] for key in fields}
+
+
 def data_value(value):
     """Readable original data; unlike hard contracts, observations may contain NaN."""
     import numpy as np
@@ -50,6 +65,10 @@ def compact(value, *, full=False):
         if value.dtype.kind in "biufc":
             finite = value[np.isfinite(value)]
             result["finite_count"] = int(finite.size)
+            if value.dtype.kind == "f":
+                result.update(nan_count=int(np.isnan(value).sum()),
+                              positive_infinity_count=int(np.isposinf(value).sum()),
+                              negative_infinity_count=int(np.isneginf(value).sum()))
             if value.dtype.kind == "c":
                 result.update(magnitude_minimum=float(np.abs(finite).min()) if finite.size else None,
                               magnitude_maximum=float(np.abs(finite).max()) if finite.size else None)
@@ -59,6 +78,8 @@ def compact(value, *, full=False):
         return result
     if isinstance(value, dict):
         return {k:compact(v) for k,v in value.items()}
+    if isinstance(value, tuple) and len(value) <= 8:
+        return {"__ours_tuple__": [compact(v) for v in value]}
     if isinstance(value, (tuple, list)):
         if len(value) <= 8:
             return [compact(v) for v in value]
@@ -159,6 +180,13 @@ class Reader:
     def read_sections(self, names, fields=None, problem_id=None):
         issued = self.packet()
         facts = dict(issued["facts"])
+        if "stage_status" in names:
+            if issued["role"]!="A12":raise ValueError("stage_status requires A12")
+            if not self.native:raise ValueError("stage_status requires native Host receipt access")
+            from .trusted_checks import stage_status
+            status=stage_status(self.capability,problem_id)
+            facts["stage_status"]=dict(value=status,source="Host current bindings",scope=issued["stage"],
+                version=hashlib.sha256(dumps(status).encode()).hexdigest())
         if self.capability.get("role")=="A12" and "context_catalog" in names:
             index=self.context_index()
             facts["context_catalog"]=dict(value=index.catalog(entries=True),source="authorized public context index",version=index.digest)
@@ -171,6 +199,8 @@ class Reader:
                 facts["prepared"]=dict(value=dict(status="not_prepared",problem_id=problem_id),source="Host preparation",version=None)
             else:
                 value = json.loads(self.authorized_path(name).read_text())
+                first = ("version", "preview", "preparation_contract", "target", "summary", "input_schemas")
+                value = {k:value[k] for k in (*first, *value) if k in value}
                 facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
         available=set(facts)
         if issued["role"]=="A12" and any((self.inputs_root/"prepared"/p/"bundle.json").is_file() for p in ("p01","p02","p03")):
@@ -189,7 +219,7 @@ class Reader:
             if fields:
                 value = row["value"]
                 if not isinstance(value, dict) or set(fields) - value.keys():
-                    raise ValueError("missing required field in " + name)
+                    raise ProjectionError("sections",fields,value.keys() if isinstance(value,dict) else (),name)
                 row = dict(row, value={k:value[k] for k in fields})
             result[name] = row
         return result
@@ -297,24 +327,31 @@ class Reader:
         if index.digest!=self.capability["source_identity"]:raise RuntimeError("issued source index changed")
         return index
 
-    def materials(self, selection, full=False):
+    def materials(self, selection, full=False, fields=None):
         index=self.context_index();rows=index.select(selection);items=[]
-        if __package__:
-            from .views import value_schema
         for row in rows:
             if self.cancel_event is not None and self.cancel_event.is_set():raise InterruptedError("packet_read cancelled")
             item=index.public_entry(row)
-            context=index.load(row,source=False)["context"]
-            item["context" if full else "structure_preview"]=compact(context,full=True) if full else value_schema(context)
+            from policies.ours.runtime import restore_public
+            try:
+                context=restore_public(index.load(row,source=False)["context"])
+            except (ValueError, TypeError, KeyError, OSError) as exc:
+                raise ValueError("public context decode failed for entry " + row["entry_id"]) from exc
+            context=project_fields(context, fields, "materials", row["entry_id"])
+            item["context" if full else "structure_preview"]=compact(context,full=full)
+            item["full_query"]=dict(materials=dict(entry_ids=[row["entry_id"]]),view="full")
+            if fields is not None:item["full_query"]["material_fields"]=fields
             items.append(item)
         return dict(source_identity=index.digest,matched_contexts=len(rows),selection=selection,entries=items,scope="complete selection within issued index; diagnostic only")
 
     def query(self, arguments):
-        allowed={"sections","fields","tools","source","functions","cases","problem_id","view","full","offset","version"}
-        if self.capability.get("role")=="A12":allowed|={"materials","include_reference_diagnostics"}
+        allowed={"sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
+        if self.capability.get("role")=="A12":allowed|={"materials","material_fields","include_reference_diagnostics"}
         if not isinstance(arguments,dict) or set(arguments)-allowed:raise ValueError("unsupported packet_read fields")
         if not any(arguments.get(k) for k in ("sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
-        for k in ("sections","fields","tools","functions","cases"):
+        for k in ("sections","fields","tools","functions","cases","case_fields","material_fields"):
+            if k in arguments and k in ("case_fields","material_fields") and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):
+                raise ProjectionError(k,arguments[k],(),"requires a nonempty string list")
             if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
         for k in ("full","include_reference_diagnostics"):
             if k in arguments and type(arguments[k]) is not bool:raise ValueError(k+" must be boolean")
@@ -323,14 +360,46 @@ class Reader:
         if arguments.get("view","summary") not in ("summary","full"):raise ValueError("unknown reader view")
         if arguments.get("functions") and not arguments.get("source"):raise ValueError("functions requires source")
         if arguments.get("fields") and not arguments.get("sections"):raise ValueError("fields filters sections only")
+        for projection, selection in (("case_fields", "cases"), ("material_fields", "materials")):
+            if projection in arguments and not arguments.get(selection):
+                raise ProjectionError(projection, arguments[projection], (), "requires " + selection)
         if arguments.get("include_reference_diagnostics") and not (arguments.get("cases") and arguments.get("problem_id")):raise ValueError("reference diagnostics requires cases and problem_id")
         full=arguments.get("full",False) or arguments.get("view")=="full"
         result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields"),arguments.get("problem_id")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
         if arguments.get("source"):result["source"]=self.source(arguments["source"],arguments.get("functions"))
-        if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full)
+        if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full,arguments.get("material_fields"))
+        shared_metadata, shared_inputs, input_bindings = {}, {}, {}
         for name in arguments.get("cases",[]):
             loaded=self.read_case(name,problem_id=arguments.get("problem_id"),include_reference_diagnostics=arguments.get("include_reference_diagnostics",False))
-            result["cases"].append(dict(id=name,case=compact(vars(loaded.case),full=full),diagnostics=compact(self.display_diagnostics(loaded.diagnostics),full=full)))
+            case=project_fields(vars(loaded.case),arguments.get("case_fields"),"cases",name)
+            diagnostics=self.display_diagnostics(loaded.diagnostics)
+            if len(arguments["cases"])>1:
+                common={k:diagnostics[k] for k in ("preparation_version","preparation_contract") if k in diagnostics}
+                if common:
+                    key=hashlib.sha256(dumps(data_value(common)).encode()).hexdigest()
+                    shared_metadata[key]=data_value(common)
+                    diagnostics={k:v for k,v in diagnostics.items() if k not in common}
+                    diagnostics["shared_metadata_ref"]=key
+                if "inputs" in case:
+                    # Identity is computed from complete public data, never a preview.
+                    if __package__:
+                        from ..runtime import encode
+                    else:
+                        from public_codec import encode
+                    raw=json.dumps(encode(case["inputs"]),sort_keys=True,allow_nan=False,separators=(",",":"))
+                    key=hashlib.sha256(raw.encode()).hexdigest()
+                    input_bindings.setdefault(key,[]).append((len(result["cases"]),case["inputs"]))
+            full_query=dict(cases=[name],view="full")
+            for key in ("problem_id","case_fields"):
+                if key in arguments:full_query[key]=arguments[key]
+            result["cases"].append(dict(id=name,case=compact(case,full=full),diagnostics=compact(diagnostics,full=full),full_query=full_query))
+        for key, entries in input_bindings.items():
+            if len(entries)<2:continue
+            shared_inputs[key]=compact(entries[0][1],full=full)
+            for index,_ in entries:
+                result["cases"][index]["case"]["inputs"]=dict(display_ref=key)
+        if shared_metadata:result["shared_case_metadata"]=shared_metadata
+        if shared_inputs:result["shared_inputs"]=shared_inputs
         return self.response(result,offset=arguments.get("offset",0),expected_version=arguments.get("version"))
 
 
@@ -352,22 +421,15 @@ def main():
     parser.add_argument("--source")
     parser.add_argument("--functions", nargs="+", default=[])
     parser.add_argument("--cases", nargs="+", default=[])
+    parser.add_argument("--case-fields", nargs="+")
     parser.add_argument("--view", choices=["summary", "full"], default="summary")
     parser.add_argument("--problem-id", choices=["p01", "p02", "p03"])
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--version")
     args = parser.parse_args()
-    result = dict(sections=read_sections(args.sections, args.fields, args.problem_id), cases=[], tools=read_tools(args.tools))
-    if args.source:
-        result["source"] = Reader(INPUTS).source(args.source,args.functions)
-    elif args.functions:
-        parser.error("--functions requires registered --source")
-    for name in args.cases:
-        loaded = read_case(name, problem_id=args.problem_id)
-        result["cases"].append(dict(id=name, case=compact(vars(loaded.case), full=args.full or args.view == "full"),
-                                    diagnostics=compact(display_diagnostics(loaded.diagnostics), full=args.full or args.view == "full")))
-    print(dumps(response(result, offset=args.offset, expected_version=args.version)))
+    query={k:v for k,v in vars(args).items() if v is not None and v != []}
+    print(dumps(Reader(INPUTS).query(query)))
 
 
 if __name__ == "__main__":

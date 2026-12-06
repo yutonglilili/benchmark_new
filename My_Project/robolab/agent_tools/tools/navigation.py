@@ -590,9 +590,7 @@ DEFINITIONS = (
         summary=(
             "Inputs P_table and P_object must be segmented world-frame point "
             "clouds shaped (N, 3), obtained from get_object_pose(...)[3]; never "
-            "pass the OBB center at [0]. Example: table=get_object_pose('kitchen "
-            "counter'); apple=get_object_pose('apple'); goal="
-            "get_navigation_pose(table[3], apple[3]). Returns world-frame "
+            "pass the OBB center at [0]. Returns world-frame "
             "(x, y, yaw). It combines those point clouds and the Lift2 body "
             "model with the runtime occupancy-grid route planner: median object "
             "center and a 0.02 m docking search. It first "

@@ -12,6 +12,25 @@ from collections import Counter, defaultdict
 import numpy as np
 from jsonschema import Draft202012Validator, SchemaError
 
+CLASSIFICATIONS = ("quality", "expected_rejection", "unscorable")
+EFFECT_STATUSES = ("pass", "fail", "unknown")
+METRIC_ROLES = ("gate", "ranking", "diagnostic")
+METRIC_SCOPES = ("quality", "output_quality", "execution_effect")
+METRIC_MISSING = ("error", "unknown")
+GATE_OPERATORS = ("ge", "le", "eq")
+METRIC_TEXT_FIELDS = ("name", "semantic", "unit", "reference", "applicability")
+METRIC_REQUIRED_FIELDS = (*METRIC_TEXT_FIELDS, "role", "missing", "scopes")
+GATE_PROBES = ("satisfied", "boundary", "failed", "missing")
+FIXTURE_ROLES = ("better", "worse", "boundary", "example")
+MAX_FIXTURES = 64
+ANSWER_SOURCES = ("analytic_literal", "trusted_operator", "independent_reference")
+FIXTURE_EXPECTATIONS = {"output": ("ready", "score_min", "score_max", "measurements", "contract_error"),
+                        "event": ("status", "measurements"), "classification": ("evaluation_status",)}
+A12_SIGNATURES = {"prepare_inputs": ("context",), "classify_case": ("case", "api"),
+                  "evaluate": ("output", "case", "api"), "check_effect": ("event", "api")}
+IO_FIELDS = ("input_schema", "output_schema", "input_description", "output_description", "output_handling")
+TARGET_REQUIRED_FIELDS = ("objective", "context_operations", *IO_FIELDS)
+
 try:
     from public_codec import encode, restore_public
 except ImportError:
@@ -84,7 +103,7 @@ def io_contract(target):
                 raise ValueError("undeclared output branch must have null handling: " + branch)
         elif not isinstance(handling[branch], str) or not handling[branch].strip():
             raise ValueError("declare how A4 consumes output branch: " + branch)
-    return {k: target[k] for k in ("input_schema", "output_schema", "input_description", "output_description", "output_handling")}
+    return {k: target[k] for k in IO_FIELDS}
 
 
 def output_contract(value):
@@ -130,7 +149,7 @@ def callable_signature(function, names):
 def classification(value):
     if not isinstance(value, dict) or set(value) != {"evaluation_status", "reason"}:
         raise ValueError("classify_case must return evaluation_status and reason")
-    if value["evaluation_status"] not in ("quality", "expected_rejection", "unscorable") or not isinstance(value["reason"], str):
+    if value["evaluation_status"] not in CLASSIFICATIONS or not isinstance(value["reason"], str):
         raise ValueError("invalid case classification")
     return value
 
@@ -233,20 +252,20 @@ def metric_contract(metrics):
     for m in metrics:
         if not isinstance(m, dict):
             raise ValueError("metric must be an object")
-        for key in ("name", "semantic", "unit", "reference", "applicability"):
+        for key in METRIC_TEXT_FIELDS:
             if not isinstance(m.get(key), str) or not m[key].strip():
                 raise ValueError("metric requires " + key)
         if m["name"] in names:
             raise ValueError("duplicate metric name: " + m["name"])
         names.add(m["name"])
-        if m.get("role") not in ("gate", "ranking", "diagnostic") or m.get("missing") not in ("error", "unknown"):
+        if m.get("role") not in METRIC_ROLES or m.get("missing") not in METRIC_MISSING:
             raise ValueError("metric role or missing policy invalid")
-        if not isinstance(m.get("scopes"), list) or not m["scopes"] or set(m["scopes"]) - {"quality", "output_quality", "execution_effect"}:
+        if not isinstance(m.get("scopes"), list) or not m["scopes"] or set(m["scopes"]) - set(METRIC_SCOPES):
             raise ValueError("metric scopes must explicitly select quality/output_quality/execution_effect")
         if "output_pointer" in m and (not isinstance(m["output_pointer"], str) or not m["output_pointer"].startswith("/")):
             raise ValueError("output_pointer must be a JSON pointer")
         if m["role"] == "gate":
-            if m.get("operator") not in ("ge", "le", "eq") or type(m.get("threshold")) not in (int, float) or not math.isfinite(m["threshold"]):
+            if m.get("operator") not in GATE_OPERATORS or type(m.get("threshold")) not in (int, float) or not math.isfinite(m["threshold"]):
                 raise ValueError("gate requires ge/le/eq and a finite literal threshold")
     return metrics
 
@@ -292,14 +311,119 @@ class FixtureError(ValueError):
                              json_pointer=pointer, expected=expected, actual=actual)
 
 
-def fixture_preflight(samples, target, config, case_refs):
+def fixture_expectation(f, kind, metrics=None):
+    def fail(message, pointer, expected=None, actual=None):
+        raise FixtureError(message, f, pointer=pointer, expected=expected, actual=actual)
+    expected = f.get("expected")
+    allowed = set(FIXTURE_EXPECTATIONS[kind])
+    if not isinstance(expected, dict) or not expected or set(expected) - allowed:
+        fail("fixture expectation invalid for " + kind, "/expected", sorted(allowed), expected)
+    for k, v in expected.items():
+        valid = (type(v) is bool if k in ("ready", "contract_error") else v in EFFECT_STATUSES if k == "status" else
+                 v in CLASSIFICATIONS if k == "evaluation_status" else
+                 isinstance(v, dict) if k == "measurements" else type(v) in (int,float) and math.isfinite(v) and v >= 0)
+        if not valid:
+            fail("fixture expectation type/enum invalid", "/expected/" + k, "boolean" if k == "ready" else "valid " + k, v)
+    if expected.get("score_min", 0) > expected.get("score_max", float("inf")):
+        fail("fixture score interval is reversed", "/expected/score_max")
+    if type(f.get("atol", 1e-9)) not in (int,float) or not math.isfinite(f.get("atol", 1e-9)) or f.get("atol", 1e-9) < 0:
+        fail("fixture tolerance must be finite nonnegative", "/atol")
+    for name, value in expected.get("measurements", {}).items():
+        if (metrics is not None and name not in metrics) or type(value) not in (int,float) or not math.isfinite(value):
+            fail("independent measurement requires declared metric and finite answer", "/expected/measurements/"+name, sorted(metrics or {}), value)
+    source = f.get("answer_source")
+    if (not isinstance(source, dict) or source.get("kind") not in ANSWER_SOURCES
+            or not isinstance(source.get("explanation"), str) or not source["explanation"].strip()):
+        fail("record independent answer derivation; independent=true is not evidence", "/answer_source", "kind and explanation", source)
+    return expected
+
+
+class StaticValidationErrors(ValueError):
+    def __init__(self, errors):
+        self.errors=errors
+        super().__init__(str(len(errors))+" independent static validation error(s)")
+
+
+def a12_static_diagnostics(directory, profiles, direction, case_refs):
+    """Independent syntax/format diagnostics inside the original checker preflight."""
+    import json
+    from pathlib import Path
+    if __package__:
+        from .delivery import normalize_critic
+        from .storage import load_json
+    else:
+        from ours_delivery import normalize_critic
+        from ours_storage import load_json
+    directory=Path(directory);parsed={};errors=[]
+    def attempt(file, operation, pointer="", expected="valid syntax and declared format"):
+        try:return operation()
+        except (ValueError,TypeError,KeyError,SyntaxError,OSError) as exc:
+            errors.append(dict(kind="static_preflight",file=file,error_type=type(exc).__name__,
+                message=str(exc),json_pointer=pointer,line=getattr(exc,"lineno",None),expected=expected,actual=str(exc),
+                **{k:v for k,v in getattr(exc,"location",{}).items() if k not in ("line","json_pointer")}))
+    for name in ("target.json","critic.json"):
+        before=len(errors)
+        value=attempt(name,lambda name=name:load_json(directory/name))
+        if isinstance(value,dict):parsed[name]=value
+        elif len(errors)==before:errors.append(dict(kind="static_preflight",file=name,json_pointer="",message="JSON file must contain an object",expected="object",actual=type(value).__name__))
+    if "target.json" in parsed:
+        target=parsed["target.json"]
+        for field in TARGET_REQUIRED_FIELDS:
+            if field not in target:
+                errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/"+field,message="missing required target field",expected="required field",actual="missing"))
+        target_valid=all(field in target for field in IO_FIELDS) and attempt("target.json",lambda:io_contract(target)) is not None
+        if "objective" in target and (not isinstance(target["objective"],str) or not target["objective"].strip() or target.get("defer")):
+            errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/objective",message="A12 requires an evaluable objective"))
+        if "context_operations" in target and (not isinstance(target["context_operations"],list) or not target["context_operations"] or any(not isinstance(op,str) or not op.strip() for op in target["context_operations"])):
+            errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/context_operations",message="requires nonempty recorded operation names"))
+    config=None
+    if "critic.json" in parsed:
+        config=attempt("critic.json",lambda:normalize_critic(parsed["critic.json"],profiles,direction))
+    for name, entries in (("prepare_inputs.py",["prepare_inputs"]),("critic.py",["classify_case","evaluate","check_effect"])):
+        tree=attempt(name,lambda name=name:ast.parse((directory/name).read_text(),filename=name))
+        if tree is None:continue
+        functions={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+        for entry in entries:
+            if entry not in functions:
+                errors.append(dict(kind="static_preflight",file=name,json_pointer="/"+entry,message="missing synchronous entry: "+entry));continue
+            fn=functions[entry];parameters=[];args=fn.args
+            positional=[*args.posonlyargs,*args.args];first_default=len(positional)-len(args.defaults)
+            for index,arg in enumerate(positional):
+                parameters.append(inspect.Parameter(arg.arg,inspect.Parameter.POSITIONAL_ONLY if index<len(args.posonlyargs) else inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                    default=None if index>=first_default else inspect.Parameter.empty))
+            if args.vararg:parameters.append(inspect.Parameter(args.vararg.arg,inspect.Parameter.VAR_POSITIONAL))
+            for arg,default in zip(args.kwonlyargs,args.kw_defaults):
+                parameters.append(inspect.Parameter(arg.arg,inspect.Parameter.KEYWORD_ONLY,default=None if default is not None else inspect.Parameter.empty))
+            if args.kwarg:parameters.append(inspect.Parameter(args.kwarg.arg,inspect.Parameter.VAR_KEYWORD))
+            attempt(name,lambda:inspect.Signature(parameters).bind(*[None for _ in A12_SIGNATURES[entry]]),"/"+entry,
+                    expected=entry+"("+",".join(A12_SIGNATURES[entry])+")")
+    fixtures=[];fixture_file="critic_fixtures.jsonl"
+    raw=attempt(fixture_file,lambda:(directory/fixture_file).read_text())
+    parse_errors=len(errors)
+    if raw is not None:
+        for line,text in enumerate(raw.splitlines(),1):
+            if not text.strip():continue
+            before=len(errors);value=attempt(fixture_file,lambda text=text:json.loads(text))
+            if len(errors)>before:errors[-1]["line"]=line;continue
+            if not isinstance(value,dict):
+                errors.append(dict(kind="static_preflight",file=fixture_file,line=line,json_pointer="",message="fixture must be an object"));continue
+            fixtures.append(dict(value,_line=line))
+    if config is not None and "target.json" in parsed and target_valid and raw is not None:
+        try:fixture_preflight(fixtures,parsed["target.json"],config,case_refs,collect_errors=True,_partial=len(errors)!=parse_errors)
+        except StaticValidationErrors as exc:errors.extend(dict(e,file=fixture_file) for e in exc.errors)
+        except (ValueError,KeyError,TypeError) as exc:
+            errors.append(dict(kind="fixture_preflight",file=fixture_file,message=str(exc),error_type=type(exc).__name__,**getattr(exc,"location",{})))
+    return errors
+
+
+def fixture_preflight(samples, target, config, case_refs, *, collect_errors=False, _partial=False):
     """All fixture structure is checked before the first isolated worker."""
-    if not samples or len(samples) > 64 or any(not isinstance(f, dict) for f in samples):
-        raise FixtureError("provide 1–64 fixture objects")
+    if (not samples and not _partial) or len(samples) > MAX_FIXTURES or any(not isinstance(f, dict) for f in samples):
+        raise FixtureError("provide 1–"+str(MAX_FIXTURES)+" fixture objects")
     ids, pairs = set(), defaultdict(list)
     metrics = {m["name"]:m for m in metric_contract(config["metrics"])}
     checks = {c["checker_id"]:c for c in config["effect_checkers"]}
-    for f in samples:
+    def check_record(f):
         def fail(message, pointer, expected=None, actual=None):
             raise FixtureError(message, f, pointer=pointer, expected=expected, actual=actual)
         if not isinstance(f.get("id"), str) or not f["id"] or f["id"] in ids:
@@ -308,28 +432,7 @@ def fixture_preflight(samples, target, config, case_refs):
         kind = "output" if "output" in f else "event" if "event" in f else "classification"
         if "event" in f and "output" in f:
             fail("fixture selects one record type", "", "output or event", "both")
-        expected = f.get("expected")
-        allowed = {"output":{"ready", "score_min", "score_max", "measurements", "contract_error"},
-                   "event":{"status", "measurements"}, "classification":{"evaluation_status"}}[kind]
-        if not isinstance(expected, dict) or not expected or set(expected) - allowed:
-            fail("fixture expectation invalid for " + kind, "/expected", sorted(allowed), expected)
-        for k, v in expected.items():
-            valid = (type(v) is bool if k in ("ready", "contract_error") else v in ("pass", "fail", "unknown") if k == "status" else
-                     v in ("quality", "expected_rejection", "unscorable") if k == "evaluation_status" else
-                     isinstance(v, dict) if k == "measurements" else type(v) in (int,float) and math.isfinite(v) and v >= 0)
-            if not valid:
-                fail("fixture expectation type/enum invalid", "/expected/" + k, "boolean" if k == "ready" else "valid " + k, v)
-        if expected.get("score_min", 0) > expected.get("score_max", float("inf")):
-            fail("fixture score interval is reversed", "/expected/score_max")
-        if type(f.get("atol", 1e-9)) not in (int,float) or not math.isfinite(f.get("atol", 1e-9)) or f.get("atol", 1e-9) < 0:
-            fail("fixture tolerance must be finite nonnegative", "/atol")
-        for name, value in expected.get("measurements", {}).items():
-            if name not in metrics or type(value) not in (int,float) or not math.isfinite(value):
-                fail("independent measurement requires declared metric and finite answer", "/expected/measurements/"+name, sorted(metrics), value)
-        source = f.get("answer_source")
-        if (not isinstance(source, dict) or source.get("kind") not in ("analytic_literal", "trusted_operator", "independent_reference")
-                or not isinstance(source.get("explanation"), str) or not source["explanation"].strip()):
-            fail("record independent answer derivation; independent=true is not evidence", "/answer_source", "kind and explanation", source)
+        expected = fixture_expectation(f, kind, metrics)
         if kind != "event":
             if ("case_ref" in f) == ("case" in f):
                 fail("fixture requires exactly one case_ref or synthetic case", "/case_ref", "one case source", f.get("case_ref"))
@@ -369,7 +472,7 @@ def fixture_preflight(samples, target, config, case_refs):
                         or any(ref.get(k) != spec[k] for k in ("semantic","frame","unit"))):
                     fail("fixture reference metadata invalid", "/references/" + name)
         probes = f.get("gate_cases", {})
-        if not isinstance(probes,dict) or any(name not in metrics or metrics[name]["role"] != "gate" or value not in ("satisfied","boundary","failed","missing") for name,value in probes.items()):
+        if not isinstance(probes,dict) or any(name not in metrics or metrics[name]["role"] != "gate" or value not in GATE_PROBES for name,value in probes.items()):
             fail("gate_cases must identify declared gates and probe categories", "/gate_cases")
         if kind == "output":
             if expected.get("contract_error") is True:
@@ -383,7 +486,7 @@ def fixture_preflight(samples, target, config, case_refs):
                     fail("expected hard-negative output actually satisfies contract", "/output")
             else:
                 validate_output(f["output"], target["output_schema"])
-            if f.get("role") not in ("better", "worse", "boundary", "example"):
+            if f.get("role") not in FIXTURE_ROLES:
                 fail("output fixture role invalid", "/role", ["better","worse","boundary","example"], f.get("role"))
             if f["role"] in ("better", "worse"):
                 if not isinstance(f.get("pair_id"), str) or not f["pair_id"]:
@@ -391,6 +494,16 @@ def fixture_preflight(samples, target, config, case_refs):
                 pairs[f["pair_id"]].append(f)
             if f["role"] == "boundary" and "ready" not in expected:
                 fail("boundary requires independent READY", "/expected/ready", "boolean")
+    errors=[]
+    for f in samples:
+        try:
+            check_record(f)
+        except (ValueError,KeyError,TypeError) as exc:
+            if not collect_errors:raise
+            errors.append(dict(kind="fixture_preflight",error_type=type(exc).__name__,message=str(exc),
+                **getattr(exc,"location",dict(fixture_id=f.get("id"),line=f.get("_line"),json_pointer=""))))
+    if errors:raise StaticValidationErrors(errors)
+    if _partial:return pairs  # A malformed line prevents complete-set coverage checks only.
     if not pairs or not any(f.get("role") == "boundary" for f in samples):
         raise FixtureError("same-case better/worse pairs and boundary fixtures required")
     for name, rows in pairs.items():
@@ -403,7 +516,7 @@ def fixture_preflight(samples, target, config, case_refs):
     for name, m in metrics.items():
         if m["role"] == "gate":
             covered = {f.get("gate_cases", {}).get(name) for f in samples}
-            if not {"satisfied", "boundary", "failed", "missing"} <= covered:
+            if not set(GATE_PROBES) <= covered:
                 raise FixtureError("gate requires satisfied/boundary/failed/missing independent fixtures: " + name)
     return pairs
 

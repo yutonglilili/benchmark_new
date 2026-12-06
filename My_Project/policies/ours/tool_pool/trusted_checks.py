@@ -96,6 +96,65 @@ def require_receipts(capability, submission):
         receipt_for(capability, submission)
 
 
+def stage_status(capability, problem_id=None):
+    """Read-time A12 projection of existing freezes and Host receipts; no writes."""
+    if capability.get("role") != "A12":
+        raise ValueError("stage_status is available only to A12")
+    workspace=Path(capability["workspace"]);submission=workspace/"outputs/submission"
+    declaration=submission/"problems.json"
+    if not declaration.exists():return dict(status="not_declared",problems=[])
+    from .agent import submission_json
+    from .delivery import problem_entry
+    from .preparation import problem_capability, verify_prepared_request
+    declared=submission_json(submission,"problems.json")
+    ids=[problem_id] if problem_id else [p.get("id") for p in declared.get("problems",[]) if isinstance(p,dict)]
+    rows=[]
+    for pid in ids:
+        problem_entry(declared,pid)
+        row=dict(problem_id=pid,prepared=False,receipt_status="not_checked",
+                 query=dict(sections=["stage_status"],problem_id=pid))
+        cfg=problem_capability(capability,workspace,pid)
+        frozen_path=Path(cfg["root"])/"prepared.json"
+        if not frozen_path.is_file():
+            rows.append(dict(row,status="not_prepared"));continue
+        row.update(prepared=True,preparation_version=read_json(frozen_path)["version"],
+                   input_contract_frozen=True,prepared_query=dict(sections=["prepared"],fields=["version","preview","preparation_contract","summary"],problem_id=pid))
+        try:
+            verify_prepared_request(cfg,submission/"problems"/pid)
+            expected=binding(capability,submission,pid)
+        except (ValueError, FileNotFoundError, KeyError, SyntaxError) as exc:
+            rows.append(dict(row,status="frozen_declaration_changed",receipt_status="invalid",
+                             error_type=type(exc).__name__,error="frozen declaration or current input binding is invalid"));continue
+        key=identity(expected);host=workspace.parent/"host_checks"
+        receipts=[]
+        for path in host.glob("runs/*/receipt.json"):
+            receipt=read_json(path)
+            if receipt.get("binding",{}).get("problem_id")==pid:
+                receipts.append((path.stat().st_mtime_ns,receipt))
+        current=[r for _,r in sorted(receipts,key=lambda item:item[0]) if r["binding"]==expected]
+        try:
+            receipt=receipt_for(capability,submission,pid)
+        except ValueError:
+            receipt=None
+        if receipt is not None:
+            row.update(status="checked_current_bytes",receipt_status="passed",not_tested=receipt["public"].get("not_tested",[]),
+                       details_file=receipt["public"].get("details_file"))
+        elif current:
+            receipt=current[-1]
+            row.update(status="check_failed" if receipt.get("state")=="complete" else "check_incomplete",
+                       receipt_status="failed" if receipt.get("state")=="complete" else "incomplete",
+                       details_file=receipt.get("public",{}).get("details_file"))
+        elif any(r.get("passed") is True and r.get("state")=="complete" and r.get("returncode")==0 for _,r in receipts):
+            row.update(status="changed_after_pass",receipt_status="stale")
+        elif any(host.glob("runs/"+key+"_*")):
+            row.update(status="check_incomplete",receipt_status="incomplete")
+        else:
+            row.update(status="prepared_no_valid_check",receipt_status="not_checked")
+        rows.append(row)
+    return dict(status="derived_from_existing_bindings",problems=rows,
+                scope="Current declarations/frozen requests/Host receipts only; no model memory, scoring or state transitions.")
+
+
 def run(capability, workspace, arguments, cancelled=None):
     from robolab.benchmark.process_job import ProcessJobs, _process_identity
     from .views import link_object

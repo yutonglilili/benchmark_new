@@ -1,6 +1,6 @@
 # Ours 实现方案与验收记录
 
-当前协议 `ours-tool-pool-v6-frozen-io-metric-pairs`（2026-12-05）。本次 A12/A4 执行优化基线 HEAD=`2644e4821ba0702e33f2958be58591454d8b974a`；开始时 tracked 工作区干净，用户任务书未跟踪。本文件是唯一长期规范；现行方法见 §1–§4，本次 A12/A4 执行优化见 §21，之前变更与验收见 §17–§20，五分钟收尾授权及重验见 §18.11，seed 顺序和 MPS 所有权诊断见 §19，最新单任务工程全链、方法未通过项与最终证据见 §21.5；前一完成实验见 §20。§5–§16 保留其发生时的历史证据，不移用于新协议。修改前全文、任务书及基线日志保存于 `/data-training/lyt/outputs/ours_v6_followup_20261205_003712/`。
+当前协议 `ours-tool-pool-v6-frozen-io-metric-pairs`（方法边界保持）。本次公共合同、Reader 与 A12 authoring 修改以 HEAD=`20fcf06ffbf043df2b4e9c1c382cf550d7b5dfdc` 和用户写入的 todo.md 为准；用户任务书改动保留且不计入本次代码补丁。本文件是唯一长期规范；现行方法见 §1–§4，本次实施与 CPU/静态对照见 §22。§21 保留最近单任务的工程全链结果、A3 方法未通过项和原始证据；原生收尾 600 秒及最多两次重试见 §20.1，MPS 所有权诊断见 §19。之前版本与实验的历史证据保持原记录，不移用于本次验收。修改前全文、AGENTS.md、任务书、HEAD/工作区记录及 SHA256 保存在 `/data-training/lyt/outputs/ours_public_contract_authoring_20261206_234443/archives/` 与同目录 baseline 源副本。
 
 ## 1. 本次确认的方法
 
@@ -113,6 +113,14 @@ A3 保留完整授权公共 case 的 inputs_ref/context_ref、方向公开失败
 critic.json 显式 metrics 列表，每项 name/role(gate|ranking|diagnostic)/semantic/unit/reference/applicability/missing(error|unknown)/scopes；简单 gate 用 ge/le/eq 和有限字面 threshold，可用 output_pointer 绑定输出字段。共享 helper 核对必要 gate 与 READY/effect pass 的一致性；ranking/diagnostic 不作为 gate。复杂判据仍由 critic 加独立边界样例检查，不能声称证明任意数学或物理语义。fixtures 在零 worker 静态预检中检查记录类别、字段/枚举、case/metric 引用、独立答案来源和 schema。better/worse 的 pair_id 必须相同 input/context/reference/parameters、不同 output，仅配对内部排序；不强制无关 case 全局高低排序。每 gate 覆盖满足、边界、越界和缺失，并核对实际测量。独立来源说明不是机械独立性证明；解析字面样例、可信数值 invariants 与可验证参考分别记录局限。event 自带 context/subjects/checkpoint，不要求 dummy case；缺参考/检查点保留 unknown。
 
 Host 回执在 Agent 不可写的 host_checks；inputs/checks 发布统一 {summary,details} 诊断结构，短回执保留 fixture_id/line/json_pointer/expected/actual/problem_id 及可读 details_file。A12 凭证绑定稳定公共依赖、Host 注册的当前 prepared material_files 及其参考闭包、当前问题源文件和单条元数据；不绑定另一问题的新 prepared 输入或整份 problems.json 的无关改动。新增 p02/p03 不使 p01 过期；修改自身 helper/schema/source/input/reference 仍失效，全局 manifest 最终统一校验，不自动重测所有问题。原随机/资源、环境锁、运行库与精确依赖版本继续绑定。A3 各候选缓存独立，修改一个只重跑其原五条，card 变化只重检格式。最终 sealed 字节必须匹配 returncode=0/state=complete/passed=true 的 Host 回执；已接受/拒绝阶段不增模型修复回合。结构检查不代替任务成功，A5 数字沿 Host 表，不将自由文本笔误变成事实。
+
+公开机器人坐标合同唯一维护于 `configs/agent_tools/contracts/lift2_tool_contract.json` 的 `coordinate_definitions.lift2_tcp`。Lift2 物理 TCP 原点为 gripper_center，局部 +X 为 approach、+Y 为夹爪开合轴、+Z 为 binormal；R 将 TCP 局部向量映射到各接口声明的参考系，预抓取沿 -R[:,0] 位移且保持姿态。接口以 coordinate_ref 关联，由 `robolab.agent_tools.contracts` 展开、独立复制并渲染；未知/循环引用报错，普通 JSON Schema $ref 保持。Ours catalog/Pool/工作包/brief/Reader 与 ASPIRE、CAP-X 使用同源定义；world/base、XYZW/WXYZ、单位、参考点和 offset 仍逐接口明确，原始抓取模型转换、相机与其他机器人不继承该 TCP 约定。坐标规则不选择任务抓取方向、误差阈值或重试策略。复用 orientation_error_xyzw 等已有函数，q/-q 等价，无效形状、零值和非有限值仍报错。
+
+Reader 严格区分冻结原始证据字节、public codec 恢复后的 Python 值和模型展示。materials 在原 ContextIndex 身份/SHA 校验后恢复公共值再展示；正式 preparer 的输入及原始证据不改。summary 显示小值及 ndarray dtype/shape/摘要/非有限计数，tuple 身份保留；full 提供所选完整值和原有无损分页/导出，不能把摘要声称 complete。`case_fields` 选择既有公开 case 顶层字段，`material_fields` 选择公开 context 顶层字段；`sections/fields` 仍只筛 section，不引入 JSONPath。非法字段/组合明确失败，投影先后均受原角色、问题、来源身份与路径授权约束。多 case 共同准备合同只展示一次；完全相同的实际输入通过内容身份共享展示，所有 case 关联和正式分母保留，不按形状/长度/摘要合并。prepared 首屏先列版本、case 索引、公共合同及覆盖，再列大型材料清单。初始执行事实区分 returned/raised、False/0/null/缺字段/未记录/无法投影及合同已声明的公共结果字段，不展开深层输出结构、不因任务失败生成局部因果归因。
+
+A12 的 authoring reference 从现有 validator 共享字段/枚举/函数签名和 fixture 期望规则生成，随初始 brief 注入；已注入事实可直接使用，无阅读凭证或必须再读一次的要求。A12 可选 `inputs/authoring.py` 的 output_fixture/classification_fixture/event_fixture、prepared_case、write_fixtures、coverage_summary、bind_parameter；直接 canonical JSONL 交付同样合法。prepared_case 复用 load_prepared_case 并独立复制解码值。prepare_inputs 接收已解码公共 context，直接返回符合 input_schema 的字典，Host 绑定原 context，不返回 inputs/context 包装。Agent 显式提供科学判断、独立 expected/answer_source、事件/参考可用性和参数；helper 只复制/编码/校验机械格式，不执行 critic/candidate、不补科学答案。显式 parameter→metric 绑定从同一 caller 值生成 parameters 与字面 threshold，冲突报错，未绑定值保留，不自动匹配/挑选阈值，critic 读 api.parameters。必要 gate 不替代充分 READY，原断言容差及边界规则不变。
+
+A12 `packet_read({"sections":["stage_status"]})` 在读取时由原声明、首次准备冻结、当前精确 binding 与 Host 回执派生，区分未声明/未准备、已冻结待查、当前字节通过、通过后改动、失败或不完整；回执存在本身不是通过。每问题独立，状态不落新数据库、不修改 task_packet，动态内容版本进入原 export_version 防止混页；压缩恢复可先读短状态与当前交付，再补缺失事实。原 self_test 内静态预检集中报告独立 JSON/Python/必填项/签名/fixture 错误，保留 file/line/JSON pointer/expected/actual 和详情入口；解析失败跳过依赖检查，其他独立文件/合法行继续，未解析完整 fixture 集不制造覆盖假错。未隔离执行提交代码被禁止，原完整覆盖、隔离执行、整包缓存、最终可信回执与 accept_critic 冻结路径保留。authoring、公共合同/resolver/catalog、Reader/投影源纳入原 stage_runtime_revision，旧签发阶段不能混用新语义恢复；展示导出不进入正式物理评分身份。
 
 ### 3.2 L2 接口、参考绑定与历史 IK
 
@@ -1902,3 +1910,75 @@ A5入池的p01/p02分别实际调用36/5次、runtime全部returned、output_qua
 报告首页、summary和verification明确区分工程complete与方法NOT_FULLY_ACCEPTED；A3在native self_test之外作几何代理比较、重复读取/返工、固定案例泛化限制、直接harness GPU及故障注入未验收项均保留，不将ZIP/统计校验通过当作方法通过。六候选score_q已与原Host汇总逐项一致，84条可信执行/28个固定case/84条正式测量与阶段预算、token五字段、18个resident、原owner清理均对账；报告580个文件（含包/校验元数据），22张CSV，本地超链接和ZIP CRC/成员SHA全部通过。report_bundle.zip为4,483,905字节，SHA256=`8f7591153424fb097f0b7bc03197c52f1c290dde8e91ecc3eed54c61aef2a088`。
 
 这次仅离线整理与复制衍生分析包，未运行模型/GPU/critic或新增CPU实验，未修改运行时代码、case、评分或原恢复机制。数据盘报告原件在 `/data-training/lyt/outputs/ours_task15_a12a4_report_export_20261206_220828/`；原始实验、日志、会话、视频、缓存和全部前三轮失败证据仍在原数据目录，未搬移/覆盖，项目outputs仍空且没有兼容symlink。local_copy.json记录本次明确授权的项目内副本来源；checksums.json/package.sha256.json核验本地包。规范更新前后全文及SHA保存于该导出目录的documentation_archive，不另立架构Markdown。
+
+## 22. 公开坐标合同、可读投影与 A12 authoring（2026-12-07，CPU 验收完成）
+
+### 22.1 实施范围与根源修正
+
+完整读取用户 todo.md、AGENTS.md 与现行方法后，在当前 HEAD 本地修改。没有重置后续有效修复、上传、推送或合并远程分支。原始目标文档的完整副本和校验信息保存于 `/data-training/lyt/outputs/ours_public_contract_authoring_20261206_234443/archives/`；todo.md 保持用户字节。当前方法同步 §3.1；§3.3 的两个待定方法选择原样保留。
+
+| 文件组与关键函数 | 修正的通用问题 |
+|---|---|
+| 公共 JSON、contracts.resolve_coordinates/load_public_contract/coordinate_guidance；manifest.public_tool_catalog | 单一 Lift2 TCP 定义、专用引用展开、独立副本、未知/循环拒绝；普通 $ref 保留；去掉白名单丢元数据及工具名特判 |
+| lift2_prompt、aspire_workspace、perception/navigation 的 registry 摘要 | Ours/ASPIRE/CAP-X 同源坐标；公开用途摘要排除原来的具体任务调用示例；不改 API 集合或机器人函数实现 |
+| packet_reader.Reader.materials/query/read_sections、stage_tools | 原证据/解码值/展示分层；先 codec 恢复；case_fields/material_fields 显式顶层投影及结构化错误；完整导出/分页；共同合同和相同输入仅展示去重 |
+| summaries.result_observations/execution_facts；views.task_packet/render_brief | 从授权 monitor 提供 returned/raised、False/0/null/缺字段/未记录等事实；深结构留待按需读取；A12 目录保留用途、依赖、副作用与坐标查询；A4 完整当前业务源码保持 |
+| authoring、validation、critic_template、A12/common/A3/A4/A5 prompts | validator 共享机械字段/枚举/签名/fixture 规则生成参考；A12 可选机械构造器与显式参数绑定；原 loader；删除重复格式说明与 Python 默认阈值；简洁工作步骤及明确完成条件 |
+| trusted_checks.stage_status、preparation.verify_prepared_request、agent.stage_runtime_revision | 复用原冻结请求和精确 binding/回执，按问题派生当前状态与导出版本；新 helper、catalog、公共 JSON/resolver/投影源进入既有运行时身份 |
+| validation.a12_static_diagnostics/fixture_preflight、self_test.run_critic_self_test | 在原静态预检汇总独立语法/格式/签名/fixture 错误；损坏行不遮蔽其他合法行，跳过依赖完整集合的检查；不在 Host 未隔离执行提交代码 |
+
+### 22.2 科学协议与权限保持
+
+每外轮一次 A12、1–3 个问题、每内轮三个新候选、配置内外轮上限、READY/Top1、全局＋五方向来源、Q/Rebuffer、完整 context→case 采样、分类、完整分母、seed balancing、真实开发成绩优先、A5 原维护职责、validation/held-out 及可信物理收据保持。原数值边界、gate/READY/atol、独立答案和必需 fixture 覆盖未放宽；MAX_FIXTURES 仅从原值 64 提取共享常量。没有新增 Agent、模型会话、响应/调用硬预算、经验数据库、重试兜底或新检查工作流。
+
+首次成功 prepare 仍冻结问题/use_plan、target、preparer 与真实 cases；之后完成 critic/fixtures，最终 native self_test 绑定当前字节，由原 accept_critic 冻结 epoch。不存在看分后重采、自动解冻、自动填科学判断或将 output_quality 当物理成功。A12 helper 不向 A3/A4/A5 发布；A3 公共 case、A4/A5 和历史来源授权保持，SHA/路径/符号链接和 stage/workspace 检查持续生效。原始物理坐标转换与通用四元数数值函数没有修改。历史 target、critic、fixture、执行记录与报告均未改写。
+
+### 22.3 实际 CPU 验收
+
+最终命令：`PYTHONPATH=.:scripts/ours/tests python -B -m unittest discover -s scripts/ours/tests -p 'test_*.py'`，使用 `/home/lyt/miniconda3/envs/lyt_isaac50/bin/python`。**391 项全部通过，0 失败/错误/跳过；unittest 实际耗时见日志，外层墙钟 388.251 秒。** 测试期间生产代码、提示与测试源 SHA 保持不变，完整清单见 `cpu/accepted_result.json`。新增 `test_public_authoring.py` 27 项覆盖非平凡 +X/-接近位移、原始抓取模型→TCP、world/base 与四元数顺序、q/-q/非法数值、JSON→catalog→Pool→各 brief→Reader、ASPIRE/CAP-X 同源、codec/投影/完整分页重建、去重关联、三类 fixture、独立副本、显式绑定冲突、无未隔离代码执行、状态/收据/问题隔离及新源身份。
+
+初轮 88 项中 2 项失败（公开说明 tuple→JSON list、通用 frame 字段漏传），扩展 160 项和首轮全量 391 项各保留 1 个目录用途示例残留失败；两处 registry 摘要的任务示例均已从源排除，未删除或削弱原“无 worked example”断言。修正后的 58 项定向检查及前一轮全量 391 项均通过；最终补明 case 对象访问格式后再次执行上述完整 391 项。所有失败日志保留于 cpu/，未覆盖旧结果。故障注入产生的 MPS unavailable、KeyboardInterrupt、policy error 为对应测试预期路径；NumPy format 3 与 requests 依赖警告未被隐藏，完整测试结论通过。
+
+### 22.4 静态体积与格式对照
+
+中性输入与声明相同；六个公开 API、Float64 12,000 元素、RGB uint8 数组与 tuple；独立 before/after 源进程。以下为实际 JSON/brief 字符或字节，不换算模型 token。
+
+| 测量 | HEAD 基线 | 最终修改 |
+|---|---:|---:|
+| A12 brief 字符（相同六个 API） | 13,423 | 17,787 |
+| A3 brief 字符（相同六个 API） | 12,049 | 16,954 |
+| A4 brief 字符（相同六个 API） | 12,281 | 17,186 |
+| materials summary 首次响应字节 | 1,435 | 1,616 |
+| materials full 完整表示字节 | 206,041 | 239,767 |
+| materials full 中内部 npy 编码字段数 | 2 | 0 |
+| 双 case 相同输入完整展示字节 | 170,302 | 85,683 |
+| 双 case 保留关联数 | 2 | 2 |
+| 同一 prepared case 重复查询的合同副本数 | 2 | 1 |
+| 中性 fixture authoring 示例代码字符 | 412 | 361 |
+| 受控格式检查调用数（含最终通过） | 3 | 2 |
+
+三类 fixture 格式经过原 validator，显式相同科学输入的 canonical 记录/答案摘要一致；中性示例 1,350 字节保持。格式检查调用数是对两个独立错误的受控 CPU 修复（含最终通过），没有新模型会话，不能解释成 Agent 真实返工回合下降。共同合同 2→1 测量来自同一个 prepared case 的重复查询，不是新增正式案例。两份不同 case 的相同输入按实际完整内容身份共享展示，所有身份关联仍保留。
+
+初始 brief 增大，原因是补齐公开用途、坐标、依赖与完整 authoring 说明；数组 full 的可读值也可比压缩 npy/base64 更大。summary 添加 dtype/shape/数值/非有限信息及准确 full 查询入口，比原编码结构预览略大。这些均如实保留；收益在字段选择、可读信息、共同元数据/重复输入和机械交付，不声称所有材料都变小。A3/A4 完整必要接口及 A4 业务源码不为尺寸指标牺牲。
+
+### 22.5 CPU 耗时与语义对照
+
+复用未修改的 `scripts/ours/benchmark_r2_cpu.py`；HEAD 基线归档与最终源码共享原始不可变 fixture，同 Python，串行执行。各索引/装配/读取五次；1/2/3 问题 prepare 为单次测量，含真实隔离 prepare/score worker。OS 缓存及机器其他负载未控制，不作统计显著性或普遍加速承诺。
+
+| 操作 | HEAD 基线 | 最终修改 |
+|---|---:|---:|
+| ContextIndex 构建，5 样本中位数 | 2.883 ms | 2.944 ms |
+| 公共＋所选方向装配，5 样本中位数 | 44.130 ms | 45.360 ms |
+| A12 轻量装配，5 样本中位数 | 9.670 ms | 10.092 ms |
+| 两次材料读取，5 样本中位数 | 3.791 ms | 3.867 ms |
+| 1 问题 prepare＋隔离评分，单次 | 1.588 s | 1.473 s |
+| 2 问题 prepare＋隔离评分，单次 | 3.049 s | 2.914 s |
+| 3 问题 prepare＋隔离评分，单次 | 4.643 s | 4.482 s |
+
+对照 11 项语义不变量全部为 true：原 source 选择、全局/方向记录、每问题 11 个尝试/8 个有效/3 个明确 InputUnavailable、源/seed/解码输入、score_q=1,500,000 及逐例分数保持；quality/expected_rejection/unscorable 三种中性分类和独立评分保持；完整 A4 业务源码保持；初始原始 context 读取和诊断 prepare worker 均为零；双 case 关联保持；canonical 独立 fixture 不变。原始 fixture 的 SHA 前后逐文件复核。新运行时/preparation 身份导致的版本/case hash 改变单列，未要求旧 hash 复用。全部原始样本、命令、JSON 和 SHA 见 `performance/comparison_final.json`、`accepted_execution.json` 与 `original_fixture_sha256.json`。
+
+### 22.6 交付、删除与仍未验收
+
+实际本地补丁、干净 HEAD 副本应用检查及重建后逐文件 SHA 位于 `/data-training/lyt/outputs/ours_public_contract_authoring_20261206_234443/diff/`；完整验收索引见同目录上层 `acceptance.json`。本次删除文件清单为空；被替代的目录白名单/工具名特判、重复 critic 说明、模板默认阈值与重复角色提示段落已在原文件中删除。没有新兼容层或第二套 Rebuffer/奖励库。项目 outputs/ 为空，测试、缓存与临时目录均在数据盘；没有推送或远程合并。
+
+本次按任务要求未运行新 GPU/模型实验；机器人真实执行、真机完整流、模型实际 token/费用/响应数/返工及未来职责遵守效果仍待新实验验收。CPU 坐标/隔离/收据测试不代替物理实验，也不证明任意 critic 的科学正确性或保证 Agent 不再犯错。此前 §21 的方法未通过记录保持原结论，本次不改历史成绩或补签。

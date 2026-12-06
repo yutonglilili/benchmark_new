@@ -11,6 +11,57 @@ from dataclasses import dataclass, field
 from inspect import Parameter, Signature, signature
 from types import MappingProxyType
 from typing import Any, Callable, Literal, Mapping
+from copy import deepcopy
+import json
+from pathlib import Path
+
+
+PUBLIC_CONTRACT_PATH = Path(__file__).resolve().parents[2] / "configs/agent_tools/contracts/lift2_tool_contract.json"
+
+
+def resolve_coordinates(value, definitions):
+    """Expand only coordinate_ref metadata; JSON Schema $ref is untouched."""
+    def visit(item, chain=()):
+        if isinstance(item, list):
+            return [visit(v, chain) for v in item]
+        if not isinstance(item, dict):
+            return deepcopy(item)
+        result = {k: visit(v, chain) for k, v in item.items() if k != "coordinate_definition"}
+        if "coordinate_ref" in item:
+            name = item["coordinate_ref"]
+            if not isinstance(name, str) or name not in definitions:
+                raise ValueError("unknown coordinate reference: " + str(name))
+            if name in chain:
+                raise ValueError("cyclic coordinate reference: " + " -> ".join((*chain, name)))
+            definition = visit(definitions[name], (*chain, name))
+            if "coordinate_definition" in item and item["coordinate_definition"] != definition:
+                raise ValueError("coordinate definition conflicts with its reference: " + name)
+            result["coordinate_definition"] = definition
+        elif "coordinate_definition" in item:
+            result["coordinate_definition"] = visit(item["coordinate_definition"], chain)
+        return result
+    return visit(value)
+
+
+def load_public_contract(path=None):
+    document = json.loads(Path(path or PUBLIC_CONTRACT_PATH).read_text())
+    return resolve_coordinates(document, document.get("coordinate_definitions", {}))
+
+
+def coordinate_guidance(document=None, tool_names=None):
+    """Render actual interface conventions, without adding callable APIs or policy."""
+    document = load_public_contract() if document is None else deepcopy(document)
+    selected = document["tools"] if tool_names is None else {name: document["tools"][name] for name in tool_names}
+    definitions = {tool["coordinate_ref"]: tool["coordinate_definition"]
+                   for tool in selected.values() if "coordinate_ref" in tool}
+    rows = ["Coordinate definitions (robot-specific, not task strategy):"]
+    rows.extend(name + ": " + json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+                for name, value in sorted(definitions.items()))
+    for name, tool in selected.items():
+        fields = {k: tool[k] for k in ("frame", "quaternion", "units", "reference_point", "coordinate_ref", "offset_translation") if k in tool}
+        if fields:
+            rows.append(name + ": " + json.dumps(fields, ensure_ascii=False, separators=(",", ":")))
+    return "\n".join(rows)
 
 
 SideEffect = Literal["read", "artifact", "robot_motion"]

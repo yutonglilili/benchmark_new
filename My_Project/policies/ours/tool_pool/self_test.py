@@ -18,7 +18,7 @@ from ours_public_api import InputUnavailable, FROZEN_READS
 from public_codec import restore_public
 from dependency_core import DependencyError
 from validation import (io_contract, output_contract, validate_input, validate_output, classification, validate_plan,
-                        validate_program_submission, canonical_value, fixture_preflight, validate_metrics)
+                        validate_program_submission, canonical_value, fixture_preflight, validate_metrics, A12_SIGNATURES)
 from ours_critic_api import applicability_case
 
 INPUTS = Path(__file__).resolve().parent
@@ -218,6 +218,16 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             bundle = read_json(INPUTS / "prepared" / problem_id / "bundle.json")
         except (OSError, ValueError) as exc:
             raise DependencyError("fixed prepared bundle could not be loaded") from exc
+        try:
+            profiles = read_json(INPUTS / read_json(INPUTS / "stage_context.json")["reference_profiles_file"])
+            if not isinstance(profiles,dict) or any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
+                raise TypeError("invalid fixed reference profiles")
+            direction = bundle["target"]["primary_Q"]
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
+        from validation import a12_static_diagnostics, StaticValidationErrors
+        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]})
+        if errors:raise StaticValidationErrors(errors)
         target = read_json(directory / "target.json")
         if problem_entry(read_json(submission / "problems.json"), problem_id) != bundle["problem"]:
             raise ValueError("problem metadata differs from prepared bundle")
@@ -241,17 +251,9 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                 if not isinstance(item, dict):
                     raise FixtureError("fixture must be an object", {"_line":line_number})
                 samples.append(dict(item, _line=line_number))
-        try:
-            profiles = read_json(INPUTS / read_json(INPUTS / "stage_context.json")["reference_profiles_file"])
-            if not isinstance(profiles,dict) or any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
-                raise TypeError("invalid fixed reference profiles")
-            direction = bundle["target"]["primary_Q"]
-        except (OSError,ValueError,TypeError,KeyError) as exc:
-            raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
         config = normalize_critic(read_json(directory / "critic.json"), profiles, direction)
         pairs = fixture_preflight(samples, target, config, {e["case_ref"] for e in bundle["preview"]})
-        imported = call("import", code, dict(inputs={}, entries={"classify_case":["case","api"],
-            "evaluate":["output","case","api"], "check_effect":["event","api"]}), {})
+        imported = call("import", code, dict(inputs={}, entries={name:list(args) for name,args in A12_SIGNATURES.items() if name!="prepare_inputs"}), {})
         report.add(dict(kind="import", status="completed", call_detail=imported.get("detail_path")))
         loaded_cases = {}
         for entry in bundle["preview"]:
@@ -384,10 +386,16 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         state = str(exc)
         report.add(dict(report.active or {}, status=state, message=state))
     except (Exception, SystemExit) as exc:
-        report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
-            error_domain="infrastructure" if isinstance(exc,DependencyError) else "critic", reason_code="fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error", message=str(exc), traceback=traceback.format_exc(),
-            **getattr(exc,"location",{}),
-            call_response=getattr(exc,"response",None)))
+        if getattr(exc,"errors",None):
+            for error in exc.errors:
+                error=dict(error)
+                error["file"]=str((directory/error["file"]).relative_to(INPUTS.parent))
+                report.add(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error",**error))
+        else:
+            report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
+                error_domain="infrastructure" if isinstance(exc,DependencyError) else "critic", reason_code="fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error", message=str(exc), traceback=traceback.format_exc(),
+                **getattr(exc,"location",{}),
+                call_response=getattr(exc,"response",None)))
     finally:
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)

@@ -1,576 +1,540 @@
-# Ours v5 最终运行时问题修复与验收
-
-## 0. 任务背景
-
-仓库：
-
-https://github.com/yutonglilili/benchmark_new
-
-审计基线：
-
-`6811578c666a91f785050fc9116c916587bc9e4e`
-
-工作目录：`My_Project/`
-
-请先检查当前 Git HEAD、`git status` 和实际代码。如果存在更新的提交，以最新代码为准，不回滚已完成的有效修复。
-
-**本次不是重新设计 Ours，而是修复上一轮工程审计发现的少量问题，使其达到能够稳定进行真实 GPU 实验的状态。**
-
-当前已经正确实现的以下机制必须保留：
-
-- 每外轮一次 A12，选择 1–3 个问题。
-- 每问题最多三轮 A3，每轮三个新候选，Top1 与 READY 提前退出。
-- A12 后按选中的 Q 去重准备方向工作包。
-- 全局工作包、五方向 Rebuffer 和原始 trace 筛选保持不变。
-- Case 从历史 context index 准备，原采样、隔离、冻结保持不变。
-- A4 自主生成最多五个完整程序，优先尝试有价值的新候选工具。
-- A5 根据真实结果自主维护工具池，不设置脚本化质量门槛。
-- 原始 Tool API 锁定，工具版本不可变。
-- Resident/MPS/ProcessJobs/PolicyProcess 的原进程所有权与停止证明保持不变。
-
-本次重点完成四项修复：
-
-1. 简化并修正 Builder 的工具依赖识别。
-2. 验证生成工具 Worker 预检及实际运行时间边界。
-3. 修复 ProcessJobs 的 waiter 诊断竞态。
-4. 清理残留的一次性任务文档，并更新唯一架构规范。
-
-不允许增加 Agent 阶段、复杂进程管理器、额外调度系统或大量特殊兜底分支。
-
----
-
-## 1. 修复 Builder 的工具依赖识别
-
-### 1.1 当前根本问题
-
-检查：
-
-- `policies/ours/tool_pool/builder.py`
-- `policies/ours/tool_pool/runtime_public.py`
-- `policies/ours/tool_pool/monitor.py`
-- `scripts/ours/tests/test_worker_preflight.py`
-
-目前 `required_tool_sites()` 使用一套较复杂的 Python AST 分析：
-
-- 推断变量值。
-- 解析字符串拼接。
-- 尝试处理作用域。
-- 识别 `.call()`。
-- 推算本次程序需要的工具版本。
-
-但任意 Python 代码不可能通过这种有限规则准确确定所有运行时工具调用。
-
-存在两个方向的问题。
-
-**第一，漏掉实际生成工具调用。**
-
-例如：
-
-```python
-def run_task(public, tools):
-    with tools.effect({}) as scope:
-        invoke = getattr(scope, "call")
-        result = invoke("trial_w01_p01", {"value": 1})
-```
-
-代码实际调用了生成工具，但静态分析可能没有识别，导致没有预先启动 Tool Worker。
-
-**第二，误判无关 `.call()`。**
-
-例如：
-
-```python
-client.call("ordinary_operation")
-```
-
-这可能只是普通 Python 对象的方法，但当前实现会尝试将它当成工具调用。
-
-此外，现有分析器已经超过一百行，并包含较多复杂分支。继续增加 AST 特例只会使行为更难预测和维护。
-
-### 1.2 修改目标
-
-实现一个简单、明确、可验证的约定：
-
-> A4 程序显式声明本次可能使用哪些生成工具。宿主负责解析和冻结版本，在 policy 执行前预加载这些工具，运行时核对实际调用是否属于声明集合。
-
-不再试图通过复杂 AST 准确预测任意 Python 程序的执行路径。
-
-### 1.3 建议采用显式工具需求声明
-
-每个 A4 程序目录增加一个非常简单的文件：
-
-`tool_requirements.json`
-
-例如：
-
-```json
-{
-  "aliases": [
-    "trial_w01_p01",
-    "pool_tool_02"
-  ]
-}
-```
-
-完全不使用生成工具的程序：
-
-```json
-{
-  "aliases": []
-}
-```
-
-这不是 `program_plan.json`，不涉及消融、奖励、程序比较、工具接纳或方法论判断。
-
-它只用于**声明当前程序执行期间可能使用的生成工具**。
-
-为避免遗漏，建议新 A4 提交必须包含该文件，即使工具列表为空。
-
-原始 Fix/W0 程序由宿主自动使用空工具需求，不需要修改原始 Fix 源码。
-
-### 1.4 Builder 应如何处理
-
-在 `Builder.build()` 中：
-
-1. 读取该程序目录的 `tool_requirements.json`。
-2. 校验其格式为一个字符串列表。
-3. 校验 alias 没有重复。
-4. 校验所有 alias 都存在于当前冻结的可用工具目录中。
-5. 将 alias 解析为确切工具版本。
-6. 生成 `required_tool_sites`。
-7. 将它与 registry 一起封存。
-
-`required_tool_sites` 应当保存**确切版本**，不能只保存可能跨轮变化的名字。
-
-`Builder.verify()` 检查：
-
-- 声明与封存的版本集合一致。
-- 版本都属于本程序允许访问的工具。
-- 原始依赖闭包和不可变封存完整。
-- 没有静默重新绑定工具版本。
-
-继续使用当前的程序文件摘要和执行身份机制，不能在运行时改写已冻结声明。
-
-### 1.5 删除复杂 AST 推导
-
-删除现有 `required_tool_sites()` 中不必要的：
-
-- 变量传播。
-- 字符串拼接推理。
-- `zfill` 特例。
-- 复杂函数/类作用域推断。
-- 对所有 `.call()` 的不加区分扫描。
-- 基于静态源码猜测运行时分支是否可达的逻辑。
-
-不要保留旧 AST 分析器作为另一条平行判定链。
-
-如果确实需要检查明显的交付错误，可以保留非常简单的语法/格式校验，但**工具预检的唯一权威来源应是明确提交并冻结的需求声明**。
-
-### 1.6 运行时必须有对应的核对
-
-仅有显式声明还不够。
-
-需要在现有工具调用入口核对真正请求的版本是否属于封存的 `required_tool_sites`。
-
-重点检查：
-
-- `Scope.call()`
-- `Runtime.invoke()`
-- `Monitor.invoke(op="tool", ...)`
-
-不要只在 `Scope.call()` 检查，因为最终必须由宿主的真实 dispatch 边界维护这个约束。
-
-要求：
-
-- 已声明的 alias 可以正常调用。
-- 声明过的工具可以通过变量选择。
-- 声明过的工具可以在不同控制分支中使用。
-- 未声明版本不能偷偷在真实运行时启动一个新 Worker。
-- 未声明版本调用应明确报告程序依赖声明错误。
-- 不得把此类错误解释为仿真器故障或工具离线效果失败。
-
-这属于程序执行合同，不是缩减 A4 可以选择哪些工具。
-
-**完整工具 catalog 仍然提供给 A4，Agent 可以自由选择任何可用生成工具，只需在交付时声明实际可能调用的工具。**
-
-需要明确一个科学边界：显式声明的是“可能调用”，而不是“实际调用”。真实使用仍然必须由 Monitor 记录，不能把声明数量当成工具使用数量。
-
-### 1.7 修改 A4 提示词
-
-更新：
-
-`policies/ours/tool_pool/prompts/program_compose.md`
-
-要求每个程序目录同时提供：
-
-- `policy.py`
-- 可选 `helpers/*.py`
-- `tool_requirements.json`
-
-明确告诉 Agent：
-
-1. 先根据当前程序真实计划使用的生成工具填写 aliases。
-2. 动态控制分支允许使用不同的已声明工具。
-3. 不使用生成工具时填写空列表。
-4. 不要为了保险把整个工具池全部声明进去。
-5. 使用工具仍应真正消费其输出，服务于任务完成。
-6. 不强制所有候选工具都必须使用。
-7. 不改变 A4 最多五个程序的规则。
-
-修改 A4 `self_test` 的格式验证，使其能检查工具需求声明。
-
-不增加一个额外 Agent 阶段，也不增加新的自测工作流。
-
-### 1.8 特别注意旧程序兼容和冻结身份
-
-本次修改会改变程序交付合同与冻结 registry。
-
-请核对：
-
-- `Builder.initial()`
-- `Builder.build()`
-- `Builder.seal()`
-- `Builder.verify()`
-- `bundle_execution_manifest()`
-- `runtime_registry()`
-- 所有直接构造 Builder fixture 的测试
-- 已有阶段和程序恢复规则
-
-不能默默使用新声明覆盖旧封存程序。
-
-如果新执行合同与当前协议不兼容，应按仓库已有协议版本和 `stage_runtime_revision` 规则更新身份。旧实验必须用原运行时恢复，不能伪称新协议能够无损恢复旧阶段。
-
-不要加入大量“旧版缺少字段就猜一个默认值”的兼容分支。
-
----
-
-## 2. 验证 Tool Worker 预检与真实执行边界
-
-### 2.1 当前已经正确的部分
-
-当前 `Monitor.bind()` 已经：
-
-- 根据 required set 判断是否需要 Tool Worker。
-- 在 policy 代码开始执行前创建 Worker。
-- 调用 `PolicyProcess.prepare()`。
-- 使用 `runtime.dispatch(..., prepare_only=True)` 预加载工具及依赖。
-- 预加载期间禁止调用真实公开 API。
-- 在真实 dispatch 中复用已经准备好的 Worker。
-- 继续使用 Monitor 原有进程注册、清理和停止证明。
-
-这些设计保留，不重新实现。
-
-### 2.2 本次需要检查什么
-
-请完整核对：
-
-- `monitor.py`
-- `runtime_public.py`
-- `robolab/benchmark/policy_execution.py`
-- `policies/ours/resident.py`
-- `policies/ours/tool_pool/robot_job.py`
-- `robolab/benchmark/aspire_execution.py`
-- `resident_slots.py`
-
-要求确认真实时序为：
-
-```text
-创建本次仿真运行环境
-    ↓
-准备 PolicyProcess
-    ↓
-采集初始公开观测
-    ↓
-绑定公开 API
-    ↓
-检查冻结工具需求
-    ↓
-需要时启动 Tool Worker
-    ↓
-工具模块与依赖预加载完成
-    ↓
-开始执行 policy
-    ↓
-真正调用生成工具时直接使用已有 Worker
-    ↓
-policy 执行结束
-    ↓
-原有 Monitor / Resident 机制清理进程
-```
-
-### 2.3 必须重点验证的边界
-
-**无生成工具需求：**
-
-- 完全不创建 Tool Worker。
-- 不执行预加载。
-- 仍然正常执行原始公开 API。
-- 不因 registry 中存在大量可用工具就创建 Worker。
-
-**有生成工具需求：**
-
-- 在任何 policy 动作执行前 Worker 已准备好。
-- 一个 trial 内只创建一个 Worker。
-- 多次工具调用复用同一 Worker。
-- 嵌套生成工具依赖可以正常加载。
-- 预加载不能执行 `run()` 或改变机器人状态。
-
-**预检失败：**
-
-- 任何机器人 policy 动作尚未发生。
-- 工具 Worker 的已创建进程仍然由原 owner 清理。
-- 未确认停止时保留原错误和停止证明。
-- 不能把该 trial 记作可信的任务失败 S/F。
-
-### 2.4 检查启动超时是否覆盖预检
-
-重点确认当前 Resident 启动 watchdog 和 policy execution deadline 如何处理 Tool Worker 的 `prepare()` / preload。
-
-必须明确：
-
-- 预检发生在正式 policy 动作计时开始前还是之后。
-- 现有哪个 deadline 覆盖预检。
-- 是否可能在没有任何有效 deadline 的情况下无限等待。
-- 预检失败是否能够触发原 Supervisor 的清理。
-
-优先复用现有启动 watchdog，不新增第二套 timeout。
-
-不要擅自改变正式 benchmark 的任务执行预算。
-
-### 2.5 性能统计
-
-继续使用当前已有的：
-
-- `worker_needed`
-- `required_tool_count`
-- `prepare_seconds`
-- `preload_seconds`
-- `actual_calls`
-
-实际记录并比较：
-
-| 场景 | Worker 数 | Prepare | Preload | 首次调用额外启动 |
-|---|---:|---:|---:|---|
-| 无生成工具 | 0 | 0 | 0 | 无 |
-| 一个生成工具 | 1 | 实测 | 实测 | 无 |
-| 多个生成工具 | 1 | 实测 | 实测 | 无 |
-| 工具存在嵌套依赖 | 1 | 实测 | 实测 | 无 |
-
-区分 CPU fixture、真实 GPU trial 和完整 Agent 实验。
-
-不能拿 CPU bind 时间代替真实 Isaac 启动耗时。
-
----
-
-## 3. 修复 ProcessJobs waiter 身份记录竞态
+你现在负责修改本仓库的 Ours 系统，统一公开坐标合同，并减少 A12 阶段不必要的材料读取、格式探索和交付返工。
+
+直接检查代码、实施修改并完成测试，不要只提交分析或建议。所有改动只保留在本地，不上传、不推送、不合并远程分支。
+
+一、总体目标与不可改变的边界
+
+1. 先读取仓库 AGENTS.md 和 OURS_IMPLEMENTATION_PLAN_new.md，核实当前实际实现。
+   下文中的路径均相对 My_Project。
+   如果某项已经实现，检查其完整性并补齐测试，不再创建第二套机制。
+
+2. 本次解决的是普遍存在的系统问题：
+   - 公开接口合同不完整、不同入口约定不一致；
+   - 材料编码、展示、字段选择和重复内容导致上下文膨胀；
+   - Agent 为了解交付格式而反复阅读框架实现；
+   - Agent 重复编写机械封装代码；
+   - 多处参数定义、阶段进度不清导致返工。
+
+3. 历史实验只能作为发现系统缺陷的证据，不能成为新规则的直接来源。
+   禁止加入针对特定任务、物体、房间、seed、候选工具或历史程序的特判。
+   禁止把某次 Agent 选择的抓取方向、角度、距离、重试次数、目标位置、
+   评分阈值写成系统默认策略。
+
+4. 区分机器人接口约定与任务策略：
+   Lift2 TCP 的实际坐标轴属于机器人接口合同，可以明确规定；
+   某任务应该从什么方向抓取、容许多少角度误差，属于任务决策，
+   不得写成通用坐标规则。
+   不得把 Lift2 的坐标定义应用到其他机器人或原始模型坐标系。
+
+5. 保持现行研究方法：
+   - 不新增 Agent 阶段或独立模型会话；
+   - 不增加模型响应次数、工具调用次数等硬预算；
+   - 不修改配置中的问题数、候选数、内外轮上限；
+   - 不改变真实 case 的选择、分类、完整分母、seed balancing、
+     正式评分、READY、Top1、验证集和 held-out 规则；
+   - 不减少独立 fixture、必需覆盖和最终可信自测；
+   - 不把 output_quality 通过解释成物理执行成功；
+   - 不修改历史 target、critic、fixture、执行记录或报告。
+
+6. 保留科学判断与机械处理的边界：
+   Agent 负责能力问题、输入输出语义、指标、阈值、分类规则、
+   评分逻辑、独立预期答案和效果判断。
+   Host 负责准确提供事实、转换公开数据表示、生成确定性封装、
+   校验格式和维护已有冻结及收据机制。
+   不通过 Host 自动补全缺失的科学判断。
+
+
+二、先核查并统一公开坐标合同
 
 涉及：
-
-`robolab/benchmark/process_job.py`
-
-### 3.1 当前问题
-
-`ProcessJobs.submit()` 中大致存在以下顺序：
-
-```python
-owner = None
-waiter.start()
-owner = _process_identity(process.pid)
-```
-
-waiter 可能在 owner 赋值之前完成 `process.wait()`，导致 `supervisor_reaped.json` 中 owner 为 None。
-
-这是诊断记录竞态，不是原有 Supervisor 进程树停止证明错误。
-
-### 3.2 正确修复
-
-调整为：
-
-1. 创建 Supervisor 进程。
-2. 获取其真实 owner identity。
-3. 发布 `launch.json`。
-4. 创建并启动 waiter。
-5. waiter 使用已经确定的 owner identity 写入回收记录。
-
-同时处理一个必要的异常边界：
-
-如果 Supervisor 启动后，owner identity 采集或 launch 记录发布发生异常，也必须确保这个已启动子进程最终得到 wait/reap，不允许因为诊断初始化失败留下僵尸进程。
-
-使用原有最简单的 `try/finally` 资源管理即可。
-
-不要引入新的 Condition、Event、线程池或 SupervisorManager。
-
-### 3.3 验收
-
-覆盖：
-
-- 正常 Supervisor 结束。
-- 立即退出的短命 Supervisor。
-- owner identity 获取异常。
-- `launch.json` 发布失败。
-- waiter 完成后句柄从 `_waiters` 移除。
-- `supervisor_reaped.json` 的 PID、owner 和 returncode 对应同一个原始进程。
-
-继续明确：
-
-`supervisor_reaped.json` 只是 wait/reap 诊断，不替代 `subreaper_owned_descendants_v2` 整树停止证明。
-
----
-
-## 4. 清理残留的临时文档
-
-当前仓库新增：
-
-`OURS_RUNTIME_LIFECYCLE_AND_REPOSITORY_CLEANUP_CODEX_TASK.md`
-
-这是一份给 Codex 的一次性任务书，不应作为第二份长期架构规范。
-
-仓库现有：
-
-`OURS_IMPLEMENTATION_PLAN_new.md`
-
-已经记录了本轮实现、进程审计、测试、性能数据和未完成验收范围。
-
-请执行：
-
-1. 对照两份文件，检查临时任务书有没有尚未迁移的有效方法约束或验收要求。
-2. 将仍有实际价值且未在主规范体现的内容补入 `OURS_IMPLEMENTATION_PLAN_new.md`。
-3. 删除仓库根目录中的一次性任务书。
-4. 清理 README 或其他文件中对该任务书的引用。
-5. 不再建立额外的 vNext、R3、R4 或审计版本文档。
-
-保留历史实验数据及其原始证据，不删除真实实验结果。
-
-同时检查 `AGENTS.md`：唯一架构规范仍然应是 `OURS_IMPLEMENTATION_PLAN_new.md`。
-
----
-
-## 5. 需要补充的测试
-
-重点新增或更新以下测试：
-
-| 编号 | 场景 | 预期 |
-|---|---|---|
-| T01 | 没有声明生成工具 | 不创建 Tool Worker |
-| T02 | 声明一个生成工具 | policy 执行前预加载一个 Worker |
-| T03 | 声明多个生成工具 | 共用一个 Worker |
-| T04 | 工具只在某些条件分支使用 | 预检仍能正常覆盖声明的可能工具 |
-| T05 | 使用 `getattr(scope, "call")` 动态取得调用接口 | 声明过的工具正常使用，不出现预检漏报 |
-| T06 | 普通对象 `client.call()` | 不被当作 Tool Pool 调用拒绝 |
-| T07 | 声明了不存在的 alias | Builder 在真实执行前拒绝 |
-| T08 | 实际调用未声明的版本 | 明确的依赖合同错误，不临时启动 Worker |
-| T09 | 注册了很多工具但声明为空 | 不创建 Worker |
-| T10 | 生成工具包含嵌套依赖 | 预加载和真实调用正确 |
-| T11 | 工具预加载异常 | policy 动作未执行，清理正确 |
-| T12 | policy 执行异常或取消 | 原停止证明保持完整 |
-| T13 | 冻结程序被篡改 | Builder.verify 拒绝 |
-| T14 | 跨轮候选工具别名 | 不会静默绑定到其他版本 |
-| T15 | 短命 Supervisor | waiter 记录 owner 身份正确 |
-| T16 | Supervisor 诊断初始化失败 | 仍然正确 wait/reap |
-| T17 | A12→A3→A4→A5 CPU 流程 | 新程序交付合同和旧方法流程衔接正常 |
-
-特别注意：这些测试应当修改现有测试文件并删除旧 AST 规则的过时断言，不要另建多个一次性测试模块。
-
-不允许通过删除失败测试、跳过异常或把模拟结果冒充真实仿真来完成验收。
-
----
-
-## 6. 实际 GPU/Isaac 小规模验证
-
-CPU 测试通过后，需要进行一次范围受控的真实执行验证。
-
-不需要完整五外轮，也不需要重新跑完整 24 个任务。
-
-如果当前服务器具有可用的实验资源和正式运行权限，优先在开发 seed 上做小规模测试。
-
-至少覆盖：
-
-1. 不使用生成工具的程序。
-2. 使用一个生成工具的程序。
-3. 使用带嵌套依赖生成工具的程序。
-4. 一次正常的 Trial 退出。
-5. 一次有界的取消及清理。
-
-必须检查：
-
-- 原始 `execution_id`。
-- 冻结程序摘要。
-- Worker 启动数量。
-- `tool_preflight` 实际计时。
-- policy 动作前后的顺序。
-- 实际生成工具调用。
-- Monitor 记录。
-- PolicyProcess 停止证明。
-- Resident 和 MPS 资源清理。
-- 是否存在超出 owner 生命周期的进程。
-
-不要为此运行新的付费模型推理，也不要访问 held-out 作为调试集。
-
-如果无法运行真实 Isaac/GPU 验证，明确标记未完成，给出实际阻碍和后续验收命令，不得声称完整验收通过。
-
----
-
-## 7. 必须保持不变的模块
-
-除修复所需的最小范围外，不得修改：
-
-- `records.history()` 和五方向筛选；
-- `context_index.ordered_entries()`；
-- `preparation.py` 的 case 来源、采样和冻结；
-- `search.py` 的三候选、Top1 和 READY；
-- `pool.py` 的 A5 自主维护规则；
-- 原始公开 Tool API；
-- validation / held-out；
-- 任务成功标准；
-- GPU worker/Resident/MPS 的原有运行时预算；
-- Codex CLI + DeepSeek 配置；
-- 现有 Agent 阶段数量和会话隔离。
-
-不要引入新的奖励机制、强制消融、额外 Agent 或复杂兜底。
-
----
-
-## 8. 修改顺序与最终验收
-
-按以下顺序执行：
-
-1. 确认实际 HEAD 与工作区状态。
-2. 删除复杂 AST 依赖推断，接入简单显式需求声明。
-3. 修改 Builder 封存及 Runtime/Monitor 的声明核对。
-4. 更新 A4 提示词和 self_test。
-5. 补 Worker 预检和动态调用测试。
-6. 修复 ProcessJobs waiter 竞态。
-7. 清理一次性任务书并同步主架构规范。
-8. 执行完整 CPU 回归。
-9. 完成 Python 编译和 `git diff --check`。
-10. 在环境允许时完成真实 GPU 小规模验证。
-11. 审核最终 diff，删除被替换的旧代码和无用测试。
-
-完整 CPU 回归使用仓库已有环境与命令：
-
-```bash
-python -m unittest discover -s scripts/ours/tests
-```
-
-实际执行时按照 `AGENTS.md` 的要求，将 TMPDIR、测试输出、日志和所有实验文件写入 `/data-training/lyt/outputs/` 下本次独立目录。
-
-最终必须报告：
-
-- 修改前 HEAD、修改后 HEAD；
-- 修改文件和删除文件；
-- Builder 新的工具声明与冻结接口；
-- Runtime 如何保证只调用已准备的工具；
-- Worker 预检与实际调用时间；
-- ProcessJobs waiter 修复；
-- 关键回归和完整回归结果；
-- 源码/Case/Rebuffer 不变性结果；
-- 真实 GPU 验收是否完成；
-- 仍存在的风险与原因。
-
-**这次要求实际修改代码并完成可执行验证，不是再写一份新的架构设计报告。**
-
-### 工程原则
-
-从根因解决问题，不继续对当前复杂 AST 分析器打补丁；每个状态只保留一个权威来源；各进程继续使用现有 owner 和清理机制；不增加 Agent 阶段；不引入没有实际收益的抽象层；不改变已经稳定的核心实验协议。
-
-目标是形成一个简单、可靠、可维护的 Ours 运行时，使每次仿真只准备确实可能使用的生成工具，并能够在真正执行前完成必要的资源初始化。
+configs/agent_tools/contracts/lift2_tool_contract.json
+robolab/agent_tools/contracts.py
+robolab/agent_tools/tools/perception.py
+robolab/eval/lift2_prompt.py
+robolab/benchmark/aspire_workspace.py
+policies/ours/tool_pool/manifest.py
+policies/ours/tool_pool/critic_template.py
+policies/ours/tool_pool/prompts/
+policies/ours/tool_pool/agent.py
+
+1. 对照真实物理实现核实公共合同。
+   当前 Lift2 的实际约定为：
+   - TCP 原点：gripper_center；
+   - 局部 +X：approach；
+   - 局部 +Y：夹爪开合轴；
+   - 局部 +Z：binormal；
+   - R 将 TCP 局部向量映射到该接口声明的参考系；
+   - 预抓取位移沿接近轴反方向，保持原姿态。
+
+   不能因为 Agent 曾误用某根轴，就修改底层物理定义。
+   原始抓取模型、相机、机器人基座和公开 TCP 的坐标系必须分开。
+
+2. 在公共合同 JSON 中维护唯一的结构化 TCP 定义。
+   相关工具引用它，不在各提示词中独立手写定义。
+   每个接口仍明确自己的：
+   frame、quaternion 顺序、单位、参考点、offset 含义。
+
+   保留实际存在的 XYZW/WXYZ、world/base 差异，
+   不进行全局统一替换。
+
+3. 在 robolab/agent_tools/contracts.py 中提供公共合同读取、
+   坐标引用展开和简短说明渲染。
+   只解析专门的坐标引用槽，不干扰普通 JSON Schema 的 $ref。
+   返回独立副本，未知或循环引用明确失败。
+
+4. public_tool_catalog 必须保留上述元数据。
+   逐层验证：
+   JSON → resolver → catalog → Pool/工作包 → brief → packet_read。
+   不能只修改源 JSON，却在字段白名单中丢失。
+
+5. Ours、ASPIRE、CAP-X 的 Lift2 入口使用同一份定义。
+   不扩大任务允许调用的 API 集合。
+
+6. 角色提示只要求遵守所用接口的参考系、单位和四元数顺序。
+   “完整复制来源 pose”的检查，只适用于输出合同明确要求复制的任务；
+   不得要求所有生成工具都原样复制输入 pose。
+   若合同允许计算新姿态或转换坐标，应按其声明验证。
+
+7. 复用已有 orientation_error_xyzw 等通用数值函数。
+   q 与 -q 表示同一旋转；零值、非有限值、错误形状明确报错。
+   不把这些错误自动吞成零分、unknown 或通过。
+
+8. 将公共合同、resolver 和投影实现纳入已有运行时身份。
+   合同变化后不得静默恢复使用旧语义的阶段。
+
+
+三、优化 Reader：分开原始证据、解码值与模型展示
+
+重点修改：
+policies/ours/tool_pool/packet_reader.py
+policies/ours/tool_pool/case_data.py
+policies/ours/tool_pool/context_index.py
+robolab/benchmark/stage_tools.py
+
+1. 明确三层数据：
+   A. 冻结的原始证据字节；
+   B. 解码后的 Python 公共值；
+   C. 返回模型的展示表示。
+
+   展示优化只改变 C。
+   不改变 A，不改变正式 preparer 使用的 B，不改变授权范围或采样。
+
+2. 修复 materials() 的读取路径。
+   从 ContextIndex 取得公开 context 后，使用既有 public codec
+   正确恢复 ndarray、tuple 等值，再生成可读展示。
+   不把内部 npy/base64 编码字典直接作为业务内容交给模型。
+   不让 Agent 为普通读取自行编写解码器。
+
+3. 保留 dtype、shape、tuple 身份、数值精度和非有限值语义。
+   不做舍入、不填默认值、不把 NaN/缺失/null/空列表合并。
+   解码错误必须定位到对应记录，不能静默退回一份看似成功的数据。
+
+4. 复用既有 summary/full 两种读取模式：
+   - summary：结构、必要的小值、数组摘要和明确的完整读取入口；
+   - full：所选字段的完整值，较大结果继续使用现有导出和分页。
+
+   图像、大点云不能在默认摘要中展开为完整像素/点列表。
+   full 结果不得偷偷变成摘要后仍声称 complete=true。
+   保持 exported_complete 与 displayed_complete 的区别。
+
+5. 增加显式字段投影：
+   - cases 支持选择 inputs、context 等允许公开的字段；
+   - materials 支持选择公开 context 的顶层字段；
+   - 复用现有 sections/fields，不改变其含义。
+
+   首版只实现清晰的字段选择，不引入任意 JSONPath 表达式语言。
+   未知字段、非法组合明确返回结构化错误。
+   投影不能绕过现有 case、problem、role 和来源身份检查。
+
+6. 批量读取多个 case 时：
+   同版本的共同合同、准备版本等元数据只展示一次；
+   各 case 保留稳定身份和明确引用；
+   仍可请求完整单 case 详情。
+
+7. 可对完全相同的公开输入做展示去重：
+   使用实际内容身份识别相同数据，保留全部关联 case。
+   不得只按结构相同、长度相同或摘要相同去重。
+   不得因此合并正式 case、context、私有参考或评测分母。
+   先完成字段投影和批次共同元数据去重，不建立跨会话缓存平台。
+
+8. prepared 页面先展示：
+   版本、case 索引、公开合同和必要覆盖信息；
+   大型材料文件清单放在后面。
+   精确读取示例使用现有 fields 功能，避免默认返回大量文件名。
+
+9. 原始证据、来源校验、读取权限和完整数据入口保持可追溯。
+   展示去重不能被解释为模型已经阅读了全部内容。
+
+
+四、优化初始 brief 和轻量事实
+
+重点修改：
+policies/ours/tool_pool/summaries.py
+policies/ours/tool_pool/views.py
+policies/ours/tool_pool/services.py
+
+1. 初始执行摘要提供问题选择所需的真实公共事实：
+   - 任务结局与覆盖；
+   - 调用 returned/raised 等执行状态；
+   - 返回值中的布尔/空值频数；
+   - 公共合同明确的失败阶段、失败代码等结果字段；
+   - 缺失、未记录及无法投影的数量；
+   - 对应详细记录的读取入口。
+
+   returned 不能被解释成动作成功。
+   布尔 False、数值 0、null、缺字段、没有输出必须区分。
+   不强迫所有工具具备 success 或 failure_code 字段。
+   不从任务失败反推某个工具失败，不生成因果归因。
+
+2. 从已有授权 monitor 生成这些事实。
+   不为了初始摘要加载所有原始附件、图像或历史大载荷。
+   当前波和历史范围沿用既有去重与授权规则。
+
+3. 初始 brief 不展开每个操作的深层输出结构。
+   完整结构仍保留在工作包，选定相关材料后再读取。
+
+4. 精简 A12 初始工具目录。
+   保留稳定 alias/version、签名、现有公开用途摘要、
+   副作用、依赖、关键坐标/单位提示和完整合同查询入口。
+   去掉 purpose/returns 等完全重复的展示。
+   共同坐标定义明确展示一次，并保留可解析关联。
+
+5. 只优化目录展示，不删工具、不改变 allow-list，
+   不根据“看起来无关”移除可用能力。
+   不用模型重新撰写一份可能失真的合同摘要。
+   完整接口仍由原合同决定。
+
+6. A3/A4 的展示按其职责处理，不能跟随 A12 一起过度裁剪。
+   A4 已提供的完整当前程序及必要接口不得因目录精简丢失。
+
+7. 阶段提示明确：
+   初始 brief 已是 Host 注入的材料，可以直接使用；
+   不要求为了证明阅读而再次调用 packet_read；
+   只有缺少具体事实时才读取，并批量获取同一决策所需的独立材料。
+   不新增阅读凭证或“必须调用某工具一次”的形式要求。
+
+
+五、提供准确的 authoring 接口，减少阅读框架实现
+
+重点修改：
+policies/ours/tool_pool/validation.py
+policies/ours/tool_pool/delivery.py
+policies/ours/tool_pool/critic_template.py
+policies/ours/tool_pool/agent.py
+policies/ours/tool_pool/views.py
+
+可新增一个小型公共模块：
+policies/ours/tool_pool/authoring.py
+
+1. 提供一份短而完整的 A12 authoring reference，包含：
+   - 各交付文件的必要字段；
+   - 函数签名及准确返回格式；
+   - 数据进入函数前是否已解码；
+   - case loader 用法；
+   - fixture 的类型、字段位置和最小合法结构；
+   - 引用、事件、检查结果和冻结状态的含义。
+
+2. 字段、枚举、必填项等机械规范必须与 validator 共用定义。
+   将现有散落常量适度提取为共享元数据，
+   再生成公开说明和示例。
+   不另写一份与 validator 独立维护的第三套规范，
+   不重写整个验证引擎或引入新的 schema DSL。
+
+3. 最小示例使用中性、任务无关的数据。
+   示例演示格式，不给出特定任务解法或默认成功阈值。
+   示例必须由测试验证合法，不能仅作为未经执行的文档。
+
+4. 明确 prepare_inputs 的真实约定：
+   Host 已按现有调用链恢复公共值；
+   prepare_inputs 直接返回匹配 input_schema 的字典；
+   Host 负责绑定 context，不要求返回 inputs/context 包装。
+   准备器只抽取或转换一个真实公共 context，
+   不造数据、不实现候选算法、不选择性排除困难有效案例。
+
+5. 复用已有 load_prepared_case 等入口处理定位、校验与解码。
+   必要时提供任务无关的公开值转普通 JSON 容器函数，
+   但不能重新发明另一套传输编码。
+
+6. 新 helper 只向需要它的角色发布，尤其 fixture authoring 只给 A12。
+   不扩大 A3/A4 的执行权限。
+   已发布实现仍可供必要调试，不通过隐藏文件强制模型服从。
+
+7. 优先让公开接口规范足以完成普通交付。
+   若确实需要符号级实现读取，仅注册已有授权 helper 的只读源码，
+   复用现有 source/functions reader；不得开放整个 Host 仓库。
+
+
+六、减少交付物的机械生成工作，保留现有最终格式
+
+1. 在 authoring.py 提供小型 fixture 构造与写出函数，
+   支持现有 output、classification、event 三类记录。
+
+2. 可以自动完成：
+   - 确定性的 ID 和显式关联的 pair_id；
+   - JSONL 外壳、字段布局、顶层 atol；
+   - 从明确 case_ref 取得已经授权的输入/context；
+   - 已声明 checker 的固定元数据；
+   - 对显式提供的 subject/output/checkpoint 做机械封装；
+   - 当前声明与 fixture 的覆盖摘要。
+
+3. 必须由调用方明确提供：
+   - 测试输入变更和候选输出；
+   - expected；
+   - answer_source 及独立推导依据；
+   - 事件是否 reached；
+   - 所需参考证据及其可用状态；
+   - 期望分类、分数范围、READY 或事件结果。
+
+   缺失时明确失败，不能自动补成通过、可用或已到达。
+   helper 不读取或执行 critic/candidate 来生成 expected。
+   不能自动声明物理效果，也不能将 READY 映射成物理 pass。
+
+4. helper 最终仍输出当前 canonical critic_fixtures.jsonl。
+   原 fixture_preflight、独立性要求、完整 case 自测和 receipt 保持。
+   不新增强制提交的 authoring 计划文件。
+   Agent 仍可直接写合法的现有格式。
+
+5. 对引用取得的数据使用独立副本，防止一个 fixture 的修改污染其他 fixture。
+   不能只因为两个事件使用相同 case_ref，就共享可变输入对象。
+
+6. 不以“减少文件数量”为由合并 target 与 critic 的冻结边界。
+   保留现有最终交付文件及其职责。
+
+
+七、阈值单源与通用数值复用
+
+1. 提供显式参数绑定的 authoring convenience：
+   Agent 明确指定参数名及其对应 metric；
+   从同一个值生成 parameters 和当前协议要求的 literal threshold。
+
+2. 不凭名称相似或数值相等自动合并参数。
+   不自动选择阈值、单位、operator、scope 或 ranking。
+   显式绑定出现冲突时失败，不能静默覆盖。
+
+3. 模板通过 api.parameters 读取参数。
+   不再鼓励复制另一套 Python DEFAULTS。
+   不自动重写任意 Agent 代码或历史 critic。
+
+4. 复用 critic_math.py 已有的数值函数。
+   只有存在明确通用缺口时才补充纯数值 primitive。
+   新函数必须显式接收坐标轴、四元数顺序等必要参数，
+   不内置任务偏好或成功阈值。
+
+5. 必要 gate 通过不等于充分 READY。
+   Agent 声明的复杂判据、评分与效果逻辑继续保留。
+
+6. 本次不修改边界相等、数值容差或 READY 的验证规则。
+   fixture 的断言容差不能被用于放宽正式成功门槛。
+
+
+八、提供轻量阶段状态，支持压缩后的可靠恢复
+
+重点修改：
+policies/ours/tool_pool/packet_reader.py
+policies/ours/tool_pool/trusted_checks.py
+policies/ours/tool_pool/preparation.py
+policies/ours/tool_pool/views.py
+
+1. 在既有 packet_read sections 中提供 A12 stage_status。
+   不新增独立工具、Agent、数据库或可独立推进的状态机。
+
+2. stage_status 从已有声明、prepared 记录、当前文件身份、
+   检查结果和 receipt 绑定派生，至少区分：
+   - 尚未声明/尚未准备；
+   - 已准备且输入合同冻结；
+   - 尚无最终有效检查；
+   - 当前字节检查通过；
+   - 检查通过后文件已改变；
+   - 检查失败或结果不完整。
+
+3. 返回短摘要：
+   problem_id、冻结版本、当前有效收据状态、
+   必要的未覆盖项和准确读取入口。
+   不返回私有路径、隐藏参考内容或庞大文件清单。
+
+4. 不能因为某个 receipt 文件存在就报告通过。
+   复用现有 binding/身份校验，检查是否对应当前字节。
+   一个问题的合法变更不应无故使另一个问题失效。
+
+5. 状态在读取时派生，不修改已经冻结的 task_packet 字节。
+   按现有机制维护 source/export version，避免分页混入不同状态。
+
+6. common 提示明确：
+   压缩恢复后先查看短状态、当前交付与缺失事实；
+   不默认重新扫描目录、重读全部规范或重建整段历史。
+   但不能禁止有真实需要的复读，也不能声称“读过文件就永远不必再读”。
+
+
+九、重写通用阶段引导，避免任务特化
+
+保留当前角色数量、配置上限和执行边界。
+每份角色提示都包含：
+目标、已提供输入、交付物、编号工作步骤、约束、完成条件。
+提示保持简洁；详细格式引用同一 authoring reference，
+不把完整规范复制到每个提示中。
+
+A12：
+1. 使用轻量事实识别可复用能力缺口，必要时做少量定向诊断。
+2. 核查现有 API/工具能提供什么，区分缺失能力与程序集成问题。
+3. 形成简短问题意向，再批量读取相关公共材料和完整接口。
+4. 完成 target/preparer，调用原 prepare_cases，核对覆盖及排除原因。
+5. 在冻结输入上完成 critic、独立 fixtures 和效果声明。
+6. 使用原 native self_test 检查最终字节，按具体错误修复，完成后停止。
+
+补充要求：
+- 不必先写完整 target/preparer 才允许诊断读取；
+- 不为填满数量上限而增加问题；
+- 不把调用次数或整个任务失败直接当作局部能力失败；
+- 不一刀切禁止查表、确定性计算或简单工具；
+- 是否值得形成问题，由可复用性、已有能力和实际证据决定；
+- 支持同一会话内逐问题完成闭环，避免无必要往返。
+
+A3：
+- 根据当前问题的冻结合同与允许材料编写规定数量的候选；
+- 保持当前允许的硬 smoke 边界；
+- 不自行执行正式全案例质量排序或替代 Host 评分；
+- 不访问其他方向、其他阶段或 held-out 的未授权材料。
+
+A4：
+- 基于已提供的当前完整程序、正式工具和候选工具设计程序；
+- 必要时批量补齐相关接口，不重新定义冻结工具语义；
+- 输出配置允许数量的完整候选程序；
+- 通过原 native self_test 后提交；
+- 不增加模拟完整机器人执行的替代测试链或额外分析报告。
+
+A5：
+- 使用现有实际调用、质量、效果及任务结局证据维护工具池；
+- 保持当前维护权限和候选来源限制；
+- 未调用、缺证据、联合效果和独立收益分别表达；
+- 不把 unknown 自动变成 pass，不增加脚本化的新准入阈值。
+
+共同要求：
+不要求提交思维链、长篇分析计划、阅读收据或额外总结文件。
+用可观察的工作步骤引导 Agent，不规定具体任务解法。
+
+
+十、改善已有静态诊断，不新增一套检查流程
+
+重点修改：
+policies/ours/tool_pool/validation.py
+policies/ours/tool_pool/self_test.py
+policies/ours/tool_pool/test_report.py
+policies/ours/tool_pool/trusted_checks.py
+
+1. 在现有 self_test 的静态预检中，汇总可独立判断的错误：
+   JSON/Python 语法、必填字段、枚举、函数签名、
+   引用、fixture 结构和显式参数绑定。
+
+2. 每项错误给出 file、line 或 JSON pointer、
+   期望格式、实际问题及详细报告入口。
+   终端摘要保持有界，完整错误保存在详情文件。
+
+3. 某文件无法解析时，跳过依赖其解析结果的后续检查，
+   不制造大量连带假错误；其他独立文件仍可检查。
+
+4. 静态检查不得执行未隔离的提交代码。
+   未运行、失败、不完整和通过保持明确区分。
+
+5. 展示现有 fixture 覆盖缺口，但不自动改变哪些覆盖是必需的，
+   不强迫缺少物理证据的问题伪造 execution_effect。
+
+6. 保留已有整包检查缓存。
+   本次不引入复杂的分阶段分类缓存、额外 finalize 状态机
+   或新的强制预检工具。
+
+
+十一、冻结、身份、权限和数据保存
+
+1. 保持原冻结顺序：
+   prepare_cases 首次成功冻结 problem/use_plan、target、preparer、真实 cases；
+   随后完成 critic/fixtures；
+   最终 self_test 产生对应当前字节的可信收据；
+   原 accept_critic 路径完成 epoch 冻结。
+
+2. 不为“一次最终提交”延迟第一次 prepare 的冻结。
+   不允许看到评分后重新采样、自动解冻或偷偷替换问题。
+
+3. 将新 helper、公开规范、展示逻辑和相关合同变化纳入已有身份机制。
+   旧运行必须使用原运行时，不能混合恢复或误复用缓存。
+   展示层版本与科学评价身份按当前架构分离，不无故扩大耦合。
+
+4. 不扩大 A12/A3/A4/A5 的读取授权。
+   新功能只能使用当前角色已有材料。
+   路径、引用、内容身份、符号链接和阶段绑定检查继续生效。
+
+5. 所有新测试输出、日志、缓存和临时数据遵守 AGENTS.md 的数据盘要求。
+   历史记录保持原字节，不覆盖、不改写、不清理。
+
+
+十二、必须完成的测试与验收
+
+A. 坐标
+- 非平凡旋转能够区分 +X 与 +Z；
+- 原始抓取模型到公开 TCP 的转换正确；
+- world/base 与 XYZW/WXYZ 不被混用；
+- q/-q 等价，零/非有限/错误形状明确失败；
+- 真实公共 JSON 经 catalog、A12/A3/A4 brief、reader 后保持一致；
+- ASPIRE/CAP-X 说明同源，非 Lift2 接口不被错误注入 Lift2 约定。
+
+B. Reader
+- 编码值到可读值保持 dtype、shape、tuple、精度和非有限语义；
+- 字段投影正确，未知字段失败；
+- 缺失/null/空值/读取失败区分；
+- 默认摘要不意外展开大型载荷；
+- full 导出与分页能完整恢复所选数据；
+- 批次去重保留全部 case 关联；
+- 角色权限、原始证据和正式输入不变。
+
+C. Authoring
+- 生成的 output/classification/event fixtures 通过现有 validator；
+- 缺 expected/answer_source、错误枚举、重复 ID、错误引用、
+  错位 atol 被准确定位；
+- helper 不导入或执行被测 critic/candidate；
+- 多 fixture 不共享可变数据；
+- 显式阈值绑定正确，冲突失败，未绑定参数保持原值；
+- 最终 canonical 交付格式仍符合现有协议。
+
+D. 状态与冻结
+- 未准备、已冻结、通过、通过后修改、失败、不完整均正确区分；
+- 修改当前问题字节使其收据失效；
+- 不相关问题的合法变更不无故使其他问题失效；
+- 新 helper/合同改变时运行时身份变化；
+- 原 prepare 冻结和正式采样规则不变。
+
+E. 通用性
+- 使用中性、不同结构的合成问题验证，而非只复刻某个历史任务；
+- 没有固定物体、地点、seed、抓取方向或业务阈值特判；
+- 纯数值工具、结构化输出工具和含参考/事件的工具均能使用；
+- 角色提示没有增加权限、强制交付物或新的方法门槛。
+
+F. 效率与语义对照
+- 在相同输入和声明下比较修改前后的 brief 字符数、
+  reader 返回字节、重复合同数量、编码载荷量、
+  fixture authoring 代码量及格式修复往返；
+- 核对解析后的 I/O、源记录选择、分类、评分及覆盖保持一致；
+- 运行时版本引起的身份变化单独解释，不强求旧 hash 复用；
+- 字符/字节下降只能作为静态证据，不能宣称实际模型 token 已下降；
+- 若未运行新模型实验，明确说明，不估算成确定节省率。
+
+先完成相关 CPU 测试及独立 diff 检查。
+不得自行启动大规模 GPU/LLM 实验。
+环境阻塞时保留错误，区分基线已有问题与新回归，
+不能绕过隔离、删测试或将未执行测试报告为通过。
+
+
+十三、完成时的交付
+
+1. 提交实际代码修改，不只写方案。
+2. 更新唯一规范 OURS_IMPLEMENTATION_PLAN_new.md，
+   按 AGENTS.md 保存修改前文档及校验信息。
+3. 提供：
+   - 修改文件与关键函数；
+   - 每项修改解决的通用问题；
+   - 测试结果、未完成项和环境限制；
+   - 静态材料/交付体积对照；
+   - 科学协议、权限和冻结机制保持情况；
+   - 尚需新模型实验验证的效果。
+
+不要修改历史成绩来展示优化，不写“保证 Agent 不再犯错”。
+本次完成标准是：系统提供的信息准确一致，
+读取与机械交付更直接，已有科学验证和职责边界完整保留。

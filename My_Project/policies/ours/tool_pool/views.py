@@ -383,7 +383,7 @@ def task_packet(stage, role, packet, documents, material):
             status = row["task_outcome"]
             item["outcomes"][status] = item["outcomes"].get(status, 0) + 1
         add("program_results", outcomes, "inputs/" + packet["matrix_file"])
-    definitions, tools = {}, []
+    definitions, tools, coordinates = {}, [], {}
     for kind in ("formal_tools", "candidates"):
         for version, entry in sorted(documents.get(kind, {}).items()):
             impl = entry.get("implementation", {})
@@ -391,19 +391,27 @@ def task_packet(stage, role, packet, documents, material):
             contract = impl.get("contract", entry.get("contract"))
             definition = dict(version=version, alias=alias, signature=entry.get("signature", "run(inputs)"),
                 locked=entry.get("locked", False), contract=contract, card_judgment=entry.get("card", {}),
-                use_plan=entry.get("use_plan"), dependencies=impl.get("public_dependencies", []),
+                use_plan=entry.get("use_plan"), dependencies=impl.get("public_dependencies", entry.get("dependencies", [])),
                 code_file="inputs/"+impl["code_file"] if impl.get("code_file") else None,
                 prepare_file="inputs/"+impl["prepare_file"] if impl.get("prepare_file") else None,
                 source="inputs/"+packet[kind+"_file"])
             if "side_effect" in entry:
                 definition["side_effect"] = entry["side_effect"]
             definitions[alias] = definition
-            purpose = entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
+            purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
+            interface={k:v for k,v in (contract or {}).items() if k not in ("input_schema","output_schema","coordinate_definition")}
+            if "coordinate_ref" in (contract or {}):
+                key=contract["coordinate_ref"];value=contract["coordinate_definition"]
+                if key in coordinates and coordinates[key]!=value:raise ValueError("conflicting coordinate definition: "+key)
+                coordinates[key]=value
+            if role=="A12":
+                interface={k:v for k,v in interface.items() if k in ("frame","quaternion","units","unit","reference_point","coordinate_ref","offset_translation")
+                           or k.endswith(("_frame","_frame_id","_unit","_units","_quaternion"))}
             tools.append(dict(alias=alias, version=version, signature=definition["signature"], purpose=purpose,
                               locked=definition["locked"], side_effect=entry.get("side_effect"),
-                              interface={k:v for k,v in (contract or {}).items()
-                                         if k not in ("input_schema", "output_schema")},
+                              interface=interface,
                               dependencies=definition["dependencies"], contract_query=dict(tools=[alias])))
+    if coordinates:add("coordinate_definitions",coordinates,"Shared public coordinate contract")
     add("tools", tools, "Host authorized tool registry")
     if role == "A4":
         add("candidate_contracts", [definitions[e.get("selection_name", e.get("name", v))]
@@ -444,18 +452,17 @@ def task_packet(stage, role, packet, documents, material):
     add("program", dict(entry=metadata if current else None,functions=locations,
         inherited_aliases=packet.get("inherited_aliases", (current or {}).get("inherited_aliases",{}))))
     if role == "A12":
+        from .authoring import reference
+        add("authoring",reference(),"Host authoring/validator shared metadata")
+        add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
+        for name in ("authoring.py","critic_math.py","case_data.py"):
+            source_entry("helper:"+name,name)
         add("baseline", document("execution_baseline_file"))
         add("scene",{k:packet.get(k) for k in ("scene_entity_binding","scene_entity_names","scene_entity_validation")})
         add("directions", packet.get("direction_overview", {}))
         add("references", documents.get("reference_profiles", {}))
         add("reference_capabilities", [{"profile":name, **{k:value.get(k) for k in ("semantic", "frame", "unit", "subject_kind")}}
             for name,value in sorted(documents.get("reference_profiles", {}).items())])
-        add("critic", dict(flow="same frozen public input -> each independent candidate output -> same critic/context/references/parameters -> Host common-case comparison",
-            interfaces=dict(classify_case="classify_case(case,api) -> {evaluation_status,reason}",
-                            evaluate="evaluate(output,case,api) -> {score,ready,measurements}",
-                            check_effect="check_effect(event,api) -> {status,measurements,reason}"),
-            fixture_protocol="Same-case pair_id better/worse with different outputs; independent answer_source; boundary and gate satisfied/failed/missing tests. Event records require no dummy case.",
-            input_protocol="Full canonical JSON Schema plus descriptions for fields, units/frame/pose order, missing/null/empty/negative and output_handling. value_schema is only a sample structure preview."))
     if role == "A3":
         add("evaluation", packet.get("evaluation_description", {}), version=packet.get("evaluation_version"))
         add("cases", dict(smoke_case_ids=packet.get("smoke_case_ids"), smoke_coverage=packet.get("smoke_coverage"),
@@ -472,7 +479,7 @@ def task_packet(stage, role, packet, documents, material):
         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
         self_test='self_test({"problem_id":"p01"})' if role=="A12" else 'self_test({})')
     if role=="A12":
-        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"problem_id":"p01"})')
+        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","preview","preparation_contract","summary"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
@@ -490,9 +497,9 @@ def render_brief(packet, *, context_window=None):
     import json
     import re
     role = packet["role"]
-    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "tools", "scene", "reference_capabilities", "critic"],
-                "A3":["objective", "contract", "evaluation", "feedback", "tools"],
-                "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "tools"],
+    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "authoring"],
+                "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools"],
+                "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
              "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]

@@ -209,7 +209,8 @@ class DataBoundaries(TestCase):
 
         catalog = public_tool_catalog()
         for tool in catalog:
-            self.assertNotIn("summary", tool)
+            from robolab.agent_tools import create_default_registry
+            self.assertEqual(tool["summary"],create_default_registry().definition(tool["tool_id"]).spec.summary)
             self.assertFalse(set(tool["contract"]) & {"example", "examples", "sequence", "solver"})
         names = {tool["name"]: tool for tool in catalog}
         self.assertIn("(N,3)", names["get_navigation_pose"]["contract"]["input_geometry"])

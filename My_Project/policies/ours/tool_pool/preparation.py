@@ -196,7 +196,8 @@ def prepare(capability, workspace, cancelled):
         return summary
 
 
-def load_prepared(capability, submission):
+def verify_prepared_request(capability, submission):
+    """Original freeze checks without materializing any case/source trace."""
     cfg = capability
     frozen = read_json(Path(cfg["root"]) / "prepared.json")
     from .sandbox import IsolatedCalls
@@ -208,6 +209,11 @@ def load_prepared(capability, submission):
         raise ValueError("problem metadata differs from prepared version")
     if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
         raise ValueError("final target/preparer differs from prepared version")
+    return current, frozen
+
+
+def load_prepared(capability, submission):
+    current, frozen = verify_prepared_request(capability, submission)
     result = read_json(frozen["result"])
     if identity(result) != frozen["result_identity"]:
         raise RuntimeError("prepared result integrity failure")

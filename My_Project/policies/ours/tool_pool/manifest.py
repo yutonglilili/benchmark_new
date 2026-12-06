@@ -100,28 +100,18 @@ def import_fix(config, task, run, directory):
 def public_tool_catalog(tool_ids=None):
     """Build the initial stage-facing API catalog from shared interface contracts."""
     from robolab.agent_tools import create_default_registry
-    from robolab.benchmark.unified import ROOT
 
     registry = create_default_registry()
-    contracts = read_json(ROOT / "configs/agent_tools/contracts/lift2_tool_contract.json")["tools"]
-    interface_fields = {
-        "parameters", "returns", "quaternion", "frame", "units", "joint_order", "index_ranges",
-        "defaults", "bounds", "constraints", "failure", "failure_semantics", "low_score",
-        "no_graspnet_result", "alternative_candidates", "mask", "geometry_scope", "stable_fields",
-        "object_name", "success", "field_scope", "result_fields", "map_image_geometry", "destination",
-        "rooms", "streams", "artifacts", "coverage", "scope", "offset_translation",
-        "pregrasp_distance_bounds_m", "graspnet_top_k_bounds", "grasp_depth_adjustment_bounds_m",
-    }
+    from robolab.agent_tools.contracts import load_public_contract
+    contracts = load_public_contract()["tools"]
     entries = []
     selected = sorted(registry.ids) if tool_ids is None else tool_ids
     for tid in selected:
         spec = registry.definition(tid).spec
-        contract = {k: v for k, v in contracts[spec.public_name].items() if k in interface_fields}
-        if spec.public_name == "get_object_pose":
-            contract["return_geometry"] = "World position (3,), WXYZ quaternion (4,), optional extent (3,), world points (N,3), OBB. Lengths in metres."
-        elif spec.public_name == "get_navigation_pose":
-            contract["input_geometry"] = "Both arguments are segmented world-frame point clouds, each shaped (N,3), in metres."
+        contract = {k:v for k,v in contracts[spec.public_name].items()
+                    if k not in ("example","examples","sequence","solver")}
         entries.append(dict(tool_id=tid, name=spec.public_name, signature=spec.python_signature,
+                            summary=spec.summary, dependencies=list(spec.required_capabilities),
                             side_effect=spec.side_effect, contract=contract))
     return entries
 

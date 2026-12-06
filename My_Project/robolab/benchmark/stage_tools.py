@@ -19,10 +19,11 @@ class StageTools:
                                 required=["problem_id"], additionalProperties=False)))
         if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
             analysis = self.capability["role"] == "A12"
-            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases")}
+            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases","case_fields")}
             properties.update(source=dict(type="string"),problem_id=dict(type="string",enum=["p01","p02","p03"]),
                 view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),offset=dict(type="integer",minimum=0),version=dict(type="string"))
             if analysis:
+                properties["material_fields"]=dict(type="array",items=dict(type="string"),minItems=1)
                 properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
                     oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
             self.schemas.append(dict(name="packet_read",description="Read authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
@@ -53,11 +54,14 @@ class StageTools:
                 for key,filename in (("packet_sha256","task_packet.json"),("stage_context_sha256","stage_context.json")):
                     if key in record and hashlib.sha256((self.workspace/"inputs"/filename).read_bytes()).hexdigest()!=record[key]:
                         raise RuntimeError("issued task packet changed: "+filename)
-            from policies.ours.tool_pool.packet_reader import Reader
+            from policies.ours.tool_pool.packet_reader import Reader, ProjectionError
             reader=Reader(self.workspace/"inputs",capability=self.capability,cancel_event=cancel_event)
             if reader.packet()["role"]!=self.capability["role"]:raise RuntimeError("stage tool role mismatch")
             if cancel_event is not None and cancel_event.is_set():raise InterruptedError("packet_read cancelled")
-            return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
+            try:
+                return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
+            except ProjectionError as exc:
+                return json.dumps(dict(ok=False,error_type="ProjectionError",error=exc.details),ensure_ascii=False)
         from .workspace_tools import finish_workspace_jobs
         # Publication never leaves a process in an old mount namespace.
         if before_publish:

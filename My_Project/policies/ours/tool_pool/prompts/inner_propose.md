@@ -3,6 +3,9 @@
 ## Goal
 Implement exactly three distinct candidate tools for the supplied frozen problem.
 
+## Provided inputs
+Frozen problem I/O, public cases, allowed dependencies and original Host feedback.
+
 ## Deliverables
 Write outputs/submission/submit.json with the three candidate folder names.
 Each folder contains tool.py defining run(inputs), and card.json describing
@@ -32,37 +35,13 @@ Host performs formal scoring on the full fixed case set after submission.
 Exactly three final candidates pass hard smoke checks. Submit and stop.
 Report a contradictory frozen contract through the existing failure path.
 
-## Contract reference
-Submit submit.json {"candidates":["one","two","three"]} naming exactly three
-distinct new folders, each with tool.py defining run(inputs) and a concise
-card.json describing reusable function, method, applicability and limitations.
-Existing immutable skills may be references/dependencies through authorized
-formal_tools and previous_tools aliases. dependency_graph_file is loader
-metadata, not extra permission. Public reads may replay only a matching saved
-operation/arguments from this case; no new observations or robot actions.
-
-### Candidate execution boundary
-All authorized public cases remain readable, not only the smoke five. Reader
-case.api is None and diagnostics give public file location, not private reference
-APIs. You are not supplied executable critic/scoring workers. The native Host self_test is the sole candidate execution entry in this stage.
-Do not run candidate algorithms yourself, sweep cases, recreate quality scoring,
-compare estimators locally or tune against any surrogate quality reference.
-This includes geometric error tables, parameter sweeps and algorithm rankings
-computed from public case observations or reference implementations. A public
-upstream estimate in case.context is an observation, not an independent golden
-answer. Public cases may be inspected for input structure/distribution and
-applicability; use only supplied Host formal feedback for quality comparisons.
-Implement the three algorithm choices, check them with native Host self_test,
-repair hard failures, submit and stop. Formal comparative scoring runs only on
-Host after submission, on all frozen cases with the existing Top1/READY and inner cap.
-
-
-Do not import the submitted candidate modules or call run() through Bash/Python,
-even for a single toy input, edge case, numerical check or output-schema check.
-Do not create local verification or edge-test scripts or compute expected-output
-errors over the public cases. Those are candidate execution/comparison, even
-when the target prescribes an exact formula and no ranking table is printed.
-Write the three implementations, then use native self_test({}) as the sole
-execution entry. A reported Host failure is the input to a repair; uncertainty
-alone is not permission to build a parallel checker. After the final trusted
-pass submit and stop.
+## Execution reference
+The Host self_test is the sole candidate execution entry. Do not import/call
+submitted run(), write a toy/edge verification driver, reconstruct a quality
+proxy or tune against public upstream estimates, including for a fixed formula.
+All authorized public cases remain readable; they do not carry private critic
+APIs. Inspect structure/distribution and use formal Host feedback for quality.
+Immutable dependencies use the published formal_tools/previous_tools aliases;
+dependency_graph_file is loader metadata, not additional permission. A public
+read replays only this case's matching saved operation/arguments. No new robot
+observations or actions are available.

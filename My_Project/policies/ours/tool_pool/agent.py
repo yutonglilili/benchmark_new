@@ -7,17 +7,18 @@ from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
 def stage_runtime_revision(model=None):
     import hashlib
-    names=("agent.py","config.py","defaults.json","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
+    names=("agent.py","config.py","defaults.json","manifest.py","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
-           "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py",
+           "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
            "facts.py","reference_bindings.py","task_assets.py","monitor.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
             ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy','budget_handle','readonly_evidence')]
-    shared += ['policies/ours/inner/snapshot.py','policies/ours/inner/measurements.py','policies/ours/runtime.py']
+    shared += ['policies/ours/inner/snapshot.py','policies/ours/inner/measurements.py','policies/ours/runtime.py',
+               'robolab/agent_tools/contracts.py','configs/agent_tools/contracts/lift2_tool_contract.json']
     from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY,NATIVE_LS_SOURCES
     shared += list(NATIVE_LS_SOURCES)
     selected=CODEX_ONLY if (model or {}).get('provider')=='codex_cli' else HARNESS_ONLY if (model or {}).get('provider')=='deepseek_harness' else ()
@@ -152,7 +153,7 @@ def checker_runtime_files():
         "published_references.py":"published_references.py", "scoring_core.py":"scoring_core.py",
         "dependency_core.py":"dependency_core.py", "call_core.py":"call_core.py", "test_report.py":"test_report.py",
         "ours_storage.py":"storage.py", "validation.py":"validation.py", "packet_reader.py":"packet_reader.py",
-        "case_data.py":"case_data.py"}
+        "case_data.py":"case_data.py", "authoring.py":"authoring.py"}
     files = {target:Path(__file__).with_name(source) for target,source in names.items()}
     files["public_codec.py"] = Path(__file__).resolve().parents[1] / "runtime.py"
     files["self_test_isolation.py"] = Path(__file__).resolve().parents[3] / "robolab/benchmark/landlock_exec.py"
@@ -163,7 +164,7 @@ def published_runtime_files(role):
     allowed = {"packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
     if role == "A12":
         allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py", "critic_template.py",
-                    "published_references.py", "validation.py"}
+                    "published_references.py", "validation.py", "authoring.py"}
     if role in ("A3", "A4"):
         allowed |= {"tool_runtime.py", "validation.py"}
     return {name:file for name,file in checker_runtime_files().items() if name in allowed}

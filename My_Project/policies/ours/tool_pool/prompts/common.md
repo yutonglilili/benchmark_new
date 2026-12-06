@@ -19,7 +19,10 @@ Use native self_test in the original stage budget and conversation. Final bytes
 must have passed=true, state=complete and a real returncode=0. Repair actual
 errors, then submit and stop; do not duplicate Host checks through another CLI.
 
-After compaction preserve the current workflow step, selected problem/program
+After compaction, A12 can first read the short native stage_status section to
+identify current frozen versions, valid final-byte receipts and missing work.
+Do not rescan directories or reread all norms by default; repeat a read when a
+concrete missing fact or changed state requires it. Preserve the current workflow step, selected problem/program
 set, frozen contract versions, confirmed interfaces, evidence references,
 changed files, latest trusted result and remaining work. Continue from that
 state. Do not restart exploration or reconstruct a long reasoning transcript.
@@ -29,5 +32,9 @@ No separate plan, reading receipt or reasoning report is required.
 All displayed paths are workspace relative, including inputs/. Inputs are read
 only; save deliverables in outputs/submission/ and scratch in /tmp. Other tasks,
 held-out evidence and Host repository paths are unavailable. Live robot API calls
-exist only during official execution. Use public_codec.restore_public for values.
+exist only during official execution. Prepared cases and preparer arguments are
+already decoded public values. Decode only an explicitly raw codec payload.
+Follow each used interface's frame, units, quaternion order and coordinate reference.
+Copy source poses only when that particular output contract requires copying;
+otherwise validate computed poses or frame conversions under their declared semantics.
 Add inputs and inputs/dependencies to PYTHONPATH when importing published modules.

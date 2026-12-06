@@ -4,6 +4,9 @@
 Produce reliable complete task programs from the supplied current program,
 formal tool pool and new candidate tools. Task success is the primary objective.
 
+## Provided inputs
+Complete current business source, formal tool interfaces, immutable candidate contracts/use_plans and execution facts.
+
 ## Deliverables
 Write 1–5 distinct program folders under outputs/submission/, each containing
 policy.py with run_task(public, tools), tool_requirements.json with exact aliases,
@@ -46,20 +49,12 @@ all task execution belongs to the Host's real development matrix.
 The complete planned set's final bytes pass Host checks. Submit and stop; do
 not add variants or resume analysis merely to increase confidence afterward.
 
-## Contract reference
-Submit one to five distinct full program folders, each containing policy.py
-with run_task(public,tools), tool_requirements.json {"aliases":[EXACT_ALIASES]},
-and optional helpers/*.py. Empty aliases is explicit when no generated tool is
-needed. Declare possible conditional uses; variables/dynamic scope.call are
-allowed for declared versions. Inherited aliases retain exact bindings. Frozen
-removed pool versions remain available to existing programs. No mandatory
-baseline/ablation matrix or usage bonus exists; variant results alone are not
-independent causal evidence for a tool.
-
-context=tools.latest_observation() immediately after the relevant public read;
-with tools.effect(context) as scope, call scope.call(alias) for frozen preparer
-input or scope.call(alias,inputs=declared_public_inputs) for explicit input.
-Both paths validate the frozen input_schema. Consume normal/rejection outputs
-inside that scope before real public actions. Saved contexts already preserve
-numeric public representations; do not invent metadata or replace geometry with
-None through a handwritten converter. Live public APIs exist only at execution.
+## Execution reference
+tool_requirements.json is {"aliases":[EXACT_ALIASES]}; helpers/*.py are optional.
+Variables/dynamic scope.call are allowed for declared versions. Removed frozen
+versions remain available to existing programs. scope.call(alias) uses the
+frozen preparer; scope.call(alias,inputs=declared_public_inputs) uses explicit
+public input. Both validate input_schema. Consume the declared output inside
+the associated effect scope before public actions. Saved public context values
+are already decoded; do not replace geometry with None through a custom codec.
+Live public APIs exist only during official execution.
