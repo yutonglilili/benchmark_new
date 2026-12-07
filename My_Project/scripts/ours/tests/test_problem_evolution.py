@@ -47,6 +47,14 @@ def service_fixture(count=1, ready=True, q_sequence=None, interleaved_checks=Fal
         files={}; formal=svc.describe(svc.offered_tools(),files)
         return dict(task_instruction='scalar',formal_tools=formal,history={'traces':[]},current_program=None),files
     svc.packet=packet
+    def analysis_packet(waves, reference, contexts=None):
+        # This fixture replaces execution/record publication; still exercise the
+        # production direction summary against explicit frozen input identities.
+        issued = [dict(w, wave_id=w.get("wave_id", f"fixture-{i}"), interpretation_revision="fixture",
+            rows=[(dict(trace_checksum="fixture",classification_ref="fixture",registry_id="fixture",effects=[]) | r)
+                  for r in w["rows"]]) for i,w in enumerate(waves)]
+        return TaskServices.analysis_packet(svc, issued, reference, contexts)
+    svc.analysis_packet=analysis_packet
     svc.lightweight_packet=lambda waves,reference,role,contexts=None: svc.packet(waves,None,role,reference)
     roles=[];prepared=[]
     def backend(job,*,workspace,host_tools=None,**kwargs):
@@ -219,7 +227,7 @@ class ProblemEvolution(unittest.TestCase):
                             program=bundle['program_id'],outcome=row['task_outcome'],task_id='fixture')
                     row.update(evidence[eid])
             return dict(complete=True,rows=rows)
-        svc.wave=lambda matrix,programs,incumbent,outer,**kwargs:dict(wave_id=f'w{outer}',outer=outer,rows=matrix['rows'],fresh=matrix['rows'])
+        svc.wave=lambda matrix,programs,incumbent,outer,**kwargs:dict(wave_id=f'w{outer}',interpretation_revision="fixture",outer=outer,rows=matrix['rows'],fresh=matrix['rows'])
         svc.stats=lambda *args,**kwargs:{}
         svc.evaluate_frozen=lambda initial,final,state:dict(final=final['program_id'])
         with patch('policies.ours.tool_pool.controller.execute_wave',side_effect=execute):
@@ -271,14 +279,15 @@ class ProblemEvolution(unittest.TestCase):
         svc,roles,_=service_fixture()
         initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
-        rows=[dict(seed=s,execution_id=str(s),task_outcome='success') for s in svc.seeds]
+        rows=[dict(program_id=initial['program_id'],seed=s,execution_id=str(s),task_outcome='success',progress=1.) for s in svc.seeds]
         svc.wave=lambda *args,**kwargs:dict(rows=rows,fresh=rows,wave_id='w0')
         svc.evaluate_frozen=lambda initial,final,freeze:freeze
         with patch('policies.ours.tool_pool.controller.execute_wave',return_value={'complete':True}):
             freeze,_=run_task(svc,svc.pool.initial)
         self.assertEqual(roles,[])
         self.assertEqual(freeze['reason'],'DEVELOPMENT_ALL_SUCCESS')
-        self.assertEqual(freeze['final'],initial['program_id'])
+        self.assertIsNone(freeze['final'])
+        self.assertEqual(freeze['evolution_status'],'NOT_ENTERED')
 
     def test_second_round_ready_and_three_problem_nine_round_cache(self):
         for count,ready,expected_rounds in ((1,"output['value']>=10",2),(3,False,9)):

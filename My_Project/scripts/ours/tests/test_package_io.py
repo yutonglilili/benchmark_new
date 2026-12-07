@@ -38,7 +38,7 @@ class PacketAttachments(unittest.TestCase):
                 image=dict(path=binary.name,sha256=sha_file(binary))))
             files.update({str(binary):sha_file(binary),str(manifest):sha_file(manifest)})
             calls.append(dict(invocation_id=f'invoke{i}',version=f'read{i}',call_site=operation,call_no=i,status='returned',
-                consumers=[],context=dict(capture_id=f'capture{i}')))
+                consumers=[],capture_id=f'capture{i}',context=dict(capture_id=f'capture{i}')))
             contexts.append(dict(capture_id=f'capture{i}',operation=operation,observation={}))
             index.append(dict(tool_id=f'read{i}',manifest=manifest.name))
         index_file=evidence/'evidence-index.jsonl';index_file.write_bytes(b''.join(encode(r)+b'\n' for r in index))
@@ -47,8 +47,9 @@ class PacketAttachments(unittest.TestCase):
         trace=root/'trace.json';publish(trace,dict(complete=True,files=files,monitor_ref=str(monitor),tool_call_index=[]))
         row=dict(execution_id='execution',task_id='task',seed=1,seed_id=1,program_id=bundle['program_id'],task_outcome='failure',progress=0,
             trace_ref=str(trace),trace_checksum=sha_file(trace),tool_call_index=[],calls=calls,
-            effects=[dict(goal_kind='output_quality',reason_code='criterion_observed',checkpoint_ref='invoke1',Q='perception',subjects=['invoke1'],status='fail',goal_id='goal',checker_id='goal',epoch_id='epoch',contract_hash='contract',reason='fixture',measurements={})])
-        return service,[dict(rows=[row],fresh=[row])],evidence
+            effects=[dict(effect_id='fixture-effect',goal_kind='output_quality',reason_code='criterion_observed',checkpoint_ref='invoke1',Q='perception',subjects=['invoke1'],status='fail',goal_id='goal',checker_id='goal',epoch_id='epoch',contract_hash='contract',reason='fixture',measurements={})])
+        row.update(trace_row(trace,monitor,execution='execution',seed=1,program=bundle['program_id'],task_id='task'))
+        return service,[dict(wave_id='fixture-wave',interpretation_revision='fixture',rows=[row],fresh=[row])],evidence
 
     def test_actual_a12_a4_a5_packets_reject_changed_index_json_and_binary(self):
         for role,q in (('A12','perception'),('A4',None),('A5',None)):
@@ -61,15 +62,16 @@ class PacketAttachments(unittest.TestCase):
     def test_verified_bytes_publish_after_original_paths_change_without_widening_direction(self):
         for role,q in (('A12','perception'),('A4',None),('A5',None)):
             service,waves,evidence=self.fixture();packet,materials=service.packet(waves,q,role,None)
-            names={name for name in materials if name.startswith('attachments/')}
+            prefix='rebuffer/directions/perception/assets/execution/' if q else 'rebuffer/global/assets/execution/'
+            names={name.removeprefix(prefix) for name in materials if name.startswith(prefix)}
             if q:
-                self.assertEqual(names,{'attachments/execution/rgb1.bin','attachments/execution/obs1.json'})
-                projected=json.loads(materials['attachments/execution/obs1.json'])
+                self.assertEqual(names,{'rgb1.bin','obs1.json'})
+                projected=json.loads(materials[prefix+'obs1.json'].read_bytes())
                 self.assertNotIn('full_prompt',projected);self.assertEqual(projected['public_value'],1)
-            else:self.assertEqual(len(names),5)
+            else:self.assertEqual(len(names),4)
             original=(evidence/'rgb1.bin').read_bytes();(evidence/'rgb1.bin').unlink();(evidence/'rgb1.bin').write_bytes(b'replaced after verification')
             dst=service.root/'publication/inputs/rgb.bin'
-            link_object(service.shared/'objects',dst,materials['attachments/execution/rgb1.bin'])
+            link_object(service.shared/'objects',dst,materials[prefix+'rgb1.bin'])
             self.assertEqual(dst.read_bytes(),original)
 
 
@@ -135,25 +137,22 @@ class PackagePreparationIO(unittest.TestCase):
         svc.seed,svc.outer,svc.task,svc.manifest=0,1,dict(task_id='fixture-task'),dict(public_api=[],task_instruction='task')
         svc.formal=dict(tools=data['offered']);svc.prior_waves=[]
         svc.offered_tools=lambda:data['offered']
-        import policies.ours.tool_pool.services as services
         with patch.object(svc,'offered_tools',wraps=svc.offered_tools) as offered, \
              patch.object(svc,'describe',wraps=svc.describe) as describe, \
-             patch.object(svc,'stats',wraps=svc.stats) as stats, \
-             patch.object(services,'load_trace',wraps=services.load_trace) as load:
+             patch.object(svc,'stats',wraps=svc.stats) as stats:
             packet,material=svc.analysis_packet(waves,data['bundle'])
         self.assertEqual((offered.call_count,describe.call_count,stats.call_count),(1,1,1))
-        self.assertEqual(load.call_count,0)
-        self.assertFalse(any("attachments/" in n or "traces/" in n for n in material))
-        self.assertEqual(packet["execution_summary"]["allowed_history"]["execution_count"],4)
-        self.assertEqual(packet['history'],history(waves,None,rng_for(0,'fixture-task',1,None,'A12'),evaluations=svc.shared/'evaluations'))
-        self.assertFalse(any(name.startswith('history/directions/') for name in material))
+        self.assertTrue(any("rebuffer/global/traces/" in n for n in material))
+        self.assertEqual(packet["record_summary"]["history_records"]["denominator"],4)
+        from policies.ours.tool_pool.rebuffer import select
+        _,rng=select(waves,None,0,'fixture-task')
+        self.assertEqual(packet['record_summary']['sampled_records']['executions'],len(history(waves,None,rng,evaluations=svc.shared/'evaluations')['traces']))
         for q in packet['direction_overview']:
             qp,qm=svc.packet(waves,q,'A3',data['bundle'])
-            self.assertEqual(qp['history'],history(waves,q,rng_for(0,'fixture-task',1,q,'A3'),evaluations=svc.shared/'evaluations'))
+            _,rng=select(waves,q,0,'fixture-task')
+            self.assertEqual(qp['record_summary']['sampled_records']['executions'],len(history(waves,q,rng,evaluations=svc.shared/'evaluations')['traces']))
             self.assertEqual(set(qp['formal_tools']),set(data['offered']))
-            for eid in qp['history']['traces']:
-                row=json.loads(qm[f'traces/{eid}.json'])
-                self.assertIn(row['program_file'],qm)
+            self.assertFalse(any(name.startswith(f'rebuffer/directions/{q}/results') for name in qm))
         stages=Stages(root/'ours/tasks/task',{},30,None)
         def backend(job,*,workspace,**kwargs):
             context=read_json(workspace/'inputs/stage_context.json')

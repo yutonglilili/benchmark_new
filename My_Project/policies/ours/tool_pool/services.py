@@ -5,11 +5,10 @@ from .execution import ExecutionCache
 from .agent import DeliveryError, Stages, identifier
 from .builder import Builder
 from .native import NativeTrials
-from .monitor import observation_data, load_monitor
 from .sandbox import IsolatedCalls
 from .storage import identity, encode
-from .records import history, rng_for, statistics
-from .execution import verify_trace,load_trace
+from .records import history, statistics
+from .execution import verify_trace
 from .views import mount_result
 
 
@@ -210,117 +209,65 @@ class TaskServices:
         return dict(program_id=bundle["program_id"],file=directory+entry,business_files=business,support_files=support,
             inherited_aliases=bundle["registry"]["aliases"])
 
+    def record_packet(self, waves, q=None):
+        from .rebuffer import get_packet
+        manifest, summary, files = get_packet(self.root, self.shared, waves, q, self.seed, self.task["task_id"])
+        scope = "directions/" + q if q else "global"
+        prefix = "rebuffer/" + scope + "/"
+        binding = dict(packet_id=manifest["packet_id"], snapshot_id=manifest["snapshot_id"],
+            scope=manifest["scope"], root="inputs/" + prefix, records=manifest["records"],
+            files=manifest["files"])
+        return binding, summary, {prefix + name:data for name,data in files.items()}
+
     def lightweight_packet(self, waves, incumbent, role, contexts=None):
-        from .summaries import execution_facts
-        material={}
-        summary,details=execution_facts(waves,contexts)
-        material["details/public_execution_facts.json"]=encode(details)
-        offered=self.offered_tools()
-        selection=history(waves,None,rng_for(self.seed,self.task["task_id"],self.outer,None,role),
-            evaluations=self.shared/"evaluations")
-        packet=dict(history=selection,execution_summary=summary,
-            task_instruction=self.manifest["task_instruction"],
-            current_program=self.mount_current_program(incumbent,material) if incumbent else None,
-            dependency_graph_file="details/dependency_graph.json",
-            formal_tools=self.describe(offered,material),
-            execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered})
-        if contexts is not None:packet["context_catalog"]=contexts.catalog()
-        return packet,material
+        packet, material = self.packet(waves, None, role, incumbent)
+        if contexts is not None:
+            packet["context_catalog"] = contexts.catalog()
+        return packet, material
 
     def analysis_packet(self, waves, incumbent, contexts=None):
-        """Light public facts; formal history/context selection remains unchanged."""
         from .config import DIRECTIONS
-        packet,material=self.lightweight_packet(waves,incumbent,"A12",contexts)
-        packet["direction_overview"]={}
+        from .rebuffer import select
+        packet, material = self.lightweight_packet(waves, incumbent, "A12", contexts)
+        packet["direction_overview"] = {}
         for q in DIRECTIONS:
-            selected=history(waves,q,rng_for(self.seed,self.task["task_id"],self.outer,q,"A12"),
-                evaluations=self.shared/"evaluations")
-            packet["direction_overview"][q]=dict(trace_count=len(selected["traces"]),result_count=len(selected.get("results",[])),
-                scope="original generated-tool Q/effect Rebuffer selection; zero is not no task failures")
-        return packet,material
+            _, rng = select(waves, q, self.seed, self.task["task_id"])
+            selected = history(waves, q, rng, evaluations=self.shared / "evaluations")
+            packet["direction_overview"][q] = dict(trace_count=len(selected["traces"]),
+                result_count=len(selected["results"]),
+                scope="original generated-tool Q/effect selection; zero is not no task failures")
+        previous = self.root / f"outer_{self.outer-1:02d}" / "maintenance_receipt.json"
+        if previous.is_file():
+            packet["previous_maintenance"] = read_json(previous)
+        return packet, material
 
-    def packet(self, waves, q, role, P, *, prefix="", shared=None, _cache=None):
-        selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
-                            evaluations=self.shared / "evaluations")
-        cache = {} if _cache is None else _cache
-        programs = cache.setdefault("programs", {})
-        traces = cache.setdefault("traces", {})
-        snapshots = cache.setdefault("snapshots", {})
-        material = {}
-        def program(pid):
-            if pid not in programs:
-                programs[pid] = self.program(pid)
-            return programs[pid]
-        def mount_program(bundle):
-            # Share frozen program sources at stable paths, including old dependencies.
-            directory = "programs/" + bundle["program_id"] + "/"
-            for name,path in bundle["files"].items():
-                if name != "registry.json":
-                    material[directory + name] = Path(path)
-            entry = "policy.py" if "policy.py" in bundle["files"] else "code.py"
-            return directory + entry
-        for w in waves[-3:]:
-            for t in w["fresh"]:
-                eid = t["execution_id"]
-                if eid not in selection["traces"]:
-                    continue
-                if eid not in traces:
-                    from .facts import SealedEvidence
-                    native = load_trace(t, verify_files=False)
-                    monitor = load_monitor(native["monitor_ref"], data=native.read(native["monitor_ref"]), read=native.read) if native.get("monitor_ref") else {}
-                    traces[eid] = native, monitor, SealedEvidence(native)
-                native, monitor, evidence = traces[eid]
-                if q:
-                    from .views import direction_attachments, direction_trace, snapshot
-                    row, selected_monitor, captures = direction_trace(t, q, monitor)
-                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures, store=self.shared/"objects")
-                    material.update({prefix + f"attachments/{eid}/{name}": data for name,data in attachments.items()})
-                    for capture in captures:
-                        key = eid,capture
-                        if key not in snapshots:
-                            snapshots[key] = snapshot(native,capture,eid,evidence=evidence,store=self.shared/"objects")
-                        material.update(snapshots[key])
-                    selected = selected_monitor
-                else:
-                    row = {k:v for k,v in t.items() if k not in ("trace_ref", "execution_record")}
-                    row["calls"] = [{k:v for k,v in c.items() if k != "evaluation_ref"} for c in t["calls"]]
-                    selected = monitor
-                bundle = program(t["program_id"])
-                row["program"] = bundle["hashes"]
-                entry = mount_program(bundle)
-                if q:
-                    row["program_file"] = entry
-                material[prefix + "traces/" + eid + ".json"] = encode(row)
-                if selected:
-                    material[prefix + "traces/" + eid + "_observations.json"] = encode(selected)
-                if q:
-                    continue
-                for file in native.get("files", {}):
-                    path = Path(file)
-                    if "agent_evidence" in path.parts:
-                        from .views import store_object
-                        within = path.parts[path.parts.index("agent_evidence") + 1:]
-                        material[prefix + "attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/"objects",native.read(path))
-        for rid in selection.get("results", []):
-            mount_result(self.shared,material,prefix + "results/" + rid + ".json",self.shared/"results"/(rid + ".json"))
-        if shared is not None:
-            return dict(history=selection, task_instruction=shared["task_instruction"],
-                        current_program=shared["current_program"], formal_tools_file=shared["formal_tools_file"],
-                        execution_stats_file=shared["execution_stats_file"], dependency_graph_file=shared["dependency_graph_file"]), material
-        current = self.mount_current_program(P,material) if P is not None else None
-        if q is None:
-            from .summaries import tool_usage
-            for w in waves[-3:]:
-                for r in w["rows"]:
-                    program(r["program_id"])
-            usage_file = prefix + "details/tool_usage.json"
-            material[usage_file] = encode(tool_usage(waves,programs))
+    def packet(self, waves, q, role, P):
+        binding, summary, material = self.record_packet(waves, q)
         offered = self.offered_tools()
-        return dict(**({"tool_usage_file":usage_file} if q is None else {}), history=selection,
-                    execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered},
-                    task_instruction=self.manifest["task_instruction"], current_program=current,
-                    dependency_graph_file="details/dependency_graph.json",
-                    formal_tools=self.describe(offered,material)), material
+        packet = dict(record_binding=binding, record_summary=summary,
+            pool_notes={v:t["card"]["experience"] for v,t in self.formal["tools"].items()
+                        if "experience" in t.get("card", {})},
+            task_instruction=self.manifest["task_instruction"],
+            current_program=self.mount_current_program(P, material) if P is not None else None,
+            dependency_graph_file="details/dependency_graph.json",
+            execution_stats={v:e for v,e in self.stats(waves, {}).items() if v in offered},
+            formal_tools=self.describe(offered, material))
+        # Historical offline evaluations and source retain their original
+        # role-specific grants. They never become part of the shared record packet.
+        if q or role == "A5":
+            from .rebuffer import select
+            _, rng = select(waves, q, self.seed, self.task["task_id"])
+            selected = history(waves, q, rng, evaluations=self.shared / "evaluations")
+            if q:
+                packet["historical_evaluations"] = []
+                for rid in selected["results"]:
+                    name = "historical_evaluations/" + rid + ".json"
+                    mount_result(self.shared, material, name, self.shared / "results" / (rid + ".json"))
+                    packet["historical_evaluations"].append(dict(result_id=rid, file="inputs/" + name))
+            rows = {r["execution_id"]:r for w in waves[-3:] for r in w["fresh"]}
+            for eid in selected["traces"]:
+                self.mount_current_program(self.program(rows[eid]["program_id"]), material)
+        return packet, material
 
     def program_tools(self, allowed, candidates, incumbent):
         """Preserve incumbent aliases before allocating active-library aliases."""
@@ -352,8 +299,11 @@ class TaskServices:
     def programs(self, draft, allowed, candidates, base, incumbent=None):
         directory = self.root / f"outer_{self.outer:02d}"
         manifest = directory / "deployment_manifest.json"
+        from .delivery import program_order
         if manifest.is_file():
-            programs = {pid: self.program(pid) for pid in read_json(manifest)["programs"]}
+            saved = read_json(manifest)
+            programs = {r["program_id"]: dict(self.program(r["program_id"]), candidate_index=r["index"], candidate_name=r["name"])
+                        for r in program_order(saved)}
         else:
             from .trusted_checks import receipt_for
             stage = f"outer_{self.outer:02d}/programs"
@@ -364,24 +314,27 @@ class TaskServices:
             for label,message in errors.items():
                 publish(directory / "rejected_programs" / (label + ".json"),dict(error=message))
         publish(manifest,dict(base_pool_ref=base,candidate_bundle_ref=identity(candidates),
-                             programs={pid:b["registry"] for pid,b in programs.items()}))
+                             programs={pid:b["registry"] for pid,b in programs.items()},
+                             program_order=[dict(index=b["candidate_index"], name=b["candidate_name"], program_id=pid)
+                                            for pid,b in programs.items()]))
         publish(directory / "catalog_receipt.json",dict(stage="S10",available_candidates=sorted(candidates),accepted_programs=sorted(programs)))
         return programs
 
     def _build_programs(self, draft, allowed, candidates, incumbent=None, *, check_receipt=None):
-        from .delivery import MAX_PROGRAMS
-        folders = sorted(p for p in draft.iterdir() if p.is_dir())
-        if not 1 <= len(folders) <= MAX_PROGRAMS:
-            raise DeliveryError("A4 requires one to five program folders")
+        from .delivery import program_folders
+        try:
+            folders = program_folders(draft)
+        except ValueError as exc:
+            raise DeliveryError(str(exc)) from exc
         offered, choices = self.program_tools(allowed, candidates, incumbent)
         programs, errors = {}, {}
-        for folder in folders:
+        for index, folder in folders:
             try:
                 identifier(folder.name)
                 bundle = self.builder.build(folder, offered, choices, inherited=incumbent, check_receipt=check_receipt)
                 if bundle["program_id"] in programs:
                     raise DeliveryError("duplicate program bytes/registry")
-                programs[bundle["program_id"]] = bundle
+                programs[bundle["program_id"]] = dict(bundle, candidate_index=index, candidate_name=folder.name)
             except (ValueError, KeyError, TypeError, SyntaxError, FileNotFoundError) as exc:
                 errors[folder.name] = str(exc)
         return programs, errors
@@ -425,6 +378,8 @@ class TaskServices:
                     'execution_key','original_execution_manifest','tool_call_index','trace_ref','trace_checksum')},
                 task_outcome="success" if native["terminal_label"] == "S" else "failure",
                 progress=native["progress"],
+                classification_ref=classification.stem, interpretation_revision=revision,
+                registry_id=identity(by_id[pid]["registry"]),
             )
             actual = {c["invocation_id"]: c for c in calls}
             for status, column in [("pass", "success"), ("fail", "failure")]:
@@ -498,6 +453,7 @@ class TaskServices:
             heldout_path=self.root / "final/heldout",
             validation_phase="ours_validation",
             heldout_phase="ours_heldout",
+            selection_mode="success_only",
         )
         import subprocess
         from robolab.benchmark.aspire_execution import ROOT

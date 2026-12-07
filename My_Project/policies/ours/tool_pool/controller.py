@@ -4,9 +4,9 @@ from copy import deepcopy
 
 from .agent import DeliveryError, submission_json
 from .execution import execute_wave
-from .records import winner
+from .records import SELECTION_RULE, development_scores, select_evolution
 from .search import Analysis, ProblemSearch
-from .storage import encode, identity, publish, read_json
+from .storage import identity, publish, read_json
 
 
 def _search_problems(s, outer, waves, reference, allowed):
@@ -50,7 +50,7 @@ def run_task(s, start_pool):
     from .interpretation import check_waves
     check_waves(s.root, getattr(s, "prior_waves", ()))
     initial = s.builder.initial()
-    evolution = initial
+    evolution = None
     waves, seen = [], set()
     pool_ref = start_pool
     def matrix(programs, incumbent):
@@ -63,21 +63,33 @@ def run_task(s, start_pool):
     w0 = read_json(path) if path.exists() else publish(path, s.wave(matrix([initial], None), [initial], None, 0, bootstrap=True))
     waves.append(w0)
     seen.update(r["execution_id"] for r in w0["rows"])
-    success = all(r["task_outcome"] == "success" for r in w0["rows"])
+    development_scores(w0["rows"], s.seeds)
+    success = bool(w0["rows"]) and all(r["task_outcome"] == "success" for r in w0["rows"])
     for outer in range(1, s.method["max_outer_rounds"] + 1):
         if success:
             break
         s.outer = outer
         directory = s.root / f"outer_{outer:02d}"
         end = directory / "outer_receipt.json"
+        selection_fields = ("round_best", "best_before", "best_after", "selection_rule", "deployment_manifest")
+        def restore_selection(wave, receipt=None):
+            from .delivery import program_order
+            deployment = read_json(directory / "deployment_manifest.json")
+            expected = select_evolution(wave["rows"], program_order(deployment),
+                                        evolution["program_id"] if evolution else None, s.seeds)
+            expected["deployment_manifest"] = identity(deployment)
+            if (wave["selection_rule"] != SELECTION_RULE
+                    or any(wave[k] != expected[k] for k in selection_fields)
+                    or receipt is not None and any(receipt[k] != wave[k] for k in selection_fields)):
+                raise RuntimeError("inconsistent frozen program selection")
+            return s.program(wave["best_after"])
         if end.exists():
             receipt = read_json(end)
+            w = read_json(directory / "wave.json")
+            evolution = restore_selection(w, receipt)
             pool_ref = receipt["after"]
-            evolution = s.program(receipt["winner"]) if receipt["winner"] else None
-            if receipt["wave"]:
-                w = read_json(directory / "wave.json")
-                waves.append(w)
-                seen.update(r["execution_id"] for r in w["rows"])
+            waves.append(w)
+            seen.update(r["execution_id"] for r in w["rows"])
             success = receipt["winner_all_success"]
             continue
         before = pool_ref
@@ -87,9 +99,9 @@ def run_task(s, start_pool):
         if wave_file.exists():
             w = read_json(wave_file)
             candidates = read_json(directory / "C_t.json")
-            evolution = s.program(w["winner"])
+            evolution = restore_selection(w)
         else:
-            reference = evolution
+            reference = evolution if evolution is not None else initial
             candidates = _search_problems(s, outer, waves, reference, allowed)
             publish(directory / "C_t.json", candidates)
             packet, materials = s.lightweight_packet(waves, reference, "A4")
@@ -108,25 +120,26 @@ def run_task(s, start_pool):
                 programs = {}
             if not programs:
                 raise DeliveryError("A4 produced no valid programs; outer round failed")
-            result = matrix(list(programs.values()), evolution)
-            w = s.wave(result, list(programs.values()), evolution, outer)
-            selected = winner(w["rows"], evolution["program_id"] if evolution else None, s.seeds,
-                              progress_first="combo_skill_tasks" in s.task["task_file"])
-            evolution = s.program(selected)
-            w = publish(wave_file, dict(w, winner=selected, before=before))
+            result = matrix(list(programs.values()), reference)
+            w = s.wave(result, list(programs.values()), reference, outer)
+            from .delivery import program_order
+            deployment = read_json(directory / "deployment_manifest.json")
+            selection = select_evolution(w["rows"], program_order(deployment),
+                                         evolution["program_id"] if evolution else None, s.seeds)
+            selection["deployment_manifest"] = identity(deployment)
+            evolution = s.program(selection["best_after"])
+            w = publish(wave_file, dict(w, **selection, before=before))
         waves.append(w)
         seen.update(r["execution_id"] for r in w["rows"])
         stats = s.stats(waves, candidates)
         stats_ref = identity(stats)
         publish(s.shared / "statistics" / (stats_ref + ".json"), stats)
         packet, materials = s.packet(waves, None, "A5", evolution)
-        from .summaries import execution_facts
-        packet["execution_summary"], public_details = execution_facts(waves)
-        materials["details/public_execution_facts.json"] = encode(public_details)
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
         packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)
+        packet["program_selection"] = {k:w[k] for k in selection_fields}
         choices = s.tool_choices(allowed, "pool_tool") | s.tool_choices(candidates, "candidate")
         def maintain(draft):
             proposal = submission_json(draft, "pool_update.json")
@@ -141,10 +154,11 @@ def run_task(s, start_pool):
         publish(directory / "maintenance_receipt.json", dict(stage="S14", before=before, after=pool_ref,
                 winner=evolution["program_id"], wave=w["wave_id"], statistics=stats_ref, reason=reason))
         selected_rows = [r for r in w["rows"] if r["program_id"] == evolution["program_id"]]
-        success = all(r["task_outcome"] == "success" for r in selected_rows)
+        success = bool(selected_rows) and all(r["task_outcome"] == "success" for r in selected_rows)
         publish(end, dict(stage="S15", before=before, after=pool_ref, winner=evolution["program_id"],
-                wave=w["wave_id"], winner_all_success=success,
+                wave=w["wave_id"], **{k:w[k] for k in selection_fields}, winner_all_success=success,
                 stop=success or outer == s.method["max_outer_rounds"], reason=reason))
     freeze = publish(s.root / "freeze.json", dict(stage="S16", reason="DEVELOPMENT_ALL_SUCCESS" if success else "MAX_OUTER_ROUNDS",
-        initial=initial["program_id"], final=evolution["program_id"] if evolution else None, pool=pool_ref))
+        initial=initial["program_id"], final=evolution["program_id"] if evolution else None,
+        evolution_status="EVOLVED" if evolution else "NOT_ENTERED", selection_rule=SELECTION_RULE, pool=pool_ref))
     return s.evaluate_frozen(initial, evolution, freeze), pool_ref

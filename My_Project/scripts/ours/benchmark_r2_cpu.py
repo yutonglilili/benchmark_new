@@ -47,11 +47,11 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
     for n in range(4):
         directory=root/f'trace{n}';directory.mkdir()
         contexts=[dict(capture_id=f'c{i}',operation='observe' if i<3 else 'irrelevant',args=[],kwargs={},observation={'value':i}) for i in range(9)]
-        call=dict(invocation_id='call',version=version,status='returned',call_no=1,tool_call_no=1,call_site=version)
+        call=dict(invocation_id='call',version=version,status='returned',call_no=1,tool_call_no=1,call_site=version,scope='1',context=dict(capture_id='c1'),consumers=[],inputs={},output=dict(value=n))
         public_calls=[dict(invocation_id='public_return',version='fixture.public.read',call_site='observe',status='returned',capture_id='c1',output=False),
                       dict(invocation_id='public_none',version='fixture.public.null',call_site='missing',status='returned',output=None),
                       dict(invocation_id='public_error',version='fixture.public.action',call_site='action',status='raised',error='recorded action error')]
-        monitor=directory/'monitor.json';publish(monitor,dict(calls=public_calls,contexts=contexts))
+        monitor=directory/'monitor.json';publish(monitor,dict(calls=[call,*public_calls],contexts=contexts))
         (directory/'agent_evidence').mkdir()
         unused=directory/'agent_evidence/raw.bin';unused.write_bytes(b'x'*attachment_bytes)
         trace=directory/'trace.json';publish(trace,dict(monitor_ref=str(monitor),files={str(unused):hashlib.sha256(unused.read_bytes()).hexdigest()}))
@@ -62,7 +62,7 @@ def make_fixture(root, attachment_bytes=8*1024*1024):
         row.update(task_id='fixture-task',progress=0.,calls=[call],effects=effects)
         rows.append(row);tracked.extend(map(str,(unused,trace,monitor)))
     w0=[dict(r,calls=[],effects=[],task_outcome='failure') for r in rows]
-    publish(root/'fixture.json',dict(waves=[dict(rows=rows,fresh=rows)],w0_waves=[dict(rows=w0,fresh=w0)],offered=offered,bundle=bundle,tracked=tracked))
+    publish(root/'fixture.json',dict(waves=[dict(wave_id="fixture-wave",interpretation_revision="fixture-interpretation",rows=rows,fresh=rows)],w0_waves=[dict(wave_id="fixture-w0",interpretation_revision="fixture-interpretation",rows=w0,fresh=w0)],offered=offered,bundle=bundle,tracked=tracked))
 
 
 @contextmanager
@@ -122,17 +122,24 @@ def worker(fixture,output):
     describe=svc.describe;stats=svc.stats
     svc.describe=lambda *args,**kwargs:(describe_calls.append(1) or describe(*args,**kwargs))
     svc.stats=lambda *args,**kwargs:(stats_calls.append(1) or stats(*args,**kwargs))
+    def selection_ids(packet):
+        if "record_binding" in packet:
+            result=dict(traces=[r['execution_id'] for r in packet['record_binding']['records'].values()])
+            if 'historical_evaluations' in packet:
+                result['results']=[r['result_id'] for r in packet['historical_evaluations']]
+            return result
+        return packet['history']  # Historical source roots use their original schema.
     packets=[];selections=[]
     for n in range(5):
         offered_calls.clear();describe_calls.clear();stats_calls.clear()
         started=time.perf_counter()
         packet,material=svc.analysis_packet(waves,data['bundle'])
-        selected={'global':packet['history']}
+        selected={'global':selection_ids(packet)}
         chosen=['manipulation','manipulation','navigation']
         requested=sorted(set(chosen)) if 'direction_overview' in packet else chosen
         for i,q in enumerate(requested):
             qp,qm=svc.packet(waves,q,'A3',data['bundle'])
-            selected[q]=qp['history']
+            selected[q]=selection_ids(qp)
             material.update({f'post_analysis/{i}/'+name:value for name,value in qm.items()})
         elapsed=time.perf_counter()-started
         size=sum(len(v) if isinstance(v,bytes) else Path(v).stat().st_size for v in material.values())

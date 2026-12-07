@@ -8,7 +8,7 @@ formal tool pool and new candidate tools. Task success is the primary objective.
 Complete current business source, formal tool interfaces, immutable candidate contracts/use_plans and execution facts.
 
 ## Deliverables
-Write 1–5 distinct program folders under outputs/submission/, each containing
+Write 1–5 distinct program folders named program_01 through program_05 under outputs/submission/, each containing
 policy.py with run_task(public, tools), tool_requirements.json with exact aliases,
 and any required helpers. Use an explicit empty alias list when appropriate.
 Five is a maximum, not a quota. No separate plan or ablation report is required.
@@ -58,3 +58,6 @@ public input. Both validate input_schema. Consume the declared output inside
 the associated effect scope before public actions. Saved public context values
 are already decoded; do not replace geometry with None through a custom codec.
 Live public APIs exist only during official execution.
+
+Host freezes the sorted folder order before rejecting invalid programs. Equal
+success rate and exact mean progress favor the earlier candidate index.

@@ -238,6 +238,10 @@ class ProblemSearch:
             for version in added:
                 del self.versions[version]
             raise DeliveryError("A3 requires exactly three distinct new valid implementations")
+        for version in sorted(added, key=self.versions.get):
+            n, order = self.versions[version]
+            self.summaries.append(dict(selection_name=f"round_{n:02d}_tool_{order+1:02d}",
+                                       version=version, inner=n, order=order))
         return sub
 
     def accept_critic(self, root):
@@ -290,8 +294,6 @@ class ProblemSearch:
         version = self.s.pool.store_tool(impl, card)
         require(version not in self.s.formal["tools"] and version not in self.versions, "candidate must be a distinct new implementation")
         self.versions[version] = (inner, order)
-        self.summaries.append(dict(selection_name=f"round_{inner:02d}_tool_{order+1:02d}",
-                                   version=version, inner=inner, order=order))
 
     @staticmethod
     def public(case):
@@ -388,6 +390,9 @@ class ProblemSearch:
                 if ref or r.get("error"):
                     link_object(store, self.s.shared / "results" / (rid + ".json"), src)
                 diagnostics[rid] = {k: r[k] for k in ("result_id", "case_id", "version", "label", "score", "error_domain", "evaluation_status", "reason", "ready", "rejection_ok", "hard_contract_ok") if k in r}
+                for field in ("measurements", "output", "error", "traceback"):
+                    if field in r and len(encode(r[field])) <= 8000:
+                        diagnostics[rid][field] = r[field]
                 diagnostics[rid].update(file=f"diagnostics/{rid}.json", sha256=src.name)
         details = []
         counts, groups = Counter(), defaultdict(Counter)
@@ -419,7 +424,12 @@ class ProblemSearch:
             top3.append(dict(version=v, code_ref=evidence_ref(store, self.s.pool.artifact(v)["implementation"]["code"], "py"),
                              rows_ref=evidence_ref(store, scores)))
         self.feedback = dict(
-            candidate_summaries=self.summaries[-3:],
+            epoch_id=self.epoch,
+            candidate_summaries=[dict(version=v, inner=self.versions[v][0], order=self.versions[v][1],
+                selection_name=f"round_{self.versions[v][0]:02d}_tool_{self.versions[v][1]+1:02d}",
+                champion=v == (valid[0] if valid else None), **candidate_summary(rows, self.case_plan))
+                for v, rows in sorted(self.result_rows.items(), key=lambda item:self.versions[item[0]])],
+            delivery_attempts=[r for r in self.summaries if "error" in r],
             top3=top3,
             diagnostics=[diagnostics[r["result_id"]] for r in details],
             errors=[diagnostics[r["result_id"]] for r in errors[:12-len(details)]],

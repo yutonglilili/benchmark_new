@@ -364,7 +364,7 @@ class CodexOptimization(unittest.TestCase):
         self.assertEqual(checkpoints(event,"consumer_completed"),[])
 
     def test_t27_protocol_mismatch_rejected(self):
-        self.assertEqual(DEFAULTS["protocol_id"],"ours-tool-pool-v6-frozen-io-metric-pairs")
+        self.assertEqual(DEFAULTS["protocol_id"],"ours-tool-pool-v7-execution-content-packages")
         with self.assertRaises(ValueError):resolve_config({"protocol_id":"ours-tool-pool-v5-explicit-requirements"},list(range(12)))
 
     def test_t23_reference_binding_checker_error_and_integrity_are_separate(self):

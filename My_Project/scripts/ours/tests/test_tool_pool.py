@@ -63,7 +63,8 @@ def trace_row(trace, monitor, *, execution='e', seed=1, program='p', outcome='fa
                   tool_call_index=source['tool_call_index'],task_id=task_id,source_program_hash=program,
                   phase='development',execution_key=execution_key(manifest),original_execution_manifest=manifest)
     return dict(execution_id=execution,seed=seed,program_id=program,task_outcome=outcome,
-                trace_ref=str(trace),trace_checksum=sha_file(trace),execution_record=original)
+                trace_ref=str(trace),trace_checksum=sha_file(trace),execution_record=original,
+                classification_ref="fixture-classification",registry_id="fixture-registry",interpretation_revision="fixture-interpretation")
 
 
 def tool_contract(value=None):

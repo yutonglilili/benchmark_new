@@ -89,9 +89,8 @@ def check(role, directory):
             if not isinstance(read_json(directory / name / "card.json"), dict):
                 raise ValueError("card.json must contain an object")
     elif role == "A4":
-        folders = [p for p in directory.iterdir() if p.is_dir()]
-        if not 1 <= len(folders) <= MAX_PROGRAMS:
-            raise ValueError("A4 requires one to five program folders")
+        from ours_delivery import program_folders
+        folders = program_folders(directory)
         packet = read_json(INPUTS / "stage_context.json")
         aliases = dict(packet.get("inherited_aliases", {}))
         for kind in ("formal_tools", "candidates"):
@@ -99,7 +98,7 @@ def check(role, directory):
                 for version, tool in read_json(INPUTS / packet[kind + "_file"]).items():
                     if not tool.get("locked"):
                         aliases[tool["selection_name"]] = version
-        for folder in folders:
+        for _, folder in folders:
             files = {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
             validate_program_submission(files, aliases, inherited=packet.get("inherited_aliases"))
             response = isolated_call("import", files["policy.py"].decode(),

@@ -46,7 +46,7 @@ class StageOverview(unittest.TestCase):
         stages=Stages(task,{},30,None);seen=[]
         def backend(job,*,workspace,**kwargs):
             index=read_json(workspace/"inputs/stage_context.json")
-            view=read_json(workspace/"inputs/overview.json")
+            view=index
             self.assertEqual(len(view["cases"]),2)
             self.assertEqual(len(read_json(workspace/"inputs"/view["input_schemas_file"])),1)
             self.assertEqual([r["seed"] for r in view["cases"]],[1,2])
@@ -90,8 +90,8 @@ class StageOverview(unittest.TestCase):
         with patch.object(stages.backend,"run",side_effect=backend) as mock:
             stages.run(key,"A12",dict(task_instruction="original",formal_tools={}))
             p=stages.root/"stages"/key
-            original=(p/"workspace/inputs/overview.json").read_bytes()
-            self.assertIn("inputs/overview.json",read_json(p/"capability.json")["files"])
+            original=(p/"workspace/inputs/task_packet.json").read_bytes()
+            self.assertIn("inputs/task_packet.json",read_json(p/"capability.json")["files"])
             stages.run(key,"A12",dict(task_instruction="changed",formal_tools={"new":{}}))
-            self.assertEqual((p/"workspace/inputs/overview.json").read_bytes(),original)
+            self.assertEqual((p/"workspace/inputs/task_packet.json").read_bytes(),original)
             self.assertEqual(mock.call_count,1)

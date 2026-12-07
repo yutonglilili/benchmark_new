@@ -191,7 +191,19 @@ class NativeTrials:
         from .checksums import FileDigests
         monitor_path = directory / "monitor.json"
         monitor = read_json(monitor_path)
-        paths = [native_path, response, monitor_path]
+        from .monitor import load_monitor
+        from .rebuffer import public_trace, externalize
+        from .views import link_object
+        public_assets = {}
+        content = public_trace(load_monitor(monitor_path), dict(execution_id=base["execution_id"],
+            source_program_hash=base["source_program_hash"], seed=base["seed_id"], terminal_status="complete",
+            task_outcome="success" if success else "failure", progress=progress), sha_file(monitor_path))
+        content = externalize(content, public_assets, self.root.parent.parent / "library/objects", "public_assets")
+        for name, data in public_assets.items():
+            link_object(self.root.parent.parent / "library/objects", directory / name, data)
+        public_path = directory / "public_trace.json"
+        publish(public_path, content)
+        paths = [native_path, response, monitor_path, public_path, *(directory / name for name in public_assets)]
         paths.extend(file for file in (directory / "context-index").glob("*") if file.is_file())
         facts = directory / "facts"
         for root in [facts, *public_evidence_roots(trial)]:
@@ -208,6 +220,7 @@ class NativeTrials:
                 "files": files,
                 "tool_call_index": calls,
                 "monitor_ref": str(monitor_path),
+                "public_trace_ref": str(public_path),
                 "private_fact_index": private_index,
             },
         )

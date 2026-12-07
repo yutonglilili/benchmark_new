@@ -57,7 +57,7 @@ scripts/benchmark.sh run --architecture capx \
 
 两种演化接收完成并冻结的 Fix；此处完成指源 Fix 流程已结束，不要求所有开发 seed 成功。Ours 仅导入冻结代码和实际依赖，在当前任务上重新执行 W₀；历史 Fix 成绩保留为来源记录。两种演化不共享运行目录、会话或预算。
 
-ASPIRE／Ours 最终都先用 validation 比较初始与最终冻结版：平均进度优先、整任务成功率次之、完全平分选最终版；随后仅对赢家执行 held-out。ASPIRE 每代目标八候选，允许部分交付，记录实际数量。Ours 当前协议、完整阶段链路和验收结果以其[唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)为准。
+ASPIRE 用 validation 按平均进度、整任务成功率比较初始与最终冻结版，同分取最终版；Ours 仅按成功率比较 Fix 与演化历史最优，同率取演化最优。二者随后都仅对赢家执行 held-out。ASPIRE 每代目标八候选，允许部分交付，记录实际数量。Ours 当前协议、完整阶段链路和验收结果以其[唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)为准。
 
 默认每任务四个 seed worker，GPU 分组与保留卡以所选配置为准。任务级代码／框架失败落盘后，槽位继续领取下一任务。ASPIRE／Ours progressive 阶段总限额 3000 秒，全程保留工具，不在第 30 分钟切换权限；后端各自支持的参数及差异见上方模型选择。无模型请求次数上限。CAP-X 保留自身较短的生成轮次预算。
 

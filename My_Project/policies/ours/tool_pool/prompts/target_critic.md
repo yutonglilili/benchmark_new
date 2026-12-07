@@ -23,7 +23,9 @@ Optional direction_notes.json stays brief. Do not write a separate analysis plan
    the problem limit or reject useful lookup/deterministic/numeric capabilities.
    Select concrete problems from the supplied lightweight execution facts.
    State what reusable capability is missing and which task decision consumes
-   its output. A problem intent is editable and is not a frozen contract.
+   its output. Identify the public input, required output and evaluation principle
+   before requesting additional evidence. A problem intent is editable and is
+   not a frozen contract.
 2. Batch-read materials relevant to those selected problems with packet_read.
    Inspect recorded public inputs, exact interfaces, necessary current code and
    reference definitions. Do not survey unrelated directions or require a full

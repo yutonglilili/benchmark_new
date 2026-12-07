@@ -4,9 +4,8 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 import random
 
-from .config import DIRECTIONS
+from .scoring_core import aggregate, quantize
 from .storage import identity, read_json
-from .scoring_core import quantize, aggregate
 
 LABELS = ("improve", "regress", "tie", "error")
 
@@ -114,26 +113,44 @@ def history(waves, q, rng, *, evaluations=None):
 
 
 
-def winner(rows, incumbent, seeds, *, progress_first=False):
+SELECTION_RULE = "ours-dev-success-progress-new-on-tie-v1"
+
+
+def development_scores(rows, seeds):
     groups = defaultdict(list)
     for row in rows:
         groups[row["program_id"]].append(row)
-    if not groups or any(sorted(r["seed"] for r in g) != sorted(seeds) for g in groups.values()):
+    if not seeds or not groups or any(sorted(r["seed"] for r in g) != sorted(seeds) for g in groups.values()):
         raise ValueError("incomplete development matrix")
-    progress = all(r["progress"] is not None for r in rows)
+    scores = {}
+    for pid, group in groups.items():
+        try:
+            if any(type(r["progress"]) not in (int, float, str) for r in group):
+                raise ValueError("missing official progress")
+            progress = [Fraction(str(r["progress"])) for r in group]
+            if any(not 0 <= value <= 1 for value in progress):
+                raise ValueError("invalid official progress")
+        except (KeyError, ValueError, ZeroDivisionError) as exc:
+            raise ValueError("missing or invalid official progress") from exc
+        scores[pid] = (Fraction(sum(r["task_outcome"] == "success" for r in group), len(group)),
+                       sum(progress) / len(group))
+    return scores
 
-    def rank(pid):
-        g = groups[pid]
-        success = -sum(r["task_outcome"] == "success" for r in g)
-        score = -quantize(sum(Fraction(str(r["progress"])) for r in g) / len(g)) if progress else 0
-        return (
-            score if progress_first else success,
-            success if progress_first else score,
-            pid != incumbent,
-            pid,
-        )
 
-    return min(groups, key=rank)
+def winner(rows, program_order, seeds):
+    """Only this round's legal submissions compete, including cached programs."""
+    scores = development_scores(rows, seeds)
+    if not program_order:
+        raise ValueError("no legal candidate")
+    return max(program_order, key=lambda c: (*scores[c["program_id"]], -c["index"]))["program_id"]
+
+
+def select_evolution(rows, program_order, best_before, seeds):
+    scores = development_scores(rows, seeds)
+    round_best = winner(rows, program_order, seeds)
+    best_after = round_best if best_before is None or scores[round_best] >= scores[best_before] else best_before
+    return dict(round_best=round_best, best_before=best_before, best_after=best_after,
+                selection_rule=SELECTION_RULE)
 
 
 def goal_identity(effect):
@@ -151,11 +168,12 @@ def statistics(waves, versions):
     for wave in waves:
         for t in wave["rows"]:
             eid = t["execution_id"]
-            if eid in seen:
-                if seen[eid] != t:
-                    raise RuntimeError("conflicting repeated physical execution evidence")
-                continue
-            seen[eid] = t
+            physical = [t["task_id"], t["task_outcome"], t.get("progress"),
+                        [{k:v for k,v in c.items() if k != "evaluation_ref"} for c in t["calls"]]]
+            first_execution = eid not in seen
+            if not first_execution and seen[eid] != physical:
+                raise RuntimeError("conflicting repeated physical execution evidence")
+            seen[eid] = physical
             calls = {c["invocation_id"]:c for c in t["calls"]}
             for e in t["effects"]:
                 key = e.get("effect_id", identity(e))
@@ -191,6 +209,8 @@ def statistics(waves, versions):
                         checkpoint_ref=e["checkpoint_ref"], reference_availability=e.get("reference_availability", {}),
                         evidence_ref="execution_stats/" + v + "/" + gid + "/" + condition, count=0))
                     bucket["count"] += 1
+            if not first_execution:
+                continue
             for c in calls.values():
                 entry = result.setdefault(c["version"], empty())
                 entry["runtime"]["attempted"] += 1

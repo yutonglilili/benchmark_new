@@ -19,11 +19,12 @@ class StageTools:
                                 required=["problem_id"], additionalProperties=False)))
         if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
             analysis = self.capability["role"] == "A12"
-            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases","case_fields")}
+            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("records","sections","fields","tools","functions","cases","case_fields")}
             properties.update(source=dict(type="string"),
                 view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),
                 offset=dict(type="integer",minimum=0,description="Use the exact returned next_query; do not guess page offsets."),
                 version=dict(type="string",description="The unchanged query's export_version, never source_version. Prefer the returned next_query."))
+            properties["records"]["description"] = "Bound packet trace IDs: global:T01 or direction:EXACT_Q:T01:F01. Batch records/fragments directly."
             properties["sections"]["description"] = "Names in this role's available_sections; prepared and stage_status belong to A12 only."
             issued = self.workspace / "inputs/task_packet.json"
             if issued.is_file():
@@ -41,7 +42,7 @@ class StageTools:
                     description="Decoded context keys only: the tool return is observation; args/kwargs are arguments. Exact available_fields are in a summary material read. entry_id/seed/outcome/program are separate metadata, not context fields.")
                 properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
                     oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
-            self.schemas.append(dict(name="packet_read",description="Read authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+            self.schemas.append(dict(name="packet_read",description="Read bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
                 parameters=dict(type="object",properties=properties,additionalProperties=False)))
             self.schemas.append(dict(name="self_test", description=
                 "Run and await the stage's isolated batch self-test. Returns a short summary and details path. "

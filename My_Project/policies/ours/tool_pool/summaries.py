@@ -60,17 +60,6 @@ def tool_usage(waves, programs):
     return list(rows.values())
 
 
-def facts(packet, material):
-    """Only project what this packet already grants, including direction filters."""
-    traces = [name for name in material if name.startswith(("traces/", "history/global/traces/"))
-              and not name.endswith("_observations.json")]
-    return dict(current_program=packet.get("current_program"), representative_traces=sorted(traces),
-                execution_stats_file="details/execution_stats.json", trace_count=len(traces),
-                context_examples_file=packet.get("execution_baseline_file"),
-                data_files=sorted(name for name in material if name.startswith(("attachments/", "bootstrap/"))),
-                scope="only current packet material; no additional evidence grants")
-
-
 def result_observations(values, declared_fields=()):
     """Inspect scalar public results without loading encoded arrays/attachments."""
     from collections import Counter

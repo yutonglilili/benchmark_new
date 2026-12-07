@@ -12,7 +12,7 @@ def stage_runtime_revision(model=None):
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
-           "facts.py","reference_bindings.py","task_assets.py","monitor.py")
+           "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
@@ -265,9 +265,6 @@ class Stages:
             prompt_file = path / "prompt.txt"
             budget_path = path / "budget.json"
             material = dict(material or {})
-            from .summaries import facts
-            material["outer_facts.json"] = encode(facts(packet, material))
-            packet["outer_facts_file"] = "outer_facts.json"
             overview_documents = {}
             for key in ("formal_tools", "execution_stats", "target", "contract", "critic", "reference_profiles", "candidates", "matrix", "input_schemas"):
                 if key in packet:
@@ -290,20 +287,6 @@ class Stages:
             link_object(store, workspace / "inputs/stage_context.json", encode(packet))
             for name, data in packet_material.items():
                 link_object(store, workspace / "inputs" / name, data)
-            from .views import stage_overview
-
-            overview = stage_overview(stage, role, packet, overview_documents)
-            for category in ("tools", "cases"):
-                entries = overview[category]
-                overview[category + "_count"] = len(entries)
-                if entries:
-                    index_file = "overview_" + category + ".jsonl"
-                    link_object(store, workspace / "inputs" / index_file,
-                                ("\n".join(json.dumps(row, ensure_ascii=False) for row in entries) + "\n").encode())
-                    overview[category + "_index_file"] = index_file
-                overview[category] = entries[:3]
-            link_object(store, workspace / "inputs/overview.json",
-                        json.dumps(overview, ensure_ascii=False, indent=2, allow_nan=False).encode())
             from .views import task_packet, render_brief
             decision = task_packet(stage, role, packet, overview_documents, packet_material)
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
@@ -314,6 +297,7 @@ class Stages:
             prompt = brief
             link_object(store, prompt_file, prompt.encode())
             link_object(store, path / "system_prompt.txt", system_prompt.encode())
+            link_object(store, workspace / "inputs/stage/system_prompt.md", system_prompt.encode())
             grants = {
                 str(p.relative_to(workspace)): p.stat().st_size
                 for p in (workspace / "inputs").rglob("*") if p.is_file()

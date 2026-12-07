@@ -114,7 +114,7 @@ MPS锁。没有合格卡时等待，不再把显存中仍驻留训练任务的�
 |Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
 |Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整配置开发集全成功时结束演化，plateau 本身不触发提前结束。可通过 Bash replay/REPL 连续获取真实开发证据。|
 |Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升。随后交共享 Benchmark 最终评测；包含 held-out 的 findings 只用于实验报告，不用于晋升。|
-|比较报告|无研究调用|ASPIRE／Ours 都由共享 evaluation_selection.py 编排：validation 比较初始／最终冻结版，依次按 mean_progress_score 和 whole-task success rate 选版，同分取最终版；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
+|比较报告|无研究调用|ASPIRE／Ours 由共享 evaluation_selection.py 的显式模式编排：ASPIRE 按 mean_progress_score、whole-task success rate 选版；Ours 仅按成功率比较 Fix 与演化历史最优，同率取演化最优；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
 
 批量评估不额外生成 highlight 重跑；Evo 诊断 replay 可捕获公开图像。代码、逐 seed 原生产物、逐候选结果和整代汇总各自保留。已完成代码版本不可覆写；恢复只补未完成工作。模型返回缺 usage 仅记为未知，不触发重新研究。
 

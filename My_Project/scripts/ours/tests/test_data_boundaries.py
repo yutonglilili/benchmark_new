@@ -256,8 +256,8 @@ class DataBoundaries(TestCase):
         other = dict(Q="recovery", status="fail", subjects=["unrelated"])
         event = dict(uses=["local"], checkpoint="consumer_1", operations=[dict(name="move", capture_id="capture_3")])
         calls = [dict(invocation_id=name, call_site=name, status="returned", **extra)
-                 for name, extra in [("read", {}), ("local", dict(scope="1", context={"capture_id":"capture_2"}, consumers=[event])),
-                                    ("move", {}), ("unrelated", {})]]
+                 for name, extra in [("read", {"capture_id":"capture_2"}), ("local", dict(scope="1", context={"capture_id":"capture_2"}, consumers=[event])),
+                                    ("move", {"capture_id":"capture_3"}), ("unrelated", {"capture_id":"capture_4"})]]
         contexts = [dict(operation=op, capture_id="capture_"+str(i)) for i, op in enumerate(
                     ("initial_observation","read","move","unrelated"), 1)]
         trace = dict(task_id="t", program_id="p", execution_id="e", seed=1, task_outcome="failure", progress=.2,

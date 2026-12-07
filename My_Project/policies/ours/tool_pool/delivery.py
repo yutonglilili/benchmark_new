@@ -13,6 +13,26 @@ CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
 CANDIDATE_FILES = ("tool.py", "card.json")
 
 
+def program_folders(directory):
+    """Number the original sorted submission before rejecting individual programs."""
+    folders = sorted(p for p in directory.iterdir() if p.is_dir())
+    if not 1 <= len(folders) <= MAX_PROGRAMS:
+        raise ValueError("A4 requires one to five program folders")
+    return list(enumerate(folders, 1))
+
+
+def program_order(manifest):
+    rows = manifest["program_order"]
+    for field in ("index", "name", "program_id"):
+        if len({r[field] for r in rows}) != len(rows):
+            raise ValueError("duplicate candidate " + field)
+    indices = [r["index"] for r in rows]
+    if (not rows or any(type(i) is not int or not 1 <= i <= MAX_PROGRAMS for i in indices)
+            or indices != sorted(indices) or {r["program_id"] for r in rows} != set(manifest["programs"])):
+        raise ValueError("invalid deployment program_order")
+    return rows
+
+
 def tool_requirements(value, aliases):
     """Resolve explicit possible tool uses; never infer use from Python source."""
     if not isinstance(value, dict) or set(value) != {"aliases"}:

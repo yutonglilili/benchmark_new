@@ -1,4 +1,0 @@
-{
-  "sha256": "6779ccf1975568bb0867d1b38508b320631d77c89f4cd251f81d0e918d214451",
-  "purpose": "read-only GPU/CPU/host and raw stage/model status telemetry; no resource control"
-}

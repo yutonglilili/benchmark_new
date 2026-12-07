@@ -225,6 +225,42 @@ class Reader:
         return result
 
 
+    def read_records(self, names):
+        binding = self.packet().get("record_binding")
+        if not binding:
+            raise ValueError("this stage has no execution record packet")
+        manifest = json.loads(self.authorized_path(binding["root"] + "manifest.json").read_text())
+        if any(manifest[k] != binding[k] for k in ("packet_id", "snapshot_id", "scope", "records", "files")):
+            raise ValueError("record packet does not match issued stage binding")
+        prefix = "global:" if binding["scope"] == "global" else "direction:" + binding["scope"].split("/")[1] + ":"
+        result = {}
+        loaded = {}
+        for name in names:
+            if not name.startswith(prefix):
+                raise ValueError("record ID belongs to another packet scope")
+            parts = name[len(prefix):].split(":")
+            if len(parts) not in (1, 2) or parts[0] not in binding["records"]:
+                raise ValueError("record ID is not registered in this packet")
+            short = parts[0]
+            entry = binding["records"][short]
+            if short not in loaded:
+                raw = self.authorized_path(binding["root"] + entry["file"]).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != binding["files"][entry["file"]]:
+                    raise ValueError("record content changed")
+                loaded[short] = json.loads(raw)
+            body = loaded[short]
+            if len(parts) == 2:
+                matches = [f for f in body["fragments"] if f["fragment_id"] == parts[1]]
+                if len(matches) != 1:
+                    raise ValueError("fragment ID is not registered in this trace")
+                value = dict(execution=body["execution"], fragment=matches[0])
+            else:
+                value = body
+            result[name] = dict(packet_id=binding["packet_id"], snapshot_id=binding["snapshot_id"],
+                                root=binding["root"], value=value)
+        return result
+
+
     def read_tools(self, aliases):
         registry = self.packet()["tool_definitions"]
         result = {}
@@ -288,7 +324,7 @@ class Reader:
                     from ours_storage import publish_bytes
                 publish_bytes(destination, json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2).encode())
             result.update(export_file=str(destination.relative_to(self.inputs_root.parent)), exported_complete=True)
-        requested = dict(sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
+        requested = dict(execution_records=list(value.get("execution_records", {})), sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
             cases=[c["id"] for c in value.get("cases", [])])
         result["requested"] = {k:names if len(names)<=12 else dict(count=len(names), names=names[:12], names_complete=False) for k,names in requested.items()}
         result["requested"]["source"] = value.get("source", {}).get("id")
@@ -359,11 +395,11 @@ class Reader:
         return dict(source_identity=index.digest,matched_contexts=len(rows),selection=selection,entries=items,scope="complete selection within issued index; diagnostic only")
 
     def query(self, arguments):
-        allowed={"sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
+        allowed={"records","sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
         if self.capability.get("role")=="A12":allowed|={"materials","material_fields","include_reference_diagnostics"}
         if not isinstance(arguments,dict) or set(arguments)-allowed:raise ValueError("unsupported packet_read fields")
-        if not any(arguments.get(k) for k in ("sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
-        for k in ("sections","fields","tools","functions","cases","case_fields","material_fields"):
+        if not any(arguments.get(k) for k in ("records","sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
+        for k in ("records","sections","fields","tools","functions","cases","case_fields","material_fields"):
             if k in arguments and k in ("case_fields","material_fields") and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):
                 raise ProjectionError(k,arguments[k],(),"requires a nonempty string list")
             if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
@@ -380,6 +416,7 @@ class Reader:
         if arguments.get("include_reference_diagnostics") and not (arguments.get("cases") and arguments.get("problem_id")):raise ValueError("reference diagnostics requires cases and problem_id")
         full=arguments.get("full",False) or arguments.get("view")=="full"
         result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields"),arguments.get("problem_id")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
+        if arguments.get("records"):result["execution_records"]=self.read_records(arguments["records"])
         if arguments.get("source"):result["source"]=self.source(arguments["source"],arguments.get("functions"))
         if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full,arguments.get("material_fields"))
         shared_metadata, shared_inputs, input_bindings = {}, {}, {}
@@ -429,6 +466,7 @@ def response(value, *, offset=0, expected_version=None):return Reader(INPUTS).re
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--records", nargs="+", default=[])
     parser.add_argument("--sections", nargs="+", default=[])
     parser.add_argument("--fields", nargs="+")
     parser.add_argument("--tools", nargs="+", default=[])

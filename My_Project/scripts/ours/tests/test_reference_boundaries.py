@@ -195,16 +195,13 @@ class CriticEvidenceBoundaries(unittest.TestCase):
             file=f"preview/case_{i:02}.json",input_schema=f"s{i}") for i in range(1,49)],
             input_schemas={f"s{i}":dict(type="dict",fields={f"f{k}":dict(type="ndarray",shape=[i,k],dtype="float32") for k in range(80)}) for i in range(1,49)})
         def backend(job,*,workspace,**kwargs):
-            overview=read_json(workspace/"inputs/overview.json")
-            self.assertEqual(overview["cases_count"],48)
-            self.assertEqual(len(read_json(workspace/"inputs"/overview["input_schemas_file"])),48)
-            for name in ("overview.json",overview["cases_index_file"],overview["input_schemas_file"]):
+            context=read_json(workspace/"inputs/stage_context.json")
+            issued=read_json(workspace/"inputs/task_packet.json")
+            self.assertEqual(len(issued["facts"]["cases"]["value"]["registered"]),48)
+            self.assertEqual(len(read_json(workspace/"inputs"/context["input_schemas_file"])),48)
+            for name in ("task_packet.json", "stage_context.json", context["input_schemas_file"]):
                 result=json.loads(execute_workspace_tool(workspace,"read_file",json.dumps(dict(path="inputs/"+name,start_line=1,end_line=10))))
                 self.assertIs(result.get("ok"),True,result)
-            lines=(workspace/"inputs"/overview["cases_index_file"]).read_text().splitlines()
-            self.assertEqual(len(lines),48)
-            r=json.loads(execute_workspace_tool(workspace,"read_file",json.dumps(dict(path="inputs/"+overview["cases_index_file"],start_line=40,end_line=48))))
-            self.assertIs(r.get("ok"),True,r)
             return dict(process_stop_cause="returned",process_tree_stopped=True)
         with patch.object(stage.backend,"run",side_effect=backend):
             stage.run("outer_01/problems/p01/inner_01","A3",packet)

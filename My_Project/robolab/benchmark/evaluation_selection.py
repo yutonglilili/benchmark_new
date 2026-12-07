@@ -2,12 +2,14 @@
 import math
 
 
-def select_validation_winner(validation, initial, final, *, expected_seeds=None):
+def select_validation_winner(validation, initial, final, *, expected_seeds=None, selection_mode="progress_then_success"):
     """Rank progress then whole-task success; exact ties favor the final policy.
 
     This function accepts validation only. Held-out outcomes and method-specific
     training rewards cannot influence the selected policy.
     """
+    if selection_mode not in ("progress_then_success", "success_only"):
+        raise ValueError("unknown validation selection mode")
     rows = {}
     for row in (validation or {}).get('candidates', []):
         name = row.get('candidate')
@@ -17,7 +19,8 @@ def select_validation_winner(validation, initial, final, *, expected_seeds=None)
     scores = {}
     for name in {initial, final}:
         row = rows.get(name, {})
-        values = (row.get('mean_progress_score'), row.get('success_rate'))
+        values = ((row.get('success_rate'),) if selection_mode == 'success_only'
+                  else (row.get('mean_progress_score'), row.get('success_rate')))
         usable = (row.get('complete') is True and not row.get('missing_seeds')
                   and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1
                           for v in values))
@@ -31,15 +34,17 @@ def select_validation_winner(validation, initial, final, *, expected_seeds=None)
             raise RuntimeError('Complete validation is required for selection; held-out results cannot select a strategy')
         scores[name] = values
     winner = final if scores[final] >= scores[initial] else initial
-    return {'selection_method': 'validation_mean_progress_then_task_success_rate',
+    return {'selection_method': ('ours-validation-success-only-tie-evolution-v1' if selection_mode == 'success_only'
+                                 else 'validation_mean_progress_then_task_success_rate'),
             'selection_scores': scores,
-            'selection_score_fields': ['mean_progress_score', 'task_success_rate'],
+            'selection_score_fields': (['task_success_rate'] if selection_mode == 'success_only'
+                                       else ['mean_progress_score', 'task_success_rate']),
             'winner': winner, 'validation_winner': winner}
 
 
 def evaluate_frozen_policies(evaluate, policies, *, initial, final, validation_seeds,
                              evaluation_seeds, validation_path, heldout_path,
-                             validation_phase, heldout_phase):
+                             validation_phase, heldout_phase, selection_mode="progress_then_success"):
     """One final evaluation protocol shared by ASPIRE and Ours.
 
     Methods hand over frozen policies. Validation selects between the initial
@@ -47,7 +52,7 @@ def evaluate_frozen_policies(evaluate, policies, *, initial, final, validation_s
     """
     validation = evaluate(policies, validation_seeds, validation_path, validation_phase)
     selection = select_validation_winner(validation, initial, final,
-                                         expected_seeds=validation_seeds)
+                                         expected_seeds=validation_seeds, selection_mode=selection_mode)
     from pathlib import Path
     from .model_policy import _json
     _json(Path(validation_path).parent / 'selection.json', selection)

@@ -358,7 +358,7 @@ class FinalFlow(unittest.TestCase):
             self.assertEqual(report['evaluation']['winner'], frozen['final'])
             self.assertEqual(report['evaluation']['selected_result']['trial_count'],24)
             calls=[call for call in native_calls if call[0]==tid]
-            self.assertEqual(sum(call[1]=='ours_validation' for call in calls),12)
+            self.assertEqual(sum(call[1]=='ours_validation' for call in calls),24)
             self.assertEqual(sum(call[1]=='ours_heldout' for call in calls),24)
             self.assertTrue(all(call[2]==frozen['final'] for call in calls if call[1]=='ours_heldout'))
         self.assertEqual(read_json(root/'campaign/state.json')['tasks'],{t:dict(status='complete') for t in tids})

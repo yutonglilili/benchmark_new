@@ -145,11 +145,7 @@ def direction_trace(trace, direction, monitor):
 
 
 def public_captures(monitor):
-    calls = [c for c in monitor.get("calls", []) if "scope" not in c and c["status"] == "returned"]
-    contexts = [c for c in monitor.get("contexts", []) if c["operation"] != "initial_observation"]
-    if [c["operation"] for c in contexts] != [c["call_site"] for c in calls]:
-        return {}
-    return {c["invocation_id"]: ctx["capture_id"] for c, ctx in zip(calls, contexts)}
+    return {c["invocation_id"]: c["capture_id"] for c in monitor.get("calls", []) if "capture_id" in c}
 
 
 def direction_attachments(native, monitor, points, *, store=None):
@@ -364,6 +360,13 @@ def task_packet(stage, role, packet, documents, material):
         add("contract", documents["contract"], "inputs/" + packet["contract_file"], packet.get("evaluation_version", packet.get("preparation_version")))
     add("deliverables", overview["required_submission_files"], "Host stage contract")
     add("feedback", document("current_feedback"))
+    binding = packet.get("record_binding")
+    if binding:
+        add("record_summary", packet["record_summary"], binding["root"] + "summary.json", binding["packet_id"])
+        add("record_binding", {k:v for k,v in binding.items() if k not in ("records", "files")})
+    for name in ("program_selection", "previous_maintenance", "pool_notes", "historical_evaluations"):
+        if name in packet:
+            add(name, packet[name])
     for name in ("execution_summary","context_catalog"):
         if name in packet:add(name,packet[name])
     if "details/public_execution_facts.json" in material:
@@ -487,11 +490,16 @@ def task_packet(stage, role, packet, documents, material):
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
-    result = dict(stage=stage, role=role, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
-        available_sections=sorted(facts),query_types=["sections","tools"]+(["source"] if sources else [])+(["cases"] if role in ("A12","A3") else [])+(["materials"] if role=="A12" else []),program_source_ids=program_source_ids,
+    result = dict(stage=stage, role=role, record_binding=binding, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
+        available_sections=sorted(facts),query_types=["sections","tools"]+(["records"] if binding else [])+(["source"] if sources else [])+(["cases"] if role in ("A12","A3") else [])+(["materials"] if role=="A12" else []),program_source_ids=program_source_ids,
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
         stop_condition="Final bytes pass Host self_test; submit and stop. Contract conflict: report exact conflict and end via the existing failure path.",
         path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A12 can resolve its own authorized references.")
+    if binding:
+        first = next(iter(binding["records"]), None)
+        if first:
+            record = ("direction:" + packet["primary_Q"] if role == "A3" else "global") + ":" + first
+            examples["records"] = 'packet_read({"records":[' + json.dumps(record) + ']})'
     result["source_version"] = identity(result)
     return result
 
@@ -507,6 +515,8 @@ def render_brief(packet, *, context_window=None):
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
              "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]
+    selected = ["record_binding", "record_summary", *selected]
+    selected += ["program_selection", "previous_maintenance", "pool_notes"]
     for name in selected:
         if name in packet["facts"]:
             value=packet["facts"][name]["value"]
