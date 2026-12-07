@@ -238,12 +238,105 @@ def worker(fixture,output):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--three-level',action='store_true')
     parser.add_argument('--source-root',type=Path,required=True)
-    parser.add_argument('--fixture',type=Path,required=True)
+    parser.add_argument('--fixture',type=Path)
     parser.add_argument('--output',type=Path)
     args=parser.parse_args();setup(args.source_root.resolve())
-    if args.output:worker(args.fixture.resolve(),args.output.resolve())
+    if args.three_level and args.output is None:parser.error('--three-level requires --output')
+    if not args.three_level and args.fixture is None:parser.error('--fixture is required for the original CPU benchmark')
+    if args.three_level:three_level_comparison(args.output.resolve())
+    elif args.output:worker(args.fixture.resolve(),args.output.resolve())
     else:make_fixture(args.fixture.resolve())
+
+
+
+
+def three_level_comparison(output):
+    """Compare both layouts on one frozen CPU record; never invoke model/physics."""
+    import importlib.util
+    import subprocess
+    import tracemalloc
+    from policies.ours.tool_pool.storage import publish
+    from policies.ours.tool_pool import rebuffer
+    from policies.ours.tool_pool.packet_reader import Reader
+    from test_three_level_records import fixture, mount
+    from policies.ours.runtime import encode as codec
+    import numpy as np
+    output.mkdir(parents=True)
+    code_root=Path(__file__).resolve().parents[2]
+    def baseline(name):
+        source=subprocess.check_output(['git','show','HEAD:My_Project/policies/ours/tool_pool/'+name+'.py'],cwd=code_root,text=True)
+        file=output/(name+'_baseline.py');file.write_text(source)
+        spec=importlib.util.spec_from_file_location('policies.ours.tool_pool._baseline_'+name,file)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        return module
+    old=baseline('rebuffer');old_reader=baseline('packet_reader').Reader
+    wave,monitor=fixture(output/'fixture',dict(pose=codec(np.eye(4)),cloud=codec(np.zeros((10000,3))),
+        fields={str(n):'x'*100 for n in range(300)}),error='recorded error '*500)
+    import builtins
+    def measure(call):
+        counters=dict(file_opens=0,bytes_read=0,array_restores=0)
+        original_io,original_open,original_load=io.open,builtins.open,np.load
+        class Stream:
+            def __init__(self,stream):self.stream=stream
+            def __getattr__(self,name):return getattr(self.stream,name)
+            def __enter__(self):return self
+            def __exit__(self,*args):return self.stream.__exit__(*args)
+            def read(self,*args):
+                data=self.stream.read(*args);counters['bytes_read']+=len(data.encode() if isinstance(data,str) else data);return data
+            def readinto(self,buffer):
+                size=self.stream.readinto(buffer);counters['bytes_read']+=size or 0;return size
+        def wrap(opener):
+            def opened(file,*args,**kwargs):
+                stream=opener(file,*args,**kwargs)
+                mode=kwargs.get('mode',args[0] if args else 'r')
+                if 'r' in mode and str(file).startswith(str(output)):
+                    counters['file_opens']+=1;return Stream(stream)
+                return stream
+            return opened
+        def load(*args,**kwargs):
+            counters['array_restores']+=1;return original_load(*args,**kwargs)
+        start=time.perf_counter();cpu=time.process_time();tracemalloc.start()
+        with patch('io.open',wrap(original_io)),patch('builtins.open',wrap(original_open)),patch('numpy.load',load):
+            result=call()
+        _,peak=tracemalloc.get_traced_memory();tracemalloc.stop()
+        return result,dict(wall_seconds=time.perf_counter()-start,cpu_seconds=time.process_time()-cpu,
+            peak_python_bytes=peak,**counters)
+    results={};packets={}
+    for label,module in [('baseline',old),('three_level',rebuffer)]:
+        root=output/label;shared=root/'library'
+        _,producer=measure(lambda:module.externalize(module.public_trace(monitor,{},'monitor'),{},shared/'objects','public_assets'))
+        packet,first=measure(lambda:module.get_packet(root,shared,[wave],None,0,'task'))
+        _,reuse=measure(lambda:module.get_packet(root,shared,[wave],None,0,'task'))
+        packets[label]=packet
+        manifest,summary,files=packet
+        inputs=root/'workspace/inputs'
+        for name,file in files.items():
+            path=inputs/'rebuffer/global'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(file.read_bytes())
+        binding={k:manifest[k] for k in ('packet_id','snapshot_id','scope','records','files')}
+        binding['root']='inputs/rebuffer/global/'
+        publish(inputs/'task_packet.json',dict(role='A4',stage='comparison',source_version='comparison',facts={},
+            record_binding=binding,tool_definitions={},available_sections=[]))
+        reader=old_reader(inputs) if label=='baseline' else Reader(inputs,export_cache={})
+        response,l2=measure(lambda:reader.query(dict(records=['global:T01:F01'])))
+        l2['response_bytes']=len(json.dumps(response,ensure_ascii=False).encode())
+        queries={}
+        if label=='three_level':
+            for name,args in [('tool',dict(records=['global:tool:v1'])),('field',dict(records=['global:T01:F01'],record_fields=['/fragment/calls/0/inputs']))]:
+                answer,metric=measure(lambda args=args:reader.query(args));metric['response_bytes']=len(json.dumps(answer,ensure_ascii=False).encode());queries[name]=metric
+            asset=next(a for a,e in manifest['assets'].items() if e.get('type')=='ndarray')
+            for name,args in [('asset_description',dict(record_assets=[asset])),('asset_full',dict(record_assets=[asset],view='full'))]:
+                answer,metric=measure(lambda args=args:reader.query(args));metric['response_bytes']=len(json.dumps(answer,ensure_ascii=False).encode());queries[name]=metric
+            if response.get('next_query'):
+                answer,metric=measure(lambda:reader.query(response['next_query']));metric['response_bytes']=len(json.dumps(answer,ensure_ascii=False).encode());queries['next_page']=metric
+        results[label]=dict(producer=producer,first_packet=first,reused_mount=reuse,l2_fragment=l2,queries=queries,
+            l1_chars=len(json.dumps(summary,ensure_ascii=False)),model_input_tokens=None,
+            token_measurement='No real model call; actual model input tokens were not measured.')
+    if packets['baseline'][0]['traces']!=packets['three_level'][0]['traces']:
+        raise AssertionError('layout comparison changed the frozen selection')
+    publish(output/'three_level_metrics.json',dict(selection=packets['three_level'][0]['traces'],sampling_version=rebuffer.SAMPLING,
+        scope='same frozen CPU records; Python heap peak only; mount integrity I/O separate from Reader business loading',results=results))
 
 
 if __name__=='__main__':main()

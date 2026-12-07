@@ -10,6 +10,7 @@ class StageTools:
         if self.capability and self.capability["workspace"] != str(self.workspace):
             raise RuntimeError("stage tool workspace mismatch")
         self.schemas = []
+        self.record_exports = {}
         if self.capability.get("role") == "A12":
             self.schemas.append(dict(name="prepare_cases", description=
                 "Prepare real cases from the frozen host index using current target.json and prepare_inputs.py. "
@@ -19,12 +20,14 @@ class StageTools:
                                 required=["problem_id"], additionalProperties=False)))
         if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
             analysis = self.capability["role"] == "A12"
-            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("records","sections","fields","tools","functions","cases","case_fields")}
+            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("record_assets","record_fields","records","sections","fields","tools","functions","cases","case_fields")}
             properties.update(source=dict(type="string"),
                 view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),
                 offset=dict(type="integer",minimum=0,description="Use the exact returned next_query; do not guess page offsets."),
                 version=dict(type="string",description="The unchanged query's export_version, never source_version. Prefer the returned next_query."))
-            properties["records"]["description"] = "Bound packet trace IDs: global:T01 or direction:EXACT_Q:T01:F01. Batch records/fragments directly."
+            properties["records"]["description"] = "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
+            properties["record_fields"]["description"] = "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
+            properties["record_assets"]["description"] = "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
             properties["sections"]["description"] = "Names in this role's available_sections; prepared and stage_status belong to A12 only."
             issued = self.workspace / "inputs/task_packet.json"
             if issued.is_file():
@@ -89,7 +92,7 @@ class StageTools:
                     if key in record and hashlib.sha256((self.workspace/"inputs"/filename).read_bytes()).hexdigest()!=record[key]:
                         raise RuntimeError("issued task packet changed: "+filename)
             from policies.ours.tool_pool.packet_reader import Reader, ProjectionError
-            reader=Reader(self.workspace/"inputs",capability=self.capability,cancel_event=cancel_event)
+            reader=Reader(self.workspace/"inputs",capability=self.capability,cancel_event=cancel_event,export_cache=self.record_exports)
             if reader.packet()["role"]!=self.capability["role"]:raise RuntimeError("stage tool role mismatch")
             if cancel_event is not None and cancel_event.is_set():raise InterruptedError("packet_read cancelled")
             try:

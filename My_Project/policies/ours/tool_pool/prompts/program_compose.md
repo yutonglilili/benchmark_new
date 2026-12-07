@@ -14,6 +14,8 @@ and any required helpers. Use an explicit empty alias list when appropriate.
 Five is a maximum, not a quota. No separate plan or ablation report is required.
 
 ## Workflow
+Use the supplied candidate associations to resolve concrete input, integration or failure questions. A record read is optional when the supplied code, contracts and facts already resolve them.
+
 1. Design a focused program set directly from the supplied complete code,
    interfaces, candidate contracts, use_plans and execution facts. Each added
    program addresses a distinct supported strategy uncertainty. Do not begin

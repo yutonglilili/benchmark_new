@@ -43,7 +43,7 @@ def normalize_delivery(text, suffix):
     return text
 
 
-def load_json(path):
+def load_json(path, *, data=None):
     def pairs(items):
         result = {}
         for key, value in items:
@@ -56,16 +56,17 @@ def load_json(path):
         raise ValueError("invalid JSON number: " + value)
 
     return json.loads(
-        normalize_delivery(Path(path).read_text(encoding="utf-8-sig"), ".json"),
+        normalize_delivery(Path(path).read_text(encoding="utf-8-sig") if data is None else
+                           data.decode("utf-8-sig") if isinstance(data,bytes) else data, ".json"),
         object_pairs_hook=pairs,
         parse_constant=invalid,
     )
 
 
-def read_json(path):
+def read_json(path, *, data=None):
     """A malformed host record is an integrity fault, independent of the current submission."""
     try:
-        return load_json(path)
+        return load_json(path,data=data)
     except (ValueError, RecursionError) as exc:
         raise RuntimeError(f"invalid stored JSON {path}: {exc}") from exc
 

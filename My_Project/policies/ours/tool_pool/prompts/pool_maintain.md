@@ -12,6 +12,8 @@ Write outputs/submission/pool_update.json with the existing add/remove/replace,
 notes and groups schema. Do not create a separate statistics or audit report.
 
 ## Workflow
+Use the official maintenance statistics for counts and coverage. Inspect linked fragments for contradictions or uncertainty; sampled records do not replace those statistics.
+
 1. Use supplied maintenance_evidence and the current Pool. Distinguish runtime
    validity, output_quality, execution_effect and task_outcomes, including
    coverage, missing reasons and current-wave versus historical scope.

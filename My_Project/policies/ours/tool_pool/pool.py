@@ -6,6 +6,15 @@ from .delivery import pool_proposal
 from .storage import identity, locked, publish, read_json
 
 
+def pool_delta(before, after):
+    old, new = set(before["tools"]), set(after["tools"])
+    added, removed = new-old, old-new
+    return dict(add=sorted(added), remove=sorted(removed),
+        replace=[dict(new=v,old=sorted(set(after.get("lineage",{}).get(v,[])) & removed))
+                 for v in sorted(after.get("lineage",{})) if set(after["lineage"][v]) & removed
+                 and after["lineage"][v] != before.get("lineage",{}).get(v)])
+
+
 class Pool:
     def __init__(self, root, registry, *, branch=None):
         self.root, self.branch = Path(root), branch

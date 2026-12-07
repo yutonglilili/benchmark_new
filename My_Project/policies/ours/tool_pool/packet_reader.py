@@ -6,7 +6,8 @@ python inputs/packet_reader.py --tools alias_a alias_b
 python inputs/packet_reader.py --source incumbent --functions Class.method helper
 python inputs/packet_reader.py --cases case_01 case_02 --view summary
 Large results use --offset with complete JSON-pointer records. --full exports
-original values; exported_complete and complete distinguish export from display.
+selected L2 only for records. Select --record-assets explicitly for L3; --view full
+returns the selected asset as text or a verified file, without expanding other assets.
 """
 import argparse
 import ast
@@ -21,7 +22,7 @@ INLINE_CHARS = 20000
 class ProjectionError(ValueError):
     def __init__(self, scope, requested, available, record=None):
         self.details = dict(code="invalid_field_projection", scope=scope,
-                            requested=requested, available=sorted(available), record=record)
+                            requested=requested, available=sorted(available)[:12], available_count=len(available), record=record)
         super().__init__(json.dumps(self.details, ensure_ascii=False))
 
 
@@ -33,25 +34,10 @@ def project_fields(value, fields, scope, record=None):
     return {key:value[key] for key in fields}
 
 
-def data_value(value):
-    """Readable original data; unlike hard contracts, observations may contain NaN."""
-    import numpy as np
-    if __package__:
-        from ..runtime import encode
-    else:
-        from public_codec import encode
-    if isinstance(value, np.ndarray):
-        items = value.astype(str).tolist() if value.dtype.kind in "Mm" else value.tolist()
-        return dict(__ours_array__=True, dtype=str(value.dtype), shape=list(value.shape), items=data_value(items))
-    if isinstance(value, complex):
-        return {"__ours_complex__":[data_value(value.real),data_value(value.imag)]}
-    if isinstance(value, dict):
-        return {k:data_value(v) for k,v in value.items()}
-    if isinstance(value, tuple):
-        return {"__ours_tuple__":[data_value(v) for v in value]}
-    if isinstance(value, list):
-        return [data_value(v) for v in value]
-    return encode(value)
+if __package__:
+    from .record_content import readable as data_value, readable_codec, contains_binary, L3_TEXT_MAX_BYTES
+else:
+    from record_content import readable as data_value, readable_codec, contains_binary, L3_TEXT_MAX_BYTES
 
 
 def compact(value, *, full=False):
@@ -127,16 +113,22 @@ def fragments(value, pointer=""):
 
 
 class Reader:
-    def __init__(self, inputs_root, *, capability=None, cancel_event=None):
+    def __init__(self, inputs_root, *, capability=None, cancel_event=None, export_cache=None):
         root=Path(inputs_root).absolute()
         if root.is_symlink():raise ValueError("indirect inputs root")
         self.inputs_root=root.resolve()
         self.capability=capability or {}
         self.native=capability is not None
         self.cancel_event=cancel_event
+        self.export_cache=export_cache
+        self._sources={}
+        self._loaded_records={}
+        self._issued=None
 
     def packet(self):
-        return json.loads((self.inputs_root / "task_packet.json").read_text())
+        if self._issued is None:
+            self._issued=json.loads((self.inputs_root / "task_packet.json").read_text())
+        return self._issued
 
 
     def authorized_path(self, name):
@@ -225,39 +217,156 @@ class Reader:
         return result
 
 
-    def read_records(self, names):
+    def record_manifest(self):
         binding = self.packet().get("record_binding")
         if not binding:
             raise ValueError("this stage has no execution record packet")
-        manifest = json.loads(self.authorized_path(binding["root"] + "manifest.json").read_text())
+        manifest_bytes = self.authorized_path(binding["root"] + "manifest.json").read_bytes()
+        if binding.get("manifest_sha256") and hashlib.sha256(manifest_bytes).hexdigest()!=binding["manifest_sha256"]:
+            raise ValueError("record packet manifest changed")
+        manifest = json.loads(manifest_bytes)
         if any(manifest[k] != binding[k] for k in ("packet_id", "snapshot_id", "scope", "records", "files")):
             raise ValueError("record packet does not match issued stage binding")
         prefix = "global:" if binding["scope"] == "global" else "direction:" + binding["scope"].split("/")[1] + ":"
-        result = {}
-        loaded = {}
-        for name in names:
-            if not name.startswith(prefix):
-                raise ValueError("record ID belongs to another packet scope")
-            parts = name[len(prefix):].split(":")
-            if len(parts) not in (1, 2) or parts[0] not in binding["records"]:
-                raise ValueError("record ID is not registered in this packet")
-            short = parts[0]
-            entry = binding["records"][short]
-            if short not in loaded:
-                raw = self.authorized_path(binding["root"] + entry["file"]).read_bytes()
-                if hashlib.sha256(raw).hexdigest() != binding["files"][entry["file"]]:
-                    raise ValueError("record content changed")
-                loaded[short] = json.loads(raw)
-            body = loaded[short]
-            if len(parts) == 2:
-                matches = [f for f in body["fragments"] if f["fragment_id"] == parts[1]]
-                if len(matches) != 1:
-                    raise ValueError("fragment ID is not registered in this trace")
-                value = dict(execution=body["execution"], fragment=matches[0])
+        return binding,manifest,prefix
+
+    def record_file(self, binding, file):
+        if file not in self._loaded_records:
+            path = self.authorized_path(binding["root"] + file)
+            raw = path.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != binding["files"][file]:
+                raise ValueError("record content changed")
+            self._sources[str(path)] = binding["files"][file]
+            self._loaded_records[file] = json.loads(raw)
+        return self._loaded_records[file]
+
+    def record_value(self, name, binding, manifest, prefix):
+        if not name.startswith(prefix):
+            raise ValueError("record ID belongs to another packet scope")
+        local = name[len(prefix):]
+        if local == "statistics":
+            return self.record_file(binding,"statistics.json")
+        if local.startswith("tool:"):
+            version = local[len("tool:"):]
+            refs = manifest.get("tools",{}).get(version,[])
+            details = self.record_file(binding,"statistics.json")
+            return dict(statistics=details["tool_statistics"].get(version),
+                fragments=[dict(record_id=ref, **self.record_value(ref,binding,manifest,prefix)) for ref in refs],
+                selection_matches=refs, coverage=dict(scope=manifest["scope"], matched_fragments=len(refs),
+                    description="Frozen selected records only; zero matches does not establish absence from history."))
+        parts = local.split(":")
+        if len(parts) not in (1,2) or parts[0] not in binding["records"]:
+            raise ValueError("record ID is not registered in this packet")
+        short = parts[0]
+        body = self.record_file(binding,binding["records"][short]["file"])
+        if len(parts)==1:
+            return body
+        matches = [f for f in body["fragments"] if f["fragment_id"]==parts[1]]
+        if len(matches)!=1:
+            raise ValueError("fragment ID is not registered in this trace")
+        return dict(execution=body["execution"], fragment=matches[0])
+
+    def pointer(self, value, pointer, record):
+        if pointer == "":
+            return value
+        if not pointer.startswith("/"):
+            raise ValueError("record_fields requires exact JSON Pointers")
+        node = value
+        for raw in pointer[1:].split("/"):
+            import re
+            if re.search(r"~(?![01])",raw):
+                raise ValueError("invalid JSON Pointer escape")
+            key = raw.replace("~1","/").replace("~0","~")
+            if isinstance(node,dict) and key in node:
+                node = node[key]
+            elif isinstance(node,list) and key.isdigit() and str(int(key))==key and int(key)<len(node):
+                node = node[int(key)]
             else:
-                value = body
-            result[name] = dict(packet_id=binding["packet_id"], snapshot_id=binding["snapshot_id"],
-                                root=binding["root"], value=value)
+                available = list(node) if isinstance(node,dict) else [str(i) for i in range(len(node))] if isinstance(node,list) else []
+                raise ProjectionError("record_fields",[pointer],available,record)
+        return node
+
+    def read_records(self, names, fields=None):
+        self._loaded_records = {}
+        binding,manifest,prefix = self.record_manifest()
+        result = {}
+        for name in dict.fromkeys(names):
+            value = self.record_value(name,binding,manifest,prefix)
+            if fields:
+                value = dict(fields=[dict(pointer=p,value=self.pointer(value,p,name)) for p in fields],
+                             projection_complete=True, record_complete=fields==[""])
+            result[name] = dict(packet_id=binding["packet_id"],snapshot_id=binding["snapshot_id"],root=binding["root"],value=value)
+        # Resolve overlaps inside this response; no external object/index round trip.
+        covered = {}
+        def escape(text):return text.replace("~","~0").replace("/","~1")
+        def merge(fragment,record,path):
+            key = record.rsplit(":",1)[0]+":"+fragment["fragment_id"]
+            if key in covered:
+                return dict(selection_ref=covered[key])
+            covered[key] = path
+            return fragment
+        def priority(name):
+            local=name[len(prefix):]
+            return (2 if fields and fields!=[""] else 0 if ":" not in local and local!="statistics" else 1)
+        for name in sorted(dict.fromkeys(names),key=priority):
+            value=result[name]["value"];path="/execution_records/"+escape(name)+"/value"
+            if fields and fields!=[""]:
+                short=name[len(prefix):].split(":")
+                if len(short)==2 and short[0] in binding["records"]:
+                    key=prefix+short[0]+":"+short[1]
+                    for i,item in enumerate(value["fields"]):
+                        p=item["pointer"]
+                        if key in covered and (p=="/fragment" or p.startswith("/fragment/")):
+                            item["value"] = dict(selection_ref=covered[key]+p[len("/fragment"):])
+                        elif p=="/fragment":
+                            item["value"] = merge(item["value"],name,path+f"/fields/{i}/value")
+                continue
+            if fields==[""]:
+                value=value["fields"][0]["value"]
+                path+="/fields/0/value"
+            if "fragment" in value:
+                value["fragment"] = merge(value["fragment"],name,path+"/fragment")
+            elif "fragments" in value and name[len(prefix):].startswith("tool:"):
+                for i,item in enumerate(value["fragments"]):
+                    item["fragment"] = merge(item["fragment"],item["record_id"],path+f"/fragments/{i}/fragment")
+            elif "fragments" in value and "execution" in value:
+                for i,f in enumerate(value["fragments"]):
+                    ref=name+":"+f["fragment_id"]
+                    value["fragments"][i] = merge(f,ref,path+f"/fragments/{i}")
+        return result
+
+    def read_record_assets(self, names, full=False):
+        binding,manifest,prefix = self.record_manifest()
+        result = {}
+        for name in dict.fromkeys(names):
+            if not name.startswith(prefix) or name not in manifest.get("assets",{}):
+                raise ValueError("asset ID is not registered in this packet scope")
+            entry = manifest["assets"][name]
+            description = dict(entry,asset_id=name,file=binding["root"]+entry["file"],
+                full_query=dict(record_assets=[name],view="full"),value_inlined=False)
+            if not full:
+                result[name] = dict(description,delivery="description",original_displayed=False)
+                continue
+            path = self.authorized_path(binding["root"]+entry["file"])
+            value = None
+            text = entry["type"] not in ("bytes","image","pointcloud") and entry["encoding"] in ("public_codec_json","json","text") and entry["encoded_nbytes"]<=L3_TEXT_MAX_BYTES
+            if text:
+                raw = path.read_bytes()
+                digest=hashlib.sha256(raw).hexdigest()
+            else:
+                with path.open("rb") as stream:
+                    digest=hashlib.file_digest(stream,"sha256").hexdigest()
+            if digest!=entry["sha256"]:
+                raise ValueError("record asset content changed")
+            self._sources[str(path)] = entry["sha256"]
+            if text:
+                original=json.loads(raw) if entry["encoding"]!="text" else raw.decode()
+                text=not contains_binary(original)
+                if text:
+                    value=readable_codec(original)
+                    text=len(dumps(value).encode())<=L3_TEXT_MAX_BYTES
+            result[name] = dict(description,delivery="text" if text else "file",original_complete=True,
+                **(dict(value=value,value_inlined=True,text_value_complete=True) if text else dict(original_displayed=False)))
         return result
 
 
@@ -300,60 +409,121 @@ class Reader:
         return result
 
 
-    def response(self, value, *, offset=0, expected_version=None, query=None):
-        raw = dumps(value)
-        version = hashlib.sha256(raw.encode()).hexdigest()
-        if expected_version is not None and expected_version != version:
+    def immutable_query_key(self, query):
+        if self.export_cache is None or not query or any(query.get(k) for k in ("sections","tools","source","cases","materials")):
+            return None
+        if not (query.get("records") or query.get("record_assets")):
+            return None
+        issued = self.packet()
+        return hashlib.sha256(dumps(dict(source_version=issued["source_version"],binding=issued.get("record_binding"),
+            query={k:v for k,v in query.items() if k not in ("offset","version")})).encode()).hexdigest()
+
+    def cached_response(self, query):
+        key = self.immutable_query_key(query)
+        if not key or not query.get("offset") or key not in self.export_cache:
+            return None
+        entry = self.export_cache[key]
+        if query.get("version") != entry["metadata"]["export_version"]:
             raise ValueError("requested page belongs to a different export version")
-        blocks = list(fragments(value))
-        if type(offset) is not int or offset < 0 or offset >= len(blocks):
+        self.record_manifest()
+        for file,sha in entry["sources"].items():
+            path=self.authorized_path(file)
+            with path.open("rb") as stream:
+                if hashlib.file_digest(stream,"sha256").hexdigest()!=sha:
+                    raise ValueError("record source changed during pagination")
+        for name in ("export","blocks"):
+            path=self.inputs_root.parent/entry[name+"_file"]
+            if path.is_symlink() or not path.resolve().is_relative_to(self.inputs_root.parent/"outputs/reads"):
+                raise ValueError("indirect record export")
+            with path.open("rb") as stream:
+                if hashlib.file_digest(stream,"sha256").hexdigest()!=entry[name+"_sha256"]:
+                    raise ValueError("export content identity changed")
+        def block(i):
+            offset,length=entry["positions"][i]
+            with (self.inputs_root.parent/entry["blocks_file"]).open("rb") as stream:
+                stream.seek(offset)
+                return json.loads(stream.read(length))
+        return self.response_page(entry["metadata"],block,len(entry["positions"]),query.get("offset",0),query)
+
+    def response_page(self, metadata, block, total, offset, query):
+        if type(offset) is not int or not 0<=offset<total:
             raise ValueError("page offset out of bounds")
-        result = dict(source_version=self.packet()["source_version"], export_version=version,
-                      offset=offset, total_blocks=len(blocks))
-        if len(raw) > 15000:
-            directory = self.inputs_root.parent / "outputs/reads"
-            if directory.resolve()!=directory:raise ValueError("indirect export directory")
-            directory.mkdir(parents=True, exist_ok=True)
-            destination = directory / ("packet_" + version + ".json")
-            if destination.is_symlink() or (destination.exists() and json.loads(destination.read_text()) != value):
-                raise ValueError("export content identity changed")
-            if not destination.exists():
-                if __package__:
-                    from .storage import publish_bytes
-                else:
-                    from ours_storage import publish_bytes
-                publish_bytes(destination, json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2).encode())
-            result.update(export_file=str(destination.relative_to(self.inputs_root.parent)), exported_complete=True)
-        requested = dict(execution_records=list(value.get("execution_records", {})), sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
-            cases=[c["id"] for c in value.get("cases", [])])
-        result["requested"] = {k:names if len(names)<=12 else dict(count=len(names), names=names[:12], names_complete=False) for k,names in requested.items()}
-        result["requested"]["source"] = value.get("source", {}).get("id")
-        # Keep every selector/projection. source_version identifies the issued
-        # packet; only export_version identifies this particular displayed value.
-        base_query = json.loads(dumps({k:v for k,v in query.items() if k not in ("offset", "version")})) if query is not None else None
-
-        def page(selected, cursor):
-            more = cursor < len(blocks)
-            current = dict(result, complete=not more, next_offset=cursor if more else None,
-                           returned_blocks=len(selected), remaining_blocks=len(blocks)-cursor, records=selected)
-            if base_query is not None:
-                current["next_query"] = dict(base_query, offset=cursor, version=version) if more else None
-            if "export_file" in result:
-                current.update(displayed_complete=not more,
-                    remaining_records=[b["pointer"] for b in blocks[cursor:cursor+12]],
-                    remaining_records_complete=len(blocks)-cursor<=12,
-                    continuation="Use next_query unchanged; its version is export_version, not source_version." if more else None)
-            return current
-
-        selected = [];cursor = offset
-        while cursor < len(blocks):
-            proposed = selected + [blocks[cursor]]
-            if len(dumps(proposed)) >= 15000 or len(dumps(page(proposed, cursor+1))) > INLINE_CHARS:
+        base=json.loads(dumps({k:v for k,v in (query or {}).items() if k not in ("offset","version")}))
+        def page(selected,cursor):
+            more=cursor<total
+            result=dict(metadata,offset=offset,total_blocks=total,complete=not more,next_offset=cursor if more else None,
+                returned_blocks=len(selected),remaining_blocks=total-cursor,records=selected,displayed_complete=not more)
+            if query is not None:
+                result["next_query"]=dict(base,offset=cursor,version=metadata["export_version"]) if more else None
+            if "export_file" in metadata:
+                result.update(remaining_records=[block(i)["pointer"] for i in range(cursor,min(total,cursor+12))],
+                    remaining_records_complete=total-cursor<=12,
+                    continuation="Use next_query unchanged; version identifies this export." if more else None)
+            return result
+        selected=[];cursor=offset
+        while cursor<total:
+            proposed=selected+[block(cursor)]
+            if len(dumps(proposed))>=15000 or len(dumps(page(proposed,cursor+1)))>INLINE_CHARS:
                 break
-            selected = proposed;cursor += 1
+            selected=proposed;cursor+=1
         if not selected:
             raise ValueError("query metadata leaves no room for a result block; select a smaller explicit batch")
-        return page(selected, cursor)
+        return page(selected,cursor)
+
+    def response(self, value, *, offset=0, expected_version=None, query=None):
+        raw=dumps(value)
+        version=hashlib.sha256(raw.encode()).hexdigest()
+        if expected_version is not None and expected_version!=version:
+            raise ValueError("requested page belongs to a different export version")
+        blocks=list(fragments(value))
+        for row in blocks:
+            parts=row["pointer"].split("/")
+            if len(parts)>2 and parts[1] in ("execution_records","record_assets"):
+                row["record_id"]=parts[2].replace("~1","/").replace("~0","~")
+                row["source_version"]=self.packet()["source_version"]
+        requested=dict(execution_records=list(value.get("execution_records",{})),record_assets=list(value.get("record_assets",{})),
+            sections=list(value.get("sections",{})),tools=list(value.get("tools",{})),cases=[c["id"] for c in value.get("cases",[])])
+        requested={k:n if len(n)<=12 else dict(count=len(n),names=n[:12],names_complete=False) for k,n in requested.items()}
+        requested["source"]=value.get("source",{}).get("id")
+        metadata=dict(source_version=self.packet()["source_version"],export_version=version,requested=requested)
+        key=self.immutable_query_key(query)
+        if len(raw)>15000 or key:
+            if __package__:
+                from .storage import publish_bytes
+            else:
+                from ours_storage import publish_bytes
+            directory=self.inputs_root.parent/"outputs/reads"
+            if directory.resolve()!=directory:
+                raise ValueError("indirect export directory")
+            directory.mkdir(parents=True,exist_ok=True)
+            destination=directory/("packet_"+version+".json")
+            export=json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2).encode()
+            def publish_export(path,data):
+                sha=hashlib.sha256(data).hexdigest()
+                if path.is_symlink():
+                    raise ValueError("export content identity changed")
+                if path.exists():
+                    with path.open("rb") as stream:
+                        if hashlib.file_digest(stream,"sha256").hexdigest()!=sha:
+                            raise ValueError("export content identity changed")
+                else:
+                    publish_bytes(path,data)
+                return sha
+            export_sha=publish_export(destination,export)
+            metadata.update(export_file=str(destination.relative_to(self.inputs_root.parent)),exported_complete=True)
+            if key:
+                pieces=[dumps(b).encode()+b"\n" for b in blocks]
+                positions=[];position=0
+                for piece in pieces:
+                    positions.append((position,len(piece)));position+=len(piece)
+                block_bytes=b"".join(pieces)
+                block_file=directory/("blocks_"+version+".jsonl")
+                blocks_sha=publish_export(block_file,block_bytes)
+                self.export_cache[key]=dict(metadata=metadata,positions=positions,
+                    export_file=metadata["export_file"],export_sha256=export_sha,
+                    blocks_file=str(block_file.relative_to(self.inputs_root.parent)),blocks_sha256=blocks_sha,
+                    sources={"inputs/"+str(Path(p).relative_to(self.inputs_root)):sha for p,sha in self._sources.items()})
+        return self.response_page(metadata,lambda i:blocks[i],len(blocks),offset,query)
 
 
     def source(self, source_id, functions=None):
@@ -361,7 +531,7 @@ class Reader:
             return dict(id=source_id,functions=self.read_functions(source_id,functions))
         issued=self.packet(); registry=issued["sources"]
         if source_id not in registry:raise ValueError("source ID not registered; registered="+",".join(sorted(registry)))
-        selected=(issued.get("program_source_ids") or [source_id]) if source_id=="incumbent" else [source_id]
+        selected=issued.get("source_groups",{}).get(source_id) or ((issued.get("program_source_ids") or [source_id]) if source_id=="incumbent" else [source_id])
         files={}
         for key in selected:
             entry=registry[key];data=self.authorized_path(entry["file"]).read_bytes()
@@ -395,14 +565,17 @@ class Reader:
         return dict(source_identity=index.digest,matched_contexts=len(rows),selection=selection,entries=items,scope="complete selection within issued index; diagnostic only")
 
     def query(self, arguments):
-        allowed={"records","sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
+        self._issued=None
+        self._sources={}
+        self._loaded_records={}
+        allowed={"record_fields","record_assets","records","sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
         if self.capability.get("role")=="A12":allowed|={"materials","material_fields","include_reference_diagnostics"}
         if not isinstance(arguments,dict) or set(arguments)-allowed:raise ValueError("unsupported packet_read fields")
-        if not any(arguments.get(k) for k in ("records","sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
-        for k in ("records","sections","fields","tools","functions","cases","case_fields","material_fields"):
+        if not any(arguments.get(k) for k in ("record_assets","records","sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
+        for k in ("record_assets","record_fields","records","sections","fields","tools","functions","cases","case_fields","material_fields"):
             if k in arguments and k in ("case_fields","material_fields") and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):
                 raise ProjectionError(k,arguments[k],(),"requires a nonempty string list")
-            if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
+            if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v and k!="record_fields" for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
         for k in ("full","include_reference_diagnostics"):
             if k in arguments and type(arguments[k]) is not bool:raise ValueError(k+" must be boolean")
         for k in ("source","problem_id","version"):
@@ -414,9 +587,15 @@ class Reader:
             if projection in arguments and not arguments.get(selection):
                 raise ProjectionError(projection, arguments[projection], (), "requires " + selection)
         if arguments.get("include_reference_diagnostics") and not (arguments.get("cases") and arguments.get("problem_id")):raise ValueError("reference diagnostics requires cases and problem_id")
+        if arguments.get("record_fields") and not arguments.get("records"):
+            raise ValueError("record_fields requires records")
+        resumed = self.cached_response(arguments)
+        if resumed is not None:
+            return resumed
         full=arguments.get("full",False) or arguments.get("view")=="full"
         result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields"),arguments.get("problem_id")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
-        if arguments.get("records"):result["execution_records"]=self.read_records(arguments["records"])
+        if arguments.get("records"):result["execution_records"]=self.read_records(arguments["records"],arguments.get("record_fields"))
+        if arguments.get("record_assets"):result["record_assets"]=self.read_record_assets(arguments["record_assets"],full)
         if arguments.get("source"):result["source"]=self.source(arguments["source"],arguments.get("functions"))
         if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full,arguments.get("material_fields"))
         shared_metadata, shared_inputs, input_bindings = {}, {}, {}
@@ -466,6 +645,8 @@ def response(value, *, offset=0, expected_version=None):return Reader(INPUTS).re
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record-fields", nargs="+")
+    parser.add_argument("--record-assets", nargs="+")
     parser.add_argument("--records", nargs="+", default=[])
     parser.add_argument("--sections", nargs="+", default=[])
     parser.add_argument("--fields", nargs="+")

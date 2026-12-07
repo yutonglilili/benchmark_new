@@ -40,7 +40,12 @@ def delivery_summaries(s, outer, candidates):
     result = []
     for path in sorted((s.root / f"outer_{outer:02d}" / "problems").glob("p*/problem_state.json")):
         state = read_json(path)
+        exit_file = path.parent / "search_exit.json"
+        exit_state = read_json(exit_file) if exit_file.is_file() else {}
         result.append(dict(problem=state["problem"], objective=state["target"]["objective"],
+            use_plan=state["problem"]["use_plan"], source_contexts=state["source_contexts"],
+            known_issues=state.get("judgments",{}).get("known_issues","not_recorded"),
+            judgments_source="problem_state.judgments", stop_reason=exit_state.get("stop_reason","not_recorded"),
             epoch_id=state["epoch_id"],
             handoff=[dict(version=v,ranking=c["ranking"]) for v,c in candidates.items() if c["epoch_id"]==state["epoch_id"]]))
     return result
@@ -111,6 +116,8 @@ def run_task(s, start_pool):
             packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
             packet.update(candidates=s.describe(candidates, materials, "candidate"),
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
+            from .services import candidate_associations
+            packet["candidate_associations"] = candidate_associations(waves,candidates,packet,materials)
             try:
                 programs = s.stages.run(f"outer_{outer:02d}/programs", "A4", packet, materials,
                     accept=lambda draft: s.programs(draft, allowed | candidates, candidates, pool_ref, incumbent=reference),
@@ -140,6 +147,8 @@ def run_task(s, start_pool):
                       execution_stats=stats, matrix=s.matrix_scores(waves))
         packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)
         packet["program_selection"] = {k:w[k] for k in selection_fields}
+        from .services import candidate_associations
+        packet["candidate_associations"] = candidate_associations(waves,candidates,packet,materials)
         choices = s.tool_choices(allowed, "pool_tool") | s.tool_choices(candidates, "candidate")
         def maintain(draft):
             proposal = submission_json(draft, "pool_update.json")
@@ -151,7 +160,9 @@ def run_task(s, start_pool):
         except DeliveryError as exc:
             publish(directory / "maintenance_failed.json", dict(error=str(exc)))
             reason = "MAINTENANCE_FAILED"
-        publish(directory / "maintenance_receipt.json", dict(stage="S14", before=before, after=pool_ref,
+        from .pool import pool_delta
+        delta = pool_delta(s.pool.load(before),s.pool.load(pool_ref)) if reason=="PUBLISHED" else None
+        publish(directory / "maintenance_receipt.json", dict(delta=delta,stage="S14", before=before, after=pool_ref,
                 winner=evolution["program_id"], wave=w["wave_id"], statistics=stats_ref, reason=reason))
         selected_rows = [r for r in w["rows"] if r["program_id"] == evolution["program_id"]]
         success = bool(selected_rows) and all(r["task_outcome"] == "success" for r in selected_rows)

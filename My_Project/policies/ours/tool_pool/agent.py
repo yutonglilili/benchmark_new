@@ -12,7 +12,7 @@ def stage_runtime_revision(model=None):
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
-           "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py")
+           "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
@@ -153,7 +153,7 @@ def checker_runtime_files():
         "published_references.py":"published_references.py", "scoring_core.py":"scoring_core.py",
         "dependency_core.py":"dependency_core.py", "call_core.py":"call_core.py", "test_report.py":"test_report.py",
         "ours_storage.py":"storage.py", "validation.py":"validation.py", "packet_reader.py":"packet_reader.py",
-        "case_data.py":"case_data.py", "authoring.py":"authoring.py"}
+        "case_data.py":"case_data.py", "authoring.py":"authoring.py", "record_content.py":"record_content.py"}
     files = {target:Path(__file__).with_name(source) for target,source in names.items()}
     files["public_codec.py"] = Path(__file__).resolve().parents[1] / "runtime.py"
     files["self_test_isolation.py"] = Path(__file__).resolve().parents[3] / "robolab/benchmark/landlock_exec.py"
@@ -161,7 +161,7 @@ def checker_runtime_files():
 
 
 def published_runtime_files(role):
-    allowed = {"packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
+    allowed = {"record_content.py", "packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
     if role == "A12":
         allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py", "critic_template.py",
                     "published_references.py", "validation.py", "authoring.py"}

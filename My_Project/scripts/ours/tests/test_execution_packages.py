@@ -186,12 +186,12 @@ class ControllerSelection(unittest.TestCase):
             svc.stages=SimpleNamespace(run=stage)
             def execute(programs,reference,*args,**kwargs):
                 pids=dict.fromkeys([b["program_id"] for b in programs]+([reference["program_id"]] if reference else []))
-                data=[dict(r,execution_id=pid+str(r["seed"])) for pid in pids for r in rows(pid,*scores[pid])]
+                data=[dict(r,execution_id=pid+str(r["seed"]),calls=[]) for pid in pids for r in rows(pid,*scores[pid])]
                 return dict(complete=True,rows=data)
             svc.wave=lambda matrix,programs,reference,outer,**kwargs:dict(wave_id=f"w{outer}",rows=matrix["rows"],fresh=matrix["rows"])
             with patch("policies.ours.tool_pool.interpretation.check_waves"), \
                     patch("policies.ours.tool_pool.controller.execute_wave",side_effect=execute), \
-                    patch("policies.ours.tool_pool.controller._search_problems",return_value={"candidate":{}}):
+                    patch("policies.ours.tool_pool.controller._search_problems",return_value={"candidate":dict(epoch_id="epoch",problem_id="p01",use_plan="use")}):
                 final,_=run_task(svc,"pool")
                 self.assertEqual(final["final"],"e")
                 self.assertEqual([json.loads((root/f"outer_{n:02d}/wave.json").read_text())["best_after"]
@@ -274,8 +274,8 @@ class ExecutionPackages(unittest.TestCase):
                 self.assertEqual(first,get_packet(root,shared,[wave],None,7,"task"))
             manifest,summary,files=first
             self.assertEqual(summary["sampled_records"]["denominator"],1)
-            self.assertEqual(summary["tool_statistics"]["v1"]["runtime"]["attempted"],1)
-            self.assertEqual(summary["tool_statistics"]["v1"]["execution_effect"]["joint_outcomes"],{"unknown":1})
+            self.assertEqual(json.loads(files["statistics.json"].read_bytes())["tool_statistics"]["v1"]["runtime"]["attempted"],1)
+            self.assertEqual(json.loads(files["statistics.json"].read_bytes())["tool_statistics"]["v1"]["execution_effect"]["joint_outcomes"],{"unknown":1})
             for name in files:
                 self.assertFalse(any(term in name for term in ("brief","prompt","cases","results","fixture")))
             empty_fresh=dict(wave,wave_id="wave1",fresh=[])
@@ -309,16 +309,16 @@ class ExecutionPackages(unittest.TestCase):
             root=Path(tmp);wave,monitor=recorded_wave(root);row=wave["rows"][0]
             # An application field is data, never a Host file grant.
             content=public_trace(monitor,dict(execution_id="exec1"),"monitor")
-            content["timeline"][0]["output"]={"attachment":{"file":"facts/private.json"}}
+            content["fragments"][0]["calls"][0]["output"]={"attachment":{"file":"facts/private.json"}}
             from policies.ours.tool_pool.rebuffer import trace_body
             class Source(dict):
                 def read(self,file):
                     if file=="content.json":return encode(content)
                     raise AssertionError("application attachment field was treated as a file grant")
             source=Source(public_trace_ref="content.json",files={},monitor_ref="monitor.json")
-            body=trace_body(row,source,monitor,None,{},root/"objects")
-            self.assertEqual(body["timeline"][0]["output"],{"attachment":{"file":"facts/private.json"}})
-            content["timeline"][0]["output"]={"__ours_record_asset__":True,"attachment":dict(file="facts/private.json",sha256="fake")}
+            body,_=trace_body(row,source,monitor,None,{},root/"objects")
+            self.assertEqual(body["fragments"][0]["calls"][0]["output"],{"attachment":{"file":"facts/private.json"}})
+            content["fragments"][0]["calls"][0]["output"]={"__ours_record_asset__":True,"file":"facts/private.json","sha256":"fake"}
             with self.assertRaisesRegex(RuntimeError,"invalid public content asset"):
                 trace_body(row,source,monitor,None,{},root/"objects")
 
@@ -358,7 +358,7 @@ class ExecutionPackages(unittest.TestCase):
             assets={};projected=externalize(original,assets,Path(tmp))
             self.assertIsInstance(projected["timeline"],list)
             self.assertEqual(len(projected["timeline"]),2050)
-            self.assertEqual(json.loads(assets[projected["output"]["attachment"]["file"]].read_bytes()),original["output"])
+            self.assertEqual(json.loads(assets[projected["output"]["file"]].read_bytes()),original["output"])
 
     def test_large_codec_values_are_external_without_numpy_restore(self):
         import numpy as np
@@ -370,10 +370,10 @@ class ExecutionPackages(unittest.TestCase):
             with patch("numpy.load",side_effect=AssertionError("no array restoration during assembly")):
                 projected=externalize(coded,assets,Path(tmp))
             self.assertEqual(len(assets),1)
-            ref=projected["items"]["points"]["attachment"]
+            ref=projected["points"]
             self.assertEqual(ref["dtype"],"float32");self.assertEqual(ref["shape"],[10000,3])
             self.assertEqual(json.loads(assets[ref["file"]].read_bytes()),coded["items"]["points"])
-            self.assertEqual(restore_public(projected["items"]["pair"])[0],1)
+            self.assertEqual(projected["pair"]["__ours_tuple__"][0],1)
 
 
 if __name__=="__main__":unittest.main()

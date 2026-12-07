@@ -12,6 +12,28 @@ from .execution import verify_trace
 from .views import mount_result
 
 
+def candidate_associations(waves, candidates, packet, material):
+    binding = packet.get("record_binding")
+    manifest = read_json(material[binding["root"].removeprefix("inputs/")+"manifest.json"]) if binding else {}
+    problems = {p["epoch_id"]:p for p in packet.get("problem_summaries",[])}
+    result = []
+    for version,candidate in candidates.items():
+        refs = manifest.get("tools",{}).get(version,[])
+        calls = [(r["execution_id"],c["invocation_id"]) for w in waves for r in w["rows"] for c in r["calls"] if c["version"]==version]
+        history = dict(status="in_packet" if refs else "outside_sample" if calls else "no_recorded_calls",
+            query=dict(records=[("global:" if not binding or binding["scope"]=="global" else "direction:"+binding["scope"].split("/")[1]+":")+"tool:"+version]) if refs else None,
+            scope="complete completed development waves in this task", recorded_calls=len(set(calls)))
+        source_contexts = problems.get(candidate["epoch_id"],{}).get("source_contexts")
+        sources = []
+        for execution,capture in source_contexts or []:
+            linked = manifest.get("captures",{}).get(execution+":"+capture,[])
+            sources.append(dict(execution_id=execution,capture_id=capture,status="in_packet" if linked else "outside_sample",
+                                query=dict(records=linked) if linked else None))
+        result.append(dict(version=version,problem_id=candidate["problem_id"],epoch_id=candidate["epoch_id"],
+            use_plan=candidate["use_plan"], problem_sources=sources if source_contexts is not None else "not_recorded",history=history))
+    return result
+
+
 class TaskServices:
     def stage_capability(self, stage, role):
         workspace = self.root / "stages" / stage / "workspace"
@@ -216,7 +238,7 @@ class TaskServices:
         prefix = "rebuffer/" + scope + "/"
         binding = dict(packet_id=manifest["packet_id"], snapshot_id=manifest["snapshot_id"],
             scope=manifest["scope"], root="inputs/" + prefix, records=manifest["records"],
-            files=manifest["files"])
+            files=manifest["files"], manifest_sha256=identity(manifest))
         return binding, summary, {prefix + name:data for name,data in files.items()}
 
     def lightweight_packet(self, waves, incumbent, role, contexts=None):
@@ -265,8 +287,11 @@ class TaskServices:
                     mount_result(self.shared, material, name, self.shared / "results" / (rid + ".json"))
                     packet["historical_evaluations"].append(dict(result_id=rid, file="inputs/" + name))
             rows = {r["execution_id"]:r for w in waves[-3:] for r in w["fresh"]}
+            packet["historical_programs"] = {}
             for eid in selected["traces"]:
-                self.mount_current_program(self.program(rows[eid]["program_id"]), material)
+                pid = rows[eid]["program_id"]
+                if pid not in packet["historical_programs"]:
+                    packet["historical_programs"][pid] = self.mount_current_program(self.program(pid), material)
         return packet, material
 
     def program_tools(self, allowed, candidates, incumbent):
@@ -309,10 +334,13 @@ class TaskServices:
             stage = f"outer_{self.outer:02d}/programs"
             checked = receipt_for(self.stage_capability(stage, "A4"), draft)
             programs, errors = self._build_programs(draft, allowed, candidates, incumbent, check_receipt=checked)
+            from .delivery import program_folders
+            indices = {folder.name:index for index,folder in program_folders(draft)}
+            for label,message in errors.items():
+                publish(directory / "rejected_programs" / (label + ".json"),
+                    dict(candidate_index=indices[label],candidate_name=label,error=message))
             if not programs:
                 raise DeliveryError(" | ".join(f"{label}: {message}" for label,message in errors.items()) or "no complete program")
-            for label,message in errors.items():
-                publish(directory / "rejected_programs" / (label + ".json"),dict(error=message))
         publish(manifest,dict(base_pool_ref=base,candidate_bundle_ref=identity(candidates),
                              programs={pid:b["registry"] for pid,b in programs.items()},
                              program_order=[dict(index=b["candidate_index"], name=b["candidate_name"], program_id=pid)

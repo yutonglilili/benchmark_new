@@ -280,13 +280,13 @@ class Monitor:
         return receipt
 
 
-def load_monitor(path, *, data=None, read=None):
+def load_monitor(path, *, data=None, read=None, record=None):
     """Read legacy inline contexts or the new single-copy seekable stream."""
     import hashlib
     import json
     from .storage import read_json
     path = Path(path)
-    record = json.loads(data) if data is not None else read_json(path)
+    record = record if record is not None else json.loads(data) if data is not None else read_json(path)
     if "contexts_index" in record:
         ref = record["contexts_index"]
         if ref["file"] != "context-index/index.json":
@@ -309,12 +309,12 @@ def load_monitor(path, *, data=None, read=None):
     return observation_data(record)
 
 
-def load_trial_finish(request_path):
+def load_trial_finish(request_path, *, request=None, monitor=None):
     """One bound receipt contract for resident dispatch and native acceptance."""
     from .storage import read_json, identity
     path = Path(request_path)
-    request = read_json(path)
-    receipt = read_json(path.parent / "monitor.json").get("trial_finish")
+    request = read_json(path) if request is None else request
+    receipt = (read_json(path.parent / "monitor.json") if monitor is None else monitor).get("trial_finish")
     expected = dict(revision="ours-trial-ownership-v1", request_id=identity([str(path),request]),
         execution_id=request["execution_id"], seed=request["seed"], phase=request["phase"],
         program_hash=request["bundle"]["program_hash"], policy_tmp=request["policy_tmp"])

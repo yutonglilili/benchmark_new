@@ -18,6 +18,8 @@ critic.py and critic_fixtures.jsonl using the Contract reference below.
 Optional direction_notes.json stays brief. Do not write a separate analysis plan.
 
 ## Workflow
+After identifying the capability gap, consumer and evaluation principle, batch only the relevant evidence. Use authorized contexts for preparation; the sampled record package does not define the formal case set.
+
 1. Use the injected facts and existing API capabilities to distinguish a
    reusable capability gap from a program-integration problem. Do not fill
    the problem limit or reject useful lookup/deterministic/numeric capabilities.

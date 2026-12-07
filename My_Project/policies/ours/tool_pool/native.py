@@ -159,8 +159,11 @@ class NativeTrials:
             return unknown_record(self.failure_reason(job_id,terminal))
         value = read_json(response)
         from .monitor import load_trial_finish
+        monitor_path = directory / "monitor.json"
         try:
-            finish = load_trial_finish(directory / "request.json")
+            monitor_bytes = monitor_path.read_bytes()
+            monitor_record = read_json(monitor_path,data=monitor_bytes)
+            finish = load_trial_finish(directory / "request.json",request=request,monitor=monitor_record)
             if finish != value.get("trial_finish") or value.get("task_tmp") != request["policy_tmp"]:
                 raise RuntimeError("native response ownership receipt mismatch")
         except (RuntimeError,FileNotFoundError) as exc:
@@ -189,15 +192,14 @@ class NativeTrials:
         # composed-task progress is read only from the native task scorer.
         progress = trial["progress"]["score"] if "progress" in trial else float(success)
         from .checksums import FileDigests
-        monitor_path = directory / "monitor.json"
-        monitor = read_json(monitor_path)
         from .monitor import load_monitor
+        monitor = load_monitor(monitor_path, record=monitor_record)
         from .rebuffer import public_trace, externalize
         from .views import link_object
         public_assets = {}
-        content = public_trace(load_monitor(monitor_path), dict(execution_id=base["execution_id"],
+        content = public_trace(monitor, dict(execution_id=base["execution_id"],
             source_program_hash=base["source_program_hash"], seed=base["seed_id"], terminal_status="complete",
-            task_outcome="success" if success else "failure", progress=progress), sha_file(monitor_path))
+            task_outcome="success" if success else "failure", progress=progress), hashlib.sha256(monitor_bytes).hexdigest())
         content = externalize(content, public_assets, self.root.parent.parent / "library/objects", "public_assets")
         for name, data in public_assets.items():
             link_object(self.root.parent.parent / "library/objects", directory / name, data)

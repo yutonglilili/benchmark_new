@@ -49,7 +49,7 @@ def verdict(effects):
     return next((s for s in ("fail", "unknown", "pass") if s in statuses), None)
 
 
-def history(waves, q, rng, *, evaluations=None):
+def history(waves, q, rng, *, evaluations=None, include_results=True):
     counts, used, selected, linked = Counter(), defaultdict(Counter), [], {}
     for wave in reversed(waves[-3:]):
         rows = wave["fresh"]
@@ -74,7 +74,7 @@ def history(waves, q, rng, *, evaluations=None):
         )
         if len(selected) == 36:
             break
-    if q is None:
+    if q is None or not include_results:
         return {"traces": [r["execution_id"] for r in selected]}
     final_evaluations = {}
     for trace in selected:
@@ -157,6 +157,10 @@ def goal_identity(effect):
     return identity([effect["goal_id"],effect["checker_id"],effect.get("epoch_id"),effect["contract_hash"],effect["Q"]])
 
 
+def condition_identity(effect):
+    return identity([effect["status"],effect["reason"],sorted(effect["measurements"])])
+
+
 def statistics(waves, versions):
     def dimension():
         return dict(requested=False, outcomes=Counter(), joint_outcomes=Counter(), reasons=Counter(),
@@ -203,11 +207,11 @@ def statistics(waves, versions):
                         goal_kind=kind, outcomes=Counter(), reasons=Counter(), conditions={}))
                     goal["outcomes"][e["status"]] += 1
                     goal["reasons"][e["reason_code"]] += 1
-                    condition = identity([e["status"], e["reason"], sorted(e["measurements"])])
+                    condition = condition_identity(e)
                     bucket = goal["conditions"].setdefault(condition, dict(reason=e["reason"], reason_code=e["reason_code"],
                         status=e["status"], error_domain=e.get("error_domain"), measurement_names=sorted(e["measurements"]),
                         checkpoint_ref=e["checkpoint_ref"], reference_availability=e.get("reference_availability", {}),
-                        evidence_ref="execution_stats/" + v + "/" + gid + "/" + condition, count=0))
+                        condition_id=condition, count=0))
                     bucket["count"] += 1
             if not first_execution:
                 continue

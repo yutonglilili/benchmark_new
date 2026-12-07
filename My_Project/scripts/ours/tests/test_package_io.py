@@ -62,16 +62,17 @@ class PacketAttachments(unittest.TestCase):
     def test_verified_bytes_publish_after_original_paths_change_without_widening_direction(self):
         for role,q in (('A12','perception'),('A4',None),('A5',None)):
             service,waves,evidence=self.fixture();packet,materials=service.packet(waves,q,role,None)
-            prefix='rebuffer/directions/perception/assets/execution/' if q else 'rebuffer/global/assets/execution/'
-            names={name.removeprefix(prefix) for name in materials if name.startswith(prefix)}
+            prefix='rebuffer/directions/perception/' if q else 'rebuffer/global/'
+            manifest=read_json(materials[prefix+'manifest.json'])
+            entries={e['original_file']:e for e in manifest['assets'].values() if 'original_file' in e}
             if q:
-                self.assertEqual(names,{'rgb1.bin','obs1.json'})
-                projected=json.loads(materials[prefix+'obs1.json'].read_bytes())
+                self.assertEqual(set(entries),{'rgb1.bin','obs1.json'})
+                projected=json.loads(materials[prefix+entries['obs1.json']['file']].read_bytes())
                 self.assertNotIn('full_prompt',projected);self.assertEqual(projected['public_value'],1)
-            else:self.assertEqual(len(names),4)
+            else:self.assertEqual(len(entries),4)
             original=(evidence/'rgb1.bin').read_bytes();(evidence/'rgb1.bin').unlink();(evidence/'rgb1.bin').write_bytes(b'replaced after verification')
             dst=service.root/'publication/inputs/rgb.bin'
-            link_object(service.shared/'objects',dst,materials[prefix+'rgb1.bin'])
+            link_object(service.shared/'objects',dst,materials[prefix+entries['rgb1.bin']['file']])
             self.assertEqual(dst.read_bytes(),original)
 
 

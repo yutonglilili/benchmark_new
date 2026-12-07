@@ -207,6 +207,21 @@ def candidate_summary(rows, case_plan):
         ready=evaluable_ready and not counts["unscorable"])
 
 
+def metric_statistics(rows, case_plan, metrics):
+    quality = {c["case_id"] for c in case_plan if c["evaluation_status"] == "quality"}
+    scored = [r for r in rows if r["case_id"] in quality and r.get("evaluation_status") == "scored"]
+    result = {}
+    for metric in metrics:
+        if "quality" not in metric["scopes"]:
+            continue
+        name = metric["name"]
+        values = [r["measurements"][name] for r in scored if r.get("measurements",{}).get(name) is not None]
+        result[name] = dict(denominator=len(scored), present_n=len(values), missing_n=len(scored)-len(values),
+            minimum=min(values) if values else None, maximum=max(values) if values else None,
+            mean=sum(values)/len(values) if values else None, scope="complete formal scored-quality cases")
+    return result
+
+
 def validate_program_submission(files, aliases, *, inherited=None):
     """Builder and self-test consume the same layout/signature/dependency contract."""
     try:

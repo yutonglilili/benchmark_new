@@ -12,7 +12,7 @@ from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, aggregate, quantize, rng_for, sample
 from .storage import encode, identity, publish, read_json
 from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
-from .validation import validate_input, validate_output, validate_metrics, candidate_summary, smoke_cases
+from .validation import validate_input, validate_output, validate_metrics, candidate_summary, smoke_cases, metric_statistics
 
 
 def require(ok, reason):
@@ -206,6 +206,7 @@ class ProblemSearch:
             except DeliveryError as exc:
                 self.summaries.append(dict(inner=used, error=str(exc)))
             self.score_all()
+            publish(self.root / name / "feedback.json",self.feedback)
             top = self.ranked()
             self.champion = top[0] if top else None
             rows = self.result_rows.get(self.champion, [])
@@ -427,7 +428,8 @@ class ProblemSearch:
             epoch_id=self.epoch,
             candidate_summaries=[dict(version=v, inner=self.versions[v][0], order=self.versions[v][1],
                 selection_name=f"round_{self.versions[v][0]:02d}_tool_{self.versions[v][1]+1:02d}",
-                champion=v == (valid[0] if valid else None), **candidate_summary(rows, self.case_plan))
+                champion=v == (valid[0] if valid else None),
+                metrics=metric_statistics(rows,self.case_plan,self.critic["metrics"]), **candidate_summary(rows, self.case_plan))
                 for v, rows in sorted(self.result_rows.items(), key=lambda item:self.versions[item[0]])],
             delivery_attempts=[r for r in self.summaries if "error" in r],
             top3=top3,

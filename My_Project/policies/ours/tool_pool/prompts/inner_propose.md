@@ -14,6 +14,8 @@ Each folder contains tool.py defining run(inputs), and card.json describing
 method, applicability, dependencies and limitations. Use the existing format.
 
 ## Workflow
+Start from the frozen contract and formal comparison. Read exact cases, diagnostics or direction fragments for a concrete implementation question; do not reread the full direction package each inner round.
+
 1. Choose three distinct implementations from the supplied frozen contract,
    public case information and formal earlier-inner feedback. Resolve only
    concrete input/dependency gaps that block implementation.
