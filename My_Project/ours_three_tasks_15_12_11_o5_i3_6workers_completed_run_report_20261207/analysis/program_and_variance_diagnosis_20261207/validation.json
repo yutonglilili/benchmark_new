@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "checked_at": 1796626289.9485452,
+  "initial_policy_bytes_identical": 3,
+  "selected_frozen_programs": 6,
+  "selected_archive_members_verified": 119,
+  "old_runtime_source_files_sha256_verified": 466,
+  "new_runtime_source_files_sha256_verified": 469,
+  "changed_runtime_files": 63,
+  "audited_execution_rows": 492,
+  "execution_source_files_unchanged": 1974,
+  "model_response_rows": 5828,
+  "native_tool_request_rows": 6429,
+  "native_model_files_hashed": 80,
+  "current_vs_aspire_token_sums_reconcile": true,
+  "all_raw_tool_requests_have_original_outputs": true,
+  "new_drawer_heldout": {
+    "no_accepted_seat_attempt": 20,
+    "below_goal_early_stop_and_failed": 2,
+    "ik_raised_calls": 247
+  },
+  "new_model_or_gpu_calls": false,
+  "new_cpu_regression_run": false,
+  "source_execution_records_modified": false,
+  "evaluation_noise_quantified_by_controlled_replay": false,
+  "repeated_architecture_search_performed": false
+}

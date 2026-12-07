@@ -1,0 +1,19 @@
+{
+  "count": 20,
+  "by_tool": {
+    "self_test": 4,
+    "packet_read": 16
+  },
+  "messages": {
+    "[Errno 2] No such file or directory: '/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/stages/outer_01/problems/p02/inner_01/workspace/outputs/submission/submit.json'": 1,
+    "requested page belongs to a different export version": 9,
+    "page offset out of bounds": 1,
+    "stage_status requires A12": 1,
+    "materials requires exactly operations or entry_ids": 4,
+    "unknown materials identifiers; query context_catalog: 03b9258000000000000000000000000000000000000000000000000000000000": 1,
+    "unsupported self_test arguments": 1,
+    "[Errno 2] No such file or directory: '/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/stages/outer_04/problems/p01/inner_01/workspace/outputs/submission/submit.json'": 1,
+    "candidates must name exactly three distinct local folders": 1
+  },
+  "note": "Native response_item requests/outputs include these exceptions; prior payload.tool_calls counts only timed callbacks which returned their recorded body. Model token receipts are complete in both scopes."
+}

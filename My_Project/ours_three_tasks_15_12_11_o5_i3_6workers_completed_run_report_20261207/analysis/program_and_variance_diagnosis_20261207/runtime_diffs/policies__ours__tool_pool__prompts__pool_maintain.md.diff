@@ -1,0 +1,75 @@
+--- old/policies/ours/tool_pool/prompts/pool_maintain.md
++++ new/policies/ours/tool_pool/prompts/pool_maintain.md
+@@ -1,33 +1,42 @@
+-## A5 goal and inputs
+-Update the reusable pool using the current real execution wave. Inspect formal
+-and candidate descriptions, current program, real task results, actual calls,
+-effect measurements and script-computed statistics. Detailed offline records are
+-not in this global package. Candidate rankings are compact direction summaries,
+-not comparable scores across different critics.
++## A5
+ 
+-## Deliverable format
+-Write pool_update.json. Every operation is optional; {} means no change:
+-  {"add":["candidate_01"],"remove":[],"replace":[],
+-   "notes":{"candidate_01":"Observed strengths and limits"},
+-   "groups":{"candidate_01":"Optional retrieval label"}}
+-add/remove are lists of tool aliases. add selects current candidates; remove
+-selects active generated pool tools. replace is a list of objects:
+-  {"replace":[{"old":["pool_tool_01"],"new":["candidate_02"]}]}
+-old/new are lists, supporting one-to-one, many-to-one or one-to-many replacement.
+-Copy the exact selection_name from each current catalog entry, for example
+-candidate_01 or pool_tool_01. Catalog dictionary keys and version fields are
+-storage identities; do not abbreviate them or use their prefixes as aliases.
+-The host applies actual pool operations atomically. Initial public APIs are locked.
++## Goal
++Maintain the formal Pool using this outer round's real development evidence and
++the deduplicated historical evidence supplied by Host.
+ 
+-notes/groups are OBJECTS mapping active generated tool aliases to plain text,
+-not lists. They are optional annotations; omit either field if unused. Notes
+-record observed experience, not a mandatory request or decision for the next A1.
+-Tools can be retained with zero calls, unknown outcomes or failures. Do not invent
+-counts or rates; the host computes them from actual calls and effects.
++## Provided inputs
++Current candidates, immutable identities, actual calls, output_quality, execution_effect and whole-task outcomes with coverage.
+ 
+-## Work sequence and self-check
+-Read relevant real outcomes, choose useful pool edits, record concise experience,
+-then check the JSON format and aliases against the current catalog. Optional:
+-  python inputs/self_test.py A5 outputs/submission
+-No taxonomy transaction, operation IDs, evidence declarations, hashes, patch files
+-or future maintenance-request plan is required. Save the pool update and stop.
++## Deliverables
++Write outputs/submission/pool_update.json with the existing add/remove/replace,
++notes and groups schema. Do not create a separate statistics or audit report.
++
++## Workflow
++1. Use supplied maintenance_evidence and the current Pool. Distinguish runtime
++   validity, output_quality, execution_effect and task_outcomes, including
++   coverage, missing reasons and current-wave versus historical scope.
++2. Decide additions, removals, replacements and annotations under existing Pool
++   rules. Read detailed calls/code only for a concrete contradiction or gap.
++3. Write the complete proposal with exact aliases/versions and evidence limits
++   in existing notes fields. Do not replace Host counts with prose estimates.
++4. Run native self_test({}) for format/dependencies, repair actual defects,
++   submit the final proposal and stop.
++
++## Constraints
++Uncalled means untested; unknown/checker_error are not passes. not_requested is
++valid when no execution-effect check is declared. Quality alone is not task
++benefit; joint observations do not prove each component's independent benefit.
++No new usage/pass-rate/success-rate threshold is introduced. Public APIs stay
++locked. add/replace.new select only this round's offered immutable candidates.
++Removed active versions remain resolvable for existing frozen programs.
++Do not change frozen behavior, rerun critics or implement tools. Changed merged
++or split semantics require a future immutable candidate and normal validation.
++
++## Done
++The final proposal passes Host format/dependency checks; submit and stop.
++Pool maintenance judgment remains the Agent's responsibility.
++
++## Contract reference
++Write outputs/submission/pool_update.json:
++{"add":[],"remove":[],"replace":[{"old":[OLD_ALIAS],"new":[NEW_ALIAS]}],
++"notes":{},"groups":{}}. replace is optional; notes/groups map aliases to text.

@@ -1,0 +1,319 @@
+--- /data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/policy.py
++++ /data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/programs/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/code.py
+@@ -73,26 +73,12 @@
+                                  # angle absolute across re-plans
+ 
+ TASK_TEXT = "Pull open the door of the brown bedside table."
+-#
+-# A4 proposal one - SEAT CONVERGENCE (conservative).
+-# 
+-# Same planner as the shipped round-3 best program (dock, handle frame, pinch,
+-# arc pull, stand-off retreats) with ONE change: the seat is closed on the
+-# MEASURED Cartesian residual.  The traces show the pull only ever works when the
+-# TCP at close is within ~1.5 cm of the pinch aim (every success 0.001 m, every
+-# seated miss 0.035-0.097 m, mostly sideways along the bar); the leg loop could
+-# not fix that because each retry re-ran solve_ik and re-committed the same
+-# branch flip, while move_hand (a straight Cartesian step) walked 0.14 m of the
+-# miss back in a single call.  So after each joint leg the residual is pushed out
+-# with move_hand only, up to CART_FIX_TRIES times, and the seat is accepted at
+-# 2 cm instead of 4 cm.  Nothing else about the pull is changed, so any seed that
+-# already worked keeps its exact behaviour.
+ 
+ # ---- time budget (seconds from policy start) -------------------------------
+ HARD_END_S = 286.0
+ DOCK_END_S = 110.0
+-GRASP_END_S = 164.0
+-PULL_END_S = 270.0
++GRASP_END_S = 150.0
++PULL_END_S = 258.0
+ 
+ # ---- prompts ---------------------------------------------------------------
+ SUPPORT_PROMPTS = ("white table", "tabletop", "table", "white desk", "desk")
+@@ -118,22 +104,20 @@
+ 
+ # ---- manipulation constants ------------------------------------------------
+ ARM = 0
+-STEP_RAD = 0.120                # angular bite of one drag segment (~7 deg)
++STEP_RAD = 0.175                # angular bite of one drag segment (~10 deg)
+ STEP_MIN_M = 0.026              # smallest chord we command
+ STEP_MAX_M = 0.045              # largest chord a held part can still follow
+ MAX_VDZ_M = 0.015              # one height correction
+ SEAT_DEEP_M = 0.018            # pinch centre behind the part's front face
+ SEAT_SHALLOW_M = 0.011
+ PREGRASP_M = 0.060
+-PHI_TARGET_DEG = 88.0
+-MAX_PULL_STEPS = 14
++PHI_TARGET_DEG = 85.0
++MAX_PULL_STEPS = 10
+ MAX_ATTEMPTS = 2
+-RESEAT_END_S = 168.0           # only start a second grasp before this
++RESEAT_END_S = 150.0           # only start a second grasp before this
+ SEAT_TOL_M = 0.015             # accepted seat residual
+-SEAT_ACCEPT_M = 0.020          # a seat this short is worth closing anyway
+-CART_FIX_TRIES = 3             # move_hand-only residual closures per leg
+-CART_GAIN = 0.85               # push-out gain of one Cartesian closure
+-SEAT_BUDGET_S = 70.0           # wall clock for ONE grasp attempt
++SEAT_ACCEPT_M = 0.040          # a seat this short is worth closing anyway
++SEAT_BUDGET_S = 62.0           # wall clock for ONE grasp attempt
+ SEAT_STEPS = 45                # control steps of ONE seating move.  The
+                                # executor advances the joint path by ~0.18 rad
+                                # per control step, so the 14 used before could
+@@ -152,23 +136,10 @@
+ HINGE_FLIP_LAT_M = 0.020       # measured lateral travel that flips the side
+ GRIP_MIN_RAD = 0.0060          # both fingers below this = closed on nothing
+ GRIP_OPEN_RAD = 0.0435         # a finger here never left its open limit
+-MAX_NUDGES = 2
+-
+-# ---- arm envelope ----------------------------------------------------------
+-# Measured on the recorded wave: every close at a 3-D base-to-pinch distance of
+-# 0.987-0.991 m ended on the bar (seven held pinches, every success), and every
+-# close at 0.999-1.10 m landed 2-5 cm off the commanded aim (solve_ik returns a
+-# flipped-branch answer for a target the arm cannot actually reach, the joint
+-# path is then truncated) and came up empty, one-padded or slipped on the first
+-# pull step.  The old code only nudged when solve_ik FAILED, which it never does
+-# for these targets, so the envelope is now checked in metres before the seat.
+-REACH_SOFT_M = 0.993          # base-to-pinch distance that still seats cleanly
+-REACH_COMFY_M = 0.958         # what one base step aims for
+-REACH_NUDGE_MAX_M = 0.095     # largest forward step one reach fix may take
+-STANDOFF_FLOOR_M = 0.300      # door face -> base centre floor for that step
+-MAX_RETREATS = 12              # base steps back while the door is held
+-RETREAT_M = 0.100              # largest base step along the door normal
+-RETREAT_MIN_M = 0.048
++MAX_NUDGES = 1
++MAX_RETREATS = 8               # base steps back while the door is held
++RETREAT_M = 0.120              # largest base step along the door normal
++RETREAT_MIN_M = 0.060
+ DOOR_CLEAR_KEEP_M = 0.40       # door face -> base centre stand-off floor
+ DOOR_CLEAR_TARGET_M = 0.48     # stand-off a retreat restores
+ REACH_MIN_M = 0.26
+@@ -437,47 +408,6 @@
+     return False, None if best is None else np.asarray(best, float)
+ 
+ 
+-def cart_fix(goal, quat_xyzw, label, resid, cur, gain=CART_GAIN):
+-    """Close a leftover seat residual with move_hand ONLY.
+-
+-    Measured on the recorded rollouts: the pregrasp move and the seat move are
+-    the SAME 0.07-0.08 m forward step at almost the same lateral offset, yet on
+-    some seeds the joint path comes back on a flipped branch and the TCP ends
+-    0.03-0.09 m to one side and 0.02-0.04 m high of the aim (close_gripper then
+-    reports contact from the finger armour, check_object_in_hand is true, and
+-    the jaws were never on the bar).  Re-solving the same Cartesian goal with
+-    solve_ik and executing it as another joint path re-commits the same flip, so
+-    the leg loop alone cannot converge.  A move_hand command is a straight
+-    Cartesian step: on the same traces one move_hand call walked 0.14 m of the
+-    miss back, it just stops 2-3 cm short and is never pushed further.  This
+-    pushes it further: command goal + gain * (goal - measured), re-measure, and
+-    let the caller repeat.  Costs one motion call and no new joint branch.
+-    """
+-    goal = np.asarray(goal, float).reshape(3)
+-    if cur is None:
+-        cur = tcp_now()
+-    if cur is None:
+-        return resid, None
+-    cur = np.asarray(cur, float).reshape(3)
+-    push = goal - cur
+-    tgt = goal + push * float(gain)
+-    call(label, move_hand, (tgt, np.asarray(quat_xyzw, float).reshape(4)),
+-         arm=ARM, allow_lift=True)
+-    new = tcp_now()
+-    if new is None:
+-        return None, None
+-    new = np.asarray(new, float).reshape(3)
+-    d = float(np.linalg.norm(new - goal))
+-    log("%s: Cartesian residual %.3f -> %.3f m (wanted %s, got %s)"
+-        % (label, -1.0 if resid is None else float(resid), d,
+-           np.round(goal, 3).tolist(), np.round(new, 3).tolist()))
+-    if resid is not None and d > float(resid) + 0.008:
+-        log("%s: Cartesian push made the seat worse (%.3f -> %.3f)"
+-            % (label, float(resid), d))
+-        return float(resid), cur
+-    return d, new
+-
+-
+ def finger_state():
+     """Left-gripper finger joints (rad); open limit is ~0.044, closed is 0."""
+     j = call("joints", get_current_joint_positions)
+@@ -507,80 +437,6 @@
+     if lo < 0.003:
+         return "marginal"
+     return "held"
+-
+-
+-def pinch_reach(pos):
+-    """3-D distance from the base centre to a Cartesian goal (m)."""
+-    if BASE[0] is None or pos is None:
+-        return None
+-    try:
+-        return float(np.linalg.norm(np.asarray(pos, float).reshape(3)
+-                                    - np.asarray(BASE[0], float).reshape(3)))
+-    except Exception:
+-        return None
+-
+-
+-def seat_reach(plan, tag):
+-    """Pay the missing reach with the base before the seat move, not after.
+-
+-    solve_ik answers for targets the arm cannot get to, and the joint executor
+-    then truncates the path 2-5 cm short (in y and z), which is where the empty
+-    and one-pad pinches on the recorded seeds came from.  The pinch goal itself
+-    is exact - the handle is a real point in the world - so the only honest way
+-    to shorten the reach is to drive the base toward the handle.  The step is
+-    capped to REACH_NUDGE_MAX_M and to the stand-off floor so the chassis never
+-    ends up inside the door plane; the leftover, if any, is paid by pinching a
+-    little shallower (the bar is ~0.027 m thick along the approach).
+-    """
+-    r = pinch_reach(plan.get("aim"))
+-    n_out = np.asarray(plan["n_out"], float)
+-    log("%s: base-to-pinch %.3f m (soft limit %.3f)" %
+-        (tag, -1.0 if r is None else r, REACH_SOFT_M))
+-    if tag != "a1" and not MEM_GUARD[0]:
+-        # The reach fix belongs to a STILL-SHUT door: once the door has been
+-        # pulled open, the handle has swung toward the robot and driving the
+-        # chassis at it pushes the base into the swinging panel.  MEM_GUARD is
+-        # armed exactly while the measured opening is under 5 deg.
+-        log("%s: base reach fix skipped (door has been opened)" % (tag,))
+-        return plan
+-    fixed = 0.0
+-    for k in range(2):
+-        if r is None or r <= REACH_SOFT_M:
+-            break
+-        need = min(REACH_NUDGE_MAX_M, r - REACH_COMFY_M)
+-        d = np.asarray(plan["aim"], float) - np.asarray(BASE[0], float)
+-        d[2] = 0.0
+-        norm = float(np.linalg.norm(d))
+-        if norm < 1e-6:
+-            break
+-        d = d / norm
+-        clear = float(
+-            np.asarray(BASE[0], float)[:2] @ n_out[:2]) - float(plan["face_proj"])
+-        room = max(0.0, clear - STANDOFF_FLOOR_M)
+-        shrink = max(0.20, float(d[:2] @ (-n_out[:2])))
+-        need = min(need, room / shrink)
+-        if need < 0.020:
+-            log("%s: reach fix %d blocked by the stand-off floor (face %.3f m)"
+-                % (tag, k + 1, clear))
+-            break
+-        moved = base_step(d, need, "%s-reach%d" % (tag, k + 1))
+-        if moved <= 0.005:
+-            break
+-        fixed += moved
+-        r = pinch_reach(plan["aim"])
+-        log("%s: reach fix %d: base stepped %.3f m toward the handle -> %.3f m"
+-            % (tag, k + 1, moved, -1.0 if r is None else r))
+-    if r is not None and r > REACH_SOFT_M:
+-        cut = min(SEAT_DEEP_M - SEAT_SHALLOW_M, r - REACH_SOFT_M + 0.004)
+-        if cut > 0.002:
+-            plan["aim"] = np.asarray(plan["aim"], float) + n_out * cut
+-            plan["seat"] = float(plan.get("seat", SEAT_DEEP_M)) - cut
+-            r = pinch_reach(plan["aim"])
+-            log("%s: still out of reach: pinching %.3f m shallower -> %.3f m"
+-                % (tag, cut, -1.0 if r is None else r))
+-    if fixed > 0.005:
+-        plan["reach_fix"] = float(fixed)
+-    return plan
+ 
+ 
+ def ik_ok(pos, quat_xyzw):
+@@ -1125,7 +981,6 @@
+     plan = make_plan(scene, seat=SEAT_DEEP_M)
+     if plan is None:
+         return False, plan, scene, "noplan"
+-    plan = seat_reach(plan, tag)
+     for _ in range(2):
+         if ik_ok(plan["pre"], plan["quat"]) and ik_ok(plan["aim"], plan["quat"]):
+             break
+@@ -1219,27 +1074,6 @@
+                 resid = None
+             if ok2 or resid is None or resid <= SEAT_ACCEPT_M:
+                 break
+-            # Cartesian closure of the leftover miss BEFORE spending another
+-            # joint branch on it (see cart_fix): the recorded misses were
+-            # 0.03-0.09 m sideways with the joint path already "finished", and
+-            # every extra solve_ik+joint leg reproduced the same flip.
+-            for c in range(CART_FIX_TRIES):
+-                if resid is None or resid <= SEAT_ACCEPT_M:
+-                    break
+-                if HALT[0] or elapsed() > seat_deadline:
+-                    break
+-                prev_resid = resid
+-                resid, cur = cart_fix(goal, quat, "%s-cart%d" % (lab, c + 1),
+-                                      resid, cur)
+-                if resid is not None and resid <= SEAT_TOL_M:
+-                    ok2 = True
+-                if (resid is None or prev_resid is None
+-                        or float(resid) > float(prev_resid) - 0.003):
+-                    # the Cartesian push is not paying: do not spend more
+-                    # motion calls on it (the leg loop gets the rest)
+-                    break
+-            if ok2 or resid is None or resid <= SEAT_ACCEPT_M:
+-                break
+             if HALT[0] or elapsed() > seat_deadline:
+                 break
+             log("%s: seat%d still %.3f m short after leg %d - re-solving from "
+@@ -1499,8 +1333,7 @@
+         if quat0 is not None and abs(best) > 2.0:
+             quat_cmd = rot_z(quat0, -hinge * phi_now)
+         # ---- keep the door's own swing clear of the robot body --------------
+-        if (retreats < MAX_RETREATS
+-                and steps >= (0 if plan.get("reach_fix") else 1)
++        if (retreats < MAX_RETREATS and steps >= 1
+                 and grip in ("held", "marginal")
+                 and elapsed() < PULL_END_S - 18.0):
+             fresh_base()
+@@ -1745,54 +1578,4 @@
+     log("RESULT %s" % RESULT)
+ 
+ 
+-
+-# ---------------------------------------------------------------------------
+-# A4 public interface
+-# ---------------------------------------------------------------------------
+-PUBLIC = None
+-TOOLS = None
+-
+-API_NAMES = (
+-    "get_env_observation", "get_object_pose", "get_sam3_mask",
+-    "get_current_joint_positions", "get_current_eef_pose",
+-    "get_robot_relative_eef_pose", "get_robot_position", "get_room_context",
+-    "check_object_in_hand", "get_navigation_pose", "get_room_navigation_route",
+-    "goto_home_joint_position", "grasp_object", "lift_arm",
+-    "measure_surface_clearance", "move_hand", "move_lift",
+-    "move_to_joint_positions", "navigate_relative", "navigate_to_pose",
+-    "open_gripper", "close_gripper", "point_prompt_molmo", "sample_grasp_pose",
+-    "save_current_observation", "segment_sam3_point_prompt",
+-    "segment_sam3_text_prompt", "solve_ik", "write_video",
+-    "find_object_base_rotate",
+-)
+-
+-
+-def _unavailable(name):
+-    def fn(*args, **kwargs):
+-        raise RuntimeError("public API not available: %s" % name)
+-    return fn
+-
+-
+-def _bind(public):
+-    """Expose the published API under the bare names this policy uses."""
+-    for name in API_NAMES:
+-        fn = getattr(public, name, None) if public is not None else None
+-        globals()[name] = fn if callable(fn) else _unavailable(name)
+-
+-
+-def run_task(public, tools):
+-    """A4 entry point: bind the published API, then run the pull policy."""
+-    global T0, PUBLIC, TOOLS
+-    T0 = time.time()
+-    PUBLIC, TOOLS = public, tools
+-    _bind(public)
+-    HALT[0] = False
+-    try:
+-        run()
+-    except BaseException as exc:                # never take the runner down
+-        HALT[0] = True
+-        try:
+-            log("policy stopped: %r" % (exc,))
+-        except Exception:
+-            pass
+-    return RESULT
++run()

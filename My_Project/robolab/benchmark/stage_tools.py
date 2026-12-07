@@ -20,10 +20,25 @@ class StageTools:
         if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
             analysis = self.capability["role"] == "A12"
             properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases","case_fields")}
-            properties.update(source=dict(type="string"),problem_id=dict(type="string",enum=["p01","p02","p03"]),
-                view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),offset=dict(type="integer",minimum=0),version=dict(type="string"))
+            properties.update(source=dict(type="string"),
+                view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),
+                offset=dict(type="integer",minimum=0,description="Use the exact returned next_query; do not guess page offsets."),
+                version=dict(type="string",description="The unchanged query's export_version, never source_version. Prefer the returned next_query."))
+            properties["sections"]["description"] = "Names in this role's available_sections; prepared and stage_status belong to A12 only."
+            issued = self.workspace / "inputs/task_packet.json"
+            if issued.is_file():
+                packet = json.loads(issued.read_text())
+                sections = set(packet["available_sections"])
+                if analysis:
+                    sections.add("prepared")
+                properties["sections"]["items"]["enum"] = sorted(sections)
+            if self.capability["role"] not in ("A12", "A3"):
+                for key in ("cases", "case_fields"):
+                    properties.pop(key)
             if analysis:
-                properties["material_fields"]=dict(type="array",items=dict(type="string"),minItems=1)
+                properties["problem_id"]=dict(type="string",enum=["p01","p02","p03"])
+                properties["material_fields"]=dict(type="array",items=dict(type="string"),minItems=1,
+                    description="Decoded context keys only: the tool return is observation; args/kwargs are arguments. Exact available_fields are in a summary material read. entry_id/seed/outcome/program are separate metadata, not context fields.")
                 properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
                     oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
             self.schemas.append(dict(name="packet_read",description="Read authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
@@ -36,6 +51,24 @@ class StageTools:
 
     def handles(self, name):
         return any(s["name"] == name for s in self.schemas)
+
+    def error_response(self, name, error):
+        """Render a failed request without repairing, rerunning or granting data."""
+        result = dict(ok=False, error_type=type(error).__name__, error=getattr(error, "details", str(error)))
+        schema = next((s for s in self.schemas if s["name"] == name), None)
+        if schema is not None:
+            result["allowed_arguments"] = list(schema["parameters"]["properties"])
+        if name == "packet_read":
+            result["query_hint"] = ("Use this role's available_sections. For pagination call next_query unchanged; "
+                "version means export_version, not source_version. A changed query starts without offset/version. "
+                "For material_fields, use the exact context available_fields; catalog metadata is already returned separately.")
+        elif name == "self_test":
+            result.update(passed=False, state="incomplete", returncode=None,
+                          expected_arguments={"problem_id":"p01"} if self.capability["role"]=="A12" else {})
+            if self.capability["role"] == "A3":
+                from policies.ours.tool_pool.delivery import candidate_delivery_reference
+                result["submission_contract"] = candidate_delivery_reference()
+        return json.dumps(result, ensure_ascii=False)
 
     def execute(self, name, arguments, *, cancel_event=None, before_publish=None):
         if isinstance(arguments, str):
@@ -61,7 +94,7 @@ class StageTools:
             try:
                 return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
             except ProjectionError as exc:
-                return json.dumps(dict(ok=False,error_type="ProjectionError",error=exc.details),ensure_ascii=False)
+                return self.error_response(name, exc)
         from .workspace_tools import finish_workspace_jobs
         # Publication never leaves a process in an old mount namespace.
         if before_publish:

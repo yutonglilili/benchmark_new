@@ -1,0 +1,23 @@
+--- old/policies/ours/tool_pool/resident_slots.py
++++ new/policies/ours/tool_pool/resident_slots.py
+@@ -152,7 +152,8 @@
+                 job = read_json(path)["job_id"]
+                 state = self.jobs.wait(job, observe_seconds=.1)
+                 if state["state"] == "running":
+-                    publish(path.parent / "stop.json", dict(stop=True))
++                    if not (path.parent / "stop.json").exists():
++                        publish(path.parent / "stop.json", dict(stop=True, requested_at=time.time(), job_id=job))
+                     until = time.monotonic() + 10
+                     while state["state"] == "running" and time.monotonic() < until:
+                         state = self.jobs.wait(job, observe_seconds=.2)
+@@ -161,6 +162,10 @@
+                         while state["state"] == "running":
+                             state = self.jobs.wait(job, observe_seconds=1)
+                 self.require_stopped(state,path.parent/"retirement_clearance.json",binding=dict(job_id=job,service=str(path)))
++                closed = path.parent/"service_stopped.json"
++                if not closed.exists():
++                    publish(closed,dict(job_id=job,confirmed_at=time.time(),
++                        scope="original subreaper owned tree",terminal_identity=identity(state["result"])))
+             except RuntimeError as exc:
+                 errors.append(exc)
+         if errors:

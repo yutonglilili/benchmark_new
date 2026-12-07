@@ -1,0 +1,14 @@
+--- old/policies/ours/resident.py
++++ new/policies/ours/resident.py
+@@ -77,6 +77,11 @@
+                 self._capture_privileged = capture
+                 self._rebuild_for_scene(frozen, passthrough)
+             result = super().run(frozen, passthrough, request_id=request_id, policy_task_tmp=policy_tmp)
++            # The shared evaluator may return a policy-error result after a
++            # setup exception. A failed tool bootstrap is infrastructure,
++            # regardless of that outer transport's normal return.
++            if monitor.tool_preflight["status"] == "preparing":
++                raise RuntimeError("tool worker preflight did not complete: " + str(monitor.tool_preflight))
+         except BaseException as exc:
+             failure = exc
+         finally:

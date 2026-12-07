@@ -282,6 +282,31 @@ def completion_input(contract):
     return result
 
 
+def _recorded_tool_call(name, execute, calls, event):
+    """Account for every admitted tool attempt, including raised exceptions."""
+    started = time.monotonic()
+    failed, error_type = False, None
+    try:
+        result = execute()
+        try:
+            details = json.loads(result) if isinstance(result, str) else result
+        except ValueError:
+            details = None
+        failed = isinstance(details, dict) and details.get('ok') is False
+        if failed:
+            error_type = details.get('error_type')
+        return result
+    except BaseException as exc:
+        failed, error_type = True, type(exc).__name__
+        raise
+    finally:
+        call = dict(name=name, seconds=time.monotonic()-started, is_error=failed)
+        if error_type is not None:
+            call['error_type'] = error_type
+        calls.append(call)
+        event({'type': 'tool', **call})
+
+
 def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         role_root, turn, session_id, response_path, log_path, environment=None,
         request_policy=None, timeout_seconds=None, request_timeout_seconds=None,
@@ -339,17 +364,14 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         nonlocal warned
         if stop.is_set():
             raise TimeoutError('Stage cancelled')
-        started = time.monotonic()
-        result = (stage_tools.execute(name, arguments, cancel_event=stop) if stage_tools.handles(name)
-                  else execute_workspace_tool(workspace, name, arguments, cancel_event=stop))
-        try:
-            details = json.loads(result) if isinstance(result, str) else {}
-        except ValueError:
-            details = {}
-        call = {'name': name, 'seconds': time.monotonic()-started,
-                'is_error': isinstance(details, dict) and details.get('ok') is False}
-        tool_calls.append(call)
-        event({'type': 'tool', **call})
+        def execute():
+            if not stage_tools.handles(name):
+                return execute_workspace_tool(workspace, name, arguments, cancel_event=stop)
+            try:
+                return stage_tools.execute(name, arguments, cancel_event=stop)
+            except (ValueError, FileNotFoundError) as exc:
+                return stage_tools.error_response(name, exc)
+        result = _recorded_tool_call(name, execute, tool_calls, event)
         remaining = stop.deadline-time.time()
         if not warned and remaining <= sum(policy['time_budget'].values()) * .15:
             warned = True

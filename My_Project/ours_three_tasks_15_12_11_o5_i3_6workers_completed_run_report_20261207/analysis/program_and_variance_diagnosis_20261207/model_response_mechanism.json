@@ -1,0 +1,133 @@
+{
+  "summary": [
+    {
+      "method": "ours",
+      "scope": "ALL",
+      "responses": 4079,
+      "input_tokens": 255125405,
+      "output_tokens": 4032656,
+      "reasoning_tokens": 2421764,
+      "mean_output_per_response": 988.638391762687,
+      "median_output_per_response": 271,
+      "mean_reasoning_per_response": 593.7151262564354,
+      "median_reasoning_per_response": 71,
+      "response_categories": {
+        "tool_request": 3909,
+        "assistant_message": 170
+      },
+      "responses_with_multiple_tool_calls": 477,
+      "tool_calls": 4400,
+      "tool_counts": {
+        "bash": 3479,
+        "packet_read": 367,
+        "write_file": 327,
+        "self_test": 128,
+        "prepare_cases": 30,
+        "glob_files": 10,
+        "read_file": 29,
+        "edit_file": 30
+      },
+      "tool_argument_bytes": 4245816,
+      "tool_output_bytes": 15501085,
+      "missing_tool_outputs": 0,
+      "same_stage_exact_read_request_and_output_repeats_lower_bound": 13,
+      "output_under_100_tokens": 437,
+      "reasoning_under_100_tokens": 2323
+    },
+    {
+      "method": "aspire",
+      "scope": "ALL",
+      "responses": 1749,
+      "input_tokens": 109458635,
+      "output_tokens": 1722081,
+      "reasoning_tokens": 926097,
+      "mean_output_per_response": 984.6089193825043,
+      "median_output_per_response": 358,
+      "mean_reasoning_per_response": 529.500857632933,
+      "median_reasoning_per_response": 103,
+      "response_categories": {
+        "tool_request": 1680,
+        "assistant_message": 69
+      },
+      "responses_with_multiple_tool_calls": 344,
+      "tool_calls": 2029,
+      "tool_counts": {
+        "bash": 1786,
+        "read_file": 82,
+        "write_file": 78,
+        "edit_file": 80,
+        "glob_files": 3
+      },
+      "tool_argument_bytes": 1932068,
+      "tool_output_bytes": 11264558,
+      "missing_tool_outputs": 0,
+      "same_stage_exact_read_request_and_output_repeats_lower_bound": 11,
+      "output_under_100_tokens": 135,
+      "reasoning_under_100_tokens": 861
+    },
+    {
+      "method": "aspire",
+      "scope": "generation",
+      "responses": 1281,
+      "input_tokens": 78430099,
+      "output_tokens": 1362657,
+      "reasoning_tokens": 770217,
+      "mean_output_per_response": 1063.7447306791569,
+      "median_output_per_response": 351,
+      "mean_reasoning_per_response": 601.2622950819672,
+      "median_reasoning_per_response": 97,
+      "response_categories": {
+        "tool_request": 1232,
+        "assistant_message": 49
+      },
+      "responses_with_multiple_tool_calls": 219,
+      "tool_calls": 1456,
+      "tool_counts": {
+        "bash": 1296,
+        "read_file": 67,
+        "write_file": 51,
+        "edit_file": 39,
+        "glob_files": 3
+      },
+      "tool_argument_bytes": 1492534,
+      "tool_output_bytes": 9483440,
+      "missing_tool_outputs": 0,
+      "same_stage_exact_read_request_and_output_repeats_lower_bound": 10,
+      "output_under_100_tokens": 114,
+      "reasoning_under_100_tokens": 645
+    },
+    {
+      "method": "aspire",
+      "scope": "final_overhead",
+      "responses": 468,
+      "input_tokens": 31028536,
+      "output_tokens": 359424,
+      "reasoning_tokens": 155880,
+      "mean_output_per_response": 768,
+      "median_output_per_response": 370.5,
+      "mean_reasoning_per_response": 333.0769230769231,
+      "median_reasoning_per_response": 121.0,
+      "response_categories": {
+        "tool_request": 448,
+        "assistant_message": 20
+      },
+      "responses_with_multiple_tool_calls": 125,
+      "tool_calls": 573,
+      "tool_counts": {
+        "bash": 490,
+        "write_file": 27,
+        "edit_file": 41,
+        "read_file": 15
+      },
+      "tool_argument_bytes": 439534,
+      "tool_output_bytes": 1781118,
+      "missing_tool_outputs": 0,
+      "same_stage_exact_read_request_and_output_repeats_lower_bound": 1,
+      "output_under_100_tokens": 21,
+      "reasoning_under_100_tokens": 216
+    }
+  ],
+  "issues": {},
+  "read_repeat_definition": "Exact canonical tool arguments and exact raw output bytes, same task and stage; heuristic identifies read commands, not a causal proof of wasted work. Bytes are not tokens. Full original native paths/lines retained.",
+  "response_association": "Only response_item events, pending reasoning/assistant/function calls flushed at original token_usage_record; tool outputs joined by call_id. Event_msg mirrors ignored."
+}

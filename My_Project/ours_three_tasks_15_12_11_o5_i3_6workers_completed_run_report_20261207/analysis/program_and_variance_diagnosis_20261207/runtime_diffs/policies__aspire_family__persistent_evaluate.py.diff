@@ -1,0 +1,13 @@
+--- old/policies/aspire_family/persistent_evaluate.py
++++ new/policies/aspire_family/persistent_evaluate.py
+@@ -167,7 +167,9 @@
+         process_argv = sys.argv[:]
+         sys.argv[:] = [sys.argv[0], f"--/log/file={self.kit_log_path}"]
+         try:
+-            self.app = AppLauncher(evaluation._app_launcher_namespace(self.args)).app
++            from robolab.eval.runtime_setup import evaluation_app_startup
++            with evaluation_app_startup():
++                self.app = AppLauncher(evaluation._app_launcher_namespace(self.args)).app
+         finally:
+             sys.argv[:] = process_argv
+         # Keep ASPIRE's soft policy timeout inside the trial runner. Kit's

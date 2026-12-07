@@ -1,0 +1,137 @@
+{
+  "files": [
+    {
+      "path": "ANALYSIS.md",
+      "sha256": "c79f7a80e987c7f9ce1497227ddb328a726fb66cfaab78ad75420a165d8cb87e",
+      "bytes": 19408
+    },
+    {
+      "path": "aggregate_metrics.json",
+      "sha256": "ab09588fdcb2e4c0e60ddddb43633c3dfa3e0ddd9b5ddfabd1dc44b85586bf92",
+      "bytes": 820
+    },
+    {
+      "path": "aspire_agent_stages.csv",
+      "sha256": "fd91148c3d21c7088b8cdbd03aa8453ed3007be095fc5dca032082bf49fa3e9c",
+      "bytes": 13277
+    },
+    {
+      "path": "aspire_final_overhead.csv",
+      "sha256": "43df2f938347fcba354297efb198a2e758449e09764e2c9c249b0b6b84a48805",
+      "bytes": 3076
+    },
+    {
+      "path": "aspire_outer_rounds.csv",
+      "sha256": "68103ed30460f5620fbb78b091a3874d3cec12bde9b8eff5ce5cb1f2a597ce61",
+      "bytes": 2067
+    },
+    {
+      "path": "comparison_data.json",
+      "sha256": "773c9927a014ad16221dcb13085da3fd5d8b16c4cbd078593d7025e025725a5e",
+      "bytes": 1067584
+    },
+    {
+      "path": "current_agent_stages.csv",
+      "sha256": "471d55821f3928bf7b9efb3b8e60efd6707dd8a8be0dd7ca81f5e570f96a9724",
+      "bytes": 37559
+    },
+    {
+      "path": "current_outer_rounds.csv",
+      "sha256": "65c3453d6d543f53aeb2b2a00958bddf31151f888545f29f86dabc428cc93db2",
+      "bytes": 8158
+    },
+    {
+      "path": "current_phase_times.csv",
+      "sha256": "8d270947c436ee517b8ef33f62c95086f6ae4452ae3d3fa62b83815dc3cf9008",
+      "bytes": 892
+    },
+    {
+      "path": "current_problem_inner_rounds.csv",
+      "sha256": "febf36b1a3dd09c6d6012cb5e8fca6b8bbe11ab1cd3ab102ae49d6117ac6db40",
+      "bytes": 18610
+    },
+    {
+      "path": "current_problems.csv",
+      "sha256": "483d14bfdf86d4cc4492060a3c4c0590a96c41b58d2268123e967fbe5298bee0",
+      "bytes": 33148
+    },
+    {
+      "path": "heldout_per_seed.csv",
+      "sha256": "51efee3738e1730a8855e2b82b8970143b18ed63b28a7e69986458d33c9ed599",
+      "bytes": 15944
+    },
+    {
+      "path": "native_usage_aspire.json",
+      "sha256": "bc4217d8e7d8962587f63ce3e8c8b54c844aab24814d46277c01352a1c450b3d",
+      "bytes": 228002
+    },
+    {
+      "path": "native_usage_current.json",
+      "sha256": "c434143512144c3d7846581995f6471c24adf496f6b99a0311e20791cf9f5083",
+      "bytes": 119466
+    },
+    {
+      "path": "native_usage_previous_ours.json",
+      "sha256": "070ae89890cee2dec600d3577d498c763ff2a242c0e9b976aaaf0922cf15730d",
+      "bytes": 195404
+    },
+    {
+      "path": "paired_changes.csv",
+      "sha256": "eefa4ddba0b634537957df698e26c31c31b362cb3d7482b47fedbcce3ca93976",
+      "bytes": 592
+    },
+    {
+      "path": "previous_ours_agent_stages.csv",
+      "sha256": "ad936430c1f6f2dfb5fcc9c3ffbdd34520639cb4ba491be428d15bb595e925a2",
+      "bytes": 31490
+    },
+    {
+      "path": "previous_ours_outer_rounds.csv",
+      "sha256": "0521c6cbe833f821f3f95ab1ed5d95dbfc07d748a1e289d5041f595fcb7f3818",
+      "bytes": 1369
+    },
+    {
+      "path": "role_comparison.csv",
+      "sha256": "93cbc64e95c520ca7f74be807cbdae72612df937195ab9d6c3172fbe99157c54",
+      "bytes": 4951
+    },
+    {
+      "path": "round_comparison.csv",
+      "sha256": "7c89b15c6ee12a8782bff2fface38643c86f77457fac2050cda809255336cc43",
+      "bytes": 1884
+    },
+    {
+      "path": "shared_fix_generation_cost.csv",
+      "sha256": "4a8e7609636dad635d08007630f88563d27a22d3a9cf5d67eb2b9932df7ce418",
+      "bytes": 250
+    },
+    {
+      "path": "source_publication_mtimes.json",
+      "sha256": "906b60150a636348cab7b2f59561f85566a2ae5ebfc76ba00475ef8c23caead9",
+      "bytes": 14424
+    },
+    {
+      "path": "source_sha256.json",
+      "sha256": "12e7c21a5675783fc5e7722dbc5d181db4897bda11537b6d0319634466c5cf81",
+      "bytes": 767262
+    },
+    {
+      "path": "task_comparison.csv",
+      "sha256": "007484f44ff7ae906c4b86048d7bd149f4cde3fa110c5ab2df3dc6a5ab37bde6",
+      "bytes": 2887
+    },
+    {
+      "path": "three_methods_detailed_comparison.xlsx",
+      "sha256": "f737eef60c7f5c620987117b6ed9246f936ee1138059aac10246f4e8f199dd5c",
+      "bytes": 109193
+    },
+    {
+      "path": "validation.json",
+      "sha256": "de131568240a15284610839a0bd60e610dc89e648b8c99a073f9eb0463172cfa",
+      "bytes": 1134
+    }
+  ],
+  "count": 26,
+  "source_records_edited": false,
+  "new_model_or_gpu_runs": false
+}

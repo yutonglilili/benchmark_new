@@ -7,7 +7,9 @@ Implement exactly three distinct candidate tools for the supplied frozen problem
 Frozen problem I/O, public cases, allowed dependencies and original Host feedback.
 
 ## Deliverables
-Write outputs/submission/submit.json with the three candidate folder names.
+Write outputs/submission/submit.json as the JSON object shown in the injected
+submission_contract: {"candidates":["candidate_01","candidate_02","candidate_03"]}.
+Use your actual three local folder names, not paths, objects or tool versions.
 Each folder contains tool.py defining run(inputs), and card.json describing
 method, applicability, dependencies and limitations. Use the existing format.
 
@@ -18,7 +20,8 @@ method, applicability, dependencies and limitations. Use the existing format.
 2. Implement all three candidates and cards together. Preserve normal/rejection
    semantics, units, frames and numerical conventions. Use authorized immutable
    dependencies through their published interfaces.
-3. Run native self_test({}) on the complete submission. This is the candidate
+3. Write submit.json and all six candidate files before native self_test({}).
+   This is the candidate
    execution entry here: fixed Host smoke cases and hard contract checks only.
 4. Repair actual hard failures and rerun the affected check. Unchanged candidates
    may reuse trusted passes. Submit when all three final candidates pass.

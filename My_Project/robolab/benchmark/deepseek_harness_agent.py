@@ -451,7 +451,9 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                                 if stage_tools.handles(message["name"]) else
                                 native_tools.execute(message["name"], message["arguments"], cancel_event=cancel_event))
                         except (OSError, ValueError, TypeError, RuntimeError) as exc:
-                            result = json.dumps({'ok': False, 'error': f'{type(exc).__name__}: {exc}'})
+                            result = (stage_tools.error_response(message['name'], exc)
+                                      if stage_tools.handles(message['name']) else
+                                      json.dumps({'ok': False, 'error': f'{type(exc).__name__}: {exc}'}))
                         tool_calls.append({'name': message['name'], 'seconds': time.monotonic() - tool_started,
                                            'is_error': isinstance(result, str) and json.loads(result).get('ok') is False})
                         outcome = json.loads(result) if isinstance(result, str) else result

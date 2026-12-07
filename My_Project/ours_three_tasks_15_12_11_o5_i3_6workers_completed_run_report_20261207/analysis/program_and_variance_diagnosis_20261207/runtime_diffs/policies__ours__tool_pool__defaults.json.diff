@@ -1,0 +1,19 @@
+--- old/policies/ours/tool_pool/defaults.json
++++ new/policies/ours/tool_pool/defaults.json
+@@ -1,14 +1,10 @@
+ {
+-  "protocol_id": "ours-tool-pool-v4-a12-demand",
++  "protocol_id": "ours-tool-pool-v6-frozen-io-metric-pairs",
+   "pool_scope_id": "development_campaign_01",
+   "development_task_order": [],
+   "task_batch_size": 1,
+   "max_outer_rounds": 5,
+-  "direction_round_allocation": {
+-    "low_failure_rate": 0.10,
+-    "min_known_coverage": 0.50,
+-    "min_known_seed_fraction": 0.50
+-  },
++  "max_inner_rounds": 3,
+   "agent_stage_seconds": 3000,
+   "sampling_seed": 0
+ }

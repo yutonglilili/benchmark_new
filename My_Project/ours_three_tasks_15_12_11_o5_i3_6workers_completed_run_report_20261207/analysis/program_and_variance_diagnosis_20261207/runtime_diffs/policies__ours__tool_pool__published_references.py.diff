@@ -1,0 +1,34 @@
+--- old/policies/ours/tool_pool/published_references.py
++++ new/policies/ours/tool_pool/published_references.py
+@@ -1,8 +1,11 @@
+-"""A2 transport over only the snapshots published in the current workspace."""
++"""A12 preview transport over only the snapshots published in the current workspace."""
+ import hashlib
+ from pathlib import Path
+ 
+-from reference_core import bind_scene_name, resolve_reference
++if __package__:
++    from .reference_core import bind_scene_name, resolve_reference
++else:
++    from reference_core import bind_scene_name, resolve_reference
+ 
+ 
+ class MissingPublishedEvidence(Exception):
+@@ -17,11 +20,15 @@
+         self.index = {"entity_aliases": self.facts.get("entity_aliases", {})}
+         self.scenes = {}
+         if facts is not None:
+-            from snapshot import SnapshotScene
++            if __package__:
++                from ..inner.snapshot import SnapshotScene
++            else:
++                from snapshot import SnapshotScene
+             root = Path(facts["root"])
+             if not root.is_absolute():
+                 root = self.inputs.parent / root
+-            if not root.resolve().is_relative_to(self.inputs):
++            if (any(p.is_symlink() for p in (root,*root.parents) if p.is_relative_to(self.inputs))
++                    or not root.resolve().is_relative_to(self.inputs)):
+                 raise ValueError("published snapshot root outside current inputs")
+             self.facts = dict(facts, root=str(root.resolve()))
+             for phase in ("before", "after", "terminal"):

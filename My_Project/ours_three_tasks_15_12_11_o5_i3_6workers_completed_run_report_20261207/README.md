@@ -1,5 +1,9 @@
 # Ours 三任务完整实验记录（2026-12-07）
 
+针对44/72与6/72的最终代码、失败原因、随机性和模型响应机制，新增 **[深入诊断](analysis/program_and_variance_diagnosis_20261207/DIAGNOSIS.md)**。含六程序冻结包、源码差异、实际抓取参数、492条执行审计及原生工具操作明细；没有新发模型/GPU实验。
+
+新增逐Agent／逐问题内轮／耗时／成功率与旧Ours、ASPIRE横向分析：**[完整分析](analysis/comparison_20261207/ANALYSIS.md)**；**[15张表Excel](analysis/comparison_20261207/three_methods_detailed_comparison.xlsx)**。包含本次76阶段、25问题/31内轮、旧Ours128阶段、ASPIRE按任务绑定的Evo及独立收尾，均已按原生收据复核。
+
 本文件夹对应已完成的最新 Ours 三任务实验，和先前部分/取消批次分开统计。完整报告见 [REPORT.md](REPORT.md)，机器汇总见 [summary.json](summary.json)。本次仅整理记录，没有启动新实验或改写历史成绩。
 
 |任务|GPU / worker|W0|第1–5外轮赢家 /12|独立 validation|held-out|

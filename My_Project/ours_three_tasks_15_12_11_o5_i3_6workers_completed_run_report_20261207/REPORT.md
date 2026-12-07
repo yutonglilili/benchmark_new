@@ -54,3 +54,7 @@
 **范围与未解决问题。** 物理效果低，没有同工作量/同资源条件的严格前后对照，不能宣称架构优化带来确定token/时长或成功率收益。三问题外轮、开发全成功外轮早停及600秒收尾失败后的两次恢复在新批没有触发，只能引用相关CPU覆盖，不能冒称本次GPU触发验收。仍有上述资源观测缺口和PSI原因未定；本次不能保证未来Agent不犯错或所有新任务无错误。原方法、权限、冻结、case及历史证据未变；项目outputs没有新增实验输出。完整文件索引与机器可检验结论见[acceptance.json](analysis/acceptance.json)。
 
 本文件是原报告的本地链接版；原报告逐字副本见 [analysis/verification_report.md](analysis/verification_report.md)。本目录按用户要求保存到项目根目录；实验原始记录与大型媒体仍留在数据盘。原始会话、执行监控与trace、冻结程序和76阶段交付副本见 archives/，成员及原路径对应见 indexes/。本包用于离线分析，不是包含模型、环境、图片和全部缓存的独立重放环境。
+
+后续逐阶段与历史横向分析：[完整分析与每问题/内轮明细](analysis/comparison_20261207/ANALYSIS.md)，[Excel全表](analysis/comparison_20261207/three_methods_detailed_comparison.xlsx)。
+
+关于程序差异、随机性与架构归因的后续核查：[深入诊断](analysis/program_and_variance_diagnosis_20261207/DIAGNOSIS.md)。不能将一次程序产出较差直接推广为架构平均性能退化。

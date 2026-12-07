@@ -1,0 +1,109 @@
+--- old/robolab/benchmark/stage_tools.py
++++ new/robolab/benchmark/stage_tools.py
+@@ -1,7 +1,6 @@
+ """Controller-issued stage tools, separate from ordinary filesystem permissions."""
+ import json
+ from pathlib import Path
+-import shlex
+ 
+ 
+ class StageTools:
+@@ -14,15 +13,26 @@
+         if self.capability.get("role") == "A12":
+             self.schemas.append(dict(name="prepare_cases", description=
+                 "Prepare real cases from the frozen host index using current target.json and prepare_inputs.py. "
+-                "No arguments. First successful preview freezes target/preparer/input contract and cases. "
++                "Select problem_id from problems.json. First successful preview freezes that problem's target/preparer/input contract and cases. "
+                 "Returns version, coverage, read-only bundle index and exclusion details. Shares this stage budget.",
+-                parameters=dict(type="object", properties={}, additionalProperties=False)))
+-        if self.capability.get("role") in ("A12", "A3"):
++                parameters=dict(type="object", properties={"problem_id":dict(type="string",enum=["p01","p02","p03"])},
++                                required=["problem_id"], additionalProperties=False)))
++        if self.capability.get("role") in ("A12", "A3", "A4", "A5"):
++            analysis = self.capability["role"] == "A12"
++            properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("sections","fields","tools","functions","cases","case_fields")}
++            properties.update(source=dict(type="string"),problem_id=dict(type="string",enum=["p01","p02","p03"]),
++                view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),offset=dict(type="integer",minimum=0),version=dict(type="string"))
++            if analysis:
++                properties["material_fields"]=dict(type="array",items=dict(type="string"),minItems=1)
++                properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
++                    oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
++            self.schemas.append(dict(name="packet_read",description="Read authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
++                parameters=dict(type="object",properties=properties,additionalProperties=False)))
+             self.schemas.append(dict(name="self_test", description=
+                 "Run and await the stage's isolated batch self-test. Returns a short summary and details path. "
+-                "Uses current submission and fixed published cases; no formal scores or pool writes.",
+-                parameters=dict(type="object", properties={"cases":dict(type="array", items=dict(type="string")),
+-                    "fixtures":dict(type="string")}, additionalProperties=False)))
++                "A3: no arguments, frozen five-case hard contract only. A12: problem_id, full critic validation. A4/A5: no arguments. Host receipts bind current code/dependencies; no formal quality scores or pool writes.",
++                parameters=dict(type="object", properties={"problem_id":dict(type="string",enum=["p01","p02","p03"])} if analysis else {},
++                                required=["problem_id"] if analysis else [], additionalProperties=False)))
+ 
+     def handles(self, name):
+         return any(s["name"] == name for s in self.schemas)
+@@ -32,36 +42,41 @@
+             arguments = json.loads(arguments)
+         if not self.handles(name) or not isinstance(arguments, dict):
+             raise ValueError("stage tool is not authorized")
+-        from .workspace_tools import finish_workspace_jobs, execute_workspace_tool
++        from policies.ours.tool_pool.agent import stage_runtime_revision
++        if ("validator_revision" in self.capability
++                and self.capability["validator_revision"] != stage_runtime_revision()):
++            raise RuntimeError("issued validator changed; use the original stage runtime")
++        if name == "packet_read":
++            issued=self.workspace.parent/"capability.json"
++            if issued.is_file():
++                import hashlib
++                record=json.loads(issued.read_text())
++                for key,filename in (("packet_sha256","task_packet.json"),("stage_context_sha256","stage_context.json")):
++                    if key in record and hashlib.sha256((self.workspace/"inputs"/filename).read_bytes()).hexdigest()!=record[key]:
++                        raise RuntimeError("issued task packet changed: "+filename)
++            from policies.ours.tool_pool.packet_reader import Reader, ProjectionError
++            reader=Reader(self.workspace/"inputs",capability=self.capability,cancel_event=cancel_event)
++            if reader.packet()["role"]!=self.capability["role"]:raise RuntimeError("stage tool role mismatch")
++            if cancel_event is not None and cancel_event.is_set():raise InterruptedError("packet_read cancelled")
++            try:
++                return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
++            except ProjectionError as exc:
++                return json.dumps(dict(ok=False,error_type="ProjectionError",error=exc.details),ensure_ascii=False)
++        from .workspace_tools import finish_workspace_jobs
+         # Publication never leaves a process in an old mount namespace.
+         if before_publish:
+             before_publish()
+         finish_workspace_jobs(self.workspace, cancel=True)
+         if name == "prepare_cases":
+-            if arguments:
+-                raise ValueError("prepare_cases accepts no paths or commands")
+-            from policies.ours.tool_pool.preparation import prepare
++            if set(arguments) != {"problem_id"} or not isinstance(arguments["problem_id"], str):
++                raise ValueError("prepare_cases requires only a declared problem_id; no paths or commands")
++            from policies.ours.tool_pool.preparation import prepare, problem_capability
+             try:
+-                return json.dumps(prepare(self.capability, self.workspace, cancel_event))
++                cfg = problem_capability(self.capability, self.workspace, arguments["problem_id"])
++                return json.dumps(prepare(cfg, self.workspace, cancel_event))
+             except ValueError as exc:
+                 return json.dumps(dict(ok=False, error=str(exc)))
+-        if set(arguments) - {"cases", "fixtures"}:
++        from policies.ours.tool_pool.trusted_checks import run
++        if set(arguments) - ({"problem_id"} if self.capability["role"] == "A12" else set()):
+             raise ValueError("unsupported self_test arguments")
+-        cases = arguments.get("cases", ["all"])
+-        if not isinstance(cases, list) or not all(isinstance(c, str) for c in cases):
+-            raise ValueError("cases must be a list of case refs or all")
+-        role = self.capability["role"]
+-        command = [self.capability["python"], "inputs/self_test.py", role, "outputs/submission", "--cases", *cases]
+-        if arguments.get("fixtures"):
+-            path = Path(arguments["fixtures"])
+-            if path.is_absolute() or ".." in path.parts or not path.is_relative_to("outputs"):
+-                raise ValueError("fixtures must be a stage outputs path")
+-            command += ["--fixtures", str(path)]
+-        result = execute_workspace_tool(self.workspace, "bash", json.dumps(dict(command=shlex.join(command), timeout_seconds=600)),
+-                                        cancel_event=cancel_event)
+-        value = json.loads(result)
+-        if value.get("running") or value.get("result_file"):
+-            finish_workspace_jobs(self.workspace, cancel_event=cancel_event)
+-            if value.get("result_file"):
+-                value = json.loads(Path(value["result_file"]).read_text())
+-        return json.dumps(value)
++        return json.dumps(run(self.capability, self.workspace, arguments, cancel_event))

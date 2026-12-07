@@ -1,0 +1,356 @@
+--- old/policies/ours/tool_pool/services.py
++++ new/policies/ours/tool_pool/services.py
+@@ -14,6 +14,12 @@
+ 
+ 
+ class TaskServices:
++    def stage_capability(self, stage, role):
++        workspace = self.root / "stages" / stage / "workspace"
++        return dict(role=role, stage=stage, workspace=str(workspace.resolve()),
++            python=self.calls.python, parent_budget_path=str(workspace.parent / "budget.json"),
++            dependency_lock=self.manifest["dependency_lock_hash"], environment_version=self.manifest.get("environment_version"))
++
+     def __init__(self, config, task, root, manifest, pool, shared, gpus, cancelled):
+         self.config, self.task, self.root, self.manifest = config, task, root, manifest
+         self.pool, self.shared, self.outer = pool, shared, 0
+@@ -28,7 +34,7 @@
+             execution_seconds=config["runtime"]["execution_seconds"][task["tier"]],
+             cancelled=cancelled,
+         )
+-        self.builder = Builder(root, pool, manifest)
++        self.builder = Builder(root, pool, manifest, python=config["deployment"]["python"])
+         self.native = NativeTrials(root, config, task, gpus, cancelled=cancelled)
+         self.cache = ExecutionCache(root, run_trial=self.native.run)
+         self.cache.workers = len(gpus)
+@@ -103,7 +109,7 @@
+     @staticmethod
+     def tool_choices(tools, prefix):
+         generated = sorted(v for v, t in tools.items() if not t.get("locked"))
+-        return {f"{prefix}_{i:02d}": v for i, v in enumerate(generated, 1)}
++        return {tools[v].get("selection_name", f"{prefix}_{i:02d}"): v for i, v in enumerate(generated, 1)}
+ 
+     def describe(self, tools, material, prefix="pool_tool"):
+         names = {v: name for name, v in self.tool_choices(tools, prefix).items()}
+@@ -125,14 +131,20 @@
+         TaskServices.publish_dependencies(self,tools,material)
+         return descriptions
+ 
+-    def stats(self, waves, candidates):
++    def stats(self, waves, candidates, *, include_prior=True):
+         versions = set(self.formal["tools"]) | set(candidates)
+-        report = statistics([*self.prior_waves, *waves], versions)
++        report = statistics([*(self.prior_waves if include_prior else []), *waves], versions)
+         for v in versions:
+             if self.formal["tools"].get(v, {}).get("locked"):
+                 continue
+-            goals = self.pool.artifact(v)["implementation"]["contract"]["primary_goal_ids"]
++            contract = self.pool.artifact(v)["implementation"]["contract"]
++            goals = contract["primary_goal_ids"]
+             entry = report[v]
++            for kind in ("output_quality", "execution_effect"):
++                if any(g["goal_kind"] == kind for g in contract.get("local_goals", [])):
++                    entry[kind]["requested"] = True
++                    if entry[kind]["status"] == "not_requested":
++                        entry[kind]["status"] = "not_observed"
+             entry["primary_goals"] = {}
+             for goal in goals:
+                 independent = [g for g in entry["goals"].values() if g["goal_id"] == goal]
+@@ -152,6 +164,27 @@
+                 )
+         return report
+ 
++    def maintenance_evidence(self, waves, candidates):
++        formal = self.offered_tools()
++        offered = formal | candidates
++        history = self.stats(waves, candidates)
++        current = self.stats(waves[-1:], candidates, include_prior=False)
++        aliases = {v:a for a,v in (self.tool_choices(formal, "pool_tool") | self.tool_choices(candidates, "candidate")).items()}
++        rows = []
++        public = {row["tool_id"] for row in self.manifest["public_api"]}
++        for version in sorted(set(offered) | set(history)):
++            if version in public:
++                continue
++            tool = offered.get(version, {})
++            artifact = self.pool.artifact(version)
++            impl = artifact["implementation"]
++            rows.append(dict(version=version, alias=aliases.get(version), active=version in self.formal["tools"],
++                current_candidate=version in candidates,
++                card_judgment=artifact["card"], contract=impl["contract"], dependencies=impl["public_dependencies"],
++                current_wave=current.get(version), deduplicated_history=history.get(version),
++                evidence_ref="details/execution_stats.json", scope="real development executions; joint outcomes remain joint"))
++        return rows
++
+     def matrix_scores(self, waves):
+         fields = ("program_id", "seed", "task_outcome", "progress")
+         return [[{k: row[k] for k in fields} for row in wave["rows"]] for wave in waves]
+@@ -160,115 +193,197 @@
+         from .context_index import merge_contexts
+         return merge_contexts(waves, self.root / f"outer_{self.outer:02d}" / "context-index")
+ 
+-    def packet(self, waves, q, role, P):
++    def mount_current_program(self, bundle, material):
++        """Publish verified files; classify business source from the sealed manifest."""
++        bundle=Builder.verify(bundle)
++        directory="programs/"+bundle["program_id"]+"/"
++        infrastructure={"runtime.py","ours_public_api.py","public_codec.py","validation.py"}
++        infrastructure.update("tool_"+v+".py" for v in bundle["registry"].get("tools",{}))
++        infrastructure.update("prepare_"+v+".py" for v in bundle["registry"].get("tools",{}))
++        business={}
++        for name,path in bundle["files"].items():
++            if name!="registry.json":material[directory+name]=Path(path)
++            if name.endswith(".py") and name not in infrastructure and not (name=="code.py" and "policy.py" in bundle["files"]):
++                business[name]=directory+name
++        entry="policy.py" if "policy.py" in bundle["files"] else "code.py"
++        support={name:directory+name for name in bundle["files"] if name.endswith(".py") and name not in business and name!="code.py"}
++        return dict(program_id=bundle["program_id"],file=directory+entry,business_files=business,support_files=support,
++            inherited_aliases=bundle["registry"]["aliases"])
++
++    def lightweight_packet(self, waves, incumbent, role, contexts=None):
++        from .summaries import execution_facts
++        material={}
++        summary,details=execution_facts(waves,contexts)
++        material["details/public_execution_facts.json"]=encode(details)
++        offered=self.offered_tools()
++        selection=history(waves,None,rng_for(self.seed,self.task["task_id"],self.outer,None,role),
++            evaluations=self.shared/"evaluations")
++        packet=dict(history=selection,execution_summary=summary,
++            task_instruction=self.manifest["task_instruction"],
++            current_program=self.mount_current_program(incumbent,material) if incumbent else None,
++            dependency_graph_file="details/dependency_graph.json",
++            formal_tools=self.describe(offered,material),
++            execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered})
++        if contexts is not None:packet["context_catalog"]=contexts.catalog()
++        return packet,material
++
++    def analysis_packet(self, waves, incumbent, contexts=None):
++        """Light public facts; formal history/context selection remains unchanged."""
++        from .config import DIRECTIONS
++        packet,material=self.lightweight_packet(waves,incumbent,"A12",contexts)
++        packet["direction_overview"]={}
++        for q in DIRECTIONS:
++            selected=history(waves,q,rng_for(self.seed,self.task["task_id"],self.outer,q,"A12"),
++                evaluations=self.shared/"evaluations")
++            packet["direction_overview"][q]=dict(trace_count=len(selected["traces"]),result_count=len(selected.get("results",[])),
++                scope="original generated-tool Q/effect Rebuffer selection; zero is not no task failures")
++        return packet,material
++
++    def packet(self, waves, q, role, P, *, prefix="", shared=None, _cache=None):
+         selection = history(waves, q, rng_for(self.seed, self.task["task_id"], self.outer, q, role),
+                             evaluations=self.shared / "evaluations")
+-        offered = self.offered_tools()
+-        if q:
+-            offered = {
+-                v: t
+-                for v, t in offered.items()
+-                if t.get("locked") or q in self.pool.artifact(v)["implementation"]["contract"]["Q"]
+-            }
++        cache = {} if _cache is None else _cache
++        programs = cache.setdefault("programs", {})
++        traces = cache.setdefault("traces", {})
++        snapshots = cache.setdefault("snapshots", {})
+         material = {}
++        def program(pid):
++            if pid not in programs:
++                programs[pid] = self.program(pid)
++            return programs[pid]
++        def mount_program(bundle):
++            # Share frozen program sources at stable paths, including old dependencies.
++            directory = "programs/" + bundle["program_id"] + "/"
++            for name,path in bundle["files"].items():
++                if name != "registry.json":
++                    material[directory + name] = Path(path)
++            entry = "policy.py" if "policy.py" in bundle["files"] else "code.py"
++            return directory + entry
+         for w in waves[-3:]:
+             for t in w["fresh"]:
+                 eid = t["execution_id"]
+                 if eid not in selection["traces"]:
+                     continue
+-                native = load_trace(t,verify_files=False)
+-                monitor = load_monitor(native["monitor_ref"],data=native.read(native["monitor_ref"]),read=native.read) if native.get("monitor_ref") else {}
+-                from .facts import SealedEvidence
+-                evidence=SealedEvidence(native)
++                if eid not in traces:
++                    from .facts import SealedEvidence
++                    native = load_trace(t, verify_files=False)
++                    monitor = load_monitor(native["monitor_ref"], data=native.read(native["monitor_ref"]), read=native.read) if native.get("monitor_ref") else {}
++                    traces[eid] = native, monitor, SealedEvidence(native)
++                native, monitor, evidence = traces[eid]
+                 if q:
+                     from .views import direction_attachments, direction_trace, snapshot
+-
+                     row, selected_monitor, captures = direction_trace(t, q, monitor)
+-                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures,store=self.shared/'objects')
+-                    material.update({f"attachments/{eid}/{name}": data for name, data in attachments.items()})
+-                    monitor = selected_monitor
++                    attachments, row["attachment_operations"] = direction_attachments(native, monitor, captures, store=self.shared/"objects")
++                    material.update({prefix + f"attachments/{eid}/{name}": data for name,data in attachments.items()})
+                     for capture in captures:
+-                        material.update(snapshot(native,capture,eid,evidence=evidence,store=self.shared/'objects'))
++                        key = eid,capture
++                        if key not in snapshots:
++                            snapshots[key] = snapshot(native,capture,eid,evidence=evidence,store=self.shared/"objects")
++                        material.update(snapshots[key])
++                    selected = selected_monitor
+                 else:
+-                    row = {k: v for k, v in t.items() if k not in ("trace_ref","execution_record")}
+-                    row["calls"] = [{k: v for k, v in c.items() if k != "evaluation_ref"}
+-                                    for c in t["calls"]]
+-                program = self.program(t["program_id"])
+-                row["program"] = program["hashes"]
++                    row = {k:v for k,v in t.items() if k not in ("trace_ref", "execution_record")}
++                    row["calls"] = [{k:v for k,v in c.items() if k != "evaluation_ref"} for c in t["calls"]]
++                    selected = monitor
++                bundle = program(t["program_id"])
++                row["program"] = bundle["hashes"]
++                entry = mount_program(bundle)
+                 if q:
+-                    entry = "policy.py" if "policy.py" in program["files"] else "code.py"
+-                    row["program_file"] = f"programs/{t['program_id']}/{entry}"
+-                material["traces/" + eid + ".json"] = encode(row)
+-                for file, path in program["files"].items():
+-                    if file != "registry.json":
+-                        material["programs/" + t["program_id"] + "/" + file] = Path(path)
+-                if monitor:
+-                    material["traces/" + eid + "_observations.json"] = encode(monitor)
++                    row["program_file"] = entry
++                material[prefix + "traces/" + eid + ".json"] = encode(row)
++                if selected:
++                    material[prefix + "traces/" + eid + "_observations.json"] = encode(selected)
+                 if q:
+                     continue
+                 for file in native.get("files", {}):
+                     path = Path(file)
+                     if "agent_evidence" in path.parts:
+-                        within = path.parts[path.parts.index("agent_evidence") + 1 :]
+                         from .views import store_object
+-                        material["attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/'objects',native.read(path))
++                        within = path.parts[path.parts.index("agent_evidence") + 1:]
++                        material[prefix + "attachments/" + eid + "/" + str(Path(*within))] = store_object(self.shared/"objects",native.read(path))
+         for rid in selection.get("results", []):
+-            mount_result(self.shared, material, "results/" + rid + ".json", self.shared / "results" / (rid + ".json"))
+-        current = None
+-        if P is not None:
+-            program_dir = "programs/" + P["program_id"] + "/"
+-            for name, path in P["files"].items():
+-                if name != "registry.json":
+-                    material[program_dir + name] = Path(path)
+-            entry = "policy.py" if "policy.py" in P["files"] else "code.py"
+-            current = dict(program_id=P["program_id"], file=program_dir + entry)
++            mount_result(self.shared,material,prefix + "results/" + rid + ".json",self.shared/"results"/(rid + ".json"))
++        if shared is not None:
++            return dict(history=selection, task_instruction=shared["task_instruction"],
++                        current_program=shared["current_program"], formal_tools_file=shared["formal_tools_file"],
++                        execution_stats_file=shared["execution_stats_file"], dependency_graph_file=shared["dependency_graph_file"]), material
++        current = self.mount_current_program(P,material) if P is not None else None
+         if q is None:
+             from .summaries import tool_usage
+-            programs = {r["program_id"]: self.program(r["program_id"]) for w in waves[-3:] for r in w["rows"]}
+-            material["details/tool_usage.json"] = encode(tool_usage(waves, programs))
+-        return dict(
+-            **({"tool_usage_file": "details/tool_usage.json"} if q is None else {}),
+-            history=selection,
+-            execution_stats={v: e for v, e in self.stats(waves, {}).items() if v in offered},
+-            task_instruction=self.manifest["task_instruction"],
+-            current_program=current,
+-            dependency_graph_file="details/dependency_graph.json",
+-            formal_tools=self.describe(offered, material),
+-        ), material
+-
+-    def programs(self, draft, allowed, candidates, base):
++            for w in waves[-3:]:
++                for r in w["rows"]:
++                    program(r["program_id"])
++            usage_file = prefix + "details/tool_usage.json"
++            material[usage_file] = encode(tool_usage(waves,programs))
++        offered = self.offered_tools()
++        return dict(**({"tool_usage_file":usage_file} if q is None else {}), history=selection,
++                    execution_stats={v:e for v,e in self.stats(waves,{}).items() if v in offered},
++                    task_instruction=self.manifest["task_instruction"], current_program=current,
++                    dependency_graph_file="details/dependency_graph.json",
++                    formal_tools=self.describe(offered,material)), material
++
++    def program_tools(self, allowed, candidates, incumbent):
++        """Preserve incumbent aliases before allocating active-library aliases."""
++        offered = dict(allowed)
++        inherited = incumbent["registry"] if incumbent else dict(aliases={},sites=[])
++        aliases = dict(inherited["aliases"])
++        sites = {r["version"]:r for r in inherited["sites"]}
++        for v in set(aliases.values()) - offered.keys():
++            site = sites[v]
++            epoch = read_json(self.shared / "epochs" / (site["epoch_id"] + ".json"))
++            offered[v] = dict(version=v,locked=False,evaluation=site["evaluation"],epoch_id=site["epoch_id"],
++                              checkers=epoch["critic"]["effect_checkers"],reference_profiles=epoch["critic"]["references"])
++        for v,t in sorted(offered.items()):
++            if t.get("locked") or v in candidates or v in aliases.values():
++                continue
++            n = 1
++            while f"pool_tool_{n:02d}" in aliases:
++                n += 1
++            aliases[f"pool_tool_{n:02d}"] = v
++        for v,t in candidates.items():
++            name = t["selection_name"]
++            if name in aliases and aliases[name] != v:
++                raise DeliveryError("candidate alias conflicts with frozen incumbent: " + name)
++            aliases[name] = v
++        for name,v in reversed(list(aliases.items())):
++            offered[v] = dict(offered[v], selection_name=name)
++        return offered, aliases
++
++    def programs(self, draft, allowed, candidates, base, incumbent=None):
+         directory = self.root / f"outer_{self.outer:02d}"
+         manifest = directory / "deployment_manifest.json"
+         if manifest.is_file():
+             programs = {pid: self.program(pid) for pid in read_json(manifest)["programs"]}
+         else:
+-            programs, errors = self._build_programs(draft, allowed, candidates)
++            from .trusted_checks import receipt_for
++            stage = f"outer_{self.outer:02d}/programs"
++            checked = receipt_for(self.stage_capability(stage, "A4"), draft)
++            programs, errors = self._build_programs(draft, allowed, candidates, incumbent, check_receipt=checked)
+             if not programs:
+-                raise DeliveryError(" | ".join(f"{label}: {message}" for label, message in errors.items())
+-                                    or "no complete program")
+-            for label, message in errors.items():
+-                publish(directory / "rejected_programs" / (label + ".json"), dict(error=message))
+-        publish(manifest, dict(base_pool_ref=base, candidate_bundle_ref=identity(candidates),
+-                               programs={pid: bundle["registry"] for pid, bundle in programs.items()}))
+-        publish(directory / "catalog_receipt.json",
+-                dict(stage="S10", available_candidates=sorted(candidates),
+-                     accepted_programs=sorted(programs)))
++                raise DeliveryError(" | ".join(f"{label}: {message}" for label,message in errors.items()) or "no complete program")
++            for label,message in errors.items():
++                publish(directory / "rejected_programs" / (label + ".json"),dict(error=message))
++        publish(manifest,dict(base_pool_ref=base,candidate_bundle_ref=identity(candidates),
++                             programs={pid:b["registry"] for pid,b in programs.items()}))
++        publish(directory / "catalog_receipt.json",dict(stage="S10",available_candidates=sorted(candidates),accepted_programs=sorted(programs)))
+         return programs
+ 
+-    def _build_programs(self, draft, allowed, candidates):
+-        choices = self.tool_choices({v: t for v, t in allowed.items() if v not in candidates}, "pool_tool")
+-        choices.update(self.tool_choices(candidates, "candidate"))
++    def _build_programs(self, draft, allowed, candidates, incumbent=None, *, check_receipt=None):
++        from .delivery import MAX_PROGRAMS
++        folders = sorted(p for p in draft.iterdir() if p.is_dir())
++        if not 1 <= len(folders) <= MAX_PROGRAMS:
++            raise DeliveryError("A4 requires one to five program folders")
++        offered, choices = self.program_tools(allowed, candidates, incumbent)
+         programs, errors = {}, {}
+-        for folder in sorted(draft.iterdir()):
+-            if not folder.is_dir():
+-                continue
++        for folder in folders:
+             try:
+-                bundle = self.builder.build(folder, allowed, choices)
++                identifier(folder.name)
++                bundle = self.builder.build(folder, offered, choices, inherited=incumbent, check_receipt=check_receipt)
++                if bundle["program_id"] in programs:
++                    raise DeliveryError("duplicate program bytes/registry")
+                 programs[bundle["program_id"]] = bundle
+             except (ValueError, KeyError, TypeError, SyntaxError, FileNotFoundError) as exc:
+                 errors[folder.name] = str(exc)
+-            if len(programs) == 5:
+-                break
+         return programs, errors
+ 
+     def wave(self, matrix, programs, incumbent, outer, bootstrap=False):

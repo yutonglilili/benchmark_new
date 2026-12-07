@@ -1,0 +1,246 @@
+--- old/policies/ours/tool_pool/views.py
++++ new/policies/ours/tool_pool/views.py
+@@ -58,7 +58,7 @@
+ 
+ 
+ def bootstrap_summary(wave, contexts):
+-    """Small public W0 view for directions without a checker-labelled invocation."""
++    """Public observation examples from the latest completed wave."""
+     seeds, examples = [], {}
+     for row in sorted(wave["rows"], key=lambda r: r["seed"]):
+         seed = {k: row[k] for k in ("seed", "execution_id", "task_outcome", "progress")}
+@@ -290,17 +290,15 @@
+ def stage_overview(stage, role, packet, documents):
+     """Pure projection of this authorized packet, with no history interpretation."""
+     required = {
+-        "A12": ["target.json", "prepare_inputs.py", "critic.json", "critic.py"],
+-        "A1": ["target.json", "prepare_inputs.py (unless defer)"],
+-        "A2": ["critic.json", "critic.py"],
++        "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py", "problems/pXX/critic_fixtures.jsonl"],
+         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
+-        "A4": ["<program>/policy.py"],
++        "A4": ["<program>/policy.py", "<program>/tool_requirements.json"],
+         "A5": ["pool_update.json"],
+     }
+     paths = {}
+     for key in ("current_program", "target_file", "contract_file", "prepare_source_ref", "critic_file",
+                 "critic_code_ref", "execution_stats_file", "current_feedback", "reference_profiles_file",
+-                "execution_baseline_file", "matrix_file", "dependency_graph_file", "formal_tools_file", "candidates_file"):
++                "execution_baseline_file", "matrix_file", "dependency_graph_file", "formal_tools_file", "candidates_file", "global_package"):
+         value = packet.get(key)
+         if isinstance(value, str):
+             paths[key] = value
+@@ -326,12 +324,211 @@
+                 short["code_file"] = impl["code_file"]
+             tools.append(short)
+     # Global roles never gain case access through the directory.
+-    case_field = "preview" if role == "A2" else "cases" if role == "A3" else None
++    case_field = "cases" if role == "A3" else None
+     cases = [{key: row[key] for key in ("case_ref", "case_id", "file", "seed", "operation", "input_schema")
+               if key in row} for row in packet.get(case_field, [])] if case_field else []
+     return dict(stage=stage, role=role, direction=packet.get("primary_Q"),
+-                task_instruction=packet.get("task_instruction"),
++                task_instruction=packet.get("task_instruction"), direction_overview=packet.get("direction_overview",{}),
+                 required_submission_files=required[role], entrypoints=paths, tools=tools, cases=cases,
+                 input_schemas={},
+                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,
+                 note="Directory of this packet only; no conversation memory or test reports.")
++
++
++def task_packet(stage, role, packet, documents, material):
++    """One fact object for machine consumption, reader and deterministic brief."""
++    import ast
++    import json
++    overview = stage_overview(stage, role, packet, documents)
++    facts = {}
++    def add(name, value, source="inputs/stage_context.json", version=None):
++        facts[name] = dict(value=value, source=source, scope=stage, version=version)
++    def display_refs(value):
++        if isinstance(value, list):
++            return [display_refs(v) for v in value]
++        if isinstance(value, dict):
++            result = {k:display_refs(v) for k,v in value.items()}
++            if isinstance(result.get("file"),str) and result["file"] in material:
++                result["file"] = "inputs/"+result["file"]
++            return result
++        return value
++    def document(name):
++        ref = packet.get(name)
++        path = ref.get("file") if isinstance(ref, dict) else ref
++        if not path or path not in material:
++            return None
++        data = material[path]
++        return display_refs(json.loads(data.read_bytes() if isinstance(data, Path) else data))
++    add("objective", dict(task=packet.get("task_instruction"), problem=packet.get("problem"), target=documents.get("target")))
++    if "contract" in documents:
++        add("contract", documents["contract"], "inputs/" + packet["contract_file"], packet.get("evaluation_version", packet.get("preparation_version")))
++    add("deliverables", overview["required_submission_files"], "Host stage contract")
++    add("feedback", document("current_feedback"))
++    for name in ("execution_summary","context_catalog"):
++        if name in packet:add(name,packet[name])
++    if "details/public_execution_facts.json" in material:
++        file="details/public_execution_facts.json"
++        data=material[file]
++        raw=data.read_bytes() if isinstance(data,Path) else data
++        digest=hashlib.sha256(raw).hexdigest()
++        add("execution_details", dict(available_on_request=True,query={"sections":["execution_details"]}),"inputs/"+file,digest)
++        facts["execution_details"]["file_ref"]=dict(file="inputs/"+file,sha256=digest)
++    if "matrix" in documents:
++        matrix = documents["matrix"]
++        add("results", matrix, "inputs/" + packet["matrix_file"])
++        outcomes = {}
++        for row in matrix[-1] if matrix else []:
++            item = outcomes.setdefault(row["program_id"], dict(executions=0, outcomes={}))
++            item["executions"] += 1
++            status = row["task_outcome"]
++            item["outcomes"][status] = item["outcomes"].get(status, 0) + 1
++        add("program_results", outcomes, "inputs/" + packet["matrix_file"])
++    definitions, tools, coordinates = {}, [], {}
++    for kind in ("formal_tools", "candidates"):
++        for version, entry in sorted(documents.get(kind, {}).items()):
++            impl = entry.get("implementation", {})
++            alias = entry.get("selection_name", entry.get("name", version))
++            contract = impl.get("contract", entry.get("contract"))
++            definition = dict(version=version, alias=alias, signature=entry.get("signature", "run(inputs)"),
++                locked=entry.get("locked", False), contract=contract, card_judgment=entry.get("card", {}),
++                use_plan=entry.get("use_plan"), dependencies=impl.get("public_dependencies", entry.get("dependencies", [])),
++                code_file="inputs/"+impl["code_file"] if impl.get("code_file") else None,
++                prepare_file="inputs/"+impl["prepare_file"] if impl.get("prepare_file") else None,
++                source="inputs/"+packet[kind+"_file"])
++            if "side_effect" in entry:
++                definition["side_effect"] = entry["side_effect"]
++            definitions[alias] = definition
++            purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
++            interface={k:v for k,v in (contract or {}).items() if k not in ("input_schema","output_schema","coordinate_definition")}
++            if "coordinate_ref" in (contract or {}):
++                key=contract["coordinate_ref"];value=contract["coordinate_definition"]
++                if key in coordinates and coordinates[key]!=value:raise ValueError("conflicting coordinate definition: "+key)
++                coordinates[key]=value
++            if role=="A12":
++                interface={k:v for k,v in interface.items() if k in ("frame","quaternion","units","unit","reference_point","coordinate_ref","offset_translation")
++                           or k.endswith(("_frame","_frame_id","_unit","_units","_quaternion"))}
++            tools.append(dict(alias=alias, version=version, signature=definition["signature"], purpose=purpose,
++                              locked=definition["locked"], side_effect=entry.get("side_effect"),
++                              interface=interface,
++                              dependencies=definition["dependencies"], contract_query=dict(tools=[alias])))
++    if coordinates:add("coordinate_definitions",coordinates,"Shared public coordinate contract")
++    add("tools", tools, "Host authorized tool registry")
++    if role == "A4":
++        add("candidate_contracts", [definitions[e.get("selection_name", e.get("name", v))]
++            for v,e in sorted(documents.get("candidates", {}).items())], "Host immutable candidate contracts")
++    current = packet.get("current_program")
++    sources, source_texts, locations, program_source_ids = {}, {}, [], []
++    def source_entry(source_id, file):
++        if file in material:
++            data = material[file]
++            raw = data.read_bytes() if isinstance(data, Path) else data
++            sources[source_id] = dict(file="inputs/"+file, sha256=hashlib.sha256(raw).hexdigest())
++            source_texts[source_id] = raw.decode()
++            return source_texts[source_id]
++    if current:
++        text = source_entry("incumbent", current["file"])
++        if text is not None:
++            def symbols(nodes, prefix=""):
++                for node in nodes:
++                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
++                        locations.append(dict(name=prefix+node.name, line=node.lineno))
++                        symbols(node.body, prefix+node.name+".")
++            symbols(ast.parse(text).body)
++        for name,file in current.get("business_files",{Path(current["file"]).name:current["file"]}).items():
++            key="program:"+name
++            source_entry(key,file)
++            program_source_ids.append(key)
++        if role=="A4":
++            add("program_source",dict(program_id=current["program_id"],complete=True,
++                files={key:dict(sources[key],source=source_texts[key]) for key in program_source_ids},
++                query={"source":"incumbent"}),"Builder verified business source manifest")
++        for name,file in current.get("support_files",{}).items():
++            source_entry("runtime:"+name,file)
++    for alias, entry in definitions.items():
++        if entry["code_file"]:
++            source_entry(alias, entry["code_file"].removeprefix("inputs/"))
++    metadata = {k:v for k,v in (current or {}).items() if k not in ("business_files","support_files")}
++    if current:metadata["file"]="inputs/"+current["file"]
++    add("program", dict(entry=metadata if current else None,functions=locations,
++        inherited_aliases=packet.get("inherited_aliases", (current or {}).get("inherited_aliases",{}))))
++    if role == "A12":
++        from .authoring import reference
++        add("authoring",reference(),"Host authoring/validator shared metadata")
++        add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
++        for name in ("authoring.py","critic_math.py","case_data.py"):
++            if name not in material:
++                raise ValueError("missing required A12 helper: " + name)
++            source_entry("helper:"+name,name)
++        add("baseline", document("execution_baseline_file"))
++        add("scene",{k:packet.get(k) for k in ("scene_entity_binding","scene_entity_names","scene_entity_validation")})
++        add("directions", packet.get("direction_overview", {}))
++        add("references", documents.get("reference_profiles", {}))
++        add("reference_capabilities", [{"profile":name, **{k:value.get(k) for k in ("semantic", "frame", "unit", "subject_kind")}}
++            for name,value in sorted(documents.get("reference_profiles", {}).items())])
++    if role == "A3":
++        add("evaluation", packet.get("evaluation_description", {}), version=packet.get("evaluation_version"))
++        add("cases", dict(smoke_case_ids=packet.get("smoke_case_ids"), smoke_coverage=packet.get("smoke_coverage"),
++            case_plan=packet.get("case_plan"), registered=[dict(r,file="inputs/"+r["file"]) for r in overview["cases"]],
++            input_schemas_kind="sample_structure_preview_not_contract", input_schemas=documents.get("input_schemas", {})),
++            version=packet.get("preparation_version"))
++    if role in ("A4","A5"):
++        add("problem_summaries", packet.get("problem_summaries", []))
++    if role == "A5":
++        add("maintenance_evidence", packet.get("maintenance_evidence", []), "Host deduplicated wave statistics")
++        add("tool_usage", document("tool_usage_file"))
++    examples = dict(reader='packet_read('+json.dumps({"sections":[n for n in {"A12":["execution_summary","context_catalog"],"A3":["contract","feedback"],"A4":["tools"],"A5":["maintenance_evidence"]}[role] if n in facts] or ["objective"]})+')',
++        tools='packet_read({"tools":["EXACT_ALIAS"]})',
++        source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
++        self_test='self_test({"problem_id":"p01"})' if role=="A12" else 'self_test({})')
++    if role=="A12":
++        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","preview","preparation_contract","summary"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
++    elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
++    if role == "A4":
++        examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
++    result = dict(stage=stage, role=role, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
++        available_sections=sorted(facts),query_types=["sections","tools"]+(["source"] if sources else [])+(["cases"] if role in ("A12","A3") else [])+(["materials"] if role=="A12" else []),program_source_ids=program_source_ids,
++        evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
++        stop_condition="Final bytes pass Host self_test; submit and stop. Contract conflict: report exact conflict and end via the existing failure path.",
++        path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A12 can resolve its own authorized references.")
++    result["source_version"] = identity(result)
++    return result
++
++
++def render_brief(packet, *, context_window=None):
++    """Display revision is separate from scientific preparation/epoch identity."""
++    import json
++    import re
++    role = packet["role"]
++    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "authoring"],
++                "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools"],
++                "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
++                "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
++    parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
++             "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]
++    for name in selected:
++        if name in packet["facts"]:
++            value=packet["facts"][name]["value"]
++            if name=="execution_summary" and value.get("current_wave")==value.get("allowed_history"):
++                history=dict(value["allowed_history"])
++                for field in ("executions","operations"):
++                    history[field]=dict(same_as="current_wave."+field)
++                value=dict(value,allowed_history=history,
++                    display_note="Observed scopes are identical here. Their counts remain separate; identical execution/operation details are displayed once. packet_read returns the complete original facts.")
++            if name=="program_source" and context_window and len(json.dumps(value))>context_window*2:
++                value=dict(value,complete=False,displayed_complete=False,files={k:{f:v for f,v in e.items() if f!="source"} for k,e in value["files"].items()},note="Source not fully displayed within model input reserve; one packet_read source=incumbent query exports every registered file.")
++            bodies=[]
++            if name=="program_source":
++                bodies=[(key,entry["source"]) for key,entry in value["files"].items() if "source" in entry]
++                value=dict(value,files={key:{field:v for field,v in entry.items() if field!="source"}
++                                       for key,entry in value["files"].items()})
++            parts.extend(["## " + name, json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)])
++            for source_id,source in bodies:
++                fence="`"*(max([2]+[len(m) for m in re.findall(r"`+",source)])+1)
++                parts.extend(["### "+json.dumps(source_id,ensure_ascii=False),fence+"python\n"+source+"\n"+fence])
++    if role == "A3" and "cases" in packet["facts"]:
++        cases = packet["facts"]["cases"]["value"]
++        parts.extend(["## fixed hard smoke", json.dumps({k:cases[k] for k in ("smoke_case_ids", "smoke_coverage")}, ensure_ascii=False)])
++    parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=list(packet["sources"]),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
++                  json.dumps(packet["examples"], ensure_ascii=False, indent=2), packet["stop_condition"],
++                  "Read only a needed fact with native packet_read. Each page is complete JSON with complete/source_version/next_offset; follow continuation if incomplete. full=true exports original large values; an export is distinct from fully displaying them."])
++    return "\n\n".join(parts) + "\n"

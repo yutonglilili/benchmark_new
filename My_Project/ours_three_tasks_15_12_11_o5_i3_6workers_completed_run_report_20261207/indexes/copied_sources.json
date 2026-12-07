@@ -2363,5 +2363,713 @@
     "package_file": "results/task_15/wave_00.json",
     "bytes": 909436,
     "sha256": "7355be29ffffc4960fd39914b4ab9580c4eead1fe08735fb4a833713e6aa78c0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/ANALYSIS.md",
+    "package_file": "analysis/comparison_20261207/ANALYSIS.md",
+    "bytes": 19408,
+    "sha256": "c79f7a80e987c7f9ce1497227ddb328a726fb66cfaab78ad75420a165d8cb87e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/aggregate_metrics.json",
+    "package_file": "analysis/comparison_20261207/aggregate_metrics.json",
+    "bytes": 820,
+    "sha256": "ab09588fdcb2e4c0e60ddddb43633c3dfa3e0ddd9b5ddfabd1dc44b85586bf92"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/analysis_manifest.json",
+    "package_file": "analysis/comparison_20261207/analysis_manifest.json",
+    "bytes": 4244,
+    "sha256": "bd579662926611ccab6e6633dda811a831dfe0efc4f42ce664c8b3f69a0a0a76"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/aspire_agent_stages.csv",
+    "package_file": "analysis/comparison_20261207/aspire_agent_stages.csv",
+    "bytes": 13277,
+    "sha256": "fd91148c3d21c7088b8cdbd03aa8453ed3007be095fc5dca032082bf49fa3e9c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/aspire_final_overhead.csv",
+    "package_file": "analysis/comparison_20261207/aspire_final_overhead.csv",
+    "bytes": 3076,
+    "sha256": "43df2f938347fcba354297efb198a2e758449e09764e2c9c249b0b6b84a48805"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/aspire_outer_rounds.csv",
+    "package_file": "analysis/comparison_20261207/aspire_outer_rounds.csv",
+    "bytes": 2067,
+    "sha256": "68103ed30460f5620fbb78b091a3874d3cec12bde9b8eff5ce5cb1f2a597ce61"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/comparison_data.json",
+    "package_file": "analysis/comparison_20261207/comparison_data.json",
+    "bytes": 1067584,
+    "sha256": "773c9927a014ad16221dcb13085da3fd5d8b16c4cbd078593d7025e025725a5e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/current_agent_stages.csv",
+    "package_file": "analysis/comparison_20261207/current_agent_stages.csv",
+    "bytes": 37559,
+    "sha256": "471d55821f3928bf7b9efb3b8e60efd6707dd8a8be0dd7ca81f5e570f96a9724"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/current_outer_rounds.csv",
+    "package_file": "analysis/comparison_20261207/current_outer_rounds.csv",
+    "bytes": 8158,
+    "sha256": "65c3453d6d543f53aeb2b2a00958bddf31151f888545f29f86dabc428cc93db2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/current_phase_times.csv",
+    "package_file": "analysis/comparison_20261207/current_phase_times.csv",
+    "bytes": 892,
+    "sha256": "8d270947c436ee517b8ef33f62c95086f6ae4452ae3d3fa62b83815dc3cf9008"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/current_problem_inner_rounds.csv",
+    "package_file": "analysis/comparison_20261207/current_problem_inner_rounds.csv",
+    "bytes": 18610,
+    "sha256": "febf36b1a3dd09c6d6012cb5e8fca6b8bbe11ab1cd3ab102ae49d6117ac6db40"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/current_problems.csv",
+    "package_file": "analysis/comparison_20261207/current_problems.csv",
+    "bytes": 33148,
+    "sha256": "483d14bfdf86d4cc4492060a3c4c0590a96c41b58d2268123e967fbe5298bee0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/heldout_per_seed.csv",
+    "package_file": "analysis/comparison_20261207/heldout_per_seed.csv",
+    "bytes": 15944,
+    "sha256": "51efee3738e1730a8855e2b82b8970143b18ed63b28a7e69986458d33c9ed599"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/native_usage_aspire.json",
+    "package_file": "analysis/comparison_20261207/native_usage_aspire.json",
+    "bytes": 228002,
+    "sha256": "bc4217d8e7d8962587f63ce3e8c8b54c844aab24814d46277c01352a1c450b3d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/native_usage_current.json",
+    "package_file": "analysis/comparison_20261207/native_usage_current.json",
+    "bytes": 119466,
+    "sha256": "c434143512144c3d7846581995f6471c24adf496f6b99a0311e20791cf9f5083"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/native_usage_previous_ours.json",
+    "package_file": "analysis/comparison_20261207/native_usage_previous_ours.json",
+    "bytes": 195404,
+    "sha256": "070ae89890cee2dec600d3577d498c763ff2a242c0e9b976aaaf0922cf15730d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/paired_changes.csv",
+    "package_file": "analysis/comparison_20261207/paired_changes.csv",
+    "bytes": 592,
+    "sha256": "eefa4ddba0b634537957df698e26c31c31b362cb3d7482b47fedbcce3ca93976"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/previous_ours_agent_stages.csv",
+    "package_file": "analysis/comparison_20261207/previous_ours_agent_stages.csv",
+    "bytes": 31490,
+    "sha256": "ad936430c1f6f2dfb5fcc9c3ffbdd34520639cb4ba491be428d15bb595e925a2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/previous_ours_outer_rounds.csv",
+    "package_file": "analysis/comparison_20261207/previous_ours_outer_rounds.csv",
+    "bytes": 1369,
+    "sha256": "0521c6cbe833f821f3f95ab1ed5d95dbfc07d748a1e289d5041f595fcb7f3818"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/role_comparison.csv",
+    "package_file": "analysis/comparison_20261207/role_comparison.csv",
+    "bytes": 4951,
+    "sha256": "93cbc64e95c520ca7f74be807cbdae72612df937195ab9d6c3172fbe99157c54"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/round_comparison.csv",
+    "package_file": "analysis/comparison_20261207/round_comparison.csv",
+    "bytes": 1884,
+    "sha256": "7c89b15c6ee12a8782bff2fface38643c86f77457fac2050cda809255336cc43"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/shared_fix_generation_cost.csv",
+    "package_file": "analysis/comparison_20261207/shared_fix_generation_cost.csv",
+    "bytes": 250,
+    "sha256": "4a8e7609636dad635d08007630f88563d27a22d3a9cf5d67eb2b9932df7ce418"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/source_publication_mtimes.json",
+    "package_file": "analysis/comparison_20261207/source_publication_mtimes.json",
+    "bytes": 14424,
+    "sha256": "906b60150a636348cab7b2f59561f85566a2ae5ebfc76ba00475ef8c23caead9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/source_sha256.json",
+    "package_file": "analysis/comparison_20261207/source_sha256.json",
+    "bytes": 767262,
+    "sha256": "12e7c21a5675783fc5e7722dbc5d181db4897bda11537b6d0319634466c5cf81"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/task_comparison.csv",
+    "package_file": "analysis/comparison_20261207/task_comparison.csv",
+    "bytes": 2887,
+    "sha256": "007484f44ff7ae906c4b86048d7bd149f4cde3fa110c5ab2df3dc6a5ab37bde6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/three_methods_detailed_comparison.xlsx",
+    "package_file": "analysis/comparison_20261207/three_methods_detailed_comparison.xlsx",
+    "bytes": 109193,
+    "sha256": "f737eef60c7f5c620987117b6ed9246f936ee1138059aac10246f4e8f199dd5c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207/validation.json",
+    "package_file": "analysis/comparison_20261207/validation.json",
+    "bytes": 1134,
+    "sha256": "de131568240a15284610839a0bd60e610dc89e648b8c99a073f9eb0463172cfa"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/DIAGNOSIS.md",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/DIAGNOSIS.md",
+    "bytes": 16118,
+    "sha256": "2ecc4bbb69e632779cd3924e17fc2fb0161097d532812ee8cc4b822c10463225"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/analysis_manifest.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/analysis_manifest.json",
+    "bytes": 16822,
+    "sha256": "e51423cc02061e10ea7f894da9628cc4bfb16a1d5296011fa7046cdff67d5eaf"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/cup_executed_grasp_geometry.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/cup_executed_grasp_geometry.csv",
+    "bytes": 25128,
+    "sha256": "710d1eceff0c96be28d2c834b26a87e243a54126d28704f578df65af1aff7953"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/decision_summary.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/decision_summary.json",
+    "bytes": 1786,
+    "sha256": "95f9e395ae0b0aa7cb27194502346ff943828cf1529ce68b044081b4a3e84d50"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/drawer_heldout_stop_evidence.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/drawer_heldout_stop_evidence.csv",
+    "bytes": 10843,
+    "sha256": "62aa2829d24457a4b491c00ca3740686157f9edaf1ca0bd89e115d43bc3cbf90"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/executed_control_differences.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/executed_control_differences.json",
+    "bytes": 1197,
+    "sha256": "ec5fa1532ff23ece0c9912ca388ae9514cd4e39bc04a4771efa20299d14142c0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/extra_native_tool_exceptions.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/extra_native_tool_exceptions.json",
+    "bytes": 1261,
+    "sha256": "8e3e8fbdcb75f3a4d9e61826e9db660da99d09745ec018059c76aaff779d5002"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/failure_and_variance_evidence.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/failure_and_variance_evidence.json",
+    "bytes": 771738,
+    "sha256": "5ca1a27439c27ba89b52001a63c3ff1fce0a3e9bc43682791aedcdecd46ded2c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/heldout_failure_summary.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/heldout_failure_summary.csv",
+    "bytes": 5170,
+    "sha256": "952215e15fae213479a3af56541d0345db791c39b4ef7587c5f38da007bf4b0d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/model_response_actions.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/model_response_actions.csv",
+    "bytes": 2125207,
+    "sha256": "c49ab0a275f597376627bcecfc49249e946b0b3e08b9709a51a1eb873d7146f7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/model_response_mechanism.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/model_response_mechanism.json",
+    "bytes": 4417,
+    "sha256": "b09d0eab076470c05b5512ae282fa2944eec3b4e4c224ac0ae5de825063cab79"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/native_model_sources_sha256.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/native_model_sources_sha256.json",
+    "bytes": 25503,
+    "sha256": "8648cb0514b3ed13cf7974cd267ed42973063936e8a10807b32fbaf8fe434420"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/native_tool_operations.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/native_tool_operations.csv",
+    "bytes": 4638642,
+    "sha256": "d415132f7416db7348d89e07b85a23fcabb0368e44c3738617111f8a8e622812"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/native_tool_output_shapes.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/native_tool_output_shapes.json",
+    "bytes": 79819,
+    "sha256": "db4c8de4c715b92d5f4843075b07f582f18a22ba5e72f555226122880be7b22a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/new_drawer_strategy_goal_declarations.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/new_drawer_strategy_goal_declarations.csv",
+    "bytes": 4569,
+    "sha256": "8740ae92474f2ff7d2fbc52add9e2ee483ea701ab7b04f1360e2c8f5488e1894"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/old_runtime_frozen_source.tar.gz",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/old_runtime_frozen_source.tar.gz",
+    "bytes": 1124674,
+    "sha256": "1e50260a7dd6a4c0ddd46a47d4b8137f8933404de36c63f0ee42730dd0e0739b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/paired_seed_evidence.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/paired_seed_evidence.csv",
+    "bytes": 1151,
+    "sha256": "f2662dee0c7eae3f2561ae9f0462d08d8594da915496baad4946b1cff93c3b6c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/program_inventory.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/program_inventory.json",
+    "bytes": 108633,
+    "sha256": "58e20852138f7458bf21940b06b0cec7db42ae335a3c31b6d50e03e717232174"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/repeated_identical_reads.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/repeated_identical_reads.csv",
+    "bytes": 9198,
+    "sha256": "bf7ebb1d4d39ab9632b511f8561f13c3954e01157f9ead1e215c8a2cae02212c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/configs__agent_tools__contracts__lift2_tool_contract.json.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/configs__agent_tools__contracts__lift2_tool_contract.json.diff",
+    "bytes": 10661,
+    "sha256": "4a4ce911ee301807bef5b1a0ad93bb389b523f49ff21dadd0b27c7d4ae16abb7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__aspire_family__evaluate.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__aspire_family__evaluate.py.diff",
+    "bytes": 525,
+    "sha256": "0a643801ef277a917c0f052b47a7319de13707d2e85abf4048e2ef5f0cb9082f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__aspire_family__persistent_evaluate.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__aspire_family__persistent_evaluate.py.diff",
+    "bytes": 682,
+    "sha256": "0206825f0edbac369e8f77185219f1df04ce0f9cd13515169a5efd733492a1ae"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__campaign.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__campaign.py.diff",
+    "bytes": 861,
+    "sha256": "2956d3497353557700b7683effe95c894467c910bc0e1dd91665d1742b3203b1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__inner__evidence.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__inner__evidence.py.diff",
+    "bytes": 3278,
+    "sha256": "b77ae34aafc9c0561c92e8f24f0d531ac6a591a00bf06f38730b8f38faf0ba17"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__privileged__backend.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__privileged__backend.py.diff",
+    "bytes": 6053,
+    "sha256": "b168a7b6097e0d692d29c98add298b4cc5082f259a93be376aba2ab350322981"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__privileged__output.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__privileged__output.py.diff",
+    "bytes": 5159,
+    "sha256": "a9de7ba1f4b9065a39050ba214c02ce586e920ca892f3cd61a83e31765332356"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__resident.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__resident.py.diff",
+    "bytes": 784,
+    "sha256": "7c8a5a515843549247d8bd2c62216d46e62ea3c5d55700dcab406e1082f32143"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__agent.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__agent.py.diff",
+    "bytes": 15762,
+    "sha256": "5a3425c79814ca0c44e2ef44dc8e96701fe44406ef55d5333374041cbfa226a4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__authoring.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__authoring.py.diff",
+    "bytes": 13393,
+    "sha256": "6b02a3b87b91673d268448e430023dbc6ee03789c2aa2b8d94c43a535c1d83b8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__builder.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__builder.py.diff",
+    "bytes": 8458,
+    "sha256": "982d1ce507bf32d7fac6da6b1c71657afeeec597a6047f1387a505831d3ad31f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__call_core.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__call_core.py.diff",
+    "bytes": 1864,
+    "sha256": "fd016a23e8e3e63c3abc4ee40fb615df1429aab138568996548885c7aed91af2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__case_data.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__case_data.py.diff",
+    "bytes": 8434,
+    "sha256": "77d0551516728fe1f87a6ecf96493c4f3d7345ae928aba3b322ea57528d86c1e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__config.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__config.py.diff",
+    "bytes": 1833,
+    "sha256": "fbc79b63deffa5b0d050e93150d63c4fa8aa7a7096da092932a4078d339e352a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__context_index.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__context_index.py.diff",
+    "bytes": 2501,
+    "sha256": "0228aa983b98e30ba8f7b83f3f4e95ae699a78a9628b4f9233c995bec13db6fa"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__controller.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__controller.py.diff",
+    "bytes": 9969,
+    "sha256": "dffbb4878fdd14aa71ba6f9ea65961e4325e2c1b0bca1b5eff7a96a1c7758781"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__critic_math.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__critic_math.py.diff",
+    "bytes": 689,
+    "sha256": "17d3b48b7ba7630e1390673a15212beb36da287d49b671a7c1b48c02811a9732"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__critic_template.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__critic_template.py.diff",
+    "bytes": 1380,
+    "sha256": "d9948b083ce71059cfcf2cf3635edb87386409044a78c3523f4442e3b93d381b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__defaults.json.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__defaults.json.diff",
+    "bytes": 581,
+    "sha256": "706a8614f46f42d37c4c7ba02c2515ad0d8b82fc9a826c9eff6f8846aa0ef9a6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__delivery.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__delivery.py.diff",
+    "bytes": 5425,
+    "sha256": "aa0a83798d204d95fd466c126e6fc8023e100ebbfd98ff5edf139597e329bcd3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__effects.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__effects.py.diff",
+    "bytes": 4665,
+    "sha256": "ca643b65233f46b040fb53b469944831331dce98248a0f395ffb7ced17d05dd3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__execution.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__execution.py.diff",
+    "bytes": 6672,
+    "sha256": "f52161aef87e2923300576984a26ce7267138ffdb000054dc37d88e116fd8222"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__interpretation.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__interpretation.py.diff",
+    "bytes": 784,
+    "sha256": "feed519579e67b131893e1a2d15605a7786e316ae3cdc75dfb5cc0287b111062"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__manifest.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__manifest.py.diff",
+    "bytes": 2316,
+    "sha256": "c07ae8e574e813fca6ff8f9f55ff9893e5543992945a9e200bae18c3e051ea93"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__monitor.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__monitor.py.diff",
+    "bytes": 6598,
+    "sha256": "5d6fcda5286b8feb7c29cb8b1d94c8c08fde7e56c0f9cd8bb9931aed7fa3cc46"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__native.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__native.py.diff",
+    "bytes": 949,
+    "sha256": "1617f58bc5fb0fbe8530c9d860b4063e0071623580e618a8e33e265560cf83df"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__ours_critic_api.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__ours_critic_api.py.diff",
+    "bytes": 1580,
+    "sha256": "556183772032256f4ec5e740d14ea94652f785b3d274ac6d93fe53690e824093"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__packet_reader.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__packet_reader.py.diff",
+    "bytes": 25693,
+    "sha256": "f9c76f49ba39a6adc7fe1d2fc881de5ae204c309dc84d44e9efac4ca6717e3d5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__preparation.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__preparation.py.diff",
+    "bytes": 11413,
+    "sha256": "367927330bb3f845b61b13dfb6989f122c5331cb60b0569c4af563ada024243c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__common.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__common.md.diff",
+    "bytes": 7197,
+    "sha256": "3061ebe48b506f70a2c7c4074b43c1f52b2debe90ddd331b69b55d06295f8416"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__critic_prepare.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__critic_prepare.md.diff",
+    "bytes": 8642,
+    "sha256": "6a62f85a34d670d37dfef04f2b5735945f7ba9186ee6b01ea89ff937fb32a62f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__inner_propose.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__inner_propose.md.diff",
+    "bytes": 5900,
+    "sha256": "1911bedb7a4462b6ed2012e4e266efaa5caea382f9befa412a18205044b20b2d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__pool_maintain.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__pool_maintain.md.diff",
+    "bytes": 4398,
+    "sha256": "a726e0669b8288379f3809449d91569f27f2161f0832a4edf34dc46873982c26"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__program_compose.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__program_compose.md.diff",
+    "bytes": 6529,
+    "sha256": "767f4ed7fbec0f56e9ea354ed5232cbbb25ca757a31c1aaf8212006686617a55"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__target_critic.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__target_critic.md.diff",
+    "bytes": 18797,
+    "sha256": "5f0cf4f0236290c9e9d3a325110177114e34f9ef03c5c6d8ce32d97f0e4372d8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__target_define.md.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__prompts__target_define.md.diff",
+    "bytes": 2886,
+    "sha256": "37e7f34d5d532ee6f7646bbc3cbab7299a154908384d1f3de1b08ea336b5078c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__published_references.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__published_references.py.diff",
+    "bytes": 1550,
+    "sha256": "89bc4d7996fa98f06b0fbed53a80f659931d64a32a592e5e63049ec8302fe247"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__records.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__records.py.diff",
+    "bytes": 10120,
+    "sha256": "a5a4089536d73d712995770ac982b8415abf32b8d8b9f19eca29ee78780f4bcf"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__reference_core.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__reference_core.py.diff",
+    "bytes": 5864,
+    "sha256": "9bfb8d9d20fb9f42d8b5b017f21ac9db781cec14f05faadeb93a2518664d1d97"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__resident_slots.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__resident_slots.py.diff",
+    "bytes": 1417,
+    "sha256": "c6bf08fddafe10df824e39679a85427666ef98f49b60ac27fe396b662dd5e86e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__robot_job.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__robot_job.py.diff",
+    "bytes": 5272,
+    "sha256": "e4b57f420d681a48b08c43ff010b2b6e966cf36ee3225b3ed21d90e8db500739"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__runtime_public.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__runtime_public.py.diff",
+    "bytes": 2369,
+    "sha256": "e1e79c461d2e16d850e6a3240084d601b1e1b901d515cf2250c5980a7810dc7f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__sandbox.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__sandbox.py.diff",
+    "bytes": 2441,
+    "sha256": "a631e20a7761ad21f1aa40f5eb04fa51792bad51a6450b08987f37b4e91ec9a6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__scoring_core.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__scoring_core.py.diff",
+    "bytes": 675,
+    "sha256": "178df2677143ae9ad3501990597ac32997c1db571531eed6ad0b5c50ef30b829"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__search.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__search.py.diff",
+    "bytes": 36969,
+    "sha256": "18348ded0d871bc0c076273731341a73af7d462791136e2d5b3be3ef207f157f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__self_test.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__self_test.py.diff",
+    "bytes": 60608,
+    "sha256": "f70480eb539088055f80e23f6e42da194191af495e220c5d4f06b95f44f11442"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__services.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__services.py.diff",
+    "bytes": 21699,
+    "sha256": "789a1fe82416f3ebe228dc733c1e3b7020631ad722cfa2f019382a4078f1380d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__summaries.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__summaries.py.diff",
+    "bytes": 11541,
+    "sha256": "74ba41c518cc1f6c2b47030b80ab02825a739c35a048ba6c92182fa8a04d650f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__test_report.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__test_report.py.diff",
+    "bytes": 2928,
+    "sha256": "07f1524d481e0e9ae80c29986e2c13e73e39d5a39769c4b61f89916883d61ca5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__trusted_checks.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__trusted_checks.py.diff",
+    "bytes": 17711,
+    "sha256": "72e1709ae3556833e16208c570b36cae83e0e0195680fffe03ea51b27349724b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__validation.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__validation.py.diff",
+    "bytes": 36203,
+    "sha256": "deb2a5fc0e013a5ed2d536dabc287db1eb05e0e227fc1d93be7d1c7bc709d3e4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__views.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/policies__ours__tool_pool__views.py.diff",
+    "bytes": 18447,
+    "sha256": "48437338b99763f43f0f587b83518a47fd736d0b7bcf6edcf145f43941a5b83f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__contracts.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__contracts.py.diff",
+    "bytes": 3069,
+    "sha256": "95790633a4361b91569bf5def59dc0f0cdd62aa7adca2d3e969742df7d1c6656"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__tools__navigation.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__tools__navigation.py.diff",
+    "bytes": 810,
+    "sha256": "7d74ffc86f636eb97cf42bb9ceb3f73f7c3cdf2b2ec37c3b8fc862f0a0bc38eb"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__tools__perception.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__agent_tools__tools__perception.py.diff",
+    "bytes": 1028,
+    "sha256": "bc07f8bc56aba286d683b1e37484146471d8fc08658ff7d71ac3ffdf5755ec89"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__aspire_execution.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__aspire_execution.py.diff",
+    "bytes": 9067,
+    "sha256": "3a86d70204d987394d965d2c4684bd58b42418fc54bfede20a926fabdc88107d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__aspire_workspace.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__aspire_workspace.py.diff",
+    "bytes": 2201,
+    "sha256": "2da2458df8b869b5118994c5dc27ebd23ac46f58498d82c559950e3e6ed081f7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__cuda_mps.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__cuda_mps.py.diff",
+    "bytes": 14720,
+    "sha256": "e0f3a62b5c85e646e6cc42aa17637daf1a8b0886a6145a8e1497fbaf012609c2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__process_job.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__process_job.py.diff",
+    "bytes": 6157,
+    "sha256": "c86d25a2b179d1c5822c1f1ca910dcec7bf16248582e4be48f580f4a8bfa5704"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__stage_tools.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__stage_tools.py.diff",
+    "bytes": 8354,
+    "sha256": "bf53a92ce92c79ad738c33af09dfeec54e6360aa1212cffb35602657574d3f27"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__workspace_tools.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__benchmark__workspace_tools.py.diff",
+    "bytes": 629,
+    "sha256": "7c939ac54285051001857b9e443890b7376369a46871f252bcd76c6f98f121fc"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__eval__lift2_prompt.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__eval__lift2_prompt.py.diff",
+    "bytes": 1610,
+    "sha256": "366d3996cd0285fea26f4692115053b9cd8e901b11df6aad13d3746282b907e1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__eval__runtime_setup.py.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_diffs/robolab__eval__runtime_setup.py.diff",
+    "bytes": 1676,
+    "sha256": "774a5cdaea1c29f1d4299d82d35414e1e0eb878b8215565e519d9b14f221b4d2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_identity_differences.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_identity_differences.json",
+    "bytes": 13390,
+    "sha256": "a2b9dcb370abe7011dc9cb463db0bb3884080f41412a279159d889f78806edac"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/runtime_source_reconstruction.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/runtime_source_reconstruction.json",
+    "bytes": 30884,
+    "sha256": "f51518654c2605c8cd4a8da8e728473b8993080cd72832d1c88ca8abb0ae687a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/selected_frozen_programs.tar.gz",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/selected_frozen_programs.tar.gz",
+    "bytes": 317492,
+    "sha256": "27637d0753315a43051635f767f20ba542962aca91bd5f412767f91b140e7276"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/selected_program_archive_members.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/selected_program_archive_members.json",
+    "bytes": 58191,
+    "sha256": "6059fd4c2105cc83fbe127e380053a1da3dc24107464986589777bd46bbf325d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/task_11_selected_policy.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/task_11_selected_policy.diff",
+    "bytes": 81033,
+    "sha256": "86b44877f7564fea9d55180b5edc9bcfdd121245b7cda8de14412c81de4b746f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/task_12_selected_policy.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/task_12_selected_policy.diff",
+    "bytes": 15106,
+    "sha256": "8b136dd8ceb5eefbe4e26b75f71b4234e6bf38f264cdfcfb317820bf48f8a368"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/task_15_selected_policy.diff",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/task_15_selected_policy.diff",
+    "bytes": 90678,
+    "sha256": "c5ce00b13b4b1a6bf8a0111583f5d274c298b381939ea29374af226c8d3ace5d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/trial_failure_evidence.csv",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/trial_failure_evidence.csv",
+    "bytes": 576954,
+    "sha256": "18194d16ef290bf46224a73e24b2f8fe1602633905c4168890d6d6ba6a297262"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/validation.json",
+    "package_file": "analysis/program_and_variance_diagnosis_20261207/validation.json",
+    "bytes": 959,
+    "sha256": "77bc5574c6419c1ec8a4097d33ea0520a77894803ea8490ee116a63bfa29bfd2"
   }
 ]

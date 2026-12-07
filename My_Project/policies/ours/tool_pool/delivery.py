@@ -9,6 +9,8 @@ import re
 DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
 MIN_PROBLEMS, MAX_PROBLEMS = 1, 3
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
+CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
+CANDIDATE_FILES = ("tool.py", "card.json")
 
 
 def tool_requirements(value, aliases):
@@ -28,15 +30,25 @@ def tool_requirements(value, aliases):
 def candidate_names(value):
     names = text_list(value, "candidates")
     if (len(names) != NEW_CANDIDATES or len(set(names)) != len(names)
-            or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", n) or n in (".", "..") for n in names)):
+            or any(not re.fullmatch(CANDIDATE_NAME_PATTERN, n) or n in (".", "..") for n in names)):
         raise ValueError("candidates must name exactly three distinct local folders")
     return names
+
+
+def candidate_delivery_reference():
+    """Mechanical A3 format from the same definitions as acceptance."""
+    names = candidate_names([f"candidate_{i:02d}" for i in range(1, NEW_CANDIDATES+1)])
+    return dict(file="outputs/submission/submit.json", example=dict(candidates=names),
+                candidate_count=NEW_CANDIDATES, candidate_name_pattern=CANDIDATE_NAME_PATTERN,
+                candidate_files=list(CANDIDATE_FILES), entrypoint="tool.py: run(inputs)",
+                card="card.json is an object describing the submitted implementation, dependencies and limitations.",
+                check_query={})
 
 
 def candidate_layout(directory, names):
     from pathlib import Path
     directory = Path(directory)
-    allowed = {"submit.json"} | {name+"/"+file for name in names for file in ("tool.py", "card.json")}
+    allowed = {"submit.json"} | {name+"/"+file for name in names for file in CANDIDATE_FILES}
     actual = set()
     for path in directory.rglob("*"):
         if path.is_symlink():

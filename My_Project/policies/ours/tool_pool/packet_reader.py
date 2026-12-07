@@ -264,7 +264,7 @@ class Reader:
         return result
 
 
-    def response(self, value, *, offset=0, expected_version=None):
+    def response(self, value, *, offset=0, expected_version=None, query=None):
         raw = dumps(value)
         version = hashlib.sha256(raw.encode()).hexdigest()
         if expected_version is not None and expected_version != version:
@@ -272,15 +272,8 @@ class Reader:
         blocks = list(fragments(value))
         if type(offset) is not int or offset < 0 or offset >= len(blocks):
             raise ValueError("page offset out of bounds")
-        selected = [];cursor = offset
-        while cursor < len(blocks) and len(dumps(selected + [blocks[cursor]])) < 15000:
-            selected.append(blocks[cursor]);cursor += 1
-        if not selected:
-            raise ValueError("record metadata exceeds display limit")
-        result = dict(complete=cursor == len(blocks), source_version=self.packet()["source_version"],
-            export_version=version, offset=offset, next_offset=cursor if cursor < len(blocks) else None,
-            total_blocks=len(blocks), returned_blocks=len(selected), remaining_blocks=len(blocks)-cursor,
-            records=selected)
+        result = dict(source_version=self.packet()["source_version"], export_version=version,
+                      offset=offset, total_blocks=len(blocks))
         if len(raw) > 15000:
             directory = self.inputs_root.parent / "outputs/reads"
             if directory.resolve()!=directory:raise ValueError("indirect export directory")
@@ -294,17 +287,37 @@ class Reader:
                 else:
                     from ours_storage import publish_bytes
                 publish_bytes(destination, json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2).encode())
-            result.update(export_file=str(destination.relative_to(self.inputs_root.parent)), exported_complete=True,
-                displayed_complete=result["complete"], remaining_records=[b["pointer"] for b in blocks[cursor:cursor+12]],
-                remaining_records_complete=len(blocks)-cursor<=12,
-                continuation="Repeat the same query with offset=" + str(cursor) + " and version=" + version if cursor < len(blocks) else None)
+            result.update(export_file=str(destination.relative_to(self.inputs_root.parent)), exported_complete=True)
         requested = dict(sections=list(value.get("sections", {})), tools=list(value.get("tools", {})),
             cases=[c["id"] for c in value.get("cases", [])])
         result["requested"] = {k:names if len(names)<=12 else dict(count=len(names), names=names[:12], names_complete=False) for k,names in requested.items()}
         result["requested"]["source"] = value.get("source", {}).get("id")
-        if len(dumps(result)) > INLINE_CHARS:
-            raise ValueError("reader envelope exceeded transport reserve")
-        return result
+        # Keep every selector/projection. source_version identifies the issued
+        # packet; only export_version identifies this particular displayed value.
+        base_query = json.loads(dumps({k:v for k,v in query.items() if k not in ("offset", "version")})) if query is not None else None
+
+        def page(selected, cursor):
+            more = cursor < len(blocks)
+            current = dict(result, complete=not more, next_offset=cursor if more else None,
+                           returned_blocks=len(selected), remaining_blocks=len(blocks)-cursor, records=selected)
+            if base_query is not None:
+                current["next_query"] = dict(base_query, offset=cursor, version=version) if more else None
+            if "export_file" in result:
+                current.update(displayed_complete=not more,
+                    remaining_records=[b["pointer"] for b in blocks[cursor:cursor+12]],
+                    remaining_records_complete=len(blocks)-cursor<=12,
+                    continuation="Use next_query unchanged; its version is export_version, not source_version." if more else None)
+            return current
+
+        selected = [];cursor = offset
+        while cursor < len(blocks):
+            proposed = selected + [blocks[cursor]]
+            if len(dumps(proposed)) >= 15000 or len(dumps(page(proposed, cursor+1))) > INLINE_CHARS:
+                break
+            selected = proposed;cursor += 1
+        if not selected:
+            raise ValueError("query metadata leaves no room for a result block; select a smaller explicit batch")
+        return page(selected, cursor)
 
 
     def source(self, source_id, functions=None):
@@ -337,6 +350,7 @@ class Reader:
                 context=restore_public(index.load(row,source=False)["context"])
             except (ValueError, TypeError, KeyError, OSError) as exc:
                 raise ValueError("public context decode failed for entry " + row["entry_id"]) from exc
+            item["available_fields"] = sorted(context)
             context=project_fields(context, fields, "materials", row["entry_id"])
             item["context" if full else "structure_preview"]=compact(context,full=full)
             item["full_query"]=dict(materials=dict(entry_ids=[row["entry_id"]]),view="full")
@@ -400,7 +414,7 @@ class Reader:
                 result["cases"][index]["case"]["inputs"]=dict(display_ref=key)
         if shared_metadata:result["shared_case_metadata"]=shared_metadata
         if shared_inputs:result["shared_inputs"]=shared_inputs
-        return self.response(result,offset=arguments.get("offset",0),expected_version=arguments.get("version"))
+        return self.response(result,offset=arguments.get("offset",0),expected_version=arguments.get("version"),query=arguments)
 
 
 

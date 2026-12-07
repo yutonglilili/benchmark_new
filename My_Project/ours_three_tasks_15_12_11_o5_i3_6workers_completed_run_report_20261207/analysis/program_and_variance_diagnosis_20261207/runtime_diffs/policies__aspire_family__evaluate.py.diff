@@ -1,0 +1,13 @@
+--- old/policies/aspire_family/evaluate.py
++++ new/policies/aspire_family/evaluate.py
+@@ -542,7 +542,9 @@
+     process_argv = sys.argv[:]
+     sys.argv[:] = [sys.argv[0], f"--/log/file={_kit_log_path(args)}"]
+     try:
+-        app_launcher = AppLauncher(launcher_args)
++        from robolab.eval.runtime_setup import evaluation_app_startup
++        with evaluation_app_startup():
++            app_launcher = AppLauncher(launcher_args)
+     finally:
+         sys.argv[:] = process_argv
+     simulation_app = app_launcher.app

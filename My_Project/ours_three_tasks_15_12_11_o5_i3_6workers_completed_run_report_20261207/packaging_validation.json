@@ -60,5 +60,26 @@
   "all_archive_members_sha256_verified": true,
   "original_archive_sources_unchanged": true,
   "copied_sources_sha256_verified": true,
-  "no_symlinks": true
+  "no_symlinks": true,
+  "supplementary_analysis": {
+    "added_at": 1796622544.444872,
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/comparison_20261207",
+    "directory": "analysis/comparison_20261207",
+    "validation": "passed",
+    "files": 27,
+    "previous_package_metadata_snapshot": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/report_package_history/1796622544426507282",
+    "new_model_or_gpu_runs": false
+  },
+  "program_and_variance_diagnosis": {
+    "directory": "analysis/program_and_variance_diagnosis_20261207",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207",
+    "validation": "passed",
+    "old_source_files_reconstructed": 466,
+    "frozen_programs": 6,
+    "audited_execution_rows": 492,
+    "model_response_rows": 5828,
+    "native_tool_requests": 6429,
+    "previous_package_snapshot": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/report_package_history/1796626415462054579",
+    "new_model_or_gpu_calls": false
+  }
 }

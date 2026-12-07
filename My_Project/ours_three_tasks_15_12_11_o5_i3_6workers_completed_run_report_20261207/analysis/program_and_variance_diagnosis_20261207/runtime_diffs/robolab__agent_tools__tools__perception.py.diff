@@ -1,0 +1,15 @@
+--- old/robolab/agent_tools/tools/perception.py
++++ new/robolab/agent_tools/tools/perception.py
+@@ -160,11 +160,7 @@
+             "A low-score detection returns five None values; "
+             "no detections raises ValueError. Service/geometry errors propagate. For "
+             "surfaces whose region you have checked in public images, min_score "
+-            "may be set within [0.05, 0.50]. For docking, call "
+-            "table=get_object_pose('kitchen counter') and "
+-            "apple=get_object_pose('apple'), then "
+-            "get_navigation_pose(table[3], apple[3]); never pass the single OBB "
+-            "center at index 0. To lift your own selected segmentation, call "
++            "may be set within [0.05, 0.50]. To lift your own selected segmentation, call "
+             "get_object_pose('label', mask=selected_mask). The binary mask "
+             "must match the current RGB-D view; do not move between observing, "
+             "segmenting and projecting. This uses public depth only, with no "

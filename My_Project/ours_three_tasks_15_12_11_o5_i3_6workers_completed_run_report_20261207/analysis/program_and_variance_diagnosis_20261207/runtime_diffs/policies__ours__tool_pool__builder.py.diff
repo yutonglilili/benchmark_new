@@ -1,0 +1,140 @@
+--- old/policies/ours/tool_pool/builder.py
++++ new/policies/ours/tool_pool/builder.py
+@@ -15,15 +15,18 @@
+ 
+ 
+ from .dependency_core import tool_dependencies, dependency_closure
++from .delivery import tool_requirements
++from .validation import validate_program_submission
+ 
+ 
+ def runtime_registry(registry):
+-    return {key: registry[key] for key in ("tools", "aliases", "api")}
++    return {key: registry[key] for key in ("tools", "aliases", "api", "required_tool_sites")}
+ 
+ 
+ class Builder:
+-    def __init__(self, root, pool, manifest):
++    def __init__(self, root, pool, manifest, *, python=None):
+         self.root, self.pool, self.manifest = root, pool, manifest
++        self.python = python or __import__("sys").executable
+ 
+     @staticmethod
+     def verify(bundle, *, contents=False):
+@@ -32,7 +35,7 @@
+             raise RuntimeError("program files/hashes differ")
+         if bundle.get("program_id") != bundle["program_hash"] or identity(hashes) != bundle["program_hash"]:
+             raise RuntimeError("program identity mismatch")
+-        required = {"code.py","runtime.py","registry.json"}
++        required = {"code.py","runtime.py","registry.json","tool_requirements.json"}
+         if not required <= files.keys():
+             raise RuntimeError("incomplete frozen program")
+         entry = Path(bundle["code"])
+@@ -66,18 +69,30 @@
+             if tool.get("module") != "tool_"+version:
+                 raise RuntimeError("invalid sealed tool module")
+             required.update(("tool_"+version+".py","prepare_"+version+".py"))
++            from .validation import io_contract
++            if "contract" not in tool:
++                raise RuntimeError("frozen tool lacks the current I/O protocol; use its original runtime")
++            try:
++                io_contract(tool["contract"])
++            except ValueError as exc:
++                raise RuntimeError("invalid frozen I/O contract: " + str(exc)) from exc
++            required.update(("validation.py", "public_codec.py"))
+         dependency_closure(registry["tools"],registry["api"],
+                            lambda v:dict(public_dependencies=registry["tools"][v].get("dependencies")))
+         if not required <= files.keys():
+             raise RuntimeError("missing sealed tool/preparer files")
+         if any(v not in registry["tools"] for v in registry["aliases"].values()) or any(s["version"] not in registry["tools"] for s in registry["sites"]):
+             raise RuntimeError("registry references missing tool")
++        if registry.get("required_tool_sites") != tool_requirements(json.loads(data["tool_requirements.json"]),registry["aliases"]):
++            raise RuntimeError("required tool sites differ from frozen tool_requirements.json")
+         verified = dict(bundle,registry=registry)
+         return (verified,entry_bytes) if contents else verified
+ 
+     def seal(self, files, registry):
+-        files = {"registry.json": encode(registry),
+-                 "runtime.py": Path(__file__).with_name("runtime_public.py").read_bytes(), **files}
++        required = tool_requirements(json.loads(files["tool_requirements.json"]),registry["aliases"])
++        registry = dict(registry, required_tool_sites=required)
++        files = {**files, "registry.json": encode(registry),
++                 "runtime.py": Path(__file__).with_name("runtime_public.py").read_bytes()}
+         files = {k: v.encode() if isinstance(v, str) else v for k, v in files.items()}
+         hashes = {name: digest(data) for name, data in files.items()}
+         pid = identity(hashes)
+@@ -97,25 +112,38 @@
+         source = self.manifest["initial"]
+         files = {name: Path(spec["path"]).read_bytes() for name, spec in source.get("public_files", {}).items()}
+         files["code.py"] = Path(source["path"]).read_bytes()
++        files["tool_requirements.json"] = encode(dict(aliases=[]))
+         return self.seal(files, dict(tools={}, sites=[], aliases={},
+             api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]}))
+ 
+-    def build(self, directory, offered, aliases):
++    def build(self, directory, offered, aliases, *, inherited=None, check_receipt=None):
++        if inherited is not None:
++            previous = self.verify(inherited)["registry"]["aliases"]
++            if any(a in aliases and aliases[a] != v for a,v in previous.items()):
++                raise DeliveryError("cannot rebind an inherited frozen alias")
++            aliases = dict(previous) | aliases
+         policy = regular_file(directory, "policy.py").read_text()
+-        files = {"policy.py": policy}
++        files = {"policy.py": policy,
++                 "tool_requirements.json": regular_file(directory,"tool_requirements.json").read_bytes()}
+         helpers = directory / "helpers"
++        if helpers.is_symlink():
++            raise DeliveryError("helpers must be a local directory")
+         if helpers.is_dir():
+             files["helpers/__init__.py"] = ""
+             for file in sorted(helpers.glob("*.py")):
+-                files["helpers/" + file.name] = file.read_text()
+-        for source in files.values():
+-            ast.parse(source)
++                files["helpers/" + file.name] = regular_file(directory, "helpers/" + file.name).read_text()
++        for name, source in files.items():
++            if name.endswith(".py"):
++                ast.parse(source)
++        validate_program_submission(files, aliases, inherited=inherited["registry"]["aliases"] if inherited else None)
+         registry = dict(tools={}, sites=[], aliases=dict(aliases),
+                         api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]})
+ 
+         graph = dependency_closure(aliases.values(),registry["api"],lambda v:self.pool.artifact(v)["implementation"])
+         for version,impl in graph.items():
+-            registry["tools"][version] = dict(module="tool_"+version,dependencies=impl["public_dependencies"])
++            from .validation import io_contract
++            io_contract(impl["contract"])
++            registry["tools"][version] = dict(module="tool_"+version,dependencies=impl["public_dependencies"], contract=io_contract(impl["contract"]))
+             files["tool_"+version+".py"] = impl["code"]
+             files["prepare_"+version+".py"] = impl["prepare"]
+         for version in sorted(set(aliases.values())):
+@@ -126,13 +154,26 @@
+                     if r["id"] in t["reference_ids"]]))
+         files["ours_public_api.py"] = Path(__file__).with_name("ours_public_api.py").read_bytes()
+         files["public_codec.py"] = Path(__file__).resolve().parent.parent.joinpath("runtime.py").read_bytes()
++        files["validation.py"] = Path(__file__).with_name("validation.py").read_bytes()
+         names = sorted(registry["api"].values())
+         files["code.py"] = (
+             "from types import SimpleNamespace\nimport policy, runtime\n"
+             + f"public=SimpleNamespace(**{{k:globals()[k] for k in {names!r}}},obs=obs)\n"
+             + "policy.run_task(public,runtime.Runtime(_ours_invoke('registry',None,None,{}),_ours_invoke))\n"
+         )
+-        tree = ast.parse(policy)
+-        if not any(isinstance(n, ast.FunctionDef) and n.name == "run_task" for n in tree.body):
+-            raise DeliveryError("policy.py needs run_task(public, tools)")
++        if check_receipt is not None:
++            from .trusted_checks import manifest
++            prefix = directory.name + "/"
++            checked = {n[len(prefix):]:h for n,h in check_receipt["binding"]["sources"].items() if n.startswith(prefix)}
++            if (check_receipt["passed"] is not True or check_receipt["binding"]["role"] != "A4"
++                    or manifest(directory) != checked):
++                raise DeliveryError("program check receipt does not match sealed sources")
++        else:
++            from .sandbox import IsolatedCalls
++            response = IsolatedCalls(self.root / "program_checks", python=self.python).execute("import", policy,
++                dict(inputs={}, entries={"run_task": ["public", "tools"]}),
++                {k:v for k,v in files.items() if k.endswith(".py") and k not in ("policy.py", "code.py")} |
++                    {"runtime.py":Path(__file__).with_name("runtime_public.py").read_bytes()})
++            if response["status"] != "ok":
++                raise DeliveryError("program import contract: " + str(response.get("error")))
+         return self.seal(files, registry)

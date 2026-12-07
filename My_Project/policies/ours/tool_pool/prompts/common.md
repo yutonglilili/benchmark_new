@@ -9,7 +9,12 @@ preparation. Reading does not prepare cases, freeze a problem or change grants.
 Inspect available_sections and the role-specific examples; do not guess paths.
 
 Contracts and JSON Schema are complete specifications. Observation structures
-and samples are previews. Follow continuation for an incomplete response.
+and samples are previews. For an incomplete response, call the returned
+next_query unchanged. Never use source_version as the pagination version or
+reuse an export_version after changing selectors, fields or summary/full view.
+A fresh selection starts without offset/version. material_fields selects the
+decoded context, whose tool return is observation; entry_id/seed/program are
+separate catalog metadata. A summary read lists exact available_fields.
 An exported_complete file is not proof that all its values were displayed.
 Published preparation summary counts describe coverage and exclusions; runtime
 diagnostics describe timing. Neither establishes a score, READY or task success.
@@ -21,7 +26,7 @@ Use native self_test in the original stage budget and conversation. Final bytes
 must have passed=true, state=complete and a real returncode=0. Repair actual
 errors, then submit and stop; do not duplicate Host checks through another CLI.
 
-After compaction, A12 can first read the short native stage_status section to
+After compaction, A12 alone can read the short native stage_status section to
 identify current frozen versions, valid final-byte receipts and missing work.
 Do not rescan directories or reread all norms by default; repeat a read when a
 concrete missing fact or changed state requires it. Preserve the current workflow step, selected problem/program

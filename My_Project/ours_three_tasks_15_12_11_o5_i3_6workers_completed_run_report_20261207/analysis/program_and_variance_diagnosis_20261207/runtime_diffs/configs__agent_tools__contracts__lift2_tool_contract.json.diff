@@ -1,0 +1,156 @@
+--- old/configs/agent_tools/contracts/lift2_tool_contract.json
++++ new/configs/agent_tools/contracts/lift2_tool_contract.json
+@@ -2,7 +2,7 @@
+   "contract_id": "lift2-tool-contract",
+   "frozen_on": "2026-09-02",
+   "purpose": "Authoritative behavior reference for the project-owned Lift2 Tool API",
+-  "runtime_source_dependency": false,
++  "runtime_source_dependency": true,
+   "shared_rules": {
+     "arm": "0 selects the left arm and 1 selects the right arm",
+     "cartesian_target_frame": "world",
+@@ -46,7 +46,8 @@
+     "get_navigation_pose": {
+       "returns": "world x, y, yaw tuple",
+       "failure": "ValueError when neither the support-edge search nor the target-radial search finds a footprint-free reachable pose within its 0.80 m search bounds",
+-      "behavior": "Use supplied public P_table/P_object clouds and chassis/torso footprint to propose docks on a0.02m support grid within0.80m. Full-map validation and paired execution use the same robot-only body scope. Free props are never added as obstacles or payload footprint. No arm reachability or full3D clearance guarantee."
++      "behavior": "Use supplied public P_table/P_object clouds and chassis/torso footprint to propose docks on a0.02m support grid within0.80m. Full-map validation and paired execution use the same robot-only body scope. Free props are never added as obstacles or payload footprint. No arm reachability or full3D clearance guarantee.",
++      "input_geometry": "Both arguments are segmented world-frame point clouds, each shaped (N,3), in metres."
+     },
+     "get_sam3_mask": {
+       "returns": "highest-score mask pixel count",
+@@ -58,7 +59,11 @@
+       "mask": "Optional current-head-RGB-D boolean/binary mask, same image dimensions, projected with the normal depth/intrinsics/camera pose path. No text resegmentation or object truth. Caller must preserve frame alignment; omit min_score with mask.",
+       "low_score": "five None values",
+       "failure": "ValueError when there are no SAM3 detections, min_score is outside [0.05, 0.50], mask is not binary/current-sized, or mask and min_score are both supplied; RuntimeError for insufficient valid depth/inlier 3D points. Other service/geometry errors propagate. Only a below-threshold text detection returns five None values.",
+-      "geometry_scope": "OBB and points describe the observed segmented surface after depth filtering, not physical object origin, center of mass, full extent or ground-truth orientation. A mask or model score does not verify semantic identity; the caller must ensure same-frame RGB/depth/mask alignment."
++      "geometry_scope": "OBB and points describe the observed segmented surface after depth filtering, not physical object origin, center of mass, full extent or ground-truth orientation. A mask or model score does not verify semantic identity; the caller must ensure same-frame RGB/depth/mask alignment.",
++      "frame": "world",
++      "units": "metres",
++      "reference_point": "observed segmented surface OBB center",
++      "return_geometry": "World position (3,), WXYZ quaternion (4,), optional extent (3,), world points (N,3), OBB. Lengths in metres."
+     },
+     "sample_grasp_pose": {
+       "signature": "sample_grasp_pose(object_name, pregrasp_distance_m=0.06, graspnet_top_k=3, grasp_depth_adjustment_m=0.0)",
+@@ -80,7 +85,11 @@
+       "low_score": "(None, None)",
+       "no_graspnet_result": "geometric pose proposals, screened by available pregrasp IK support",
+       "failure": "ValueError when there are no SAM3 detections or arguments are out of bounds; service/geometry errors propagate. A below-threshold detection returns (None, None). No feasible pose candidates returns two empty lists.",
+-      "screening_scope": "Normal CuRobo screening checks arm=0 pregrasp IK with joint4 enabled and a requested 0.10 m lift reserve. It does not check the grasp pose, complete approach/lift trajectory, external scene obstacles or stable holding. Backends without check_pose_ik may return unscreened geometric templates; these are proposals, not verified grasps."
++      "screening_scope": "Normal CuRobo screening checks arm=0 pregrasp IK with joint4 enabled and a requested 0.10 m lift reserve. It does not check the grasp pose, complete approach/lift trajectory, external scene obstacles or stable holding. Backends without check_pose_ik may return unscreened geometric templates; these are proposals, not verified grasps.",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres; orientation as the interface quaternion order",
++      "frame": "world"
+     },
+     "grasp_object": {
+       "quaternion": "xyzw",
+@@ -111,7 +120,11 @@
+         "object_retained": "alias of contact_after_lift, not independently measured sustained retention",
+         "retention_established": "false on the formal path; no synthetic attachment is created",
+         "contact_at_grasp/contact_after_lift": "contact reported at those respective samples, not continuous observations"
+-      }
++      },
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres; orientation as the interface quaternion order",
++      "frame": "world"
+     },
+     "get_current_joint_positions": {
+       "returns": "complete 20D Lift2 articulation state in the joint_order below; solve_ik returns targets in this same order",
+@@ -142,11 +155,17 @@
+     },
+     "get_current_eef_pose": {
+       "frame": "world",
+-      "quaternion": "xyzw"
++      "quaternion": "xyzw",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres; orientation as the interface quaternion order"
+     },
+     "get_robot_relative_eef_pose": {
+       "frame": "robot base",
+-      "quaternion": "xyzw"
++      "quaternion": "xyzw",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres; orientation as the interface quaternion order"
+     },
+     "solve_ik": {
+       "quaternion": "wxyz",
+@@ -161,7 +180,11 @@
+       "include_lift_default": true,
+       "solver": "current-state warm start with rest cost and deterministic multi-start recovery; selected arm plus joint4 by default; no robot motion",
+       "failure": "Solver/validation errors propagate as exceptions; unreachable targets are not represented by a documented None return. Inspect the recorded exception and IK diagnostics.",
+-      "scope": "A returned target is an IK result, not a planned collision-free trajectory or a grasp certificate."
++      "scope": "A returned target is an IK result, not a planned collision-free trajectory or a grasp certificate.",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "position specifies the requested EEF origin in world coordinates; it coincides with gripper_center only when offset_translation is zero",
++      "units": "metres; orientation as the interface quaternion order",
++      "frame": "world"
+     },
+     "move_to_joint_positions": {
+       "max_steps_default": 20,
+@@ -178,11 +201,19 @@
+       "quaternion": "xyzw",
+       "returns": "bool",
+       "allow_lift_default": true,
+-      "behavior": "CuRobo motion toward the requested Cartesian target over the selected arm and optionally joint4, followed by settling; non-commanded arm and mobile base remain fixed. Planning checks robot self-collision and joint limits only; external obstacles are ignored. True reports robot-motion completion, not object retention or task success."
++      "behavior": "CuRobo motion toward the requested Cartesian target over the selected arm and optionally joint4, followed by settling; non-commanded arm and mobile base remain fixed. Planning checks robot self-collision and joint limits only; external obstacles are ignored. True reports robot-motion completion, not object retention or task success.",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres; orientation as the interface quaternion order",
++      "frame": "world"
+     },
+     "lift_arm": {
+       "returns": "bool indicating robot-motion completion, not object elevation or stable holding; the arm planner does not check external scene obstacles",
+-      "action": "attempt to move the selected TCP 0.10 m along robot-base +Z using joint4 first to preserve the closed arm configuration, then fixed-lift CuRobo c-space only for any remaining distance"
++      "action": "attempt to move the selected TCP 0.10 m along robot-base +Z using joint4 first to preserve the closed arm configuration, then fixed-lift CuRobo c-space only for any remaining distance",
++      "coordinate_ref": "lift2_tcp",
++      "reference_point": "gripper_center",
++      "units": "metres",
++      "frame": "robot base (translation direction)"
+     },
+     "open_gripper": {
+       "arm_default": 0,
+@@ -200,7 +231,10 @@
+     },
+     "get_robot_position": {
+       "quaternion": "xyzw",
+-      "returns": "world position, base-local-to-world quaternion, yaw in radians; yaw is the base +X heading measured from world +X about world +Z; for a level base, base +X points along (cos(yaw), sin(yaw), 0) in world coordinates"
++      "returns": "world position, base-local-to-world quaternion, yaw in radians; yaw is the base +X heading measured from world +X about world +Z; for a level base, base +X points along (cos(yaw), sin(yaw), 0) in world coordinates",
++      "frame": "world",
++      "units": "metres and radians",
++      "reference_point": "robot base; quaternion maps base-local vectors to world"
+     },
+     "get_room_context": {
+       "returns": "current room (or null), 2 cm occupancy-map image with robot marker, base pose, and all fixed transfer/observation destinations",
+@@ -317,5 +351,27 @@
+     }
+   },
+   "shared_runtime_revision": "2026-10-22-relative-navigation-precision-v2",
+-  "updated_on": "2026-10-22"
++  "updated_on": "2026-12-07",
++  "coordinate_definitions": {
++    "lift2_tcp": {
++      "robot": "ARX Lift2",
++      "origin": "gripper_center",
++      "links": {
++        "0": "left_gripper_center",
++        "1": "right_gripper_center"
++      },
++      "axes": {
++        "+X": "approach",
++        "+Y": "gripper opening/closing",
++        "+Z": "binormal"
++      },
++      "rotation": "R maps TCP-local vectors to the reference frame declared by the interface.",
++      "pregrasp": {
++        "position": "p_pregrasp = p_grasp - distance_m * R[:, 0]",
++        "orientation": "same as grasp"
++      },
++      "scope": "Lift2 physical TCP only; not raw grasp-model, camera or robot-base axes."
++    }
++  },
++  "coordinate_contract_revision": "lift2-tcp-axes-v1"
+ }

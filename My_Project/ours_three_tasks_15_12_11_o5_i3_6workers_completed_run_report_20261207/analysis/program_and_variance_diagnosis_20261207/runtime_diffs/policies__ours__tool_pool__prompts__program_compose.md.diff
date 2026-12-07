@@ -1,0 +1,103 @@
+--- old/policies/ours/tool_pool/prompts/program_compose.md
++++ new/policies/ours/tool_pool/prompts/program_compose.md
+@@ -1,43 +1,60 @@
+-## A4 goal and inputs
+-Write up to five complete task programs. current_program is Fix in the first
+-outer round, then the evolutionary best program when one exists. Review the
+-current candidate catalog, compact direction rankings, real execution summaries,
+-formal tools, usage statistics and task assets. Try new candidates when useful;
+-you may freely implement ordinary control logic and call public APIs directly.
+-Detailed offline case outputs and diagnostics belong only to direction packages.
++## A4
+ 
+-## Deliverable layout and interface
+-Save one folder per program under outputs/submission/:
+-  proposal_one/policy.py
+-  proposal_one/helpers/scalar.py   # optional ordinary local helper
+-policy.py exports run_task(public, tools). Import helpers as
+-from helpers.scalar import estimate. public contains published APIs and .obs.
+-Generic interface example (not a task solution):
+-  def run_task(public, tools):
+-      public.get_env_observation()
+-      context = tools.latest_observation()
+-      with tools.effect(context) as scope:
+-          value = scope.call("candidate_01")
+-          # Use the value and public APIs to implement this task step.
+-The actual alias comes from candidates/formal_tools selection_name. The complete
+-current tool catalog is frozen for this program; aliases may be computed at run
+-time. scope.call(name) applies the frozen preparer to context; scope.call(name,
+-inputs) supplies an explicit input dictionary instead. Use role="name" for a
+-combined effect check. Close the interval after the related public actions.
+-tools.latest_observation() returns the latest SAVED public context; it does not
+-capture a new image or advance simulation. Obtain a public observation first
+-when the algorithm needs a new one. Different intervals can use different contexts.
++## Goal
++Produce reliable complete task programs from the supplied current program,
++formal tool pool and new candidate tools. Task success is the primary objective.
+ 
+-## Work sequence and local checks
+-Inspect current evidence, design complementary programs, implement, and check
+-imports/call signatures/control flow with small public stubs. Stubs are only local
+-interface tests; they do not prove task success. You may import tool_runtime.Runtime
+-for a local effect-scope stub. Save only program folders as final deliverables.
+-The controller freezes modules, tools and call metadata. A function/helper you
+-write here remains ordinary program code, not a newly registered pool tool.
+-No integration plan, deployment manifest, binding IDs, hashes, dependency lists
+-or coverage declarations are required. The host records actual tool use.
++## Provided inputs
++Complete current business source, formal tool interfaces, immutable candidate contracts/use_plans and execution facts.
+ 
+-At most five valid distinct programs are accepted. Tool directions do not map
+-one-to-one to programs; combine or omit tools as useful. tool_usage_file separates
+-allowed tools from actual calls and effect checks; registration is not usage.
++## Deliverables
++Write 1–5 distinct program folders under outputs/submission/, each containing
++policy.py with run_task(public, tools), tool_requirements.json with exact aliases,
++and any required helpers. Use an explicit empty alias list when appropriate.
++Five is a maximum, not a quota. No separate plan or ablation report is required.
++
++## Workflow
++1. Design a focused program set directly from the supplied complete code,
++   interfaces, candidate contracts, use_plans and execution facts. Each added
++   program addresses a distinct supported strategy uncertainty. Do not begin
++   a separate exploration phase or fill unused slots without a purpose.
++2. Implement the complete planned set together. Obtain declared public inputs,
++   invoke exact frozen aliases and consume normal/rejection outputs in actual
++   control. Capture context=tools.latest_observation() after the relevant public
++   read; use tools.effect(context) and scope.call with the declared inputs.
++   Consume the result in the effect scope for the associated public actions.
++   Fetch only a concrete missing fact with packet_read when implementation is
++   blocked. Do not restart repository, runtime or interface discovery.
++3. Run native self_test({}) on the complete set, repair actual contract defects,
++   and submit the valid final bytes. This check covers layout, signatures,
++   declarations and isolated imports; it does not run run_task or any seed.
++   Host performs official development execution and winner selection afterward.
++
++## Constraints
++Tool aliases, versions, I/O meanings and evaluation rules are frozen. Handle
++rejection using output_schema/output_handling, never by parsing reason text.
++Declare all conditional generated-tool uses and retain exact inherited bindings.
++Use suitable candidates meaningfully; do not force harmful calls for usage.
++There is no mandatory baseline, ablation matrix or usage bonus. Different full
++program outcomes do not prove a tool's independent causal benefit.
++Do not redesign tools/critics, repeat A12/A3, maintain the Pool or create a
++substitute simulator. Do not duplicate Host checks through operational CLI calls.
++Never execute run_task or frozen candidate tools in this workspace, including
++through mock/fake/stub Public or Tools objects, canned observations, synthetic
++inputs, a code-level smoke harness or a handwritten test driver. Do not write
++such a harness. Implement the complete program set and use native self_test;
++all task execution belongs to the Host's real development matrix.
++
++## Done
++The complete planned set's final bytes pass Host checks. Submit and stop; do
++not add variants or resume analysis merely to increase confidence afterward.
++
++## Execution reference
++tool_requirements.json is {"aliases":[EXACT_ALIASES]}; helpers/*.py are optional.
++Variables/dynamic scope.call are allowed for declared versions. Removed frozen
++versions remain available to existing programs. scope.call(alias) uses the
++frozen preparer; scope.call(alias,inputs=declared_public_inputs) uses explicit
++public input. Both validate input_schema. Consume the declared output inside
++the associated effect scope before public actions. Saved public context values
++are already decoded; do not replace geometry with None through a custom codec.
++Live public APIs exist only during official execution.

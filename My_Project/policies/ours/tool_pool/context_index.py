@@ -61,7 +61,13 @@ class ContextIndex:
         result = dict(source_identity=self.digest, entry_count=len(self),
             operations=[dict(operation=k, contexts=v) for k,v in sorted(counts.items())],
             structure_kind="example_not_JSON_Schema", examples=[self.public_entry(r) for r in self.entries[:3]],
-            displayed_examples=min(3,len(self)), full_catalog_query={"sections":["context_catalog"]})
+            displayed_examples=min(3,len(self)), full_catalog_query={"sections":["context_catalog"]},
+            material_projection=dict(
+                scope="material_fields selects decoded context keys, not catalog entry metadata",
+                return_value_field="observation",
+                discovery="A summary material read returns available_fields for each exact context. Omit material_fields to discover them.",
+                entry_metadata="entry_id, execution_id, seed, outcome and program are returned separately; do not put them in material_fields.",
+                selection="Choose exactly one of operations or entry_ids, using the exact registered identifiers."))
         if entries:
             result["entries"] = [self.public_entry(r) for r in self.entries]
         return result

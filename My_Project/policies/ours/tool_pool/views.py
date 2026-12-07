@@ -466,6 +466,8 @@ def task_packet(stage, role, packet, documents, material):
         add("reference_capabilities", [{"profile":name, **{k:value.get(k) for k in ("semantic", "frame", "unit", "subject_kind")}}
             for name,value in sorted(documents.get("reference_profiles", {}).items())])
     if role == "A3":
+        from .delivery import candidate_delivery_reference
+        add("submission_contract", candidate_delivery_reference(), "Host shared candidate delivery validator")
         add("evaluation", packet.get("evaluation_description", {}), version=packet.get("evaluation_version"))
         add("cases", dict(smoke_case_ids=packet.get("smoke_case_ids"), smoke_coverage=packet.get("smoke_coverage"),
             case_plan=packet.get("case_plan"), registered=[dict(r,file="inputs/"+r["file"]) for r in overview["cases"]],
@@ -500,7 +502,7 @@ def render_brief(packet, *, context_window=None):
     import re
     role = packet["role"]
     selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "authoring"],
-                "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools"],
+                "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools", "submission_contract"],
                 "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
@@ -530,5 +532,5 @@ def render_brief(packet, *, context_window=None):
         parts.extend(["## fixed hard smoke", json.dumps({k:cases[k] for k in ("smoke_case_ids", "smoke_coverage")}, ensure_ascii=False)])
     parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=list(packet["sources"]),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
                   json.dumps(packet["examples"], ensure_ascii=False, indent=2), packet["stop_condition"],
-                  "Read only a needed fact with native packet_read. Each page is complete JSON with complete/source_version/next_offset; follow continuation if incomplete. full=true exports original large values; an export is distinct from fully displaying them."])
+                  "Read only a needed fact with native packet_read. If incomplete, call the returned next_query unchanged. source_version identifies the issued packet; version for pagination must equal export_version. Changing selectors, fields or summary/full view starts a fresh query without offset/version. full=true exports original large values; an export is distinct from fully displaying them."])
     return "\n\n".join(parts) + "\n"
