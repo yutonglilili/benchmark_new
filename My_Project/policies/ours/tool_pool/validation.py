@@ -344,9 +344,10 @@ class StaticValidationErrors(ValueError):
         super().__init__(str(len(errors))+" independent static validation error(s)")
 
 
-def a12_static_diagnostics(directory, profiles, direction, case_refs):
-    """Independent syntax/format diagnostics inside the original checker preflight."""
+def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixtures_path=None):
+    """Preflight; all error.file values are relative to the problem directory."""
     import json
+    import os
     from pathlib import Path
     if __package__:
         from .delivery import normalize_critic
@@ -397,8 +398,10 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs):
             if args.kwarg:parameters.append(inspect.Parameter(args.kwarg.arg,inspect.Parameter.VAR_KEYWORD))
             attempt(name,lambda:inspect.Signature(parameters).bind(*[None for _ in A12_SIGNATURES[entry]]),"/"+entry,
                     expected=entry+"("+",".join(A12_SIGNATURES[entry])+")")
-    fixtures=[];fixture_file="critic_fixtures.jsonl"
-    raw=attempt(fixture_file,lambda:(directory/fixture_file).read_text())
+    fixtures=[]
+    selected = Path(fixtures_path) if fixtures_path is not None else directory/"critic_fixtures.jsonl"
+    fixture_file = os.path.relpath(selected, directory)
+    raw=attempt(fixture_file,lambda:selected.read_text())
     parse_errors=len(errors)
     if raw is not None:
         for line,text in enumerate(raw.splitlines(),1):

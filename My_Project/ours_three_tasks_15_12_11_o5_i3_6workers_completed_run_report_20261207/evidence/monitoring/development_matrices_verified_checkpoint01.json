@@ -1,0 +1,349 @@
+{
+  "time": 1796596440.1577754,
+  "tasks": {
+    "task_15": [
+      {
+        "outer": "outer_01",
+        "rows": 48,
+        "fresh": 36,
+        "winner": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+        "programs": {
+          "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          },
+          "11ecd017996953454ccf92ddaa07f4d3efb748c7a7fd74887e3b30ba46ec1747": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "c39a117f8be1513e7cd81e003156c51d9da57885fcc3011e91b52c54d9258d70": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          },
+          "b7fc2f0b9c40115d4f7e3ad79aa1c3dd233c666822460d8172f6ce3f338381db": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          }
+        }
+      }
+    ],
+    "task_12": [
+      {
+        "outer": "outer_01",
+        "rows": 48,
+        "fresh": 36,
+        "winner": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+        "programs": {
+          "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          },
+          "3502d04a4f0358a012f687a7ad91b78ebbb0e8ce5f51b2d715c42344d91bebae": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          },
+          "c67b8fcc0bb8559bf7630ade084bc5491240b21e26ef2be981d173e25763dbb8": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "4d77445d41946045092701e9b2745b910352f9d94775323684823d5efcb6d880": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 2
+          }
+        }
+      }
+    ],
+    "task_11": [
+      {
+        "outer": "outer_01",
+        "rows": 60,
+        "fresh": 48,
+        "winner": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+        "programs": {
+          "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "e48376e7cbb42f3b7b0c8cadadba60c14d7c16fb99f032115e51a85abc2be8a7": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "50b909d79afd0f682f4232ad761185ce44c7701019a378bad9f1031d0f93bd4b": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "0d2fa4d6ca40c6eac1ae3a1c388950da28492ddf64fa57d2409b2d3053633dd6": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "5201156bd14e85d4e580f2abe29822db6ac40751c4b76f7ee18d9b9b0cf2d7cc": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          }
+        }
+      },
+      {
+        "outer": "outer_02",
+        "rows": 48,
+        "fresh": 36,
+        "winner": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+        "programs": {
+          "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "c01239da6ca6165b5cec1e1dec32019d74b95fcee809a0e178d4e937fedbdedb": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "a7f699d083e97462a6eddd8a89c5b42ea42dff28e7bf014d029402ccc0e9aa00": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          },
+          "4547c6d62deba4001e53850ffc8636499c2b39ef66764d913d78404ab1176535": {
+            "case_count": 12,
+            "unique_seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "successes": 0
+          }
+        }
+      }
+    ]
+  }
+}

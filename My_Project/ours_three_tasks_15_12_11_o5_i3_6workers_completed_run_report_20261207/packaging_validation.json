@@ -1,0 +1,64 @@
+{
+  "checked_at": 1796621283.473466,
+  "status": "passed",
+  "packaging_only": true,
+  "csv_rows": {
+    "all_trials": 744,
+    "model_responses": 4079,
+    "agent_stages": 76,
+    "outer_tokens": 15,
+    "task_results": 3,
+    "outer_results": 15
+  },
+  "native_sessions": 76,
+  "native_trial_records": 744,
+  "programs": 52,
+  "sealed_stage_deliveries": 76,
+  "video_sources_indexed_not_copied": 432,
+  "heldout_successes": 6,
+  "heldout_trials": 72,
+  "input_tokens": 255125405,
+  "output_tokens": 4032656,
+  "archives": [
+    {
+      "archive": "archives/codex_native_sessions.tar.gz",
+      "members": 76,
+      "uncompressed_bytes": 118047597,
+      "compressed_bytes": 24171398,
+      "sha256": "e8f80cd15abb3e13cadbafe1f77586b44989481202402fc828e78be9e1170415",
+      "all_member_bytes_verified": true,
+      "original_sources_unchanged": true
+    },
+    {
+      "archive": "archives/native_trial_records.tar.gz",
+      "members": 4464,
+      "uncompressed_bytes": 2722097798,
+      "compressed_bytes": 970011592,
+      "sha256": "0159663da85009d2c5114043acc22916294c414ca3c05260c6e2184b3f114a1f",
+      "all_member_bytes_verified": true,
+      "original_sources_unchanged": true
+    },
+    {
+      "archive": "archives/program_bundles.tar.gz",
+      "members": 980,
+      "uncompressed_bytes": 11444102,
+      "compressed_bytes": 3277671,
+      "sha256": "0270e02f57230c4de8819bef8df00016466d6d8030ca68ef58134ca6e613101a",
+      "all_member_bytes_verified": true,
+      "original_sources_unchanged": true
+    },
+    {
+      "archive": "archives/agent_deliveries_and_metadata.tar.gz",
+      "members": 1078,
+      "uncompressed_bytes": 54582535,
+      "compressed_bytes": 7334549,
+      "sha256": "587bb9b474e49b22db50f54ea3cbbd8d494226aa971f9b4adf60411df90cd2eb",
+      "all_member_bytes_verified": true,
+      "original_sources_unchanged": true
+    }
+  ],
+  "all_archive_members_sha256_verified": true,
+  "original_archive_sources_unchanged": true,
+  "copied_sources_sha256_verified": true,
+  "no_symlinks": true
+}

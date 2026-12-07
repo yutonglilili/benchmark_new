@@ -165,9 +165,14 @@ def worker(fixture,output):
             if key in stage_packet:
                 documents[key]=stage_packet.pop(key);stage_packet[key+'_file']='details/'+key+'.json'
                 materials[stage_packet[key+'_file']]=encode(documents[key])
-        decision=task_packet('outer_01/analysis','A12',stage_packet,documents,materials)
+        from policies.ours.tool_pool.agent import published_runtime_files
+        runtime_material={name:path.read_bytes() for name,path in published_runtime_files('A12').items()}
+        packet_material={**materials,**runtime_material}
+        decision=task_packet('outer_01/analysis','A12',stage_packet,documents,packet_material)
         workspace=output/('reading_'+str(n));(workspace/'inputs').mkdir(parents=True)
         publish(workspace/'inputs/task_packet.json',decision)
+        from policies.ours.tool_pool.storage import publish_bytes
+        for name,raw in runtime_material.items():publish_bytes(workspace/'inputs'/name,raw)
         selection=dict(operations=['observe']);selected=[r for r in index if r['operation']=='observe']
         t=time.perf_counter();prepare_calls=[]
         with patch.object(IsolatedCalls,'execute',side_effect=lambda *args:prepare_calls.append(args)):

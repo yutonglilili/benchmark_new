@@ -1,5 +1,0 @@
-﻿role,logical_stages,model_responses,tool_responses,compaction_responses,no_tool_responses,internal_tool_calls,direct_read_file_calls,explicit_file_read_references,bash_calls,repeated_file_paths,verified_repeated_full_file_paths,verified_full_file_extra_reads,repeated_command_groups,repeated_command_extra_calls,self_test_invocations,max_context_input_tokens,input_tokens,output_tokens,total_tokens,tool_output_utf8_bytes,max_single_tool_output_utf8_bytes,tool_wall_seconds_sum,nonzero_shell_calls,tool_outputs_truncated,dynamic_python_read_sites,case_related_bash_calls,test_report_related_bash_calls,possible_delivery_mutation_calls,command_python_parse_notes
-A12,1,130,126,3,1,146,10,130,109,28,5,8,0,0,5,104927,8663229,136133,8799362,529924,29742,69.91799999999996,7,1,22,24,1,17,0
-A3,2,36,34,0,2,43,0,43,31,6,0,0,0,0,2,65214,1342480,27739,1370219,113634,13762,13.757000000000001,0,1,4,3,1,9,0
-A4,1,76,73,2,1,78,5,88,65,18,4,5,0,0,1,104927,5111094,77863,5188957,325108,23389,12.041999999999996,3,0,3,2,0,3,0
-A5,1,20,19,0,1,20,0,12,17,1,0,0,0,0,2,51811,807562,9708,817270,43415,10645,17.526,0,0,2,1,0,4,0

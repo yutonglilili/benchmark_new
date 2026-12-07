@@ -1,0 +1,16 @@
+{
+  "created_at": 1796621283.468042,
+  "source_root": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253",
+  "source_execution": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution",
+  "source_analysis": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis",
+  "canonical_method_document": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md",
+  "cpu_result_source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/full_result.json",
+  "raw_materials_images_videos_simulator_caches": "Remain at original source locations; not moved or modified. See all_trials.csv, native_trials_index.csv, video_sources.csv, frozen case indexes, and original source root.",
+  "archives_member_root": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution",
+  "archives_are_analysis_evidence_not_a_standalone_replay_environment": true,
+  "exclude_from_current_scores": [
+    "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730",
+    "/data-training/lyt/outputs/ours_task11_latest_restart_after_cancel_o5_i3_2gpu6workers_20261207_032042"
+  ],
+  "source_pointer_status_note": "The copied active pointer was a launch-time index. Authoritative completion is evidence/run.json; this package does not rewrite execution evidence."
+}

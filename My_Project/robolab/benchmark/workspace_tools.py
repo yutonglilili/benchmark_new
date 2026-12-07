@@ -393,7 +393,7 @@ def _tool_environment(workspace: Path, *, temporary_directory: Path | None = Non
     environment.update(NUMERIC_ENVIRONMENT)
     environment.update(PATH=str(Path(sys.executable).parent) + os.pathsep + environment.get('PATH', os.defpath),
                        HOME=str(Path.home()), TMPDIR=str(temporary_directory if temporary_directory is not None else scratch_directory(workspace)),
-                       PYTHONPATH=str(Path(__file__).resolve().parents[2]))
+                       PYTHONPATH=str(Path(__file__).resolve().parents[2]), PYTHONDONTWRITEBYTECODE="1")
     return environment
 
 

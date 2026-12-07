@@ -1,7 +1,0 @@
-{
-  "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/model_evidence/model_responses.csv": "92974e1e3dccd6146d45441d898c15b61fd0c443de35f74237a1d0a2520dc6ca",
-  "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/model_evidence/summary.json": "19d245f59aa59b8bc64762c0692d786888f13a145ba5336e28f86b9a350bcaab",
-  "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/6221eb8b7d292e147fac8f39/sessions/2026/12/05/rollout-2026-12-05T01-52-13-01a2422f-6a29-7662-a791-784c6cbc19fd.jsonl": "a3a52009c2c4dc5165c9eb8d1aaa2cf4bae56d4c7515b5538b2a555bcc4202a9",
-  "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/1f423da6abc51211c7210057/sessions/2026/12/05/rollout-2026-12-05T01-58-03-01a24234-c2a8-7c31-b241-16b52b2f46b9.jsonl": "88405266e6e557a47043f0662384acf4e5f960bbfe8b08d8963f893a7b843f93",
-  "/data-training/lyt/outputs/ours_v6_followup_20261205_003712/real-task15-acceptance/execution/runtime-storage/codex/a7f08b59a01f4633cbc2e90d/sessions/2026/12/05/rollout-2026-12-05T02-04-35-01a2423a-bb36-7e81-9dbb-42de7d6f5a73.jsonl": "224daf86e976c222a648024426ce4afd24c686104efcb73003ba88d0a3f238eb"
-}

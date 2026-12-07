@@ -1,1 +1,0 @@
-{"__ours_type__":"dict","items":{"anchor_world":null,"center_world":null,"extent_m":null,"inlier_fraction":null,"point_count":3337,"reason":"implausible extent: robust size 1.169 m exceeds the 0.90 m capacity limit for 'the open cabinet' (3337 rows, 0.62 inliers)","usable":false}}

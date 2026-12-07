@@ -390,7 +390,7 @@ class Reader:
                     key=hashlib.sha256(raw.encode()).hexdigest()
                     input_bindings.setdefault(key,[]).append((len(result["cases"]),case["inputs"]))
             full_query=dict(cases=[name],view="full")
-            for key in ("problem_id","case_fields"):
+            for key in ("problem_id","case_fields","include_reference_diagnostics"):
                 if key in arguments:full_query[key]=arguments[key]
             result["cases"].append(dict(id=name,case=compact(case,full=full),diagnostics=compact(diagnostics,full=full),full_query=full_query))
         for key, entries in input_bindings.items():

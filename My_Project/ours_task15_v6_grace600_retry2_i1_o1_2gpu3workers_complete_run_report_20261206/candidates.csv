@@ -1,4 +1,0 @@
-﻿outer,problem,version,case_count,scored,ready_true,hard_contract_pass,score_q,mean_score,top1
-outer_01,p01,0b7921851e04cc6a4a8e99e08d33ace54e9ccf1b5291b8d76ea45048fc446cf7,12,12,12,12,1000000,1.0,True
-outer_01,p01,628e24377a19c8a1214ac953a059b94f4eaac18f86c5555b2855a3e06ff04007,12,12,12,12,1000000,1.0,False
-outer_01,p01,8fca3e4b83f9a9c4c5208ca0b72b6a6655d9b9c051182833bb79a9f5828c6ce8,12,12,12,12,1000000,1.0,False

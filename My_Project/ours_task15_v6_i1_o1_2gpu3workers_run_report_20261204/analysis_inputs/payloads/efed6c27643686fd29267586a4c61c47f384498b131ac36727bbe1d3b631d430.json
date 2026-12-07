@@ -1,1 +1,0 @@
-{"args":["orange cup",true],"capture_id":"capture_39","capture_stamp":{"env_id":0,"episode_step":149,"sim_step":1434,"simulation_time_s":11.950000623241067},"input_camera":"head_camera","input_frame":7,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"orange cup"}

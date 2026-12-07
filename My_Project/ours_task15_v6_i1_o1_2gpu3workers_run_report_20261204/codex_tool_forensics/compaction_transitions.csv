@@ -1,5 +1,0 @@
-﻿stage,response_sequence,ordinal,compaction_response_id,previous_response_input_tokens,compaction_input_tokens,compaction_cached_input_tokens,compaction_output_tokens,next_response_input_tokens,next_response_sequence
-outer_01/analysis,38,236,4b225af4-b496-4932-beb5-f4dcb5a17cc0,104951,99810,0,2980,6950,39
-outer_01/analysis,63,436,664ab211-3980-4399-9f93-28a0b062dba0,104001,76689,1920,3380,7350,64
-outer_01/programs,36,230,16bd4ee1-2f73-4630-859a-668c7bc04473,105946,105957,256,2569,5787,37
-outer_01/programs,69,442,fa067ee6-6787-4f81-9a7c-07fb14e91e47,104474,91001,1408,3664,6882,70

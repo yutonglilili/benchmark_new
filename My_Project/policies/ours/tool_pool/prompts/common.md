@@ -11,6 +11,8 @@ Inspect available_sections and the role-specific examples; do not guess paths.
 Contracts and JSON Schema are complete specifications. Observation structures
 and samples are previews. Follow continuation for an incomplete response.
 An exported_complete file is not proof that all its values were displayed.
+Published preparation summary counts describe coverage and exclusions; runtime
+diagnostics describe timing. Neither establishes a score, READY or task success.
 
 Host measurements and frozen contracts are authoritative facts. Agent notes
 are judgments. Keep observed evidence, hypotheses and missing evidence distinct.

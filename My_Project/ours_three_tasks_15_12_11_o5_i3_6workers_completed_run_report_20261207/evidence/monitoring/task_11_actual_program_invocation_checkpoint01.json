@@ -1,0 +1,378 @@
+{
+  "time": 1796598991.3195865,
+  "initial_program": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+  "programs": {
+    "79348406fa33519c15d7a36e6f662caa89bfceb43537f9bba497661606831615": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          240
+        ],
+        [
+          "get_object_pose",
+          226
+        ],
+        [
+          "open_gripper",
+          120
+        ],
+        [
+          "get_current_joint_positions",
+          120
+        ],
+        [
+          "solve_ik",
+          120
+        ],
+        [
+          "get_robot_position",
+          60
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "a7f699d083e97462a6eddd8a89c5b42ea42dff28e7bf014d029402ccc0e9aa00": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_robot_position",
+          144
+        ],
+        [
+          "navigate_relative",
+          68
+        ],
+        [
+          "solve_ik",
+          26
+        ],
+        [
+          "grasp_object",
+          21
+        ],
+        [
+          "get_object_pose",
+          17
+        ],
+        [
+          "1317270d25594f8d6a049c505de79b75835e0730b726a326c8d0f41b23ca127b",
+          12
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "5201156bd14e85d4e580f2abe29822db6ac40751c4b76f7ee18d9b9b0cf2d7cc": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          48
+        ],
+        [
+          "get_robot_position",
+          24
+        ],
+        [
+          "get_robot_relative_eef_pose",
+          24
+        ],
+        [
+          "8412a82ec2bee889a9c9a600e002ae09a8bec6e778bc51a4fa93c03533615f12",
+          12
+        ],
+        [
+          "navigate_relative",
+          12
+        ],
+        [
+          "point_prompt_molmo",
+          3
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          151
+        ],
+        [
+          "solve_ik",
+          138
+        ],
+        [
+          "get_object_pose",
+          99
+        ],
+        [
+          "get_robot_position",
+          82
+        ],
+        [
+          "navigate_relative",
+          46
+        ],
+        [
+          "open_gripper",
+          40
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "4e6363c1892ab9dbf31e3b484d4ac720ca36944b515025d17fa00799c62e2cc4": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          255
+        ],
+        [
+          "get_robot_position",
+          44
+        ],
+        [
+          "5820faa785f7ac55112ecb74d85916dc1d9164361700d05a0d28f4f394ad10ad",
+          32
+        ],
+        [
+          "sample_grasp_pose",
+          29
+        ],
+        [
+          "get_env_observation",
+          25
+        ],
+        [
+          "solve_ik",
+          16
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "e48376e7cbb42f3b7b0c8cadadba60c14d7c16fb99f032115e51a85abc2be8a7": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          56
+        ],
+        [
+          "get_robot_position",
+          24
+        ],
+        [
+          "get_robot_relative_eef_pose",
+          24
+        ],
+        [
+          "8412a82ec2bee889a9c9a600e002ae09a8bec6e778bc51a4fa93c03533615f12",
+          12
+        ],
+        [
+          "navigate_relative",
+          12
+        ],
+        [
+          "point_prompt_molmo",
+          6
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "4547c6d62deba4001e53850ffc8636499c2b39ef66764d913d78404ab1176535": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_robot_position",
+          62
+        ],
+        [
+          "get_current_eef_pose",
+          55
+        ],
+        [
+          "solve_ik",
+          52
+        ],
+        [
+          "get_object_pose",
+          38
+        ],
+        [
+          "move_hand",
+          27
+        ],
+        [
+          "navigate_relative",
+          18
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "45a44cc6151d2051e8de0e74f5353f15847d129cb1507ff92a27cf508a71db85": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          265
+        ],
+        [
+          "get_current_eef_pose",
+          240
+        ],
+        [
+          "open_gripper",
+          120
+        ],
+        [
+          "get_current_joint_positions",
+          120
+        ],
+        [
+          "solve_ik",
+          120
+        ],
+        [
+          "get_robot_position",
+          60
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "50b909d79afd0f682f4232ad761185ce44c7701019a378bad9f1031d0f93bd4b": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          178
+        ],
+        [
+          "point_prompt_molmo",
+          33
+        ],
+        [
+          "get_robot_position",
+          32
+        ],
+        [
+          "segment_sam3_point_prompt",
+          32
+        ],
+        [
+          "8412a82ec2bee889a9c9a600e002ae09a8bec6e778bc51a4fa93c03533615f12",
+          29
+        ],
+        [
+          "get_robot_relative_eef_pose",
+          22
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "99e0386bb6497b6cf07a90c3bb0d7fe62a5698efb831a36b0f50e613838cee07": {
+      "seed_count": 8,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          161
+        ],
+        [
+          "get_current_eef_pose",
+          60
+        ],
+        [
+          "get_robot_position",
+          35
+        ],
+        [
+          "open_gripper",
+          30
+        ],
+        [
+          "get_current_joint_positions",
+          30
+        ],
+        [
+          "solve_ik",
+          30
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "c01239da6ca6165b5cec1e1dec32019d74b95fcee809a0e178d4e937fedbdedb": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_robot_position",
+          158
+        ],
+        [
+          "navigate_relative",
+          76
+        ],
+        [
+          "solve_ik",
+          59
+        ],
+        [
+          "get_current_eef_pose",
+          52
+        ],
+        [
+          "get_object_pose",
+          30
+        ],
+        [
+          "move_hand",
+          23
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "0d2fa4d6ca40c6eac1ae3a1c388950da28492ddf64fa57d2409b2d3053633dd6": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_object_pose",
+          60
+        ],
+        [
+          "get_robot_position",
+          24
+        ],
+        [
+          "get_robot_relative_eef_pose",
+          24
+        ],
+        [
+          "8412a82ec2bee889a9c9a600e002ae09a8bec6e778bc51a4fa93c03533615f12",
+          12
+        ],
+        [
+          "navigate_relative",
+          12
+        ],
+        [
+          "point_prompt_molmo",
+          9
+        ]
+      ],
+      "program_binding_mismatches": []
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "time": 1796590370.535587,
+  "sdk_count": 18,
+  "all_ready": true,
+  "rows": [
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/720921ca209eff873f52648b33ca1c9f18f0e50235f98a2051cf973e5cd13ee4/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_03/attempts/001/oracle/isaac-kit-3876436.log",
+      "ready_lines": [
+        "2026-12-06T20:51:35Z [342,627ms] [Info] [omni.kit.app.plugin] [342.639s] app ready",
+        "2026-12-06T20:51:35Z [343,082ms] [Info] [omni.kit.app.plugin] [343.094s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/a103bd73115357302da75c0c0e6f85d60bb3088ebb47651d29b06f37e6362ab2/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_05/attempts/001/oracle/isaac-kit-3876438.log",
+      "ready_lines": [
+        "2026-12-06T20:51:34Z [341,852ms] [Info] [omni.kit.app.plugin] [341.863s] app ready",
+        "2026-12-06T20:51:35Z [342,513ms] [Info] [omni.kit.app.plugin] [342.524s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/33b7b82b291e6d080a0a9895b0a836cdba8bc4358bdb5ede85a51ab95b4341e8/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_06/attempts/001/oracle/isaac-kit-3876441.log",
+      "ready_lines": [
+        "2026-12-06T20:51:34Z [341,650ms] [Info] [omni.kit.app.plugin] [341.661s] app ready",
+        "2026-12-06T20:51:34Z [342,081ms] [Info] [omni.kit.app.plugin] [342.092s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/7ce284accbbb6739703b4fe8893f5c682c52f37347ac8e2d05fc9e9fad5fe7c7/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_04/attempts/001/oracle/isaac-kit-3876440.log",
+      "ready_lines": [
+        "2026-12-06T20:51:34Z [341,337ms] [Info] [omni.kit.app.plugin] [341.348s] app ready",
+        "2026-12-06T20:51:34Z [341,742ms] [Info] [omni.kit.app.plugin] [341.753s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/e3834a53fb76625312f45bfd77774f6b07fc7a2f16f45e9952b1ea411e615236/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_02/attempts/001/oracle/isaac-kit-3876437.log",
+      "ready_lines": [
+        "2026-12-06T20:51:34Z [342,057ms] [Info] [omni.kit.app.plugin] [342.069s] app ready",
+        "2026-12-06T20:51:35Z [342,483ms] [Info] [omni.kit.app.plugin] [342.495s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_15",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/e4dc5d0c9db0a94e2be4a9b66b22ffabf154963035e5c91c5692a5895c20d92d/attempts/0/native/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/seed_01/attempts/001/oracle/isaac-kit-3876439.log",
+      "ready_lines": [
+        "2026-12-06T20:51:35Z [342,637ms] [Info] [omni.kit.app.plugin] [342.648s] app ready",
+        "2026-12-06T20:51:35Z [343,082ms] [Info] [omni.kit.app.plugin] [343.093s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/3a67ba870635aa893f73382a0cab368b4830b3e4cd9d9528634472545b236e8e/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_03/attempts/001/oracle/isaac-kit-3876419.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [340,862ms] [Info] [omni.kit.app.plugin] [340.872s] app ready",
+        "2026-12-06T20:51:34Z [341,294ms] [Info] [omni.kit.app.plugin] [341.304s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/3ca9b19670a8d52c7350fb47965a595edc158c3e994157e61a0372d912321575/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_05/attempts/001/oracle/isaac-kit-3876424.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [340,954ms] [Info] [omni.kit.app.plugin] [340.965s] app ready",
+        "2026-12-06T20:51:34Z [341,373ms] [Info] [omni.kit.app.plugin] [341.384s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/2d40a9558b6e5e8233b50eff79a4ca025bef8b06fcfd3609dcb08409b43a5395/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_06/attempts/001/oracle/isaac-kit-3876425.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [340,881ms] [Info] [omni.kit.app.plugin] [340.892s] app ready",
+        "2026-12-06T20:51:34Z [341,319ms] [Info] [omni.kit.app.plugin] [341.330s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/d0dd219b1b524f462dad46a80557de9dbce53fdbd1d4914d7874e2994e21a232/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_01/attempts/001/oracle/isaac-kit-3876426.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [341,078ms] [Info] [omni.kit.app.plugin] [341.090s] app ready",
+        "2026-12-06T20:51:34Z [341,522ms] [Info] [omni.kit.app.plugin] [341.533s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/b65f8136fc7282b41b042b2f703e8df5a4d4c3341839446d198cfe60b9d92555/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_04/attempts/001/oracle/isaac-kit-3876421.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [340,379ms] [Info] [omni.kit.app.plugin] [340.390s] app ready",
+        "2026-12-06T20:51:33Z [340,840ms] [Info] [omni.kit.app.plugin] [340.851s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_12",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/executions/9c47af82f713f674a7524ba95f7b7698cf3b1d2dfed4a0675279ad6d8f9f546f/attempts/0/native/43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566/seed_02/attempts/001/oracle/isaac-kit-3876427.log",
+      "ready_lines": [
+        "2026-12-06T20:51:33Z [340,665ms] [Info] [omni.kit.app.plugin] [340.676s] app ready",
+        "2026-12-06T20:51:33Z [341,112ms] [Info] [omni.kit.app.plugin] [341.123s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/487bac298829a7f502db779620ab529ef4ed5512be4e8203dc2397c97ea43548/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_05/attempts/001/oracle/isaac-kit-3876402.log",
+      "ready_lines": [
+        "2026-12-06T20:51:19Z [326,617ms] [Info] [omni.kit.app.plugin] [326.629s] app ready",
+        "2026-12-06T20:51:19Z [327,055ms] [Info] [omni.kit.app.plugin] [327.066s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/f9e686ce4561fadf594f04d1076bf00820d3998cf17967a01ddb611cc890533e/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_03/attempts/001/oracle/isaac-kit-3876409.log",
+      "ready_lines": [
+        "2026-12-06T20:51:19Z [326,729ms] [Info] [omni.kit.app.plugin] [326.741s] app ready",
+        "2026-12-06T20:51:20Z [327,452ms] [Info] [omni.kit.app.plugin] [327.464s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/28bf8600315634bec14567ee4add4cded3c47efae3d77032affb7429ec3007f3/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_06/attempts/001/oracle/isaac-kit-3876401.log",
+      "ready_lines": [
+        "2026-12-06T20:51:18Z [326,008ms] [Info] [omni.kit.app.plugin] [326.022s] app ready",
+        "2026-12-06T20:51:19Z [326,437ms] [Info] [omni.kit.app.plugin] [326.451s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/9a321b1a3af24813dc4d5ad8dc62efe9a389d8b324cd9ec0d0adbb8fcce3a274/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_02/attempts/001/oracle/isaac-kit-3876393.log",
+      "ready_lines": [
+        "2026-12-06T20:51:19Z [326,557ms] [Info] [omni.kit.app.plugin] [326.569s] app ready",
+        "2026-12-06T20:51:19Z [326,991ms] [Info] [omni.kit.app.plugin] [327.003s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/4b8b20a716dc54bbfc6b8b29e679da8d10d0053d157edf668406ccc268f38b58/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_01/attempts/001/oracle/isaac-kit-3876392.log",
+      "ready_lines": [
+        "2026-12-06T20:51:19Z [326,713ms] [Info] [omni.kit.app.plugin] [326.725s] app ready",
+        "2026-12-06T20:51:19Z [327,177ms] [Info] [omni.kit.app.plugin] [327.189s] Simulation App Startup Complete"
+      ]
+    },
+    {
+      "task": "task_11",
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/executions/136d3c51ac2e4a4b569ecc6c8fa32b696d445f529102bb628f9736cb4f2b801f/attempts/0/native/fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09/seed_04/attempts/001/oracle/isaac-kit-3876404.log",
+      "ready_lines": [
+        "2026-12-06T20:51:19Z [326,938ms] [Info] [omni.kit.app.plugin] [326.950s] app ready",
+        "2026-12-06T20:51:20Z [327,617ms] [Info] [omni.kit.app.plugin] [327.629s] Simulation App Startup Complete"
+      ]
+    }
+  ]
+}

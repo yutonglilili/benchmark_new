@@ -1,0 +1,184 @@
+{
+  "time": 1796607649.636142,
+  "task": "task_12",
+  "phase": "ours_heldout",
+  "allowed_frozen_programs": [
+    "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566"
+  ],
+  "expected_seeds": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "per_program": [
+    {
+      "program": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+      "raw_attempt_labels": {
+        "F": 20,
+        "S": 4
+      },
+      "seeds": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "successful_seeds": [
+        45,
+        37,
+        30,
+        47
+      ]
+    }
+  ],
+  "all_raw_attempts_trusted": true,
+  "complete_one_per_program_seed": true,
+  "all_bound_to_frozen_selection_and_phase": true,
+  "original_stop_proofs": [
+    {
+      "job_id": "resident_84c8fedf8bda9c8bab8d6cae6e1c36f04480e742c21de34b4d86a09f46a285b4",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/a5b5123fb0feebaf640362a1bdb60d6211900515d0c688d05a6f465729c1ad61",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607602.6156664
+    },
+    {
+      "job_id": "resident_bf86f97b6933e07b1dba6be2fc1a90c8c6e1c7c6e6c9b1123c02b27d8b75da74",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/a8d18983e6e6e9d24a8b74a493df788fc17cc5ddf5d93be989c88a6751e3cd6c",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607619.0626194
+    },
+    {
+      "job_id": "resident_af6a4c148e29e2793452402b8d3f241814465991fca084c5d601f28418d6b41c",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/d35066ecc4d8ace7bb89d61678a83bdf13e3a1212dfa5e11b9c94905d8ed4f8f",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607611.2742987
+    },
+    {
+      "job_id": "resident_3cb7c4c5e65df8ce500157de8d1aeb16ede7296fa2cfcf48ae04d1c8b96d07c4",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/4180320861c262600374d85f9e0078730729d7428f0e4a7ab3582d403c0c0a32",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607615.232064
+    },
+    {
+      "job_id": "resident_9adc2eb3b6268a3a2a4b4f29362b495519c1004a0e908399f02b4760095420aa",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/88ebaa8f733d5fef1a558ab4caf8b1bc9fde38cbf2b10e51975d044e651ecc73",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607606.7741582
+    },
+    {
+      "job_id": "resident_4912d559b30912903d7c60350c597aa4929b4f3c0caa4df61cfb758acdc4452b",
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/native-jobs/d18f80cf9d87801190aab0a6671300df4a812e36aabe5086a9a8f1fe65015950",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796607623.0786562
+    }
+  ],
+  "original_owners_checked": [
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575088,
+      "started": "1415770401"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575087,
+      "started": "1415770401"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575092,
+      "started": "1415770401"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575090,
+      "started": "1415770401"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575089,
+      "started": "1415770401"
+    },
+    {
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+      "pid": 1575091,
+      "started": "1415770401"
+    },
+    {
+      "pid": 1575062,
+      "started": "1415770378",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    {
+      "pid": 1575067,
+      "started": "1415770379",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    {
+      "pid": 1575064,
+      "started": "1415770378",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    {
+      "pid": 1575066,
+      "started": "1415770378",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    {
+      "pid": 1575068,
+      "started": "1415770379",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    {
+      "pid": 1575063,
+      "started": "1415770378",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    }
+  ],
+  "matching_live_owners": [],
+  "inspection_errors": [],
+  "all_phase_sdk_and_service_jobs_stopped": true,
+  "pool_end_published": true,
+  "interruption_published": false,
+  "mps_service_scope": "owned by ongoing experiment; final campaign MPS cleanup remains separate"
+}

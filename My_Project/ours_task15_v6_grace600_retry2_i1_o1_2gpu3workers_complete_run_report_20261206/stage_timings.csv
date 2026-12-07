@@ -1,5 +1,0 @@
-role,stage,accepted,reconnects,used_seconds,limit_seconds,jobs,admitted_job_wall_seconds,rejection
-A12,outer_01/analysis,True,0,465.9011404514313,3000,1,465.90481758117676,
-A3,outer_01/problems/p01/inner_01,True,0,113.73061037063599,3000,1,113.73382639884949,
-A4,outer_01/programs,True,0,505.85245180130005,3000,1,505.8555839061737,
-A5,outer_01/maintenance,True,0,37.77754545211792,3000,1,37.78087830543518,

@@ -8,6 +8,12 @@ def work():
     root.mkdir(parents=True)
     return root
 
+
+def packet_material(role, material=None):
+    """Inputs for pure packet projection tests; production wiring uses Stages."""
+    from policies.ours.tool_pool.agent import published_runtime_files
+    return {**{name:path.read_bytes() for name,path in published_runtime_files(role).items()}, **(material or {})}
+
 def sealed_bundle(root, code='pass\n'):
     from policies.ours.tool_pool.builder import Builder
     return Builder(Path(root),None,{'dependency_lock_hash':'fixture-lock'}).seal(

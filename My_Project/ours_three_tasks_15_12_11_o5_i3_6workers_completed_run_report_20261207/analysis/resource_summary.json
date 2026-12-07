@@ -1,0 +1,83 @@
+{
+  "time": 1796612152.8541145,
+  "run_start": 1796589949.0824618,
+  "run_finish": 1796611725.3033488,
+  "clean_run_wall_seconds": 21776.220886945724,
+  "sample_count_during_run": 1888,
+  "gpu_query_missing_samples": 21,
+  "compute_apps_missing_samples": 8,
+  "max_sample_gap_seconds": 282.11351799964905,
+  "sample_interval_median_seconds": 10.746060848236084,
+  "initial_observer_failure_gap": {
+    "last_successful_cycle_time": 1796590699.44494,
+    "detected_at": 1796590902,
+    "repair_time": 1796590981.522083,
+    "cause": "uncaught nvidia-smi query TimeoutExpired at 10 seconds",
+    "progress_host_values_in_gap": "cached snapshot; not a new host or GPU measurement",
+    "native_execution_and_model_files": "read independently; not affected",
+    "recovered_cycle_time": 1796590981.558458,
+    "gap_seconds": 282.11351799964905
+  },
+  "gpu_observed": {
+    "0": {
+      "valid_samples": 1867,
+      "memory_min_mib": 62098,
+      "memory_max_mib": 62372,
+      "utilization_max_percent": 100
+    },
+    "1": {
+      "valid_samples": 1867,
+      "memory_min_mib": 59711,
+      "memory_max_mib": 59711,
+      "utilization_max_percent": 0
+    },
+    "2": {
+      "valid_samples": 1867,
+      "memory_min_mib": 38805,
+      "memory_max_mib": 46992,
+      "utilization_max_percent": 100
+    },
+    "3": {
+      "valid_samples": 1867,
+      "memory_min_mib": 9837,
+      "memory_max_mib": 61235,
+      "utilization_max_percent": 100
+    },
+    "4": {
+      "valid_samples": 1867,
+      "memory_min_mib": 5634,
+      "memory_max_mib": 57815,
+      "utilization_max_percent": 100
+    },
+    "5": {
+      "valid_samples": 1867,
+      "memory_min_mib": 66034,
+      "memory_max_mib": 66034,
+      "utilization_max_percent": 0
+    },
+    "6": {
+      "valid_samples": 1867,
+      "memory_min_mib": 11916,
+      "memory_max_mib": 63074,
+      "utilization_max_percent": 100
+    },
+    "7": {
+      "valid_samples": 1867,
+      "memory_min_mib": 14586,
+      "memory_max_mib": 31238,
+      "utilization_max_percent": 100
+    }
+  },
+  "host_observed": {
+    "cpu_some_psi_avg10_max": 62.68,
+    "memory_some_psi_avg10_max": 39.26,
+    "load1_max": 63.73,
+    "mem_available_min_kib": 538048612
+  },
+  "final_post_run_samples": 2,
+  "limitations": [
+    "GPU peak is observed total per device including external jobs, not a lossless maximum or attribution solely to this run",
+    "Missing GPU queries and the original observer gap are preserved, not filled with cached values",
+    "CPU PSI and load are not CPU busy percentage; direct CPU busy samples have separate original records"
+  ]
+}

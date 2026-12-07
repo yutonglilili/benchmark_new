@@ -1,9 +1,0 @@
-{
-  "source_experiment": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707",
-  "source_run": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution",
-  "output": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
-  "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task12_v5_run_report_20261204",
-  "scope": "Offline report creation only; no CPU/GPU/model execution; original experiment and reference report unchanged",
-  "analysis_head": "46668e8c14b18904d69ec51395a8fed21c0abc71",
-  "created_at": 1796396907.3580906
-}

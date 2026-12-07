@@ -1,0 +1,197 @@
+{
+  "time": 1796612002.9649537,
+  "raw_trial_records": 744,
+  "all_code_seed_phase_bindings_valid": true,
+  "binding_or_trust_violations": [],
+  "summaries": [
+    {
+      "task": "task_15",
+      "phase": "development",
+      "raw_records": 216,
+      "labels": {
+        "F": 192,
+        "S": 24
+      },
+      "programs": 18,
+      "first_native_started_at": 1796589952.3016415,
+      "last_native_finished_at": 1796609357.3909552,
+      "native_wall_seconds": {
+        "sum": 61109.42059639096,
+        "min": 87.2778831012547,
+        "median": 257.3332730550319,
+        "p95": 511.01275116205215,
+        "max": 783.8098640795797
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_15",
+      "phase": "validation",
+      "raw_records": 24,
+      "labels": {
+        "F": 22,
+        "S": 2
+      },
+      "programs": 2,
+      "first_native_started_at": 1796609701.1748343,
+      "last_native_finished_at": 1796610652.8643348,
+      "native_wall_seconds": {
+        "sum": 5124.654438056052,
+        "min": 139.43696603365242,
+        "median": 215.57811082620174,
+        "p95": 269.05418516043574,
+        "max": 270.266019474715
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_15",
+      "phase": "heldout",
+      "raw_records": 24,
+      "labels": {
+        "F": 23,
+        "S": 1
+      },
+      "programs": 1,
+      "first_native_started_at": 1796610678.8867428,
+      "last_native_finished_at": 1796611698.423763,
+      "native_wall_seconds": {
+        "sum": 5598.572356566787,
+        "min": 146.62177405133843,
+        "median": 215.3861968582496,
+        "p95": 324.14259769385677,
+        "max": 326.5906297042966
+      },
+      "video_files": 144,
+      "video_bytes": 9324742
+    },
+    {
+      "task": "task_12",
+      "phase": "development",
+      "raw_records": 192,
+      "labels": {
+        "F": 168,
+        "S": 24
+      },
+      "programs": 16,
+      "first_native_started_at": 1796589952.155847,
+      "last_native_finished_at": 1796605809.6450827,
+      "native_wall_seconds": {
+        "sum": 45273.83736227453,
+        "min": 64.77200597338378,
+        "median": 226.96371824480593,
+        "p95": 299.59244967158884,
+        "max": 666.5461164433509
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_12",
+      "phase": "validation",
+      "raw_records": 12,
+      "labels": {
+        "F": 12
+      },
+      "programs": 1,
+      "first_native_started_at": 1796606104.7449808,
+      "last_native_finished_at": 1796606607.286499,
+      "native_wall_seconds": {
+        "sum": 2838.6700754202902,
+        "min": 192.97214723192155,
+        "median": 233.72335200477391,
+        "p95": 292.2978011145256,
+        "max": 306.0732427034527
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_12",
+      "phase": "heldout",
+      "raw_records": 24,
+      "labels": {
+        "F": 20,
+        "S": 4
+      },
+      "programs": 1,
+      "first_native_started_at": 1796606631.5441873,
+      "last_native_finished_at": 1796607597.8762224,
+      "native_wall_seconds": {
+        "sum": 5005.405537560582,
+        "min": 115.70203971490264,
+        "median": 206.59183534421027,
+        "p95": 263.4020537700504,
+        "max": 268.6040967926383
+      },
+      "video_files": 144,
+      "video_bytes": 7534526
+    },
+    {
+      "task": "task_11",
+      "phase": "development",
+      "raw_records": 216,
+      "labels": {
+        "F": 216
+      },
+      "programs": 18,
+      "first_native_started_at": 1796589952.0763571,
+      "last_native_finished_at": 1796603544.7035604,
+      "native_wall_seconds": {
+        "sum": 24961.671662766486,
+        "min": 35.13073232024908,
+        "median": 98.55886595044285,
+        "p95": 208.4076451258734,
+        "max": 623.0529813505709
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_11",
+      "phase": "validation",
+      "raw_records": 12,
+      "labels": {
+        "F": 12
+      },
+      "programs": 1,
+      "first_native_started_at": 1796603725.7498252,
+      "last_native_finished_at": 1796604180.2069597,
+      "native_wall_seconds": {
+        "sum": 2340.932522986084,
+        "min": 145.28016133233905,
+        "median": 185.02763821464032,
+        "p95": 254.99996973341328,
+        "max": 278.798473065719
+      },
+      "video_files": 0,
+      "video_bytes": 0
+    },
+    {
+      "task": "task_11",
+      "phase": "heldout",
+      "raw_records": 24,
+      "labels": {
+        "F": 23,
+        "S": 1
+      },
+      "programs": 1,
+      "first_native_started_at": 1796604207.4538565,
+      "last_native_finished_at": 1796604971.5991797,
+      "native_wall_seconds": {
+        "sum": 4376.500468032435,
+        "min": 127.80745853111148,
+        "median": 176.08103135507554,
+        "p95": 232.47659562630577,
+        "max": 237.0740871913731
+      },
+      "video_files": 144,
+      "video_bytes": 3099601
+    }
+  ],
+  "native_wall_scope": "Original execution_seconds / native execution wall; includes original native setup/finalization; sums overlap parallel workers",
+  "percentile_definition": "linear interpolation at (n-1)*p",
+  "success_scope": "Per candidate and phase; never combine training candidate executions as a held-out method score"
+}

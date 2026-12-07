@@ -1,0 +1,66 @@
+{
+  "time": 1796612254.6433942,
+  "mps_services": [
+    {
+      "gpu_scope": "gpu-3",
+      "uuid": "GPU-635e5f6a-94d3-1343-2305-4855401e619e",
+      "pipe": "/data-training/lyt/outputs/.runtime/t/6bebd135fdb7/robolab-mps-1006/p-gja0c529",
+      "service_job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/mps/gpu-3/p-gja0c529/service-jobs/058669dc6b313d51e62b595ac570a8ea1b6a07d7e881948cb3d439140df1e265",
+      "original_process_owners": [
+        {
+          "pid": 3876289,
+          "started": "1414102238",
+          "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+        }
+      ],
+      "original_proof_valid": true,
+      "cleanup": {
+        "stopped": true
+      },
+      "matching_live_owners": [],
+      "current_owner_file_exists": false,
+      "still_owned_by_this_run": false
+    },
+    {
+      "gpu_scope": "gpu-4",
+      "uuid": "GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8",
+      "pipe": "/data-training/lyt/outputs/.runtime/t/6bebd135fdb7/robolab-mps-1006/p-pid8j07i",
+      "service_job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/mps/gpu-4/p-pid8j07i/service-jobs/20b19973205945e09a5bb4ba2dd3cff398936e2fa910db0ef7c75ac140c449ea",
+      "original_process_owners": [
+        {
+          "pid": 3876265,
+          "started": "1414102184",
+          "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+        }
+      ],
+      "original_proof_valid": true,
+      "cleanup": {
+        "stopped": true
+      },
+      "matching_live_owners": [],
+      "current_owner_file_exists": false,
+      "still_owned_by_this_run": false
+    },
+    {
+      "gpu_scope": "gpu-6",
+      "uuid": "GPU-878d9d22-834d-c791-2957-c67c72479ed5",
+      "pipe": "/data-training/lyt/outputs/.runtime/t/6bebd135fdb7/robolab-mps-1006/p-_rz8fu3f",
+      "service_job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/mps/gpu-6/p-_rz8fu3f/service-jobs/774f65f891f0646cb9b55be6094bb934cf55d2b1a46ec08dad7610b6df65c22e",
+      "original_process_owners": [
+        {
+          "pid": 3876305,
+          "started": "1414102296",
+          "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+        }
+      ],
+      "original_proof_valid": true,
+      "cleanup": {
+        "stopped": true
+      },
+      "matching_live_owners": [],
+      "current_owner_file_exists": false,
+      "still_owned_by_this_run": false
+    }
+  ],
+  "all_original_services_stopped_and_released": true
+}

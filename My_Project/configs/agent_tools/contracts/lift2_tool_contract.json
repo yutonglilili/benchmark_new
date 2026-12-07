@@ -182,7 +182,7 @@
       "failure": "Solver/validation errors propagate as exceptions; unreachable targets are not represented by a documented None return. Inspect the recorded exception and IK diagnostics.",
       "scope": "A returned target is an IK result, not a planned collision-free trajectory or a grasp certificate.",
       "coordinate_ref": "lift2_tcp",
-      "reference_point": "gripper_center",
+      "reference_point": "position specifies the requested EEF origin in world coordinates; it coincides with gripper_center only when offset_translation is zero",
       "units": "metres; orientation as the interface quaternion order",
       "frame": "world"
     },

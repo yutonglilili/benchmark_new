@@ -1,0 +1,723 @@
+{
+  "time": 1796607728.0525775,
+  "tasks": {
+    "task_15": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 15,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_02/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "INSUFFICIENT_EVIDENCE",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_04/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_04/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_05/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_05/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        }
+      ],
+      "outers": [
+        {
+          "outer": "outer_01",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 64.86010074615479,
+              "first_sources": [
+                {
+                  "start": 1796591765.5660985,
+                  "end": 1796591855.160346,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/af22720f0b395c6a0510981fedcada53ed1f9825c252d12f91a54d4b78dc6352/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796591765.47494,
+                  "end": 1796591830.4261992,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/ba5afd8736d9949d59a485c91693e737853e9877f925bfca48c6cc207501c153/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_02",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 100.53861904144287,
+              "first_sources": [
+                {
+                  "start": 1796595448.8144157,
+                  "end": 1796595578.8949766,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/69c7dbe1902b9b951f3d30fc34ee61f37051c4f5673e7a3707b61dc70b46d5fc/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796595448.1467605,
+                  "end": 1796595549.3530347,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/1ea36ddccd12ccdd23db945440305b2c82c8aa18df9c550763ec4c96ffdb8f6d/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_03",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 73.19244980812073,
+              "first_sources": [
+                {
+                  "start": 1796599353.3937078,
+                  "end": 1796599426.5861576,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/dbbd9189965f620a539ad89de32eb13b1ecb078497b78102a6ce3e157f818875/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796599353.2412016,
+                  "end": 1796599427.2525854,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/cda4d52a4c00253c05fc26a94a24983f3b905191ddf0e8d467370c6f5b207d36/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_04",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 61.907975912094116,
+              "first_sources": [
+                {
+                  "start": 1796603813.920129,
+                  "end": 1796603875.828105,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/b17f7f4a14636ddef1c0e71575baa6df9c3c0a685eebfd65dd50ac83e677e6a7/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796603813.908077,
+                  "end": 1796603880.2528973,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/afe56ce705bea6357c7dbebdbc9874cd52eac3fc0077b4102f06191267488660/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_05",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 71.45445370674133,
+              "first_sources": [
+                {
+                  "start": 1796607459.7025785,
+                  "end": 1796607536.6337247,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/5a94fffc11809b6737436d6e7b8a52e96af8474b2f190b7941358dd666f318e9/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796607459.4444916,
+                  "end": 1796607531.1570323,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/model/calls/1ec4df6209b1f9ea8df726e86bb05ec7ddb0aa8939b85fa14d084ad1cd5d52e5/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        }
+      ],
+      "invariant_violations": []
+    },
+    "task_12": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "INSUFFICIENT_EVIDENCE",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 13,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_04/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_05/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_05/problems/p02",
+          "fixed_cases": 33,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        }
+      ],
+      "outers": [
+        {
+          "outer": "outer_01",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 84.58728218078613,
+              "first_sources": [
+                {
+                  "start": 1796591793.0066648,
+                  "end": 1796591905.1164289,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/model/calls/114a3cf3ee50feb50aabd9d121c39492a18dfdfb1a2dd9bb967e3b1e55d90130/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796591792.9441917,
+                  "end": 1796591877.593947,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/model/calls/d2a72163bee4da0a7f6532c518194e971a11ea3a13c78d1c0d61ae2a87a04b22/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_02",
+          "a12_count": 1,
+          "problems": [
+            "p01"
+          ],
+          "parallel_pairs": [],
+          "violations": []
+        },
+        {
+          "outer": "outer_03",
+          "a12_count": 1,
+          "problems": [
+            "p01"
+          ],
+          "parallel_pairs": [],
+          "violations": []
+        },
+        {
+          "outer": "outer_04",
+          "a12_count": 1,
+          "problems": [
+            "p01"
+          ],
+          "parallel_pairs": [],
+          "violations": []
+        },
+        {
+          "outer": "outer_05",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 64.61197328567505,
+              "first_sources": [
+                {
+                  "start": 1796603963.3755157,
+                  "end": 1796604092.8854418,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/model/calls/ccbc66dc307c3bb87d778cf5a854bccaf25e5d159ce4adf28280ed0783512a68/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796603962.7968152,
+                  "end": 1796604027.987489,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/model/calls/f2d907bdfd50d31f852145e7b497551d43df5beb11ded126578f94cc6cbc1f9e/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        }
+      ],
+      "invariant_violations": []
+    },
+    "task_11": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "fixed_cases": 21,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_04/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_04/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        },
+        {
+          "problem": "outer_05/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": [],
+          "violations": []
+        }
+      ],
+      "outers": [
+        {
+          "outer": "outer_01",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 128.51066517829895,
+              "first_sources": [
+                {
+                  "start": 1796591481.9006288,
+                  "end": 1796591640.943621,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/1866cb2be92619b6c5f1341e70f25a9645a4b4c57c3012ac0ef547abe00bc18b/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796591481.9000423,
+                  "end": 1796591610.411294,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/34f522f75f292177abbaf1d276514aa432e825c31789eaf9706592482ab81a35/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_02",
+          "a12_count": 1,
+          "problems": [
+            "p01"
+          ],
+          "parallel_pairs": [],
+          "violations": []
+        },
+        {
+          "outer": "outer_03",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 63.892210960388184,
+              "first_sources": [
+                {
+                  "start": 1796596435.6286628,
+                  "end": 1796596598.6707785,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/29c1652c026d3f80cc71a90fe79a53b9a92741c6f1dae96a233ead6ebac09898/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796596435.5510983,
+                  "end": 1796596499.5208738,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/e1c9daac7800a3a97205feee20418e0ded1f16dbe556743b67858f639519e138/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_04",
+          "a12_count": 1,
+          "problems": [
+            "p01",
+            "p02"
+          ],
+          "parallel_pairs": [
+            {
+              "problems": [
+                "p01",
+                "p02"
+              ],
+              "native_interval_overlap_seconds": 65.95898032188416,
+              "first_sources": [
+                {
+                  "start": 1796600203.4709306,
+                  "end": 1796600329.5354629,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/332db8ba510d96c1c960b509106dd5b242711d58b10f5f2436674ba974a7b5c4/response.json"
+                }
+              ],
+              "second_sources": [
+                {
+                  "start": 1796600203.5515218,
+                  "end": 1796600269.510502,
+                  "response": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/model/calls/9f30282055144d5cc5cca0ce7095d5a04c4afecad3c27669bada0a9a0acd93b9/response.json"
+                }
+              ]
+            }
+          ],
+          "violations": []
+        },
+        {
+          "outer": "outer_05",
+          "a12_count": 1,
+          "problems": [
+            "p01"
+          ],
+          "parallel_pairs": [],
+          "violations": []
+        }
+      ],
+      "invariant_violations": []
+    }
+  },
+  "timing_basis": "Intervals from original model response stage_execution_finished_at minus active_seconds; only native_terminal basis; source paths retained."
+}

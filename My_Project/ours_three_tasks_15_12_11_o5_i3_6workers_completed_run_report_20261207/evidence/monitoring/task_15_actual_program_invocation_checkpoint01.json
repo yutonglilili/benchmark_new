@@ -1,0 +1,223 @@
+{
+  "time": 1796598991.270483,
+  "initial_program": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+  "programs": {
+    "c39a117f8be1513e7cd81e003156c51d9da57885fcc3011e91b52c54d9258d70": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          303
+        ],
+        [
+          "get_object_pose",
+          225
+        ],
+        [
+          "0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32",
+          213
+        ],
+        [
+          "get_env_observation",
+          58
+        ],
+        [
+          "get_robot_position",
+          52
+        ],
+        [
+          "check_object_in_hand",
+          44
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "2b7ed3c4a563d0ba248e0c8c80163cc960510f764a23a102ba374974ce44ec7d": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          370
+        ],
+        [
+          "get_object_pose",
+          216
+        ],
+        [
+          "get_robot_position",
+          73
+        ],
+        [
+          "get_env_observation",
+          65
+        ],
+        [
+          "get_current_joint_positions",
+          62
+        ],
+        [
+          "check_object_in_hand",
+          43
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "11ecd017996953454ccf92ddaa07f4d3efb748c7a7fd74887e3b30ba46ec1747": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          305
+        ],
+        [
+          "get_object_pose",
+          196
+        ],
+        [
+          "0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32",
+          184
+        ],
+        [
+          "get_env_observation",
+          55
+        ],
+        [
+          "get_robot_position",
+          47
+        ],
+        [
+          "check_object_in_hand",
+          46
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "b7fc2f0b9c40115d4f7e3ad79aa1c3dd233c666822460d8172f6ce3f338381db": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          359
+        ],
+        [
+          "get_object_pose",
+          217
+        ],
+        [
+          "0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32",
+          205
+        ],
+        [
+          "get_current_joint_positions",
+          85
+        ],
+        [
+          "get_robot_position",
+          85
+        ],
+        [
+          "get_env_observation",
+          55
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          462
+        ],
+        [
+          "get_object_pose",
+          212
+        ],
+        [
+          "get_robot_position",
+          134
+        ],
+        [
+          "get_current_joint_positions",
+          57
+        ],
+        [
+          "get_env_observation",
+          54
+        ],
+        [
+          "solve_ik",
+          45
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "b358131ae2005e517a73327cf7e8e6d5221e88dd987d437d5f90179f1f255755": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          497
+        ],
+        [
+          "get_object_pose",
+          247
+        ],
+        [
+          "get_robot_position",
+          144
+        ],
+        [
+          "get_current_joint_positions",
+          86
+        ],
+        [
+          "get_env_observation",
+          66
+        ],
+        [
+          "solve_ik",
+          50
+        ]
+      ],
+      "program_binding_mismatches": []
+    },
+    "a13d75ece0265175d1ec556e0a65528a29861fa591e12bea8814793d17b4ad42": {
+      "seed_count": 12,
+      "executed_source_hash_count": 1,
+      "top_calls": [
+        [
+          "get_current_eef_pose",
+          362
+        ],
+        [
+          "get_robot_position",
+          197
+        ],
+        [
+          "get_object_pose",
+          180
+        ],
+        [
+          "get_current_joint_positions",
+          67
+        ],
+        [
+          "get_env_observation",
+          50
+        ],
+        [
+          "solve_ik",
+          42
+        ]
+      ],
+      "program_binding_mismatches": []
+    }
+  }
+}

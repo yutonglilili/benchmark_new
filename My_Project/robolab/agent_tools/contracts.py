@@ -20,13 +20,15 @@ PUBLIC_CONTRACT_PATH = Path(__file__).resolve().parents[2] / "configs/agent_tool
 
 
 def resolve_coordinates(value, definitions):
-    """Expand only coordinate_ref metadata; JSON Schema $ref is untouched."""
+    """Resolve one selected metadata object and its explicit definition chain.
+
+    Schema and business fields are copied without inspecting their contents.
+    Only load_public_contract chooses which tool objects are metadata.
+    """
     def visit(item, chain=()):
-        if isinstance(item, list):
-            return [visit(v, chain) for v in item]
         if not isinstance(item, dict):
             return deepcopy(item)
-        result = {k: visit(v, chain) for k, v in item.items() if k != "coordinate_definition"}
+        result = deepcopy(item)
         if "coordinate_ref" in item:
             name = item["coordinate_ref"]
             if not isinstance(name, str) or name not in definitions:
@@ -37,15 +39,16 @@ def resolve_coordinates(value, definitions):
             if "coordinate_definition" in item and item["coordinate_definition"] != definition:
                 raise ValueError("coordinate definition conflicts with its reference: " + name)
             result["coordinate_definition"] = definition
-        elif "coordinate_definition" in item:
-            result["coordinate_definition"] = visit(item["coordinate_definition"], chain)
         return result
     return visit(value)
 
 
 def load_public_contract(path=None):
     document = json.loads(Path(path or PUBLIC_CONTRACT_PATH).read_text())
-    return resolve_coordinates(document, document.get("coordinate_definitions", {}))
+    definitions = document.get("coordinate_definitions", {})
+    document["tools"] = {name:resolve_coordinates(metadata, definitions)
+                         for name,metadata in document["tools"].items()}
+    return document
 
 
 def coordinate_guidance(document=None, tool_names=None):

@@ -1,1 +1,0 @@
-{"args":["mug",true],"capture_id":"capture_35","capture_stamp":{"env_id":0,"episode_step":92,"sim_step":978,"simulation_time_s":8.150000425055623},"input_camera":"head_camera","input_frame":5,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"mug"}

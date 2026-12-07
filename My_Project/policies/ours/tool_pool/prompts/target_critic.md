@@ -34,7 +34,9 @@ Optional direction_notes.json stays brief. Do not write a separate analysis plan
    specified function from quality optimization under shared output semantics;
    leave algorithm choice to A3 when the objective does not prescribe it.
 4. Call prepare_cases for each complete declaration and inspect coverage and
-   exclusions. The first successful preparation freezes the problem, use_plan,
+   exclusions using the published preparation summary, frozen case preview and
+   returned prepared query. Coverage is not a quality score or READY decision.
+   The first successful preparation freezes the problem, use_plan,
    I/O, preparer and real cases. Diagnostic selections do not select formal cases.
 5. Complete the critic and independent fixtures against those fixed cases.
    Implement classify_case, evaluate and check_effect with declared parameters,
@@ -63,7 +65,10 @@ The injected authoring section is generated from shared validator metadata.
 Use inputs/authoring.py for output_fixture, classification_fixture, event_fixture,
 prepared_case, bind_parameter and write_fixtures. These are optional mechanical
 helpers; direct canonical files remain valid. Read helper symbols only when a
-concrete interface question remains; do not inspect Host implementation to infer
+concrete interface question remains: use the registered helper source and request
+only the needed function. Follow a returned full_query to expand the same case
+and diagnostic selection. Read additional data for a specific unresolved fact;
+do not inspect Host implementation to infer
 ordinary formats. packet_read({"sections":["authoring"]}) returns that same reference.
 
 prepare_inputs receives an ALREADY DECODED public context and directly returns

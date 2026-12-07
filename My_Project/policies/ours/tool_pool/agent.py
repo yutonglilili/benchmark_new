@@ -276,11 +276,20 @@ class Stages:
                     material[file] = (json.dumps(overview_documents[key], ensure_ascii=False, indent=2, allow_nan=False).encode()
                                       if key == "input_schemas" else encode(overview_documents[key]))
                     packet[key + "_file"] = file
+            runtime = {name:source.read_bytes() for name,source in published_runtime_files(role).items()}
+            packet_material = dict(material)
+            for collection in (self.asset_files, runtime):
+                for name, data in collection.items():
+                    if name in packet_material:
+                        old = packet_material[name]
+                        old = old.read_bytes() if isinstance(old, Path) else old
+                        raw = data.read_bytes() if isinstance(data, Path) else data
+                        if old != raw:
+                            raise DeliveryError("conflicting stage input: " + name)
+                    packet_material[name] = data
             link_object(store, workspace / "inputs/stage_context.json", encode(packet))
-            for name, data in {**(material or {}), **self.asset_files}.items():
+            for name, data in packet_material.items():
                 link_object(store, workspace / "inputs" / name, data)
-            for target, source in published_runtime_files(role).items():
-                link_object(store, workspace / "inputs" / target, source)
             from .views import stage_overview
 
             overview = stage_overview(stage, role, packet, overview_documents)
@@ -296,7 +305,7 @@ class Stages:
             link_object(store, workspace / "inputs/overview.json",
                         json.dumps(overview, ensure_ascii=False, indent=2, allow_nan=False).encode())
             from .views import task_packet, render_brief
-            decision = task_packet(stage, role, packet, overview_documents, material)
+            decision = task_packet(stage, role, packet, overview_documents, packet_material)
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
             brief = render_brief(decision,context_window=self.backend.model.get("context_window"))
             link_object(store, workspace / "inputs/brief.md", brief.encode())

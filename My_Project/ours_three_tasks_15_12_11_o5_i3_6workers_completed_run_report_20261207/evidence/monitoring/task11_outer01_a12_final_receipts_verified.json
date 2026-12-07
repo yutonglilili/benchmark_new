@@ -1,0 +1,27 @@
+{
+  "time": 1796591626.0016053,
+  "acceptance": {
+    "job": "4146be56fa43de4503ec1f17f3da20006c87ee6f5c52686262ccc366c63c04a8",
+    "reconnects": 0
+  },
+  "delivery_file_count": 11,
+  "mismatched_final_files": [],
+  "bytecode_files": [],
+  "host_checks": [
+    {
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/stages/outer_01/analysis/host_checks/runs/55c796e85d2c674bc4665151bf2468694f7b1d532e568983a54c23fc46995a6e_7a4be2f3/receipt.json",
+      "passed": true,
+      "problem_id": "p01",
+      "source_file_count": 5,
+      "checked_bytecode_files": []
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/stages/outer_01/analysis/host_checks/runs/1f34d97e0e753672ca47f8f27d27fd5f6acc77f2df37b821d680eb2810431ea3_5aa41dd2/receipt.json",
+      "passed": true,
+      "problem_id": "p02",
+      "source_file_count": 5,
+      "checked_bytecode_files": []
+    }
+  ],
+  "execution_semantics": "d3452a513e14604decca25d357102a595c234a38b7ce68036d2caac93c487afd"
+}

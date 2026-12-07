@@ -1,2 +1,0 @@
-﻿stage,role,command_sha256,calls,redundant_occurrences,response_sequences,ordinals,same_output,nonzero_calls,output_utf8_bytes,command
-outer_01/analysis,A12,a069d0f5b655cf6668f9b62a743016ef4bd7cf532e398db6e3b3ef240ea71e4c,2,1,"[39, 64]","[246, 448]",False,0,5542,cd /data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace && cat inputs/task_packet.json

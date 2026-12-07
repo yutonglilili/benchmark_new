@@ -1,4 +1,0 @@
-﻿attempt,status,trusted_trials,untrusted_attempt_records,model_responses,total_tokens,included_in_main_tables,root
-real-task15-short,interrupted,12,0,14,461647,False,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-short/execution
-real-task15-isolation-v2,failed,6,5,0,0,False,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-isolation-v2/execution
-real-task15-final,launch_rejected_before_run,0,0,0,0,False,/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-final/execution

@@ -1,7 +1,0 @@
-﻿stage,role,query_argv,distinct_tool_calls,extra_occurrences,response_sequences,windows,ordinals,caveat
-outer_01/analysis,A12,"[""cat"", ""inputs/ours_delivery.py""]",2,1,"[17, 43]","[0, 1]","[143, 336]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
-outer_01/analysis,A12,"[""sed"", ""-n"", ""1,200p"", ""inputs/validation.py""]",2,1,"[18, 42]","[0, 1]","[150, 326]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
-outer_01/analysis,A12,"[""cat"", ""inputs/ours_public_api.py""]",2,1,"[20, 42]","[0, 1]","[165, 324]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
-outer_01/analysis,A12,"[""wc"", ""-l"", ""outputs/submission/problems/p01/critic_fixtures.jsonl""]",2,1,"[77, 87]","[1, 2]","[588, 659]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
-outer_01/programs,A4,"[""cat"", ""inputs/brief.md""]",2,1,"[2, 49]","[0, 1]","[21, 342]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.
-outer_01/programs,A4,"[""sed"", ""-n"", ""1463,1470p"", ""outputs/submission/p01align/policy.py""]",2,1,"[90, 94]","[1, 1]","[617, 645]",Same read subcommand argv; surrounding Bash and downstream pipelines can differ.

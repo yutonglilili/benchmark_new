@@ -13,7 +13,7 @@ from test_offline_scoring import batch_workspace
 import test_a12_critic_self_test as a12_fixture
 from test_problem_evolution import service_fixture
 from policies.ours.tool_pool.agent import Stages
-from policies.ours.tool_pool.storage import read_json, encode
+from policies.ours.tool_pool.storage import read_json, encode, identity
 from policies.ours.tool_pool.trusted_checks import receipt_for, run
 from policies.ours.tool_pool.validation import validate_input, validate_metrics, fixture_preflight, FixtureError
 from robolab.benchmark.workspace_tools import execute_workspace_tool
@@ -241,6 +241,14 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(result),2)
         w=svc.root/'stages/outer_01/analysis/workspace';cap=read_json(w.parent/'capability.json')['host_tools'];submission=w/'outputs/submission'
         one=receipt_for(cap,submission,'p01');two=receipt_for(cap,submission,'p02')
+        # A valid receipt for p01 must never authenticate p02, even when placed
+        # at p02's expected filename in this fresh CPU fault-injection fixture.
+        path=w.parent/'host_checks/receipts'/(identity(two['binding'])+'.json')
+        original=path.read_bytes();path.unlink();path.write_text(json.dumps(one))
+        try:
+            with self.assertRaisesRegex(ValueError,'did not pass'):receipt_for(cap,submission,'p02')
+        finally:
+            path.unlink();path.write_bytes(original)
         self.assertEqual(len(list((w.parent/'host_checks/runs').iterdir())),2)
         self.assertNotEqual(one['binding']['inputs'],two['binding']['inputs'])
         self.assertNotIn('problems.json',one['binding']['sources'])
@@ -354,7 +362,8 @@ class NativePacketReader(unittest.TestCase):
         from policies.ours.tool_pool.views import task_packet
         from policies.ours.tool_pool.storage import publish
         root, cap, workspace, index = setup_stage(count=count)
-        publish(workspace/'inputs/task_packet.json', task_packet(cap['stage'],'A12',{}, {},{}))
+        from test_tool_pool import packet_material
+        publish(workspace/'inputs/task_packet.json', task_packet(cap['stage'],'A12',{}, {},packet_material('A12')))
         return root,cap,workspace,index
 
     def native(self, workspace, cap, **arguments):

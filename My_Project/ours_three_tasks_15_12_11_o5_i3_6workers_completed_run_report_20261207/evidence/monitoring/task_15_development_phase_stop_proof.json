@@ -1,0 +1,53 @@
+{
+  "time": 1796609702.1148179,
+  "phase": "ours_development",
+  "task": "task_15",
+  "original_service_jobs": [
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/53fb230665a126ac329f6481c6f59340989f5a58ed37513fc36948af19366efe",
+      "job_id": "resident_68bdb3c144f78323a4e8fc472c75ad5a30e32142fd2799d0979d14ce265ea063",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609684.6253366,
+      "original_sdk_pid": 3876436
+    },
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/01491e493ceee0a883c0d3f4ad220404ed5da1ba7e8294858c552f655aaf4b56",
+      "job_id": "resident_e7e445c2311d73c716bfc54947140d4799125124f3eec28540a815f7b645ef5b",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609679.5290039,
+      "original_sdk_pid": 3876437
+    },
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/d6838275393acf8645458c36d5269db2f0b7a940cbbe630c6b1041dbd32653eb",
+      "job_id": "resident_cc1cf7a2d1e81ccf93d0678c653c0dbe0256d5dcc01837e1c1df4f060c3daca9",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609695.4537404,
+      "original_sdk_pid": 3876438
+    },
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/cdc10a99e1d661e3c096a1e7ec578a796e2486fa44ed671833e34582b8937272",
+      "job_id": "resident_e6885cf71d15959102936227ac8039e0461a22b1fb99dce9117465d5e98ae963",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609700.876517,
+      "original_sdk_pid": 3876441
+    },
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/13c766021d20ff2d92801a745adc48715e68269def8595efb90eeb511901de39",
+      "job_id": "resident_3ce63a355f59b184b76c26ec81b88740125a972ae2425153b839a0074c3d4cd2",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609689.8805788,
+      "original_sdk_pid": 3876440
+    },
+    {
+      "job": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/native-jobs/6f333074457124e44a53a2d11cd51379eb2efbcef742f5b9badcb02d184b36dc",
+      "job_id": "resident_fb82d852a615603caf2e5ca6178aee9b93e0762ce58d7ed0a0465e1b7446ce67",
+      "original_stop_proof_valid": true,
+      "stopped_at": 1796609673.9615674,
+      "original_sdk_pid": 3876439
+    }
+  ],
+  "matching_live_owners": [],
+  "inspection_errors": [],
+  "all_original_sdk_and_service_jobs_stopped": true,
+  "mps_service_scope": "held by ongoing experiment; original SDK clients must stop at phase boundary; final MPS cleanup remains separate"
+}

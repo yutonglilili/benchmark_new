@@ -203,6 +203,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
     out = report.directory
     state, saved_signals, case_plan = "incomplete", None, []
     fixture_results, not_tested = {}, []
+    fixtures_path = None
     executed_effect_checkers = set()
     def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
@@ -214,6 +215,10 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         saved_signals = install_stop_handlers(timeout_seconds, stop)
         if list(cases) != ["all"]:
             raise ValueError("A12 validation requires the complete prepared case plan")
+        candidate_path = (Path(fixtures) if fixtures is not None else directory/"critic_fixtures.jsonl").resolve()
+        if not candidate_path.is_relative_to(submission):
+            raise ValueError("critic fixtures must be part of the submission")
+        fixtures_path = candidate_path
         try:
             bundle = read_json(INPUTS / "prepared" / problem_id / "bundle.json")
         except (OSError, ValueError) as exc:
@@ -226,7 +231,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         except (OSError,ValueError,TypeError,KeyError) as exc:
             raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
         from validation import a12_static_diagnostics, StaticValidationErrors
-        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]})
+        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]},fixtures_path=fixtures_path)
         if errors:raise StaticValidationErrors(errors)
         target = read_json(directory / "target.json")
         if problem_entry(read_json(submission / "problems.json"), problem_id) != bundle["problem"]:
@@ -237,9 +242,6 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             raise ValueError("preparer differs from prepared bundle")
         check("A12", directory)
         code = (directory / "critic.py").read_text()
-        fixtures_path = Path(fixtures).resolve() if fixtures else directory / "critic_fixtures.jsonl"
-        if not fixtures_path.is_relative_to(submission):
-            raise ValueError("critic fixtures must be part of the submitted problem")
         report.active = dict(kind="fixture_preflight", file=str(fixtures_path.relative_to(INPUTS.parent)), problem_id=problem_id)
         samples = []
         for line_number, line in enumerate(fixtures_path.read_text().splitlines(), 1):
@@ -389,7 +391,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         if getattr(exc,"errors",None):
             for error in exc.errors:
                 error=dict(error)
-                error["file"]=str((directory/error["file"]).relative_to(INPUTS.parent))
+                error["file"]=str((directory/error["file"]).resolve().relative_to(INPUTS.parent.resolve()))
                 report.add(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error",**error))
         else:
             report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
@@ -401,7 +403,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         summary = report.finish(state)
     passed = state == "complete" and not summary["counts"].get("error")
     summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested,
-        fixture_sha256=hashlib.sha256(fixtures_path.read_bytes()).hexdigest() if 'fixtures_path' in locals() and fixtures_path.is_file() else None)
+        fixture_sha256=hashlib.sha256(fixtures_path.read_bytes()).hexdigest() if fixtures_path is not None and fixtures_path.is_file() else None)
     (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
     print(json.dumps({k:v for k,v in summary.items() if k != "case_plan"}))
     return int(not passed)

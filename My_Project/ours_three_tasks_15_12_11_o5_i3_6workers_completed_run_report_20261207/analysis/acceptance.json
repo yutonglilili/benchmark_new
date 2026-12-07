@@ -1,0 +1,48 @@
+{
+  "created_at": 1796612706.8946671,
+  "status": "complete",
+  "clean_run_root": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253",
+  "run_wall_seconds": 21776.220886945724,
+  "cpu": {
+    "tests": 416,
+    "passed": true,
+    "unittest_seconds": 395.361,
+    "wall_seconds": 396.52210772037506,
+    "cpu_source_files_checked": 95,
+    "source_changes": [],
+    "original_result": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/full_result.json"
+  },
+  "runtime_files_checked": 469,
+  "runtime_source_changes": [],
+  "raw_trials": 744,
+  "heldout_trials": 72,
+  "heldout_successes": 6,
+  "heldout_success_rate": 0.08333333333333333,
+  "agent_stages": 76,
+  "stage_rejections": 0,
+  "process_jobs": 11538,
+  "process_owners_checked": 23130,
+  "matching_live_owners": 0,
+  "mps_services_stopped_released": true,
+  "observed_mps_server_pids_absent": true,
+  "merge_after": "740a5a7bfbb59780c217ef3f5f4c275e76c9775e89b085b42560c8033f08790b",
+  "merge_conflicts": [],
+  "local_only": true,
+  "local_patch_sha256": "e2d93b5ee691d145ad78c26d784f0a8af029f48e4ab8813bffb14ce1f7ca07ca",
+  "canonical_document_sha256": "75ea8d03d8cae6170536b02d2afdcfb7f2fb9c583fbc6a6d7d64b2b37ce50d03",
+  "proofs": [
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_original_owner_and_stop_proof.json",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_owner_proof.json",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_observed_server_absence.json",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_a12_and_problem_search_acceptance.json",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_development_matrices_acceptance.json",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_agent_stage_delivery_acceptance.json"
+  ],
+  "limitations": [
+    "Low physical task success; no controlled causal efficiency comparison",
+    "GPU/compute-app telemetry missing samples and original observer gap preserved",
+    "Memory PSI fluctuation cause not fully located",
+    "No actual three-problem outer, development-all-success early stop or finalization retry triggered in this clean run",
+    "No provider tariff/invoice supplied; all response costs unpriced"
+  ]
+}

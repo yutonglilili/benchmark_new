@@ -123,6 +123,31 @@ PROJECT = Path(__file__).resolve().parents[3]
 
 
 class CodexConfiguration(unittest.TestCase):
+    def test_workspace_python_imports_do_not_dirty_submission_with_bytecode(self):
+        from robolab.benchmark.model_runtime import backend_environment
+        from robolab.benchmark.readonly_evidence import bind_task_tmp
+        from robolab.benchmark.workspace_tools import execute_workspace_tool
+        root = work()
+        workspace = root / "workspace"
+        (workspace / "inputs").mkdir(parents=True)
+        submission = workspace / "outputs/submission"
+        submission.mkdir(parents=True)
+        source = submission / "neutral_module.py"
+        source.write_text("VALUE = 17\n")
+        original = source.read_bytes()
+        bind_task_tmp(workspace, root / "scratch")
+        command = ("PYTHONPATH=outputs/submission python -c "
+                   "'import sys, neutral_module; print(sys.dont_write_bytecode, neutral_module.VALUE)'")
+        with patch.dict(os.environ, dict(backend_environment(dict(provider="codex_cli"), {}),
+                                        PYTHONDONTWRITEBYTECODE="0")):
+            for _ in range(2):
+                result = json.loads(execute_workspace_tool(workspace, "bash", json.dumps(dict(command=command))))
+                self.assertEqual(result["returncode"], 0, result)
+                self.assertEqual(result["stdout"], "True 17\n")
+        self.assertEqual(source.read_bytes(), original)
+        self.assertEqual([p.relative_to(submission).as_posix() for p in submission.rglob("*")],
+                         ["neutral_module.py"])
+
     def test_codex_uses_original_gnu_ls_for_chained_namespace_commands(self):
         from robolab.benchmark.model_runtime import backend_environment
         from robolab.benchmark.readonly_evidence import bind_task_tmp

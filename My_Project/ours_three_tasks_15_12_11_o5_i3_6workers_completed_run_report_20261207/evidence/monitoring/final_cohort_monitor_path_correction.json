@@ -1,0 +1,8 @@
+{
+  "time": 1796604058.378661,
+  "component": "read-only manual progress aggregation",
+  "wrong_pattern": "final/{phase}/executions_store/*/attempts/*/record.json",
+  "correct_pattern": "final/{phase}/executions_store/executions/*/attempts/*/record.json",
+  "impact": "Earlier final_cohorts empty counts in progress_and_host.jsonl did not count newly finished final evaluation attempts. Original execution records, runtime state, scores, monitor/resources.jsonl and model receipts unchanged. Earlier no-validation-result statements must not be used as a completion timestamp.",
+  "preserve_original_progress_log": true
+}

@@ -1,0 +1,175 @@
+{
+  "time": 1796599570.6097875,
+  "tasks": {
+    "task_15": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_02/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        }
+      ],
+      "invariant_violations": [],
+      "all_attempt_labels": {
+        "F": 74,
+        "S": 10
+      },
+      "execution_error_records": []
+    },
+    "task_12": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        }
+      ],
+      "invariant_violations": [],
+      "all_attempt_labels": {
+        "S": 13,
+        "F": 104
+      },
+      "execution_error_records": []
+    },
+    "task_11": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "frozen_epoch_count": 1,
+          "top1_count": 1
+        }
+      ],
+      "invariant_violations": [],
+      "all_attempt_labels": {
+        "F": 144
+      },
+      "execution_error_records": []
+    }
+  }
+}

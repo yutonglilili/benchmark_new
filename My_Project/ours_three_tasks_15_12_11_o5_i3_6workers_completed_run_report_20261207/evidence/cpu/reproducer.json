@@ -1,0 +1,23 @@
+{
+  "time": 1796589110.7409308,
+  "rows": [
+    {
+      "variant": "current",
+      "returncode": 0,
+      "stdout": "17\n",
+      "bytecode_files": [
+        "__pycache__/neutral_module.cpython-311.pyc"
+      ],
+      "flag": null
+    },
+    {
+      "variant": "proposed",
+      "returncode": 0,
+      "stdout": "17\n",
+      "bytecode_files": [],
+      "flag": "1"
+    }
+  ],
+  "production_source_unchanged": true,
+  "proposed_sha256": "a4c09a3027061537e6bf422bfc25bf78a699b8af12c42367fcd2658f662b5311"
+}

@@ -456,6 +456,8 @@ def task_packet(stage, role, packet, documents, material):
         add("authoring",reference(),"Host authoring/validator shared metadata")
         add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
         for name in ("authoring.py","critic_math.py","case_data.py"):
+            if name not in material:
+                raise ValueError("missing required A12 helper: " + name)
             source_entry("helper:"+name,name)
         add("baseline", document("execution_baseline_file"))
         add("scene",{k:packet.get(k) for k in ("scene_entity_binding","scene_entity_names","scene_entity_validation")})

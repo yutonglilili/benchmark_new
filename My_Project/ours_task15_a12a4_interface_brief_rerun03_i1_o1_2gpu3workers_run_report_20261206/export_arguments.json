@@ -1,8 +1,0 @@
-{
-  "source_base": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634",
-  "run": "execution",
-  "report_dir": "/data-training/lyt/outputs/ours_task15_a12a4_report_export_20261206_220828/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_run_report_20261206",
-  "cpu_evidence": "/data-training/lyt/outputs/ours_task15_a12a4_interface_brief_rerun03_i1_o1_2gpu3workers_full_20261206_201634/acceptance_cpu",
-  "reference_report": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_followup_i1_o1_2gpu3workers_partial_run_report_20261205",
-  "replay_base": null
-}

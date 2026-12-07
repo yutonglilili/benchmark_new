@@ -1,0 +1,242 @@
+{
+  "time": 1796601518.3861651,
+  "tasks": {
+    "task_15": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 15,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_02/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "INSUFFICIENT_EVIDENCE",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        }
+      ],
+      "invariant_violations": []
+    },
+    "task_12": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "INSUFFICIENT_EVIDENCE",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 13,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_04/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        }
+      ],
+      "invariant_violations": []
+    },
+    "task_11": {
+      "problems": [
+        {
+          "problem": "outer_01/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_01/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_02/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_03/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 3,
+          "new_candidate_counts": [
+            3,
+            3,
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "MAX_ROUNDS",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_03/problems/p02",
+          "fixed_cases": 21,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_04/problems/p01",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        },
+        {
+          "problem": "outer_04/problems/p02",
+          "fixed_cases": 48,
+          "completed_inner": 1,
+          "new_candidate_counts": [
+            3
+          ],
+          "epoch_count": 1,
+          "top1_count": 1,
+          "stop_reason": "READY",
+          "delivery_errors": []
+        }
+      ],
+      "invariant_violations": []
+    }
+  }
+}

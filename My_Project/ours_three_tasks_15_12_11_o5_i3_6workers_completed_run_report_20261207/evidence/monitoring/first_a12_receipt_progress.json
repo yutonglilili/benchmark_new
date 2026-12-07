@@ -1,0 +1,25 @@
+{
+  "time": 1796591330.317674,
+  "tasks": {
+    "task_15": {
+      "existing_host_checks": [],
+      "submission_bytecode_files": []
+    },
+    "task_12": {
+      "existing_host_checks": [],
+      "submission_bytecode_files": []
+    },
+    "task_11": {
+      "existing_host_checks": [
+        {
+          "file": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/stages/outer_01/analysis/host_checks/runs/55c796e85d2c674bc4665151bf2468694f7b1d532e568983a54c23fc46995a6e_7a4be2f3/receipt.json",
+          "passed": true,
+          "state": "complete",
+          "returncode": 0,
+          "problem_id": "p01"
+        }
+      ],
+      "submission_bytecode_files": []
+    }
+  }
+}

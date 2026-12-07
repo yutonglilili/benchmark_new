@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from test_tool_pool import work, PYTHON, tool_contract
+from test_tool_pool import work, PYTHON, tool_contract, packet_material
 from test_current_protocol import indexed
 from test_offline_scoring import batch_workspace
 from policies.ours.runtime import encode, restore_public
@@ -101,7 +101,7 @@ class PublicCoordinates(unittest.TestCase):
         self.assertEqual(set(tools),set(ids))
         original=load_public_contract()['tools']
         for role in ('A12','A3','A4'):
-            p=task_packet('outer_01/analysis',role,{'formal_tools_file':'formal.json'},{'formal_tools':tools},{})
+            p=task_packet('outer_01/analysis',role,{'formal_tools_file':'formal.json'},{'formal_tools':tools},packet_material(role))
             brief=render_brief(p);self.assertIn('gripper_center',brief);self.assertIn('"+X": "approach"',brief)
             self.assertEqual(p['facts']['coordinate_definitions']['value']['lift2_tcp'],original['solve_ik']['coordinate_definition'])
             for entry in catalog:
@@ -120,7 +120,7 @@ class PublicReaderProjection(unittest.TestCase):
         from policies.ours.tool_pool.views import task_packet
         root=work();context=dict(capture_id='record-A',operation='numeric_read',observation=encode(observation),args=[],kwargs={})
         index=indexed(root,[dict(context=context,capture_id='record-A',execution_id='execution-A',seed=17,outcome='failure',program='program-A',source={})])
-        w=root/'workspace';(w/'inputs').mkdir(parents=True);publish(w/'inputs/task_packet.json',task_packet('outer_01/analysis','A12',{}, {},{}))
+        w=root/'workspace';(w/'inputs').mkdir(parents=True);publish(w/'inputs/task_packet.json',task_packet('outer_01/analysis','A12',{}, {},packet_material('A12')))
         cap=dict(role='A12',source_index=str(index.path),source_identity=index.digest)
         return Reader(w/'inputs',capability=cap),index
 

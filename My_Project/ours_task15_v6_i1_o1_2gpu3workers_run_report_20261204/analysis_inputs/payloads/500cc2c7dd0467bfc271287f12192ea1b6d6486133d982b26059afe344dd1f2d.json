@@ -1,1 +1,0 @@
-{"args":["cabinet",true],"capture_id":"capture_21","capture_stamp":{"env_id":0,"episode_step":20,"sim_step":402,"simulation_time_s":3.350000174716115},"input_camera":"head_camera","input_frame":3,"kwargs":{},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"cabinet"}

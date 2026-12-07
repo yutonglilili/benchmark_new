@@ -1,0 +1,39 @@
+{
+  "at": 1796602681.2027638,
+  "record": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/27e9a67fa89e5b28f317cf4ec0f45f3833a0ba5dfb671fd4b68feec19ce8a728/attempts/0/record.json",
+  "terminal_label": "F",
+  "trusted_terminal": true,
+  "native_execution_success": true,
+  "execution_wall_seconds": 433.084241559729,
+  "trial_finish": {
+    "evidence_complete": true,
+    "execution_complete": true,
+    "execution_error": null,
+    "execution_id": "f91fe7cede905b506e759ce50da41f39bc84e2fe0728ca322378cd869bc50b9f",
+    "phase": "ours_development",
+    "policy_tmp": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/executions/27e9a67fa89e5b28f317cf4ec0f45f3833a0ba5dfb671fd4b68feec19ce8a728/attempts/0/policy-tmp",
+    "process_tree_stopped": true,
+    "program_hash": "ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955",
+    "request_id": "f8101591c417bcf7e68c4edc78b7feb9580ea149a26cec1cbca0e76b107c3eb5",
+    "reusable": true,
+    "revision": "ours-trial-ownership-v1",
+    "seed": 12
+  },
+  "trial_finish_keys": [
+    "errors",
+    "evidence_complete",
+    "execution_complete",
+    "execution_error",
+    "execution_id",
+    "phase",
+    "policy_tmp",
+    "process_tree_stopped",
+    "processes",
+    "program_hash",
+    "request_id",
+    "reusable",
+    "revision",
+    "seed",
+    "simulator_identity"
+  ]
+}

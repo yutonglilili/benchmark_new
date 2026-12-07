@@ -159,7 +159,15 @@ def prepare(capability, workspace, cancelled):
             schemas[sid] = layout
             preview.append(dict(case_ref=f"case_{n:02d}", case_id=c["case_id"], file=name,
                                 seed=c["seed"], operation=c["context"].get("operation"), input_schema=sid))
-        bundle = dict(version=version, preview=preview, input_schemas=schemas,
+        seeds = sorted({c["seed"] for c in result["cases"]})
+        source_seed_count = len({r["seed"] for r in index})
+        public_summary = dict(ok=True, preparation_version=version, case_count=len(preview),
+            seeds=seeds, seed_counts=dict(sorted(Counter(str(c["seed"]) for c in result["cases"]).items())),
+            source_seed_count=source_seed_count, seed_coverage=len(seeds)/source_seed_count if len(index) else 0.,
+            exclusion_counts=dict(sorted(Counter(e["status"] for e in result["exclusions"]).items())),
+            attempted=result["attempted"], index_path="inputs/"+prefix+"/bundle.json",
+            field_schemas_path="inputs/"+prefix+"/bundle.json", errors_path="inputs/"+prefix+"/errors.json")
+        bundle = dict(version=version, preview=preview, input_schemas=schemas, summary=public_summary,
                       input_schemas_kind="sample_structure_preview_not_contract",
                       material_files=sorted(files),
                       prepare_sha256=hashlib.sha256(request["prepare"].encode()).hexdigest(),
@@ -171,18 +179,11 @@ def prepare(capability, workspace, cancelled):
         for name, data in files.items():
             link_object(store, workspace / "inputs" / name, data)
         timing_rows = [read_json(p) for p in (root/"offline/calls").glob("*/parent_timing.json")]
-        summary = dict(diagnostics=dict(elapsed_seconds=time.monotonic()-began,
+        summary = dict(public_summary, diagnostics=dict(elapsed_seconds=time.monotonic()-began,
                        filtered_context_count=sum(r["operation"] in operations for r in index),
                        isolated_call_count=len(timing_rows),
                        isolated_wall_seconds=sum(r["wall_seconds"] for r in timing_rows),
-                       elapsed_scope="current successful invocation; frozen summary is reused"),ok=True, preparation_version=version, case_count=len(preview),
-                       seeds=sorted({c["seed"] for c in result["cases"]}),
-                       seed_counts=dict(Counter(str(c["seed"]) for c in result["cases"])),
-                       index_path="inputs/" + prefix + "/bundle.json", field_schemas_path="inputs/" + prefix + "/bundle.json",
-                       source_seed_count=len({r["seed"] for r in index}),
-                       seed_coverage=len({c["seed"] for c in result["cases"]})/len({r["seed"] for r in index}) if len(index) else 0.,
-                       exclusion_counts=dict(Counter(e["status"] for e in result["exclusions"])),
-                       errors_path="inputs/" + prefix + "/errors.json", attempted=result["attempted"])
+                       elapsed_scope="current successful invocation; frozen summary is reused"))
         # Empty inputs remain an explicit failed preparation, never a frozen preview.
         if preview:
             link_object(store, workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json"), encode(bundle))

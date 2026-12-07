@@ -1,5 +1,0 @@
-﻿stage,role,last_possible_mutation_ordinal,tail_tool_calls,tail_responses_with_tools,tail_bash_calls,tail_self_tests,tail_output_bytes,tail_response_input_tokens,tail_ordinals,caveat
-outer_01/programs,A4,710,2,2,1,1,1683,158695,"[717, 724]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
-outer_01/problems/p01/inner_01,A3,224,2,2,1,1,3987,166487,"[233, 240]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
-outer_01/maintenance,A5,178,2,2,1,2,776,89183,"[183, 190]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."
-outer_01/analysis,A12,666,2,2,1,1,2018,183521,"[671, 678]","Conservative static mutation detector, not filesystem auditing or proof that these checks were unnecessary."

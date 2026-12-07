@@ -20,6 +20,50 @@ from policies.ours.tool_pool.manifest import refresh_execution_manifest, import_
 
 
 class FinalFlow(unittest.TestCase):
+    def test_cancelled_task_resume_is_recorded_without_cancelling_other_tasks(self):
+        root = work()
+        tasks = [dict(task_id=tid) for tid in ("cancelled", "healthy")]
+        config = dict(ours=dict(DEFAULTS, task_batch_size=2,
+                               development_task_order=[t["task_id"] for t in tasks]),
+                      selected_tasks=tasks,
+                      runtime=dict(gpu_groups=[[4], [5]], workers_per_task=6))
+
+        class Services:
+            def __init__(self, config, task, task_root, *args):
+                self.task, self.root = task, task_root
+                self.cache = SimpleNamespace()
+
+        def develop(service, pool):
+            if service.task["task_id"] == "cancelled":
+                raise InterruptedError("stage cancelled")
+            return dict(status="complete"), pool
+
+        with patch("policies.ours.campaign.public_tool_catalog", return_value=[]), \
+                patch.object(OursCampaign, "_manifest", lambda campaign, task: task), \
+                patch("policies.ours.campaign.run_task", side_effect=develop):
+            campaign = OursCampaign(config, root / "campaign", fix_source=root,
+                                    services_type=Services, resume=True)
+            self.assertEqual(campaign.run(), 1)
+        state = read_json(campaign.root / "state.json")
+        self.assertEqual(state["tasks"], dict(cancelled=dict(status="interrupted"),
+                                              healthy=dict(status="complete")))
+        self.assertEqual(read_json(campaign.root / "tasks/cancelled/interruption.json")["error"],
+                         "InterruptedError: stage cancelled")
+        self.assertTrue((campaign.root / "tasks/healthy/pool_end.json").is_file())
+        self.assertFalse((campaign.root / "library/batches/batch_01/merge.json").exists())
+        self.assertFalse(campaign.cancelled.is_set())
+
+    def test_campaign_cancellation_still_propagates(self):
+        root = work()
+        config = dict(ours=dict(DEFAULTS, development_task_order=["task"]),
+                      selected_tasks=[dict(task_id="task")],
+                      runtime=dict(gpu_groups=[[4]], workers_per_task=6))
+        with patch("policies.ours.campaign.public_tool_catalog", return_value=[]):
+            campaign = OursCampaign(config, root / "campaign", fix_source=root)
+            campaign.cancel()
+            with self.assertRaisesRegex(InterruptedError, "campaign cancelled"):
+                campaign.run()
+
     def test_fix_local_imports_are_copied_without_agent_dependency_declarations(self):
         root=work(); modules=root/'source/workspace/outputs';modules.mkdir(parents=True)
         entry=root/'source/fix.py';entry.write_text('from helpers import read_value\n')

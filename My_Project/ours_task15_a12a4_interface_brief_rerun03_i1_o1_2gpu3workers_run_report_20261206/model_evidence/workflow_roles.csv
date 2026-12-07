@@ -1,5 +1,0 @@
-role,tools,tool_names,packet_read_calls,query_start_calls,distinct_query_specs,continuation_calls,packet_returned_utf8_bytes,all_tool_output_utf8_bytes,self_test_calls,self_test_cached_true,self_test_tool_wall_seconds,self_test_failed_results
-A12,146,"{""bash"": 109, ""packet_read"": 9, ""read_file"": 10, ""write_file"": 10, ""prepare_cases"": 3, ""self_test"": 5}",9,9,9,0,100864,529924,5,1,40.501999999999995,1
-A3,43,"{""packet_read"": 3, ""bash"": 31, ""write_file"": 7, ""self_test"": 2}",3,3,3,0,3851,113634,2,0,8.434999999999999,0
-A4,78,"{""bash"": 65, ""packet_read"": 3, ""write_file"": 2, ""read_file"": 5, ""edit_file"": 2, ""self_test"": 1}",3,3,3,0,7620,325108,1,0,1.439,0
-A5,20,"{""bash"": 17, ""packet_read"": 1, ""self_test"": 2}",1,1,1,0,718,43415,2,0,13.544,0

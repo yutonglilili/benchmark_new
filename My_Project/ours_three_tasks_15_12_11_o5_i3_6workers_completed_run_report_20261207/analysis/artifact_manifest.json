@@ -1,0 +1,135 @@
+{
+  "time": 1796612790.0145245,
+  "files": [
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/acceptance.json",
+      "bytes": 2689,
+      "sha256": "1ac6a1a9e19ff959fa3868e941b6d8c2cfb6709b19c69e745ab1f333057d5424"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_roles.csv",
+      "bytes": 1012,
+      "sha256": "9fa889a8bcb258aa85c43b9b88ed0bb9e4e9155c4806227c0340651acadb0358"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_stages.csv",
+      "bytes": 29234,
+      "sha256": "58de09e75fe6178edfd2d051400b777f488a954ae4b4de20db210f3a3db053ed"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_statistics_scope.json",
+      "bytes": 1262,
+      "sha256": "e82dfad90602dd31d110058fd2110594b8e26019fbbf602c5f799092b1c0378b"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/all_trials.csv",
+      "bytes": 701247,
+      "sha256": "72de76b3100943a6aca08ee97adab7a5ac61e3ec9db9d651f8dc58ef1ad615e0"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/canonical_document_diff.patch",
+      "bytes": 38814,
+      "sha256": "7958d484423ba1589b89abb4d8f4f95e486cd44050c27e56cccb1c127c2b7e41"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage.json",
+      "bytes": 119466,
+      "sha256": "c434143512144c3d7846581995f6471c24adf496f6b99a0311e20791cf9f5083"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage_execution.json",
+      "bytes": 517,
+      "sha256": "61f5919a2eb52639a0c3c6816014fc4c89867549497297fb8333f56ee9f0d90b"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/deleted_files.json",
+      "bytes": 177,
+      "sha256": "bc14df93865f535c5f613746b2a762a741f0661e33e4bbe80edd4f48da887ab7"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/development_program_scores.csv",
+      "bytes": 6728,
+      "sha256": "58ce95ca0dbf57f8640b3bafa1c18a0189653167ae271ef618ed24c6562ec362"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/final_public_call_errors.json",
+      "bytes": 227431,
+      "sha256": "831edbd4e0fa82d7ebd6f059d268167f0741825dadbbdab50dba97104db7322e"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/local_changes.patch",
+      "bytes": 6353,
+      "sha256": "e2d93b5ee691d145ad78c26d784f0a8af029f48e4ab8813bffb14ce1f7ca07ca"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/model_responses.csv",
+      "bytes": 2069351,
+      "sha256": "1a2042b3b9a51cd808a2fbf16a69d0115ecb94c88c71c05804a9b86d4e89f203"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/model_responses_verification.json",
+      "bytes": 613,
+      "sha256": "dde7dfe1234e5862aa2e3cebfcfd395bf746067216d33050b33040278b73492b"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/native_execution_verification.json",
+      "bytes": 5326,
+      "sha256": "3f054cb69a5390e27beea7f61934f9003533ca64dcc2e11da0463ed6ceda0f3c"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/outer_tokens.csv",
+      "bytes": 2682,
+      "sha256": "797b8d2c24f88a1c992a38fc9596e64c2de734381a34ca54c6f19ff72d3dc33a"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/resource_summary.json",
+      "bytes": 2589,
+      "sha256": "e7223566246c9c3eea1019088e6066fbcb211104d7bc7567f1d2b24a8adaaab9"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/task_tokens.csv",
+      "bytes": 448,
+      "sha256": "d8a26f8fadb96fdb2d4fbebd48c2482f7aa82a4adbb67aa863e472908c6da733"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/verification_report.md",
+      "bytes": 10303,
+      "sha256": "d2ba87080d9976782333541fc6f93bfbe7d64a1c873ccda81c1e898db96698d0"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_agent_stage_delivery_acceptance.json",
+      "bytes": 19727,
+      "sha256": "8d07ee4215a1dec4871c525e816b79979972958b54aea729ea9fe9655e954ef6"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_a12_and_problem_search_acceptance.json",
+      "bytes": 22774,
+      "sha256": "47eb9cc0c77aad8302af045380898b0aa956c74be018394c108556f9275f648b"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_development_matrices_acceptance.json",
+      "bytes": 20166,
+      "sha256": "cce38cd93c12d7033d13724ea8e595cfaec18139720aec715ed11a0e26791f66"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_observed_server_absence.json",
+      "bytes": 903,
+      "sha256": "20fa2395556770d35316e2d343a8ae90583d84725f3fa7f37ff42db233ce48cd"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_owner_proof.json",
+      "bytes": 2553,
+      "sha256": "54fd27c8b60567d89d5424e39c4b36223cdf791096edaaca15a5f3cce0f652f5"
+    },
+    {
+      "path": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_original_owner_and_stop_proof.json",
+      "bytes": 6620747,
+      "sha256": "b5f68b35a9fb9985bdd2d6e3c98f165bc943990048ac3dddb919ae73d42d4f25"
+    }
+  ]
+}

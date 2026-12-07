@@ -1,9 +1,0 @@
-{
-  "report_path": "/home/lyt/benchmark_new/My_Project/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
-  "project_copy_created": true,
-  "reason": "User explicitly requested moving this report directory from outputs into the project root. Original experiment logs, model sessions, videos and simulator caches remain at their indexed source paths.",
-  "raw_data": "/data-training/lyt/outputs/ours_codex_optimization_20261204_184707/real-task15-acceptance/execution",
-  "reference_folder": "/home/lyt/benchmark_new/My_Project/ours_task12_v5_run_report_20261204",
-  "previous_report_path": "/data-training/lyt/outputs/ours_task15_v6_i1_o1_2gpu3workers_run_report_20261204",
-  "moved_not_copied": true
-}

@@ -1,5 +1,0 @@
-﻿experiment,role,responses,compaction_responses,input_tokens,cached_input_tokens,output_tokens,reasoning_output_tokens,total_tokens,max_input_tokens,tool_calls,tool_names,tool_output_utf8_bytes,host_self_tests,cli_self_test_references,exact_repeated_command_groups,extra_exact_command_occurrences,repeated_direct_read_path_groups
-main,A12,130,3,8663229,8194944,136133,87088,8799362,104927,146,"{""bash"": 109, ""packet_read"": 9, ""read_file"": 10, ""write_file"": 10, ""prepare_cases"": 3, ""self_test"": 5}",529924,5,0,0,0,0
-main,A3,36,0,1342480,1268736,27739,12653,1370219,65214,43,"{""packet_read"": 3, ""bash"": 31, ""write_file"": 7, ""self_test"": 2}",113634,2,0,0,0,0
-main,A4,76,2,5111094,4786176,77863,52344,5188957,104927,78,"{""bash"": 65, ""packet_read"": 3, ""write_file"": 2, ""read_file"": 5, ""edit_file"": 2, ""self_test"": 1}",325108,1,0,0,0,0
-main,A5,20,0,807562,763392,9708,5345,817270,51811,20,"{""bash"": 17, ""packet_read"": 1, ""self_test"": 2}",43415,2,0,0,0,0

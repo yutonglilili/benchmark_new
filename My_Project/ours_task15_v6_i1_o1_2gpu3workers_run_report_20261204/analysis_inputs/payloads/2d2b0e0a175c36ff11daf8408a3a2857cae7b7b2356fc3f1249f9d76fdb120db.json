@@ -1,1 +1,0 @@
-{"__ours_type__":"dict","items":{"anchor_world":null,"center_world":null,"extent_m":null,"inlier_fraction":null,"point_count":3684,"reason":"implausible extent: robust size 1.772 m exceeds the 0.90 m capacity limit for 'kitchen counter' (3684 rows, 0.74 inliers)","usable":false}}

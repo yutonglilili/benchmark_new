@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "-B",
+    "scripts/benchmark.py",
+    "plan",
+    "--architecture",
+    "ours",
+    "--config",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "task_12",
+    "task_11",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.17612075991928577
+}

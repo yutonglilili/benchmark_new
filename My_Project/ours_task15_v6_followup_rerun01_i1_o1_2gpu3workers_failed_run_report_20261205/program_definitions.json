@@ -1,9 +1,0 @@
-{
-  "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769": {
-    "program_hash": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
-    "name": "imported_Fix_W0",
-    "aliases": {},
-    "required_tool_sites": [],
-    "bundle": "/data-training/lyt/outputs/ours_task15_v6_followup_rerun01_i1_o1_2gpu3workers_20261205_143226/execution/ours/tasks/task_15/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/bundle.json"
-  }
-}

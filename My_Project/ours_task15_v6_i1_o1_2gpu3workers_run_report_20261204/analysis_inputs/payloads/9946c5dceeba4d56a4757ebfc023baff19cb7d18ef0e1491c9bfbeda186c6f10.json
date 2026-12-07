@@ -1,1 +1,0 @@
-{"__ours_type__":"dict","items":{"anchor_world":null,"center_world":null,"extent_m":null,"inlier_fraction":null,"point_count":13057,"reason":"implausible extent: robust size 1.381 m exceeds the 0.90 m generic limit for 'open cabinet' (13057 points, 0.58 inliers)","usable":false}}

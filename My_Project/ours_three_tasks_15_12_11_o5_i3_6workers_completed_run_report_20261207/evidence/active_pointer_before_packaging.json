@@ -1,0 +1,59 @@
+{
+  "root": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253",
+  "execution": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution",
+  "config": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/benchmark.yaml",
+  "tasks": [
+    "task_15",
+    "task_12",
+    "task_11"
+  ],
+  "task_gpus": {
+    "task_15": [
+      4
+    ],
+    "task_12": [
+      3
+    ],
+    "task_11": [
+      6
+    ]
+  },
+  "workers_per_task": 6,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "fix_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+  "previous_experiment": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730",
+  "status": "launched",
+  "controller_pid": 3876068,
+  "previous_runs": [
+    {
+      "root": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730",
+      "status": "interrupted_partial",
+      "stop_proof": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/monitoring/bytecode_repair_stop_proof.json"
+    }
+  ],
+  "superseded_unstarted_runs": [
+    {
+      "root": "/data-training/lyt/outputs/ours_task11_latest_restart_after_cancel_o5_i3_2gpu6workers_20261207_032042",
+      "execution": "/data-training/lyt/outputs/ours_task11_latest_restart_after_cancel_o5_i3_2gpu6workers_20261207_032042/execution",
+      "config": "/data-training/lyt/outputs/ours_task11_latest_restart_after_cancel_o5_i3_2gpu6workers_20261207_032042/launch/benchmark.yaml",
+      "tasks": [
+        "task_11"
+      ],
+      "task_gpus": {
+        "task_11": [
+          7,
+          6
+        ]
+      },
+      "workers_per_task": 6,
+      "max_outer_rounds": 5,
+      "max_inner_rounds": 3,
+      "fix_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+      "prior_experiment": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730",
+      "controller_pid": 3276912,
+      "status": "superseded_by_planned_clean_three_task_restart",
+      "restart_pending_after_original_owner_exit": false
+    }
+  ]
+}

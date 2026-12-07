@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from test_tool_pool import work, PYTHON, write_program
+from test_tool_pool import work, PYTHON, write_program, packet_material
 from test_current_protocol import indexed, PREPARE, CRITIC
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.config import DEFAULTS
@@ -253,7 +253,7 @@ class ProviderFlows(unittest.TestCase):
         root, cfg, workspace, index = setup_stage(count=1)
         cfg=host_fixture(cfg,workspace)
         from policies.ours.tool_pool.views import task_packet
-        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},{}))
+        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},packet_material('A12')))
         seen = []
         def native(**kwargs):
             seen.append(kwargs["session_id"])
@@ -281,7 +281,7 @@ class ProviderFlows(unittest.TestCase):
         root, cfg, workspace, index = setup_stage(count=1)
         cfg=host_fixture(cfg,workspace)
         from policies.ours.tool_pool.views import task_packet
-        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},{}))
+        publish(workspace/'inputs/task_packet.json',task_packet(cfg['stage'],'A12',{}, {},packet_material('A12')))
         native = MagicMock(tools=[], sections=[], cleanup_history=[])
         def read(name, args, **kwargs):
             self.assertTrue((workspace/"inputs/prepared/p01/bundle.json").is_file())

@@ -1,1 +1,0 @@
-{"__ours_type__":"dict","items":{"anchor_world":null,"center_world":null,"extent_m":null,"inlier_fraction":null,"point_count":3638,"reason":"implausible extent: robust size 1.765 m exceeds the 0.90 m generic limit for 'kitchen counter' (3638 points, 0.73 inliers)","usable":false}}

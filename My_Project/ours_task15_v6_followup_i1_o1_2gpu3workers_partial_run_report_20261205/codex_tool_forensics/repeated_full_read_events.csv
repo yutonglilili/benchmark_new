@@ -1,6 +1,0 @@
-﻿stage,role,path,previous_call_id,call_id,previous_response_sequence,response_sequence,previous_window,window,crossed_compaction_window,ordinal,full_content_bytes
-outer_01/programs,A4,inputs/programs/3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769/runtime.py,call_00_D3BNXkQcLL7ZcQYl4vFx7160,call_00_GknvRTDNPYvYDDUddjGT7629,9,50,0,1,True,331,3699
-outer_01/programs,A4,inputs/ours_public_api.py,call_00_qU3CjTBqsx1EH0qWb4LR8940,call_00_GknvRTDNPYvYDDUddjGT7629,13,50,0,1,True,331,370
-outer_01/programs,A4,inputs/public_codec.py,call_00_MKNupB1pGYBwu3wm43dh5347,call_00_7xUjsSDs12yO0L5xpRlK0088,75,84,1,2,True,564,3172
-outer_01/programs,A4,inputs/dependencies/prepare_a5e325cf489e06fca5aa52d2474ebf30d1b52089ad79548a564b2d784a5adf3c.py,call_00_wZWgiCbriBgvlIJBMJK58840,call_00_wtNZ5c3fZXu4vYW1mheZ1628,15,45,0,1,True,298,3883
-outer_01/programs,A4,inputs/dependencies/tool_trial_w01_p01.py,call_00_wZWgiCbriBgvlIJBMJK58840,call_00_wtNZ5c3fZXu4vYW1mheZ1628,15,45,0,1,True,298,6276

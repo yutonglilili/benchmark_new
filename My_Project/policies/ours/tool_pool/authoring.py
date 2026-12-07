@@ -144,6 +144,8 @@ def reference():
         schemas="JSON Schema 2020-12; ndarray={__ours_array__:true,dtype,shape,items}, tuple={__ours_tuple__:[...]}; normal/rejection disjoint; undeclared rejection and handling are null",
         loading="authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
         published_inputs=dict(bundle_fields=["version","preview","preparation_contract","prepare_sha256","input_schemas","summary"],
+            summary="Deterministic preparation counts, seed coverage and exclusions; not critic score, READY or task success. Durations remain native/Host diagnostics only.",
+            helper_query=dict(source="helper:authoring.py",functions=["event_fixture"]),
             input_schemas="sample structure previews, not the input contract",
             reference_profiles_file="stage_context.json field relative to inputs/; references section offers exact profiles",
             not_tested="explicit uncovered branches/checkers, never acceptance",

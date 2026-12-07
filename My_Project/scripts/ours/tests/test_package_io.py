@@ -196,7 +196,8 @@ class LightweightPublicFacts(unittest.TestCase):
         root=work()/'fixture';make_fixture(root,attachment_bytes=32)
         data=read_json(root/'fixture.json');index=merge_contexts(data['w0_waves'],root/'merged')
         summary,details=execution_facts(data['w0_waves'],index)
-        material={'details/public_execution_facts.json':encode(details)}
+        from test_tool_pool import packet_material
+        material=packet_material('A12',{'details/public_execution_facts.json':encode(details)})
         packet=task_packet('outer_01/analysis','A12',dict(execution_summary=summary,
             scene_entity_binding='verified-scene-v1',scene_entity_names={'cup':'registered_cup'},scene_entity_validation={'cup':['registered_cup','cup_prim']}),{},material)
         self.assertNotIn('public_calls',packet['facts']['execution_details']['value'])

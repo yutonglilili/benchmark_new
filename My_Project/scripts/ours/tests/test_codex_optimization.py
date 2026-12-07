@@ -436,8 +436,9 @@ class A4CompleteSource(unittest.TestCase):
             output_schema={'type':'array','minItems':4})
         entry = dict(selection_name='opaque_probe', locked=True, signature='(sample)',
             implementation=dict(contract=contract, public_dependencies=['immutable_upstream']))
+        from test_tool_pool import packet_material
         packet = task_packet('outer_01/analysis', 'A12',
-            {'formal_tools_file':'formal.json'}, {'formal_tools':{'version_opaque':entry}}, {})
+            {'formal_tools_file':'formal.json'}, {'formal_tools':{'version_opaque':entry}}, packet_material('A12'))
         brief = render_brief(packet)
         self.assertIn('"quaternion": "wxyz"', brief)
         self.assertIn('"opaque_frame_id": "sensor-A"', brief)

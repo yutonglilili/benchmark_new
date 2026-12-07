@@ -1,5 +1,0 @@
-experiment,role,responses,compaction_responses,input_tokens,cached_input_tokens,output_tokens,reasoning_output_tokens,total_tokens,max_input_tokens,tool_calls,tool_names,tool_output_utf8_bytes,host_self_tests,cli_self_test_references,exact_repeated_command_groups,extra_exact_command_occurrences,repeated_direct_read_path_groups
-controlled_a3_replay,A12,0,0,0,0,0,0,0,0,0,{},0,0,0,0,0,0
-controlled_a3_replay,A3,23,0,1057865,1017856,35671,22597,1093536,73204,30,"{""bash"": 20, ""write_file"": 7, ""edit_file"": 2, ""self_test"": 1}",76264,1,0,0,0,0
-controlled_a3_replay,A4,0,0,0,0,0,0,0,0,0,{},0,0,0,0,0,0
-controlled_a3_replay,A5,0,0,0,0,0,0,0,0,0,{},0,0,0,0,0,0

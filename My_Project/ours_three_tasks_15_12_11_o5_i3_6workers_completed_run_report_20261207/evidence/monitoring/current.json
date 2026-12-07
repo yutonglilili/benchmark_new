@@ -1,0 +1,1317 @@
+{
+  "time": 1796611727.7166185,
+  "gpu": [
+    [
+      "0",
+      "GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5",
+      "81920",
+      "62098",
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d",
+      "81920",
+      "59711",
+      "0",
+      "0"
+    ],
+    [
+      "2",
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "81920",
+      "44950",
+      "71",
+      "0"
+    ],
+    [
+      "3",
+      "GPU-635e5f6a-94d3-1343-2305-4855401e619e",
+      "81920",
+      "9837",
+      "0",
+      "0"
+    ],
+    [
+      "4",
+      "GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8",
+      "81920",
+      "5634",
+      "0",
+      "0"
+    ],
+    [
+      "5",
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "81920",
+      "66034",
+      "0",
+      "0"
+    ],
+    [
+      "6",
+      "GPU-878d9d22-834d-c791-2957-c67c72479ed5",
+      "81920",
+      "11916",
+      "0",
+      "0"
+    ],
+    [
+      "7",
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "81920",
+      "29094",
+      "67",
+      "2"
+    ]
+  ],
+  "compute_apps": [
+    [
+      "GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5",
+      "1478203",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5",
+      "1573245",
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "6896"
+    ],
+    [
+      "GPU-7b4aa17b-1dd7-9b93-2f14-79f02ac00ff5",
+      "1573988",
+      "VLLM::EngineCore",
+      "54714"
+    ],
+    [
+      "GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d",
+      "1479230",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-34981d15-d4cf-c01a-6806-cf9ec6fad89d",
+      "3358219",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "59134"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "1477250",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "1478102",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "58248",
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "7456"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "3366051",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "30424"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "2539",
+      "/data-training/zz/claude_robot_rl/envs/maniskill3/bin/python",
+      "5472"
+    ],
+    [
+      "GPU-6ebf0dad-3ec7-7770-e361-bc0cd524011d",
+      "2255856",
+      "/root/kissqy_training/engine/.venv/bin/python",
+      "642"
+    ],
+    [
+      "GPU-635e5f6a-94d3-1343-2305-4855401e619e",
+      "1479619",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-635e5f6a-94d3-1343-2305-4855401e619e",
+      "2745021",
+      "./build-cuda/bin/llama-server",
+      "8964"
+    ],
+    [
+      "GPU-635e5f6a-94d3-1343-2305-4855401e619e",
+      "3212147",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8",
+      "1471325",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-df044d70-bfa8-5b77-067e-16e8451fe9e8",
+      "3530725",
+      "/data-training/lpy/dba/.venv-tts/bin/python",
+      "5182"
+    ],
+    [
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "1479329",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "4109914",
+      "/data-training/lpy/dba/.venv-tts/bin/python",
+      "3782"
+    ],
+    [
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "178603",
+      "/data-training/lpy/dba/.venv-asr/bin/python",
+      "2406"
+    ],
+    [
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "2832934",
+      "VLLM::EngineCore",
+      "5510"
+    ],
+    [
+      "GPU-05b072a6-c7df-b5ff-fd5e-430955c01aaa",
+      "3183701",
+      "VLLM::EngineCore",
+      "53860"
+    ],
+    [
+      "GPU-878d9d22-834d-c791-2957-c67c72479ed5",
+      "1479441",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-878d9d22-834d-c791-2957-c67c72479ed5",
+      "2385466",
+      "/data-training/lpy/world-crafter-qwen/build-cuda/bin/llama-server",
+      "10832"
+    ],
+    [
+      "GPU-878d9d22-834d-c791-2957-c67c72479ed5",
+      "3378792",
+      "/data-training/lpy/comfyui-h3/experiments/workfisher_aug_v1/runtime-fight/bin/python",
+      "632"
+    ],
+    [
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "1479533",
+      "/data-training/lpy/comfyui-h3/env-fast/bin/python",
+      "416"
+    ],
+    [
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "498084",
+      "/data-training/lpy/world-crafter-qwen/build-cuda/bin/llama-server",
+      "2666"
+    ],
+    [
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "1378007",
+      "/data-training/lpy/world-crafter-qwen/build-cuda/bin/llama-server",
+      "10832"
+    ],
+    [
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "3378785",
+      "/data-training/lpy/comfyui-h3/experiments/workfisher_aug_v1/runtime-drama/bin/python",
+      "634"
+    ],
+    [
+      "GPU-b8329079-b7eb-db97-10f9-10579c408705",
+      "17027",
+      "/data-training/zz/claude_robot_rl/envs/maniskill3/bin/python",
+      "14478"
+    ]
+  ],
+  "run": {
+    "status": "complete",
+    "pid": 3876068,
+    "started_at": 1796589949.0824618,
+    "finished_at": 1796611725.3033488,
+    "error": null
+  },
+  "tasks": {
+    "task_15": {
+      "w0_complete": true,
+      "stages": [
+        {
+          "stage": "outer_01/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_03",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_02",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/problems/p02/inner_01",
+          "status": "accepted"
+        }
+      ],
+      "model_jobs": [
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796596025.1049669,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "0fbdea9e499cfaf3edc88461cce53e1080a5534a444a69f159afa8d07c00252c"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595307.3085644,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "10f1b40950dd6d06646accecb7ff91f70303013dcd82338e61b1fb3ff61d39e8"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796602944.119585,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1a33c24b692c312424a923776770a38dec57f3eeb8814267886326797f9f52cc"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595549.4827878,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1ea36ddccd12ccdd23db945440305b2c82c8aa18df9c550763ec4c96ffdb8f6d"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796607531.25495,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1ec4df6209b1f9ea8df726e86bb05ec7ddb0aa8939b85fa14d084ad1cd5d52e5"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599290.1340406,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "421f8bda80934442f38b1bb700beca78fa4b98055b4a2f69edcb919b8aeff7be"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796596498.0838246,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "441bb08d651edf0c67e9338d3258760a52f1ffac9cce932d772a80850b555781"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796607536.7582922,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "5a94fffc11809b6737436d6e7b8a52e96af8474b2f190b7941358dd666f318e9"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595842.3274071,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "5bfae9f4fa66a975772edb501a9ef671515ff67f51e50a0fafbd5cb31aee2371"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796604146.2985342,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "67727e291208ccee8620351c635e22f971ee80c51fd310f89752c17a2227302f"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595579.0196135,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "69c7dbe1902b9b951f3d30fc34ee61f37051c4f5673e7a3707b61dc70b46d5fc"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796592346.0028195,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "73673b278bb9337840e4bb2e2872ec102ae0c3d120742d7befeb68e523de465d"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796603747.8815932,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "83d004696545a26ae080c2f1e2a4638dda08e6af8b948bed116b727ef400d91a"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599931.1732361,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "946f4d25fa2f93eabe1f2128a5d07695f8faa92e2b93c5a25d0e65119fdef05f"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594362.6330752,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "9c4ee126e64bbf90b9bdd687f1a2e2bf47baf654665998895f8e4d5b20ac917b"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796606833.9928918,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "9f455b122275730399da3301c14eafd2dc33124501c47b962e31a257141bed49"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591760.5243893,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "a6154b9c811d0aafb7945ff04714da4dccdf8d39c6ecf45d9736fedc9e7c71a5"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591855.2276897,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "af22720f0b395c6a0510981fedcada53ed1f9825c252d12f91a54d4b78dc6352"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796603880.340628,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "afe56ce705bea6357c7dbebdbc9874cd52eac3fc0077b4102f06191267488660"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796603875.9338193,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "b17f7f4a14636ddef1c0e71575baa6df9c3c0a685eebfd65dd50ac83e677e6a7"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796609664.5258636,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "b2dedfd8120d9ec43ded5a56128947be3407be3d2283fa463dce8a127aeeba16"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591830.5628362,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "ba5afd8736d9949d59a485c91693e737853e9877f925bfca48c6cc207501c153"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796598626.3650033,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "cb2555fd709dbe8f87e6f7bab3f0267709fa3a890a90d032e9580108faf57042"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599427.3157592,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "cda4d52a4c00253c05fc26a94a24983f3b905191ddf0e8d467370c6f5b207d36"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599426.6753366,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "dbbd9189965f620a539ad89de32eb13b1ecb078497b78102a6ce3e157f818875"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796607428.3361049,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "ea564582b600696d26f98c8683844d0ca3bdc97d5f384016566e88da8f5625bc"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796607799.232055,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "f6423a241374a9599ac177a8b5fb6c2c74113fee48f84ae30d9ac926331c1547"
+        }
+      ],
+      "outer_receipts": [
+        "outer_01/outer_receipt.json",
+        "outer_02/outer_receipt.json",
+        "outer_03/outer_receipt.json",
+        "outer_04/outer_receipt.json",
+        "outer_05/outer_receipt.json"
+      ],
+      "interruption": null,
+      "freeze": {
+        "final": "ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955",
+        "initial": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+        "pool": "2197bcd7cb8c777bc979864dfe7bbb3e34cfdebf5ca928af611886b7f1a55537",
+        "reason": "MAX_OUTER_ROUNDS",
+        "stage": "S16"
+      }
+    },
+    "task_12": {
+      "w0_complete": true,
+      "stages": [
+        {
+          "stage": "outer_01/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/problems/p02/inner_01",
+          "status": "accepted"
+        }
+      ],
+      "model_jobs": [
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796602933.3359835,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "0856004d941d764a12d2cf49486c327976c8fbf1052a809c29466d13ffe656c9"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599802.9478738,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "0ba2c2a5e21a9ed0e25f8409ae395ce9e290a90af9c282764f0c062f306d25df"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591905.2417028,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "114a3cf3ee50feb50aabd9d121c39492a18dfdfb1a2dd9bb967e3b1e55d90130"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594927.296848,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1453605a2151d4998cf7c194664b248fb54547a1b92468c02cd9d4de5c30729f"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796603930.7155232,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "321be8d9a1fed0980213734bb223128e4f268f86336fbd22279238c36b1dcc30"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595350.191957,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "332e4c5af136e77b7678bd66181910343965aa7d4c0ec42ab530172f67c59b9b"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796606068.0258784,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "40384f6705471005b7997f689f7a3c75e418e910367efd6727701b10ea432775"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796601252.95155,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "4b1d7920fc409399149bf3479d6c9e0ab33f8ab7cf1f366b327076f939bdd3a2"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796592338.2825608,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "5910f929f04150837489d595574049a94cfe457ba25f8e7f60f131709adee0a1"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591790.412878,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "64babdbabe5c901668f4808bdc2efec3c9223f70e1f4e3d9150651830c5ccae6"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796597340.0775416,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "6c8339fa08b94f79e828757f7d12d5339c19bdf81f869f04a29bb2ed0741c8be"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594028.8702419,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "77dca86c1f995f8715d3c65d839dfd0c7d9572e8eaf0b20151ea2172e4a62fdd"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796604471.86311,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "81f77f1bcd5acce03fb8463b7e313611121e9f5decc6aad6ada97e89e53607ef"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796598128.3538578,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "88f4a7e1bbc68871b8a29e7816ea0cffe2bd5117eb2b4c7706eebf7ea58987b9"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600736.4396117,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "a49a8c18041f1fff5e97dc8dd5f85ddc8016598459856cc16ca2a4b40890b1bb"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796598591.683161,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "b525e92a5eba4660153ad7931484b3596394ad85aae3d232f1fa872bd9764dc7"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600830.678921,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "bf472b80d9e3738e91a51d9c13042f1e12061776fa9ddece8c9407add9dbe209"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796604092.9813256,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "ccbc66dc307c3bb87d778cf5a854bccaf25e5d159ce4adf28280ed0783512a68"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591877.6951911,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "d2a72163bee4da0a7f6532c518194e971a11ea3a13c78d1c0d61ae2a87a04b22"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594842.9807477,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "d6ebe7d1100df57eadf9b0b1ece5125cfd036f8f16db62256c075b50da92db08"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796598048.6144953,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "e369d4cbbde293fde8385e7d550b4fcb23a777b3a5c25b2e6bd23716e7625e02"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796604028.129405,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "f2d907bdfd50d31f852145e7b497551d43df5beb11ded126578f94cc6cbc1f9e"
+        }
+      ],
+      "outer_receipts": [
+        "outer_01/outer_receipt.json",
+        "outer_02/outer_receipt.json",
+        "outer_03/outer_receipt.json",
+        "outer_04/outer_receipt.json",
+        "outer_05/outer_receipt.json"
+      ],
+      "interruption": null,
+      "freeze": {
+        "final": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+        "initial": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+        "pool": "b7ac641c6cbf1f6f91a01cf54f2184762172dd67fae1cbdbf04293e76db23117",
+        "reason": "MAX_OUTER_ROUNDS",
+        "stage": "S16"
+      }
+    },
+    "task_11": {
+      "w0_complete": true,
+      "stages": [
+        {
+          "stage": "outer_01/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_03",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_02",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_03",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_02",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_04/problems/p02/inner_01",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/analysis",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/programs",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "status": "accepted"
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "status": "accepted"
+        }
+      ],
+      "model_jobs": [
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600891.698799,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "0b67135e0f60566dfc422ab7d16c95be4ef7de904f0eb61e51e0935ebda23c55"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796602451.3608806,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1425e0baccfa6240699f82c4f31de8cf26706388bf272ee22d00c671945202d2"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591641.0203028,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1866cb2be92619b6c5f1341e70f25a9645a4b4c57c3012ac0ef547abe00bc18b"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796597439.8046541,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1ccc51c6682facc9c5629f969a2da15eb4ae0b5e5600440521cd997b09273d48"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796601288.0403225,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "1d9bd6e172ac456533ab835dc061bfcea011bca35a57fe47ec9dc51e68331f76"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796596598.7796443,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "29c1652c026d3f80cc71a90fe79a53b9a92741c6f1dae96a233ead6ebac09898"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600329.6178458,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "332db8ba510d96c1c960b509106dd5b242711d58b10f5f2436674ba974a7b5c4"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796599399.9160795,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "33dcae084b4d410855766f4b54ea6cf4ae3326fadce0f392112cdd8b57804799"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591615.6276495,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "34f522f75f292177abbaf1d276514aa432e825c31789eaf9706592482ab81a35"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796597005.3455591,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "4a97b281cc40eb2287da4e341e8becf1527838c8f96b5307b9f873c286b8a52f"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796591480.2033513,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "52fd14745d9f6d4e121e1875971371e4b5b00812abc282759baa59151d1f7600"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796596429.3985684,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "593e3fc0c0175e70275401448afbed51fe7ae1c8d8378743672fbb253c5c7397"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600189.7348762,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "6066132f743c5a1b6687f306031c94fe563e70b194000a45425a9e971ca8962d"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796601747.8821898,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "6ba243ab0148e2184733bebd39fdbd4ee414a21073da112f7dfa06730dfd78cb"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796592007.9452746,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "72b181c7a0c50fa0ccd385f32a4a6142fbb13c7178ddd866a38fdeccc003e747"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796598129.1244807,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "734f2eb69d781327303aa8a3af28e9a4f4492d837f70be448831644257a43545"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796592280.6301296,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "73656f4bfa6ef00525bf21dbcf1bdc6cceb1d3e99f077282b7e3c335b0d31b5a"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796601881.6908848,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "7cd6cf4581e8b68510ab520790ceda9e6860c8324e9a7337629b18776f4b63cc"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796593559.6335025,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "7e71a65dee969e96afb5e62a22f614468402ffd38b4f0580ee042bd55ddb432f"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796603688.0649526,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "8c55ff26a14b53db25095fe979f197bc9dea851c2302f5025ebe3e4c56cf3cb6"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796600269.642362,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "9f30282055144d5cc5cca0ce7095d5a04c4afecad3c27669bada0a9a0acd93b9"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796592975.4052145,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "be719eb903d9e00c7892d62092f2a01a8aa9cf74343b08049e0c81f27de7c4fb"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594039.0632544,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "d21c23bcd92612a117f36df2dbca8d12c001cb02393b9e5415d7f6c84808584a"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594174.076844,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "d4a473bbe78e4faff0f03158a42dc3a63d68cb2fd8e99c34755a01b2430dc926"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796595830.3457818,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "da62454f38fa4698542fb0af85b394ad4e1121e9366dc268fe37ae5bf514ad79"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796594835.5220199,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "dcd62468344411ba2e4930c718b27be00344f90961d001c94bd038de10282abb"
+        },
+        {
+          "observed_status": {
+            "phase": "terminal",
+            "stopped_at": 1796596499.6323357,
+            "process_tree_stopped": true,
+            "error": null
+          },
+          "job": "e1c9daac7800a3a97205feee20418e0ded1f16dbe556743b67858f639519e138"
+        }
+      ],
+      "outer_receipts": [
+        "outer_01/outer_receipt.json",
+        "outer_02/outer_receipt.json",
+        "outer_03/outer_receipt.json",
+        "outer_04/outer_receipt.json",
+        "outer_05/outer_receipt.json"
+      ],
+      "interruption": null,
+      "freeze": {
+        "final": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+        "initial": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+        "pool": "a1ead06fb16e9bdd871203425f132b0b06e174adddc6a6cf6a0f851c871c4c13",
+        "reason": "MAX_OUTER_ROUNDS",
+        "stage": "S16"
+      }
+    }
+  },
+  "host": {
+    "loadavg": "8.92 12.67 13.48 7/12500 2278999",
+    "cpu_psi": "some avg10=0.04 avg60=0.58 avg300=1.01 total=226571347320\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+    "memory_psi": "some avg10=0.00 avg60=0.00 avg300=0.00 total=15644956666\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=15626309017"
+  },
+  "meminfo": {
+    "MemAvailable": "833257060 kB",
+    "SwapFree": "0 kB"
+  }
+}

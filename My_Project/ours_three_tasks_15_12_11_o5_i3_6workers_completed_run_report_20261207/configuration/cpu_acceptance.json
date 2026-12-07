@@ -1,0 +1,7 @@
+{
+  "result_ref": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/full_result.json",
+  "result_sha256": "1c3ef2b48d9a8e6d092d32fe0e7863baf8122d6fcae45e1a0c90ca4ae52d96a5",
+  "tests": 416,
+  "passed": true,
+  "wall_seconds": 396.52210772037506
+}

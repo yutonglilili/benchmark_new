@@ -1,0 +1,2367 @@
+[
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/acceptance.json",
+    "package_file": "analysis/acceptance.json",
+    "bytes": 2689,
+    "sha256": "1ac6a1a9e19ff959fa3868e941b6d8c2cfb6709b19c69e745ab1f333057d5424"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_roles.csv",
+    "package_file": "analysis/agent_roles.csv",
+    "bytes": 1012,
+    "sha256": "9fa889a8bcb258aa85c43b9b88ed0bb9e4e9155c4806227c0340651acadb0358"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_stages.csv",
+    "package_file": "analysis/agent_stages.csv",
+    "bytes": 29234,
+    "sha256": "58de09e75fe6178edfd2d051400b777f488a954ae4b4de20db210f3a3db053ed"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/agent_statistics_scope.json",
+    "package_file": "analysis/agent_statistics_scope.json",
+    "bytes": 1262,
+    "sha256": "e82dfad90602dd31d110058fd2110594b8e26019fbbf602c5f799092b1c0378b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/all_trials.csv",
+    "package_file": "analysis/all_trials.csv",
+    "bytes": 701247,
+    "sha256": "72de76b3100943a6aca08ee97adab7a5ac61e3ec9db9d651f8dc58ef1ad615e0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/artifact_manifest.json",
+    "package_file": "analysis/artifact_manifest.json",
+    "bytes": 7042,
+    "sha256": "f16dfbc4e9315cc2fe96838060fa926a93fe0d3390ed9be362870d043b38081b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/canonical_document_diff.patch",
+    "package_file": "analysis/canonical_document_diff.patch",
+    "bytes": 38814,
+    "sha256": "7958d484423ba1589b89abb4d8f4f95e486cd44050c27e56cccb1c127c2b7e41"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage.json",
+    "package_file": "analysis/codex_usage.json",
+    "bytes": 119466,
+    "sha256": "c434143512144c3d7846581995f6471c24adf496f6b99a0311e20791cf9f5083"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage.stderr.log",
+    "package_file": "analysis/codex_usage.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/codex_usage_execution.json",
+    "package_file": "analysis/codex_usage_execution.json",
+    "bytes": 517,
+    "sha256": "61f5919a2eb52639a0c3c6816014fc4c89867549497297fb8333f56ee9f0d90b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/deleted_files.json",
+    "package_file": "analysis/deleted_files.json",
+    "bytes": 177,
+    "sha256": "bc14df93865f535c5f613746b2a762a741f0661e33e4bbe80edd4f48da887ab7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/development_program_scores.csv",
+    "package_file": "analysis/development_program_scores.csv",
+    "bytes": 6728,
+    "sha256": "58ce95ca0dbf57f8640b3bafa1c18a0189653167ae271ef618ed24c6562ec362"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/final_public_call_errors.json",
+    "package_file": "analysis/final_public_call_errors.json",
+    "bytes": 227431,
+    "sha256": "831edbd4e0fa82d7ebd6f059d268167f0741825dadbbdab50dba97104db7322e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/local_changes.patch",
+    "package_file": "analysis/local_changes.patch",
+    "bytes": 6353,
+    "sha256": "e2d93b5ee691d145ad78c26d784f0a8af029f48e4ab8813bffb14ce1f7ca07ca"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/model_responses.csv",
+    "package_file": "analysis/model_responses.csv",
+    "bytes": 2069351,
+    "sha256": "1a2042b3b9a51cd808a2fbf16a69d0115ecb94c88c71c05804a9b86d4e89f203"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/model_responses_verification.json",
+    "package_file": "analysis/model_responses_verification.json",
+    "bytes": 613,
+    "sha256": "dde7dfe1234e5862aa2e3cebfcfd395bf746067216d33050b33040278b73492b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/native_execution_verification.json",
+    "package_file": "analysis/native_execution_verification.json",
+    "bytes": 5326,
+    "sha256": "3f054cb69a5390e27beea7f61934f9003533ca64dcc2e11da0463ed6ceda0f3c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/outer_tokens.csv",
+    "package_file": "analysis/outer_tokens.csv",
+    "bytes": 2682,
+    "sha256": "797b8d2c24f88a1c992a38fc9596e64c2de734381a34ca54c6f19ff72d3dc33a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/resource_summary.json",
+    "package_file": "analysis/resource_summary.json",
+    "bytes": 2589,
+    "sha256": "e7223566246c9c3eea1019088e6066fbcb211104d7bc7567f1d2b24a8adaaab9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/task_tokens.csv",
+    "package_file": "analysis/task_tokens.csv",
+    "bytes": 448,
+    "sha256": "d8a26f8fadb96fdb2d4fbebd48c2482f7aa82a4adbb67aa863e472908c6da733"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/verification_report.md",
+    "package_file": "analysis/verification_report.md",
+    "bytes": 10303,
+    "sha256": "d2ba87080d9976782333541fc6f93bfbe7d64a1c873ccda81c1e898db96698d0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/benchmark.yaml",
+    "package_file": "configuration/benchmark.yaml",
+    "bytes": 1291,
+    "sha256": "00939f5b7dd34075945c04e7ef0f1167a683ddc301aa26fef652f132a1297695"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/check.log",
+    "package_file": "configuration/check.log",
+    "bytes": 282,
+    "sha256": "f46d774b9d74f24dc4f72bd02922f7f0acabfbadac3ccf4d1ffb3640cc72da97"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/check_result.json",
+    "package_file": "configuration/check_result.json",
+    "bytes": 558,
+    "sha256": "84f4549f5243b7283cf3e403764037d98ff69a2ebd1de03e19e01cb46f04aa67"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/controller.log",
+    "package_file": "configuration/controller.log",
+    "bytes": 603,
+    "sha256": "55aa079825d1a3ec64ca8f35e0241c50761f89284a785473f0a5fbf4df665e40"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/cpu_acceptance.json",
+    "package_file": "configuration/cpu_acceptance.json",
+    "bytes": 308,
+    "sha256": "601328209dffdb30d3461ecbec7fdc45df7a4c3c8c7c8c976277f5ce9ba75f8d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/gpu_final_selection.json",
+    "package_file": "configuration/gpu_final_selection.json",
+    "bytes": 800,
+    "sha256": "f8b6e16e3fab060d649a3fb2aaea81303fb677884ea0ae7331938aace5d5a69f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/gpu_selection_samples.json",
+    "package_file": "configuration/gpu_selection_samples.json",
+    "bytes": 6493,
+    "sha256": "8f905d963c135f4dceef6fcff1a2d3e4e8d7297d706504ed8195ad7f777f264d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/intent.json",
+    "package_file": "configuration/intent.json",
+    "bytes": 913,
+    "sha256": "91b22f2baa540343ffef49a20ca2014d3324af7770b504f351ab1739c82aae07"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/local_diff_check.json",
+    "package_file": "configuration/local_diff_check.json",
+    "bytes": 359,
+    "sha256": "94625b79bee35e2da6ba64420cf75334995d56fe24ab4823aefd48f12dade440"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/observer_sha256.json",
+    "package_file": "configuration/observer_sha256.json",
+    "bytes": 179,
+    "sha256": "cf7971648957387862db81d421d7da8374890d65daaa0ffb1d0fff6507779547"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/plan.log",
+    "package_file": "configuration/plan.log",
+    "bytes": 62856,
+    "sha256": "5366a6e655c90eacf40518d91a3f30172ce6cc5b3fe4daeddc21e2af365f184e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/plan_result.json",
+    "package_file": "configuration/plan_result.json",
+    "bytes": 557,
+    "sha256": "b5074482f350166ff163ec4faa59920a28fffdb4a399505fec3004606110e0d8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/process.json",
+    "package_file": "configuration/process.json",
+    "bytes": 663,
+    "sha256": "32e83d6361b0b3944ab733d71373b8be1a0d00af51eae11e198251e3f583dfde"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/source_verification.json",
+    "package_file": "configuration/source_verification.json",
+    "bytes": 57647,
+    "sha256": "9872ab7c0d20d53bf2a66297077226639ce7528c5e3329b1cb63a95bfac387d0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/starting_head.txt",
+    "package_file": "configuration/starting_head.txt",
+    "bytes": 41,
+    "sha256": "01beb3e4bba8723624399eec6ee23397a07319a8e1dd0c75c3b474d8f39285f0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/starting_runtime.diff",
+    "package_file": "configuration/starting_runtime.diff",
+    "bytes": 72903,
+    "sha256": "8d839bceba0cf01848d622f8a7ff995dd4a2a09567b6470457351390365875ec"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/launch/starting_status.txt",
+    "package_file": "configuration/starting_status.txt",
+    "bytes": 515401,
+    "sha256": "64f32142759ff208cb928f003a2aa74f346c4c4b89c400d7e2294102965e4a6b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_active.json",
+    "package_file": "evidence/active_pointer_before_packaging.json",
+    "bytes": 2292,
+    "sha256": "25653006f77ad9476cc364ae9177a2e5a1d238becde26a4d1263bab1913e07c5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/full.log",
+    "package_file": "evidence/cpu/full.log",
+    "bytes": 82597,
+    "sha256": "128ad39923e500c6def8cce25e4f6b5e5a4a2f7241337e5c111c5bda7b1a7f2b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/full_result.json",
+    "package_file": "evidence/cpu/full_result.json",
+    "bytes": 11636,
+    "sha256": "1c3ef2b48d9a8e6d092d32fe0e7863baf8122d6fcae45e1a0c90ca4ae52d96a5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/minimal_fixes.patch",
+    "package_file": "evidence/cpu/minimal_fixes.patch",
+    "bytes": 6353,
+    "sha256": "e2d93b5ee691d145ad78c26d784f0a8af029f48e4ab8813bffb14ce1f7ca07ca"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_6workers_20261207_024730/repairs/bytecode_environment/reproducer.json",
+    "package_file": "evidence/cpu/reproducer.json",
+    "bytes": 506,
+    "sha256": "0cfb68b3f2e7ddf18f09eb838c2eb6073cc5bc796fcda52b31f0fa4b1d337d0c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/invocations.jsonl",
+    "package_file": "evidence/invocations.jsonl",
+    "bytes": 113710,
+    "sha256": "838a233e1cc62c2c089af6edf89a1fe5da35e06372a309434963d54ef9d61d61"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/model-pool-events.jsonl",
+    "package_file": "evidence/model-pool-events.jsonl",
+    "bytes": 104680,
+    "sha256": "d64793917a8ca4dec88d6a4023e2406c1d0026eb0cf190b3107d790b1eb17f3c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/actual_worker_ownership_01.json",
+    "package_file": "evidence/monitoring/actual_worker_ownership_01.json",
+    "bytes": 28683,
+    "sha256": "11436131ea9deb7e07066c24927f8b26e25fd0529e71d403b8c09347441a6860"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_agent_stage_delivery_acceptance.json",
+    "package_file": "evidence/monitoring/all_agent_stage_delivery_acceptance.json",
+    "bytes": 19727,
+    "sha256": "8d07ee4215a1dec4871c525e816b79979972958b54aea729ea9fe9655e954ef6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_a12_and_problem_search_acceptance.json",
+    "package_file": "evidence/monitoring/all_fifteen_a12_and_problem_search_acceptance.json",
+    "bytes": 22774,
+    "sha256": "47eb9cc0c77aad8302af045380898b0aa956c74be018394c108556f9275f648b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_fifteen_development_matrices_acceptance.json",
+    "package_file": "evidence/monitoring/all_fifteen_development_matrices_acceptance.json",
+    "bytes": 20166,
+    "sha256": "cce38cd93c12d7033d13724ea8e595cfaec18139720aec715ed11a0e26791f66"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/all_three_outer01_a12_acceptance_verified.json",
+    "package_file": "evidence/monitoring/all_three_outer01_a12_acceptance_verified.json",
+    "bytes": 3057,
+    "sha256": "e91a2e988b91cd90e1d04f6ee63c8048d222c982a3aeb7916a7f6346e758b52a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/complete_development_native_acceptance.json",
+    "package_file": "evidence/monitoring/complete_development_native_acceptance.json",
+    "bytes": 3204,
+    "sha256": "55b55e291a6bf408496f26400156356fc10069b1405a73abcc4bb913f4d277de"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/cpu_busy_samples.jsonl",
+    "package_file": "evidence/monitoring/cpu_busy_samples.jsonl",
+    "bytes": 221,
+    "sha256": "2ea6675ee10dcf282f0e5abf5e69a1c792a6706ad5bbe7a4c419eaeeb1ba57a8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/cpu_scheduling_review.jsonl",
+    "package_file": "evidence/monitoring/cpu_scheduling_review.jsonl",
+    "bytes": 727,
+    "sha256": "7656eb25398e43fc4b7ecb10527e17f15902de322870c00de7740f9f2598a11f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/current.json",
+    "package_file": "evidence/monitoring/current.json",
+    "bytes": 38080,
+    "sha256": "aedbacb66fb9acaf4685374d125f2b6d564669afc9cdb73c0ded5e866d7c00f9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/development_matrices_verified_checkpoint01.json",
+    "package_file": "evidence/monitoring/development_matrices_verified_checkpoint01.json",
+    "bytes": 7751,
+    "sha256": "4afad0af9d3ec38e834abdc5684431007ddca239ec5ad80004f4be33bd780c56"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/development_matrices_verified_checkpoint02.json",
+    "package_file": "evidence/monitoring/development_matrices_verified_checkpoint02.json",
+    "bytes": 20081,
+    "sha256": "31d591a862542bd49e2a6a221db49a8fb66f9894abbf30510a9c0e735cb8032d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_cohort_monitor_path_correction.json",
+    "package_file": "evidence/monitoring/final_cohort_monitor_path_correction.json",
+    "bytes": 621,
+    "sha256": "9ef6fa3e3162031f7bc8871887bb965de72bc14b97e1af32ef0a54a5d2ef96a2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_observed_server_absence.json",
+    "package_file": "evidence/monitoring/final_mps_observed_server_absence.json",
+    "bytes": 903,
+    "sha256": "20fa2395556770d35316e2d343a8ae90583d84725f3fa7f37ff42db233ce48cd"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_mps_owner_proof.json",
+    "package_file": "evidence/monitoring/final_mps_owner_proof.json",
+    "bytes": 2553,
+    "sha256": "54fd27c8b60567d89d5424e39c4b36223cdf791096edaaca15a5f3cce0f652f5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/final_original_owner_and_stop_proof.json",
+    "package_file": "evidence/monitoring/final_original_owner_and_stop_proof.json",
+    "bytes": 6620747,
+    "sha256": "b5f68b35a9fb9985bdd2d6e3c98f165bc943990048ac3dddb919ae73d42d4f25"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/first_a12_receipt_progress.json",
+    "package_file": "evidence/monitoring/first_a12_receipt_progress.json",
+    "bytes": 754,
+    "sha256": "d22cf6b6c81bd2ed24427e75d55b9a00454b09e29186379278ad6a0cf8b60b41"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/gpu_query_diagnostics.jsonl",
+    "package_file": "evidence/monitoring/gpu_query_diagnostics.jsonl",
+    "bytes": 961,
+    "sha256": "4ccf493e38b64b43e538d7d2c3050ae2bc2eb054b2a6e2ab1b24b2a8c88b09c4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/initial_sdk_progress.json",
+    "package_file": "evidence/monitoring/initial_sdk_progress.json",
+    "bytes": 971,
+    "sha256": "21d1dd01d933efd577d4926a3d2c91d7d2670af07c21118e24317982202ac56b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/initial_shader_compile.json",
+    "package_file": "evidence/monitoring/initial_shader_compile.json",
+    "bytes": 11445,
+    "sha256": "b00f65c91480c6f2c761b6eabbdebabdf830c98cc7b80b965f80444fbd32171a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/memory_pressure_review.jsonl",
+    "package_file": "evidence/monitoring/memory_pressure_review.jsonl",
+    "bytes": 9416,
+    "sha256": "124e8e9131a1a3a8785682d76263e6e68bb1c3c9349b9b8cfb4216e5f0091431"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/observation_gap01.json",
+    "package_file": "evidence/monitoring/observation_gap01.json",
+    "bytes": 429,
+    "sha256": "7e5ac3378ef0acb4e5f9323bf7c6b03b5646b221d86cfd3b2f5f618a36bee8af"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/observer_ownership_checkpoint02.json",
+    "package_file": "evidence/monitoring/observer_ownership_checkpoint02.json",
+    "bytes": 360,
+    "sha256": "87f6f192fd42e8f9a4ac18be08731f48a940e61a822143a4c62cdd00990654ed"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/observer_timeout_fix_validation.json",
+    "package_file": "evidence/monitoring/observer_timeout_fix_validation.json",
+    "bytes": 478,
+    "sha256": "24d21a93601b93c0dddc008f3c50d283140d78f171b0452b20ba4920d6f8693a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/outer01_all_task_matrix_progress.json",
+    "package_file": "evidence/monitoring/outer01_all_task_matrix_progress.json",
+    "bytes": 2112,
+    "sha256": "a9fe21bc9c9701794cc7d6dfd464f1e76a19107350420cf3d791b24e89aa467b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/outer01_execution_error_review01.json",
+    "package_file": "evidence/monitoring/outer01_execution_error_review01.json",
+    "bytes": 474,
+    "sha256": "faa48d3698af41512eb74a75a3ece604ad67a7b7109f3d60789894ce900cb921"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/perception_service_health.jsonl",
+    "package_file": "evidence/monitoring/perception_service_health.jsonl",
+    "bytes": 3323,
+    "sha256": "69134a1968aeef2c184bf9708df20c371f2476625b64abcc3ce19c58c11b9d14"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/post_wave_stop_proof_checkpoint01.json",
+    "package_file": "evidence/monitoring/post_wave_stop_proof_checkpoint01.json",
+    "bytes": 292,
+    "sha256": "22a061a655fa69885475fc362ae9c55c4c8247a69ba9418fe52cd30e42154732"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/progress_and_host.jsonl",
+    "package_file": "evidence/monitoring/progress_and_host.jsonl",
+    "bytes": 220994,
+    "sha256": "a2d22ff7120d2f2b9c932e623f8dc9822e9b4aaee438d228923f33d2e6edafb6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/protocol_invariants_checkpoint02.json",
+    "package_file": "evidence/monitoring/protocol_invariants_checkpoint02.json",
+    "bytes": 4051,
+    "sha256": "a66f3b48fe9014c9f3aa8235586cec2077d43e3f770babeed1f42d9b0fdaec35"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/protocol_invariants_checkpoint03.json",
+    "package_file": "evidence/monitoring/protocol_invariants_checkpoint03.json",
+    "bytes": 6058,
+    "sha256": "482e70851c377d0ae0e063ff5fc5b3ed9dd540415d27d9d5fa5839105a95cff6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/public_call_status_review_checkpoint02.json",
+    "package_file": "evidence/monitoring/public_call_status_review_checkpoint02.json",
+    "bytes": 675100,
+    "sha256": "140ef1e632fca1f9af4af22d3400e211529f5c9362c1740455c8f0d64fd13ff0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/resident_workers_checkpoint03.json",
+    "package_file": "evidence/monitoring/resident_workers_checkpoint03.json",
+    "bytes": 2806,
+    "sha256": "96a51862d4c72a1658ce7adba523acc5099403c18e67f6e98e9952d42c3b5c34"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/resources.jsonl",
+    "package_file": "evidence/monitoring/resources.jsonl.gz",
+    "transform": "gzip",
+    "uncompressed_bytes": 37445837,
+    "source_sha256": "39ecbcd878750b9507e41be6deae34d7cd0784c7ac822ce88f5ee0e5aaa512bc"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_before_all_development.json",
+    "package_file": "evidence/monitoring/source_identity_before_all_development.json",
+    "bytes": 73,
+    "sha256": "bf399ac1286a87d66bc883dc4d1f3612892e5a265ebfe57217f39fc30b2b4313"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint02.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint02.json",
+    "bytes": 73,
+    "sha256": "6b9bbf4431698f2d29ce8911af04ddb69b01cbc785faf1a23b491f5993e7ea2c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint03.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint03.json",
+    "bytes": 74,
+    "sha256": "3e3b218832804e15a5aed07ed86b122c6a67c4167b3ee6bdc6120843e81714b2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint04.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint04.json",
+    "bytes": 74,
+    "sha256": "a4b8064e2df419d78f33518fa11bd8bc0a86441e29e61a5f5848e247725cad0f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint05.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint05.json",
+    "bytes": 128,
+    "sha256": "212478c3ab7f99534d8b3ec8480aaa298dea061ffe4bdc26a1e7d2ec757ac443"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint06.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint06.json",
+    "bytes": 74,
+    "sha256": "21daed580def772791e01a29a97c403dbed902aaaa349f905120db11d8e21275"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/source_identity_checkpoint07.json",
+    "package_file": "evidence/monitoring/source_identity_checkpoint07.json",
+    "bytes": 74,
+    "sha256": "3f13c3d4d2dfb10aad01c1138d7555ed7fda5fa2cd2e98019ae42a981288c173"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/startup_progress02.json",
+    "package_file": "evidence/monitoring/startup_progress02.json",
+    "bytes": 981,
+    "sha256": "6eca66b6d6a6175c9ad1ca88878e022dcce84cb0ac5de46880e47f3983577125"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_development_phase_stop_proof.json",
+    "package_file": "evidence/monitoring/task11_development_phase_stop_proof.json",
+    "bytes": 2981,
+    "sha256": "71be2be7b93fbeb462d5c61ca159d89155638e96ab1933c3cde372cdec668962"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_outer01_a12_final_receipts_verified.json",
+    "package_file": "evidence/monitoring/task11_outer01_a12_final_receipts_verified.json",
+    "bytes": 1155,
+    "sha256": "a3ec3ad762dc84175375131a3bf9275bac04c12d8ae53060d4df30359a3b7e90"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_outer01_full_execution_review.json",
+    "package_file": "evidence/monitoring/task11_outer01_full_execution_review.json",
+    "bytes": 268,
+    "sha256": "510eec0bd633ad3ea251996ecf140e77e684bcdc5d17bc847815b29490ed2a4a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_outer01_max_rounds_and_top1_verified.json",
+    "package_file": "evidence/monitoring/task11_outer01_max_rounds_and_top1_verified.json",
+    "bytes": 1906,
+    "sha256": "f6886f634de88ca974abc10a126809fe4aa45c4c9dfedeeb3bc4233f87767d6b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_validation_phase_stop_proof.json",
+    "package_file": "evidence/monitoring/task11_validation_phase_stop_proof.json",
+    "bytes": 4467,
+    "sha256": "1031b31bc9db28b5813a2b457f18c15f3d72422b3e27a9f20e5a9aac06e604d7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task11_validation_startup_checkpoint01.json",
+    "package_file": "evidence/monitoring/task11_validation_startup_checkpoint01.json",
+    "bytes": 2957,
+    "sha256": "e3862fb76a0ade5b93120f209c215c7a876a61ff345bf9984a1c01e7ddd39832"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task12_outer01_insufficient_evidence_top1.json",
+    "package_file": "evidence/monitoring/task12_outer01_insufficient_evidence_top1.json",
+    "bytes": 1735,
+    "sha256": "58e1163498eb8f5ce8ac35627099e9915ca48c165e14272cdc86171b0cc9768d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task15_outer03_last_seed_finalization.json",
+    "package_file": "evidence/monitoring/task15_outer03_last_seed_finalization.json",
+    "bytes": 1500,
+    "sha256": "278bf65f26ca04bfebe22430fa71c0eb64a2442d186234a82297d1f813c22ca7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task15_outer03_winner_verified.json",
+    "package_file": "evidence/monitoring/task15_outer03_winner_verified.json",
+    "bytes": 344,
+    "sha256": "6a758af8f8de4222c343d0115d8b140aefc6a25dd134cca110eff34f78a18c6d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task15_outer05_last_seed_checkpoint01.json",
+    "package_file": "evidence/monitoring/task15_outer05_last_seed_checkpoint01.json",
+    "bytes": 50,
+    "sha256": "9b1e0ee5d22393ea458b830555720a4ba69ea68e4670ea8bbe7f372788935636"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_11_actual_program_invocation_checkpoint01.json",
+    "package_file": "evidence/monitoring/task_11_actual_program_invocation_checkpoint01.json",
+    "bytes": 7637,
+    "sha256": "7a3e302341f0c33cd875aa431811110533f05ffa40b5f35637bb4c970067f891"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_11_heldout_final_acceptance_and_stop_proof.json",
+    "package_file": "evidence/monitoring/task_11_heldout_final_acceptance_and_stop_proof.json",
+    "bytes": 5329,
+    "sha256": "04d754d8871c3316744fc32a4e2b9b6519d24785c057424607201f02180e6036"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_12_actual_program_invocation_checkpoint01.json",
+    "package_file": "evidence/monitoring/task_12_actual_program_invocation_checkpoint01.json",
+    "bytes": 5776,
+    "sha256": "b269c7c7f6cc6042954bc5afaacbb4adc795e5967fbe2f898e785f640b8552fd"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_12_development_phase_stop_proof.json",
+    "package_file": "evidence/monitoring/task_12_development_phase_stop_proof.json",
+    "bytes": 3008,
+    "sha256": "024d5dbc6920be4ce411f8e767c71aceb5b9bb73c465d1f72736312059eb86b4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_12_heldout_final_acceptance_and_stop_proof.json",
+    "package_file": "evidence/monitoring/task_12_heldout_final_acceptance_and_stop_proof.json",
+    "bytes": 5364,
+    "sha256": "4b8774b962957c9f3766afa65e410e40cb62a7d742b31bf5d7350813555bdd27"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_12_validation_final_acceptance_and_stop_proof.json",
+    "package_file": "evidence/monitoring/task_12_validation_final_acceptance_and_stop_proof.json",
+    "bytes": 5058,
+    "sha256": "83375b2c309925f803e062735646e1797257d9857528fc00647e65ecf95d20ff"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_15_actual_program_invocation_checkpoint01.json",
+    "package_file": "evidence/monitoring/task_15_actual_program_invocation_checkpoint01.json",
+    "bytes": 4575,
+    "sha256": "8c7ea5de1c9901e808706a7fd5a1124a3757cead9b4f0686c912995035484801"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_15_development_phase_stop_proof.json",
+    "package_file": "evidence/monitoring/task_15_development_phase_stop_proof.json",
+    "bytes": 3012,
+    "sha256": "9929bf0a1a5d16cfa64bee19b5b296549377681342c1a4363121778f084e5a9c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_15_heldout_final_acceptance_and_stop_proof.json",
+    "package_file": "evidence/monitoring/task_15_heldout_final_acceptance_and_stop_proof.json",
+    "bytes": 5328,
+    "sha256": "08b94e7eeef7855abd5ae4957041459dabe2c6cd2557445fa42034228f2dc411"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/task_15_validation_final_acceptance_and_stop_proof.json",
+    "package_file": "evidence/monitoring/task_15_validation_final_acceptance_and_stop_proof.json",
+    "bytes": 5547,
+    "sha256": "815842e99ed5d99046de0ca806cb440f21682ffea40b14a410f804cfef00ab58"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/tool_raised_classification_checkpoint01.json",
+    "package_file": "evidence/monitoring/tool_raised_classification_checkpoint01.json",
+    "bytes": 1311,
+    "sha256": "c45d3004bf77f56d098ed8d37375bf441641836a3bcd1804e64161067e1ef5c1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/tool_raised_exact_errors_checkpoint01.json",
+    "package_file": "evidence/monitoring/tool_raised_exact_errors_checkpoint01.json",
+    "bytes": 210225,
+    "sha256": "aa83b57eaa2844a8bb78a3b54ab4869ca52164425298b534294940fddb38a845"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/w0_verified.json",
+    "package_file": "evidence/monitoring/w0_verified.json",
+    "bytes": 609,
+    "sha256": "217af55c113b63392fb100a8fdbde0981a100e0306a01343ba43648351fd50d2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/watch.log",
+    "package_file": "evidence/monitoring/watch.log",
+    "bytes": 1833,
+    "sha256": "fa588a74a9cf13862c2b810657f0d376911ec33a4a5435b571db74820d259a60"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/watch_process.json",
+    "package_file": "evidence/monitoring/watch_process.json",
+    "bytes": 182,
+    "sha256": "6e385d02188615324f5d11699b44fd227ffb50c2ed4b7d4a18f49dee40f3b823"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/monitoring/watch_process_failed01.json",
+    "package_file": "evidence/monitoring/watch_process_failed01.json",
+    "bytes": 95,
+    "sha256": "460c2a6b1ea5bc568300fa658b4366f60a052b2e2c2dc2c7d39b1b312c680f3b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/resolved.json",
+    "package_file": "evidence/resolved.json",
+    "bytes": 62856,
+    "sha256": "5366a6e655c90eacf40518d91a3f30172ce6cc5b3fe4daeddc21e2af365f184e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/run.json",
+    "package_file": "evidence/run.json",
+    "bytes": 58970,
+    "sha256": "29bcc64596d7341b795edf1cee0783bb54435b14c60ee9b9c2f792986e026bd3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/library/batches/batch_01/conflicts.json",
+    "package_file": "results/batch_01/conflicts.json",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/library/batches/batch_01/merge.json",
+    "package_file": "results/batch_01/merge.json",
+    "bytes": 396,
+    "sha256": "f4b634089fad1e1f7d0627500cf0777a900957ddf367a7080092acfc3fd74c94"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/library/batches/batch_01/start.json",
+    "package_file": "results/batch_01/start.json",
+    "bytes": 115,
+    "sha256": "ad791d54048efdb4eeaa2799b506156c74455f404f38248b8cdb510300ed2479"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/benchmark_summary.json",
+    "package_file": "results/benchmark_summary.json",
+    "bytes": 432917,
+    "sha256": "6ff91bbc49694adddd7dc8154b677a301d99c815d8b7c7a8646f2ba3ff7df8d7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/current_task_manifest.json",
+    "package_file": "results/task_11/current_task_manifest.json",
+    "bytes": 309,
+    "sha256": "c808b42804219dfa0f37d26e9f55405c65494b6f3e66e0612a9c6bf4b1d57f11"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/final/heldout/summary.json",
+    "package_file": "results/task_11/final/heldout/summary.json",
+    "bytes": 62485,
+    "sha256": "aaa839fc2d48bcad01279edb53ab990a96be2f4a94bfbdec75b7365333acfa49"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/final/report.json",
+    "package_file": "results/task_11/final/report.json",
+    "bytes": 337480,
+    "sha256": "b94936f47fe9e55b2fde460a4a24c0d59d4b2f582229ef6456ed5472ba485f7d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/final/selection.json",
+    "package_file": "results/task_11/final/selection.json",
+    "bytes": 462,
+    "sha256": "0104e371b9db4fa0b69a681c96796a27e18b107ae6464b1a322df342c3e504f2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/final/validation/summary.json",
+    "package_file": "results/task_11/final/validation/summary.json",
+    "bytes": 31613,
+    "sha256": "0ee16f736a75960f22296e2e66bfb88adb66b94ec04f685bdfe2d6075343cdab"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/freeze.json",
+    "package_file": "results/task_11/freeze.json",
+    "bytes": 269,
+    "sha256": "270f2d8116992ac5e5a2cd884efd5370bdd9b921610e1c4e203adef8b9280155"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/C_t.json",
+    "package_file": "results/task_11/outer_01/C_t.json",
+    "bytes": 3403,
+    "sha256": "69aac0a61714ef48381566c4931e4b0193f4229a54ea3c1847a355f9f2c76d24"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/catalog_receipt.json",
+    "package_file": "results/task_11/outer_01/catalog_receipt.json",
+    "bytes": 464,
+    "sha256": "63f9f858d69b798e5c09ad3519e23ff060c1aa454e13da7646d31c5d3af5932f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/deployment_manifest.json",
+    "package_file": "results/task_11/outer_01/deployment_manifest.json",
+    "bytes": 51851,
+    "sha256": "b1febb6ac5c1eb88b99bcf630fdda5ba04368d5c5d439585b21f96366fa9bdfe"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/maintenance_receipt.json",
+    "package_file": "results/task_11/outer_01/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "03dd6d2942f28839698002f6a3c05332a98e3f7ae881144b059368cc4344efba"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/outer_receipt.json",
+    "package_file": "results/task_11/outer_01/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "7f32ed34a27be7f5a1b4c7cbc76d23616dbf851b3e2690e3ebe66740e30e2cac"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/handoff.json",
+    "package_file": "results/task_11/outer_01/problems/p01/handoff.json",
+    "bytes": 1796,
+    "sha256": "57a59737b5b8b32fbdf97b5282c9f5d9ac6e185ad7ff2e7bf93807cfb661f1bb"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_01/problems/p01/inner_01/receipt.json",
+    "bytes": 1066,
+    "sha256": "ff83be5375d659bf29d11612f9ef478f34cb647920b9a8c5dfff46ea72b367b7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/inner_02/receipt.json",
+    "package_file": "results/task_11/outer_01/problems/p01/inner_02/receipt.json",
+    "bytes": 1267,
+    "sha256": "04003facf1034707e8a5060d77dfba34b1d2e1f3e9c0751dd4c46653fc5c46f7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/inner_03/receipt.json",
+    "package_file": "results/task_11/outer_01/problems/p01/inner_03/receipt.json",
+    "bytes": 1468,
+    "sha256": "d350fac624aa7290b78f96f09cf20ed3c1ab481c5ef3b74ac1d97dce9b6235b6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/problem_state.json",
+    "package_file": "results/task_11/outer_01/problems/p01/problem_state.json",
+    "bytes": 60835,
+    "sha256": "5b4674b134af3e8a5a55f90407a84255b9c8ff6bb6c1e872a6e5907502a762b3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/search_exit.json",
+    "package_file": "results/task_11/outer_01/problems/p01/search_exit.json",
+    "bytes": 222,
+    "sha256": "3534fe4feafb33d64542b91cd26f572d5afd985483f8d8251dc141a07d3fb631"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37385,
+    "sha256": "163fb9e52b6d0c85db0f16a25b4a2c4a9832f716791b88f2813e1a8bbb3b3f0c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_01/problems/p01/target_critic/prepared.json",
+    "bytes": 15936,
+    "sha256": "4daeeed6c671d61d0895a9052c6d2e1be6a9f2319e298c0e99ac02e6494d5ff6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/handoff.json",
+    "package_file": "results/task_11/outer_01/problems/p02/handoff.json",
+    "bytes": 1608,
+    "sha256": "9587e1efb5c6ffad4c5df3ba0f6a820759abaa8bde6d329ac1ad961ce6859965"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_01/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "fa4a25548c30c6d1f554af668a647a7c545dd3f182dcf1221a6f0cf958b22af0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/problem_state.json",
+    "package_file": "results/task_11/outer_01/problems/p02/problem_state.json",
+    "bytes": 69213,
+    "sha256": "4e37faa6d1688dbb0c7dc9dee9183bda99fa25cf67b7efccf8c49c231b8627a2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/search_exit.json",
+    "package_file": "results/task_11/outer_01/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "f0b5f07a292ed21e9e6ef6177c826bfabdcf0743323d9001262052eddbdeed53"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37385,
+    "sha256": "7104f9a9697c071bbf22b8250db140878f4d35edcc68e9f65437fa304ae3af65"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_01/problems/p02/target_critic/prepared.json",
+    "bytes": 17782,
+    "sha256": "7728c411af60492c7074802cc0fe70b70c748e0c00bdea4a6552a8db9b35c43f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_01/wave.json",
+    "package_file": "results/task_11/outer_01/wave.json",
+    "bytes": 1377876,
+    "sha256": "c2535f88be3becbc232e2eec5e1b734301afb2924a68239502f1d68af6614311"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/C_t.json",
+    "package_file": "results/task_11/outer_02/C_t.json",
+    "bytes": 1681,
+    "sha256": "a88ae870d3fcc37b731fa44b5905378ec7b54a00a63dc527019177c005c7e01f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/catalog_receipt.json",
+    "package_file": "results/task_11/outer_02/catalog_receipt.json",
+    "bytes": 330,
+    "sha256": "f6b085bf96fcf4f1c7c629027f516321fbd8e22f256aa71943945256981f8ea7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/deployment_manifest.json",
+    "package_file": "results/task_11/outer_02/deployment_manifest.json",
+    "bytes": 57179,
+    "sha256": "bfb08936c713f595f8f18eb188dd4ee99142a2c8a82a7a1fdd4d36191db6f256"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/maintenance_receipt.json",
+    "package_file": "results/task_11/outer_02/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "be040c7617b0328d64ee5aa12efc130416555a72f6ee196cd75ebb962ad1e1a6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/outer_receipt.json",
+    "package_file": "results/task_11/outer_02/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "96b9bfafd2201a394667af9440e90e9cbce6c03ffe69e6fcb172689c2d589b3f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/handoff.json",
+    "package_file": "results/task_11/outer_02/problems/p01/handoff.json",
+    "bytes": 1681,
+    "sha256": "a88ae870d3fcc37b731fa44b5905378ec7b54a00a63dc527019177c005c7e01f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_02/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "cdffdcb692de7eaf989cdb90bae70e3daaeaca5689046a9e70749cf019559479"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/problem_state.json",
+    "package_file": "results/task_11/outer_02/problems/p01/problem_state.json",
+    "bytes": 61426,
+    "sha256": "13fdb1b67227640636352759f55812fc972e4d40cbe1641f2e766bf55b06d235"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/search_exit.json",
+    "package_file": "results/task_11/outer_02/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "e22dca87bf1f9dcbf514dde91f2526d9267317bcd42c0631a8bae4b9a4ec17d1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37361,
+    "sha256": "3e3c65405cbadebf50d26a84a237ea8d327dd64fd1a4c31b19e226849e71e3ff"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_02/problems/p01/target_critic/prepared.json",
+    "bytes": 19236,
+    "sha256": "e3f4e25f9aa18bd09b187cf5053e7321f63cb40f8e293219d6572c1d3970bed3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_02/wave.json",
+    "package_file": "results/task_11/outer_02/wave.json",
+    "bytes": 1546812,
+    "sha256": "8be91539f3554306b454ffcffe44f0dc34c93228c0610e6c9c8b04b6545ac358"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/C_t.json",
+    "package_file": "results/task_11/outer_03/C_t.json",
+    "bytes": 4547,
+    "sha256": "3db7623204e17d1c44a8cb873bcb3c6695387f66994bebc750d63d43591c4666"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/catalog_receipt.json",
+    "package_file": "results/task_11/outer_03/catalog_receipt.json",
+    "bytes": 464,
+    "sha256": "99245b49b906b4269c4f33c570634e313e67926c374c005fb495f73e329a16c1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/deployment_manifest.json",
+    "package_file": "results/task_11/outer_03/deployment_manifest.json",
+    "bytes": 112087,
+    "sha256": "5288bd93790ee74b24bf15944688af406fe4b857bc31d84f237c061ec5685b29"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/maintenance_receipt.json",
+    "package_file": "results/task_11/outer_03/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "12393df40037d82ea96712e998c74bca5955fef7e94019e44265b03bfbeb2070"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/outer_receipt.json",
+    "package_file": "results/task_11/outer_03/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "4da0376bd9f80b5f3c51aa9e300bf34ab3ef6255c4f11fb5bbf66125a6727196"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/handoff.json",
+    "package_file": "results/task_11/outer_03/problems/p01/handoff.json",
+    "bytes": 2122,
+    "sha256": "cbaa1275ee7e3245c347fec4e4c11434c8ebae84413099a50b79a1fdf9f3ea9f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_03/problems/p01/inner_01/receipt.json",
+    "bytes": 1284,
+    "sha256": "b62bb0fd4d617cc86a7bdb88c2dfb8f963b1102056522d66a4dea81cc5cc452d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/inner_02/receipt.json",
+    "package_file": "results/task_11/outer_03/problems/p01/inner_02/receipt.json",
+    "bytes": 1485,
+    "sha256": "653f2a4e06819ca8edbcfb51bbf2cbad0d427362d515d57242d0648408fc90a0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/inner_03/receipt.json",
+    "package_file": "results/task_11/outer_03/problems/p01/inner_03/receipt.json",
+    "bytes": 1686,
+    "sha256": "0c4917175fbe56ab5b7126029115e09aa99ca5841f63ab0d2a69ed93c0ba6be1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/problem_state.json",
+    "package_file": "results/task_11/outer_03/problems/p01/problem_state.json",
+    "bytes": 47201,
+    "sha256": "adfca61b469a175e57a21274b485cc4c4afe525c69ad493c83587cd5e5499e94"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/search_exit.json",
+    "package_file": "results/task_11/outer_03/problems/p01/search_exit.json",
+    "bytes": 222,
+    "sha256": "68c9b208d0149ac6472b56dfa964e099a4e5e05469ee3ba27751b07da74f7e4f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37363,
+    "sha256": "2ccf7d41725fd4bef840f90c8ce09ccf14cee69633cb3d18059e427bdc4ec126"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_03/problems/p01/target_critic/prepared.json",
+    "bytes": 11564,
+    "sha256": "fe437e4f9d46442b01b446a140c00ca42dcc1acc99b05c5d2b75f29ba175bb7b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/handoff.json",
+    "package_file": "results/task_11/outer_03/problems/p02/handoff.json",
+    "bytes": 2426,
+    "sha256": "b2e2a914ac9dccaab3a6fa6841ff015448ab739d85df7a66628f5b7a1a51bac5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_03/problems/p02/inner_01/receipt.json",
+    "bytes": 1242,
+    "sha256": "08f4b069cacd7deea6f58e3d52def961aa3d6f52240ae6fa5a7ccc49fdfdc8aa"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/problem_state.json",
+    "package_file": "results/task_11/outer_03/problems/p02/problem_state.json",
+    "bytes": 47931,
+    "sha256": "04466773cd6a9e61ce7b0b7baa4ba521cadf99e67ef792d03f9a1888a3562be4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/search_exit.json",
+    "package_file": "results/task_11/outer_03/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "f6b05994610168cf33a7e0e3979d98119db4b38c284701b96a3f9d2f34002259"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_03/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 16428,
+    "sha256": "ab7d3ab65da7e5a145ca32bf95ae2f553937ea0587d9cc76f667336a25311686"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_03/problems/p02/target_critic/prepared.json",
+    "bytes": 16959,
+    "sha256": "0403ba1add868e7cad7fe77cba039766f783342ae89640de8c8fbf7855495ab7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_03/wave.json",
+    "package_file": "results/task_11/outer_03/wave.json",
+    "bytes": 3267968,
+    "sha256": "b79cca74ca66eef91ff90b3cabc544d3fbdf44003c3037de0f5ba54054c30e03"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/C_t.json",
+    "package_file": "results/task_11/outer_04/C_t.json",
+    "bytes": 3346,
+    "sha256": "3c45fed2316b5175e895bae383e101cfc1d7bc2bca6a8ee70c101992392d6f6f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/catalog_receipt.json",
+    "package_file": "results/task_11/outer_04/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "f4ef8fdc515c2f6c8a1322565109d97c0cb463185d18229b91ee9de125782b0a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/deployment_manifest.json",
+    "package_file": "results/task_11/outer_04/deployment_manifest.json",
+    "bytes": 121280,
+    "sha256": "d6953b188cc103ce6e414dc762e783b5bad1af00abc896191c308a82bc4c871b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/maintenance_receipt.json",
+    "package_file": "results/task_11/outer_04/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "48ac1995ce37514ec9cc9fb8724ad89b1e43f0e8bf94d8f84eaf99d883f13272"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/outer_receipt.json",
+    "package_file": "results/task_11/outer_04/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "65249fb628ff0ea3e0a8eb5580025122d1542fa116e3ec5d000b010392fa283a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/handoff.json",
+    "package_file": "results/task_11/outer_04/problems/p01/handoff.json",
+    "bytes": 1766,
+    "sha256": "a48a6329615d0334ac00a292507fce624ab7cce41e49a954e9d4ce8060c68c65"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_04/problems/p01/inner_01/receipt.json",
+    "bytes": 1177,
+    "sha256": "7b2b0ca63d986325edddd65bbcb65f6f5646bc6e233a50aa193279cd96350af4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/problem_state.json",
+    "package_file": "results/task_11/outer_04/problems/p01/problem_state.json",
+    "bytes": 65836,
+    "sha256": "52e0a3090698e9c28c58da8af92021fb8f0af85b5296cbf74740bb10a068ab01"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/search_exit.json",
+    "package_file": "results/task_11/outer_04/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "796ecf34f6c67d77cc7305bf0b4031a27eec86c8ccd4257a0da6b6f1cac2896c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37367,
+    "sha256": "c413634517da127332d3781a666a6e2d062e267f7c9675d2fe2fb399f0f62602"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_04/problems/p01/target_critic/prepared.json",
+    "bytes": 19701,
+    "sha256": "238048b9dba2f21c18f26deb97ae206f51ae1b5803b49ddfef29509df0237c6e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/handoff.json",
+    "package_file": "results/task_11/outer_04/problems/p02/handoff.json",
+    "bytes": 1581,
+    "sha256": "30672d042c78dcf1009a49999dcad1fb513318543f909633a4a0532f75667707"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_04/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "355965af286ad2b81bf9d0a1c4793efa1692feee21a8fdb76ec357dff5406510"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/problem_state.json",
+    "package_file": "results/task_11/outer_04/problems/p02/problem_state.json",
+    "bytes": 59103,
+    "sha256": "97e83fd7df6ceef68218a3a773eb2f77588e94041c56afded33006da6f724c0e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/search_exit.json",
+    "package_file": "results/task_11/outer_04/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "1895321014b759507ec39da77e5cae3039a96ee5d82a2c6fe888164812118d33"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_04/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37327,
+    "sha256": "d3f08c0b426fbf0e5cae456739749e86a547db54804786878f810722723bdc44"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_04/problems/p02/target_critic/prepared.json",
+    "bytes": 18249,
+    "sha256": "4e7b0b69776d0cfe1628550d15c27602c27e5057295248532d4d47b8e28a3dad"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_04/wave.json",
+    "package_file": "results/task_11/outer_04/wave.json",
+    "bytes": 603680,
+    "sha256": "89e50f2a64a4f80e3ee25ff7ecf78ca8e529de055f8a64b43ae737c1a97da55f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/C_t.json",
+    "package_file": "results/task_11/outer_05/C_t.json",
+    "bytes": 2771,
+    "sha256": "31ebabdd56064dcbb4bf7e917c848b07d647a3d01f571ac5f519fb5c6cfd00d4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/catalog_receipt.json",
+    "package_file": "results/task_11/outer_05/catalog_receipt.json",
+    "bytes": 330,
+    "sha256": "c72ef485245313f0cc9b2ce082164bbbd9e3818fc25ea7e980212fcafcd86a8f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/deployment_manifest.json",
+    "package_file": "results/task_11/outer_05/deployment_manifest.json",
+    "bytes": 137931,
+    "sha256": "461a465e83e8a3e6201c83684c4156b3f3b752e93819153605344f45c272f752"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/maintenance_receipt.json",
+    "package_file": "results/task_11/outer_05/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "e1ea050762d8a4d69f6453d14ff8c53381b5ba24560845b90bd5e60f55893314"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/outer_receipt.json",
+    "package_file": "results/task_11/outer_05/outer_receipt.json",
+    "bytes": 376,
+    "sha256": "e7386620b6e48fd765a71e490988b27124e4b50fecd56da12b8742f5296aea59"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/handoff.json",
+    "package_file": "results/task_11/outer_05/problems/p01/handoff.json",
+    "bytes": 2771,
+    "sha256": "31ebabdd56064dcbb4bf7e917c848b07d647a3d01f571ac5f519fb5c6cfd00d4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_11/outer_05/problems/p01/inner_01/receipt.json",
+    "bytes": 1085,
+    "sha256": "568040decca05d639b9485f8d03b1e365ef6c3a9c9852e93aed9c1981570baf0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/problem_state.json",
+    "package_file": "results/task_11/outer_05/problems/p01/problem_state.json",
+    "bytes": 57801,
+    "sha256": "3256d8e72cd947dfbfbf2b4ea910c6f26cbf4d179ef2fd6b5c1bfaf677a934fd"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/search_exit.json",
+    "package_file": "results/task_11/outer_05/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "3479db4d3c0244dd08c1bf8234d23a669d148d5841a964bbe7623f3add90bf98"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_11/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37367,
+    "sha256": "198854860a591cb29c580ba8c21326a8dc682926a1bea62874666788dbfd6d12"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_11/outer_05/problems/p01/target_critic/prepared.json",
+    "bytes": 18469,
+    "sha256": "41d94d293d2a1d1997d715764182346d66959fc2f8a0a09081e8e1c0d1a51cf4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/outer_05/wave.json",
+    "package_file": "results/task_11/outer_05/wave.json",
+    "bytes": 2518888,
+    "sha256": "36f673e2bd093aa60426e09a37320c6a904b56cbdc798089c8ecdf4598ad7c37"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/pool_end.json",
+    "package_file": "results/task_11/pool_end.json",
+    "bytes": 79,
+    "sha256": "5f2db516acd5dad94ec5f0c4eb8a4079d78e65a6659c42faf9f9a6a62a2cf1a6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/pool_start.json",
+    "package_file": "results/task_11/pool_start.json",
+    "bytes": 79,
+    "sha256": "66557559aabaa0fafcc01c0c9c05c63b1c7c10d160631461bef3a19f51a733c7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/task_manifest.json",
+    "package_file": "results/task_11/task_manifest.json",
+    "bytes": 109520,
+    "sha256": "c7b85b6cd65108938aeac4b2612db204f1aea87fc1e4b8d08d290216713a2cc2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_11/wave_00.json",
+    "package_file": "results/task_11/wave_00.json",
+    "bytes": 511096,
+    "sha256": "bb1c60754441069ddf18ac628afe18f824c03ff381d0cad1e80901c9031d3197"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/current_task_manifest.json",
+    "package_file": "results/task_12/current_task_manifest.json",
+    "bytes": 309,
+    "sha256": "2d2444806b85d9502889b861ac2c87f89ac3a946fa5599e457600e617b6f8742"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/final/heldout/summary.json",
+    "package_file": "results/task_12/final/heldout/summary.json",
+    "bytes": 62423,
+    "sha256": "6ea9edcfcd60bacad08346bbefd3352af3c77a22fc78d5da47b4d4bc4c326f02"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/final/report.json",
+    "package_file": "results/task_12/final/report.json",
+    "bytes": 337300,
+    "sha256": "84dcf244fb3e49d3ddd99fe20650d304d423d2ddb5c88f6e93d61dc10982161a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/final/selection.json",
+    "package_file": "results/task_12/final/selection.json",
+    "bytes": 462,
+    "sha256": "e8cd392a2ba780449eba5bf487791245742abae961513ad8fbf202831c5726a7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/final/validation/summary.json",
+    "package_file": "results/task_12/final/validation/summary.json",
+    "bytes": 31593,
+    "sha256": "1d1233d2b50a244dfd0ed7bf9efa17689d5865257c27bfed2c98e8e73cdfe480"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/freeze.json",
+    "package_file": "results/task_12/freeze.json",
+    "bytes": 269,
+    "sha256": "b0cab0467fb74b0bea2d49dd62c7b6e3a0a40a02a84dfc524e4d4e2b13502261"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/C_t.json",
+    "package_file": "results/task_12/outer_01/C_t.json",
+    "bytes": 5446,
+    "sha256": "53286b66ad59aff94686c357b7e3f05dbb542a73720cb54f9f1d498e24ce6c39"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/catalog_receipt.json",
+    "package_file": "results/task_12/outer_01/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "b77aff54adace27f1062a76ca5c9dd756f89317c65a37d81c77d179a3f7165d5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/deployment_manifest.json",
+    "package_file": "results/task_12/outer_01/deployment_manifest.json",
+    "bytes": 36160,
+    "sha256": "ea0e5ae5d66843c2f6af13bf35ad387aab7e781f70d548030d0919991dc69a2b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/maintenance_receipt.json",
+    "package_file": "results/task_12/outer_01/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "05100df04375ffb11a0a91d15a90db0ed3917176df50ed3f60a813b34534b854"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/outer_receipt.json",
+    "package_file": "results/task_12/outer_01/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "35551431f8a91426f2e74f6f28fc0c4fdcd87b9cf94f97c17d8bbeb4b3a9da95"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/handoff.json",
+    "package_file": "results/task_12/outer_01/problems/p01/handoff.json",
+    "bytes": 2931,
+    "sha256": "cefd048deafc38bdf81f05066cb0d89a99332cb1b1801c0aa5e2e0f075958031"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_01/problems/p01/inner_01/receipt.json",
+    "bytes": 1348,
+    "sha256": "373de0444c51dadf936be9179d6f447e4500e8210087c8e55780930f24619463"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/problem_state.json",
+    "package_file": "results/task_12/outer_01/problems/p01/problem_state.json",
+    "bytes": 60038,
+    "sha256": "13fe125346643fe98dfd01f07dffc67ca4a874dbf41879d9cfbb447710ea08f8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/search_exit.json",
+    "package_file": "results/task_12/outer_01/problems/p01/search_exit.json",
+    "bytes": 233,
+    "sha256": "8722731306f01b039c13ceeb73d00e37eba70e6d91c90bd65541fbb923d20df4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37413,
+    "sha256": "8a3f6c9f5d918e739d30b5ffb80128d290dda936457de2f0fb80f9cd9301ad5f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_01/problems/p01/target_critic/prepared.json",
+    "bytes": 18106,
+    "sha256": "09b9fdd5a15125c8d025737590aa2ea9b8f93c2bcb89f4d6ae6936051b629cdd"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/handoff.json",
+    "package_file": "results/task_12/outer_01/problems/p02/handoff.json",
+    "bytes": 2516,
+    "sha256": "d104c0929097ee0c4ae57d491dc786e9a930748664b7b4af59bdc7d7dde90e7d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_01/problems/p02/inner_01/receipt.json",
+    "bytes": 981,
+    "sha256": "380b4f20213654faeca805d98134c122e22514c0fd4c5270776c618633ba28a5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/problem_state.json",
+    "package_file": "results/task_12/outer_01/problems/p02/problem_state.json",
+    "bytes": 51692,
+    "sha256": "0b466720a389d95072d87cf94d21222408f19926681b986ddf39341c2fd38c33"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/search_exit.json",
+    "package_file": "results/task_12/outer_01/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "91b36ae82db69588c8b18120e8416e5a599a8238399b61afdbd2556e2bde7166"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 10210,
+    "sha256": "d2d76bdba3cdd93d5d42496c9db0fd14ef89f544f5e1075b16433e1d0c2d20f2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_01/problems/p02/target_critic/prepared.json",
+    "bytes": 21057,
+    "sha256": "03c1abc2bb042be7d2d6f60745c7ed3d0b7ea0ae2cbf1e8431e82045fb38baec"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_01/wave.json",
+    "package_file": "results/task_12/outer_01/wave.json",
+    "bytes": 4788658,
+    "sha256": "f54a4a5be4ba6e74aa2090d03c73a50d71a65c0817608b58433cb16a1655dddb"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/C_t.json",
+    "package_file": "results/task_12/outer_02/C_t.json",
+    "bytes": 1872,
+    "sha256": "6532bf28261e7ed4b4e80cf920d80fbb767071d7432f6fbc2441734fd42f8ef8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/catalog_receipt.json",
+    "package_file": "results/task_12/outer_02/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "5ec4c76910cb84d0c4d84cce6cdb5fac2bb9bf738a05eb25969b9b0bf027b9ea"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/deployment_manifest.json",
+    "package_file": "results/task_12/outer_02/deployment_manifest.json",
+    "bytes": 61817,
+    "sha256": "59b994e9284aa405ce6e8f7d05cd078f2522e9666a10e2f926c5fb828f768e26"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/maintenance_receipt.json",
+    "package_file": "results/task_12/outer_02/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "d257105bfea2487c293c065aad4fda1e9f7dd06dd8b5a318d6fd6f0ad81a1c55"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/outer_receipt.json",
+    "package_file": "results/task_12/outer_02/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "354698f1ebe4b1784164aca7931174e38390f041623afca6dee35c2d82e3e132"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/handoff.json",
+    "package_file": "results/task_12/outer_02/problems/p01/handoff.json",
+    "bytes": 1872,
+    "sha256": "6532bf28261e7ed4b4e80cf920d80fbb767071d7432f6fbc2441734fd42f8ef8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_02/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "01253ae1f27c90dfe5d7db660f0c66f77ef49c109975bd1d94c352672160abcc"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/problem_state.json",
+    "package_file": "results/task_12/outer_02/problems/p01/problem_state.json",
+    "bytes": 46612,
+    "sha256": "8b81fc61c08c10a4fbc87a933c101799c0dd7444de04253550a5f1531c897942"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/search_exit.json",
+    "package_file": "results/task_12/outer_02/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "5622c74a40e13e0227ded9f06162eff68d438df733d948350d300fa73c41d82d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37421,
+    "sha256": "b07b1020700e3b750dfca278c4927ebac09fe42ebd1d05f017df7a451f1f14af"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_02/problems/p01/target_critic/prepared.json",
+    "bytes": 13046,
+    "sha256": "41b3914a34f92e66f15a8ea221bc47542261ffbe22c2e7746c9bd91e72aee930"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_02/wave.json",
+    "package_file": "results/task_12/outer_02/wave.json",
+    "bytes": 5187241,
+    "sha256": "27c264a8851aaf24d9067fb58df63a9a56d435c1d6da156f551a1e8a3b423e03"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/C_t.json",
+    "package_file": "results/task_12/outer_03/C_t.json",
+    "bytes": 1900,
+    "sha256": "0edcedd8aca486ae290a2c664f27b091ba65fc33f1b01eef7bfa58c4437333f9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/catalog_receipt.json",
+    "package_file": "results/task_12/outer_03/catalog_receipt.json",
+    "bytes": 263,
+    "sha256": "ee722a63cf2b3fb05139c2b2887394738cdb55043d0a893a5734069983b12d87"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/deployment_manifest.json",
+    "package_file": "results/task_12/outer_03/deployment_manifest.json",
+    "bytes": 40147,
+    "sha256": "e29b565204954d5975de2f87520c2f482e359bc62936008f7c1a7eeb7e388bd5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/maintenance_receipt.json",
+    "package_file": "results/task_12/outer_03/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "4d89a44582539af5956afc4fe1cbfabf207d98e5553539512bcb4fccf885b208"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/outer_receipt.json",
+    "package_file": "results/task_12/outer_03/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "8d899a945700b84ea3c268a17cca8a6fd8ab79d67be350162a6e66fb3ea01fba"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/handoff.json",
+    "package_file": "results/task_12/outer_03/problems/p01/handoff.json",
+    "bytes": 1900,
+    "sha256": "0edcedd8aca486ae290a2c664f27b091ba65fc33f1b01eef7bfa58c4437333f9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_03/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "7d22a1d39dc95cfefc56a9919d2abe89cbc9bacf1862cbc6b6aef974cfb112c8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/problem_state.json",
+    "package_file": "results/task_12/outer_03/problems/p01/problem_state.json",
+    "bytes": 53123,
+    "sha256": "852fdfa628afbbc3a30e3e1c94261054012fa962501ad11c1ab8b80dedf5219a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/search_exit.json",
+    "package_file": "results/task_12/outer_03/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "28342211b5925b5db9a036062b63fe2d59b19adc3a246b1befe078406ba04a40"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37409,
+    "sha256": "9eece42050b9b06ff0a1d1b4548666f1614155212a983ac41c4a882ffbdb39e1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_03/problems/p01/target_critic/prepared.json",
+    "bytes": 15707,
+    "sha256": "1e185aae7fb99439d441a93773ad3990a822880afea87204510a981901d2b866"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_03/wave.json",
+    "package_file": "results/task_12/outer_03/wave.json",
+    "bytes": 3583473,
+    "sha256": "d2f3cf7f5f638694836f7dde7a57b1dbdf33f5fc5cb8d77feed5fb561529ad17"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/C_t.json",
+    "package_file": "results/task_12/outer_04/C_t.json",
+    "bytes": 1944,
+    "sha256": "a01308542fcca42ed89b69e151bfb3f635e757aec2571c5d0682a4e0381e0e4d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/catalog_receipt.json",
+    "package_file": "results/task_12/outer_04/catalog_receipt.json",
+    "bytes": 330,
+    "sha256": "10db222e051a4e318c3d54a110898748b4135a1d6adbb83fbb8d1a7f5e23ade4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/deployment_manifest.json",
+    "package_file": "results/task_12/outer_04/deployment_manifest.json",
+    "bytes": 65021,
+    "sha256": "34102cd5d55a007d3623e5d1442fb64a6a78496a1ae9336e563bbeeeda023545"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/maintenance_receipt.json",
+    "package_file": "results/task_12/outer_04/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "00e200f2b9b6027b1734b404f16bafcc81ec9e4eb2c6ccb00193f0f9787efe64"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/outer_receipt.json",
+    "package_file": "results/task_12/outer_04/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "52cea9b426f908de2b9c616ccbaec6ca394b8d1e92b8a2c0cb227f3503645552"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/handoff.json",
+    "package_file": "results/task_12/outer_04/problems/p01/handoff.json",
+    "bytes": 1944,
+    "sha256": "a01308542fcca42ed89b69e151bfb3f635e757aec2571c5d0682a4e0381e0e4d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_04/problems/p01/inner_01/receipt.json",
+    "bytes": 1064,
+    "sha256": "5b4f590eb284346df243a8c11fb1c189108af473737ba86fb9bd1c4d0856e205"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/problem_state.json",
+    "package_file": "results/task_12/outer_04/problems/p01/problem_state.json",
+    "bytes": 57312,
+    "sha256": "4493eefaa4ef2c702413ce515e232ac50b4b2c2e277d2b2830e1649fb1667117"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/search_exit.json",
+    "package_file": "results/task_12/outer_04/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "3d595c0e347e2e1d2eee43cf695f75da2c55a9109b6c83580d2d24f561cb8a01"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37431,
+    "sha256": "0f822b672581b0209bec99b1cbf46797db58f3e8bef25968f1dc982738cfdc20"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_04/problems/p01/target_critic/prepared.json",
+    "bytes": 20957,
+    "sha256": "df7624b1c513d7f827d905ccde8175f95ace278c54f0cdc9ddd3e3cfd0f19bb1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_04/wave.json",
+    "package_file": "results/task_12/outer_04/wave.json",
+    "bytes": 4592800,
+    "sha256": "161f4dc27d41dbcb81edaede3ae5eae8885172dda3015945c571c81b3df300e4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/C_t.json",
+    "package_file": "results/task_12/outer_05/C_t.json",
+    "bytes": 3771,
+    "sha256": "7e458d7f0f0463db36a3cbba1906f138be0d5e996315346d2a4905cc3873b066"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/catalog_receipt.json",
+    "package_file": "results/task_12/outer_05/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "6bc45621c2ab3665eba09927ab40de2c54e94fed73d0484c4a06c8c52f344a8a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/deployment_manifest.json",
+    "package_file": "results/task_12/outer_05/deployment_manifest.json",
+    "bytes": 89104,
+    "sha256": "53cbf80d8b2e87d935a8549ec408dae0adc07f3f92e165c3b64d0f040f865080"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/maintenance_receipt.json",
+    "package_file": "results/task_12/outer_05/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "5ecee3d3a2fe084826848710b17a553a44ff557c5d9a1b5c7053b3ddfafec35d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/outer_receipt.json",
+    "package_file": "results/task_12/outer_05/outer_receipt.json",
+    "bytes": 376,
+    "sha256": "b52c6e3c7169a4237f37045d78ac43ff3675c30c3e7e463e9f96ff328f273974"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/handoff.json",
+    "package_file": "results/task_12/outer_05/problems/p01/handoff.json",
+    "bytes": 1949,
+    "sha256": "2dd04707304c431b04d73e0117700bd97774abcddded0ea1763f9ba22c6609cc"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_05/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "c0ca78b64d135d450531293e46b20e52cf4fa57b54a3e3146465247836a4c138"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/problem_state.json",
+    "package_file": "results/task_12/outer_05/problems/p01/problem_state.json",
+    "bytes": 47631,
+    "sha256": "83db314b60c918ea2703f76c821f1ad083a03872088050fec34587d528742278"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/search_exit.json",
+    "package_file": "results/task_12/outer_05/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "aa56dbf9b5e175014374d5dffa2930aa80851a085bea46c86d3df812dd5be610"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37393,
+    "sha256": "8a650511723b8cb8edf1f05617907dd620d206004dd0e6abfbee52374538ebf1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_05/problems/p01/target_critic/prepared.json",
+    "bytes": 11875,
+    "sha256": "a49371cc501e18eb9c930e663ea14c62a98f4d76f0f8e2866310be6769ec0aa2"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/handoff.json",
+    "package_file": "results/task_12/outer_05/problems/p02/handoff.json",
+    "bytes": 1823,
+    "sha256": "518ac96d76d85f540fe779b5f493ac2574bd3498fdc7344ad0b52f505439d359"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_12/outer_05/problems/p02/inner_01/receipt.json",
+    "bytes": 1044,
+    "sha256": "77fa6625d60bdf3ebde7950816359330b6b796b8086cd0b5947fec7d1bc1332c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/problem_state.json",
+    "package_file": "results/task_12/outer_05/problems/p02/problem_state.json",
+    "bytes": 40193,
+    "sha256": "92e61a3157281df0b83f39a135ab7f6a1de9d10f4c33667aef3ccc2b667c8a3a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/search_exit.json",
+    "package_file": "results/task_12/outer_05/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "57a7a9f959c7af14ea357c98467a05406ef061452d52f5ff545a0da7e86b050b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_12/outer_05/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 25760,
+    "sha256": "5bfb885622006ba4e2f4b92bbff58f1b5be20ca7c1ff76b2735112a8682c7a2a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_12/outer_05/problems/p02/target_critic/prepared.json",
+    "bytes": 13628,
+    "sha256": "265a4f32cd4756ee05f6a2353912c2788cc30cf83eecec67cc232f2babf7921b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/outer_05/wave.json",
+    "package_file": "results/task_12/outer_05/wave.json",
+    "bytes": 5794942,
+    "sha256": "3380309170ab717e419e8a3ab8d00d4fd00d295299eb21ee6b57c9f7d5e13e11"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/pool_end.json",
+    "package_file": "results/task_12/pool_end.json",
+    "bytes": 79,
+    "sha256": "72d614fb043765123c2340dbca3dbbf37ff3316da2cf12a6ba218f4eff408bf5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/pool_start.json",
+    "package_file": "results/task_12/pool_start.json",
+    "bytes": 79,
+    "sha256": "66557559aabaa0fafcc01c0c9c05c63b1c7c10d160631461bef3a19f51a733c7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/task_manifest.json",
+    "package_file": "results/task_12/task_manifest.json",
+    "bytes": 109825,
+    "sha256": "67f6c23ddaa987b88eba9ab1fd647c11fa32d6999da91ea20091b545f132378c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_12/wave_00.json",
+    "package_file": "results/task_12/wave_00.json",
+    "bytes": 1039748,
+    "sha256": "03035f4eb055877a00cc55a06cfe23e67ab157269ab7847a9deac081b0fd3419"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/current_task_manifest.json",
+    "package_file": "results/task_15/current_task_manifest.json",
+    "bytes": 309,
+    "sha256": "5abf5f02980c7c984213c1b8024051310339aeb87d6d75fc05adb0af1aa475a7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/final/heldout/summary.json",
+    "package_file": "results/task_15/final/heldout/summary.json",
+    "bytes": 62598,
+    "sha256": "d1d2792df77688048e20022a49dad62fac763aa3596c2e1ad25d4fa72e774577"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/final/report.json",
+    "package_file": "results/task_15/final/report.json",
+    "bytes": 369594,
+    "sha256": "c02c417308c91b4771b902420f8742465b402fced1a071aecfd22107956a03d3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/final/selection.json",
+    "package_file": "results/task_15/final/selection.json",
+    "bytes": 598,
+    "sha256": "37685f3597bf21d38c5459a2fed651453d8812e5989273d933b4fb6036b3216c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/final/validation/summary.json",
+    "package_file": "results/task_15/final/validation/summary.json",
+    "bytes": 63338,
+    "sha256": "4c596e30724486577d92a97f4569ed0880e0f2a75a4cadd609b2bba9ca824b56"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/freeze.json",
+    "package_file": "results/task_15/freeze.json",
+    "bytes": 269,
+    "sha256": "835bbd3868f96fa367401208b4d81aa5cbb1a4808ad4bb364dd0a69320c2ee28"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/C_t.json",
+    "package_file": "results/task_15/outer_01/C_t.json",
+    "bytes": 3707,
+    "sha256": "f37bef3f8a43e97e464517203fb10a7009d29edf78c53a8493b7a51f3b7d9ecc"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/catalog_receipt.json",
+    "package_file": "results/task_15/outer_01/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "42f777b546d43b93c590d1791cf3c5b584ddd3e4bcd536405d63d7951f35f15e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/deployment_manifest.json",
+    "package_file": "results/task_15/outer_01/deployment_manifest.json",
+    "bytes": 38656,
+    "sha256": "35e225e8bad1b241d91eb46abbb7565db09779e92cd4cc05934adbe497b63856"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/maintenance_receipt.json",
+    "package_file": "results/task_15/outer_01/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "9fa9ac90179d5e1d3ac78b0c07c5b6c0a999dd4613d94a7e6d9ea8f330caa712"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/outer_receipt.json",
+    "package_file": "results/task_15/outer_01/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "758c2b46d569d404e996035f4a065be47094a4a98081655c4a04d28fd3ef021a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/handoff.json",
+    "package_file": "results/task_15/outer_01/problems/p01/handoff.json",
+    "bytes": 1953,
+    "sha256": "7f596d055e22ef5a543e3662abccaefe01409165cfa265bca31d9145cc7294ef"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_01/problems/p01/inner_01/receipt.json",
+    "bytes": 1316,
+    "sha256": "72b8b926a1acde336dee21e78a942d325b432251d16bb228d26510935b2d8aa1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/problem_state.json",
+    "package_file": "results/task_15/outer_01/problems/p01/problem_state.json",
+    "bytes": 55426,
+    "sha256": "e6f6a0f3108d8e961bb959ea1c39a81fdfc8d9f4897fca9e8a7860ba5d8359d1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/search_exit.json",
+    "package_file": "results/task_15/outer_01/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "5b3e74394733292ed61772089cd2a4ed79bfb33498e85a60b7cc6cf674f2ca91"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_01/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37409,
+    "sha256": "4e0c6dd4f652405a4c108b9c1e7e25d75220abb30e30fc75c93e5688cfeb637e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_01/problems/p01/target_critic/prepared.json",
+    "bytes": 16697,
+    "sha256": "93b147c8ad4496c6cfe78fb2ed808e4a383346a518089f5b6ceca6995db29a27"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/handoff.json",
+    "package_file": "results/task_15/outer_01/problems/p02/handoff.json",
+    "bytes": 1755,
+    "sha256": "600c94a2842f967f3b47b99dadd66b25b401b01d258749bd42f87ac6e3e9de5e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_01/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "0d17aba6ee512de5ba11d0d413ec6865ffd29850b3903b99d4bc726707ead323"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/problem_state.json",
+    "package_file": "results/task_15/outer_01/problems/p02/problem_state.json",
+    "bytes": 51305,
+    "sha256": "137dcfa4d1420e8f582454a82c91f4817663fc919a4aff13694e9e56e4f0dc36"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/search_exit.json",
+    "package_file": "results/task_15/outer_01/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "d0bc0e197a6ce8a7e2f43e3ae494cbb3c0af162013399aa5a42f4e92f6e39f6f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_01/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 11768,
+    "sha256": "12631249f123bf56575ba7c5ef0142813fb08a9d2a084417700fd1f3b6f33de9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_01/problems/p02/target_critic/prepared.json",
+    "bytes": 19467,
+    "sha256": "50b415ad9b3df83c9efc10b57fb7196ca52ce19cea93df0a80be43789f1a5eff"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_01/wave.json",
+    "package_file": "results/task_15/outer_01/wave.json",
+    "bytes": 5768744,
+    "sha256": "47f5ed101411748f6a6599212ece1c599c70c426b1a2caee5b12c066c5945a3f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/C_t.json",
+    "package_file": "results/task_15/outer_02/C_t.json",
+    "bytes": 4277,
+    "sha256": "3fcc68d016c8b728f7feed0c54301da7ceae13bd3523831c3829d2b35d916d7f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/catalog_receipt.json",
+    "package_file": "results/task_15/outer_02/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "a64a04432d086ad0aad0445eb1f530fa5f8a196f22d4a2b0814a69485a6261f5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/deployment_manifest.json",
+    "package_file": "results/task_15/outer_02/deployment_manifest.json",
+    "bytes": 74319,
+    "sha256": "2404191a3f802383efff4462d9157a07bc3e90a7138c207e11887e7e7ed5cac3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/maintenance_receipt.json",
+    "package_file": "results/task_15/outer_02/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "128d52b7a32c76978eca3bd6512d962989bf538073fa40329aece6ae83b2c25c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/outer_receipt.json",
+    "package_file": "results/task_15/outer_02/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "24613af198b9860d169c029f31608f761e8f2e4e86a97b706e678b80513731b6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/handoff.json",
+    "package_file": "results/task_15/outer_02/problems/p01/handoff.json",
+    "bytes": 2209,
+    "sha256": "470671be47cecb4ba944b28212e5d9937f4bbf128f1c2a1b18490f7746610a5b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_02/problems/p01/inner_01/receipt.json",
+    "bytes": 1067,
+    "sha256": "a6e320799d7577826950c66e5582f88ce94d22865715bc0352e8ff76e9884ebf"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/inner_02/receipt.json",
+    "package_file": "results/task_15/outer_02/problems/p01/inner_02/receipt.json",
+    "bytes": 1268,
+    "sha256": "f72e6e89a618e219250c036f2bbf2e0f8773e4fcba96132d5e1b047c04383065"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/inner_03/receipt.json",
+    "package_file": "results/task_15/outer_02/problems/p01/inner_03/receipt.json",
+    "bytes": 1469,
+    "sha256": "0a61a545bfd7581be3ddd55f6ad01708bb1539c01a7c7d88adde9057bbd7d6a1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/problem_state.json",
+    "package_file": "results/task_15/outer_02/problems/p01/problem_state.json",
+    "bytes": 65025,
+    "sha256": "e3a4d968d1c8092641053963ee669b4249243ba285d2aa858882787265cc7be4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/search_exit.json",
+    "package_file": "results/task_15/outer_02/problems/p01/search_exit.json",
+    "bytes": 222,
+    "sha256": "37526787a03d3965ecc47408883eecb2aa1305c4b6989e387cf8a4bcd6739d9b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_02/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37395,
+    "sha256": "4609ef81f46a99fcfa42a792c2e078f7ce297af14b58fb903fc9fd36345c86f9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_02/problems/p01/target_critic/prepared.json",
+    "bytes": 17669,
+    "sha256": "c0081391ab36bbc78992d9fe7884968bb93dc96dea5e13aeb99d0c1d0f2b0d46"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/handoff.json",
+    "package_file": "results/task_15/outer_02/problems/p02/handoff.json",
+    "bytes": 2069,
+    "sha256": "0b7daef2551dc628ff596dce37ba8b51b484e6e2e0931ba2ebec5134c8b1291a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_02/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "e23f965206919f27310f68e7e61b14bc7a6036f50846a8af067f881911b191fa"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/problem_state.json",
+    "package_file": "results/task_15/outer_02/problems/p02/problem_state.json",
+    "bytes": 69853,
+    "sha256": "7a256aa0e9cfe9c7744fbc3e0092f63af15cb9904f8e6826da9d67b5a23c78e4"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/search_exit.json",
+    "package_file": "results/task_15/outer_02/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "ab005415b0b91c2448a86fae53741f009fee503dedf6567049d54ffc47d716b7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_02/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37423,
+    "sha256": "bffd05e71667651ce6fea58012e3e03c1ab5dbafa0b1dc143fa9aef3d68482d3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_02/problems/p02/target_critic/prepared.json",
+    "bytes": 20634,
+    "sha256": "e4d65d558f1283dbfaf5adc8e431fabe17630753fd70a9321deec53c49ade306"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_02/wave.json",
+    "package_file": "results/task_15/outer_02/wave.json",
+    "bytes": 3484156,
+    "sha256": "a1d0b702816a7221247d31bef1e928cf2d8be7a0c269711e7860c98c73cd5fb6"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/C_t.json",
+    "package_file": "results/task_15/outer_03/C_t.json",
+    "bytes": 3915,
+    "sha256": "7f204174ad4b672866c17780d7acc5e5d3cb57be8dfc27dc345a1fc13ead1da1"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/catalog_receipt.json",
+    "package_file": "results/task_15/outer_03/catalog_receipt.json",
+    "bytes": 464,
+    "sha256": "477bee87eac7b67c1882ee1a6214d785b4c7c1f4898b17b60203573a0a537d8f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/deployment_manifest.json",
+    "package_file": "results/task_15/outer_03/deployment_manifest.json",
+    "bytes": 131852,
+    "sha256": "2fa8eeeb3162e3ce1a6be8a9aa279bcc7b329aea848c39362012507b68aa546f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/maintenance_receipt.json",
+    "package_file": "results/task_15/outer_03/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "6b602fcaf6ecf56d9e76fd481b70d68e3365cbde629d7f994a03a7094204d559"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/outer_receipt.json",
+    "package_file": "results/task_15/outer_03/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "302e9ac38838ff8f0ef50995deb292ce4122f7133bbe524f0c9433d6a586b14d"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/handoff.json",
+    "package_file": "results/task_15/outer_03/problems/p01/handoff.json",
+    "bytes": 2084,
+    "sha256": "5611bab342201b9eacffb24ec0343465e3484225f6fef57b176a653ec3dc2522"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_03/problems/p01/inner_01/receipt.json",
+    "bytes": 1173,
+    "sha256": "be1bb7411b518390845fcecd1149a2c42396cbd2cb93600d1c5368f1624f38da"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/problem_state.json",
+    "package_file": "results/task_15/outer_03/problems/p01/problem_state.json",
+    "bytes": 52331,
+    "sha256": "202f44cc7b0447ca880caf9f00713e866a721d8e0d574ca36ad4206d8db5b450"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/search_exit.json",
+    "package_file": "results/task_15/outer_03/problems/p01/search_exit.json",
+    "bytes": 233,
+    "sha256": "b628ff0b72f403a37ed4cefface290251cca78383beb2a99823aab0ffb9471a5"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_03/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37421,
+    "sha256": "fa78bdbee1c335278a450b5e3d1921eaa41ca6ebdf9c708c44abcd81f4f8d35b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_03/problems/p01/target_critic/prepared.json",
+    "bytes": 15452,
+    "sha256": "abd823d966af4e7c7ae3d281e874a152546336e3dbbb7e5b8533ed9be0b409ff"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/handoff.json",
+    "package_file": "results/task_15/outer_03/problems/p02/handoff.json",
+    "bytes": 1832,
+    "sha256": "fac304dd1ded2832aff0d91146e88d2b045702d071f8dee7918af9435f5c8540"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_03/problems/p02/inner_01/receipt.json",
+    "bytes": 1065,
+    "sha256": "ca6f50f20eee9840935640aed66a9727691d53992fd49856466d5b59b0426efe"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/problem_state.json",
+    "package_file": "results/task_15/outer_03/problems/p02/problem_state.json",
+    "bytes": 52021,
+    "sha256": "8e8c16473e63b839783636bd1a62c5a3b2cf2b8e25fbcaeb71e9cc730b3deabb"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/search_exit.json",
+    "package_file": "results/task_15/outer_03/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "910dc1072f3ed99e8f904b23a4b760e315dd5f3a6679515b5c03673e58623c07"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_03/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37423,
+    "sha256": "bdf29d6d3b569f1951d927f7130dd9aab1870a044ec925630db62ffd7216070b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_03/problems/p02/target_critic/prepared.json",
+    "bytes": 13867,
+    "sha256": "17e47f3ca4b99575df74a17f109d612e2cf08b6a78e484aeda2f2a1f91749ac9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_03/wave.json",
+    "package_file": "results/task_15/outer_03/wave.json",
+    "bytes": 4971801,
+    "sha256": "eaccfee77f9f406e0a1544e1cbc38934dd195ee6d400ff00baac5d1febf300a8"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/C_t.json",
+    "package_file": "results/task_15/outer_04/C_t.json",
+    "bytes": 5489,
+    "sha256": "7bfdc14591b8d21781be52e62355cc856490b38ac5a0da639a6e0e492c79706a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/catalog_receipt.json",
+    "package_file": "results/task_15/outer_04/catalog_receipt.json",
+    "bytes": 464,
+    "sha256": "73685c7223370e3df3778b2a902e52eb96bf0f83914d622f00e3b3f6fb5e4151"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/deployment_manifest.json",
+    "package_file": "results/task_15/outer_04/deployment_manifest.json",
+    "bytes": 178347,
+    "sha256": "71b13de36fe5a671c8b17322e097df40025e7cd8c61c763eaaabd55bd42fd0fd"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/maintenance_receipt.json",
+    "package_file": "results/task_15/outer_04/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "c995ad1a955fb81f0f3d2bd7838bc741f141542570d0cc71431d3547b85e90af"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/outer_receipt.json",
+    "package_file": "results/task_15/outer_04/outer_receipt.json",
+    "bytes": 377,
+    "sha256": "2870f7d71bb97d2cf54679dc6a8d88dd49752ce7fa43d08803dc13f4b94f2779"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/handoff.json",
+    "package_file": "results/task_15/outer_04/problems/p01/handoff.json",
+    "bytes": 2694,
+    "sha256": "954c9b4a17bd572230791a2cbf62f1b68fd023d09092d17d212427aeca3f2227"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_04/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "7e50eb6440f10eec669da3abd12c7f1633e7fa7e01a393118337e163588971e7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/problem_state.json",
+    "package_file": "results/task_15/outer_04/problems/p01/problem_state.json",
+    "bytes": 58350,
+    "sha256": "72b70bd18d59158ef7ac6cb19bb0a393cf2f8fadb1a2a05e91fd799ab4416b21"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/search_exit.json",
+    "package_file": "results/task_15/outer_04/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "4cfc29a359d013df229efef56aaf521b302fae274ac810427322a6259ef65d17"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_04/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37413,
+    "sha256": "8c00bfc40490a5908009da15f242f9116b2b0c165f4f47ea1a205c8b4eb2f98a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_04/problems/p01/target_critic/prepared.json",
+    "bytes": 17972,
+    "sha256": "d659ad4437d350bd28f86f57bb5a1ad4152d71ab86c8d9d1860d2d35140755bf"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/handoff.json",
+    "package_file": "results/task_15/outer_04/problems/p02/handoff.json",
+    "bytes": 2796,
+    "sha256": "eeeb1e54daf9a7c9959d7775fd501d0f1eb756ee2728296c45ae18fcb8748272"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_04/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "b12c59c3c9f88c7f5795d25c53afbb5246516c574590fd162cd29bed3cb3bbdf"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/problem_state.json",
+    "package_file": "results/task_15/outer_04/problems/p02/problem_state.json",
+    "bytes": 63916,
+    "sha256": "50ab6bf0fb9005f5f91b43cbb202872573e31431e52f03c652b603a320e6c473"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/search_exit.json",
+    "package_file": "results/task_15/outer_04/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "7e27214206e833f76bc00bd75f5fdc7b195cfa2a861a905c66655a765afa3425"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_04/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37425,
+    "sha256": "808dbbe23104cc5896651206a1d2739a0d82d40a21886c1649c4ab874e6a1b3b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_04/problems/p02/target_critic/prepared.json",
+    "bytes": 21880,
+    "sha256": "93475599a91eeafc0ce3a508ec36b9c1f91efb73746d9813c519c5e1f8bf1b96"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_04/wave.json",
+    "package_file": "results/task_15/outer_04/wave.json",
+    "bytes": 7337854,
+    "sha256": "94062e32b6cc716d3edc6a4d525e63169f7a0af9530f031211e31d9378c67566"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/C_t.json",
+    "package_file": "results/task_15/outer_05/C_t.json",
+    "bytes": 3422,
+    "sha256": "6d19e990714d414dccacb38ba82644ec3dab2e5f09fb4e57cf901ef77ed3e003"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/catalog_receipt.json",
+    "package_file": "results/task_15/outer_05/catalog_receipt.json",
+    "bytes": 397,
+    "sha256": "2f11c21730c2b77f85a9c4a8aa4d95b284708606cd1322c403218f9ce261d5f3"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/deployment_manifest.json",
+    "package_file": "results/task_15/outer_05/deployment_manifest.json",
+    "bytes": 128540,
+    "sha256": "02d8a3f4158c16a07999621e9f9ed3d2664a9440639a980bdb0298e8614c082c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/maintenance_receipt.json",
+    "package_file": "results/task_15/outer_05/maintenance_receipt.json",
+    "bytes": 417,
+    "sha256": "f3d339043fe0f02c908cb0ad58ad4a04258141e0435f35444c611f39b7cf6157"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/outer_receipt.json",
+    "package_file": "results/task_15/outer_05/outer_receipt.json",
+    "bytes": 376,
+    "sha256": "3abb2e53fd98e65c99b6bbc71a8eab99a1790fdb55dab92303ef37e75a4d41e0"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/handoff.json",
+    "package_file": "results/task_15/outer_05/problems/p01/handoff.json",
+    "bytes": 1757,
+    "sha256": "92ae3f76b409c8c8b85e562fa77f3fde7a5433bfddc99e9fafbeceda50a6a004"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_05/problems/p01/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "709458a10242008719b17e3a5e4f9b6c848700890092d8294d912ad67f04dcfe"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/problem_state.json",
+    "package_file": "results/task_15/outer_05/problems/p01/problem_state.json",
+    "bytes": 51767,
+    "sha256": "18ea92e2cd06a397ff2540fb737da5f31764635330fa8fb762a376e0f00c5391"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/search_exit.json",
+    "package_file": "results/task_15/outer_05/problems/p01/search_exit.json",
+    "bytes": 217,
+    "sha256": "6677dd05dbeb4c5583261dfa612da39bf4802c2d12f3e344591410ebc0fc2c87"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_05/problems/p01/target_critic/frozen_cases.json",
+    "bytes": 37423,
+    "sha256": "e75ba5444857995d866efcfa2dd9731249bb72b48ae2b4cab1fe77eed849585a"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p01/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_05/problems/p01/target_critic/prepared.json",
+    "bytes": 15571,
+    "sha256": "44e2a091e4c3b6abb815486e011c598739b0211ee91aa6f1f053d5975c7b28ba"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/handoff.json",
+    "package_file": "results/task_15/outer_05/problems/p02/handoff.json",
+    "bytes": 1666,
+    "sha256": "60ca11884442dafa32f536a5025d0add7e34719ecf2429b681f933caca2c910e"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/inner_01/receipt.json",
+    "package_file": "results/task_15/outer_05/problems/p02/inner_01/receipt.json",
+    "bytes": 1063,
+    "sha256": "617f2ff47bbb1b22e0f5b6c51e0663e5636dc1d3265f6bdb356f43827bd24677"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/problem_state.json",
+    "package_file": "results/task_15/outer_05/problems/p02/problem_state.json",
+    "bytes": 55266,
+    "sha256": "246b83e4099c0f5fdd08e17e94faec87a77262abcbefbde47e26b9172e3917a9"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/search_exit.json",
+    "package_file": "results/task_15/outer_05/problems/p02/search_exit.json",
+    "bytes": 217,
+    "sha256": "3f98aa83f196d28583de2ac907cd0a27e6c37b2f92c79e1ed32a5e63cfdca858"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/target_critic/frozen_cases.json",
+    "package_file": "results/task_15/outer_05/problems/p02/target_critic/frozen_cases.json",
+    "bytes": 37427,
+    "sha256": "31d5a0bfc1fcbe4a782c1ac6d91021aeae07c004dd63906dbbddb8977e254302"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/problems/p02/target_critic/prepared.json",
+    "package_file": "results/task_15/outer_05/problems/p02/target_critic/prepared.json",
+    "bytes": 16966,
+    "sha256": "597abab7f95421fe7dcbfcdad658d7f6cefc157487669d9cd5f2b7d46caf496b"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/outer_05/wave.json",
+    "package_file": "results/task_15/outer_05/wave.json",
+    "bytes": 5632522,
+    "sha256": "d459b56ae34f0fad4e3949955c1b64393a9a7f9b7c8588bef4f4c297e9ecb7fe"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/pool_end.json",
+    "package_file": "results/task_15/pool_end.json",
+    "bytes": 79,
+    "sha256": "16cc71c612c2b10e25c11c19ffbff187a6750d16949854036a5c646a766c8c0c"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/pool_start.json",
+    "package_file": "results/task_15/pool_start.json",
+    "bytes": 79,
+    "sha256": "66557559aabaa0fafcc01c0c9c05c63b1c7c10d160631461bef3a19f51a733c7"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/task_manifest.json",
+    "package_file": "results/task_15/task_manifest.json",
+    "bytes": 111379,
+    "sha256": "7e9503abb0f480e13ac0f8df3628c2f215f872545db776fb4be829516aac969f"
+  },
+  {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/wave_00.json",
+    "package_file": "results/task_15/wave_00.json",
+    "bytes": 909436,
+    "sha256": "7355be29ffffc4960fd39914b4ab9580c4eead1fe08735fb4a833713e6aa78c0"
+  }
+]

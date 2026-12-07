@@ -86,7 +86,7 @@ def write_samples(workspace, rows=()):
 
 
 class A12CriticSelfTest(unittest.TestCase):
-    def package(self, config=None, context=None, code=CRITIC, historical=False):
+    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None):
         root=work();source,sample=fixture(root)
         if historical:
             from policies.ours.tool_pool.facts import capture_ik, seal_ik_model
@@ -111,7 +111,7 @@ class A12CriticSelfTest(unittest.TestCase):
             execution_id="exec",capture_id="capture_1",case_id="one",outcome="failure",program="program",
             inputs_ref=dict(file="values/input.json"),context_ref=dict(file="values/context.json"),
             snapshot_file="snapshots/exec/capture_1/facts.json")),
-            "values/input.json":json_bytes(encode(dict(points=np.ones((2,3))))),
+            "values/input.json":json_bytes(encode(inputs if inputs is not None else dict(points=np.ones((2,3))))),
             "values/context.json":json_bytes(encode(context))})
         prepare_source='def prepare_inputs(context): return context\n'
         target=tool_contract(dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")]))
