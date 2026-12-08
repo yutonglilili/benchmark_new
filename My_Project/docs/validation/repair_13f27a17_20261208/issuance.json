@@ -1,0 +1,43 @@
+{
+  "evidence_kind": "Actual Stages issuance; provider substituted",
+  "roles": [
+    {
+      "role": "A12",
+      "workspace": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/issued/ours/tasks/fixture/stages/outer_01/analysis/workspace",
+      "brief_bytes": 7824,
+      "system_prompt_bytes": 7887,
+      "guide_files": [
+        {
+          "file": "inputs/stage/a12_guides/01_diagnose_route.md",
+          "bytes": 3809
+        },
+        {
+          "file": "inputs/stage/a12_guides/02_contract_evaluation.md",
+          "bytes": 4354
+        },
+        {
+          "file": "inputs/stage/a12_guides/03_prepare_cases.md",
+          "bytes": 3971
+        },
+        {
+          "file": "inputs/stage/a12_guides/04_critic_verify.md",
+          "bytes": 9350
+        }
+      ]
+    },
+    {
+      "role": "A4",
+      "workspace": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/issued/ours/tasks/fixture/stages/outer_01/programs/workspace",
+      "brief_bytes": 2095,
+      "system_prompt_bytes": 10228,
+      "guide_files": []
+    },
+    {
+      "role": "A5",
+      "workspace": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/issued/ours/tasks/fixture/stages/outer_01/maintenance/workspace",
+      "brief_bytes": 1732,
+      "system_prompt_bytes": 7321,
+      "guide_files": []
+    }
+  ]
+}

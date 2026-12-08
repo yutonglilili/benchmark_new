@@ -25,7 +25,8 @@ Use the official maintenance statistics for counts and coverage. Inspect linked 
    submit the final proposal and stop.
 
 ## Constraints
-Uncalled means untested; unknown/checker_error are not passes. not_requested is
+Uncalled means untested; unknown/checker_error establish neither a pass nor a
+functional failure. They mean no valid judgment was completed. not_requested is
 valid when no execution-effect check is declared. Quality alone is not task
 benefit; joint observations do not prove each component's independent benefit.
 No new usage/pass-rate/success-rate threshold is introduced. Public APIs stay

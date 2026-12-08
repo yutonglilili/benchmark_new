@@ -1,6 +1,6 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-08（12 月 7 日审计修复与 A12 渐进指导）。运行协议 `ours-tool-pool-v9-record-audit`。
+更新：2026-12-08（A12 渐进指导、13f27a17 effect 时间边界与草稿诊断修复）。运行协议 `ours-tool-pool-v9-record-audit`。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
 当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
@@ -111,13 +111,53 @@ A4/A5 首屏接收当前 analysis_summary；下一 A12 在 previous_maintenance 
 
 prepare_cases 的短 workflow_hint 依据原 Host 实际冻结记录：只有存在且匹配 prepared.json 才返回 input_contract_frozen=true 和 preparation version，并指向 critic 指南；即使原 prepare 返回 ok=true，零兼容 case 仍显示未冻结并指向 prepare 指南。原 preparation 的科学生成、采样和冻结工件不变。self_test 的失败、当前字节通过和缓存通过均在工具返回展示层给短导航；单问题通过不宣称整阶段完成，不自动重试或追加模型回合。
 
-A4 按短集成判断修复完整控制：输出必须影响分支，前提失败不继续依赖动作，fallback 保持原约束，命令/预测与对象实测区分，恢复后刷新必要状态。effect scope 覆盖工具输出、消费决策、对应实际动作及检查点，动作结束后再退出；拒绝、未执行和缺观测如实保留。此处是接线与提示指导，不宣称修复了另一个未经复现的 scope 生命周期问题。
+A4 按短集成判断修复完整控制：输出必须影响分支，前提失败不继续依赖动作，fallback 保持原约束，命令/预测与对象实测区分，恢复后刷新必要状态。effect scope 覆盖工具输出、消费决策、对应实际动作及检查点，动作结束后再退出；重复调用分别关联实际输出与消费，拒绝、未执行和缺观测如实保留。本段描述消费指导；Host 的实际时间窗口按 §2.5 执行。
 
 本次不发布 completion_spec，不把任务私有角度、位移或 scorer 源码交给 Agent。评分、case 抽样、READY、候选数、内外轮上限、Fix/best/validation/held-out 选择不因本修改而变化。恢复分支继续使用原发行 prompt/system_prompt/task_packet/指南；旧阶段不现场升级，运行时不匹配时使用原明确拒绝规则和原运行时。
 
-2026-12-08 工程验收的检查结果、体积测量及未验证范围见 [验收记录](docs/validation/a12_progressive_20261208/acceptance.json)。保存的是实际 CPU 工作区发行字节：[首屏 brief](docs/validation/a12_progressive_20261208/brief.md)、[system prompt](docs/validation/a12_progressive_20261208/system_prompt.md)、[01 诊断](docs/validation/a12_progressive_20261208/a12_guides/01_diagnose_route.md)、[02 设计](docs/validation/a12_progressive_20261208/a12_guides/02_contract_evaluation.md)、[03 准备](docs/validation/a12_progressive_20261208/a12_guides/03_prepare_cases.md)、[04 critic](docs/validation/a12_progressive_20261208/a12_guides/04_critic_verify.md)。这些是发行样例，不是另一套规范。
+A12 渐进指导实施时的 2026-12-08 工程检查、体积测量及未验证范围见 [原验收记录](docs/validation/a12_progressive_20261208/acceptance.json)。保存的是当时实际 CPU 工作区发行字节：[首屏 brief](docs/validation/a12_progressive_20261208/brief.md)、[system prompt](docs/validation/a12_progressive_20261208/system_prompt.md)、[01 诊断](docs/validation/a12_progressive_20261208/a12_guides/01_diagnose_route.md)、[02 设计](docs/validation/a12_progressive_20261208/a12_guides/02_contract_evaluation.md)、[03 准备](docs/validation/a12_progressive_20261208/a12_guides/03_prepare_cases.md)、[04 critic](docs/validation/a12_progressive_20261208/a12_guides/04_critic_verify.md)。这些是历史发行样例，不是另一套规范；13f27a17 修复后的发行见 §2.5。
 
 [零问题连续五轮](docs/validation/a12_progressive_20261208/zero_problem_flow.json) 与 [非空问题单轮](docs/validation/a12_progressive_20261208/nonempty_problem_flow.json) 记录原 Host preparation/scoring、阶段封存和控制器的执行证据。provider 响应、物理执行矩阵与最终评估使用确定性 CPU 夹具，不能将其中的分数或 READY 当作真实任务成绩。工程回归只能验证接线和既定协议；模型决策质量、实际指南读取习惯、token 收益与真实成功率尚未验证。
+
+### 2.5 effect 时间边界与只读草稿诊断
+
+本节落实 `Ours_13f27a17_Codex_Repair_Spec_20261208.md` 的 A、B。旧实现将 scope 的全部操作用于每个检查点，会把晚返回的工具关联到早期动作，也会让早期 checker 看见未来动作。本次从真实 Monitor 边界修复，不让 checker 自行猜测顺序。
+
+每个 Monitor 使用独立 Host 计数器，首个序号为 1，发布 `event_order_version=ours-monitor-order-v1`。call 的 started_seq/finished_seq、scope 的 opened_seq/closed_seq 来自同一计数器；call_no、invocation/capture ID 原义不变。公共 operation 与调用索引复用对应 call 边界，不重复分配。returned/raised 均记录真实完成；interrupted 不补造完成。函数返回与后续取证分开：取证失败不能回写成函数 raised，也不能登记没有成功 capture 的可评价 operation。scope 关闭边界在关闭终态写入，后续取证失败不抹去真实关闭事实。
+
+`effects.checkpoint_views()` 是统一的下游消费投影。记 `lower=max(subject.finished_seq)`，仅纳入当前 scope 中 `lower < op.started_seq` 且 `op.finished_seq <= upper` 的已完成公共操作；同一 scope 的时间关联仍不是独立因果证明。
+
+| 检查点 | 可评条件与准确身份 | checker 可见操作 |
+| --- | --- | --- |
+| after_X | subjects 必须在目标操作开始前成功返回；ref 为该操作 capture，seq 为其 finished_seq，operation_invocation_id 为真实公共调用 | 从输出完成后到该目标操作完成，必须包含目标操作 |
+| consumer_completed | scope 正常关闭，且存在 subjects 完成后才开始的真实公共操作；ref 为 scope checkpoint，seq 为 closed_seq | 输出完成后、scope 关闭前的已完成操作；为空则 unknown |
+| subject_output_available | 成功输出可独立评价；多角色要求精确匹配，以 finished_seq 最晚者的 invocation/seq 为准 | 空列表，不使用后续物理结果评价纯输出 |
+
+多角色只从 event.uses 选择相同 scope、所需 roles、当时已经返回的调用；缺 role 或重复 role 仍 binding/unknown，不拿未来输出补组。父工具先开始、子工具先返回时，父工具可以是最后可用输出。工具内部在输出返回前发生的公共动作不算该输出的下游消费。无合法动作时每输出/精确组保留一次原维度的 unknown，不对每个被过滤的早期动作生成占位，也不调用 checker 或解析未来 reference。scope 后续异常不会抹去已经发生的 after_X，但 consumer_completed 仍 unknown。
+
+公开 checkpoint 统一经过 `normalize_effect_checkpoint()`：可选 ref、seq、operation_invocation_id 默认 null，operations 默认独立空列表。真实 effect 与合成 event_fixture 的对象形状一致，operations 保持字典列表。authoring 的 checkpoint_details 只允许这四项，不能覆盖 event/reached/checker/goal；fixture 只校验实际提供的类型与边界关系，不把手写 seq 当 Host 证据，旧简单 fixture 仍可用。共享 validation 保持可独立发布，不依赖 critic API。04 只补充本检查点可见证据的提示，不增加第五指南或模型报告。
+
+原 scope/call/operation 历史不裁剪。public_trace timeline、public_monitor 重建和方向包透传顺序版本与调用边界，L2/L3、选样和权限保持原规则。新解释器只在实际构造正式 effect 时要求本顺序协议；无注册工具或无适用 checker 的普通 Fix 仍保留调用与空 effects。旧版本缺标记时明确要求原 runtime；声称新版本却缺失、逆序或篡改边界是完整性错误，不退回 call_no/列表/墙钟猜测。现有 interpretation_revision 和 physical Monitor 源码身份已经覆盖本修改，沿用分类缓存隔离和旧 wave 拒绝规则，不改旧档或官方 scorer_version。
+
+stage_status 将全局格式与单问题状态分开。manifest_valid 为 true/false/null，分别表示共享格式通过、可解析但格式未完成、文件不存在；manifest_error 是短格式诊断。problem_count 仅在原 problems 是列表时表示原条目数，否则 null；它不能单独证明合法零问题。unlisted_frozen_problem_ids 报告已冻结但不在当前声明中的 ID，无法取得列表时为 null。只有格式合法的空列表且没有冻结问题时，zero_problem_route 才非空；final_manifest_acceptance 始终为 not_performed_by_stage_status。
+
+合法 p01 继续独立查询原冻结、当前字节或 stale 收据，不受未完成 p02 或顶层 note 错误阻断。缺声明/重复或非法声明分别显示 declaration_missing/declaration_invalid；这些行仍显示真实 prepared/version，但不能称检查通过。坏 JSON、非对象、间接路径、非法 query、Host 文件或 runtime 完整性错误仍明确失败。Reader 每次派生当前状态和版本，不新增缓存/状态文件；修复草稿后 fresh query 更新，旧 version 续读明确拒绝。最终 problem_manifest、require_receipts、Analysis.accept 和冻结不可删除规则保持严格。
+
+unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A12，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、A12 单会话四指南、候选数、轮数、预算或私有权限。
+
+历史 Fix 评测修订迁移 C 本轮未实现、未启用：本次不启动复用历史 Fix 的新标准对照。现有严格导入保持原样；后续需要该路线时，必须另按规格登记精确身份并在新实验身份下重新执行 baseline，不能复用旧成绩。
+
+本轮修复前先运行真实生产函数回归，三个核心用例得到 2 个失败和 1 个错误；修复后完整发现路径的 508 项检查全部通过，用时 420.807 秒。实际命令、最终结果、修改文件和环境范围见 [13f27a17 验收记录](docs/validation/repair_13f27a17_20261208/acceptance.json)。关键前后行为如下，调度 checker 的 pass 不代表物理工具有效：
+
+| 生产回归 | 修复前实际结果 | 修复后实际结果 |
+| --- | --- | --- |
+| 晚返回的 B 与早动作 1 | B 同时关联 capture_2、capture_3 | B 只关联动作 2 的 capture_3 |
+| A 的动作 1 检查 | operations 包含动作 1 和未来动作 2 | 只有动作 1；A 的动作 2 检查仍保留其合法的两次操作 |
+| p01 已检查、p02 草稿 use_plan 为空 | stage_status 抛出全局格式错误，无法读取 p01 | p01 为 checked_current_bytes，顶层 manifest_valid=false；正式 require_receipts 仍拒绝 |
+
+[实际 effect 请求与完整原 scope](docs/validation/repair_13f27a17_20261208/effect_windows.json)、[草稿诊断/正式拒绝/字节变更 stale](docs/validation/repair_13f27a17_20261208/draft_status.json)、[A12/A4/A5 发行记录](docs/validation/repair_13f27a17_20261208/issuance.json) 保留证据来源与测试替代边界。新的[首屏](docs/validation/repair_13f27a17_20261208/issued_a12/brief.md)、[system prompt](docs/validation/repair_13f27a17_20261208/issued_a12/system_prompt.md)和 [04 发行指南](docs/validation/repair_13f27a17_20261208/issued_a12/04_critic_verify.md) 来自与前版同类的 scalar CPU 控制流夹具；首屏与 system prompt 合计增加 232 字节，完整逐文件测量见验收 JSON，不据此推算 token 收益。
+
+固定 checker 调度、真实 OS 隔离 checker、真实 CPU policy/tool worker 与装配检查分开记录。本轮未运行模型或 GPU/机器人实验，C 的迁移身份和 fresh baseline 验收亦未运行；CPU/装配通过不代表真实成功率提升。
 
 ## 3. 已落实的模块职责
 

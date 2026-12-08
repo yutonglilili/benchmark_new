@@ -10,11 +10,13 @@ import math
 from pathlib import Path
 
 if __package__:
+    from .ours_critic_api import normalize_effect_checkpoint
     from .delivery import problem_manifest_reference
     from .validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
 else:
+    from ours_critic_api import normalize_effect_checkpoint
     from ours_delivery import problem_manifest_reference
     from validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
@@ -79,15 +81,18 @@ def classification_fixture(*, expected, answer_source, case_ref=None, case=None,
 
 
 def event_fixture(*, checker, public_context, subjects, reached, expected, answer_source,
-                  references, fixture_id=None, case_ref=None, gate_cases=None, atol=None):
+                  references, fixture_id=None, case_ref=None, gate_cases=None, atol=None, checkpoint_details=None):
     if type(reached) is not bool:raise ValueError("/event/checkpoint/reached requires explicit bool")
     if not isinstance(expected,dict) or expected.get("status") not in EFFECT_STATUSES:raise ValueError("/expected/status is required")
     if not isinstance(references,dict) or not isinstance(public_context,dict) or not isinstance(subjects,list):
         raise ValueError("event public_context/subjects/references must be explicit")
     if any(not isinstance(s,dict) or not {"inputs","output","subject_role"}<=s.keys() for s in subjects):
         raise ValueError("/event/subjects requires explicit inputs/output/subject_role")
+    details={} if checkpoint_details is None else checkpoint_details
+    if not isinstance(details,dict) or details.keys() - normalize_effect_checkpoint({}).keys():
+        raise ValueError("checkpoint_details permits only ref, seq, operation_invocation_id and operations")
     event=dict(checker_id=checker["checker_id"],goal_kind=checker["goal_kind"],
-               checkpoint=dict(reached=reached,event=checker["checkpoint"]),
+               checkpoint=normalize_effect_checkpoint(dict(details,reached=reached,event=checker["checkpoint"])),
                public_context=public_context,subjects=subjects)
     fields=dict(event=event,references=references)
     if case_ref is not None:fields["case_ref"]=case_ref
@@ -166,8 +171,10 @@ def reference():
             parameters="bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults",
             references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
             effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). Normalize via existing normalize_critic. No execution_effect is invented.",
-            objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event. Unmet event roles/checkpoint/required references produce Host unknown without calling checker."),
-        lifecycle="Zero problems: submit the manifest and short integration_note for Host acceptance; no critic self_test. Actual problems: first successful prepare freezes problem/use_plan,target,preparer and full real cases; then critic/independent fixtures; native self_test must pass current bytes, original accept_critic freezes epoch. stage_status derives current receipt validity, not final manifest acceptance; no automatic unfreezing or deletion of already-prepared problems.",
+            objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
+            checkpoint_details=dict(defaults=normalize_effect_checkpoint({}),
+                format="event_fixture checkpoint_details optionally supplies ref/operation_invocation_id (null or nonempty text), seq (null or positive integer, not bool), operations (list of dictionaries). Supplied operation started_seq/finished_seq must be positive integers with start < finish; finish cannot exceed a supplied checkpoint seq. Cannot override reached/event/checker_id/goal_kind. Synthetic metadata is not Host evidence.")),
+        lifecycle="Zero problems: submit the manifest and short integration_note for Host acceptance; no critic self_test. Actual problems: first successful prepare freezes problem/use_plan,target,preparer and full real cases; then critic/independent fixtures; native self_test must pass current bytes, original accept_critic freezes epoch. stage_status.manifest_valid reports current format only; checked_current_bytes is per problem, not final A12 acceptance. Unfinished other declarations do not invalidate this problem's receipt. No automatic unfreezing or deletion of already-prepared problems.",
         example=dict(case=dict(inputs=dict(value=7),context=dict(operation="recorded_numeric_read")),output=dict(value=7),role="example",
             expected=dict(measurements=dict(value=7)),answer_source=dict(kind="analytic_literal",explanation="The explicitly supplied integer 7 is unchanged; an interface example, not a task threshold.")))
 

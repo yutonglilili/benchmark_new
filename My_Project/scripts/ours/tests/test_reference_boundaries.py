@@ -214,6 +214,11 @@ class CriticEvidenceBoundaries(unittest.TestCase):
         first=interpretation_revision(root)
         (root/"prompt.md").write_text("not interpretation")
         self.assertEqual(first,interpretation_revision(root))
+        for name in ('monitor.py','effects.py','ours_critic_api.py'):
+            path=root/'policies/ours/tool_pool'/name;original=path.read_bytes()
+            path.write_bytes(original+b'\n# changed semantics\n')
+            self.assertNotEqual(first,interpretation_revision(root),name)
+            path.write_bytes(original)
         p=root/"policies/ours/tool_pool/reference_core.py";p.write_text(p.read_text()+"\n# changed interpretation\n")
         self.assertNotEqual(first,interpretation_revision(root))
         wave=root/"wave_00.json";wave.write_text('{"rows":[]}')
@@ -230,6 +235,22 @@ class CriticEvidenceBoundaries(unittest.TestCase):
         self.assertEqual(check_waves(root),interpretation_revision())
         with self.assertRaisesRegex(RuntimeError,"inherited"):
             check_waves(root,[dict(interpretation_revision="old")])
+
+    def test_monitor_changes_physical_identity_without_changing_scorer(self):
+        from policies.ours.tool_pool.manifest import physical_checksums
+        from policies.ours.tool_pool.execution import EXECUTION_FIELDS,execution_key
+        root=work();name='policies/ours/tool_pool/monitor.py';path=root/name
+        path.parent.mkdir(parents=True);path.write_text('old Monitor')
+        def sources():return {'source_sha256':{name:hashlib.sha256(path.read_bytes()).hexdigest()}}
+        with patch('robolab.benchmark.unified.ROOT',root):
+            before,old_scorer=physical_checksums(sources())
+            path.write_text('Monitor with actual Host completion sequence')
+            after,new_scorer=physical_checksums(sources())
+        self.assertEqual(old_scorer,new_scorer)
+        self.assertIn(name,after);self.assertNotEqual(identity(before),identity(after))
+        original=dict.fromkeys(EXECUTION_FIELDS,'same')|{'public_runtime_hash':identity(before)}
+        changed=dict(original,public_runtime_hash=identity(after))
+        self.assertNotEqual(execution_key(original),execution_key(changed))
 
     def test_classification_cache_versions_coexist_without_physical_dispatch(self):
         from types import SimpleNamespace

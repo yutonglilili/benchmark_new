@@ -86,6 +86,13 @@ class WorkerPreflight(unittest.TestCase):
         self.assertGreater(monitor.tool_preflight['preload_seconds'],0)
         self.assertEqual(len([c for c in monitor.calls.values() if c.get('parent_invocation')]),1)
         self.assertTrue(any(c['version']==version for c in monitor.calls.values()))
+        child=next(c for c in monitor.calls.values() if c.get('parent_invocation'))
+        parent=monitor.calls[child['parent_invocation']]
+        self.assertLess(parent['started_seq'],child['started_seq'])
+        self.assertLess(child['started_seq'],child['finished_seq'])
+        self.assertLess(child['finished_seq'],parent['finished_seq'])
+        self.assertNotIn('ours_critic_api.py',bundle['files'])
+        monitor.seal()  # Validate the actual policy/tool-worker Host boundaries.
 
     def test_bootstrap_import_failure_policy_error_and_cancel_keep_stop_proof(self):
         source='def run_task(public,tools):\n public.move(9)\n with tools.effect({}) as scope: scope.call("candidate")\n'

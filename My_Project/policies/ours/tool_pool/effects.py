@@ -5,17 +5,71 @@ from .storage import identity, read_json
 from .ours_critic_api import valid_verdict
 
 
+def checkpoint_views(origin, events, actual, spec):
+    """Project only returned outputs and their completed downstream operations."""
+    roles = spec.get("subject_roles")
+    required = roles or [spec.get("subject_role")]
+    def subjects(event, before=None):
+        selected = ([actual[i] for i in event["uses"] if actual[i].get("scope") == origin["scope"]
+                     and actual[i].get("subject_role", "output") in roles] if roles and event else [origin])
+        if before is not None:
+            selected = [c for c in selected if c["status"] == "returned" and c["finished_seq"] < before]
+        return selected
+    def complete(selected):
+        return (any(c["invocation_id"] == origin["invocation_id"] for c in selected)
+                and all(c["status"] == "returned" for c in selected)
+                and sorted(c.get("subject_role", "output") for c in selected) == sorted(required))
+    points = []
+    output = spec["checkpoint"] == "subject_output_available"
+    for event in events or ([None] if output and not roles else []):
+        if output:
+            selected = subjects(event)
+            if complete(selected):
+                last = max(selected, key=lambda c:c["finished_seq"])
+                points.append((selected, event, dict(reached=True, event=spec["checkpoint"],
+                    ref=last["invocation_id"],seq=last["finished_seq"],operation_invocation_id=None,operations=[])))
+            continue
+        targets = (event["operations"] if spec["checkpoint"].startswith("after_") else [None])
+        for target in targets:
+            if target is not None and spec["checkpoint"] != "after_" + target["name"]:
+                continue
+            selected = subjects(event, target["started_seq"] if target else None)
+            if not complete(selected):
+                continue
+            if target is None and (event["completed"] is not True or event.get("closed_seq") is None):
+                continue
+            lower = max(c["finished_seq"] for c in selected)
+            upper = target["finished_seq"] if target else event["closed_seq"]
+            operations = [dict(op, **{k:actual[op["invocation_id"]][k] for k in ("inputs", "output", "status")})
+                          for op in event["operations"] if lower < op["started_seq"] and op["finished_seq"] <= upper]
+            if not operations:
+                continue
+            points.append((selected,event,dict(reached=True,event=spec["checkpoint"],
+                ref=target["capture_id"] if target else event["checkpoint"],seq=upper,
+                operation_invocation_id=target["invocation_id"] if target else None,operations=operations)))
+    if points:
+        return points
+    # One placeholder per actual output/group, never one per impossible action.
+    selected = subjects(events[0] if events else None)
+    exact_group = complete(selected)
+    last = max(selected,key=lambda c:c["finished_seq"]) if exact_group else origin
+    return [(selected,None,dict(reached=False,event=spec["checkpoint"],ref=last["invocation_id"],
+                               seq=last.get("finished_seq"),operation_invocation_id=None,operations=[]))]
+
+
 def classify(service, record, bundle):
     from .execution import load_trace
     from .facts import SealedEvidence
     source = load_trace(record,verify_files=False)
     evidence=SealedEvidence(source)
-    from .monitor import call_index, checkpoints, observation_data,load_monitor
+    from .monitor import call_index, observation_data, load_monitor, validate_event_order
 
-    calls = observation_data(load_monitor(source["monitor_ref"],data=source.read(source["monitor_ref"]),read=source.read)["calls"] if source.get("monitor_ref") else source["tool_call_index"])
+    monitor = load_monitor(source["monitor_ref"],data=source.read(source["monitor_ref"]),read=source.read) if source.get("monitor_ref") else dict(calls=source["tool_call_index"])
+    calls = observation_data(monitor["calls"])
     sites = {s["call_site"]: s for s in bundle["registry"]["sites"]}
     actual = {c["invocation_id"]: c for c in calls if "invocation_id" in c}
     effects = {}
+    order_checked = False
     for c in actual.values():
         site = sites.get(c["call_site"])
         if site is None or "scope" not in c:
@@ -31,26 +85,14 @@ def classify(service, record, bundle):
         critic = epoch["critic"]
         context = c["context"]
         for spec in critic["effect_checkers"]:
+            if not order_checked:
+                validate_event_order(monitor)
+                order_checked = True
+            if spec.get("subject_roles") and c.get("subject_role", "output") not in spec["subject_roles"]:
+                continue
             key = spec["goal_id"]
-            events = c["consumers"]
-            points = []
-            if spec["goal_kind"] == "execution_effect":
-                points = [(e, point) for e in events for point in checkpoints(e, spec["checkpoint"])]
-            elif len(spec.get("subject_roles") or []) > 1:
-                # The consumer's actual uses identify the group. Its final tool return
-                # is the first checkpoint at which all of those outputs existed.
-                for event in events:
-                    selected = [actual[i] for i in event["uses"]
-                                if actual[i].get("subject_role", "output") in spec["subject_roles"]]
-                    if selected:
-                        last = max(selected, key=lambda row: row["call_no"])
-                        points.append((event, last["invocation_id"]))
-            if not points:
-                points = [(None, c["invocation_id"])]
-            for event, checkpoint in points:
-                subjects = ([actual[i] for i in event["uses"]
-                             if actual[i].get("subject_role", "output") in spec["subject_roles"]]
-                            if event and spec.get("subject_roles") else [c])
+            for subjects, event, checkpoint_view in checkpoint_views(c, c["consumers"], actual, spec):
+                checkpoint = checkpoint_view["ref"]
                 ids = sorted(t["invocation_id"] for t in subjects)
                 eid = identity([record["execution_id"], final["epoch_id"], ids, c["scope"], key, spec["checker_id"], checkpoint])
                 if eid in effects:
@@ -73,7 +115,7 @@ def classify(service, record, bundle):
                     error_domain=None,
                     evaluation_complete=True,
                     measurements={},
-                    reason="checkpoint or subject unavailable",
+                    reason="no observed downstream operation started after the selected outputs returned",
                 )
                 effects[eid] = result
                 if any(t["status"] != "returned" for t in subjects):
@@ -87,11 +129,7 @@ def classify(service, record, bundle):
                     result["reason_code"] = "binding_error"
                     result["error_domain"] = "binding"
                     continue
-                if spec["goal_kind"] == "execution_effect":
-                    if not event:
-                        continue
-                # Different physical checkpoints can only be checked when emitted by the declared consumer.
-                if spec["checkpoint"] != "subject_output_available" and not event:
+                if not checkpoint_view["reached"]:
                     continue
                 refs = {
                     r["id"]: resolve(r, context, source, checkpoint, "after",evidence=evidence)
@@ -111,10 +149,7 @@ def classify(service, record, bundle):
                     checker_id=spec["checker_id"],
                     goal_kind=spec["goal_kind"],
                     public_context=context,
-                    checkpoint=dict(reached=True, event=spec["checkpoint"], operations=[dict(operation,
-                        **({k:actual[operation["invocation_id"]][k] for k in ("inputs", "output", "status")}
-                           if operation.get("invocation_id") in actual else {"unavailable_reason":"public invocation identity unavailable"}))
-                        for operation in event["operations"]] if event else []),
+                    checkpoint=checkpoint_view,
                     subjects=[
                         {"invocation_id": t["invocation_id"], "subject_role": t.get("subject_role", "output"),
                          "output": t["output"], "inputs": t["inputs"]}

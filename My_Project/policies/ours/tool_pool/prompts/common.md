@@ -21,6 +21,8 @@ diagnostics describe timing. Neither establishes a score, READY or task success.
 
 Host measurements and frozen contracts are authoritative facts. Agent notes
 are judgments. Keep observed evidence, hypotheses and missing evidence distinct.
+An unknown effect means no valid judgment was completed; it establishes neither
+tool success nor functional failure.
 
 Use the checks applicable to this role in the original stage budget and conversation.
 A12 checks each actual problem with native self_test; its final bytes require

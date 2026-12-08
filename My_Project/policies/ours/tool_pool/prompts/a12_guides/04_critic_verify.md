@@ -21,6 +21,8 @@ cases, with independent checks that expose weak or unusable outputs.
    and required observation/checkpoint. An absent action or missing evidence is
    not a successful effect. Exact mathematical correctness proves that function
    only, not grasp retention, target identity, or overall task completion.
+   Fixtures must describe only actions and evidence visible at that checkpoint;
+   never use a later operation's result to justify an earlier check.
 6. Check that the evaluation can distinguish genuinely different legal outputs
    when the objective is quality optimization. If all outputs tie because the
    target specifies a unique formula, do not claim the tie demonstrates improved

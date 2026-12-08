@@ -213,6 +213,8 @@ class ProblemEvolution(unittest.TestCase):
 
     def complete_outer(self, count, outer_cap):
         svc,roles,_=service_fixture(count)
+        private='HOST_PRIVATE_SCORER_AND_MIGRATION_SENTINEL_13f27a17'
+        svc.manifest['private_completion_spec']={'scorer_source':private,'threshold':private,'evaluation_revision':private}
         svc.method['max_outer_rounds']=outer_cap
         initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
@@ -251,6 +253,12 @@ class ProblemEvolution(unittest.TestCase):
         self.assertEqual(matrices[:2],[None,initial['program_id']])
         self.assertEqual(len(matrices),outer_cap+1)
         self.assertEqual(len(svc.pool.load(ref)['tools']),count)
+        for role,workspace in roles:
+            for file in (Path(workspace)/'inputs').rglob('*'):
+                if file.is_file():
+                    self.assertNotIn(private.encode(),file.read_bytes(),str(file))
+                    self.assertNotIn('robolab/tasks/',str(file.relative_to(Path(workspace)/'inputs')))
+                    self.assertNotEqual(file.name,'fix_evaluation_revisions.json')
         for role,packet in svc.seen_packets:
             if role in ('A4','A5'):
                 self.assertEqual(packet['analysis_summary']['problem_count'],count)
@@ -344,6 +352,10 @@ class ProblemEvolution(unittest.TestCase):
         with self.assertRaisesRegex(DeliveryError,'prepare_cases'):analysis.accept(draft)
         empty=work();publish(empty/'problems.json',dict(problems=[]))
         with self.assertRaisesRegex(ValueError,'integration_note'):analysis.accept(empty)
+        for entries in ([problem(),dict(problem(2),use_plan='')],[problem(),problem()],
+                        [problem(),problem(3)]):
+            bad=work();publish(bad/'problems.json',dict(problems=entries))
+            with self.assertRaises(ValueError):analysis.accept(bad)
 
     def test_zero_problems_skips_direction_packets_and_worker_pool_and_resumes(self):
         svc,roles,_=service_fixture(0)

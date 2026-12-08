@@ -369,7 +369,7 @@ class CodexOptimization(unittest.TestCase):
 
     def test_t23_reference_binding_checker_error_and_integrity_are_separate(self):
         from test_a12_critic_self_test import fixture
-        from test_effect_intervals import EffectIntervals
+        from test_effect_intervals import MonitorEffectIntervals
         from policies.ours.tool_pool.delivery import normalize_critic
         from policies.ours.tool_pool.reference_bindings import reference_catalog,resolve
         root=work();source,_=fixture(root)
@@ -378,10 +378,13 @@ class CodexOptimization(unittest.TestCase):
         self.assertFalse(result["available"]);self.assertEqual(result["reason_code"],"binding_error")
         missing=resolve(dict(spec,unit="m",sample_phase="before"),{},source,"capture_1","after")
         self.assertFalse(missing["available"]);self.assertEqual(missing["reason_code"],"reference_unavailable")
-        event=dict(uses=["output"],operations=[],completed=True,checkpoint="end")
-        helper=EffectIntervals();rows=[helper.row("output","output",1,event)]
+        helper=MonitorEffectIntervals()
+        monitor,public,bundle,service,_=helper.monitor(dict(goal_kind='output_quality',checkpoint='subject_output_available'),isolated=True)
+        scope=monitor.invoke('scope',None,None,{})
+        monitor.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        monitor.invoke('close',scope,None,dict(completed=True))
         with patch("policies.ours.tool_pool.sandbox.IsolatedCalls.execute",return_value=dict(status="error",error="checker failure")):
-            effect=helper.classify({},rows)[0]
+            effect=helper.classify_monitor(monitor,bundle,service)[1][0]
         self.assertEqual(effect["status"],"unknown");self.assertEqual(effect["reason_code"],"checker_error")
         self.assertEqual(effect["error_domain"],"checker");self.assertFalse(effect["evaluation_complete"])
         index=Path(source["private_fact_index"]);index.write_text('{"calls":{}}')

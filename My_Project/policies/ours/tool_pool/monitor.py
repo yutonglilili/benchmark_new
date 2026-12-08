@@ -5,6 +5,75 @@ from pathlib import Path
 import time
 from .storage import publish
 
+EVENT_ORDER_VERSION = "ours-monitor-order-v1"
+
+
+def validate_event_order(record, events=None):
+    """Check Host boundaries once; operation/scope references reuse call seqs."""
+    if record.get("event_order_version") != EVENT_ORDER_VERSION:
+        raise RuntimeError("incompatible monitor event order; use its original runtime")
+    calls = record["calls"]
+    actual = {c["invocation_id"]:c for c in calls}
+    def require(ok, message):
+        if not ok:
+            raise RuntimeError("monitor event order integrity error: " + message)
+    def positive(value):
+        return type(value) is int and value > 0
+    boundaries = {}
+    def boundary(value, owner):
+        require(positive(value), "missing or invalid " + str(owner))
+        require(value not in boundaries or boundaries[value] == owner, "conflicting Host sequence")
+        boundaries[value] = owner
+    require(len(actual) == len(calls), "duplicate invocation identity")
+    for c in calls:
+        ref = c["invocation_id"]
+        boundary(c.get("started_seq"), (ref, "start"))
+        end = c.get("finished_seq")
+        require(c["status"] in ("returned", "raised", "interrupted"), "invalid invocation terminal")
+        if c["status"] != "interrupted" or end is not None:
+            boundary(end, (ref, "finish"))
+            require(c["started_seq"] < end, "invocation finishes before it starts")
+    for c in calls:
+        end = c.get("finished_seq")
+        parent = actual.get(c.get("parent_invocation"))
+        if parent:
+            require(parent["started_seq"] < c["started_seq"], "child starts before parent")
+            if end is not None and parent.get("finished_seq") is not None:
+                require(end < parent["finished_seq"], "child finishes after parent")
+        for event in c.get("consumers", []):
+            require(c["invocation_id"] in event["uses"], "consumer does not contain its subject")
+    scopes = {}
+    for event in (events if events is not None else (e for c in calls for e in c.get("consumers", []))):
+        ref = event["checkpoint"]
+        require(ref not in scopes or scopes[ref] == event, "conflicting scope identity")
+        scopes[ref] = event
+        boundary(event.get("opened_seq"), (ref, "open"))
+        end = event.get("closed_seq")
+        require(type(event["completed"]) is bool, "invalid scope terminal")
+        if end is not None or event["completed"]:
+            boundary(end, (ref, "close"))
+            require(event["opened_seq"] < end, "scope closes before it opens")
+        require(all(i in actual for i in event["uses"]), "unknown scope subject")
+        require(len({actual[i].get("scope") for i in event["uses"]}) <= 1,
+                "consumer mixes subjects from different scopes")
+        for invocation in event["uses"]:
+            subject = actual[invocation]
+            require(event["opened_seq"] < subject["started_seq"]
+                    and (end is None or subject["started_seq"] < end
+                         and (subject.get("finished_seq") is None or subject["finished_seq"] < end)),
+                    "subject is outside its scope")
+        for op in event["operations"]:
+            call = actual.get(op.get("invocation_id"))
+            require(call is not None and "scope" not in call and call["status"] == "returned",
+                    "operation has no returned public invocation")
+            require(op.get("name") == call["call_site"] and op.get("capture_id") == call.get("capture_id")
+                    and isinstance(op.get("capture_id"), str) and bool(op["capture_id"]), "operation capture/name mismatch")
+            require(op.get("started_seq") == call["started_seq"] and type(op.get("started_seq")) is int
+                    and op.get("finished_seq") == call["finished_seq"] and type(op.get("finished_seq")) is int,
+                    "operation boundaries differ from public invocation")
+            require(event["opened_seq"] < op["started_seq"] and (end is None or op["finished_seq"] < end),
+                    "operation is outside its scope")
+
 
 def observation_data(value):
     """Project the shared simulator envelope to Ours sensor/API data, including archived records."""
@@ -37,6 +106,8 @@ def call_index(calls):
         "tool_call_no",
         "status",
         "parent_invocation",
+        "started_seq",
+        "finished_seq",
     )
     return [{k: c[k] for k in fields if k in c} for c in calls]
 
@@ -64,6 +135,11 @@ class Monitor:
         self.processes = []
         self._process_cleanup = None
         self._finalization_deadline = None
+        self._sequence = 0
+
+    def _next_seq(self):
+        self._sequence += 1
+        return self._sequence
 
     def save_context(self, name, value, args=(), kwargs=None):
         capture = "capture_" + str(len(self.contexts) + 1)
@@ -93,7 +169,8 @@ class Monitor:
         self.counts[version] += 1
         row = dict(invocation_id=ref, version=version, call_site=key, call_no=len(self.calls)+1,
                    tool_call_no=self.counts[version], inputs=public_value(inputs), status="interrupted",
-                   consumers=[], parent_invocation=self.active[-1] if self.active else None, **fields)
+                   consumers=[], parent_invocation=self.active[-1] if self.active else None, **fields,
+                   started_seq=self._next_seq(), finished_seq=None)
         self.calls[ref] = row
         return row
 
@@ -108,14 +185,15 @@ class Monitor:
                 try:
                     value = observation_data(fn(*args, **kwargs))
                 except Exception as exc:
-                    row.update(status="raised", error=str(exc))
+                    row.update(status="raised", error=str(exc), finished_seq=self._next_seq())
                     raise
-                row.update(status="returned", output=public_value(value))
+                row.update(status="returned", finished_seq=self._next_seq())
+                row["output"] = public_value(value)
                 capture = self.save_context(name, value, args, kwargs)
                 row["capture_id"] = capture
                 for scope in self.open_scopes:
                     self.scopes[scope]["event"]["operations"].append(dict(name=name, capture_id=capture,
-                        invocation_id=row["invocation_id"]))
+                        invocation_id=row["invocation_id"],started_seq=row["started_seq"],finished_seq=row["finished_seq"]))
                 return value
             return call
         public = {name: wrap(name, fn) for name, fn in functions.items() if name in names}
@@ -131,6 +209,7 @@ class Monitor:
                 return ref
             row = self.calls[self.active.pop()]
             row["status"] = "returned" if op == "return" else "raised"
+            row["finished_seq"] = self._next_seq()
             row["output" if op == "return" else "error"] = public_value(payload)
             self.collect(key, row["version"], row["call_site"], "after")
         required = self.registry["required_tool_sites"]
@@ -193,7 +272,8 @@ class Monitor:
             return restore_public(self.contexts[-1])
         if op == "scope":
             identifier = str(len(self.scopes)+1)
-            event = dict(uses=[], operations=[], completed=False, checkpoint="effect_"+identifier)
+            event = dict(uses=[], operations=[], completed=False, checkpoint="effect_"+identifier,
+                         opened_seq=self._next_seq(), closed_seq=None)
             self.scopes[identifier] = dict(context=payload, event=event)
             if self.scope_before_required:
                 self.collect(event["checkpoint"], "scope", identifier, "before")
@@ -204,6 +284,7 @@ class Monitor:
             self.open_scopes.remove(scope)
             event = state["event"]
             event["completed"] = payload["completed"]
+            event["closed_seq"] = self._next_seq()
             for ref in event["uses"]:
                 row = self.calls[ref]
                 row["consumers"].append(event)
@@ -223,11 +304,12 @@ class Monitor:
         try:
             value = self.dispatch(site, payload["inputs"])
         except Exception as exc:
-            row.update(status="raised", error=str(exc))
+            row.update(status="raised", error=str(exc), finished_seq=self._next_seq())
             raise
         finally:
             self.active.pop()
-        row.update(status="returned", output=public_value(value))
+        row.update(status="returned", finished_seq=self._next_seq())
+        row["output"] = public_value(value)
         self.collect(ref, site["version"], key, "after")
         return value
 
@@ -267,8 +349,10 @@ class Monitor:
     def seal(self, trial_finish=None):
         from .context_index import write_contexts
         from .storage import identity
+        record = dict(event_order_version=EVENT_ORDER_VERSION, calls=list(self.calls.values()))
+        validate_event_order(record, (s["event"] for s in self.scopes.values()))
         index = write_contexts(self.root / "context-index", observation_data(self.contexts))
-        publish(self.root / "monitor.json", dict(calls=list(self.calls.values()), tool_preflight=self.tool_preflight,
+        publish(self.root / "monitor.json", dict(record, tool_preflight=self.tool_preflight,
             contexts_index=dict(file="context-index/index.json", sha256=identity(index)),
             **({"trial_finish":trial_finish} if trial_finish is not None else {})))
 

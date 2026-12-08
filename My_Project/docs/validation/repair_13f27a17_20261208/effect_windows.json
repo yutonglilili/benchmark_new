@@ -1,0 +1,329 @@
+{
+  "evidence_kind": "Actual Monitor and formal classify, deterministic scheduling checker",
+  "source_monitor": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/evidence/7c38fe291ecb4c728f24421db57f767e/native/monitor.json",
+  "real_model": false,
+  "physical_rollout": false,
+  "interpretation": "Pass values below are scheduling fixture verdicts, not demonstrated physical efficacy.",
+  "event_order_version": "ours-monitor-order-v1",
+  "calls": [
+    {
+      "invocation_id": "call_1",
+      "version": "v",
+      "call_site": "v",
+      "scope": "1",
+      "call_no": 1,
+      "tool_call_no": 1,
+      "status": "returned",
+      "parent_invocation": null,
+      "started_seq": 2,
+      "finished_seq": 3
+    },
+    {
+      "invocation_id": "call_2",
+      "version": "move-v",
+      "call_site": "move",
+      "call_no": 2,
+      "tool_call_no": 1,
+      "status": "returned",
+      "parent_invocation": null,
+      "started_seq": 4,
+      "finished_seq": 5
+    },
+    {
+      "invocation_id": "call_3",
+      "version": "v",
+      "call_site": "v",
+      "scope": "1",
+      "call_no": 3,
+      "tool_call_no": 2,
+      "status": "returned",
+      "parent_invocation": null,
+      "started_seq": 6,
+      "finished_seq": 7
+    },
+    {
+      "invocation_id": "call_4",
+      "version": "move-v",
+      "call_site": "move",
+      "call_no": 4,
+      "tool_call_no": 2,
+      "status": "returned",
+      "parent_invocation": null,
+      "started_seq": 8,
+      "finished_seq": 9
+    }
+  ],
+  "raw_scope": {
+    "uses": [
+      "call_1",
+      "call_3"
+    ],
+    "operations": [
+      {
+        "name": "move",
+        "capture_id": "capture_2",
+        "invocation_id": "call_2",
+        "started_seq": 4,
+        "finished_seq": 5
+      },
+      {
+        "name": "move",
+        "capture_id": "capture_3",
+        "invocation_id": "call_4",
+        "started_seq": 8,
+        "finished_seq": 9
+      }
+    ],
+    "completed": true,
+    "checkpoint": "effect_1",
+    "opened_seq": 1,
+    "closed_seq": 10
+  },
+  "checker_requests": [
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_2",
+        "seq": 5,
+        "operation_invocation_id": "call_2",
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 5,
+            "invocation_id": "call_2",
+            "name": "move",
+            "started_seq": 4,
+            "inputs": {
+              "args": [
+                1
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": false,
+              "value": 1
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_1",
+          "subject_role": "output",
+          "output": {
+            "value": "A"
+          },
+          "inputs": {
+            "value": "A"
+          }
+        }
+      ]
+    },
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_3",
+        "seq": 9,
+        "operation_invocation_id": "call_4",
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 5,
+            "invocation_id": "call_2",
+            "name": "move",
+            "started_seq": 4,
+            "inputs": {
+              "args": [
+                1
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": false,
+              "value": 1
+            },
+            "status": "returned"
+          },
+          {
+            "capture_id": "capture_3",
+            "finished_seq": 9,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 8,
+            "inputs": {
+              "args": [
+                2
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": true,
+              "value": 2
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_1",
+          "subject_role": "output",
+          "output": {
+            "value": "A"
+          },
+          "inputs": {
+            "value": "A"
+          }
+        }
+      ]
+    },
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_3",
+        "seq": 9,
+        "operation_invocation_id": "call_4",
+        "operations": [
+          {
+            "capture_id": "capture_3",
+            "finished_seq": 9,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 8,
+            "inputs": {
+              "args": [
+                2
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": true,
+              "value": 2
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_3",
+          "subject_role": "output",
+          "output": {
+            "value": "B"
+          },
+          "inputs": {
+            "value": "B"
+          }
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "effect_id": "fdf1d328ff52af42603651ac52a2a3d045ad30ab249eb9c49bac65fc6ac783b6",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_1"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_2",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    },
+    {
+      "effect_id": "41a5d502658aec74fb290b5470fc229879b11d56f6832a3b1447c805b703351e",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_1"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_3",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    },
+    {
+      "effect_id": "b931adf148533cf6b91bb9e0ec24a36ac787f0d9b469ba085d844c202db9f089",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_3"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_3",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    }
+  ],
+  "baseline_observed": {
+    "later_B_checkpoint_refs": [
+      "capture_2",
+      "capture_3"
+    ],
+    "earliest_A_operation_values": [
+      1,
+      2
+    ]
+  },
+  "repaired_observed": {
+    "later_B_checkpoint_refs": [
+      "capture_3"
+    ],
+    "earliest_A_operation_values": [
+      1
+    ]
+  }
+}

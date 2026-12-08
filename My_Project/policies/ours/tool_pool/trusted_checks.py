@@ -100,20 +100,47 @@ def stage_status(capability, problem_id=None):
     """Read-time A12 projection of existing freezes and Host receipts; no writes."""
     if capability.get("role") != "A12":
         raise ValueError("stage_status is available only to A12")
+    allowed=("p01","p02","p03")
+    if problem_id is not None and problem_id not in allowed:
+        raise ValueError("invalid problem_id")
     workspace=Path(capability["workspace"]);submission=workspace/"outputs/submission"
     declaration=submission/"problems.json"
-    if not declaration.exists():return dict(status="not_declared",problems=[])
     from .agent import submission_json
     from .delivery import problem_entry, problem_manifest
     from .preparation import problem_capability, verify_prepared_request
-    declared=submission_json(submission,"problems.json")
-    declarations=problem_manifest(declared)
-    ids=[problem_id] if problem_id else [p.get("id") for p in declared.get("problems",[]) if isinstance(p,dict)]
+    frozen_ids=sorted(p.parent.parent.name for p in Path(capability["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file())
+    if any(pid not in allowed for pid in frozen_ids):
+        raise RuntimeError("invalid Host frozen problem identity")
+    if declaration.is_symlink() or submission.resolve()!=workspace.resolve()/"outputs/submission":
+        raise ValueError("indirect submission file")
+    present=declaration.exists()
+    declared=submission_json(submission,"problems.json") if present else {}
+    raw=declared.get("problems")
+    manifest_valid,manifest_error=None,None
+    if present:
+        try:
+            problem_manifest(declared)
+            manifest_valid=True
+        except ValueError as exc:
+            manifest_valid=False
+            manifest_error=dict(error_type=type(exc).__name__,error=str(exc))
+    listed={p["id"] for p in raw if isinstance(p,dict) and isinstance(p.get("id"),str) and p["id"] in allowed} if isinstance(raw,list) else set()
+    ids=[problem_id] if problem_id else sorted(listed | set(frozen_ids))
     rows=[]
     for pid in ids:
-        problem_entry(declared,pid)
         row=dict(problem_id=pid,prepared=False,receipt_status="not_checked",
                  query=dict(sections=["stage_status"],problem_id=pid))
+        matches=[p for p in raw if isinstance(p,dict) and p.get("id")==pid] if isinstance(raw,list) else []
+        try:
+            if not isinstance(raw,list):raise ValueError("problem declaration is missing")
+            problem_entry(declared,pid)
+        except ValueError as exc:
+            frozen_path=Path(capability["root"])/"problems"/pid/"target_critic/prepared.json"
+            if frozen_path.is_file():
+                row.update(prepared=True,input_contract_frozen=True,preparation_version=read_json(frozen_path)["version"],receipt_status="invalid")
+            rows.append(dict(row,status="declaration_invalid" if matches else "declaration_missing",
+                             declaration_error=dict(error_type=type(exc).__name__,error=str(exc))))
+            continue
         cfg=problem_capability(capability,workspace,pid)
         frozen_path=Path(cfg["root"])/"prepared.json"
         if not frozen_path.is_file():
@@ -152,11 +179,13 @@ def stage_status(capability, problem_id=None):
         else:
             row.update(status="prepared_no_valid_check",receipt_status="not_checked")
         rows.append(row)
-    frozen_ids=sorted(p.parent.parent.name for p in Path(capability["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file())
-    return dict(status="derived_from_existing_bindings",problems=rows, problem_count=len(declarations),
+    return dict(status="derived_from_existing_bindings" if present else "not_declared",problems=rows,
+                manifest_valid=manifest_valid,manifest_error=manifest_error,
+                problem_count=len(raw) if isinstance(raw,list) else None,
                 frozen_problem_ids=frozen_ids, final_manifest_acceptance="not_performed_by_stage_status",
-                zero_problem_route="submit manifest for Host acceptance; no scientific self_test" if not declarations else None,
-                scope="Current declarations/frozen requests/Host receipts only; no model memory, scoring or state transitions.")
+                unlisted_frozen_problem_ids=sorted(set(frozen_ids)-listed) if isinstance(raw,list) else None,
+                zero_problem_route="submit manifest for Host acceptance; no scientific self_test" if manifest_valid is True and raw==[] and not frozen_ids else None,
+                scope="Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions.")
 
 
 def run(capability, workspace, arguments, cancelled=None):

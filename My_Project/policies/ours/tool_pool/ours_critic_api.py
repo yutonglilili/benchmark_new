@@ -55,7 +55,12 @@ def make_api(references, parameters):
     return SimpleNamespace(resolve=resolve, evaluate_ik=evaluate_ik, parameters=parameters)
 
 
+def normalize_effect_checkpoint(value):
+    return {"ref":None,"seq":None,"operation_invocation_id":None,**value,
+            "operations":list(value.get("operations", []))}
+
+
 def effect_event(value):
     return SimpleNamespace(**dict(value,
         subjects=[SimpleNamespace(**subject) for subject in value["subjects"]],
-        checkpoint=SimpleNamespace(**value["checkpoint"])))
+        checkpoint=SimpleNamespace(**normalize_effect_checkpoint(value["checkpoint"]))))

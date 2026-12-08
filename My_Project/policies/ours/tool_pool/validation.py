@@ -478,6 +478,23 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
                     or not isinstance(event["public_context"],dict) or not isinstance(event["subjects"],list)
                     or any(not isinstance(s,dict) or not {"inputs","output","subject_role"}<=s.keys() for s in event["subjects"])):
                 fail("event kind/checkpoint/subjects binding invalid", "/event")
+            for name in ("ref", "operation_invocation_id"):
+                item = checkpoint.get(name)
+                if item is not None and (not isinstance(item,str) or not item.strip()):
+                    fail("checkpoint identity must be null or nonempty text", "/event/checkpoint/"+name)
+            seq = checkpoint.get("seq")
+            if seq is not None and (type(seq) is not int or seq <= 0):
+                fail("checkpoint seq must be null or positive integer", "/event/checkpoint/seq")
+            operations = checkpoint.get("operations", [])
+            if not isinstance(operations,list) or any(not isinstance(op,dict) for op in operations):
+                fail("checkpoint operations must be dictionaries", "/event/checkpoint/operations")
+            for index, op in enumerate(operations):
+                if "started_seq" in op or "finished_seq" in op:
+                    start, end = op.get("started_seq"), op.get("finished_seq")
+                    if (type(start) is not int or type(end) is not int or not 0 < start < end
+                            or seq is not None and end > seq):
+                        fail("operation boundaries must be positive, ordered and no later than checkpoint seq",
+                             "/event/checkpoint/operations/"+str(index))
             if "case_ref" in f and f["case_ref"] not in case_refs:
                 fail("event case_ref is not registered", "/case_ref", sorted(case_refs), f["case_ref"])
             if expected.get("status") is None:

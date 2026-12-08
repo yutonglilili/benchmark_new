@@ -211,6 +211,42 @@ class PublicReaderProjection(unittest.TestCase):
 
 
 class AuthoringConveniences(unittest.TestCase):
+    def test_real_checkpoint_and_fixture_have_the_same_public_object_shape(self):
+        from policies.ours.tool_pool.ours_critic_api import effect_event
+        from test_effect_intervals import MonitorEffectIntervals
+        monitor,payloads,effects=MonitorEffectIntervals().two_outputs()
+        real=payloads[0]
+        checker=dict(checker_id=real['checker_id'],goal_kind=real['goal_kind'],checkpoint=real['checkpoint']['event'],reference_ids=[])
+        args=dict(checker=checker,public_context=real['public_context'],subjects=real['subjects'],reached=True,
+            expected={'status':'pass'},answer_source=dict(kind='analytic_literal',explanation='Explicit format fixture; this does not establish physical success.'),references={})
+        details={k:real['checkpoint'][k] for k in ('ref','seq','operation_invocation_id','operations')}
+        fixture=authoring.event_fixture(**args,checkpoint_details=details)
+        actual,sample=effect_event(real),effect_event(restore_public(fixture['event']))
+        self.assertEqual(vars(actual.checkpoint),vars(sample.checkpoint))
+        self.assertTrue(all(isinstance(op,dict) for op in sample.checkpoint.operations))
+        self.assertEqual([vars(s) for s in actual.subjects],[vars(s) for s in sample.subjects])
+        config=dict(metrics=[],effect_checkers=[checker],references=[])
+        required_output_rows=self.samples()[0][:-1]
+        fixture_preflight(required_output_rows+[fixture],tool_contract(),config,set())
+        old=effect_event(dict(real,checkpoint={'reached':True,'event':'after_move'}))
+        self.assertIsNone(old.checkpoint.ref);self.assertIsNone(old.checkpoint.seq)
+        self.assertIsNone(old.checkpoint.operation_invocation_id);self.assertEqual(old.checkpoint.operations,[])
+        first=authoring.event_fixture(**args);second=authoring.event_fixture(**args)
+        first_event=effect_event(restore_public(first['event']));second_event=effect_event(restore_public(second['event']))
+        first_event.checkpoint.operations.append({'test':True})
+        self.assertEqual(second_event.checkpoint.operations,[])
+        for forbidden in ('event','reached','checker_id','goal_kind'):
+            with self.assertRaises(ValueError):authoring.event_fixture(**args,checkpoint_details={forbidden:'override'})
+        for bad in ({'seq':True},{'seq':0},{'seq':-1},{'ref':''},{'operation_invocation_id':4},
+                    {'operations':{}},{'operations':[None]},
+                    {'operations':[{'started_seq':3,'finished_seq':2}]},
+                    {'operations':[{'started_seq':True,'finished_seq':2}]},
+                    {'seq':4,'operations':[{'started_seq':3,'finished_seq':5}]}):
+            with self.subTest(bad=bad):
+                broken=deepcopy(fixture);event=restore_public(broken['event']);event['checkpoint'].update(bad);broken['event']=encode(event)
+                with self.assertRaises(FixtureError) as caught:fixture_preflight(required_output_rows+[broken],tool_contract(),config,set())
+                self.assertTrue(caught.exception.location['json_pointer'].startswith('/event/checkpoint'))
+
     def test_step_references_are_shared_metadata_and_standalone_importable(self):
         from policies.ours.tool_pool.delivery import problem_manifest_reference
         from policies.ours.tool_pool.views import A12_GUIDES, a12_guide_files
@@ -228,11 +264,16 @@ class AuthoringConveniences(unittest.TestCase):
         with self.assertRaises(ValueError):authoring.reference_for_step('invented-step')
         root=work()
         for name,path in published_runtime_files('A12').items():(root/name).write_bytes(path.read_bytes())
-        script="import json,authoring; print(json.dumps({'reference':authoring.reference(),'steps':{step:authoring.reference_for_step(step) for step in ('diagnose','design','prepare','critic')}}))"
-        result=subprocess.run([PYTHON,'-B','-c',script],cwd=root,capture_output=True,text=True)
+        fixture_args=dict(checker=dict(checker_id='goal',goal_kind='execution_effect',checkpoint='after_move'),
+            public_context={},subjects=[dict(inputs={},output={},subject_role='output')],reached=True,references={},
+            expected={'status':'pass'},answer_source=dict(kind='analytic_literal',explanation='Explicit independent fixture answer'),
+            checkpoint_details=dict(ref='capture',seq=5,operation_invocation_id='public',operations=[dict(started_seq=3,finished_seq=5)]))
+        script="import json,sys,authoring; print(json.dumps({'reference':authoring.reference(),'steps':{step:authoring.reference_for_step(step) for step in ('diagnose','design','prepare','critic')},'fixture':authoring.event_fixture(**json.loads(sys.argv[1]))}))"
+        result=subprocess.run([PYTHON,'-B','-c',script,json.dumps(fixture_args)],cwd=root,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         public=json.loads(result.stdout)
         self.assertEqual(public['reference'],full)
+        self.assertEqual(public['fixture'],authoring.event_fixture(**fixture_args))
         self.assertEqual(public['steps'],{step:authoring.reference_for_step(step) for step in A12_GUIDES})
 
     def samples(self):
@@ -342,6 +383,114 @@ class StaticDiagnosticsAndFacts(unittest.TestCase):
 
 
 class DerivedStageStatus(unittest.TestCase):
+    def test_unfinished_p02_does_not_block_current_p01_receipt(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status,run,require_receipts
+        w,cap=self.package()
+        self.assertTrue(run(cap,w,{'problem_id':'p01'})['passed'])
+        manifest=read_json(w/'outputs/submission/problems.json')
+        manifest['problems'].append(dict(manifest['problems'][0],id='p02',use_plan=''))
+        replace(w/'outputs/submission/problems.json',manifest)
+        status=stage_status(cap,'p01')
+        self.assertFalse(status['manifest_valid'])
+        self.assertEqual(status['problems'][0]['status'],'checked_current_bytes')
+        with self.assertRaises(ValueError):require_receipts(cap,w/'outputs/submission')
+
+    def test_draft_errors_are_local_while_formal_receipts_remain_strict(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status,run,require_receipts
+        w,cap=self.package();path=w/'outputs/submission/problems.json'
+        original=read_json(path);p01=original['problems'][0]
+        self.assertTrue(run(cap,w,{'problem_id':'p01'})['passed'])
+        for entries,note in [([p01,dict(p01,id='p02',use_plan='')],None),
+                             ([p01,dict(p01,id='p02'),dict(p01,id='p02')],None),
+                             ([p01,dict(p01,id='p03')],None),([p01,{'id':'../../bad'}],None),
+                             ([p01],42)]:
+            with self.subTest(entries=entries,note=note):
+                draft=dict(problems=entries)
+                if note is not None:draft['integration_note']=note
+                replace(path,draft)
+                status=stage_status(cap,'p01')
+                self.assertFalse(status['manifest_valid']);self.assertTrue(status['manifest_error'])
+                self.assertEqual(status['problems'][0]['receipt_status'],'passed')
+                self.assertIsNone(status['zero_problem_route'])
+                with self.assertRaises(ValueError):require_receipts(cap,w/'outputs/submission')
+        replace(path,dict(problems=[p01,dict(p01,id='p02'),dict(p01,id='p02')]))
+        all_rows={r['problem_id']:r for r in stage_status(cap)['problems']}
+        self.assertEqual(all_rows['p02']['status'],'declaration_invalid')
+        self.assertEqual(all_rows['p02']['receipt_status'],'not_checked')
+        replace(path,dict(problems=[p01,p01]))
+        invalid=stage_status(cap,'p01')['problems'][0]
+        self.assertEqual(invalid['status'],'declaration_invalid');self.assertEqual(invalid['receipt_status'],'invalid')
+        self.assertTrue(invalid['prepared']);self.assertEqual(invalid['preparation_version'],'fixture_preparation')
+
+    def test_draft_keeps_unprepared_frozen_stale_and_changed_statuses(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status,run
+        w,cap=self.package();path=w/'outputs/submission/problems.json'
+        data=read_json(path);data['problems'].append(dict(data['problems'][0],id='p02',use_plan=''))
+        replace(path,data)
+        frozen=Path(cap['root'])/'problems/p01/target_critic/prepared.json';raw=frozen.read_bytes();frozen.unlink()
+        self.assertEqual(stage_status(cap,'p01')['problems'][0]['status'],'not_prepared')
+        frozen.write_bytes(raw)
+        self.assertEqual(stage_status(cap,'p01')['problems'][0]['status'],'prepared_no_valid_check')
+        self.assertTrue(run(cap,w,{'problem_id':'p01'})['passed'])
+        critic=w/'outputs/submission/problems/p01/critic.py';critic.write_text(critic.read_text()+'\n# changed bytes\n')
+        self.assertEqual(stage_status(cap,'p01')['problems'][0]['status'],'changed_after_pass')
+        data['problems'][0]['use_plan']='Changed the frozen use plan';replace(path,data)
+        self.assertEqual(stage_status(cap,'p01')['problems'][0]['status'],'frozen_declaration_changed')
+
+    def test_missing_malformed_and_zero_manifests_do_not_hide_frozen_problems(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status
+        w,cap=self.package();path=w/'outputs/submission/problems.json';path.unlink()
+        missing=stage_status(cap)
+        self.assertEqual(missing['status'],'not_declared');self.assertIsNone(missing['manifest_valid'])
+        self.assertIsNone(missing['problem_count']);self.assertEqual(missing['frozen_problem_ids'],['p01'])
+        self.assertEqual(missing['problems'][0]['status'],'declaration_missing')
+        for raw in (None,{},'wrong',4):
+            replace(path,{'problems':raw})
+            status=stage_status(cap,'p01')
+            self.assertFalse(status['manifest_valid']);self.assertIsNone(status['problem_count'])
+            self.assertIsNone(status['unlisted_frozen_problem_ids']);self.assertIsNone(status['zero_problem_route'])
+            self.assertTrue(status['problems'][0]['prepared'])
+        for note in (None,'', 'Useful integration judgment'):
+            draft={'problems':[]}
+            if note is not None:draft['integration_note']=note
+            replace(path,draft);status=stage_status(cap)
+            self.assertEqual(status['manifest_valid'],bool(note));self.assertEqual(status['problem_count'],0)
+            self.assertEqual(status['unlisted_frozen_problem_ids'],['p01'])
+            self.assertIsNone(status['zero_problem_route'])
+            self.assertEqual(status['problems'][0]['receipt_status'],'invalid')
+        (Path(cap['root'])/'problems/p01/target_critic/prepared.json').unlink()
+        self.assertTrue(stage_status(cap)['zero_problem_route'])
+        self.assertEqual(stage_status(cap,'p03')['problems'][0]['status'],'declaration_missing')
+
+    def test_bad_json_indirection_query_and_host_integrity_still_raise(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status
+        w,cap=self.package();path=w/'outputs/submission/problems.json';original=path.read_text()
+        for text in ('{broken','[]'):
+            path.unlink();path.write_text(text)
+            with self.assertRaises(ValueError):stage_status(cap)
+        path.unlink();path.symlink_to(w/'missing-file')
+        with self.assertRaises(ValueError):stage_status(cap)
+        path.unlink();path.write_text(original)
+        for pid in ('p00','../p01',False):
+            with self.assertRaises(ValueError):stage_status(cap,pid)
+        with self.assertRaises(ValueError):stage_status(dict(cap,role='A4'))
+        source=path.parent;source.rename(source.with_name('original_submission'));source.symlink_to('original_submission',target_is_directory=True)
+        with self.assertRaises(ValueError):stage_status(cap)
+        source.unlink();source.with_name('original_submission').rename(source)
+        with patch('policies.ours.tool_pool.trusted_checks.binding',side_effect=RuntimeError('issued input integrity failure')):
+            with self.assertRaisesRegex(RuntimeError,'integrity failure'):stage_status(cap,'p01')
+
+    def test_draft_repair_changes_dynamic_version_without_mutating_issue(self):
+        w,cap=self.package();path=w/'outputs/submission/problems.json';data=read_json(path)
+        data['problems'].append(dict(data['problems'][0],id='p02',use_plan=''));replace(path,data)
+        reader=Reader(w/'inputs',capability=cap);query={'sections':['stage_status'],'problem_id':'p01'}
+        issued=(w/'inputs/task_packet.json').read_bytes();first=reader.query(query)
+        data['problems'][1]['use_plan']='A valid second problem consumer';replace(path,data)
+        current=reader.query(query)
+        self.assertNotEqual(first['export_version'],current['export_version'])
+        with self.assertRaisesRegex(ValueError,'different export version'):reader.query(query|{'version':first['export_version']})
+        self.assertEqual((w/'inputs/task_packet.json').read_bytes(),issued)
+
     def test_workflow_hint_cached_check_and_top_note_preserve_problem_receipt(self):
         from robolab.benchmark.stage_tools import StageTools
         from policies.ours.tool_pool.trusted_checks import binding

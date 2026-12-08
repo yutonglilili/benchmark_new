@@ -171,7 +171,8 @@ def direction_trace(trace, direction, monitor):
                direction=direction, effects=effects,
                calls=[{k: v for k, v in c.items() if k != "evaluation_ref"}
                       for c in trace["calls"] if c["invocation_id"] in points])
-    return row, dict(calls=calls, contexts=contexts), points
+    return row, dict(calls=calls, contexts=contexts,
+                     **({"event_order_version":monitor["event_order_version"]} if "event_order_version" in monitor else {})), points
 
 
 def public_captures(monitor):

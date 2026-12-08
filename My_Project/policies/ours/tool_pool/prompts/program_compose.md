@@ -35,6 +35,9 @@ Use the supplied candidate associations to resolve concrete input, integration o
    decision, and the associated real actions/checkpoint until those actions end.
    Record rejection, absent actions or missing observations honestly; absence of
    evidence is never an effect pass.
+   Keep repeated calls tied to their actual outputs and downstream actions;
+   later outputs or actions cannot validate an earlier check. Failed checks
+   must change the corresponding subsequent control.
    Fetch only a concrete missing fact with packet_read when implementation is
    blocked. Do not restart repository, runtime or interface discovery.
 3. Run native self_test({}) on the complete set, repair actual contract defects,

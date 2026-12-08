@@ -62,10 +62,11 @@ def public_trace(monitor, execution, monitor_sha256):
             for key,entry in counts.items():
                 aggregate=errors.setdefault(key,dict(entry,count=0))
                 aggregate["count"]+=entry["count"]
-    timeline = [dict({k:c[k] for k in ("call_no", "tool_call_no", "invocation_id", "version", "call_site", "status", "scope", "parent_invocation", "capture_id") if k in c},
+    timeline = [dict({k:c[k] for k in ("call_no", "tool_call_no", "invocation_id", "version", "call_site", "status", "scope", "parent_invocation", "capture_id", "started_seq", "finished_seq") if k in c},
                      fragment_ids=memberships[c["invocation_id"]],
                      **(dict(error_summary=per_call_errors[c["invocation_id"]]) if c["invocation_id"] in per_call_errors else {})) for c in calls]
     return dict(schema_version=SCHEMA, layout_revision=LAYOUT, content_policy=CONTENT_POLICY, execution=execution,
+        **({"event_order_version":monitor["event_order_version"]} if "event_order_version" in monitor else {}),
         summary=dict(public_call_count=sum("scope" not in c for c in calls),
             generated_tool_call_count=sum("scope" in c for c in calls),
             call_status_counts=dict(Counter(c["status"] for c in calls)),
@@ -117,6 +118,7 @@ def public_monitor(body):
     calls={c["invocation_id"]:c for c in complete_calls(body)}
     contexts={c["capture_id"]:c for f in body["fragments"] for c in f["public_observations"]}
     return dict(calls=[calls[c["invocation_id"]] for c in body["timeline"]],
+        **({"event_order_version":body["event_order_version"]} if "event_order_version" in body else {}),
         contexts=[contexts[capture] for capture in body["context_order"]],
         error_summaries={c["invocation_id"]:c["error_summary"] for c in body["timeline"] if "error_summary" in c})
 
