@@ -363,7 +363,7 @@ class StaticValidationErrors(ValueError):
         super().__init__(str(len(errors))+" independent static validation error(s)")
 
 
-def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixtures_path=None):
+def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixtures_path=None, public_operations=None):
     """Preflight; all error.file values are relative to the problem directory."""
     import json
     import os
@@ -398,7 +398,7 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
             errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/context_operations",message="requires nonempty recorded operation names"))
     config=None
     if "critic.json" in parsed:
-        config=attempt("critic.json",lambda:normalize_critic(parsed["critic.json"],profiles,direction))
+        config=attempt("critic.json",lambda:normalize_critic(parsed["critic.json"],profiles,direction,public_operations=public_operations))
     for name, entries in (("prepare_inputs.py",["prepare_inputs"]),("critic.py",["classify_case","evaluate","check_effect"])):
         tree=attempt(name,lambda name=name:ast.parse((directory/name).read_text(),filename=name))
         if tree is None:continue

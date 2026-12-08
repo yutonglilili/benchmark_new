@@ -11,13 +11,13 @@ from pathlib import Path
 
 if __package__:
     from .ours_critic_api import normalize_effect_checkpoint
-    from .delivery import problem_manifest_reference
+    from .delivery import problem_manifest_reference, effect_checkpoint
     from .validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
 else:
     from ours_critic_api import normalize_effect_checkpoint
-    from ours_delivery import problem_manifest_reference
+    from ours_delivery import problem_manifest_reference, effect_checkpoint
     from validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
@@ -82,6 +82,7 @@ def classification_fixture(*, expected, answer_source, case_ref=None, case=None,
 
 def event_fixture(*, checker, public_context, subjects, reached, expected, answer_source,
                   references, fixture_id=None, case_ref=None, gate_cases=None, atol=None, checkpoint_details=None):
+    checkpoint=effect_checkpoint(checker["goal_kind"],checker["checkpoint"])
     if type(reached) is not bool:raise ValueError("/event/checkpoint/reached requires explicit bool")
     if not isinstance(expected,dict) or expected.get("status") not in EFFECT_STATUSES:raise ValueError("/expected/status is required")
     if not isinstance(references,dict) or not isinstance(public_context,dict) or not isinstance(subjects,list):
@@ -92,7 +93,7 @@ def event_fixture(*, checker, public_context, subjects, reached, expected, answe
     if not isinstance(details,dict) or details.keys() - normalize_effect_checkpoint({}).keys():
         raise ValueError("checkpoint_details permits only ref, seq, operation_invocation_id and operations")
     event=dict(checker_id=checker["checker_id"],goal_kind=checker["goal_kind"],
-               checkpoint=normalize_effect_checkpoint(dict(details,reached=reached,event=checker["checkpoint"])),
+               checkpoint=normalize_effect_checkpoint(dict(details,reached=reached,event=checkpoint)),
                public_context=public_context,subjects=subjects)
     fields=dict(event=event,references=references)
     if case_ref is not None:fields["case_ref"]=case_ref
@@ -157,7 +158,7 @@ def reference():
             input_schemas="sample structure previews, not the input contract",
             reference_profiles_file="stage_context.json field relative to inputs/; references section offers exact profiles",
             not_tested="explicit uncovered branches/checkers, never acceptance",
-            normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata"),
+            normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."),
         fixtures=dict(max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
             gate_probes=list(GATE_PROBES),case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
             independent="expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate",
@@ -170,7 +171,7 @@ def reference():
                                  missing=list(METRIC_MISSING),gate_operators=list(GATE_OPERATORS),gate="add finite literal threshold; optional output_pointer"),
             parameters="bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults",
             references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
-            effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). Normalize via existing normalize_critic. No execution_effect is invented.",
+            effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a version/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.",
             objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
             checkpoint_details=dict(defaults=normalize_effect_checkpoint({}),
                 format="event_fixture checkpoint_details optionally supplies ref/operation_invocation_id (null or nonempty text), seq (null or positive integer, not bool), operations (list of dictionaries). Supplied operation started_seq/finished_seq must be positive integers with start < finish; finish cannot exceed a supplied checkpoint seq. Cannot override reached/event/checker_id/goal_kind. Synthetic metadata is not Host evidence.")),

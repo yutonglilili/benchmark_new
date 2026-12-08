@@ -1,0 +1,1122 @@
+{
+  "scope": "Actual unclosed Monitor seal, classify and global/direction Rebuffer; deterministic checker.",
+  "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/aea701757c7c44ef87c7f73d6c695cfb/native/monitor.json",
+  "event": {
+    "checkpoint": "effect_1",
+    "closed_seq": null,
+    "completed": false,
+    "opened_seq": 1,
+    "operations": [
+      {
+        "capture_id": "capture_2",
+        "finished_seq": 5,
+        "invocation_id": "call_2",
+        "name": "move",
+        "started_seq": 4
+      },
+      {
+        "capture_id": "capture_3",
+        "finished_seq": 9,
+        "invocation_id": "call_4",
+        "name": "move",
+        "started_seq": 8
+      }
+    ],
+    "uses": [
+      "call_1",
+      "call_3"
+    ]
+  },
+  "original_consumers_lengths": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "published_consumers_lengths": [
+    1,
+    0,
+    1,
+    0
+  ],
+  "sequence_unchanged_by_second_seal": true,
+  "context_and_monitor_bytes_equal_on_repeat": true,
+  "after_checkpoints": [
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_2",
+        "seq": 5,
+        "operation_invocation_id": "call_2",
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 5,
+            "invocation_id": "call_2",
+            "name": "move",
+            "started_seq": 4,
+            "inputs": {
+              "args": [
+                1
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": false,
+              "value": 1
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_1",
+          "subject_role": "output",
+          "output": {
+            "value": "A"
+          },
+          "inputs": {
+            "value": "A"
+          }
+        }
+      ]
+    },
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_3",
+        "seq": 9,
+        "operation_invocation_id": "call_4",
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 5,
+            "invocation_id": "call_2",
+            "name": "move",
+            "started_seq": 4,
+            "inputs": {
+              "args": [
+                1
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": false,
+              "value": 1
+            },
+            "status": "returned"
+          },
+          {
+            "capture_id": "capture_3",
+            "finished_seq": 9,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 8,
+            "inputs": {
+              "args": [
+                2
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": true,
+              "value": 2
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_1",
+          "subject_role": "output",
+          "output": {
+            "value": "A"
+          },
+          "inputs": {
+            "value": "A"
+          }
+        }
+      ]
+    },
+    {
+      "checker_id": "goal",
+      "goal_kind": "execution_effect",
+      "public_context": {},
+      "checkpoint": {
+        "reached": true,
+        "event": "after_move",
+        "ref": "capture_3",
+        "seq": 9,
+        "operation_invocation_id": "call_4",
+        "operations": [
+          {
+            "capture_id": "capture_3",
+            "finished_seq": 9,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 8,
+            "inputs": {
+              "args": [
+                2
+              ],
+              "kwargs": {}
+            },
+            "output": {
+              "success": true,
+              "value": 2
+            },
+            "status": "returned"
+          }
+        ]
+      },
+      "subjects": [
+        {
+          "invocation_id": "call_3",
+          "subject_role": "output",
+          "output": {
+            "value": "B"
+          },
+          "inputs": {
+            "value": "B"
+          }
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "effect_id": "fdf1d328ff52af42603651ac52a2a3d045ad30ab249eb9c49bac65fc6ac783b6",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_1"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_2",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    },
+    {
+      "effect_id": "41a5d502658aec74fb290b5470fc229879b11d56f6832a3b1447c805b703351e",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_1"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_3",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    },
+    {
+      "effect_id": "b931adf148533cf6b91bb9e0ec24a36ac787f0d9b469ba085d844c202db9f089",
+      "goal_id": "goal",
+      "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+      "Q": "motion",
+      "subjects": [
+        "call_3"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "capture_3",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "status": "pass",
+      "reason_code": "criterion_observed",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "",
+      "reference_availability": {}
+    }
+  ],
+  "consumer_completed_effects": [
+    {
+      "effect_id": "73484c3bd25da985b1a2d3f636d8944cf1cd162ef656ba07397c6438ec624128",
+      "goal_id": "goal",
+      "epoch_id": "085576b021fe7e64bc22a07fae471a44af45739bc526f5bd40e9571a3c2469d8",
+      "Q": "motion",
+      "subjects": [
+        "call_1"
+      ],
+      "checker_id": "goal",
+      "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+      "goal_kind": "execution_effect",
+      "checkpoint_ref": "call_1",
+      "joint_goal": false,
+      "scope_id": "1",
+      "consumer_event_ids": [],
+      "status": "unknown",
+      "reason_code": "checkpoint_unreached",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "measurements": {},
+      "reason": "no observed downstream operation started after the selected outputs returned"
+    }
+  ],
+  "consumer_completed_checker_calls": 0,
+  "packets": [
+    {
+      "direction": null,
+      "packet_id": "3bfebe7f88d42df335e31b3e6e4373ea26646e6840eade63268407927aeb5819",
+      "event_order_version": "ours-monitor-order-v1",
+      "fragments": [
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 1,
+              "call_site": "v",
+              "consumers": [
+                {
+                  "checkpoint": "effect_1",
+                  "closed_seq": null,
+                  "completed": false,
+                  "opened_seq": 1,
+                  "operations": [
+                    {
+                      "capture_id": "capture_2",
+                      "finished_seq": 5,
+                      "invocation_id": "call_2",
+                      "name": "move",
+                      "started_seq": 4
+                    },
+                    {
+                      "capture_id": "capture_3",
+                      "finished_seq": 9,
+                      "invocation_id": "call_4",
+                      "name": "move",
+                      "started_seq": 8
+                    }
+                  ],
+                  "uses": [
+                    "call_1",
+                    "call_3"
+                  ]
+                }
+              ],
+              "context": {},
+              "finished_seq": 3,
+              "inputs": {
+                "value": "A"
+              },
+              "invocation_id": "call_1",
+              "output": {
+                "value": "A"
+              },
+              "parent_invocation": null,
+              "scope": "1",
+              "started_seq": 2,
+              "status": "returned",
+              "subject_role": "output",
+              "tool_call_no": 1,
+              "version": "v"
+            },
+            {
+              "call_no": 3,
+              "call_site": "v",
+              "consumers": [
+                {
+                  "checkpoint": "effect_1",
+                  "closed_seq": null,
+                  "completed": false,
+                  "opened_seq": 1,
+                  "operations": [
+                    {
+                      "capture_id": "capture_2",
+                      "finished_seq": 5,
+                      "invocation_id": "call_2",
+                      "name": "move",
+                      "started_seq": 4
+                    },
+                    {
+                      "capture_id": "capture_3",
+                      "finished_seq": 9,
+                      "invocation_id": "call_4",
+                      "name": "move",
+                      "started_seq": 8
+                    }
+                  ],
+                  "uses": [
+                    "call_1",
+                    "call_3"
+                  ]
+                }
+              ],
+              "context": {},
+              "finished_seq": 7,
+              "inputs": {
+                "value": "B"
+              },
+              "invocation_id": "call_3",
+              "output": {
+                "value": "B"
+              },
+              "parent_invocation": null,
+              "scope": "1",
+              "started_seq": 6,
+              "status": "returned",
+              "subject_role": "output",
+              "tool_call_no": 2,
+              "version": "v"
+            },
+            {
+              "call_no": 2,
+              "call_site": "move",
+              "capture_id": "capture_2",
+              "consumers": [],
+              "finished_seq": 5,
+              "inputs": {
+                "args": [
+                  1
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_2",
+              "output": {
+                "success": false,
+                "value": 1
+              },
+              "parent_invocation": null,
+              "started_seq": 4,
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "move-v"
+            },
+            {
+              "call_no": 4,
+              "call_site": "move",
+              "capture_id": "capture_3",
+              "consumers": [],
+              "finished_seq": 9,
+              "inputs": {
+                "args": [
+                  2
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_4",
+              "output": {
+                "success": true,
+                "value": 2
+              },
+              "parent_invocation": null,
+              "started_seq": 8,
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "effect_1",
+              "closed_seq": null,
+              "completed": false,
+              "opened_seq": 1,
+              "operations": [
+                {
+                  "capture_id": "capture_2",
+                  "finished_seq": 5,
+                  "invocation_id": "call_2",
+                  "name": "move",
+                  "started_seq": 4
+                },
+                {
+                  "capture_id": "capture_3",
+                  "finished_seq": 9,
+                  "invocation_id": "call_4",
+                  "name": "move",
+                  "started_seq": 8
+                }
+              ],
+              "uses": [
+                "call_1",
+                "call_3"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_2",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "fdf1d328ff52af42603651ac52a2a3d045ad30ab249eb9c49bac65fc6ac783b6",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_1"
+              ]
+            },
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_3",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "41a5d502658aec74fb290b5470fc229879b11d56f6832a3b1447c805b703351e",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_1"
+              ]
+            },
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_3",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "b931adf148533cf6b91bb9e0ec24a36ac787f0d9b469ba085d844c202db9f089",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_3"
+              ]
+            }
+          ],
+          "fragment_id": "F01",
+          "operations": [
+            {
+              "capture_id": "capture_2",
+              "finished_seq": 5,
+              "invocation_id": "call_2",
+              "name": "move",
+              "started_seq": 4
+            },
+            {
+              "capture_id": "capture_3",
+              "finished_seq": 9,
+              "invocation_id": "call_4",
+              "name": "move",
+              "started_seq": 8
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [
+                1
+              ],
+              "capture_id": "capture_2",
+              "kwargs": {},
+              "observation": {
+                "success": false,
+                "value": 1
+              },
+              "operation": "move"
+            },
+            {
+              "args": [
+                2
+              ],
+              "capture_id": "capture_3",
+              "kwargs": {},
+              "observation": {
+                "success": true,
+                "value": 2
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": "1"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 2,
+              "call_site": "move",
+              "capture_id": "capture_2",
+              "consumers": [],
+              "finished_seq": 5,
+              "inputs": {
+                "args": [
+                  1
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_2",
+              "output": {
+                "success": false,
+                "value": 1
+              },
+              "parent_invocation": null,
+              "started_seq": 4,
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F02",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [
+                1
+              ],
+              "capture_id": "capture_2",
+              "kwargs": {},
+              "observation": {
+                "success": false,
+                "value": 1
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 4,
+              "call_site": "move",
+              "capture_id": "capture_3",
+              "consumers": [],
+              "finished_seq": 9,
+              "inputs": {
+                "args": [
+                  2
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_4",
+              "output": {
+                "success": true,
+                "value": 2
+              },
+              "parent_invocation": null,
+              "started_seq": 8,
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F03",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [
+                2
+              ],
+              "capture_id": "capture_3",
+              "kwargs": {},
+              "observation": {
+                "success": true,
+                "value": 2
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F04",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "capture_1",
+              "kwargs": {},
+              "observation": {},
+              "operation": "initial_observation"
+            }
+          ],
+          "scope_id": null
+        }
+      ],
+      "source_trace": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/aea701757c7c44ef87c7f73d6c695cfb/native/task/rebuffer/70ec7472739bef5802efa07fdf6931dec879edcb22edff40b5ef2086535887fa/traces/T01.json"
+    },
+    {
+      "direction": "motion",
+      "packet_id": "3c876102a9a92bca3158c91b309070bacde803e87e361fb69f472102509171ac",
+      "event_order_version": "ours-monitor-order-v1",
+      "fragments": [
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 1,
+              "call_site": "v",
+              "consumers": [
+                {
+                  "checkpoint": "effect_1",
+                  "closed_seq": null,
+                  "completed": false,
+                  "opened_seq": 1,
+                  "operations": [
+                    {
+                      "capture_id": "capture_2",
+                      "finished_seq": 5,
+                      "invocation_id": "call_2",
+                      "name": "move",
+                      "started_seq": 4
+                    },
+                    {
+                      "capture_id": "capture_3",
+                      "finished_seq": 9,
+                      "invocation_id": "call_4",
+                      "name": "move",
+                      "started_seq": 8
+                    }
+                  ],
+                  "uses": [
+                    "call_1",
+                    "call_3"
+                  ]
+                }
+              ],
+              "context": {},
+              "finished_seq": 3,
+              "inputs": {
+                "value": "A"
+              },
+              "invocation_id": "call_1",
+              "output": {
+                "value": "A"
+              },
+              "parent_invocation": null,
+              "scope": "1",
+              "started_seq": 2,
+              "status": "returned",
+              "subject_role": "output",
+              "tool_call_no": 1,
+              "version": "v"
+            },
+            {
+              "call_no": 3,
+              "call_site": "v",
+              "consumers": [
+                {
+                  "checkpoint": "effect_1",
+                  "closed_seq": null,
+                  "completed": false,
+                  "opened_seq": 1,
+                  "operations": [
+                    {
+                      "capture_id": "capture_2",
+                      "finished_seq": 5,
+                      "invocation_id": "call_2",
+                      "name": "move",
+                      "started_seq": 4
+                    },
+                    {
+                      "capture_id": "capture_3",
+                      "finished_seq": 9,
+                      "invocation_id": "call_4",
+                      "name": "move",
+                      "started_seq": 8
+                    }
+                  ],
+                  "uses": [
+                    "call_1",
+                    "call_3"
+                  ]
+                }
+              ],
+              "context": {},
+              "finished_seq": 7,
+              "inputs": {
+                "value": "B"
+              },
+              "invocation_id": "call_3",
+              "output": {
+                "value": "B"
+              },
+              "parent_invocation": null,
+              "scope": "1",
+              "started_seq": 6,
+              "status": "returned",
+              "subject_role": "output",
+              "tool_call_no": 2,
+              "version": "v"
+            },
+            {
+              "call_no": 2,
+              "call_site": "move",
+              "capture_id": "capture_2",
+              "consumers": [],
+              "finished_seq": 5,
+              "inputs": {
+                "args": [
+                  1
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_2",
+              "output": {
+                "success": false,
+                "value": 1
+              },
+              "parent_invocation": null,
+              "started_seq": 4,
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "move-v"
+            },
+            {
+              "call_no": 4,
+              "call_site": "move",
+              "capture_id": "capture_3",
+              "consumers": [],
+              "finished_seq": 9,
+              "inputs": {
+                "args": [
+                  2
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_4",
+              "output": {
+                "success": true,
+                "value": 2
+              },
+              "parent_invocation": null,
+              "started_seq": 8,
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "effect_1",
+              "closed_seq": null,
+              "completed": false,
+              "opened_seq": 1,
+              "operations": [
+                {
+                  "capture_id": "capture_2",
+                  "finished_seq": 5,
+                  "invocation_id": "call_2",
+                  "name": "move",
+                  "started_seq": 4
+                },
+                {
+                  "capture_id": "capture_3",
+                  "finished_seq": 9,
+                  "invocation_id": "call_4",
+                  "name": "move",
+                  "started_seq": 8
+                }
+              ],
+              "uses": [
+                "call_1",
+                "call_3"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_2",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "fdf1d328ff52af42603651ac52a2a3d045ad30ab249eb9c49bac65fc6ac783b6",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_1"
+              ]
+            },
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_3",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "41a5d502658aec74fb290b5470fc229879b11d56f6832a3b1447c805b703351e",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_1"
+              ]
+            },
+            {
+              "Q": "motion",
+              "checker_id": "goal",
+              "checkpoint_ref": "capture_3",
+              "consumer_event_ids": [
+                "effect_1"
+              ],
+              "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+              "effect_id": "b931adf148533cf6b91bb9e0ec24a36ac787f0d9b469ba085d844c202db9f089",
+              "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+              "error_domain": null,
+              "evaluation_complete": true,
+              "goal_id": "goal",
+              "goal_kind": "execution_effect",
+              "joint_goal": false,
+              "measurements": {},
+              "reason": "",
+              "reason_code": "criterion_observed",
+              "reference_availability": {},
+              "scope_id": "1",
+              "status": "pass",
+              "subjects": [
+                "call_3"
+              ]
+            }
+          ],
+          "fragment_id": "F01",
+          "operations": [
+            {
+              "capture_id": "capture_2",
+              "finished_seq": 5,
+              "invocation_id": "call_2",
+              "name": "move",
+              "started_seq": 4
+            },
+            {
+              "capture_id": "capture_3",
+              "finished_seq": 9,
+              "invocation_id": "call_4",
+              "name": "move",
+              "started_seq": 8
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [
+                1
+              ],
+              "capture_id": "capture_2",
+              "kwargs": {},
+              "observation": {
+                "success": false,
+                "value": 1
+              },
+              "operation": "move"
+            },
+            {
+              "args": [
+                2
+              ],
+              "capture_id": "capture_3",
+              "kwargs": {},
+              "observation": {
+                "success": true,
+                "value": 2
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": "1"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 2,
+              "call_site": "move",
+              "capture_id": "capture_2",
+              "consumers": [],
+              "finished_seq": 5,
+              "inputs": {
+                "args": [
+                  1
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_2",
+              "output": {
+                "success": false,
+                "value": 1
+              },
+              "parent_invocation": null,
+              "started_seq": 4,
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F02",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [
+                1
+              ],
+              "capture_id": "capture_2",
+              "kwargs": {},
+              "observation": {
+                "success": false,
+                "value": 1
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 4,
+              "call_site": "move",
+              "capture_id": "capture_3",
+              "consumers": [],
+              "finished_seq": 9,
+              "inputs": {
+                "args": [
+                  2
+                ],
+                "kwargs": {}
+              },
+              "invocation_id": "call_4",
+              "output": {
+                "success": true,
+                "value": 2
+              },
+              "parent_invocation": null,
+              "started_seq": 8,
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "move-v"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F03",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [
+                2
+              ],
+              "capture_id": "capture_3",
+              "kwargs": {},
+              "observation": {
+                "success": true,
+                "value": 2
+              },
+              "operation": "move"
+            }
+          ],
+          "scope_id": null
+        }
+      ],
+      "source_trace": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/aea701757c7c44ef87c7f73d6c695cfb/native/task/rebuffer/3ddef806a4ac853630eab225038498c7716cf50a55fdd1b79a00456cb1eba9a9/traces/T01.json"
+    }
+  ],
+  "limitation": "Scheduling verdicts do not prove physical efficacy. Source task outcome is a CPU fixture, not a robot score."
+}

@@ -56,8 +56,11 @@ def make_api(references, parameters):
 
 
 def normalize_effect_checkpoint(value):
+    operations=value.get("operations", [])
+    if not isinstance(operations,list) or any(not isinstance(operation,dict) for operation in operations):
+        raise ValueError("checkpoint operations must be a list of dictionaries")
     return {"ref":None,"seq":None,"operation_invocation_id":None,**value,
-            "operations":list(value.get("operations", []))}
+            "operations":list(operations)}
 
 
 def effect_event(value):

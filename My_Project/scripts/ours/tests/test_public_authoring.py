@@ -27,11 +27,36 @@ def replace(path, value):
     path.write_text(json.dumps(value))
 
 
+def decode_records(records):
+    """Consume the Reader's documented lossless structural block protocol."""
+    rebuilt=None
+    def parts(pointer):return [p.replace('~1','/').replace('~0','~') for p in pointer[1:].split('/')] if pointer else []
+    def at(pointer):
+        node=rebuilt
+        for key in parts(pointer):node=node[int(key)] if isinstance(node,list) else node[key]
+        return node
+    def assign(pointer,value):
+        nonlocal rebuilt
+        keys=parts(pointer)
+        if not keys:rebuilt=value;return
+        node=rebuilt
+        for key in keys[:-1]:node=node[int(key)] if isinstance(node,list) else node[key]
+        node[int(keys[-1]) if isinstance(node,list) else keys[-1]]=value
+    for block in records:
+        pointer=block['pointer']
+        if 'container' in block:assign(pointer,{} if block['container']=='object' else [None]*block['length'])
+        elif 'array_offset' in block:
+            node=at(pointer);start=block['array_offset'];node[start:start+len(block['items'])]=block['items']
+        elif 'string_offset' in block:assign(pointer,('' if block['string_offset']==0 else at(pointer))+block['value_part'])
+        else:assign(pointer,block['value'])
+    return rebuilt
+
+
 def value(reader, query):
     page=reader.query(query)
     if 'export_file' in page:return read_json(reader.inputs_root.parent/page['export_file'])
-    if not page['complete'] or len(page['records'])!=1:raise AssertionError(page)
-    return page['records'][0]['value']
+    if not page['complete']:raise AssertionError(page)
+    return decode_records(page['records'])
 
 
 class PublicCoordinates(unittest.TestCase):
@@ -155,32 +180,14 @@ class PublicReaderProjection(unittest.TestCase):
         reader,_=self.materials({'samples':np.arange(12000,dtype=np.float64),'unselected':np.zeros((100,100))})
         query=dict(materials={'operations':['numeric_read']},material_fields=['observation'],view='full')
         first=reader.query(query);self.assertTrue(first['exported_complete']);self.assertFalse(first['displayed_complete'])
-        complete=read_json(reader.inputs_root.parent/first['export_file']);rebuilt=None
-        def set_at(pointer,obj):
-            nonlocal rebuilt
-            if not pointer:rebuilt=obj;return
-            parts=[s.replace('~1','/').replace('~0','~') for s in pointer[1:].split('/')];node=rebuilt
-            for key in parts[:-1]:node=node[int(key)] if isinstance(node,list) else node[key]
-            node[int(parts[-1]) if isinstance(node,list) else parts[-1]]=obj
-        def get_at(pointer):
-            node=rebuilt
-            for key in pointer[1:].split('/') if pointer else []:
-                key=key.replace('~1','/').replace('~0','~');node=node[int(key)] if isinstance(node,list) else node[key]
-            return node
-        page=first;count=0
+        complete=read_json(reader.inputs_root.parent/first['export_file'])
+        page=first;blocks=[]
         while True:
-            for block in page['records']:
-                count+=1;p=block['pointer']
-                if 'container' in block:set_at(p,{} if block['container']=='object' else [None]*block['length'])
-                elif 'array_offset' in block:
-                    node=get_at(p);start=block['array_offset'];node[start:start+len(block['items'])]=block['items']
-                elif 'string_offset' in block:
-                    if not block['string_offset']:set_at(p,'')
-                    set_at(p,get_at(p)+block['value_part'])
-                else:set_at(p,block['value'])
+            blocks.extend(page['records'])
             if page['complete']:break
             page=reader.query(query|dict(offset=page['next_offset'],version=first['export_version']))
-        self.assertEqual(count,first['total_blocks']);self.assertEqual(rebuilt,complete)
+        rebuilt=decode_records(blocks)
+        self.assertEqual(len(blocks),first['total_blocks']);self.assertEqual(rebuilt,complete)
         shown=rebuilt['materials']['entries'][0]['context']['observation']
         self.assertEqual(shown['samples']['items'],list(np.arange(12000,dtype=np.float64)))
 
@@ -211,6 +218,59 @@ class PublicReaderProjection(unittest.TestCase):
 
 
 class AuthoringConveniences(unittest.TestCase):
+    def test_operations_type_rejected_by_normalizer_helper_event_and_raw_preflight(self):
+        from policies.ours.tool_pool.ours_critic_api import normalize_effect_checkpoint,effect_event
+        rows,config=self.samples();checker=config['effect_checkers'][0]
+        args=dict(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
+            reached=True,references={},expected={'status':'pass'},
+            answer_source=dict(kind='analytic_literal',explanation='Explicit independent fixture answer'))
+        for operations in ({},'',None,0,False,(),[None],[1],['x']):
+            value=dict(reached=True,event='subject_output_available',operations=operations)
+            before=deepcopy(value)
+            with self.subTest(operations=operations):
+                with self.assertRaises(ValueError):normalize_effect_checkpoint(value)
+                with self.assertRaises(ValueError):effect_event(dict(subjects=[],checkpoint=value))
+                with self.assertRaises(ValueError):authoring.event_fixture(**args,checkpoint_details={'operations':operations})
+                self.assertEqual(value,before)
+                raw=deepcopy(rows);event=restore_public(raw[-1]['event']);event['checkpoint']['operations']=operations;raw[-1]['event']=encode(event)
+                with self.assertRaises(FixtureError) as caught:fixture_preflight(raw,tool_contract(),config,set())
+                self.assertEqual(caught.exception.location['json_pointer'],'/event/checkpoint/operations')
+        generator=iter([{}])
+        with self.assertRaises(ValueError):normalize_effect_checkpoint({'operations':generator})
+        self.assertEqual(next(generator),{})
+
+    def test_operations_copy_is_shallow_and_fixture_copy_remains_independent(self):
+        from policies.ours.tool_pool.ours_critic_api import normalize_effect_checkpoint
+        class Operations(list):pass
+        class Operation(dict):pass
+        op=Operation(name='move',output={'value':[1,2]});operations=Operations([op,{}])
+        value=dict(reached=False,event='after_move',ref='capture',seq=5,operation_invocation_id='call',operations=operations)
+        original=deepcopy(value);normal=normalize_effect_checkpoint(value)
+        self.assertEqual(normal,value);self.assertIsNot(normal,value)
+        self.assertIsNot(normal['operations'],operations);self.assertIs(normal['operations'][0],op)
+        normal['operations'].append({});self.assertEqual(value,original)
+        first=normalize_effect_checkpoint({});second=normalize_effect_checkpoint({})
+        first['operations'].append({});self.assertEqual(second['operations'],[])
+        self.assertIsNone(second['ref']);self.assertIsNone(second['seq']);self.assertIsNone(second['operation_invocation_id'])
+        rows,config=self.samples();checker=config['effect_checkers'][0]
+        args=dict(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
+            reached=True,references={},expected={'status':'pass'},
+            answer_source=dict(kind='analytic_literal',explanation='Explicit independent fixture answer'))
+        for details in (None,{}, {'operations':[]},{'operations':operations}):
+            fixture=authoring.event_fixture(**args,checkpoint_details=details)
+            fixture_preflight(rows[:-1]+[fixture],tool_contract(),config,set())
+        saved=deepcopy(fixture);op['output']['value'].append(3)
+        self.assertEqual(fixture,saved)
+
+    def test_four_fix_helper_rejects_wrong_operations_before_encoding(self):
+        checker=normalize_critic({'metrics':[]},{},'motion')['effect_checkers'][0]
+        args=dict(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
+            reached=True,references={},expected={'status':'pass'},
+            answer_source=dict(kind='analytic_literal',explanation='Explicit fixture answer'))
+        for value in ({},''):
+            with self.subTest(value=value),self.assertRaises(ValueError):
+                authoring.event_fixture(**args,checkpoint_details={'operations':value})
+
     def test_real_checkpoint_and_fixture_have_the_same_public_object_shape(self):
         from policies.ours.tool_pool.ours_critic_api import effect_event
         from test_effect_intervals import MonitorEffectIntervals
@@ -275,6 +335,19 @@ class AuthoringConveniences(unittest.TestCase):
         self.assertEqual(public['reference'],full)
         self.assertEqual(public['fixture'],authoring.event_fixture(**fixture_args))
         self.assertEqual(public['steps'],{step:authoring.reference_for_step(step) for step in A12_GUIDES})
+        rejection_script="""import authoring,ours_delivery,validation
+args=dict(checker=dict(checker_id='g',goal_kind='output_quality',checkpoint='subject_output_available'),public_context={},subjects=[dict(inputs={},output={},subject_role='output')],reached=True,references={},expected={'status':'pass'},answer_source=dict(kind='analytic_literal',explanation='Explicit independent answer'))
+for operations in ({},'',None,0,False,(),[None],[1],['x']):
+    try:authoring.event_fixture(**args,checkpoint_details={'operations':operations})
+    except ValueError:pass
+    else:raise AssertionError('Invalid operations escaped helper')
+assert ours_delivery.effect_checkpoint('execution_effect','after_move')=='after_move'
+try:ours_delivery.effect_checkpoint('execution_effect','after_move',public_operations=set())
+except ValueError:pass
+else:raise AssertionError('Empty public catalog bypassed')
+"""
+        rejected=subprocess.run([PYTHON,'-B','-c',rejection_script],cwd=root,capture_output=True,text=True)
+        self.assertEqual(rejected.returncode,0,rejected.stderr)
 
     def samples(self):
         source=dict(kind='analytic_literal',explanation='Caller supplies the independent numeric identity answer.')

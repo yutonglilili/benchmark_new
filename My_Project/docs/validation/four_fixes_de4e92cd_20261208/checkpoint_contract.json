@@ -1,0 +1,122 @@
+{
+  "scope": "Pure contract and production classify; generated algorithm/checker are deterministic fixtures.",
+  "matrix": [
+    {
+      "kind": "output_quality",
+      "checkpoint_provided": false,
+      "checkpoint": null,
+      "complete_public_operations": null,
+      "accepted": true,
+      "canonical": "subject_output_available"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": false,
+      "checkpoint": null,
+      "complete_public_operations": null,
+      "accepted": false,
+      "error_type": "ValueError",
+      "error": "effect checkpoint <missing> requires subject_output_available, consumer_completed or after_<public name>"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "subject_output_available",
+      "complete_public_operations": null,
+      "accepted": false,
+      "error_type": "ValueError",
+      "error": "execution_effect checkpoint 'subject_output_available' requires an explicit downstream checkpoint"
+    },
+    {
+      "kind": "output_quality",
+      "checkpoint_provided": true,
+      "checkpoint": "after_move",
+      "complete_public_operations": null,
+      "accepted": false,
+      "error_type": "ValueError",
+      "error": "output_quality checkpoint 'after_move' must be subject_output_available"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "consumer_complete",
+      "complete_public_operations": null,
+      "accepted": false,
+      "error_type": "ValueError",
+      "error": "effect checkpoint 'consumer_complete' requires subject_output_available, consumer_completed or after_<public name>"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "consumer_completed",
+      "complete_public_operations": null,
+      "accepted": true,
+      "canonical": "consumer_completed"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "after_move",
+      "complete_public_operations": [
+        "move"
+      ],
+      "accepted": true,
+      "canonical": "after_move"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "after_move",
+      "complete_public_operations": [],
+      "accepted": false,
+      "error_type": "ValueError",
+      "error": "effect checkpoint 'after_move' is not an authorized public operation name"
+    },
+    {
+      "kind": "execution_effect",
+      "checkpoint_provided": true,
+      "checkpoint": "after_move",
+      "complete_public_operations": null,
+      "accepted": true,
+      "canonical": "after_move"
+    }
+  ],
+  "invalid_frozen_checkers": [
+    {
+      "spec": {
+        "goal_kind": "execution_effect",
+        "checkpoint": "subject_output_available"
+      },
+      "formal_classification_error": {
+        "error_type": "ValueError",
+        "error": "execution_effect checkpoint 'subject_output_available' requires an explicit downstream checkpoint"
+      },
+      "checker_calls": 0,
+      "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/2fa9439a8bbf4f459a01391a612e89f4/native/monitor.json"
+    },
+    {
+      "spec": {
+        "checkpoint": "consumer_complete"
+      },
+      "formal_classification_error": {
+        "error_type": "ValueError",
+        "error": "effect checkpoint 'consumer_complete' requires subject_output_available, consumer_completed or after_<public name>"
+      },
+      "checker_calls": 0,
+      "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/9f213e1dd1e446879862bcbd41999733/native/monitor.json"
+    },
+    {
+      "spec": {
+        "checkpoint": "after_typo"
+      },
+      "formal_classification_error": {
+        "error_type": "ValueError",
+        "error": "effect checkpoint 'after_typo' is not an authorized public operation name"
+      },
+      "checker_calls": 0,
+      "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/16555f52bad6458aa90ef697fcda0bd5/native/monitor.json"
+    }
+  ],
+  "physical_rollout": false,
+  "model_requests": false
+}

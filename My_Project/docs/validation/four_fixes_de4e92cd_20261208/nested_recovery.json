@@ -1,0 +1,277 @@
+{
+  "scope": "Actual Monitor nested callbacks and formal classify, worker/checker scheduling fixtures.",
+  "native_worker_validation": "test_worker_preflight.WorkerPreflight.test_dependency_base_exception_reports_terminal_before_parent_recovers",
+  "fixtures": [
+    {
+      "mode": "enter_before_collect_caught_by_parent",
+      "caught": [
+        "child entry evidence unavailable"
+      ],
+      "active_after": [],
+      "calls": [
+        {
+          "invocation_id": "call_1",
+          "version": "v",
+          "call_site": "v",
+          "scope": "1",
+          "call_no": 1,
+          "tool_call_no": 1,
+          "status": "returned",
+          "parent_invocation": null,
+          "started_seq": 2,
+          "finished_seq": 6
+        },
+        {
+          "invocation_id": "call_2",
+          "version": "child",
+          "call_site": "dependency.child",
+          "scope": "1",
+          "call_no": 2,
+          "tool_call_no": 1,
+          "status": "interrupted",
+          "parent_invocation": "call_1",
+          "started_seq": 3,
+          "finished_seq": null
+        },
+        {
+          "invocation_id": "call_3",
+          "version": "move-v",
+          "call_site": "move",
+          "call_no": 3,
+          "tool_call_no": 1,
+          "status": "returned",
+          "parent_invocation": "call_1",
+          "started_seq": 4,
+          "finished_seq": 5
+        },
+        {
+          "invocation_id": "call_4",
+          "version": "move-v",
+          "call_site": "move",
+          "call_no": 4,
+          "tool_call_no": 2,
+          "status": "returned",
+          "parent_invocation": null,
+          "started_seq": 7,
+          "finished_seq": 8
+        }
+      ],
+      "public_parents": [
+        {
+          "invocation_id": "call_3",
+          "parent_invocation": "call_1"
+        },
+        {
+          "invocation_id": "call_4",
+          "parent_invocation": null
+        }
+      ],
+      "consumer_event": {
+        "checkpoint": "effect_1",
+        "closed_seq": null,
+        "completed": false,
+        "opened_seq": 1,
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 5,
+            "invocation_id": "call_3",
+            "name": "move",
+            "started_seq": 4
+          },
+          {
+            "capture_id": "capture_3",
+            "finished_seq": 8,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 7
+          }
+        ],
+        "uses": [
+          "call_1",
+          "call_2"
+        ]
+      },
+      "effect_results": [
+        {
+          "effect_id": "41a5d502658aec74fb290b5470fc229879b11d56f6832a3b1447c805b703351e",
+          "goal_id": "goal",
+          "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+          "Q": "motion",
+          "subjects": [
+            "call_1"
+          ],
+          "checker_id": "goal",
+          "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+          "goal_kind": "execution_effect",
+          "checkpoint_ref": "capture_3",
+          "joint_goal": false,
+          "scope_id": "1",
+          "consumer_event_ids": [
+            "effect_1"
+          ],
+          "status": "pass",
+          "reason_code": "criterion_observed",
+          "error_domain": null,
+          "evaluation_complete": true,
+          "measurements": {},
+          "reason": "",
+          "reference_availability": {}
+        }
+      ],
+      "checker_requests": [
+        {
+          "checker_id": "goal",
+          "goal_kind": "execution_effect",
+          "public_context": {},
+          "checkpoint": {
+            "reached": true,
+            "event": "after_move",
+            "ref": "capture_3",
+            "seq": 8,
+            "operation_invocation_id": "call_4",
+            "operations": [
+              {
+                "capture_id": "capture_3",
+                "finished_seq": 8,
+                "invocation_id": "call_4",
+                "name": "move",
+                "started_seq": 7,
+                "inputs": {
+                  "args": [
+                    3
+                  ],
+                  "kwargs": {}
+                },
+                "output": {
+                  "success": true,
+                  "value": 3
+                },
+                "status": "returned"
+              }
+            ]
+          },
+          "subjects": [
+            {
+              "invocation_id": "call_1",
+              "subject_role": "output",
+              "output": {},
+              "inputs": {}
+            }
+          ]
+        }
+      ],
+      "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/2821e99c91f04e31bb7581a181a302a5/native/monitor.json"
+    },
+    {
+      "mode": "abrupt_worker_caught_by_policy",
+      "caught": [
+        "worker abrupt exit, no terminal callbacks"
+      ],
+      "active_after": [],
+      "calls": [
+        {
+          "invocation_id": "call_1",
+          "version": "v",
+          "call_site": "v",
+          "scope": "1",
+          "call_no": 1,
+          "tool_call_no": 1,
+          "status": "raised",
+          "parent_invocation": null,
+          "started_seq": 2,
+          "finished_seq": 5
+        },
+        {
+          "invocation_id": "call_2",
+          "version": "child",
+          "call_site": "dependency.child",
+          "scope": "1",
+          "call_no": 2,
+          "tool_call_no": 1,
+          "status": "interrupted",
+          "parent_invocation": "call_1",
+          "started_seq": 3,
+          "finished_seq": null
+        },
+        {
+          "invocation_id": "call_3",
+          "version": "grandchild",
+          "call_site": "dependency.grandchild",
+          "scope": "1",
+          "call_no": 3,
+          "tool_call_no": 1,
+          "status": "interrupted",
+          "parent_invocation": "call_2",
+          "started_seq": 4,
+          "finished_seq": null
+        },
+        {
+          "invocation_id": "call_4",
+          "version": "move-v",
+          "call_site": "move",
+          "call_no": 4,
+          "tool_call_no": 1,
+          "status": "returned",
+          "parent_invocation": null,
+          "started_seq": 6,
+          "finished_seq": 7
+        }
+      ],
+      "public_parents": [
+        {
+          "invocation_id": "call_4",
+          "parent_invocation": null
+        }
+      ],
+      "consumer_event": {
+        "checkpoint": "effect_1",
+        "closed_seq": null,
+        "completed": false,
+        "opened_seq": 1,
+        "operations": [
+          {
+            "capture_id": "capture_2",
+            "finished_seq": 7,
+            "invocation_id": "call_4",
+            "name": "move",
+            "started_seq": 6
+          }
+        ],
+        "uses": [
+          "call_1",
+          "call_2",
+          "call_3"
+        ]
+      },
+      "effect_results": [
+        {
+          "effect_id": "0f4e5b060801308ffaec2cbfe22fe832b46b78622af4b5352b6df41e81ce40e8",
+          "goal_id": "goal",
+          "epoch_id": "1abe928a468823cc6df5b127ac192f65dae70d850d0b150ab03fbe3b29b2df0c",
+          "Q": "motion",
+          "subjects": [
+            "call_1"
+          ],
+          "checker_id": "goal",
+          "contract_hash": "a8ea83835f1a4f7ff719977dd768c9d0a8f3e637c72d6dc9c102d80106bfb201",
+          "goal_kind": "execution_effect",
+          "checkpoint_ref": "call_1",
+          "joint_goal": false,
+          "scope_id": "1",
+          "consumer_event_ids": [],
+          "status": "unknown",
+          "reason_code": "checkpoint_unreached",
+          "error_domain": "candidate",
+          "evaluation_complete": true,
+          "measurements": {},
+          "reason": "subject invocation did not return"
+        }
+      ],
+      "checker_requests": [],
+      "source_monitor": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/evidence/d007297271ab4f35a6803756b457f21f/native/monitor.json"
+    }
+  ],
+  "physical_rollout": false,
+  "model_requests": false
+}

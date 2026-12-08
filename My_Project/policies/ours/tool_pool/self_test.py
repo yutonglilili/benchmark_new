@@ -223,14 +223,26 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         except (OSError, ValueError) as exc:
             raise DependencyError("fixed prepared bundle could not be loaded") from exc
         try:
-            profiles = read_json(INPUTS / read_json(INPUTS / "stage_context.json")["reference_profiles_file"])
+            packet=read_json(INPUTS / "stage_context.json")
+            profiles = read_json(INPUTS / packet["reference_profiles_file"])
             if not isinstance(profiles,dict) or any(not isinstance(p,dict) or not {"semantic","frame","unit"}<=p.keys() for p in profiles.values()):
                 raise TypeError("invalid fixed reference profiles")
             direction = bundle["target"]["primary_Q"]
+            catalog=read_json(declared_path(packet["formal_tools_file"],inputs_root=INPUTS))
+            if not isinstance(catalog,dict) or any(not isinstance(entry,dict) for entry in catalog.values()):
+                raise TypeError("invalid fixed public tool catalog")
+            public_operations=set()
+            for entry in catalog.values():
+                if entry.get("locked") is True:
+                    name=entry.get("name")
+                    if not isinstance(name,str) or not name.isidentifier():
+                        raise ValueError("invalid fixed public operation name")
+                    public_operations.add(name)
         except (OSError,ValueError,TypeError,KeyError) as exc:
             raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
         from validation import a12_static_diagnostics, StaticValidationErrors
-        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]},fixtures_path=fixtures_path)
+        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]},
+                                     fixtures_path=fixtures_path,public_operations=public_operations)
         if errors:raise StaticValidationErrors(errors)
         target = read_json(directory / "target.json")
         if problem_entry(read_json(submission / "problems.json"), problem_id) != bundle["problem"]:
@@ -252,7 +264,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                 if not isinstance(item, dict):
                     raise FixtureError("fixture must be an object", {"_line":line_number})
                 samples.append(dict(item, _line=line_number))
-        config = normalize_critic(read_json(directory / "critic.json"), profiles, direction)
+        config = normalize_critic(read_json(directory / "critic.json"), profiles, direction,public_operations=public_operations)
         pairs = fixture_preflight(samples, target, config, {e["case_ref"] for e in bundle["preview"]})
         imported = call("import", code, dict(inputs={}, entries={name:list(args) for name,args in A12_SIGNATURES.items() if name!="prepare_inputs"}), {})
         report.add(dict(kind="import", status="completed", call_detail=imported.get("detail_path")))

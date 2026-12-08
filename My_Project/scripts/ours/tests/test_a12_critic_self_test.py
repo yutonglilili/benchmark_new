@@ -86,7 +86,7 @@ def write_samples(workspace, rows=()):
 
 
 class A12CriticSelfTest(unittest.TestCase):
-    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None):
+    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None):
         root=work();source,sample=fixture(root)
         if historical:
             from policies.ours.tool_pool.facts import capture_ik, seal_ik_model
@@ -104,7 +104,7 @@ class A12CriticSelfTest(unittest.TestCase):
         config = critic_contract(config)
         for ref in config.get("references",[]):ref.setdefault("required",False)
         code=CLASSIFY+code if "def classify_case(" not in code else code
-        packet=dict(primary_Q="perception",formal_tools={},reference_profiles=reference_catalog(),
+        packet=dict(primary_Q="perception",formal_tools={} if formal_tools is None else formal_tools,reference_profiles=reference_catalog(),
                     preview=[dict(case_ref="case_01",case_id="one",file="preview/case_01.json")])
         material=snapshot(source,"capture_1","exec")
         material.update({"preview/case_01.json":json_bytes(dict(seed=1,canonical_seed_id=1,source_context_ref=["exec","capture_1"],

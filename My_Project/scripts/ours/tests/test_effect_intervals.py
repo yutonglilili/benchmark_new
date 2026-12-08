@@ -12,7 +12,151 @@ from policies.ours.tool_pool.sandbox import IsolatedCalls
 from policies.ours.tool_pool.storage import identity, publish
 
 
+class EffectContracts(unittest.TestCase):
+    def test_shared_kind_checkpoint_and_public_catalog_matrix(self):
+        from policies.ours.tool_pool.delivery import effect_checkpoint,normalize_critic,critic_config
+        self.assertEqual(effect_checkpoint('output_quality'),'subject_output_available')
+        for kind,checkpoint in [('output_quality','subject_output_available'),('execution_effect','consumer_completed'),
+                                 ('execution_effect','after_move'),('execution_effect','after_read_state')]:
+            self.assertEqual(effect_checkpoint(kind,checkpoint),checkpoint)
+        self.assertEqual(effect_checkpoint('execution_effect','after_move',public_operations={'move'}),'after_move')
+        for known in (set(),{'move_arm'}):
+            with self.assertRaises(ValueError):effect_checkpoint('execution_effect','after_move',public_operations=known)
+        with self.assertRaises(ValueError):effect_checkpoint('execution_effect')
+        for kind in (None,'other',False):
+            with self.assertRaises(ValueError):effect_checkpoint(kind,'subject_output_available')
+        for kind,checkpoint in [('execution_effect','subject_output_available'),('output_quality','consumer_completed'),('output_quality','after_move')]:
+            with self.assertRaises(ValueError):effect_checkpoint(kind,checkpoint)
+        for checkpoint in (None,'',True,0,' after_move','after_move ','consumer_complete','after_','after_move.typo','after_a/b','after_move@1'):
+            with self.subTest(checkpoint=checkpoint),self.assertRaises(ValueError):effect_checkpoint('execution_effect',checkpoint)
+        normal=normalize_critic({'metrics':[]},{},'motion')['effect_checkers'][0]
+        self.assertEqual((normal['goal_kind'],normal['checkpoint']),('output_quality','subject_output_available'))
+        with self.assertRaisesRegex(ValueError,r"effects\[1\].*second.*after_typo"):
+            critic_config({'metrics':[],'effects':[{},dict(name='second',kind='execution_effect',checkpoint='after_typo')]},public_operations={'move'})
+
+    def test_builder_checks_only_declared_tools_including_empty_references(self):
+        from test_worker_preflight import WorkerPreflight
+        from policies.ours.tool_pool.builder import Builder
+        from test_tool_pool import write_program
+        root,builder,bundle,version=WorkerPreflight().bundle('def run_task(public,tools):pass',requirements=())
+        offered={v:dict(evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[]) for v in bundle['registry']['aliases'].values()}
+        offered[version]['checkers']=[dict(checker_id='bad',goal_kind='execution_effect',checkpoint='consumer_complete',reference_ids=[])]
+        draft=root/'next';draft.mkdir();write_program(draft,'def run_task(public,tools):pass',aliases=[])
+        unused=builder.build(draft,offered,bundle['registry']['aliases'])
+        self.assertEqual(unused['registry']['required_tool_sites'],[])
+        write_program(draft,'def run_task(public,tools):pass',aliases=['candidate'])
+        with self.assertRaisesRegex(ValueError,version+'.*bad.*consumer_complete'):
+            builder.build(draft,offered,bundle['registry']['aliases'])
+        offered[version]['checkers'][0]['checkpoint']='after_move'
+        valid=builder.build(draft,offered,bundle['registry']['aliases'])
+        self.assertEqual(valid['registry']['required_tool_sites'],[version])
+
+    def test_actual_classification_rejects_bad_frozen_contract_after_capture_cache_fast_path(self):
+        from policies.ours.tool_pool.execution import ExecutionCache
+        from policies.ours.tool_pool.services import TaskServices
+        helper=MonitorEffectIntervals()
+        for spec in ({'checkpoint':'consumer_complete'},{'goal_kind':'execution_effect','checkpoint':'subject_output_available'},
+                     {'checkpoint':'after_typo'}):
+            m,public,bundle,service,payloads=helper.monitor(spec)
+            scope=m.invoke('scope',None,None,{})
+            m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+            m.invoke('close',scope,None,dict(completed=True))
+            with patch('policies.ours.tool_pool.effects.resolve',side_effect=AssertionError('must not resolve')):
+                with self.assertRaises(ValueError):helper.classify_monitor(m,bundle,service)
+                native=dict(helper.record['execution_record'],terminal_label='F',progress=0)
+                self.assertFalse(ExecutionCache.missing_new_capture(native,{'capture_requirements':{}}))
+                service.root=service.shared/'task';service.task={'task_id':'fixture-task'}
+                program=dict(program_id='p',registry=bundle['registry'])
+                with self.assertRaises(ValueError):
+                    TaskServices.wave(service,dict(records=[native],fresh_known_ids=[]),[program],None,0,bootstrap=True)
+            self.assertEqual(payloads,[])
+            self.assertEqual(list((service.shared/'classifications').glob('*.json')),[])
+
+    def test_legal_public_checkpoint_does_not_require_observed_operation(self):
+        helper=MonitorEffectIntervals()
+        m,public,bundle,service,payloads=helper.monitor({'checkpoint':'after_read_state'})
+        bundle['registry']['api']['read@1']='read_state'
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        m.invoke('close',scope,None,dict(completed=True))
+        _,effects=helper.classify_monitor(m,bundle,service)
+        self.assertEqual([e['status'] for e in effects],['unknown']);self.assertEqual(payloads,[])
+
+
 class MonitorEffectIntervals(unittest.TestCase):
+    def test_four_fix_bad_kind_checkpoint_pair_is_rejected(self):
+        from policies.ours.tool_pool.delivery import critic_config
+        with self.assertRaises(ValueError):
+            critic_config({'metrics':[],'effects':[{'kind':'execution_effect','checkpoint':'subject_output_available'}]})
+
+    def test_four_fix_unknown_checkpoint_never_means_completed_scope(self):
+        m,public,bundle,service,payloads=self.monitor({'checkpoint':'consumer_complete'})
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        m.invoke('close',scope,None,dict(completed=True))
+        with self.assertRaises(ValueError):self.classify_monitor(m,bundle,service)
+        self.assertEqual(payloads,[])
+
+    def test_four_fix_abrupt_nested_worker_restores_active_before_fallback(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        def execute(code,observation,inputs,functions,*args):
+            functions['_nested']('enter','child',{})
+            functions['_nested']('enter','grandchild',{})
+            raise RuntimeError('worker exited without callbacks')
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        with self.assertRaisesRegex(RuntimeError,'worker exited'):
+            m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        self.assertEqual(m.active,[])
+        public['move'](2)
+        self.assertIsNone(list(m.calls.values())[-1]['parent_invocation'])
+        self.classify_monitor(m,bundle,service)
+
+    def test_four_fix_enter_collection_failure_can_be_caught_by_parent(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        def collect(ref,version,key,phase):
+            if key=='dependency.child' and phase=='before':raise ValueError('child capture unavailable')
+        m.collect=collect
+        def execute(code,observation,inputs,functions,*args):
+            try:functions['_nested']('enter','child',{})
+            except ValueError:pass
+            functions['move'](2)
+            functions['_complete'](True,'',{})
+            return dict(ok=True)
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        parent,child,action=list(m.calls.values())
+        self.assertEqual(action['parent_invocation'],parent['invocation_id'])
+        self.assertEqual(m.active,[]);self.assertEqual(child['status'],'interrupted')
+        self.assertIsNone(child['finished_seq']);m.seal()
+
+    def test_enter_collection_failure_reaches_policy_with_clean_active_for_partial_fallback(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        def collect(ref,version,key,phase):
+            if key=='dependency.child' and phase=='before':raise ValueError('entry capture failed')
+        m.collect=collect
+        def execute(code,observation,inputs,functions,*args):functions['_nested']('enter','child',{})
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        with self.assertRaisesRegex(ValueError,'entry capture failed'):
+            m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        public['move'](2)
+        parent,child,action=list(m.calls.values())
+        self.assertEqual(parent['status'],'raised');self.assertEqual(child['status'],'interrupted')
+        self.assertIsNone(child['finished_seq']);self.assertIsNone(action['parent_invocation']);self.assertEqual(m.active,[])
+        _,effects=self.classify_monitor(m,bundle,service)
+        self.assertEqual([e['status'] for e in effects],['unknown']);self.assertEqual(payloads,[])
+
+    def test_four_fix_unclosed_scope_retains_real_after_action(self):
+        m,public,bundle,service,payloads=self.monitor()
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        _,effects=self.classify_monitor(m,bundle,service)
+        self.assertEqual([e['status'] for e in effects],['pass'])
+        self.assertIsNone(m.scopes[scope]['event']['closed_seq'])
+        self.assertFalse(m.scopes[scope]['event']['completed'])
+
     def monitor(self, spec=None, code=None, isolated=False, stub_dispatch=True, references=()):
         from policies.ours.tool_pool.monitor import Monitor
         root=work()
@@ -44,14 +188,14 @@ class MonitorEffectIntervals(unittest.TestCase):
         self.record=trace_row(trace,monitor.root/'monitor.json',execution='execution')
         return classify(service,self.record,bundle)
 
-    def two_outputs(self):
+    def two_outputs(self, close=True):
         m,public,bundle,service,payloads=self.monitor()
         scope=m.invoke('scope',None,None,{})
         m.invoke('tool',scope,'v',dict(inputs={'value':'A'},subject_role='output'))
         public['move'](1)
         m.invoke('tool',scope,'v',dict(inputs={'value':'B'},subject_role='output'))
         public['move'](2)
-        m.invoke('close',scope,None,dict(completed=True))
+        if close:m.invoke('close',scope,None,dict(completed=True))
         calls,effects=self.classify_monitor(m,bundle,service)
         return m,payloads,effects
 
@@ -61,6 +205,157 @@ class MonitorEffectIntervals(unittest.TestCase):
         moves=[c for c in m.calls.values() if c['call_site']=='move']
         self.assertEqual([e['checkpoint_ref'] for e in effects if e['subjects']==[b['invocation_id']]],
                          [moves[1]['capture_id']])
+
+    def test_unclosed_repeated_actions_keep_the_same_time_windows(self):
+        m,payloads,effects=self.two_outputs(close=False)
+        self.assertEqual([[op['output']['value'] for op in p['checkpoint']['operations']] for p in payloads],[[1],[1,2],[2]])
+        self.assertEqual([e['checkpoint_ref'] for e in effects],['capture_2','capture_3','capture_3'])
+        self.assertTrue(all(c['consumers']==[] for c in m.calls.values()))
+
+    def test_nested_terminals_validate_key_parent_and_lifo_before_mutating(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        def execute(code,observation,inputs,functions,*args):
+            nested=functions['_nested'];parent=m.active[-1]
+            child=nested('enter','child',{});grand=nested('enter','grand',{})
+            for op,key in [('return',parent),('return',child),('return','unknown'),('finish',grand)]:
+                before=deepcopy(m.calls);active=m.active[:];seq=m._sequence
+                with self.assertRaises(RuntimeError):nested(op,key,{})
+                self.assertEqual(m.calls,before);self.assertEqual(m.active,active);self.assertEqual(m._sequence,seq)
+            m.calls[grand]['parent_invocation']=parent
+            with self.assertRaises(RuntimeError):nested('return',grand,{})
+            self.assertEqual(m.active[-1],grand);self.assertIsNone(m.calls[grand]['finished_seq'])
+            m.calls[grand]['parent_invocation']=child
+            nested('raise',grand,'actual child exception')
+            with self.assertRaises(RuntimeError):nested('raise',grand,'duplicate')
+            nested('return',child,{})
+            with self.assertRaises(RuntimeError):nested('return',parent,{})
+            functions['_complete'](True,'',{});return dict(ok=True)
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        self.assertEqual(m.active,[])
+        parent,child,grand=list(m.calls.values())
+        self.assertEqual([c['status'] for c in (parent,child,grand)],['returned','returned','raised'])
+        self.assertLess(grand['finished_seq'],child['finished_seq']);self.assertLess(child['finished_seq'],parent['finished_seq'])
+        m.seal()
+
+    def test_nested_after_collection_failure_is_caught_with_parent_active(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        def collect(ref,version,key,phase):
+            if key=='dependency.child' and phase=='after':raise ValueError('after capture failed')
+        m.collect=collect
+        def execute(code,observation,inputs,functions,*args):
+            child=functions['_nested']('enter','child',{})
+            try:functions['_nested']('return',child,{})
+            except ValueError:pass
+            seq=m.calls[child]['finished_seq']
+            functions['move'](2)
+            self.assertEqual(m.calls[child]['finished_seq'],seq)
+            functions['_complete'](True,'',{});return dict(ok=True)
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        parent,child,action=list(m.calls.values())
+        self.assertEqual(child['status'],'returned');self.assertEqual(action['parent_invocation'],parent['invocation_id'])
+        self.assertEqual(m.active,[]);m.seal()
+
+    def test_abrupt_nested_base_exception_keeps_interrupted_and_restores_exact_prefix(self):
+        m,public,bundle,service,payloads=self.monitor(stub_dispatch=False)
+        depth=0
+        def execute(code,observation,inputs,functions,*args):
+            nonlocal depth
+            depth+=1
+            if depth==1:
+                prefix=m.active[:]
+                with self.assertRaises(KeyboardInterrupt):m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+                self.assertEqual(m.active,prefix)
+                functions['move'](2);functions['_complete'](True,'',{});return dict(ok=True)
+            functions['_nested']('enter','child',{})
+            functions['_nested']('enter','grand',{})
+            raise KeyboardInterrupt('abrupt worker without terminal callback')
+        m.worker.execute=execute
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+        self.assertEqual(m.active,[])
+        calls=list(m.calls.values());self.assertEqual(calls[-1]['parent_invocation'],calls[0]['invocation_id'])
+        self.assertTrue(all(c['status']=='interrupted' and c['finished_seq'] is None for c in calls[1:4]))
+        with self.assertRaisesRegex(RuntimeError,'active frame identity mismatch'):m._restore_active_frame((),'absent')
+        m.seal()
+
+    def test_seal_partial_scope_is_idempotent_and_does_not_mutate_or_collect(self):
+        from policies.ours.tool_pool.monitor import load_monitor
+        m,public,bundle,service,payloads=self.monitor()
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        before=deepcopy(m.calls);seq=m._sequence
+        m.collect=lambda *args:(_ for _ in ()).throw(AssertionError('seal must not collect'))
+        m.seal({'receipt':'same'})
+        originals={p:p.read_bytes() for p in m.root.rglob('*') if p.is_file()}
+        m.seal({'receipt':'same'})
+        self.assertEqual(m.calls,before);self.assertEqual(m._sequence,seq)
+        self.assertTrue(all(p.read_bytes()==raw for p,raw in originals.items()))
+        sealed=load_monitor(m.root/'monitor.json');event=sealed['calls'][0]['consumers'][0]
+        self.assertFalse(event['completed']);self.assertIsNone(event['closed_seq'])
+        self.assertEqual(event['operations'][0]['capture_id'],'capture_2')
+        with self.assertRaisesRegex(RuntimeError,'immutable file changed'):m.seal({'receipt':'changed'})
+        self.assertTrue(all(p.read_bytes()==raw for p,raw in originals.items()))
+
+    def test_seal_deduplicates_only_equal_consumer_events_and_rejects_wrong_subjects(self):
+        from policies.ours.tool_pool.monitor import load_monitor
+        m,public,bundle,service,payloads=self.monitor()
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        m.invoke('close',scope,None,dict(completed=True))
+        row=next(iter(m.calls.values()));row['consumers'].append(deepcopy(row['consumers'][0]))
+        m.seal();self.assertEqual(len(row['consumers']),2)
+        self.assertEqual(len(load_monitor(m.root/'monitor.json')['calls'][0]['consumers']),1)
+        row['consumers'][1]['completed']=False
+        with self.assertRaisesRegex(RuntimeError,'conflicting scope event identity'):m.seal()
+        row['consumers'].pop();row['scope']='other'
+        with self.assertRaisesRegex(RuntimeError,'scope subject identity mismatch'):m.seal()
+
+    def test_partial_scope_no_action_internal_action_and_unreturned_public_call_stay_unknown(self):
+        for mode in ('none','internal','raised','interrupted','no_capture','consumer'):
+            spec={'checkpoint':'consumer_completed'} if mode=='consumer' else {}
+            m,public,bundle,service,payloads=self.monitor(spec)
+            scope=m.invoke('scope',None,None,{})
+            if mode=='internal':
+                def dispatch(site,value):public['move'](2);return value
+                m.dispatch=dispatch
+            m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
+            if mode in ('interrupted','raised'):
+                error=KeyboardInterrupt('actual interruption') if mode=='interrupted' else ValueError('actual public failure')
+                def fail(value):raise error
+                public,_,_=m.bind({'move':fail},{},{},None)
+                with self.assertRaises(type(error)):public['move'](2)
+            if mode=='no_capture':
+                def collect(*args):raise ValueError('capture not registered')
+                m.collect=collect
+                with self.assertRaises(ValueError):public['move'](2)
+            if mode=='consumer':public['move'](2)
+            _,effects=self.classify_monitor(m,bundle,service)
+            self.assertEqual([e['status'] for e in effects],['unknown'],mode);self.assertEqual(payloads,[],mode)
+
+    def test_partial_scope_references_use_actual_action_capture(self):
+        m,public,bundle,service,payloads=self.monitor({'reference_ids':['ref']},references=[{'id':'ref'}])
+        scope=m.invoke('scope',None,None,{})
+        m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
+        with patch('policies.ours.tool_pool.effects.resolve',return_value=dict(available=True)) as resolve:
+            self.classify_monitor(m,bundle,service)
+        self.assertEqual(resolve.call_count,1);self.assertEqual(resolve.call_args.args[3:5],('capture_2','after'))
+        self.assertIsNone(m.scopes[scope]['event']['closed_seq'])
+
+    def test_partial_no_uses_keeps_public_calls_without_fabricating_effects(self):
+        from policies.ours.tool_pool.monitor import load_monitor
+        from policies.ours.tool_pool.rebuffer import public_trace
+        m,public,bundle,service,payloads=self.monitor()
+        m.invoke('scope',None,None,{});public['move'](2)
+        calls,effects=self.classify_monitor(m,bundle,service)
+        self.assertEqual(len(calls),1);self.assertEqual(effects,[])
+        record=load_monitor(m.root/'monitor.json')
+        self.assertNotIn('scope_events',record)
+        body=public_trace(record,{},'fixture')
+        self.assertEqual(len(body['timeline']),1);self.assertEqual(body['fragments'][0]['consumer_events'],[])
 
     def test_earlier_checkpoint_cannot_see_future_action(self):
         m,payloads,effects=self.two_outputs()
@@ -273,6 +568,12 @@ class MonitorEffectIntervals(unittest.TestCase):
         self.assertNotIn('capture_id',row);self.assertEqual(m.scopes[scope]['event']['operations'],[])
 
     def test_record_packets_keep_full_history_order_and_derived_statistics(self):
+        self.check_record_packets(closed=True)
+
+    def test_partial_record_packets_keep_full_history_order_and_derived_statistics(self):
+        self.check_record_packets(closed=False)
+
+    def check_record_packets(self, closed):
         from policies.ours.tool_pool.monitor import load_monitor,EVENT_ORDER_VERSION
         from policies.ours.tool_pool.rebuffer import public_trace,public_monitor,get_packet
         from policies.ours.tool_pool.storage import read_json
@@ -280,7 +581,7 @@ class MonitorEffectIntervals(unittest.TestCase):
         scope=m.invoke('scope',None,None,{})
         m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'));public['move'](2)
         m.invoke('tool',scope,'v',dict(inputs={},subject_role='output'))
-        m.invoke('close',scope,None,dict(completed=True))
+        if closed:m.invoke('close',scope,None,dict(completed=True))
         calls,effects=self.classify_monitor(m,bundle,service)
         self.assertEqual([e['status'] for e in effects],['pass','unknown'])
         self.assertEqual(effects[1]['reason_code'],'checkpoint_unreached')
@@ -297,6 +598,9 @@ class MonitorEffectIntervals(unittest.TestCase):
             self.assertEqual(trace['event_order_version'],EVENT_ORDER_VERSION)
             self.assertEqual(len(trace['fragments'][0]['calls']),3)
             self.assertEqual(len(trace['fragments'][0]['consumer_events'][0]['operations']),1)
+            event=trace['fragments'][0]['consumer_events'][0]
+            self.assertEqual(event['completed'],closed)
+            self.assertEqual(event['closed_seq'] is None,not closed)
             stats=read_json(files['statistics.json'])['tool_statistics']['v']
             self.assertEqual(stats['runtime']['attempted'],2)
             self.assertEqual(stats['execution_effect']['outcomes'],{'pass':1,'unknown':1})

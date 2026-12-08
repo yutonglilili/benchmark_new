@@ -15,7 +15,7 @@ def digest(data):
 
 
 from .dependency_core import tool_dependencies, dependency_closure
-from .delivery import tool_requirements
+from .delivery import tool_requirements, effect_checkpoint
 from .validation import validate_program_submission
 
 
@@ -138,6 +138,13 @@ class Builder:
         validate_program_submission(files, aliases, inherited=inherited["registry"]["aliases"] if inherited else None)
         registry = dict(tools={}, sites=[], aliases=dict(aliases),
                         api={a["tool_id"]: a["name"] for a in self.manifest["public_api"]})
+        required=tool_requirements(json.loads(files["tool_requirements.json"]),aliases)
+        for version in required:
+            for checker in offered[version]["checkers"]:
+                try:
+                    effect_checkpoint(checker.get("goal_kind"),checker.get("checkpoint"),public_operations=registry["api"].values())
+                except ValueError as exc:
+                    raise ValueError(f"tool {version} checker {checker.get('checker_id')!r}: {exc}") from exc
 
         graph = dependency_closure(aliases.values(),registry["api"],lambda v:self.pool.artifact(v)["implementation"])
         for version,impl in graph.items():

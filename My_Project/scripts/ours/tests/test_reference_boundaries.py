@@ -71,6 +71,51 @@ class StructuralAndSummary(unittest.TestCase):
         self.assertEqual({v["epoch_id"] for v in usage["output_quality"].values()},{"0","1"})
 
 
+class EffectContractAuthoringFlow(unittest.TestCase):
+    def test_static_native_self_test_and_accept_critic_share_rejections(self):
+        from policies.ours.tool_pool.validation import a12_static_diagnostics
+        from policies.ours.tool_pool.search import ProblemSearch
+        from test_problem_evolution import service_fixture,problem
+        catalog={'move@1':dict(locked=True,name='move'),'generated':dict(locked=False,name='typo')}
+        w,*_=critic_tests.A12CriticSelfTest().package({'metrics':[]},formal_tools=catalog)
+        folder=w/'outputs/submission/problems/p01'
+        svc,_,_=service_fixture();svc.manifest['public_api']=[dict(tool_id='move@1',name='move')]
+        search=ProblemSearch(svc,1,problem(),{}, {},[],{})
+        for effect in (dict(name='wrong',kind='execution_effect'),
+                       dict(name='wrong',kind='execution_effect',checkpoint='subject_output_available'),
+                       dict(name='wrong',kind='output_quality',checkpoint='after_move'),
+                       dict(name='wrong',kind='execution_effect',checkpoint='consumer_complete'),
+                       dict(name='wrong',kind='execution_effect',checkpoint='after_typo')):
+            config=dict(metrics=[],effects=[{},effect]);(folder/'critic.json').write_text(json.dumps(config))
+            errors=a12_static_diagnostics(folder,reference_catalog(),'perception',{'case_01'},public_operations={'move'})
+            error=next(e for e in errors if e['file']=='critic.json')
+            self.assertIn('effects[1]',error['message']);self.assertIn('wrong',error['message'])
+            self.assertEqual(error['json_pointer'],'')
+            with self.assertRaises(ValueError) as formal:search.accept_critic(folder)
+            self.assertEqual(str(formal.exception),error['message'])
+            result,summary=critic_tests.A12CriticSelfTest().run_cli(w,['--cases','all'])
+            self.assertNotEqual(result.returncode,0);self.assertIn(error['message'],json.dumps(summary))
+
+    def test_known_public_name_passes_self_test_and_fixed_catalog_faults_stay_fixed_errors(self):
+        from policies.ours.tool_pool import authoring
+        config=dict(metrics=[],effects=[dict(name='motion',kind='execution_effect',checkpoint='after_move')])
+        catalog={'version-not-the-name':dict(locked=True,name='move')}
+        helper=critic_tests.A12CriticSelfTest();w,*_=helper.package(config,formal_tools=catalog)
+        checker=normalize_critic(config,{},'perception',public_operations={'move'})['effect_checkers'][0]
+        event=authoring.event_fixture(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
+            reached=True,references={},expected={'status':'pass'},
+            answer_source=dict(kind='analytic_literal',explanation='Explicit deterministic format fixture, no physical claim'))
+        samples=w/'outputs/submission/problems/p01/critic_fixtures.jsonl'
+        samples.write_text(samples.read_text()+json.dumps(event)+'\n')
+        result,summary=helper.run_cli(w,['--cases','all'])
+        self.assertEqual(result.returncode,0,(result.stderr,summary));self.assertTrue(summary['passed'])
+        context=read_json(w/'inputs/stage_context.json');file=w/'inputs'/context['formal_tools_file']
+        for bad in ([],{'move':None},{'move':{'locked':True}},{'move':{'locked':True,'name':'move.bad'}}):
+            file.unlink();file.write_text(json.dumps(bad))
+            result,summary=helper.run_cli(w,['--cases','all'])
+            self.assertNotEqual(result.returncode,0);self.assertIn('DependencyError',summary['error_types'])
+
+
 class FixedA12Materials(unittest.TestCase):
     def workspace(self):
         from test_a12_critic_self_test import A12CriticSelfTest
@@ -214,7 +259,7 @@ class CriticEvidenceBoundaries(unittest.TestCase):
         first=interpretation_revision(root)
         (root/"prompt.md").write_text("not interpretation")
         self.assertEqual(first,interpretation_revision(root))
-        for name in ('monitor.py','effects.py','ours_critic_api.py'):
+        for name in ('monitor.py','effects.py','ours_critic_api.py','delivery.py','runtime_public.py'):
             path=root/'policies/ours/tool_pool'/name;original=path.read_bytes()
             path.write_bytes(original+b'\n# changed semantics\n')
             self.assertNotEqual(first,interpretation_revision(root),name)

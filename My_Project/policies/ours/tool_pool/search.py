@@ -272,11 +272,13 @@ class ProblemSearch:
         return sub
 
     def accept_critic(self, root):
-        critic = critic_config(submission_json(root, "critic.json"))
+        public_operations={entry["name"] for entry in self.s.manifest["public_api"]}
+        critic = critic_config(submission_json(root, "critic.json"),public_operations=public_operations)
         code = regular_file(root, "critic.py").read_text()
         python_entries(code, ("classify_case", "evaluate", "check_effect"))
         binding = package_binding(self.s.root.name, self.s.root / "stages" / f"outer_{self.s.outer:02d}/analysis/workspace/inputs/stage_context.json")
-        critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"))
+        critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"),
+                                  public_operations=public_operations)
         refs, checkers = critic["references"], critic["effect_checkers"]
         from .facts import SealedEvidence
         self.cases=[]

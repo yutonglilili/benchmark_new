@@ -3,10 +3,12 @@
 from .reference_bindings import resolve
 from .storage import identity, read_json
 from .ours_critic_api import valid_verdict
+from .delivery import effect_checkpoint
 
 
 def checkpoint_views(origin, events, actual, spec):
     """Project only returned outputs and their completed downstream operations."""
+    checkpoint = effect_checkpoint(spec["goal_kind"],spec["checkpoint"])
     roles = spec.get("subject_roles")
     required = roles or [spec.get("subject_role")]
     def subjects(event, before=None):
@@ -20,7 +22,7 @@ def checkpoint_views(origin, events, actual, spec):
                 and all(c["status"] == "returned" for c in selected)
                 and sorted(c.get("subject_role", "output") for c in selected) == sorted(required))
     points = []
-    output = spec["checkpoint"] == "subject_output_available"
+    output = checkpoint == "subject_output_available"
     for event in events or ([None] if output and not roles else []):
         if output:
             selected = subjects(event)
@@ -29,7 +31,7 @@ def checkpoint_views(origin, events, actual, spec):
                 points.append((selected, event, dict(reached=True, event=spec["checkpoint"],
                     ref=last["invocation_id"],seq=last["finished_seq"],operation_invocation_id=None,operations=[])))
             continue
-        targets = (event["operations"] if spec["checkpoint"].startswith("after_") else [None])
+        targets = [None] if checkpoint == "consumer_completed" else event["operations"]
         for target in targets:
             if target is not None and spec["checkpoint"] != "after_" + target["name"]:
                 continue
@@ -85,6 +87,7 @@ def classify(service, record, bundle):
         critic = epoch["critic"]
         context = c["context"]
         for spec in critic["effect_checkers"]:
+            effect_checkpoint(spec["goal_kind"],spec["checkpoint"],public_operations=bundle["registry"]["api"].values())
             if not order_checked:
                 validate_event_order(monitor)
                 order_checked = True

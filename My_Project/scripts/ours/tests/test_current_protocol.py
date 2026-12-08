@@ -233,6 +233,7 @@ class RuntimeContracts(unittest.TestCase):
     def test_a12_bad_consumed_field_is_a_delivery_error_before_real_execution(self):
         root=work(); stages=Stages(root,{},3000,threading.Event())
         direction=ProblemSearch.__new__(ProblemSearch)
+        direction.s=SimpleNamespace(manifest={'public_api':[]})
         def backend(job,**kwargs):
             dst=kwargs['workspace']/'outputs/submission'
             (dst/'critic.json').write_text('{"metrics":[],"effects":[{"subject_roles":1}]}')

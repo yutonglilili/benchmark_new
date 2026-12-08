@@ -18,12 +18,13 @@ from robolab.benchmark.policy_execution import PolicyProcess, trial_monitor
 
 
 class WorkerPreflight(unittest.TestCase):
-    def bundle(self, policy, *, requirements=(), bad=False, nested=False, extras=0):
+    def bundle(self, policy, *, requirements=(), bad=False, nested=False, extras=0, dependency_code=None,source_code=None):
         root=work();pool=Pool(root/'library',[])
         prepare='def prepare_inputs(context): return {"value":2}\n'
-        dep=pool.store_tool(dict(code='def run(x): return {"value":x["value"]+1}\n',prepare=prepare,public_dependencies=[],contract=tool_contract({})),{})
+        dep=pool.store_tool(dict(code=dependency_code or 'def run(x): return {"value":x["value"]+1}\n',prepare=prepare,public_dependencies=[],contract=tool_contract({})),{})
         source='calls=0\ndef run(x):\n global calls\n calls+=1\n return {"value":x["value"]*2,"runs":calls}\n'
         if nested:source=f'from tool_{dep} import run as dependency\ndef run(x): return dependency(x)\n'
+        if source_code is not None:source=source_code.replace('DEPENDENCY',dep)
         if bad:source='raise ValueError("bad tool import")\ndef run(x):return x\n'
         version=pool.store_tool(dict(code=source,prepare=prepare,public_dependencies=[dep] if nested else [],contract=tool_contract({})),{})
         offered={v:dict(evaluation='ev',epoch_id='epoch',checkers=[],reference_profiles=[]) for v in (dep,version)}
@@ -93,6 +94,27 @@ class WorkerPreflight(unittest.TestCase):
         self.assertLess(child['finished_seq'],parent['finished_seq'])
         self.assertNotIn('ours_critic_api.py',bundle['files'])
         monitor.seal()  # Validate the actual policy/tool-worker Host boundaries.
+
+    def test_dependency_base_exception_reports_terminal_before_parent_recovers(self):
+        source='''from tool_DEPENDENCY import run as dependency
+def run(x):
+    try:dependency(x)
+    except KeyboardInterrupt:
+        public.move(2)
+    else:raise AssertionError('The child must raise the original KeyboardInterrupt')
+    return {'value':3}
+'''
+        policy='def run_task(public,tools):\n with tools.effect({}) as scope:\n  value=scope.call("candidate")\n  public.move(value["value"])\n'
+        _,_,bundle,version=self.bundle(policy,nested=True,requirements=('candidate',),
+            dependency_code='def run(x): raise KeyboardInterrupt("actual dependency abort")\n',source_code=source)
+        monitor,actions,error,receipt=self.execute(bundle)
+        self.assertIsNone(error,error);self.assertEqual(actions,[2,3]);self.assertEqual(monitor.active,[])
+        child=next(c for c in monitor.calls.values() if c['call_site'].startswith('dependency.'))
+        parent=monitor.calls[child['parent_invocation']]
+        self.assertEqual(child['status'],'raised');self.assertIsInstance(child['finished_seq'],int)
+        public_calls=[c for c in monitor.calls.values() if c['call_site']=='move']
+        self.assertEqual([c['parent_invocation'] for c in public_calls],[parent['invocation_id'],None])
+        monitor.seal()
 
     def test_bootstrap_import_failure_policy_error_and_cancel_keep_stop_proof(self):
         source='def run_task(public,tools):\n public.move(9)\n with tools.effect({}) as scope: scope.call("candidate")\n'

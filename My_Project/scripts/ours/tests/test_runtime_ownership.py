@@ -119,6 +119,50 @@ class RuntimeOwnership(unittest.TestCase):
 PROJECT = Path(__file__).resolve().parents[3]
 
 class TrialOwnership(unittest.TestCase):
+    def test_partial_scope_seals_only_after_writers_stop_and_preserves_trial_trust(self):
+        from test_worker_preflight import WorkerPreflight
+        from policies.ours.resident import PrivilegedResident,shared
+        from robolab.benchmark.policy_execution import trial_monitor
+        from policies.ours.tool_pool.monitor import Monitor,load_monitor,load_trial_finish
+        from policies.ours.tool_pool.robot_job import finalized_trial
+        for outcome in ('F','S','UNKNOWN','writer_not_stopped'):
+            root=work();_,_,bundle,version=WorkerPreflight().bundle('def run_task(public,tools):pass',requirements=('candidate',))
+            request=dict(seed=1,phase='ours_validation',execution_id='partial',policy_tmp=str(root/'policy-tmp'),bundle=bundle)
+            publish(root/'request.json',request)
+            frozen=SimpleNamespace(protocol='ours_validation',instance_ids=[1],replay_code=Path(bundle['code']),ours_trial_request=str(root/'request.json'))
+            resident=PrivilegedResident.__new__(PrivilegedResident);resident._capture_privileged=False
+            events=[];held={};process=MagicMock()
+            def stopped(**kwargs):
+                events.append('writers stopped');return dict(process_tree_stopped=outcome!='writer_not_stopped')
+            process.wait_stopped.side_effect=stopped
+            def run(instance,frozen,passthrough,**kwargs):
+                monitor=trial_monitor.get();held['monitor']=monitor
+                monitor.register_process(process,'policy');monitor.worker=SimpleNamespace(ready=True)
+                public,_,_=monitor.bind({'move':lambda value:dict(success=True)},{},{},None)
+                monitor.dispatch=lambda site,value:value
+                scope=monitor.invoke('scope',None,None,{})
+                monitor.invoke('tool',scope,version,dict(inputs={},subject_role='output'));public['move'](2)
+                if outcome=='UNKNOWN':raise RuntimeError('original infrastructure failure')
+                return dict(policy_timed_out=outcome=='F',success=outcome=='S')
+            original_seal=Monitor.seal
+            def seal(monitor,receipt):
+                self.assertEqual(events,['writers stopped']);self.assertTrue(receipt['process_tree_stopped'])
+                events.append('seal');return original_seal(monitor,receipt)
+            with patch.object(shared.ResidentLift2Evaluator,'run',run),patch.object(Monitor,'seal',autospec=True,side_effect=seal):
+                if outcome in ('UNKNOWN','writer_not_stopped'):
+                    with self.assertRaises(RuntimeError):resident.run(frozen,[],request_id='fixture')
+                else:
+                    result=resident.run(frozen,[],request_id='fixture');self.assertEqual(result['success'],outcome=='S')
+            if outcome=='writer_not_stopped':
+                self.assertFalse((root/'monitor.json').exists());self.assertEqual(events,['writers stopped']);continue
+            record=load_monitor(root/'monitor.json');event=record['calls'][0]['consumers'][0]
+            self.assertIsNone(event['closed_seq']);self.assertFalse(event['completed']);self.assertEqual(len(event['operations']),1)
+            self.assertEqual(held['monitor'].calls[record['calls'][0]['invocation_id']]['consumers'],[])
+            receipt=load_trial_finish(root/'request.json');self.assertEqual(receipt['reusable'],outcome!='UNKNOWN')
+            row,finish=finalized_trial(dict(status='complete',success=outcome=='S'),root/'request.json')
+            self.assertEqual(row['status'],'infrastructure_error' if outcome=='UNKNOWN' else 'complete')
+            self.assertEqual(row['success'],outcome=='S')
+
     def test_acceptance_script_issues_three_requests_without_execution_cache(self):
         from scripts.ours.accept_resident import main
         root=work();bundle=root/"bundle.json";publish(bundle,dict(code=str(root/"code.py")))

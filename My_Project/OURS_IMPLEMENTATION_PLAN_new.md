@@ -1,6 +1,6 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-08（A12 渐进指导、13f27a17 effect 时间边界与草稿诊断修复）。运行协议 `ours-tool-pool-v9-record-audit`。
+更新：2026-12-08（A12 渐进指导、13f27a17 时间边界/草稿诊断及 de4e92cd 四项最小修复）。运行协议 `ours-tool-pool-v9-record-audit`。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
 当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
@@ -145,7 +145,7 @@ stage_status 将全局格式与单问题状态分开。manifest_valid 为 true/f
 
 unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A12，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、A12 单会话四指南、候选数、轮数、预算或私有权限。
 
-历史 Fix 评测修订迁移 C 本轮未实现、未启用：本次不启动复用历史 Fix 的新标准对照。现有严格导入保持原样；后续需要该路线时，必须另按规格登记精确身份并在新实验身份下重新执行 baseline，不能复用旧成绩。
+13f27a17 规格中的历史 Fix 评测修订迁移条件项 C 当时未实现、未启用，现有严格导入保持原样。后续需要该路线时，必须另按该规格登记精确身份并在新实验身份下重新执行 baseline，不能复用旧成绩。这与 §2.6 中“未关闭 scope 封存”的 C 无关。
 
 本轮修复前先运行真实生产函数回归，三个核心用例得到 2 个失败和 1 个错误；修复后完整发现路径的 508 项检查全部通过，用时 420.807 秒。实际命令、最终结果、修改文件和环境范围见 [13f27a17 验收记录](docs/validation/repair_13f27a17_20261208/acceptance.json)。关键前后行为如下，调度 checker 的 pass 不代表物理工具有效：
 
@@ -158,6 +158,41 @@ unknown/checker_error 表示未完成有效判定，不等于工具成功或功�
 [实际 effect 请求与完整原 scope](docs/validation/repair_13f27a17_20261208/effect_windows.json)、[草稿诊断/正式拒绝/字节变更 stale](docs/validation/repair_13f27a17_20261208/draft_status.json)、[A12/A4/A5 发行记录](docs/validation/repair_13f27a17_20261208/issuance.json) 保留证据来源与测试替代边界。新的[首屏](docs/validation/repair_13f27a17_20261208/issued_a12/brief.md)、[system prompt](docs/validation/repair_13f27a17_20261208/issued_a12/system_prompt.md)和 [04 发行指南](docs/validation/repair_13f27a17_20261208/issued_a12/04_critic_verify.md) 来自与前版同类的 scalar CPU 控制流夹具；首屏与 system prompt 合计增加 232 字节，完整逐文件测量见验收 JSON，不据此推算 token 收益。
 
 固定 checker 调度、真实 OS 隔离 checker、真实 CPU policy/tool worker 与装配检查分开记录。本轮未运行模型或 GPU/机器人实验，C 的迁移身份和 fresh baseline 验收亦未运行；CPU/装配通过不代表真实成功率提升。
+
+### 2.6 de4e92cd 四项最小修复
+
+本节落实 `Ours_de4e92cd_Four_Fixes_Codex_Spec_20261208.md`，修复 Host 声明、调用栈及封存链路，不新增 Agent 会话、交付、状态机或恢复服务。
+
+**A：kind/checkpoint 共用一个合同。** `delivery.effect_checkpoint()` 只做纯格式、配对及可选完整公开目录检查，所有配置和正式解释入口复用它。
+
+| kind | 合法 checkpoint | 缺省行为 |
+| --- | --- | --- |
+| output_quality（kind 可省略） | subject_output_available | checkpoint 未提供时使用该值；显式 null 拒绝 |
+| execution_effect | consumer_completed；after_<公开函数 name> | 必须显式提供实际下游检查点 |
+
+空串、空白、consumer_complete、after_、路径/点号/version/alias 以及混搭配对均拒绝，不纠错。after_ 后缀按完整 ASCII 标识符语法并精确匹配公开目录，包含已授权的公开读取，不依据当前 trace 或 target.context_operations 推断。public_operations=None 表示未提供目录、仅做纯格式校验；已知空集合表示完整目录为空，不能降级为 None。critic.json 的 metrics 仍须显式列表；缺省 effect {} 保留输出质量默认。
+
+critic_config 在消息中标明 effects 的零基序号、名称及 kind/checkpoint 值。static diagnostics 仍使用原 file/message 与空 json_pointer，不声称新增了结构化字段位置。A12 自测从只读 formal_tools_file 字典一次提取 locked is True 的 value.name，同时传给 static diagnostics 和 normalization；坏目录/公共名称是固定材料错误。正式 accept_critic 使用 manifest.public_api 的完整 name 集合。单 case Loader、无目录 standalone authoring 仍做语法/配对，不能冒充最终授权名验证。
+
+Builder 在构建物理程序前只验证 tool_requirements 声明的版本，包含 references=[] 的 checker；未使用的旧/坏 Pool checker 不因此阻断程序。正式 classify 再用 registry.api.values() 验证实际调用对应的冻结 checker。非法声明在 checker/reference 调用前明确失败，不产出 tool-fail/unknown。checkpoint_views 入口也走共享合同，仅分派输出可用、正常消费完成及 after_ 三类合法分支，保留既有时间裁剪。missing_new_capture 的原快速返回只决定是否追加取证，不能绕过后续分类合同检查；不改原参数、capture schema 或缓存平台。
+
+**B：active 按准确 frame 前缀恢复。** 顶层 dispatch 保存进入前前缀并 push 自己，finally 通过 _restore_active_frame 验证前缀和当前 frame 后只删除本次后缀。中断且无 terminal 回调的 child/grandchild 保持 interrupted、finished_seq=None，后续 fallback 不挂到已经结束的父调用。nested enter 的 before collect 失败在回调内部立即恢复本 frame，父函数可以继续；这不代表子函数已经执行并 raised。
+
+nested return/raise 先校验真实 invocation、栈顶、dependency.<version>、准确父节点及双方未完成状态，再 pop 一条并写唯一终态/序号；错 key、错层、重复 terminal 和未知 op 在修改前拒绝。after collect 失败保留已经发生的真实终态。实际依赖 wrapper 对已抛出的 BaseException 发送原 nested raise 后裸 raise，父可捕获原异常类别继续；无回调的 worker abrupt exit 仍只是 interrupted，不能补写异常或 output。
+
+**C：未关闭 scope 只在 seal 的序列化副本补 consumers。** 浅复制 call 与 consumers 列表，依据 scope.event.uses 精确关联对应 call，核对 scope 身份。同 checkpoint 内容完全一致时稳定去重，冲突立即拒绝。原 self.calls/self.scopes 不改，不 deep-copy 大输入/输出，不调用 close/collect/public API，不推进序号，也不补 scope_end capture。未 close 保留 completed=false、closed_seq=None；异常 close(false) 的真实 closed_seq 仍保留。没有 uses 的 scope 不建立额外根数据库或空 subject effect，原公共调用和 contexts 继续保存。
+
+partial scope 的真实 after_X 可按自己的 capture/reference 与原窗口评价；consumer_completed 不可达，未返回/无 capture/早于输出的内部动作不能被提升为有效消费。全局/方向包及 public_monitor 沿原 consumers 结构传递完整 partial event，不在材料层另算效果。重复 seal 同状态/receipt 字节一致，改变状态或 receipt 向既有路径发布仍明确拒绝。
+
+生产时机继续为 writer 停止确认后、原 FactRecorder.finalize 后 seal；writer 未停止则不封存。scope 未 close 不改变官方 S/F、execution/evidence 完整性、reusable 或 trusted_terminal：原合法失败样本仍可缓存，基础设施 UNKNOWN 不因出现 monitor.json 晋级；Host 没有进入 seal 的内存记录不承诺恢复。原 resident/native/finalization/cache 判定保持原样。
+
+**D：operations 先验类型再复制。** normalize_effect_checkpoint 只为缺失字段补独立 []；显式值必须为 list，元素必须为 dict，dict/string/null/bool/tuple/generator 或非字典元素直接 ValueError，不转换、过滤或警告后继续。只浅复制返回字典和 operations 外层列表，保留合法字段与操作字典格式。authoring 继续在原 _record/codec 边界独立保存成品；手写 JSON 仍由 fixture_preflight 独立拒绝错误，沿用 /event/checkpoint/operations 位置的 FixtureError，不向程序独立 validator 新增 critic API 依赖。
+
+本轮沿用 event_order_version、record layout、已有 interpretation/physical/program 字节身份。delivery/effects/monitor/runtime_public/validation/critic API 已处于原依赖范围，未新增模块、全局禁用缓存或迁移旧档。stage_status、integration_note、0–3 路由、冻结不可删除、程序选优、任务阈值、科学权限及模型/执行预算不变。
+
+本轮另存 [de4e92cd 四项修复验收](docs/validation/four_fixes_de4e92cd_20261208/acceptance.json)，包含实际修改函数、测试命令、修复前/后结果和环境范围。修复前先跑 6 个生产行为回归，共复现 7 个失败断言（含两个 operations 子用例）；修复后同组通过。最终完整发现路径的 535 项检查全部通过，用时 425.388 秒。新增证据分别为：[checkpoint 合同及错误冻结声明拒绝](docs/validation/four_fixes_de4e92cd_20261208/checkpoint_contract.json)、[两种嵌套恢复的 active/parent 与未完成行](docs/validation/four_fixes_de4e92cd_20261208/nested_recovery.json)、[partial scope、实际检查点及全局/方向片段](docs/validation/four_fixes_de4e92cd_20261208/partial_scope.json)、[helper 与直接 JSON 的 operations 拒绝](docs/validation/four_fixes_de4e92cd_20261208/operations_types.json)。调度替身 verdict 与真实隔离 checker/CPU worker 测试在验收记录中分开标明，不把前者当物理效果。
+
+同类 scalar CPU 控制流夹具的[实际首屏](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/brief.md)为 12,901 字节，[system prompt](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/system_prompt.md)为 7,887 字节，与前版样例一致。契约短规则位于按需读取的[04 指南与同源机器附录](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/04_critic_verify.md)，不额外注入四指南全集；逐文件字节见验收 JSON。本轮未运行模型、GPU/机器人实验，不声明 token 收益或真实成功率改善。
 
 ## 3. 已落实的模块职责
 

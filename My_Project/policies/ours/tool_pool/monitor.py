@@ -141,6 +141,12 @@ class Monitor:
         self._sequence += 1
         return self._sequence
 
+    def _restore_active_frame(self, prefix, frame_id):
+        n = len(prefix)
+        if tuple(self.active[:n]) != prefix or self.active[n:n+1] != [frame_id]:
+            raise RuntimeError("monitor active frame identity mismatch")
+        del self.active[n:]
+
     def save_context(self, name, value, args=(), kwargs=None):
         capture = "capture_" + str(len(self.contexts) + 1)
         context = dict(capture_id=capture, operation=name, observation=public_value(value),
@@ -198,16 +204,33 @@ class Monitor:
             return call
         public = {name: wrap(name, fn) for name, fn in functions.items() if name in names}
         def nested(op, key, payload):
+            if op not in ("enter","return","raise"):
+                raise RuntimeError("unknown monitor nested operation: " + str(op))
             if op == "enter":
-                parent = self.calls[self.active[-1]]
+                parent = self.calls.get(self.active[-1]) if self.active else None
+                if parent is None or parent["status"] != "interrupted" or parent.get("finished_seq") is not None:
+                    raise RuntimeError("monitor nested enter requires an active unfinished parent")
+                prefix = tuple(self.active)
                 row = self.begin(key, "dependency."+key, payload, scope=parent["scope"],
                                  context=parent["context"], subject_role="output")
                 ref = row["invocation_id"]
                 self.scopes[parent["scope"]]["event"]["uses"].append(ref)
                 self.active.append(ref)
-                self.collect(ref, key, row["call_site"], "before")
+                try:
+                    self.collect(ref, key, row["call_site"], "before")
+                except BaseException:
+                    self._restore_active_frame(prefix, ref)
+                    raise
                 return ref
-            row = self.calls[self.active.pop()]
+            row = self.calls.get(key)
+            parent = self.calls.get(row.get("parent_invocation")) if row else None
+            if (row is None or len(self.active) < 2 or self.active[-1] != key
+                    or row["call_site"] != "dependency."+row["version"]
+                    or row.get("parent_invocation") != self.active[-2]
+                    or parent is None or parent["status"] != "interrupted" or parent.get("finished_seq") is not None
+                    or row["status"] != "interrupted" or row.get("finished_seq") is not None):
+                raise RuntimeError("monitor nested terminal frame identity mismatch")
+            self.active.pop()
             row["status"] = "returned" if op == "return" else "raised"
             row["finished_seq"] = self._next_seq()
             row["output" if op == "return" else "error"] = public_value(payload)
@@ -300,6 +323,7 @@ class Monitor:
         ref = row["invocation_id"]
         state["event"]["uses"].append(ref)
         self.collect(ref, site["version"], key, "before")
+        prefix = tuple(self.active)
         self.active.append(ref)
         try:
             value = self.dispatch(site, payload["inputs"])
@@ -307,7 +331,7 @@ class Monitor:
             row.update(status="raised", error=str(exc), finished_seq=self._next_seq())
             raise
         finally:
-            self.active.pop()
+            self._restore_active_frame(prefix, ref)
         row.update(status="returned", finished_seq=self._next_seq())
         row["output"] = public_value(value)
         self.collect(ref, site["version"], key, "after")
@@ -349,7 +373,28 @@ class Monitor:
     def seal(self, trial_finish=None):
         from .context_index import write_contexts
         from .storage import identity
-        record = dict(event_order_version=EVENT_ORDER_VERSION, calls=list(self.calls.values()))
+        def append_consumer(consumers, event):
+            for previous in consumers:
+                if previous["checkpoint"] == event["checkpoint"]:
+                    if previous != event:
+                        raise RuntimeError("conflicting scope event identity")
+                    return
+            consumers.append(event)
+        calls=[]
+        for original in self.calls.values():
+            row=dict(original,consumers=[])
+            for event in original.get("consumers", []):
+                append_consumer(row["consumers"],event)
+            calls.append(row)
+        actual={row["invocation_id"]:row for row in calls}
+        for scope_id,state in self.scopes.items():
+            event=state["event"]
+            for invocation in event["uses"]:
+                row=actual.get(invocation)
+                if row is None or row.get("scope") != scope_id:
+                    raise RuntimeError("scope subject identity mismatch")
+                append_consumer(row["consumers"],event)
+        record = dict(event_order_version=EVENT_ORDER_VERSION, calls=calls)
         validate_event_order(record, (s["event"] for s in self.scopes.values()))
         index = write_contexts(self.root / "context-index", observation_data(self.contexts))
         publish(self.root / "monitor.json", dict(record, tool_preflight=self.tool_preflight,

@@ -6,6 +6,9 @@ cases, with independent checks that expose weak or unusable outputs.
 1. Load the prepared contract and cases through the existing readers. Implement
    classify_case, evaluate, and check_effect with the declared references,
    parameters, metrics, and output handling. Do not alter frozen public inputs.
+   output_quality uses subject_output_available. execution_effect explicitly uses
+   consumer_completed or after_<public function name> from the issued public
+   catalog; a version, alias, path, typo or missing checkpoint is not valid.
 2. Enforce every necessary gate explicitly. A diagnostic metric that is only
    returned does not reject a candidate. Keep usability and comparative quality
    distinct; passing necessary gates alone is not sufficient evidence of quality.

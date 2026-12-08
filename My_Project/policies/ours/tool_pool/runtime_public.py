@@ -37,7 +37,7 @@ def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
                     validate_input(inputs, entry["contract"]["input_schema"])
                     output = fn(inputs)
                     validate_output(output, entry["contract"]["output_schema"])
-                except Exception as exc:
+                except BaseException as exc:
                     nested("raise", ref, str(exc))
                     raise
                 nested("return", ref, output)

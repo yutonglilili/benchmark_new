@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-08T11:27:52.105872+00:00",
+  "baseline_commit": "de4e92cd27a7c0894ff264be5c61e527755e3d58",
+  "initial_workspace": "Tracked source clean; only the user-supplied four-fix specification was untracked.",
+  "status": "CPU/assembly regressions passed; no model/physical success or token claim.",
+  "changed_files": [
+    "OURS_IMPLEMENTATION_PLAN_new.md",
+    "policies/ours/tool_pool/authoring.py",
+    "policies/ours/tool_pool/builder.py",
+    "policies/ours/tool_pool/delivery.py",
+    "policies/ours/tool_pool/effects.py",
+    "policies/ours/tool_pool/monitor.py",
+    "policies/ours/tool_pool/ours_critic_api.py",
+    "policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md",
+    "policies/ours/tool_pool/runtime_public.py",
+    "policies/ours/tool_pool/search.py",
+    "policies/ours/tool_pool/self_test.py",
+    "policies/ours/tool_pool/validation.py",
+    "scripts/ours/tests/test_a12_critic_self_test.py",
+    "scripts/ours/tests/test_current_protocol.py",
+    "scripts/ours/tests/test_effect_intervals.py",
+    "scripts/ours/tests/test_public_authoring.py",
+    "scripts/ours/tests/test_reference_boundaries.py",
+    "scripts/ours/tests/test_runtime_ownership.py",
+    "scripts/ours/tests/test_worker_preflight.py"
+  ],
+  "fixes": {
+    "A": {
+      "before": "Execution effect could use an output checkpoint, and an unknown checkpoint could fall through to scope-close.",
+      "after": "One pure effect_checkpoint contract gates configuration, A12 self-test/freeze, required-tool Builder checks and formal classify. Full authorized public names are supplied at Host boundaries; standalone validation stays format-only.",
+      "files": [
+        "delivery.py",
+        "effects.py",
+        "search.py",
+        "self_test.py",
+        "validation.py",
+        "builder.py",
+        "authoring.py"
+      ]
+    },
+    "B": {
+      "before": "Single-pop cleanup could strand ended parent frames; enter collection and uncaught dependency BaseException leaked child activity.",
+      "after": "Restore exact frame prefixes. Validate nested terminals before mutation; report real dependency BaseException then rethrow unchanged. No-callback children remain interrupted.",
+      "files": [
+        "monitor.py",
+        "runtime_public.py"
+      ]
+    },
+    "C": {
+      "before": "Unclosed scope uses/operations did not reach published call.consumers.",
+      "after": "Add actual uses-to-event links only in shallow serialization copies. Stable identical-event deduplication; conflicts fail. No close, capture, sequence increment or live-state mutation.",
+      "files": [
+        "monitor.py"
+      ]
+    },
+    "D": {
+      "before": "Empty dictionary/string operations were silently converted to empty lists before preflight.",
+      "after": "Validate the original list-of-dictionaries type before copying; helper and effect_event reject invalid values, independent preflight keeps its located FixtureError.",
+      "files": [
+        "ours_critic_api.py",
+        "authoring.py"
+      ]
+    }
+  },
+  "checks": {
+    "before_core": {
+      "tests": 6,
+      "seconds": 0.025,
+      "result": "FAILED (failures=7)",
+      "log": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/before.log"
+    },
+    "after_core": {
+      "tests": 6,
+      "seconds": 0.028,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/core_after.log"
+    },
+    "focused": {
+      "tests": 132,
+      "seconds": 104.345,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/final_targeted.log"
+    },
+    "final_suite": {
+      "tests": 535,
+      "seconds": 425.388,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/full_final.log"
+    }
+  },
+  "commands": {
+    "environment": "OURS_TEST_OUTPUT=/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/<phase> PYTHONPATH=.:scripts/ours/tests OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B",
+    "final": "-m unittest discover -s scripts/ours/tests -v",
+    "focused": "-m unittest test_effect_intervals test_public_authoring test_reference_boundaries test_worker_preflight test_runtime_ownership -v",
+    "core": "-m unittest test_effect_intervals.MonitorEffectIntervals.test_four_fix_bad_kind_checkpoint_pair_is_rejected test_effect_intervals.MonitorEffectIntervals.test_four_fix_unknown_checkpoint_never_means_completed_scope test_effect_intervals.MonitorEffectIntervals.test_four_fix_abrupt_nested_worker_restores_active_before_fallback test_effect_intervals.MonitorEffectIntervals.test_four_fix_enter_collection_failure_can_be_caught_by_parent test_effect_intervals.MonitorEffectIntervals.test_four_fix_unclosed_scope_retains_real_after_action test_public_authoring.AuthoringConveniences.test_four_fix_helper_rejects_wrong_operations_before_encoding -v"
+  },
+  "evidence": {
+    "checkpoint_contract": "checkpoint_contract.json",
+    "nested": "nested_recovery.json",
+    "partial_scope_and_packets": "partial_scope.json",
+    "helper_and_raw_json": "operations_types.json",
+    "issued_a12": "issued_a12/",
+    "source_workspace": "/data-training/lyt/outputs/ours_de4e92cd_four_fixes_20261208/full_final/72a401cdcc5041ee86c5646a6d9c8534/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+  },
+  "verified": [
+    "Default output quality, explicit downstream execution checkpoints, missing/null/typo/name-catalog rejection and indexed configuration messages.",
+    "Native A12 self-test and actual accept_critic reject the same invalid declarations; malformed issued catalogs are fixed-material DependencyError.",
+    "Builder validates required tools including references=[]; an unused invalid offered checker does not block building.",
+    "Unchanged capture requirements retain the cache fast return; actual TaskServices.wave/classify still rejects invalid frozen checkers before reference/checker execution.",
+    "Two nested error recovery positions, exact prefix preservation, terminal key/LIFO/parent validation, and no fabricated completion.",
+    "Actual CPU policy/tool workers exercise the dependency wrapper BaseException path and parent recovery.",
+    "Partial seal preserves real action captures and normal time windows, no-action/internal/failed/incomplete action remains unknown.",
+    "Repeated seal is byte-identical and leaves live consumers/sequence unchanged; conflicting contents/receipts and wrong subject scope reject.",
+    "Global and direction Rebuffer preserve partial event/calls/captures/order using the existing schema and L2/L3 machinery.",
+    "Actual resident/finalized_trial flow keeps S/F versus infrastructure UNKNOWN and writer-stop boundaries; original cache/native ownership tests remain included.",
+    "Normalizer/helper/effect_event and independent preflight all reject invalid operations; shallow copying and authoring deep-copy boundaries remain distinct.",
+    "Published standalone helper imports and full real isolated checker regressions pass. Existing zero/nonempty flows, stage_status and privacy checks remain included."
+  ],
+  "validation_modes": {
+    "scheduling_fixtures": "Actual Host functions with deterministic algorithm/checker/physics substitutes where stated.",
+    "isolated_checker": "Project IsolatedCalls and existing OS isolation executed; no replacement of isolation.",
+    "native_workers": "Real CPU policy/tool interpreters executed in the existing worker tests.",
+    "resident": "Production resident/receipt/finalization code with deterministic evaluator/writer-stop fixtures.",
+    "model_requests": false,
+    "GPU_or_robot_rollouts": false
+  },
+  "versioning": "No new module/version/cache service. Existing interpretation dependencies cover delivery/effects/monitor/runtime_public/validation/critic API; existing physical Monitor and generated-program runtime byte identities change.",
+  "immutable_history": "Earlier evidence and historical critics/monitors/waves/receipts were not rewritten. Historical Fix migration is outside this four-fix specification.",
+  "byte_measurement": {
+    "scope": "Actual same-scalar-CPU-fixture issuance versus the prior saved sample. This measures bytes only, not model tokens or read behavior.",
+    "files": [
+      {
+        "file": "issued_a12/01_diagnose_route.md",
+        "before_bytes": 3809,
+        "after_bytes": 3809,
+        "delta_bytes": 0
+      },
+      {
+        "file": "issued_a12/02_contract_evaluation.md",
+        "before_bytes": 4354,
+        "after_bytes": 4762,
+        "delta_bytes": 408
+      },
+      {
+        "file": "issued_a12/03_prepare_cases.md",
+        "before_bytes": 3971,
+        "after_bytes": 3971,
+        "delta_bytes": 0
+      },
+      {
+        "file": "issued_a12/04_critic_verify.md",
+        "before_bytes": 9350,
+        "after_bytes": 10194,
+        "delta_bytes": 844
+      },
+      {
+        "file": "issued_a12/brief.md",
+        "before_bytes": 12901,
+        "after_bytes": 12901,
+        "delta_bytes": 0
+      },
+      {
+        "file": "issued_a12/system_prompt.md",
+        "before_bytes": 7887,
+        "after_bytes": 7887,
+        "delta_bytes": 0
+      }
+    ]
+  },
+  "unchanged": [
+    "A12 single conversation and four progressive guides",
+    "0–3 problems, integration_note and frozen-problem protection",
+    "Stage roles/candidate counts/round limits and budgets",
+    "Task thresholds/seeds/scientific reference permissions",
+    "Program/Fix/history-best/validation/held-out selection",
+    "Trial trust/reuse/native/cohort rules",
+    "Event order version and record layout",
+    "Original cache fast path and historical archives"
+  ],
+  "not_run": [
+    "Model/robot/physics success experiments",
+    "Token measurement/model guide-read behavior",
+    "Recovery after Host SIGKILL or power loss (outside scope)"
+  ],
+  "environment": "Deployment Python was used. Existing requests dependency warnings appear in worker logs; the recorded final suite passed."
+}

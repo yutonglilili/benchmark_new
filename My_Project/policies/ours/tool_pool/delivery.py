@@ -142,7 +142,29 @@ def python_entries(source, names):
         raise ValueError("missing Python entry points: " + ", ".join(sorted(missing)))
 
 
-def critic_config(value):
+_MISSING_CHECKPOINT = object()
+
+
+def effect_checkpoint(kind, checkpoint=_MISSING_CHECKPOINT, *, public_operations=None):
+    """Validate a declared checkpoint; None catalog differs from a known empty one."""
+    if kind not in ("output_quality", "execution_effect"):
+        raise ValueError(f"effect kind {kind!r} must be output_quality or execution_effect")
+    if checkpoint is _MISSING_CHECKPOINT and kind == "output_quality":
+        return "subject_output_available"
+    if (not isinstance(checkpoint,str) or checkpoint not in ("subject_output_available","consumer_completed")
+            and re.fullmatch(r"after_[A-Za-z_][A-Za-z0-9_]*",checkpoint) is None):
+        value = "<missing>" if checkpoint is _MISSING_CHECKPOINT else repr(checkpoint)
+        raise ValueError(f"effect checkpoint {value} requires subject_output_available, consumer_completed or after_<public name>")
+    if kind == "output_quality" and checkpoint != "subject_output_available":
+        raise ValueError(f"output_quality checkpoint {checkpoint!r} must be subject_output_available")
+    if kind == "execution_effect" and checkpoint == "subject_output_available":
+        raise ValueError("execution_effect checkpoint 'subject_output_available' requires an explicit downstream checkpoint")
+    if checkpoint.startswith("after_") and public_operations is not None and checkpoint[6:] not in public_operations:
+        raise ValueError(f"effect checkpoint {checkpoint!r} is not an authorized public operation name")
+    return checkpoint
+
+
+def critic_config(value, *, public_operations=None):
     try:
         from validation import metric_contract
     except ImportError:
@@ -180,12 +202,15 @@ def critic_config(value):
                 raise ValueError("reference " + key + " must be a string")
         if ref.get("sample_phase", "after") not in ("before", "after", "terminal"):
             raise ValueError("sample_phase must be before, after or terminal")
-    for effect in effects:
-        for key in ("name", "kind", "checkpoint", "subject_role", "target_binding"):
+    for index, effect in enumerate(effects):
+        try:
+            effect_checkpoint(effect.get("kind","output_quality"),effect.get("checkpoint",_MISSING_CHECKPOINT),
+                              public_operations=public_operations)
+        except ValueError as exc:
+            raise ValueError(f"effects[{index}] name={effect.get('name')!r} kind/checkpoint: {exc}") from exc
+        for key in ("name", "subject_role", "target_binding"):
             if key in effect and not isinstance(effect[key], str):
                 raise ValueError("effect " + key + " must be a string")
-        if effect.get("kind", "output_quality") not in ("output_quality", "execution_effect"):
-            raise ValueError("effect kind must be output_quality or execution_effect")
         for key in ("subject_roles", "references"):
             if key in effect:
                 effect[key] = text_list(effect[key], "effect " + key)
@@ -193,9 +218,9 @@ def critic_config(value):
 
 
 
-def normalize_critic(value, catalog, direction, scene_entity_binding=None):
+def normalize_critic(value, catalog, direction, scene_entity_binding=None, *, public_operations=None):
     """Formal defaults and selectors, shared with the A12 critic self-test."""
-    critic = critic_config(value)
+    critic = critic_config(value,public_operations=public_operations)
     refs = []
     for spec in critic.get("references", []):
         profile = catalog[spec["profile"]]
@@ -216,7 +241,8 @@ def normalize_critic(value, catalog, direction, scene_entity_binding=None):
             raise ValueError("duplicate checker ID: " + goal_id)
         checkers.append(dict(spec, goal_id=goal_id, checker_id=goal_id, Q=direction,
             goal_kind=spec.get("kind", "output_quality"),
-            checkpoint=spec.get("checkpoint", "subject_output_available"),
+            checkpoint=effect_checkpoint(spec.get("kind","output_quality"),spec.get("checkpoint",_MISSING_CHECKPOINT),
+                                         public_operations=public_operations),
             subject_role=spec.get("subject_role", "output"),
             target_binding=spec.get("target_binding", "context.target_entity"),
             reference_ids=spec.get("references", [r["id"] for r in refs])))
