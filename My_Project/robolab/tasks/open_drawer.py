@@ -25,7 +25,7 @@ class OpenDrawerTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
         func=common.opened_joint,
-        params={"object": "top_drawer", "min_opening": 0.10},
+        params={"object": "top_drawer"},
     )
 
 

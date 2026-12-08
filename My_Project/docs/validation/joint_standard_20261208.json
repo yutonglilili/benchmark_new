@@ -1,0 +1,420 @@
+{
+  "status": "passed",
+  "completed_at": "2026-12-08T15:44:14+08:00",
+  "scope": {
+    "single_skill_tasks": 24,
+    "combo_skill_tasks": 10,
+    "independent_opening_tasks": 4,
+    "frozen_tasks": "Excluded at the user's explicit request."
+  },
+  "standard": {
+    "reference": "Fully closed USD joint limit in the fixed-body frame; never episode-start pose",
+    "door_open": "shortest relative angle >= 60 deg",
+    "door_closed": "shortest relative angle <= 10 deg",
+    "drawer_open": "signed opening-axis displacement >= 0.12 m",
+    "drawer_closed": "absolute opening-axis displacement <= 0.02 m",
+    "additional_transverse_condition": false
+  },
+  "implementation": "robolab/tasks/single_skill_tasks/joint_opening.py: joint_open / joint_closed; no task-specific threshold parameters",
+  "acceptance": {
+    "cpu_tests": {
+      "passed": 6,
+      "command": "python -B scripts/validation/test_joint_standard.py",
+      "log": "/data-training/lyt/outputs/joint_standard_acceptance_20261208/final_cpu_acceptance.log",
+      "real_seed_joint_references": 864,
+      "independent_authored_initial_opening_comparisons": 720,
+      "boundary_cases": "60 deg / 10 deg / 0.12 m / 0.02 m and both adjacent sides; quaternion sign, 180-degree wrap, rotated/translating base, axial-only slide geometry; actual task callback sources and all four catalogs"
+    },
+    "existing_regressions": {
+      "passed": 3,
+      "tests": [
+        "DataBoundaries.test_joint_opening_uses_fixed_frame_and_preserves_decimal_boundary",
+        "DataBoundaries.test_joint_checker_uses_axial_slide_distance_and_shortest_door_angle",
+        "DataBoundaries.test_opening_reference_is_bound_to_entity_unit_and_checkpoint"
+      ]
+    },
+    "native": {
+      "command": "python -B scripts/validation/check_combo_tasks_isaac.py --headless --report <new-output.json>",
+      "report": "/data-training/lyt/outputs/joint_standard_acceptance_20261208/native_final.json",
+      "log": "/data-training/lyt/outputs/joint_standard_acceptance_20261208/native_final.log",
+      "gpu": 4,
+      "single_skill_environment_configs_loaded": 24,
+      "single_skill_joint_callbacks": 12,
+      "combo_callbacks_and_milestone_flows": 10,
+      "independent_environment_configs_and_joint_callbacks": 4,
+      "uses_actual_registered_success_callbacks": true,
+      "controlled_pose_tests": true,
+      "robot_policy_rollouts": 0
+    }
+  },
+  "environment": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "usd_extension": "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/isaacsim/extscache/omni.usd.libs-1.0.1+8131b85d.lx64.r.cp311",
+    "cpu_threads": 1
+  },
+  "native_details": {
+    "loads": [
+      {
+        "task": "task_25_drawer_apple_basket",
+        "seeds": 0,
+        "stage_groups": [
+          "open_drawer",
+          "grasp_apple",
+          "place_apple",
+          "close_drawer",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_26_door_bbottle",
+        "seeds": 0,
+        "stage_groups": [
+          "open_door",
+          "grasp_drink",
+          "place_drink",
+          "close_door",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_27_banana_redbull_plate_basket",
+        "seeds": 0,
+        "stage_groups": [
+          "grasp_banana",
+          "place_banana",
+          "grasp_redbull",
+          "place_redbull",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_28_snack_captainer",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_snack",
+          "grasp_snack",
+          "navigate_to_cabinet_with_snack",
+          "place_snack",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_29_potato_plate_microwave",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_potato",
+          "navigate_to_microwave",
+          "grasp_potato",
+          "open_microwave",
+          "navigate_to_microwave_with_potato",
+          "place_potato",
+          "close_microwave",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_30_fenda_desk",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_fanta",
+          "grasp_fanta",
+          "navigate_to_desk_with_fanta",
+          "place_fanta",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_31_biscuit_table",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_biscuit",
+          "grasp_biscuit",
+          "navigate_to_tray_with_biscuit",
+          "place_biscuit",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_32_drawer_snack_drawer",
+        "seeds": 0,
+        "stage_groups": [
+          "open_target",
+          "navigate_to_source_drawer",
+          "open_source",
+          "grasp_snack",
+          "close_source",
+          "navigate_to_target_drawer_with_snack",
+          "place_snack",
+          "close_target",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_33_table_drink_snack_door",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_cabinet",
+          "navigate_to_snack",
+          "navigate_to_drink",
+          "open_door",
+          "grasp_snack",
+          "grasp_drink",
+          "navigate_to_cabinet_with_snack",
+          "navigate_to_cabinet_with_drink",
+          "place_snack",
+          "place_drink",
+          "close_door",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      },
+      {
+        "task": "task_34_fenda_redbull_trashcan",
+        "seeds": 0,
+        "stage_groups": [
+          "navigate_to_fanta",
+          "navigate_to_redbull",
+          "grasp_fanta",
+          "grasp_redbull",
+          "navigate_to_trashcan_with_fanta",
+          "navigate_to_trashcan_with_redbull",
+          "place_fanta",
+          "place_redbull",
+          "final_state"
+        ],
+        "valid": true,
+        "controlled_pose_predicates": "passed",
+        "seed_pose_checks": []
+      }
+    ],
+    "live": null,
+    "recorder_switch": "passed",
+    "single_skill_loads": [
+      {
+        "task": "task_01",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_02",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_03",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_04",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_05",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_06",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_07",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_08",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_09",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_10",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_11",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_12",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_13",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_14",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_15",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_16",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_17",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_18",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_19",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 0,
+        "controlled_pose_predicates": "not_applicable"
+      },
+      {
+        "task": "task_20",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_21",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_22",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_23",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "task_24",
+        "native_config_loaded": true,
+        "task_group": "single_skill",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      }
+    ],
+    "independent_task_loads": [
+      {
+        "task": "open_drawer",
+        "native_config_loaded": true,
+        "task_group": "independent",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "open_airfryer",
+        "native_config_loaded": true,
+        "task_group": "independent",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "open_microwave",
+        "native_config_loaded": true,
+        "task_group": "independent",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      },
+      {
+        "task": "open_fridge_scripted",
+        "native_config_loaded": true,
+        "task_group": "independent",
+        "joint_callbacks": 1,
+        "controlled_pose_predicates": "passed"
+      }
+    ],
+    "status": "passed"
+  }
+}

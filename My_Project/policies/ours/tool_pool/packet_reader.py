@@ -208,7 +208,14 @@ class Reader:
                 data=self.authorized_path(ref["file"]).read_bytes()
                 if hashlib.sha256(data).hexdigest()!=ref["sha256"]:
                     raise ValueError("registered section changed: "+name)
-                row=dict(row,value=json.loads(data))
+                content_type=row.get("content_type","application/json")
+                if content_type=="text/markdown":
+                    value=data.decode("utf-8")
+                elif content_type=="application/json":
+                    value=json.loads(data)
+                else:
+                    raise ValueError("unsupported registered section content_type: "+str(content_type))
+                row=dict(row,value=value)
             if fields:
                 value = row["value"]
                 if not isinstance(value, dict) or set(fields) - value.keys():

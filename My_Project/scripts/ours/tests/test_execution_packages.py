@@ -14,7 +14,7 @@ from policies.ours.tool_pool.monitor import call_index
 from policies.ours.tool_pool.packet_reader import Reader
 from policies.ours.tool_pool.rebuffer import get_packet, public_trace, snapshot_identity, externalize
 from policies.ours.tool_pool.records import development_scores, select_evolution
-from policies.ours.tool_pool.storage import encode, identity, publish
+from policies.ours.tool_pool.storage import encode, identity, publish, read_json
 from robolab.benchmark.evaluation_selection import evaluate_frozen_policies, select_validation_winner
 
 
@@ -189,9 +189,15 @@ class ControllerSelection(unittest.TestCase):
                 data=[dict(r,execution_id=pid+str(r["seed"]),calls=[]) for pid in pids for r in rows(pid,*scores[pid])]
                 return dict(complete=True,rows=data)
             svc.wave=lambda matrix,programs,reference,outer,**kwargs:dict(wave_id=f"w{outer}",rows=matrix["rows"],fresh=matrix["rows"])
+            def search_problems(*args):
+                publish(root/f"outer_{svc.outer:02d}/analysis_summary.json",dict(problem_count=1,problem_ids=["p01"],
+                    integration_note=None,kind="agent_judgment",manifest_identity="fixture-sealed-manifest",
+                    source_stage=f"outer_{svc.outer:02d}/analysis"))
+                return {"candidate":dict(epoch_id="epoch",problem_id="p01",use_plan="use")}
             with patch("policies.ours.tool_pool.interpretation.check_waves"), \
                     patch("policies.ours.tool_pool.controller.execute_wave",side_effect=execute), \
-                    patch("policies.ours.tool_pool.controller._search_problems",return_value={"candidate":dict(epoch_id="epoch",problem_id="p01",use_plan="use")}):
+                    patch("policies.ours.tool_pool.controller.read_analysis_summary",side_effect=lambda root,outer:read_json(root/f"outer_{outer:02d}/analysis_summary.json")), \
+                    patch("policies.ours.tool_pool.controller._search_problems",side_effect=search_problems):
                 final,_=run_task(svc,"pool")
                 self.assertEqual(final["final"],"e")
                 self.assertEqual([json.loads((root/f"outer_{n:02d}/wave.json").read_text())["best_after"]

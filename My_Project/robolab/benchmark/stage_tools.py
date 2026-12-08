@@ -28,7 +28,7 @@ class StageTools:
             properties["records"]["description"] = "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
             properties["record_fields"]["description"] = "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
             properties["record_assets"]["description"] = "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
-            properties["sections"]["description"] = "Names in this role's available_sections; prepared and stage_status belong to A12 only."
+            properties["sections"]["description"] = "Names in this role's available_sections, including issued stage guides. A12 guides, prepared and stage_status belong to A12 only."
             issued = self.workspace / "inputs/task_packet.json"
             if issued.is_file():
                 packet = json.loads(issued.read_text())
@@ -45,16 +45,22 @@ class StageTools:
                     description="Decoded context keys only: the tool return is observation; args/kwargs are arguments. Exact available_fields are in a summary material read. entry_id/seed/outcome/program are separate metadata, not context fields.")
                 properties.update(materials=dict(type="object",properties={k:dict(type="array",items=dict(type="string"),minItems=1) for k in ("operations","entry_ids")},
                     oneOf=[dict(required=["operations"]),dict(required=["entry_ids"])],additionalProperties=False),include_reference_diagnostics=dict(type="boolean"))
-            self.schemas.append(dict(name="packet_read",description="Read bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+            self.schemas.append(dict(name="packet_read",description="Read issued stage guides, bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A12 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
                 parameters=dict(type="object",properties=properties,additionalProperties=False)))
             self.schemas.append(dict(name="self_test", description=
                 "Run and await the stage's isolated batch self-test. Returns a short summary and details path. "
-                "A3: no arguments, frozen five-case hard contract only. A12: problem_id, full critic validation. A4/A5: no arguments. Host receipts bind current code/dependencies; no formal quality scores or pool writes.",
+                "A3: no arguments, frozen five-case hard contract only. A12: problem_id, full critic validation for actual problems; zero-problem manifests submit directly without self_test. A4/A5: no arguments. Host receipts bind current code/dependencies; no formal quality scores or pool writes.",
                 parameters=dict(type="object", properties={"problem_id":dict(type="string",enum=["p01","p02","p03"])} if analysis else {},
                                 required=["problem_id"] if analysis else [], additionalProperties=False)))
 
     def handles(self, name):
         return any(s["name"] == name for s in self.schemas)
+
+    @staticmethod
+    def workflow_hint(step, message):
+        from policies.ours.tool_pool.views import a12_guide_entry
+        return dict(message=message, query=a12_guide_entry(step)["query"],
+                    reading="Reuse the guide if already available; reread only when needed.")
 
     def error_response(self, name, error):
         """Render a failed request without repairing, rerunning or granting data."""
@@ -72,6 +78,9 @@ class StageTools:
             if self.capability["role"] == "A3":
                 from policies.ours.tool_pool.delivery import candidate_delivery_reference
                 result["submission_contract"] = candidate_delivery_reference()
+        if self.capability.get("role")=="A12" and name in ("prepare_cases","self_test"):
+            result["workflow_hint"]=self.workflow_hint("prepare" if name=="prepare_cases" else "critic",
+                "Repair the reported preparation or check error; respect any existing frozen contract.")
         return json.dumps(result, ensure_ascii=False)
 
     def execute(self, name, arguments, *, cancel_event=None, before_publish=None):
@@ -107,13 +116,29 @@ class StageTools:
         if name == "prepare_cases":
             if set(arguments) != {"problem_id"} or not isinstance(arguments["problem_id"], str):
                 raise ValueError("prepare_cases requires only a declared problem_id; no paths or commands")
-            from policies.ours.tool_pool.preparation import prepare, problem_capability
+            from policies.ours.tool_pool.preparation import prepare, problem_capability, verify_prepared_request
             try:
                 cfg = problem_capability(self.capability, self.workspace, arguments["problem_id"])
-                return json.dumps(prepare(cfg, self.workspace, cancel_event))
+                result = dict(prepare(cfg, self.workspace, cancel_event))
+                frozen = Path(cfg["root"])/"prepared.json"
+                result["input_contract_frozen"] = False
+                if frozen.is_file():
+                    _, state = verify_prepared_request(cfg,self.workspace/"outputs/submission"/cfg["submission_relative"])
+                    result.update(input_contract_frozen=True,preparation_version=state["version"])
+                    result["workflow_hint"]=self.workflow_hint("critic",
+                        "This problem's input contract and real cases are frozen. Inspect its prepared case preview, then complete critic and fixtures.")
+                else:
+                    result["workflow_hint"]=self.workflow_hint("prepare",
+                        "No input contract was frozen. Resolve unavailable inputs or the reported extraction defect before querying frozen cases or writing the final critic.")
+                return json.dumps(result)
             except ValueError as exc:
-                return json.dumps(dict(ok=False, error=str(exc)))
+                return self.error_response(name,exc)
         from policies.ours.tool_pool.trusted_checks import run
         if set(arguments) - ({"problem_id"} if self.capability["role"] == "A12" else set()):
             raise ValueError("unsupported self_test arguments")
-        return json.dumps(run(self.capability, self.workspace, arguments, cancel_event))
+        result = dict(run(self.capability, self.workspace, arguments, cancel_event))
+        if self.capability["role"]=="A12":
+            result["workflow_hint"]=self.workflow_hint("critic",
+                "This problem's current bytes passed; complete and check every other listed problem before submitting." if result.get("passed") else
+                "Repair this problem's reported check defects and recheck final bytes; keep the frozen input contract unchanged.")
+        return json.dumps(result)

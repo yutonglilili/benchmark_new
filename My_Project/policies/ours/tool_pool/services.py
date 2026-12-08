@@ -261,6 +261,10 @@ class TaskServices:
         previous = self.root / f"outer_{self.outer-1:02d}" / "maintenance_receipt.json"
         if previous.is_file():
             packet["previous_maintenance"] = read_json(previous)
+        previous = self.root / f"outer_{self.outer-1:02d}" / "analysis_summary.json"
+        if previous.is_file():
+            from .search import read_analysis_summary
+            packet["previous_analysis"] = read_analysis_summary(self.root,self.outer-1)
         return packet, material
 
     def packet(self, waves, q, role, P):

@@ -104,9 +104,10 @@ def stage_status(capability, problem_id=None):
     declaration=submission/"problems.json"
     if not declaration.exists():return dict(status="not_declared",problems=[])
     from .agent import submission_json
-    from .delivery import problem_entry
+    from .delivery import problem_entry, problem_manifest
     from .preparation import problem_capability, verify_prepared_request
     declared=submission_json(submission,"problems.json")
+    declarations=problem_manifest(declared)
     ids=[problem_id] if problem_id else [p.get("id") for p in declared.get("problems",[]) if isinstance(p,dict)]
     rows=[]
     for pid in ids:
@@ -151,7 +152,10 @@ def stage_status(capability, problem_id=None):
         else:
             row.update(status="prepared_no_valid_check",receipt_status="not_checked")
         rows.append(row)
-    return dict(status="derived_from_existing_bindings",problems=rows,
+    frozen_ids=sorted(p.parent.parent.name for p in Path(capability["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file())
+    return dict(status="derived_from_existing_bindings",problems=rows, problem_count=len(declarations),
+                frozen_problem_ids=frozen_ids, final_manifest_acceptance="not_performed_by_stage_status",
+                zero_problem_route="submit manifest for Host acceptance; no scientific self_test" if not declarations else None,
                 scope="Current declarations/frozen requests/Host receipts only; no model memory, scoring or state transitions.")
 
 

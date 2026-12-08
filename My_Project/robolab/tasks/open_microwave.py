@@ -28,7 +28,7 @@ class OpenMicrowaveTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
         func=common.opened_joint,
-        params={"object": "microwave_door", "min_opening": common.REVOLUTE_OPEN_DEG},
+        params={"object": "microwave_door"},
     )
 
 

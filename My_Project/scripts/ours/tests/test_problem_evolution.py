@@ -57,13 +57,18 @@ def service_fixture(count=1, ready=True, q_sequence=None, interleaved_checks=Fal
     svc.analysis_packet=analysis_packet
     svc.lightweight_packet=lambda waves,reference,role,contexts=None: svc.packet(waves,None,role,reference)
     roles=[];prepared=[]
+    svc.seen_packets=[]
     def backend(job,*,workspace,host_tools=None,**kwargs):
         packet=read_json(workspace/'inputs/stage_context.json')
         role=read_json(workspace.parent/'capability.json')['role']
+        svc.seen_packets.append((role,packet))
         roles.append((role,str(workspace)))
         draft=workspace/'outputs/submission'
         if role=='A12':
-            publish(draft/'problems.json',dict(problems=[problem(n, q=q_sequence[n-1] if q_sequence else "perception") for n in range(1,count+1)]))
+            manifest=dict(problems=[problem(n, q=q_sequence[n-1] if q_sequence else "perception") for n in range(1,count+1)])
+            if not count:
+                manifest['integration_note']='Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.'
+            publish(draft/'problems.json',manifest)
             host=StageTools(workspace,host_tools)
             for n in range(1,count+1):
                 folder=draft/'problems'/f'p{n:02d}';folder.mkdir(parents=True)
@@ -124,6 +129,9 @@ class ProblemEvolution(unittest.TestCase):
         for rows in ([],[problem(i) for i in range(1,5)],[problem(2)]):
             with self.assertRaises(ValueError):problem_manifest(dict(problems=rows))
         self.assertEqual(set(problem_manifest(dict(problems=[problem()]))[0]),{'id','Q','problem','use_plan'})
+        self.assertEqual(problem_manifest(dict(problems=[],integration_note='Repair the existing consumer.')),[])
+        for note in (None,False,0,[],{},'','   ','x'*4001):
+            with self.assertRaises(ValueError):problem_manifest(dict(problems=[],integration_note=note))
         for names in ([],['a'],['a','b'],['a','b','c','d'],['a','a','b'],['../a','b','c']):
             with self.assertRaises(ValueError):candidate_names(names)
         self.assertEqual(candidate_names(['a','b','c']),['a','b','c'])
@@ -198,14 +206,21 @@ class ProblemEvolution(unittest.TestCase):
         self.assertEqual(read_json(search.root/'search_exit.json')['stop_reason'],'MAX_ROUNDS')
 
     def test_complete_outer_cpu_pipeline_and_fix_incumbent(self):
-        svc,roles,_=service_fixture()
+        self.complete_outer(1,1)
+
+    def test_five_program_only_rounds_keep_a4_execution_a5_and_next_a12(self):
+        self.complete_outer(0,5)
+
+    def complete_outer(self, count, outer_cap):
+        svc,roles,_=service_fixture(count)
+        svc.method['max_outer_rounds']=outer_cap
         initial=svc.builder.seal({'code.py':'pass\n','tool_requirements.json':'{"aliases":[]}'},dict(tools={},aliases={},api={},sites=[]))
         svc.builder.initial=lambda:initial
         matrices=[];evidence={}
         def execute(programs,incumbent,*args,**kwargs):
             matrices.append(incumbent['program_id'] if incumbent else None)
             rows=[]
-            for bundle in programs+([incumbent] if incumbent else []):
+            for bundle in {p['program_id']:p for p in programs+([incumbent] if incumbent else [])}.values():
                 sites=bundle['registry']['sites']
                 for seed in svc.seeds:
                     calls=[];effects=[]
@@ -232,9 +247,17 @@ class ProblemEvolution(unittest.TestCase):
         svc.evaluate_frozen=lambda initial,final,state:dict(final=final['program_id'])
         with patch('policies.ours.tool_pool.controller.execute_wave',side_effect=execute):
             _,ref=run_task(svc,svc.pool.initial)
-        self.assertEqual([r for r,_ in roles],['A12','A3','A4','A5'])
-        self.assertEqual(matrices,[None,initial['program_id']])
-        self.assertEqual(len(svc.pool.load(ref)['tools']),1)
+        self.assertEqual([r for r,_ in roles],(['A12','A3','A4','A5'] if count else ['A12','A4','A5'])*outer_cap)
+        self.assertEqual(matrices[:2],[None,initial['program_id']])
+        self.assertEqual(len(matrices),outer_cap+1)
+        self.assertEqual(len(svc.pool.load(ref)['tools']),count)
+        for role,packet in svc.seen_packets:
+            if role in ('A4','A5'):
+                self.assertEqual(packet['analysis_summary']['problem_count'],count)
+                self.assertEqual(packet['analysis_summary']['kind'],'agent_judgment')
+            if not count and role=='A12' and 'previous_maintenance' in packet:
+                self.assertEqual(packet['previous_analysis']['problem_count'],0)
+                self.assertIn('consumer branch',packet['previous_analysis']['integration_note'])
         self.assertFalse((svc.root/'outer_01/trial_report.json').exists())
         self.assertFalse((svc.root/'outer_01/program_plan.json').exists())
         self.assertFalse((svc.root/'outer_01/direction_budget.json').exists())
@@ -320,7 +343,59 @@ class ProblemEvolution(unittest.TestCase):
         (folder/'prepare_inputs.py').write_text('def prepare_inputs(context): return {}')
         with self.assertRaisesRegex(DeliveryError,'prepare_cases'):analysis.accept(draft)
         empty=work();publish(empty/'problems.json',dict(problems=[]))
-        with self.assertRaisesRegex(ValueError,'1–3'):analysis.accept(empty)
+        with self.assertRaisesRegex(ValueError,'integration_note'):analysis.accept(empty)
+
+    def test_zero_problems_skips_direction_packets_and_worker_pool_and_resumes(self):
+        svc,roles,_=service_fixture(0)
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=1,execution_id='fix_1',task_outcome='failure',progress=0,calls=[])])
+        with patch('policies.ours.tool_pool.controller.ThreadPoolExecutor',side_effect=AssertionError('no workers for zero problems')):
+            self.assertEqual(_search_problems(svc,1,[wave],None,{}),{})
+            summary=read_json(svc.root/'outer_01/analysis_summary.json')
+            self.assertEqual(summary['problem_ids'],[])
+            self.assertEqual(summary['kind'],'agent_judgment')
+            self.assertEqual(_search_problems(svc,1,[wave],None,{}),{})
+        self.assertEqual([r for r,_ in roles],['A12'])
+        self.assertFalse((svc.root/'outer_01/problems').exists())
+        from policies.ours.tool_pool.trusted_checks import stage_status
+        cap=read_json(svc.root/'stages/outer_01/analysis/capability.json')['host_tools']
+        status=stage_status(cap)
+        self.assertEqual(status['problem_count'],0)
+        self.assertEqual(status['frozen_problem_ids'],[])
+        self.assertEqual(status['final_manifest_acceptance'],'not_performed_by_stage_status')
+        self.assertNotIn('passed',status)
+        from policies.ours.tool_pool.search import read_analysis_summary
+        draft=svc.root/'stages/outer_01/analysis/workspace/outputs/submission/problems.json'
+        content=read_json(draft);content['integration_note']='Changed mutable draft after sealing.'
+        draft.unlink();draft.write_text(json.dumps(content))
+        self.assertEqual(read_analysis_summary(svc.root,1),summary)
+        path=svc.root/'outer_01/analysis_summary.json';path.unlink();path.write_text(json.dumps(dict(summary,integration_note='Unbound note')))
+        with self.assertRaisesRegex(RuntimeError,'sealed manifest'):read_analysis_summary(svc.root,1)
+
+    def test_nonempty_search_failure_cannot_become_program_only_route(self):
+        svc,roles,_=service_fixture(1)
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=1,execution_id='fix_1',task_outcome='failure',progress=0,calls=[])])
+        with patch.object(ProblemSearch,'run',return_value={}):
+            with self.assertRaisesRegex(DeliveryError,'all problem searches failed'):
+                _search_problems(svc,1,[wave],None,{})
+        self.assertEqual([r for r,_ in roles],['A12'])
+        self.assertEqual(read_json(svc.root/'outer_01/analysis_summary.json')['problem_count'],1)
+
+    def test_private_completion_sentinel_is_not_added_to_stage_inputs(self):
+        svc,_,_=service_fixture(0)
+        sentinel='PRIVATE_SCORER_SENTINEL_8157a'
+        svc.manifest['private_completion_spec']={'threshold':sentinel,'scorer_source':sentinel}
+        wave=dict(fresh=[],rows=[dict(program_id='fix',seed=1,execution_id='fix_1',task_outcome='failure',progress=0,calls=[])])
+        _search_problems(svc,1,[wave],None,{})
+        for path in (svc.root/'stages/outer_01/analysis/workspace/inputs').rglob('*'):
+            if path.is_file():self.assertNotIn(sentinel.encode(),path.read_bytes(),str(path))
+
+    def test_prepared_problem_cannot_be_deleted_for_program_only_submission(self):
+        from policies.ours.tool_pool.search import Analysis
+        svc,_,_=service_fixture()
+        analysis=Analysis(svc,1,{}, {},svc.contexts([]),{})
+        root=work();publish(root/'problems.json',dict(problems=[],integration_note='Try integration only.'))
+        publish(svc.root/'outer_01/problems/p01/target_critic/prepared.json',dict(version='host-frozen'))
+        with self.assertRaisesRegex(DeliveryError,'already-prepared'):analysis.accept(root)
 
     def test_direction_tags_do_not_hide_cross_q_tools_and_packets_keep_references(self):
         from policies.ours.tool_pool.storage import encode

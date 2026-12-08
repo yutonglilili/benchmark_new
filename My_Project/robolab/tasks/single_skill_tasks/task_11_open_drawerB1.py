@@ -1,7 +1,7 @@
 """Task 11 — pull open the drawer of the white bedside table.
 
 Scene: assets/optimized_single_skill_tasks/Task_11_open_drawerB1
-Joint travel is 0.305 m, so 60% of a full opening is 0.183 m (rounded to 0.18).
+The benchmark opens every sliding joint at 0.12 m from full closure.
 """
 
 from dataclasses import dataclass
@@ -16,14 +16,12 @@ MOVABLE = {
 }
 TARGETS = {}
 
-OPEN_DISPLACEMENT = 0.18
-
 Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="drawer", env_id=None):
-    """Drawer pulled at least 60% of its 0.305 m stroke."""
-    return common.opened_joint(env, object, OPEN_DISPLACEMENT, env_id)
+    """Drawer opened at least 0.12 m along its opening axis from full closure."""
+    return common.opened_joint(env, object, env_id)
 
 
 @dataclass

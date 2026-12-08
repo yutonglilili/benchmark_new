@@ -8,6 +8,36 @@ from pathlib import Path
 from .storage import encode, identity, publish_bytes, read_json
 
 
+A12_GUIDES = {
+    "diagnose": ("a12_guide_diagnose", "01_diagnose_route.md"),
+    "design": ("a12_guide_design", "02_contract_evaluation.md"),
+    "prepare": ("a12_guide_prepare", "03_prepare_cases.md"),
+    "critic": ("a12_guide_critic", "04_critic_verify.md"),
+}
+
+
+def a12_guide_entry(step):
+    section, filename = A12_GUIDES[step]
+    return dict(section=section, file="inputs/stage/a12_guides/"+filename, query=dict(sections=[section]))
+
+
+def a12_guide_files():
+    """Render once at issuance; the brief and Reader share these exact bytes."""
+    import json
+    from .authoring import reference_for_step
+    files = {}
+    steps = list(A12_GUIDES)
+    for index, step in enumerate(steps):
+        _, filename = A12_GUIDES[step]
+        body = (Path(__file__).with_name("prompts")/"a12_guides"/filename).read_text()
+        appendix = json.dumps(reference_for_step(step), ensure_ascii=False, indent=2)
+        body += "\n## Authoritative format reference\n\n```json\n"+appendix+"\n```\n"
+        if index+1 < len(steps):
+            body += "\nDirect next-guide query (when entering that activity):\n```json\n"+json.dumps(a12_guide_entry(steps[index+1])["query"])+"\n```\n"
+        files[a12_guide_entry(step)["file"].removeprefix("inputs/")] = body.encode()
+    return files
+
+
 def store_object(store, data):
     src = store / hashlib.sha256(data).hexdigest()
     return publish_bytes(src, data)
@@ -295,8 +325,9 @@ def value_schema(value, depth=0):
 
 def stage_overview(stage, role, packet, documents):
     """Pure projection of this authorized packet, with no history interpretation."""
+    from .delivery import problem_manifest_reference
     required = {
-        "A12": ["problems.json", "problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py", "problems/pXX/critic_fixtures.jsonl"],
+        "A12": ["problems.json"],
         "A3": ["submit.json", "<candidate>/tool.py", "<candidate>/card.json"],
         "A4": ["<program>/policy.py", "<program>/tool_requirements.json"],
         "A5": ["pool_update.json"],
@@ -335,7 +366,10 @@ def stage_overview(stage, role, packet, documents):
               if key in row} for row in packet.get(case_field, [])] if case_field else []
     return dict(stage=stage, role=role, direction=packet.get("primary_Q"),
                 task_instruction=packet.get("task_instruction"), direction_overview=packet.get("direction_overview",{}),
-                required_submission_files=required[role], entrypoints=paths, tools=tools, cases=cases,
+                required_submission_files=required[role],
+                submission_rules=problem_manifest_reference() if role=="A12" else None,
+                conditional_submission_files=dict(when="problems is nonempty", files=["problems/pXX/target.json", "problems/pXX/prepare_inputs.py", "problems/pXX/critic.json", "problems/pXX/critic.py", "problems/pXX/critic_fixtures.jsonl"]) if role=="A12" else None,
+                entrypoints=paths, tools=tools, cases=cases,
                 input_schemas={},
                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,
                 note="Directory of this packet only; no conversation memory or test reports.")
@@ -369,12 +403,14 @@ def task_packet(stage, role, packet, documents, material):
     if "contract" in documents:
         add("contract", documents["contract"], "inputs/" + packet["contract_file"], packet.get("evaluation_version", packet.get("preparation_version")))
     add("deliverables", overview["required_submission_files"], "Host stage contract")
+    if role=="A12":
+        add("conditional_deliverables", overview["conditional_submission_files"], "Host stage contract")
     add("feedback", document("current_feedback"))
     binding = packet.get("record_binding")
     if binding:
         add("record_summary", packet["record_summary"], binding["root"] + "summary.json", binding["packet_id"])
         add("record_binding", {k:v for k,v in binding.items() if k not in ("records", "files")})
-    for name in ("program_selection", "previous_maintenance", "pool_notes", "historical_evaluations", "candidate_associations"):
+    for name in ("program_selection", "previous_maintenance", "previous_analysis", "analysis_summary", "pool_notes", "historical_evaluations", "candidate_associations"):
         if name in packet:
             add(name, packet[name])
     for name in ("execution_summary","context_catalog"):
@@ -487,12 +523,23 @@ def task_packet(stage, role, packet, documents, material):
         inherited_aliases=packet.get("inherited_aliases", (current or {}).get("inherited_aliases",{}))))
     if role == "A12":
         from .authoring import reference
-        add("authoring",reference(),"Host authoring/validator shared metadata")
-        add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
         for name in ("authoring.py","critic_math.py","case_data.py"):
             if name not in material:
                 raise ValueError("missing required A12 helper: " + name)
             source_entry("helper:"+name,name)
+        add("authoring",reference(),"Host authoring/validator shared metadata")
+        add("a12_guides",[a12_guide_entry(step) for step in A12_GUIDES],"Issued A12 stage instructions")
+        for step in A12_GUIDES:
+            entry = a12_guide_entry(step)
+            file = entry["file"].removeprefix("inputs/")
+            if file not in material:
+                raise ValueError("missing required A12 guide: " + file)
+            data = material[file]
+            raw = data.read_bytes() if isinstance(data,Path) else data
+            digest = hashlib.sha256(raw).hexdigest()
+            add(entry["section"],raw.decode("utf-8") if step=="diagnose" else dict(available_on_request=True,query=entry["query"]),entry["file"],digest)
+            facts[entry["section"]].update(content_type="text/markdown",file_ref=dict(file=entry["file"],sha256=digest))
+        add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
         add("baseline", document("execution_baseline_file"))
         add("scene",{k:packet.get(k) for k in ("scene_entity_binding","scene_entity_names","scene_entity_validation")})
         add("directions", packet.get("direction_overview", {}))
@@ -518,13 +565,15 @@ def task_packet(stage, role, packet, documents, material):
         self_test='self_test({"problem_id":"p01"})' if role=="A12" else 'self_test({})')
     if role=="A12":
         examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","preview","preparation_contract","summary"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
+        examples.update(guide='packet_read('+json.dumps(a12_guide_entry("design")["query"])+')',
+                        self_test_applicability="Only actual declared problems use per-problem self_test; zero problems submit problems.json and integration_note directly for Host acceptance.")
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
     result = dict(stage=stage, role=role, record_binding=binding, source_groups=source_groups, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
         available_sections=sorted(facts),query_types=["sections","tools"]+(["records"] if binding else [])+(["source"] if sources else [])+(["cases"] if role in ("A12","A3") else [])+(["materials"] if role=="A12" else []),program_source_ids=program_source_ids,
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
-        stop_condition="Final bytes pass Host self_test; submit and stop. Contract conflict: report exact conflict and end via the existing failure path.",
+        stop_condition=("Zero problems: submit problems.json with integration_note for Host manifest/frozen-problem acceptance, without critic self_test. Actual problems: each final problem's current bytes must pass Host self_test; then submit and stop." if role=="A12" else "Final bytes pass Host self_test; submit and stop. Contract conflict: report exact conflict and end via the existing failure path."),
         path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A12 can resolve its own authorized references.")
     if binding:
         first = next(iter(binding["records"]), None)
@@ -555,17 +604,20 @@ def render_brief(packet, *, context_window=None):
     import json
     import re
     role = packet["role"]
-    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "authoring"],
+    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a12_guides", A12_GUIDES["diagnose"][0], "conditional_deliverables"],
                 "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools", "submission_contract"],
                 "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
              "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]
     selected = ["record_binding", "record_summary", *selected]
-    selected += ["candidate_associations", "program_selection", "previous_maintenance", "pool_notes"]
+    selected += ["candidate_associations", "program_selection", "analysis_summary", "previous_analysis", "previous_maintenance", "pool_notes"]
     for name in selected:
         if name in packet["facts"]:
             value=packet["facts"][name]["value"]
+            if role=="A12" and name==A12_GUIDES["diagnose"][0]:
+                parts.append(value)
+                continue
             if name=="record_summary":
                 value={k:value[k] for k in ("packet_id","snapshot_id","scope","schema_version","layout_revision","source_waves",
                     "sampled_records","history_records","official_cohorts","traces","tools","coverage","structure","statistics_query") if k in value}
@@ -604,5 +656,5 @@ def render_brief(packet, *, context_window=None):
         parts.extend(["## fixed hard smoke", json.dumps({k:cases[k] for k in ("smoke_case_ids", "smoke_coverage")}, ensure_ascii=False)])
     parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=[s for s in packet["sources"] if not s.startswith("history:")]+list(packet.get("source_groups",{})),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
                   json.dumps(packet["examples"], ensure_ascii=False, indent=2), packet["stop_condition"],
-                  "Read only a needed fact with native packet_read. If incomplete, call the returned next_query unchanged. source_version identifies the issued packet; version for pagination must equal export_version. Changing selectors, fields or summary/full view starts a fresh query without offset/version. Records return full selected L2, including ordinary values and L3 descriptions. Explicit record_assets with full reads only selected assets as text or verified files. Cases/materials keep their original summary/full semantics. An export is distinct from fully displaying it."])
+                  "Use native packet_read for the current activity's issued stage guide or a concrete needed fact; combine related evidence when useful. If incomplete, call the returned next_query unchanged. source_version identifies the issued packet; version for pagination must equal export_version. Changing selectors, fields or summary/full view starts a fresh query without offset/version. Records return full selected L2, including ordinary values and L3 descriptions. Explicit record_assets with full reads only selected assets as text or verified files. Cases/materials keep their original summary/full semantics. An export is distinct from fully displaying it."])
     return "\n\n".join(parts) + "\n"

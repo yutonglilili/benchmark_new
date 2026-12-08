@@ -385,7 +385,7 @@ class DataBoundaries(TestCase):
                                unit="m")["available"])
         self.assertFalse(value("door", profile="closed_angle_residual", semantic="closed_angle_residual")["available"])
 
-    def test_joint_checker_measures_closure_and_slide_alignment_independently(self):
+    def test_joint_checker_uses_axial_slide_distance_and_shortest_door_angle(self):
         import torch
         from robolab.tasks.combo_skill_tasks import evaluation
         from robolab.tasks.single_skill_tasks.joint_opening import joint_geometry
@@ -397,16 +397,16 @@ class DataBoundaries(TestCase):
         world = SimpleNamespace(get_pose=poses.__getitem__)
         ref = dict(fixed="base", opening_axis=[1., 0., 0.], closed_quaternion=q[0].tolist(),
                    closed_anchor=[0.] * 3, moving_anchor=[0.] * 3, revolute=False)
-        self.assertEqual(evaluation.joint_open(world, "drawer", "base", ref, .12).tolist(), [True, True, False])
-        pos[:, 0] = 0.
-        self.assertEqual(evaluation.joint_closed(world, "drawer", "base", ref, .02).tolist(), [True, True, False])
+        self.assertEqual(evaluation.joint_open(world, "drawer", ref).tolist(), [True, True, True])
+        pos[:, 0] = torch.tensor([.019999, .02, .020001], dtype=q.dtype)
+        self.assertEqual(evaluation.joint_closed(world, "drawer", ref).tolist(), [True, True, False])
         half = torch.deg2rad(torch.tensor([9., 10., 11.], dtype=q.dtype)) / 2
         poses["door"] = (base, torch.stack((half.cos(), half*0, half.sin(), half*0), -1))
         ref["revolute"] = True
         geometry = joint_geometry(world, "door", ref)
         self.assertEqual(geometry.opening.tolist(), [0.] * 3)
         self.assertEqual(geometry.residual.tolist(), [9., 10., 11.])
-        self.assertEqual(evaluation.joint_closed(world, "door", "base", ref, 10.).tolist(), [True, True, False])
+        self.assertEqual(evaluation.joint_closed(world, "door", ref).tolist(), [True, True, False])
 
     def test_joint_reference_selects_one_registered_attachment_and_exact_phase(self):
         from policies.ours.tool_pool.facts import PROFILES
@@ -477,9 +477,10 @@ class TrustedDataAndLocalWork(unittest.TestCase):
     def test_expanded_a12_prompt_uses_current_prepared_fields_and_path_bases(self):
         from policies.ours.tool_pool.agent import Stages
         from policies.ours.tool_pool.reference_bindings import reference_catalog
-        root=work();stages=Stages(root,{},3000,None);prompts=[]
+        root=work();stages=Stages(root,{},3000,None);prompts=[];guides=[]
         def backend(job,**kwargs):
             prompts.append(kwargs['system_prompt']+'\n'+kwargs['prompt'])
+            guides.append('\n'.join(p.read_text() for p in sorted((kwargs['workspace']/'inputs/stage/a12_guides').glob('*.md'))))
             (kwargs['workspace']/'outputs/submission/target.json').write_text('{"defer":true}')
             packet=read_json(kwargs['workspace']/'inputs/stage_context.json')
             self.assertTrue((kwargs['workspace']/'inputs'/packet['reference_profiles_file']).is_file())
@@ -487,11 +488,11 @@ class TrustedDataAndLocalWork(unittest.TestCase):
         with patch.object(stages.backend,'run',side_effect=backend):
             stages.run('outer_01/analysis','A12',dict(primary_Q='perception',reference_profiles=reference_catalog()))
         prompt=prompts[0]
-        self.assertEqual(prompt.count('## A12 —'),1)
+        self.assertEqual(prompt.count('# A12 —'),1)
         for stale in ('target_file','contract_file','prepare_source_ref','Format only (unchanged)'):
             self.assertNotIn(stale,prompt)
         for current in ('preparation_contract','input_schemas','prepare_sha256','reference_profiles_file','not_tested'):
-            self.assertIn(current,prompt)
+            self.assertIn(current,prompt+'\n'+guides[0])
 
     def wave(self):
         root=work();monitor=root/'monitor.json';trace=root/'trace.json'

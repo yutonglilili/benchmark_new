@@ -1,7 +1,7 @@
 """Task 25 — pull open the air fryer basket.
 
 Scene: assets/optimized_sinle_skill_tasks_small/Task_25_open_airfryerA
-Joint travel is 0.200 m, so 60% of a full opening is 0.120 m.
+The benchmark opens every sliding joint at 0.12 m from full closure.
 """
 
 from dataclasses import dataclass
@@ -14,14 +14,12 @@ SCENE_PATH = common.task_scene("Task_25_open_airfryerA")
 MOVABLE = {"basket": "/root/kitchen/model_airfryer001/E_basket_2"}
 TARGETS = {}
 
-OPEN_DISPLACEMENT = 0.12
-
 Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="basket", env_id=None):
-    """Basket pulled at least 60% of its 0.200 m stroke."""
-    return common.opened_joint(env, object, OPEN_DISPLACEMENT, env_id)
+    """Basket opened at least 0.12 m along its opening axis from full closure."""
+    return common.opened_joint(env, object, env_id)
 
 
 @dataclass

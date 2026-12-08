@@ -14,19 +14,14 @@ SCENE_PATH = common.task_scene("Task_23_close_doorB1")
 
 MOVABLE = {"door": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7"}
 TARGETS = {}
-JOINT_PRIM = (
-    "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm"
-    "/E_door_7/RevoluteJoint_middle"
-)
 
-REFERENCE = common.joint_reference(SCENE_PATH, JOINT_PRIM, closed_side="lower")
 
 Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="lower")
 
 
 def success(env, object="door", env_id=None):
     """Door back within 10 degrees of the closed orientation."""
-    return common.closed_joint(env, object, common.REVOLUTE_CLOSE_RESIDUAL_DEG, env_id)
+    return common.closed_joint(env, object, env_id)
 
 
 @dataclass

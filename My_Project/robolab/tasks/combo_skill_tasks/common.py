@@ -86,9 +86,9 @@ def evaluate(env, *, task_key, stages, references, score_stages=None):
         elif kind == "place":
             value = evaluation.placement(world, object, spec["target"], spec["mode"], held)
         elif kind == "open":
-            value = evaluation.joint_open(world, object, spec["fixed"], references[object], spec["threshold"])
+            value = evaluation.joint_open(world, object, references[object])
         elif kind == "close":
-            value = evaluation.joint_closed(world, object, spec["fixed"], references[object], spec["tolerance"])
+            value = evaluation.joint_closed(world, object, references[object])
         else:
             raise ValueError(f"Unknown stage kind {kind}")
         conditions[name] = value

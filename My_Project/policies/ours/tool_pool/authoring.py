@@ -10,10 +10,12 @@ import math
 from pathlib import Path
 
 if __package__:
+    from .delivery import problem_manifest_reference
     from .validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
 else:
+    from ours_delivery import problem_manifest_reference
     from validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
@@ -134,13 +136,14 @@ def write_fixtures(path, fixtures):
 
 def reference():
     """Format reference generated from the same mechanical metadata as validation."""
-    return dict(files=dict(problems="problems.json: problems[{id,Q,problem,use_plan}], consecutive p01..p03; Q is a confirmed direction",
+    return dict(files=dict(problems=problem_manifest_reference(),per_problem="Only for actual listed problems",
         target=list(TARGET_REQUIRED_FIELDS),preparer="prepare_inputs.py",critic="critic.json + critic.py",fixtures="critic_fixtures.jsonl"),
         signatures={name: name+"("+",".join(args)+")" for name,args in A12_SIGNATURES.items()},
         returns=dict(prepare_inputs="decoded context -> directly return the input_schema dictionary; no inputs/context wrapper; Host binds original context",
             classify_case=dict(evaluation_status=list(CLASSIFICATIONS),reason="text"),
             evaluate=dict(score="finite nonnegative number, never bool",ready="strict bool",measurements="dict"),
             check_effect=dict(status=list(EFFECT_STATUSES),measurements="dict",reason="text")),
+        io_fields=list(IO_FIELDS),
         schemas="JSON Schema 2020-12; ndarray={__ours_array__:true,dtype,shape,items}, tuple={__ours_tuple__:[...]}; normal/rejection disjoint; undeclared rejection and handling are null",
         loading="authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
         published_inputs=dict(bundle_fields=["version","preview","preparation_contract","prepare_sha256","input_schemas","summary"],
@@ -164,6 +167,26 @@ def reference():
             references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
             effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). Normalize via existing normalize_critic. No execution_effect is invented.",
             objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event. Unmet event roles/checkpoint/required references produce Host unknown without calling checker."),
-        lifecycle="first successful prepare freezes problem/use_plan,target,preparer and full real cases; then critic/independent fixtures; native self_test must pass current bytes, original accept_critic freezes epoch. stage_status derives current receipt validity; no automatic unfreezing",
+        lifecycle="Zero problems: submit the manifest and short integration_note for Host acceptance; no critic self_test. Actual problems: first successful prepare freezes problem/use_plan,target,preparer and full real cases; then critic/independent fixtures; native self_test must pass current bytes, original accept_critic freezes epoch. stage_status derives current receipt validity, not final manifest acceptance; no automatic unfreezing or deletion of already-prepared problems.",
         example=dict(case=dict(inputs=dict(value=7),context=dict(operation="recorded_numeric_read")),output=dict(value=7),role="example",
             expected=dict(measurements=dict(value=7)),answer_source=dict(kind="analytic_literal",explanation="The explicitly supplied integer 7 is unchanged; an interface example, not a task threshold.")))
+
+
+def reference_for_step(step):
+    """Fixed projections of the same authoritative reference, never new schemas."""
+    full = reference()
+    if step == "diagnose":
+        return dict(manifest=full["files"]["problems"], lifecycle=full["lifecycle"])
+    if step == "design":
+        return dict(target=full["files"]["target"], io_fields=full["io_fields"], schemas=full["schemas"],
+                    critic={key:full["critic"][key] for key in ("metrics", "parameters", "references", "effects")})
+    if step == "prepare":
+        return dict(signature=full["signatures"]["prepare_inputs"], returns=full["returns"]["prepare_inputs"],
+                    io_fields=full["io_fields"], schemas=full["schemas"], loading=full["loading"], lifecycle=full["lifecycle"],
+                    published_inputs={key:full["published_inputs"][key] for key in ("bundle_fields", "summary", "input_schemas")})
+    if step == "critic":
+        return dict(signatures={key:value for key,value in full["signatures"].items() if key!="prepare_inputs"},
+                    returns={key:value for key,value in full["returns"].items() if key!="prepare_inputs"},
+                    fixtures=full["fixtures"], critic=full["critic"], published_inputs=full["published_inputs"],
+                    lifecycle=full["lifecycle"], example=full["example"])
+    raise ValueError("unknown A12 authoring step: " + str(step))

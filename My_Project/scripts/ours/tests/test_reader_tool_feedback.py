@@ -98,6 +98,73 @@ class StageContracts(unittest.TestCase):
         publish(workspace/'inputs/task_packet.json', task_packet('stage', role, {}, {}, packet_material(role)))
         return workspace, StageTools(workspace, dict(role=role, workspace=str(workspace)))
 
+    def test_a12_guides_through_codex_and_harness_transport_assembly(self):
+        from types import SimpleNamespace
+        from robolab.benchmark import deepseek_harness_agent as harness
+        from policies.ours.tool_pool.views import a12_guide_entry
+        workspace, tools = self.package('A12')
+        for name, raw in packet_material('A12').items():
+            path=workspace/'inputs'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        query=a12_guide_entry('design')['query']
+        expected=json.loads(tools.execute('packet_read',query))['records']
+        cap=dict(role='A12',workspace=str(workspace))
+        def codex(**kwargs):
+            schema=next(t for t in kwargs['dynamic_tools'] if t['name']=='packet_read')['inputSchema']
+            self.assertIn('a12_guide_design',schema['properties']['sections']['items']['enum'])
+            self.assertEqual(json.loads(kwargs['tool_handler']('packet_read',query))['records'],expected)
+            return 0,dict(session_id='guide-fixture',usage_unknown=False,terminal_reason='completed',is_error=False)
+        with patch.object(runtime,'run_codex_cli_agent',side_effect=codex), \
+             patch.object(runtime,'finish_workspace_jobs'),patch.object(runtime,'close_codex_cli_session'):
+            code,payload=runtime.run_codex_task(model_config=dict(max_tokens=100,executable='unused'),
+                prompt='fixture',model='fixture',reasoning_effort='low',workspace=workspace,
+                role_root=workspace.parent/'codex',turn=1,session_id=None,
+                response_path=workspace.parent/'codex.json',log_path=workspace.parent/'codex.log',
+                environment={},host_tools=cap,request_policy=dict(time_budget=dict(stage_seconds=30),required_files=[]))
+        self.assertEqual(code,0,payload)
+        self.assertFalse(payload['tool_calls'][0]['is_error'])
+        # Replace only the external Harness/model process; run the actual
+        # adapter's schema assembly and bidirectional tool dispatch over pipes.
+        binary=workspace.parent/'harness_fixture'
+        binary.write_text('#!'+PYTHON+'\n'+'''import json,sys
+request=json.loads(sys.stdin.readline())
+schema=next(t for t in request['tools'] if t['name']=='packet_read')['parameters']
+assert 'a12_guide_design' in schema['properties']['sections']['items']['enum']
+print(json.dumps(dict(type='tool',id='guide',name='packet_read',arguments=dict(sections=['a12_guide_design']))),flush=True)
+response=json.loads(sys.stdin.readline())
+assert response['type']=='tool_result' and response['id']=='guide'
+print(json.dumps(dict(type='final',payload=dict(is_error=False,terminal_reason='completed',result=json.loads(response['result'])))),flush=True)
+''')
+        binary.chmod(0o700)
+        native=SimpleNamespace(tools=[],sections=[],cleanup_history=[],close=lambda **kw:None)
+        with patch.object(harness,'runtime_paths',return_value=(binary,workspace.parent)), \
+             patch.object(harness,'NativeTools',return_value=native):
+            code,payload=harness.run_deepseek_harness_agent(prompt='fixture',model='fixture',reasoning_effort='low',
+                workspace=workspace,role_root=workspace.parent/'harness',turn=1,session_id='guide-fixture',
+                timeout_seconds=30,response_path=workspace.parent/'harness.json',log_path=workspace.parent/'harness.log',
+                environment=dict(HARNESS_BASE_URL='http://unused.invalid/v1'),host_tools=cap)
+        self.assertEqual(code,0,payload)
+        self.assertEqual(payload['result']['records'],expected)
+        self.assertEqual(len(payload['tool_calls']),1)
+        self.assertFalse(payload['tool_calls'][0]['is_error'])
+
+    def test_guide_and_large_material_continuation_keeps_both_complete(self):
+        reader,_=public_authoring.PublicReaderProjection().materials({'values':np.arange(18000,dtype=np.float64)})
+        for name,raw in packet_material('A12').items():
+            if name.startswith('stage/a12_guides/'):
+                path=reader.inputs_root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        query=dict(sections=['a12_guide_critic'],materials=dict(operations=['numeric_read']),material_fields=['observation'],view='full')
+        page=reader.query(query);pages=1;guide=[]
+        while True:
+            guide.extend(r['value']['a12_guide_critic']['value'] for r in page['records'] if r.get('pointer')=='/sections')
+            if page['complete']:break
+            page=reader.query(page['next_query']);pages+=1
+        self.assertGreater(pages,1)
+        self.assertTrue(page['displayed_complete'])
+        exported=read_json(reader.inputs_root.parent/page['export_file'])
+        self.assertEqual(exported['sections']['a12_guide_critic']['value'],
+                         (reader.inputs_root/'stage/a12_guides/04_critic_verify.md').read_text())
+        self.assertEqual(guide,[exported['sections']['a12_guide_critic']['value']])
+
     def test_native_schema_only_advertises_role_authorized_queries(self):
         for role in ('A12', 'A3', 'A4', 'A5'):
             workspace, tools = self.package(role)

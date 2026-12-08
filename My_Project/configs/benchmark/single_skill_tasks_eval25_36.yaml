@@ -104,7 +104,7 @@ tasks:
       value: 0.02
       unit: m
       operator: "<="
-      source: task_10_close_drawerA1 joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_10_close_drawerA1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_10_close_drawerA1/seeds/manifest.json
   tier: single_skill
@@ -112,7 +112,7 @@ tasks:
   task_file: robolab/tasks/single_skill_tasks/task_11_open_drawerB1.py
   thresholds:
     task.drawer_open_min_m:
-      value: 0.18
+      value: 0.12
       unit: m
       operator: ">="
       source: fully closed USD joint limit (task_11_open_drawerB1)
@@ -184,7 +184,7 @@ tasks:
       value: 0.02
       unit: m
       operator: "<="
-      source: task_20_close_drawerB1 joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_20_close_drawerB1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_20_close_drawerB1/seeds/manifest.json
   tier: single_skill
@@ -195,7 +195,7 @@ tasks:
       value: 0.02
       unit: m
       operator: "<="
-      source: task_21_close_airfryerA joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_21_close_airfryerA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_21_close_airfryerA/seeds/manifest.json
   tier: single_skill
@@ -206,7 +206,7 @@ tasks:
       value: 10.0
       unit: deg
       operator: "<="
-      source: task_22_close_doorA1 joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_22_close_doorA1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_22_close_doorA1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
@@ -217,7 +217,7 @@ tasks:
       value: 10.0
       unit: deg
       operator: "<="
-      source: task_23_close_doorB1 joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_23_close_doorB1/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_23_close_doorB1/seeds_joint_frames_v2/manifest.json
   tier: single_skill
@@ -228,7 +228,7 @@ tasks:
       value: 10.0
       unit: deg
       operator: "<="
-      source: task_24_close_microwaveA joint predicate
+      source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_single_skill_tasks/Task_24_close_microwaveA/scene.usda
   seed_file: assets/optimized_single_skill_tasks/Task_24_close_microwaveA/seeds/manifest.json
   tier: single_skill

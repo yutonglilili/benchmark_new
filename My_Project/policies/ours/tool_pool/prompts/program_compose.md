@@ -3,6 +3,9 @@
 ## Goal
 Produce reliable complete task programs from the supplied current program,
 formal tool pool and new candidate tools. Task success is the primary objective.
+Use the current analysis_summary as the A12 Agent's short integration judgment,
+not a Host verification fact. Zero new tool problems still require full program
+improvement and official execution.
 
 ## Provided inputs
 Complete current business source, formal tool interfaces, immutable candidate contracts/use_plans and execution facts.
@@ -24,7 +27,14 @@ Use the supplied candidate associations to resolve concrete input, integration o
    invoke exact frozen aliases and consume normal/rejection outputs in actual
    control. Capture context=tools.latest_observation() after the relevant public
    read; use tools.effect(context) and scope.call with the declared inputs.
-   Consume the result in the effect scope for the associated public actions.
+   Let accepted/rejected results determine the corresponding control branch.
+   Stop dependent actions when their prerequisites fail; fallback must preserve
+   the original constraints. Distinguish commanded/predicted targets from actual
+   object measurements. Refresh necessary observations and clear obsolete error
+   state after recovery. Keep the effect scope around the output, its consumption
+   decision, and the associated real actions/checkpoint until those actions end.
+   Record rejection, absent actions or missing observations honestly; absence of
+   evidence is never an effect pass.
    Fetch only a concrete missing fact with packet_read when implementation is
    blocked. Do not restart repository, runtime or interface discovery.
 3. Run native self_test({}) on the complete set, repair actual contract defects,

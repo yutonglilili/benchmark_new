@@ -7,7 +7,7 @@ are always checked live. Dependencies must hold on an earlier simulation step.
 import torch
 
 
-from robolab.tasks.single_skill_tasks.joint_opening import conjugate, joint_geometry, multiply, rotate
+from robolab.tasks.single_skill_tasks.joint_opening import conjugate, joint_open, joint_closed, multiply, rotate
 
 
 def pickup(world, object, initial_height, held):
@@ -80,23 +80,6 @@ or interior-mesh feasibility test.
         raise ValueError(f"Unknown placement mode: {mode}")
     slow = torch.linalg.vector_norm(world.get_velocity(object)[..., :3], dim=-1) <= .10
     return xy & vertical & slow & ~held
-
-
-def joint_open(world, object, fixed, reference, threshold):
-    """Inclusive aperture measured from the joint's fully closed limit.
-
-    ``reference`` is derived from the USD joint limit and local joint frames;
-    the episode's authored initial opening is never used as the zero point.
-    """
-    geometry = joint_geometry(world, object, reference)
-    if reference["revolute"]:
-        return geometry.opening >= threshold
-    # Retain the compound benchmark's 2 cm transverse alignment requirement.
-    return (geometry.opening >= threshold) & (geometry.transverse <= .02)
-
-
-def joint_closed(world, object, fixed, reference, tolerance):
-    return joint_geometry(world, object, reference).residual <= tolerance
 
 
 def progress(world, key, conditions, dependencies, final_names, tick, guards=None, observer_factory=None):

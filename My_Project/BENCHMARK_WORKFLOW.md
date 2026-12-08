@@ -2,6 +2,8 @@
 
 配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
 
+门、抽屉及家电开关自 2026-12-08 起统一按[唯一评测标准](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard)执行：以实际场景的完全关闭状态为基准，开门 ≥60°、关门 ≤10°、沿开启轴开抽屉 ≥12 cm、关抽屉距离绝对值 ≤2 cm。各方法使用同一个 `joint_opening.py` 判定入口，任务局部和 YAML 不覆盖阈值；抽屉不附加横向距离条件。此次范围为 24 单 skill、10 组合 skill 及独立任务入口，frozen 暂不处理。历史成绩保留其原评分含义。
+
 ## 实验存储
 
 新实验输出统一存到 `/data-training/lyt/outputs/<独立实验名>/`。

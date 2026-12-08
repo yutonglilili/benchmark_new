@@ -3,11 +3,12 @@ from test_tool_pool import tool_contract, critic_contract
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import subprocess
 import unittest
 from unittest.mock import patch
 import numpy as np
 
-from test_tool_pool import work
+from test_tool_pool import work, PYTHON
 from policies.ours.runtime import encode
 from policies.ours.tool_pool.agent import Stages
 from policies.ours.tool_pool.config import DEFAULTS
@@ -18,6 +19,76 @@ from policies.ours.tool_pool.views import value_schema, stage_overview
 
 
 class StageOverview(unittest.TestCase):
+    def test_progressive_guides_share_issued_bytes_and_native_cli_batch_queries(self):
+        from policies.ours.tool_pool.views import A12_GUIDES, a12_guide_entry
+        from policies.ours.tool_pool.packet_reader import Reader
+        from robolab.benchmark.stage_tools import StageTools
+        from test_public_authoring import value
+        stages=Stages(work()/"ours/tasks/guidance",{},30,None)
+        current=dict(program_id="fixture",file="program/policy.py",business_files={"policy.py":"program/policy.py"})
+        tool=dict(selection_name="estimator",implementation=dict(code_file="dependencies/estimate.py",contract=tool_contract()),card={})
+        def backend(job,*,workspace,**kwargs):
+            packet=read_json(workspace/"inputs/task_packet.json")
+            brief=(workspace/"inputs/brief.md").read_text()
+            self.assertEqual(brief.count("# a12_guide_diagnose\n"),1)
+            self.assertNotIn("## authoring\n",brief)
+            for step in A12_GUIDES:
+                entry=a12_guide_entry(step)
+                guide=(workspace/entry["file"]).read_text()
+                self.assertLess(len(guide.encode()),12000)
+                self.assertEqual(packet['facts'][entry['section']]['content_type'],'text/markdown')
+                self.assertIn(entry['file'],read_json(workspace.parent/'capability.json')['files'])
+                observed=value(Reader(workspace/'inputs'),entry['query'])['sections'][entry['section']]['value']
+                self.assertEqual(observed,guide)
+                if step=='diagnose':self.assertIn(guide,brief)
+                else:self.assertNotIn(guide.split('\n',2)[2].split('\n## Authoritative',1)[0],brief)
+            query=dict(a12_guide_entry('design')['query'],tools=['estimator'],source='incumbent')
+            host=StageTools(workspace,dict(role='A12',workspace=str(workspace)))
+            native=json.loads(host.execute('packet_read',query))
+            cli=subprocess.run([PYTHON,'-B','inputs/packet_reader.py','--sections',a12_guide_entry('design')['section'],
+                                '--tools','estimator','--source','incumbent'],cwd=workspace,capture_output=True,text=True)
+            self.assertEqual(cli.returncode,0,cli.stderr)
+            self.assertEqual(native['records'],json.loads(cli.stdout)['records'])
+            return dict(process_stop_cause='returned',process_tree_stopped=True)
+        with patch.object(stages.backend,'run',side_effect=backend):
+            stages.run('outer_01/analysis','A12',dict(current_program=current,formal_tools={'v':tool}),
+                       {'program/policy.py':b'def consume(value): return value\n','dependencies/estimate.py':b'def run(inputs): return inputs\n'})
+        original=(stages.root/'stages/outer_01/analysis/workspace/inputs/brief.md').read_bytes()
+        with patch('policies.ours.tool_pool.views.a12_guide_files',side_effect=AssertionError('resume must use issued guides')):
+            stages.run('outer_01/analysis','A12',{})
+        self.assertEqual((stages.root/'stages/outer_01/analysis/workspace/inputs/brief.md').read_bytes(),original)
+
+    def test_guide_content_integrity_authorization_and_missing_templates(self):
+        from policies.ours.tool_pool.views import a12_guide_entry, a12_guide_files
+        from policies.ours.tool_pool.packet_reader import Reader
+        from test_tool_pool import packet_material
+        from policies.ours.tool_pool.views import task_packet
+        root=work();inputs=root/'inputs';inputs.mkdir()
+        material=packet_material('A12')
+        for name,raw in material.items():
+            path=inputs/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        packet=task_packet('stage','A12',{}, {},material)
+        (inputs/'task_packet.json').write_text(json.dumps(packet))
+        entry=a12_guide_entry('design');guide=root/entry['file']
+        packet['facts'][entry['section']]['content_type']='application/unknown'
+        (inputs/'task_packet.json').write_text(json.dumps(packet))
+        with self.assertRaisesRegex(ValueError,'content_type'):Reader(inputs).read_sections([entry['section']])
+        packet['facts'][entry['section']]['content_type']='text/markdown'
+        (inputs/'task_packet.json').write_text(json.dumps(packet))
+        guide.write_text('modified after issuance')
+        with self.assertRaisesRegex(ValueError,'section changed'):Reader(inputs).read_sections([entry['section']])
+        row=packet['facts'][entry['section']]
+        row['file_ref']['file']='inputs/../unregistered.md'
+        (inputs/'task_packet.json').write_text(json.dumps(packet))
+        with self.assertRaisesRegex(ValueError,'unregistered'):Reader(inputs).read_sections([entry['section']])
+        original=Path.read_text
+        def missing(path,*args,**kwargs):
+            if path.name==A12_GUIDES['design'][1]:raise FileNotFoundError('missing guide template')
+            return original(path,*args,**kwargs)
+        from policies.ours.tool_pool.views import A12_GUIDES
+        with patch.object(Path,'read_text',new=missing):
+            with self.assertRaises(FileNotFoundError):a12_guide_files()
+
     def test_schema_reads_only_array_header_and_contains_no_values(self):
         value={"points":np.full((130,3),98765.4321,dtype=np.float32),"flag":True}
         coded=encode(value)

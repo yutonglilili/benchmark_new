@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-08T08:48:47.021219+00:00",
+  "baseline_commit": "494fe6470894d14861e09ae1ccdae9ad618034d5",
+  "implementation": "A12 progressive guidance, 0–3 problems, sealed analysis handoff",
+  "status": "engineering regression passed; model decision quality and real task success remain unverified",
+  "checks": [
+    {
+      "phase": "nonempty_failure",
+      "tests": 1,
+      "seconds": 3.609,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/nonempty_failure.log"
+    },
+    {
+      "phase": "final",
+      "tests": 483,
+      "seconds": 408.487,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/final.log"
+    }
+  ],
+  "final_suite": "final",
+  "supplemental_check": "nonempty_failure",
+  "coverage": [
+    "Single A12 session/budget with overview and exact issued guide01 once; guides02–04 on demand.",
+    "Four flat guide files with validator-derived appendices; standalone authoring import and metadata parity.",
+    "Native StageTools, CLI, Codex and Harness adapter assembly/query; external model boundary replaced by local fixtures.",
+    "Guides plus tools/source/cases/materials; continuation preserves guide and complete selected large material.",
+    "Role grants, SHA mismatch, unauthorized path, missing template, unknown MIME and input conflicts.",
+    "Actual/cached preparation, no compatible inputs, actual frozen-state hints; current/cached/stale self-test receipts.",
+    "Zero manifest/note validation; five zero rounds still execute A4/selection/A5/next A12; no direction pool or fictitious self-test.",
+    "Cannot delete prepared problems; nonempty A3-all-failed stays failed; original scientific fixtures/reference checks.",
+    "Summary restored against accepted sealed manifest, mutable draft excluded, corrupt summary rejected.",
+    "Private completion sentinel absent from newly issued inputs; historical artifacts and grader thresholds untouched by this change."
+  ],
+  "issued_sample": {
+    "source_workspace": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/final/c3cac0bf592e4d198c0ff5fd89a6ad90/ours/tasks/fixture/stages/outer_01/analysis/workspace",
+    "source_version": "867e1101e1988069963165bb9883ddda4c6d4909f24d7d03a757e5151e7d848f",
+    "brief_file": "brief.md",
+    "brief_bytes": 12786,
+    "system_prompt_file": "system_prompt.md",
+    "system_prompt_bytes": 7770,
+    "guides": [
+      {
+        "step": "diagnose",
+        "section": "a12_guide_diagnose",
+        "query": {
+          "sections": [
+            "a12_guide_diagnose"
+          ]
+        },
+        "file": "a12_guides/01_diagnose_route.md",
+        "file_bytes": 3694,
+        "probe_pages": 1,
+        "probe_response_bytes": 4720,
+        "displayed_complete": true
+      },
+      {
+        "step": "design",
+        "section": "a12_guide_design",
+        "query": {
+          "sections": [
+            "a12_guide_design"
+          ]
+        },
+        "file": "a12_guides/02_contract_evaluation.md",
+        "file_bytes": 4354,
+        "probe_pages": 1,
+        "probe_response_bytes": 5449,
+        "displayed_complete": true
+      },
+      {
+        "step": "prepare",
+        "section": "a12_guide_prepare",
+        "query": {
+          "sections": [
+            "a12_guide_prepare"
+          ]
+        },
+        "file": "a12_guides/03_prepare_cases.md",
+        "file_bytes": 3856,
+        "probe_pages": 1,
+        "probe_response_bytes": 4864,
+        "displayed_complete": true
+      },
+      {
+        "step": "critic",
+        "section": "a12_guide_critic",
+        "query": {
+          "sections": [
+            "a12_guide_critic"
+          ]
+        },
+        "file": "a12_guides/04_critic_verify.md",
+        "file_bytes": 8336,
+        "probe_pages": 1,
+        "probe_response_bytes": 9718,
+        "displayed_complete": true
+      }
+    ],
+    "guide_probe_scope": "Local Reader probes only; not a model reading trace."
+  },
+  "flows": [
+    {
+      "file": "zero_problem_flow.json",
+      "source_root": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/final/1f53e390f8f74bf79837f3074f1b9252/ours/tasks/fixture",
+      "outer_count": 5,
+      "role_sequence": [
+        "A12",
+        "A4",
+        "A5",
+        "A12",
+        "A4",
+        "A5",
+        "A12",
+        "A4",
+        "A5",
+        "A12",
+        "A4",
+        "A5",
+        "A12",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "file": "nonempty_problem_flow.json",
+      "source_root": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/final/c3cac0bf592e4d198c0ff5fd89a6ad90/ours/tasks/fixture",
+      "outer_count": 1,
+      "role_sequence": [
+        "A12",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    }
+  ],
+  "unmeasured": {
+    "first_screen_tokens": null,
+    "A12_model_requests": null,
+    "A12_total_tokens": null,
+    "model_guide_read_counts": null,
+    "model_format_retry_counts": null,
+    "real_task_success": null,
+    "reason": "No new model or robot experiment and no matching tokenizer trace; do not infer improvements from CPU fixtures."
+  },
+  "unchanged_scientific_modules": [
+    "preparation.py",
+    "validation.py",
+    "rebuffer.py",
+    "config.py"
+  ],
+  "implementation_spec": "../../../OURS_IMPLEMENTATION_PLAN_new.md",
+  "limitations": [
+    "CPU tests establish protocol and control-flow behavior, not mathematical adequacy of arbitrary future critics.",
+    "A4 failure/fallback/effect-scope changes are generic prompt guidance; no unrelated runtime scope bug is claimed fixed.",
+    "Old frozen experiments/stages require their original runtime; no in-place upgrade or historical score rewriting."
+  ],
+  "modified_modules": {
+    "instructions_and_authoring": [
+      "policies/ours/tool_pool/authoring.py",
+      "policies/ours/tool_pool/prompts/common.md",
+      "policies/ours/tool_pool/prompts/target_critic.md",
+      "policies/ours/tool_pool/prompts/a12_guides/*.md",
+      "policies/ours/tool_pool/prompts/program_compose.md"
+    ],
+    "issuance_and_reader": [
+      "policies/ours/tool_pool/agent.py",
+      "policies/ours/tool_pool/views.py",
+      "policies/ours/tool_pool/packet_reader.py"
+    ],
+    "manifest_acceptance_and_handoff": [
+      "policies/ours/tool_pool/delivery.py",
+      "policies/ours/tool_pool/search.py",
+      "policies/ours/tool_pool/controller.py",
+      "policies/ours/tool_pool/services.py",
+      "policies/ours/tool_pool/trusted_checks.py"
+    ],
+    "native_tool_feedback": [
+      "robolab/benchmark/stage_tools.py"
+    ],
+    "long_term_spec": [
+      "OURS_IMPLEMENTATION_PLAN_new.md"
+    ]
+  }
+}

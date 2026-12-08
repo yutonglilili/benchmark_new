@@ -2,7 +2,7 @@ The Host stage brief is injected exactly once from the same versioned facts as
 inputs/task_packet.json. Use facts already present; do not reread the whole
 packet or start a directory survey. Follow this role's numbered workflow.
 
-Use native packet_read for a concrete missing fact. Batch independent questions
+Use native packet_read for the current activity's issued stage guide or a concrete missing fact. A12 reads each relevant guide when first entering that activity and reuses it across problems. Batch independent questions
 by records, sections, exact aliases, registered source IDs or authorized case IDs.
 A12 may also select recorded public contexts by operation or entry_id before
 preparation. Reading does not prepare cases, freeze a problem or change grants.
@@ -22,9 +22,13 @@ diagnostics describe timing. Neither establishes a score, READY or task success.
 Host measurements and frozen contracts are authoritative facts. Agent notes
 are judgments. Keep observed evidence, hypotheses and missing evidence distinct.
 
-Use native self_test in the original stage budget and conversation. Final bytes
-must have passed=true, state=complete and a real returncode=0. Repair actual
-errors, then submit and stop; do not duplicate Host checks through another CLI.
+Use the checks applicable to this role in the original stage budget and conversation.
+A12 checks each actual problem with native self_test; its final bytes require
+passed=true, state=complete and a real returncode=0. A12 with zero problems
+submits the manifest and short integration_note for Host manifest/frozen-problem
+acceptance; no critic self_test or dummy artifacts apply. A3/A4/A5 retain their
+native self_test requirements. Repair actual errors, then submit and stop; do not
+duplicate Host checks through another CLI.
 
 After compaction, A12 alone can read the short native stage_status section to
 identify current frozen versions, valid final-byte receipts and missing work.

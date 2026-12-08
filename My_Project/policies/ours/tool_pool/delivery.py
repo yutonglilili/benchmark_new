@@ -7,7 +7,8 @@ import ast
 import re
 
 DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
-MIN_PROBLEMS, MAX_PROBLEMS = 1, 3
+MIN_PROBLEMS, MAX_PROBLEMS = 0, 3
+MAX_PROBLEM_TEXT = 4000
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
 CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
 CANDIDATE_FILES = ("tool.py", "card.json")
@@ -79,15 +80,36 @@ def candidate_layout(directory, names):
         raise ValueError("candidate layout requires only submit.json and each tool.py/card.json; unexpected or missing: " + str(sorted(actual ^ allowed)))
 
 
+def integration_note(value):
+    """One short Agent judgment; mandatory only on the program-only route."""
+    note = value.get("integration_note")
+    if "integration_note" not in value and value.get("problems"):
+        return None
+    if (not isinstance(note, str) or len(note) > MAX_PROBLEM_TEXT
+            or not value.get("problems") and not note.strip()):
+        raise ValueError("integration_note requires text (max 4000 characters), nonempty for zero problems")
+    return note
+
+
+def problem_manifest_reference():
+    return dict(file="problems.json", min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
+                fields=["id", "Q", "problem", "use_plan"], ids="consecutive p01..p03 when nonempty",
+                directions=list(DIRECTIONS), text_max_characters=MAX_PROBLEM_TEXT,
+                integration_note=dict(type="string", required_when="problems is empty",
+                                      nonempty_when="problems is empty", max_characters=MAX_PROBLEM_TEXT),
+                zero_problem_route="Submit the manifest and short integration_note directly for Host acceptance; no per-problem files or scientific self_test.")
+
+
 def problem_manifest(value):
     rows = value.get("problems")
     if not isinstance(rows, list) or not MIN_PROBLEMS <= len(rows) <= MAX_PROBLEMS:
-        raise ValueError("problems.json must select 1–3 problems")
+        raise ValueError("problems.json must select 0–3 problems")
+    integration_note(value)
     result = []
     for i, row in enumerate(rows, 1):
         if not isinstance(row, dict) or row.get("id") != f"p{i:02d}" or row.get("Q") not in DIRECTIONS:
             raise ValueError("problem IDs must be consecutive p01..p03 with a valid Q")
-        if any(not isinstance(row.get(k), str) or not row[k].strip() or len(row[k]) > 4000
+        if any(not isinstance(row.get(k), str) or not row[k].strip() or len(row[k]) > MAX_PROBLEM_TEXT
                for k in ("problem", "use_plan")):
             raise ValueError("problem and use_plan require concrete nonempty text (max 4000 characters)")
         result.append({k: row[k] for k in ("id", "Q", "problem", "use_plan")})

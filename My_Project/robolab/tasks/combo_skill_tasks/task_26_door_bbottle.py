@@ -15,8 +15,7 @@ JOINTS = {'door': ('cabinet',
           'lower')}
 STAGES = {'open_door': {'kind': 'open',
                'object': 'door',
-               'fixed': 'cabinet',
-               'threshold': 60.0},
+               'fixed': 'cabinet'},
  'grasp_drink': {'kind': 'grasp', 'object': 'drink', 'after': []},
  'place_drink': {'kind': 'place',
                  'object': 'drink',
@@ -27,7 +26,6 @@ STAGES = {'open_door': {'kind': 'open',
  'close_door': {'kind': 'close',
                 'object': 'door',
                 'fixed': 'cabinet',
-                'tolerance': 10.0,
                 'after': ['place_drink'],
                 'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)

@@ -338,11 +338,17 @@ class FinalFlow(unittest.TestCase):
                     if not result['passed']:raise AssertionError(result)
                     return dict(process_stop_cause='returned',process_tree_stopped=True)
                 self.stages.backend.run=deliver
+        def program_only_analysis(service, outer, *args):
+            publish(service.root/f'outer_{outer:02d}/analysis_summary.json',dict(problem_count=0,problem_ids=[],
+                integration_note='Use the existing public interfaces and repair program integration.',kind='agent_judgment',
+                manifest_identity='fixture-sealed-manifest',source_stage=f'outer_{outer:02d}/analysis'))
+            return {}
         with patch('policies.ours.tool_pool.services.NativeTrials',Native), \
                 patch('policies.ours.campaign.public_tool_catalog',return_value=api), \
                 patch.object(OursCampaign,'_manifest',lambda campaign,task:manifests[task['task_id']]), \
                 patch('policies.ours.tool_pool.evaluation.native_config_hash',side_effect=lambda c,t,p:p), \
-                patch('policies.ours.tool_pool.controller._search_problems',return_value={}):
+                patch('policies.ours.tool_pool.controller.read_analysis_summary',side_effect=lambda root,outer:read_json(root/f'outer_{outer:02d}/analysis_summary.json')), \
+                patch('policies.ours.tool_pool.controller._search_problems',side_effect=program_only_analysis):
             campaign=OursCampaign(config,root/'campaign',fix_source=root,services_type=Services)
             self.assertEqual(campaign.run(),0)
             count=len(native_calls)

@@ -21,7 +21,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 def success(env, object="door", env_id=None):
     """Door swung open to at least 60 degrees from fully closed."""
-    return common.opened_joint(env, object, common.REVOLUTE_OPEN_DEG, env_id)
+    return common.opened_joint(env, object, env_id)
 
 
 @dataclass

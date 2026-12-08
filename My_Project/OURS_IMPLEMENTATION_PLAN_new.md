@@ -1,10 +1,10 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-08（12 月 7 日审计修复）。运行协议 `ours-tool-pool-v9-record-audit`。
-本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。
+更新：2026-12-08（12 月 7 日审计修复与 A12 渐进指导）。运行协议 `ours-tool-pool-v9-record-audit`。
+本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
 当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
-按用户要求，本次只进行本地 CPU 验证及合成记录成本对照，不运行真实模型或任务。
+本次 A12 实施只进行本地 CPU 工程回归，不运行真实模型或任务；已有记录包成本对照和历史实验保留其原有范围。
 
 ## 1. 本次确定的设计
 
@@ -83,6 +83,41 @@ Pool 删除或修改活动条目不会把旧 alias 重新解释成最新版本�
 
 选择版本：`ours-dev-success-progress-new-on-tie-v1`；终局选择版本：
 `ours-validation-success-only-tie-evolution-v1`。
+
+### 2.4 A12 渐进指导与程序集成路线
+
+A12 每外轮仍是一个 Agent 会话、一个原阶段预算。入口使用 `common.md + target_critic.md` 的概览、稳定权限约束、四步路线和第 01 指南完整正文。02–04 在首次进入对应活动时，通过现有 `packet_read` 按需读取；多个问题共用已经读取的指南，压缩后丢失或存在具体疑问时可以回读。不增加阅读打卡、current_step、子会话、科学审批、额外计划或长报告。
+
+| 环节 | 固定 section ID | 发行文件（workspace 相对路径） |
+| --- | --- | --- |
+| 诊断并选择程序修复／旧工具改版／新能力 | `a12_guide_diagnose` | `inputs/stage/a12_guides/01_diagnose_route.md` |
+| 定义消费者、公共 I/O、可用条件、质量指标与独立依据 | `a12_guide_design` | `inputs/stage/a12_guides/02_contract_evaluation.md` |
+| 从完整授权来源准备真实 case 并冻结输入合同 | `a12_guide_prepare` | `inputs/stage/a12_guides/03_prepare_cases.md` |
+| 完成 critic、独立 fixtures、自测并提交 | `a12_guide_critic` | `inputs/stage/a12_guides/04_critic_verify.md` |
+
+`views.A12_GUIDES` 是发行路径、section、目录及工具短提示的唯一注册表。指南模板只写工作目标和判断依据，机器格式附录来自 `authoring.reference_for_step()` 对原完整 `reference()` 及共享 delivery/validator metadata 的固定投影。每份最终指南读取一次即可使用，不再经过另一套格式索引；完整 authoring section 和独立发布的 authoring.py 仍可查询，但不在 A12 首屏全量注入。A4 完整业务源码、A3 冻结合同及原有首屏权限保持原样。
+
+指南在首次发行时进入既有 materials/runtime 冲突检查、对象发布、只读 grants 和输入绑定。第 01 正文从同一发行字节展开一次，Reader 回读完全相同。只有 A12 得到这四个 section 和文件；其他角色不获得指南。Reader 明确支持 `content_type=text/markdown` 的 UTF-8 正文，旧 file_ref 默认仍是 JSON，未知类型、越权路径及 SHA 不匹配明确失败；继续使用原分页和查询投影。
+
+例如可一次查询 `{"sections":["a12_guide_design"],"tools":["EXACT_ALIAS"],"source":"incumbent"}`，或将 prepare 指南与授权 materials 合批，将 critic 指南与已冻结 cases 合批。alias、operation、case ID 来自发行材料。`fields` 对请求内全部 sections 统一投影，不能把只属于 prepared 的字段用于 Markdown 指南；不新增按 section 的查询语言。
+
+**问题数量为 0–3。** `problems.json` 非空时保留原连续 ID、Q、problem/use_plan 和每问题文件要求；空时必须提供非空 `integration_note`，长度上限沿用 4000 字符。非空时 note 可省略。note 是引用执行事实的 Agent 短判断，不是 Host 科学事实，也不要求内部推理全文。若当前工具足够但程序调用、分支、停止、恢复或消费有误，可以直接选择程序集成路线；也不能因为 A4 能写算法就拒绝有依据的可复用工具能力问题。
+
+0 问题直接提交，由原 Host 检查完整 manifest、短 note 与已冻结问题的一致性，不调用无参数 A12 self_test，不创建假 target/case/critic。原 A12 self_test 仍只接受实际声明的 problem_id；A3/A4/A5 的自测要求保持不变。已成功产生 prepared.json 的问题必须仍在最终 manifest 中，不能因为 critic 难写而删掉；无兼容输入且尚未冻结的草稿可以重新判断。单问题检查仍独立绑定该问题，修改顶层 note 不会让其他问题的科学收据失效。
+
+Analysis 从 sealed submission 派生 `{states, summary}`。控制器用原不可变 publish 保存 `outer_XX/analysis_summary.json`，包含 problem_count、IDs、integration_note、manifest identity 和来源阶段，明确标记 Agent judgment。空 states 在构建方向包和线程池之前返回空 candidates；非空路线及 A3 全失败报错保持不变。空 candidates 仍继续 A4、原执行矩阵、历史最优选择和 A5，下一外轮继续 A12；允许连续五轮为 0，不新增强制造工具配额，也不把 Fix 重新放进演化晋级。
+
+A4/A5 首屏接收当前 analysis_summary；下一 A12 在 previous_maintenance 同级接收 previous_analysis。summary 恢复仍来自同一 sealed manifest，不从可变 workspace 草稿取 note。它只属于阶段交接，不进入 rebuffer，也不生成 p00。stage_status 对 0 声明显示实际问题数和冻结情况，明确该读取没有执行最终 manifest 验收，不能把空循环称为所有 critic 通过。
+
+prepare_cases 的短 workflow_hint 依据原 Host 实际冻结记录：只有存在且匹配 prepared.json 才返回 input_contract_frozen=true 和 preparation version，并指向 critic 指南；即使原 prepare 返回 ok=true，零兼容 case 仍显示未冻结并指向 prepare 指南。原 preparation 的科学生成、采样和冻结工件不变。self_test 的失败、当前字节通过和缓存通过均在工具返回展示层给短导航；单问题通过不宣称整阶段完成，不自动重试或追加模型回合。
+
+A4 按短集成判断修复完整控制：输出必须影响分支，前提失败不继续依赖动作，fallback 保持原约束，命令/预测与对象实测区分，恢复后刷新必要状态。effect scope 覆盖工具输出、消费决策、对应实际动作及检查点，动作结束后再退出；拒绝、未执行和缺观测如实保留。此处是接线与提示指导，不宣称修复了另一个未经复现的 scope 生命周期问题。
+
+本次不发布 completion_spec，不把任务私有角度、位移或 scorer 源码交给 Agent。评分、case 抽样、READY、候选数、内外轮上限、Fix/best/validation/held-out 选择不因本修改而变化。恢复分支继续使用原发行 prompt/system_prompt/task_packet/指南；旧阶段不现场升级，运行时不匹配时使用原明确拒绝规则和原运行时。
+
+2026-12-08 工程验收的检查结果、体积测量及未验证范围见 [验收记录](docs/validation/a12_progressive_20261208/acceptance.json)。保存的是实际 CPU 工作区发行字节：[首屏 brief](docs/validation/a12_progressive_20261208/brief.md)、[system prompt](docs/validation/a12_progressive_20261208/system_prompt.md)、[01 诊断](docs/validation/a12_progressive_20261208/a12_guides/01_diagnose_route.md)、[02 设计](docs/validation/a12_progressive_20261208/a12_guides/02_contract_evaluation.md)、[03 准备](docs/validation/a12_progressive_20261208/a12_guides/03_prepare_cases.md)、[04 critic](docs/validation/a12_progressive_20261208/a12_guides/04_critic_verify.md)。这些是发行样例，不是另一套规范。
+
+[零问题连续五轮](docs/validation/a12_progressive_20261208/zero_problem_flow.json) 与 [非空问题单轮](docs/validation/a12_progressive_20261208/nonempty_problem_flow.json) 记录原 Host preparation/scoring、阶段封存和控制器的执行证据。provider 响应、物理执行矩阵与最终评估使用确定性 CPU 夹具，不能将其中的分数或 READY 当作真实任务成绩。工程回归只能验证接线和既定协议；模型决策质量、实际指南读取习惯、token 收益与真实成功率尚未验证。
 
 ## 3. 已落实的模块职责
 
@@ -433,14 +468,14 @@ Host 从现有 `source_contexts`、冻结候选和记录映射生成，不让 Ag
 
 | 阶段 | 初始已提供 | 需要补材料时 | L3 何时读 |
 | --- | --- | --- | --- |
-| A12 | 当前参考程序身份／官方结果、L1、短能力目录、完整来源目录概况、方向覆盖、前轮 Pool delta/notes | 先确定能力缺口、消费者和评价原理，再批量取相关片段／接口／公开 context；prepare 仍使用完整允许来源 | 具体输入形态、感知证据或数值疑问确实无法由 L2 解决时 |
+| A12 | 当前参考程序身份／官方结果、L1、短能力目录、完整来源目录概况、方向覆盖、第 01 指南、前轮 analysis judgment 与 Pool delta/notes | 先确定能力缺口、消费者和评价原理，再批量取相关片段／接口／公开 context；prepare 仍使用完整允许来源 | 具体输入形态、感知证据或数值疑问确实无法由 L2 解决时 |
 | A3 | 完整冻结合同、评价说明、case 概况、上轮三个正式候选及必要冠军、短诊断 | 直接取相关 case、诊断、实现或方向片段，不每个内轮重读整个方向包 | 具体 case 的大输入或某次真实记录的附件确有必要时 |
 | A4 | 完整当前业务源码、必要接口、候选完整合同／use_plan、短交接、候选证据关联 | 围绕具体集成／输入／消费／失败问题读片段；已有事实足够就直接设计程序 | 需要核对某个具体大值时；不要求每候选都读附件 |
 | A5 | 原官方维护统计、当前波／历史范围、活动 Pool／候选、程序选择、已有 notes 和 L1 | 针对矛盾、共同 effect、缺证据查具体调用／实现 | 确有具体争议而正文不足时 |
 
 A4 全业务源码、A3 完整冻结合同不会因分层又被藏起来。超大源码的现有显式不完整提示与准确完整读取入口保留；不能截断后仍写 complete=true。
 
-A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新估算。A12 不在确定问题前批量整理所有素材。任何阶段都不要求为了证明“看过包”而强制调用 packet_read。
+A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新估算。A12 不在确定问题前批量整理所有素材；按 §2.4 首次进入相应活动时读取对应指南，并可合批相关证据。任何阶段都不要求为了证明“看过包”而强制调用 packet_read，Host 不以阅读记录验收科学质量。
 
 ## 12. 一并补齐已有反馈与交接缺口
 

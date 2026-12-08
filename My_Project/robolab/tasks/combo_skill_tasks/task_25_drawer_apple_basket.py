@@ -16,8 +16,7 @@ JOINTS = {'drawer': ('drawer_base',
             'upper')}
 STAGES = {'open_drawer': {'kind': 'open',
                  'object': 'drawer',
-                 'fixed': 'drawer_base',
-                 'threshold': 0.12},
+                 'fixed': 'drawer_base'},
  'grasp_apple': {'kind': 'grasp', 'object': 'apple', 'after': ['open_drawer']},
  'place_apple': {'kind': 'place',
                  'object': 'apple',
@@ -28,7 +27,6 @@ STAGES = {'open_drawer': {'kind': 'open',
  'close_drawer': {'kind': 'close',
                   'object': 'drawer',
                   'fixed': 'drawer_base',
-                  'tolerance': 0.02,
                   'after': ['grasp_apple'],
                   'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)

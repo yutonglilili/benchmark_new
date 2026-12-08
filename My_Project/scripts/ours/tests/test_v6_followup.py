@@ -47,7 +47,7 @@ class Followup(unittest.TestCase):
                 def backend(job,*,workspace,prompt,**kw):
                     brief=(workspace/'inputs/brief.md').read_text()
                     self.assertEqual(prompt,brief)
-                    self.assertIn('## '+role,kw['system_prompt'])
+                    self.assertIn(('# ' if role=='A12' else '## ')+role,kw['system_prompt'])
                     self.assertNotIn(brief,kw['system_prompt'])
                     issued=read_json(workspace.parent/'capability.json')
                     self.assertEqual(issued['system_prompt_sha256'],hashlib.sha256(kw['system_prompt'].encode()).hexdigest())

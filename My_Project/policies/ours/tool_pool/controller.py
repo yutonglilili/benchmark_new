@@ -5,7 +5,7 @@ from copy import deepcopy
 from .agent import DeliveryError, submission_json
 from .execution import execute_wave
 from .records import SELECTION_RULE, development_scores, select_evolution
-from .search import Analysis, ProblemSearch
+from .search import Analysis, ProblemSearch, read_analysis_summary
 from .storage import identity, publish, read_json
 
 
@@ -14,7 +14,11 @@ def _search_problems(s, outer, waves, reference, allowed):
     contexts = s.contexts(waves)
     packet, materials = s.analysis_packet(waves, reference, contexts)
     packet["matrix"] = s.matrix_scores(waves)
-    states = Analysis(s,outer,packet,materials,contexts,allowed).run()
+    analysis = Analysis(s,outer,packet,materials,contexts,allowed).run()
+    publish(directory / "analysis_summary.json", analysis["summary"])
+    states = analysis["states"]
+    if not states:
+        return {}
     packet_by_q = {q:s.packet(waves,q,"A3",reference) for q in sorted({state["problem"]["Q"] for state in states})}
     def run_problem(state):
         problem = state["problem"]
@@ -114,6 +118,7 @@ def run_task(s, start_pool):
             packet["formal_tools"] = s.describe({v:t for v,t in offered.items() if v not in candidates}, materials)
             packet["inherited_aliases"] = reference["registry"]["aliases"]
             packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
+            packet["analysis_summary"] = read_analysis_summary(s.root,outer)
             packet.update(candidates=s.describe(candidates, materials, "candidate"),
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
             from .services import candidate_associations
@@ -143,6 +148,7 @@ def run_task(s, start_pool):
         publish(s.shared / "statistics" / (stats_ref + ".json"), stats)
         packet, materials = s.packet(waves, None, "A5", evolution)
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
+        packet["analysis_summary"] = read_analysis_summary(s.root,outer)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
         packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)

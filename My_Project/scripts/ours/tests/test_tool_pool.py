@@ -12,7 +12,9 @@ def work():
 def packet_material(role, material=None):
     """Inputs for pure packet projection tests; production wiring uses Stages."""
     from policies.ours.tool_pool.agent import published_runtime_files
-    return {**{name:path.read_bytes() for name,path in published_runtime_files(role).items()}, **(material or {})}
+    from policies.ours.tool_pool.views import a12_guide_files
+    return {**{name:path.read_bytes() for name,path in published_runtime_files(role).items()},
+            **(a12_guide_files() if role=='A12' else {}), **(material or {})}
 
 def sealed_bundle(root, code='pass\n'):
     from policies.ours.tool_pool.builder import Builder

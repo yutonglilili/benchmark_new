@@ -22,7 +22,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 @configclass
 class Terminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
-    success = DoneTerm(func=common.opened_joint, params={"object": "fridge_door", "min_opening": common.REVOLUTE_OPEN_DEG})
+    success = DoneTerm(func=common.opened_joint, params={"object": "fridge_door"})
 
 
 @dataclass

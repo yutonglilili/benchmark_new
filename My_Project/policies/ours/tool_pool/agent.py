@@ -274,8 +274,10 @@ class Stages:
                                       if key == "input_schemas" else encode(overview_documents[key]))
                     packet[key + "_file"] = file
             runtime = {name:source.read_bytes() for name,source in published_runtime_files(role).items()}
+            from .views import a12_guide_files
+            guides = a12_guide_files() if role=="A12" else {}
             packet_material = dict(material)
-            for collection in (self.asset_files, runtime):
+            for collection in (self.asset_files, runtime, guides):
                 for name, data in collection.items():
                     if name in packet_material:
                         old = packet_material[name]

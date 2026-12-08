@@ -20,6 +20,32 @@ def require(ok, reason):
         raise DeliveryError(reason)
 
 
+def analysis_manifest(value, stage):
+    from .delivery import problem_manifest, integration_note
+    rows = problem_manifest(value)
+    summary = dict(problem_count=len(rows), problem_ids=[p["id"] for p in rows],
+        integration_note=integration_note(value), manifest_identity=identity(value),
+        source_stage=stage, source_file="outputs/submission/problems.json", kind="agent_judgment")
+    return rows, summary
+
+
+def read_analysis_summary(root, outer):
+    """Resolve only the accepted Host seal, never the mutable workspace draft."""
+    root = Path(root)
+    stage = f"outer_{outer:02d}/analysis"
+    issued = root/"stages"/stage
+    accepted = read_json(issued/"acceptance.json")
+    deliveries = [p for p in [issued/"delivery.json", *issued.glob("attempts/*/delivery.json")]
+                  if p.is_file() and read_json(p)["job"]==accepted["job"]]
+    if len(deliveries)!=1:
+        raise RuntimeError("analysis summary has no unique accepted sealed manifest")
+    _, expected = analysis_manifest(submission_json(deliveries[0].parent/"sealed_submission","problems.json"),stage)
+    summary = read_json(root/f"outer_{outer:02d}/analysis_summary.json")
+    if summary!=expected:
+        raise RuntimeError("analysis summary differs from the accepted sealed manifest")
+    return summary
+
+
 class ProblemSearch:
     def __init__(self, svc, outer, problem, packet, material, contexts, tools):
         self.s, self.q, self.cap = svc, problem["Q"], svc.method["max_inner_rounds"]
@@ -502,17 +528,20 @@ class Analysis:
                     parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases)
 
     def accept(self, root):
-        from .delivery import problem_manifest
         from .preparation import problem_capability
         cfg = self.capability()
-        rows = problem_manifest(submission_json(root,"problems.json"))
+        manifest = submission_json(root,"problems.json")
+        rows, summary = analysis_manifest(manifest,self.stage)
+        frozen_ids = {p.parent.parent.name for p in Path(cfg["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file()}
+        require(frozen_ids <= {p["id"] for p in rows},
+                "cannot remove already-prepared problems from the final manifest: " + ", ".join(sorted(frozen_ids - {p["id"] for p in rows})))
         states = []
         for problem in rows:
             p = ProblemSearch(self.s,self.outer,problem,{}, {},self.contexts,self.tools)
             pcfg = problem_capability(cfg, cfg["workspace"], problem["id"], submission=root)
             require((Path(pcfg["root"])/"prepared.json").is_file(), "call prepare_cases for " + problem["id"])
             states.append(p.accept_prepared(root/"problems"/problem["id"],pcfg))
-        return states
+        return dict(states=states, summary=summary)
 
     def run(self):
         packet = dict(self.packet, reference_profiles=reference_catalog())

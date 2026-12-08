@@ -14,16 +14,14 @@ SCENE_PATH = common.task_scene("Task_21_close_airfryerA")
 
 MOVABLE = {"basket": "/root/kitchen/model_airfryer001/E_basket_2"}
 TARGETS = {}
-JOINT_PRIM = "/root/kitchen/model_airfryer001/E_basket_2/PrismaticJoint_AirFryer1_down"
 
-REFERENCE = common.joint_reference(SCENE_PATH, JOINT_PRIM, closed_side="upper")
 
 Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="basket", env_id=None):
-    """Basket back within 0.02 m of the closed pose."""
-    return common.closed_joint(env, object, common.PRISMATIC_CLOSE_RESIDUAL, env_id)
+    """Basket axial distance from full closure is at most 0.02 m."""
+    return common.closed_joint(env, object, env_id)
 
 
 @dataclass

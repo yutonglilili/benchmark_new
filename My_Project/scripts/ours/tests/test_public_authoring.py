@@ -211,6 +211,30 @@ class PublicReaderProjection(unittest.TestCase):
 
 
 class AuthoringConveniences(unittest.TestCase):
+    def test_step_references_are_shared_metadata_and_standalone_importable(self):
+        from policies.ours.tool_pool.delivery import problem_manifest_reference
+        from policies.ours.tool_pool.views import A12_GUIDES, a12_guide_files
+        from policies.ours.tool_pool.agent import published_runtime_files
+        import subprocess
+        full=authoring.reference()
+        self.assertEqual(authoring.reference_for_step('diagnose')['manifest'],problem_manifest_reference())
+        self.assertEqual(authoring.reference_for_step('design')['critic']['metrics'],full['critic']['metrics'])
+        self.assertEqual(authoring.reference_for_step('prepare')['returns'],full['returns']['prepare_inputs'])
+        self.assertEqual(authoring.reference_for_step('critic')['fixtures'],full['fixtures'])
+        for step,(_,filename) in A12_GUIDES.items():
+            text=a12_guide_files()['stage/a12_guides/'+filename].decode()
+            appendix=json.loads(text.split('## Authoritative format reference\n\n```json\n',1)[1].split('\n```',1)[0])
+            self.assertEqual(appendix,authoring.reference_for_step(step))
+        with self.assertRaises(ValueError):authoring.reference_for_step('invented-step')
+        root=work()
+        for name,path in published_runtime_files('A12').items():(root/name).write_bytes(path.read_bytes())
+        script="import json,authoring; print(json.dumps({'reference':authoring.reference(),'steps':{step:authoring.reference_for_step(step) for step in ('diagnose','design','prepare','critic')}}))"
+        result=subprocess.run([PYTHON,'-B','-c',script],cwd=root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        public=json.loads(result.stdout)
+        self.assertEqual(public['reference'],full)
+        self.assertEqual(public['steps'],{step:authoring.reference_for_step(step) for step in A12_GUIDES})
+
     def samples(self):
         source=dict(kind='analytic_literal',explanation='Caller supplies the independent numeric identity answer.')
         case=dict(inputs=dict(value=7),context=dict(operation='numeric_read'))
@@ -318,6 +342,26 @@ class StaticDiagnosticsAndFacts(unittest.TestCase):
 
 
 class DerivedStageStatus(unittest.TestCase):
+    def test_workflow_hint_cached_check_and_top_note_preserve_problem_receipt(self):
+        from robolab.benchmark.stage_tools import StageTools
+        from policies.ours.tool_pool.trusted_checks import binding
+        w,cap=self.package();tools=StageTools(w,cap)
+        first=json.loads(tools.execute('self_test',{'problem_id':'p01'}))
+        self.assertTrue(first['passed'],first)
+        self.assertEqual(first['workflow_hint']['query'],{'sections':['a12_guide_critic']})
+        old=binding(cap,w/'outputs/submission','p01')
+        manifest=read_json(w/'outputs/submission/problems.json');manifest['integration_note']='The unchanged tool is still usable; revise the consumer.'
+        replace(w/'outputs/submission/problems.json',manifest)
+        self.assertEqual(binding(cap,w/'outputs/submission','p01'),old)
+        cached=json.loads(tools.execute('self_test',{'problem_id':'p01'}))
+        self.assertTrue(cached['cached']);self.assertEqual(cached['workflow_hint'],first['workflow_hint'])
+        path=w/'outputs/submission/problems/p01/critic.py'
+        source=path.read_text();path.unlink();path.write_text(source+'\nthis is not python !\n')
+        failed=json.loads(tools.execute('self_test',{'problem_id':'p01'}))
+        self.assertFalse(failed['passed']);self.assertFalse(failed['cached'])
+        self.assertEqual(failed['workflow_hint']['query'],{'sections':['a12_guide_critic']})
+        self.assertTrue(failed['details_file'])
+
     def package(self):
         import test_a12_critic_self_test as fixtures
         from policies.ours.tool_pool.preparation import draft,preparation_revision

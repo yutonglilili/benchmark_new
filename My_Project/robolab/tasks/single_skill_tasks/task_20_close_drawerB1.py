@@ -2,8 +2,7 @@
 
 Scene: assets/optimized_single_skill_tasks/Task_20_close_drawerB1
 Seed scenes start with the drawer 35-85% open; success needs the drawer back
-within 0.02 m of the closed pose.  This asset closes against its authored axis
-sign, which ``joint_reference`` resolves from the scene geometry.
+within 0.02 m along the opening axis of the fully closed USD joint limit.
 """
 
 from dataclasses import dataclass
@@ -17,19 +16,14 @@ MOVABLE = {
     "drawer": "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4"
 }
 TARGETS = {}
-JOINT_PRIM = (
-    "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm"
-    "/E_drawer_4/PrismaticJoint_up"
-)
 
-REFERENCE = common.joint_reference(SCENE_PATH, JOINT_PRIM, closed_side="upper")
 
 Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side="upper")
 
 
 def success(env, object="drawer", env_id=None):
-    """Drawer back within 0.02 m of the closed pose."""
-    return common.closed_joint(env, object, common.PRISMATIC_CLOSE_RESIDUAL, env_id)
+    """Drawer axial distance from full closure is at most 0.02 m."""
+    return common.closed_joint(env, object, env_id)
 
 
 @dataclass

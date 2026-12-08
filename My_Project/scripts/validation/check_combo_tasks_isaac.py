@@ -1,4 +1,4 @@
-"""Load real combo tasks/seeds and optionally reset/step one live environment.
+"""Check single-skill configs and combo callbacks; optionally step a combo env.
 
 Run with the Isaac Python environment, its lib directory on LD_LIBRARY_PATH:
   python scripts/validation/check_combo_tasks_isaac.py --headless --all-seeds
@@ -14,6 +14,47 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+
+
+def check_single_task_callbacks():
+    """Exercise the callbacks bound by the real native environment factory."""
+    import yaml
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    from robolab.core.task.task_utils import clear_task_cache
+    from robolab.registrations.full_scene import register_full_scene_envs
+    from robolab.tasks.single_skill_tasks import common
+    from scripts.validation.test_joint_standard import World
+
+    rows = []
+    catalog = yaml.safe_load((ROOT/"configs/benchmark/single_skill_tasks.yaml").read_text())["tasks"]
+    independent = [dict(task_id=Path(name).stem, task_file="robolab/tasks/"+name)
+                   for name in ("open_drawer.py", "open_airfryer.py", "open_microwave.py", "open_fridge_scripted.py")]
+    for task in catalog + independent:
+        os.environ.pop("ROBOLAB_TASK_SCENE_USD", None)
+        clear_task_cache()
+        path = ROOT/task["task_file"]
+        factory = register_full_scene_envs(str(path), action_mode="joint_position", evaluation_mode="fast")[path.stem]
+        cfg = factory()
+        references = cfg.joint_opening_references
+        for name, ref in references.items():
+            values = [0., 10., 10.01, 59.99, 60., 100.] if ref["revolute"] else [0., .02, .02001, .11999, .12, .13]
+            world = World(values, ref["revolute"])
+            world.use_reference(ref, values, object=name)
+            env = SimpleNamespace(cfg=cfg)
+            with patch.object(common, "get_world", return_value=world):
+                term = cfg.terminations.success
+                assert set(term.params) == {"object"}, task["task_id"]
+                result = term.func(env, **term.params)
+                expected = [True, True, False, False, False, False] if "close_" in path.stem else [False, False, False, False, True, True]
+                assert result.tolist() == expected, (task["task_id"], result)
+                assert term.func(env, env_id=1, **term.params) is expected[1]
+        row = dict(task=task["task_id"], native_config_loaded=True,
+                   task_group="independent" if task in independent else "single_skill",
+                   joint_callbacks=len(references), controlled_pose_predicates="passed" if references else "not_applicable")
+        rows.append(row)
+        print("SINGLE_LOAD_OK", json.dumps(row), flush=True)
+    return rows
 
 
 def check_recorder_switch():
@@ -45,6 +86,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
     from types import SimpleNamespace
     from pxr import Gf, Usd, UsdGeom
     from robolab.tasks.combo_skill_tasks import common, evaluation as ev
+    from robolab.tasks.single_skill_tasks.joint_opening import DOOR_OPEN_MIN_DEG, DRAWER_OPEN_MIN_M
 
     success = task.terminations().success.func
     module = success.__globals__
@@ -101,8 +143,8 @@ This is a predicate integration test, not a robot policy or physics rollout.
     try:
         assert not success(env).any()
         if module["TASK_KEY"].startswith("Task_32_"):
-            assert ev.joint_open(world, "target_drawer", "target_base", refs["target_drawer"], .16).all()
-            assert not ev.joint_closed(world, "target_drawer", "target_base", refs["target_drawer"], .02).any()
+            assert ev.joint_open(world, "target_drawer", refs["target_drawer"]).all()
+            assert not ev.joint_closed(world, "target_drawer", refs["target_drawer"]).any()
         for name, spec in stages.items():
             obj = spec["object"]
             pos, q = world.poses[obj]
@@ -116,14 +158,14 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 ref = refs[obj]
                 base_pos, base_q = world.poses[spec["fixed"]]
                 previous_pos = pos.clone()
-                opening = spec["threshold"] + 5. if spec["kind"] == "open" else 0.
                 if ref["revolute"]:
+                    opening = DOOR_OPEN_MIN_DEG + 5. if spec["kind"] == "open" else 0.
                     half = torch.deg2rad(torch.tensor(opening, dtype=torch.float64)) / 2
                     delta = torch.cat((half.cos().reshape(1), torch.tensor(ref["opening_axis"]) * half.sin())).repeat(2, 1)
                     local_q = ev.multiply(delta, q.new_tensor(ref["closed_quaternion"]).expand_as(q))
                     q[:] = ev.multiply(base_q, local_q)
                 else:
-                    distance = spec["threshold"] + .01 if spec["kind"] == "open" else 0.
+                    distance = DRAWER_OPEN_MIN_M + .01 if spec["kind"] == "open" else 0.
                     local_pos = pos.new_tensor(ref["closed_position"]) + pos.new_tensor(ref["opening_axis"]) * distance
                     pos[:] = base_pos + ev.rotate(base_q, local_pos.expand_as(pos))
                     # A settled object travels with its receiving drawer.
@@ -164,6 +206,10 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 saved, saved_q = pos.clone(), q.clone()
                 if spec["kind"] == "close" and refs[spec["object"]]["revolute"]:
                     q[0] = ev.multiply(q.new_tensor([.707106781, 0, 0, .707106781]), q[0])
+                elif spec["kind"] == "close":
+                    ref = refs[spec["object"]]
+                    base_q = world.poses[spec["fixed"]][1][0]
+                    pos[0] += ev.rotate(base_q, pos.new_tensor(ref["opening_axis"]) * .12)
                 else:
                     pos[0, 0] += 2
                 assert success(env).tolist() == [False, True]
@@ -206,6 +252,9 @@ def main():
 
         check_recorder_switch()
         report["recorder_switch"] = "passed"
+        single_loads = check_single_task_callbacks()
+        report["single_skill_loads"] = [row for row in single_loads if row["task_group"] == "single_skill"]
+        report["independent_task_loads"] = [row for row in single_loads if row["task_group"] == "independent"]
         for path in sorted((ROOT / "robolab/tasks/combo_skill_tasks").glob("task_*.py")):
             if args.task and int(path.name.split("_")[1]) not in args.task:
                 continue
@@ -282,6 +331,7 @@ def main():
         report["error"] = traceback.format_exc()
         traceback.print_exc()
     finally:
+        report["status"] = "passed" if status == 0 else "failed"
         destination = Path(args.report)
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(json.dumps(report, indent=2) + "\n")

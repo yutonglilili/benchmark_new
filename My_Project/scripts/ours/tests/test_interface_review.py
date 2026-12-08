@@ -30,12 +30,34 @@ SUMMARY_FIELDS = {'ok','preparation_version','case_count','seeds','seed_counts',
 
 
 class PreparedPublication(unittest.TestCase):
+    def test_no_compatible_input_does_not_announce_freeze_or_critic_navigation(self):
+        root,cfg,w,index=setup_stage(count=2);host_fixture(cfg,w)
+        (w/'outputs/submission/problems/p01/prepare_inputs.py').write_text('from ours_public_api import InputUnavailable\ndef prepare_inputs(context):raise InputUnavailable("no observed value")\n')
+        stages=Stages(w.parents[3],{},30,None)
+        def backend(job,*,workspace,host_tools,**kwargs):
+            tools=StageTools(workspace,host_tools)
+            combined=value(Reader(w/'inputs',capability=host_tools),dict(sections=['a12_guide_prepare'],materials={'operations':['observe']},view='summary'))
+            self.assertIsInstance(combined['sections']['a12_guide_prepare']['value'],str)
+            self.assertEqual(combined['materials']['matched_contexts'],2)
+            for _ in range(2):
+                result=json.loads(tools.execute('prepare_cases',{'problem_id':'p01'}))
+                self.assertTrue(result['ok'])
+                self.assertFalse(result['input_contract_frozen'])
+                self.assertEqual(result['workflow_hint']['query'],{'sections':['a12_guide_prepare']})
+                self.assertFalse((Path(host_tools['root'])/'problems/p01/target_critic/prepared.json').exists())
+                self.assertFalse((workspace/'inputs/prepared/p01/bundle.json').exists())
+            return dict(process_stop_cause='returned',process_tree_stopped=True)
+        with patch.object(stages.backend,'run',side_effect=backend):
+            stages.run(cfg['stage'],'A12',{},host_tools=cfg)
+
     def test_real_stage_generated_queries_are_consumed_directly(self):
         root,cfg,w,index=setup_stage(count=3);host_fixture(cfg,w)
         stages=Stages(w.parents[3],{},30,None);seen=[]
         def backend(job,*,workspace,host_tools,**kwargs):
             self.assertEqual(workspace,w);tools=StageTools(w,host_tools)
             summary=json.loads(tools.execute('prepare_cases',{'problem_id':'p01'}))
+            self.assertTrue(summary['input_contract_frozen'])
+            self.assertEqual(summary['workflow_hint']['query'],{'sections':['a12_guide_critic']})
             reader=Reader(w/'inputs',capability=host_tools)
             status=value(reader,{'sections':['stage_status']})['sections']['stage_status']['value']['problems'][0]
             packet=read_json(w/'inputs/task_packet.json')
@@ -52,6 +74,9 @@ class PreparedPublication(unittest.TestCase):
                 self.assertEqual(set(public),SUMMARY_FIELDS)
                 self.assertEqual(public,{k:summary[k] for k in SUMMARY_FIELDS})
             current=w/'inputs/prepared/p01/bundle.json';before=current.read_bytes()
+            combined=value(reader,dict(sections=['a12_guide_critic'],problem_id='p01',cases=['case_01'],case_fields=['inputs','context']))
+            self.assertIsInstance(combined['sections']['a12_guide_critic']['value'],str)
+            self.assertEqual(set(combined['cases'][0]['case']),{'inputs','context'})
             version=w/summary['index_path'];self.assertEqual(version.read_bytes(),before)
             with patch.object(IsolatedCalls,'execute',side_effect=AssertionError('prepared again')):
                 self.assertEqual(json.loads(tools.execute('prepare_cases',{'problem_id':'p01'})),summary)
@@ -141,13 +166,16 @@ class HelperProductionWiring(unittest.TestCase):
                     self.assertNotIn('helper:case_data.py',packet['sources'])
                     self.assertFalse((workspace/'inputs/authoring.py').exists())
                     self.assertFalse((workspace/'inputs/self_test_worker.py').exists())
+                    self.assertFalse((workspace/'inputs/stage/a12_guides').exists())
                     tools=StageTools(workspace,dict(workspace=str(workspace),role=role))
                     with self.assertRaises(ValueError):tools.execute('packet_read',dict(sections=['prepared'],problem_id='p01'))
+                    with self.assertRaises(ValueError):tools.execute('packet_read',dict(sections=['a12_guide_design']))
                     return dict(process_stop_cause='returned',process_tree_stopped=True)
                 with patch.object(stages.backend,'run',side_effect=backend):stages.run(stage,role,{})
 
     def test_material_assets_and_runtime_conflicts_fail_before_backend(self):
         for supplied,assets in [({'authoring.py':b'foreign content'},{}),
+                                ({'stage/a12_guides/02_contract_evaluation.md':b'foreign guide'},{}),
                                 ({},{'authoring.py':b'foreign asset'}),
                                 ({'assets/shared.txt':b'one'},{'assets/shared.txt':b'two'})]:
             with self.subTest(material=list(supplied),assets=list(assets)):

@@ -32,7 +32,7 @@ from isaaclab.managers import EventTermCfg, TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 from pxr import Usd, UsdPhysics
 
-from robolab.tasks.single_skill_tasks.joint_opening import closed_reference, joint_measurement
+from robolab.tasks.single_skill_tasks.joint_opening import closed_reference, joint_open, joint_closed
 
 from robolab.constants import LYT_SCENE_DIR, SCENE_DIR
 from robolab.core.motion.lift2_model import (
@@ -81,9 +81,6 @@ SURFACE_Z_TOLERANCE = 0.02
 SURFACE_Z_DEPTH = 0.06
 RIM_MARGIN = 0.01
 STATIONARY_SPEED = 0.10
-PRISMATIC_CLOSE_RESIDUAL = 0.02
-REVOLUTE_CLOSE_RESIDUAL_DEG = 10.0
-REVOLUTE_OPEN_DEG = 60.0
 NAVIGATION_MAX_DISTANCE = 0.6
 
 PICK_PLACE_SECONDS = 240
@@ -595,16 +592,14 @@ def out_of_container_onto_surface(
     return _finish(_and(_not(inside), placed), env_id)
 
 
-def opened_joint(env, object, min_opening, env_id=None):
+def opened_joint(env, object, env_id=None):
     ref = env.cfg.joint_opening_references[object]
-    opening, _ = joint_measurement(get_world(env), object, ref, env_id)
-    return _finish(opening >= min_opening, env_id)
+    return _finish(joint_open(get_world(env), object, ref, env_id), env_id)
 
 
-def closed_joint(env, object, tolerance, env_id=None):
+def closed_joint(env, object, env_id=None):
     ref = env.cfg.joint_opening_references[object]
-    _, residual = joint_measurement(get_world(env), object, ref, env_id)
-    return _finish(residual <= tolerance, env_id)
+    return _finish(joint_closed(get_world(env), object, ref, env_id), env_id)
 
 
 def navigated_to(

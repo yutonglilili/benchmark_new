@@ -293,7 +293,7 @@ class CodexBoundaries(unittest.TestCase):
         self.assertEqual([r[0] for r in seen],['business','infrastructure_recovery'])
         self.assertEqual(seen[0][1:4],seen[1][1:4])
         self.assertEqual(seen[0][6],seen[1][6])
-        self.assertIn('prepare_cases',seen[1][6])
+        self.assertIn('a12_guide_prepare',seen[1][6])
         self.assertLess(seen[1][4],seen[0][4])
         self.assertEqual((seen[1][5]['turn'],seen[1][5]['session_id']),(2,None))
         self.assertEqual(gate.call_count,4)
