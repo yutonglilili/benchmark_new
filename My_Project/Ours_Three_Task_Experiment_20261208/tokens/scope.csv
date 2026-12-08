@@ -1,0 +1,7 @@
+﻿item,detail
+versions,current=2026-12-08 completed v9_api run; previous=2026-12-07 completed clean restart02; older=2026-12-02 completed 0724 run; interrupted launches excluded
+token_measure,"Provider native token_usage_record, response_id deduplicated by existing scripts/reporting/codex_cost.py. total=input+output; input includes cache hit; reasoning is part of output."
+known_lower_bounds,Current has four usage_unknown stage wrappers: all three task outer_01/analysis and task11 outer_01/programs. Native shutdown says response_stream_disconnected; do not infer missing tokens or replace them with zero. Current totals and affected stages are known lower bounds.
+ASPIRE_scope,"Main comparison is task-attributed Evo actor + Evo coordinator, including final_diagnosis and findings. Shared historical Fix generation is excluded from all main totals and listed separately; current_plus_shared_fix is an allocated view, not newly executed Ours Fix calls."
+comparison_limits,"Different versions/search workloads. Current 81 stages; previous 76; older 128. Include consumed rejected stages. ASPIRE stages do not map one-to-one to Ours agents. These are descriptive usage comparisons, not controlled causal savings."
+billing_limits,"Known native receipts only, not a provider invoice; no monetary pricing inferred. Cached input is included in total tokens, not treated as a free or full-price input category."

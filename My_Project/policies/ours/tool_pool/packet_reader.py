@@ -22,7 +22,8 @@ INLINE_CHARS = 20000
 class ProjectionError(ValueError):
     def __init__(self, scope, requested, available, record=None):
         self.details = dict(code="invalid_field_projection", scope=scope,
-                            requested=requested, available=sorted(available)[:12], available_count=len(available), record=record)
+                            requested=requested, available=sorted(available)[:12], available_count=len(available),
+                            available_complete=len(available)<=12, record=record)
         super().__init__(json.dumps(self.details, ensure_ascii=False))
 
 
@@ -35,9 +36,9 @@ def project_fields(value, fields, scope, record=None):
 
 
 if __package__:
-    from .record_content import readable as data_value, readable_codec, contains_binary, L3_TEXT_MAX_BYTES
+    from .record_content import readable as data_value, readable_codec, contains_binary, lossless_text, L3_TEXT_MAX_BYTES
 else:
-    from record_content import readable as data_value, readable_codec, contains_binary, L3_TEXT_MAX_BYTES
+    from record_content import readable as data_value, readable_codec, contains_binary, lossless_text, L3_TEXT_MAX_BYTES
 
 
 def compact(value, *, full=False):
@@ -272,6 +273,7 @@ class Reader:
         if not pointer.startswith("/"):
             raise ValueError("record_fields requires exact JSON Pointers")
         node = value
+        traversed=[]
         for raw in pointer[1:].split("/"):
             import re
             if re.search(r"~(?![01])",raw):
@@ -283,56 +285,64 @@ class Reader:
                 node = node[int(key)]
             else:
                 available = list(node) if isinstance(node,dict) else [str(i) for i in range(len(node))] if isinstance(node,list) else []
-                raise ProjectionError("record_fields",[pointer],available,record)
+                error=ProjectionError("record_fields",[pointer],available,record)
+                parent="/"+"/".join(traversed) if traversed else ""
+                error.details.update(parent_pointer=parent,parent_query=dict(records=[record],record_fields=[parent]))
+                error.args=(json.dumps(error.details,ensure_ascii=False),)
+                raise error
+            traversed.append(raw)
         return node
 
     def read_records(self, names, fields=None):
         self._loaded_records = {}
         binding,manifest,prefix = self.record_manifest()
-        result = {}
-        for name in dict.fromkeys(names):
-            value = self.record_value(name,binding,manifest,prefix)
-            if fields:
-                value = dict(fields=[dict(pointer=p,value=self.pointer(value,p,name)) for p in fields],
-                             projection_complete=True, record_complete=fields==[""])
-            result[name] = dict(packet_id=binding["packet_id"],snapshot_id=binding["snapshot_id"],root=binding["root"],value=value)
-        # Resolve overlaps inside this response; no external object/index round trip.
-        covered = {}
+        result,occurrences = {},[]
         def escape(text):return text.replace("~","~0").replace("/","~1")
-        def merge(fragment,record,path):
-            key = record.rsplit(":",1)[0]+":"+fragment["fragment_id"]
-            if key in covered:
-                return dict(selection_ref=covered[key])
-            covered[key] = path
-            return fragment
-        def priority(name):
-            local=name[len(prefix):]
-            return (2 if fields and fields!=[""] else 0 if ":" not in local and local!="statistics" else 1)
-        for name in sorted(dict.fromkeys(names),key=priority):
-            value=result[name]["value"];path="/execution_records/"+escape(name)+"/value"
-            if fields and fields!=[""]:
-                short=name[len(prefix):].split(":")
-                if len(short)==2 and short[0] in binding["records"]:
-                    key=prefix+short[0]+":"+short[1]
-                    for i,item in enumerate(value["fields"]):
-                        p=item["pointer"]
-                        if key in covered and (p=="/fragment" or p.startswith("/fragment/")):
-                            item["value"] = dict(selection_ref=covered[key]+p[len("/fragment"):])
-                        elif p=="/fragment":
-                            item["value"] = merge(item["value"],name,path+f"/fields/{i}/value")
-                continue
-            if fields==[""]:
-                value=value["fields"][0]["value"]
-                path+="/fields/0/value"
+        def tokens(pointer):return [p.replace("~1","/").replace("~0","~") for p in pointer[1:].split("/")] if pointer else []
+        for name in dict.fromkeys(names):
+            value=self.record_value(name,binding,manifest,prefix)
+            origins=[]
             if "fragment" in value:
-                value["fragment"] = merge(value["fragment"],name,path+"/fragment")
-            elif "fragments" in value and name[len(prefix):].startswith("tool:"):
-                for i,item in enumerate(value["fragments"]):
-                    item["fragment"] = merge(item["fragment"],item["record_id"],path+f"/fragments/{i}/fragment")
-            elif "fragments" in value and "execution" in value:
-                for i,f in enumerate(value["fragments"]):
-                    ref=name+":"+f["fragment_id"]
-                    value["fragments"][i] = merge(f,ref,path+f"/fragments/{i}")
+                origins=[("/fragment",name)]
+            elif name[len(prefix):].startswith("tool:"):
+                origins=[(f"/fragments/{i}/fragment",item["record_id"]) for i,item in enumerate(value["fragments"])]
+            elif "execution" in value and "fragments" in value:
+                origins=[(f"/fragments/{i}",name+":"+f["fragment_id"]) for i,f in enumerate(value["fragments"])]
+            projections=[(p,self.pointer(value,p,name),f"/fields/{i}/value") for i,p in enumerate(fields)] if fields else [("",value,"")]
+            displayed=dict(fields=[dict(pointer=p,value=v) for p,v,_ in projections],
+                           projection_complete=True,record_complete=fields==[""]) if fields else value
+            result[name]=dict(packet_id=binding["packet_id"],snapshot_id=binding["snapshot_id"],root=binding["root"],value=displayed)
+            for pointer,_,destination in projections:
+                for origin,fragment_id in origins:
+                    if pointer==origin or origin.startswith(pointer+"/") or pointer=="":
+                        relative=destination+origin[len(pointer):]
+                        fragment_field=""
+                    elif pointer.startswith(origin+"/"):
+                        relative=destination
+                        fragment_field=pointer[len(origin):]
+                    else:
+                        continue
+                    target="/execution_records/"+escape(name)+"/value"+relative
+                    occurrences.append((fragment_field.count("/"),target,name,tokens(relative),fragment_id,fragment_field))
+        def replace(value,path,replacement):
+            if not path:
+                return replacement
+            key=path[0]
+            if isinstance(value,list):
+                copied=list(value);index=int(key);copied[index]=replace(value[index],path[1:],replacement)
+            else:
+                copied=dict(value);copied[key]=replace(value[key],path[1:],replacement)
+            return copied
+        # Parent subtrees are authoritative before their children, irrespective of
+        # selector shape or request order. Only requested fragment data is merged.
+        covered={}
+        for _,target,name,path,fragment_id,field in sorted(occurrences):
+            matches=[(parent,ref) for parent,ref in covered.get(fragment_id,[]) if field==parent or field.startswith(parent+"/") or parent==""]
+            if matches:
+                parent,ref=max(matches,key=lambda pair:len(pair[0]))
+                result[name]["value"]=replace(result[name]["value"],path,dict(selection_ref=ref+field[len(parent):]))
+            else:
+                covered.setdefault(fragment_id,[]).append((field,target))
         return result
 
     def read_record_assets(self, names, full=False):
@@ -361,12 +371,13 @@ class Reader:
             self._sources[str(path)] = entry["sha256"]
             if text:
                 original=json.loads(raw) if entry["encoding"]!="text" else raw.decode()
-                text=not contains_binary(original)
+                text=not contains_binary(original) and lossless_text(original)
                 if text:
                     value=readable_codec(original)
                     text=len(dumps(value).encode())<=L3_TEXT_MAX_BYTES
             result[name] = dict(description,delivery="text" if text else "file",original_complete=True,
-                **(dict(value=value,value_inlined=True,text_value_complete=True) if text else dict(original_displayed=False)))
+                **(dict(value=value,value_inlined=True,text_value_complete=True) if text else dict(original_displayed=False,
+                    delivery_note="Original verified file; text projection is unsupported or exceeds the text limit.")))
         return result
 
 

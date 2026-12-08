@@ -1,0 +1,145 @@
+{
+ "primary_Q": "manipulation",
+ "objective": "Declare one executable parallel-jaw pinch on the recorded drawer geometry: from the world-frame segmented cloud returned by one recorded get_object_pose call, the object position that same call reported and the declared usable pinch-width band, return two gripper-pad targets that coincide with recorded surface points, the TCP at the pad midpoint, the pinch width, a closing axis along the pad pair and an approach axis for the hand. The output is the contact pair the grasp decision executes; closing the jaws on a point that is not on the recorded surface is the measured failure mode.",
+ "context_operations": [
+  "get_object_pose"
+ ],
+ "input_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "points_world_m",
+   "point_count",
+   "observed_object_center_world_m",
+   "min_pinch_width_m",
+   "max_pinch_width_m"
+  ],
+  "properties": {
+   "points_world_m": {
+    "type": "array",
+    "minItems": 8,
+    "items": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "point_count": {
+    "type": "integer",
+    "minimum": 8
+   },
+   "observed_object_center_world_m": {
+    "type": "array",
+    "minItems": 3,
+    "maxItems": 3,
+    "items": {
+     "type": "number"
+    }
+   },
+   "min_pinch_width_m": {
+    "type": "number",
+    "exclusiveMinimum": 0
+   },
+   "max_pinch_width_m": {
+    "type": "number",
+    "exclusiveMinimum": 0
+   }
+  }
+ },
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pinch_declared",
+    "pad_points_world_m",
+    "tcp_world_m",
+    "pinch_width_m",
+    "closing_axis_world",
+    "approach_axis_world",
+    "pad_material_offset_m"
+   ],
+   "properties": {
+    "pinch_declared": {
+     "const": true
+    },
+    "pad_points_world_m": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "tcp_world_m": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    },
+    "pinch_width_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "closing_axis_world": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    },
+    "approach_axis_world": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    },
+    "pad_material_offset_m": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "rejection": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pinch_declared",
+    "reason"
+   ],
+   "properties": {
+    "pinch_declared": {
+     "const": false
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  }
+ },
+ "input_description": "inputs.points_world_m: the recorded segmented cloud, N>=8 rows of [x, y, z] metres in the world frame, in the order the recorded call returned them; a row of this array is a recorded surface point. inputs.point_count: N as an integer. inputs.observed_object_center_world_m: the object position in metres (world frame) that the same recorded get_object_pose call reported; it is a detection centre, not the panel plane and not a grasp point. inputs.min_pinch_width_m / inputs.max_pinch_width_m: the declared usable parallel-jaw opening band in metres; the average of the two is not a target. No normal, plane, handle, pad or axis is supplied, and the cloud is a single partial view, so it does not define a unique grasp: the declared pads must lie on the recorded points that are present.",
+ "output_description": "Normal branch (pinch_declared=true): pad_points_world_m is exactly two [x, y, z] world-frame metre points, one per gripper pad, each of which must coincide with a recorded point of inputs.points_world_m (a 1e-6 m snap tolerance is allowed for re-serialisation only). pad_material_offset_m is the two nonnegative distances in metres from each declared pad to the nearest recorded cloud point, in the same order as the pads; zero means the pad is on recorded material. tcp_world_m is the gripper-centre target in metres (world frame) and must be the midpoint of the two pads. pinch_width_m is the positive opening between the two pads in metres and must be inside [min_pinch_width_m, max_pinch_width_m]. closing_axis_world is a nonzero world-frame direction along which the jaws close (parallel to the pad pair) and approach_axis_world a nonzero world-frame direction that the hand travels along; both are unoriented directions, and they must be perpendicular. Rejection branch (pinch_declared=false): used only when no pinch can be declared from the supplied cloud; reason is nonempty text. This branch reports no pad, width or axis, so it cannot score.",
+ "output_handling": {
+  "normal": "The grasp decision takes pad_points_world_m as the two finger-contact targets, tcp_world_m as the move_hand goal, closing_axis_world/approach_axis_world as the hand orientation and pinch_width_m as the commanded opening; it executes the pinch only when this branch is returned, so pads off the recorded surface or a width outside the declared band make the executed grasp empty.",
+  "rejection": "The grasp decision treats the rejection branch as 'no pinch available from this observation' and must not command a closed-jaw motion at a fabricated point; the caller has to obtain another observation instead. A rejection output scores zero."
+ }
+}

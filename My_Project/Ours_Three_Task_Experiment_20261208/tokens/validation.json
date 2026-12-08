@@ -1,0 +1,13 @@
+{
+  "canonical_stage_task_totals_reconcile": true,
+  "canonical_previous_matches_prior_report": true,
+  "canonical_older_matches_prior_report": true,
+  "aspire_original_wrappers_native_turns_reconcile": true,
+  "aspire_selected_stages": 42,
+  "current_stages": 81,
+  "partial_current_jobs": 4,
+  "raw_experiments_modified": false,
+  "new_model_or_gpu_runs": false,
+  "xlsx_sheets": 9,
+  "xlsx_zip_xml_readable": true
+}

@@ -1,0 +1,143 @@
+{
+ "parameters": {
+  "max_pad_material_offset_threshold_m": 0.002,
+  "pad_snap_tolerance_m": 1e-06,
+  "pinch_width_consistency_scale_m": 0.01,
+  "orthogonality_scale": 0.1,
+  "reported_offset_scale_m": 0.002,
+  "weight_material": 0.25,
+  "weight_tcp": 0.25,
+  "weight_lower": 0.15,
+  "weight_upper": 0.15,
+  "weight_consistency": 0.1,
+  "weight_orthogonality": 0.05,
+  "weight_reported": 0.05,
+  "min_pads_on_recorded_surface": 2,
+  "tcp_midpoint_error_threshold_m": 0.001,
+  "pinch_width_lower_margin_threshold_m": 0.0,
+  "pinch_width_upper_margin_threshold_m": 0.0,
+  "closing_approach_orthogonality_threshold": 0.05
+ },
+ "references": [],
+ "effects": [
+  {
+   "name": "goal_1",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "pads_on_recorded_surface_count",
+   "semantic": "number of declared pad points that coincide with a recorded cloud point within the snap tolerance",
+   "unit": "pad",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "threshold": 2
+  },
+  {
+   "name": "max_pad_material_offset_m",
+   "semantic": "largest distance from a declared pad point to the nearest recorded cloud point",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "tcp_midpoint_error_m",
+   "semantic": "distance between the declared TCP and the midpoint of the declared pad pair",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 0.001
+  },
+  {
+   "name": "pinch_width_lower_margin_m",
+   "semantic": "declared pinch width minus the declared minimum usable opening; negative means too narrow",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.0
+  },
+  {
+   "name": "pinch_width_upper_margin_m",
+   "semantic": "declared maximum usable opening minus the declared pinch width; negative means too wide",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.0
+  },
+  {
+   "name": "pinch_width_consistency_m",
+   "semantic": "absolute difference between the declared pinch width and the distance between the declared pads",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "closing_approach_orthogonality",
+   "semantic": "absolute cosine between the declared closing and approach directions; zero is perpendicular",
+   "unit": "1",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 0.05
+  },
+  {
+   "name": "reported_offset_error_m",
+   "semantic": "largest difference between the reported pad material offsets and the recomputed nearest-point distances",
+   "unit": "m",
+   "reference": "recomputed from the recorded cloud and the declared pads of the same case; no external reference is used",
+   "applicability": "normal branch declaring pinch_declared=true with two pads, a width and two axes",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  }
+ ]
+}

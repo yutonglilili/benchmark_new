@@ -163,29 +163,39 @@ def direction_attachments(native, monitor, points, *, store=None):
     if [r["tool_id"] for r in records] != [c["version"] for c in calls]:
         return {}, []
     captures = public_captures(monitor)
-    paths, selected = {}, []
+    paths, references, selected = {}, {}, []
     for record, call in zip(records, calls):
         capture = captures.get(call["invocation_id"])
         if capture not in points and call["invocation_id"] not in points:
             continue
         manifest = record["manifest"]
-        selected.append(dict(invocation_id=call["invocation_id"], capture_id=capture, manifest=manifest))
-        pending = [manifest]
+        pending, closure = [manifest], set()
         while pending:
             name = pending.pop()
-            if name in paths:
+            if name in closure:
                 continue
             path = index.parent / name
             if Path(name).is_absolute() or ".." in Path(name).parts or str(path) not in native["files"]:
                 continue
-            content=native.read(path)
-            if path.suffix != ".json":
-                paths[name] = store_object(store,content) if store else content
-                continue
-            data = observation_data(json.loads(content))
-            paths[name] = encode(data)
-            pending.extend(r["path"] for r in _walk_file_records(data))
-            pending.extend(_walk_observation_references(data))
+            closure.add(name)
+            if name not in paths:
+                content = native.read(path)
+                references[name] = []
+                if path.suffix == ".json":
+                    original = json.loads(content)
+                    data = observation_data(original)
+                    # Preserve exact public bytes; private fields retain the original
+                    # projection boundary and are identified as a public projection.
+                    paths[name] = content if data == original else encode(data)
+                    references[name] = list(dict.fromkeys(
+                        [r["path"] for r in _walk_file_records(data)] + list(_walk_observation_references(data))))
+                else:
+                    paths[name] = store_object(store,content) if store else content
+            pending.extend(references[name])
+        selected.append(dict(invocation_id=call["invocation_id"],capture_id=capture,manifest=manifest,
+            files=sorted(closure), references=[dict(source_file=name,original_reference=ref)
+                for name in sorted(closure) for ref in references[name] if ref in closure],
+            source_sha256={name:native["files"][str(index.parent/name)] for name in sorted(closure)}))
     return paths, selected
 
 
@@ -527,12 +537,14 @@ def task_packet(stage, role, packet, documents, material):
 
 def feedback_brief(feedback):
     if not feedback:
-        return dict(status="no_formal_results")
+        return dict(status="no_formal_results",U_ref=None,reference_status="absent")
     candidates=feedback.get("candidate_summaries",[])
     attempts=feedback.get("delivery_attempts",[])
     latest=max([r["inner"] for r in candidates+attempts],default=0)
     selected=[r for r in candidates if r["inner"]==latest or r.get("champion")]
     return dict(status="formal_comparison" if selected else "no_formal_results",epoch_id=feedback.get("epoch_id"),inner=latest,candidate_summaries=selected,
+        U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
+        diagnostic_reference="improve/regress/tie compare against U_ref; champion is the formal selection result and may differ.",
         delivery_attempts=[r for r in attempts if r["inner"]==latest],
         diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
         full_query=dict(sections=["feedback"]))
@@ -559,7 +571,16 @@ def render_brief(packet, *, context_window=None):
                     "sampled_records","history_records","official_cohorts","traces","tools","coverage","structure","statistics_query") if k in value}
             if name=="feedback":
                 value=feedback_brief(value)
-            if name=="problem_summaries":
+            if role=="A4" and name in ("problem_summaries","candidate_associations"):
+                contracts=packet["facts"].get("candidate_contracts",{}).get("value",[])
+                refs={c["version"]:"candidate_contracts/"+str(i)+"/use_plan" for i,c in enumerate(contracts)}
+                if name=="candidate_associations":
+                    value=[dict({k:v for k,v in p.items() if k!="use_plan"},use_plan_ref=refs.get(p["version"])) for p in value]
+                else:
+                    value=[dict({k:v for k,v in p.items() if k not in ("source_contexts","use_plan","problem")},
+                        problem={k:v for k,v in p.get("problem",{}).items() if k!="use_plan"},
+                        use_plan_refs=[refs[h["version"]] for h in p.get("handoff",[]) if h["version"] in refs]) for p in value]
+            elif name=="problem_summaries":
                 value=[{k:v for k,v in p.items() if k!="source_contexts"} for p in value]
             if name=="execution_summary" and value.get("current_wave")==value.get("allowed_history"):
                 history=dict(value["allowed_history"])

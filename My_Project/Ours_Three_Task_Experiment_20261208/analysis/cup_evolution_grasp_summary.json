@@ -1,0 +1,47 @@
+{
+  "development": {
+    "call_counts": {
+      "calls": 27,
+      "horizontal": 0,
+      "near_vertical": 21,
+      "grasp_success_calls": 4,
+      "failure:returned": 4,
+      "failure:OBJECT_NOT_RETAINED_AFTER_LIFT": 10,
+      "failure:PREGRASP_PLANNING_FAILED": 2,
+      "failure:POSTGRASP_LIFT_FAILED": 5,
+      "failure:raised": 5,
+      "failure:GRASP_EXECUTION_FAILED": 1
+    },
+    "grasp_success_seeds": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "grasp_z_min": 0.9068640895839588,
+    "grasp_z_max": 0.9588927992093035
+  },
+  "validation": {
+    "call_counts": {
+      "calls": 31,
+      "horizontal": 0,
+      "near_vertical": 21,
+      "grasp_success_calls": 5,
+      "failure:OBJECT_NOT_RETAINED_AFTER_LIFT": 18,
+      "failure:returned": 5,
+      "failure:GRASP_EXECUTION_FAILED": 4,
+      "failure:PREGRASP_PLANNING_FAILED": 2,
+      "failure:POSTGRASP_LIFT_FAILED": 1,
+      "failure:raised": 1
+    },
+    "grasp_success_seeds": [
+      14,
+      16,
+      17,
+      20,
+      23
+    ],
+    "grasp_z_min": 0.8996636293757198,
+    "grasp_z_max": 0.9606755516864303
+  }
+}

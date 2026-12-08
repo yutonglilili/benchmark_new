@@ -60,6 +60,11 @@ public input. Both validate input_schema. Consume the declared output inside
 the associated effect scope before public actions. Saved public context values
 are already decoded; do not replace geometry with None through a custom codec.
 Live public APIs exist only during official execution.
+policy.py and its helpers are imported as ordinary Python modules. Public API
+methods are provided through the public argument of run_task; they are not
+injected into module globals. When adapting a legacy Fix script, explicitly
+pass public to helpers or bind the required public methods before those helpers
+run. Bare API names copied from the old script otherwise remain undefined.
 
 Host freezes the sorted folder order before rejecting invalid programs. Equal
 success rate and exact mean progress favor the earlier candidate index.

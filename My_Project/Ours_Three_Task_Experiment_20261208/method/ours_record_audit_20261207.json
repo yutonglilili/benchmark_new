@@ -1,0 +1,129 @@
+{
+  "audit": "Ours_5886e76e_Implementation_Audit_20261207.md",
+  "completed_at": "2026-12-08T00:05:46+08:00",
+  "audited_and_base_commit": "5886e76e7705ff682d73c4c3a62c11739428a18e",
+  "tested_state": "Base commit plus the listed uncommitted changes; no new commit was created.",
+  "changed_tracked_files": [
+    "OURS_IMPLEMENTATION_PLAN_new.md",
+    "configs/benchmark/ours24_single_skill_fix_node4.yaml",
+    "configs/benchmark/ours_default.yaml",
+    "policies/ours/tool_pool/defaults.json",
+    "policies/ours/tool_pool/packet_reader.py",
+    "policies/ours/tool_pool/rebuffer.py",
+    "policies/ours/tool_pool/record_content.py",
+    "policies/ours/tool_pool/validation.py",
+    "policies/ours/tool_pool/views.py",
+    "scripts/ours/tests/test_codex_optimization.py"
+  ],
+  "new_implementation_files": [
+    "scripts/ours/tests/test_record_audit.py",
+    "docs/validation/ours_record_audit_20261207.json"
+  ],
+  "environment": {
+    "executable": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "python": "3.11.16 (main, Sep  2 2026, 23:39:52) [GCC 15.3.0]",
+    "numpy": "1.26.0",
+    "platform": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+    "longdouble_mantissa_bits": 63,
+    "float64_mantissa_bits": 52,
+    "extended_float_and_complex_tests": "executed on this platform"
+  },
+  "identities": {
+    "protocol": "ours-tool-pool-v9-record-audit",
+    "schema": "ours-public-execution-v3-audit",
+    "layout": "ours-three-level-records-v3-audit",
+    "sampling": "ours-rebuffer-snapshot-scope-v1"
+  },
+  "full_cpu_suite": {
+    "status": "passed",
+    "tests": 472,
+    "wall_seconds": 398.267,
+    "log": "/data-training/lyt/outputs/ours_5886e76e_fixes_20261207/full_cpu_tests.log",
+    "command": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B -m unittest discover -s scripts/ours/tests"
+  },
+  "final_targeted_suite": {
+    "status": "passed",
+    "tests": 75,
+    "wall_seconds": 38.626,
+    "log": "/data-training/lyt/outputs/ours_5886e76e_fixes_20261207/final_targeted_tests.log",
+    "command": "PYTHONPATH=.:scripts/ours/tests /home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B -m unittest test_record_audit test_three_level_records test_execution_packages test_codex_optimization"
+  },
+  "validation_sequence": [
+    "Full 472-test suite passed.",
+    "Final metadata correction: count structured dtype.names rather than dtype.fields aliases; added titled-field coverage in the existing regression.",
+    "All 75 relevant tests passed on the final source. These repeat tests from the full suite and are not additional unique cases."
+  ],
+  "static_checks": {
+    "syntax": "passed",
+    "compiled_python_files": [
+      "policies/ours/tool_pool/packet_reader.py",
+      "policies/ours/tool_pool/rebuffer.py",
+      "policies/ours/tool_pool/record_content.py",
+      "policies/ours/tool_pool/validation.py",
+      "policies/ours/tool_pool/views.py",
+      "scripts/ours/tests/test_codex_optimization.py",
+      "scripts/ours/tests/test_record_audit.py"
+    ],
+    "git_diff_check": "passed"
+  },
+  "closed_issues": {
+    "F1": "Pure per-occurrence binding; shared and equal descriptors, direct paths and source ownership verified.",
+    "F2": "Independent per-operation attachment closure; unrelated operation excluded and shared image retained.",
+    "F3": "Original public manifest bytes preserved with direct original-reference to asset mappings; private fields retain explicit public projection.",
+    "F4": "Exact U_ref and comparison explanation in the brief, without restoring historical candidate tables.",
+    "F5": "Provenance-based fragment dedup after projection; selector order, partial fields and same-export pagination references verified.",
+    "F6": "Shared lossless-text predicate; extended numeric, structured and time types deliver original verified codec files.",
+    "G1": "All five direction closures match original monitor calls, parent, consumers, contexts, effects and assets; current producer reuses public relations and old schema uses sealed monitor.",
+    "G2": "Complete A4 use_plan appears once with references inside the same brief.",
+    "G3": "Finite exact mean calculation for positive/negative extremes, cancellation, ordinary and empty values.",
+    "G4": "Bounded dtype facts with exact field counts, including titled fields; complete dtype remains in the original header.",
+    "G5": "Projection errors expose available_complete, parent_pointer and an executable parent_query.",
+    "G6": "Canonical specification updated, stale headings/references removed, historical counts separated from this accessible summary."
+  },
+  "same_frozen_input_comparison": {
+    "actual_model_tokens": null,
+    "base_commit": "5886e76e7705ff682d73c4c3a62c11739428a18e",
+    "complete_statistics_equal": true,
+    "direction_monitor_reads": {
+      "baseline": {
+        "bytes": 1446,
+        "files": {
+          "/data-training/lyt/outputs/ours_5886e76e_fixes_20261207/fixture/native/monitor.json": 1
+        },
+        "opens": 1
+      },
+      "fixed": {
+        "bytes": 0,
+        "files": {},
+        "opens": 0
+      }
+    },
+    "history_and_rng_equal_cases": 300,
+    "projection": {
+      "baseline": {
+        "F01_body_occurrences": 2,
+        "first_response_complete": true,
+        "projected_logical_bytes": 11091
+      },
+      "fixed": {
+        "F01_body_occurrences": 1,
+        "first_response_complete": true,
+        "projected_logical_bytes": 7952
+      }
+    },
+    "real_task_success_rate": null,
+    "sampling_version": "ours-rebuffer-snapshot-scope-v1",
+    "scope": "same frozen synthetic CPU inputs; no model/robot task",
+    "selection_equal": true
+  },
+  "comparison_reproduction_script": "/data-training/lyt/outputs/ours_5886e76e_fixes_20261207/compare.py",
+  "supplemental_checks": {
+    "projection_reference_semantic_equivalence_cases": 39,
+    "standalone_published_reader_extended_precision_file_delivery": "passed"
+  },
+  "measurement_scope": "Synthetic CPU engineering checks only. Monitor read counts refer to original monitor business reads; stage integrity verification may still read asset bytes.",
+  "real_model_gpu_or_robot_tasks_run": false,
+  "actual_model_tokens": null,
+  "real_task_success_rate": null,
+  "historical_results": "Earlier 459/41 implementation claims and audit-environment 50 passes are retained as historical statements and are not merged with these counts."
+}

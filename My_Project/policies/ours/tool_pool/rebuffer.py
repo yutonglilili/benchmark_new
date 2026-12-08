@@ -13,7 +13,7 @@ from .storage import encode, identity, locked, publish, read_json
 from .views import direction_attachments, direction_trace, link_object, store_object
 from .record_content import LAYOUT, CONTENT_POLICY, error_summary
 
-SCHEMA = "ours-public-execution-v2-three-level"
+SCHEMA = "ours-public-execution-v3-audit"
 SAMPLING = "ours-rebuffer-snapshot-scope-v1"
 
 
@@ -51,14 +51,26 @@ def public_trace(monitor, execution, monitor_sha256):
     for fragment in fragments:
         for call in fragment["calls"]:
             memberships.setdefault(call["invocation_id"], []).append(fragment["fragment_id"])
+    per_call_errors={}
+    errors={}
+    for call in calls:
+        counts=monitor.get("error_summaries",{}).get(call["invocation_id"])
+        if counts is None:
+            counts=error_summary([call])
+        if counts:
+            per_call_errors[call["invocation_id"]]=counts
+            for key,entry in counts.items():
+                aggregate=errors.setdefault(key,dict(entry,count=0))
+                aggregate["count"]+=entry["count"]
     timeline = [dict({k:c[k] for k in ("call_no", "tool_call_no", "invocation_id", "version", "call_site", "status", "scope", "parent_invocation", "capture_id") if k in c},
-                     fragment_ids=memberships[c["invocation_id"]]) for c in calls]
+                     fragment_ids=memberships[c["invocation_id"]],
+                     **(dict(error_summary=per_call_errors[c["invocation_id"]]) if c["invocation_id"] in per_call_errors else {})) for c in calls]
     return dict(schema_version=SCHEMA, layout_revision=LAYOUT, content_policy=CONTENT_POLICY, execution=execution,
         summary=dict(public_call_count=sum("scope" not in c for c in calls),
             generated_tool_call_count=sum("scope" in c for c in calls),
             call_status_counts=dict(Counter(c["status"] for c in calls)),
-            recorded_error_counts=error_summary(calls)),
-        timeline=timeline, fragments=fragments, source_binding=dict(monitor_sha256=monitor_sha256))
+            recorded_error_counts=errors),
+        timeline=timeline, fragments=fragments, context_order=list(contexts), source_binding=dict(monitor_sha256=monitor_sha256))
 
 
 def externalize(value, assets, store, prefix="assets", *, payload=False):
@@ -100,68 +112,86 @@ def complete_calls(body):
     return list({c["invocation_id"]:c for f in body["fragments"] for c in f["calls"]}.values())
 
 
+def public_monitor(body):
+    """Recover recorded relation order from the producer, without loading L3 values."""
+    calls={c["invocation_id"]:c for c in complete_calls(body)}
+    contexts={c["capture_id"]:c for f in body["fragments"] for c in f["public_observations"]}
+    return dict(calls=[calls[c["invocation_id"]] for c in body["timeline"]],
+        contexts=[contexts[capture] for capture in body["context_order"]],
+        error_summaries={c["invocation_id"]:c["error_summary"] for c in body["timeline"] if "error_summary" in c})
+
+
 def trace_body(row, native, monitor, q, assets, store):
     import json
     from .storage import publish_bytes
-    prefix = "assets"
-    if q:
-        selected_row, selected, points = direction_trace(row, q, monitor)
-        effects = selected_row["effects"]
-    else:
-        effects = row["effects"]
-        selected = monitor
-    original = row["execution_record"]
-    execution = dict(execution_id=row["execution_id"], source_program_hash=original["source_program_hash"],
-        view_program_id=row["program_id"], task_id=row["task_id"], seed=row["seed"], terminal_status="complete",
-        task_outcome=row["task_outcome"], progress=row["progress"])
-    published = q is None and native.get("public_trace_ref")
+    from .monitor import load_monitor
+    content=json.loads(native.read(native["public_trace_ref"])) if native.get("public_trace_ref") else None
+    published=content is not None and content.get("schema_version")==SCHEMA and "context_order" in content
     if published:
-        body = json.loads(native.read(native["public_trace_ref"]))
-        read_assets = {}
-        def mount(v):
-            if isinstance(v,list):
-                return [mount(x) for x in v]
-            if isinstance(v,dict):
-                if v.get("__ours_record_asset__") is True:
-                    sha = v["sha256"]
-                    if v["file"] != "public_assets/" + sha + ".json":
+        monitor=public_monitor(content)
+    elif monitor is None:
+        monitor=load_monitor(native["monitor_ref"],data=native.read(native["monitor_ref"]),read=native.read)
+    if q:
+        selected_row,selected,points=direction_trace(row,q,monitor)
+        selected["error_summaries"]=monitor.get("error_summaries",{})
+        effects=selected_row["effects"]
+    else:
+        selected=monitor
+        effects=row["effects"]
+        points={c["invocation_id"] for c in monitor["calls"]}
+        points.update(c["capture_id"] for c in monitor.get("contexts",[]))
+    original=row["execution_record"]
+    execution=dict(execution_id=row["execution_id"],source_program_hash=original["source_program_hash"],
+        view_program_id=row["program_id"],task_id=row["task_id"],seed=row["seed"],terminal_status="complete",
+        task_outcome=row["task_outcome"],progress=row["progress"])
+    body=content if published and not q else public_trace(selected,execution,native["files"][native["monitor_ref"]])
+    body["execution"]=execution
+    if published:
+        read_assets={}
+        def mount(value):
+            if isinstance(value,list):
+                return [mount(child) for child in value]
+            if isinstance(value,dict):
+                if value.get("__ours_record_asset__") is True:
+                    sha=value["sha256"]
+                    if value["file"]!="public_assets/"+sha+".json":
                         raise RuntimeError("invalid public content asset")
                     if sha not in read_assets:
-                        raw = native.read(Path(native["public_trace_ref"]).parent / v["file"])
-                        read_assets[sha] = publish_bytes(store / sha, raw)
-                    assets[prefix + "/" + sha + ".json"] = read_assets[sha]
-                    return dict(v, file=prefix + "/" + sha + ".json")
-                return {k:mount(x) for k,x in v.items()}
-            return v
-        body = mount(body)
-        body["execution"] = execution
-        selected = dict(calls=body["timeline"], contexts=[])
-    else:
-        body = public_trace(selected, execution, native["files"][native["monitor_ref"]])
-    if not q:
-        points = {c["invocation_id"] for c in selected["calls"]}
-        points.update(c["capture_id"] for c in selected.get("contexts", []))
+                        raw=native.read(Path(native["public_trace_ref"]).parent/value["file"])
+                        read_assets[sha]=publish_bytes(store/sha,raw)
+                    assets["assets/"+sha+".json"]=read_assets[sha]
+                    return dict(value,file="assets/"+sha+".json")
+                return {k:mount(child) for k,child in value.items()}
+            return value
+        body=mount(body)
     body["source_binding"].update(trace_sha256=row["trace_checksum"], classification_ref=row["classification_ref"],
         interpretation_revision=row["interpretation_revision"], registry_id=row["registry_id"])
     body["effects"] = list({e["effect_id"]:e for e in effects}.values())
     if published:
         body["effects"] = externalize(dict(effects=body["effects"]),assets,store)["effects"]
-    attachments, operations = direction_attachments(native, selected if q is None else monitor, points, store=store)
-    attachment_refs = []
+    attachments, operations = direction_attachments(native, monitor, points, store=store)
+    attachment_refs = {}
     for name,data in attachments.items():
         raw = data.read_bytes() if isinstance(data,Path) else data
         sha = hashlib.sha256(raw).hexdigest()
         suffix = Path(name).suffix or ".bin"
         file = "assets/" + sha + suffix
         assets[file] = data
-        attachment_refs.append(dict(__ours_record_asset__=True, file=file, sha256=sha,
-            type="file", encoding="json" if suffix==".json" else "binary", encoded_nbytes=len(raw),
-            value_inlined=False, original_file=name))
+        source_sha=next(op["source_sha256"][name] for op in operations if name in op["source_sha256"])
+        attachment_refs[name] = dict(__ours_record_asset__=True,file=file,sha256=sha,
+            type="file",encoding="json" if suffix==".json" else "binary",encoded_nbytes=len(raw),
+            value_inlined=False,original_file=name,source_sha256=source_sha,public_projection=sha!=source_sha)
     for fragment in body["fragments"]:
         ids = {c["invocation_id"] for c in fragment["calls"]}
         captures = {c["capture_id"] for c in fragment["public_observations"]}
         fragment["effects"] = [e for e in body["effects"] if set(e["subjects"]) <= ids]
-        fragment["attachments"] = attachment_refs if any(op["invocation_id"] in ids or op["capture_id"] in captures for op in operations) else []
+        own_operations=[op for op in operations if op["invocation_id"] in ids or op["capture_id"] in captures]
+        own_files={name for op in own_operations for name in op["files"]}
+        fragment["attachments"]=[attachment_refs[name] for name in sorted(own_files)]
+        fragment["attachment_operations"]=[dict(invocation_id=op["invocation_id"],capture_id=op["capture_id"],
+            original_manifest=op["manifest"],manifest=attachment_refs[op["manifest"]],
+            references=[dict(ref,asset=attachment_refs[ref["original_reference"]]) for ref in op["references"]])
+            for op in own_operations if op["manifest"] in attachment_refs]
     if not published:
         body = externalize(body, assets, store)
     selected_ids = {c["invocation_id"] for c in complete_calls(body)}
@@ -221,47 +251,55 @@ def record_summary(details, prefix):
 
 
 def bind_assets(bodies, details, files, prefix):
-    """Assign IDs from the final reachable content set, independent of visit order."""
-    descriptors = []
-    def visit(v, record, pointer="", context=None):
-        context=dict(context or {})
-        if isinstance(v,dict):
-            for key in ("invocation_id","capture_id"):
-                if key in v:
-                    context[key]=v[key]
-            if isinstance(v.get("context"),dict) and "capture_id" in v["context"]:
-                context["capture_id"]=v["context"]["capture_id"]
-            if "fragment_id" in v:
-                record=record+":"+v["fragment_id"]
-                pointer="/fragment"
-            if v.get("__ours_record_asset__") is True:
-                descriptors.append((v,record,pointer,context))
+    """Bind immutable content once, and create an independent descriptor per occurrence."""
+    def descriptors(value):
+        if isinstance(value,dict):
+            if value.get("__ours_record_asset__") is True:
+                yield value
             else:
-                for k,x in v.items():
-                    visit(x,record,pointer+"/"+str(k).replace("~","~0").replace("/","~1"),context)
-        elif isinstance(v,list):
-            for n,x in enumerate(v):
-                visit(x,record,pointer+"/"+str(n),context)
-    for short,body in bodies.items():
-        visit(body,prefix+short,context=dict(execution_id=body["execution"]["execution_id"]))
-    visit(details,prefix+"statistics")
-    keys = sorted({(d["sha256"],d["encoding"]) for d,_,_,_ in descriptors})
-    ids = {key:prefix+f"A{n:02d}" for n,key in enumerate(keys,1)}
-    assets = {}
-    reachable = {d["file"] for d,_,_,_ in descriptors}
-    workspace = "inputs/rebuffer/" + ("global/" if prefix=="global:" else "directions/"+prefix.split(":")[1]+"/")
-    for d,record,pointer,context in descriptors:
-        asset_id = ids[d["sha256"],d["encoding"]]
-        relative = d["file"]
-        source = dict(record=record, field=pointer, **context)
-        entry = assets.setdefault(asset_id,dict(d, file=relative, sources=[]))
-        if source not in entry["sources"]:
-            entry["sources"].append(source)
-        d.update(asset_id=asset_id, file=workspace+relative, source=source, full_query=dict(record_assets=[asset_id],view="full"))
+                for child in value.values():
+                    yield from descriptors(child)
+        elif isinstance(value,list):
+            for child in value:
+                yield from descriptors(child)
+    all_descriptors=list(descriptors(bodies))+list(descriptors(details))
+    keys=sorted({(d["sha256"],d["encoding"]) for d in all_descriptors})
+    ids={key:prefix+f"A{n:02d}" for n,key in enumerate(keys,1)}
+    reachable={d["file"] for d in all_descriptors}
+    workspace="inputs/rebuffer/"+("global/" if prefix=="global:" else "directions/"+prefix.split(":")[1]+"/")
+    assets={}
+    def bind(value,record,pointer="",context=None):
+        context=dict(context or {})
+        if isinstance(value,list):
+            return [bind(child,record,pointer+"/"+str(n),context) for n,child in enumerate(value)]
+        if not isinstance(value,dict):
+            return value
+        for key in ("invocation_id","capture_id"):
+            if key in value:
+                context[key]=value[key]
+        if isinstance(value.get("context"),dict) and "capture_id" in value["context"]:
+            context["capture_id"]=value["context"]["capture_id"]
+        if "fragment_id" in value:
+            record=record+":"+value["fragment_id"]
+            pointer="/fragment"
+        if value.get("__ours_record_asset__") is True:
+            asset_id=ids[value["sha256"],value["encoding"]]
+            relative=value["file"]
+            source=dict(record=record,field=pointer,**context)
+            entry=assets.setdefault(asset_id,dict(value,sources=[]))
+            if source not in entry["sources"]:
+                entry["sources"].append(source)
+            return dict(value,asset_id=asset_id,file=workspace+relative,source=source,
+                        full_query=dict(record_assets=[asset_id],view="full"))
+        return {k:bind(child,record,pointer+"/"+str(k).replace("~","~0").replace("/","~1"),context)
+                for k,child in value.items()}
+    bound_bodies={short:bind(body,prefix+short,context=dict(execution_id=body["execution"]["execution_id"]))
+                  for short,body in bodies.items()}
+    bound_details=bind(details,prefix+"statistics")
     for name in list(files):
         if name.startswith("assets/") and name not in reachable:
             del files[name]
-    return assets
+    return bound_bodies,bound_details,assets
 
 
 def get_packet(root, shared, waves, q, seed, task_id):
@@ -278,19 +316,17 @@ def get_packet(root, shared, waves, q, seed, task_id):
         if not manifest_path.exists():
             selection = history(waves,q,rng,include_results=False)
             from .execution import load_trace
-            from .monitor import load_monitor
             by_id = {r["execution_id"]:r for w in waves[-3:] for r in w["fresh"]}
             bodies, files, facts = {}, {}, []
             for n,eid in enumerate(selection["traces"],1):
                 row = by_id[eid]
                 native = load_trace(row,verify_files=False)
-                monitor = None if not q and native.get("public_trace_ref") else load_monitor(native["monitor_ref"],data=native.read(native["monitor_ref"]),read=native.read)
-                body, fact = trace_body(row,native,monitor,q,files,shared/"objects")
+                body, fact = trace_body(row,native,None,q,files,shared/"objects")
                 bodies[f"T{n:02d}"] = body
                 facts.append(fact)
             details = record_statistics(bodies,waves[-3:],facts)
             details = externalize(details,files,shared/"objects")
-            assets = bind_assets(bodies,details,files,prefix)
+            bodies,details,assets = bind_assets(bodies,details,files,prefix)
             tools, invocations, captures, effects, conditions = {}, {}, {}, {}, {}
             original_effects={e["effect_id"]:e for row in facts for e in row["effects"]}
             for short,body in bodies.items():

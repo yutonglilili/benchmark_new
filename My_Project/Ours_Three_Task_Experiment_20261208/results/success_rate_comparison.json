@@ -1,0 +1,86 @@
+[
+  {
+    "method": "ours_20261208",
+    "task": "task_15",
+    "successes": 4,
+    "trials": 24,
+    "success_rate": 0.16666666666666666
+  },
+  {
+    "method": "ours_20261208",
+    "task": "task_12",
+    "successes": 11,
+    "trials": 24,
+    "success_rate": 0.4583333333333333
+  },
+  {
+    "method": "ours_20261208",
+    "task": "task_11",
+    "successes": 0,
+    "trials": 24,
+    "success_rate": 0.0
+  },
+  {
+    "method": "ours_20261207",
+    "task": "task_15",
+    "successes": 1,
+    "trials": 24,
+    "success_rate": 0.041666666666666664
+  },
+  {
+    "method": "ours_20261207",
+    "task": "task_12",
+    "successes": 4,
+    "trials": 24,
+    "success_rate": 0.16666666666666666
+  },
+  {
+    "method": "ours_20261207",
+    "task": "task_11",
+    "successes": 1,
+    "trials": 24,
+    "success_rate": 0.041666666666666664
+  },
+  {
+    "method": "ours_20261202",
+    "task": "task_15",
+    "successes": 15,
+    "trials": 24,
+    "success_rate": 0.625
+  },
+  {
+    "method": "ours_20261202",
+    "task": "task_12",
+    "successes": 6,
+    "trials": 24,
+    "success_rate": 0.25
+  },
+  {
+    "method": "ours_20261202",
+    "task": "task_11",
+    "successes": 23,
+    "trials": 24,
+    "success_rate": 0.9583333333333334
+  },
+  {
+    "method": "aspire",
+    "task": "task_15",
+    "successes": 0,
+    "trials": 24,
+    "success_rate": 0.0
+  },
+  {
+    "method": "aspire",
+    "task": "task_12",
+    "successes": 6,
+    "trials": 24,
+    "success_rate": 0.25
+  },
+  {
+    "method": "aspire",
+    "task": "task_11",
+    "successes": 21,
+    "trials": 24,
+    "success_rate": 0.875
+  }
+]

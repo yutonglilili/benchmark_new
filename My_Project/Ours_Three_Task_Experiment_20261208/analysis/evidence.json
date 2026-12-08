@@ -1,0 +1,318 @@
+{
+  "scope": "Existing executions only. Geometry guard values are recomputed from saved inputs with the frozen policy formula; no policy or tool or simulator is run. Post-hoc heldout evidence is diagnostic, not training input.",
+  "summaries": [
+    {
+      "version": "current",
+      "task": "task_15",
+      "final_program": "c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17",
+      "selected_program": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "final_development": {
+        "trials": 12,
+        "successes": 8
+      },
+      "public_calls": {
+        "get_env_observation": 105,
+        "get_room_context": 24,
+        "get_object_pose": 434,
+        "get_current_eef_pose": 723,
+        "get_navigation_pose": 24,
+        "navigate_to_pose": 24,
+        "sample_grasp_pose": 25,
+        "grasp_object": 62,
+        "check_object_in_hand": 68,
+        "save_current_observation": 10,
+        "get_robot_position": 152,
+        "navigate_relative": 26,
+        "solve_ik": 57,
+        "get_current_joint_positions": 55,
+        "move_to_joint_positions": 34,
+        "move_hand": 24,
+        "move_lift": 8,
+        "open_gripper": 2,
+        "goto_home_joint_position": 7
+      },
+      "generated_calls": {},
+      "generated_call_count": 0,
+      "failure_code_operations": {
+        "TOOL_RETURNED_FALSE": 31,
+        "PERCEPTION_POSE_NOT_FOUND": 172,
+        "IK_FAILED": 23,
+        "CUROBO_IK_INFEASIBLE": 23,
+        "GRASP_EXECUTION_FAILED": 27,
+        "TRAJECTORY_EXECUTION_FAILED": 9,
+        "OBJECT_NOT_RETAINED_AFTER_LIFT": 13,
+        "TERMINAL_JOINT_GOAL_NOT_REACHED": 1
+      },
+      "cases_with_failure_code": {
+        "GRASP_EXECUTION_FAILED": 15,
+        "CUROBO_IK_INFEASIBLE": 9,
+        "TOOL_RETURNED_FALSE": 8,
+        "IK_FAILED": 9,
+        "PERCEPTION_POSE_NOT_FOUND": 23,
+        "TRAJECTORY_EXECUTION_FAILED": 4,
+        "OBJECT_NOT_RETAINED_AFTER_LIFT": 7,
+        "TERMINAL_JOINT_GOAL_NOT_REACHED": 1
+      },
+      "mean_execution_wall_seconds": 220.0528248976916
+    },
+    {
+      "version": "current",
+      "task": "task_12",
+      "final_program": "b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc",
+      "selected_program": "b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc",
+      "final_development": {
+        "trials": 12,
+        "successes": 6
+      },
+      "public_calls": {
+        "get_robot_position": 228,
+        "get_current_joint_positions": 327,
+        "save_current_observation": 106,
+        "get_object_pose": 799,
+        "get_navigation_pose": 24,
+        "navigate_to_pose": 24,
+        "solve_ik": 235,
+        "get_current_eef_pose": 904,
+        "move_to_joint_positions": 154,
+        "move_hand": 57,
+        "close_gripper": 33,
+        "check_object_in_hand": 33,
+        "open_gripper": 23,
+        "get_env_observation": 4,
+        "point_prompt_molmo": 9,
+        "segment_sam3_point_prompt": 4,
+        "navigate_relative": 56
+      },
+      "generated_calls": {
+        "80321a1c3188342622d86a3c93bf65a36ff06b05418b740dee037c3626f5512e": 55,
+        "14c75760da12d79a1198c06bcbab02a6a2545709136c1a4061a710c6f652c66f": 99
+      },
+      "generated_call_count": 154,
+      "failure_code_operations": {
+        "TRAJECTORY_EXECUTION_FAILED": 28,
+        "PERCEPTION_POSE_NOT_FOUND": 436,
+        "CUROBO_IK_INFEASIBLE": 5,
+        "TOOL_RETURNED_FALSE": 107,
+        "IK_FAILED": 15,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 7
+      },
+      "cases_with_failure_code": {
+        "CUROBO_IK_INFEASIBLE": 3,
+        "TOOL_RETURNED_FALSE": 24,
+        "IK_FAILED": 10,
+        "PERCEPTION_POSE_NOT_FOUND": 22,
+        "TRAJECTORY_EXECUTION_FAILED": 10,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 6
+      },
+      "mean_execution_wall_seconds": 201.5770808951153
+    },
+    {
+      "version": "current",
+      "task": "task_11",
+      "final_program": "40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4",
+      "selected_program": "40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4",
+      "final_development": {
+        "trials": 12,
+        "successes": 0
+      },
+      "public_calls": {
+        "get_robot_position": 453,
+        "get_object_pose": 89,
+        "navigate_relative": 141,
+        "open_gripper": 35,
+        "move_hand": 190,
+        "get_current_eef_pose": 276,
+        "close_gripper": 30,
+        "get_current_joint_positions": 123
+      },
+      "generated_calls": {
+        "72d8eb1eb756ff67a33c4dcbade3a39bf8f670c79b9bb8b2b45b2f1eb5775f42": 24,
+        "1ce619974b31c24a8b57ae669dd1b89f8bc7551791563fc584b3f3bcfd6cca40": 135
+      },
+      "generated_call_count": 159,
+      "failure_code_operations": {
+        "TRAJECTORY_EXECUTION_FAILED": 24,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 57,
+        "CUROBO_IK_INFEASIBLE": 29,
+        "TOOL_EXCEPTION": 2,
+        "PERCEPTION_POSE_NOT_FOUND": 1
+      },
+      "cases_with_failure_code": {
+        "TRAJECTORY_EXECUTION_FAILED": 14,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 13,
+        "CUROBO_IK_INFEASIBLE": 3,
+        "TOOL_EXCEPTION": 1,
+        "PERCEPTION_POSE_NOT_FOUND": 1
+      },
+      "mean_execution_wall_seconds": 233.84533292163783
+    },
+    {
+      "version": "dec02",
+      "task": "task_15",
+      "final_program": "b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929",
+      "selected_program": "b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929",
+      "final_development": {
+        "trials": 12,
+        "successes": 7
+      },
+      "public_calls": {
+        "get_env_observation": 81,
+        "save_current_observation": 127,
+        "get_object_pose": 190,
+        "navigate_to_pose": 24,
+        "get_robot_position": 253,
+        "navigate_relative": 105,
+        "goto_home_joint_position": 58,
+        "open_gripper": 46,
+        "sample_grasp_pose": 24,
+        "grasp_object": 24,
+        "get_current_eef_pose": 210,
+        "check_object_in_hand": 103,
+        "move_hand": 110,
+        "solve_ik": 5,
+        "move_to_joint_positions": 5
+      },
+      "generated_calls": {},
+      "generated_call_count": 0,
+      "failure_code_operations": {
+        "TOOL_RETURNED_FALSE": 14,
+        "PERCEPTION_POSE_NOT_FOUND": 72,
+        "GRASP_CANDIDATES_EMPTY": 3,
+        "TRAJECTORY_EXECUTION_FAILED": 5
+      },
+      "cases_with_failure_code": {
+        "TOOL_RETURNED_FALSE": 10,
+        "PERCEPTION_POSE_NOT_FOUND": 5,
+        "GRASP_CANDIDATES_EMPTY": 3,
+        "TRAJECTORY_EXECUTION_FAILED": 2
+      },
+      "mean_execution_wall_seconds": 224.7988609856305
+    },
+    {
+      "version": "dec02",
+      "task": "task_12",
+      "final_program": "faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932",
+      "selected_program": "faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932",
+      "final_development": {
+        "trials": 12,
+        "successes": 6
+      },
+      "public_calls": {
+        "get_robot_position": 175,
+        "get_current_joint_positions": 252,
+        "save_current_observation": 101,
+        "get_object_pose": 730,
+        "get_navigation_pose": 24,
+        "navigate_to_pose": 24,
+        "solve_ik": 222,
+        "get_current_eef_pose": 779,
+        "move_to_joint_positions": 135,
+        "close_gripper": 35,
+        "check_object_in_hand": 35,
+        "navigate_relative": 50,
+        "move_hand": 69,
+        "open_gripper": 23,
+        "get_env_observation": 5,
+        "point_prompt_molmo": 11,
+        "segment_sam3_point_prompt": 3
+      },
+      "generated_calls": {},
+      "generated_call_count": 0,
+      "failure_code_operations": {
+        "PERCEPTION_POSE_NOT_FOUND": 413,
+        "TOOL_RETURNED_FALSE": 76,
+        "IK_FAILED": 11,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 3,
+        "TRAJECTORY_EXECUTION_FAILED": 54,
+        "CUROBO_IK_INFEASIBLE": 3
+      },
+      "cases_with_failure_code": {
+        "PERCEPTION_POSE_NOT_FOUND": 24,
+        "TOOL_RETURNED_FALSE": 24,
+        "IK_FAILED": 9,
+        "CUROBO_TRAJECTORY_CONSTRAINT_REJECTED": 3,
+        "TRAJECTORY_EXECUTION_FAILED": 16,
+        "CUROBO_IK_INFEASIBLE": 2
+      },
+      "mean_execution_wall_seconds": 235.6202234113589
+    },
+    {
+      "version": "dec02",
+      "task": "task_11",
+      "final_program": "256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7",
+      "selected_program": "256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7",
+      "final_development": {
+        "trials": 12,
+        "successes": 12
+      },
+      "public_calls": {
+        "get_env_observation": 24,
+        "get_robot_position": 178,
+        "get_object_pose": 134,
+        "navigate_relative": 130,
+        "solve_ik": 87,
+        "open_gripper": 27,
+        "move_to_joint_positions": 50,
+        "get_current_eef_pose": 50,
+        "close_gripper": 25,
+        "check_object_in_hand": 94
+      },
+      "generated_calls": {},
+      "generated_call_count": 0,
+      "failure_code_operations": {
+        "IK_FAILED": 13,
+        "PERCEPTION_POSE_NOT_FOUND": 2,
+        "TOOL_EXCEPTION": 1
+      },
+      "cases_with_failure_code": {
+        "IK_FAILED": 13,
+        "PERCEPTION_POSE_NOT_FOUND": 1,
+        "TOOL_EXCEPTION": 1
+      },
+      "mean_execution_wall_seconds": 143.28147135077356
+    }
+  ],
+  "initial_identity": [
+    {
+      "task": "task_15",
+      "identical_imported_fix": true,
+      "same_task_inputs": true,
+      "same_assets": true,
+      "same_simulator_version": true
+    },
+    {
+      "task": "task_12",
+      "identical_imported_fix": true,
+      "same_task_inputs": true,
+      "same_assets": true,
+      "same_simulator_version": true
+    },
+    {
+      "task": "task_11",
+      "identical_imported_fix": true,
+      "same_task_inputs": true,
+      "same_assets": true,
+      "same_simulator_version": true
+    }
+  ],
+  "drawer_pinch_guard": {
+    "same_facing_surface_normals": 20,
+    "accepted": 4
+  },
+  "drawer_public_trace_summary": {
+    "current": {
+      "trials": 24,
+      "reach_pairs": 190,
+      "reach_pairs_over_4cm": 45,
+      "trials_with_aperture_reads": 24,
+      "observed_aperture_never_in_policy_band": 5
+    },
+    "dec02": {
+      "trials": 24,
+      "reach_pairs": 0,
+      "reach_pairs_over_4cm": 0,
+      "trials_with_aperture_reads": 0,
+      "observed_aperture_never_in_policy_band": 0
+    }
+  }
+}

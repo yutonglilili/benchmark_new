@@ -1,0 +1,345 @@
+{
+  "observed_at": 1796692938.8616357,
+  "tasks": {
+    "task_15": {
+      "outer_count": 5,
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "rounds": {
+        "outer_01": {
+          "deployed_programs": 2,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 84.11721515655518
+        },
+        "outer_02": {
+          "deployed_programs": 2,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 82.18486857414246
+        },
+        "outer_03": {
+          "deployed_programs": 4,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": null
+        },
+        "outer_04": {
+          "deployed_programs": 5,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p03",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 90.94338035583496
+        },
+        "outer_05": {
+          "deployed_programs": 5,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": null
+        }
+      }
+    },
+    "task_12": {
+      "outer_count": 5,
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "rounds": {
+        "outer_01": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 97.86751174926758
+        },
+        "outer_02": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 71.93540406227112
+        },
+        "outer_03": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 3,
+              "inner_cap": 3,
+              "stop_reason": "MAX_ROUNDS",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 87.86853790283203
+        },
+        "outer_04": {
+          "deployed_programs": 4,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 3,
+              "inner_cap": 3,
+              "stop_reason": "MAX_ROUNDS",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 82.40198826789856
+        },
+        "outer_05": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 82.28041386604309
+        }
+      }
+    },
+    "task_11": {
+      "outer_count": 5,
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "rounds": {
+        "outer_01": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 2,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 94.6694278717041
+        },
+        "outer_02": {
+          "deployed_programs": 4,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p03",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 71.85062599182129
+        },
+        "outer_03": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p03",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 86.98783755302429
+        },
+        "outer_04": {
+          "deployed_programs": 3,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": null
+        },
+        "outer_05": {
+          "deployed_programs": 4,
+          "all_wave_programs_cover_seeds_1_to_12_once": true,
+          "problem_loops": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p02",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            },
+            {
+              "problem": "p03",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "error": null
+            }
+          ],
+          "multi_problem_common_overlap_seconds": 81.7361569404602
+        }
+      }
+    }
+  }
+}

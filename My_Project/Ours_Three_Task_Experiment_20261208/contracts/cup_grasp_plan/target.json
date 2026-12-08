@@ -1,0 +1,203 @@
+{
+  "objective": "From one recorded lift2.sample_grasp_pose observation, recover per-candidate Lift2 TCP approach axes, re-derive the pregrasp pose with the documented standoff relation, flag admissibility under the declared downward-approach criterion and select the lowest admissible candidate index, so the grasp stage can execute a pose pair whose frame, quaternion order and approach direction are verified before motion.",
+  "context_operations": [
+    "sample_grasp_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "object_name",
+      "standoff_m",
+      "candidates"
+    ],
+    "properties": {
+      "object_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "standoff_m": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "requested_top_k": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      },
+      "candidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "index",
+            "pregrasp_position_world",
+            "pregrasp_quaternion_xyzw",
+            "grasp_position_world",
+            "grasp_quaternion_xyzw"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pregrasp_position_world": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "pregrasp_quaternion_xyzw": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "grasp_position_world": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "grasp_quaternion_xyzw": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "candidate_count",
+        "selected_index",
+        "candidates"
+      ],
+      "properties": {
+        "status": {
+          "const": "planned"
+        },
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selected_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "approach_axis_world",
+              "downward_cosine",
+              "standoff_distance_m",
+              "pregrasp_residual_m",
+              "recomputed_pregrasp_position_world",
+              "pregrasp_quaternion_xyzw",
+              "quaternion_norm_error",
+              "admissible"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "approach_axis_world": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "downward_cosine": {
+                "type": "number",
+                "minimum": -1.0,
+                "maximum": 1.0
+              },
+              "standoff_distance_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pregrasp_residual_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "recomputed_pregrasp_position_world": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "pregrasp_quaternion_xyzw": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "quaternion_norm_error": {
+                "type": "number",
+                "minimum": 0
+              },
+              "admissible": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "no_candidates"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "input_description": "Prepared from the decoded public context of one recorded lift2.sample_grasp_pose call. object_name is the descriptive label passed to the tool. standoff_m is the requested pregrasp_distance_m argument in metres (recorded values are 0.06). requested_top_k is the recorded graspnet_top_k argument, or null when the call used the default. candidates is the aligned (pregrasp_candidates, grasp_candidates) observation, one object per recorded index, in recorded order: index is the position in both returned lists; pregrasp_position_world and grasp_position_world are world-frame TCP origins (gripper center) in metres; pregrasp_quaternion_xyzw and grasp_quaternion_xyzw are world-frame TCP orientations in the interface XYZW order. Both lists are clipped to the shorter recorded list so the pairing stays aligned. An empty candidates array means the tool returned (None, None): no candidate pose was produced (a low-score detection), which is the documented rejection input, not a missing value.",
+  "output_description": "Normal branch: status is the literal 'planned'. candidate_count must equal the number of emitted candidate records and the number of prepared candidates. For every recorded index, in recorded order, the record gives approach_axis_world = normalized first column R[:,0] of the rotation matrix of grasp_quaternion_xyzw (the lift2_tcp +X approach axis, world frame, unit vector), downward_cosine = dot(approach_axis_world, (0,0,-1)) clipped to [-1,1] (1.0 is a straight-down approach), standoff_distance_m = ||pregrasp - p_grasp|| in metres computed from the prepared positions, pregrasp_residual_m = ||pregrasp_recorded - (p_grasp - standoff_m * R[:,0])|| in metres, recomputed_pregrasp_position_world = p_grasp - standoff_m * R[:,0] in metres, pregrasp_quaternion_xyzw = the recorded pregrasp quaternion (the standoff translation does not rotate the TCP), quaternion_norm_error = | ||grasp_quaternion_xyzw|| - 1 |, and admissible = (downward_cosine >= 0.62), i.e. the approach axis lies within about 51.7 degrees of straight down. selected_index is the lowest recorded index whose admissible flag is true, or null when no candidate is admissible. Missing, empty or negative-valued quantities are not allowed: a zero-length quaternion or a non-finite coordinate is an input/data error, never a silent zero. Rejection branch: status 'no_candidates' with a non-empty reason, emitted only when candidates is empty; then no index is selected and no pose may be executed.",
+  "output_handling": {
+    "normal": "A4 passes candidates[selected_index] (positions and XYZW quaternions, world frame) as the pregrasp_pose/grasp_pose pair to lift2.grasp_object; the same record's admissible/standoff fields tell the policy whether to execute it, move to the next admissible index, or resample. A null selected_index means the policy must resample before any motion; the table is never used to move the arm.",
+    "rejection": "no candidate pose exists, so the policy re-localizes the object and calls sample_grasp_pose again; nothing is executed and the table is not scored as a pose plan."
+  }
+}

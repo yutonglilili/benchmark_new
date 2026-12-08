@@ -1,5 +1,5 @@
 {
-  "protocol_id": "ours-tool-pool-v8-three-level-records",
+  "protocol_id": "ours-tool-pool-v9-record-audit",
   "pool_scope_id": "development_campaign_01",
   "development_task_order": [],
   "task_batch_size": 1,

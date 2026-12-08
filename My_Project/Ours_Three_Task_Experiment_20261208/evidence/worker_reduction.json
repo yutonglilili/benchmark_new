@@ -1,0 +1,266 @@
+{
+  "requested_at": 1796670089.621548,
+  "requested_workers_per_task": 4,
+  "before_workers_per_task": 6,
+  "config": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/benchmark_4workers.yaml",
+  "resume_config_compatible": true,
+  "source_repairs": {},
+  "status": "running_4workers",
+  "diagnosis": {
+    "logical_cpus": 176,
+    "cpu_idle_percent": 86,
+    "available_ram_gib": 538,
+    "active_swap_io": false,
+    "io_wait_percent": 0,
+    "gpu_memory_mib": {
+      "3": 66720,
+      "4": 76931,
+      "6": 62057,
+      "7": 53379
+    },
+    "note": "No global CPU/RAM/I/O exhaustion observed. GPU compute contention possible; lower parallel load requested by user."
+  },
+  "stop_requested_at": 1796670657.503599,
+  "stopped_controller_pid": 3092390,
+  "no_active_model_calls": true,
+  "term_requested_at": 1796670828.561653,
+  "resume": {
+    "pid": 3811228,
+    "argv": [
+      "bash",
+      "scripts/ours/start_ours_campaign.sh",
+      "--config",
+      "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/benchmark_4workers.yaml",
+      "--tasks",
+      "task_15",
+      "task_12",
+      "task_11",
+      "--ours-fix-source",
+      "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+      "--output",
+      "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution",
+      "--resume"
+    ],
+    "start_time": 1796671038.0005856,
+    "log": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/controller_4workers.log"
+  },
+  "original_worker_stop_proof": [
+    {
+      "task": "task_15",
+      "job": "1c216065d9468e052d4ea9fb2341c0f801021e734e5c68c68e4c519d53ed5dad",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_15",
+      "job": "d64e0aa58b023e57dc2c98a55089254b1d9605fbe40ce60eaac5ddc35fb7587c",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_15",
+      "job": "8b81eac689e7823ae41c4c11e45b9cbda2e3f30d94acfcee4155da1ce3c10953",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_15",
+      "job": "32b052e8e56b036ffa76fb5793b2f7ab122c4c2aeb677931163b42d44f8ce959",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_15",
+      "job": "b1da970b630ae4c810624eede5157ca4485c7de8dd62c8417a5b67c7affe1017",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_15",
+      "job": "ee5e629839747c2a597328085d620efd6f4064350c71bbb16a41573e6bcc9956",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "67fe16b42133a75da6e58b405432c7a805baf7ba8f8daab7f2c73c7e0c39e393",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "80805bce9f7cf6b351d98c1d04c7dba619e10df03c8f05033030b52b00af9ca3",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "3bda87202516028683a1b3dbb0777d51d6bd6c6bc0218969865b78f2cee7094e",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "f9a1641d4d441b3a4f7cca73aa98489e4e85a7465621be22bd13f3706fa0478c",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "e1d7b7b4151edd4b54fb7c2188871f34ce0fb32a328bbdeeddce7f65eab331d2",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_12",
+      "job": "622e7fc54a4cca225038944b7b17fa8928d50ec397e1642936bbedadb5459e03",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "3ed168fc38805bdd810fb0c5740a76129df706283f56d7c6f2d7b475719a4289",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "52aecaa528dc28eb6ebf97dcee73fec103760a3b05bc2735a244b9bda56e3688",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "33a7479b6e9a7d04d45f839f7629a401a14b9a9e9627767b4e9dd05e3159ad1e",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "6052a6e90f43dd5d706ba34ab3cf9d7d3e4f22fe3c1ef1db2f4f822ad8038ff6",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "8756c38a0fc4d29fcfb34d3e1ff931b8a1ed3dd1140fdd82f8b9f297c9dbd5ec",
+      "tree_stopped": true
+    },
+    {
+      "task": "task_11",
+      "job": "7a3452aea7202dd9156d8f20a1f20681471fbb38bd4a2e3eed1634e493381d6c",
+      "tree_stopped": true
+    }
+  ],
+  "run_config_workers": 4,
+  "resumed_at": 1796671083.5234373,
+  "verified_at": 1796671159.3211715,
+  "live_controller_pid": 3811228,
+  "observed_resident_workers": {
+    "task_15": [
+      {
+        "slot": "slot_02",
+        "gpu": 6,
+        "last_event": "request_started"
+      }
+    ],
+    "task_12": [
+      {
+        "slot": "slot_02",
+        "gpu": 4,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_03",
+        "gpu": 4,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_01",
+        "gpu": 7,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_00",
+        "gpu": 7,
+        "last_event": "request_started"
+      }
+    ],
+    "task_11": [
+      {
+        "slot": "slot_02",
+        "gpu": 3,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_03",
+        "gpu": 3,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_01",
+        "gpu": 3,
+        "last_event": "request_started"
+      },
+      {
+        "slot": "slot_00",
+        "gpu": 3,
+        "last_event": "request_started"
+      }
+    ]
+  },
+  "note": "Parallel capacity is four per task. Cached completed trials are reused; task_15 only needs one remaining trial in this wave.",
+  "post_resume_load_1min": 16.82,
+  "before_load_1min": 28.37,
+  "post_resume_observation": "Early after restart; GPU memory may rise as scenes load, continue observing.",
+  "latest_resource_spot_check": {
+    "observed_at": 1796678891.3058522,
+    "load_average": [
+      16.97,
+      17.41,
+      18.24
+    ],
+    "available_ram_gib": 598,
+    "cpu_idle_percent": 91,
+    "active_swap_io": false,
+    "io_wait_percent": 0,
+    "gpu_temperature_celsius": [
+      28,
+      32,
+      30,
+      35,
+      31,
+      32,
+      31,
+      37
+    ],
+    "scope": "One host-wide spot check, including other workloads; not per-experiment attribution"
+  },
+  "resource_followup_0707": {
+    "recorded_at": 1796685014.1074958,
+    "cpu_memory_snapshot_local_time": "2026-12-08 07:07:24 +08:00",
+    "load_average": [
+      22.69,
+      20.8,
+      19.41
+    ],
+    "available_ram_gib": 564,
+    "cpu_idle_percent": 88,
+    "active_swap_io": false,
+    "io_wait_percent": 0,
+    "gpu_temperature_celsius": [
+      30,
+      32,
+      28,
+      37,
+      30,
+      32,
+      30,
+      37
+    ],
+    "global_memory_pressure_avg10_percent_initial": 10.55,
+    "global_memory_pressure_avg10_percent_after_followup": 0.01,
+    "session_memory_max": "max",
+    "session_memory_high": "max",
+    "session_memory_limit_events": 0,
+    "session_oom_events": 0,
+    "session_oom_kill_events": 0,
+    "scope": "Host-wide pressure snapshot including other workloads, followed by this session and parent user cgroup inspection. No host configuration was changed."
+  },
+  "latest_resource_followup": {
+    "time": 1796690018.6597593,
+    "workers_per_task": 4,
+    "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.03 total=16225730539\nfull avg10=0.00 avg60=0.00 avg300=0.03 total=16206940601\n",
+    "loadavg": "23.43 23.05 20.57 22/18185 2395935",
+    "memory": {
+      "MemFree": "165675756 kB",
+      "MemAvailable": "630888628 kB",
+      "SwapFree": "0 kB"
+    },
+    "controller_state": "S"
+  }
+}

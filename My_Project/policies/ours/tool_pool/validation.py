@@ -8,6 +8,7 @@ import ast
 import inspect
 import math
 from collections import Counter, defaultdict
+from fractions import Fraction
 
 import numpy as np
 from jsonschema import Draft202012Validator, SchemaError
@@ -216,9 +217,12 @@ def metric_statistics(rows, case_plan, metrics):
             continue
         name = metric["name"]
         values = [r["measurements"][name] for r in scored if r.get("measurements",{}).get(name) is not None]
+        mean=float(sum(Fraction(str(v)) for v in values)/len(values)) if values else None
+        if mean is not None and not math.isfinite(mean):
+            raise ValueError("non-finite display metric mean: "+name)
         result[name] = dict(denominator=len(scored), present_n=len(values), missing_n=len(scored)-len(values),
             minimum=min(values) if values else None, maximum=max(values) if values else None,
-            mean=sum(values)/len(values) if values else None, scope="complete formal scored-quality cases")
+            mean=mean, scope="complete formal scored-quality cases")
     return result
 
 

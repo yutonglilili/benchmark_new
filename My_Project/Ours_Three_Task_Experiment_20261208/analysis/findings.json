@@ -1,0 +1,132 @@
+{
+  "scope": "Read-only post-hoc diagnosis. No new model/GPU runs; original programs, scores and records unchanged. Heldout is used only to audit, not to tune a policy.",
+  "outcomes": {
+    "current": [
+      4,
+      11,
+      0
+    ],
+    "dec02": [
+      15,
+      6,
+      23
+    ],
+    "aspire": [
+      0,
+      6,
+      21
+    ],
+    "trials_per_task": 24
+  },
+  "verified": {
+    "drawer_local_to_task_gap": {
+      "problem_ready": 12,
+      "problems_total": 12,
+      "development_task_successes": 0,
+      "development_trials": 216
+    },
+    "drawer_last_pinch_critic_consumer_mismatch": {
+      "declarations": 24,
+      "rejected_by_same_facing_normal_guard": 20,
+      "accepted_by_guard": 4,
+      "method": "Recomputed frozen guard over recorded original point clouds and candidate outputs; no candidate code or policy execution."
+    },
+    "drawer_control": {
+      "current_pull_arm_TCP_stopping_distance_m": 0.09,
+      "current_base_fallback_trigger_measured_drawer_m": 0.02,
+      "formal_drawer_success_m": 0.18,
+      "dec02_policy_open_target_m": 0.19,
+      "aspire_active_pull_target_m": 0.24,
+      "current_measured_move_hand_pairs": 190,
+      "current_pairs_residual_above_4cm": 45,
+      "causal_limit": "These are policy/trace defects and differences, not a count attributing every failed task to one threshold."
+    },
+    "drawer_policy_timeout_count": 93,
+    "cup_generalization": {
+      "dec02_evolution_development": [
+        7,
+        12
+      ],
+      "dec02_evolution_validation": [
+        7,
+        12
+      ],
+      "dec02_evolution_heldout": [
+        15,
+        24
+      ],
+      "current_evolution_development": [
+        8,
+        12
+      ],
+      "current_evolution_validation": [
+        1,
+        12
+      ],
+      "current_evolution_heldout": "not evaluated: lost validation selection",
+      "current_initial_validation": [
+        2,
+        12
+      ],
+      "current_selected_initial_heldout": [
+        4,
+        24
+      ]
+    },
+    "cup_current_evolution_validation_grasps": {
+      "calls": 31,
+      "horizontal_approach_calls": 0,
+      "near_vertical_approach_calls": 21,
+      "object_not_retained_after_lift_calls": 18,
+      "unit": "calls, not independent task trials"
+    },
+    "end_to_end_program_counts": {
+      "current": [
+        18,
+        16,
+        17
+      ],
+      "dec02": [
+        25,
+        25,
+        10
+      ],
+      "aspire": [
+        40,
+        40,
+        40
+      ]
+    },
+    "generated_tool_calls_in_selected_heldout": {
+      "current": [
+        0,
+        154,
+        159
+      ],
+      "dec02": [
+        0,
+        0,
+        0
+      ],
+      "causal_limit": "Calling a generated tool is not proof of task benefit; the old success was produced by complete ordinary control policies."
+    },
+    "model_continuity": {
+      "ours_logical_stages": 81,
+      "ours_native_sessions": 81,
+      "aspire_evo_logical_stages_including_coordinator": 24,
+      "aspire_native_sessions": 4,
+      "interpretation": "A structural difference and possible mechanism, not an isolated causal experiment."
+    }
+  },
+  "not_established": [
+    "Fraction of the outcome gap caused by agent architecture versus generated program, latency or evaluation stochasticity.",
+    "That fixing the 9cm stopping goal alone would recover all drawer failures.",
+    "That any one record-packet change caused the performance gap."
+  ],
+  "next_priorities": [
+    "Align target/critic/use_plan with the consumer decision; do not call a cloud-point geometry check an executable physical pinch proof.",
+    "Use real development failures to revise complete grasp/seat/pull/place strategies, preserve successful stages, and allocate episode time to completion.",
+    "Treat local READY as a capability result, and retain whole-task failure evidence across agents and zero-success outer rounds.",
+    "For causal attribution, replay frozen old/new policies under the same runtime/resources before repeating matched architecture searches; do not tune on already inspected heldout."
+  ]
+}

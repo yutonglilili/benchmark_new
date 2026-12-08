@@ -1,7 +1,8 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-07。运行协议 `ours-tool-pool-v8-three-level-records`。
-本文件是仓库唯一长期实现规范；本次外部实施材料的确认内容已合并。
+更新：2026-12-08（12 月 7 日审计修复）。运行协议 `ours-tool-pool-v9-record-audit`。
+本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。
+当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
 按用户要求，本次只进行本地 CPU 验证及合成记录成本对照，不运行真实模型或任务。
 
@@ -176,6 +177,10 @@ Host 内部按 manifest 中的准确版本→record/fragment 映射解开；返�
 - 已有 measurements 和明确的质量／效果状态；共同 effect 不拆成独立工具收益。
 - 大值描述、包内资产 ID、来源字段和可直接执行的 L3 查询。
 
+附件先按完整公开操作日志对齐 invocation/capture，再从每个操作的 manifest 独立计算闭包。fragment 只挂自身操作的闭包；共同引用的文件可在多个闭包中出现，共用原文件内容。`attachment_operations` 直接给出原 manifest 名称、manifest 资产描述，以及每个 `source_file`／`original_reference` 对应的资产描述；其中已有准确 ID、包内路径、SHA 和读取查询，不要求再反查另一份索引。
+
+公开 manifest 原字节保持不变。原文件含私有 `full_prompt` 时继续沿用公开投影边界，明确 `public_projection=true` 并保存 `source_sha256`；不能为保持原字节而发布私有内容。
+
 不要把 input、output、measurement、consumer 分成四个必须逐个追踪的文件。源码、冻结接口和 case 仍由阶段资源提供，不放入执行包。
 
 ### 6.2 timeline 只保存轻量顺序事实
@@ -183,6 +188,7 @@ Host 内部按 manifest 中的准确版本→record/fragment 映射解开；返�
 timeline 与 fragments 的职责分别为：
 
 - timeline 保留 call_no／invocation_id／准确 version／status、原时序信息、所属 fragment ID。
+- producer 同时保存公开 context 原顺序和每次调用的有界错误摘要，供方向包复用；不把投影后的错误描述重新当成原错误计算身份。
 - 完整调用正文保留在 fragment。
 - 无 scope 的调用仍有自身完整 fragment；一个操作因共同 scope 在多处出现时保留关系，不改写物理调用身份。
 - 统计继续按 execution＋invocation、effect_id 去重。
@@ -207,6 +213,8 @@ timeline 与 fragments 的职责分别为：
 ```
 
 这是示意格式，不是某次真实实验值。保留原 dtype、shape 和数值精度，不四舍五入替代原数据。tuple、复数、非有限值、空数组、0、false、null 和缺失继续可区分。
+
+producer 和 Reader 共用 `record_content.lossless_text()`。常见数值类型继续完整内联；longdouble/clongdouble 等扩展精度类型、structured dtype 和时间类型保留原 codec 文件进入 L3，不能用 float64 或字符串预览冒充无损数值。L3 full 仍使用同一判定，明确交付完整文件。
 
 不能直接将普通小数组交给当前 `compact(full=False)`：它会变成 sample／min／max，而本方案要求正常小数组完整可读。复用 `data_value` 的小值转换逻辑，不复用它对大值的无条件递归展开。
 
@@ -293,9 +301,11 @@ context 的关系外壳也属于结构：capture_id、operation、来源和原�
 
 这里的路径和字段只是格式示意，正式输出全部由 Host 按真实登记生成。坐标／单位不是每个 ndarray 都强行附加的字段。
 
-资产描述本身也必须保持短小：只描述根类型、大小、shape/dtype、长度及必要来源，不对大字典再次展开完整递归 `fields`，不把大字段名或全部子对象 schema 塞回描述。现有 `value_schema()` 可复用数组头读取，但不能无条件将它的大字典递归输出整个内联，否则外置正文后仍会通过元数据膨胀。
+资产描述本身也必须保持短小：只描述根类型、大小、shape/dtype、长度及必要来源，不对大字典再次展开完整递归 `fields`，不把大字段名或全部子对象 schema 塞回描述。dtype 超过 160 字符时改用准确的 dtype_kind、itemsize、field_count、短预览及 `dtype_complete=false`，明确完整 dtype 位于原 npy 文件头；原资产不变。
 
 资产登记在 manifest 内；同一内容多处引用复用一个对象。资产 ID 根据包内最终可达的 `(SHA, encoding)` 集合稳定生成，恢复不重新随遍历顺序编号。不同 scope 的授权登记独立，不能凭同 SHA 自动获得另一个包的资产。
+
+资产绑定是纯转换：保留原相对路径，每次出现创建独立描述，只加一次 workspace 前缀，并将当前 record／field／execution／invocation／capture 写入该次来源。注册表聚合所有来源，不原地改写共享描述；L2 直接路径与按 ID 取得的文件内容一致。
 
 大对象原值完整保存，但模型不必把全部像素或点坐标都读进上下文。`record_assets + full` 的返回由类型和统一阈值决定，不新增第三个模式参数：图片、二进制和原编码超过64 KiB的对象返回验真的完整文件及格式；其他可文本化对象只有在原编码与可读展开都不超过64 KiB时才返回完整可读值并分页。若小编码展开后超限，也返回完整文件，不截断值。文件型响应明确 `delivery=file`、原值可完整取得、未在文本中展开；文本型明确 `delivery=text` 和分页状态。full表示取得所选资产的完整内容，不承诺所有内容都转成模型文本。
 
@@ -368,6 +378,8 @@ packet_read({"records": ["global:T01:F03"], "tools": ["EXACT_ALIAS"]})
 同时选择 records 和 record_assets 并使用 full 时，只展开显式 record_assets 指定的资产。没有显式选择的 L3 都保持描述。
 
 这里允许 records 的 summary/full 在内容上相同。关键是文案、格式和完整性准确，不要求人为制造差别。
+
+字段投影先相对各自选择对象解释 JSON Pointer，再按原 fragment 身份合并重叠正文。工具 `/fragments`、trace `/fragments`、直接 fragment、根和部分字段采用同一规则；`selection_ref` 只指向该次完整导出中实际请求并返回的内容，分页不改变引用目标。字段错误返回父 JSON Pointer、可执行的父节点查询，以及 `available_complete`，不把前 12 个键冒充完整集合。
 
 ### 9.4 完整性与分页
 
@@ -443,6 +455,8 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新�
 3. 完整正式反馈保留在阶段资源。
 4. 首屏只展示上一内轮三个已经正式评分的候选，以及需要比较的当前冠军；相同版本去重。失败提交单列，不能填成 0 分候选。初轮没有正式结果就明确没有。
 5. 整组回滚时同时撤销该组展示统计，正式 score_q、READY、冠军选择不变。
+6. 首屏保留准确 `U_ref` 和存在状态；固定说明 improve/regress/tie 相对 U_ref，champion 是正式选优结果。参照可以不在上一内轮候选中，不因此重新展示全部历史。
+7. 展示 metric 均值用精确有理数求和后再转换，并检查最终有限性，避免有限大数先相加溢出；count、missing、scope 和正式评分不变。
 
 ### 12.3 历史源码
 
@@ -456,6 +470,8 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新�
 ### 12.5 A4 接口去重
 
 首屏候选完整合同只展示一次。工具能力目录保留 alias/version、用途、签名和准确合同入口，不再重复整份候选输入输出。共同坐标定义统一显示一次；接口声明与完整合同依然可直接读取，不能靠删除必要接口节省 token。
+
+完整 `use_plan` 只在 `candidate_contracts` 显示；问题摘要和候选关联使用同一首屏的 `candidate_contracts/<index>/use_plan` 引用。阶段完整事实仍保留原计划，首屏无需额外读取才能看到它。
 
 ## 13. 生产、存储、转移与验真的完整链
 
@@ -481,7 +497,7 @@ A3 离线评分出口保存正式比较、metric 小统计与原诊断，进入�
 
 1. 按原快照、scope 和稳定 RNG 选集。
 2. global 优先使用已封存的公开内容和必要的小附件关系，不重新完整重建 monitor。
-3. direction 按原 closure 选择调用、consumer、operation、capture 和 effects；先逐字段验证等价，再改成复用 producer 的关系表，不能为了复用丢失嵌套调用。
+3. direction 从当前 schema 的 producer 内容恢复原公开调用／context 顺序，复用原 `direction_trace` closure 选择调用、parent、consumer、operation、capture 和 effects，不恢复 L3 原值。五个方向已用原 monitor 路径逐字段对照，包括嵌套调用、长错误、effects 和附件集合。旧 producer schema 或没有 public_trace 的记录仍读取原封存 monitor 派生新包；旧冻结包本身不重写。
 4. 生成固定 T/F 身份、工具映射和最终可达资产登记；生成 L1、L2 统计和正文。
 5. 内容先发布，manifest 最后发布。所有消费者共用相同文件字节。
 6. trace 选择与历史离线结果加载分开调用，避免只需要执行包时仍解码之后会丢弃的 offline results；保持原 RNG 选择语义。
@@ -523,6 +539,11 @@ record_assets 的 summary 只描述，full 只读取明确选中的原值：有�
 图片、二进制和超限原值返回验真的完整文件。cases/materials 等阶段资源保留原语义。
 CLI 与 Codex/DeepSeek 由同一个 Reader 和 StageTools 实现。
 
+A4 的 `policy.py` 和业务 helper 按普通 Python 模块导入，公共 API 仅通过
+`run_task(public, tools)` 的 `public` 参数提供。迁移旧 Fix 脚本时，必须给 helper
+显式传入公共对象或绑定所需方法；旧脚本的注入式 API 全局名不会自动出现在新模块中。
+原生 self_test 检查布局、签名、声明和隔离导入，不执行 run_task，不能证明这些调用已实际绑定。
+
 历史 source 以 `history:<program_id>` 为业务源码组、
 `history:<program_id>:<file>` 为准确成员注册，只对原有 A3/A5 授权发布；
 相同 policy.py 名称不会覆盖其他程序或当前参考程序。
@@ -550,15 +571,17 @@ applicability 改分母。完整反馈不因首屏收紧删除。
 没有真实模型调用时 actual model input tokens 明确未测，不从字符或文件字节换算。
 这些是工程与合成输入测量，不作为真实任务成绩或策略提升证据。
 
-本次完整 CPU 回归 **459 项通过**；最后的同次编码去重调整后，相关 **41 项复验通过**。
-静态编译与 `git diff --check` 通过。验证与同选集对照记录位于
+历史实施声明：5886e76e 对应的上一轮实现曾报告完整 CPU 回归 **459 项通过**，最后调整后另有相关 **41 项复验通过**；这是原声明，不计入本次结果。其原环境日志位于
 `/data-training/lyt/outputs/ours_three_level_verified_169c3709f6/validation/` 和
 `/data-training/lyt/outputs/ours_three_level_verified_169c3709f6/final_comparison/`。
-本次未运行真实模型或任务，不报告真实模型 token 或策略成功率提升。
+本次修复的独立验收摘要见 [docs/validation/ours_record_audit_20261207.json](docs/validation/ours_record_audit_20261207.json)，记载被测基线提交、未提交修改范围、解释器／NumPy／平台、命令和实际结果；不与审计环境的 50 项通过合并计数。
+
+`test_record_audit.py` 补充 F1–F6／G1–G5 的生产组包和 Reader 回归，覆盖独立来源、各操作附件闭包、原引用映射、U_ref、投影去重及分页、特殊 dtype、有限大数均值、短元数据、错误父节点查询和 A4 use_plan。direction 对照旧闭包后验证 producer 路径不再调用 load_monitor，旧公开 schema 单独验证原 monitor 兼容路径。
+本次未运行真实模型或任务，不报告真实模型 token 或策略成功率提升；同输入 CPU 对照的返回字节和 Host I/O 只作为工程测量。
 
 ## 16. 保留的项目统计与模型边界
 
-### 1.4 项目唯一的 token 与费用统计口径
+### 16.1 项目唯一的 token 与费用统计口径
 
 本节适用于项目内 Ours、ASPIRE、CAP-X 的新增用量报告及比较。历史表保留原数值，并注明是否已按本节复核。金额同时标明计量范围和凭据。
 
@@ -576,10 +599,10 @@ applicability 改分母。完整反馈不因首屏收紧删除。
 Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常及取消，单列 is_error/error_type；开始前已经取消而未准入的调用不算执行。工具错误不是新增模型响应或第二份 token 账单。旧日志没有记录的工具耗时保持未知，不从当前修复补造历史值。
 
 
-当前 A12 阶段归属为 `outer_XX/analysis`，A3 为 `outer_XX/problems/pXX/inner_0N`；准备和 self_test 的工具时间归入同一 A12，计量收据仍按 response_id 去重。准备子任务的资源期限不另计一份逻辑阶段或 3000 秒预算；连接恢复只消耗原剩余预算。物理时间分开保留首次 resident 启动、每 trial 程序准备/reset/活动策略/采证收尾与服务退役；常驻服务总寿命不能重复摊入每 trial，也不能把并行工作时间之和称作任务墙钟。native-response.json 的 resident_metrics 记录请求边界和 prepare_program 耗时，既有原生事件及 facts.collection 仍保留。本次 v5 开门单任务的实际 token、耗时及缓存用量见 §15.3–§15.4；未提供适用费率，不给出费用金额或新版节省收益结论。
+当前 A12 阶段归属为 `outer_XX/analysis`，A3 为 `outer_XX/problems/pXX/inner_0N`；准备和 self_test 的工具时间归入同一 A12，计量收据仍按 response_id 去重。准备子任务的资源期限不另计一份逻辑阶段或 3000 秒预算；连接恢复只消耗原剩余预算。物理时间分开保留首次 resident 启动、每 trial 程序准备/reset/活动策略/采证收尾与服务退役；常驻服务总寿命不能重复摊入每 trial，也不能把并行工作时间之和称作任务墙钟。native-response.json 的 resident_metrics 记录请求边界和 prepare_program 耗时，既有原生事件及 facts.collection 仍保留。历史 v5 开门实验的 token、耗时和缓存用量应从对应实验收据独立复算，本规范不再引用已删除章节；本次 CPU 验收不包含真实调用或适用费率，不给出费用金额或新版节省收益结论。
 
 
-### 1.5 当前模型入口与依赖边界
+### 16.2 当前模型入口与依赖边界
 
 本次选定 Codex CLI + DeepSeek API。模型参数唯一默认来源为 configs/models/codex_deepseek.yaml：deepseek-flash、https://api.deepseek.com、DEEPSEEK_API_KEY、Codex 0.170.0；上下文、推理、预算及工具期限维持现值。优先级仍为 profile 默认 < 该 profile overrides < model 直接字段。Ours 无 --config 时选择普通静态 configs/benchmark/ours_default.yaml，任务/GPU/workers/视觉服务/导航缓存/部署资源与通用 default.yaml 相同；其他方法仍用通用默认，显式 --config 优先，status 不解析配置。node4 preset 仅改为 codex_deepseek 并移除 Qwen 模型覆盖，不改变其资源。start_ours_campaign.sh 只转发 run --architecture ours，不再叠加模型默认或新参数。
 

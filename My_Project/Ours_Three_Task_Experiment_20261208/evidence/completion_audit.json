@@ -1,0 +1,252 @@
+{
+  "observed_at": 1796696004.4069448,
+  "run_status": "complete",
+  "returncode": 0,
+  "workers_per_task": 4,
+  "worker4_started_at": 1796671038.0005856,
+  "tasks": {
+    "task_15": {
+      "report_status": "complete",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "selected_program": "initial",
+      "heldout_success_count": 4,
+      "heldout_trial_count": 24,
+      "heldout_summary_matches_native": true,
+      "phases": {
+        "development": {
+          "responses": 228,
+          "program_count": 19,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 228,
+          "process_stop_receipts": 228,
+          "evidence_complete_receipts": 228,
+          "execution_success_count": 228,
+          "execution_error_count": 0,
+          "task_success_count": 55
+        },
+        "validation": {
+          "responses": 24,
+          "program_count": 2,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 3
+        },
+        "heldout": {
+          "responses": 24,
+          "program_count": 1,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 4
+        }
+      },
+      "worker4_phase_peaks": {
+        "ours_validation": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            6
+          ]
+        },
+        "ours_development": {
+          "request_count": 193,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            6
+          ]
+        },
+        "ours_heldout": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            6
+          ]
+        }
+      },
+      "unmatched_post_resume_requests": []
+    },
+    "task_12": {
+      "report_status": "complete",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "selected_program": "evolution",
+      "heldout_success_count": 11,
+      "heldout_trial_count": 24,
+      "heldout_summary_matches_native": true,
+      "phases": {
+        "development": {
+          "responses": 204,
+          "program_count": 17,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 204,
+          "process_stop_receipts": 204,
+          "evidence_complete_receipts": 204,
+          "execution_success_count": 204,
+          "execution_error_count": 0,
+          "task_success_count": 41
+        },
+        "validation": {
+          "responses": 24,
+          "program_count": 2,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 5
+        },
+        "heldout": {
+          "responses": 24,
+          "program_count": 1,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 11
+        }
+      },
+      "worker4_phase_peaks": {
+        "ours_validation": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            4,
+            7
+          ]
+        },
+        "ours_development": {
+          "request_count": 188,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            4,
+            7
+          ]
+        },
+        "ours_heldout": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            4,
+            7
+          ]
+        }
+      },
+      "unmatched_post_resume_requests": []
+    },
+    "task_11": {
+      "report_status": "complete",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "selected_program": "evolution",
+      "heldout_success_count": 0,
+      "heldout_trial_count": 24,
+      "heldout_summary_matches_native": true,
+      "phases": {
+        "development": {
+          "responses": 216,
+          "program_count": 18,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 216,
+          "process_stop_receipts": 216,
+          "evidence_complete_receipts": 216,
+          "execution_success_count": 123,
+          "execution_error_count": 0,
+          "task_success_count": 0
+        },
+        "validation": {
+          "responses": 24,
+          "program_count": 2,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 0
+        },
+        "heldout": {
+          "responses": 24,
+          "program_count": 1,
+          "programs_match_expected": true,
+          "all_seed_cohorts_complete_once": true,
+          "complete_receipts": 24,
+          "process_stop_receipts": 24,
+          "evidence_complete_receipts": 24,
+          "execution_success_count": 24,
+          "execution_error_count": 0,
+          "task_success_count": 0
+        }
+      },
+      "worker4_phase_peaks": {
+        "ours_validation": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            3
+          ]
+        },
+        "ours_development": {
+          "request_count": 186,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            3
+          ]
+        },
+        "ours_heldout": {
+          "request_count": 24,
+          "peak_simultaneous_requests": 4,
+          "gpus": [
+            3
+          ]
+        }
+      },
+      "unmatched_post_resume_requests": []
+    }
+  },
+  "checks": {
+    "run_complete_exit_zero": true,
+    "all_task_statuses_complete": true,
+    "worker4_observed_all_phases": true,
+    "all_native_receipts_complete": true,
+    "all_reports_and_scores_complete": true,
+    "all_resident_services_retired": true,
+    "all_outer_inner_and_parallelism_requirements": true,
+    "batch_merge_complete": true,
+    "summary_matches_all_tasks": true,
+    "all_unsuccessful_candidate_runs_accounted_for": true,
+    "all_final_evaluation_executions_normal": true
+  },
+  "native_response_count": 792,
+  "retired_resident_service_count": 54,
+  "summary": {
+    "task_count": 3,
+    "trial_count": 72,
+    "success_count": 15,
+    "failure_count": 57,
+    "micro_trial_success_rate": 0.20833333333333334
+  },
+  "all_checks_pass": true,
+  "candidate_policy_failures": {
+    "count": 93,
+    "reason": "300-second policy-code execution budget exhausted",
+    "artifact": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/task11_development_execution_failures.json",
+    "all_kept_as_failures": true
+  },
+  "execution_success_count": 699
+}

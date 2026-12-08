@@ -5,7 +5,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 
-LAYOUT = "ours-three-level-records-v2"
+LAYOUT = "ours-three-level-records-v3-audit"
 L2_VALUE_MAX_BYTES = 8192
 L2_ARRAY_MAX_ITEMS = 256
 L3_TEXT_MAX_BYTES = 65536
@@ -19,7 +19,7 @@ def encoded(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def array_layout(value):
+def array_header(value):
     """Read only the npy header, never the pixel/point payload."""
     import numpy as np
     prefix = base64.b64decode(value["npy"][:24])
@@ -28,7 +28,40 @@ def array_layout(value):
     chars = ((start + length + 2) // 3) * 4
     header = base64.b64decode(value["npy"][:chars])[start:start + length]
     fields = ast.literal_eval(header.decode("utf-8" if prefix[6:8] == b"\x03\x00" else "latin1"))
-    return dict(type="ndarray", dtype=str(np.dtype(fields["descr"])), shape=list(fields["shape"]))
+    return np.lib.format.descr_to_dtype(fields["descr"]),list(fields["shape"])
+
+
+def text_dtype(dtype):
+    """Only dtypes whose list scalars have an exact JSON numeric/text counterpart."""
+    return dtype.fields is None and (dtype.kind in "biuU" or dtype.kind=="f" and dtype.itemsize<=8
+                                     or dtype.kind=="c" and dtype.itemsize<=16)
+
+
+def array_layout(value):
+    dtype,shape=array_header(value)
+    text=str(dtype)
+    result=dict(type="ndarray",shape=shape)
+    if len(text)<=DESCRIPTION_PREVIEW_MAX_CHARS:
+        result["dtype"]=text
+    else:
+        result.update(dtype_kind=dtype.kind,itemsize=dtype.itemsize,field_count=len(dtype.names or ()),
+            dtype_preview=text[:DESCRIPTION_PREVIEW_MAX_CHARS],dtype_complete=False,dtype_location="original npy file header")
+    return result
+
+
+def lossless_text(value):
+    import numpy as np
+    if isinstance(value,np.ndarray):
+        return text_dtype(value.dtype) and lossless_text(value.tolist())
+    if isinstance(value,np.generic):
+        return text_dtype(value.dtype) and lossless_text(value.item())
+    if isinstance(value,dict):
+        if value.get("__ours_type__")=="ndarray":
+            return text_dtype(array_header(value)[0])
+        return all(lossless_text(v) for v in value.values())
+    if isinstance(value,(list,tuple)):
+        return all(lossless_text(v) for v in value)
+    return value is None or type(value) in (str,bool,int,float,complex)
 
 
 def description(value):
@@ -52,8 +85,14 @@ def readable(value):
     else:
         from public_codec import encode
     if isinstance(value, np.ndarray):
-        items = value.astype(str).tolist() if value.dtype.kind in "Mm" else value.tolist()
+        if not lossless_text(value):
+            raise ValueError("dtype requires original codec file delivery")
+        items = value.tolist()
         return dict(__ours_array__=True, dtype=str(value.dtype), shape=list(value.shape), items=readable(items))
+    if isinstance(value,np.generic):
+        if not lossless_text(value):
+            raise ValueError("scalar requires original codec file delivery")
+        return readable(value.item())
     if isinstance(value, complex):
         return {"__ours_complex__": [readable(value.real), readable(value.imag)]}
     if isinstance(value, dict):
@@ -117,7 +156,7 @@ class Projector:
             count = 1
             for n in layout.get("shape", []):
                 count *= n
-            if layout["type"] == "ndarray" and size <= L2_VALUE_MAX_BYTES and count <= L2_ARRAY_MAX_ITEMS:
+            if layout["type"] == "ndarray" and size <= L2_VALUE_MAX_BYTES and count <= L2_ARRAY_MAX_ITEMS and lossless_text(value):
                 projected = readable_codec(value)
                 inline = len(encoded(projected))
                 result = (projected, size, inline) if inline <= L2_VALUE_MAX_BYTES else (Asset(value, layout, raw), size, 0)

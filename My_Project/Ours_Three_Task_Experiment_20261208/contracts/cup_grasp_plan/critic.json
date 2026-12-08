@@ -1,0 +1,91 @@
+{
+  "metrics": [
+    {
+      "name": "candidate_count_error",
+      "semantic": "number of candidate-table structure disagreements: emitted candidate_count differs from the prepared candidate count, the emitted record count differs from the prepared list length, or a record index differs from its recorded position",
+      "unit": "count",
+      "reference": "frozen prepared (pregrasp, grasp) candidate table of the same recorded sample_grasp_pose context",
+      "applicability": "every output of the normal planned branch; the no_candidates rejection branch declares no table and reports this metric as missing",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "geometry_error_count",
+      "semantic": "number of candidate records whose approach axis, downward cosine, described standoff, pregrasp residual, recomputed pregrasp position, carried pregrasp quaternion or quaternion norm defect disagrees with the independent recomputation from the prepared inputs",
+      "unit": "count",
+      "reference": "declared Lift2 TCP convention (world frame, XYZW quaternion, +X approach axis, p_pregrasp = p_grasp - distance_m * R[:,0]) applied to the prepared candidate quaternions and positions",
+      "applicability": "every planned candidate table; a rejection output declares no geometry and reports this metric as missing",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "decision_error_count",
+      "semantic": "number of admissibility flags that disagree with the declared downward-approach rule (downward_cosine >= 0.62) plus one when selected_index is not the lowest admissible recorded index or null when none is admissible",
+      "unit": "count",
+      "reference": "declared admissibility threshold 0.62 on the recomputed downward cosine and the declared lowest-admissible-index selection rule",
+      "applicability": "every planned candidate table; a rejection output declares no decision and reports this metric as missing",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "selected_downward_cosine",
+      "semantic": "recomputed downward cosine of the selected candidate approach axis; 1.0 is a straight-down approach and lower values tilt away from the table normal",
+      "unit": "1",
+      "reference": "recomputed downward cosine of the selected recorded candidate",
+      "applicability": "planned tables that select a candidate index; missing when no candidate is admissible or the branch is a rejection",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "max_pregrasp_residual_m",
+      "semantic": "largest recomputed distance in metres between the recorded pregrasp position and the declared standoff relation p_grasp - distance_m * R[:,0] over the candidate table",
+      "unit": "m",
+      "reference": "declared standoff relation applied to the prepared candidate positions and quaternions",
+      "applicability": "planned tables with at least one recorded candidate",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "admissible_candidate_fraction",
+      "semantic": "fraction of recorded candidates whose recomputed downward cosine reaches the declared 0.62 admissibility threshold",
+      "unit": "1",
+      "reference": "declared admissibility threshold applied to the recomputed downward cosines of the prepared candidate table",
+      "applicability": "planned tables with at least one recorded candidate",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "rejection_contract_ok",
+      "semantic": "1 when the emitted no_candidates branch carries the declared status literal and a non-empty reason, 0 otherwise",
+      "unit": "bool",
+      "reference": "declared rejection branch of the frozen output contract",
+      "applicability": "outputs emitted for a case whose recorded observation returned no candidate pose",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    }
+  ],
+  "parameters": {},
+  "references": [],
+  "effects": [
+    {
+      "name": "pose_table_recovered",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": []
+    }
+  ]
+}

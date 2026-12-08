@@ -1,0 +1,1105 @@
+{
+  "experiments": {
+    "current": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515",
+    "previous": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253",
+    "older": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run",
+    "aspire": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full"
+  },
+  "copied_files": [
+    {
+      "archive_file": "tokens/native_usage_older.json",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/native_usage_older.json",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/ours_task_totals.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/ours_task_totals.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/ours_outer_rounds.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/ours_outer_rounds.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/aspire_role_totals.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/aspire_role_totals.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/三任务Token对比_20261208.xlsx",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/三任务Token对比_20261208.xlsx",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/aspire_agent_stages.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/aspire_agent_stages.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/native_usage_previous.json",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/native_usage_previous.json",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/ours_role_totals.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/ours_role_totals.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/role_comparison.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/role_comparison.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/native_usage_current.json",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/native_usage_current.json",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/aspire_task_totals.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/aspire_task_totals.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/task_comparison.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/task_comparison.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/ours_agent_stages.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/ours_agent_stages.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/validation.json",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/validation.json",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/comparison.json",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/comparison.json",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tokens/scope.csv",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/scope.csv",
+      "description": "Token accounting, comparisons, or receipt-count ledger; no raw model conversation"
+    },
+    {
+      "archive_file": "tools/extract_tokens_from_original_runs.py",
+      "original_source": "/data-training/lyt/outputs/ours_token_comparison_20261208/compare_tokens.py",
+      "description": "Original-node extraction script; requires original absolute source paths"
+    },
+    {
+      "archive_file": "analysis/evidence.json",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/evidence.json",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "analysis/findings.json",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/findings.json",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "analysis/problems.csv",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/problems.csv",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "analysis/drawer_trials.csv",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/drawer_trials.csv",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "analysis/drawer_pinch_guard.csv",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/drawer_pinch_guard.csv",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "analysis/cup_evolution_grasp_summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/cup_evolution_grasp_summary.json",
+      "description": "Read-only diagnosis derived from frozen programs and existing records"
+    },
+    {
+      "archive_file": "tools/extract_diagnosis_from_original_runs.py",
+      "original_source": "/data-training/lyt/outputs/ours_results_diagnosis_20261208/analyze.py",
+      "description": "Original-node public-trace analysis; requires the original experiment directory"
+    },
+    {
+      "archive_file": "analysis/historical_dec02_vs_dec07_diagnosis.md",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/analysis/program_and_variance_diagnosis_20261207/DIAGNOSIS.md",
+      "description": "Earlier historical diagnosis; NOT the current Dec08 diagnosis"
+    },
+    {
+      "archive_file": "evidence/completion_audit.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/completion_audit.json",
+      "description": "Current experiment completion, concurrency, round limits, or resource evidence"
+    },
+    {
+      "archive_file": "evidence/rounds_and_parallelism_audit.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/rounds_and_parallelism_audit.json",
+      "description": "Current experiment completion, concurrency, round limits, or resource evidence"
+    },
+    {
+      "archive_file": "evidence/parallel_execution_evidence.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/parallel_execution_evidence.json",
+      "description": "Current experiment completion, concurrency, round limits, or resource evidence"
+    },
+    {
+      "archive_file": "evidence/parallel_execution_evidence_4workers.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/parallel_execution_evidence_4workers.json",
+      "description": "Current experiment completion, concurrency, round limits, or resource evidence"
+    },
+    {
+      "archive_file": "evidence/worker_reduction.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/worker_reduction.json",
+      "description": "Current experiment completion, concurrency, round limits, or resource evidence"
+    },
+    {
+      "archive_file": "evidence/gpu_samples.jsonl",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/monitoring/samples.jsonl",
+      "description": "30-second node-wide GPU samples; includes other users workloads"
+    },
+    {
+      "archive_file": "results/current_benchmark_summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/benchmark_summary.json",
+      "description": "Official aggregate over three selected held-out programs"
+    },
+    {
+      "archive_file": "evidence/batch_merge.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/library/batches/batch_01/merge.json",
+      "description": "Completed three-task pool batch merge"
+    },
+    {
+      "archive_file": "evidence/batch_conflicts.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/library/batches/batch_01/conflicts.json",
+      "description": "Batch merge conflicts"
+    },
+    {
+      "archive_file": "results/current/task_15/validation/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/final/validation/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_15/heldout/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/final/heldout/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_15/selection.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/final/selection.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_15/report.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/final/report.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_12/validation/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/final/validation/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_12/heldout/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/final/heldout/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_12/selection.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/final/selection.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_12/report.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/final/report.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_11/validation/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/final/validation/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_11/heldout/summary.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/final/heldout/summary.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_11/selection.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/final/selection.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "results/current/task_11/report.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/final/report.json",
+      "description": "Official current task report; contains metadata and metrics, no images"
+    },
+    {
+      "archive_file": "programs/common_fix/task_15.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/imported_fix/fix_code.py",
+      "description": "Same historical initial Fix business source used by all Ours versions"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_01da305b2d6c58fda442e597d41afa5a97050a62e01bbf8b395d2a797835499a.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_01da305b2d6c58fda442e597d41afa5a97050a62e01bbf8b395d2a797835499a.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_149bc76d3a4c0d08eafdd377cfb44e213c9590bc01bf369df6bd15694d50d4ca.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_149bc76d3a4c0d08eafdd377cfb44e213c9590bc01bf369df6bd15694d50d4ca.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_16718c86ef12a54cf5c12bf0b061599f651da85b6168bc79844d998d7f7deb33.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_16718c86ef12a54cf5c12bf0b061599f651da85b6168bc79844d998d7f7deb33.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_190431ab8bd585828be17796daf67c7756e447493523bc2680086327cc314f10.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_190431ab8bd585828be17796daf67c7756e447493523bc2680086327cc314f10.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_1a9b7982c593f64dba9c11a2f88eafff12392dce177502ae891225fed45ec0ad.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_1a9b7982c593f64dba9c11a2f88eafff12392dce177502ae891225fed45ec0ad.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_61e3f86c71312a02ba3945b643ceb1d8a887d55e62705c518f12f679bb46aae5.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_61e3f86c71312a02ba3945b643ceb1d8a887d55e62705c518f12f679bb46aae5.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_661c60d8dddd88c74fd0b211471fd27c09617faf3e94cf60f2d59669e637caf0.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_661c60d8dddd88c74fd0b211471fd27c09617faf3e94cf60f2d59669e637caf0.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/prepare_80a3ed6bf9d2a0f2b175b8f96b1d1039f9d713558002dd89ec1016ad126bf984.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/prepare_80a3ed6bf9d2a0f2b175b8f96b1d1039f9d713558002dd89ec1016ad126bf984.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_01da305b2d6c58fda442e597d41afa5a97050a62e01bbf8b395d2a797835499a.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_01da305b2d6c58fda442e597d41afa5a97050a62e01bbf8b395d2a797835499a.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_149bc76d3a4c0d08eafdd377cfb44e213c9590bc01bf369df6bd15694d50d4ca.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_149bc76d3a4c0d08eafdd377cfb44e213c9590bc01bf369df6bd15694d50d4ca.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_16718c86ef12a54cf5c12bf0b061599f651da85b6168bc79844d998d7f7deb33.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_16718c86ef12a54cf5c12bf0b061599f651da85b6168bc79844d998d7f7deb33.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_190431ab8bd585828be17796daf67c7756e447493523bc2680086327cc314f10.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_190431ab8bd585828be17796daf67c7756e447493523bc2680086327cc314f10.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_1a9b7982c593f64dba9c11a2f88eafff12392dce177502ae891225fed45ec0ad.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_1a9b7982c593f64dba9c11a2f88eafff12392dce177502ae891225fed45ec0ad.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_61e3f86c71312a02ba3945b643ceb1d8a887d55e62705c518f12f679bb46aae5.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_61e3f86c71312a02ba3945b643ceb1d8a887d55e62705c518f12f679bb46aae5.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_661c60d8dddd88c74fd0b211471fd27c09617faf3e94cf60f2d59669e637caf0.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_661c60d8dddd88c74fd0b211471fd27c09617faf3e94cf60f2d59669e637caf0.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/tool_80a3ed6bf9d2a0f2b175b8f96b1d1039f9d713558002dd89ec1016ad126bf984.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/workspace/outputs/package/tool_80a3ed6bf9d2a0f2b175b8f96b1d1039f9d713558002dd89ec1016ad126bf984.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_15/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/programs/c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/helpers/__init__.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/helpers/__init__.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/helpers/scalar.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/helpers/scalar.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/helpers/side.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/helpers/side.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_0a7b284ab868e6ef0b32ed2b2dc0f61ddc572c62d1ca562bd0f165a49304f6a8.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_0a7b284ab868e6ef0b32ed2b2dc0f61ddc572c62d1ca562bd0f165a49304f6a8.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_1ea2886baca45d78637b0cafe6ef83253f297642d4a05bcfddcb567cbfceb093.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_1ea2886baca45d78637b0cafe6ef83253f297642d4a05bcfddcb567cbfceb093.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_49f1bcd9ad3df56e3356cbf154c44bc8c06720fb5ec0ec7db4d9ee1462c11b47.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_49f1bcd9ad3df56e3356cbf154c44bc8c06720fb5ec0ec7db4d9ee1462c11b47.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_651db37c3d625bac7a7c533afcddfae65e770c31c574d7fe09b8a96995cdc9b3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_651db37c3d625bac7a7c533afcddfae65e770c31c574d7fe09b8a96995cdc9b3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_7d7037b9dc95554ea3f78603e242bbe408e6b1702815b26fca8da819fe2325cf.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_7d7037b9dc95554ea3f78603e242bbe408e6b1702815b26fca8da819fe2325cf.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_8fb1ee02ac19f446167f144a04d45a08a36178cc1abf85ae8989e04ce2d74821.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_8fb1ee02ac19f446167f144a04d45a08a36178cc1abf85ae8989e04ce2d74821.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_9c53382e24500a36cb1e051771218faac5bf75fb9a0b86bc9a80ed2b48631f90.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_9c53382e24500a36cb1e051771218faac5bf75fb9a0b86bc9a80ed2b48631f90.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_acd39f123b59a289a979ab70757aa6bb369ece3ab5980844a32da9ea5071da61.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_acd39f123b59a289a979ab70757aa6bb369ece3ab5980844a32da9ea5071da61.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/prepare_f398bf131645003e4218a7195dba97601082fbddfce143438fbd3f721395f341.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/prepare_f398bf131645003e4218a7195dba97601082fbddfce143438fbd3f721395f341.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_0a7b284ab868e6ef0b32ed2b2dc0f61ddc572c62d1ca562bd0f165a49304f6a8.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_0a7b284ab868e6ef0b32ed2b2dc0f61ddc572c62d1ca562bd0f165a49304f6a8.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_1ea2886baca45d78637b0cafe6ef83253f297642d4a05bcfddcb567cbfceb093.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_1ea2886baca45d78637b0cafe6ef83253f297642d4a05bcfddcb567cbfceb093.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_49f1bcd9ad3df56e3356cbf154c44bc8c06720fb5ec0ec7db4d9ee1462c11b47.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_49f1bcd9ad3df56e3356cbf154c44bc8c06720fb5ec0ec7db4d9ee1462c11b47.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_651db37c3d625bac7a7c533afcddfae65e770c31c574d7fe09b8a96995cdc9b3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_651db37c3d625bac7a7c533afcddfae65e770c31c574d7fe09b8a96995cdc9b3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_7d7037b9dc95554ea3f78603e242bbe408e6b1702815b26fca8da819fe2325cf.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_7d7037b9dc95554ea3f78603e242bbe408e6b1702815b26fca8da819fe2325cf.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_8fb1ee02ac19f446167f144a04d45a08a36178cc1abf85ae8989e04ce2d74821.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_8fb1ee02ac19f446167f144a04d45a08a36178cc1abf85ae8989e04ce2d74821.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_9c53382e24500a36cb1e051771218faac5bf75fb9a0b86bc9a80ed2b48631f90.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_9c53382e24500a36cb1e051771218faac5bf75fb9a0b86bc9a80ed2b48631f90.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_acd39f123b59a289a979ab70757aa6bb369ece3ab5980844a32da9ea5071da61.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_acd39f123b59a289a979ab70757aa6bb369ece3ab5980844a32da9ea5071da61.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/tool_f398bf131645003e4218a7195dba97601082fbddfce143438fbd3f721395f341.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/workspace/outputs/package/tool_f398bf131645003e4218a7195dba97601082fbddfce143438fbd3f721395f341.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_15/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_15/programs/b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/common_fix/task_12.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/imported_fix/fix_code.py",
+      "description": "Same historical initial Fix business source used by all Ours versions"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_0a04178bd07b1dc5f39a26b379da515bceeeb244a9c074f39c10f672019eacc0.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_0a04178bd07b1dc5f39a26b379da515bceeeb244a9c074f39c10f672019eacc0.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_11158aed83d8b4af5bef58ffab4cf1a742a08eb21bfefe2d8a02cda0030128e5.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_11158aed83d8b4af5bef58ffab4cf1a742a08eb21bfefe2d8a02cda0030128e5.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_14c75760da12d79a1198c06bcbab02a6a2545709136c1a4061a710c6f652c66f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_14c75760da12d79a1198c06bcbab02a6a2545709136c1a4061a710c6f652c66f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_1ed4cd42311565e035fd482333ec9c14f4c201a1657668b13475d23f0a94c282.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_1ed4cd42311565e035fd482333ec9c14f4c201a1657668b13475d23f0a94c282.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_46cb5d30b317f17cce45f2a97c941c2bb5025a2b17c98980ce00f826a1fcc2e2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_46cb5d30b317f17cce45f2a97c941c2bb5025a2b17c98980ce00f826a1fcc2e2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/prepare_80321a1c3188342622d86a3c93bf65a36ff06b05418b740dee037c3626f5512e.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/prepare_80321a1c3188342622d86a3c93bf65a36ff06b05418b740dee037c3626f5512e.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_0a04178bd07b1dc5f39a26b379da515bceeeb244a9c074f39c10f672019eacc0.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_0a04178bd07b1dc5f39a26b379da515bceeeb244a9c074f39c10f672019eacc0.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_11158aed83d8b4af5bef58ffab4cf1a742a08eb21bfefe2d8a02cda0030128e5.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_11158aed83d8b4af5bef58ffab4cf1a742a08eb21bfefe2d8a02cda0030128e5.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_14c75760da12d79a1198c06bcbab02a6a2545709136c1a4061a710c6f652c66f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_14c75760da12d79a1198c06bcbab02a6a2545709136c1a4061a710c6f652c66f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_1ed4cd42311565e035fd482333ec9c14f4c201a1657668b13475d23f0a94c282.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_1ed4cd42311565e035fd482333ec9c14f4c201a1657668b13475d23f0a94c282.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_46cb5d30b317f17cce45f2a97c941c2bb5025a2b17c98980ce00f826a1fcc2e2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_46cb5d30b317f17cce45f2a97c941c2bb5025a2b17c98980ce00f826a1fcc2e2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/tool_80321a1c3188342622d86a3c93bf65a36ff06b05418b740dee037c3626f5512e.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/workspace/outputs/package/tool_80321a1c3188342622d86a3c93bf65a36ff06b05418b740dee037c3626f5512e.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_12/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_12/programs/b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_1e95e1fdbe6fa83c81863d0a5a65aea03caec77c6069cbc422874f4e90a85395.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_1e95e1fdbe6fa83c81863d0a5a65aea03caec77c6069cbc422874f4e90a85395.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_3f995a559e1d49f7bd7df376a30ee7f1ebcada7dbc77433f06cacdf138fcf44f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_3f995a559e1d49f7bd7df376a30ee7f1ebcada7dbc77433f06cacdf138fcf44f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_465d041a3af931f924bc25e90845bffddfd026a982f5bdbb01478c3143d173cc.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_465d041a3af931f924bc25e90845bffddfd026a982f5bdbb01478c3143d173cc.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_5331106b6a785465c690c6d1e2ff393fff9d0229fc06b7fbbf0a15f56a368a83.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_5331106b6a785465c690c6d1e2ff393fff9d0229fc06b7fbbf0a15f56a368a83.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_6c07d1d72621366b67c1e1b37142b83671e4e641b7eb9250f94c2b6a2cd3277f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_6c07d1d72621366b67c1e1b37142b83671e4e641b7eb9250f94c2b6a2cd3277f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_81db7e107078fbd9a30fb5d9c33893ff96dbeaf5f7f5ec05d004812320cb01c4.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_81db7e107078fbd9a30fb5d9c33893ff96dbeaf5f7f5ec05d004812320cb01c4.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_85ad46779d44ad19b0e64e599775a7bbbe96027c50bdd0271a10d3cab3996997.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_85ad46779d44ad19b0e64e599775a7bbbe96027c50bdd0271a10d3cab3996997.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_ac34e33c2c94d727bebd960d67517a0f7c7fb4e3b4d53b2e47ba1f45972e8b80.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_ac34e33c2c94d727bebd960d67517a0f7c7fb4e3b4d53b2e47ba1f45972e8b80.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_d1de5d8ed892132c5d0fb493f48f463901e0f5b557ce2423c8454550080a31f3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_d1de5d8ed892132c5d0fb493f48f463901e0f5b557ce2423c8454550080a31f3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_e74db374f9324b4830c715ac9144bae07a39ad1fbfcc0ee62796eff43a2e4bf2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_e74db374f9324b4830c715ac9144bae07a39ad1fbfcc0ee62796eff43a2e4bf2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_ede70517c7e411ff8c25b8da691d5738609a6d1532f84ef5a3783a3237233920.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_ede70517c7e411ff8c25b8da691d5738609a6d1532f84ef5a3783a3237233920.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/prepare_fa86de2f987b172800dbec5612ca9a939a4dc3f9c477d344189cd97eb3fc4b34.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/prepare_fa86de2f987b172800dbec5612ca9a939a4dc3f9c477d344189cd97eb3fc4b34.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_1e95e1fdbe6fa83c81863d0a5a65aea03caec77c6069cbc422874f4e90a85395.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_1e95e1fdbe6fa83c81863d0a5a65aea03caec77c6069cbc422874f4e90a85395.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_3f995a559e1d49f7bd7df376a30ee7f1ebcada7dbc77433f06cacdf138fcf44f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_3f995a559e1d49f7bd7df376a30ee7f1ebcada7dbc77433f06cacdf138fcf44f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_465d041a3af931f924bc25e90845bffddfd026a982f5bdbb01478c3143d173cc.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_465d041a3af931f924bc25e90845bffddfd026a982f5bdbb01478c3143d173cc.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_5331106b6a785465c690c6d1e2ff393fff9d0229fc06b7fbbf0a15f56a368a83.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_5331106b6a785465c690c6d1e2ff393fff9d0229fc06b7fbbf0a15f56a368a83.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_6c07d1d72621366b67c1e1b37142b83671e4e641b7eb9250f94c2b6a2cd3277f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_6c07d1d72621366b67c1e1b37142b83671e4e641b7eb9250f94c2b6a2cd3277f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_81db7e107078fbd9a30fb5d9c33893ff96dbeaf5f7f5ec05d004812320cb01c4.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_81db7e107078fbd9a30fb5d9c33893ff96dbeaf5f7f5ec05d004812320cb01c4.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_85ad46779d44ad19b0e64e599775a7bbbe96027c50bdd0271a10d3cab3996997.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_85ad46779d44ad19b0e64e599775a7bbbe96027c50bdd0271a10d3cab3996997.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_ac34e33c2c94d727bebd960d67517a0f7c7fb4e3b4d53b2e47ba1f45972e8b80.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_ac34e33c2c94d727bebd960d67517a0f7c7fb4e3b4d53b2e47ba1f45972e8b80.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_d1de5d8ed892132c5d0fb493f48f463901e0f5b557ce2423c8454550080a31f3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_d1de5d8ed892132c5d0fb493f48f463901e0f5b557ce2423c8454550080a31f3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_e74db374f9324b4830c715ac9144bae07a39ad1fbfcc0ee62796eff43a2e4bf2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_e74db374f9324b4830c715ac9144bae07a39ad1fbfcc0ee62796eff43a2e4bf2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_ede70517c7e411ff8c25b8da691d5738609a6d1532f84ef5a3783a3237233920.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_ede70517c7e411ff8c25b8da691d5738609a6d1532f84ef5a3783a3237233920.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/tool_fa86de2f987b172800dbec5612ca9a939a4dc3f9c477d344189cd97eb3fc4b34.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/workspace/outputs/package/tool_fa86de2f987b172800dbec5612ca9a939a4dc3f9c477d344189cd97eb3fc4b34.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_12/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/programs/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/common_fix/task_11.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/imported_fix/fix_code.py",
+      "description": "Same historical initial Fix business source used by all Ours versions"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_0446769bab149c11059485b0dba6bbae43f30211d8b98b7c6f4225582c86b237.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_0446769bab149c11059485b0dba6bbae43f30211d8b98b7c6f4225582c86b237.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_14711acc87f066c9769a109d969782e15f136add20a58698d22c791f2816c3a3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_14711acc87f066c9769a109d969782e15f136add20a58698d22c791f2816c3a3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_1ce619974b31c24a8b57ae669dd1b89f8bc7551791563fc584b3f3bcfd6cca40.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_1ce619974b31c24a8b57ae669dd1b89f8bc7551791563fc584b3f3bcfd6cca40.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_2bb41f41f4a4dba58a347115b9c29b626777454812915919b03e77b5299b7626.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_2bb41f41f4a4dba58a347115b9c29b626777454812915919b03e77b5299b7626.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_3c165e61856bf9a83855e49bf5b8af9aaee4740e1d5e12626208298159c365ca.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_3c165e61856bf9a83855e49bf5b8af9aaee4740e1d5e12626208298159c365ca.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_4f35b1dbe9c95e8fa62406322cff03425b26c273e66d475d566a9995bd0ee5f2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_4f35b1dbe9c95e8fa62406322cff03425b26c273e66d475d566a9995bd0ee5f2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_5e6f0349e62d72237905b9be43bfbf6e078d18ceb94a6ec736b6939a39a01c76.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_5e6f0349e62d72237905b9be43bfbf6e078d18ceb94a6ec736b6939a39a01c76.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_72d8eb1eb756ff67a33c4dcbade3a39bf8f670c79b9bb8b2b45b2f1eb5775f42.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_72d8eb1eb756ff67a33c4dcbade3a39bf8f670c79b9bb8b2b45b2f1eb5775f42.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_74b13336aac07ce53231a217f981a5de4bffbbf0617e6ae100bc5549536d6720.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_74b13336aac07ce53231a217f981a5de4bffbbf0617e6ae100bc5549536d6720.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_76d118e480bb8f33fd0850596d3f86a098edd72857e86c7893a4242cc834125f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_76d118e480bb8f33fd0850596d3f86a098edd72857e86c7893a4242cc834125f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_9886c10439cb1f6818c3cd3c08a7d895e11a4db2b1f9ded0f725a1512d845550.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_9886c10439cb1f6818c3cd3c08a7d895e11a4db2b1f9ded0f725a1512d845550.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/prepare_eb7f6fb463a5303526ce5884de011d78686a4ca0236c1f61717ea656a68acd24.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/prepare_eb7f6fb463a5303526ce5884de011d78686a4ca0236c1f61717ea656a68acd24.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_0446769bab149c11059485b0dba6bbae43f30211d8b98b7c6f4225582c86b237.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_0446769bab149c11059485b0dba6bbae43f30211d8b98b7c6f4225582c86b237.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_14711acc87f066c9769a109d969782e15f136add20a58698d22c791f2816c3a3.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_14711acc87f066c9769a109d969782e15f136add20a58698d22c791f2816c3a3.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_1ce619974b31c24a8b57ae669dd1b89f8bc7551791563fc584b3f3bcfd6cca40.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_1ce619974b31c24a8b57ae669dd1b89f8bc7551791563fc584b3f3bcfd6cca40.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_2bb41f41f4a4dba58a347115b9c29b626777454812915919b03e77b5299b7626.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_2bb41f41f4a4dba58a347115b9c29b626777454812915919b03e77b5299b7626.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_3c165e61856bf9a83855e49bf5b8af9aaee4740e1d5e12626208298159c365ca.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_3c165e61856bf9a83855e49bf5b8af9aaee4740e1d5e12626208298159c365ca.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_4f35b1dbe9c95e8fa62406322cff03425b26c273e66d475d566a9995bd0ee5f2.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_4f35b1dbe9c95e8fa62406322cff03425b26c273e66d475d566a9995bd0ee5f2.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_5e6f0349e62d72237905b9be43bfbf6e078d18ceb94a6ec736b6939a39a01c76.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_5e6f0349e62d72237905b9be43bfbf6e078d18ceb94a6ec736b6939a39a01c76.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_72d8eb1eb756ff67a33c4dcbade3a39bf8f670c79b9bb8b2b45b2f1eb5775f42.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_72d8eb1eb756ff67a33c4dcbade3a39bf8f670c79b9bb8b2b45b2f1eb5775f42.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_74b13336aac07ce53231a217f981a5de4bffbbf0617e6ae100bc5549536d6720.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_74b13336aac07ce53231a217f981a5de4bffbbf0617e6ae100bc5549536d6720.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_76d118e480bb8f33fd0850596d3f86a098edd72857e86c7893a4242cc834125f.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_76d118e480bb8f33fd0850596d3f86a098edd72857e86c7893a4242cc834125f.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_9886c10439cb1f6818c3cd3c08a7d895e11a4db2b1f9ded0f725a1512d845550.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_9886c10439cb1f6818c3cd3c08a7d895e11a4db2b1f9ded0f725a1512d845550.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/tool_eb7f6fb463a5303526ce5884de011d78686a4ca0236c1f61717ea656a68acd24.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/workspace/outputs/package/tool_eb7f6fb463a5303526ce5884de011d78686a4ca0236c1f61717ea656a68acd24.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261208/task_11/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/programs/40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_145b31f686b8c3f140bd236a79b76e032d9e13a0128e054abc9477f7a4f2f2d1.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_145b31f686b8c3f140bd236a79b76e032d9e13a0128e054abc9477f7a4f2f2d1.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_33d78f7f0b9df20fad6f999e4e936e207642a3c5b5ef6c410ea7e172c55d9d06.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_33d78f7f0b9df20fad6f999e4e936e207642a3c5b5ef6c410ea7e172c55d9d06.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_5d193b8a88101ff4e9da47e6896d7966c00550c16e4d14098a10713013ca8538.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_5d193b8a88101ff4e9da47e6896d7966c00550c16e4d14098a10713013ca8538.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_943b50c54a028e61b88575e764c3072331bd44b6042141bfb157479fdf5a709b.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_943b50c54a028e61b88575e764c3072331bd44b6042141bfb157479fdf5a709b.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_9ebe2efa91d9b32951694fbe4c15864e51555095183090a1204b8c1773abc157.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_9ebe2efa91d9b32951694fbe4c15864e51555095183090a1204b8c1773abc157.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_aaeb490362e2b2174c455860b1af4c31013f5d71cbd03fa9923b9d241aff069d.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_aaeb490362e2b2174c455860b1af4c31013f5d71cbd03fa9923b9d241aff069d.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_d7f32a8fcaf9b4bb7724c5a13256cded3d8fac18bbc29d02d34a0842d051d6de.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_d7f32a8fcaf9b4bb7724c5a13256cded3d8fac18bbc29d02d34a0842d051d6de.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/prepare_f6f99b574749eb53f8728d03a9294ad391882576bf646118232be9115769fd8b.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/prepare_f6f99b574749eb53f8728d03a9294ad391882576bf646118232be9115769fd8b.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_145b31f686b8c3f140bd236a79b76e032d9e13a0128e054abc9477f7a4f2f2d1.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_145b31f686b8c3f140bd236a79b76e032d9e13a0128e054abc9477f7a4f2f2d1.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_33d78f7f0b9df20fad6f999e4e936e207642a3c5b5ef6c410ea7e172c55d9d06.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_33d78f7f0b9df20fad6f999e4e936e207642a3c5b5ef6c410ea7e172c55d9d06.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_5d193b8a88101ff4e9da47e6896d7966c00550c16e4d14098a10713013ca8538.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_5d193b8a88101ff4e9da47e6896d7966c00550c16e4d14098a10713013ca8538.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_943b50c54a028e61b88575e764c3072331bd44b6042141bfb157479fdf5a709b.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_943b50c54a028e61b88575e764c3072331bd44b6042141bfb157479fdf5a709b.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_9ebe2efa91d9b32951694fbe4c15864e51555095183090a1204b8c1773abc157.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_9ebe2efa91d9b32951694fbe4c15864e51555095183090a1204b8c1773abc157.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_aaeb490362e2b2174c455860b1af4c31013f5d71cbd03fa9923b9d241aff069d.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_aaeb490362e2b2174c455860b1af4c31013f5d71cbd03fa9923b9d241aff069d.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_d7f32a8fcaf9b4bb7724c5a13256cded3d8fac18bbc29d02d34a0842d051d6de.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_d7f32a8fcaf9b4bb7724c5a13256cded3d8fac18bbc29d02d34a0842d051d6de.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/tool_f6f99b574749eb53f8728d03a9294ad391882576bf646118232be9115769fd8b.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/workspace/outputs/package/tool_f6f99b574749eb53f8728d03a9294ad391882576bf646118232be9115769fd8b.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261202/task_11/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_11/programs/256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/code.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/code.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/policy.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/policy.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_041907ae0eb94e21c53adacf9df8edef25d4f86ec62f0862630f5524e170f1ff.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_041907ae0eb94e21c53adacf9df8edef25d4f86ec62f0862630f5524e170f1ff.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_156ccbbde83cf9424229319836fe4e6813e7e229f7da53c24ee614a614d8a782.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_156ccbbde83cf9424229319836fe4e6813e7e229f7da53c24ee614a614d8a782.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_3b2f08a49288b3b719d8153e414ae4d192633992a685e992c5e67a59b2ca5c8a.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_3b2f08a49288b3b719d8153e414ae4d192633992a685e992c5e67a59b2ca5c8a.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_3d645248c84c6b8a8d90b6d85e901d772eaeb19969c62e14aab5a90944acb896.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_3d645248c84c6b8a8d90b6d85e901d772eaeb19969c62e14aab5a90944acb896.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/prepare_8691197e9540739ebebba565c7e6ce44cba901490a23d5e86166cd83e9d25315.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/prepare_8691197e9540739ebebba565c7e6ce44cba901490a23d5e86166cd83e9d25315.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_041907ae0eb94e21c53adacf9df8edef25d4f86ec62f0862630f5524e170f1ff.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_041907ae0eb94e21c53adacf9df8edef25d4f86ec62f0862630f5524e170f1ff.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_0841492f4175ca7b6539e8e87bf021f02608633ab1bb455d9de9aa2ce6ab8a32.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_156ccbbde83cf9424229319836fe4e6813e7e229f7da53c24ee614a614d8a782.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_156ccbbde83cf9424229319836fe4e6813e7e229f7da53c24ee614a614d8a782.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_3b2f08a49288b3b719d8153e414ae4d192633992a685e992c5e67a59b2ca5c8a.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_3b2f08a49288b3b719d8153e414ae4d192633992a685e992c5e67a59b2ca5c8a.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_3d645248c84c6b8a8d90b6d85e901d772eaeb19969c62e14aab5a90944acb896.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_3d645248c84c6b8a8d90b6d85e901d772eaeb19969c62e14aab5a90944acb896.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/tool_8691197e9540739ebebba565c7e6ce44cba901490a23d5e86166cd83e9d25315.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/workspace/outputs/package/tool_8691197e9540739ebebba565c7e6ce44cba901490a23d5e86166cd83e9d25315.py",
+      "description": "Frozen policy, helper, candidate implementation or preparer; review snapshot, not a standalone runtime"
+    },
+    {
+      "archive_file": "programs/ours_20261207/task_15/registry.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_latest_clean_restart02_o5_i3_6workers_20261207_044253/execution/ours/tasks/task_15/programs/ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955/registry.json",
+      "description": "Original frozen alias/API/version mapping"
+    },
+    {
+      "archive_file": "programs/aspire/task_15_evolution.py",
+      "original_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/evo/evosearch_best_code.py",
+      "description": "Historical ASPIRE selected evolution policy"
+    },
+    {
+      "archive_file": "programs/aspire/task_11_evolution.py",
+      "original_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/evo/evosearch_best_code.py",
+      "description": "Historical ASPIRE selected evolution policy"
+    },
+    {
+      "archive_file": "contracts/cup_grasp_plan/target.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/outputs/submission/problems/p01/target.json",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/cup_grasp_plan/critic.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/outputs/submission/problems/p01/critic.json",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/cup_grasp_plan/critic.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/outputs/submission/problems/p01/critic.py",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/cup_grasp_plan/prepare_inputs.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/outputs/submission/problems/p01/prepare_inputs.py",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/drawer_pinch/target.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/stages/outer_05/analysis/workspace/outputs/submission/problems/p01/target.json",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/drawer_pinch/critic.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/stages/outer_05/analysis/workspace/outputs/submission/problems/p01/critic.json",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/drawer_pinch/critic.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/stages/outer_05/analysis/workspace/outputs/submission/problems/p01/critic.py",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/drawer_pinch/prepare_inputs.py",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/execution/ours/tasks/task_11/stages/outer_05/analysis/workspace/outputs/submission/problems/p01/prepare_inputs.py",
+      "description": "Actual current A12 capability definition, preparer and local critic"
+    },
+    {
+      "archive_file": "contracts/prompts/program_compose.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/program_compose.md",
+      "description": "Agent instruction as used by the completed current run"
+    },
+    {
+      "archive_file": "contracts/prompts/target_critic.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/target_critic.md",
+      "description": "Agent instruction as used by the completed current run"
+    },
+    {
+      "archive_file": "contracts/task_11_success_definition.py",
+      "original_source": "/home/lyt/benchmark_new/My_Project/robolab/tasks/single_skill_tasks/task_11_open_drawerB1.py",
+      "description": "Post-hoc task success definition; diagnostic material, not Agent training input"
+    },
+    {
+      "archive_file": "method/OURS_IMPLEMENTATION_PLAN_new.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/OURS_IMPLEMENTATION_PLAN_new.md",
+      "description": "Method specification or pre-experiment code audit; separate from task success results"
+    },
+    {
+      "archive_file": "method/Ours_5886e76e_Implementation_Audit_20261207.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/Ours_5886e76e_Implementation_Audit_20261207.md",
+      "description": "Method specification or pre-experiment code audit; separate from task success results"
+    },
+    {
+      "archive_file": "method/ours_record_audit_20261207.json",
+      "original_source": "/home/lyt/benchmark_new/My_Project/docs/validation/ours_record_audit_20261207.json",
+      "description": "Method specification or pre-experiment code audit; separate from task success results"
+    },
+    {
+      "description": "Architecture design document",
+      "archive_file": "method/Ours_Execution_Rebuffer_Content_Package_Architecture_20261207.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/Ours_Execution_Rebuffer_Content_Package_Architecture_20261207.md"
+    },
+    {
+      "description": "Three-level record implementation plan",
+      "archive_file": "method/Ours_Three_Level_Record_Package_Implementation_Plan_20261207.md",
+      "original_source": "/home/lyt/benchmark_new/My_Project/Ours_Three_Level_Record_Package_Implementation_Plan_20261207.md"
+    },
+    {
+      "description": "Original launch/resume configuration or metadata; historical status is preserved",
+      "archive_file": "configuration/benchmark.yaml",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/benchmark.yaml"
+    },
+    {
+      "description": "Original launch/resume configuration or metadata; historical status is preserved",
+      "archive_file": "configuration/benchmark_4workers.yaml",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/benchmark_4workers.yaml"
+    },
+    {
+      "description": "Original launch/resume configuration or metadata; historical status is preserved",
+      "archive_file": "configuration/process.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/process.json"
+    },
+    {
+      "description": "Original launch/resume configuration or metadata; historical status is preserved",
+      "archive_file": "configuration/process_4workers.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/process_4workers.json"
+    },
+    {
+      "description": "Original launch/resume configuration or metadata; historical status is preserved",
+      "archive_file": "configuration/intent.json",
+      "original_source": "/data-training/lyt/outputs/ours_three_tasks_v9_api_o5_i3_w6_20261208_015515/launch/intent.json"
+    }
+  ],
+  "notes": [
+    "Absolute paths record original provenance; the included tables and evidence can be read without those paths.",
+    "No original experiment data was changed. No new model or GPU task was run.",
+    "Historical frozen programs are review snapshots; the original simulator, assets and dependency closures are not included."
+  ]
+}

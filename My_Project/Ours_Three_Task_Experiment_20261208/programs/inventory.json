@@ -1,0 +1,106 @@
+[
+  {
+    "version": "ours_20261208",
+    "task": "task_15",
+    "program": "c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17",
+    "kind": "evolution",
+    "path": "programs/ours_20261208/task_15/policy.py",
+    "selected": false
+  },
+  {
+    "version": "ours_20261202",
+    "task": "task_15",
+    "program": "b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929",
+    "kind": "evolution",
+    "path": "programs/ours_20261202/task_15/policy.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261208",
+    "task": "task_12",
+    "program": "b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc",
+    "kind": "evolution",
+    "path": "programs/ours_20261208/task_12/policy.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261202",
+    "task": "task_12",
+    "program": "faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932",
+    "kind": "evolution",
+    "path": "programs/ours_20261202/task_12/policy.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261208",
+    "task": "task_11",
+    "program": "40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4",
+    "kind": "evolution",
+    "path": "programs/ours_20261208/task_11/policy.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261202",
+    "task": "task_11",
+    "program": "256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7",
+    "kind": "evolution",
+    "path": "programs/ours_20261202/task_11/policy.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261207",
+    "task": "task_15",
+    "program": "ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955",
+    "kind": "evolution",
+    "path": "programs/ours_20261207/task_15/policy.py",
+    "selected": true
+  },
+  {
+    "version": "aspire",
+    "task": "task_15",
+    "program": "evo",
+    "kind": "evolution",
+    "path": "programs/aspire/task_15_evolution.py",
+    "selected": true
+  },
+  {
+    "version": "aspire",
+    "task": "task_11",
+    "program": "evo",
+    "kind": "evolution",
+    "path": "programs/aspire/task_11_evolution.py",
+    "selected": true
+  },
+  {
+    "version": "aspire",
+    "task": "task_12",
+    "program": "fix",
+    "kind": "initial",
+    "path": "programs/common_fix/task_12.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261208",
+    "task": "task_15",
+    "program": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+    "kind": "initial",
+    "path": "programs/common_fix/task_15.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261207",
+    "task": "task_12",
+    "program": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+    "kind": "initial",
+    "path": "programs/common_fix/task_12.py",
+    "selected": true
+  },
+  {
+    "version": "ours_20261207",
+    "task": "task_11",
+    "program": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+    "kind": "initial",
+    "path": "programs/common_fix/task_11.py",
+    "selected": true
+  }
+]

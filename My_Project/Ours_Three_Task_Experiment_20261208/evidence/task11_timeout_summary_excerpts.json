@@ -1,0 +1,746 @@
+[
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "322e367b4074fa5ca5b2e3641b463635e1e8a1ba02ac6883be60021cdf3f386f",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "6d060daddf5ed3303642ea8ca02341b751a343688faa01440e6cf840da430a7e",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "284c43814c3346caaaf0ef5f3deb19c93cf6171c9575bff1b9e4dfdae5f5c4ff",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "6d060daddf5ed3303642ea8ca02341b751a343688faa01440e6cf840da430a7e",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "322e367b4074fa5ca5b2e3641b463635e1e8a1ba02ac6883be60021cdf3f386f",
+    "seed": 11,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "284c43814c3346caaaf0ef5f3deb19c93cf6171c9575bff1b9e4dfdae5f5c4ff",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 5,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "284c43814c3346caaaf0ef5f3deb19c93cf6171c9575bff1b9e4dfdae5f5c4ff",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "6d060daddf5ed3303642ea8ca02341b751a343688faa01440e6cf840da430a7e",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "6d060daddf5ed3303642ea8ca02341b751a343688faa01440e6cf840da430a7e",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 11,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 6,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "b173f175639f9aff90ea4bab382245f10f50adffaa2f8702a26c3a19003d1c21",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 11,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "284c43814c3346caaaf0ef5f3deb19c93cf6171c9575bff1b9e4dfdae5f5c4ff",
+    "seed": 10,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 2,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "284c43814c3346caaaf0ef5f3deb19c93cf6171c9575bff1b9e4dfdae5f5c4ff",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 11,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "73de691641512b54f0c54eba6bfbe6959e078d9ec75d0cbb3e86577b7924ce36",
+    "seed": 7,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 9,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "a7d63d22969f146f36934e0b35eeaf1770c457459c5b6f61a43dc3f59b1d848a",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "01eed5ccd748057352aa891e3d65bc2ca4c28a77a54f53b1936fba232a51a0e2",
+    "seed": 11,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "d371cb0a61c1e0dcb2614fcfb6c7feafdcd67a300f84820497b185c87886b47f",
+    "seed": 1,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 3,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "0aa8476b0a936f6d5d7f917764a2c5e1f60ade8ba09b922521c16c54b49ce07f",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "645b8ee288d04421bd1164188beee241aa99937064e9c7cd1967bbaf706b5476",
+    "seed": 4,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "322e367b4074fa5ca5b2e3641b463635e1e8a1ba02ac6883be60021cdf3f386f",
+    "seed": 8,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  },
+  {
+    "program": "fc20e795acdb5c5374163420d90568a330e1b1bdb365a96d34d862b307e80ec5",
+    "seed": 12,
+    "terminal_lines": [
+      "Trial 1 timed out after 300 seconds.",
+      "Stderr: Trial 1 exceeded 300s policy-code execution limit"
+    ]
+  }
+]

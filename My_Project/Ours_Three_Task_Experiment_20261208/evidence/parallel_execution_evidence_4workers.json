@@ -1,0 +1,107 @@
+{
+  "observed_at": 1796672708.3919842,
+  "since": 1796671038.0005856,
+  "workers_per_task": 4,
+  "tasks": {
+    "task_15": {
+      "workers": [
+        {
+          "slot": "slot_02",
+          "gpu": 6
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 6
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 6
+        },
+        {
+          "slot": "slot_00",
+          "gpu": 6
+        }
+      ],
+      "peak_simultaneous_requests_since_resume": 4,
+      "official_development_rounds": {
+        "outer_01": {
+          "reference": {
+            "success": 2,
+            "cases": 12
+          },
+          "program_01": {
+            "success": 3,
+            "cases": 12
+          },
+          "program_02": {
+            "success": 1,
+            "cases": 12
+          }
+        }
+      }
+    },
+    "task_12": {
+      "workers": [
+        {
+          "slot": "slot_02",
+          "gpu": 4
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 4
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 7
+        },
+        {
+          "slot": "slot_00",
+          "gpu": 7
+        }
+      ],
+      "peak_simultaneous_requests_since_resume": 4,
+      "official_development_rounds": {}
+    },
+    "task_11": {
+      "workers": [
+        {
+          "slot": "slot_02",
+          "gpu": 3
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 3
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 3
+        },
+        {
+          "slot": "slot_00",
+          "gpu": 3
+        }
+      ],
+      "peak_simultaneous_requests_since_resume": 4,
+      "official_development_rounds": {
+        "outer_01": {
+          "reference": {
+            "success": 0,
+            "cases": 12
+          },
+          "program_01": {
+            "success": 0,
+            "cases": 12
+          },
+          "program_02": {
+            "success": 0,
+            "cases": 12
+          },
+          "program_03": {
+            "success": 0,
+            "cases": 12
+          }
+        }
+      }
+    }
+  }
+}

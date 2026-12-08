@@ -1,0 +1,144 @@
+{
+  "observed_at": 1796669478.3947158,
+  "scope": "Current fresh run; first outer problem authoring starts and observed real development request overlap",
+  "tasks": {
+    "task_15": {
+      "first_inner_starts": [
+        {
+          "problem": "p01",
+          "started_at": 1796668810.890412
+        },
+        {
+          "problem": "p02",
+          "started_at": 1796668810.9031024
+        }
+      ],
+      "start_spread_seconds": 0.012690305709838867,
+      "workers": [
+        {
+          "slot": "slot_00",
+          "gpu": 6,
+          "owner_pid": 3092906
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 6,
+          "owner_pid": 3092905
+        },
+        {
+          "slot": "slot_02",
+          "gpu": 6,
+          "owner_pid": 3092907
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 6,
+          "owner_pid": 3092904
+        },
+        {
+          "slot": "slot_04",
+          "gpu": 6,
+          "owner_pid": 3092903
+        },
+        {
+          "slot": "slot_05",
+          "gpu": 6,
+          "owner_pid": 3092908
+        }
+      ],
+      "peak_overlapping_real_requests": 6
+    },
+    "task_12": {
+      "first_inner_starts": [
+        {
+          "problem": "p01",
+          "started_at": 1796668833.7592468
+        },
+        {
+          "problem": "p02",
+          "started_at": 1796668833.725811
+        }
+      ],
+      "start_spread_seconds": 0.033435821533203125,
+      "workers": [
+        {
+          "slot": "slot_00",
+          "gpu": 7,
+          "owner_pid": 3092857
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 7,
+          "owner_pid": 3092850
+        },
+        {
+          "slot": "slot_02",
+          "gpu": 7,
+          "owner_pid": 3092851
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 4,
+          "owner_pid": 3092854
+        },
+        {
+          "slot": "slot_04",
+          "gpu": 4,
+          "owner_pid": 3092853
+        },
+        {
+          "slot": "slot_05",
+          "gpu": 4,
+          "owner_pid": 3092858
+        }
+      ],
+      "peak_overlapping_real_requests": 6
+    },
+    "task_11": {
+      "first_inner_starts": [
+        {
+          "problem": "p01",
+          "started_at": 1796668640.1810863
+        },
+        {
+          "problem": "p02",
+          "started_at": 1796668640.1905048
+        }
+      ],
+      "start_spread_seconds": 0.009418487548828125,
+      "workers": [
+        {
+          "slot": "slot_00",
+          "gpu": 3,
+          "owner_pid": 3092848
+        },
+        {
+          "slot": "slot_01",
+          "gpu": 3,
+          "owner_pid": 3092859
+        },
+        {
+          "slot": "slot_02",
+          "gpu": 3,
+          "owner_pid": 3092852
+        },
+        {
+          "slot": "slot_03",
+          "gpu": 3,
+          "owner_pid": 3092849
+        },
+        {
+          "slot": "slot_04",
+          "gpu": 3,
+          "owner_pid": 3092855
+        },
+        {
+          "slot": "slot_05",
+          "gpu": 3,
+          "owner_pid": 3092856
+        }
+      ],
+      "peak_overlapping_real_requests": 6
+    }
+  }
+}
