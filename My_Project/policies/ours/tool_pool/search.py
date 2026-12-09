@@ -203,6 +203,15 @@ class ProblemSearch:
         for key, value in notes.items():
             require(isinstance(value, (str, list)), key + " must be text or a list")
             notes[key] = value[:1600] if isinstance(value,str) else value[:8]
+        source_contexts = []
+        for case in self.cases:
+            pairs = [case["source_context_ref"]]
+            for binding in case.get("binding_manifest", {}).get("bindings", {}).values():
+                if binding["status"] == "available":
+                    pairs.append([binding["entry"]["execution_id"], binding["entry"]["capture_id"]])
+            for pair in pairs:
+                if pair not in source_contexts:
+                    source_contexts.append(pair)
         state = dict(problem=self.problem, preparation_capability=self.preparation_capability,
                      source_submission=str(root.resolve()),
                      critic=self.critic, critic_code=self.critic_code, target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
@@ -214,7 +223,7 @@ class ProblemSearch:
                               case_count=len(self.cases)) for r in self.critic["references"]}),
                      source_files={name:hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest()
                                    for name in ("target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl")},
-                     judgments=notes, source_contexts=[c["source_context_ref"] for c in self.cases])
+                     judgments=notes, source_contexts=source_contexts)
         publish(self.root / "problem_state.json", state)
         return state
 
@@ -527,7 +536,8 @@ class Analysis:
                     source_index=str(self.contexts.path), source_identity=self.contexts.digest,
                     sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
                     python=getattr(self.s.calls,"python",sys.executable), execution_seconds=self.s.calls.seconds,
-                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases)
+                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases,
+                    public_operations=sorted({entry["name"] for entry in self.s.manifest["public_api"]}))
 
     def accept(self, root):
         from .preparation import problem_capability

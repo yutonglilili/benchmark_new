@@ -15,11 +15,24 @@ cases, with independent checks that expose weak or unusable outputs.
 3. Ensure legal high-scoring outputs meet the declared consumer's static
    acceptance conditions. Do not remove a justified consumer check merely to
    make a preferred method pass. Unknown evidence cannot be promoted to pass.
-4. Use the existing fixture mechanisms for independent same-case better/worse
-   outputs, boundaries, rejection, missing evidence, and applicable effect events.
-   Specify expected answers, independent sources, parameters, reached flags,
-   and reference availability explicitly. Helpers format fixtures; they do not
-   choose scientific answers or prove causal benefit.
+4. Use the existing fixture format to verify the applicable functional properties:
+   same-case better/worse legal outputs, each necessary gate, valid rejection and
+   missing evidence. For coordinate metrics, use independent vector expectations
+   and the published numerical helpers; never generate expected answers through
+   the critic being tested. Reject degenerate directions before angle scoring.
+   If confidence is merely candidate-reported, changing only that value must not
+   improve the functional score; calibration needs independent evidence.
+
+   rotate_vector_xyzw(q, v) in critic_math applies an active XYZW rotation to a
+   3-vector and normalizes a finite nonzero quaternion. Respect each public API's
+   own quaternion order and frame before calling it. These checks establish the
+   declared mathematics and local functionality, not complete physical success.
+   Include an independently known basis-vector case and nontrivial mixed rotation
+   when applicable. For an uncalibrated confidence field, two role=example fixtures
+   with equal score_min=score_max can assert equal functional scores; no new pair
+   type is needed. Keep necessary-condition failure measurements consistent with
+   declared missing policies. Never replace a math error with zero angular error
+   or catch all errors as a zero score. Missing references retain their error class.
 5. For execution-effect checks, identify the actual associated public action
    and required observation/checkpoint. An absent action or missing evidence is
    not a successful effect. Exact mathematical correctness proves that function

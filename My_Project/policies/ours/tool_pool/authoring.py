@@ -14,13 +14,13 @@ if __package__:
     from .delivery import problem_manifest_reference, effect_checkpoint
     from .validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
-        TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
+        TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS, context_binding_reference)
 else:
     from ours_critic_api import normalize_effect_checkpoint
     from ours_delivery import problem_manifest_reference, effect_checkpoint
     from validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
-        TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS)
+        TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS, context_binding_reference)
 
 
 def _codec(value):
@@ -142,14 +142,22 @@ def write_fixtures(path, fixtures):
 
 def reference():
     """Format reference generated from the same mechanical metadata as validation."""
+    import inspect
+    if __package__:
+        from .critic_math import rotate_vector_xyzw
+    else:
+        from critic_math import rotate_vector_xyzw
     return dict(files=dict(problems=problem_manifest_reference(),per_problem="Only for actual listed problems",
         target=list(TARGET_REQUIRED_FIELDS),preparer="prepare_inputs.py",critic="critic.json + critic.py",fixtures="critic_fixtures.jsonl"),
         signatures={name: name+"("+",".join(args)+")" for name,args in A12_SIGNATURES.items()},
-        returns=dict(prepare_inputs="decoded context -> directly return the input_schema dictionary; no inputs/context wrapper; Host binds original context",
+        returns=dict(prepare_inputs="decoded anchor context, with optional Host-selected public_bindings -> directly return the input_schema dictionary; no inputs/context wrapper; Host binds public context",
             classify_case=dict(evaluation_status=list(CLASSIFICATIONS),reason="text"),
             evaluate=dict(score="finite nonnegative number, never bool",ready="strict bool",measurements="dict"),
             check_effect=dict(status=list(EFFECT_STATUSES),measurements="dict",reason="text")),
         io_fields=list(IO_FIELDS),
+        context_bindings=context_binding_reference(),
+        numerical_helpers=dict(rotate_vector_xyzw=dict(signature="rotate_vector_xyzw"+str(inspect.signature(rotate_vector_xyzw)),
+            semantic=inspect.getdoc(rotate_vector_xyzw))),
         schemas="JSON Schema 2020-12; ndarray={__ours_array__:true,dtype,shape,items}, tuple={__ours_tuple__:[...]}; normal/rejection disjoint; undeclared rejection and handling are null",
         loading="authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
         published_inputs=dict(bundle_fields=["version","preview","preparation_contract","prepare_sha256","input_schemas","summary"],
@@ -187,14 +195,17 @@ def reference_for_step(step):
         return dict(manifest=full["files"]["problems"], lifecycle=full["lifecycle"])
     if step == "design":
         return dict(target=full["files"]["target"], io_fields=full["io_fields"], schemas=full["schemas"],
+                    context_bindings=full["context_bindings"],
                     critic={key:full["critic"][key] for key in ("metrics", "parameters", "references", "effects")})
     if step == "prepare":
         return dict(signature=full["signatures"]["prepare_inputs"], returns=full["returns"]["prepare_inputs"],
                     io_fields=full["io_fields"], schemas=full["schemas"], loading=full["loading"], lifecycle=full["lifecycle"],
+                    context_bindings=full["context_bindings"],
                     published_inputs={key:full["published_inputs"][key] for key in ("bundle_fields", "summary", "input_schemas")})
     if step == "critic":
         return dict(signatures={key:value for key,value in full["signatures"].items() if key!="prepare_inputs"},
                     returns={key:value for key,value in full["returns"].items() if key!="prepare_inputs"},
                     fixtures=full["fixtures"], critic=full["critic"], published_inputs=full["published_inputs"],
+                    numerical_helpers=full["numerical_helpers"],
                     lifecycle=full["lifecycle"], example=full["example"])
     raise ValueError("unknown A12 authoring step: " + str(step))

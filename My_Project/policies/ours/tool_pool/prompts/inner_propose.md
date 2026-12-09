@@ -22,6 +22,17 @@ Start from the frozen contract and formal comparison. Read exact cases, diagnost
 2. Implement all three candidates and cards together. Preserve normal/rejection
    semantics, units, frames and numerical conventions. Use authorized immutable
    dependencies through their published interfaces.
+
+   For quality optimization, use genuinely different supported decision methods;
+   algebraic rewrites of one formula are not distinct functional strategies. For an
+   exact computation, preserve its specified semantics and describe any numerical
+   or coverage differences honestly.
+
+   Formal feedback does not authorize changing a public frame, quaternion order,
+   axis meaning or the frozen functional contract. If a score appears inconsistent,
+   keep the correct public semantics and record the exact conflict and evidence in
+   the existing card limitations. Do not transpose a rotation or reinterpret an axis
+   solely to fit a score. Do not reconstruct the private scorer or run a local proxy.
 3. Write submit.json and all six candidate files before native self_test({}).
    This is the candidate
    execution entry here: fixed Host smoke cases and hard contract checks only.
@@ -38,7 +49,9 @@ Host performs formal scoring on the full fixed case set after submission.
 
 ## Done
 Exactly three final candidates pass hard smoke checks. Submit and stop.
-Report a contradictory frozen contract through the existing failure path.
+If the public contract remains implementable, submit legal candidates and record
+the conflict in card limitations. An impossible contract follows the existing
+delivery failure path. No automatic return to A12 or critic unfreezing exists.
 
 ## Execution reference
 The Host self_test is the sole candidate execution entry. Do not import/call

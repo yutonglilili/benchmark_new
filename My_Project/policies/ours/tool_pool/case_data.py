@@ -22,7 +22,7 @@ class CaseRead(NamedTuple):
 
 
 def public_case(case):
-    hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref"}
+    hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref", "binding_manifest", "source_context_refs"}
     return {key: value for key, value in case.items() if key not in hidden}
 
 

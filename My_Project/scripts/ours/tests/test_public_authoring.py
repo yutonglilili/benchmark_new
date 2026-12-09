@@ -60,6 +60,45 @@ def value(reader, query):
 
 
 class PublicCoordinates(unittest.TestCase):
+    def test_active_rotation_matches_independent_vectors_and_scipy(self):
+        from policies.ours.tool_pool.critic_math import rotate_vector_xyzw
+        vector=np.array([.7,-.2,1.1]);original=vector.copy()
+        for rotation in [Rotation.identity(), *[Rotation.from_euler(axis,angle,degrees=True)
+                for axis in 'xyz' for angle in (-90,90)], Rotation.from_euler('xyz',[.3,-.8,.7])]:
+            q=rotation.as_quat();before=q.copy()
+            for scale in (1.,-1.,1e300,1e-300):
+                actual=rotate_vector_xyzw(q*scale,vector)
+                self.assertEqual(actual.dtype,np.float64)
+                np.testing.assert_allclose(actual,rotation.apply(vector),atol=1e-14)
+            np.testing.assert_array_equal(q,before)
+        np.testing.assert_array_equal(vector,original)
+        np.testing.assert_allclose(rotate_vector_xyzw([.5,.5,.5,.5],[1,2,3]),[3,1,2])
+        np.testing.assert_array_equal(rotate_vector_xyzw([0,0,0,9],[0,0,0]),[0,0,0])
+        for q in ([0,0,0,0],[0,0,float('nan'),1],[0,0,float('inf'),1],[0,0,1],[[0,0],[0,1]]):
+            with self.assertRaises(ValueError):rotate_vector_xyzw(q,vector)
+        for v in ([0,0],[[1,2,3]],[0,float('inf'),0]):
+            with self.assertRaises(ValueError):rotate_vector_xyzw([0,0,0,1],v)
+
+    def test_context_binding_contract_uses_complete_catalog_and_exact_locations(self):
+        from policies.ours.tool_pool.validation import context_binding_contract
+        binding=dict(operation='read',required=True,max_public_calls=3,invalidated_by=['move'])
+        self.assertEqual(context_binding_contract({'value':binding},{'read','move'}),{'value':binding})
+        self.assertEqual(context_binding_contract({'value':dict(binding,operation='legal_but_absent')},
+                                                {'read','move','legal_but_absent'})['value']['operation'],'legal_but_absent')
+        for field,value in [('operation','read@1'),('operation','unknown'),('required',1),('max_public_calls',True),
+                            ('max_public_calls',-1),('invalidated_by',None),('invalidated_by',['unknown']),
+                            ('target_entity',''),('extra',0)]:
+            with self.subTest(field=field,value=value):
+                with self.assertRaises(ValueError) as raised:
+                    context_binding_contract({'value':dict(binding,**{field:value})},{'read','move'})
+                self.assertTrue(raised.exception.location['json_pointer'].startswith('/context_bindings/value/'+field))
+        for invalid in ({},None,[],{'../path':binding},{'v'*65:binding},{'value':{'operation':'read'}}):
+            with self.assertRaises(ValueError):context_binding_contract(invalid,{'read','move'})
+        self.assertEqual(context_binding_contract({'value':binding}),{'value':binding})
+        reference=authoring.reference()
+        self.assertEqual(authoring.reference_for_step('prepare')['context_bindings'],reference['context_bindings'])
+        self.assertIn('rotate_vector_xyzw',authoring.reference_for_step('critic')['numerical_helpers'])
+
     def test_public_reference_resolution_copy_cycle_unknown_and_schema_ref(self):
         from robolab.agent_tools.contracts import load_public_contract, resolve_coordinates
         contract=load_public_contract();copy=load_public_contract()

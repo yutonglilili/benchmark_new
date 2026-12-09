@@ -188,9 +188,9 @@ class RuntimeContracts(unittest.TestCase):
         bundle=Builder(root,pool,dict(public_api=[],dependency_lock_hash='lock')).build(draft,offered,dict(candidate_01=v))
         self.assertIn('public_codec.py',bundle['files'])
         package=Path(bundle['files']['policy.py']).parent
-        code=('import sys,importlib;sys.path.insert(0,sys.argv[1]);'
+        code=('import sys,importlib,json;sys.path.insert(0,sys.argv[1]);'
               'from runtime import Runtime;import policy;'
-              'registry={"aliases":{"candidate_01":sys.argv[2]},"required_tool_sites":[sys.argv[2]]};'
+              'registry=json.load(open(sys.argv[1]+"/../../../registry.json"));'
               'invoke=lambda mode,scope,version,value: value;'
               'policy.run_task(None,Runtime(registry,invoke));'
               'assert importlib.import_module("tool_"+sys.argv[2]).run({"value":3})=={"value":3}')

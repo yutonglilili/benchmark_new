@@ -1,36 +1,44 @@
 # a12_guide_diagnose
 
-Goal: choose the smallest useful change at the actual failure boundary.
+Goal: identify the most useful capability or integration change from actual
+execution evidence. Low task success requires renewed diagnosis, not a tool quota.
 
-1. Identify the earliest unmet condition in the complete task execution using
-   the current program, execution facts, and public observations. Separate task
-   failure, API execution failure, unavailable evidence, and tool rejection.
-2. Check the exact current consumer and tool version before asserting that a
-   field, behavior, or capability is absent. Batch-read only the relevant code,
-   contract, and record fragments; do not repeat a broad repository survey.
-3. Ask whether existing outputs already support the required decision. If the
-   error is in invocation, branching, state refresh, stopping, or fallback,
-   route it to program integration. If the capability exists but its output
-   quality or coverage is inadequate, revise that tool. Create a new capability
-   only when an actual consumer needs something existing tools cannot provide.
-4. A4 being able to reimplement an algorithm does not prove the tool pool is
-   sufficient. A substantial reusable estimator/planner belongs in the tool
-   decision; a small control-flow repair does not need a new tool.
-5. Select zero to three problems by expected relevance to the measured failure.
-   Reuse a correct deterministic capability. Do not fill a quota or use READY
-   as proof of physical task sufficiency.
+1. Locate the earliest unmet condition that prevents the intended task. Separate
+   task outcome, API return status, tool rejection, missing evidence, measured
+   current state, predicted state, and historical best state.
+2. Match each inspected trace to its executed source program and exact tool
+   versions. Use the supplied actual-call counts. A flag in the current reference
+   program does not describe every sampled program. Cached executions are old
+   evidence, not independent retests. Batch-read only the relevant source,
+   contract and fragments using their direct entries.
+3. Check the previous integration hypothesis against newly executed evidence:
+   was the proposed change actually implemented, and did the same bottleneck
+   remain? Do not repeat an old diagnosis as a newly measured fact.
+4. Distinguish a local integration defect from an inadequate reusable decision
+   capability. A wrong argument, omitted return check or isolated call-order bug
+   belongs in A4. Repeated state estimation, ranking, target selection, planning
+   or recovery decisions may justify a tool revision or a new tool, even when
+   all underlying APIs exist or similar code is already inside the policy.
+   Honest API failure signals do not establish sufficient decision capability.
+5. Inspect the existing capability's actual use and limits. Local READY is not
+   proof of task sufficiency. Repeated consumer overrides, corrections, rejection
+   or poor associated outcomes require reassessment; they do not alone prove
+   that the tool caused the task failure.
+6. For a plausible capability change, identify the consumer decision it changes,
+   the public inputs available at that decision, and a feasible independent
+   evaluation. Then select zero to three useful problems. Prefer one well-grounded
+   bottleneck over several weak proxies; reuse an already-correct exact function.
 
-For each selected problem, retain the observed failure, exact consumer, missing
-capability, and expected decision change in the existing problem/use_plan fields.
-For zero problems, record the known evidence, a supported integration change
-if any, why no tool problem is currently justified, and unresolved uncertainty
-in integration_note. Do not claim capability sufficiency without evidence.
-Then submit directly for Host manifest validation. Do not invoke a per-problem
-scientific self-test without a problem, create dummy artifacts, or load the
-remaining capability-design guides. Do not erase an already-prepared problem
-to bypass a later critic defect; frozen-problem consistency still applies.
+Use the existing problem/use_plan fields for selected problems. Reuse an old tool
+as the revision target when appropriate; a different name is not a new capability.
 
-If the previous round chose integration-only but the same failure remains,
-recheck whether the change was correctly applied and whether capability
-sufficiency was supported. This is a reassessment, not an automatic tool quota.
+For zero problems, use integration_note to distinguish: a supported integration
+repair with sufficient existing capability; a capability gap blocked by specified
+input/evaluation evidence; or insufficient evidence for a useful problem. Include
+the relevant previous change and fresh result when available. The latter two
+reasons do not establish that the tool pool is sufficient. No new report is needed.
+
+Submit a zero-problem manifest directly for Host acceptance. Do not load later
+guides, create dummy artifacts or invoke per-problem self_test without a problem.
+Never remove an already-prepared problem to bypass a later defect.
 Next: a12_guide_design for each selected problem.

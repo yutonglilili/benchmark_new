@@ -1,6 +1,6 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-08（A12 渐进指导、13f27a17 时间边界/草稿诊断及 de4e92cd 四项最小修复）。运行协议 `ours-tool-pool-v9-record-audit`。
+更新：2026-12-09（样本执行源码、物理调用与缓存事实对齐；可选多公开观测输入、显式消费和独立数学支持）。运行协议 `ours-tool-pool-v9-record-audit`。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
 当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
@@ -194,20 +194,49 @@ partial scope 的真实 after_X 可按自己的 capture/reference 与原窗口�
 
 同类 scalar CPU 控制流夹具的[实际首屏](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/brief.md)为 12,901 字节，[system prompt](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/system_prompt.md)为 7,887 字节，与前版样例一致。契约短规则位于按需读取的[04 指南与同源机器附录](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/04_critic_verify.md)，不额外注入四指南全集；逐文件字节见验收 JSON。本轮未运行模型、GPU/机器人实验，不声明 token 收益或真实成功率改善。
 
+### 2.7 12/09 证据对齐与可选组合输入
+
+本节落实 `Ours_20261209_Codex_Optimization_Spec.md`。阶段数、会话、模型和时间预算，问题与候选上限，原抽样、选优、缓存和私有评价边界不变。不新增问题配额、成功率触发器、诊断 Agent、科学审批、自动解冻或额外报告。
+
+**执行事实与源码。** 通用记录的 `sampled_program_statistics` 按实际 `source_program_hash` 和准确工具版本统计，只覆盖已选样本。调用按 execution/invocation 去重，保留嵌套调用，生成工具由原 `scope` 事实识别，原 runtime/output_quality/execution_effect 计数和 not_requested 语义保持。每条正式 cohort 保留完整分母，另列 fresh_execution_n 与 reused_execution_n；最近三波历史按物理 execution 去重。trace 的 latest_cohort_membership 区分 fresh/reused/not_in_latest_cohort，不能把旧样本一律视为本轮复用。selected_execution_set_id 标明本次样本执行集合，incumbent 不在样本中时显示 outside_sample，不填零调用。
+
+阶段装配只从已发布 summary.traces 取得源码身份，不再为 A12/A4 二次采样。Builder 验证实际执行 bundle 后，`sampled_programs` 关联 record/execution/view-program 与物理 source-program，Reader 使用 `sample:<hash>` 组和 `sample:<hash>:<业务文件名>` 成员；组本身也注册 sources。当前 `program:policy.py` 等入口不被样本覆盖，未选任意历史源码仍不可读。组读取包含完整业务文件，函数过滤只能选准确成员。丢失或篡改源码明确失败，源码可见不扩大工具调用权限。通用 rebuffer 不携带这些阶段源码和提示。
+
+`SUMMARY_REVISION=program-usage-cohort-provenance-v1` 独立进入发布 key、summary 和 manifest。仅展示升级会产生新 packet_id，snapshot/SAMPLING/RNG 及 T 编号不变；旧目录与已发行 capability 的阶段输入不改。前轮 accepted seal 的分析继续标记 agent_judgment/source_stage，不由 Host 改写旧结论。
+
+**组合公开输入。** target 可选声明非空 `context_bindings`，每个 role 为 1–64 字符普通 ASCII 标识符，值仅含 operation、可选 target_entity、required、max_public_calls、invalidated_by。共享 `context_binding_contract()` 严格校验字段和类型；操作名来自 manifest 的完整公共目录，合法但未记录的操作为 missing，别名/version/表达式不被接受。Analysis.capability 将完整排序 public_operations 传入 prepare 并进入 request 身份；静态无目录检查只检查格式，正式组合准备必须有目录。
+
+ContextIndex 在新 `ordered-v3/index.json` 派生每 execution 的公开调用顺序，读取并验真原 monitor 小型 calls 和 sealed context index，复用原 offset/SHA 读取所选值；不改 Monitor、原 stream 或旧 merged index。仅已知顺序、唯一原始 capture_1 开场观察可派生 reset 0；旧无序数据保持旧单 capture 可读，组合模式为 order_unavailable。
+
+对每个 anchor，只在同 execution 中选严格更早、已 returned、operation/可选 entity 精确匹配的最近 capture，不跨 seed/执行、不用未来值、不回退更旧值。public_call_gap 计入 anchor；失效操作包括 returned/raised/interrupted 以及与区间重叠的未完成动作。状态固定 available/missing/too_old/invalidated/order_unavailable。required 非 available 按原 InputUnavailable 排除且不占接受配额，optional 非 available 传 context=None 和准确状态；缺证据不能用来排除有效难例。
+
+prepare_inputs(context) 的签名不变；默认 context 原样，组合时在 anchor 顶层追加 public_bindings，每项含 status/context/public_call_gap/invalidating_operations/order_kind/order_seq。原字段冲突明确报错，业务 inputs 仍由 preparer直接返回，不能注入 seed、任务结果或私有参考。每 anchor 一次组装，Host binding_manifest 绑定 anchor、各来源、上下文摘要与顺序/有效性；progress 恢复核对该 manifest，组合 case_id 包含它。正式准备、冻结读取与恢复复用原 identity/revision，不就地修写旧工件。预览仅增加按 role 状态计数，不展开数组。
+
+binding_manifest 在正式 critic public_case 和发布 case_data.public_case 两处隐藏，不作为候选业务输入；公开绑定 context 仍按原授权可读。私有 reference/snapshot 继续只取 anchor 原时刻，新增公开来源不授权该绑定时刻的私有真值。freeze_state 的 source_contexts 包含 anchor 和 available 绑定，保持原 pair 格式；candidate_associations 在既有工作包中给出准确片段，未选来源仍 outside_sample，不扩大抽样或开放 A4 离线 case。
+
+**在线消费。** Host 为组合工具派生 `input_delivery='explicit'`，禁止 Agent 在 target 重复声明。io_contract 在字段存在时严格验证并保留 explicit/context_preparer，缺省时保持旧形状。该字段经过 prepared contract、ProblemSearch、immutable implementation、handoff/Pool、Builder registry 和下一 A12/A4 接口，不能被重建裁掉。explicit 工具必须 scope.call(alias, inputs=真实公开业务字段)；缺省调用明确报错，旧合同继续单 context preparer，也仍可显式传 inputs。不新增在线历史采集器或 API，offline_bindings/recorded_read 仍只允许 anchor 的既定精确公开读取。
+
+**数学与阶段引导。** critic_math.rotate_vector_xyzw(quaternion, vector) 为主动右手 XYZW 旋转，先按最大绝对值缩放再归一化有限非零四元数，返回独立 float64 (3,)；非法形状/非有限值/不可用范数或非有限结果报错，零向量合法。每个 API 继续原公开顺序和坐标定义，调用前显式转换。helper 字节沿用原 self_test 与正式 worker 发行及 semantic_identity，不新增权限。
+
+A12 四指南按消费者能力和独立证据诊断，零问题理由仍只写 integration_note，不由 Host 解析自然语言。现有 fixture 格式验证适用的同 case better/worse、必要 gate、独立旋转向量、退化方向及自报 confidence 不应加分等性质；不加科学评审阶段。A3 不为匹配分数改公共坐标，冲突写现有 card 局限；无法合法交付沿用原失败路径，没有自动回 A12。A4 在已有槽位内做有用的工具对照或策略变化，A5 用已有 notes 保存矛盾和覆盖，不新增报告或使用奖励。
+
+工程验收与实际命令记录于 [12/09 CPU 验收](docs/validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
+
 ## 3. 已落实的模块职责
 
 | 模块 | 当前职责 |
 | --- | --- |
 | record_content.py | 统一阈值与纯投影；常规数值可读，累计字节规划大值，只发布最终可达资产 |
 | native.py / monitor.py | 同次复用 monitor 字节与解析内容；轻 timeline 和公开片段在原可信终态后封存 |
-| rebuffer.py | 同快照、原采样选集；L1/L2/L3、准确版本/调用/capture/effect/condition 与资产登记 |
+| rebuffer.py | 同快照、原采样选集；L1/L2/L3、准确版本/调用/capture/effect/condition、按程序实际调用和 fresh/reused 与资产登记 |
 | packet_reader.py / StageTools | 统一记录、字段、资产查询；当前阶段的纯冻结查询复用导出，动态混合查询重建 |
-| services.py / views.py | 阶段资源与候选来源关联；历史源码组；紧凑首屏；A4 合同去重 |
+| services.py / views.py | 阶段资源与候选来源关联；原授权历史组与准确样本源码组；事实优先首屏；A4 合同去重 |
+| context_index.py / preparation.py | 原来源验真、公开顺序投影、可选历史公开绑定、原采样/冻结/恢复；私有参考仍只绑定 anchor |
 | search.py / validation.py | 正式 metric 统计和完整反馈资源；首屏最近内轮与冠军，评分与 READY 不变 |
 | controller.py / pool.py | 短交接、成功事务 delta、原编号拒绝收据；保持选优和恢复规则 |
 
-执行内容 schema：`ours-public-execution-v2-three-level`；布局：
-`ours-three-level-records-v2`。统一 CONTENT_POLICY 保存工程阈值并进入包身份；
+执行内容 schema：`ours-public-execution-v3-audit`；布局：
+`ours-three-level-records-v3-audit`。统一 CONTENT_POLICY 保存工程阈值并进入包身份；
 record_content 源码进入 stage runtime，独立发布到工作区与 checker runtime。
 采样命名空间仍为 `ours-rebuffer-snapshot-scope-v1`。
 
@@ -245,9 +274,9 @@ L1→L2→L3 是内容粒度关系，不是固定阅读流程。Host 可以一�
 保留以下紧凑字段：
 
 1. packet_id、snapshot_id、scope、schema、来源波次和采样覆盖说明。
-2. 官方完整 cohort 的程序级结果、去重历史结果、包内样本结果；三种范围分开，明确分母。
+2. 官方完整 cohort 的程序级结果与 fresh/reused、最近三波去重历史结果、包内样本结果；三种范围分开，明确分母。
 3. trace 简表：Txx、execution／program 身份、seed、任务结果、进度、调用／错误／效果计数、直接 records 查询。
-4. 准确工具版本简表：实际调用数、运行状态、原质量／效果状态计数和覆盖；给出直接工具证据查询。
+4. 准确工具版本简表与按实际执行程序的样本小表：实际调用数、有调用执行数、运行状态、原质量／效果状态计数和覆盖；给出直接工具证据查询。
 5. 三层结构的一句说明、直接读取示例和详细统计入口。
 
 从 L1 移出：逐 seed `recorded_progress` 列表、完整 goal conditions、长错误文本、所有 measurement 值、全部 fragment ID 展开、大附件列表。它们进入 L2 的相关正文或统计，不能删除。
@@ -256,7 +285,7 @@ L1→L2→L3 是内容粒度关系，不是固定阅读流程。Host 可以一�
 
 ### 5.2 阶段首屏如何使用 L1
 
-`render_brief()` 按固定字段渲染 L1 的批次事实、trace 简表、工具简表和结构说明，不再对任意整个 record_summary 递归 JSON dump。首屏不注入详细统计和 L2／L3。
+`render_brief()` 依次展示目标/参考身份、完整 cohort 与 fresh/reused 和按程序样本工具小表、当前 A12 判断/交接和上轮 Agent 判断及 notes、必要合同/指南、A4 当前完整业务源码、精确记录/样本源码入口。完整 trace 简表仍可直接读取 record_summary，首屏给 trace_sources 直接映射，不把全部样本源码一次内联；不注入 L2/L3 业务正文或长统计。
 
 这些字段直接来自保存的 `summary.json`，不能由另一套计算逻辑重算。需要更完整来源信息时，原 `sections:["record_summary"]` 仍返回这份 L1。
 
@@ -548,7 +577,7 @@ Host 从现有 `source_contexts`、冻结候选和记录映射生成，不让 Ag
 | A4 | 完整当前业务源码、必要接口、候选完整合同／use_plan、短交接、候选证据关联 | 围绕具体集成／输入／消费／失败问题读片段；已有事实足够就直接设计程序 | 需要核对某个具体大值时；不要求每候选都读附件 |
 | A5 | 原官方维护统计、当前波／历史范围、活动 Pool／候选、程序选择、已有 notes 和 L1 | 针对矛盾、共同 effect、缺证据查具体调用／实现 | 确有具体争议而正文不足时 |
 
-A4 全业务源码、A3 完整冻结合同不会因分层又被藏起来。超大源码的现有显式不完整提示与准确完整读取入口保留；不能截断后仍写 complete=true。
+A4 全业务源码、A3 完整冻结合同直接提供；不因字符预算截断当前业务源码。样本源码按组读取，不把全部历史业务源码塞进首屏。
 
 A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新估算。A12 不在确定问题前批量整理所有素材；按 §2.4 首次进入相应活动时读取对应指南，并可合批相关证据。任何阶段都不要求为了证明“看过包”而强制调用 packet_read，Host 不以阅读记录验收科学质量。
 
@@ -570,7 +599,7 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新�
 
 ### 12.3 历史源码
 
-`services.packet()` 保留 `mount_current_program()` 的返回元数据；`views.task_packet()` 为原已授权 A3/A5 历史程序注册准确 program_id 对应 source ID，按程序去重。不因同名 policy.py 覆盖当前源码，不扩大 A12/A4 权限。
+`services.packet()` 保留 `mount_current_program()` 的返回元数据；`views.task_packet()` 为原已授权 A3/A5 历史程序注册准确 program_id 对应 source ID。A12/A4 仅增加已发布选中 trace 对应的实际物理源码 sample 组授权，不开放任意 historical_programs；详见 §2.7。不因同名 policy.py 覆盖当前源码。
 
 ### 12.4 Pool 变化与拒绝候选
 
@@ -633,6 +662,7 @@ checksums.py 只允许一次 publication 内去重，不提供跨阶段可信缓
 ### 13.5 版本与恢复
 
 - 记录内容 schema／layout revision 升级，阈值与投影实现进入身份。
+- L1 展示独立 SUMMARY_REVISION 进入发布身份，不能借升级展示改变采样 namespace 或随机种子。
 - 采样规则本身不变，不为排版升级再改 sampling RNG 命名空间。
 - 同快照新版包与旧包可有不同 packet_id，但冻结选集应在相同采样身份下保持一致。
 - 更新运行协议和 stage runtime 源码身份；旧冻结包、旧阶段和旧收据不原地改写，也不静默续跑成新格式。
@@ -641,8 +671,8 @@ checksums.py 只允许一次 publication 内去重，不提供跨阶段可信缓
 ## 14. 阶段与读取合同
 
 common 与四角色模板直接注入；brief 初始只显示保存的 L1 固定字段、必要阶段任务
-及合法专属资源。A4 业务源码与候选完整合同、A3 冻结合同直接提供，超大源码沿用
-明确未完整展示提示。已显示的提示和 L1 不要求重复读取；没有阅读回执或新增报告。
+及合法专属资源。A4 当前完整业务源码与候选完整合同、A3 冻结合同直接提供。
+已显示的提示和 L1 不要求重复读取；没有阅读回执或新增报告。
 
 records 的 default/full 均返回完整所选 L2，保留 L3 描述。
 record_assets 的 summary 只描述，full 只读取明确选中的原值：有界文本分页，
@@ -657,6 +687,8 @@ A4 的 `policy.py` 和业务 helper 按普通 Python 模块导入，公共 API �
 历史 source 以 `history:<program_id>` 为业务源码组、
 `history:<program_id>:<file>` 为准确成员注册，只对原有 A3/A5 授权发布；
 相同 policy.py 名称不会覆盖其他程序或当前参考程序。
+已选物理源码以 sample:<hash> 组与准确业务文件成员向 A12/A4 开放，组查询导出
+完整业务文件集，跨 helper 用组；函数过滤必须用具体成员，不跨组搜索函数。
 
 完整正式反馈写入每个 inner 的 feedback.json，并作为下一内轮阶段资源。
 初始比较只显示上一内轮正式候选与所需冠军，失败提交另列；metric 统计只从完整
@@ -673,6 +705,10 @@ applicability 改分母。完整反馈不因首屏收紧删除。
 轻 timeline、L1 边界、准确版本定位、重叠选择、字段投影、L3 按需读取、权限与篡改、
 导出续页、历史源码、metric 分母、短交接、Pool delta、拒绝候选序号和同次 I/O 去重。
 既有程序选择、固定 case、A3 READY、Pool 维护、执行收尾和恢复回归继续执行。
+`test_context_bindings.py` 集中验证顺序/有效性、跨执行与未来排除、输入保真、冻结/中断恢复、
+不扩大 recorded_read、来源片段和 input_delivery 全链。ProductionChain 使用真实
+Monitor/sealed source→merged index→prepare_cases→native critic self_test→A3→Pool/Builder→
+显式 Scope.call→stage packet/Reader；只替换模型传输和公共观测的 CPU 数据，不运行物理任务。
 
 同一冻结合成选集的布局对照入口为 benchmark_r2_cpu.three_level_comparison，
 可通过 benchmark_r2_cpu.py --three-level --source-root <ROOT> --output <NEW_DIR>

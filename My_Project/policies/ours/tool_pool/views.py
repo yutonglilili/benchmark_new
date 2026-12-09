@@ -455,10 +455,10 @@ def task_packet(stage, role, packet, documents, material):
                 if key in coordinates and coordinates[key]!=value:raise ValueError("conflicting coordinate definition: "+key)
                 coordinates[key]=value
             if role=="A12":
-                interface={k:v for k,v in interface.items() if k in ("frame","quaternion","units","unit","reference_point","coordinate_ref","offset_translation")
+                interface={k:v for k,v in interface.items() if k in ("input_delivery","frame","quaternion","units","unit","reference_point","coordinate_ref","offset_translation")
                            or k.endswith(("_frame","_frame_id","_unit","_units","_quaternion"))}
             if role=="A4" and kind=="candidates":
-                interface={}
+                interface={k:v for k,v in interface.items() if k=="input_delivery"}
             tools.append(dict(alias=alias, version=version, signature=definition["signature"], purpose=purpose,
                               locked=definition["locked"], side_effect=entry.get("side_effect"),
                               interface=interface,
@@ -505,6 +505,25 @@ def task_packet(stage, role, packet, documents, material):
         for name,file in current.get("support_files",{}).items():
             source_entry("runtime:"+name,file)
     source_groups={}
+    if role in ("A12", "A4"):
+        for source, entry in packet.get("sampled_programs", {}).items():
+            group = "sample:" + source
+            if source_entry(group, entry["file"]) is None:
+                raise ValueError("missing sampled program source: " + source)
+            members = []
+            for name, file in entry["business_files"].items():
+                member = group + ":" + name
+                if source_entry(member, file) is None:
+                    raise ValueError("missing sampled business source: " + member)
+                members.append(member)
+            source_groups[group] = members
+        add("sampled_programs", [dict(source_program_hash=source,
+            **{k:entry[k] for k in ("record_ids", "execution_ids", "view_program_ids")},
+            source_query={"source":"sample:"+source}) for source,entry in packet.get("sampled_programs", {}).items()],
+            "Builder verified executed business sources for selected records")
+        add("trace_sources", [dict(**{k:t[k] for k in ("execution_id", "view_program_id", "source_program_hash")},
+            record_id=t["query"]["records"][0], source_query={"source":"sample:"+t["source_program_hash"]})
+            for t in packet.get("record_summary", {}).get("traces", [])])
     if role in ("A3","A5"):
         for pid,entry in packet.get("historical_programs",{}).items():
             group="history:"+pid
@@ -522,6 +541,11 @@ def task_packet(stage, role, packet, documents, material):
     if current:metadata["file"]="inputs/"+current["file"]
     add("program", dict(entry=metadata if current else None,functions=locations,
         inherited_aliases=packet.get("inherited_aliases", (current or {}).get("inherited_aliases",{}))))
+    if current and "record_summary" in packet:
+        covered = any(p["source_program_hash"]==current["program_id"]
+                      for p in packet["record_summary"]["sampled_program_statistics"])
+        add("incumbent_sample_coverage", dict(source_program_hash=current["program_id"],
+            status="sampled" if covered else "outside_sample"))
     if role == "A12":
         from .authoring import reference
         for name in ("authoring.py","critic_math.py","case_data.py"):
@@ -574,7 +598,8 @@ def task_packet(stage, role, packet, documents, material):
     result = dict(stage=stage, role=role, record_binding=binding, source_groups=source_groups, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
         available_sections=sorted(facts),query_types=["sections","tools"]+(["records"] if binding else [])+(["source"] if sources else [])+(["cases"] if role in ("A12","A3") else [])+(["materials"] if role=="A12" else []),program_source_ids=program_source_ids,
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
-        stop_condition=("Zero problems: submit problems.json with integration_note for Host manifest/frozen-problem acceptance, without critic self_test. Actual problems: each final problem's current bytes must pass Host self_test; then submit and stop." if role=="A12" else "Final bytes pass Host self_test; submit and stop. Contract conflict: report exact conflict and end via the existing failure path."),
+        stop_condition=("Zero problems: submit problems.json with integration_note for Host manifest/frozen-problem acceptance, without critic self_test. Actual problems: each final problem's current bytes must pass Host self_test; then submit and stop." if role=="A12" else
+            "Final bytes pass Host self_test; submit and stop. Preserve public semantics. Record a scoring conflict in existing card limitations; submit a legal candidate when possible. An impossible contract follows the existing delivery failure path; no automatic return to A12 or critic unfreezing." if role=="A3" else "Final bytes pass Host self_test; submit and stop."),
         path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A12 can resolve its own authorized references.")
     if binding:
         first = next(iter(binding["records"]), None)
@@ -605,14 +630,16 @@ def render_brief(packet, *, context_window=None):
     import json
     import re
     role = packet["role"]
-    selected = {"A12":["objective", "program", "program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a12_guides", A12_GUIDES["diagnose"][0], "conditional_deliverables"],
+    selected = {"A12":["program_results", "execution_summary", "context_catalog", "directions", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a12_guides", A12_GUIDES["diagnose"][0], "conditional_deliverables"],
                 "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools", "submission_contract"],
-                "A4":["objective", "program", "program_source", "program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
+                "A4":["program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
              "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]
-    selected = ["record_binding", "record_summary", *selected]
-    selected += ["candidate_associations", "program_selection", "analysis_summary", "previous_analysis", "previous_maintenance", "pool_notes"]
+    selected = ["objective", "program", "record_binding", "record_summary", "incumbent_sample_coverage",
+        "analysis_summary", "candidate_associations", "previous_analysis", "previous_maintenance", "pool_notes",
+        *selected, "program_selection", "program_source", "trace_sources", "sampled_programs"]
+    selected = list(dict.fromkeys(selected))
     for name in selected:
         if name in packet["facts"]:
             value=packet["facts"][name]["value"]
@@ -620,8 +647,9 @@ def render_brief(packet, *, context_window=None):
                 parts.append(value)
                 continue
             if name=="record_summary":
-                value={k:value[k] for k in ("packet_id","snapshot_id","scope","schema_version","layout_revision","source_waves",
-                    "sampled_records","history_records","official_cohorts","traces","tools","coverage","structure","statistics_query") if k in value}
+                value={k:value[k] for k in ("packet_id","snapshot_id","scope","schema_version","layout_revision","summary_revision","source_waves",
+                    "selected_execution_set_id","sampled_records","history_records","official_cohorts",
+                    "sampled_program_statistics","coverage","structure","statistics_query") if k in value}
             if name=="feedback":
                 value=feedback_brief(value)
             if role=="A4" and name in ("problem_summaries","candidate_associations"):
@@ -641,21 +669,19 @@ def render_brief(packet, *, context_window=None):
                     history[field]=dict(same_as="current_wave."+field)
                 value=dict(value,allowed_history=history,
                     display_note="Observed scopes are identical here. Their counts remain separate; identical execution/operation details are displayed once. packet_read returns the complete original facts.")
-            if name=="program_source" and context_window and len(json.dumps(value))>context_window*2:
-                value=dict(value,complete=False,displayed_complete=False,files={k:{f:v for f,v in e.items() if f!="source"} for k,e in value["files"].items()},note="Source not fully displayed within model input reserve; one packet_read source=incumbent query exports every registered file.")
             bodies=[]
             if name=="program_source":
                 bodies=[(key,entry["source"]) for key,entry in value["files"].items() if "source" in entry]
                 value=dict(value,files={key:{field:v for field,v in entry.items() if field!="source"}
                                        for key,entry in value["files"].items()})
-            parts.extend(["## " + name, json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)])
+            parts.extend(["## " + name, json.dumps(value, ensure_ascii=False, allow_nan=False)])
             for source_id,source in bodies:
                 fence="`"*(max([2]+[len(m) for m in re.findall(r"`+",source)])+1)
                 parts.extend(["### "+json.dumps(source_id,ensure_ascii=False),fence+"python\n"+source+"\n"+fence])
     if role == "A3" and "cases" in packet["facts"]:
         cases = packet["facts"]["cases"]["value"]
         parts.extend(["## fixed hard smoke", json.dumps({k:cases[k] for k in ("smoke_case_ids", "smoke_coverage")}, ensure_ascii=False)])
-    parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=[s for s in packet["sources"] if not s.startswith("history:")]+list(packet.get("source_groups",{})),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
+    parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=list(dict.fromkeys([s for s in packet["sources"] if not s.startswith(("history:","sample:"))]+list(packet.get("source_groups",{})))),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
                   json.dumps(packet["examples"], ensure_ascii=False, indent=2), packet["stop_condition"],
                   "Use native packet_read for the current activity's issued stage guide or a concrete needed fact; combine related evidence when useful. If incomplete, call the returned next_query unchanged. source_version identifies the issued packet; version for pagination must equal export_version. Changing selectors, fields or summary/full view starts a fresh query without offset/version. Records return full selected L2, including ordinary values and L3 descriptions. Explicit record_assets with full reads only selected assets as text or verified files. Cases/materials keep their original summary/full semantics. An export is distinct from fully displaying it."])
     return "\n\n".join(parts) + "\n"

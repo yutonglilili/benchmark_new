@@ -7,6 +7,7 @@ The same normalization is used after transport in smoke and formal evaluation.
 import ast
 import inspect
 import math
+import re
 from collections import Counter, defaultdict
 from fractions import Fraction
 
@@ -31,6 +32,63 @@ A12_SIGNATURES = {"prepare_inputs": ("context",), "classify_case": ("case", "api
                   "evaluate": ("output", "case", "api"), "check_effect": ("event", "api")}
 IO_FIELDS = ("input_schema", "output_schema", "input_description", "output_description", "output_handling")
 TARGET_REQUIRED_FIELDS = ("objective", "context_operations", *IO_FIELDS)
+CONTEXT_BINDING_FIELDS = ("operation", "target_entity", "required", "max_public_calls", "invalidated_by")
+CONTEXT_BINDING_STATUSES = ("available", "missing", "too_old", "invalidated", "order_unavailable")
+
+
+def context_binding_contract(declarations, public_operations=None):
+    """Validate the optional target declaration against the complete public catalog.
+
+    Without a catalog this checks format only. Formal preparation supplies the
+    manifest catalog, independently of which operations occur in the source set.
+    """
+    def fail(pointer, message):
+        error = ValueError(pointer + ": " + message)
+        error.location = dict(json_pointer=pointer)
+        raise error
+    def operation(value, pointer, *, reset=False):
+        if not isinstance(value, str) or not value.isidentifier() or not value.isascii():
+            fail(pointer, "expected an exact public operation name")
+        if public_operations is not None and value not in public_operations and not (reset and value=="initial_observation"):
+            fail(pointer, "operation is not in the complete authorized public catalog")
+    if not isinstance(declarations, dict) or not declarations:
+        fail("/context_bindings", "expected a nonempty role object")
+    for role, binding in declarations.items():
+        if not isinstance(role, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", role):
+            fail("/context_bindings", "roles must be plain identifiers of length 1-64")
+        pointer = "/context_bindings/" + role
+        if not isinstance(binding, dict):
+            fail(pointer, "expected a binding object")
+        for field in binding.keys() - set(CONTEXT_BINDING_FIELDS):
+            fail(pointer + "/" + field, "unknown binding field")
+        for field in set(CONTEXT_BINDING_FIELDS) - {"target_entity"} - binding.keys():
+            fail(pointer + "/" + field, "required binding field")
+        operation(binding["operation"], pointer + "/operation", reset=True)
+        if "target_entity" in binding and (not isinstance(binding["target_entity"], str) or not binding["target_entity"]):
+            fail(pointer + "/target_entity", "expected exact nonempty public metadata text")
+        if type(binding["required"]) is not bool:
+            fail(pointer + "/required", "expected bool")
+        if type(binding["max_public_calls"]) is not int or binding["max_public_calls"] < 0:
+            fail(pointer + "/max_public_calls", "expected a nonnegative integer, not bool")
+        if not isinstance(binding["invalidated_by"], list):
+            fail(pointer + "/invalidated_by", "expected an explicit list of public operation names")
+        for index, name in enumerate(binding["invalidated_by"]):
+            operation(name, pointer + "/invalidated_by/" + str(index))
+    return declarations
+
+
+def context_binding_reference():
+    """Mechanical format and transport description shared with authoring."""
+    return dict(fields=list(CONTEXT_BINDING_FIELDS), optional_fields=["target_entity"],
+        role="ASCII identifier, 1-64 characters", operation="Exact complete authorized public catalog name or initial_observation",
+        required="strict bool", max_public_calls="nonnegative integer, not bool; includes anchor public invocation",
+        invalidated_by="explicit public operation list, checked against the complete authorized catalog",
+        statuses=list(CONTEXT_BINDING_STATUSES),
+        selection="Nearest strictly earlier returned public capture from the same execution; no fallback to older values. Unknown legacy order is unavailable.",
+        public_bindings=dict(status="one declared status", context="decoded public context when available, otherwise null",
+            public_call_gap="public calls after bound completion through anchor completion, or null when unknown",
+            invalidating_operations="actual public invalidating operation names", order_kind="public_return/reset or null", order_seq="completion sequence/reset 0 or null"),
+        input_delivery="Host derives explicit for bindings; target must not declare input_delivery. Online scope.call(alias, inputs=...) supplies real public fields; no automatic history collection.")
 
 try:
     from public_codec import encode, restore_public
@@ -104,7 +162,12 @@ def io_contract(target):
                 raise ValueError("undeclared output branch must have null handling: " + branch)
         elif not isinstance(handling[branch], str) or not handling[branch].strip():
             raise ValueError("declare how A4 consumes output branch: " + branch)
-    return {k: target[k] for k in IO_FIELDS}
+    result = {k: target[k] for k in IO_FIELDS}
+    if "input_delivery" in target:
+        if target["input_delivery"] not in ("explicit", "context_preparer"):
+            raise ValueError("/input_delivery: expected explicit or context_preparer")
+        result["input_delivery"] = target["input_delivery"]
+    return result
 
 
 def output_contract(value):
@@ -379,7 +442,7 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
         try:return operation()
         except (ValueError,TypeError,KeyError,SyntaxError,OSError) as exc:
             errors.append(dict(kind="static_preflight",file=file,error_type=type(exc).__name__,
-                message=str(exc),json_pointer=pointer,line=getattr(exc,"lineno",None),expected=expected,actual=str(exc),
+                message=str(exc),json_pointer=getattr(exc,"location",{}).get("json_pointer",pointer),line=getattr(exc,"lineno",None),expected=expected,actual=str(exc),
                 **{k:v for k,v in getattr(exc,"location",{}).items() if k not in ("line","json_pointer")}))
     for name in ("target.json","critic.json"):
         before=len(errors)
@@ -392,6 +455,10 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
             if field not in target:
                 errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/"+field,message="missing required target field",expected="required field",actual="missing"))
         target_valid=all(field in target for field in IO_FIELDS) and attempt("target.json",lambda:io_contract(target)) is not None
+        if "input_delivery" in target:
+            errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/input_delivery",message="input_delivery is Host-derived; do not declare it in target"))
+        if "context_bindings" in target:
+            attempt("target.json",lambda:context_binding_contract(target["context_bindings"],public_operations))
         if "objective" in target and (not isinstance(target["objective"],str) or not target["objective"].strip() or target.get("defer")):
             errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/objective",message="A12 requires an evaluable objective"))
         if "context_operations" in target and (not isinstance(target["context_operations"],list) or not target["context_operations"] or any(not isinstance(op,str) or not op.strip() for op in target["context_operations"])):

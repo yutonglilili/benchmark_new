@@ -7,8 +7,9 @@ For each selected problem, prepare the real fixed cases and complete its frozen
 evaluation contract. Do not implement candidate tools, task programs, or Pool edits.
 
 ## Your complete route
-1. a12_guide_diagnose: identify the failure and choose program-only, tool revision,
-   or new capability. This guide is provided below.
+1. a12_guide_diagnose: match current evidence to its executed program and choose
+   integration repair, tool revision or a reusable decision capability. Existing
+   APIs do not alone prove decision capability sufficiency. This guide is provided below.
 2. a12_guide_design: define the consumer, public I/O, necessary conditions,
    comparative metrics, and the evidence required to evaluate them.
 3. a12_guide_prepare: implement the extraction and formally prepare the real cases.
@@ -38,6 +39,10 @@ state, or use private task-scoring implementation as authoring input.
 The record package contains evidence; this stage's guides contain instructions.
 The first successful preparation freezes problem/use_plan, public I/O, preparer,
 and real cases. Never alter them to hide a later evaluation defect.
+The default is one public anchor context; optional context_bindings supply bounded
+earlier public captures from that execution under the published prepare protocol.
+Host derives explicit input delivery for combined contexts; the real consumer
+must obtain the same public business inputs. Earlier data is not necessarily current.
 Private references remain in the authorized evaluator path, never in candidate
 inputs. Missing evidence is not evidence of a successful candidate.
 Local READY establishes the declared capability only, not complete task success.

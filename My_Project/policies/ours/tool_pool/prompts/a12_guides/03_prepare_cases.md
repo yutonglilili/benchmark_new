@@ -4,9 +4,19 @@ Goal: prepare the real cases from the authorized source set without changing
 the scientific question to fit convenient data.
 
 1. Complete problems.json, target.json, and prepare_inputs.py consistently.
-   The preparer receives one already-decoded real public context and returns
-   the declared input-schema dictionary directly. Do not create an inputs/context
-   wrapper, candidate algorithm, private-reference leak, or fabricated capture.
+   The default preparer receives one decoded anchor public context. A target with
+   context_bindings additionally receives public_bindings selected by Host from
+   earlier public captures in the same execution. Each binding has an explicit
+   availability status and ordering evidence. Earlier availability does not prove
+   current physical validity. Do not invent captures, use future results, cross
+   executions or replace missing values with fabricated defaults.
+
+   Return the input_schema dictionary directly. Use the declared binding validity
+   conditions and report unusable evidence through InputUnavailable. The online
+   consumer of an explicit-input tool must obtain the same business fields and call
+   scope.call(alias, inputs=...). Automatic single-context preparation does not
+   assemble these historical bindings at runtime. Do not implement a candidate
+   algorithm in the preparer or leak private references.
 2. Use the complete originally authorized preparation sources. The sampled
    execution-record package is for diagnosis, not a replacement formal case set.
    InputUnavailable means required evidence is genuinely absent or unusable;

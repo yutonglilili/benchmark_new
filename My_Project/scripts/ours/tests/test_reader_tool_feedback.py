@@ -153,9 +153,9 @@ print(json.dumps(dict(type='final',payload=dict(is_error=False,terminal_reason='
             if name.startswith('stage/a12_guides/'):
                 path=reader.inputs_root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
         query=dict(sections=['a12_guide_critic'],materials=dict(operations=['numeric_read']),material_fields=['observation'],view='full')
-        page=reader.query(query);pages=1;guide=[]
+        page=reader.query(query);pages=1;blocks=[]
         while True:
-            guide.extend(r['value']['a12_guide_critic']['value'] for r in page['records'] if r.get('pointer')=='/sections')
+            blocks.extend(page['records'])
             if page['complete']:break
             page=reader.query(page['next_query']);pages+=1
         self.assertGreater(pages,1)
@@ -163,7 +163,7 @@ print(json.dumps(dict(type='final',payload=dict(is_error=False,terminal_reason='
         exported=read_json(reader.inputs_root.parent/page['export_file'])
         self.assertEqual(exported['sections']['a12_guide_critic']['value'],
                          (reader.inputs_root/'stage/a12_guides/04_critic_verify.md').read_text())
-        self.assertEqual(guide,[exported['sections']['a12_guide_critic']['value']])
+        self.assertEqual(public_authoring.decode_records(blocks),exported)
 
     def test_native_schema_only_advertises_role_authorized_queries(self):
         for role in ('A12', 'A3', 'A4', 'A5'):

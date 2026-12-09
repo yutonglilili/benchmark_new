@@ -546,6 +546,8 @@ class Reader:
 
     def source(self, source_id, functions=None):
         if functions:
+            if source_id in self.packet().get("source_groups", {}):
+                raise ValueError("function filters require an exact source-group file member")
             return dict(id=source_id,functions=self.read_functions(source_id,functions))
         issued=self.packet(); registry=issued["sources"]
         if source_id not in registry:raise ValueError("source ID not registered; registered="+",".join(sorted(registry)))

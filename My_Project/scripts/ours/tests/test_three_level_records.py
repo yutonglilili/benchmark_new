@@ -46,6 +46,34 @@ def mount(root,wave,q=None,cache=None):
 
 
 class ContentProjection(unittest.TestCase):
+    def test_summary_revision_republishes_without_resampling_or_mutating_old_packet(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);wave,_=fixture(root)
+            first=get_packet(root,root/'library',[wave],None,3,'task')
+            old_bytes={name:path.read_bytes() for name,path in first[2].items()}
+            with patch('policies.ours.tool_pool.rebuffer.SUMMARY_REVISION','next-summary'):
+                second=get_packet(root,root/'library',[wave],None,3,'task')
+            self.assertNotEqual(first[0]['packet_id'],second[0]['packet_id'])
+            self.assertEqual(first[0]['snapshot_id'],second[0]['snapshot_id'])
+            self.assertEqual(first[0]['traces'],second[0]['traces'])
+            self.assertEqual(first[0]['records'],second[0]['records'])
+            self.assertEqual(old_bytes,{name:path.read_bytes() for name,path in first[2].items()})
+
+    def test_program_statistics_deduplicate_fragments_and_preserve_nested_invocations(self):
+        from policies.ours.tool_pool.rebuffer import record_statistics,trace_body
+        from policies.ours.tool_pool.execution import load_trace
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);wave,_=fixture(root)
+            body,row=trace_body(wave['rows'][0],load_trace(wave['rows'][0]),None,None,{},root/'objects')
+            from copy import deepcopy
+            body['fragments'].append(deepcopy(body['fragments'][0]))
+            details=record_statistics({'T01':body},[wave],[row])
+            stats=details['sampled_program_statistics'][0]
+            self.assertEqual(stats['generated_tool_calls'],2)
+            self.assertEqual(stats['executions'],1)
+            self.assertEqual({t['tool_version']:t['calls'] for t in stats['tools']},{'v1':1,'v2':1})
+            self.assertTrue(all(t['executions_with_calls']==1 for t in stats['tools']))
+
     def test_small_arrays_tuples_complex_and_missing_values_are_complete(self):
         value=codec(dict(position=np.array([.125,-.5,1.75],dtype=np.float32),
             matrix=np.eye(4),pair=(0,False,None),empty=np.empty((0,3)),z=np.array([1+2j,complex(np.nan,np.inf)])))

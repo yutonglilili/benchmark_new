@@ -28,11 +28,15 @@ def preparation_revision():
                      for name in ("preparation.py","context_index.py")})
 
 
-def draft(root, stage, q):
+def draft(root, stage, q, *, public_operations=None):
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
     target = submission_json(root, "target.json")
-    from .validation import io_contract
+    from .validation import io_contract, context_binding_contract
+    if "input_delivery" in target:
+        raise DeliveryError("/input_delivery: Host-derived contract field must not be declared in target")
+    if "context_bindings" in target:
+        context_binding_contract(target["context_bindings"], public_operations)
     io = io_contract(target)
     if target.get("defer") or not isinstance(target.get("objective"), str) or not target["objective"].strip():
         raise DeliveryError("target.json needs an objective")
@@ -43,8 +47,41 @@ def draft(root, stage, q):
     prepare = regular_file(root, "prepare_inputs.py").read_text()
     python_entries(prepare, ("prepare_inputs",))
     contract = dict(primary_Q=q, Q=[q], objective=target["objective"], **io)
+    if "context_bindings" in target:
+        contract["input_delivery"] = "explicit"
     target = dict(target, target_id=identity([stage, target]), primary_Q=q, Q=[q])
     return dict(target=target, prepare=prepare, contract=contract)
+
+
+def bound_context(index, anchor, declarations):
+    """Assemble one anchor and its Host-selected public bindings once."""
+    value = index.load(anchor, source=False)
+    if "public_bindings" in value["context"]:
+        raise ValueError("anchor context already contains reserved public_bindings")
+    bindings, manifest = {}, dict(anchor=dict(index.public_entry(anchor),
+        trace_ref=anchor["trace_ref"], trace_sha256=anchor["trace_sha256"]), bindings={})
+    loaded = {anchor["entry_id"]:value["context"]}
+    for role, resolved in index.resolve_bindings(anchor, declarations).items():
+        entry = resolved["entry"]
+        public = {k:v for k,v in resolved.items() if k!="entry"}
+        if resolved["status"]=="available" and entry["entry_id"] not in loaded:
+            loaded[entry["entry_id"]] = index.load(entry, source=False)["context"]
+        public["context"] = loaded[entry["entry_id"]] if resolved["status"]=="available" else None
+        bindings[role] = public
+        manifest["bindings"][role] = dict({k:v for k,v in resolved.items() if k!="entry"},
+            entry=dict(index.public_entry(entry),trace_ref=entry["trace_ref"],trace_sha256=entry["trace_sha256"])
+                if entry is not None else None)
+    return dict(value, context=dict(value["context"], public_bindings=bindings)), manifest
+
+
+def verify_binding_cases(index, cases, declarations):
+    """Use the same selection and source checks for complete-cache and freeze reuse."""
+    entries = {row["entry_id"]:row for row in index}
+    for case in cases:
+        anchor = entries[case["binding_manifest"]["anchor"]["entry_id"]]
+        context, manifest = bound_context(index, anchor, declarations)
+        if manifest != case["binding_manifest"] or identity(context["context"]) != identity(case["context"]):
+            raise RuntimeError("frozen binding sources or public context changed")
 
 
 def prepare(capability, workspace, cancelled):
@@ -57,7 +94,14 @@ def prepare(capability, workspace, cancelled):
     with locked(root / "prepare.lock"):
         if cancelled is not None and cancelled.is_set():
             raise InterruptedError("A12 preparation cancelled")
-        request = draft(workspace / "outputs/submission" / cfg.get("submission_relative", ""), cfg["direction_stage"], cfg["q"])
+        submission = workspace / "outputs/submission" / cfg.get("submission_relative", "")
+        catalog = cfg.get("public_operations")
+        request = draft(submission, cfg["direction_stage"], cfg["q"], public_operations=catalog)
+        declarations = request["target"].get("context_bindings")
+        if declarations is not None and catalog is None:
+            raise ValueError("context_bindings preparation requires the complete public_operations catalog")
+        if catalog is not None:
+            request["public_operations"] = sorted(catalog)
         if "problem" in cfg:
             request["problem"] = cfg["problem"]
         index = ContextIndex(cfg["source_index"])
@@ -80,15 +124,20 @@ def prepare(capability, workspace, cancelled):
             existing = read_json(frozen)
             if existing["version"] != version:
                 raise ValueError("target/preparer/I/O contract is frozen by the first successful preparation")
+            if declarations is not None:
+                load_prepared(cfg, submission)
             return existing["summary"]
         attempt = root / "versions" / version
         publish(attempt / "request.json", request)
         complete = attempt / "complete.json"
         if complete.exists():
             result = read_json(complete)
+            if declarations is not None:
+                verify_binding_cases(index, result["cases"], declarations)
         else:
             entries = [r for r in index if r["operation"] in operations]
             cases, exclusions, accepted_ids = [], [], set()
+            binding_counts = {role:Counter() for role in declarations or {}}
             sampler = ordered_entries(entries, sampling_seed=cfg["sampling_seed"], stage=cfg["stage"])
             row = next(sampler, None)
             while row is not None:
@@ -96,14 +145,26 @@ def prepare(capability, workspace, cancelled):
                 if cancelled is not None and cancelled.is_set():
                     raise InterruptedError("A12 preparation cancelled")
                 progress = attempt / "progress" / (row["entry_id"] + ".json")
+                binding_manifest = None
+                if declarations is not None:
+                    context, binding_manifest = bound_context(index, row, declarations)
+                    for role, binding in context["context"]["public_bindings"].items():
+                        binding_counts[role][binding["status"]] += 1
                 if progress.exists():
                     trial = read_json(progress)
+                    if declarations is not None and trial.get("binding_manifest") != binding_manifest:
+                        raise RuntimeError("preparation binding sources changed")
                 else:
-                    context = index.load(row, source=False)
-                    response = calls.execute("prepare", request["prepare"], {"inputs": context["context"]})
+                    if context is None:
+                        context = index.load(row, source=False)
+                    unavailable = [role+":"+binding["status"] for role,binding in
+                        (context["context"]["public_bindings"] if declarations is not None else {}).items()
+                        if declarations[role]["required"] and binding["status"]!="available"]
+                    response = dict(status="input_unavailable",error="required public bindings unavailable: "+", ".join(unavailable)) if unavailable else calls.execute("prepare", request["prepare"], {"inputs": context["context"]})
                     if response["status"] == "ok" and (not isinstance(response["output"], dict) or response["output"].get("__ours_type__", "dict") != "dict"):
                         response = dict(status="error", error="prepare_inputs must return an input dictionary")
-                    trial = publish(progress, dict(entry=row, response=response))
+                    trial = publish(progress, dict(entry=row, response=response,
+                        **(dict(binding_manifest=binding_manifest) if declarations is not None else {})))
                 if trial["entry"] != row:
                     raise RuntimeError("preparation progress entry changed")
                 response = trial["response"]
@@ -115,7 +176,8 @@ def prepare(capability, workspace, cancelled):
                     raise ValueError("preparer execution error: " + str(response.get("error", response["status"])))
                 if ok:
                     c = context if context is not None else index.load(row, source=False)
-                    case_id = identity([version, row["entry_id"], response["output"]])
+                    case_id = identity([version, row["entry_id"], binding_manifest, response["output"]]
+                        if declarations is not None else [version, row["entry_id"], response["output"]])
                     if case_id in accepted_ids:
                         ok = False
                         exclusions.append(dict(entry_id=row["entry_id"], status="duplicate"))
@@ -123,6 +185,7 @@ def prepare(capability, workspace, cancelled):
                         accepted_ids.add(case_id)
                         cases.append(dict(c, case_id=case_id, canonical_seed_id=c["seed"],
                                           source_context_ref=[c["execution_id"], c["capture_id"]], inputs=response["output"],
+                                          **(dict(binding_manifest=binding_manifest) if declarations is not None else {}),
                                           source_ref=dict(file=row["trace_ref"], sha256=row["trace_sha256"])))
                 else:
                     exclusions.append(dict(entry_id=row["entry_id"], status=response["status"], error=response.get("error"),
@@ -132,6 +195,8 @@ def prepare(capability, workspace, cancelled):
                 except StopIteration:
                     row = None
             result = dict(version=version, cases=cases, exclusions=exclusions, attempted=len(cases)+len(exclusions))
+            if declarations is not None:
+                result["binding_counts"] = {role:dict(counts) for role,counts in binding_counts.items()}
             publish(complete, result)
         store = Path(cfg["object_store"])
         files, preview, schemas, sources = {}, [], {}, {}
@@ -167,6 +232,8 @@ def prepare(capability, workspace, cancelled):
             exclusion_counts=dict(sorted(Counter(e["status"] for e in result["exclusions"]).items())),
             attempted=result["attempted"], index_path="inputs/"+prefix+"/bundle.json",
             field_schemas_path="inputs/"+prefix+"/bundle.json", errors_path="inputs/"+prefix+"/errors.json")
+        if declarations is not None:
+            public_summary["binding_counts"] = result["binding_counts"]
         bundle = dict(version=version, preview=preview, input_schemas=schemas, summary=public_summary,
                       input_schemas_kind="sample_structure_preview_not_contract",
                       material_files=sorted(files),
@@ -205,7 +272,9 @@ def verify_prepared_request(capability, submission):
     if (frozen["request"]["dependencies"] != IsolatedCalls.semantic_identity()
             or frozen["request"]["preparation_revision"] != preparation_revision()):
         raise RuntimeError("prepared execution/helpers version changed; use the original runtime")
-    current = draft(submission, cfg["direction_stage"], cfg["q"])
+    current = draft(submission, cfg["direction_stage"], cfg["q"], public_operations=cfg.get("public_operations"))
+    if frozen["request"].get("public_operations") != (sorted(cfg["public_operations"]) if "public_operations" in cfg else None):
+        raise ValueError("prepared public operation authorization changed")
     if "problem" in cfg and frozen["request"].get("problem") != cfg["problem"]:
         raise ValueError("problem metadata differs from prepared version")
     if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
@@ -219,6 +288,12 @@ def load_prepared(capability, submission):
     if identity(result) != frozen["result_identity"]:
         raise RuntimeError("prepared result integrity failure")
     sources, cases = {}, []
+    declarations = current["target"].get("context_bindings")
+    if declarations is not None:
+        index = ContextIndex(capability["source_index"])
+        if index.digest != capability["source_identity"] or index.digest != frozen["request"]["source_identity"]:
+            raise RuntimeError("frozen source index changed")
+        verify_binding_cases(index, result["cases"], declarations)
     for case in result["cases"]:
         ref = case["source_ref"]
         if ref["sha256"] not in sources:

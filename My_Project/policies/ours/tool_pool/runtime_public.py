@@ -62,7 +62,12 @@ class Scope:
     def call(self, name, inputs=None, *, role="output"):
         version = self.runtime.registry["aliases"].get(name, name)
         require_declared(self.runtime.registry, version)
+        delivery = self.runtime.registry["tools"][version]["contract"].get("input_delivery", "context_preparer")
+        if delivery not in ("explicit", "context_preparer"):
+            raise ValueError("invalid input_delivery contract")
         if inputs is None:
+            if delivery == "explicit":
+                raise ValueError("explicit-input tool requires scope.call(alias, inputs=...)")
             inputs = importlib.import_module("prepare_" + version).prepare_inputs(self.context)
         return self.runtime.invoke("tool", self.identifier, version,
                                    dict(version=version, inputs=inputs, subject_role=role))

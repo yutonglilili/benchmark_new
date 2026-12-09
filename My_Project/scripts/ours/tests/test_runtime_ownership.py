@@ -27,6 +27,22 @@ import threading
 
 
 class RuntimeOwnership(unittest.TestCase):
+    def test_scope_preserves_legacy_preparer_and_enforces_explicit_delivery(self):
+        from policies.ours.tool_pool.runtime_public import Runtime
+        calls=[]
+        module=SimpleNamespace(prepare_inputs=lambda context:dict(value=context['value']))
+        registry=dict(aliases={'estimate':'v'},required_tool_sites=['v'],tools={'v':dict(contract={})})
+        runtime=Runtime(registry,lambda op,scope,key,payload:calls.append((op,payload)) or 'scope')
+        with patch.dict(sys.modules,{'prepare_v':module}):
+            with runtime.effect({'value':7}) as scope:
+                scope.call('estimate')
+                self.assertEqual(calls[-1][1]['inputs'],{'value':7})
+                registry['tools']['v']['contract']['input_delivery']='explicit'
+                with self.assertRaisesRegex(ValueError,'requires scope.call'):scope.call('estimate')
+                scope.call('estimate',inputs={'value':8})
+                self.assertEqual(calls[-1][1]['inputs'],{'value':8})
+                registry['tools']['v']['contract']['input_delivery']='unknown'
+                with self.assertRaisesRegex(ValueError,'invalid input_delivery'):scope.call('estimate',inputs={})
     def test_existing_startup_watchdog_bounds_preflight_before_policy_activity(self):
         import json
         import os

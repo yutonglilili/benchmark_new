@@ -23,6 +23,13 @@ Use the supplied candidate associations to resolve concrete input, integration o
    interfaces, candidate contracts, use_plans and execution facts. Each added
    program addresses a distinct supported strategy uncertainty. Do not begin
    a separate exploration phase or fill unused slots without a purpose.
+
+   When the value of a new or existing generated tool is unresolved, use existing
+   candidate slots for a focused comparison when useful: keep the main action chain
+   comparable while replacing or disabling that tool. If repeated fresh failures
+   challenge the main strategy assumption, include a supported alternative to that
+   assumption instead of varying only local parameters. Do not add candidates merely
+   to fill slots, require a baseline for every task, or build an ablation matrix.
 2. Implement the complete planned set together. Obtain declared public inputs,
    invoke exact frozen aliases and consume normal/rejection outputs in actual
    control. Capture context=tools.latest_observation() after the relevant public
@@ -35,6 +42,10 @@ Use the supplied candidate associations to resolve concrete input, integration o
    decision, and the associated real actions/checkpoint until those actions end.
    Record rejection, absent actions or missing observations honestly; absence of
    evidence is never an effect pass.
+   Keep current measurements, predictions and historical best values distinct.
+   Historical maximum progress cannot establish the current state. An API failure
+   may still have changed the scene; use an available fresh public observation to
+   decide recovery instead of assuming either full completion or zero movement.
    Keep repeated calls tied to their actual outputs and downstream actions;
    later outputs or actions cannot validate an earlier check. Failed checks
    must change the corresponding subsequent control.
@@ -67,9 +78,12 @@ not add variants or resume analysis merely to increase confidence afterward.
 ## Execution reference
 tool_requirements.json is {"aliases":[EXACT_ALIASES]}; helpers/*.py are optional.
 Variables/dynamic scope.call are allowed for declared versions. Removed frozen
-versions remain available to existing programs. scope.call(alias) uses the
-frozen preparer; scope.call(alias,inputs=declared_public_inputs) uses explicit
-public input. Both validate input_schema. Consume the declared output inside
+versions remain available to existing programs. For default context_preparer
+contracts, scope.call(alias) uses the frozen single-context preparer.
+An input_delivery='explicit' tool requires scope.call(alias,inputs=declared_public_inputs)
+with the frozen input_schema's real public values; a default call does not collect
+historical contexts. Explicit public input is also allowed for old contracts.
+Both paths validate input_schema. Consume the declared output inside
 the associated effect scope before public actions. Saved public context values
 are already decoded; do not replace geometry with None through a custom codec.
 Live public APIs exist only during official execution.

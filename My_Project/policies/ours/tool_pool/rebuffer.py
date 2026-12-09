@@ -15,6 +15,7 @@ from .record_content import LAYOUT, CONTENT_POLICY, error_summary
 
 SCHEMA = "ours-public-execution-v3-audit"
 SAMPLING = "ours-rebuffer-snapshot-scope-v1"
+SUMMARY_REVISION = "program-usage-cohort-provenance-v1"
 
 
 def public_trace(monitor, execution, monitor_sha256):
@@ -203,13 +204,41 @@ def trace_body(row, native, monitor, q, assets, store):
 
 def record_statistics(bodies, window, rows):
     traces = []
+    latest = window[-1] if window else dict(rows=[], fresh=[])
+    latest_ids = {r["execution_id"] for r in latest["rows"]}
+    fresh_ids = {r["execution_id"] for r in latest["fresh"]}
+    programs = {}
     for short, body in bodies.items():
         e = body["execution"]
         traces.append(dict(record_id=short, **e, calls=sum(body["summary"][k] for k in
             ("public_call_count", "generated_tool_call_count")), effects=len(body["effects"]),
             errors=sum(v["count"] for v in body["summary"]["recorded_error_counts"].values()),
             call_status_counts=body["summary"]["call_status_counts"],
-            fragments=len(body["fragments"]), file="traces/" + short + ".json"))
+            fragments=len(body["fragments"]), file="traces/" + short + ".json",
+            latest_cohort_membership="not_in_latest_cohort" if e["execution_id"] not in latest_ids
+                else "fresh" if e["execution_id"] in fresh_ids else "reused"))
+        entry = programs.setdefault(e["source_program_hash"], dict(executions=set(), views=set(), records=[], tools={}))
+        entry["executions"].add(e["execution_id"])
+        entry["views"].add(e["view_program_id"])
+        entry["records"].append(short)
+        for call in complete_calls(body):
+            if "scope" not in call:
+                continue
+            tool = entry["tools"].setdefault(call["version"], dict(calls=set(), executions=set(), fragments=set()))
+            tool["calls"].add((e["execution_id"], call["invocation_id"]))
+            tool["executions"].add(e["execution_id"])
+            tool["fragments"].update(short+":"+f["fragment_id"] for f in body["fragments"]
+                if any(c["invocation_id"] == call["invocation_id"] for c in f["calls"]))
+    sampled_program_statistics = []
+    for source, entry in sorted(programs.items()):
+        stats = statistics([dict(rows=[r for r in rows if r["execution_id"] in entry["executions"]])], [])
+        sampled_program_statistics.append(dict(source_program_hash=source, view_program_ids=sorted(entry["views"]),
+            executions=len(entry["executions"]), record_ids=entry["records"],
+            generated_tool_calls=sum(len(t["calls"]) for t in entry["tools"].values()),
+            tools=[dict(tool_version=v, calls=len(t["calls"]), executions_with_calls=len(t["executions"]),
+                **{k:stats[v][k] for k in ("runtime", "output_quality", "execution_effect")},
+                records=sorted(t["fragments"])) for v,t in sorted(entry["tools"].items())],
+            coverage="selected sample only"))
     unique = {}
     for w in window:
         for row in w["rows"]:
@@ -222,14 +251,24 @@ def record_statistics(bodies, window, rows):
                     mean_progress_exact=str(sum(progress)/len(progress)) if progress else None, executions=len(values), success_n=sum(v["task_outcome"] == "success" for v in values),
                     denominator=len(values), task_outcomes=dict(Counter(v["task_outcome"] for v in values)),
                     recorded_progress=[v["progress"] for v in values])
-    return dict(sampled_records=outcomes(b["execution"] for b in bodies.values()),
-        history_records=outcomes(unique.values()),
-        official_cohorts=[dict(wave_id=w["wave_id"], programs=[dict(program_id=pid,
-            **outcomes(r for r in w["rows"] if r["program_id"] == pid),
-            records=[{k:r[k] for k in ("execution_id","program_id","seed","task_outcome","progress")} |
-                     dict(source_program_hash=r["execution_record"]["source_program_hash"])
-                     for r in w["rows"] if r["program_id"]==pid])
-            for pid in sorted({r["program_id"] for r in w["rows"]})]) for w in window],
+    cohorts = []
+    for wave in window:
+        fresh = {r["execution_id"] for r in wave["fresh"]}
+        programs = []
+        for pid in sorted({r["program_id"] for r in wave["rows"]}):
+            cohort = [r for r in wave["rows"] if r["program_id"] == pid]
+            fresh_n = sum(r["execution_id"] in fresh for r in cohort)
+            programs.append(dict(program_id=pid, **outcomes(cohort), fresh_execution_n=fresh_n,
+                reused_execution_n=len(cohort)-fresh_n,
+                records=[{k:r[k] for k in ("execution_id","program_id","seed","task_outcome","progress")} |
+                    dict(source_program_hash=r["execution_record"]["source_program_hash"]) for r in cohort]))
+        cohorts.append(dict(wave_id=wave["wave_id"], programs=programs))
+    sampled = {b["execution"]["execution_id"]:b["execution"] for b in bodies.values()}
+    return dict(sampled_records=outcomes(sampled.values()),
+        history_records=dict(outcomes(unique.values()), coverage="recent three waves, deduplicated by execution_id"),
+        selected_execution_set_id=identity(sorted({b["execution"]["execution_id"] for b in bodies.values()})),
+        sampled_program_statistics=sampled_program_statistics,
+        official_cohorts=cohorts,
         tool_statistics=statistics([dict(rows=rows)], []), traces=traces,
         coverage="Selected traces only; absence from this sample does not establish absence of calls.",
         structure=dict(manifest="manifest.json", summary="summary.json", traces="traces/Txx.json", assets="assets/"))
@@ -238,6 +277,12 @@ def record_statistics(bodies, window, rows):
 def record_summary(details, prefix):
     def compact_outcome(v):
         return {k:x for k,x in v.items() if k not in ("recorded_progress","records")}
+    def compact_tool(tool):
+        return dict(tool_version=tool["tool_version"], calls=tool["calls"], executions_with_calls=tool["executions_with_calls"],
+            runtime=tool["runtime"],
+            **{kind:{k:tool[kind][k] for k in ("requested","status","outcomes","joint_outcomes","known_coverage")}
+               for kind in ("output_quality","execution_effect")},
+            query=dict(records=[prefix+r for r in tool["records"]]))
     tools = []
     for version, stats in sorted(details["tool_statistics"].items()):
         tools.append(dict(version=version, runtime=stats["runtime"],
@@ -246,6 +291,9 @@ def record_summary(details, prefix):
             query=dict(records=[prefix + "tool:" + version])))
     return dict(sampled_records=compact_outcome(details["sampled_records"]),
         history_records=compact_outcome(details["history_records"]),
+        selected_execution_set_id=details["selected_execution_set_id"],
+        sampled_program_statistics=[dict(p, record_ids=[prefix+r for r in p["record_ids"]],
+            tools=[compact_tool(t) for t in p["tools"]]) for p in details["sampled_program_statistics"]],
         official_cohorts=[dict(wave_id=w["wave_id"], programs=[compact_outcome(p) for p in w["programs"]]) for w in details["official_cohorts"]],
         traces=[dict(t, query=dict(records=[prefix+t["record_id"]])) for t in details["traces"]], tools=tools,
         coverage=details["coverage"], structure="L1 batch facts; L2 traces/fragments/statistics; L3 explicit registered assets.",
@@ -308,7 +356,7 @@ def get_packet(root, shared, waves, q, seed, task_id):
     """Publish L1/L2/L3 once; keep the existing snapshot sampling identity."""
     from .checksums import FileDigests
     snapshot, rng = select(waves, q, seed, task_id)
-    key = dict(schema_version=SCHEMA, layout_revision=LAYOUT, content_policy=CONTENT_POLICY, sampling_version=SAMPLING, snapshot_id=snapshot,
+    key = dict(schema_version=SCHEMA, layout_revision=LAYOUT, summary_revision=SUMMARY_REVISION, content_policy=CONTENT_POLICY, sampling_version=SAMPLING, snapshot_id=snapshot,
                sampling_seed=seed, task_id=task_id, scope="direction/"+q if q else "global")
     prefix = "direction:"+q+":" if q else "global:"
     directory = root / "rebuffer" / identity(key)

@@ -26,6 +26,27 @@ def distance3(a, b):
     return float(np.linalg.norm(finite_array(a, (3,)) - finite_array(b, (3,))))
 
 
+def rotate_vector_xyzw(quaternion, vector):
+    """Active right-handed XYZW rotation; normalize q, return detached float64 (3,).
+
+    Finite nonzero quaternions of any usable scale are accepted. A zero vector
+    is valid; API-specific frames and quaternion ordering remain the caller's job.
+    """
+    q, v = finite_array(quaternion, (4,)), finite_array(vector, (3,))
+    scale = np.max(np.abs(q))
+    if scale == 0:
+        raise ValueError("zero quaternion")
+    q /= scale
+    q /= np.linalg.norm(q)
+    u, w = q[:3], q[3]
+    with np.errstate(over="ignore", invalid="ignore"):
+        t = 2 * np.cross(u, v)
+        result = v + w * t + np.cross(u, t)
+    if not np.isfinite(result).all():
+        raise ValueError("nonfinite rotated vector")
+    return result
+
+
 def direction_error(a, b, *, unoriented=False):
     """Angle [0, pi] in radians between nonzero (3,) directions."""
     a, b = finite_array(a, (3,)), finite_array(b, (3,))

@@ -278,6 +278,19 @@ class TaskServices:
             dependency_graph_file="details/dependency_graph.json",
             execution_stats={v:e for v,e in self.stats(waves, {}).items() if v in offered},
             formal_tools=self.describe(offered, material))
+        if role in ("A12", "A4"):
+            packet["sampled_programs"] = {}
+            for trace in summary["traces"]:
+                source = trace["source_program_hash"]
+                if source not in packet["sampled_programs"]:
+                    entry = packet["current_program"] if P is not None and P["program_id"]==source else self.mount_current_program(self.program(source),material)
+                    packet["sampled_programs"][source] = dict(entry,
+                        record_ids=[], execution_ids=[], view_program_ids=[])
+                entry = packet["sampled_programs"][source]
+                for key, value in (("record_ids", trace["query"]["records"][0]),
+                                   ("execution_ids", trace["execution_id"]), ("view_program_ids", trace["view_program_id"])):
+                    if value not in entry[key]:
+                        entry[key].append(value)
         # Historical offline evaluations and source retain their original
         # role-specific grants. They never become part of the shared record packet.
         if q or role == "A5":

@@ -267,9 +267,77 @@ class ExecutionPackages(unittest.TestCase):
                 stage,mounted=svc.packet([wave],None,role,dict(program_id="new-best"))
                 self.assertEqual(first["record_binding"],stage["record_binding"])
                 self.assertEqual(first["record_summary"],stage["record_summary"])
-                self.assertEqual(files,mounted)
+                self.assertEqual({k:v for k,v in files.items() if k.startswith('rebuffer/')},
+                                 {k:v for k,v in mounted.items() if k.startswith('rebuffer/')})
                 self.assertNotEqual(first["current_program"],stage["current_program"])
                 self.assertNotEqual(first["task_instruction"],stage["task_instruction"])
+
+    def test_sampled_sources_actual_usage_and_incumbent_coverage(self):
+        from policies.ours.tool_pool.services import TaskServices
+        from policies.ours.tool_pool.builder import Builder
+        from policies.ours.tool_pool.pool import Pool
+        from policies.ours.tool_pool.views import task_packet,render_brief
+        from test_record_audit import seal
+        from test_tool_pool import packet_material
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);pool=Pool(root/'library',[])
+            builder=Builder(root,pool,dict(dependency_lock_hash='fixture'))
+            def program(label):
+                return builder.seal({'code.py':'pass\n','policy.py':f'def run_task(public,tools): return {label!r}\n',
+                    'helpers/extra.py':f'def marker(): return {label!r}\n','tool_requirements.json':'{"aliases":[]}'},
+                    dict(tools={},aliases={},api={},sites=[]))
+            a,b,c=[program(label) for label in ('source-A','source-B','unselected-C')]
+            wa,ma=recorded_wave(root/'a');wb,mb=recorded_wave(root/'b')
+            ma['calls']=[];ma['contexts']=ma['contexts'][:1];wa['rows'][0]['effects']=[]
+            seal(root/'a',wa,ma);wb['rows'][0]['effects']=[]
+            for wave,bundle,eid in ((wa,a,'A'),(wb,b,'B')):
+                row=wave['rows'][0];row['execution_id']=eid;row['program_id']='view-'+eid
+                row['execution_record'].update(execution_id=eid,source_program_hash=bundle['program_id'])
+            wave=dict(wave_id='combined',interpretation_revision='revision',rows=wa['rows']+wb['rows'],fresh=wa['fresh']+wb['fresh'])
+            svc=TaskServices.__new__(TaskServices)
+            svc.root=root;svc.shared=pool.root;svc.pool=pool;svc.seed=0;svc.task=dict(task_id='task')
+            svc.manifest=dict(task_instruction='fixture',public_api=[]);svc.formal=pool.load(pool.initial);svc.prior_waves=[]
+            for role in ('A12','A4'):
+                packet,files=svc.packet([wave],None,role,a)
+                previous=dict(kind='agent_judgment',source_stage='outer_00/analysis',integration_note='No tool calls were observed in the previous sample.')
+                packet['previous_analysis']=previous
+                summary=packet['record_summary'];stats={p['source_program_hash']:p for p in summary['sampled_program_statistics']}
+                self.assertEqual(stats[a['program_id']]['generated_tool_calls'],0)
+                self.assertEqual(stats[b['program_id']]['generated_tool_calls'],2)
+                self.assertEqual(stats[b['program_id']]['view_program_ids'],['view-B'])
+                self.assertTrue(all(t['execution_effect']['status']=='not_requested' for t in stats[b['program_id']]['tools']))
+                inputs=root/role/'inputs';inputs.mkdir(parents=True)
+                view=task_packet('stage',role,packet,{},packet_material(role,files))
+                self.assertEqual(view['facts']['previous_analysis']['value'],previous)
+                self.assertEqual(view['facts']['incumbent_sample_coverage']['value']['status'],'sampled')
+                for name,data in files.items():
+                    target=inputs/name;target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_bytes(data.read_bytes() if isinstance(data,Path) else data)
+                publish(inputs/'task_packet.json',view)
+                reader=Reader(inputs);group='sample:'+b['program_id']
+                source=reader.source(group)
+                self.assertEqual(len(source['files']),2)
+                self.assertIn('source-B',source['files'][group+':policy.py']['source'])
+                self.assertEqual(view['sources']['program:policy.py']['file'],'inputs/'+packet['current_program']['file'])
+                self.assertEqual(len(view['facts']['trace_sources']['value']),2)
+                with self.assertRaisesRegex(ValueError,'not registered'):reader.source('sample:'+c['program_id'])
+                with self.assertRaisesRegex(ValueError,'exact source-group file'):reader.source(group,functions=['run_task'])
+                self.assertIn('run_task',reader.source(group+':policy.py',functions=['run_task'])['functions'])
+                brief=render_brief(view)
+                self.assertLess(brief.index('## record_summary'),brief.index('## previous_analysis'))
+                self.assertIn('agent_judgment',brief)
+                self.assertNotIn(group+':helpers/extra.py',brief)
+                if role=='A4':
+                    self.assertLess(brief.index('## record_summary'),brief.index('## program_source'))
+                    self.assertIn('source-A',brief)
+                target=inputs/view['sources'][group+':policy.py']['file'].removeprefix('inputs/')
+                target.write_text('changed sampled source')
+                with self.assertRaisesRegex(ValueError,'source changed'):reader.source(group)
+            packet,_=svc.packet([wave],None,'A4',c)
+            view=task_packet('stage','A4',packet,{},packet_material('A4',_))
+            self.assertEqual(view['facts']['incumbent_sample_coverage']['value']['status'],'outside_sample')
+            file=Path(b['files']['policy.py']);file.chmod(0o644);file.write_text('corrupted sealed source')
+            with self.assertRaisesRegex(RuntimeError,'frozen program changed'):svc.packet([wave],None,'A12',a)
 
     def test_snapshot_reuse_and_stage_state_independence(self):
         with TemporaryDirectory() as tmp:

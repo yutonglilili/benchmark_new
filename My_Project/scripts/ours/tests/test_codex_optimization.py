@@ -483,7 +483,7 @@ class A4CompleteSource(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'qualified symbol'):reader.source('incumbent',['same'])
         self.assertIn('return CONSTANT',reader.source('program:auxiliary.py',['same'])['functions']['same']['source'])
         short=render_brief(p,context_window=1)
-        self.assertIn('not fully displayed',short);self.assertNotIn('ROOT_CONSTANT=7',short)
+        self.assertEqual(short,brief)  # Current A4 business source is always complete.
 
     def test_t13_contract_import_never_executes_task_or_hides_missing_helpers(self):
         from policies.ours.tool_pool.agent import Stages

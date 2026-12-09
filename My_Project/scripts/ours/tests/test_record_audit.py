@@ -85,6 +85,26 @@ def producer(root,wave,monitor):
 
 
 class AttachmentOwnership(unittest.TestCase):
+    def test_fresh_reused_older_sample_and_empty_scopes_are_distinct(self):
+        from policies.ours.tool_pool.rebuffer import record_statistics
+        from policies.ours.tool_pool.storage import identity
+        self.assertEqual(record_statistics({},[],[])['sampled_program_statistics'],[])
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);old,_=fixture(root/'old');new,_=fixture(root/'new')
+            newrow=new['rows'][0];newrow['execution_id']='new-execution'
+            newrow['execution_record']['execution_id']='new-execution'
+            newrow['program_id']='new-view'
+            latest=dict(new,wave_id='cache-wave',fresh=[])
+            manifest,summary,_=get_packet(root/'packets',root/'library',[old,new,latest],None,0,'task')
+            by_execution={r['execution_id']:r for r in summary['traces']}
+            self.assertEqual(by_execution['exec1']['latest_cohort_membership'],'not_in_latest_cohort')
+            self.assertEqual(by_execution['new-execution']['latest_cohort_membership'],'reused')
+            self.assertEqual(summary['history_records']['executions'],2)
+            self.assertEqual(summary['selected_execution_set_id'],identity(['exec1','new-execution']))
+            program=summary['official_cohorts'][-1]['programs'][0]
+            self.assertEqual((program['fresh_execution_n'],program['reused_execution_n'],program['denominator']),(0,1,1))
+            newsummary=get_packet(root/'packets',root/'library',[old,new],None,0,'task')[1]
+            self.assertEqual(next(t for t in newsummary['traces'] if t['execution_id']=='new-execution')['latest_cohort_membership'],'fresh')
     def test_binding_never_changes_shared_or_equal_input_descriptors(self):
         for shared in (True,False):
             with self.subTest(shared=shared):

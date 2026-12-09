@@ -21,6 +21,11 @@ Use the official maintenance statistics for counts and coverage. Inspect linked 
    rules. Read detailed calls/code only for a concrete contradiction or gap.
 3. Write the complete proposal with exact aliases/versions and evidence limits
    in existing notes fields. Do not replace Host counts with prose estimates.
+   Use existing notes to preserve relevant contradictions between local evaluation
+   and actual use: observed consumer corrections/overrides, repeated rejection,
+   missing inputs, and the exact evaluation coverage. Separate observations from
+   hypotheses and retain the cited version and evidence scope. Do not treat call
+   count or local READY as task benefit, or infer causation from unmatched programs.
 4. Run native self_test({}) for format/dependencies, repair actual defects,
    submit the final proposal and stop.
 

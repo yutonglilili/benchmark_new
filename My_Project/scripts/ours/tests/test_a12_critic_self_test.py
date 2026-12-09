@@ -86,6 +86,46 @@ def write_samples(workspace, rows=()):
 
 
 class A12CriticSelfTest(unittest.TestCase):
+    def test_independent_rotation_degeneracy_and_confidence_fixtures(self):
+        code='''from critic_math import rotate_vector_xyzw, direction_error
+import numpy as np
+def evaluate(output,case,api):
+    direction=np.asarray(output['direction'],dtype=float)
+    if not np.linalg.norm(direction):
+        return {'score':0.,'ready':False,'measurements':{}}
+    expected=rotate_vector_xyzw(case.inputs['q'],case.inputs['vector'])
+    score=1.-direction_error(direction,expected)/np.pi
+    return {'score':score,'ready':bool(score>.999),'measurements':{}}
+def check_effect(event,api):
+    return {'status':'unknown','measurements':{},'reason':'no physical evidence'}
+'''
+        variants={'correct':code,
+            'transpose':code.replace("case.inputs['q'],case.inputs['vector']", "[-x for x in case.inputs['q'][:3]]+[case.inputs['q'][3]],case.inputs['vector']"),
+            'degenerate':code.replace("'score':0.,'ready':False", "'score':1.,'ready':True"),
+            'confidence':code.replace("'score':score,", "'score':score+output.get('confidence',0)*.1,")}
+        for name,source in variants.items():
+            with self.subTest(variant=name):
+                w,_,_,_=self.package(config={},code=source,
+                    inputs=dict(q=[0.,0.,2**-.5,2**-.5],vector=[1.,0.,0.]))
+                fixtures=[]
+                for role,direction,score in [('better',[0,1,0],1.),('worse',[0,-1,0],0.),('boundary',[1,0,0],.5)]:
+                    fixtures.append(dict(id=role,role=role,pair_id='rotation',case_ref='case_01',output=dict(direction=direction),
+                        expected=dict(score_min=score,score_max=score,ready=score==1.),atol=1e-12,
+                        answer_source=dict(kind='analytic_literal',explanation='Active +90 degrees around Z maps X to Y; opposite Y is pi away and X is pi/2 away.')))
+                for ident,output,score in [('zero',dict(direction=[0,0,0]),0.),
+                        ('confidence_low',dict(direction=[0,1,0],confidence=0.),1.),
+                        ('confidence_high',dict(direction=[0,1,0],confidence=1.),1.)]:
+                    fixtures.append(dict(id=ident,role='example',case_ref='case_01',output=output,
+                        expected=dict(score_min=score,score_max=score,ready=score==1.),atol=1e-12,
+                        answer_source=dict(kind='analytic_literal',explanation='Zero direction cannot be used. Confidence alone changes no vector or independent functional property.')))
+                fixtures.append(dict(id='mixed',role='example',case=dict(inputs=dict(q=[.5,.5,.5,.5],vector=[1,2,3]),context={}),
+                    output=dict(direction=[3,1,2]),expected=dict(score_min=1.,score_max=1.,ready=True),atol=1e-12,
+                    answer_source=dict(kind='analytic_literal',explanation='The 120-degree active rotation around (1,1,1) cycles X->Y->Z->X, so components (1,2,3) become (3,1,2).')))
+                path=w/'outputs/submission/problems/p01/critic_fixtures.jsonl'
+                path.write_text('\n'.join(json.dumps(f) for f in fixtures)+'\n')
+                result,summary=self.run_cli(w,['--cases','all'])
+                self.assertEqual(result.returncode==0,name=='correct',json.dumps(summary))
+
     def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None):
         root=work();source,sample=fixture(root)
         if historical:
